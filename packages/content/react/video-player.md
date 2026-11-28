@@ -102,7 +102,7 @@ const { popupProps, portalContainer } = useVideoPlayerOverlay(open);
 
 ## Language
 
-`I18nProvider` translates Video.js's labels and messages. Pass `locale`, and `translations` to override strings. `useSettingsLabel()` returns “Settings” in that language.
+`I18nProvider` translates Video.js's labels and messages. Pass `locale`, and `translations` to override strings. `useSettingsLabel()` and `useVolumeLabel()` return “Settings” and “Volume” in that language.
 
 ## Not included yet
 

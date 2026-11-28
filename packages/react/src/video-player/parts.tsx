@@ -2,11 +2,15 @@ import * as React from "react";
 import { Gesture, TimeSlider, useCreateTextTrack, useTranslator } from "@videojs/react";
 import type { GestureProps, PlayerProps } from "@videojs/react";
 import { settingsText } from "@videojs/react/i18n/text/menu";
+import { labelText as volumeText } from "@videojs/react/i18n/text/volume";
 import { OverlayContext, useOverlayContext, useOverlayState } from "./overlay";
 import { player, useVideoPlayer } from "./player";
 
 /** "Settings" in the player's language, to name a settings button, which Video.js has no part for. */
 const useSettingsLabel = (): string => useTranslator()(settingsText);
+
+/** "Volume" in the player's language, to name a popup that holds the volume slider. */
+const useVolumeLabel = (): string => useTranslator()(volumeText);
 
 // Chapters and markers
 
@@ -138,6 +142,7 @@ const VideoPlayerGestures = ({ disabled = false }: { disabled?: boolean }) => {
 export {
   useCurrentChapter,
   useSettingsLabel,
+  useVolumeLabel,
   VideoPlayerGestures,
   VideoPlayerMarkers,
   VideoPlayerRoot,

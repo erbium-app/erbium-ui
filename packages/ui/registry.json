@@ -2520,6 +2520,7 @@
         "@erbium/cascader",
         "@erbium/direction",
         "@erbium/icon",
+        "@erbium/popover",
         "@erbium/skeleton-hints",
         "@erbium/spinner",
         "@erbium/tooltip",

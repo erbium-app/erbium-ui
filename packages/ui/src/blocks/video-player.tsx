@@ -7,7 +7,9 @@ import {
   usePlaybackRateOptions,
   useQualityOptions,
   useSettingsLabel,
+  useVideoPlayer,
   useVideoPlayerOverlay,
+  useVolumeLabel,
   VideoPlayer as VideoPlayerPrimitive,
   VideoPlayerShortcuts,
 } from "@erbium-ui/react/video-player";
@@ -27,6 +29,7 @@ import { Cascader, CascaderContent, CascaderList, CascaderTrigger } from "../com
 import type { CascaderNode } from "../components/cascader";
 import { useDirection } from "../components/direction";
 import { Icon } from "../components/icon";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
 import { Spinner } from "../components/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 
@@ -38,10 +41,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 
 /* The slider's thumb. Both of the player's sliders place it from the primitive's CSS variables. */
 const thumbClassName =
-  "absolute top-1/2 left-(--media-slider-fill) z-10 block size-thumb -translate-x-1/2 -translate-y-1/2 rounded-full border border-ring bg-background ring-focus-halo-strong transition-shadow select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring focus-visible:ring-3 focus-visible:outline-hidden active:ring-3";
+  "absolute z-10 block size-thumb -translate-x-1/2 rounded-full border border-ring bg-background ring-focus-halo-strong transition-shadow select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring focus-visible:ring-3 focus-visible:outline-hidden active:ring-3";
 
 const sliderClassName =
-  "relative flex min-h-control cursor-pointer touch-none items-center select-none data-disabled:pointer-events-none data-disabled:opacity-50";
+  "relative flex cursor-pointer touch-none select-none data-disabled:pointer-events-none data-disabled:opacity-50";
 
 /*
  * The shade behind the controls: eased stops written by hand, which stay dark further up than the
@@ -49,8 +52,6 @@ const sliderClassName =
  */
 const scrimClassName =
   "before:[background-image:linear-gradient(to_top,var(--overlay-base),color-mix(in_srgb,var(--overlay-base)_96%,transparent)_26%,color-mix(in_srgb,var(--overlay-base)_84%,transparent)_44%,color-mix(in_srgb,var(--overlay-base)_68%,transparent)_58%,color-mix(in_srgb,var(--overlay-base)_50%,transparent)_67%,color-mix(in_srgb,var(--overlay-base)_32%,transparent)_74%,color-mix(in_srgb,var(--overlay-base)_16%,transparent)_81%,color-mix(in_srgb,var(--overlay-base)_4%,transparent)_89%,transparent)]";
-
-const fillClassName = "absolute inset-y-0 left-0 w-(--media-slider-fill) bg-selection";
 
 /**
  * Where a popup of the player goes, and the language and direction it reads in. A portaled popup
@@ -243,7 +244,7 @@ const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTim
   <VideoPlayerPrimitive.TimeSlider.Root
     data-slot="video-player-timeline"
     dir="ltr"
-    className={cn("group/timeline mx-1.5", sliderClassName, className)}
+    className={cn("group/timeline mx-1.5 min-h-control items-center", sliderClassName, className)}
     {...props}
   >
     <VideoPlayerPrimitive.TimeSlider.Chapters
@@ -262,10 +263,7 @@ const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTim
             <VideoPlayerPrimitive.TimeSlider.Buffer className="absolute inset-y-0 left-0 w-(--media-slider-buffer) bg-foreground/25" />
             <VideoPlayerPrimitive.TimeSlider.Fill
               data-slot="video-player-range"
-              className={cn(
-                fillClassName,
-                "group-data-dragging/timeline:w-(--media-slider-pointer)",
-              )}
+              className="absolute inset-y-0 left-0 w-(--media-slider-fill) bg-selection group-data-dragging/timeline:w-(--media-slider-pointer)"
             />
           </VideoPlayerPrimitive.TimeSlider.Track>
         </div>
@@ -283,7 +281,10 @@ const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTim
     />
     <VideoPlayerPrimitive.TimeSlider.Thumb
       data-slot="video-player-thumb"
-      className={cn(thumbClassName, "group-data-dragging/timeline:left-(--media-slider-pointer)")}
+      className={cn(
+        thumbClassName,
+        "top-1/2 left-(--media-slider-fill) -translate-y-1/2 group-data-dragging/timeline:left-(--media-slider-pointer)",
+      )}
     />
     <VideoPlayerPrimitive.TimeSlider.Preview
       data-slot="video-player-preview"
@@ -335,40 +336,44 @@ const VideoPlayerButton = ({
   className,
   hotkeys = noHotkeys,
   icon,
+  tooltip = true,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "className"> & {
   className?: string | undefined;
   /** The player's shortcuts that do the same as this button, announced with it. */
   hotkeys?: readonly VideoPlayerHotkeyId[];
   icon?: IconName;
+  /** Turn off for a button that opens a popup of its own on hover. */
+  tooltip?: boolean;
 }) => {
   const { popupProps, portalContainer } = usePopup();
+  const content = icon === undefined ? children : <Icon name={icon} />;
 
   return (
     <VideoPlayerShortcuts ids={hotkeys}>
-      {(shortcuts) => (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                className={cn(
-                  "hover:bg-foreground/20 data-hidden:hidden data-popup-open:bg-foreground/20",
-                  className,
-                )}
-                {...props}
-                aria-keyshortcuts={ariaKeyShortcuts ?? shortcuts}
-              />
-            }
-          >
-            {icon === undefined ? children : <Icon name={icon} />}
-          </TooltipTrigger>
-          <TooltipContent container={portalContainer} {...popupProps}>
-            {props["aria-label"]}
-          </TooltipContent>
-        </Tooltip>
-      )}
+      {(shortcuts) => {
+        const buttonProps: React.ComponentProps<typeof Button> = {
+          variant: "ghost",
+          size: "icon-lg",
+          ...props,
+          className: cn(
+            "hover:bg-foreground/20 data-hidden:hidden data-popup-open:bg-foreground/20",
+            className,
+          ),
+          "aria-keyshortcuts": ariaKeyShortcuts ?? shortcuts,
+        };
+
+        return tooltip ? (
+          <Tooltip>
+            <TooltipTrigger render={<Button {...buttonProps} />}>{content}</TooltipTrigger>
+            <TooltipContent container={portalContainer} {...popupProps}>
+              {props["aria-label"]}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <Button {...buttonProps}>{content}</Button>
+        );
+      }}
     </VideoPlayerShortcuts>
   );
 };
@@ -463,22 +468,107 @@ const VideoPlayerMuteButton = ({
 );
 
 /**
- * The mute button and, in a wide enough player, a volume slider. The slider hides where the
- * device sets volume itself, as iPhones do.
+ * The mute button, with an upright volume slider in a popup above it. The popup opens while the
+ * pointer is on the button or after tabbing to it, and stays through a drag; pressing
+ * the button only mutes. A touch screen gets the button alone, as does a device that sets volume
+ * itself, such as an iPhone.
  */
-const VideoPlayerVolume = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div data-slot="video-player-volume" className={cn("flex items-center", className)} {...props}>
-    <VideoPlayerMuteButton />
-    <VideoPlayerPrimitive.VolumeSlider.Root
-      className={cn(sliderClassName, "mx-1.5 hidden w-16 data-hidden:hidden @md/video-player:flex")}
+const VideoPlayerVolume = ({
+  className,
+  ...props
+}: ControlProps<typeof VideoPlayerPrimitive.MuteButton>) => {
+  const label = useVolumeLabel();
+  const adjustable = useVideoPlayer((state) => state.volumeAvailability === "available");
+  const requestControlsLock = useVideoPlayer((state) => state.requestControlsLock);
+  const { popupProps, portalContainer } = usePopup();
+  const [open, setOpen] = React.useState(false);
+  const dragging = React.useRef(false);
+  const popup = React.useRef<HTMLDivElement>(null);
+
+  // The controls stay while the popup is open. Unlike a menu's, it leaves the shortcuts working.
+  React.useEffect(() => (open ? requestControlsLock() : undefined), [open, requestControlsLock]);
+
+  if (!adjustable) {
+    return <VideoPlayerMuteButton className={className} {...props} />;
+  }
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen, details) => {
+        if (details.reason === "trigger-press" || (!nextOpen && dragging.current)) {
+          details.cancel();
+
+          return;
+        }
+
+        setOpen(nextOpen);
+      }}
     >
-      <VideoPlayerPrimitive.VolumeSlider.Track className="relative h-track w-full overflow-hidden rounded-full bg-foreground/35">
-        <VideoPlayerPrimitive.VolumeSlider.Fill className={fillClassName} />
-      </VideoPlayerPrimitive.VolumeSlider.Track>
-      <VideoPlayerPrimitive.VolumeSlider.Thumb className={thumbClassName} />
-    </VideoPlayerPrimitive.VolumeSlider.Root>
-  </div>
-);
+      <VideoPlayerPrimitive.MuteButton
+        render={(buttonProps, state) => (
+          <PopoverTrigger
+            {...buttonProps}
+            openOnHover
+            delay={0}
+            closeDelay={150}
+            // Tabbing onto the button opens the popup. Plain focus would also reopen it as
+            // Escape hands focus back.
+            onKeyUp={(event) => {
+              if (event.key === "Tab") {
+                setOpen(true);
+              }
+            }}
+            render={
+              <VideoPlayerButton
+                data-slot="video-player-mute"
+                hotkeys={muteHotkeys}
+                className={className}
+                icon={volumeIcon(state)}
+                tooltip={false}
+              />
+            }
+          />
+        )}
+        {...props}
+      />
+      <PopoverContent
+        ref={popup}
+        data-slot="video-player-volume"
+        aria-label={label}
+        side="top"
+        initialFocus={false}
+        container={portalContainer}
+        className="w-auto items-center px-2 py-3"
+        {...popupProps}
+      >
+        <VideoPlayerPrimitive.VolumeSlider.Root
+          orientation="vertical"
+          data-slot="video-player-volume-slider"
+          className={cn(sliderClassName, "h-24 w-6 justify-center")}
+          onDragStart={() => {
+            dragging.current = true;
+          }}
+          onDragEnd={() => {
+            dragging.current = false;
+
+            // The pointer left during the drag, so nothing else will close the popup.
+            if (popup.current?.matches(":hover") === false) {
+              setOpen(false);
+            }
+          }}
+        >
+          <VideoPlayerPrimitive.VolumeSlider.Track className="relative h-full w-track overflow-hidden rounded-full bg-foreground/35">
+            <VideoPlayerPrimitive.VolumeSlider.Fill className="absolute inset-x-0 bottom-0 h-(--media-slider-fill) bg-selection" />
+          </VideoPlayerPrimitive.VolumeSlider.Track>
+          <VideoPlayerPrimitive.VolumeSlider.Thumb
+            className={cn(thumbClassName, "bottom-(--media-slider-fill) left-1/2 translate-y-1/2")}
+          />
+        </VideoPlayerPrimitive.VolumeSlider.Root>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 /** The playback position, and the duration in a wide enough player. */
 const VideoPlayerTime = ({ className }: { className?: string }) => (
@@ -669,10 +759,10 @@ const VideoPlayerDefaultLayout = ({ thumbnails }: Pick<VideoPlayerTimelineProps,
         <VideoPlayerPlayButton />
         <VideoPlayerSeekButton seconds={-10} className="hidden @md/video-player:inline-flex" />
         <VideoPlayerSeekButton seconds={10} className="hidden @md/video-player:inline-flex" />
-        <VideoPlayerVolume />
         <VideoPlayerTime />
         <VideoPlayerChapterTitle />
         <VideoPlayerSpacer />
+        <VideoPlayerVolume />
         <VideoPlayerCaptionsButton />
         <VideoPlayerSettings />
         <VideoPlayerPictureInPictureButton className="hidden @sm/video-player:inline-flex" />

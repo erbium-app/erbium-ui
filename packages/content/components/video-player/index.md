@@ -91,6 +91,8 @@ Build your own layout from the parts. The controls hide while the video plays un
 
 Give your own button the same look with `VideoPlayerButton`, which needs an `aria-label` for its name and tooltip.
 
+`VideoPlayerVolume` is a mute button with an upright slider in a popup, which opens on hover or keyboard focus. Pressing the button mutes. Touch screens get the button alone.
+
 ## Control the player
 
 `useVideoPlayer(selector)` reads state and actions inside `VideoPlayer`, and renders again only when the selected value changes.
@@ -205,10 +207,10 @@ Wrap the player in `VideoPlayerI18nProvider` to translate its names, menus and m
 | `VideoPlayerControlBar`             | `div` props.                                                                    |
 | `VideoPlayerSeekButton`             | `seconds` (`10`; negative goes back).                                           |
 | `VideoPlayerSettings`               | `label` (“Settings” in the player's language).                                  |
-| `VideoPlayerButton`                 | `icon`, `hotkeys` (ids to announce), `aria-label`, `Button` props.              |
+| `VideoPlayerButton`                 | `icon`, `hotkeys` (ids to announce), `tooltip`, `aria-label`, `Button` props.   |
 | `VideoPlayerBuffering`, `…Error`    | A spinner while data loads, and a short message on failure.                     |
 | `…PlayButton`, `…MuteButton`        | Video.js button props.                                                          |
-| `…Volume`, `…Time`, `…ChapterTitle` | The mute button with its slider, the times, and the current chapter.            |
+| `…Volume`, `…Time`, `…ChapterTitle` | The mute button with its slider popup, the times, and the current chapter.      |
 | `…CaptionsButton`                   | Video.js button props. Hidden without captions.                                 |
 | `…PictureInPictureButton`           | Video.js button props.                                                          |
 | `…FullscreenButton`, `…Spacer`      | Video.js button props, and a gap that pushes the following controls to the end. |

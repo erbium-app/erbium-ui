@@ -55,7 +55,7 @@ const VideoPlayer = {
 
 export { VideoPlayer };
 
-export { useCurrentChapter, useSettingsLabel } from "./parts";
+export { useCurrentChapter, useSettingsLabel, useVolumeLabel } from "./parts";
 
 export { useVideoPlayerHotkeyOptions, videoPlayerHotkeys, VideoPlayerShortcuts } from "./hotkeys";
 
