@@ -9,7 +9,8 @@
     "segmented-control/index",
     "slider/index",
     "stepper/index",
-    "streaming-response/index"
+    "streaming-response/index",
+    "timeline/index"
   ],
   "server": [
     "image/core",
@@ -19,7 +20,8 @@
     "segmented-control/core",
     "slider/core",
     "stepper/core",
-    "streaming-response/core"
+    "streaming-response/core",
+    "timeline/core"
   ],
   "facades": {
     "filters/index": "filters/client"

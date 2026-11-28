@@ -21,6 +21,7 @@
     "slider",
     "stepper",
     "streaming",
+    "timeline",
     "unstyled",
     "wizard"
   ],
@@ -62,6 +63,8 @@
     "./stepper/core": "./src/stepper/core.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
     "./streaming-response/core": "./src/streaming-response/core.ts",
+    "./timeline": "./src/timeline/index.ts",
+    "./timeline/core": "./src/timeline/core.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -141,6 +144,14 @@
       "./streaming-response/core": {
         "types": "./dist/streaming-response/core.d.ts",
         "default": "./dist/streaming-response/core.js"
+      },
+      "./timeline": {
+        "types": "./dist/timeline/index.d.ts",
+        "default": "./dist/timeline/index.js"
+      },
+      "./timeline/core": {
+        "types": "./dist/timeline/core.d.ts",
+        "default": "./dist/timeline/core.js"
       },
       "./package.json": "./package.json"
     },

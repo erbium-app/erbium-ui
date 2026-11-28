@@ -69,6 +69,33 @@
     ]
   },
   {
+    "name": "activity-feed",
+    "title": "Components/Activity Feed",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/activity-feed/variants/overview.tsx",
+        "usage": ["src/activity-feed/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Steps",
+        "slug": "steps",
+        "source": "src/activity-feed/variants/steps.tsx",
+        "usage": ["src/activity-feed/variants/steps.tsx"],
+        "title": "Steps"
+      },
+      {
+        "exportName": "Trace",
+        "slug": "trace",
+        "source": "src/activity-feed/variants/trace.tsx",
+        "usage": ["src/activity-feed/variants/trace.tsx"],
+        "title": "Agent run"
+      }
+    ]
+  },
+  {
     "name": "alert",
     "title": "Components/Alert",
     "variants": [
@@ -5598,6 +5625,40 @@
         "source": "src/textarea/variants/button.tsx",
         "usage": ["src/textarea/examples/textarea-button.tsx"],
         "title": "Button"
+      }
+    ]
+  },
+  {
+    "name": "timeline",
+    "title": "Components/Timeline",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/timeline/variants/overview.tsx",
+        "usage": ["src/timeline/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Milestones",
+        "slug": "milestones",
+        "source": "src/timeline/variants/milestones.tsx",
+        "usage": ["src/timeline/variants/milestones.tsx"],
+        "title": "Milestones"
+      },
+      {
+        "exportName": "Subscriptions",
+        "slug": "subscriptions",
+        "source": "src/timeline/variants/subscriptions.tsx",
+        "usage": ["src/timeline/variants/subscriptions.tsx"],
+        "title": "Subscriptions"
+      },
+      {
+        "exportName": "Trace",
+        "slug": "trace",
+        "source": "src/timeline/variants/trace.tsx",
+        "usage": ["src/timeline/variants/trace.tsx"],
+        "title": "Agent trace"
       }
     ]
   },

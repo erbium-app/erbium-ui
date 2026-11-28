@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-feed-steps",
+  "type": "registry:component",
+  "title": "Activity Feed: Steps",
+  "description": "Use `variant=\"rail\"`, give each item a `status` and use the `dot` indicator. The current step has `aria-current=\"step\"`.",
+  "registryDependencies": ["@erbium/activity-feed", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  ActivityFeed,\n  ActivityFeedContent,\n  ActivityFeedDescription,\n  ActivityFeedIndicator,\n  ActivityFeedItem,\n  ActivityFeedTime,\n  ActivityFeedTitle,\n} from \"@/registry/erbium/ui/activity-feed\";\n\nconst steps = [\n  {\n    detail: \"$29.00 for the Pro plan\",\n    status: \"complete\",\n    time: \"Apr 2\",\n    title: \"Purchase made\",\n    tone: \"neutral\",\n  },\n  {\n    detail: \"The cardholder does not recognize it\",\n    status: \"complete\",\n    time: \"May 9\",\n    title: \"Payment disputed\",\n    tone: \"neutral\",\n  },\n  {\n    detail: \"2 days left to respond\",\n    status: \"current\",\n    time: \"May 20\",\n    title: \"Respond with evidence\",\n    tone: \"error\",\n  },\n  {\n    detail: \"The card network decides\",\n    status: \"upcoming\",\n    title: \"Under review\",\n    tone: \"neutral\",\n  },\n] as const;\n\nexport default function ActivityFeedStepsExample() {\n  return (\n    <ActivityFeed variant=\"rail\" aria-label=\"Dispute\" className=\"max-w-md\">\n      {steps.map((step) => (\n        <ActivityFeedItem key={step.title} status={step.status} tone={step.tone}>\n          <ActivityFeedIndicator variant=\"dot\" />\n          <ActivityFeedContent>\n            <ActivityFeedTitle>{step.title}</ActivityFeedTitle>\n            {\"time\" in step ? <ActivityFeedTime>{step.time}</ActivityFeedTime> : null}\n            <ActivityFeedDescription>{step.detail}</ActivityFeedDescription>\n          </ActivityFeedContent>\n        </ActivityFeedItem>\n      ))}\n    </ActivityFeed>\n  );\n}\n",
+      "path": "src/activity-feed/variants/steps.tsx",
+      "target": "@components/showcase/activity-feed/variants/steps.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

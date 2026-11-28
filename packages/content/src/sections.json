@@ -11,6 +11,7 @@
     "kind": "component",
     "names": [
       "accordion",
+      "activity-feed",
       "alert",
       "alert-dialog",
       "aspect-ratio",
@@ -81,6 +82,7 @@
       "tabs",
       "text-morph",
       "textarea",
+      "timeline",
       "toast",
       "toggle",
       "toggle-group",
@@ -159,7 +161,8 @@
       "segmented-control",
       "slider",
       "stepper",
-      "streaming-response"
+      "streaming-response",
+      "timeline"
     ]
   }
 ]

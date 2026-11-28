@@ -279,6 +279,110 @@
       ]
     },
     {
+      "description": "All activity-feed examples.",
+      "name": "activity-feed-examples",
+      "registryDependencies": [
+        "@erbium-examples/activity-feed-overview",
+        "@erbium-examples/activity-feed-steps",
+        "@erbium-examples/activity-feed-trace"
+      ],
+      "title": "Activity Feed examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "activity-feed-overview",
+      "type": "registry:component",
+      "title": "Activity Feed: Overview",
+      "description": "`ActivityFeedLink` makes a whole row a link, and [`foldTimelineItems`](/docs/react/timeline) groups the minor events that an `ActivityFeedFold` holds.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": ["@erbium/activity-feed", "@erbium/icon", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/activity-feed/variants/overview.tsx",
+          "target": "@components/showcase/activity-feed/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "activity-feed-steps",
+      "type": "registry:component",
+      "title": "Activity Feed: Steps",
+      "description": "Use `variant=\"rail\"`, give each item a `status` and use the `dot` indicator. The current step has `aria-current=\"step\"`.",
+      "registryDependencies": ["@erbium/activity-feed", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/activity-feed/variants/steps.tsx",
+          "target": "@components/showcase/activity-feed/variants/steps.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "activity-feed-stories",
+      "type": "registry:item",
+      "title": "Activity Feed stories",
+      "description": "All activity-feed variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/activity-feed",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/spinner",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/activity-feed/activity-feed.stories.tsx",
+          "target": "@components/showcase/activity-feed/activity-feed.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/activity-feed/variants/overview.tsx",
+          "target": "@components/showcase/activity-feed/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/activity-feed/variants/steps.tsx",
+          "target": "@components/showcase/activity-feed/variants/steps.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/activity-feed/variants/trace.tsx",
+          "target": "@components/showcase/activity-feed/variants/trace.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "activity-feed-trace",
+      "type": "registry:component",
+      "title": "Activity Feed: Agent run",
+      "description": "Nest an `ActivityFeed` in an item's content for the work inside a step.",
+      "registryDependencies": [
+        "@erbium/activity-feed",
+        "@erbium/icon",
+        "@erbium/spinner",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/activity-feed/variants/trace.tsx",
+          "target": "@components/showcase/activity-feed/variants/trace.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "alert-action",
       "type": "registry:component",
       "title": "Alert: Action",
@@ -25256,6 +25360,138 @@
         {
           "path": "src/textarea/variants/playground.tsx",
           "target": "@components/showcase/textarea/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All timeline examples.",
+      "name": "timeline-examples",
+      "registryDependencies": [
+        "@erbium-examples/timeline-overview",
+        "@erbium-examples/timeline-milestones",
+        "@erbium-examples/timeline-subscriptions",
+        "@erbium-examples/timeline-trace"
+      ],
+      "title": "Timeline examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "timeline-milestones",
+      "type": "registry:component",
+      "title": "Timeline: Milestones",
+      "description": "`size=\"stacked\"` leaves room for a caption above each bar and another below. Render a `TimelineDiamond` as a button to open a card about its milestone. `TimelineCursor` and `TimelineCursorPin` follow a mouse or pen.",
+      "registryDependencies": [
+        "@erbium/hover-card",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/timeline"
+      ],
+      "files": [
+        {
+          "path": "src/timeline/variants/milestones.tsx",
+          "target": "@components/showcase/timeline/variants/milestones.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "timeline-overview",
+      "type": "registry:component",
+      "title": "Timeline: Overview",
+      "description": "Each row has a pinned `TimelineRowHeader` and a track. `TimelineProgress` fills the done part of a bar, a `projected` span carries it past its end as a forecast or, in the `error` tone, an overrun. `useTimeline().scrollToTime` brings any date into view.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/timeline"
+      ],
+      "files": [
+        {
+          "path": "src/timeline/variants/overview.tsx",
+          "target": "@components/showcase/timeline/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "timeline-stories",
+      "type": "registry:item",
+      "title": "Timeline stories",
+      "description": "All timeline variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/hover-card",
+        "@erbium/icon",
+        "@erbium/segmented-control",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/timeline",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/timeline/timeline.stories.tsx",
+          "target": "@components/showcase/timeline/timeline.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/timeline/variants/milestones.tsx",
+          "target": "@components/showcase/timeline/variants/milestones.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/timeline/variants/overview.tsx",
+          "target": "@components/showcase/timeline/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/timeline/variants/subscriptions.tsx",
+          "target": "@components/showcase/timeline/variants/subscriptions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/timeline/variants/trace.tsx",
+          "target": "@components/showcase/timeline/variants/trace.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "timeline-subscriptions",
+      "type": "registry:component",
+      "title": "Timeline: Subscriptions",
+      "description": "A history is a run of neighbouring spans, told apart by `variant` and `tone`. A `frame` span, placed first, holds the run together, and a `TimelineDivider` marks each new billing cycle inside a span. Changing `unitSize` zooms the track and keeps the date at the middle of the view.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "registryDependencies": ["@erbium/segmented-control", "@erbium/styles", "@erbium/timeline"],
+      "files": [
+        {
+          "path": "src/timeline/variants/subscriptions.tsx",
+          "target": "@components/showcase/timeline/variants/subscriptions.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "timeline-trace",
+      "type": "registry:component",
+      "title": "Timeline: Agent trace",
+      "description": "Without `unitSize` the range fits the width, and `TimelineTicks` without an `interval` marks even durations. `depth` indents a child step.",
+      "registryDependencies": ["@erbium/icon", "@erbium/styles", "@erbium/timeline"],
+      "files": [
+        {
+          "path": "src/timeline/variants/trace.tsx",
+          "target": "@components/showcase/timeline/variants/trace.tsx",
           "type": "registry:component"
         }
       ]

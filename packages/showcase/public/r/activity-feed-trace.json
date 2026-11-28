@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-feed-trace",
+  "type": "registry:component",
+  "title": "Activity Feed: Agent run",
+  "description": "Nest an `ActivityFeed` in an item's content for the work inside a step.",
+  "registryDependencies": [
+    "@erbium/activity-feed",
+    "@erbium/icon",
+    "@erbium/spinner",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  ActivityFeed,\n  ActivityFeedContent,\n  ActivityFeedDescription,\n  ActivityFeedHeader,\n  ActivityFeedIndicator,\n  ActivityFeedItem,\n  ActivityFeedTime,\n  ActivityFeedTitle,\n} from \"@/registry/erbium/ui/activity-feed\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\n\nconst reads = [\"vite.config.ts\", \"package.json\"];\n\nexport default function ActivityFeedTraceExample() {\n  return (\n    <ActivityFeed variant=\"rail\" aria-label=\"Agent run\" className=\"max-w-md\">\n      <ActivityFeedItem>\n        <ActivityFeedIndicator>\n          <Icon name=\"search-01\" />\n        </ActivityFeedIndicator>\n        <ActivityFeedContent>\n          <ActivityFeedHeader>\n            <ActivityFeedTitle>Searched files</ActivityFeedTitle>\n            <ActivityFeedTime>1.7s</ActivityFeedTime>\n          </ActivityFeedHeader>\n          <ActivityFeed className=\"[--activity-mark:--spacing(5)]\">\n            {reads.map((file) => (\n              <ActivityFeedItem key={file} className=\"px-0 py-1\">\n                <ActivityFeedIndicator>\n                  <Icon name=\"file-text\" />\n                </ActivityFeedIndicator>\n                <ActivityFeedContent className=\"pt-0\">\n                  <ActivityFeedDescription>{file}</ActivityFeedDescription>\n                </ActivityFeedContent>\n              </ActivityFeedItem>\n            ))}\n          </ActivityFeed>\n        </ActivityFeedContent>\n      </ActivityFeedItem>\n      <ActivityFeedItem tone=\"error\">\n        <ActivityFeedIndicator>\n          <Icon name=\"triangle-alert\" />\n        </ActivityFeedIndicator>\n        <ActivityFeedContent>\n          <ActivityFeedHeader>\n            <ActivityFeedTitle>Tests failed</ActivityFeedTitle>\n            <ActivityFeedTime>1.4s</ActivityFeedTime>\n          </ActivityFeedHeader>\n          <ActivityFeedDescription>2 of 237 tests failed</ActivityFeedDescription>\n        </ActivityFeedContent>\n      </ActivityFeedItem>\n      <ActivityFeedItem status=\"current\" tone=\"info\">\n        <ActivityFeedIndicator>\n          <Spinner size=\"xs\" />\n        </ActivityFeedIndicator>\n        <ActivityFeedContent>\n          <ActivityFeedTitle>Fixing</ActivityFeedTitle>\n        </ActivityFeedContent>\n      </ActivityFeedItem>\n    </ActivityFeed>\n  );\n}\n",
+      "path": "src/activity-feed/variants/trace.tsx",
+      "target": "@components/showcase/activity-feed/variants/trace.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -16,6 +16,26 @@
       ]
     },
     {
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "Erbium activity feed component.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@erbium/collapsible",
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/activity-feed.tsx",
+          "target": "@ui/activity-feed.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -2247,6 +2267,21 @@
         {
           "path": "src/components/textarea.tsx",
           "target": "@ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Erbium timeline component.",
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.1.0", "class-variance-authority"],
+      "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/timeline.tsx",
+          "target": "@ui/timeline.tsx",
           "type": "registry:ui"
         }
       ]

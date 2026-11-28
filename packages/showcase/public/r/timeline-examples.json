@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All timeline examples.",
+  "name": "timeline-examples",
+  "registryDependencies": [
+    "@erbium-examples/timeline-overview",
+    "@erbium-examples/timeline-milestones",
+    "@erbium-examples/timeline-subscriptions",
+    "@erbium-examples/timeline-trace"
+  ],
+  "title": "Timeline examples",
+  "type": "registry:item"
+}

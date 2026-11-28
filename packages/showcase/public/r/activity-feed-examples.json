@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All activity-feed examples.",
+  "name": "activity-feed-examples",
+  "registryDependencies": [
+    "@erbium-examples/activity-feed-overview",
+    "@erbium-examples/activity-feed-steps",
+    "@erbium-examples/activity-feed-trace"
+  ],
+  "title": "Activity Feed examples",
+  "type": "registry:item"
+}

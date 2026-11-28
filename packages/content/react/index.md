@@ -1,9 +1,9 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, and Streaming Response."
+description: "Unstyled React primitives for Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, and Timeline."
 ---
 
-`@erbium-ui/react` provides the state, interactions, and accessibility behind ten Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
+`@erbium-ui/react` provides the state, interactions, and accessibility behind eleven Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
 
 Install styled Erbium components through the [Erbium registry](/docs/installation) for ready-to-use layouts and styles you can customize in your project. Registry items that use these primitives install `@erbium-ui/react` as a dependency.
 
@@ -21,6 +21,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Pick a value on a track                | [Unstyled Slider](/docs/react/slider)                         | [Styled Slider](/docs/components/slider)                       |
 | Read a streamed reply                  | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response)   |
 | Walk through a multi-step flow         | [Unstyled Stepper](/docs/react/stepper)                       | [Styled Stepper](/docs/components/stepper)                     |
+| Place work or history on a time axis   | [Unstyled Timeline](/docs/react/timeline)                     | [Styled Timeline](/docs/components/timeline)                   |
 
 ## Installation
 
@@ -53,8 +54,10 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/stepper/core`            | The flow's state machine                  | Server or client                                          |
 | `@erbium-ui/react/streaming-response`      | `useTextStream` and the core              | Client                                                    |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading               | Server or client                                          |
+| `@erbium-ui/react/timeline`                | `Timeline` parts, `useTimeline`, the core | Client                                                    |
+| `@erbium-ui/react/timeline/core`           | Time positions, ticks, and folding        | Server or client                                          |
 
-Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `slider/core`, `stepper/core`, and `streaming-response/core` can also run in loaders, route validation, and API handlers.
+Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `slider/core`, `stepper/core`, `streaming-response/core`, and `timeline/core` can also run in loaders, route validation, and API handlers.
 
 ## Conventions
 

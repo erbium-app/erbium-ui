@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows and streamed replies. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies and timelines. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -33,6 +33,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies.
 | `@erbium-ui/react/stepper/core`            | The flow's pure state machine                     | Server or client                                          |
 | `@erbium-ui/react/streaming-response`      | `useTextStream` and the core                      | Client                                                    |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading                       | Server or client                                          |
+| `@erbium-ui/react/timeline`                | `Timeline` parts, `useTimeline`, and the core     | Client                                                    |
+| `@erbium-ui/react/timeline/core`           | Time positions, ticks and folding                 | Server or client                                          |
 
 Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
 
@@ -272,6 +274,22 @@ await start(async (signal) => {
 
   return response.body;
 });
+```
+
+## Timeline
+
+A time axis with rows of your own: spans and marks placed as fractions of a range, calendar or duration ticks, a scale that keeps the middle of the view through a zoom, and a pointer cursor. `timeline/core` holds the math, including `foldTimelineItems` for hiding runs of minor events.
+
+```tsx
+import { Timeline } from "@erbium-ui/react/timeline";
+
+<Timeline.Root start={start} end={end} unitSize={8} initialTime={Date.now()}>
+  <Timeline.Viewport aria-label="Roadmap">
+    <Timeline.Track>
+      <Timeline.Span start={from} end={to} />
+    </Timeline.Track>
+  </Timeline.Viewport>
+</Timeline.Root>;
 ```
 
 ## License
