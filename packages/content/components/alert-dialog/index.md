@@ -64,3 +64,7 @@ AlertDialog
 ## Interaction ownership
 
 Keep destructive-action confirmation controlled at the application boundary. Programmatic opening must restore focus to the actual opening control; do not force focus to an unrelated trigger. See the Dialog programmatic-opening story for the shared focus contract. While the alert dialog is open, the page's hotkeys pause, so a shortcut cannot run the action behind the confirmation; hotkeys registered inside `AlertDialogContent` keep working.
+
+## Portal container
+
+`AlertDialogContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the dialog visible. Popups inside the dialog follow it. The backdrop and dialog still size to the viewport, so `container` is for fullscreen elements, not for keeping the dialog inside a smaller box.

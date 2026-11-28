@@ -39,14 +39,15 @@ const Kbd = ({ className, hotkey, useSymbols = true, children, ...props }: KbdPr
 type KbdHintProps = Pick<
   TooltipPrimitive.Positioner.Props,
   "align" | "alignOffset" | "side" | "sideOffset"
-> & {
-  className?: string;
-  /** The registered hotkey to reveal. A hotkey that nothing registers never shows. */
-  hotkey: RegisterableHotkey | null | undefined;
-  /** Show only while every modifier of the hotkey is held, not any one of them. */
-  exact?: boolean;
-  useSymbols?: boolean;
-};
+> &
+  Pick<TooltipPrimitive.Portal.Props, "container"> & {
+    className?: string;
+    /** The registered hotkey to reveal. A hotkey that nothing registers never shows. */
+    hotkey: RegisterableHotkey | null | undefined;
+    /** Show only while every modifier of the hotkey is held, not any one of them. */
+    exact?: boolean;
+    useSymbols?: boolean;
+  };
 
 /**
  * A shortcut badge outside its container, shown only while the user holds a modifier of a hotkey
@@ -69,6 +70,7 @@ const KbdHint = ({
   sideOffset = 4,
   alignOffset = 0,
   useSymbols = true,
+  container,
 }: KbdHintProps) => {
   const visible = useHotkeyHint(hotkey, { exact });
   const anchor = React.useRef<HTMLSpanElement>(null);
@@ -88,7 +90,7 @@ const KbdHint = ({
         className="pointer-events-none absolute inset-0"
       />
       <TooltipPrimitive.Root open={visible}>
-        <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Portal container={container}>
           <TooltipPrimitive.Positioner
             anchor={anchor}
             side={side}
@@ -117,3 +119,5 @@ const KbdHint = ({
 };
 
 export { Kbd, KbdHint };
+
+export type { KbdHintProps };

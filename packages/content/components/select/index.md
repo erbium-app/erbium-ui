@@ -76,3 +76,7 @@ Popup retention is explicit: `actionsRef` alone does not keep the popup mounted.
 ## Scrolling surfaces
 
 Use the component's built-in scrolling list or content area. It uses the product's thin scrollbar, scroll-aware edge fade, and keyboard-aware viewport. Search headers stay outside the scrolling list. Do not put a second native overflow container around the list or swap in a thicker scrollbar. The available popup space constrains the list while the header keeps its shared responsive geometry.
+
+## Portal container
+
+`SelectContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the list visible. A list opened inside a popover or dialog already follows it, so only the outermost one needs this.

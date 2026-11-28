@@ -185,3 +185,7 @@ The [Filters](/docs/blocks/filters) block uses this for its add-filter menu and 
 ## Compared with Dropdown Menu
 
 Use Dropdown Menu for actions, and keep its submenus for the rare action menu that needs them. Use Cascader to choose values from a tree: it owns the selection, keeps every level in one popup, shows the selection in the trigger and searches across levels. Nested choices built from submenus should move to Cascader.
+
+## Portal container
+
+`CascaderContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the menu visible. A menu opened inside a popover or dialog already follows it, so only the outermost one needs this.

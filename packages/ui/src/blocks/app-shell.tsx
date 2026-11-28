@@ -144,6 +144,8 @@ type AppShellProps = Omit<
   scroll?: AppShellScrollMode;
   /** Where a resizable sidebar remembers its open state and width. `null` remembers nothing. */
   storageKey?: string | null;
+  /** Where toasts portal, such as a fullscreen element. Defaults to the body. */
+  toastContainer?: React.ComponentProps<typeof Toaster>["container"];
 };
 
 /**
@@ -158,6 +160,7 @@ const AppShell = ({
   storageKey = "app-shell",
   className,
   children,
+  toastContainer,
   ...props
 }: AppShellProps) => {
   const [state, setState] = React.useState(() =>
@@ -215,7 +218,7 @@ const AppShell = ({
     <AppShellFrameContext value={true}>
       <DrawerProvider>
         <DrawerIndent>{frame}</DrawerIndent>
-        <Toaster />
+        <Toaster container={toastContainer} />
       </DrawerProvider>
     </AppShellFrameContext>
   );

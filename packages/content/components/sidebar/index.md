@@ -459,3 +459,7 @@ Here are some tips for styling the sidebar based on different states.
 ## Direction
 
 Use `DirectionProvider` and the matching HTML `dir` attribute for RTL layouts. Set `side="right"` to position the sidebar on the right.
+
+## Portal container
+
+On small screens the sidebar is a sheet that portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `Sidebar`, and as `hotkeyContainer` on `SidebarTrigger` for its shortcut hint.

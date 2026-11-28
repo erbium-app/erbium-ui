@@ -66,3 +66,7 @@ Command keeps its opinionated inline/open behavior and automatic highlighting. I
 Use the component's built-in scrolling list or content area. It uses the product's thin scrollbar, scroll-aware edge fade, and keyboard-aware viewport. Search headers stay outside the scrolling list. Do not put a second native overflow container around the list or swap in a thicker scrollbar. The available popup space constrains the list while the header keeps its shared responsive geometry.
 
 CommandDialog owns the modal surface; CommandInput owns its flush search header and separator; CommandList owns result padding and scrolling. Place Command directly inside CommandDialog. Do not wrap it in DialogContent or add panel padding: that creates duplicate spacing and scroll containers.
+
+## Portal container
+
+`CommandDialog` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the dialog visible. Popups inside the dialog follow it. The backdrop and dialog still size to the viewport, so `container` is for fullscreen elements, not for keeping the dialog inside a smaller box.

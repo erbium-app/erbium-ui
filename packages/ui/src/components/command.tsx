@@ -79,16 +79,18 @@ const CommandDialog = ({
   children,
   className,
   showCloseButton = false,
+  container,
   ...props
-}: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
-  title?: string;
-  description?: string;
-  className?: string;
-  showCloseButton?: boolean;
-  children: React.ReactNode;
-}) => (
+}: Omit<React.ComponentProps<typeof Dialog>, "children"> &
+  Pick<DialogPrimitive.Portal.Props, "container"> & {
+    title?: string;
+    description?: string;
+    className?: string;
+    showCloseButton?: boolean;
+    children: React.ReactNode;
+  }) => (
   <Dialog {...props}>
-    <DialogPortal>
+    <DialogPortal container={container}>
       <DialogOverlay />
       <CommandDialogViewport>
         <DialogPrimitive.Popup

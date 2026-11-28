@@ -193,3 +193,7 @@ Option fields without `options` list the values found in the data. A rule with n
 - `FilterFacets`: faceted mode, one `FilterFacet` per field. Pass `fields` to choose and order them.
 - `FilterValueControl`: opens a field's value editor from any trigger: `FilterOptionMenu` for option fields, a popover with `FilterValueEditor` for the others. Once a summary only counts the chosen options ("3 selected"), hovering the trigger lists them in a tooltip. Use it to build other layouts.
 - `FilterOptionMenu`, `FilterValueEditor`, `FilterOperatorMenu`: the editors the layouts are built from. `FilterOptionMenu` is a searchable, multiple [Cascader](/docs/components/cascader) of the field's options, opened from a `trigger`.
+
+## Portal container
+
+Filter menus and popovers portal to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `FilterBar`, `FilterFacets` or any single filter part.

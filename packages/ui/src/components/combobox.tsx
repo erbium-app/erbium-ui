@@ -107,13 +107,15 @@ const ComboboxContent = ({
   align = "start",
   alignOffset = 0,
   anchor,
+  container,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
-  >) => (
-  <ComboboxPrimitive.Portal>
+  > &
+  Pick<ComboboxPrimitive.Portal.Props, "container">) => (
+  <ComboboxPrimitive.Portal container={container}>
     <ComboboxPrimitive.Positioner
       side={side}
       sideOffset={sideOffset}

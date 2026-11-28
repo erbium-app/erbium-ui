@@ -275,11 +275,14 @@ const Sidebar = ({
   className,
   children,
   dir,
+  container,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
+  /** Where the mobile sheet portals. Defaults to the body. */
+  container?: React.ComponentProps<typeof SheetPanel>["container"];
 }) => {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -302,6 +305,7 @@ const Sidebar = ({
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetPanel
+          container={container}
           dir={dir}
           data-slot="sidebar"
           data-mobile="true"
@@ -384,6 +388,7 @@ const SidebarTrigger = ({
   onClick,
   children,
   side = "left",
+  hotkeyContainer,
   ...props
 }: React.ComponentProps<typeof Button> & { side?: "left" | "right" }) => {
   const { toggleSidebar, isMobile, open, openMobile } = useSidebar();
@@ -407,7 +412,7 @@ const SidebarTrigger = ({
     >
       <SidebarToggleIcon isOpen={isOpen} side={side} />
       {children ?? <span className="sr-only">Toggle Sidebar</span>}
-      <KbdHint hotkey={SIDEBAR_KEYBOARD_SHORTCUT} />
+      <KbdHint hotkey={SIDEBAR_KEYBOARD_SHORTCUT} container={hotkeyContainer} />
     </Button>
   );
 };

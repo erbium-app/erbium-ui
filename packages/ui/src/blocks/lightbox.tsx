@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { createContext, use, useRef } from "react";
 import type { ComponentProps } from "react";
 import { useLightboxContext } from "@ramka/react";
 import * as LightboxPrimitive from "@ramka/react/lightbox";
@@ -91,60 +91,72 @@ const LightboxBackdrop = ({
   />
 );
 
+// What the lightbox and the tooltips inside it both accept.
+type LightboxContainer = ComponentProps<typeof TooltipContent>["container"];
+
+/* The lightbox's portal does not pass its container on to Base UI popups, so they read it here. */
+const LightboxContainerContext = createContext<LightboxContainer>(undefined);
+
 const LightboxContent = ({
   className,
   onClick,
   onPointerDown,
+  container,
   ...props
-}: ComponentProps<typeof LightboxPrimitive.Content>) => {
+}: ComponentProps<typeof LightboxPrimitive.Content> & {
+  /** Where the lightbox portals, such as a fullscreen element. Defaults to the body. */
+  container?: LightboxContainer;
+}) => {
   const backdropRef = useRef<HTMLDivElement>(null);
   const backgroundPress = useRef<{ target: Element; x: number; y: number } | null>(null);
 
   return (
-    <LightboxPortal>
-      <LightboxBackdrop ref={backdropRef} />
-      <LightboxPrimitive.Content
-        data-slot="lightbox-content"
-        className={cn(
-          "group/lightbox fixed inset-0 z-50 flex flex-col overscroll-contain opacity-0 outline-none",
-          "transition-opacity duration-(--lightbox-vt-duration,360ms) ease-out",
-          "motion-reduce:transition-none data-open:opacity-100 data-open:starting:opacity-0",
-          // Shared by the slides, header, and footer so they stay aligned.
-          "[--lb-safe-bottom:env(safe-area-inset-bottom,0px)] [--lb-safe-top:env(safe-area-inset-top,0px)]",
-          "[--lb-inset-bottom:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
-          "md:[--lb-inset-bottom:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
-          "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:calc(8rem+var(--lb-safe-bottom))]",
-          className,
-        )}
-        onPointerDown={(event) => {
-          onPointerDown?.(event);
-          const { target, clientX, clientY } = event;
+    <LightboxContainerContext value={container}>
+      <LightboxPortal container={container}>
+        <LightboxBackdrop ref={backdropRef} />
+        <LightboxPrimitive.Content
+          data-slot="lightbox-content"
+          className={cn(
+            "group/lightbox fixed inset-0 z-50 flex flex-col overscroll-contain opacity-0 outline-none",
+            "transition-opacity duration-(--lightbox-vt-duration,360ms) ease-out",
+            "motion-reduce:transition-none data-open:opacity-100 data-open:starting:opacity-0",
+            // Shared by the slides, header, and footer so they stay aligned.
+            "[--lb-safe-bottom:env(safe-area-inset-bottom,0px)] [--lb-safe-top:env(safe-area-inset-top,0px)]",
+            "[--lb-inset-bottom:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
+            "md:[--lb-inset-bottom:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
+            "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:calc(8rem+var(--lb-safe-bottom))]",
+            className,
+          )}
+          onPointerDown={(event) => {
+            onPointerDown?.(event);
+            const { target, clientX, clientY } = event;
 
-          // The scrollport needs to receive touch input even outside the image.
-          const onBackground =
-            !event.defaultPrevented &&
-            event.button === 0 &&
-            target instanceof Element &&
-            target.matches("[data-ramka-slides], [data-ramka-slide]");
+            // The scrollport needs to receive touch input even outside the image.
+            const onBackground =
+              !event.defaultPrevented &&
+              event.button === 0 &&
+              target instanceof Element &&
+              target.matches("[data-ramka-slides], [data-ramka-slide]");
 
-          backgroundPress.current = onBackground ? { target, x: clientX, y: clientY } : null;
-        }}
-        onClick={(event) => {
-          onClick?.(event);
-          const press = backgroundPress.current;
-          backgroundPress.current = null;
+            backgroundPress.current = onBackground ? { target, x: clientX, y: clientY } : null;
+          }}
+          onClick={(event) => {
+            onClick?.(event);
+            const press = backgroundPress.current;
+            backgroundPress.current = null;
 
-          if (
-            !event.defaultPrevented &&
-            press?.target === event.target &&
-            Math.hypot(press.x - event.clientX, press.y - event.clientY) < 8
-          ) {
-            backdropRef.current?.click();
-          }
-        }}
-        {...props}
-      />
-    </LightboxPortal>
+            if (
+              !event.defaultPrevented &&
+              press?.target === event.target &&
+              Math.hypot(press.x - event.clientX, press.y - event.clientY) < 8
+            ) {
+              backdropRef.current?.click();
+            }
+          }}
+          {...props}
+        />
+      </LightboxPortal>
+    </LightboxContainerContext>
   );
 };
 
@@ -385,6 +397,7 @@ type LightboxStepIndicatorProps = Omit<
 
 const LightboxStepIndicator = ({ labels, className, ...props }: LightboxStepIndicatorProps) => {
   const { activeIndex, itemCount, setActiveIndex } = useLightboxContext();
+  const container = use(LightboxContainerContext);
 
   return (
     <div
@@ -408,7 +421,9 @@ const LightboxStepIndicator = ({ labels, className, ...props }: LightboxStepIndi
               label={labels?.[index] ?? `Slide ${index + 1}`}
               render={<TooltipTrigger />}
             />
-            <TooltipContent>{labels?.[index] ?? `Slide ${index + 1}`}</TooltipContent>
+            <TooltipContent container={container}>
+              {labels?.[index] ?? `Slide ${index + 1}`}
+            </TooltipContent>
           </Tooltip>
         ))}
       </StepIndicator>

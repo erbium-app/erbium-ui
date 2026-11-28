@@ -72,3 +72,7 @@ Wrap the items previously placed directly in Content or SubContent in List. Put 
 ## Scrolling surfaces
 
 Use the component's built-in scrolling list or content area. It uses the product's thin scrollbar, scroll-aware edge fade, and keyboard-aware viewport. Search headers stay outside the scrolling list. Do not put a second native overflow container around the list or swap in a thicker scrollbar. The available popup space constrains the list while the header keeps its shared responsive geometry.
+
+## Portal container
+
+`ContextMenuContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the menu visible. A menu opened inside a popover or dialog already follows it, so only the outermost one needs this. Submenus follow their parent menu.

@@ -70,3 +70,7 @@ The badge is anchored with Base UI's positioner, the same one tooltips use, so i
 ## Server rendering
 
 Labels use the platform of the nearest `HotkeysProvider` from `@tanstack/react-hotkeys`, or the browser's platform after hydration. Without a provider, server-rendered HTML shows Windows and Linux labels, and macOS users see them switch to `⌘` when the page hydrates. Server-rendered apps can avoid that by passing `detectPlatform(userAgent)` from the request's `User-Agent` header to `<HotkeysProvider defaultOptions={{ platform }}>`. Prerendered pages have no request, so they keep the switch.
+
+## Portal container
+
+A shortcut hint portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `KbdHint`, or as `hotkeyContainer` on `Button` and `SidebarTrigger`.

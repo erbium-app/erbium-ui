@@ -59,12 +59,14 @@ const DialogPanel = ({
   className,
   children,
   showCloseButton = true,
+  container,
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean;
-}) => (
+}: DialogPrimitive.Popup.Props &
+  Pick<DialogPrimitive.Portal.Props, "container"> & {
+    showCloseButton?: boolean;
+  }) => (
   <DialogPanelContext.Provider value={true}>
-    <DialogPortal>
+    <DialogPortal container={container}>
       <DialogOverlay />
       <DialogViewport>
         <DialogPrimitive.Popup

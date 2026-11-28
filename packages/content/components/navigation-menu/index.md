@@ -49,3 +49,7 @@ NavigationMenu
 │       └── NavigationMenuLink
 └── NavigationMenuIndicator
 ```
+
+## Portal container
+
+The menu portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `NavigationMenu` to keep it visible.

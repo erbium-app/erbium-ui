@@ -13,9 +13,11 @@ const NavigationMenuPositioner = ({
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
+  container,
   ...props
-}: NavigationMenuPrimitive.Positioner.Props) => (
-  <NavigationMenuPrimitive.Portal>
+}: NavigationMenuPrimitive.Positioner.Props &
+  Pick<NavigationMenuPrimitive.Portal.Props, "container">) => (
+  <NavigationMenuPrimitive.Portal container={container}>
     <NavigationMenuPrimitive.Positioner
       side={side}
       sideOffset={sideOffset}
@@ -38,9 +40,11 @@ const NavigationMenu = ({
   align = "start",
   className,
   children,
+  container,
   ...props
 }: NavigationMenuPrimitive.Root.Props &
-  Pick<NavigationMenuPrimitive.Positioner.Props, "align">) => (
+  Pick<NavigationMenuPrimitive.Positioner.Props, "align"> &
+  Pick<NavigationMenuPrimitive.Portal.Props, "container">) => (
   <NavigationMenuPrimitive.Root
     data-slot="navigation-menu"
     className={cn(
@@ -50,7 +54,7 @@ const NavigationMenu = ({
     {...props}
   >
     {children}
-    <NavigationMenuPositioner align={align} />
+    <NavigationMenuPositioner align={align} container={container} />
   </NavigationMenuPrimitive.Root>
 );
 

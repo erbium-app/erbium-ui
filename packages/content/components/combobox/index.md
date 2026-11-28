@@ -111,3 +111,7 @@ Use the component's built-in scrolling list or content area. It uses the product
 ## Async status and clearing
 
 Use `ComboboxStatus` inside Content to announce loading or errors politely. Keep it mounted and update its children; empty status content adds no spacing. Keep `ComboboxEmpty` for completed searches with no matches. `ComboboxClear` is also exported for independently composed clear controls.
+
+## Portal container
+
+`ComboboxContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the list visible. A list opened inside a popover or dialog already follows it, so only the outermost one needs this.

@@ -50,3 +50,7 @@ Popover
 Let the primitive own trigger registration, focus guards, and close animations. Reopening a retained popup or remounting a closed trigger should not require custom transition state. Keep normal unmounting as the default.
 
 The surface provides the shared compact panel gutter. Compose content inside that gutter without adding another padded wrapper. A popover that holds a [Calendar](/docs/components/calendar) tightens its gutter to the calendar's own padding and matches its radius, so a date picker popup reads the same as a standalone calendar.
+
+## Portal container
+
+`PopoverContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the popover visible. A popover opened inside a popover or dialog already follows it, so only the outermost one needs this.

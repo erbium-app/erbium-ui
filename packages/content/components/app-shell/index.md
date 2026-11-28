@@ -149,3 +149,7 @@ When only the content scrolls (the default), `AppShellContent` carries `data-scr
 With `scroll="content"` the shell fills the viewport (`h-svh`) and the surface fills the remaining height, so the header stays in place and only the content scrolls. The header height is `--app-shell-header-height`.
 
 The sidebar sits on the page canvas (`bg-sidebar`) and the surface is a `surface-panel`: the panel face, perimeter, and drop shadow raise it above the canvas in both themes. On mobile the surface fills the screen with the same panel face. `--sidebar-inset-gap` (default `--spacing(2)`) sets the space around the sidebar and between the surface and the viewport; set it on `AppShell` for a roomier frame.
+
+## Portal container
+
+The shell's toasts portal to the document body, which is hidden while another element is fullscreen. Pass that element as `toastContainer` while it is fullscreen.

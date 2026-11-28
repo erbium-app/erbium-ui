@@ -15,10 +15,12 @@ const HoverCardContent = ({
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
+  container,
   ...props
 }: PreviewCardPrimitive.Popup.Props &
-  Pick<PreviewCardPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
-  <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
+  Pick<PreviewCardPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<PreviewCardPrimitive.Portal.Props, "container">) => (
+  <PreviewCardPrimitive.Portal data-slot="hover-card-portal" container={container}>
     <PreviewCardPrimitive.Positioner
       align={align}
       alignOffset={alignOffset}

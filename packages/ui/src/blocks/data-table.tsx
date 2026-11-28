@@ -84,7 +84,14 @@ interface DataTableProps<TData extends RowData> extends React.ComponentProps<"di
    * a link to the row in one of its cells for keyboards and for opening it in a new tab.
    */
   onRowClick?: (row: Row<DataTableFeatures, TData>) => void;
+  /** Where the table's menus portal, such as a fullscreen element. Defaults to the body. */
+  container?: PortalContainer;
 }
+
+type PortalContainer = React.ComponentProps<typeof DropdownMenuContent>["container"];
+
+/** The table's `container`, for the parts that open menus. */
+const ContainerContext = React.createContext<PortalContainer>(undefined);
 
 /** Opens a row by id, when the table's rows can be opened. */
 const RowClickContext = React.createContext<((rowId: string) => void) | undefined>(undefined);
@@ -114,6 +121,7 @@ const DataTable = <TData extends RowData>({
   table,
   onRowClick,
   className,
+  container,
   ...props
 }: DataTableProps<TData>) => {
   const openRowById = React.useCallback(
@@ -127,13 +135,15 @@ const DataTable = <TData extends RowData>({
 
   return (
     <table.AppTable>
-      <RowClickContext value={openRow}>
-        <div
-          data-slot="data-table"
-          className={cn("flex w-full min-w-0 flex-col gap-group", className)}
-          {...props}
-        />
-      </RowClickContext>
+      <ContainerContext value={container}>
+        <RowClickContext value={openRow}>
+          <div
+            data-slot="data-table"
+            className={cn("flex w-full min-w-0 flex-col gap-group", className)}
+            {...props}
+          />
+        </RowClickContext>
+      </ContainerContext>
     </table.AppTable>
   );
 };
@@ -223,8 +233,9 @@ interface DataTableFiltersProps extends Omit<React.ComponentProps<"div">, "child
 /** Filter chips for the columns with a `meta.filter` config: an add-filter menu, then a chip per rule. */
 const DataTableFilters = ({ counts, ...props }: DataTableFiltersProps) => {
   const filters = useTableFilters(useDataTableContext(), { counts });
+  const container = React.use(ContainerContext);
 
-  return <FilterBar filters={filters} {...props} />;
+  return <FilterBar filters={filters} container={container} {...props} />;
 };
 
 /** A filter button per filterable column, for tables with a few fixed filters. */
@@ -234,13 +245,15 @@ const DataTableFacets = ({
   ...props
 }: DataTableFiltersProps & { fields?: string[] }) => {
   const filters = useTableFilters(useDataTableContext(), { counts });
+  const container = React.use(ContainerContext);
 
-  return <FilterFacets filters={filters} fields={fields} {...props} />;
+  return <FilterFacets filters={filters} fields={fields} container={container} {...props} />;
 };
 
 /** Shows and hides columns. Lists every data column that can be hidden. */
 const DataTableViewOptions = ({ className }: { className?: string }) => {
   const table = useDataTableContext();
+  const container = React.use(ContainerContext);
 
   const columns = table
     .getAllLeafColumns()
@@ -254,7 +267,7 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
         <Icon name="settings-01" aria-hidden="true" data-icon="inline-start" />
         View
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" container={container}>
         <DropdownMenuGroup>
           <DropdownMenuLabel>Columns</DropdownMenuLabel>
           {columns.map((column) => (
@@ -286,6 +299,7 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
   const canHide = column.accessorFn !== undefined && column.getCanHide();
   const sorted = column.getIsSorted();
   const content = <FlexRender header={header} />;
+  const container = React.use(ContainerContext);
 
   if (!canSort && !canHide) {
     return content;
@@ -305,7 +319,10 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
           />
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={column.columnDef.meta?.align === "end" ? "end" : "start"}>
+      <DropdownMenuContent
+        align={column.columnDef.meta?.align === "end" ? "end" : "start"}
+        container={container}
+      >
         {canSort ? (
           <DropdownMenuGroup>
             <DropdownMenuItem
@@ -516,6 +533,7 @@ const DataTablePagination = ({
   ...props
 }: React.ComponentProps<"div"> & { pageSizes?: readonly number[] }) => {
   const table = useDataTableContext();
+  const container = React.use(ContainerContext);
   const { pageIndex, pageSize } = table.state.pagination;
   const rowCount = table.getRowCount();
   const selected = table.getSelectedRowIds().length;
@@ -549,7 +567,7 @@ const DataTablePagination = ({
           <SelectTrigger size="sm" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent container={container}>
             {sizes.map((size) => (
               <SelectItem key={size} value={size}>
                 {size} per page

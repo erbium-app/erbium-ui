@@ -348,9 +348,9 @@ const ToasterStack = () => {
   );
 };
 
-const Toaster = () => (
+const Toaster = ({ container }: Pick<ToastPrimitive.Portal.Props, "container">) => (
   <ToastProvider toastManager={toastManager} limit={Number.POSITIVE_INFINITY}>
-    <ToastPortal>
+    <ToastPortal container={container}>
       <ToastViewport>
         <ToasterStack />
       </ToastViewport>

@@ -41,3 +41,7 @@ Tailwind v4 [switched](https://tailwindcss.com/docs/upgrade-guide#buttons-use-th
 To keep the `cursor: pointer` behavior, add `cursor-pointer` to your buttons.
 
 You can also enable this during project setup with `npx shadcn@latest init --pointer`.
+
+## Portal container
+
+The `hotkey` hint portals to the document body, which is hidden while another element is fullscreen. Pass that element as `hotkeyContainer` to keep it visible.

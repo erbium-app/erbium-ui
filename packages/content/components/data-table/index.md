@@ -152,3 +152,7 @@ The URL reads `?q=erbium&sort=issued.desc,customer&page=2&size=20&status=paid,ov
 - `DataTableActionBar`: actions for the selected rows, shown while any are selected. Read the selection with `useDataTableContext().getSelectedRowModel()`.
 
 `useDataTableContext` returns the table inside `DataTable`, for parts of your own.
+
+## Portal container
+
+The table's menus portal to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `DataTable`; its filters, column menus, view options and page size list use it.

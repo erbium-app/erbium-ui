@@ -42,3 +42,7 @@ HoverCard
 Keep preview content tied to the current trigger. Remounting a trigger while the card is closed should not start an opening transition. A hover card is a preview, so avoid adding focus traps or application overlay contexts.
 
 The surface provides the shared compact panel gutter. Compose content inside that gutter without adding another padded wrapper.
+
+## Portal container
+
+`HoverCardContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the card visible. A card opened inside a popover or dialog already follows it, so only the outermost one needs this.

@@ -724,11 +724,12 @@ const ControlNumber = ({
 const OptionsPopup = ({
   className,
   children,
-}: {
+  container,
+}: Pick<SelectPrimitive.Portal.Props, "container"> & {
   className: string;
   children: React.ReactNode;
 }) => (
-  <SelectPrimitive.Portal>
+  <SelectPrimitive.Portal container={container}>
     <SelectPrimitive.Positioner sideOffset={5} align="end" className="z-50">
       <SelectPrimitive.Popup className={className}>
         <ScrollArea
@@ -755,7 +756,8 @@ const Select = ({
   disabled,
   className,
   name,
-}: ChoiceProps) => (
+  container,
+}: ChoiceProps & Pick<SelectPrimitive.Portal.Props, "container">) => (
   <SelectPrimitive.Root
     value={value}
     defaultValue={defaultValue}
@@ -781,7 +783,10 @@ const Select = ({
         </SelectPrimitive.Icon>
       </span>
     </SelectPrimitive.Trigger>
-    <OptionsPopup className="flex max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg surface-overlay text-control transition-[opacity,transform] duration-150 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none">
+    <OptionsPopup
+      container={container}
+      className="flex max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg surface-overlay text-control transition-[opacity,transform] duration-150 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
+    >
       {options.map((option) => (
         <SelectPrimitive.Item
           key={option.value}
@@ -810,7 +815,7 @@ interface ImageOption extends Option {
   src: string;
 }
 
-interface ImageSelectProps {
+interface ImageSelectProps extends Pick<SelectPrimitive.Portal.Props, "container"> {
   options: readonly ImageOption[];
   value?: string;
   defaultValue?: string;
@@ -827,6 +832,7 @@ const ImageSelect = ({
   onValueChange,
   disabled,
   name,
+  container,
 }: ImageSelectProps) => {
   const { label } = useControlRow("Control.ImageSelect");
   const [first] = options;
@@ -865,7 +871,10 @@ const ImageSelect = ({
           <RotatingChevron className="size-3.5" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
-      <OptionsPopup className="flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-hidden rounded-lg surface-overlay outline-none">
+      <OptionsPopup
+        container={container}
+        className="flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-hidden rounded-lg surface-overlay outline-none"
+      >
         {options.map((option) => (
           <SelectPrimitive.Item
             key={option.value}

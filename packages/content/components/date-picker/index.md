@@ -72,3 +72,7 @@ Give `DatePicker` a `name` to submit its value through a hidden input. Single da
 ## Helpers
 
 `@erbium/ui/lib/date` exports the helpers the picker uses: `formatDate`, `formatDateRange`, `parseDate`, `parseDateRange`, `toISODate`, and `addDays`.
+
+## Portal container
+
+`DatePickerContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the calendar visible. A calendar opened inside a popover or dialog already follows it, so only the outermost one needs this.

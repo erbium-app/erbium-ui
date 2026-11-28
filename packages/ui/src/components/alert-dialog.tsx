@@ -42,11 +42,13 @@ const AlertDialogContent = ({
   className,
   size = "default",
   children,
+  container,
   ...props
-}: AlertDialogPrimitive.Popup.Props & {
-  size?: "default" | "sm";
-}) => (
-  <AlertDialogPortal>
+}: AlertDialogPrimitive.Popup.Props &
+  Pick<AlertDialogPrimitive.Portal.Props, "container"> & {
+    size?: "default" | "sm";
+  }) => (
+  <AlertDialogPortal container={container}>
     <AlertDialogOverlay />
     <AlertDialogViewport>
       <AlertDialogPrimitive.Popup

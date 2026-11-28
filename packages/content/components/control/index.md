@@ -32,3 +32,7 @@ Parts inside `Control.Row` take their accessible name from the row's label.
 | `marks` | Dots for each allowed value: each of `steps`, or each step of a grid of ten or fewer.                                         |
 
 Use `Slider` instead when the value needs labelled marks, more than one thumb, or a vertical track.
+
+## Portal container
+
+The lists of `Control.Select` and `Control.ImageSelect` portal to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep them visible.

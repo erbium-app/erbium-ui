@@ -57,3 +57,7 @@ Non-Gregorian calendars ship as DayPicker add-ons (`@daypicker/persian`, `@daypi
 ## Types
 
 `DateRange` and `Matcher` are re-exported from `@erbium/ui/components/calendar`, so most code needs no direct DayPicker import. Date helpers (`addDays`, `formatDate`, `parseDate`, and their range variants) live in `@erbium/ui/lib/date`.
+
+## Portal container
+
+The month and year menus portal to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `Calendar`. A calendar inside a popover or dialog needs nothing.

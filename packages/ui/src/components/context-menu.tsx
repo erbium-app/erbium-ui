@@ -39,10 +39,12 @@ const ContextMenuContent = ({
   alignOffset,
   side = "bottom",
   sideOffset = 4,
+  container,
   ...props
 }: ContextMenuPrimitive.Popup.Props &
-  Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
-  <ContextMenuPrimitive.Portal>
+  Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<ContextMenuPrimitive.Portal.Props, "container">) => (
+  <ContextMenuPrimitive.Portal container={container}>
     <ContextMenuPrimitive.Positioner
       className="isolate z-50 max-w-(--available-width) outline-none"
       align={align}
@@ -145,6 +147,7 @@ const ContextMenuSubContent = ({
   align = "start",
   ...props
 }: ContextMenuPrimitive.Popup.Props & {
+  container?: ContextMenuPrimitive.Portal.Props["container"];
   align?: ContextMenuPrimitive.Positioner.Props["align"];
   sideOffset?: ContextMenuPrimitive.Positioner.Props["sideOffset"];
   alignOffset?: ContextMenuPrimitive.Positioner.Props["alignOffset"];

@@ -102,7 +102,7 @@ const seek = useVideoPlayer((state) => state.seek);
 
 `useCurrentChapter()` returns the title of the chapter that is playing. `state.chaptersCues` lists the player's chapters, wherever they came from.
 
-A popup of your own needs `useVideoPlayerOverlay(open)`. While it is open the controls stay and shortcuts pause; in fullscreen it must portal into the player.
+A popup of your own needs `useVideoPlayerOverlay(open)`. While it is open the controls stay and shortcuts pause; in fullscreen it must portal into the player. Every Erbium popup and modal takes the `container` for that.
 
 ```tsx
 const { popupProps, portalContainer } = useVideoPlayerOverlay(open);

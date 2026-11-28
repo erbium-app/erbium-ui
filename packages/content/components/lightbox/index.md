@@ -32,3 +32,7 @@ Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clic
 ## Accessibility
 
 Give `LightboxContent` an accessible name and supply alt text for each image. The gallery supports keyboard navigation and returns focus to the trigger after closing. Click the background or press Escape to close it. Set the root's `dir` to `rtl` for a right-to-left gallery when direction is scoped below the document.
+
+## Portal container
+
+`LightboxContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the lightbox visible. The step indicator's tooltips follow it.

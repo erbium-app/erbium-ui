@@ -37,6 +37,8 @@ interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
    * shortcut can fire.
    */
   hotkey?: RegisterableHotkey;
+  /** Where the hotkey badge portals, such as a fullscreen element. Defaults to the body. */
+  hotkeyContainer?: React.ComponentProps<typeof KbdHint>["container"];
 }
 
 type ButtonProps = ButtonPrimitive.Props &
@@ -82,6 +84,7 @@ const hotkeyClassName =
 const ButtonLink = ({
   className,
   hotkey,
+  hotkeyContainer,
   variant = "default",
   size = "default",
   children,
@@ -99,7 +102,7 @@ const ButtonLink = ({
     {...target}
   >
     {children}
-    {hotkey !== undefined && <KbdHint hotkey={hotkey} />}
+    {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
   </TargetLink>
 );
 
@@ -131,6 +134,7 @@ const ButtonElement = ({
   disabled,
   focusableWhenDisabled,
   hotkey,
+  hotkeyContainer,
   loading = false,
   variant = "default",
   size = "default",
@@ -162,7 +166,7 @@ const ButtonElement = ({
         <Spinner aria-hidden data-icon={iconOnly ? undefined : "inline-start"} size={spinnerSize} />
       )}
       {loading && iconOnly ? null : children}
-      {hotkey !== undefined && <KbdHint hotkey={hotkey} />}
+      {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
     </ButtonPrimitive>
   );
 };

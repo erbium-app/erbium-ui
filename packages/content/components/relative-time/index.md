@@ -119,3 +119,7 @@ By default the server writes the date, in `locale` or English and `timeZone` or 
 | `RelativeTimeZone`        | `timeZone`, `label`, `dateFormat`, `hideIfSameAs`.                               |
 
 `useRelativeTime(date, options)` returns the live `text`, `tense`, `unit`, `value`, `locale` and `direction`. For your own markup, use the [unstyled Relative Time](/docs/react/relative-time).
+
+## Portal container
+
+`RelativeTimeCardContent` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the card visible. A card opened inside a popover or dialog already follows it, so only the outermost one needs this.

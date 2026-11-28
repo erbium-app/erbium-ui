@@ -73,13 +73,15 @@ const SheetPanel = ({
   children,
   side = "right",
   showCloseButton = true,
+  container,
   ...props
-}: SheetPrimitive.Popup.Props & {
-  side?: SheetSide;
-  showCloseButton?: boolean;
-}) => (
+}: SheetPrimitive.Popup.Props &
+  Pick<SheetPrimitive.Portal.Props, "container"> & {
+    side?: SheetSide;
+    showCloseButton?: boolean;
+  }) => (
   <SheetPanelContext.Provider value={true}>
-    <SheetPortal>
+    <SheetPortal container={container}>
       <SheetOverlay />
       <SheetViewport side={side}>
         <SheetPrimitive.Popup

@@ -135,16 +135,18 @@ const overflowTriggerClassName =
 const OverflowMenu = ({
   items,
   label = "Show hidden parent pages",
+  container,
 }: {
   items: readonly BreadcrumbDestination[];
   label?: string;
+  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
 }) => (
   <BreadcrumbItem className="shrink-0">
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger aria-label={label} className={overflowTriggerClassName}>
         <BreadcrumbEllipsis />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="start" container={container}>
         <DropdownMenuList>
           {items.map((item) => (
             <Menu.LinkItem
@@ -214,6 +216,8 @@ type BreadcrumbTrailProps = Omit<React.ComponentProps<typeof BreadcrumbNav>, "ch
   separator?: React.ReactNode;
   /** Accessible name of the overflow menu button. */
   overflowLabel?: string;
+  /** Where the overflow menu portals. Defaults to the body. */
+  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
 };
 
 const BreadcrumbTrail = ({
@@ -221,6 +225,7 @@ const BreadcrumbTrail = ({
   currentPage,
   separator,
   overflowLabel,
+  container,
   className,
   ...props
 }: BreadcrumbTrailProps) => {
@@ -281,7 +286,7 @@ const BreadcrumbTrail = ({
           if (hidden && index >= hidden.start && index < hidden.end) {
             return index === hidden.start ? (
               <React.Fragment key="overflow">
-                <OverflowMenu items={hiddenItems} label={overflowLabel} />
+                <OverflowMenu items={hiddenItems} label={overflowLabel} container={container} />
                 <BreadcrumbSeparator className="shrink-0">{separator}</BreadcrumbSeparator>
               </React.Fragment>
             ) : null;
@@ -335,6 +340,7 @@ type BreadcrumbProps =
       currentPage?: never;
       separator?: never;
       overflowLabel?: never;
+      container?: never;
     });
 
 const Breadcrumb = (props: BreadcrumbProps) =>

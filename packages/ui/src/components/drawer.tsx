@@ -240,16 +240,18 @@ const DrawerPanel = ({
   className,
   children,
   showCloseButton = false,
+  container,
   ...props
-}: DrawerPrimitive.Popup.Props & {
-  showCloseButton?: boolean;
-}) => {
+}: DrawerPrimitive.Popup.Props &
+  Pick<DrawerPrimitive.Portal.Props, "container"> & {
+    showCloseButton?: boolean;
+  }) => {
   const { hasSnapPoints, modal, showSwipeHandle } = useDrawer();
 
   return (
     <DrawerPanelContext.Provider value={true}>
       <DrawerPrimitive.VirtualKeyboardProvider>
-        <DrawerPortal data-slot="drawer-portal">
+        <DrawerPortal data-slot="drawer-portal" container={container}>
           {modal === true && <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />}
           <DrawerPrimitive.Viewport
             data-slot="drawer-viewport"

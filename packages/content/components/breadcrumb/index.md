@@ -29,3 +29,7 @@ Give the breadcrumb a container with a bounded width. In a flex or grid layout, 
 For bespoke markup such as a named dropdown in the trail, compose `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbSeparator`, and `BreadcrumbPage` as children of `Breadcrumb`. In that composition you control wrapping and which entries appear.
 
 In a TanStack Router app, the **TanStack Router** example shows how to derive the trail from the active route matches and define labels once on each route.
+
+## Portal container
+
+The overflow menu portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `Breadcrumb` to keep it visible.

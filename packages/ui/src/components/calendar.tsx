@@ -102,6 +102,10 @@ const CalendarChevron = ({ className, orientation, size: _size, ...props }: Chev
   return <Icon name="chevron-down" className={cn("size-4", className)} {...props} />;
 };
 
+/** Where the month and year menus portal. DayPicker renders them, so they read it from here. */
+const CalendarContainerContext =
+  React.createContext<React.ComponentProps<typeof SelectContent>["container"]>(undefined);
+
 /** Month and year navigation through the library Select.
  *
  * DayPicker's month and year handlers expect a native select change event and
@@ -116,6 +120,7 @@ const CalendarDropdown = ({
   value,
 }: DropdownProps) => {
   const nativeRef = React.useRef<HTMLSelectElement>(null);
+  const container = React.use(CalendarContainerContext);
 
   const items = (options ?? []).map((option) => ({
     label: option.label,
@@ -157,7 +162,7 @@ const CalendarDropdown = ({
         <SelectTrigger size="sm" aria-label={ariaLabel} className="gap-1 font-medium">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="max-h-72">
+        <SelectContent className="max-h-72" container={container}>
           {(options ?? []).map((option) => (
             <SelectItem key={option.value} value={String(option.value)} disabled={option.disabled}>
               {option.label}
@@ -175,33 +180,39 @@ const Calendar = ({
   components,
   formatters,
   showOutsideDays = true,
+  container,
   ...props
-}: React.ComponentProps<typeof DayPicker>) => (
-  <DayPicker
-    showOutsideDays={showOutsideDays}
-    className={cn(
-      "w-fit rounded-xl surface-panel p-2 text-control-sm tabular-nums [--cell-radius:var(--radius-md)] [--cell-size:var(--control-height)] pointer-coarse:[--cell-size:2.75rem]",
-      // Inside a card or popover the container already supplies the surface.
-      "in-data-[slot=card]:rounded-none in-data-[slot=card]:bg-transparent in-data-[slot=card]:shadow-none in-data-[slot=popover-content]:rounded-none in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none",
-      className,
-    )}
-    formatters={{
-      // Format through the calendar's date library so non-Gregorian calendars
-      // and locales name their own months.
-      formatMonthDropdown: (month, dateLib) =>
-        dateLib?.format(month, "LLL") ?? month.toLocaleString(undefined, { month: "short" }),
-      ...formatters,
-    }}
-    classNames={mergeClassNames(classNames)}
-    components={{
-      Chevron: CalendarChevron,
-      DayButton: CalendarDayButton,
-      Dropdown: CalendarDropdown,
-      Root: CalendarRoot,
-      ...components,
-    }}
-    {...props}
-  />
+}: React.ComponentProps<typeof DayPicker> & {
+  /** Where the month and year menus portal. Defaults to the body. */
+  container?: React.ComponentProps<typeof SelectContent>["container"];
+}) => (
+  <CalendarContainerContext value={container}>
+    <DayPicker
+      showOutsideDays={showOutsideDays}
+      className={cn(
+        "w-fit rounded-xl surface-panel p-2 text-control-sm tabular-nums [--cell-radius:var(--radius-md)] [--cell-size:var(--control-height)] pointer-coarse:[--cell-size:2.75rem]",
+        // Inside a card or popover the container already supplies the surface.
+        "in-data-[slot=card]:rounded-none in-data-[slot=card]:bg-transparent in-data-[slot=card]:shadow-none in-data-[slot=popover-content]:rounded-none in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none",
+        className,
+      )}
+      formatters={{
+        // Format through the calendar's date library so non-Gregorian calendars
+        // and locales name their own months.
+        formatMonthDropdown: (month, dateLib) =>
+          dateLib?.format(month, "LLL") ?? month.toLocaleString(undefined, { month: "short" }),
+        ...formatters,
+      }}
+      classNames={mergeClassNames(classNames)}
+      components={{
+        Chevron: CalendarChevron,
+        DayButton: CalendarDayButton,
+        Dropdown: CalendarDropdown,
+        Root: CalendarRoot,
+        ...components,
+      }}
+      {...props}
+    />
+  </CalendarContainerContext>
 );
 
 export { Calendar, CalendarDayButton };
