@@ -58,6 +58,7 @@
     "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@tanstack/react-table": "catalog:",
+    "@videojs/react": "~10.7.0",
     "class-variance-authority": "catalog:",
     "cn": "^0.5.2",
     "d3-shape": "3.2.1",

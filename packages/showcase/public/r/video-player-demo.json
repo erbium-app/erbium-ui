@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-player-demo",
+  "type": "registry:block",
+  "title": "video player demo",
+  "description": "Erbium video player demo example.",
+  "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+  "files": [
+    {
+      "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+      "path": "src/video-player/examples/sources.ts",
+      "target": "@components/showcase/video-player/examples/sources.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { trailerVideo } from \"./sources\";\n\nexport default function VideoPlayerExample() {\n  return (\n    <VideoPlayer poster={trailerVideo.poster} title={trailerVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerHlsVideo\n          src={trailerVideo.src}\n          poster={trailerVideo.poster}\n          crossOrigin=\"anonymous\"\n        >\n          <track kind=\"metadata\" label=\"thumbnails\" src={trailerVideo.thumbnails} default />\n        </VideoPlayerHlsVideo>\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+      "path": "src/video-player/examples/video-player-demo.tsx",
+      "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

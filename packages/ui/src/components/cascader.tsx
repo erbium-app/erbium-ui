@@ -60,6 +60,10 @@ type StyledRootProps =
   | "defaultOpen"
   | "onOpenChange"
   | "onOpenChangeComplete"
+  | "level"
+  | "defaultLevel"
+  | "onLevelChange"
+  | "revealSelected"
   | "multiple"
   | "value"
   | "defaultValue"
@@ -180,10 +184,12 @@ const CascaderContent = ({
   side = "bottom",
   sideOffset = 4,
   className,
+  container,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
-  <CascaderPrimitive.Portal>
+  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<MenuPrimitive.Portal.Props, "container">) => (
+  <CascaderPrimitive.Portal container={container}>
     <CascaderPrimitive.Positioner
       className={menuPositionerClassName}
       align={align}

@@ -5974,5 +5974,62 @@
         "title": "Overview"
       }
     ]
+  },
+  {
+    "name": "video-player",
+    "title": "Blocks/Video Player",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/video-player/variants/overview.tsx",
+        "usage": [
+          "src/video-player/examples/video-player-demo.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
+        "title": "Overview"
+      },
+      {
+        "exportName": "VideoFile",
+        "slug": "file",
+        "source": "src/video-player/variants/file.tsx",
+        "usage": ["src/video-player/variants/file.tsx", "src/video-player/examples/sources.ts"],
+        "title": "Video file"
+      },
+      {
+        "exportName": "Chapters",
+        "slug": "chapters",
+        "source": "src/video-player/variants/chapters.tsx",
+        "usage": ["src/video-player/variants/chapters.tsx", "src/video-player/examples/sources.ts"],
+        "title": "Chapters and markers"
+      },
+      {
+        "exportName": "CustomControls",
+        "slug": "custom-controls",
+        "source": "src/video-player/variants/custom-controls.tsx",
+        "usage": [
+          "src/video-player/variants/custom-controls.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
+        "title": "Custom controls"
+      },
+      {
+        "exportName": "ChangingVideos",
+        "slug": "changing-videos",
+        "source": "src/video-player/variants/changing-videos.tsx",
+        "usage": [
+          "src/video-player/variants/changing-videos.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
+        "title": "Changing videos"
+      },
+      {
+        "exportName": "RightToLeft",
+        "slug": "rtl",
+        "source": "src/video-player/variants/rtl.tsx",
+        "usage": ["src/video-player/variants/rtl.tsx", "src/video-player/examples/sources.ts"],
+        "title": "Right to left"
+      }
+    ]
   }
 ]

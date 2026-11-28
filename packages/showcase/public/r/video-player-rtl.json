@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-player-rtl",
+  "type": "registry:block",
+  "title": "Video Player: Right to left",
+  "description": "A Persian player: names and menus are translated, and media time still runs left to right.",
+  "registryDependencies": ["@erbium/direction", "@erbium/styles", "@erbium/video-player"],
+  "files": [
+    {
+      "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+      "path": "src/video-player/examples/sources.ts",
+      "target": "@components/showcase/video-player/examples/sources.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerI18nProvider,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"آغاز\" },\n  { startTime: 6, title: \"ادامه\" },\n];\n\nexport default function VideoPlayerRtlExample() {\n  return (\n    // Menus and tooltips follow the app's direction. The timeline stays left to right, as time does.\n    <DirectionProvider direction=\"rtl\">\n      <div dir=\"rtl\" lang=\"fa\" className=\"w-full max-w-2xl\">\n        <VideoPlayerI18nProvider locale=\"fa\">\n          <VideoPlayer chapters={chapters} title=\"ویدیوی نمونه\">\n            <VideoPlayerContainer>\n              <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n              <VideoPlayerDefaultLayout />\n            </VideoPlayerContainer>\n          </VideoPlayer>\n        </VideoPlayerI18nProvider>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "path": "src/video-player/variants/rtl.tsx",
+      "target": "@components/showcase/video-player/variants/rtl.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

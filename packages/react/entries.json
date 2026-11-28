@@ -9,7 +9,9 @@
     "segmented-control/index",
     "slider/index",
     "stepper/index",
-    "streaming-response/index"
+    "streaming-response/index",
+    "video-player/index",
+    "video-player/hls"
   ],
   "server": [
     "image/core",

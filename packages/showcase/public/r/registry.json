@@ -29898,6 +29898,259 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "video-player-changing-videos",
+      "type": "registry:block",
+      "title": "Video Player: Changing videos",
+      "description": "Give the same player a new source.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "registryDependencies": [
+        "@erbium/segmented-control",
+        "@erbium/styles",
+        "@erbium/video-player"
+      ],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup } from \"@base-ui/react/radio-group\";\nimport { SegmentedControl, SegmentedControlItem } from \"@/registry/erbium/ui/segmented-control\";\nimport {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { useState } from \"react\";\nimport { trailerVideo } from \"../examples/sources\";\n\nconst videos = [\n  trailerVideo,\n  {\n    poster: \"https://image.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4/thumbnail.webp\",\n    src: \"https://stream.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4.m3u8\",\n    title: \"Dancer\",\n  },\n];\n\nexport default function VideoPlayerChangingVideosExample() {\n  const [src, setSrc] = useState(trailerVideo.src);\n  const video = videos.find((entry) => entry.src === src) ?? trailerVideo;\n\n  return (\n    <div className=\"flex w-full max-w-2xl flex-col items-center gap-related\">\n      <SegmentedControl\n        aria-label=\"Video\"\n        render={\n          <RadioGroup\n            value={src}\n            onValueChange={(value: string) => {\n              setSrc(value);\n            }}\n          />\n        }\n      >\n        {videos.map((entry) => (\n          <SegmentedControlItem key={entry.src} render={<Radio.Root value={entry.src} />}>\n            {entry.title}\n          </SegmentedControlItem>\n        ))}\n      </SegmentedControl>\n      {/* One player: a new `src` loads in place, and volume and speed stay. */}\n      <VideoPlayer title={video.title}>\n        <VideoPlayerContainer>\n          <VideoPlayerHlsVideo src={video.src} poster={video.poster} />\n          <VideoPlayerDefaultLayout />\n        </VideoPlayerContainer>\n      </VideoPlayer>\n    </div>\n  );\n}\n",
+          "path": "src/video-player/variants/changing-videos.tsx",
+          "target": "@components/showcase/video-player/variants/changing-videos.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-chapters",
+      "type": "registry:block",
+      "title": "Video Player: Chapters and markers",
+      "description": "The list under the player shares its state: it follows the chapter that is playing and seeks when pressed. Markers highlight moments and spans on the timeline.",
+      "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { Button } from \"@/registry/erbium/ui/button\";\nimport {\n  useCurrentChapter,\n  useVideoPlayer,\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"Opening\" },\n  { startTime: 8, title: \"The walk\" },\n  { startTime: 17, title: \"Finale\" },\n];\n\nconst markers = [{ startTime: 5 }, { endTime: 23, startTime: 20 }];\n\n/* Outside the video, but inside `VideoPlayer`, so it reads and drives the same player. */\nconst ChapterList = () => {\n  const current = useCurrentChapter();\n  const seek = useVideoPlayer((state) => state.seek);\n\n  return (\n    <ol className=\"flex flex-col gap-1\">\n      {chapters.map((chapter) => (\n        <li key={chapter.startTime}>\n          <Button\n            variant={chapter.title === current ? \"secondary\" : \"ghost\"}\n            size=\"sm\"\n            className=\"w-full justify-start\"\n            aria-current={chapter.title === current ? \"true\" : undefined}\n            onClick={() => {\n              void seek(chapter.startTime);\n            }}\n          >\n            {chapter.title}\n          </Button>\n        </li>\n      ))}\n    </ol>\n  );\n};\n\nexport default function VideoPlayerChaptersExample() {\n  return (\n    <VideoPlayer chapters={chapters} markers={markers} title={clipVideo.title}>\n      <div className=\"flex w-full max-w-2xl flex-col gap-related\">\n        <VideoPlayerContainer>\n          <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n          <VideoPlayerDefaultLayout />\n        </VideoPlayerContainer>\n        <ChapterList />\n      </div>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/chapters.tsx",
+          "target": "@components/showcase/video-player/variants/chapters.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-custom-controls",
+      "type": "registry:block",
+      "title": "Video Player: Custom controls",
+      "description": "Compose only the parts a short clip needs, such as one an assistant made.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerBuffering,\n  VideoPlayerContainer,\n  VideoPlayerControlBar,\n  VideoPlayerControls,\n  VideoPlayerError,\n  VideoPlayerFullscreenButton,\n  VideoPlayerMuteButton,\n  VideoPlayerPlayButton,\n  VideoPlayerSpacer,\n  VideoPlayerTime,\n  VideoPlayerTimeline,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\n/* A small player for a short clip, such as one an assistant made. */\nexport default function VideoPlayerCustomControlsExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-sm\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} loop />\n        <VideoPlayerBuffering />\n        <VideoPlayerError />\n        <VideoPlayerControls>\n          <VideoPlayerTimeline />\n          <VideoPlayerControlBar>\n            <VideoPlayerPlayButton />\n            <VideoPlayerTime />\n            <VideoPlayerSpacer />\n            <VideoPlayerMuteButton />\n            <VideoPlayerFullscreenButton />\n          </VideoPlayerControlBar>\n        </VideoPlayerControls>\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/custom-controls.tsx",
+          "target": "@components/showcase/video-player/variants/custom-controls.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-demo",
+      "type": "registry:block",
+      "title": "video player demo",
+      "description": "Erbium video player demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { trailerVideo } from \"./sources\";\n\nexport default function VideoPlayerExample() {\n  return (\n    <VideoPlayer poster={trailerVideo.poster} title={trailerVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerHlsVideo\n          src={trailerVideo.src}\n          poster={trailerVideo.poster}\n          crossOrigin=\"anonymous\"\n        >\n          <track kind=\"metadata\" label=\"thumbnails\" src={trailerVideo.thumbnails} default />\n        </VideoPlayerHlsVideo>\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All video-player examples.",
+      "name": "video-player-examples",
+      "registryDependencies": [
+        "@erbium-examples/video-player-overview",
+        "@erbium-examples/video-player-file",
+        "@erbium-examples/video-player-chapters",
+        "@erbium-examples/video-player-custom-controls",
+        "@erbium-examples/video-player-changing-videos",
+        "@erbium-examples/video-player-rtl"
+      ],
+      "title": "Video Player examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "video-player-file",
+      "type": "registry:block",
+      "title": "Video Player: Video file",
+      "description": "An MP4 or WebM file needs no streaming engine.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nexport default function VideoPlayerFileExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/file.tsx",
+          "target": "@components/showcase/video-player/variants/file.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-overview",
+      "type": "registry:block",
+      "title": "Video Player: Overview",
+      "description": "An HLS stream with its own chapters, subtitles, a second audio track and several qualities, plus preview thumbnails.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { trailerVideo } from \"./sources\";\n\nexport default function VideoPlayerExample() {\n  return (\n    <VideoPlayer poster={trailerVideo.poster} title={trailerVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerHlsVideo\n          src={trailerVideo.src}\n          poster={trailerVideo.poster}\n          crossOrigin=\"anonymous\"\n        >\n          <track kind=\"metadata\" label=\"thumbnails\" src={trailerVideo.thumbnails} default />\n        </VideoPlayerHlsVideo>\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import VideoPlayerExample from \"../examples/video-player-demo\";\n\nconst Example = () => <VideoPlayerExample />;\n\nexport default Example;\n",
+          "path": "src/video-player/variants/overview.tsx",
+          "target": "@components/showcase/video-player/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-rtl",
+      "type": "registry:block",
+      "title": "Video Player: Right to left",
+      "description": "A Persian player: names and menus are translated, and media time still runs left to right.",
+      "registryDependencies": ["@erbium/direction", "@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerI18nProvider,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"آغاز\" },\n  { startTime: 6, title: \"ادامه\" },\n];\n\nexport default function VideoPlayerRtlExample() {\n  return (\n    // Menus and tooltips follow the app's direction. The timeline stays left to right, as time does.\n    <DirectionProvider direction=\"rtl\">\n      <div dir=\"rtl\" lang=\"fa\" className=\"w-full max-w-2xl\">\n        <VideoPlayerI18nProvider locale=\"fa\">\n          <VideoPlayer chapters={chapters} title=\"ویدیوی نمونه\">\n            <VideoPlayerContainer>\n              <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n              <VideoPlayerDefaultLayout />\n            </VideoPlayerContainer>\n          </VideoPlayer>\n        </VideoPlayerI18nProvider>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+          "path": "src/video-player/variants/rtl.tsx",
+          "target": "@components/showcase/video-player/variants/rtl.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-stories",
+      "type": "registry:item",
+      "title": "Video Player stories",
+      "description": "All video-player variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/direction",
+        "@erbium/segmented-control",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils",
+        "@erbium/video-player"
+      ],
+      "files": [
+        {
+          "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\",\n    )}\n  >\n    {children}\n  </div>\n);\n",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { trailerVideo } from \"./sources\";\n\nexport default function VideoPlayerExample() {\n  return (\n    <VideoPlayer poster={trailerVideo.poster} title={trailerVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerHlsVideo\n          src={trailerVideo.src}\n          poster={trailerVideo.poster}\n          crossOrigin=\"anonymous\"\n        >\n          <track kind=\"metadata\" label=\"thumbnails\" src={trailerVideo.thumbnails} default />\n        </VideoPlayerHlsVideo>\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup } from \"@base-ui/react/radio-group\";\nimport { SegmentedControl, SegmentedControlItem } from \"@/registry/erbium/ui/segmented-control\";\nimport {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerHlsVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { useState } from \"react\";\nimport { trailerVideo } from \"../examples/sources\";\n\nconst videos = [\n  trailerVideo,\n  {\n    poster: \"https://image.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4/thumbnail.webp\",\n    src: \"https://stream.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4.m3u8\",\n    title: \"Dancer\",\n  },\n];\n\nexport default function VideoPlayerChangingVideosExample() {\n  const [src, setSrc] = useState(trailerVideo.src);\n  const video = videos.find((entry) => entry.src === src) ?? trailerVideo;\n\n  return (\n    <div className=\"flex w-full max-w-2xl flex-col items-center gap-related\">\n      <SegmentedControl\n        aria-label=\"Video\"\n        render={\n          <RadioGroup\n            value={src}\n            onValueChange={(value: string) => {\n              setSrc(value);\n            }}\n          />\n        }\n      >\n        {videos.map((entry) => (\n          <SegmentedControlItem key={entry.src} render={<Radio.Root value={entry.src} />}>\n            {entry.title}\n          </SegmentedControlItem>\n        ))}\n      </SegmentedControl>\n      {/* One player: a new `src` loads in place, and volume and speed stay. */}\n      <VideoPlayer title={video.title}>\n        <VideoPlayerContainer>\n          <VideoPlayerHlsVideo src={video.src} poster={video.poster} />\n          <VideoPlayerDefaultLayout />\n        </VideoPlayerContainer>\n      </VideoPlayer>\n    </div>\n  );\n}\n",
+          "path": "src/video-player/variants/changing-videos.tsx",
+          "target": "@components/showcase/video-player/variants/changing-videos.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { Button } from \"@/registry/erbium/ui/button\";\nimport {\n  useCurrentChapter,\n  useVideoPlayer,\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"Opening\" },\n  { startTime: 8, title: \"The walk\" },\n  { startTime: 17, title: \"Finale\" },\n];\n\nconst markers = [{ startTime: 5 }, { endTime: 23, startTime: 20 }];\n\n/* Outside the video, but inside `VideoPlayer`, so it reads and drives the same player. */\nconst ChapterList = () => {\n  const current = useCurrentChapter();\n  const seek = useVideoPlayer((state) => state.seek);\n\n  return (\n    <ol className=\"flex flex-col gap-1\">\n      {chapters.map((chapter) => (\n        <li key={chapter.startTime}>\n          <Button\n            variant={chapter.title === current ? \"secondary\" : \"ghost\"}\n            size=\"sm\"\n            className=\"w-full justify-start\"\n            aria-current={chapter.title === current ? \"true\" : undefined}\n            onClick={() => {\n              void seek(chapter.startTime);\n            }}\n          >\n            {chapter.title}\n          </Button>\n        </li>\n      ))}\n    </ol>\n  );\n};\n\nexport default function VideoPlayerChaptersExample() {\n  return (\n    <VideoPlayer chapters={chapters} markers={markers} title={clipVideo.title}>\n      <div className=\"flex w-full max-w-2xl flex-col gap-related\">\n        <VideoPlayerContainer>\n          <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n          <VideoPlayerDefaultLayout />\n        </VideoPlayerContainer>\n        <ChapterList />\n      </div>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/chapters.tsx",
+          "target": "@components/showcase/video-player/variants/chapters.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerBuffering,\n  VideoPlayerContainer,\n  VideoPlayerControlBar,\n  VideoPlayerControls,\n  VideoPlayerError,\n  VideoPlayerFullscreenButton,\n  VideoPlayerMuteButton,\n  VideoPlayerPlayButton,\n  VideoPlayerSpacer,\n  VideoPlayerTime,\n  VideoPlayerTimeline,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\n/* A small player for a short clip, such as one an assistant made. */\nexport default function VideoPlayerCustomControlsExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-sm\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} loop />\n        <VideoPlayerBuffering />\n        <VideoPlayerError />\n        <VideoPlayerControls>\n          <VideoPlayerTimeline />\n          <VideoPlayerControlBar>\n            <VideoPlayerPlayButton />\n            <VideoPlayerTime />\n            <VideoPlayerSpacer />\n            <VideoPlayerMuteButton />\n            <VideoPlayerFullscreenButton />\n          </VideoPlayerControlBar>\n        </VideoPlayerControls>\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/custom-controls.tsx",
+          "target": "@components/showcase/video-player/variants/custom-controls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nexport default function VideoPlayerFileExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+          "path": "src/video-player/variants/file.tsx",
+          "target": "@components/showcase/video-player/variants/file.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import VideoPlayerExample from \"../examples/video-player-demo\";\n\nconst Example = () => <VideoPlayerExample />;\n\nexport default Example;\n",
+          "path": "src/video-player/variants/overview.tsx",
+          "target": "@components/showcase/video-player/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerI18nProvider,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"آغاز\" },\n  { startTime: 6, title: \"ادامه\" },\n];\n\nexport default function VideoPlayerRtlExample() {\n  return (\n    // Menus and tooltips follow the app's direction. The timeline stays left to right, as time does.\n    <DirectionProvider direction=\"rtl\">\n      <div dir=\"rtl\" lang=\"fa\" className=\"w-full max-w-2xl\">\n        <VideoPlayerI18nProvider locale=\"fa\">\n          <VideoPlayer chapters={chapters} title=\"ویدیوی نمونه\">\n            <VideoPlayerContainer>\n              <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n              <VideoPlayerDefaultLayout />\n            </VideoPlayerContainer>\n          </VideoPlayer>\n        </VideoPlayerI18nProvider>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+          "path": "src/video-player/variants/rtl.tsx",
+          "target": "@components/showcase/video-player/variants/rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport { VideoPlayerContainer } from \"@/registry/erbium/blocks/video-player\";\nimport OverviewExample from \"./variants/overview\";\n\n\n\nimport VideoFileExample from \"./variants/file\";\n\n\n\nimport ChaptersExample from \"./variants/chapters\";\n\n\n\nimport CustomControlsExample from \"./variants/custom-controls\";\n\n\n\nimport ChangingVideosExample from \"./variants/changing-videos\";\n\n\n\nimport RightToLeftExample from \"./variants/rtl\";\n\n\n\nconst catalog = \"video-player\";\n\nconst meta = {\n  component: VideoPlayerContainer,\n  parameters: {\n    docs: {\n      description: {\n        component: componentDocumentation(catalog),\n      },\n    },\n    layout: \"padded\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof VideoPlayerContainer>;\n\nexport default { ...meta, title: \"Blocks/Video Player\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"overview\") },\n      source: { code: \"import {\\n  VideoPlayer,\\n  VideoPlayerContainer,\\n  VideoPlayerDefaultLayout,\\n  VideoPlayerHlsVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { trailerVideo } from \\\"./sources\\\";\\n\\nexport default function VideoPlayerExample() {\\n  return (\\n    <VideoPlayer poster={trailerVideo.poster} title={trailerVideo.title}>\\n      <VideoPlayerContainer className=\\\"max-w-2xl\\\">\\n        <VideoPlayerHlsVideo\\n          src={trailerVideo.src}\\n          poster={trailerVideo.poster}\\n          crossOrigin=\\\"anonymous\\\"\\n        >\\n          <track kind=\\\"metadata\\\" label=\\\"thumbnails\\\" src={trailerVideo.thumbnails} default />\\n        </VideoPlayerHlsVideo>\\n        <VideoPlayerDefaultLayout />\\n      </VideoPlayerContainer>\\n    </VideoPlayer>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n\nexport const VideoFile: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"file\") },\n      source: { code: \"import {\\n  VideoPlayer,\\n  VideoPlayerContainer,\\n  VideoPlayerDefaultLayout,\\n  VideoPlayerVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { clipVideo } from \\\"../examples/sources\\\";\\n\\nexport default function VideoPlayerFileExample() {\\n  return (\\n    <VideoPlayer title={clipVideo.title}>\\n      <VideoPlayerContainer className=\\\"max-w-2xl\\\">\\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\\n        <VideoPlayerDefaultLayout />\\n      </VideoPlayerContainer>\\n    </VideoPlayer>\\n  );\\n}\\n\" },\n    },\n  },\n  render: VideoFileExample,\n};\n\nexport const Chapters: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"chapters\") },\n      source: { code: \"import { Button } from \\\"@/registry/erbium/ui/button\\\";\\nimport {\\n  useCurrentChapter,\\n  useVideoPlayer,\\n  VideoPlayer,\\n  VideoPlayerContainer,\\n  VideoPlayerDefaultLayout,\\n  VideoPlayerVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { clipVideo } from \\\"../examples/sources\\\";\\n\\nconst chapters = [\\n  { startTime: 0, title: \\\"Opening\\\" },\\n  { startTime: 8, title: \\\"The walk\\\" },\\n  { startTime: 17, title: \\\"Finale\\\" },\\n];\\n\\nconst markers = [{ startTime: 5 }, { endTime: 23, startTime: 20 }];\\n\\n/* Outside the video, but inside `VideoPlayer`, so it reads and drives the same player. */\\nconst ChapterList = () => {\\n  const current = useCurrentChapter();\\n  const seek = useVideoPlayer((state) => state.seek);\\n\\n  return (\\n    <ol className=\\\"flex flex-col gap-1\\\">\\n      {chapters.map((chapter) => (\\n        <li key={chapter.startTime}>\\n          <Button\\n            variant={chapter.title === current ? \\\"secondary\\\" : \\\"ghost\\\"}\\n            size=\\\"sm\\\"\\n            className=\\\"w-full justify-start\\\"\\n            aria-current={chapter.title === current ? \\\"true\\\" : undefined}\\n            onClick={() => {\\n              void seek(chapter.startTime);\\n            }}\\n          >\\n            {chapter.title}\\n          </Button>\\n        </li>\\n      ))}\\n    </ol>\\n  );\\n};\\n\\nexport default function VideoPlayerChaptersExample() {\\n  return (\\n    <VideoPlayer chapters={chapters} markers={markers} title={clipVideo.title}>\\n      <div className=\\\"flex w-full max-w-2xl flex-col gap-related\\\">\\n        <VideoPlayerContainer>\\n          <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\\n          <VideoPlayerDefaultLayout />\\n        </VideoPlayerContainer>\\n        <ChapterList />\\n      </div>\\n    </VideoPlayer>\\n  );\\n}\\n\" },\n    },\n  },\n  render: ChaptersExample,\n};\n\nexport const CustomControls: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"custom-controls\") },\n      source: { code: \"import {\\n  VideoPlayer,\\n  VideoPlayerBuffering,\\n  VideoPlayerContainer,\\n  VideoPlayerControlBar,\\n  VideoPlayerControls,\\n  VideoPlayerError,\\n  VideoPlayerFullscreenButton,\\n  VideoPlayerMuteButton,\\n  VideoPlayerPlayButton,\\n  VideoPlayerSpacer,\\n  VideoPlayerTime,\\n  VideoPlayerTimeline,\\n  VideoPlayerVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { clipVideo } from \\\"../examples/sources\\\";\\n\\n/* A small player for a short clip, such as one an assistant made. */\\nexport default function VideoPlayerCustomControlsExample() {\\n  return (\\n    <VideoPlayer title={clipVideo.title}>\\n      <VideoPlayerContainer className=\\\"max-w-sm\\\">\\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} loop />\\n        <VideoPlayerBuffering />\\n        <VideoPlayerError />\\n        <VideoPlayerControls>\\n          <VideoPlayerTimeline />\\n          <VideoPlayerControlBar>\\n            <VideoPlayerPlayButton />\\n            <VideoPlayerTime />\\n            <VideoPlayerSpacer />\\n            <VideoPlayerMuteButton />\\n            <VideoPlayerFullscreenButton />\\n          </VideoPlayerControlBar>\\n        </VideoPlayerControls>\\n      </VideoPlayerContainer>\\n    </VideoPlayer>\\n  );\\n}\\n\" },\n    },\n  },\n  render: CustomControlsExample,\n};\n\nexport const ChangingVideos: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"changing-videos\") },\n      source: { code: \"import { Radio } from \\\"@base-ui/react/radio\\\";\\nimport { RadioGroup } from \\\"@base-ui/react/radio-group\\\";\\nimport { SegmentedControl, SegmentedControlItem } from \\\"@/registry/erbium/ui/segmented-control\\\";\\nimport {\\n  VideoPlayer,\\n  VideoPlayerContainer,\\n  VideoPlayerDefaultLayout,\\n  VideoPlayerHlsVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { useState } from \\\"react\\\";\\nimport { trailerVideo } from \\\"../examples/sources\\\";\\n\\nconst videos = [\\n  trailerVideo,\\n  {\\n    poster: \\\"https://image.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4/thumbnail.webp\\\",\\n    src: \\\"https://stream.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4.m3u8\\\",\\n    title: \\\"Dancer\\\",\\n  },\\n];\\n\\nexport default function VideoPlayerChangingVideosExample() {\\n  const [src, setSrc] = useState(trailerVideo.src);\\n  const video = videos.find((entry) => entry.src === src) ?? trailerVideo;\\n\\n  return (\\n    <div className=\\\"flex w-full max-w-2xl flex-col items-center gap-related\\\">\\n      <SegmentedControl\\n        aria-label=\\\"Video\\\"\\n        render={\\n          <RadioGroup\\n            value={src}\\n            onValueChange={(value: string) => {\\n              setSrc(value);\\n            }}\\n          />\\n        }\\n      >\\n        {videos.map((entry) => (\\n          <SegmentedControlItem key={entry.src} render={<Radio.Root value={entry.src} />}>\\n            {entry.title}\\n          </SegmentedControlItem>\\n        ))}\\n      </SegmentedControl>\\n      {/* One player: a new `src` loads in place, and volume and speed stay. */}\\n      <VideoPlayer title={video.title}>\\n        <VideoPlayerContainer>\\n          <VideoPlayerHlsVideo src={video.src} poster={video.poster} />\\n          <VideoPlayerDefaultLayout />\\n        </VideoPlayerContainer>\\n      </VideoPlayer>\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: ChangingVideosExample,\n};\n\nexport const RightToLeft: Story = {\n  parameters: {\n    docs: {\n      description: { story: variantDocumentation(catalog, \"rtl\") },\n      source: { code: \"import { DirectionProvider } from \\\"@/registry/erbium/ui/direction\\\";\\nimport {\\n  VideoPlayer,\\n  VideoPlayerContainer,\\n  VideoPlayerDefaultLayout,\\n  VideoPlayerI18nProvider,\\n  VideoPlayerVideo,\\n} from \\\"@/registry/erbium/blocks/video-player\\\";\\nimport { clipVideo } from \\\"../examples/sources\\\";\\n\\nconst chapters = [\\n  { startTime: 0, title: \\\"آغاز\\\" },\\n  { startTime: 6, title: \\\"ادامه\\\" },\\n];\\n\\nexport default function VideoPlayerRtlExample() {\\n  return (\\n    // Menus and tooltips follow the app's direction. The timeline stays left to right, as time does.\\n    <DirectionProvider direction=\\\"rtl\\\">\\n      <div dir=\\\"rtl\\\" lang=\\\"fa\\\" className=\\\"w-full max-w-2xl\\\">\\n        <VideoPlayerI18nProvider locale=\\\"fa\\\">\\n          <VideoPlayer chapters={chapters} title=\\\"ویدیوی نمونه\\\">\\n            <VideoPlayerContainer>\\n              <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\\n              <VideoPlayerDefaultLayout />\\n            </VideoPlayerContainer>\\n          </VideoPlayer>\\n        </VideoPlayerI18nProvider>\\n      </div>\\n    </DirectionProvider>\\n  );\\n}\\n\" },\n    },\n  },\n  render: RightToLeftExample,\n};\n",
+          "path": "src/video-player/video-player.stories.tsx",
+          "target": "@components/showcase/video-player/video-player.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
     }
   ],
   "name": "erbium-examples"

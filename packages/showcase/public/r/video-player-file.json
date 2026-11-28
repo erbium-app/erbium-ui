@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-player-file",
+  "type": "registry:block",
+  "title": "Video Player: Video file",
+  "description": "An MP4 or WebM file needs no streaming engine.",
+  "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+  "files": [
+    {
+      "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+      "path": "src/video-player/examples/sources.ts",
+      "target": "@components/showcase/video-player/examples/sources.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nexport default function VideoPlayerFileExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+      "path": "src/video-player/variants/file.tsx",
+      "target": "@components/showcase/video-player/variants/file.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

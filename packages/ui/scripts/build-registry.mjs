@@ -82,6 +82,28 @@ const versionOf = (value) => {
   return version;
 };
 
+/**
+ * @param {unknown} value - A parsed package.json.
+ * @param {string} name - A peer dependency.
+ * @returns {string} The range the package asks for.
+ */
+const peerRangeOf = (value, name) => {
+  /** @type {[string, unknown][]} */
+  const fields = value instanceof Object ? Object.entries(value) : [];
+  const peers = fields.find(([field]) => field === "peerDependencies")?.[1];
+
+  /** @type {[string, unknown][]} */
+  const ranges = peers instanceof Object ? Object.entries(peers) : [];
+  const range = ranges.find(([peer]) => peer === name)?.[1];
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this is the I/O boundary: it parses a package.json read from disk.
+  if (typeof range !== "string") {
+    throw new TypeError(`The published package needs a peer range for ${name}.`);
+  }
+
+  return range;
+};
+
 /*
  * Workspace packages that are published to npm. packages/ui depends on them as `workspace:*`,
  * which means nothing outside the monorepo, so registry items name them with the range of the
@@ -106,6 +128,29 @@ const publishedWorkspacePackages = new Map(
  * @returns {string} The name, or a name with a version range for a published workspace package.
  */
 const dependencySpec = (name) => publishedWorkspacePackages.get(name) ?? name;
+
+/** @type {unknown} */
+const reactPackageJson = JSON.parse(
+  await readFile(path.join(packageRoot, "../react/package.json"), "utf-8"),
+);
+
+/*
+ * Optional peers of @erbium-ui/react, by the entry that needs them. An item that imports the entry
+ * installs them too, at the range the package asks for.
+ */
+const optionalPeersByEntry = new Map([
+  ["@erbium-ui/react/video-player", ["@tanstack/react-hotkeys", "@videojs/react"]],
+  ["@erbium-ui/react/video-player/hls", ["@videojs/react"]],
+]);
+
+/**
+ * @param {string} specifier - An import specifier of an item.
+ * @returns {string[]} The optional peers it needs, each with its version range.
+ */
+const optionalPeerSpecs = (specifier) =>
+  (optionalPeersByEntry.get(specifier) ?? []).map(
+    (peer) => `${peer}@${peerRangeOf(reactPackageJson, peer)}`,
+  );
 
 const sourceExtensions = [".tsx", ".ts", ".jsx", ".js", ".css"];
 const scriptExtensions = new Set([".ts", ".tsx"]);
@@ -324,6 +369,10 @@ const itemFor = async (sourceFile, name, type) => {
 
     if (!specifier.startsWith(".") && dependencies.has(packageName(specifier))) {
       npmDependencies.add(dependencySpec(packageName(specifier)));
+    }
+
+    for (const peer of optionalPeerSpecs(specifier)) {
+      npmDependencies.add(peer);
     }
   }
 

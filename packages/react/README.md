@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows and streamed replies. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -10,7 +10,7 @@ Erbium UI's styled components are built on these primitives. Use this package di
 npm install @erbium-ui/react @base-ui/react
 ```
 
-React 19 and `@base-ui/react` 1.9 or later are peer dependencies.
+React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` 10.7 and `@tanstack/react-hotkeys`, optional peers you install only if you use it.
 
 ## Entry points
 
@@ -33,6 +33,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies.
 | `@erbium-ui/react/stepper/core`            | The flow's pure state machine                     | Server or client                                          |
 | `@erbium-ui/react/streaming-response`      | `useTextStream` and the core                      | Client                                                    |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading                       | Server or client                                          |
+| `@erbium-ui/react/video-player`            | `VideoPlayer` parts and hooks                     | Client                                                    |
+| `@erbium-ui/react/video-player/hls`        | `HlsVideo`, the HLS engine                        | Client                                                    |
 
 Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
 
@@ -272,6 +274,22 @@ await start(async (signal) => {
 
   return response.body;
 });
+```
+
+## Video Player
+
+A player on [Video.js 10](https://videojs.org): `Root` creates it and adds `chapters` and `markers` from data, `Hotkeys` registers its shortcuts with TanStack Hotkeys, and `Gestures` binds taps. The other parts are Video.js's own. Install `@videojs/react@~10.7.0` and `@tanstack/react-hotkeys` with it; HLS streams use `HlsVideo` from `@erbium-ui/react/video-player/hls`.
+
+```tsx
+import { VideoPlayer } from "@erbium-ui/react/video-player";
+
+<VideoPlayer.Root chapters={[{ startTime: 0, title: "Intro" }]}>
+  <VideoPlayer.Container>
+    <VideoPlayer.Video src="/video.mp4" />
+    <VideoPlayer.PlayButton />
+    <VideoPlayer.Hotkeys />
+  </VideoPlayer.Container>
+</VideoPlayer.Root>;
 ```
 
 ## License

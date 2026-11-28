@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-player-custom-controls",
+  "type": "registry:block",
+  "title": "Video Player: Custom controls",
+  "description": "Compose only the parts a short clip needs, such as one an assistant made.",
+  "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+  "files": [
+    {
+      "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+      "path": "src/video-player/examples/sources.ts",
+      "target": "@components/showcase/video-player/examples/sources.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import {\n  VideoPlayer,\n  VideoPlayerBuffering,\n  VideoPlayerContainer,\n  VideoPlayerControlBar,\n  VideoPlayerControls,\n  VideoPlayerError,\n  VideoPlayerFullscreenButton,\n  VideoPlayerMuteButton,\n  VideoPlayerPlayButton,\n  VideoPlayerSpacer,\n  VideoPlayerTime,\n  VideoPlayerTimeline,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\n/* A small player for a short clip, such as one an assistant made. */\nexport default function VideoPlayerCustomControlsExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-sm\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} loop />\n        <VideoPlayerBuffering />\n        <VideoPlayerError />\n        <VideoPlayerControls>\n          <VideoPlayerTimeline />\n          <VideoPlayerControlBar>\n            <VideoPlayerPlayButton />\n            <VideoPlayerTime />\n            <VideoPlayerSpacer />\n            <VideoPlayerMuteButton />\n            <VideoPlayerFullscreenButton />\n          </VideoPlayerControlBar>\n        </VideoPlayerControls>\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+      "path": "src/video-player/variants/custom-controls.tsx",
+      "target": "@components/showcase/video-player/variants/custom-controls.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

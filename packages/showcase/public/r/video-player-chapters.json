@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-player-chapters",
+  "type": "registry:block",
+  "title": "Video Player: Chapters and markers",
+  "description": "The list under the player shares its state: it follows the chapter that is playing and seeks when pressed. Markers highlight moments and spans on the timeline.",
+  "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/video-player"],
+  "files": [
+    {
+      "content": "/* Public demo media from the Video.js project, hosted by Mux. Use your own URLs in an app. */\n\nconst trailer = \"83EzHOvVzVN01AsrD01BCpiH02Pj3S8mfzBOu101w2nHC5s\";\n\n/**\n * NASA's Cosmic Dawn trailer as HLS, with chapters, several qualities, two audio tracks and\n * subtitles in the stream.\n */\nexport const trailerVideo = {\n  poster: `https://image.mux.com/${trailer}/thumbnail.webp?time=69`,\n  src: `https://stream.mux.com/${trailer}.m3u8`,\n  thumbnails: `https://image.mux.com/${trailer}/storyboard.vtt`,\n  title: \"Cosmic Dawn trailer\",\n};\n\nconst dancer = \"lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4\";\n\n/** A short MP4 file. */\nexport const clipVideo = {\n  poster: `https://image.mux.com/${dancer}/thumbnail.webp`,\n  src: `https://stream.mux.com/${dancer}/highest.mp4`,\n  title: \"Dancer\",\n};\n",
+      "path": "src/video-player/examples/sources.ts",
+      "target": "@components/showcase/video-player/examples/sources.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button\";\nimport {\n  useCurrentChapter,\n  useVideoPlayer,\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\nimport { clipVideo } from \"../examples/sources\";\n\nconst chapters = [\n  { startTime: 0, title: \"Opening\" },\n  { startTime: 8, title: \"The walk\" },\n  { startTime: 17, title: \"Finale\" },\n];\n\nconst markers = [{ startTime: 5 }, { endTime: 23, startTime: 20 }];\n\n/* Outside the video, but inside `VideoPlayer`, so it reads and drives the same player. */\nconst ChapterList = () => {\n  const current = useCurrentChapter();\n  const seek = useVideoPlayer((state) => state.seek);\n\n  return (\n    <ol className=\"flex flex-col gap-1\">\n      {chapters.map((chapter) => (\n        <li key={chapter.startTime}>\n          <Button\n            variant={chapter.title === current ? \"secondary\" : \"ghost\"}\n            size=\"sm\"\n            className=\"w-full justify-start\"\n            aria-current={chapter.title === current ? \"true\" : undefined}\n            onClick={() => {\n              void seek(chapter.startTime);\n            }}\n          >\n            {chapter.title}\n          </Button>\n        </li>\n      ))}\n    </ol>\n  );\n};\n\nexport default function VideoPlayerChaptersExample() {\n  return (\n    <VideoPlayer chapters={chapters} markers={markers} title={clipVideo.title}>\n      <div className=\"flex w-full max-w-2xl flex-col gap-related\">\n        <VideoPlayerContainer>\n          <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n          <VideoPlayerDefaultLayout />\n        </VideoPlayerContainer>\n        <ChapterList />\n      </div>\n    </VideoPlayer>\n  );\n}\n",
+      "path": "src/video-player/variants/chapters.tsx",
+      "target": "@components/showcase/video-player/variants/chapters.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

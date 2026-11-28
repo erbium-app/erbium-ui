@@ -2502,6 +2502,36 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "video-player",
+      "type": "registry:block",
+      "title": "Video Player",
+      "description": "Erbium video player block.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@erbium/icons",
+        "@tanstack/react-hotkeys@^0.29.0",
+        "@videojs/react@~10.7.0"
+      ],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/cascader",
+        "@erbium/direction",
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/spinner",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/video-player.tsx",
+          "target": "@components/blocks/video-player.tsx",
+          "type": "registry:block"
+        }
+      ]
     }
   ],
   "$schema": "https://ui.shadcn.com/schema/registry.json",

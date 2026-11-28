@@ -21,13 +21,15 @@ const PopoverContent = ({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  container,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
-  >) => (
-  <PopoverPrimitive.Portal>
+  > &
+  Pick<PopoverPrimitive.Portal.Props, "container">) => (
+  <PopoverPrimitive.Portal container={container}>
     <PopoverPrimitive.Positioner
       anchor={anchor}
       align={align}

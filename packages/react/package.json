@@ -12,6 +12,7 @@
     "headless",
     "i18n",
     "image",
+    "media-player",
     "pagination",
     "primitives",
     "qr-code",
@@ -22,6 +23,8 @@
     "stepper",
     "streaming",
     "unstyled",
+    "video",
+    "videojs",
     "wizard"
   ],
   "homepage": "https://ui.erbium.app/docs/react",
@@ -62,6 +65,8 @@
     "./stepper/core": "./src/stepper/core.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
     "./streaming-response/core": "./src/streaming-response/core.ts",
+    "./video-player": "./src/video-player/index.ts",
+    "./video-player/hls": "./src/video-player/hls.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -142,6 +147,14 @@
         "types": "./dist/streaming-response/core.d.ts",
         "default": "./dist/streaming-response/core.js"
       },
+      "./video-player": {
+        "types": "./dist/video-player/index.d.ts",
+        "default": "./dist/video-player/index.js"
+      },
+      "./video-player/hls": {
+        "types": "./dist/video-player/hls.d.ts",
+        "default": "./dist/video-player/hls.js"
+      },
       "./package.json": "./package.json"
     },
     "access": "public"
@@ -160,12 +173,14 @@
     "@base-ui/react": "^1.9.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-table": "catalog:",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@videojs/react": "~10.7.0",
     "jsdom": "31.0.1",
     "jsqr": "^1.4.0",
     "react": "catalog:",
@@ -175,12 +190,20 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
+    "@tanstack/react-hotkeys": "^0.29.0",
     "@types/react": ">=19",
+    "@videojs/react": "~10.7.0",
     "react": ">=19",
     "react-dom": ">=19"
   },
   "peerDependenciesMeta": {
+    "@tanstack/react-hotkeys": {
+      "optional": true
+    },
     "@types/react": {
+      "optional": true
+    },
+    "@videojs/react": {
       "optional": true
     }
   },

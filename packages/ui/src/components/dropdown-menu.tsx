@@ -47,10 +47,12 @@ const DropdownMenuContent = ({
   sideOffset = 4,
   className,
   children,
+  container,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) => (
-  <MenuPrimitive.Portal>
+  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<MenuPrimitive.Portal.Props, "container">) => (
+  <MenuPrimitive.Portal container={container}>
     <MenuPrimitive.Positioner
       className={menuPositionerClassName}
       align={align}

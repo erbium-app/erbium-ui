@@ -27067,6 +27067,234 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "video-player-changing-videos",
+      "type": "registry:block",
+      "title": "Video Player: Changing videos",
+      "description": "Give the same player a new source.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "registryDependencies": [
+        "@erbium/segmented-control",
+        "@erbium/styles",
+        "@erbium/video-player"
+      ],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/changing-videos.tsx",
+          "target": "@components/showcase/video-player/variants/changing-videos.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-chapters",
+      "type": "registry:block",
+      "title": "Video Player: Chapters and markers",
+      "description": "The list under the player shares its state: it follows the chapter that is playing and seeks when pressed. Markers highlight moments and spans on the timeline.",
+      "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/chapters.tsx",
+          "target": "@components/showcase/video-player/variants/chapters.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-custom-controls",
+      "type": "registry:block",
+      "title": "Video Player: Custom controls",
+      "description": "Compose only the parts a short clip needs, such as one an assistant made.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/custom-controls.tsx",
+          "target": "@components/showcase/video-player/variants/custom-controls.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-demo",
+      "type": "registry:block",
+      "title": "video player demo",
+      "description": "Erbium video player demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All video-player examples.",
+      "name": "video-player-examples",
+      "registryDependencies": [
+        "@erbium-examples/video-player-overview",
+        "@erbium-examples/video-player-file",
+        "@erbium-examples/video-player-chapters",
+        "@erbium-examples/video-player-custom-controls",
+        "@erbium-examples/video-player-changing-videos",
+        "@erbium-examples/video-player-rtl"
+      ],
+      "title": "Video Player examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "video-player-file",
+      "type": "registry:block",
+      "title": "Video Player: Video file",
+      "description": "An MP4 or WebM file needs no streaming engine.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/file.tsx",
+          "target": "@components/showcase/video-player/variants/file.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-overview",
+      "type": "registry:block",
+      "title": "Video Player: Overview",
+      "description": "An HLS stream with its own chapters, subtitles, a second audio track and several qualities, plus preview thumbnails.",
+      "registryDependencies": ["@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/overview.tsx",
+          "target": "@components/showcase/video-player/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-rtl",
+      "type": "registry:block",
+      "title": "Video Player: Right to left",
+      "description": "A Persian player: names and menus are translated, and media time still runs left to right.",
+      "registryDependencies": ["@erbium/direction", "@erbium/styles", "@erbium/video-player"],
+      "files": [
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/rtl.tsx",
+          "target": "@components/showcase/video-player/variants/rtl.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "video-player-stories",
+      "type": "registry:item",
+      "title": "Video Player stories",
+      "description": "All video-player variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/direction",
+        "@erbium/segmented-control",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils",
+        "@erbium/video-player"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/examples/sources.ts",
+          "target": "@components/showcase/video-player/examples/sources.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/examples/video-player-demo.tsx",
+          "target": "@components/showcase/video-player/examples/video-player-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/changing-videos.tsx",
+          "target": "@components/showcase/video-player/variants/changing-videos.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/chapters.tsx",
+          "target": "@components/showcase/video-player/variants/chapters.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/custom-controls.tsx",
+          "target": "@components/showcase/video-player/variants/custom-controls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/file.tsx",
+          "target": "@components/showcase/video-player/variants/file.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/overview.tsx",
+          "target": "@components/showcase/video-player/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/variants/rtl.tsx",
+          "target": "@components/showcase/video-player/variants/rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/video-player/video-player.stories.tsx",
+          "target": "@components/showcase/video-player/video-player.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
     }
   ],
   "name": "erbium-examples"

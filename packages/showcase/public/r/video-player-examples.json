@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All video-player examples.",
+  "name": "video-player-examples",
+  "registryDependencies": [
+    "@erbium-examples/video-player-overview",
+    "@erbium-examples/video-player-file",
+    "@erbium-examples/video-player-chapters",
+    "@erbium-examples/video-player-custom-controls",
+    "@erbium-examples/video-player-changing-videos",
+    "@erbium-examples/video-player-rtl"
+  ],
+  "title": "Video Player examples",
+  "type": "registry:item"
+}

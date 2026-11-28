@@ -118,7 +118,8 @@
       "step-indicator",
       "data-table",
       "filters",
-      "streaming-response"
+      "streaming-response",
+      "video-player"
     ]
   },
   {
@@ -159,7 +160,8 @@
       "segmented-control",
       "slider",
       "stepper",
-      "streaming-response"
+      "streaming-response",
+      "video-player"
     ]
   }
 ]
