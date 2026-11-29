@@ -2670,7 +2670,7 @@
       "dependencies": [
         "@erbium-ui/react@^0.1.0",
         "@erbium/icons",
-        "@tanstack/react-hotkeys@^0.29.0",
+        "@tanstack/react-hotkeys@^0.29.1",
         "@videojs/react@~10.7.0"
       ],
       "registryDependencies": [

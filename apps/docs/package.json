@@ -26,7 +26,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "satori": "^0.63.2",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare-runtime": "2.0.0-beta.87",
