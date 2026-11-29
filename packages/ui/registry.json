@@ -63,7 +63,7 @@
       "type": "registry:block",
       "title": "App Shell",
       "description": "Erbium app shell block.",
-      "dependencies": ["@tanstack/react-router", "effect"],
+      "dependencies": ["@tanstack/react-router"],
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/drawer",

@@ -29,7 +29,6 @@ import {
 import type { SidebarMenuButtonProps } from "../components/sidebar";
 import { Toaster } from "../components/toast";
 import { useRouterPending } from "../hooks/use-router-pending";
-import { Option, Schema } from "effect";
 import { cn } from "../lib/utils";
 
 /*
@@ -44,14 +43,14 @@ declare module "@tanstack/react-router" {
   }
 }
 
+const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+
 // A loader names its route by returning `{ crumb }` alongside its data.
-const decodeLoaderCrumb = Schema.decodeUnknownOption(Schema.Struct({ crumb: Schema.String }));
+const hasCrumb = (data: unknown): data is { crumb: string } =>
+  isObject(data) && "crumb" in data && typeof data.crumb === "string";
 
 const crumbOf = (match: AnyRouteMatch) =>
-  Option.match(decodeLoaderCrumb(match.loaderData), {
-    onNone: () => match.staticData.crumb,
-    onSome: ({ crumb }) => crumb,
-  });
+  hasCrumb(match.loaderData) ? match.loaderData.crumb : match.staticData.crumb;
 
 /**
  * `resizable`: the sidebar collapses offcanvas and resizes from its edge; open state and width
@@ -81,29 +80,34 @@ const AppShellContext = React.createContext<{
 // indent and the toaster to the outer one.
 const AppShellFrameContext = React.createContext(false);
 
-const StoredSidebarState = Schema.Struct({
-  open: Schema.Boolean,
-  width: Schema.optionalKey(Schema.Finite),
-});
-
-type SidebarState = typeof StoredSidebarState.Type;
-
-const decodeSidebarState = Schema.decodeUnknownOption(Schema.fromJsonString(StoredSidebarState));
+interface SidebarState {
+  open: boolean;
+  width?: number;
+}
 
 const defaultSidebarState: SidebarState = { open: true };
+
+const isSidebarState = (value: unknown): value is SidebarState => {
+  if (!isObject(value) || !("open" in value)) {
+    return false;
+  }
+
+  const hasValidWidth = "width" in value ? Number.isFinite(value.width) : true;
+
+  return typeof value.open === "boolean" && hasValidWidth;
+};
 
 // Storage can be unavailable (private windows, blocked site data) or hold an older format; the
 // shell then starts from its defaults.
 const readSidebarState = (storageKey: string): SidebarState => {
-  let stored: string | null = null;
-
   try {
-    stored = localStorage.getItem(storageKey);
-  } catch {
-    // Unreadable storage is an expected condition, not a fault: the defaults apply.
-  }
+    const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
 
-  return Option.getOrElse(decodeSidebarState(stored), () => defaultSidebarState);
+    return isSidebarState(stored) ? stored : defaultSidebarState;
+  } catch {
+    // Unreadable or malformed storage is an expected condition, not a fault.
+    return defaultSidebarState;
+  }
 };
 
 const writeSidebarState = (storageKey: string, state: SidebarState) => {
