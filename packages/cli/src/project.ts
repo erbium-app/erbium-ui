@@ -30,7 +30,7 @@ const configSchema = Schema.Struct({
 const aliasTarget = /^@(?<alias>ui|components|hooks|lib)\/(?<suffix>.+)$/u;
 
 const canonicalImport =
-  /(?<quote>["'])@\/registry\/erbium\/(?<group>ui|components|hooks|lib|blocks)\/(?<name>[^"'\n]+)\k<quote>/gu;
+  /(?<quote>["'])@\/registry\/erbium\/(?<group>ui|components|hooks|lib|blocks|charts)\/(?<name>[^"'\n]+)\k<quote>/gu;
 
 // Shadcn emits TypeScript starting at the first token, omitting initial trivia.
 const leadingTrivia = /^(?:#![^\r\n]*)?(?:\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)*/u;
@@ -68,15 +68,19 @@ export const readText = async (file: string): Promise<string | undefined> => {
   }
 };
 
+const unsafeSegment = (part: string) =>
+  !part || part === ".." || part === "." || part.includes(":");
+
+const closedDirectories = new Set([".git", "node_modules"]);
+
 export const safePath = async (root: string, target: string): Promise<string> => {
   const segments = target.split("/");
 
   if (
     path.isAbsolute(target) ||
     target.includes("\\") ||
-    segments.some((part) => !part || part === ".." || part === "." || part.includes(":")) ||
-    segments[0] === ".git" ||
-    segments[0] === "node_modules"
+    segments.some(unsafeSegment) ||
+    closedDirectories.has(segments[0] ?? "")
   ) {
     throw new Error(`Unsafe project path: ${target}`);
   }
@@ -146,19 +150,31 @@ export const projectConfig = async (root: string) => {
     hooks: config.aliases.hooks ?? `${prefix}/hooks`,
     lib: config.aliases.lib ?? `${prefix}/lib`,
     blocks: `${components}/blocks`,
+    charts: `${components}/charts`,
   };
 
   return { aliases, tsconfig: getTsconfig(root) };
 };
 
 const aliasName = Schema.decodeUnknownSync(
-  Schema.Literals(["ui", "components", "hooks", "lib", "blocks"]),
+  Schema.Literals(["ui", "components", "hooks", "lib", "blocks", "charts"]),
 );
 
 const importAlias = (config: ProjectConfig, group: string): string =>
   config.aliases[aliasName(group)];
 
-export const planFiles = (root: string, config: ProjectConfig, snapshot: Snapshot) =>
+/*
+ * Registry source ends some imports in `.js` or `.jsx` so shadcn can tell a class module from the
+ * component that shares its name. A managed install places every file at an explicit target, and
+ * package `exports` patterns such as `./lib/*` cannot resolve the extension, so it is removed.
+ * `preserveExtensions` writes what shadcn writes, for adopting its installs.
+ */
+export const planFiles = (
+  root: string,
+  config: ProjectConfig,
+  snapshot: Snapshot,
+  preserveExtensions = false,
+) =>
   (snapshot.item.files ?? []).map((file) => {
     let target = file.target.slice(2);
 
@@ -193,11 +209,11 @@ export const planFiles = (root: string, config: ProjectConfig, snapshot: Snapsho
       /\.tsx?$/u.test(target) && file.type !== "registry:file" && file.type !== "registry:item"
         ? file.content
             .replace(leadingTrivia, "")
-            .replaceAll(
-              canonicalImport,
-              (_match, quote: string, group: string, name: string) =>
-                `${quote}${importAlias(config, group)}/${name}${quote}`,
-            )
+            .replaceAll(canonicalImport, (_match, quote: string, group: string, name: string) => {
+              const module = preserveExtensions ? name : name.replace(/\.jsx?$/u, "");
+
+              return `${quote}${importAlias(config, group)}/${module}${quote}`;
+            })
         : file.content;
 
     return { content, target };

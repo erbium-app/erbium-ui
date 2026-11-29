@@ -49,7 +49,7 @@ const validateImports = (
 
       if (specifier.startsWith(canonicalPrefix)) {
         const name = specifier.slice(canonicalPrefix.length);
-        target = name.startsWith("blocks/") ? `@components/${name}` : `@${name}`;
+        target = /^(?:blocks|charts)\//u.test(name) ? `@components/${name}` : `@${name}`;
       } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
         // Different shadcn aliases can point to unrelated directories.
         target = path.posix.join(path.posix.dirname(file.target), specifier);
@@ -362,8 +362,15 @@ export const buildRegistry = async ({
   return { output, count };
 };
 
-const routes =
-  /^\/(?<file>index\.html|llms\.txt|usage\.json|verify\.json|storybook\/.+|items\/(?:erbium|erbium-examples)\/[a-z0-9-]+\.html|r\/(?:erbium\/(?:index\.json|history\.json|revisions\/[a-f0-9]{64}\.json)|(?:ui|examples)\/[a-z0-9-]+\.json))$/u;
+const routes = [
+  /^\/(?<file>index\.html|llms\.txt|usage\.json|verify\.json|storybook\/.+)$/u,
+  /^\/(?<file>items\/(?:erbium|erbium-examples)\/[a-z0-9-]+\.html)$/u,
+  /^\/(?<file>r\/erbium\/(?:index\.json|history\.json|revisions\/[a-f0-9]{64}\.json))$/u,
+  /^\/(?<file>r\/(?:ui|examples)\/[a-z0-9-]+\.json)$/u,
+];
+
+const publishedFile = (route: string) =>
+  routes.flatMap((pattern) => pattern.exec(route)?.groups?.file ?? []).at(0);
 
 const contentTypes = new Map([
   [".html", "text/html; charset=utf-8"],
@@ -397,7 +404,7 @@ export const serveRegistry = async (
     let file: string | undefined;
 
     try {
-      file = routes.exec(decodeURIComponent(route))?.groups?.file;
+      file = publishedFile(decodeURIComponent(route));
     } catch {
       response.writeHead(400).end();
 
@@ -426,6 +433,6 @@ export const serveRegistry = async (
 
   signal.throwIfAborted();
   const closed = once(server, "close");
-  server.listen({ port, host: "127.0.0.1", signal });
+  server.listen({ host: "127.0.0.1", port, signal });
   await closed;
 };

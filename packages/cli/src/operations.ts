@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import * as Schema from "effect/Schema";
@@ -19,7 +19,7 @@ import { normalizeItem, openRegistry } from "./registry.ts";
 import { hash, parseJson, revision } from "./revision.ts";
 import type { Snapshot } from "./revision.ts";
 
-type Mode = "add" | "adopt" | "update" | "diff" | "status" | "check";
+type Mode = "add" | "adopt" | "update" | "remove" | "diff" | "status" | "check";
 
 interface Options {
   cwd: string;
@@ -41,9 +41,31 @@ const markers = /^(?:<{7} yours|>{7} upstream)(?:\r?$)/mu;
 const packageName =
   /^(?<name>@[a-z\d][a-z\d._-]*\/[a-z\d][a-z\d._-]*|[a-z\d][a-z\d._-]*)(?:@(?<range>[^\s]+))?$/iu;
 
-const packageManifest = Schema.decodeUnknownSync(
+const declaredManager = Schema.Struct({ name: Schema.String });
+
+const managerManifest = Schema.decodeUnknownSync(
   Schema.Struct({
     packageManager: Schema.optionalKey(Schema.String),
+    devEngines: Schema.optionalKey(
+      Schema.Struct({
+        packageManager: Schema.optionalKey(
+          Schema.Union([declaredManager, Schema.NonEmptyArray(declaredManager)]),
+        ),
+      }),
+    ),
+  }),
+);
+
+const lockfiles = [
+  ["bun.lock", "bun"],
+  ["bun.lockb", "bun"],
+  ["pnpm-lock.yaml", "pnpm"],
+  ["yarn.lock", "yarn"],
+  ["package-lock.json", "npm"],
+] as const;
+
+const packageManifest = Schema.decodeUnknownSync(
+  Schema.Struct({
     dependencies: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
     devDependencies: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
     peerDependencies: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
@@ -55,7 +77,8 @@ const journalSchema = Schema.decodeUnknownSync(
   Schema.Array(
     Schema.Struct({
       target: Schema.String,
-      content: Schema.String,
+      // `null` deletes the file.
+      content: Schema.NullOr(Schema.String),
       previous: Schema.NullOr(Schema.String),
     }),
   ),
@@ -80,6 +103,7 @@ const readBase = async (
     return base;
   }
 
+  // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git's location differs per machine, so it comes from PATH.
   const history = spawnSync("git", ["log", "--format=%H", "--", target], {
     cwd: root,
     encoding: "utf-8",
@@ -94,6 +118,7 @@ const readBase = async (
   ];
 
   for (const ref of refs) {
+    // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git's location differs per machine, so it comes from PATH.
     const candidate = spawnSync("git", ["show", ref], {
       cwd: root,
       encoding: "utf-8",
@@ -146,18 +171,18 @@ const gitFile = async (mode: "merge" | "diff", local: string, base: string, upst
           ]
         : ["diff", "--no-index", "--no-color", "--", "base", "upstream"];
 
+    // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git's location differs per machine, so it comes from PATH.
     const result = spawnSync("git", args, {
       cwd: directory,
       encoding: "utf-8",
       maxBuffer: 16 * 1024 * 1024,
     });
 
-    if (
-      result.error !== undefined ||
-      result.status === null ||
-      result.status < 0 ||
-      result.status > (mode === "merge" ? 127 : 1)
-    ) {
+    // `merge-file` exits with the number of conflicts, `diff` with 1 when the files differ.
+    const highest = mode === "merge" ? 127 : 1;
+    const failed = result.status === null || result.status < 0 || result.status > highest;
+
+    if (result.error !== undefined || failed) {
       throw new Error(`git ${args[0]} failed: ${result.error?.message ?? result.stderr}`);
     }
 
@@ -196,7 +221,7 @@ const selectItems = async (
 
     // Dependency traversal shares the active stack for cycle detection.
     for (const dependency of value.item.registryDependencies ?? []) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Finish this dependency before visiting a sibling.
+      // oxlint-disable-next-line eslint/no-await-in-loop, react-doctor/async-await-in-loop -- Finish this dependency before visiting a sibling.
       await visit(normalizeItem(dependency));
     }
 
@@ -205,7 +230,7 @@ const selectItems = async (
   };
 
   for (const name of names) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- Root items share the dependency graph and active stack.
+    // oxlint-disable-next-line eslint/no-await-in-loop, react-doctor/async-await-in-loop -- Root items share the dependency graph and active stack.
     await visit(name);
   }
 
@@ -232,7 +257,11 @@ const snapshotBaselines = (
     if (files === undefined) {
       files = registry
         .load(id, item.revision)
-        .then((snapshot) => planFiles(root, config, snapshot))
+        // Adopted files keep their import extensions; installed files drop them.
+        .then((snapshot) => [
+          ...planFiles(root, config, snapshot),
+          ...planFiles(root, config, snapshot, true),
+        ])
         .catch(() => []);
       cache.set(id, files);
     }
@@ -322,6 +351,43 @@ const packageSpecs = (specs: readonly string[]) =>
     return { name, spec };
   });
 
+const exists = async (file: string): Promise<boolean> =>
+  (await stat(file).catch(() => null)) !== null;
+
+/*
+ * A workspace package usually leaves the choice to its root, so look upwards and stop at the
+ * repository root. The nearest declaration or lockfile wins.
+ */
+const packageManager = async (directory: string): Promise<string | undefined> => {
+  const text = await readText(path.join(directory, "package.json"));
+  const manifest = text === undefined ? undefined : managerManifest(parseJson(text));
+  const engine = manifest?.devEngines?.packageManager;
+
+  const declared =
+    manifest?.packageManager?.split("@")[0] ??
+    (engine !== undefined && "name" in engine ? engine.name : engine?.[0].name);
+
+  if (declared !== undefined) {
+    return declared;
+  }
+
+  const present = await Promise.all(
+    lockfiles.map(async ([file]) => await exists(path.join(directory, file))),
+  );
+
+  const locked = lockfiles.find((_entry, index) => present[index])?.[1];
+
+  if (locked !== undefined) {
+    return locked;
+  }
+
+  const parent = path.dirname(directory);
+
+  return parent === directory || (await exists(path.join(directory, ".git")))
+    ? undefined
+    : await packageManager(parent);
+};
+
 const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
   const text = await readText(path.join(root, "package.json"));
 
@@ -377,26 +443,7 @@ const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
       : [];
   });
 
-  let manager = manifest.packageManager?.split("@")[0];
-
-  if (manager === undefined) {
-    const files = [
-      ["bun.lock", "bun"],
-      ["pnpm-lock.yaml", "pnpm"],
-      ["yarn.lock", "yarn"],
-    ];
-
-    const present = await Promise.all(
-      files.map(async ([file, candidate]) => ({
-        candidate,
-        exists: (await readText(path.join(root, file))) !== undefined,
-      })),
-    );
-
-    manager = present.find((file) => file.exists)?.candidate;
-  }
-
-  manager ??= "npm";
+  const manager = (await packageManager(root)) ?? "npm";
 
   if (!["npm", "bun", "pnpm", "yarn"].includes(manager)) {
     throw new Error(`Unsupported package manager: ${manager}`);
@@ -459,7 +506,7 @@ const finishJournal = async (root: string, journal: string) => {
       const absolute = await safePath(root, write.target);
       const current = await readText(absolute);
 
-      if (current !== (write.previous ?? undefined) && current !== write.content) {
+      if (current !== (write.previous ?? undefined) && current !== (write.content ?? undefined)) {
         throw new Error(`Cannot resume interrupted update because ${write.target} changed.`);
       }
 
@@ -469,8 +516,10 @@ const finishJournal = async (root: string, journal: string) => {
 
   // Commit the lock after the source and baseline files are in place.
   for (const write of pending) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- Ordered writes keep the lock last during recovery.
-    await atomicWrite(write.absolute, write.content);
+    // oxlint-disable-next-line eslint/no-await-in-loop, react-doctor/async-await-in-loop -- Ordered writes keep the lock last during recovery.
+    await (write.content === null
+      ? rm(write.absolute, { force: true })
+      : atomicWrite(write.absolute, write.content));
   }
 
   await rm(journal);
@@ -510,12 +559,12 @@ const inspect = async (
       const upstream = registry?.items[id];
 
       return {
+        files,
         id,
-        revision: item.revision,
         upstream,
+        revision: item.revision,
         updateAvailable: upstream !== undefined && upstream !== item.revision,
         removed: registry !== undefined && upstream === undefined,
-        files,
       };
     }),
   );
@@ -628,7 +677,7 @@ const planItems = (
 
     const files: Record<string, string> = {};
 
-    for (const { target, content } of planFiles(root, config, value)) {
+    for (const { target, content } of planFiles(root, config, value, mode === "adopt")) {
       const shared = incoming.get(target);
 
       if (shared !== undefined && shared.upstream !== content) {
@@ -675,8 +724,11 @@ const planChanges = async (
     throw new Error("Update takes tracked items. Use add to install new items.");
   }
 
-  const selected = await selectItems(registry, requested, items);
-  const config = await projectConfig(root);
+  const [selected, config] = await Promise.all([
+    selectItems(registry, requested, items),
+    projectConfig(root),
+  ]);
+
   const owners = fileOwners(items);
   const plan = planItems(mode, root, config, items, selected);
   const nextOwners = fileOwners(plan.items);
@@ -712,14 +764,37 @@ const planChanges = async (
   const bases = new Map(planned.map(({ upstream }) => [hash(upstream), upstream]));
 
   const writes = planned.flatMap(({ target, local, content }) =>
-    local === content ? [] : [{ target, previous: local, content }],
+    local === content ? [] : [{ previous: local, target, content }],
   );
 
   const dropped = [...new Set(plan.dropped)].filter((target) => !nextOwners.has(target));
 
   const conflicts = planned.flatMap(({ target, conflict }) => (conflict === true ? [target] : []));
 
-  return { items: plan.items, writes, bases, dropped, conflicts, selected: [...selected.keys()] };
+  return { bases, conflicts, dropped, writes, items: plan.items, selected: [...selected.keys()] };
+};
+
+const commitWrites = async (
+  root: string,
+  writes: readonly { target: string; content: string | null; previous: string | undefined }[],
+) => {
+  const journal = await safePath(root, ".erbium/pending.json");
+  await atomicWrite(
+    journal,
+    JSON.stringify(writes.map((write) => ({ ...write, previous: write.previous ?? null }))),
+  );
+  await finishJournal(root, journal);
+};
+
+const lockWrite = async (root: string, items: Readonly<Record<string, LockedItem>>) => {
+  const [aliases, previous] = await Promise.all([
+    validateAliases(root),
+    readTracked(root, lockPath),
+  ]);
+
+  const content = `${JSON.stringify({ version: 1, items, aliases }, null, 2)}\n`;
+
+  return { content, previous, target: lockPath };
 };
 
 const change = async (
@@ -757,37 +832,96 @@ const change = async (
     );
 
     writes.unshift(...baselineWrites.flat());
-    const previous = await readTracked(root, lockPath);
-    writes.push({
-      content: `${JSON.stringify({ version: 1, items, aliases: await validateAliases(root) }, null, 2)}\n`,
-      previous,
-      target: lockPath,
-    });
+    writes.push(await lockWrite(root, items));
 
     if (mode !== "adopt" && options.skipInstall !== true) {
       installPackages(root, packages);
     }
 
-    const journal = await safePath(root, ".erbium/pending.json");
-    await atomicWrite(
-      journal,
-      JSON.stringify(writes.map((write) => ({ ...write, previous: write.previous ?? null }))),
-    );
-    await finishJournal(root, journal);
+    await commitWrites(root, writes);
   }
 
+  // Only an unnamed update looks at every tracked item.
+  const retired =
+    mode === "update" && names.length === 0
+      ? Object.keys(items).filter((id) => registry.items[id] === undefined)
+      : [];
+
   return {
+    conflicts,
+    dropped,
+    packages,
+    retired,
     items: selected,
     files: writes
       .values()
       .map((write) => write.target)
       .filter((target) => !target.startsWith(".erbium/"))
       .toArray(),
-    dropped,
-    conflicts,
-    packages,
     dryRun: options.dryRun,
     skipInstall: options.skipInstall ?? false,
+  };
+};
+
+/*
+ * Stops tracking items. A file goes with its item only when it still matches what was installed
+ * and no other item ships it; one with local edits stays in the project.
+ */
+const untrack = async (root: string, options: Options, names: readonly string[]) => {
+  const lock = await loadLock(root);
+  const removing = new Set(names);
+
+  if (removing.size === 0) {
+    throw new Error("Name the tracked items to remove.");
+  }
+
+  const unknown = [...removing].filter((id) => !Object.hasOwn(lock.items, id));
+
+  if (unknown.length > 0) {
+    throw new Error(`${unknown.join(", ")} is not tracked.`);
+  }
+
+  const items = Object.fromEntries(Object.entries(lock.items).filter(([id]) => !removing.has(id)));
+
+  const required = Object.entries(items).flatMap(([id, item]) =>
+    item.registryDependencies.flatMap((dependency) => {
+      const needed = normalizeItem(dependency);
+
+      return removing.has(needed) ? [`${id} requires ${needed}.`] : [];
+    }),
+  );
+
+  if (required.length > 0) {
+    throw new Error(`${required.join("\n")}\nRemove or update the items that depend on them.`);
+  }
+
+  const shipped = new Set(Object.values(items).flatMap((item) => Object.keys(item.files)));
+
+  const owned = new Map([...removing].flatMap((id) => Object.entries(lock.items[id]?.files ?? {})));
+
+  const unshared = [...owned].filter(([target]) => !shipped.has(target));
+
+  const files = await Promise.all(
+    unshared.map(async ([target, digest]) => {
+      const previous = await readTracked(root, target);
+
+      return { target, previous, edited: previous !== undefined && hash(previous) !== digest };
+    }),
+  );
+
+  const deletions = files.flatMap(({ target, previous, edited }) =>
+    previous === undefined || edited ? [] : [{ target, previous, content: null }],
+  );
+
+  if (!options.dryRun) {
+    await commitWrites(root, [...deletions, await lockWrite(root, items)]);
+  }
+
+  return {
+    removed: [...removing],
+    deleted: deletions.map(({ target }) => target),
+    kept: files.flatMap(({ target, edited }) => (edited ? [target] : [])),
+    dryRun: options.dryRun,
   };
 };
 
@@ -920,9 +1054,11 @@ const validateInstall = async (root: string, lock: Lock, steps: readonly CheckSt
   return { ok: results.every((result) => result.ok), steps: results };
 };
 
+const offlineModes = new Set<Mode>(["check", "remove"]);
+
 const operationRegistry = async (mode: Mode, root: string, options: Options) => {
   const registry =
-    mode === "check" || (mode === "diff" && options.local)
+    offlineModes.has(mode) || (mode === "diff" && options.local)
       ? undefined
       : await openRegistry(root, options.registry);
 
@@ -953,9 +1089,11 @@ export const runOperation = async (mode: Mode, options: Options) => {
 
   const root = await realpath(options.cwd);
   const names = options.names.map(normalizeItem);
-  const journal = await safePath(root, ".erbium/pending.json");
 
-  const registry = await operationRegistry(mode, root, options);
+  const [journal, registry] = await Promise.all([
+    safePath(root, ".erbium/pending.json"),
+    operationRegistry(mode, root, options),
+  ]);
 
   if (mode === "check" || mode === "status" || mode === "diff") {
     if ((await readText(journal)) !== undefined) {
@@ -986,16 +1124,24 @@ export const runOperation = async (mode: Mode, options: Options) => {
     return results;
   }
 
-  if (registry === undefined) {
-    throw new Error("Registry required.");
-  }
+  const write = async () => {
+    if (mode === "remove") {
+      return await untrack(root, options, names);
+    }
+
+    if (registry === undefined) {
+      throw new Error("Registry required.");
+    }
+
+    return await change(root, mode, options, registry, names);
+  };
 
   if (options.dryRun) {
     if ((await readText(journal)) !== undefined) {
       throw new Error("An update was interrupted. Rerun the write command to finish it.");
     }
 
-    return await change(root, mode, options, registry, names);
+    return await write();
   }
 
   const guard = await safePath(root, ".erbium/operation");
@@ -1013,7 +1159,7 @@ export const runOperation = async (mode: Mode, options: Options) => {
   try {
     await finishJournal(root, journal);
 
-    return await change(root, mode, options, registry, names);
+    return await write();
   } finally {
     await rm(guard, { recursive: true });
   }

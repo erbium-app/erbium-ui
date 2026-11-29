@@ -11,6 +11,7 @@ bunx --package @erbium-app/cli erbium status
 bunx --package @erbium-app/cli erbium diff button
 bunx --package @erbium-app/cli erbium update --dry-run
 bunx --package @erbium-app/cli erbium update
+bunx --package @erbium-app/cli erbium remove button-variants
 bunx --package @erbium-app/cli erbium check
 ```
 
@@ -21,7 +22,11 @@ By default, overlapping edits abort the whole operation before any source, basel
 
 Both options support `--dry-run`. The write plan still checks file ownership, shared targets and dependency constraints.
 
-Use `add --skip-install` or `update --skip-install` if you manage package dependencies separately. The command reports what to install, and `check` verifies the declarations afterward.
+Use `add --skip-install` or `update --skip-install` if you manage package dependencies separately. The command reports what to install, and `check` verifies the declarations afterward. Otherwise missing packages are installed with the package manager declared by the project or by a directory above it, up to the repository root.
+
+`update` reports tracked items the registry no longer ships. `remove <item...>` stops tracking them and deletes their unedited files. It keeps files with local edits and refuses while another tracked item needs one of them.
+
+Managed installs drop the `.js` and `.jsx` extensions registry source uses to tell a class module from the component with the same name, because package `exports` patterns cannot resolve them.
 
 Use `adopt` with items already installed by shadcn. Their source must match a published revision. Use `history <item>` and `adopt <item> --at <commit>` for an older release. Managed installs use the TypeScript path aliases and explicit targets used by Erbium's two registries. Use shadcn for other registries and framework-specific shadcn transforms.
 

@@ -101,8 +101,8 @@
       },
     },
     "packages/cli": {
-      "name": "@erbium-app/cli",
-      "version": "0.1.0",
+      "name": "@erbium-ui/cli",
+      "version": "0.2.0",
       "bin": {
         "erbium": "./dist/index.js",
       },
@@ -469,7 +469,7 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.2", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA=="],
 
-    "@erbium-app/cli": ["@erbium-app/cli@workspace:packages/cli"],
+    "@erbium-ui/cli": ["@erbium-ui/cli@workspace:packages/cli"],
 
     "@erbium-ui/react": ["@erbium-ui/react@workspace:packages/react"],
 

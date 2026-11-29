@@ -37,7 +37,7 @@ bunx erbium check
 
 `init` adds the Erbium namespaces to `components.json` where missing and initializes `.erbium/lock.json`. Use `--agents` to add a local Erbium skill and an entry in `AGENTS.md`.
 
-`add` resolves registry dependencies and uses the aliases in `components.json` and your TypeScript config to place files and rewrite their imports. It installs missing packages with the project’s declared package manager, or detects Bun, pnpm, or Yarn from its lockfile and falls back to npm. Use `--skip-install` to handle package declarations yourself. A bare item name such as `button` means `@erbium/button`. Use the full `@erbium-examples/` name for an example.
+`add` resolves registry dependencies and uses the aliases in `components.json` and your TypeScript config to place files and rewrite their imports. It installs missing packages with the package manager declared in `packageManager` or `devEngines`, or shown by a lockfile. It looks in the project and then in each directory above it up to the repository root, so a workspace package uses its root’s choice, and it falls back to npm. Use `--skip-install` to handle package declarations yourself. Managed installs drop the `.js` and `.jsx` extensions that registry source uses to tell a class module from the component with the same name, so the imports resolve through package `exports`. A bare item name such as `button` means `@erbium/button`. Use the full `@erbium-examples/` name for an example.
 
 If you installed files with shadcn, as the Installation guide does, use `erbium adopt styles button` to record them once they match the selected registry revision and their packages are declared. For an older install, use `erbium history button` to find a published commit and pass it to `erbium adopt button --at <commit>`.
 
@@ -63,6 +63,15 @@ Erbium plans every file change before applying an update. It merges edits that t
 
 Both options work with `--dry-run`. When a revision stops shipping a file, Erbium reports the path and leaves the file in your project.
 
+When the registry stops shipping a whole item, `update` names it. Once your own code no longer imports it, remove it.
+
+```sh
+erbium remove button-variants --dry-run
+erbium remove button-variants
+```
+
+`remove` runs offline. It stops tracking the item and deletes its files, except those with local edits or shipped by another tracked item. It refuses while another tracked item depends on one you are removing. Run your type check afterwards to find imports in your own code.
+
 If a write is interrupted, confirm the process has stopped, remove the empty `.erbium/operation` directory if it remains, and rerun the write command. Keep `.erbium/pending.json` until the command finishes applying the recorded changes.
 
 `check` runs offline to verify aliases, tracked files and baselines, dependencies, and local imports. It reports local edits in JSON and exits with a failure status for issues such as missing files or unresolved conflict markers. Run it alongside your project’s lint, type checks, and build.
@@ -82,6 +91,7 @@ Every command that works in a project accepts `--cwd <dir>`, which defaults to t
 | `status [item...]` | Show local edits, missing files, and available revisions.                                                                                                             | `--registry <location>`, `--json`                                                                                                                                                                                                                             |
 | `diff <item>`      | Show a unified diff for one tracked item.                                                                                                                             | `--local`, `--registry <location>`, `--json`                                                                                                                                                                                                                  |
 | `update [item...]` | Merge new registry source into tracked files.                                                                                                                         | `--registry <location>`, `--dry-run`, `--skip-install`, `--conflict-markers`, `--overwrite`, `--json`                                                                                                                                                         |
+| `remove <item...>` | Stop tracking items and delete their unedited files.                                                                                                                  | `--dry-run`, `--json`                                                                                                                                                                                                                                         |
 | `check [item...]`  | Verify the managed install offline. Item names filter the tracked-file report. The checks still cover the project.                                                    | `--only <steps>` selects comma-separated checks from `config`, `provenance`, `dependencies`, and `imports`. `--json` includes check results and tracked file state.                                                                                           |
 | `usage`            | Find files and workspaces that import tracked items in a Git checkout.                                                                                                | `--offline` skips registry lookups. `--repo <git-url>` scans a temporary checkout. `--github <organization>` scans repositories visible to your authenticated GitHub CLI. Use one remote option at a time. Also accepts `--registry <location>` and `--json`. |
 

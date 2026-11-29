@@ -37,6 +37,7 @@ const commands = {
   adopt: "Track an existing shadcn install that matches the current revision",
   check: "Verify tracked files and package declarations offline",
   diff: "Compare the installed baseline with upstream or your local edits",
+  remove: "Stop tracking items and delete their unedited files",
   status: "Show local changes and available revisions",
   update: "Merge registry changes into tracked source",
 } as const;
@@ -83,6 +84,16 @@ const render = (result: Result, jsonOutput: boolean): string => {
       .join("\n");
   }
 
+  if ("removed" in result) {
+    const verb = result.dryRun ? "Would remove" : "Removed";
+    const deletion = result.dryRun ? "would be deleted" : "deleted";
+
+    return [
+      `${verb} ${result.removed.length} items. ${result.deleted.length} source files ${deletion}.`,
+      ...result.kept.map((file) => `Kept ${file}. It has local edits.`),
+    ].join("\n");
+  }
+
   const action = result.dryRun ? "Would track" : "Tracked";
   const change = result.dryRun ? "would change" : "changed";
 
@@ -105,14 +116,27 @@ const render = (result: Result, jsonOutput: boolean): string => {
     (file) => `${result.dryRun ? "Would write" : "Wrote"} conflict markers in ${file}.`,
   );
 
-  return [summary, ...conflicts, ...dropped, ...result.packages.ranges, ...packages].join("\n");
+  const retired = result.retired.map(
+    (id) => `${id} was removed upstream. Run erbium remove ${id} once nothing imports it.`,
+  );
+
+  return [
+    summary,
+    ...conflicts,
+    ...dropped,
+    ...retired,
+    ...result.packages.ranges,
+    ...packages,
+  ].join("\n");
 };
 
 const visibleFlag = <A>(visible: boolean, flag: Flag.Flag<A>) =>
   visible ? flag : Flag.withHidden(flag);
 
+const needsItem = new Set<keyof typeof commands>(["add", "adopt", "remove"]);
+
 const operation = (mode: keyof typeof commands) => {
-  const writes = mode === "add" || mode === "adopt" || mode === "update";
+  const writes = mode === "add" || mode === "adopt" || mode === "update" || mode === "remove";
   const installs = mode === "add" || mode === "update";
 
   const item = Argument.String("item").pipe(
@@ -121,8 +145,8 @@ const operation = (mode: keyof typeof commands) => {
 
   const common = {
     cwd,
-    registry: mode === "check" ? Flag.withHidden(registry) : registry,
     json,
+    registry: mode === "check" || mode === "remove" ? Flag.withHidden(registry) : registry,
     dryRun: visibleFlag(
       writes,
       Flag.Boolean("dry-run").pipe(
@@ -156,7 +180,7 @@ const operation = (mode: keyof typeof commands) => {
     names:
       mode === "diff"
         ? item.pipe(Argument.map((name) => [name]))
-        : item.pipe(Argument.variadic({ min: mode === "add" || mode === "adopt" ? 1 : 0 })),
+        : item.pipe(Argument.variadic({ min: needsItem.has(mode) ? 1 : 0 })),
   };
 
   const config = installs
@@ -219,6 +243,7 @@ const init = Command.make(
   "init",
   {
     cwd,
+    json,
     registry: registry.pipe(Flag.withDescription("Save a managed registry directory or URL")),
     headers: Flag.String("header").pipe(
       Flag.withDescription(`Save a header template such as 'Authorization: Bearer \${TOKEN}'`),
@@ -228,7 +253,6 @@ const init = Command.make(
       Flag.withDescription("Write the Erbium skill and add it to AGENTS.md"),
       Flag.withDefault(false),
     ),
-    json,
   },
   (options) =>
     query(initialize, [options.cwd, options.agents, options.registry, options.headers], (files) =>
@@ -258,12 +282,12 @@ const docs = Command.make(
   "docs",
   {
     cwd,
+    registry,
     topic: Argument.String("topic").pipe(Argument.withDefault("installation")),
     site: Flag.String("site").pipe(
       Flag.withDescription("Read a guide from this docs site (public site by default)"),
       Flag.withDefault(""),
     ),
-    registry,
   },
   (options) =>
     query(
@@ -428,6 +452,7 @@ const cli = Command.make("erbium").pipe(
     operation("status"),
     operation("diff"),
     operation("update"),
+    operation("remove"),
     operation("check"),
   ]),
 );
