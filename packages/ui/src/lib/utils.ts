@@ -41,6 +41,9 @@ export const cn = createCn({
       p: [{ p: ["panel", "panel-sm"] }],
       px: [{ px: ["panel", "related", "control-inset"] }],
       py: [{ py: ["panel", "related", "control-gap"] }],
+      "ring-w": [{ ring: ["control"] }],
+      rounded: [{ rounded: ["avatar", "button-xs", "button-sm"] }],
+      shadow: [{ shadow: ["sidebar-outline", "sidebar-outline-hover"] }],
       surface: [
         {
           "control-geometry": [
@@ -68,6 +71,7 @@ export const cn = createCn({
           ],
         },
       ],
+      transition: [{ transition: ["button", "field", "sidebar-size"] }],
     },
   },
 });

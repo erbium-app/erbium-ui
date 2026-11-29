@@ -3,7 +3,7 @@ import { Switch } from "@erbium/ui/components/switch";
 
 export default function SwitchSizesExample() {
   return (
-    <FieldGroup className="w-full max-w-[10rem]">
+    <FieldGroup className="w-full max-w-40">
       <Field orientation="horizontal">
         <Switch size="sm" />
         <FieldLabel>Small</FieldLabel>

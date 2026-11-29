@@ -62,7 +62,7 @@ const LightboxTrigger = ({
     {...(props.render === undefined && { "data-slot": "lightbox-trigger" })}
     className={cn(
       props.render === undefined &&
-        "cursor-zoom-in outline-none focus-visible:ring-control focus-visible:ring-ring has-[>:is(img,picture):only-child]:image-hairline",
+        "cursor-zoom-in outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring has-[>:is(img,picture):only-child]:image-hairline",
       className,
     )}
     {...props}
@@ -453,11 +453,7 @@ const LightboxThumbnailStrip = ({
 }: ComponentProps<typeof LightboxPrimitive.ThumbnailStrip>) => (
   <LightboxPrimitive.ThumbnailStrip
     data-slot="lightbox-thumbnail-strip"
-    className={cn(
-      "w-full py-1",
-      "[mask-image:linear-gradient(to_right,transparent,#0003_0.625rem,#000c_1.875rem,black_2.5rem,black_calc(100%-2.5rem),#000c_calc(100%-1.875rem),#0003_calc(100%-0.625rem),transparent)]",
-      className,
-    )}
+    className={cn("w-full lightbox-thumbnail-fade py-1", className)}
     {...props}
   />
 );
@@ -482,7 +478,7 @@ const LightboxThumbnail = ({
     className={cn(
       "inline-flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-lg border surface-flat border-transparent p-0.5 outline-none",
       "transition-button duration-150 focus-visible:border-ring motion-reduce:transition-none data-active:border-primary",
-      "[--image-hairline-inset:calc(1px+--spacing(0.5))] [--image-hairline-radius:var(--radius-sm)] has-[>:is(img,picture):only-child]:image-hairline",
+      "[--image-hairline-inset:calc(1px+(--spacing(0.5)))] [--image-hairline-radius:var(--radius-sm)] has-[>:is(img,picture):only-child]:image-hairline",
       "[&_img]:size-full [&_img]:rounded-sm [&_img]:object-cover",
       className,
     )}

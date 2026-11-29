@@ -70,10 +70,10 @@ const BubbleContent = ({ className, render, ...props }: useRender.ComponentProps
       },
       props,
     ),
-    render,
     state: {
       slot: "bubble-content",
     },
+    render,
   });
 
 const bubbleReactionsVariants = cva(
@@ -85,8 +85,8 @@ const bubbleReactionsVariants = cva(
     },
     variants: {
       align: {
-        end: "end-3",
-        start: "start-3",
+        end: "inset-e-3",
+        start: "inset-s-3",
       },
       side: {
         bottom: "bottom-0 translate-y-3/4",

@@ -29,7 +29,7 @@ import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
 
 const rowClass =
-  "group/control relative flex control-size w-full min-w-0 items-center rounded-lg border surface-control text-control-sm text-foreground transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none has-[:disabled]:opacity-50 has-[[data-disabled]]:opacity-50";
+  "group/control relative flex control-size w-full min-w-0 items-center rounded-lg border surface-control text-control-sm text-foreground transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none has-disabled:opacity-50 has-data-disabled:opacity-50";
 
 const labelClass = "min-w-0 shrink-0 truncate text-control text-muted-foreground";
 

@@ -46,12 +46,7 @@ const thumbClassName =
 const sliderClassName =
   "relative flex cursor-pointer touch-none select-none data-disabled:pointer-events-none data-disabled:opacity-50";
 
-/*
- * The shade behind the controls: eased stops written by hand, which stay dark further up than the
- * eased gradient utilities do.
- */
-const scrimClassName =
-  "before:[background-image:linear-gradient(to_top,var(--overlay-base),color-mix(in_srgb,var(--overlay-base)_96%,transparent)_26%,color-mix(in_srgb,var(--overlay-base)_84%,transparent)_44%,color-mix(in_srgb,var(--overlay-base)_68%,transparent)_58%,color-mix(in_srgb,var(--overlay-base)_50%,transparent)_67%,color-mix(in_srgb,var(--overlay-base)_32%,transparent)_74%,color-mix(in_srgb,var(--overlay-base)_16%,transparent)_81%,color-mix(in_srgb,var(--overlay-base)_4%,transparent)_89%,transparent)]";
+const scrimClassName = "before:video-player-scrim";
 
 /**
  * Where a popup of the player goes, and the language and direction it reads in. A portaled popup
@@ -91,7 +86,7 @@ const VideoPlayerContainer = ({
     data-slot="video-player"
     {...skeletonBlock}
     className={cn(
-      "dark group/video-player @container/video-player relative isolate aspect-video w-full overflow-hidden rounded-xl bg-overlay-base text-foreground outline-none focus-visible:ring-control focus-visible:ring-ring data-controls-visible:[&_video::-webkit-media-text-track-container]:-translate-y-20 [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
+      "dark group/video-player @container/video-player relative isolate aspect-video w-full overflow-hidden rounded-xl bg-overlay-base text-foreground outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring data-controls-visible:[&_video::-webkit-media-text-track-container]:-translate-y-20 [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
       className,
     )}
     {...props}

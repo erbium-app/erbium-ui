@@ -26,12 +26,12 @@ const markLineClassName = {
   horizontal:
     "inset-s-(--slider-mark-offset) top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2",
   vertical:
-    "start-1/2 bottom-(--slider-mark-offset) -translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2",
+    "inset-s-1/2 bottom-(--slider-mark-offset) -translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2",
 };
 
 const labelLineClassName = {
   horizontal: "inset-s-(--slider-mark-offset) top-0 -translate-x-1/2 rtl:translate-x-1/2",
-  vertical: "start-0 bottom-(--slider-mark-offset) translate-y-1/2",
+  vertical: "inset-s-0 bottom-(--slider-mark-offset) translate-y-1/2",
 };
 
 /** The labelled marks beside the track, in a row (or column) sized to the largest label. */
@@ -113,7 +113,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
       </SliderPrimitive.Marks>
       <SliderPrimitive.Thumbs
         data-slot="slider-thumb"
-        className="relative block size-thumb shrink-0 rounded-full border border-ring bg-background ring-focus-halo-strong transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring/30 focus-visible:outline-hidden active:ring-3 data-disabled:pointer-events-none"
+        className="relative block size-thumb shrink-0 rounded-full border border-ring bg-background ring-focus-halo-strong transition-field select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring/30 focus-visible:outline-hidden active:ring-3 data-disabled:pointer-events-none"
       />
     </SliderPrimitive.Control>
     <SliderMarkLabels />

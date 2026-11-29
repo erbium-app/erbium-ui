@@ -39,7 +39,7 @@ export default function InputGroupTextareaExample() {
           }}
           id="textarea-code-32"
           placeholder="console.log('Hello, world!');"
-          className="min-h-[200px]"
+          className="min-h-50"
         />
         <Separator variant="full" />
         <InputGroupAddon align="block-end" className="pt-2">

@@ -8,7 +8,7 @@ export default function ResizableExample() {
   return (
     <ResizablePanelGroup
       orientation="vertical"
-      className="min-h-[200px] max-w-md rounded-xl border surface-panel md:min-w-[450px]"
+      className="min-h-50 max-w-md rounded-xl border surface-panel md:min-w-112.5"
     >
       <ResizablePanel defaultSize="25%">
         <div className="flex h-full items-center justify-center p-6">

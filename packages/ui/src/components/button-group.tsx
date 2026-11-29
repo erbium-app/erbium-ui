@@ -8,7 +8,7 @@ import { Separator } from "./separator";
 // A fieldset gives the group its native group role. min-w-0 resets the
 // fieldset's min-content minimum inline size.
 const buttonGroupVariants = cva(
-  "m-0 flex w-fit min-w-0 items-stretch border-0 p-0 *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-related [&>[data-slot=input-control]]:flex-1 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit",
+  "m-0 flex w-fit min-w-0 items-stretch border-0 p-0 *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-related *:data-[slot=input-control]:flex-1 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit",
   {
     defaultVariants: {
       orientation: "horizontal",

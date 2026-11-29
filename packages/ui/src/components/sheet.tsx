@@ -157,7 +157,7 @@ const SheetContent = ({ className, children, ...props }: React.ComponentProps<"d
       viewportClassName="min-h-0 flex-1 overscroll-contain"
       viewportRender={<div data-slot="sheet-content" {...props} />}
       contentClassName={cn(
-        "p-panel separator-inset group-has-[[data-slot=sheet-header]]/sheet-panel:pt-1",
+        "p-panel separator-inset group-has-data-[slot=sheet-header]/sheet-panel:pt-1",
         className,
       )}
     >

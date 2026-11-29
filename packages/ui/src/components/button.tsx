@@ -75,7 +75,7 @@ const useButtonHotkey = (
 };
 
 const hotkeyClassName =
-  "relative has-[[data-slot=button-shortcut]]:[&>[data-slot=kbd-hint-anchor]]:hidden";
+  "relative has-data-[slot=button-shortcut]:*:data-[slot=kbd-hint-anchor]:hidden";
 
 /**
  * A link that looks like a button. It keeps the link role, which a Base UI `Button` would

@@ -90,7 +90,7 @@ const commandGroups = [
 
 export default function CommandExample() {
   return (
-    <Command items={commandGroups} className="md:min-w-[450px]">
+    <Command items={commandGroups} className="md:min-w-112.5">
       <CommandInput aria-label="Search commands" placeholder="Type a command or search..." />
       <CommandEmpty>No results found.</CommandEmpty>
       <CommandList>

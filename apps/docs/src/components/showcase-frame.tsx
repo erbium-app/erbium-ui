@@ -188,7 +188,7 @@ const ShowcaseFrame = ({
       >
         <Toolbar
           aria-label="Showcase controls"
-          className={cn("z-1", fill ? "m-2 shrink-0 self-end" : "absolute end-2 top-2")}
+          className={cn("z-1", fill ? "m-2 shrink-0 self-end" : "absolute inset-e-2 top-2")}
         >
           <ToolbarButton
             size="icon-sm"
@@ -222,7 +222,7 @@ const ShowcaseFrame = ({
         <div
           className={cn(
             fill &&
-              "min-h-0 flex-1 overflow-auto overscroll-contain [&>[data-slot=component-preview]]:min-h-full",
+              "min-h-0 flex-1 overflow-auto overscroll-contain *:data-[slot=component-preview]:min-h-full",
           )}
         >
           <CatchBoundary getResetKey={() => mount} errorComponent={PreviewError}>

@@ -33,7 +33,7 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
 };
 
 const scrollAreaViewportVariants = cva(
-  "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:outline-1",
+  "size-full rounded-[inherit] transition-field outline-none focus-visible:outline-1",
   {
     variants: {
       fade: {

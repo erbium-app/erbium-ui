@@ -23,7 +23,7 @@ The browser's unmodified indicator adapts to platform and forced-color settings 
 
 ```tsx
 // Tailwind: use the project's focus token or established focus-ring utility
-<button className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
+<button className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
   Save
 </button>
 ```

@@ -57,7 +57,7 @@ export default function QuestionnaireControlledExample() {
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col">
-      <output className="absolute end-0 top-0 text-caption text-muted-foreground">
+      <output className="absolute inset-e-0 top-0 text-caption text-muted-foreground">
         Current checkpoint: {itemLabels[item]}
       </output>
 

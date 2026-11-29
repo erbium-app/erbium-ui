@@ -20,7 +20,7 @@ export default function CarouselEventsExample() {
   const [event, setEvent] = React.useState<CarouselEvent | null>(null);
 
   return (
-    <div className="mx-auto flex max-w-[10rem] flex-col items-center gap-4 sm:max-w-xs">
+    <div className="mx-auto flex max-w-40 flex-col items-center gap-4 sm:max-w-xs">
       <Carousel
         aria-label="Numbers"
         className="w-full"

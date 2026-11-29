@@ -41,7 +41,7 @@ export default function DialogExample() {
         }}
       >
         <DialogTrigger render={<Button variant="outline">Open Dialog</Button>} />
-        <DialogPanel className="sm:max-w-[425px]">
+        <DialogPanel className="sm:max-w-106.25">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>

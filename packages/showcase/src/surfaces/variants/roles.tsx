@@ -77,10 +77,10 @@ export default function SurfacesRolesExample() {
             <span className={`${control} min-h-control-sm text-muted-foreground`}>Traces</span>
             <span className={`${control} min-h-control-sm text-muted-foreground`}>Costs</span>
           </div>
-          <span className="flex h-[18px] w-8 items-center rounded-full surface-well px-0.5">
+          <span className="flex h-4.5 w-8 items-center rounded-full surface-well px-0.5">
             <span className="size-3.5 rounded-full surface-knob" />
           </span>
-          <span className="flex h-[18px] w-8 items-center justify-end rounded-full surface-well bg-primary px-0.5">
+          <span className="flex h-4.5 w-8 items-center justify-end rounded-full surface-well bg-primary px-0.5">
             <span className="size-3.5 rounded-full surface-knob bg-primary-foreground" />
           </span>
           <span className="rounded-full border surface-tag-green px-2.5 py-0.5 text-metadata font-medium text-tag-green">

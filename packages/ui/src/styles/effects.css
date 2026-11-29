@@ -1,5 +1,35 @@
 /* Erbium effects. The text `shimmer` utility comes from `shadcn/tailwind.css`. */
 
+@utility lightbox-thumbnail-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #0003 0.625rem,
+    #000c 1.875rem,
+    black 2.5rem,
+    black calc(100% - 2.5rem),
+    #000c calc(100% - 1.875rem),
+    #0003 calc(100% - 0.625rem),
+    transparent
+  );
+}
+
+/* The hand-written easing keeps the shade dark farther up behind the controls. */
+@utility video-player-scrim {
+  background-image: linear-gradient(
+    to top,
+    var(--overlay-base),
+    color-mix(in srgb, var(--overlay-base) 96%, transparent) 26%,
+    color-mix(in srgb, var(--overlay-base) 84%, transparent) 44%,
+    color-mix(in srgb, var(--overlay-base) 68%, transparent) 58%,
+    color-mix(in srgb, var(--overlay-base) 50%, transparent) 67%,
+    color-mix(in srgb, var(--overlay-base) 32%, transparent) 74%,
+    color-mix(in srgb, var(--overlay-base) 16%, transparent) 81%,
+    color-mix(in srgb, var(--overlay-base) 4%, transparent) 89%,
+    transparent
+  );
+}
+
 /*
  * Skeleton sweep. The gradient is attached to the viewport (`fixed`), so every
  * skeleton on screen shares one band that travels across the page at the same

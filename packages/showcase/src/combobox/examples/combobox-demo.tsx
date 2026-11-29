@@ -47,11 +47,11 @@ export default function ComboboxExample() {
       onOpenChange={setOpen}
     >
       <ComboboxTrigger
-        render={<Button ref={anchor} variant="outline" className="w-[200px] justify-between" />}
+        render={<Button ref={anchor} variant="outline" className="w-50 justify-between" />}
       >
         {value?.label ?? "Select framework..."}
       </ComboboxTrigger>
-      <ComboboxContent anchor={anchor} className="w-[200px]">
+      <ComboboxContent anchor={anchor} className="w-50">
         <ComboboxSearchInput aria-label="Search frameworks" placeholder="Search framework..." />
         <ComboboxEmpty className="py-6">No framework found.</ComboboxEmpty>
         <ComboboxList>

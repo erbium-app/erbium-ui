@@ -53,7 +53,7 @@ export default function GalleryExample() {
             {({ imageRef }) => (
               <img
                 alt={photo.alt}
-                className="aspect-[3/2] w-full object-cover"
+                className="aspect-3/2 w-full object-cover"
                 height={240}
                 ref={imageRef}
                 src={`${photo.src}?auto=format&fit=crop&w=360&h=240&q=80`}

@@ -560,7 +560,7 @@ function VirtualizedTranscript({
                     key={virtualItem.key}
                     ref={virtualizer.measureElement}
                     data-index={virtualItem.index}
-                    className="absolute start-0 top-0 w-full"
+                    className="absolute inset-s-0 top-0 w-full"
                     style={{
                       transform: `translateY(${virtualItem.start}px)`,
                     }}

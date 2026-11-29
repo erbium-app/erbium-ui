@@ -105,7 +105,7 @@ const StepIndicatorDot = ({ orientation }: { orientation: StepIndicatorOrientati
           "absolute inset-0 rounded-full bg-foreground/70 opacity-0",
           "transition-all duration-300 ease-out motion-reduce:transition-none",
           // A live progress source moves every frame; easing it would trail behind.
-          "[[data-progress=live]_&]:transition-opacity",
+          "in-data-[progress=live]:transition-opacity",
           "group-data-[status=current]/step:opacity-100",
           "group-data-invalid/step:bg-error",
           // Slid, never scaled, so the rounded end keeps its shape. At 0 a full dot

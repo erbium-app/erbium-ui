@@ -47,6 +47,9 @@
   "eslint.enable": false,
   "npm.scriptRunner": "vp",
   "typescript.tsdk": "node_modules/typescript/lib",
+  "tailwindCSS.experimental.configFile": "packages/ui/src/styles/globals.css",
+  "tailwindCSS.validate": true,
+  "tailwindCSS.lint.suggestCanonicalClasses": "warning",
   "files.exclude": {
     "**/dist": true,
     "**/node_modules": true

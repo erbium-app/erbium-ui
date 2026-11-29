@@ -370,7 +370,7 @@ const SidebarToggleIcon = ({ isOpen, side }: { isOpen: boolean; side: "left" | "
     {/* Scaled rather than resized, so the transition skips layout. */}
     <rect
       className={cn(
-        "origin-left transition-[scale] duration-panel ease-ui-out [transform-box:fill-box] motion-reduce:transition-none",
+        "origin-left transition-[scale] duration-panel ease-ui-out transform-fill motion-reduce:transition-none",
         isOpen ? "scale-x-100" : "scale-x-33",
       )}
       fill="currentColor"
@@ -776,7 +776,7 @@ const SidebarGroupAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute end-4 top-2.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute inset-e-4 top-2.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
           className,
         ),
       },
@@ -900,7 +900,7 @@ const SidebarMenuAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute end-1 top-1/2 flex aspect-square w-5 -translate-y-1/2 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute inset-e-1 top-1/2 flex aspect-square w-5 -translate-y-1/2 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-aria-[current=page]/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
           className,

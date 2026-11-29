@@ -134,7 +134,7 @@ const ContentsPopover = ({ title }: { title: string }) => {
           contentClassName="in-data-has-overflow-y:pe-2"
         >
           <InlineContents
-            className="[&_[data-slot=table-of-contents-link]]:py-1 [&_[data-slot=table-of-contents-title]]:py-1"
+            className="**:data-[slot=table-of-contents-link]:py-1 **:data-[slot=table-of-contents-title]:py-1"
             deferNavigation={deferNavigation}
             title={title}
           />

@@ -30,7 +30,7 @@ const items = [
 ]
 
 <Select items={items}>
-  <SelectTrigger className="w-[180px]">
+  <SelectTrigger className="w-45">
     <SelectValue placeholder="Theme" />
   </SelectTrigger>
   <SelectContent>

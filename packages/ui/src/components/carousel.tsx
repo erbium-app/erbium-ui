@@ -441,7 +441,7 @@ const Carousel = ({
           "relative [--carousel-gap:--spacing(4)]",
           // Room outside the slides for surface rims and shadows. Along the scroll
           // axis it stays under half the gap, so a neighbour never shows its edge.
-          "[--carousel-bleed:min(var(--spacing),_calc(var(--carousel-gap)_/_2))] [--carousel-cross-bleed:--spacing(2)]",
+          "[--carousel-bleed:min(var(--spacing),calc(var(--carousel-gap)/2))] [--carousel-cross-bleed:--spacing(2)]",
           className,
         )}
         {...props}
@@ -470,9 +470,9 @@ const carouselSlidesVariants = cva("flex", {
   variants: {
     orientation: {
       horizontal:
-        "ms-[calc(var(--carousel-bleed)_-_var(--carousel-gap))] me-(--carousel-bleed) py-(--carousel-cross-bleed)",
+        "ms-[calc(var(--carousel-bleed)-var(--carousel-gap))] me-(--carousel-bleed) py-(--carousel-cross-bleed)",
       vertical:
-        "mt-[calc(var(--carousel-bleed)_-_var(--carousel-gap))] mb-(--carousel-bleed) flex-col px-(--carousel-cross-bleed)",
+        "mt-[calc(var(--carousel-bleed)-var(--carousel-gap))] mb-(--carousel-bleed) flex-col px-(--carousel-cross-bleed)",
     },
   },
 });
@@ -677,7 +677,7 @@ const CarouselIndicator = ({
       className={cn(
         state.orientation === "horizontal"
           ? "mx-auto mt-4"
-          : "absolute -end-8 top-1/2 -translate-y-1/2",
+          : "absolute -inset-e-8 top-1/2 -translate-y-1/2",
         className,
       )}
       {...props}

@@ -25,14 +25,14 @@ The fade dissolves the content through a CSS mask, so it works over any backgrou
 
 ## Utilities
 
-| Class                                     | Effect                                                        |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| `scroll-fade`, `scroll-fade-y`            | Top and bottom edges of a vertical scroller                   |
-| `scroll-fade-x`                           | Start and end edges of a horizontal scroller, mirrored in RTL |
-| `scroll-fade-t/b/l/r`                     | One physical edge                                             |
-| `scroll-fade-s/e`                         | One logical inline edge, mirrored in RTL                      |
-| `scroll-fade-6`, `scroll-fade-[15%]`      | Set the fade depth                                            |
-| `scroll-fade-b-8`, `scroll-fade-t-[2rem]` | Set an individual edge depth                                  |
-| `scroll-fade-none`                        | Remove the mask, including at responsive breakpoints          |
+| Class                                    | Effect                                                        |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| `scroll-fade`, `scroll-fade-y`           | Top and bottom edges of a vertical scroller                   |
+| `scroll-fade-x`                          | Start and end edges of a horizontal scroller, mirrored in RTL |
+| `scroll-fade-t/b/l/r`                    | One physical edge                                             |
+| `scroll-fade-s/e`                        | One logical inline edge, mirrored in RTL                      |
+| `scroll-fade-6`, `scroll-fade-[15%]`     | Set the fade depth                                            |
+| `scroll-fade-b-8`, `scroll-fade-t-[15%]` | Set an individual edge depth                                  |
+| `scroll-fade-none`                       | Remove the mask, including at responsive breakpoints          |
 
 Fade depth defaults to 12% of the container, capped at 40px. Set `[--scroll-fade-reveal:64px]` to change how far the scroller travels while a fade appears or disappears. Put card backgrounds and borders on a wrapper, with the fade class on the inner scroller.

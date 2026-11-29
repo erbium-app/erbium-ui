@@ -275,7 +275,7 @@ const className = useMemo(
 ```tsx title="Prefer CSS variables"
 // Good
 <div
-  className="bg-[var(--color)]"
+  className="bg-(--color)"
   style={{ '--color': dynamicColor } as React.CSSProperties}
 />
 

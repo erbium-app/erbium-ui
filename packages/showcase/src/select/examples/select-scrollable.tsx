@@ -11,7 +11,7 @@ import {
 export default function SelectScrollableExample() {
   return (
     <Select>
-      <SelectTrigger className="w-[280px]">
+      <SelectTrigger className="w-70">
         <SelectValue placeholder="Select a timezone" />
       </SelectTrigger>
       <SelectContent>

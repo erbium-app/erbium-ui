@@ -18,7 +18,7 @@ const RateDayButton = ({
     {children}
     {!modifiers.outside && isPeak(day.date) && (
       <>
-        <span aria-hidden className="absolute end-1 top-1 size-1 rounded-full bg-current" />
+        <span aria-hidden className="absolute inset-e-1 top-1 size-1 rounded-full bg-current" />
         <span className="sr-only">, peak rate</span>
       </>
     )}

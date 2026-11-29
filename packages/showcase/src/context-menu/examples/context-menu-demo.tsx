@@ -19,7 +19,7 @@ import {
 export default function ContextMenuExample() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
+      <ContextMenuTrigger className="flex h-37.5 w-75 items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
         Right click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">

@@ -259,10 +259,10 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "rounded-lg border p-4",
         // Target any descendant with data-slot
-        "[&_[data-slot=card-header]]:mb-4",
-        "[&_[data-slot=card-title]]:text-lg [&_[data-slot=card-title]]:font-semibold",
-        "[&_[data-slot=card-description]]:text-sm [&_[data-slot=card-description]]:text-muted-foreground",
-        "[&_[data-slot=card-footer]]:mt-4 [&_[data-slot=card-footer]]:border-t [&_[data-slot=card-footer]]:pt-4",
+        "**:data-[slot=card-header]:mb-4",
+        "**:data-[slot=card-title]:text-lg **:data-[slot=card-title]:font-semibold",
+        "**:data-[slot=card-description]:text-sm **:data-[slot=card-description]:text-muted-foreground",
+        "**:data-[slot=card-footer]:mt-4 **:data-[slot=card-footer]:border-t **:data-[slot=card-footer]:pt-4",
         className,
       )}
       {...props}
@@ -394,7 +394,7 @@ Now the button can be used and styled in multiple ways:
 <Button variant="primary" size="lg">Submit</Button>
 
 // Parent targeting via data-slot
-<form className="[&_[data-slot=button]]:w-full">
+<form className="**:data-[slot=button]:w-full">
   <Button>Submit</Button>
 </form>
 

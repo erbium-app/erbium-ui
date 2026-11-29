@@ -16,7 +16,7 @@ import { ScrollArea, ScrollBar } from "@erbium/ui/components/scroll-area";
 ```
 
 ```tsx
-<ScrollArea className="h-[200px] w-[350px] rounded-xl border surface-panel p-4">
+<ScrollArea className="h-50 w-87.5 rounded-xl border surface-panel p-4">
   Your scrollable content here.
 </ScrollArea>
 ```

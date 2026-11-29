@@ -157,7 +157,7 @@ const CodePanelLines = ({
           >
             {line.tone === "highlight" ? (
               // The edge marker keeps a highlighted line distinct without relying on its tint.
-              <span aria-hidden="true" className="absolute inset-y-0 start-0 w-0.5 bg-primary" />
+              <span aria-hidden="true" className="absolute inset-y-0 inset-s-0 w-0.5 bg-primary" />
             ) : null}
             {numbered ? (
               <span
@@ -180,7 +180,7 @@ const CodePanelLines = ({
                 <span
                   aria-hidden="true"
                   data-tone={line.tone}
-                  className="absolute start-0 top-0 select-none data-[tone=addition]:text-success data-[tone=deletion]:text-error"
+                  className="absolute inset-s-0 top-0 select-none data-[tone=addition]:text-success data-[tone=deletion]:text-error"
                 >
                   {marker[line.tone]}
                 </span>

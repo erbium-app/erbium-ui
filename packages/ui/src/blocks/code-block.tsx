@@ -348,11 +348,11 @@ const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps)
   // keeps clear of the anchored actions, so row tints still reach both edges.
   const plainInset =
     surface === "command"
-      ? "px-3 group-has-[[data-slot=code-block-actions]]/code-block:pe-12"
-      : "px-panel group-has-[[data-slot=code-block-actions]]/code-block:pe-12";
+      ? "px-3 group-has-data-[slot=code-block-actions]/code-block:pe-12"
+      : "px-panel group-has-data-[slot=code-block-actions]/code-block:pe-12";
 
   const codeInset = lineNumbers
-    ? "pe-4 group-has-[[data-slot=code-block-actions]]/code-block:pe-12"
+    ? "pe-4 group-has-data-[slot=code-block-actions]/code-block:pe-12"
     : plainInset;
 
   const lines = codeLines(code, result, {
@@ -374,7 +374,7 @@ const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps)
       dir="ltr"
       style={style}
       className={cn(
-        "m-0 max-h-120 overflow-auto text-code-block [tab-size:2]",
+        "m-0 max-h-120 overflow-auto text-code-block tab-2",
         codePanelFocusRing,
         surface === "command" ? "px-3 py-3" : "p-panel",
         // Rows pad themselves so highlighted lines reach both edges.

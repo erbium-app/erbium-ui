@@ -176,10 +176,7 @@ const codeBlock = (html: string, spriteHref: string) => {
       "<pre",
       () =>
         `<pre${attributes({
-          class: cn(
-            "m-0 overflow-x-auto p-panel pe-12 text-code-block [tab-size:2]",
-            codePanelFocusRing,
-          ),
+          class: cn("m-0 overflow-x-auto p-panel pe-12 text-code-block tab-2", codePanelFocusRing),
           "data-slot": "code-block-content",
           tabindex: "0",
         })}`,

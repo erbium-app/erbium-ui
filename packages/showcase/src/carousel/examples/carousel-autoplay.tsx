@@ -11,7 +11,7 @@ import {
 
 export default function CarouselAutoplayExample() {
   return (
-    <Carousel aria-label="Numbers" loop className="w-full max-w-[10rem] sm:max-w-xs">
+    <Carousel aria-label="Numbers" loop className="w-full max-w-40 sm:max-w-xs">
       <CarouselSlides>
         {Array.from({ length: 5 }, (_, index) => (
           <CarouselSlide key={index}>

@@ -15,7 +15,7 @@ const Avatar = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/avatar image-hairline relative isolate inline-flex size-(--avatar-size,2rem) shrink-0 items-center justify-center rounded-[35%] align-middle select-none data-[size=lg]:[--avatar-size:2.5rem] data-[size=sm]:[--avatar-size:1.5rem]",
+      "group/avatar image-hairline relative isolate inline-flex size-(--avatar-size,2rem) shrink-0 items-center justify-center rounded-avatar align-middle select-none data-[size=lg]:[--avatar-size:2.5rem] data-[size=sm]:[--avatar-size:1.5rem]",
       className,
     )}
     {...props}

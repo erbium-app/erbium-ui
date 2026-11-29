@@ -213,7 +213,7 @@ const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
   <DrawerPrimitive.Backdrop
     data-slot="drawer-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh bg-overlay-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) supports-[-webkit-touch-callout:none]:absolute",
+      "fixed inset-0 z-50 min-h-dvh bg-overlay-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-drawer ease-ui-drawer select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) supports-[-webkit-touch-callout:none]:absolute",
       className,
     )}
     {...props}
@@ -263,7 +263,7 @@ const DrawerPanel = ({
               data-snap-points={hasSnapPoints ? "" : undefined}
               className={cn(
                 // Base.
-                "group/drawer-popup pointer-events-auto fixed inset-x-0 bottom-0 z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height) min-h-0 origin-bottom transform-[translate3d(0,var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col surface-modal text-caption text-popover-foreground transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
+                "group/drawer-popup pointer-events-auto fixed inset-x-0 bottom-0 z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height) min-h-0 origin-bottom transform-[translate3d(0,var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col surface-modal text-caption text-popover-foreground transition-[transform,height,opacity,filter] duration-drawer ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
                 // Nested.
                 "data-nested-drawer-open:h-(--stack-height) data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
                 // Bleed: the face continues below the bottom edge while the sheet overshoots.
@@ -348,7 +348,7 @@ const DrawerContent = ({ className, children, ...props }: React.ComponentProps<"
         scrollbar="thin"
         viewportClassName="min-h-0 flex-1 overscroll-contain"
         contentClassName={cn(
-          "p-panel separator-inset group-not-has-[[data-slot=drawer-footer]]/drawer-popup:pb-[calc(env(safe-area-inset-bottom,0px)+var(--panel-padding))] group-has-[[data-slot=drawer-header]]/drawer-popup:pt-1",
+          "p-panel separator-inset group-not-has-data-[slot=drawer-footer]/drawer-popup:pb-[calc(env(safe-area-inset-bottom,0px)+var(--panel-padding))] group-has-data-[slot=drawer-header]/drawer-popup:pt-1",
           className,
         )}
       >

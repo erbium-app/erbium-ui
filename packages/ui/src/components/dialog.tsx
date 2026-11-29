@@ -125,7 +125,7 @@ const DialogContent = ({ className, children, ...props }: React.ComponentProps<"
       viewportClassName="min-h-0 flex-1 overscroll-contain"
       viewportRender={<div data-slot="dialog-content" {...props} />}
       contentClassName={cn(
-        "p-panel separator-inset group-has-[[data-slot=dialog-header]]/dialog-panel:pt-2",
+        "p-panel separator-inset group-has-data-[slot=dialog-header]/dialog-panel:pt-2",
         className,
       )}
     >

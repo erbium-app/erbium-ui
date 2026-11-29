@@ -292,7 +292,7 @@ const ChartLegend = ({
                 onClick={() => {
                   onToggleSeries(item.key);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-1.5 py-0.5 text-foreground transition-colors duration-150 outline-none hover:bg-accent focus-visible:border-ring data-hidden:text-muted-foreground data-hidden:line-through motion-reduce:transition-none data-hidden:[&>[data-slot=chart-swatch]]:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-1.5 py-0.5 text-foreground transition-colors duration-150 outline-none hover:bg-accent focus-visible:border-ring data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40 motion-reduce:transition-none"
               >
                 {content}
               </button>

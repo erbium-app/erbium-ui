@@ -346,7 +346,7 @@ const DatePickerTrigger = ({
       data-placeholder={context.text === "" ? "" : undefined}
       disabled={context.disabled}
       className={cn(
-        "touch-target flex control-size w-fit min-w-0 items-center gap-control-gap rounded-lg border surface-control text-control-sm whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 outline-none select-none aria-invalid:border-error aria-invalid:ring-[1.5px] aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+        "touch-target flex control-size w-fit min-w-0 items-center gap-control-gap rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
         className,
       )}
       {...props}

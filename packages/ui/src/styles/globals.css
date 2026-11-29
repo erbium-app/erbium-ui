@@ -50,38 +50,18 @@ html[data-theme-changing] *::after {
   }
 }
 
-@utility rounded-avatar {
-  @apply rounded-[35%];
+@theme {
+  --control-ring-width: 1.5px;
+  --ring-width-control: var(--control-ring-width);
 }
 
-@utility transition-sidebar-size {
-  @apply transition-[width,height,padding];
-}
-
-@utility shadow-sidebar-outline {
-  @apply shadow-[0_0_0_1px_var(--sidebar-border)];
-}
-
-@utility shadow-sidebar-outline-hover {
-  @apply shadow-[0_0_0_1px_var(--sidebar-accent)];
-}
-
-@utility transition-field {
-  @apply transition-[color,box-shadow];
-}
-
-@utility transition-button {
-  @apply transition-[color,background-color,box-shadow];
-}
-
-@utility ring-control {
-  @apply ring-[1.5px];
-}
-
-@utility rounded-button-xs {
-  @apply rounded-[min(var(--radius-md),10px)];
-}
-
-@utility rounded-button-sm {
-  @apply rounded-[min(var(--radius-md),12px)];
+@theme inline {
+  --radius-avatar: 35%;
+  --radius-button-xs: min(var(--radius-md), 10px);
+  --radius-button-sm: min(var(--radius-md), 12px);
+  --shadow-sidebar-outline: 0 0 0 1px var(--sidebar-border);
+  --shadow-sidebar-outline-hover: 0 0 0 1px var(--sidebar-accent);
+  --transition-property-sidebar-size: width, height, padding;
+  --transition-property-field: color, box-shadow;
+  --transition-property-button: color, background-color, box-shadow;
 }

@@ -210,7 +210,7 @@ const StepperSeparator = ({
       "data-[resolution=complete]:bg-primary data-[resolution=skipped]:bg-primary/40",
       "group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:min-w-4 group-data-[orientation=horizontal]/stepper:flex-1",
       // Centred under the mark: half the 1.75rem mark plus the trigger's padding.
-      "group-data-[orientation=vertical]/stepper:ms-[calc(0.875rem+0.25rem)] group-data-[orientation=vertical]/stepper:min-h-4 group-data-[orientation=vertical]/stepper:w-px",
+      "group-data-[orientation=vertical]/stepper:ms-4.5 group-data-[orientation=vertical]/stepper:min-h-4 group-data-[orientation=vertical]/stepper:w-px",
       "group-last/step:hidden",
       className,
     )}
@@ -230,7 +230,7 @@ const StepperContent = ({ className, ...props }: React.ComponentProps<"div">) =>
       data-slot="stepper-content"
       data-resolution={item.resolution}
       className={cn(
-        "ms-[calc(0.875rem+0.25rem)] border-s border-border ps-[calc(0.875rem+0.25rem+var(--spacing)*2)] pb-4",
+        "ms-4.5 border-s border-border ps-[calc(0.875rem+0.25rem+var(--spacing)*2)] pb-4",
         "group-last/step:border-transparent data-[resolution=complete]:border-primary data-[resolution=skipped]:border-primary/40",
         className,
       )}
@@ -308,7 +308,7 @@ const StepperDots = ({
 const StepperActions = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="stepper-actions"
-    className={cn("flex items-center justify-end gap-related [&>:first-child]:me-auto", className)}
+    className={cn("flex items-center justify-end gap-related *:first:me-auto", className)}
     {...props}
   />
 );
