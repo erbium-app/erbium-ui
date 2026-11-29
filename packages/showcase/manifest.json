@@ -5486,6 +5486,33 @@
     ]
   },
   {
+    "name": "table-of-contents",
+    "title": "Components/Table of Contents",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/table-of-contents/variants/overview.tsx",
+        "usage": [
+          "src/table-of-contents/examples/table-of-contents-demo.tsx",
+          "src/table-of-contents/contents.tsx"
+        ],
+        "title": "Overview"
+      },
+      {
+        "exportName": "StreamingChat",
+        "slug": "streaming-chat",
+        "source": "src/table-of-contents/variants/streaming-chat.tsx",
+        "usage": [
+          "src/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
+          "src/streaming.ts",
+          "src/table-of-contents/contents.tsx"
+        ],
+        "title": "Streaming Chat"
+      }
+    ]
+  },
+  {
     "name": "tabs",
     "title": "Components/Tabs",
     "variants": [

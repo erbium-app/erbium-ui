@@ -306,7 +306,15 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
       let reloading = Promise.resolve();
 
-      vite.watcher.on("change", (file) => {
+      const contentDirectory = nodePath.resolve(root, "../../packages/content");
+
+      const markdownGlobOwners = [
+        nodePath.join(contentDirectory, "src/markdown.ts"),
+        nodePath.resolve(root, "src/build/content/pages.ts"),
+        nodePath.resolve(root, "src/build/agent/artifacts.ts"),
+      ];
+
+      const invalidate = (file: string, globOwners: readonly string[] = []) => {
         const content = vite.environments[environmentName];
 
         if (!isRunnableDevEnvironment(content)) {
@@ -333,8 +341,10 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
           }
         };
 
-        for (const module of content.moduleGraph.getModulesByFile(file) ?? []) {
-          visit(module);
+        for (const source of [file, ...globOwners]) {
+          for (const module of content.moduleGraph.getModulesByFile(source) ?? []) {
+            visit(module);
+          }
         }
 
         if (stale.size === 0) {
@@ -366,7 +376,21 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
         }
 
         reloading = reloading.then(reloadChangedPages);
+      };
+
+      // A new Markdown file has no importer edge until the eager globs are expanded again.
+      const invalidateMarkdownGlobs = (file: string) => {
+        if (file.startsWith(`${contentDirectory}${nodePath.sep}`) && file.endsWith(".md")) {
+          invalidate(file, markdownGlobOwners);
+        }
+      };
+
+      vite.watcher.add(contentDirectory);
+      vite.watcher.on("change", (file) => {
+        invalidate(file);
       });
+      vite.watcher.on("add", invalidateMarkdownGlobs);
+      vite.watcher.on("unlink", invalidateMarkdownGlobs);
 
       vite.middlewares.use((request, response, forward) => {
         const handle = async () => {

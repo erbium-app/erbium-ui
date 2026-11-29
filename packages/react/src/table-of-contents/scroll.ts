@@ -31,7 +31,7 @@ export const resolveHeading = (id: string, document: Document, contentRoot: HTML
 };
 
 /** Scrolls only the chosen viewport and lets subsequent input take over immediately. */
-export const scrollToHeading = (
+const scrollToHeading = (
   target: HTMLElement,
   root: HTMLElement | null,
   instant: boolean,
@@ -80,4 +80,27 @@ export const scrollToHeading = (
   frame = window.requestAnimationFrame(animate);
 
   return cancel;
+};
+
+export const followHeading = (target: HTMLElement, root: HTMLElement | null, instant: boolean) => {
+  const window = target.ownerDocument.defaultView;
+  const hash = `#${encodeURIComponent(target.id)}`;
+
+  if (window && window.location.hash !== hash) {
+    window.history.pushState(window.history.state, "", hash);
+  }
+
+  const hadTabIndex = target.hasAttribute("tabindex");
+
+  if (!hadTabIndex) {
+    target.tabIndex = -1;
+  }
+
+  target.focus({ preventScroll: true });
+
+  if (!hadTabIndex) {
+    target.removeAttribute("tabindex");
+  }
+
+  return scrollToHeading(target, root, instant);
 };

@@ -1,10 +1,17 @@
 import { Fragment } from "react";
-import { TableOfContents } from "./table-of-contents";
 import { Button } from "@erbium/ui/components/button";
 import { buttonVariants } from "@erbium/ui/lib/button-variants";
 import { Link } from "@erbium/ui/components/link";
 import { Icon } from "@erbium/ui/components/icon";
 import { Separator } from "@erbium/ui/components/separator";
+import {
+  TableOfContents,
+  TableOfContentsItem,
+  TableOfContentsLink,
+  TableOfContentsList,
+  TableOfContentsRoot,
+} from "@erbium/ui/components/table-of-contents";
+import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { CopyPageButton, Prose } from "./markdown";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
@@ -22,7 +29,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
   const showcases =
     lead === undefined ? [] : [lead, ...page.variants.filter((variant) => variant !== lead)];
 
-  const headings = [
+  const headings: TableOfContentsEntry[] = [
     ...showcases.slice(0, 1).map((variant) => ({ id: variant.anchor, title: variant.title })),
     ...page.headings,
     ...page.colorSources.map((item) => ({ id: item.id, title: item.title })),
@@ -198,7 +205,23 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
               )}
             </nav>
           </div>
-          <TableOfContents key={page.path} headings={headings} />
+          {headings.length > 0 && (
+            <aside className="docs-toc">
+              <TableOfContentsRoot items={headings}>
+                <TableOfContents aria-label="Table of contents">
+                  <TableOfContentsList className="gap-0">
+                    {headings.map(({ id, title, depth }) => (
+                      <TableOfContentsItem key={id} depth={depth}>
+                        <TableOfContentsLink className="px-0" targetId={id}>
+                          {title}
+                        </TableOfContentsLink>
+                      </TableOfContentsItem>
+                    ))}
+                  </TableOfContentsList>
+                </TableOfContents>
+              </TableOfContentsRoot>
+            </aside>
+          )}
         </div>
       </article>
     </ShowcaseGallery>

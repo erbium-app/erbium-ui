@@ -94,25 +94,6 @@ body {
   overflow-y: auto;
 }
 
-.docs-toc a {
-  display: block;
-  overflow: hidden;
-  color: var(--muted-foreground);
-  padding-block: 0.35rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.docs-toc a:hover,
-.docs-toc a[aria-current="location"] {
-  color: var(--foreground);
-}
-
-/* font-selected keeps the active entry's width, so its ellipsis stays put. */
-.docs-toc a[aria-current="location"] {
-  @apply font-selected;
-}
-
 .skip-link {
   position: fixed;
   z-index: 100;

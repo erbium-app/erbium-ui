@@ -2178,6 +2178,21 @@
       ]
     },
     {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table Of Contents",
+      "description": "Erbium table of contents component.",
+      "dependencies": ["@erbium-ui/react@^0.1.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/table-of-contents.tsx",
+          "target": "@ui/table-of-contents.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "table-styles",
       "type": "registry:lib",
       "title": "Table Styles",

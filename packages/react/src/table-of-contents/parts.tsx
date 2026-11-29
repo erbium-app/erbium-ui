@@ -6,7 +6,7 @@ import type { ChangeDetails } from "../internal/change-details";
 import { dataFlag, missingContext } from "../internal/dom";
 import { useControlledState } from "../internal/use-controlled-state";
 import type { TableOfContentsEntry } from "./core";
-import { resolveHeading, scrollToHeading } from "./scroll";
+import { followHeading, resolveHeading } from "./scroll";
 import { useScrollSpy } from "./use-scroll-spy";
 
 type NavigationDetails = ChangeDetails<"link" | "trigger">;
@@ -23,9 +23,17 @@ interface TableOfContentsRootProps extends React.PropsWithChildren {
   scrollRoot?: HTMLElement | null;
 }
 
+type DeferNavigation = (navigate: () => void) => void;
+
 interface TableOfContentsContextValue {
+  items: readonly TableOfContentsEntry[];
   activeId: string | null;
-  navigate: (id: string, reason: NavigationDetails["reason"], event: React.MouseEvent) => void;
+  navigate: (
+    id: string,
+    reason: NavigationDetails["reason"],
+    event: React.MouseEvent,
+    deferNavigation?: DeferNavigation,
+  ) => void;
 }
 
 const TocContext = React.createContext<TableOfContentsContextValue | null>(null);
@@ -35,9 +43,9 @@ const useTocContext = (part: string) =>
   React.use(TocContext) ?? missingContext(part, "<TableOfContents.Root>");
 
 const useTableOfContents = () => {
-  const { activeId } = useTocContext("useTableOfContents");
+  const { activeId, items } = useTocContext("useTableOfContents");
 
-  return { activeId };
+  return { activeId, items };
 };
 
 const TableOfContentsRoot = ({
@@ -75,7 +83,7 @@ const TableOfContentsRoot = ({
   React.useEffect(() => () => cancelScroll.current?.(), [contentRoot, scrollRoot]);
 
   const navigate = React.useCallback<TableOfContentsContextValue["navigate"]>(
-    (id, reason, event) => {
+    (id, reason, event, deferNavigation) => {
       const details = createChangeDetails(reason, event);
       onNavigate?.(id, details);
 
@@ -91,39 +99,34 @@ const TableOfContentsRoot = ({
 
       const document = event.currentTarget.ownerDocument;
       const window = document.defaultView;
-      const target = resolveHeading(id, document, contentRoot);
 
-      if (!window || !target) {
+      if (!window || !resolveHeading(id, document, contentRoot)) {
         return;
       }
 
-      const hash = `#${encodeURIComponent(id)}`;
-
-      if (window.location.hash !== hash) {
-        window.history.pushState(window.history.state, "", hash);
-      }
-
       event.preventDefault();
-      cancelScroll.current?.();
 
-      const hadTabIndex = target.hasAttribute("tabindex");
+      const instant = event.detail === 0;
 
-      if (!hadTabIndex) {
-        target.tabIndex = -1;
+      const follow = () => {
+        const target = resolveHeading(id, document, contentRoot);
+
+        if (target) {
+          cancelScroll.current?.();
+          cancelScroll.current = followHeading(target, scrollRoot, instant);
+        }
+      };
+
+      if (deferNavigation) {
+        deferNavigation(follow);
+      } else {
+        follow();
       }
-
-      target.focus({ preventScroll: true });
-
-      if (!hadTabIndex) {
-        target.removeAttribute("tabindex");
-      }
-
-      cancelScroll.current = scrollToHeading(target, scrollRoot, event.detail === 0);
     },
     [contentRoot, onNavigate, scrollRoot],
   );
 
-  const context = React.useMemo(() => ({ activeId, navigate }), [activeId, navigate]);
+  const context = React.useMemo(() => ({ activeId, items, navigate }), [activeId, items, navigate]);
 
   return <TocContext value={context}>{children}</TocContext>;
 };
@@ -173,8 +176,11 @@ interface TableOfContentsItemProps extends useRender.ComponentProps<"li"> {
 const TableOfContentsItem = ({ depth, render, ...props }: TableOfContentsItemProps) =>
   useRender({ props, render, defaultTagName: "li", state: { depth } });
 
-interface TableOfContentsLinkProps extends Omit<useRender.ComponentProps<"a", LinkState>, "href"> {
+/** A same-document link. Custom renderers can supply their own URL and anchor. */
+interface TableOfContentsLinkProps extends useRender.ComponentProps<"a", LinkState> {
   targetId: string;
+  /** Schedules navigation after an enclosing popup has closed. */
+  deferNavigation?: DeferNavigation;
 }
 
 interface LinkState {
@@ -186,7 +192,32 @@ const activeAttributes = (active: boolean) => ({
   "data-active": dataFlag(active),
 });
 
-const TableOfContentsLink = ({ render, targetId, ...props }: TableOfContentsLinkProps) => {
+const pointsToHeading = (link: HTMLAnchorElement, id: string) => {
+  const location = link.ownerDocument.defaultView?.location;
+  const url = URL.parse(link.href);
+
+  if (!location || !url || url.origin !== location.origin) {
+    return false;
+  }
+
+  if (url.pathname !== location.pathname || url.search !== location.search) {
+    return false;
+  }
+
+  try {
+    return decodeURIComponent(url.hash.slice(1)) === id;
+  } catch {
+    return false;
+  }
+};
+
+const TableOfContentsLink = ({
+  deferNavigation,
+  href,
+  render,
+  targetId,
+  ...props
+}: TableOfContentsLinkProps) => {
   const { activeId, navigate } = useTocContext("TableOfContents.Link");
   const active = activeId === targetId;
 
@@ -196,16 +227,21 @@ const TableOfContentsLink = ({ render, targetId, ...props }: TableOfContentsLink
     props: mergeProps<"a">(
       {
         ...activeAttributes(active),
-        href: `#${encodeURIComponent(targetId)}`,
+        href: href ?? `#${encodeURIComponent(targetId)}`,
         onClick: (event) => {
           const link = event.currentTarget;
 
           const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
           const sameContext = link.target === "" || link.target === "_self";
-          const canFollow = sameContext && !link.hasAttribute("download");
+          const available = link.getAttribute("aria-disabled") !== "true";
+          const canFollow = sameContext && available && !link.hasAttribute("download");
 
-          if (canFollow && !modified && !event.defaultPrevented && event.button === 0) {
-            navigate(targetId, "link", event);
+          if (!canFollow || modified || event.defaultPrevented || event.button !== 0) {
+            return;
+          }
+
+          if (pointsToHeading(link, targetId)) {
+            navigate(targetId, "link", event, deferNavigation);
           }
         },
       },

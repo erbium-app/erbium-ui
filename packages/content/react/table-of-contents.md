@@ -5,6 +5,8 @@ description: "Link to document headings and track the current section as the rea
 
 **Import:** `@erbium-ui/react/table-of-contents`
 
+Use the [styled Table of Contents](/docs/components/table-of-contents) for a compact list, desktop rail, or mobile drawer.
+
 ## Anatomy
 
 ```tsx
@@ -38,9 +40,24 @@ Supply unique, nonempty heading IDs in document order. Links render fragment URL
 | `Link`    | Renders a fragment anchor from `targetId`. Current links expose `data-active` and `aria-current="location"`.                                                                                                                 |
 | `Trigger` | Renders a button that reports `targetId` to `Root.onNavigate`. Use it for app-managed destinations such as unmounted chat turns.                                                                                             |
 
-`useTableOfContents()` returns `{ activeId }` from the nearest root. A root can supply the same state to a desktop rail and a mobile disclosure.
+`useTableOfContents()` returns `{ activeId, items }` from the nearest root. The entries keep their document order, and sibling views read the same entries and active section as the root updates.
 
-`onNavigate(id, details)` runs for ordinary link activation and for triggers. Use `details.cancel()` to take over link navigation, for example to close a modal drawer before scrolling.
+`onNavigate(id, details)` runs for ordinary link activation and for triggers. Use `details.cancel()` to take over link navigation. A link’s `deferNavigation` callback can schedule its normal navigation after an enclosing overlay closes.
+
+## Custom links
+
+Use the Base UI `render` prop to supply your app’s anchor or router link. Pass the provided props to the rendered anchor, including its ref, click handler, and accessibility attributes. A renderer that requires a route prop can map the generated fragment to that prop.
+
+```tsx
+<Toc.Link
+  targetId="installation"
+  render={({ href, ...anchorProps }) => <AppLink {...anchorProps} to={href ?? "#installation"} />}
+>
+  Installation
+</Toc.Link>
+```
+
+The default `href` is the encoded fragment for `targetId`. You can supply an explicit `href` when your app needs a full URL. The actual link must point to the current document and matching heading for the TOC to animate the jump. Other destinations and modified clicks follow the link component’s normal behavior.
 
 ## Streamed Markdown
 

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All table-of-contents examples.",
+  "name": "table-of-contents-examples",
+  "registryDependencies": [
+    "@erbium-examples/table-of-contents-overview",
+    "@erbium-examples/table-of-contents-streaming-chat"
+  ],
+  "title": "Table of Contents examples",
+  "type": "registry:item"
+}

@@ -24543,6 +24543,180 @@
       ]
     },
     {
+      "name": "table-of-contents-demo",
+      "type": "registry:block",
+      "title": "table of contents demo",
+      "description": "Erbium table of contents demo example.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/drawer",
+        "@erbium/icon",
+        "@erbium/popover",
+        "@erbium/scroll-area",
+        "@erbium/styles",
+        "@erbium/table-of-contents",
+        "@erbium/use-is-mobile"
+      ],
+      "files": [
+        {
+          "path": "src/table-of-contents/contents.tsx",
+          "target": "@components/showcase/table-of-contents/contents.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/examples/table-of-contents-demo.tsx",
+          "target": "@components/showcase/table-of-contents/examples/table-of-contents-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All table-of-contents examples.",
+      "name": "table-of-contents-examples",
+      "registryDependencies": [
+        "@erbium-examples/table-of-contents-overview",
+        "@erbium-examples/table-of-contents-streaming-chat"
+      ],
+      "title": "Table of Contents examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "table-of-contents-overview",
+      "type": "registry:block",
+      "title": "Table of Contents: Overview",
+      "description": "Scroll the article to follow the active section, or use the outline and responsive rail to jump to a heading. Resize below the medium breakpoint to try the bottom drawer.\n\nThe inline navigation and compact overlay share one `TableOfContentsRoot`. The example composes the rail with Popover on desktop and uses Drawer on mobile.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/drawer",
+        "@erbium/icon",
+        "@erbium/popover",
+        "@erbium/scroll-area",
+        "@erbium/styles",
+        "@erbium/table-of-contents",
+        "@erbium/use-is-mobile"
+      ],
+      "files": [
+        {
+          "path": "src/table-of-contents/contents.tsx",
+          "target": "@components/showcase/table-of-contents/contents.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/examples/table-of-contents-demo.tsx",
+          "target": "@components/showcase/table-of-contents/examples/table-of-contents-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/variants/overview.tsx",
+          "target": "@components/showcase/table-of-contents/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "table-of-contents-stories",
+      "type": "registry:item",
+      "title": "Table of Contents stories",
+      "description": "All table-of-contents variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/drawer",
+        "@erbium/icon",
+        "@erbium/popover",
+        "@erbium/scroll-area",
+        "@erbium/skeleton",
+        "@erbium/streaming-response",
+        "@erbium/styles",
+        "@erbium/table-of-contents",
+        "@erbium/toast",
+        "@erbium/use-is-mobile",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/streaming.ts",
+          "target": "@components/showcase/streaming.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/contents.tsx",
+          "target": "@components/showcase/table-of-contents/contents.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/examples/table-of-contents-demo.tsx",
+          "target": "@components/showcase/table-of-contents/examples/table-of-contents-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
+          "target": "@components/showcase/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/table-of-contents.stories.tsx",
+          "target": "@components/showcase/table-of-contents/table-of-contents.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/table-of-contents/variants/overview.tsx",
+          "target": "@components/showcase/table-of-contents/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/variants/streaming-chat.tsx",
+          "target": "@components/showcase/table-of-contents/variants/streaming-chat.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "table-of-contents-streaming-chat",
+      "type": "registry:block",
+      "title": "Table of Contents: Streaming Chat",
+      "description": "Select **Stream reply** to start a simulated assistant response. The outline follows headings as Streaming Response renders them. Scroll the transcript or pick a section while the reply is still arriving. A heading keeps its link as its text grows. On desktop, open the outline from the tick rail beside the stream controls. On wide screens, the inline outline beside the transcript tracks the same section. On narrow screens, **In this reply** opens the outline in a drawer.\n\nThe example uses `useTableOfContentsHeadings` on the rendered response and gives the TOC root the transcript viewport as its scroll container. Both navigation views read entries from that root as they arrive.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/drawer",
+        "@erbium/icon",
+        "@erbium/popover",
+        "@erbium/scroll-area",
+        "@erbium/streaming-response",
+        "@erbium/styles",
+        "@erbium/table-of-contents",
+        "@erbium/use-is-mobile"
+      ],
+      "files": [
+        {
+          "path": "src/streaming.ts",
+          "target": "@components/showcase/streaming.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/contents.tsx",
+          "target": "@components/showcase/table-of-contents/contents.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
+          "target": "@components/showcase/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/table-of-contents/variants/streaming-chat.tsx",
+          "target": "@components/showcase/table-of-contents/variants/streaming-chat.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "table-overview",
       "type": "registry:block",
       "title": "Table: Overview",

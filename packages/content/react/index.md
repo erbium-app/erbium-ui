@@ -21,7 +21,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Pick a value on a track                | [Unstyled Slider](/docs/react/slider)                         | [Styled Slider](/docs/components/slider)                       |
 | Read a streamed reply                  | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response)   |
 | Walk through a multi-step flow         | [Unstyled Stepper](/docs/react/stepper)                       | [Styled Stepper](/docs/components/stepper)                     |
-| Navigate within a document             | [Unstyled Table of Contents](/docs/react/table-of-contents)   | —                                                              |
+| Navigate within a document             | [Unstyled Table of Contents](/docs/react/table-of-contents)   | [Styled Table of Contents](/docs/components/table-of-contents) |
 | Play a video                           | [Unstyled Video Player](/docs/react/video-player)             | [Styled Video Player](/docs/blocks/video-player)               |
 
 ## Installation
