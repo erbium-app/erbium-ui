@@ -45,7 +45,7 @@ Source: `shadcn-ui/ui` at `968d8cb9d`, package `packages/react`.
 
 - [x] `packages/react` builds with `vp pack`, passes `bun run react:publish:dry`, and has `react:publish` for the owner.
 - [ ] First publish by the owner, then a GitHub Actions trusted publisher on npmjs.com.
-- [ ] Changesets with independent versions for `@erbium-app/cli` and `@erbium-ui/react`, and a release workflow with `npm publish --provenance`.
+- [ ] Changesets with independent versions for `@erbium-ui/cli` and `@erbium-ui/react`, and a release workflow with `npm publish --provenance`.
 
 ## Decisions
 
