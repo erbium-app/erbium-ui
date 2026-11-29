@@ -2,20 +2,15 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { createContext, use, useMemo, useState, useSyncExternalStore } from "react";
 import type { ComponentProps } from "react";
 import type { TokensResult } from "@pierre/highlights";
+import { codeBlockActionsClassName } from "../classes/code-block";
+import { codePanelFocusRing, codePanelSurface } from "../classes/code-panel";
 import { TabsList, TabsTrigger } from "../components/tabs";
 import { DirectionProvider } from "../components/direction";
 import { Icon } from "../components/icon";
 import { codeLanguageIcon } from "../lib/code-language-icon";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
-import {
-  CodePanelCopyButton,
-  CodePanelHeader,
-  CodePanelLines,
-  CodePanelTitle,
-  codePanelFocusRing,
-  codePanelSurface,
-} from "./code-panel";
+import { CodePanelCopyButton, CodePanelHeader, CodePanelLines, CodePanelTitle } from "./code-panel";
 import type { CodePanelLine } from "./code-panel";
 import type { CopyButtonProps } from "./copy-button";
 
@@ -201,11 +196,6 @@ const CodeBlockHeader = ({ className, ...props }: ComponentProps<typeof CodePane
 const CodeBlockTitle = ({ className, ...props }: ComponentProps<typeof CodePanelTitle>) => (
   <CodePanelTitle {...props} data-slot="code-block-title" className={cn("truncate", className)} />
 );
-
-// Over the source, actions appear on hover or focus so they do not cover code while reading;
-// touch screens have no hover, and a header leaves them room, so both keep them shown.
-const codeBlockActionsClassName =
-  "absolute end-2 top-2 z-10 flex items-center gap-1 rounded-md bg-surface-panel opacity-0 transition-opacity group-focus-within/code-block:opacity-100 group-hover/code-block:opacity-100 group-has-[[data-slot=code-block-header]]/code-block:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100";
 
 const CodeBlockActions = ({ className, ...props }: ComponentProps<"div">) => (
   <div
@@ -543,7 +533,6 @@ export {
   CodeBlockPanel,
   CodeBlockContent,
   CodeBlockCopyButton,
-  codeBlockActionsClassName,
   highlightCode,
 };
 

@@ -14773,7 +14773,7 @@
       "dependencies": ["@tanstack/react-router@^1.170.46"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/button-variants",
+        "@erbium/button-classes",
         "@erbium/field",
         "@erbium/link",
         "@erbium/styles",
@@ -14802,7 +14802,7 @@
       "dependencies": ["@tanstack/react-router@^1.170.46"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/button-variants",
+        "@erbium/button-classes",
         "@erbium/field",
         "@erbium/link",
         "@erbium/styles",
@@ -14830,7 +14830,7 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/button-variants",
+        "@erbium/button-classes",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/link",

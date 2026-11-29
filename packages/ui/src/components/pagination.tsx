@@ -5,7 +5,7 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { Pagination as PaginationPrimitive } from "@erbium-ui/react/pagination";
 import type { PaginationOptions, PaginationTargetProps } from "@erbium-ui/react/pagination";
 import { usePredictedIntent } from "../hooks/use-predicted-intent";
-import { buttonVariants } from "../lib/button-variants";
+import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { hasLinkTarget, linkFromTarget, linkTarget } from "./link";
@@ -13,12 +13,8 @@ import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProp
 
 type PaginationSize = "default" | "icon" | "sm" | "icon-sm";
 
-const pageClassName = (isActive: boolean | undefined, size: PaginationSize, className?: string) =>
-  cn(
-    buttonVariants({ size, variant: isActive === true ? "outline" : "ghost" }),
-    "tabular-nums",
-    className,
-  );
+const pageClassName = (size: PaginationSize, isActive = false, className?: string) =>
+  cn(buttonVariants({ size, variant: isActive ? "outline" : "ghost" }), "tabular-nums", className);
 
 const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
   <PaginationPrimitive.Nav
@@ -71,7 +67,7 @@ function PaginationLink({
   size = "icon",
   ...props
 }: PaginationLinkProps | (AnyLinkTargetProps & PaginationLinkOwnProps & { render?: never })) {
-  const style = pageClassName(isActive, size, className);
+  const style = pageClassName(size, isActive, className);
 
   if (hasLinkTarget(props)) {
     return (
@@ -138,7 +134,7 @@ const PaginationButton = ({
     {...props}
     current={isActive}
     data-slot="pagination-button"
-    className={pageClassName(isActive, size, className)}
+    className={pageClassName(size, isActive, className)}
     render={(buttonProps, { canPrefetch }) => (
       <IntentButton {...buttonProps} onIntent={canPrefetch ? onIntent : undefined} />
     )}
@@ -174,7 +170,7 @@ const StepLabel = ({ direction, text }: { direction: "previous" | "next"; text: 
 );
 
 const stepClassName = (direction: "previous" | "next", className?: string) =>
-  pageClassName(false, "default", cn(direction === "previous" ? "ps-1.5!" : "pe-1.5!", className));
+  pageClassName("default", false, cn(direction === "previous" ? "ps-1.5!" : "pe-1.5!", className));
 
 const PaginationStep = ({
   className,
@@ -302,7 +298,7 @@ const PaginationControls = ({
       const target = state.intentPage;
 
       const className =
-        direction === undefined ? pageClassName(state.current, "icon") : stepClassName(direction);
+        direction === undefined ? pageClassName("icon", state.current) : stepClassName(direction);
 
       const children =
         direction === undefined ? (

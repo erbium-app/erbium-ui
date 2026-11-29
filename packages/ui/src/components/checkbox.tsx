@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 
 import { useDragSelect } from "../hooks/use-drag-select";
 import { skeletonBlock } from "../lib/skeleton-hints";
-import { checkboxClassName, checkboxIndicatorClassName } from "../lib/choice-styles";
+import { checkboxClassName, checkboxIndicatorClassName } from "../classes/checkbox";
 import { cn } from "../lib/utils";
 
 const Checkbox = ({ className, ...props }: CheckboxPrimitive.Root.Props) => (

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { DayButton, DayPicker } from "@daypicker/react";
 import type { ChevronProps, ClassNames, DropdownProps, RootProps } from "@daypicker/react";
-import { buttonVariants } from "../lib/button-variants";
+import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";

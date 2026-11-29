@@ -2,6 +2,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { Input } from "./input";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
+import { searchInputClassName } from "../classes/menu-search";
 import { cn } from "../lib/utils";
 import { cva } from "class-variance-authority";
 import { Icon } from "./icon";
@@ -33,10 +34,7 @@ export const AutocompleteSearchInput = ({
         data-slot="autocomplete-search-input"
         aria-label="Search"
         placeholder={placeholder}
-        className={cn(
-          "min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className,
-        )}
+        className={cn(searchInputClassName, className)}
         {...props}
       />
     </div>

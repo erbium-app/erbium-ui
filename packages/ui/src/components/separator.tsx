@@ -1,19 +1,7 @@
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
-import { cva } from "class-variance-authority";
+import { separatorVariants } from "../classes/separator";
 import { skeletonKnown } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
-
-const separatorVariants = cva(
-  "shrink-0 data-horizontal:w-auto data-horizontal:self-stretch data-horizontal:justify-self-stretch",
-  {
-    variants: {
-      labeled: {
-        false: "data-horizontal:h-0.5 data-vertical:w-0.5 data-vertical:self-stretch",
-        true: "flex items-center gap-related data-vertical:h-full data-vertical:flex-col",
-      },
-    },
-  },
-);
 
 type SeparatorProps = SeparatorPrimitive.Props & {
   /**
@@ -53,6 +41,6 @@ const Separator = ({
   );
 };
 
-export { Separator, separatorVariants };
+export { Separator };
 
 export type { SeparatorProps };

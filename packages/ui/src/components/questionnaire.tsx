@@ -24,15 +24,12 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { animateHeight } from "../lib/animate-height";
 import { shake } from "../lib/shake";
 import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
-import {
-  checkboxClassName,
-  choiceCardClassName,
-  radioClassName,
-  radioDotClassName,
-} from "../lib/choice-styles";
-import { inputClassName } from "../lib/form-control-styles";
+import { checkboxClassName } from "../classes/checkbox";
+import { choiceCardClassName } from "../classes/field";
+import { radioClassName, radioDotClassName } from "../classes/radio-group";
+import { inputClassName } from "../classes/input";
 import { cn } from "../lib/utils";
-import { buttonVariants } from "./button";
+import { buttonVariants } from "../classes/button";
 import type { Button } from "./button";
 import { Kbd } from "./kbd";
 import { CheckboxStateIcon } from "./stateful-icon";

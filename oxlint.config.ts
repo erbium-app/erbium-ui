@@ -84,7 +84,8 @@ export default {
     },
     {
       files: [
-        "packages/ui/src/lib/{button-variants,form-control-styles,sidebar-styles}.ts",
+        "packages/ui/src/classes/{button,input,textarea,toggle}.ts",
+        "packages/ui/src/lib/sidebar-styles.ts",
         "packages/ui/src/components/{select,toggle,tabs,number-field,input-group,menubar,toolbar,otp-field}.tsx",
       ],
       rules: { "erbium-sizing/use-geometry": "error" },

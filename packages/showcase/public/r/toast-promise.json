@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/toast"],
   "files": [
     {
-      "content": "/// <reference lib=\"es2024.promise\" />\nimport { Button } from \"@/registry/erbium/ui/button\";\nimport { toast } from \"@/registry/erbium/ui/toast\";\n\nconst showToast = () => {\n  const { promise, resolve } = Promise.withResolvers<{ name: string }>();\n  window.setTimeout(() => {\n    resolve({ name: \"Event\" });\n  }, 2000);\n  void toast.promise(promise, {\n    error: \"Could not create event.\",\n    loading: \"Creating event…\",\n    success: (data) => `${data.name} created.`,\n  });\n};\n\nexport default function ToastPromiseExample() {\n  return (\n    <Button variant=\"outline\" onClick={showToast}>\n      Create Event\n    </Button>\n  );\n}\n",
+      "content": "/// <reference lib=\"es2024.promise\" />\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { toast } from \"@/registry/erbium/ui/toast\";\n\nconst showToast = () => {\n  const { promise, resolve } = Promise.withResolvers<{ name: string }>();\n  window.setTimeout(() => {\n    resolve({ name: \"Event\" });\n  }, 2000);\n  void toast.promise(promise, {\n    error: \"Could not create event.\",\n    loading: \"Creating event…\",\n    success: (data) => `${data.name} created.`,\n  });\n};\n\nexport default function ToastPromiseExample() {\n  return (\n    <Button variant=\"outline\" onClick={showToast}>\n      Create Event\n    </Button>\n  );\n}\n",
       "path": "src/toast/examples/toast-promise.tsx",
       "target": "@components/showcase/toast/examples/toast-promise.tsx",
       "type": "registry:component"

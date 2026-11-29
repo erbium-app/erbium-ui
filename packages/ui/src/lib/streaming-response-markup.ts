@@ -1,35 +1,35 @@
 import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import type { MarkdownProps } from "@pierre/words/react";
-import { codeBlockActionsClassName } from "../blocks/code-block";
+import { codeBlockActionsClassName } from "../classes/code-block";
 import {
   codePanelFocusRing,
   codePanelHeader,
   codePanelSurface,
   codePanelTitle,
-} from "../blocks/code-panel";
+} from "../classes/code-panel";
 import {
   alertClassName,
   alertDescriptionClassName,
   alertTitleClassName,
   alertVariants,
-} from "../components/alert";
-import type { AlertVariant } from "../components/alert";
-import { iconClassName } from "../components/icon";
-import { markerVariants } from "../components/marker";
-import { separatorVariants } from "../components/separator";
+} from "../classes/alert";
+import type { AlertVariant } from "../classes/alert";
+import { iconClassName } from "../classes/icon";
+import { markerVariants } from "../classes/marker";
+import { separatorVariants } from "../classes/separator";
 import {
   checkboxCheckClassName,
   checkboxStateIconClassName,
   statefulIconClassName,
   statefulIconItemClassName,
   statefulIconStateClassNames,
-} from "../components/stateful-icon";
-import { buttonVariants } from "./button-variants";
-import { checkboxClassName, checkboxIndicatorClassName } from "./choice-styles";
+} from "../classes/stateful-icon";
+import { buttonVariants } from "../classes/button";
+import { checkboxClassName, checkboxIndicatorClassName } from "../classes/checkbox";
 import { codeLanguageIcon } from "./code-language-icon";
-import { kbdClassName } from "./kbd-styles";
-import { tableStyles } from "./table-styles";
+import { kbdClassName } from "../classes/kbd";
+import { tableStyles } from "../classes/table";
 import { cn } from "./utils";
 
 /*

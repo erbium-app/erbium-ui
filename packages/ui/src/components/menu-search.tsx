@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Icon } from "./icon";
-import { menuEmptyClassName, menuListClassName } from "../lib/menu-styles";
+import { searchInputClassName } from "../classes/menu-search";
+import { menuEmptyClassName, menuListClassName } from "../classes/dropdown-menu";
 import { cn } from "../lib/utils";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { Button } from "./button";
@@ -72,10 +73,7 @@ const MenuSearch = ({
         data-slot="menu-search-input"
         aria-label="Search actions"
         placeholder={placeholder}
-        className={cn(
-          "min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className,
-        )}
+        className={cn(searchInputClassName, className)}
         {...props}
       />
       <MenuSearchClear />

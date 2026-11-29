@@ -1,7 +1,7 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { skeletonBlock } from "../lib/skeleton-hints";
-import { radioClassName, radioDotClassName } from "../lib/choice-styles";
+import { radioClassName, radioDotClassName } from "../classes/radio-group";
 import { cn } from "../lib/utils";
 
 const RadioGroup = ({ className, ...props }: RadioGroupPrimitive.Props) => (

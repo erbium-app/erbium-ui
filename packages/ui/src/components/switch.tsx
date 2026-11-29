@@ -1,6 +1,6 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type * as React from "react";
-import { switchGeometryClassName } from "../lib/switch-styles";
+import { switchGeometryClassName } from "../classes/switch";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-classes",
+  "type": "registry:lib",
+  "title": "Toggle Classes",
+  "description": "Erbium toggle classes lib.",
+  "dependencies": ["class-variance-authority"],
+  "files": [
+    {
+      "path": "src/classes/toggle.ts",
+      "target": "@lib/classes/toggle.ts",
+      "type": "registry:lib",
+      "content": "import { cva } from \"class-variance-authority\";\n\nconst toggleVariants = cva(\n  \"group/toggle inline-flex items-center justify-center gap-1 rounded-lg border border-transparent text-control whitespace-nowrap transition-button duration-150 outline-none hover:text-foreground focus-visible:border-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-control aria-invalid:ring-invalid-halo aria-invalid:focus-visible:border-error aria-invalid:aria-pressed:border-error aria-invalid:data-[state=on]:border-error motion-reduce:transition-none dark:aria-invalid:border-invalid dark:aria-invalid:focus-visible:border-invalid dark:aria-invalid:aria-pressed:border-invalid dark:aria-invalid:data-[state=on]:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 engaged:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n  {\n    defaultVariants: {\n      size: \"default\",\n      variant: \"default\",\n    },\n    variants: {\n      size: {\n        default:\n          \"touch-target control-size min-w-control text-control-sm [&_svg:not([class*='size-'])]:size-control-icon\",\n        lg: \"touch-target control-size-lg min-w-control-lg text-control [&_svg:not([class*='size-'])]:size-control-icon-lg\",\n        sm: \"touch-target control-size-sm min-w-control-sm text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm\",\n      },\n      variant: {\n        /* Flat at rest; selection presses a control surface into its plane. */\n        default: \"surface-flat engaged:surface-control\",\n        /* Raised at rest; selection presses the same surface into its surrounding plane. */\n        outline: \"surface-control\",\n      },\n    },\n  },\n);\n\nexport { toggleVariants };\n"
+    }
+  ]
+}

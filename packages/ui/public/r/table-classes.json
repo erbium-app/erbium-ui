@@ -1,13 +1,13 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "table-styles",
+  "name": "table-classes",
   "type": "registry:lib",
-  "title": "Table Styles",
-  "description": "Erbium table styles lib.",
+  "title": "Table Classes",
+  "description": "Erbium table classes lib.",
   "files": [
     {
-      "path": "src/lib/table-styles.ts",
-      "target": "@lib/table-styles.ts",
+      "path": "src/classes/table.ts",
+      "target": "@lib/classes/table.ts",
       "type": "registry:lib",
       "content": "export const tableStyles = {\n  table: \"w-full border-separate border-spacing-0 caption-bottom text-caption\",\n  tableBody:\n    \"[&_tr:last-child]:bg-none [&>tr[data-state=selected]>td]:carve-bottom [&>tr[data-state=selected]>td]:bg-(--surface-tint-selected) [&>tr:last-child[data-state=selected]>td]:bg-none [&>tr[data-state=selected]>td:first-child]:rounded-s-lg [&>tr[data-state=selected]>td:last-child]:rounded-e-lg [&>tr[data-state=selected]:has(+tr[data-state=selected])>td]:rounded-b-none [&>tr[data-state=selected]+tr[data-state=selected]>td]:rounded-t-none\",\n  tableCaption: \"mt-4 text-caption text-muted-foreground\",\n  tableCell: \"px-related py-control-gap align-middle whitespace-nowrap has-[[role=checkbox]]:pe-0\",\n  tableFooter: \"carve-top bg-footer font-medium [&>tr]:last:bg-none\",\n  tableHead:\n    \"h-row px-related text-start align-middle font-medium whitespace-nowrap text-foreground has-[[role=checkbox]]:pe-0\",\n  tableHeader: \"[&_tr]:carve-bottom\",\n  tableRow: \"carve-bottom transition-colors hover:bg-muted-hover has-aria-expanded:bg-muted-hover\",\n} as const;\n"
     }

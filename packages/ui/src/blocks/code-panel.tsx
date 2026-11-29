@@ -1,4 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
+import {
+  codePanelFocusRing,
+  codePanelHeader,
+  codePanelSurface,
+  codePanelTitle,
+} from "../classes/code-panel";
 import { DirectionProvider } from "../components/direction";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../components/empty";
 import { Separator } from "../components/separator";
@@ -10,15 +16,6 @@ import type { CopyButtonProps } from "./copy-button";
 // Shared chrome for blocks that present source code: the surface, header, title,
 // actions, and the scrollable body. Code is direction-neutral, so every panel
 // stays LTR even on RTL pages.
-const codePanelSurface = "min-w-0 w-full overflow-hidden rounded-xl surface-panel text-foreground";
-const codePanelHeader = "flex min-h-10 items-center justify-between gap-related px-3 py-1.5";
-
-const codePanelTitle =
-  "inline-flex min-w-0 items-center gap-related text-metadata font-medium text-muted-foreground";
-
-const codePanelFocusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
-
 type CodePanelProps = Omit<ComponentProps<"div">, "dir" | "dangerouslySetInnerHTML">;
 
 const CodePanel = ({ className, ...props }: CodePanelProps) => (
@@ -302,10 +299,6 @@ export {
   CodePanelEmpty,
   CodePanelLines,
   sourceLines,
-  codePanelFocusRing,
-  codePanelHeader,
-  codePanelSurface,
-  codePanelTitle,
 };
 
 export type { CodePanelProps, CodePanelContentProps, CodePanelLine, CodePanelLinesProps };

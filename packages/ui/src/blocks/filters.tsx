@@ -36,7 +36,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
 import { Separator } from "../components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import type { FilterField, Filters } from "../lib/filter-rules";
-import { buttonVariants } from "../lib/button-variants";
+import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 
 /*

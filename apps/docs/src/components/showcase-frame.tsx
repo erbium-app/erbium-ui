@@ -10,7 +10,7 @@ import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
 import { Alert, AlertTitle, AlertDescription } from "@erbium/ui/components/alert";
 import { Icon } from "@erbium/ui/components/icon";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@erbium/ui/components/toolbar";
-import { codePanelSurface } from "@erbium/ui/blocks/code-panel";
+import { codePanelSurface } from "@erbium/ui/classes/code-panel";
 import { changeTheme } from "@erbium/ui/lib/change-theme";
 import { cn } from "@erbium/ui/lib/utils";
 import { examplesRequest } from "./preview-resources";

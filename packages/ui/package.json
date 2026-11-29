@@ -25,6 +25,7 @@
   },
   "type": "module",
   "exports": {
+    "./classes/*": "./src/classes/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",

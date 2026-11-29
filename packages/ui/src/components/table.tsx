@@ -1,5 +1,5 @@
 import * as React from "react";
-import { tableStyles } from "../lib/table-styles";
+import { tableStyles } from "../classes/table";
 import { cn } from "../lib/utils";
 
 const Table = ({

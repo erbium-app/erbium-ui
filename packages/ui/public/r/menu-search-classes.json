@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-search-classes",
+  "type": "registry:lib",
+  "title": "Menu Search Classes",
+  "description": "Erbium menu search classes lib.",
+  "files": [
+    {
+      "path": "src/classes/menu-search.ts",
+      "target": "@lib/classes/menu-search.ts",
+      "type": "registry:lib",
+      "content": "export const searchInputClassName =\n  \"min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50\";\n"
+    }
+  ]
+}

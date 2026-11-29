@@ -1,3 +1,10 @@
+import {
+  checkboxCheckClassName,
+  checkboxStateIconClassName,
+  statefulIconClassName,
+  statefulIconItemClassName,
+  statefulIconStateClassNames,
+} from "../classes/stateful-icon";
 import { Icon } from "./icon";
 import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
@@ -8,22 +15,6 @@ type StatefulIconProps<State extends string> = Omit<React.ComponentProps<"span">
   /** Content to render for each state, such as Hugeicons or a Spinner. */
   icons: Readonly<Record<State, ReactNode>>;
 };
-
-// The classes are shared with markup built outside React, such as a streaming response's.
-const statefulIconClassName = "inline-grid shrink-0 align-middle *:col-start-1 *:row-start-1";
-
-const statefulIconItemClassName =
-  "relative grid place-items-center transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none";
-
-const statefulIconStateClassNames = {
-  active: "scale-100 opacity-100",
-  inactive: "scale-50 opacity-0",
-} as const;
-
-const checkboxStateIconClassName = "inline-grid size-3.5 shrink-0";
-
-const checkboxCheckClassName =
-  "col-start-1 row-start-1 size-full opacity-0 transition-[opacity,stroke-dashoffset] duration-ui-fast [stroke-dasharray:32] [stroke-dashoffset:32] group-data-checked/check-indicator:opacity-100 group-data-checked/check-indicator:delay-75 group-data-checked/check-indicator:[stroke-dashoffset:0] motion-reduce:transition-none";
 
 /**
  * Crossfades between caller-provided content when `state` changes. It is decorative, so name the
@@ -113,13 +104,5 @@ const CheckboxStateIcon = ({ className }: { className?: string }) => (
 );
 
 export { CheckboxStateIcon, RotatingChevron, StatefulIcon };
-
-export {
-  checkboxCheckClassName,
-  checkboxStateIconClassName,
-  statefulIconClassName,
-  statefulIconItemClassName,
-  statefulIconStateClassNames,
-};
 
 export type { RotatingChevronProps, StatefulIconProps };

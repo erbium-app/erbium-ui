@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/styles", "@erbium/toggle"],
   "files": [
     {
-      "content": "import { Toggle } from \"@/registry/erbium/ui/toggle\";\n\nexport default function ToggleDisabledControlExample() {\n  return (\n    <Toggle disabled aria-label=\"Unavailable\">\n      Disabled\n    </Toggle>\n  );\n}\n",
+      "content": "import { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\n\nexport default function ToggleDisabledControlExample() {\n  return (\n    <Toggle disabled aria-label=\"Unavailable\">\n      Disabled\n    </Toggle>\n  );\n}\n",
       "path": "src/toggle/variants/disabled-control.tsx",
       "target": "@components/showcase/toggle/variants/disabled-control.tsx",
       "type": "registry:component"

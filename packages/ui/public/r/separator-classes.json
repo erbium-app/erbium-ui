@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator-classes",
+  "type": "registry:lib",
+  "title": "Separator Classes",
+  "description": "Erbium separator classes lib.",
+  "dependencies": ["class-variance-authority"],
+  "files": [
+    {
+      "path": "src/classes/separator.ts",
+      "target": "@lib/classes/separator.ts",
+      "type": "registry:lib",
+      "content": "import { cva } from \"class-variance-authority\";\n\nconst separatorVariants = cva(\n  \"shrink-0 data-horizontal:w-auto data-horizontal:self-stretch data-horizontal:justify-self-stretch\",\n  {\n    variants: {\n      labeled: {\n        false: \"data-horizontal:h-0.5 data-vertical:w-0.5 data-vertical:self-stretch\",\n        true: \"flex items-center gap-related data-vertical:h-full data-vertical:flex-col\",\n      },\n    },\n  },\n);\n\nexport { separatorVariants };\n"
+    }
+  ]
+}

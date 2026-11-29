@@ -4,7 +4,7 @@ import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
-import { toggleVariants } from "./toggle";
+import { toggleVariants } from "../classes/toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {

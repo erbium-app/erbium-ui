@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Autocomplete as CommandPrimitive } from "@base-ui/react/autocomplete";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { searchInputClassName } from "../classes/menu-search";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
 import { cn } from "../lib/utils";
@@ -137,10 +138,7 @@ const CommandInput = ({ className, ...props }: CommandPrimitive.Input.Props) => 
       />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn(
-          "min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className,
-        )}
+        className={cn(searchInputClassName, className)}
         {...props}
       />
     </div>

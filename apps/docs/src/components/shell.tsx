@@ -15,7 +15,7 @@ import {
   AppShellTrigger,
 } from "@erbium/ui/blocks/app-shell";
 import { Button } from "@erbium/ui/components/button";
-import { buttonVariants } from "@erbium/ui/lib/button-variants";
+import { buttonVariants } from "@erbium/ui/classes/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { useSidebar } from "@erbium/ui/components/sidebar";

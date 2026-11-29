@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
-import { inputClassName } from "../lib/form-control-styles";
+import { inputClassName } from "../classes/input";
 import { cn } from "../lib/utils";
 
 const Input = ({ className, ...props }: React.ComponentProps<"input">) => (

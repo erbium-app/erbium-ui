@@ -7,7 +7,7 @@ import {
   menuLabelClassName,
   menuPopupClassName,
   menuPositionerClassName,
-} from "../lib/menu-styles";
+} from "../classes/dropdown-menu";
 import { cn } from "../lib/utils";
 import { Kbd } from "./kbd";
 import { Separator } from "./separator";

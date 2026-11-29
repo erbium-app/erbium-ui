@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog-classes",
+  "type": "registry:lib",
+  "title": "Dialog Classes",
+  "description": "Erbium dialog classes lib.",
+  "files": [
+    {
+      "path": "src/classes/dialog.ts",
+      "target": "@lib/classes/dialog.ts",
+      "type": "registry:lib",
+      "content": "export const dialogBackdropClassName =\n  \"fixed inset-0 isolate z-50 bg-overlay-backdrop duration-100 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0\";\n"
+    }
+  ]
+}

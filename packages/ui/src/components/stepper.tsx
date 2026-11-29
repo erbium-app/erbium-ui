@@ -12,7 +12,7 @@ import type {
   StepperStep,
 } from "@erbium-ui/react/stepper";
 import { StepIndicatorDot } from "../blocks/step-indicator";
-import { buttonVariants } from "../lib/button-variants";
+import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 import { FormGroupSubmitContext } from "./form";
 import { Icon } from "./icon";

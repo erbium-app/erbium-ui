@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker-classes",
+  "type": "registry:lib",
+  "title": "Marker Classes",
+  "description": "Erbium marker classes lib.",
+  "dependencies": ["class-variance-authority"],
+  "files": [
+    {
+      "path": "src/classes/marker.ts",
+      "target": "@lib/classes/marker.ts",
+      "type": "registry:lib",
+      "content": "import { cva } from \"class-variance-authority\";\n\nconst markerVariants = cva(\n  \"group/marker relative flex min-h-4 w-full items-center gap-related text-start text-caption text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [a]:underline [a]:underline-offset-3 [a]:hover:text-foreground\",\n  {\n    variants: {\n      variant: {\n        border: \"carve-bottom pb-2\",\n        default: \"\",\n        separator: \"before:me-1 after:ms-1\",\n      },\n    },\n  },\n);\n\nexport { markerVariants };\n"
+    }
+  ]
+}

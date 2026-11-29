@@ -15,7 +15,7 @@ import { Button } from "@erbium/ui/components/button";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Link } from "@erbium/ui/components/link";
 import { Switch } from "@erbium/ui/components/switch";
-import { buttonVariants } from "@erbium/ui/lib/button-variants";
+import { buttonVariants } from "@erbium/ui/classes/button";
 
 // Each page waits this long for its data, as a slow API would.
 const loadTime = 900;

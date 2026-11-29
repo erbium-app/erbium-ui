@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { dialogBackdropClassName } from "../classes/dialog";
 import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -19,10 +20,7 @@ const AlertDialogPortal = ({ ...props }: AlertDialogPrimitive.Portal.Props) => (
 const AlertDialogOverlay = ({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) => (
   <AlertDialogPrimitive.Backdrop
     data-slot="alert-dialog-overlay"
-    className={cn(
-      "fixed inset-0 isolate z-50 bg-overlay-backdrop duration-100 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-      className,
-    )}
+    className={cn(dialogBackdropClassName, className)}
     {...props}
   />
 );

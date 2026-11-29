@@ -2,7 +2,7 @@ import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { useFormatForDisplay, useHotkeyHint } from "@tanstack/react-hotkeys";
 import type { DisplayHotkey, RegisterableHotkey } from "@tanstack/react-hotkeys";
-import { kbdClassName } from "../lib/kbd-styles";
+import { kbdClassName } from "../classes/kbd";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import { Badge } from "./badge";

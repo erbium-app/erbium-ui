@@ -1,6 +1,7 @@
 import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
+import { iconClassName } from "../classes/icon";
 import { cn } from "../lib/utils";
 
 // An empty URL points `<use>` at symbols in the current document (`IconSprite`).
@@ -22,8 +23,6 @@ const IconSpriteProvider = ({ children, href }: IconSpriteProviderProps) => (
 
 /** The sprite `<use>` points at: empty for the inline `IconSprite`. */
 const useIconSpriteHref = () => React.useContext(IconSpriteContext);
-
-const iconClassName = "shrink-0 overflow-visible rounded-full";
 
 type IconProps = Omit<React.ComponentProps<"svg">, "children" | "dangerouslySetInnerHTML"> & {
   name: IconName;
@@ -53,6 +52,6 @@ const Icon = ({ name, className, ...props }: IconProps) => {
   );
 };
 
-export { Icon, iconClassName, IconSpriteProvider, useIconSpriteHref };
+export { Icon, IconSpriteProvider, useIconSpriteHref };
 
 export type { IconProps, IconSpriteProviderProps };

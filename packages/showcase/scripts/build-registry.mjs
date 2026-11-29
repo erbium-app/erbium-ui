@@ -37,7 +37,7 @@ const namedCatalogs = new Map(
   ]),
 );
 
-const uiSpecifier = /@erbium\/ui\/(?:components|blocks|charts|hooks|lib)\/[\w-]+/gu;
+const uiSpecifier = /@erbium\/ui\/(?:classes|components|blocks|charts|hooks|lib)\/[\w-]+/gu;
 const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/u;
 const localTypesImport = /import type \{ Meta, StoryObj \} from "\.\.\/types";/u;
 const markdownImport = /import[^;]*from "@erbium\/content\/markdown";\s*/gu;
@@ -130,14 +130,24 @@ const sourceAt = async (file) => virtual.get(file) ?? (await readFile(file, "utf
  * @returns {string} The canonical shadcn import path for the item.
  */
 const uiImport = (directory, name) => {
-  if (!uiNames.has(name)) {
-    throw new Error(`Unknown UI registry item: ${name}`);
+  const item = directory === "classes" ? `${name}-classes` : name;
+
+  if (!uiNames.has(item)) {
+    throw new Error(`Unknown UI registry item: ${item}`);
   }
 
   const folder = directory === "components" ? "ui" : directory;
   const file = name === "utils" && directory === "lib" ? "erbium-utils" : name;
 
-  return `@/registry/erbium/${folder}/${file}`;
+  let target = `${folder}/${file}`;
+
+  if (directory === "classes") {
+    target = `lib/classes/${file}.js`;
+  } else if (["components", "blocks"].includes(directory) && uiNames.has(`${name}-classes`)) {
+    target += ".jsx";
+  }
+
+  return `@/registry/erbium/${target}`;
 };
 
 /**
@@ -205,7 +215,8 @@ const itemFor = async (name, entry, title, description, story = false) => {
 
     const rewritten = source.replaceAll(uiSpecifier, (specifier) => {
       const [directory = "", item = ""] = specifier.split("/").slice(2);
-      registryDependencies.add(`@erbium/${item}`);
+      const dependency = directory === "classes" ? `${item}-classes` : item;
+      registryDependencies.add(`@erbium/${dependency}`);
 
       return uiImport(directory, item);
     });

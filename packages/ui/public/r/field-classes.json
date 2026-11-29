@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-classes",
+  "type": "registry:lib",
+  "title": "Field Classes",
+  "description": "Erbium field classes lib.",
+  "files": [
+    {
+      "path": "src/classes/field.ts",
+      "target": "@lib/classes/field.ts",
+      "type": "registry:lib",
+      "content": "/**\n * A selectable surface-frame: flat, hairline-framed and translucent, so it reads on the canvas, a\n * panel, a popover or a dialog. Hover and a checked control inside tint it; focus and validity\n * colour the rim.\n */\nexport const choiceCardClassName =\n  \"group/field-card relative rounded-lg border surface-frame p-panel-sm transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none not-data-disabled:not-has-data-checked:hover:[--surface-tint:var(--surface-tint-hover)] has-data-checked:[--surface-rim:color-mix(in_srgb,var(--selection)_30%,transparent)] has-data-checked:[--surface-tint:var(--surface-tint-selected)] has-focus-visible:[--surface-rim:var(--ring)] data-invalid:[--surface-rim:var(--error)]\";\n"
+    }
+  ]
+}

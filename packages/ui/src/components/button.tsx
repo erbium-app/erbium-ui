@@ -7,7 +7,7 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
-import { buttonVariants } from "../lib/button-variants";
+import { buttonVariants } from "../classes/button";
 import { Kbd, KbdHint } from "./kbd";
 import { hasLinkTarget, TargetLink } from "./link";
 import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "./link";
@@ -249,5 +249,3 @@ const ButtonShortcut = ({ className, hotkey, ...props }: React.ComponentProps<ty
 };
 
 export { Button, ButtonShortcut };
-
-export { buttonVariants } from "../lib/button-variants";

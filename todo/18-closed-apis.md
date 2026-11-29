@@ -17,7 +17,7 @@ Usage counts come from a source audit of `packages/ui/src`, `packages/showcase/s
 - [ ] **Popup placement.** Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu, Select, Combobox, Autocomplete, Menubar and NavigationMenu expose `side`, `align`, `sideOffset` and `alignOffset`.
   - Evidence: `sideOffset` is passed only by the tooltip playground. `alignOffset` appears once, in `combobox-input-group.tsx`. `side` has one real use, the collapsed sidebar's rail tooltip (`sidebar.tsx`, `side="right"`). `align` is `start` or `end` in real code (data table, filters, breadcrumb); `center` appears only in `popover-alignments.tsx`.
   - Close: remove `side`, `sideOffset` and `alignOffset`; hardcode each component's placement; type `align` as `"start" | "end"`. Give the rail tooltip a logical `inline-end` placement. Keep Combobox's `anchor` internal.
-- [ ] **Button variants.** 14 values in `lib/button-variants.ts`.
+- [ ] **Button variants.** 14 values in `classes/button.ts`.
   - Evidence: real code uses default, secondary, outline, ghost, error and link. info, success, warning and ghost-{error,info,success,warning} appear only in `spinner-button.tsx` and `toast-types.tsx`. `embedded` overlaps `ghost`.
   - Close: default, secondary, outline, ghost, error, link. Fold `embedded` into `ghost` or into `InputGroupButton`.
 - [ ] **Button sizes.** 8 values that mix two axes: size and icon-only (`icon`, `icon-xs`, `icon-sm`, `icon-lg`).

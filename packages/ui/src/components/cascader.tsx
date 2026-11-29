@@ -17,7 +17,8 @@ import {
   menuListClassName,
   menuPopupClassName,
   menuPositionerClassName,
-} from "../lib/menu-styles";
+} from "../classes/dropdown-menu";
+import { searchInputClassName } from "../classes/menu-search";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -232,7 +233,7 @@ const CascaderSearch = ({
         data-slot="cascader-search-input"
         aria-label={ariaLabel}
         placeholder={placeholder}
-        className="min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        className={searchInputClassName}
         {...props}
       />
       <CascaderPrimitive.SearchClear

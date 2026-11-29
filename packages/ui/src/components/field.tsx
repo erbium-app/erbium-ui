@@ -5,7 +5,7 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { animateHeight } from "../lib/animate-height";
-import { choiceCardClassName } from "../lib/choice-styles";
+import { choiceCardClassName } from "../classes/field";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 

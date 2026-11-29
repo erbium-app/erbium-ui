@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stateful-icon-classes",
+  "type": "registry:lib",
+  "title": "Stateful Icon Classes",
+  "description": "Erbium stateful icon classes lib.",
+  "files": [
+    {
+      "path": "src/classes/stateful-icon.ts",
+      "target": "@lib/classes/stateful-icon.ts",
+      "type": "registry:lib",
+      "content": "// The classes are shared with markup built outside React, such as a streaming response's.\nconst statefulIconClassName = \"inline-grid shrink-0 align-middle *:col-start-1 *:row-start-1\";\n\nconst statefulIconItemClassName =\n  \"relative grid place-items-center transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none\";\n\nconst statefulIconStateClassNames = {\n  active: \"scale-100 opacity-100\",\n  inactive: \"scale-50 opacity-0\",\n} as const;\n\nconst checkboxStateIconClassName = \"inline-grid size-3.5 shrink-0\";\n\nconst checkboxCheckClassName =\n  \"col-start-1 row-start-1 size-full opacity-0 transition-[opacity,stroke-dashoffset] duration-ui-fast [stroke-dasharray:32] [stroke-dashoffset:32] group-data-checked/check-indicator:opacity-100 group-data-checked/check-indicator:delay-75 group-data-checked/check-indicator:[stroke-dashoffset:0] motion-reduce:transition-none\";\n\nexport {\n  checkboxCheckClassName,\n  checkboxStateIconClassName,\n  statefulIconClassName,\n  statefulIconItemClassName,\n  statefulIconStateClassNames,\n};\n"
+    }
+  ]
+}

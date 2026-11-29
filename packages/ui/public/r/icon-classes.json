@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-classes",
+  "type": "registry:lib",
+  "title": "Icon Classes",
+  "description": "Erbium icon classes lib.",
+  "files": [
+    {
+      "path": "src/classes/icon.ts",
+      "target": "@lib/classes/icon.ts",
+      "type": "registry:lib",
+      "content": "const iconClassName = \"shrink-0 overflow-visible rounded-full\";\n\nexport { iconClassName };\n"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { searchInputClassName } from "../classes/menu-search";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
@@ -89,10 +90,7 @@ const ComboboxSearchInput = ({ className, ...props }: ComboboxPrimitive.Input.Pr
       />
       <ComboboxPrimitive.Input
         data-slot="combobox-search-input"
-        className={cn(
-          "min-h-0 min-w-0 flex-1 bg-transparent py-0 text-field outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className,
-        )}
+        className={cn(searchInputClassName, className)}
         {...props}
       />
     </div>

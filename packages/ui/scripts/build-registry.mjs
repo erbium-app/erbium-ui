@@ -323,7 +323,7 @@ for (const [index, root] of namedRoots.entries()) {
   }
 }
 
-const flatDirectories = ["hooks", "lib"];
+const flatDirectories = ["classes", "hooks", "lib"];
 
 const flatListings = await Promise.all(
   flatDirectories.map(async (directory) => await filesIn(path.join(sourceRoot, directory))),
@@ -332,12 +332,16 @@ const flatListings = await Promise.all(
 for (const [index, directory] of flatDirectories.entries()) {
   for (const file of flatListings[index] ?? []) {
     if (scriptExtensions.has(path.extname(file))) {
-      itemBySource.set(path.join(sourceRoot, directory, file), withoutExtension(file));
+      const name = withoutExtension(file);
+      itemBySource.set(
+        path.join(sourceRoot, directory, file),
+        directory === "classes" ? `${name}-classes` : name,
+      );
     }
   }
 }
 
-// A consuming package exports `lib/*` and `hooks/*` as `.ts` files and the other directories as
+// A consuming package exports `lib/*` (including classes) and `hooks/*` as `.ts` files and the other directories as
 // `.tsx` files, the shadcn monorepo layout. A file with the other extension installs there but
 // cannot be resolved, so the build rejects it here.
 const typeScriptDirectories = new Set(flatDirectories);
@@ -413,9 +417,13 @@ const itemFor = async (sourceFile, name, type) => {
   const targetFile =
     name === "utils" ? "erbium-utils.ts" : sourcePath.split("/").slice(2).join("/");
 
+  const targetDirectory = sourcePath.startsWith("src/classes/")
+    ? "@lib/classes"
+    : (targetByType[type] ?? "@lib");
+
   return {
     ...head,
-    files: [{ path: sourcePath, target: `${targetByType[type] ?? "@lib"}/${targetFile}`, type }],
+    files: [{ path: sourcePath, target: `${targetDirectory}/${targetFile}`, type }],
   };
 };
 
@@ -506,7 +514,19 @@ const publicFile = async (file) => {
       .join("/")
       .replace(scriptExtension, "");
 
-    const canonical = `@/registry/erbium/${local === "lib/utils" ? "lib/erbium-utils" : local.replace(componentsDirectory, "ui/")}`;
+    // An explicit .js specifier disambiguates the class module from its .tsx/.jsx
+    // counterpart. TypeScript resolves it to the .ts source and JS installs emit .js.
+    const basename = path.posix.basename(local);
+    const classSource = path.join(sourceRoot, "classes", `${basename}.ts`);
+    let target = local;
+
+    if (local.startsWith("classes/")) {
+      target = `lib/${local}.js`;
+    } else if (internal.endsWith(".tsx") && itemBySource.has(classSource)) {
+      target = `${local}.jsx`;
+    }
+
+    const canonical = `@/registry/erbium/${target === "lib/utils" ? "lib/erbium-utils" : target.replace(componentsDirectory, "ui/")}`;
 
     content = content
       .replaceAll(`"${specifier}"`, `"${canonical}"`)

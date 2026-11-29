@@ -1,13 +1,13 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "switch-styles",
+  "name": "switch-classes",
   "type": "registry:lib",
-  "title": "Switch Styles",
-  "description": "Erbium switch styles lib.",
+  "title": "Switch Classes",
+  "description": "Erbium switch classes lib.",
   "files": [
     {
-      "path": "src/lib/switch-styles.ts",
-      "target": "@lib/switch-styles.ts",
+      "path": "src/classes/switch.ts",
+      "target": "@lib/classes/switch.ts",
       "type": "registry:lib",
       "content": "export const switchGeometryClassName =\n  \"h-(--choice-height) data-[size=default]:w-8 data-[size=default]:[--choice-height:18.4px] data-[size=default]:[--switch-thumb:--spacing(3.5)] data-[size=sm]:w-6 data-[size=sm]:[--choice-height:--spacing(3.5)] data-[size=sm]:[--switch-thumb:--spacing(2.5)]\";\n"
     }

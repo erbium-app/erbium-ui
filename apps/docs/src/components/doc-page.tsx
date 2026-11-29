@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Button } from "@erbium/ui/components/button";
-import { buttonVariants } from "@erbium/ui/lib/button-variants";
+import { buttonVariants } from "@erbium/ui/classes/button";
 import { Link } from "@erbium/ui/components/link";
 import { Icon } from "@erbium/ui/components/icon";
 import { Separator } from "@erbium/ui/components/separator";
