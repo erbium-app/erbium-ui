@@ -1,8 +1,9 @@
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
-import * as React from "react";
+import { createElement, useId } from "react";
+import type { ReactNode } from "react";
 
 interface ModalHotkeysScopeProps {
-  children: React.ReactNode;
+  children: ReactNode;
   /** The overlay's `modal` prop. A non-modal overlay leaves the page's hotkeys working. */
   modal?: boolean | "trap-focus";
 }
@@ -19,10 +20,10 @@ interface ModalHotkeysScopeProps {
  * A non-modal overlay still gets its own scope, without `exclusive`: the page's hotkeys keep
  * working, and the overlay's hotkeys win when both register the same key.
  */
-const ModalHotkeysScope = ({ children, modal = true }: ModalHotkeysScopeProps) => (
-  <HotkeysProvider scope={`overlay-${React.useId()}`} exclusive={modal !== false}>
-    {children}
-  </HotkeysProvider>
-);
+const ModalHotkeysScope = ({ modal = true, ...props }: ModalHotkeysScopeProps) => {
+  const scope = `overlay-${useId()}`;
+
+  return createElement(HotkeysProvider, { ...props, exclusive: modal !== false, scope });
+};
 
 export { ModalHotkeysScope };

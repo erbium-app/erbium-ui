@@ -337,6 +337,21 @@ for (const [index, directory] of flatDirectories.entries()) {
   }
 }
 
+// A consuming package exports `lib/*` and `hooks/*` as `.ts` files and the other directories as
+// `.tsx` files, the shadcn monorepo layout. A file with the other extension installs there but
+// cannot be resolved, so the build rejects it here.
+const typeScriptDirectories = new Set(flatDirectories);
+
+for (const sourceFile of itemBySource.keys()) {
+  const sourcePath = path.relative(sourceRoot, sourceFile).split(path.sep).join("/");
+  const [directory = ""] = sourcePath.split("/");
+  const expected = typeScriptDirectories.has(directory) ? ".ts" : ".tsx";
+
+  if (path.extname(sourceFile) !== expected) {
+    throw new Error(`src/${sourcePath} must be a ${expected} file to resolve once installed.`);
+  }
+}
+
 /**
  * Describes one source file as a registry item.
  * @param {string} sourceFile - The source file path.

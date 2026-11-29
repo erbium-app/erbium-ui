@@ -1432,8 +1432,8 @@
       "dependencies": ["@tanstack/react-hotkeys"],
       "files": [
         {
-          "path": "src/lib/modal-hotkeys-scope.tsx",
-          "target": "@lib/modal-hotkeys-scope.tsx",
+          "path": "src/lib/modal-hotkeys-scope.ts",
+          "target": "@lib/modal-hotkeys-scope.ts",
           "type": "registry:lib"
         }
       ]

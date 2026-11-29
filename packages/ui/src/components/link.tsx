@@ -50,6 +50,10 @@ function Link({
     defaultPreloadStaleTime: staleTime,
   } = router.options;
 
+  const preload = props.preload ?? defaultPreload;
+  const externalHref = isExternal(props.href);
+  const externalDestination = externalHref || isExternal(props.to);
+
   const intentRef = usePredictedIntent(
     // Reads the latest props when prediction fires, so it preloads the link's current
     // destination: path, params, search, hash, and mask. The router catches and logs load
@@ -60,11 +64,10 @@ function Link({
     {
       // Prediction follows Router's own preload rules.
       enabled:
-        (props.preload ?? defaultPreload) !== false &&
+        preload !== false &&
         props.disabled !== true &&
         props.reloadDocument !== true &&
-        !isExternal(props.to) &&
-        !isExternal(props.href),
+        !externalDestination,
       name: props.to,
       // Predict again once the router would treat the preloaded match as stale or collect it.
       reactivateAfter: Math.min(
@@ -74,7 +77,11 @@ function Link({
     },
   );
 
-  return <RouterLink {...props} ref={useMergedRefs(ref, intentRef)} />;
+  // Router leaves itself only for an absolute `to`. A bare `href` is resolved as a route, which
+  // would drop an external URL's origin, so pass that URL as `to`.
+  const to = props.to ?? (externalHref ? props.href : undefined);
+
+  return <RouterLink {...props} to={to} ref={useMergedRefs(ref, intentRef)} />;
 }
 
 /*

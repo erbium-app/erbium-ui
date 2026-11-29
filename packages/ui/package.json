@@ -37,7 +37,8 @@
   },
   "scripts": {
     "registry:build": "node scripts/build-registry.mjs && vp fmt registry.json public/r --write",
-    "typecheck": "vp check --no-fmt --no-lint"
+    "typecheck": "vp check --no-fmt --no-lint",
+    "test": "vp test run test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
