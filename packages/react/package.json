@@ -200,7 +200,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
-    "@tanstack/react-hotkeys": "^0.29.1",
+    "@tanstack/react-hotkeys": "^0.29.4",
     "@types/react": ">=19",
     "@videojs/react": "~10.7.0",
     "react": ">=19",
