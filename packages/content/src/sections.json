@@ -161,6 +161,7 @@
       "slider",
       "stepper",
       "streaming-response",
+      "table-of-contents",
       "video-player"
     ]
   }

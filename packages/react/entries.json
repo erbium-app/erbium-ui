@@ -10,6 +10,7 @@
     "slider/index",
     "stepper/index",
     "streaming-response/index",
+    "table-of-contents/index",
     "video-player/index",
     "video-player/hls"
   ],
@@ -21,7 +22,8 @@
     "segmented-control/core",
     "slider/core",
     "stepper/core",
-    "streaming-response/core"
+    "streaming-response/core",
+    "table-of-contents/core"
   ],
   "facades": {
     "filters/index": "filters/client"

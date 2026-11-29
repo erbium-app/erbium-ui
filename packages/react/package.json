@@ -65,6 +65,8 @@
     "./stepper/core": "./src/stepper/core.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
     "./streaming-response/core": "./src/streaming-response/core.ts",
+    "./table-of-contents": "./src/table-of-contents/index.ts",
+    "./table-of-contents/core": "./src/table-of-contents/core.ts",
     "./video-player": "./src/video-player/index.ts",
     "./video-player/hls": "./src/video-player/hls.ts",
     "./package.json": "./package.json"
@@ -146,6 +148,14 @@
       "./streaming-response/core": {
         "types": "./dist/streaming-response/core.d.ts",
         "default": "./dist/streaming-response/core.js"
+      },
+      "./table-of-contents": {
+        "types": "./dist/table-of-contents/index.d.ts",
+        "default": "./dist/table-of-contents/index.js"
+      },
+      "./table-of-contents/core": {
+        "types": "./dist/table-of-contents/core.d.ts",
+        "default": "./dist/table-of-contents/core.js"
       },
       "./video-player": {
         "types": "./dist/video-player/index.d.ts",
