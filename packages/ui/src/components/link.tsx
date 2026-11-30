@@ -117,27 +117,68 @@ interface NoTargetProps {
 /** What an implementation sees for a destination: the options of any link. */
 type AnyLinkTargetProps = Omit<LinkComponentProps<"a", RegisteredRouter, string, string>, "render">;
 
-// An `href` target carries no route, so it needs no router.
-const isHrefTarget = (props: AnyLinkTargetProps | HrefTargetProps): props is HrefTargetProps =>
-  props.to === undefined;
+type TargetLinkProps = AnyLinkTargetProps | (HrefTargetProps & { reloadDocument?: boolean });
 
 /**
- * The link a navigating component renders. An `href` outside a router, such as in a static page
- * or a story, is a plain anchor; everything else is `Link`.
+ * A bare `href` uses native navigation when `reloadDocument` is enabled
+ * or no router is available. Route destinations use `Link`.
  */
-const TargetLink = (props: AnyLinkTargetProps | HrefTargetProps) => {
+const TargetLink = (props: TargetLinkProps) => {
   const router = useRouter({ warn: false });
+  const hasRouter = router !== undefined && router !== null;
 
-  if (router === undefined && isHrefTarget(props)) {
-    const { children, ...anchor } = props;
-
-    return <a {...anchor}>{children}</a>;
+  if (
+    props.href !== undefined &&
+    props.to === undefined &&
+    (props.reloadDocument === true || !hasRouter)
+  ) {
+    return renderNativeLink(props);
   }
 
-  const to: string | undefined = props.to;
-
-  return <Link {...props} to={to} />;
+  return <Link {...props} to={props.to} />;
 };
+
+/** Forward anchor props without exposing router options as DOM attributes. */
+const renderNativeLink = ({
+  activeOptions: _activeOptions,
+  activeProps: _activeProps,
+  children,
+  disabled = false,
+  from: _from,
+  hash: _hash,
+  hashScrollIntoView: _hashScrollIntoView,
+  href,
+  ignoreBlocker: _ignoreBlocker,
+  inactiveProps: _inactiveProps,
+  mask: _mask,
+  params: _params,
+  preload: _preload,
+  preloadDelay: _preloadDelay,
+  preloadIntentProximity: _preloadIntentProximity,
+  reloadDocument: _reloadDocument,
+  replace: _replace,
+  resetScroll: _resetScroll,
+  search: _search,
+  // oxlint-disable-next-line typescript/no-deprecated -- strip the legacy option from anchor attributes
+  startTransition: _startTransition,
+  state: _state,
+  to: _to,
+  unsafeRelative: _unsafeRelative,
+  viewTransition: _viewTransition,
+  ...anchor
+}: AnyLinkTargetProps) => (
+  <a
+    {...anchor}
+    aria-disabled={disabled ? true : anchor["aria-disabled"]}
+    href={disabled ? undefined : href}
+    role={disabled ? "link" : anchor.role}
+  >
+    {
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Router accepts either a React node or a render function
+      typeof children === "function" ? children({ isActive: false }) : children
+    }
+  </a>
+);
 
 /**
  * The element a navigating component renders: a link for a destination, which receives the

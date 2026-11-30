@@ -19,6 +19,18 @@ import { Link } from "@erbium/ui/components/link";
 
 The props and types are Router's own. Routes, params, search, hash, masks, `activeProps`, and `activeOptions` are checked against your route tree exactly as they are for Router's `Link`, so switching an import changes nothing else.
 
+## Native browser navigation
+
+Use `TargetLink` with `href` and `reloadDocument` to pass a fragment, file URL, or other URL directly to the browser. Anchor attributes such as `download`, `target`, and `rel` pass through. A bare `href` also uses native navigation outside a router.
+
+```tsx
+import { TargetLink } from "@erbium/ui/components/link";
+
+<TargetLink href="#content" reloadDocument>
+  Skip to content
+</TargetLink>;
+```
+
 ## How it works
 
 Router's `intent` preload starts when the pointer enters the link, after a short delay. By then the user is usually a few hundred milliseconds from clicking, and a slow loader is still running when the click arrives.
