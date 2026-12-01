@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All chart examples.",
   "name": "chart-examples",
-  "registryDependencies": ["@erbium-examples/chart-overview", "@erbium-examples/chart-composition"],
+  "registryDependencies": [
+    "@erbium-examples/chart-overview",
+    "@erbium-examples/chart-composition"
+  ],
   "title": "Chart examples",
   "type": "registry:item"
 }

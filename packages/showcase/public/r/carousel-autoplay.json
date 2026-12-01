@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Carousel: Autoplay",
   "description": "Add `CarouselAutoplay` to advance the slides on a timer. It renders the pause and play button that moving content needs, waits while the carousel is hovered or focused, and stops when someone navigates. Under reduced motion it starts paused. Combine it with `loop` so the carousel keeps going past the last slide. Pair it with `CarouselIndicator` and the current dot fills over `delay`, so readers can see when the next slide comes in; the fill holds while autoplay waits and turns solid once it stops.\n\n```tsx\n<Carousel aria-label=\"Highlights\" loop>\n  <CarouselSlides>...</CarouselSlides>\n  <CarouselAutoplay delay={2000} />\n  <CarouselIndicator />\n</Carousel>\n```",
-  "registryDependencies": ["@erbium/card", "@erbium/carousel", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/card",
+    "@erbium/carousel",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Card, CardContent } from \"@/registry/erbium/ui/card\";\nimport {\n  Carousel,\n  CarouselAutoplay,\n  CarouselIndicator,\n  CarouselNext,\n  CarouselPrevious,\n  CarouselSlide,\n  CarouselSlides,\n} from \"@/registry/erbium/ui/carousel\";\n\nexport default function CarouselAutoplayExample() {\n  return (\n    <Carousel aria-label=\"Numbers\" loop className=\"w-full max-w-40 sm:max-w-xs\">\n      <CarouselSlides>\n        {Array.from({ length: 5 }, (_, index) => (\n          <CarouselSlide key={index}>\n            <Card className=\"aspect-square\">\n              <CardContent className=\"flex min-h-0 flex-1 items-center justify-center\">\n                <span className=\"text-display font-semibold\">{index + 1}</span>\n              </CardContent>\n            </Card>\n          </CarouselSlide>\n        ))}\n      </CarouselSlides>\n      <CarouselPrevious />\n      <CarouselNext />\n      <div className=\"mt-4 flex items-center justify-center gap-3\">\n        <CarouselAutoplay delay={2000} />\n        <CarouselIndicator className=\"mx-0 mt-0\" />\n      </div>\n    </Carousel>\n  );\n}\n",

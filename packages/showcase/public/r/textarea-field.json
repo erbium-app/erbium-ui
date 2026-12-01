@@ -4,10 +4,14 @@
   "type": "registry:block",
   "title": "Textarea: Field",
   "description": "Use `Field`, `FieldLabel`, and `FieldDescription` to create a textarea with a label and description.",
-  "registryDependencies": ["@erbium/field", "@erbium/styles", "@erbium/textarea"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/styles",
+    "@erbium/textarea"
+  ],
   "files": [
     {
-      "content": "import { Field, FieldDescription, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Textarea } from \"@/registry/erbium/ui/textarea.jsx\";\n\nexport default function TextareaFieldExample() {\n  return (\n    <Field>\n      <FieldLabel>Message</FieldLabel>\n      <FieldDescription>Enter your message below.</FieldDescription>\n      <Textarea placeholder=\"Type your message here.\" />\n    </Field>\n  );\n}\n",
+      "content": "import {\n  Field,\n  FieldDescription,\n  FieldLabel,\n} from \"@/registry/erbium/ui/field.jsx\";\nimport { Textarea } from \"@/registry/erbium/ui/textarea.jsx\";\n\nexport default function TextareaFieldExample() {\n  return (\n    <Field>\n      <FieldLabel>Message</FieldLabel>\n      <FieldDescription>Enter your message below.</FieldDescription>\n      <Textarea placeholder=\"Type your message here.\" />\n    </Field>\n  );\n}\n",
       "path": "src/textarea/examples/textarea-field.tsx",
       "target": "@components/showcase/textarea/examples/textarea-field.tsx",
       "type": "registry:component"

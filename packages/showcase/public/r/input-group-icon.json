@@ -4,10 +4,14 @@
   "type": "registry:block",
   "title": "Input Group: Icon",
   "description": "Place icons beside an input.",
-  "registryDependencies": ["@erbium/icon", "@erbium/input-group", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/input-group",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { InputGroup, InputGroupAddon, InputGroupInput } from \"@/registry/erbium/ui/input-group\";\n\nexport default function InputGroupIconExample() {\n  return (\n    <div className=\"grid w-full max-w-sm gap-section\">\n      <InputGroup>\n        <InputGroupInput placeholder=\"Search...\" />\n        <InputGroupAddon>\n          <Icon name=\"search-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput type=\"email\" placeholder=\"Enter your email\" />\n        <InputGroupAddon>\n          <Icon name=\"mail-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput placeholder=\"Card number\" />\n        <InputGroupAddon>\n          <Icon name=\"credit-card\" />\n        </InputGroupAddon>\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"check\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput placeholder=\"Card number\" />\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"star\" />\n          <Icon name=\"info\" />\n        </InputGroupAddon>\n      </InputGroup>\n    </div>\n  );\n}\n",
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupInput,\n} from \"@/registry/erbium/ui/input-group\";\n\nexport default function InputGroupIconExample() {\n  return (\n    <div className=\"grid w-full max-w-sm gap-section\">\n      <InputGroup>\n        <InputGroupInput placeholder=\"Search...\" />\n        <InputGroupAddon>\n          <Icon name=\"search-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput type=\"email\" placeholder=\"Enter your email\" />\n        <InputGroupAddon>\n          <Icon name=\"mail-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput placeholder=\"Card number\" />\n        <InputGroupAddon>\n          <Icon name=\"credit-card\" />\n        </InputGroupAddon>\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"check\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <InputGroup>\n        <InputGroupInput placeholder=\"Card number\" />\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"star\" />\n          <Icon name=\"info\" />\n        </InputGroupAddon>\n      </InputGroup>\n    </div>\n  );\n}\n",
       "path": "src/input-group/examples/input-group-icon.tsx",
       "target": "@components/showcase/input-group/examples/input-group-icon.tsx",
       "type": "registry:component"

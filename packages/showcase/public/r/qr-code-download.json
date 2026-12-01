@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/qr-code", "@erbium/styles"],
   "files": [
     {
-      "content": "import { QRCode, QRCodeDownload, QRCodeImage } from \"@/registry/erbium/ui/qr-code\";\n\nexport default function QRCodeDownloadExample() {\n  return (\n    <QRCode value=\"https://ui.erbium.app\">\n      <QRCodeImage aria-label=\"Scan to open ui.erbium.app\" />\n      <div className=\"flex gap-related\">\n        <QRCodeDownload fileName=\"erbium\" buttonSize=\"sm\">\n          Download PNG\n        </QRCodeDownload>\n        <QRCodeDownload fileName=\"erbium\" format=\"svg\" buttonSize=\"sm\">\n          Download SVG\n        </QRCodeDownload>\n      </div>\n    </QRCode>\n  );\n}\n",
+      "content": "import {\n  QRCode,\n  QRCodeDownload,\n  QRCodeImage,\n} from \"@/registry/erbium/ui/qr-code\";\n\nexport default function QRCodeDownloadExample() {\n  return (\n    <QRCode value=\"https://ui.erbium.app\">\n      <QRCodeImage aria-label=\"Scan to open ui.erbium.app\" />\n      <div className=\"flex gap-related\">\n        <QRCodeDownload fileName=\"erbium\" buttonSize=\"sm\">\n          Download PNG\n        </QRCodeDownload>\n        <QRCodeDownload fileName=\"erbium\" format=\"svg\" buttonSize=\"sm\">\n          Download SVG\n        </QRCodeDownload>\n      </div>\n    </QRCode>\n  );\n}\n",
       "path": "src/qr-code/variants/download.tsx",
       "target": "@components/showcase/qr-code/variants/download.tsx",
       "type": "registry:component"

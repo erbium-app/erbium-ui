@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/field", "@erbium/input", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Field, FieldDescription, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Input } from \"@/registry/erbium/ui/input.jsx\";\n\nexport default function InputFieldExample() {\n  return (\n    <Field>\n      <FieldLabel>Username</FieldLabel>\n      <Input type=\"text\" placeholder=\"Enter your username\" />\n      <FieldDescription>Choose a unique username for your account.</FieldDescription>\n    </Field>\n  );\n}\n",
+      "content": "import {\n  Field,\n  FieldDescription,\n  FieldLabel,\n} from \"@/registry/erbium/ui/field.jsx\";\nimport { Input } from \"@/registry/erbium/ui/input.jsx\";\n\nexport default function InputFieldExample() {\n  return (\n    <Field>\n      <FieldLabel>Username</FieldLabel>\n      <Input type=\"text\" placeholder=\"Enter your username\" />\n      <FieldDescription>\n        Choose a unique username for your account.\n      </FieldDescription>\n    </Field>\n  );\n}\n",
       "path": "src/input/examples/input-field.tsx",
       "target": "@components/showcase/input/examples/input-field.tsx",
       "type": "registry:component"

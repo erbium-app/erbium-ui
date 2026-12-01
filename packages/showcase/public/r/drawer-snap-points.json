@@ -4,10 +4,14 @@
   "type": "registry:block",
   "title": "Drawer: Snap Points",
   "description": "Use `snapPoints` to snap a drawer to preset heights. Numbers between `0` and `1` represent fractions of the viewport. Numbers greater than `1` are treated as pixel values. String values support `px` and `rem` units. Snap points apply to vertical drawers.\n\nTrack the active snap point with the controlled `snapPoint` and `onSnapPointChange` props. At the full snap point, the drawer gets a `data-expanded` attribute you can style with the `data-expanded:` variant.",
-  "registryDependencies": ["@erbium/button", "@erbium/drawer", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/drawer",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Drawer,\n  DrawerClose,\n  DrawerPanel,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerContent,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/registry/erbium/ui/drawer\";\n\nconst SNAP_POINTS = [\"31rem\", 1];\n\nexport default function DrawerSnapPointsExample() {\n  return (\n    <Drawer snapPoints={SNAP_POINTS} showSwipeHandle>\n      <DrawerTrigger render={<Button variant=\"outline\" />}>Open Snap Drawer</DrawerTrigger>\n      <DrawerPanel>\n        <DrawerHeader>\n          <DrawerTitle>Snap points</DrawerTitle>\n          <DrawerDescription>\n            Drag the drawer to snap between a compact peek and a near full-height view.\n          </DrawerDescription>\n        </DrawerHeader>\n        <DrawerContent>\n          <div className=\"h-80 w-full rounded-2xl bg-muted\" />\n        </DrawerContent>\n        <DrawerFooter>\n          <DrawerClose render={<Button />}>Close</DrawerClose>\n        </DrawerFooter>\n      </DrawerPanel>\n    </Drawer>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Drawer,\n  DrawerClose,\n  DrawerPanel,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerContent,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/registry/erbium/ui/drawer\";\n\nconst SNAP_POINTS = [\"31rem\", 1];\n\nexport default function DrawerSnapPointsExample() {\n  return (\n    <Drawer snapPoints={SNAP_POINTS} showSwipeHandle>\n      <DrawerTrigger render={<Button variant=\"outline\" />}>\n        Open Snap Drawer\n      </DrawerTrigger>\n      <DrawerPanel>\n        <DrawerHeader>\n          <DrawerTitle>Snap points</DrawerTitle>\n          <DrawerDescription>\n            Drag the drawer to snap between a compact peek and a near\n            full-height view.\n          </DrawerDescription>\n        </DrawerHeader>\n        <DrawerContent>\n          <div className=\"h-80 w-full rounded-2xl bg-muted\" />\n        </DrawerContent>\n        <DrawerFooter>\n          <DrawerClose render={<Button />}>Close</DrawerClose>\n        </DrawerFooter>\n      </DrawerPanel>\n    </Drawer>\n  );\n}\n",
       "path": "src/drawer/examples/drawer-snap-points.tsx",
       "target": "@components/showcase/drawer/examples/drawer-snap-points.tsx",
       "type": "registry:component"

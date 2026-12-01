@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/item", "@erbium/qr-code", "@erbium/styles"],
   "files": [
     {
-      "content": "import {\n  Item,\n  ItemContent,\n  ItemDescription,\n  ItemMedia,\n  ItemTitle,\n} from \"@/registry/erbium/ui/item\";\nimport { QRCode, QRCodeImage } from \"@/registry/erbium/ui/qr-code\";\n\nexport default function QRCodeItemExample() {\n  return (\n    <Item variant=\"card\" className=\"w-96\">\n      <ItemMedia>\n        <QRCode value=\"https://ui.erbium.app\">\n          <QRCodeImage aria-label=\"Scan to get the mobile app\" size=\"sm\" />\n        </QRCode>\n      </ItemMedia>\n      <ItemContent>\n        <ItemTitle>Get the mobile app</ItemTitle>\n        <ItemDescription>Point your phone’s camera at the code to install it.</ItemDescription>\n      </ItemContent>\n    </Item>\n  );\n}\n",
+      "content": "import {\n  Item,\n  ItemContent,\n  ItemDescription,\n  ItemMedia,\n  ItemTitle,\n} from \"@/registry/erbium/ui/item\";\nimport { QRCode, QRCodeImage } from \"@/registry/erbium/ui/qr-code\";\n\nexport default function QRCodeItemExample() {\n  return (\n    <Item variant=\"card\" className=\"w-96\">\n      <ItemMedia>\n        <QRCode value=\"https://ui.erbium.app\">\n          <QRCodeImage aria-label=\"Scan to get the mobile app\" size=\"sm\" />\n        </QRCode>\n      </ItemMedia>\n      <ItemContent>\n        <ItemTitle>Get the mobile app</ItemTitle>\n        <ItemDescription>\n          Point your phone’s camera at the code to install it.\n        </ItemDescription>\n      </ItemContent>\n    </Item>\n  );\n}\n",
       "path": "src/qr-code/examples/qr-code-item.tsx",
       "target": "@components/showcase/qr-code/examples/qr-code-item.tsx",
       "type": "registry:component"

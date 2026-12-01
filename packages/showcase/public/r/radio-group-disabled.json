@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Radio Group: Disabled",
   "description": "Set `disabled` on a `RadioGroupItem` to disable one option, or on `RadioGroup` to disable them all.",
-  "registryDependencies": ["@erbium/field", "@erbium/radio-group", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/radio-group",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Field, FieldItem, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { RadioGroup, RadioGroupItem } from \"@/registry/erbium/ui/radio-group.jsx\";\n\nexport default function RadioGroupDisabledExample() {\n  return (\n    <Field>\n      <RadioGroup defaultValue=\"option2\" className=\"w-fit\">\n        <FieldItem orientation=\"horizontal\" disabled>\n          <RadioGroupItem value=\"option1\" />\n          <FieldLabel className=\"font-normal\">Disabled</FieldLabel>\n        </FieldItem>\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"option2\" />\n          <FieldLabel className=\"font-normal\">Option 2</FieldLabel>\n        </FieldItem>\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"option3\" />\n          <FieldLabel className=\"font-normal\">Option 3</FieldLabel>\n        </FieldItem>\n      </RadioGroup>\n    </Field>\n  );\n}\n",

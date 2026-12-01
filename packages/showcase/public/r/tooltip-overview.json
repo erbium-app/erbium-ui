@@ -4,10 +4,14 @@
   "type": "registry:block",
   "title": "Tooltip: Overview",
   "description": "",
-  "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/tooltip"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/styles",
+    "@erbium/tooltip"
+  ],
   "files": [
     {
-      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\n\nexport default function TooltipExample() {\n  return (\n    <Tooltip>\n      <TooltipTrigger render={<Button variant=\"outline\">Hover</Button>} />\n      <TooltipContent>\n        <p>Add to library</p>\n      </TooltipContent>\n    </Tooltip>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipTrigger,\n} from \"@/registry/erbium/ui/tooltip\";\n\nexport default function TooltipExample() {\n  return (\n    <Tooltip>\n      <TooltipTrigger render={<Button variant=\"outline\">Hover</Button>} />\n      <TooltipContent>\n        <p>Add to library</p>\n      </TooltipContent>\n    </Tooltip>\n  );\n}\n",
       "path": "src/tooltip/examples/tooltip-demo.tsx",
       "target": "@components/showcase/tooltip/examples/tooltip-demo.tsx",
       "type": "registry:component"

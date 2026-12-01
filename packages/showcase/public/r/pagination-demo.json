@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/pagination", "@erbium/styles"],
   "files": [
     {
-      "content": "import { useState } from \"react\";\nimport { Pagination, PaginationControls } from \"@/registry/erbium/ui/pagination\";\n\nconst pageCount = 10;\n\nexport default function PaginationExample() {\n  const [page, setPage] = useState(5);\n\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Pagination>\n        <PaginationControls page={page} pageCount={pageCount} onPageChange={setPage} />\n      </Pagination>\n      <p className=\"text-center text-caption text-muted-foreground\" aria-live=\"polite\">\n        Page {page} of {pageCount}\n      </p>\n    </div>\n  );\n}\n",
+      "content": "import {\n  Pagination,\n  PaginationControls,\n} from \"@/registry/erbium/ui/pagination\";\nimport { useState } from \"react\";\n\nconst pageCount = 10;\n\nexport default function PaginationExample() {\n  const [page, setPage] = useState(5);\n\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Pagination>\n        <PaginationControls\n          page={page}\n          pageCount={pageCount}\n          onPageChange={setPage}\n        />\n      </Pagination>\n      <p\n        className=\"text-center text-caption text-muted-foreground\"\n        aria-live=\"polite\"\n      >\n        Page {page} of {pageCount}\n      </p>\n    </div>\n  );\n}\n",
       "path": "src/pagination/examples/pagination-demo.tsx",
       "target": "@components/showcase/pagination/examples/pagination-demo.tsx",
       "type": "registry:component"

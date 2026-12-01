@@ -4,10 +4,15 @@
   "type": "registry:component",
   "title": "Button: Loading Directions",
   "description": "The loading spinner stays at the inline start in both LTR and RTL layouts.",
-  "registryDependencies": ["@erbium/button", "@erbium/direction", "@erbium/icon", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/direction",
+    "@erbium/icon",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { DirectionProvider } from \"@/registry/erbium/ui/direction\";\n\nexport default function ButtonLoadingDirectionsExample() {\n  return (\n    <div className=\"flex gap-section\">\n      {([\"ltr\", \"rtl\"] as const).map((direction) => (\n        <DirectionProvider direction={direction} key={direction}>\n          <div dir={direction} className=\"flex flex-col items-start gap-related\">\n            <Button loading>{direction === \"rtl\" ? \"در حال ذخیره\" : \"Saving\"}</Button>\n            <Button loading size=\"sm\" variant=\"outline\">\n              {direction === \"rtl\" ? \"لطفاً صبر کنید\" : \"Please wait\"}\n            </Button>\n            <Button aria-label={direction === \"rtl\" ? \"تازه‌سازی\" : \"Refresh\"} loading size=\"icon\">\n              <Icon name=\"arrow-up-01\" />\n            </Button>\n          </div>\n        </DirectionProvider>\n      ))}\n    </div>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function ButtonLoadingDirectionsExample() {\n  return (\n    <div className=\"flex gap-section\">\n      {([\"ltr\", \"rtl\"] as const).map((direction) => (\n        <DirectionProvider direction={direction} key={direction}>\n          <div\n            dir={direction}\n            className=\"flex flex-col items-start gap-related\"\n          >\n            <Button loading>\n              {direction === \"rtl\" ? \"در حال ذخیره\" : \"Saving\"}\n            </Button>\n            <Button loading size=\"sm\" variant=\"outline\">\n              {direction === \"rtl\" ? \"لطفاً صبر کنید\" : \"Please wait\"}\n            </Button>\n            <Button\n              aria-label={direction === \"rtl\" ? \"تازه‌سازی\" : \"Refresh\"}\n              loading\n              size=\"icon\"\n            >\n              <Icon name=\"arrow-up-01\" />\n            </Button>\n          </div>\n        </DirectionProvider>\n      ))}\n    </div>\n  );\n}\n",
       "path": "src/button/variants/loading-directions.tsx",
       "target": "@components/showcase/button/variants/loading-directions.tsx",
       "type": "registry:component"

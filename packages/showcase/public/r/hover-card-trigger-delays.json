@@ -3,11 +3,15 @@
   "name": "hover-card-trigger-delays",
   "type": "registry:component",
   "title": "Hover Card: Trigger Delays",
-  "description": "Use `delay` and `closeDelay` on the trigger to control when the card opens and\n\ncloses.\n\n```tsx\n<HoverCard>\n  <HoverCardTrigger delay={100} closeDelay={200} render={<Button variant=\"link\">Hover</Button>} />\n  <HoverCardContent>Content</HoverCardContent>\n</HoverCard>\n```",
-  "registryDependencies": ["@erbium/button", "@erbium/hover-card", "@erbium/styles"],
+  "description": "Use `delay` and `closeDelay` on the trigger to control when the card opens and\n\ncloses.\n\n```tsx\n<HoverCard>\n  <HoverCardTrigger\n    delay={100}\n    closeDelay={200}\n    render={<Button variant=\"link\">Hover</Button>}\n  />\n  <HoverCardContent>Content</HoverCardContent>\n</HoverCard>\n```",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/hover-card",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { HoverCard, HoverCardContent, HoverCardTrigger } from \"@/registry/erbium/ui/hover-card\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nexport default function HoverCardTriggerDelaysExample() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger closeDelay={200} delay={100} render={<Button variant=\"link\" />}>\n        Hover to preview\n      </HoverCardTrigger>\n      <HoverCardContent>Opens after 100 ms and closes after 200 ms.</HoverCardContent>\n    </HoverCard>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/registry/erbium/ui/hover-card\";\n\nexport default function HoverCardTriggerDelaysExample() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger\n        closeDelay={200}\n        delay={100}\n        render={<Button variant=\"link\" />}\n      >\n        Hover to preview\n      </HoverCardTrigger>\n      <HoverCardContent>\n        Opens after 100 ms and closes after 200 ms.\n      </HoverCardContent>\n    </HoverCard>\n  );\n}\n",
       "path": "src/hover-card/variants/trigger-delays.tsx",
       "target": "@components/showcase/hover-card/variants/trigger-delays.tsx",
       "type": "registry:component"

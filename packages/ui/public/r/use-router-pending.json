@@ -10,7 +10,7 @@
       "path": "src/hooks/use-router-pending.ts",
       "target": "@hooks/use-router-pending.ts",
       "type": "registry:hook",
-      "content": "import { useRouterState } from \"@tanstack/react-router\";\n\n/**\n * True while TanStack Router resolves a navigation: matching, `beforeLoad`,\n * loaders and lazy route chunks. Preloads do not count. Pass it to a loading\n * indicator such as `LogoLoader`'s `loading` prop.\n */\nconst useRouterPending = () => useRouterState({ select: (state) => state.status === \"pending\" });\n\nexport { useRouterPending };\n"
+      "content": "import { useRouterState } from \"@tanstack/react-router\";\n\n/**\n * True while TanStack Router resolves a navigation: matching, `beforeLoad`,\n * loaders and lazy route chunks. Preloads do not count. Pass it to a loading\n * indicator such as `LogoLoader`'s `loading` prop.\n */\nconst useRouterPending = () =>\n  useRouterState({ select: (state) => state.status === \"pending\" });\n\nexport { useRouterPending };\n"
     }
   ]
 }

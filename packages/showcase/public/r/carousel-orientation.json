@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Carousel: Orientation",
   "description": "Set `orientation=\"vertical\"` to scroll on the vertical axis. Give `CarouselSlides` a height. The up and down arrow keys move between slides.\n\n```tsx\n<Carousel aria-label=\"Numbers\" orientation=\"vertical\">\n  <CarouselSlides className=\"h-72\">\n    <CarouselSlide>...</CarouselSlide>\n    <CarouselSlide>...</CarouselSlide>\n  </CarouselSlides>\n</Carousel>\n```",
-  "registryDependencies": ["@erbium/card", "@erbium/carousel", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/card",
+    "@erbium/carousel",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Card, CardContent } from \"@/registry/erbium/ui/card\";\nimport {\n  Carousel,\n  CarouselNext,\n  CarouselPrevious,\n  CarouselSlide,\n  CarouselSlides,\n} from \"@/registry/erbium/ui/carousel\";\n\nexport default function CarouselOrientationExample() {\n  return (\n    <Carousel\n      aria-label=\"Numbers\"\n      align=\"start\"\n      orientation=\"vertical\"\n      className=\"w-full max-w-xs [--carousel-gap:--spacing(2)]\"\n    >\n      <CarouselSlides className=\"h-72\">\n        {Array.from({ length: 5 }, (_, index) => (\n          <CarouselSlide key={index} className=\"md:basis-1/2\">\n            <Card className=\"h-full\">\n              <CardContent className=\"flex min-h-0 flex-1 items-center justify-center\">\n                <span className=\"text-display font-semibold\">{index + 1}</span>\n              </CardContent>\n            </Card>\n          </CarouselSlide>\n        ))}\n      </CarouselSlides>\n      <CarouselPrevious />\n      <CarouselNext />\n    </Carousel>\n  );\n}\n",

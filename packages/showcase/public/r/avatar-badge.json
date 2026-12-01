@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/avatar", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from \"@/registry/erbium/ui/avatar\";\n\nexport default function AvatarWithBadgeExample() {\n  return (\n    <Avatar>\n      <AvatarImage\n        src=\"https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop\"\n        alt=\"John Doe\"\n      />\n      <AvatarFallback>JD</AvatarFallback>\n      <AvatarBadge className=\"bg-success\" />\n    </Avatar>\n  );\n}\n",
+      "content": "import {\n  Avatar,\n  AvatarBadge,\n  AvatarFallback,\n  AvatarImage,\n} from \"@/registry/erbium/ui/avatar\";\n\nexport default function AvatarWithBadgeExample() {\n  return (\n    <Avatar>\n      <AvatarImage\n        src=\"https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop\"\n        alt=\"John Doe\"\n      />\n      <AvatarFallback>JD</AvatarFallback>\n      <AvatarBadge className=\"bg-success\" />\n    </Avatar>\n  );\n}\n",
       "path": "src/avatar/examples/avatar-badge.tsx",
       "target": "@components/showcase/avatar/examples/avatar-badge.tsx",
       "type": "registry:component"

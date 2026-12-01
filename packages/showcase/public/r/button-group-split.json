@@ -12,7 +12,7 @@
   ],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { ButtonGroup, ButtonGroupSeparator } from \"@/registry/erbium/ui/button-group\";\n\nexport default function ButtonGroupSplitExample() {\n  return (\n    <ButtonGroup>\n      <Button variant=\"secondary\">Button</Button>\n      <ButtonGroupSeparator />\n      <Button size=\"icon\" variant=\"secondary\">\n        <Icon name=\"plus\" />\n      </Button>\n    </ButtonGroup>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  ButtonGroup,\n  ButtonGroupSeparator,\n} from \"@/registry/erbium/ui/button-group\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function ButtonGroupSplitExample() {\n  return (\n    <ButtonGroup>\n      <Button variant=\"secondary\">Button</Button>\n      <ButtonGroupSeparator />\n      <Button size=\"icon\" variant=\"secondary\">\n        <Icon name=\"plus\" />\n      </Button>\n    </ButtonGroup>\n  );\n}\n",
       "path": "src/button-group/examples/button-group-split.tsx",
       "target": "@components/showcase/button-group/examples/button-group-split.tsx",
       "type": "registry:component"

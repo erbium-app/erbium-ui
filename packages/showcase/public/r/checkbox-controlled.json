@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Checkbox: Controlled",
   "description": "Pass `checked` and `onCheckedChange` to own the state. The handler receives `(checked, eventDetails)`; call `eventDetails.cancel()` to reject a change in uncontrolled mode.",
-  "registryDependencies": ["@erbium/checkbox", "@erbium/field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/checkbox",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Checkbox } from \"@/registry/erbium/ui/checkbox.jsx\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { useState } from \"react\";\n\nexport default function CheckboxControlledExample() {\n  const [checked, setChecked] = useState(false);\n\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Field orientation=\"horizontal\">\n        <Checkbox checked={checked} onCheckedChange={setChecked} />\n        <FieldLabel>Receive marketing emails</FieldLabel>\n      </Field>\n      <p className=\"text-caption text-muted-foreground\">\n        checked: <code>{String(checked)}</code>\n      </p>\n    </div>\n  );\n}\n",

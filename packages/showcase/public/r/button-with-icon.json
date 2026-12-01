@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/button", "@erbium/icon", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nexport default function ButtonWithIconExample() {\n  return (\n    <div className=\"flex gap-related\">\n      <Button variant=\"outline\">\n        <Icon name=\"git-branch\" data-icon=\"inline-start\" /> New Branch\n      </Button>\n      <Button variant=\"outline\">\n        Fork\n        <Icon name=\"git-fork\" data-icon=\"inline-end\" />\n      </Button>\n    </div>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function ButtonWithIconExample() {\n  return (\n    <div className=\"flex gap-related\">\n      <Button variant=\"outline\">\n        <Icon name=\"git-branch\" data-icon=\"inline-start\" /> New Branch\n      </Button>\n      <Button variant=\"outline\">\n        Fork\n        <Icon name=\"git-fork\" data-icon=\"inline-end\" />\n      </Button>\n    </div>\n  );\n}\n",
       "path": "src/button/examples/button-with-icon.tsx",
       "target": "@components/showcase/button/examples/button-with-icon.tsx",
       "type": "registry:component"

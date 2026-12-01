@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Diff View: Changing Source",
   "description": "Swap file versions without remounting the viewer.",
-  "registryDependencies": ["@erbium/button", "@erbium/diff-view", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/diff-view",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "const oldFile = {\n  contents: [\n    \"export function greet(name: string) {\",\n    `  return \\`Hello, \\${name}\\`;`,\n    \"}\",\n    \"\",\n  ].join(\"\\n\"),\n  name: \"greeting.ts\",\n};\n\nconst newFile = {\n  contents: [\n    'export function greet(name: string = \"world\") {',\n    `  const greeting = \\`Welcome, \\${name}!\\`;`,\n    \"  return greeting;\",\n    \"}\",\n    \"\",\n  ].join(\"\\n\"),\n  name: \"greeting.ts\",\n};\n\nexport { oldFile, newFile };\n",
@@ -13,7 +17,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import { useState } from \"react\";\nimport { DiffView } from \"@/registry/erbium/blocks/diff-view\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { oldFile, newFile } from \"../examples/files\";\n\nexport default function DiffViewChangingSourceExample() {\n  const [reversed, setReversed] = useState(false);\n\n  return (\n    <div className=\"grid w-full gap-4\">\n      <Button\n        className=\"w-fit\"\n        size=\"sm\"\n        variant=\"outline\"\n        onClick={() => {\n          setReversed(!reversed);\n        }}\n      >\n        Swap file versions\n      </Button>\n      <DiffView oldFile={reversed ? newFile : oldFile} newFile={reversed ? oldFile : newFile} />\n    </div>\n  );\n}\n",
+      "content": "import { DiffView } from \"@/registry/erbium/blocks/diff-view\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nimport { oldFile, newFile } from \"../examples/files\";\n\nexport default function DiffViewChangingSourceExample() {\n  const [reversed, setReversed] = useState(false);\n\n  return (\n    <div className=\"grid w-full gap-4\">\n      <Button\n        className=\"w-fit\"\n        size=\"sm\"\n        variant=\"outline\"\n        onClick={() => {\n          setReversed(!reversed);\n        }}\n      >\n        Swap file versions\n      </Button>\n      <DiffView\n        oldFile={reversed ? newFile : oldFile}\n        newFile={reversed ? oldFile : newFile}\n      />\n    </div>\n  );\n}\n",
       "path": "src/diff-view/variants/changing-source.tsx",
       "target": "@components/showcase/diff-view/variants/changing-source.tsx",
       "type": "registry:component"

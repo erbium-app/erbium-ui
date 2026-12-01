@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/calendar", "@erbium/styles"],
   "files": [
     {
-      "content": "import * as React from \"react\";\n\nimport { Calendar } from \"@/registry/erbium/ui/calendar\";\n\nexport default function CalendarExample() {\n  const [date, setDate] = React.useState<Date | undefined>(() => new Date());\n\n  return <Calendar mode=\"single\" selected={date} onSelect={setDate} captionLayout=\"dropdown\" />;\n}\n",
+      "content": "import { Calendar } from \"@/registry/erbium/ui/calendar\";\nimport * as React from \"react\";\n\nexport default function CalendarExample() {\n  const [date, setDate] = React.useState<Date | undefined>(() => new Date());\n\n  return (\n    <Calendar\n      mode=\"single\"\n      selected={date}\n      onSelect={setDate}\n      captionLayout=\"dropdown\"\n    />\n  );\n}\n",
       "path": "src/calendar/examples/calendar-demo.tsx",
       "target": "@components/showcase/calendar/examples/calendar-demo.tsx",
       "type": "registry:component"

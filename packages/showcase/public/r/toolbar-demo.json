@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "toolbar demo",
   "description": "Erbium toolbar demo example.",
-  "registryDependencies": ["@erbium/styles", "@erbium/toggle", "@erbium/toolbar"],
+  "registryDependencies": [
+    "@erbium/styles",
+    "@erbium/toggle",
+    "@erbium/toolbar"
+  ],
   "files": [
     {
-      "content": "import { Toolbar, ToolbarButton, ToolbarGroup } from \"@/registry/erbium/ui/toolbar\";\nimport { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\n\nexport default function ToolbarShowcaseExample() {\n  return (\n    <Toolbar aria-label=\"Text formatting\">\n      <ToolbarGroup aria-label=\"Text style\">\n        <ToolbarButton render={<Toggle aria-label=\"Bold\" />}>Bold</ToolbarButton>\n        <ToolbarButton render={<Toggle aria-label=\"Italic\" />}>Italic</ToolbarButton>\n        <ToolbarButton render={<Toggle aria-label=\"Underline\" />}>Underline</ToolbarButton>\n      </ToolbarGroup>\n    </Toolbar>\n  );\n}\n",
+      "content": "import { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\nimport {\n  Toolbar,\n  ToolbarButton,\n  ToolbarGroup,\n} from \"@/registry/erbium/ui/toolbar\";\n\nexport default function ToolbarShowcaseExample() {\n  return (\n    <Toolbar aria-label=\"Text formatting\">\n      <ToolbarGroup aria-label=\"Text style\">\n        <ToolbarButton render={<Toggle aria-label=\"Bold\" />}>\n          Bold\n        </ToolbarButton>\n        <ToolbarButton render={<Toggle aria-label=\"Italic\" />}>\n          Italic\n        </ToolbarButton>\n        <ToolbarButton render={<Toggle aria-label=\"Underline\" />}>\n          Underline\n        </ToolbarButton>\n      </ToolbarGroup>\n    </Toolbar>\n  );\n}\n",
       "path": "src/toolbar/examples/toolbar-demo.tsx",
       "target": "@components/showcase/toolbar/examples/toolbar-demo.tsx",
       "type": "registry:component"

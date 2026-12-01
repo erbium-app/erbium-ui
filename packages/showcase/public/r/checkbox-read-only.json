@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Checkbox: Read Only",
   "description": "Use `readOnly` to show a value the user cannot change. It stays focusable and announced, unlike `disabled`, and exposes `data-readonly`.",
-  "registryDependencies": ["@erbium/checkbox", "@erbium/field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/checkbox",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Checkbox } from \"@/registry/erbium/ui/checkbox.jsx\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\n\nexport default function CheckboxReadOnlyExample() {\n  return (\n    <Field orientation=\"horizontal\">\n      <Checkbox readOnly defaultChecked />\n      <FieldLabel>Included in your plan</FieldLabel>\n    </Field>\n  );\n}\n",

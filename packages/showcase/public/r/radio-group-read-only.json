@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Radio Group: Read Only",
   "description": "`readOnly` keeps the group focusable and announced (`aria-readonly`) while blocking changes.",
-  "registryDependencies": ["@erbium/field", "@erbium/radio-group", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/radio-group",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Field, FieldItem, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { RadioGroup, RadioGroupItem } from \"@/registry/erbium/ui/radio-group.jsx\";\n\nexport default function RadioGroupReadOnlyExample() {\n  return (\n    <Field>\n      <RadioGroup readOnly defaultValue=\"pro\">\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"free\" />\n          <FieldLabel>Free</FieldLabel>\n        </FieldItem>\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"pro\" />\n          <FieldLabel>Pro (current plan)</FieldLabel>\n        </FieldItem>\n      </RadioGroup>\n    </Field>\n  );\n}\n",

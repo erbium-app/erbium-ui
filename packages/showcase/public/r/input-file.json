@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/field", "@erbium/input", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Input } from \"@/registry/erbium/ui/input.jsx\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\n\nexport default function InputFileExample() {\n  return (\n    <Field className=\"grid w-full max-w-sm items-center gap-related\">\n      <FieldLabel>Picture</FieldLabel>\n      <Input type=\"file\" />\n    </Field>\n  );\n}\n",
+      "content": "import { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Input } from \"@/registry/erbium/ui/input.jsx\";\n\nexport default function InputFileExample() {\n  return (\n    <Field className=\"grid w-full max-w-sm items-center gap-related\">\n      <FieldLabel>Picture</FieldLabel>\n      <Input type=\"file\" />\n    </Field>\n  );\n}\n",
       "path": "src/input/examples/input-file.tsx",
       "target": "@components/showcase/input/examples/input-file.tsx",
       "type": "registry:component"

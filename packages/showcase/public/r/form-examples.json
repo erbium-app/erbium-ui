@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All form examples.",
   "name": "form-examples",
-  "registryDependencies": ["@erbium-examples/form-playground", "@erbium-examples/form-validation"],
+  "registryDependencies": [
+    "@erbium-examples/form-playground",
+    "@erbium-examples/form-validation"
+  ],
   "title": "Form examples",
   "type": "registry:item"
 }

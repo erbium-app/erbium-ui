@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "Radio Group: Controlled",
   "description": "Pair `value` with `onValueChange` to own the selection in React state.",
-  "registryDependencies": ["@erbium/field", "@erbium/radio-group", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/radio-group",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Field, FieldItem, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { RadioGroup, RadioGroupItem } from \"@/registry/erbium/ui/radio-group.jsx\";\nimport { useState } from \"react\";\n\nconst options = [\n  { label: \"Light\", value: \"light\" },\n  { label: \"Dark\", value: \"dark\" },\n];\n\nexport default function RadioGroupControlledExample() {\n  const [value, setValue] = useState(\"light\");\n\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Field>\n        <RadioGroup value={value} onValueChange={setValue}>\n          {options.map((option) => (\n            <FieldItem orientation=\"horizontal\" key={option.value}>\n              <RadioGroupItem value={option.value} />\n              <FieldLabel>{option.label}</FieldLabel>\n            </FieldItem>\n          ))}\n        </RadioGroup>\n      </Field>\n      <p className=\"text-caption text-muted-foreground\">\n        value: <code>{value}</code>\n      </p>\n    </div>\n  );\n}\n",

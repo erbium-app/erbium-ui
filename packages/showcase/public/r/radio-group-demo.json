@@ -4,7 +4,11 @@
   "type": "registry:component",
   "title": "radio group demo",
   "description": "Erbium radio group demo example.",
-  "registryDependencies": ["@erbium/field", "@erbium/radio-group", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/radio-group",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Field, FieldItem, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { RadioGroup, RadioGroupItem } from \"@/registry/erbium/ui/radio-group.jsx\";\n\nexport default function RadioGroupExample() {\n  return (\n    <Field>\n      <RadioGroup defaultValue=\"comfortable\">\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"default\" />\n          <FieldLabel>Default</FieldLabel>\n        </FieldItem>\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"comfortable\" />\n          <FieldLabel>Comfortable</FieldLabel>\n        </FieldItem>\n        <FieldItem orientation=\"horizontal\">\n          <RadioGroupItem value=\"compact\" />\n          <FieldLabel>Compact</FieldLabel>\n        </FieldItem>\n      </RadioGroup>\n    </Field>\n  );\n}\n",

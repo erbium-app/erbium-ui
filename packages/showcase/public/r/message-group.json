@@ -4,10 +4,15 @@
   "type": "registry:block",
   "title": "Message: Group",
   "description": "Use `MessageGroup` to stack consecutive messages from the same sender. Render an empty `MessageAvatar` on the earlier messages to keep them aligned with the avatar on the last one.",
-  "registryDependencies": ["@erbium/avatar", "@erbium/bubble", "@erbium/message", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/avatar",
+    "@erbium/bubble",
+    "@erbium/message",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { Avatar, AvatarFallback, AvatarImage } from \"@/registry/erbium/ui/avatar\";\nimport { Bubble, BubbleContent } from \"@/registry/erbium/ui/bubble\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageGroup,\n} from \"@/registry/erbium/ui/message\";\n\nexport default function MessageGroupExample() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-section py-12\">\n      <MessageGroup>\n        <Message>\n          <MessageAvatar />\n          <MessageContent>\n            <Bubble variant=\"muted\">\n              <BubbleContent>I checked the registry addresses.</BubbleContent>\n            </Bubble>\n          </MessageContent>\n        </Message>\n        <Message>\n          <MessageAvatar>\n            <Avatar>\n              <AvatarImage\n                src=\"https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop\"\n                alt=\"Jane Doe\"\n              />\n              <AvatarFallback>JD</AvatarFallback>\n            </Avatar>\n          </MessageAvatar>\n          <MessageContent>\n            <Bubble variant=\"muted\">\n              <BubbleContent>\n                The component and example JSON now live under the UI registry.\n              </BubbleContent>\n            </Bubble>\n          </MessageContent>\n        </Message>\n      </MessageGroup>\n    </div>\n  );\n}\n",
+      "content": "import {\n  Avatar,\n  AvatarFallback,\n  AvatarImage,\n} from \"@/registry/erbium/ui/avatar\";\nimport { Bubble, BubbleContent } from \"@/registry/erbium/ui/bubble\";\nimport {\n  Message,\n  MessageAvatar,\n  MessageContent,\n  MessageGroup,\n} from \"@/registry/erbium/ui/message\";\n\nexport default function MessageGroupExample() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-section py-12\">\n      <MessageGroup>\n        <Message>\n          <MessageAvatar />\n          <MessageContent>\n            <Bubble variant=\"muted\">\n              <BubbleContent>I checked the registry addresses.</BubbleContent>\n            </Bubble>\n          </MessageContent>\n        </Message>\n        <Message>\n          <MessageAvatar>\n            <Avatar>\n              <AvatarImage\n                src=\"https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop\"\n                alt=\"Jane Doe\"\n              />\n              <AvatarFallback>JD</AvatarFallback>\n            </Avatar>\n          </MessageAvatar>\n          <MessageContent>\n            <Bubble variant=\"muted\">\n              <BubbleContent>\n                The component and example JSON now live under the UI registry.\n              </BubbleContent>\n            </Bubble>\n          </MessageContent>\n        </Message>\n      </MessageGroup>\n    </div>\n  );\n}\n",
       "path": "src/message/examples/message-group.tsx",
       "target": "@components/showcase/message/examples/message-group.tsx",
       "type": "registry:component"

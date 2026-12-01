@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "Progress: Playground",
   "description": "",
-  "registryDependencies": ["@erbium/progress", "@erbium/styles", "@erbium/utils"],
+  "registryDependencies": [
+    "@erbium/progress",
+    "@erbium/styles",
+    "@erbium/utils"
+  ],
   "files": [
     {
-      "content": "import { Progress } from \"@/registry/erbium/ui/progress\";\nimport type * as React from \"react\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const defaultProps = { className: \"\", value: 45 } satisfies React.ComponentProps<\n  typeof Progress\n>;\n\nexport default function ProgressPlaygroundExample(\n  args: React.ComponentProps<typeof Progress> = defaultProps,\n) {\n  return <Progress {...args} className={cn(\"w-72\", args.className)} />;\n}\n",
+      "content": "import { Progress } from \"@/registry/erbium/ui/progress\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type * as React from \"react\";\n\nexport const defaultProps = {\n  className: \"\",\n  value: 45,\n} satisfies React.ComponentProps<typeof Progress>;\n\nexport default function ProgressPlaygroundExample(\n  args: React.ComponentProps<typeof Progress> = defaultProps\n) {\n  return <Progress {...args} className={cn(\"w-72\", args.className)} />;\n}\n",
       "path": "src/progress/variants/playground.tsx",
       "target": "@components/showcase/progress/variants/playground.tsx",
       "type": "registry:component"

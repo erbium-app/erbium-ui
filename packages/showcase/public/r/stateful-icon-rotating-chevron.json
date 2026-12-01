@@ -4,7 +4,11 @@
   "type": "registry:component",
   "title": "Stateful Icon: Rotating Chevron",
   "description": "The chevron follows its trigger's open state without props or extra classes.",
-  "registryDependencies": ["@erbium/collapsible", "@erbium/stateful-icon", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/collapsible",
+    "@erbium/stateful-icon",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/registry/erbium/ui/collapsible\";\nimport { RotatingChevron as RotatingChevronIcon } from \"@/registry/erbium/ui/stateful-icon.jsx\";\n\nexport default function StatefulIconRotatingChevronExample() {\n  return (\n    <Collapsible className=\"w-72\">\n      <CollapsibleTrigger className=\"flex w-full items-center rounded-lg border px-3 py-2 text-start\">\n        Project details\n        <RotatingChevronIcon className=\"ms-auto size-4\" />\n      </CollapsibleTrigger>\n      <CollapsibleContent className=\"px-3 py-2 text-caption text-muted-foreground\">\n        The shared chevron follows the trigger’s open state.\n      </CollapsibleContent>\n    </Collapsible>\n  );\n}\n",

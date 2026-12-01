@@ -6,7 +6,11 @@
       "title": "Accordion",
       "description": "Erbium accordion component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/separator", "@erbium/stateful-icon", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/separator",
+        "@erbium/stateful-icon",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/accordion.tsx",
@@ -20,7 +24,11 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "Erbium alert component.",
-      "registryDependencies": ["@erbium/alert-classes", "@erbium/icon", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/alert-classes",
+        "@erbium/icon",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/alert.tsx",
@@ -190,7 +198,11 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "Erbium badge component.",
-      "dependencies": ["@base-ui/react", "@erbium/icons", "class-variance-authority"],
+      "dependencies": [
+        "@base-ui/react",
+        "@erbium/icons",
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/skeleton-hints",
@@ -1001,7 +1013,11 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Erbium field component.",
-      "dependencies": ["@base-ui/react", "@base-ui/utils", "class-variance-authority"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "@erbium/animate-height",
         "@erbium/field-classes",
@@ -1163,7 +1179,12 @@
       "type": "registry:ui",
       "title": "Form",
       "description": "Erbium form component.",
-      "dependencies": ["@base-ui/react", "@base-ui/utils", "@tanstack/react-form", "effect"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "@tanstack/react-form",
+        "effect"
+      ],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
@@ -1358,7 +1379,11 @@
       "type": "registry:block",
       "title": "Lightbox",
       "description": "Erbium lightbox block.",
-      "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "@ramka/react"],
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@ramka/react"
+      ],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/step-indicator",
@@ -1519,7 +1544,11 @@
       "title": "Message Scroller",
       "description": "Erbium message scroller component.",
       "dependencies": ["@shadcn/react"],
-      "registryDependencies": ["@erbium/button", "@erbium/icon", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/message-scroller.tsx",
@@ -1562,8 +1591,16 @@
       "type": "registry:ui",
       "title": "Navigation Menu",
       "description": "Erbium navigation menu component.",
-      "dependencies": ["@base-ui/react", "@tanstack/react-router", "class-variance-authority"],
-      "registryDependencies": ["@erbium/link", "@erbium/stateful-icon", "@erbium/utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-router",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "@erbium/link",
+        "@erbium/stateful-icon",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/navigation-menu.tsx",
@@ -1598,7 +1635,11 @@
       "title": "Otp Field",
       "description": "Erbium otp field component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/separator", "@erbium/shake", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/separator",
+        "@erbium/shake",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/otp-field.tsx",
@@ -1704,7 +1745,11 @@
       "title": "Qr Code",
       "description": "Erbium qr code component.",
       "dependencies": ["@erbium-ui/react@^0.1.0", "class-variance-authority"],
-      "registryDependencies": ["@erbium/button", "@erbium/skeleton-hints", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/skeleton-hints",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/qr-code.tsx",
@@ -2075,7 +2120,11 @@
       "type": "registry:ui",
       "title": "Stateful Icon",
       "description": "Erbium stateful icon component.",
-      "registryDependencies": ["@erbium/icon", "@erbium/stateful-icon-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/stateful-icon-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/stateful-icon.tsx",
@@ -2103,7 +2152,10 @@
       "title": "Step Indicator",
       "description": "Erbium step indicator block.",
       "dependencies": ["@base-ui/react", "motion"],
-      "registryDependencies": ["@erbium/use-autoplay-progress", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/use-autoplay-progress",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/blocks/step-indicator.tsx",
@@ -2139,7 +2191,11 @@
       "type": "registry:block",
       "title": "Streaming Response",
       "description": "Erbium streaming response block.",
-      "dependencies": ["@erbium-ui/react@^0.1.0", "@pierre/highlights", "@pierre/words"],
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@pierre/highlights",
+        "@pierre/words"
+      ],
       "registryDependencies": [
         "@erbium/alert",
         "@erbium/icon",
@@ -2310,7 +2366,11 @@
       "title": "Switch",
       "description": "Erbium switch component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/skeleton-hints", "@erbium/switch-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/skeleton-hints",
+        "@erbium/switch-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/switch.tsx",
@@ -2461,7 +2521,11 @@
       "title": "Toggle",
       "description": "Erbium toggle component.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@erbium/skeleton-hints", "@erbium/toggle-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/skeleton-hints",
+        "@erbium/toggle-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/toggle.tsx",
@@ -2505,7 +2569,11 @@
       "title": "Toolbar",
       "description": "Erbium toolbar component.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@erbium/button-classes", "@erbium/separator", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/separator",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/toolbar.tsx",
@@ -2589,7 +2657,11 @@
       "type": "registry:hook",
       "title": "Use Data Table",
       "description": "Erbium use data table hook.",
-      "dependencies": ["@tanstack/react-pacer", "@tanstack/react-router", "@tanstack/react-table"],
+      "dependencies": [
+        "@tanstack/react-pacer",
+        "@tanstack/react-router",
+        "@tanstack/react-table"
+      ],
       "registryDependencies": [
         "@erbium/data-table-search",
         "@erbium/filter-rules",

@@ -4,13 +4,17 @@
   "type": "registry:ui",
   "title": "Alert",
   "description": "Erbium alert component.",
-  "registryDependencies": ["@erbium/alert-classes", "@erbium/icon", "@erbium/utils"],
+  "registryDependencies": [
+    "@erbium/alert-classes",
+    "@erbium/icon",
+    "@erbium/utils"
+  ],
   "files": [
     {
       "path": "src/components/alert.tsx",
       "target": "@ui/alert.tsx",
       "type": "registry:ui",
-      "content": "import * as React from \"react\";\nimport {\n  alertClassName,\n  alertDescriptionClassName,\n  alertTitleClassName,\n  alertVariants,\n} from \"@/registry/erbium/lib/classes/alert.js\";\nimport type { AlertVariant } from \"@/registry/erbium/lib/classes/alert.js\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Alert = ({\n  className,\n  variant = \"default\",\n  children,\n  ...props\n}: React.ComponentProps<\"div\"> & { variant?: AlertVariant }) => {\n  const { className: variantClassName, icon, iconClassName } = alertVariants[variant];\n\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      className={cn(alertClassName, variantClassName, className)}\n      {...props}\n    >\n      <Icon name={icon} className={iconClassName} aria-hidden=\"true\" />\n      {children}\n    </div>\n  );\n};\n\nconst AlertTitle = ({ className, ...props }: React.ComponentProps<\"div\">) => (\n  <div data-slot=\"alert-title\" className={cn(alertTitleClassName, className)} {...props} />\n);\n\nconst AlertDescription = ({ className, ...props }: React.ComponentProps<\"div\">) => (\n  <div\n    data-slot=\"alert-description\"\n    className={cn(alertDescriptionClassName, className)}\n    {...props}\n  />\n);\n\nconst AlertAction = ({ className, ...props }: React.ComponentProps<\"div\">) => (\n  <div data-slot=\"alert-action\" className={cn(\"absolute inset-e-2 top-2\", className)} {...props} />\n);\n\nexport { Alert, AlertTitle, AlertDescription, AlertAction };\n"
+      "content": "import * as React from \"react\";\n\nimport {\n  alertClassName,\n  alertDescriptionClassName,\n  alertTitleClassName,\n  alertVariants,\n} from \"@/registry/erbium/lib/classes/alert.js\";\nimport type { AlertVariant } from \"@/registry/erbium/lib/classes/alert.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nconst Alert = ({\n  className,\n  variant = \"default\",\n  children,\n  ...props\n}: React.ComponentProps<\"div\"> & { variant?: AlertVariant }) => {\n  const {\n    className: variantClassName,\n    icon,\n    iconClassName,\n  } = alertVariants[variant];\n\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      className={cn(alertClassName, variantClassName, className)}\n      {...props}\n    >\n      <Icon name={icon} className={iconClassName} aria-hidden=\"true\" />\n      {children}\n    </div>\n  );\n};\n\nconst AlertTitle = ({ className, ...props }: React.ComponentProps<\"div\">) => (\n  <div\n    data-slot=\"alert-title\"\n    className={cn(alertTitleClassName, className)}\n    {...props}\n  />\n);\n\nconst AlertDescription = ({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) => (\n  <div\n    data-slot=\"alert-description\"\n    className={cn(alertDescriptionClassName, className)}\n    {...props}\n  />\n);\n\nconst AlertAction = ({ className, ...props }: React.ComponentProps<\"div\">) => (\n  <div\n    data-slot=\"alert-action\"\n    className={cn(\"absolute inset-e-2 top-2\", className)}\n    {...props}\n  />\n);\n\nexport { Alert, AlertTitle, AlertDescription, AlertAction };\n"
     }
   ]
 }

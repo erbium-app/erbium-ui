@@ -12,7 +12,7 @@
   ],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { Field, FieldDescription, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { InputGroup, InputGroupAddon, InputGroupInput } from \"@/registry/erbium/ui/input-group\";\n\nexport default function InputGroupInlineEndExample() {\n  return (\n    <Field className=\"max-w-sm\">\n      <FieldLabel>Input</FieldLabel>\n      <InputGroup>\n        <InputGroupInput type=\"email\" placeholder=\"Enter email\" />\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"mail-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <FieldDescription>Icon positioned at the end.</FieldDescription>\n    </Field>\n  );\n}\n",
+      "content": "import {\n  Field,\n  FieldDescription,\n  FieldLabel,\n} from \"@/registry/erbium/ui/field.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupInput,\n} from \"@/registry/erbium/ui/input-group\";\n\nexport default function InputGroupInlineEndExample() {\n  return (\n    <Field className=\"max-w-sm\">\n      <FieldLabel>Input</FieldLabel>\n      <InputGroup>\n        <InputGroupInput type=\"email\" placeholder=\"Enter email\" />\n        <InputGroupAddon align=\"inline-end\">\n          <Icon name=\"mail-01\" />\n        </InputGroupAddon>\n      </InputGroup>\n      <FieldDescription>Icon positioned at the end.</FieldDescription>\n    </Field>\n  );\n}\n",
       "path": "src/input-group/examples/input-group-inline-end.tsx",
       "target": "@components/showcase/input-group/examples/input-group-inline-end.tsx",
       "type": "registry:component"

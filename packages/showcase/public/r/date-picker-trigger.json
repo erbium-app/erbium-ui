@@ -4,7 +4,11 @@
   "type": "registry:component",
   "title": "Date Picker: Trigger",
   "description": "Use `DatePickerTrigger` instead of the input when the date should only be picked, not typed. `formatOptions` sets how the value is shown.",
-  "registryDependencies": ["@erbium/date-picker", "@erbium/field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/date-picker",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import {\n  DatePicker,\n  DatePickerCalendar,\n  DatePickerContent,\n  DatePickerTrigger,\n} from \"@/registry/erbium/ui/date-picker\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\n\nexport default function DatePickerTriggerExample() {\n  return (\n    <Field className=\"w-56\">\n      <FieldLabel htmlFor=\"date-picker-trigger\">Publish on</FieldLabel>\n      <DatePicker formatOptions={{ dateStyle: \"long\" }}>\n        <DatePickerTrigger id=\"date-picker-trigger\" className=\"w-full\" />\n        <DatePickerContent>\n          <DatePickerCalendar />\n        </DatePickerContent>\n      </DatePicker>\n    </Field>\n  );\n}\n",

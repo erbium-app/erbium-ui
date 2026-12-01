@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "Hover Card: Positioning",
   "description": "Use the `side` and `align` props on `HoverCardContent` to control placement.\n\n```tsx\n<HoverCard>\n  <HoverCardTrigger render={<Button variant=\"link\">Hover</Button>} />\n  <HoverCardContent side=\"top\" align=\"start\">\n    Content\n  </HoverCardContent>\n</HoverCard>\n```",
-  "registryDependencies": ["@erbium/button", "@erbium/hover-card", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/hover-card",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { HoverCard, HoverCardContent, HoverCardTrigger } from \"@/registry/erbium/ui/hover-card\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nexport default function HoverCardPositioningExample() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger render={<Button variant=\"link\" />}>Preview above</HoverCardTrigger>\n      <HoverCardContent align=\"start\" side=\"top\">\n        Aligned to the start of the trigger.\n      </HoverCardContent>\n    </HoverCard>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/registry/erbium/ui/hover-card\";\n\nexport default function HoverCardPositioningExample() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger render={<Button variant=\"link\" />}>\n        Preview above\n      </HoverCardTrigger>\n      <HoverCardContent align=\"start\" side=\"top\">\n        Aligned to the start of the trigger.\n      </HoverCardContent>\n    </HoverCard>\n  );\n}\n",
       "path": "src/hover-card/variants/positioning.tsx",
       "target": "@components/showcase/hover-card/variants/positioning.tsx",
       "type": "registry:component"

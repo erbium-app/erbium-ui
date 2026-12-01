@@ -13,7 +13,7 @@
   ],
   "files": [
     {
-      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Kbd } from \"@/registry/erbium/ui/kbd.jsx\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\n\nexport default function TooltipKeyboardExample() {\n  return (\n    <Tooltip>\n      <TooltipTrigger render={<Button variant=\"outline\" size=\"icon-sm\" />}>\n        <Icon name=\"save\" />\n      </TooltipTrigger>\n      <TooltipContent>\n        Save Changes <Kbd hotkey=\"S\" />\n      </TooltipContent>\n    </Tooltip>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Kbd } from \"@/registry/erbium/ui/kbd.jsx\";\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipTrigger,\n} from \"@/registry/erbium/ui/tooltip\";\n\nexport default function TooltipKeyboardExample() {\n  return (\n    <Tooltip>\n      <TooltipTrigger render={<Button variant=\"outline\" size=\"icon-sm\" />}>\n        <Icon name=\"save\" />\n      </TooltipTrigger>\n      <TooltipContent>\n        Save Changes <Kbd hotkey=\"S\" />\n      </TooltipContent>\n    </Tooltip>\n  );\n}\n",
       "path": "src/tooltip/examples/tooltip-keyboard.tsx",
       "target": "@components/showcase/tooltip/examples/tooltip-keyboard.tsx",
       "type": "registry:component"

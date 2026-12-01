@@ -4,7 +4,11 @@
   "type": "registry:block",
   "title": "OTP Field: Pattern",
   "description": "`validationType` limits accepted characters: `numeric` (default), `alphanumeric` or `none`.",
-  "registryDependencies": ["@erbium/field", "@erbium/otp-field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/otp-field",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { OTPField } from \"@/registry/erbium/ui/otp-field\";\n\nexport default function OTPFieldPatternExample() {\n  return (\n    <Field>\n      <FieldLabel>Digits Only</FieldLabel>\n      <OTPField length={6} validationType=\"numeric\" />\n    </Field>\n  );\n}\n",

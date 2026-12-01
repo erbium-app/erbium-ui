@@ -21,21 +21,30 @@
         "exportName": "Basic",
         "slug": "basic",
         "source": "src/accordion/variants/basic.tsx",
-        "usage": ["src/accordion/variants/basic.tsx", "src/accordion/helpers.tsx"],
+        "usage": [
+          "src/accordion/variants/basic.tsx",
+          "src/accordion/helpers.tsx"
+        ],
         "title": "Basic"
       },
       {
         "exportName": "Multiple",
         "slug": "multiple",
         "source": "src/accordion/variants/multiple.tsx",
-        "usage": ["src/accordion/variants/multiple.tsx", "src/accordion/helpers.tsx"],
+        "usage": [
+          "src/accordion/variants/multiple.tsx",
+          "src/accordion/helpers.tsx"
+        ],
         "title": "Multiple"
       },
       {
         "exportName": "Controlled",
         "slug": "controlled",
         "source": "src/accordion/variants/controlled.tsx",
-        "usage": ["src/accordion/variants/controlled.tsx", "src/accordion/helpers.tsx"],
+        "usage": [
+          "src/accordion/variants/controlled.tsx",
+          "src/accordion/helpers.tsx"
+        ],
         "title": "Controlled"
       },
       {
@@ -49,7 +58,10 @@
         "exportName": "Borders",
         "slug": "borders",
         "source": "src/accordion/variants/borders.tsx",
-        "usage": ["src/accordion/variants/borders.tsx", "src/accordion/helpers.tsx"],
+        "usage": [
+          "src/accordion/variants/borders.tsx",
+          "src/accordion/helpers.tsx"
+        ],
         "title": "Borders"
       },
       {
@@ -216,14 +228,20 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/area-chart/variants/playground.tsx",
-        "usage": ["src/area-chart/variants/playground.tsx", "src/area-chart/examples/data.ts"],
+        "usage": [
+          "src/area-chart/variants/playground.tsx",
+          "src/area-chart/examples/data.ts"
+        ],
         "title": "Playground"
       },
       {
         "exportName": "Stacked",
         "slug": "stacked",
         "source": "src/area-chart/variants/stacked.tsx",
-        "usage": ["src/area-chart/variants/stacked.tsx", "src/area-chart/examples/data.ts"],
+        "usage": [
+          "src/area-chart/variants/stacked.tsx",
+          "src/area-chart/examples/data.ts"
+        ],
         "title": "Stacked"
       }
     ]
@@ -325,35 +343,50 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/autocomplete/variants/overview.tsx",
-        "usage": ["src/autocomplete/variants/overview.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/overview.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Overview"
       },
       {
         "exportName": "Disabled",
         "slug": "disabled",
         "source": "src/autocomplete/variants/disabled.tsx",
-        "usage": ["src/autocomplete/variants/disabled.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/disabled.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Disabled"
       },
       {
         "exportName": "SmallSize",
         "slug": "small-size",
         "source": "src/autocomplete/variants/small-size.tsx",
-        "usage": ["src/autocomplete/variants/small-size.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/small-size.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Small Size"
       },
       {
         "exportName": "LargeSize",
         "slug": "large-size",
         "source": "src/autocomplete/variants/large-size.tsx",
-        "usage": ["src/autocomplete/variants/large-size.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/large-size.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Large Size"
       },
       {
         "exportName": "WithLabel",
         "slug": "with-label",
         "source": "src/autocomplete/variants/with-label.tsx",
-        "usage": ["src/autocomplete/variants/with-label.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/with-label.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "With Label"
       },
       {
@@ -370,7 +403,10 @@
         "exportName": "AutoHighlight",
         "slug": "auto-highlight",
         "source": "src/autocomplete/variants/auto-highlight.tsx",
-        "usage": ["src/autocomplete/variants/auto-highlight.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/auto-highlight.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Auto Highlight"
       },
       {
@@ -397,14 +433,20 @@
         "exportName": "WithStartAddon",
         "slug": "with-start-addon",
         "source": "src/autocomplete/variants/with-start-addon.tsx",
-        "usage": ["src/autocomplete/variants/with-start-addon.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/with-start-addon.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "With Start Addon"
       },
       {
         "exportName": "WithGroups",
         "slug": "with-groups",
         "source": "src/autocomplete/variants/with-groups.tsx",
-        "usage": ["src/autocomplete/variants/with-groups.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/with-groups.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "With Groups"
       },
       {
@@ -421,14 +463,20 @@
         "exportName": "AsyncSearch",
         "slug": "async-search",
         "source": "src/autocomplete/variants/async-search.tsx",
-        "usage": ["src/autocomplete/variants/async-search.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/async-search.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Async Search"
       },
       {
         "exportName": "FormIntegration",
         "slug": "form-integration",
         "source": "src/autocomplete/variants/form-integration.tsx",
-        "usage": ["src/autocomplete/variants/form-integration.tsx", "src/autocomplete/helpers.tsx"],
+        "usage": [
+          "src/autocomplete/variants/form-integration.tsx",
+          "src/autocomplete/helpers.tsx"
+        ],
         "title": "Form Integration"
       },
       {
@@ -593,21 +641,30 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/bar-chart/variants/playground.tsx",
-        "usage": ["src/bar-chart/variants/playground.tsx", "src/bar-chart/examples/data.ts"],
+        "usage": [
+          "src/bar-chart/variants/playground.tsx",
+          "src/bar-chart/examples/data.ts"
+        ],
         "title": "Playground"
       },
       {
         "exportName": "Stacked",
         "slug": "stacked",
         "source": "src/bar-chart/variants/stacked.tsx",
-        "usage": ["src/bar-chart/variants/stacked.tsx", "src/bar-chart/examples/data.ts"],
+        "usage": [
+          "src/bar-chart/variants/stacked.tsx",
+          "src/bar-chart/examples/data.ts"
+        ],
         "title": "Stacked"
       },
       {
         "exportName": "Horizontal",
         "slug": "horizontal",
         "source": "src/bar-chart/variants/horizontal.tsx",
-        "usage": ["src/bar-chart/variants/horizontal.tsx", "src/bar-chart/examples/data.ts"],
+        "usage": [
+          "src/bar-chart/variants/horizontal.tsx",
+          "src/bar-chart/examples/data.ts"
+        ],
         "title": "Horizontal"
       }
     ]
@@ -779,14 +836,20 @@
         "exportName": "Shortcuts",
         "slug": "shortcuts",
         "source": "src/button/variants/shortcuts.tsx",
-        "usage": ["src/button/variants/shortcuts.tsx", "src/kbd/examples/kbd-button.tsx"],
+        "usage": [
+          "src/button/variants/shortcuts.tsx",
+          "src/kbd/examples/kbd-button.tsx"
+        ],
         "title": "Shortcuts"
       },
       {
         "exportName": "Hotkey",
         "slug": "hotkey",
         "source": "src/button/variants/hotkey.tsx",
-        "usage": ["src/button/variants/hotkey.tsx", "src/kbd/examples/kbd-hint.tsx"],
+        "usage": [
+          "src/button/variants/hotkey.tsx",
+          "src/kbd/examples/kbd-hint.tsx"
+        ],
         "title": "Hotkey"
       },
       {
@@ -1218,7 +1281,10 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/cascader/variants/playground.tsx",
-        "usage": ["src/cascader/variants/playground.tsx", "src/cascader/examples/cascader-data.ts"],
+        "usage": [
+          "src/cascader/variants/playground.tsx",
+          "src/cascader/examples/cascader-data.ts"
+        ],
         "title": "Playground"
       },
       {
@@ -1235,7 +1301,10 @@
         "exportName": "Controlled",
         "slug": "controlled",
         "source": "src/cascader/variants/controlled.tsx",
-        "usage": ["src/cascader/variants/controlled.tsx", "src/cascader/examples/cascader-data.ts"],
+        "usage": [
+          "src/cascader/variants/controlled.tsx",
+          "src/cascader/examples/cascader-data.ts"
+        ],
         "title": "Controlled"
       },
       {
@@ -1266,7 +1335,10 @@
         "exportName": "Form",
         "slug": "form",
         "source": "src/cascader/variants/form.tsx",
-        "usage": ["src/cascader/variants/form.tsx", "src/cascader/examples/cascader-data.ts"],
+        "usage": [
+          "src/cascader/variants/form.tsx",
+          "src/cascader/examples/cascader-data.ts"
+        ],
         "title": "Form"
       }
     ]
@@ -1279,7 +1351,10 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/chart/variants/overview.tsx",
-        "usage": ["src/chart/variants/overview.tsx", "src/chart/examples/data.ts"],
+        "usage": [
+          "src/chart/variants/overview.tsx",
+          "src/chart/examples/data.ts"
+        ],
         "title": "Overview"
       },
       {
@@ -2155,21 +2230,30 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/diff-view/variants/overview.tsx",
-        "usage": ["src/diff-view/variants/overview.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/overview.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Overview"
       },
       {
         "exportName": "Layouts",
         "slug": "layouts",
         "source": "src/diff-view/variants/layouts.tsx",
-        "usage": ["src/diff-view/variants/layouts.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/layouts.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Layouts"
       },
       {
         "exportName": "Highlighting",
         "slug": "highlighting",
         "source": "src/diff-view/variants/highlighting.tsx",
-        "usage": ["src/diff-view/variants/highlighting.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/highlighting.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Highlighting"
       },
       {
@@ -2183,28 +2267,40 @@
         "exportName": "Annotations",
         "slug": "annotations",
         "source": "src/diff-view/variants/annotations.tsx",
-        "usage": ["src/diff-view/variants/annotations.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/annotations.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Annotations"
       },
       {
         "exportName": "Composition",
         "slug": "composition",
         "source": "src/diff-view/variants/composition.tsx",
-        "usage": ["src/diff-view/variants/composition.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/composition.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Composition"
       },
       {
         "exportName": "States",
         "slug": "states",
         "source": "src/diff-view/variants/states.tsx",
-        "usage": ["src/diff-view/variants/states.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/states.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "States"
       },
       {
         "exportName": "ChangingSource",
         "slug": "changing-source",
         "source": "src/diff-view/variants/changing-source.tsx",
-        "usage": ["src/diff-view/variants/changing-source.tsx", "src/diff-view/examples/files.ts"],
+        "usage": [
+          "src/diff-view/variants/changing-source.tsx",
+          "src/diff-view/examples/files.ts"
+        ],
         "title": "Changing Source"
       },
       {
@@ -2296,14 +2392,20 @@
         "exportName": "Styling",
         "slug": "styling",
         "source": "src/drawer/variants/styling.tsx",
-        "usage": ["src/drawer/variants/styling.tsx", "src/drawer/examples/drawer-variants.tsx"],
+        "usage": [
+          "src/drawer/variants/styling.tsx",
+          "src/drawer/examples/drawer-variants.tsx"
+        ],
         "title": "Styling"
       },
       {
         "exportName": "Responsive",
         "slug": "responsive",
         "source": "src/drawer/variants/responsive.tsx",
-        "usage": ["src/drawer/variants/responsive.tsx", "src/drawer/examples/drawer-variants.tsx"],
+        "usage": [
+          "src/drawer/variants/responsive.tsx",
+          "src/drawer/examples/drawer-variants.tsx"
+        ],
         "title": "Responsive"
       },
       {
@@ -2379,7 +2481,9 @@
         "exportName": "CheckboxesIcons",
         "slug": "checkboxes-icons",
         "source": "src/dropdown-menu/variants/checkboxes-icons.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx"],
+        "usage": [
+          "src/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx"
+        ],
         "title": "Checkboxes Icons"
       },
       {
@@ -2620,21 +2724,30 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/file-tree/variants/overview.tsx",
-        "usage": ["src/file-tree/variants/overview.tsx", "src/file-tree/examples/paths.ts"],
+        "usage": [
+          "src/file-tree/variants/overview.tsx",
+          "src/file-tree/examples/paths.ts"
+        ],
         "title": "Overview"
       },
       {
         "exportName": "Composition",
         "slug": "composition",
         "source": "src/file-tree/variants/composition.tsx",
-        "usage": ["src/file-tree/variants/composition.tsx", "src/file-tree/examples/paths.ts"],
+        "usage": [
+          "src/file-tree/variants/composition.tsx",
+          "src/file-tree/examples/paths.ts"
+        ],
         "title": "Composition"
       },
       {
         "exportName": "Changes",
         "slug": "changes",
         "source": "src/file-tree/variants/changes.tsx",
-        "usage": ["src/file-tree/variants/changes.tsx", "src/file-tree/examples/paths.ts"],
+        "usage": [
+          "src/file-tree/variants/changes.tsx",
+          "src/file-tree/examples/paths.ts"
+        ],
         "title": "Changes"
       }
     ]
@@ -2647,28 +2760,40 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/file-view/variants/overview.tsx",
-        "usage": ["src/file-view/variants/overview.tsx", "src/file-view/examples/file.ts"],
+        "usage": [
+          "src/file-view/variants/overview.tsx",
+          "src/file-view/examples/file.ts"
+        ],
         "title": "Overview"
       },
       {
         "exportName": "Composition",
         "slug": "composition",
         "source": "src/file-view/variants/composition.tsx",
-        "usage": ["src/file-view/variants/composition.tsx", "src/file-view/examples/file.ts"],
+        "usage": [
+          "src/file-view/variants/composition.tsx",
+          "src/file-view/examples/file.ts"
+        ],
         "title": "Composition"
       },
       {
         "exportName": "Annotations",
         "slug": "annotations",
         "source": "src/file-view/variants/annotations.tsx",
-        "usage": ["src/file-view/variants/annotations.tsx", "src/file-view/examples/file.ts"],
+        "usage": [
+          "src/file-view/variants/annotations.tsx",
+          "src/file-view/examples/file.ts"
+        ],
         "title": "Annotations"
       },
       {
         "exportName": "States",
         "slug": "states",
         "source": "src/file-view/variants/states.tsx",
-        "usage": ["src/file-view/variants/states.tsx", "src/file-view/examples/file.ts"],
+        "usage": [
+          "src/file-view/variants/states.tsx",
+          "src/file-view/examples/file.ts"
+        ],
         "title": "States"
       }
     ]
@@ -2695,7 +2820,10 @@
         "exportName": "NestedOptions",
         "slug": "nested-options",
         "source": "src/filters/variants/nested-options.tsx",
-        "usage": ["src/filters/variants/nested-options.tsx", "src/filters/data.ts"],
+        "usage": [
+          "src/filters/variants/nested-options.tsx",
+          "src/filters/data.ts"
+        ],
         "title": "Nested options"
       },
       {
@@ -2722,7 +2850,10 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/form/variants/playground.tsx",
-        "usage": ["src/form/variants/playground.tsx", "src/form/examples/form-demo.tsx"],
+        "usage": [
+          "src/form/variants/playground.tsx",
+          "src/form/examples/form-demo.tsx"
+        ],
         "title": "Playground"
       },
       {
@@ -3203,7 +3334,10 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/line-chart/variants/playground.tsx",
-        "usage": ["src/line-chart/variants/playground.tsx", "src/line-chart/examples/data.ts"],
+        "usage": [
+          "src/line-chart/variants/playground.tsx",
+          "src/line-chart/examples/data.ts"
+        ],
         "title": "Playground"
       },
       {
@@ -3243,7 +3377,10 @@
         "exportName": "Request",
         "slug": "request",
         "source": "src/logo-loader/variants/request.tsx",
-        "usage": ["src/logo-loader/examples/logo-loader-request.tsx", "src/loading.tsx"],
+        "usage": [
+          "src/logo-loader/examples/logo-loader-request.tsx",
+          "src/loading.tsx"
+        ],
         "title": "Request"
       },
       {
@@ -3277,14 +3414,20 @@
         "exportName": "Variants",
         "slug": "variants",
         "source": "src/marker/variants/variants.tsx",
-        "usage": ["src/marker/variants/variants.tsx", "src/marker/examples/marker-variants.tsx"],
+        "usage": [
+          "src/marker/variants/variants.tsx",
+          "src/marker/examples/marker-variants.tsx"
+        ],
         "title": "Variants"
       },
       {
         "exportName": "Status",
         "slug": "status",
         "source": "src/marker/variants/status.tsx",
-        "usage": ["src/marker/variants/status.tsx", "src/marker/examples/marker-status.tsx"],
+        "usage": [
+          "src/marker/variants/status.tsx",
+          "src/marker/examples/marker-status.tsx"
+        ],
         "title": "Status"
       },
       {
@@ -3298,7 +3441,10 @@
         "exportName": "Separator",
         "slug": "separator",
         "source": "src/marker/variants/separator.tsx",
-        "usage": ["src/marker/variants/separator.tsx", "src/marker/examples/marker-separator.tsx"],
+        "usage": [
+          "src/marker/variants/separator.tsx",
+          "src/marker/examples/marker-separator.tsx"
+        ],
         "title": "Separator"
       },
       {
@@ -3312,7 +3458,10 @@
         "exportName": "Icon",
         "slug": "icon",
         "source": "src/marker/variants/icon.tsx",
-        "usage": ["src/marker/variants/icon.tsx", "src/marker/examples/marker-icon.tsx"],
+        "usage": [
+          "src/marker/variants/icon.tsx",
+          "src/marker/examples/marker-icon.tsx"
+        ],
         "title": "With Icon"
       },
       {
@@ -3456,14 +3605,18 @@
         "exportName": "GroupChat",
         "slug": "group-chat",
         "source": "src/message-scroller/variants/group-chat.tsx",
-        "usage": ["src/message-scroller/examples/message-scroller-group-chat.tsx"],
+        "usage": [
+          "src/message-scroller/examples/message-scroller-group-chat.tsx"
+        ],
         "title": "Group Chat"
       },
       {
         "exportName": "OpeningPosition",
         "slug": "opening-position",
         "source": "src/message-scroller/variants/opening-position.tsx",
-        "usage": ["src/message-scroller/examples/message-scroller-opening-position.tsx"],
+        "usage": [
+          "src/message-scroller/examples/message-scroller-opening-position.tsx"
+        ],
         "title": "Opening Position"
       },
       {
@@ -3490,7 +3643,10 @@
         "exportName": "StreamingReply",
         "slug": "streaming-reply",
         "source": "src/message-scroller/variants/streaming-reply.tsx",
-        "usage": ["src/message-scroller/variants/streaming-reply.tsx", "src/streaming.ts"],
+        "usage": [
+          "src/message-scroller/variants/streaming-reply.tsx",
+          "src/streaming.ts"
+        ],
         "title": "Streaming Reply"
       },
       {
@@ -3635,7 +3791,10 @@
         "exportName": "Controlled",
         "slug": "controlled",
         "source": "src/number-field/variants/controlled.tsx",
-        "usage": ["src/number-field/variants/controlled.tsx", "src/number-field/helpers.tsx"],
+        "usage": [
+          "src/number-field/variants/controlled.tsx",
+          "src/number-field/helpers.tsx"
+        ],
         "title": "Controlled"
       },
       {
@@ -3807,7 +3966,9 @@
         "exportName": "NewPassword",
         "slug": "new-password",
         "source": "src/password-input/variants/new-password.tsx",
-        "usage": ["src/password-input/examples/password-input-new-password.tsx"],
+        "usage": [
+          "src/password-input/examples/password-input-new-password.tsx"
+        ],
         "title": "New Password"
       },
       {
@@ -3855,14 +4016,20 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/pie-chart/variants/playground.tsx",
-        "usage": ["src/pie-chart/variants/playground.tsx", "src/pie-chart/examples/data.ts"],
+        "usage": [
+          "src/pie-chart/variants/playground.tsx",
+          "src/pie-chart/examples/data.ts"
+        ],
         "title": "Playground"
       },
       {
         "exportName": "Center",
         "slug": "center",
         "source": "src/pie-chart/variants/center.tsx",
-        "usage": ["src/pie-chart/variants/center.tsx", "src/pie-chart/examples/data.ts"],
+        "usage": [
+          "src/pie-chart/variants/center.tsx",
+          "src/pie-chart/examples/data.ts"
+        ],
         "title": "Center"
       }
     ]
@@ -4208,7 +4375,10 @@
         "exportName": "Playground",
         "slug": "playground",
         "source": "src/radar-chart/variants/playground.tsx",
-        "usage": ["src/radar-chart/variants/playground.tsx", "src/radar-chart/examples/data.ts"],
+        "usage": [
+          "src/radar-chart/variants/playground.tsx",
+          "src/radar-chart/examples/data.ts"
+        ],
         "title": "Playground"
       }
     ]
@@ -4493,14 +4663,20 @@
         "exportName": "Vertical",
         "slug": "vertical",
         "source": "src/scroll-fade/variants/vertical.tsx",
-        "usage": ["src/scroll-fade/variants/vertical.tsx", "src/scroll-fade/helpers.tsx"],
+        "usage": [
+          "src/scroll-fade/variants/vertical.tsx",
+          "src/scroll-fade/helpers.tsx"
+        ],
         "title": "Vertical"
       },
       {
         "exportName": "HorizontalRTL",
         "slug": "horizontal-rtl",
         "source": "src/scroll-fade/variants/horizontal-rtl.tsx",
-        "usage": ["src/scroll-fade/variants/horizontal-rtl.tsx", "src/scroll-fade/helpers.tsx"],
+        "usage": [
+          "src/scroll-fade/variants/horizontal-rtl.tsx",
+          "src/scroll-fade/helpers.tsx"
+        ],
         "title": "Horizontal RTL"
       },
       {
@@ -4530,14 +4706,18 @@
         "exportName": "Filter",
         "slug": "filter",
         "source": "src/segmented-control/variants/filter.tsx",
-        "usage": ["src/segmented-control/examples/segmented-control-filter.tsx"],
+        "usage": [
+          "src/segmented-control/examples/segmented-control-filter.tsx"
+        ],
         "title": "Filter"
       },
       {
         "exportName": "Navigation",
         "slug": "navigation",
         "source": "src/segmented-control/variants/navigation.tsx",
-        "usage": ["src/segmented-control/examples/segmented-control-navigation.tsx"],
+        "usage": [
+          "src/segmented-control/examples/segmented-control-navigation.tsx"
+        ],
         "title": "Navigation"
       },
       {
@@ -4654,7 +4834,10 @@
         "exportName": "OnSurfaces",
         "slug": "on-surfaces",
         "source": "src/separator/variants/on-surfaces.tsx",
-        "usage": ["src/separator/variants/on-surfaces.tsx", "src/separator/helpers.tsx"],
+        "usage": [
+          "src/separator/variants/on-surfaces.tsx",
+          "src/separator/helpers.tsx"
+        ],
         "title": "On Surfaces"
       },
       {
@@ -4668,7 +4851,10 @@
         "exportName": "List",
         "slug": "list",
         "source": "src/separator/variants/list.tsx",
-        "usage": ["src/separator/variants/list.tsx", "src/separator/examples/separator-list.tsx"],
+        "usage": [
+          "src/separator/variants/list.tsx",
+          "src/separator/examples/separator-list.tsx"
+        ],
         "title": "List"
       },
       {
@@ -5263,7 +5449,10 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/streaming-response/variants/overview.tsx",
-        "usage": ["src/streaming-response/variants/overview.tsx", "src/streaming.ts"],
+        "usage": [
+          "src/streaming-response/variants/overview.tsx",
+          "src/streaming.ts"
+        ],
         "title": "Overview"
       },
       {
@@ -5277,7 +5466,10 @@
         "exportName": "Actions",
         "slug": "actions",
         "source": "src/streaming-response/variants/actions.tsx",
-        "usage": ["src/streaming-response/variants/actions.tsx", "src/streaming.ts"],
+        "usage": [
+          "src/streaming-response/variants/actions.tsx",
+          "src/streaming.ts"
+        ],
         "title": "Actions"
       },
       {
@@ -5291,7 +5483,10 @@
         "exportName": "CustomUi",
         "slug": "custom-ui",
         "source": "src/streaming-response/variants/custom-ui.tsx",
-        "usage": ["src/streaming-response/variants/custom-ui.tsx", "src/streaming.ts"],
+        "usage": [
+          "src/streaming-response/variants/custom-ui.tsx",
+          "src/streaming.ts"
+        ],
         "title": "Custom UI"
       }
     ]
@@ -5304,42 +5499,60 @@
         "exportName": "Ladder",
         "slug": "ladder",
         "source": "src/surfaces/variants/ladder.tsx",
-        "usage": ["src/surfaces/variants/ladder.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/ladder.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "Ladder"
       },
       {
         "exportName": "Colored",
         "slug": "colored",
         "source": "src/surfaces/variants/colored.tsx",
-        "usage": ["src/surfaces/variants/colored.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/colored.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "Colored"
       },
       {
         "exportName": "Roles",
         "slug": "roles",
         "source": "src/surfaces/variants/roles.tsx",
-        "usage": ["src/surfaces/variants/roles.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/roles.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "Roles"
       },
       {
         "exportName": "Nesting",
         "slug": "nesting",
         "source": "src/surfaces/variants/nesting.tsx",
-        "usage": ["src/surfaces/variants/nesting.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/nesting.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "Nesting"
       },
       {
         "exportName": "States",
         "slug": "states",
         "source": "src/surfaces/variants/states.tsx",
-        "usage": ["src/surfaces/variants/states.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/states.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "States"
       },
       {
         "exportName": "ControlStates",
         "slug": "control-states",
         "source": "src/surfaces/variants/control-states.tsx",
-        "usage": ["src/surfaces/variants/control-states.tsx", "src/surfaces/helpers.tsx"],
+        "usage": [
+          "src/surfaces/variants/control-states.tsx",
+          "src/surfaces/helpers.tsx"
+        ],
         "title": "Control States"
       }
     ]
@@ -5788,7 +6001,9 @@
         "exportName": "FontWeightSelector",
         "slug": "font-weight-selector",
         "source": "src/toggle-group/variants/font-weight-selector.tsx",
-        "usage": ["src/toggle-group/examples/toggle-group-font-weight-selector.tsx"],
+        "usage": [
+          "src/toggle-group/examples/toggle-group-font-weight-selector.tsx"
+        ],
         "title": "Custom"
       },
       {
@@ -5938,7 +6153,9 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/use-copy-to-clipboard/variants/overview.tsx",
-        "usage": ["src/use-copy-to-clipboard/examples/use-copy-to-clipboard-demo.tsx"],
+        "usage": [
+          "src/use-copy-to-clipboard/examples/use-copy-to-clipboard-demo.tsx"
+        ],
         "title": "Overview"
       },
       {
@@ -5997,7 +6214,9 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/use-predicted-intent/variants/overview.tsx",
-        "usage": ["src/use-predicted-intent/examples/use-predicted-intent-demo.tsx"],
+        "usage": [
+          "src/use-predicted-intent/examples/use-predicted-intent-demo.tsx"
+        ],
         "title": "Overview"
       }
     ]
@@ -6020,14 +6239,20 @@
         "exportName": "VideoFile",
         "slug": "file",
         "source": "src/video-player/variants/file.tsx",
-        "usage": ["src/video-player/variants/file.tsx", "src/video-player/examples/sources.ts"],
+        "usage": [
+          "src/video-player/variants/file.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
         "title": "Video file"
       },
       {
         "exportName": "Chapters",
         "slug": "chapters",
         "source": "src/video-player/variants/chapters.tsx",
-        "usage": ["src/video-player/variants/chapters.tsx", "src/video-player/examples/sources.ts"],
+        "usage": [
+          "src/video-player/variants/chapters.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
         "title": "Chapters and markers"
       },
       {
@@ -6054,7 +6279,10 @@
         "exportName": "RightToLeft",
         "slug": "rtl",
         "source": "src/video-player/variants/rtl.tsx",
-        "usage": ["src/video-player/variants/rtl.tsx", "src/video-player/examples/sources.ts"],
+        "usage": [
+          "src/video-player/variants/rtl.tsx",
+          "src/video-player/examples/sources.ts"
+        ],
         "title": "Right to left"
       }
     ]

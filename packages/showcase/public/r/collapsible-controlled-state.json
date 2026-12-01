@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "Collapsible: Controlled State",
   "description": "Use the `open` and `onOpenChange` props to control the state.\n\n```tsx\nimport * as React from \"react\";\n\nexport function Example() {\n  const [open, setOpen] = React.useState(false);\n\n  return (\n    <Collapsible open={open} onOpenChange={setOpen}>\n      <CollapsibleTrigger>Toggle</CollapsibleTrigger>\n      <CollapsibleContent>Content</CollapsibleContent>\n    </Collapsible>\n  );\n}\n```",
-  "registryDependencies": ["@erbium/button", "@erbium/collapsible", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/collapsible",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { useState } from \"react\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/registry/erbium/ui/collapsible\";\n\nexport default function CollapsibleControlledStateExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <Collapsible open={open} onOpenChange={setOpen} className=\"w-72\">\n      <CollapsibleTrigger render={<Button variant=\"outline\" />}>\n        {open ? \"Hide details\" : \"Show details\"}\n      </CollapsibleTrigger>\n      <CollapsibleContent className=\"pt-4\">\n        This section is controlled by React state.\n      </CollapsibleContent>\n    </Collapsible>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/registry/erbium/ui/collapsible\";\nimport { useState } from \"react\";\n\nexport default function CollapsibleControlledStateExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <Collapsible open={open} onOpenChange={setOpen} className=\"w-72\">\n      <CollapsibleTrigger render={<Button variant=\"outline\" />}>\n        {open ? \"Hide details\" : \"Show details\"}\n      </CollapsibleTrigger>\n      <CollapsibleContent className=\"pt-4\">\n        This section is controlled by React state.\n      </CollapsibleContent>\n    </Collapsible>\n  );\n}\n",
       "path": "src/collapsible/variants/controlled-state.tsx",
       "target": "@components/showcase/collapsible/variants/controlled-state.tsx",
       "type": "registry:component"

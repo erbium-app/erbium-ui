@@ -5,13 +5,17 @@
   "title": "Toggle",
   "description": "Erbium toggle component.",
   "dependencies": ["@base-ui/react", "class-variance-authority"],
-  "registryDependencies": ["@erbium/skeleton-hints", "@erbium/toggle-classes", "@erbium/utils"],
+  "registryDependencies": [
+    "@erbium/skeleton-hints",
+    "@erbium/toggle-classes",
+    "@erbium/utils"
+  ],
   "files": [
     {
       "path": "src/components/toggle.tsx",
       "target": "@ui/toggle.tsx",
       "type": "registry:ui",
-      "content": "import { Toggle as TogglePrimitive } from \"@base-ui/react/toggle\";\nimport type { VariantProps } from \"class-variance-authority\";\nimport { toggleVariants } from \"@/registry/erbium/lib/classes/toggle.js\";\nimport { skeletonBlock } from \"@/registry/erbium/lib/skeleton-hints\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Toggle = ({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  ...props\n}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) => (\n  <TogglePrimitive\n    data-slot=\"toggle\"\n    {...skeletonBlock}\n    className={cn(toggleVariants({ className, size, variant }))}\n    {...props}\n  />\n);\n\nexport { Toggle };\n"
+      "content": "import { Toggle as TogglePrimitive } from \"@base-ui/react/toggle\";\nimport type { VariantProps } from \"class-variance-authority\";\n\nimport { toggleVariants } from \"@/registry/erbium/lib/classes/toggle.js\";\nimport { skeletonBlock } from \"@/registry/erbium/lib/skeleton-hints\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Toggle = ({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  ...props\n}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) => (\n  <TogglePrimitive\n    data-slot=\"toggle\"\n    {...skeletonBlock}\n    className={cn(toggleVariants({ className, size, variant }))}\n    {...props}\n  />\n);\n\nexport { Toggle };\n"
     }
   ]
 }

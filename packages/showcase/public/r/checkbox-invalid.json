@@ -4,7 +4,11 @@
   "type": "registry:component",
   "title": "checkbox invalid",
   "description": "Erbium checkbox invalid example.",
-  "registryDependencies": ["@erbium/checkbox", "@erbium/field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/checkbox",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
   "files": [
     {
       "content": "import { Checkbox } from \"@/registry/erbium/ui/checkbox.jsx\";\nimport { Field, FieldGroup, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\n\nexport default function CheckboxInvalidExample() {\n  return (\n    <FieldGroup className=\"mx-auto w-56\">\n      <Field orientation=\"horizontal\" invalid>\n        <Checkbox name=\"terms-checkbox-invalid\" />\n        <FieldLabel>Accept terms and conditions</FieldLabel>\n      </Field>\n    </FieldGroup>\n  );\n}\n",
