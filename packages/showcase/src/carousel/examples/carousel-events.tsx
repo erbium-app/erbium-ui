@@ -7,12 +7,12 @@ import {
   CarouselSlide,
   CarouselSlides,
 } from "@erbium/ui/components/carousel";
-import type { CarouselNavigationSource } from "@erbium/ui/components/carousel";
+import type { CarouselChangeReason } from "@erbium/ui/components/carousel";
 import * as React from "react";
 
 interface CarouselEvent {
   value: number;
-  source: CarouselNavigationSource;
+  reason: CarouselChangeReason;
 }
 
 export default function CarouselEventsExample() {
@@ -23,8 +23,8 @@ export default function CarouselEventsExample() {
       <Carousel
         aria-label="Numbers"
         className="w-full"
-        onValueChange={(value, { source }) => {
-          setEvent({ source, value });
+        onValueChange={(value, { reason }) => {
+          setEvent({ reason, value });
         }}
       >
         <CarouselSlides>
@@ -46,7 +46,7 @@ export default function CarouselEventsExample() {
       </Carousel>
       <p className="text-control-sm text-muted-foreground" aria-live="polite">
         {event
-          ? `Slide ${event.value + 1} via ${event.source}`
+          ? `Slide ${event.value + 1} via ${event.reason}`
           : "Move the carousel"}
       </p>
     </div>

@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -16,6 +16,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 
 | Import | Contents | Runs on |
 | --- | --- | --- |
+| `@erbium-ui/react/carousel` | `Carousel` parts, hooks, and the core | Client |
+| `@erbium-ui/react/carousel/core` | Keys, targets and autoplay timing | Server or client |
 | `@erbium-ui/react/cascader` | `Cascader` parts | Client |
 | `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
 | `@erbium-ui/react/editable` | `Editable` parts | Client |
@@ -39,6 +41,30 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
 Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
+
+## Carousel
+
+Slides that move by drag, buttons, keys, indicators and autoplay. `onValueChange` reports a reason with each move and can cancel it; a canceled drag springs back. Arrow keys follow the reading direction in both orientations, slides are named "1 of 5", and a hidden status announces each move. `Carousel.Autoplay` is the button that starts and stops a timer, which waits while the pointer or focus is inside. Embla Carousel does the scrolling, but its API stays internal.
+
+```tsx
+import { Carousel } from "@erbium-ui/react/carousel";
+
+export const Products = () => (
+  <Carousel.Root aria-label="Featured products" loop>
+    <Carousel.Viewport>
+      <Carousel.Track className="track">
+        <Carousel.Slide className="slide">One</Carousel.Slide>
+        <Carousel.Slide className="slide">Two</Carousel.Slide>
+      </Carousel.Track>
+    </Carousel.Viewport>
+    <Carousel.Previous aria-label="Previous slide">‹</Carousel.Previous>
+    <Carousel.Next aria-label="Next slide">›</Carousel.Next>
+    <Carousel.Autoplay aria-label="Play or pause slides" />
+  </Carousel.Root>
+);
+```
+
+Lay the track out with flex and size slides with `flex-basis`.
 
 ## Cascader
 

@@ -365,9 +365,8 @@
       "description": "Erbium carousel component.",
       "dependencies": [
         "@base-ui/react",
-        "@tanstack/react-hotkeys",
+        "@erbium-ui/react@^0.1.0",
         "class-variance-authority",
-        "embla-carousel-react",
         "motion"
       ],
       "registryDependencies": [
@@ -375,7 +374,6 @@
         "@erbium/icon",
         "@erbium/stateful-icon",
         "@erbium/step-indicator",
-        "@erbium/use-autoplay-progress",
         "@erbium/utils"
       ],
       "files": [

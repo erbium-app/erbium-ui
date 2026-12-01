@@ -4,6 +4,7 @@
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",
+    "carousel",
     "cascader",
     "chat",
     "editable",
@@ -46,6 +47,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./carousel": "./src/carousel/index.ts",
+    "./carousel/core": "./src/carousel/core.ts",
     "./cascader": "./src/cascader/index.ts",
     "./editable": "./src/editable/index.ts",
     "./filters": "./src/filters/index.ts",
@@ -73,6 +76,14 @@
   },
   "publishConfig": {
     "exports": {
+      "./carousel": {
+        "types": "./dist/carousel/index.d.ts",
+        "default": "./dist/carousel/index.js"
+      },
+      "./carousel/core": {
+        "types": "./dist/carousel/core.d.ts",
+        "default": "./dist/carousel/core.js"
+      },
       "./cascader": {
         "types": "./dist/cascader/index.d.ts",
         "default": "./dist/cascader/index.js"
@@ -177,6 +188,7 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "embla-carousel": "^8.6.0",
     "uqr": "^0.1.3"
   },
   "devDependencies": {

@@ -1,5 +1,6 @@
 {
   "client": [
+    "carousel/index",
     "cascader/index",
     "editable/index",
     "image/index",
@@ -15,6 +16,7 @@
     "video-player/hls"
   ],
   "server": [
+    "carousel/core",
     "image/core",
     "pagination/core",
     "qr-code/core",
