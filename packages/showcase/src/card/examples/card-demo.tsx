@@ -1,5 +1,13 @@
-import { Schema } from "effect";
-import { createContext, use, useMemo } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@erbium/ui/components/card";
+import { FieldGroup } from "@erbium/ui/components/field";
+import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Link } from "@erbium/ui/components/link";
+import { Separator } from "@erbium/ui/components/separator";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,11 +16,10 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { Card, CardContent, CardDescription, CardHeader } from "@erbium/ui/components/card";
-import { FieldGroup } from "@erbium/ui/components/field";
-import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Link } from "@erbium/ui/components/link";
-import { Separator } from "@erbium/ui/components/separator";
+import { Schema } from "effect";
+import { createContext, use, useMemo } from "react";
+
+import { isExampleEmail } from "../../lib/email-validation";
 
 interface AuthResult {
   error?: { message?: string } | null;
@@ -21,24 +28,38 @@ interface AuthResult {
 interface CardDemoProps {
   authClient?: {
     signIn: {
-      email: (input: { email: string; password: string }) => Promise<AuthResult>;
+      email: (input: {
+        email: string;
+        password: string;
+      }) => Promise<AuthResult>;
       social: (input: { provider: "google" }) => Promise<AuthResult>;
     };
     signUp: {
-      email: (input: { email: string; name: string; password: string }) => Promise<AuthResult>;
+      email: (input: {
+        email: string;
+        name: string;
+        password: string;
+      }) => Promise<AuthResult>;
     };
   };
 }
 
 const Email = Schema.String.check(
-  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, { message: "Enter a valid email address." }),
+  Schema.makeFilter((value) =>
+    isExampleEmail(value) ? undefined : "Enter a valid email address."
+  )
 );
 
-const Name = Schema.Trim.check(Schema.isNonEmpty({ message: "Enter your name." }));
-const Password = Schema.String.check(Schema.isNonEmpty({ message: "Enter your password." }));
+const Name = Schema.Trim.check(
+  Schema.isNonEmpty({ message: "Enter your name." })
+);
+
+const Password = Schema.String.check(
+  Schema.isNonEmpty({ message: "Enter your password." })
+);
 
 const NewPassword = Schema.String.check(
-  Schema.isMinLength(8, { message: "Use at least 8 characters." }),
+  Schema.isMinLength(8, { message: "Use at least 8 characters." })
 );
 
 const authError = async (request: () => Promise<AuthResult>) => {
@@ -51,16 +72,25 @@ const authError = async (request: () => Promise<AuthResult>) => {
   }
 };
 
-const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: boolean }) => {
+const AuthCard = ({
+  authClient,
+  registering,
+}: CardDemoProps & { registering: boolean }) => {
   const form = useAppForm({
     defaultValues: { email: "", name: "", password: "" },
     validators: {
-      onSubmitAsync: async ({ value: { email, name, password } }): Promise<string | undefined> =>
+      onSubmitAsync: async ({
+        value: { email, name, password },
+      }): Promise<string | undefined> =>
         authClient
           ? await authError(async () =>
               registering
-                ? await authClient.signUp.email({ email, name: name.trim(), password })
-                : await authClient.signIn.email({ email, password }),
+                ? await authClient.signUp.email({
+                    email,
+                    password,
+                    name: name.trim(),
+                  })
+                : await authClient.signIn.email({ email, password })
             )
           : undefined,
     },
@@ -71,7 +101,9 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
     validators: {
       onSubmitAsync: async () =>
         authClient
-          ? await authError(async () => await authClient.signIn.social({ provider: "google" }))
+          ? await authError(
+              async () => await authClient.signIn.social({ provider: "google" })
+            )
           : "Google sign-in is unavailable in this preview.",
     },
   });
@@ -81,7 +113,9 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
-        <h2 className="text-subtitle">{registering ? "Create an account" : "Sign in"}</h2>
+        <h2 className="text-subtitle">
+          {registering ? "Create an account" : "Sign in"}
+        </h2>
         <CardDescription>
           {registering
             ? "Use Google or register with your email."
@@ -91,7 +125,12 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
       <CardContent className="flex flex-col gap-section">
         <Form form={google} className="flex flex-col gap-related">
           <google.SubmitButton variant="outline" className="w-full">
-            <svg aria-hidden data-icon="inline-start" fill="currentColor" viewBox="0 0 1024 1024">
+            <svg
+              aria-hidden
+              data-icon="inline-start"
+              fill="currentColor"
+              viewBox="0 0 1024 1024"
+            >
               <path d="M512 469.333h364.075a445 445 0 0 1 2.858 50.518c0 116.65-41.813 214.869-114.261 281.6-63.36 58.496-150.101 92.8-253.525 92.8A382.976 382.976 0 0 1 128 511.147 382.976 382.976 0 0 1 511.147 128c103.253 0 189.994 37.973 256.341 99.797l-62.379 62.336c-49.408-47.744-116.181-76.8-193.109-76.8a298.667 298.667 0 1 0 0 597.334c150.443 0 262.144-111.275 280.619-256H512z" />
             </svg>
             Continue with Google
@@ -114,7 +153,9 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
                 name="name"
                 validators={{ onDynamic: Schema.toStandardSchemaV1(Name) }}
               >
-                {(field) => <field.TextField label="Name" autoComplete="name" required />}
+                {(field) => (
+                  <field.TextField label="Name" autoComplete="name" required />
+                )}
               </form.AppField>
             )}
             <form.AppField
@@ -122,24 +163,35 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
               validators={{ onDynamic: Schema.toStandardSchemaV1(Email) }}
             >
               {(field) => (
-                <field.TextField label="Email" type="email" autoComplete="username" required />
+                <field.TextField
+                  label="Email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                />
               )}
             </form.AppField>
             <form.AppField
               name="password"
               validators={{
-                onDynamic: Schema.toStandardSchemaV1(registering ? NewPassword : Password),
+                onDynamic: Schema.toStandardSchemaV1(
+                  registering ? NewPassword : Password
+                ),
               }}
             >
               {(field) => (
                 <field.PasswordField
                   label="Password"
-                  autoComplete={registering ? "new-password" : "current-password"}
+                  autoComplete={
+                    registering ? "new-password" : "current-password"
+                  }
                   required
                 />
               )}
             </form.AppField>
-            <form.SubmitButton successLabel={registering ? "Account created" : "Signed in"}>
+            <form.SubmitButton
+              successLabel={registering ? "Account created" : "Signed in"}
+            >
               {action}
             </form.SubmitButton>
             <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
@@ -165,7 +217,10 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
         </Form>
         <p className="text-center text-caption text-muted-foreground">
           {registering ? "Already have an account?" : "Don’t have an account?"}{" "}
-          <Link to={registering ? "/" : "/sign-up"} className="text-link hover:underline">
+          <Link
+            to={registering ? "/" : "/sign-up"}
+            className="text-link hover:underline"
+          >
             {registering ? "Sign in" : "Create an account"}
           </Link>
         </p>
@@ -175,8 +230,15 @@ const AuthCard = ({ authClient, registering }: CardDemoProps & { registering: bo
 };
 
 const AuthClientContext = createContext<CardDemoProps["authClient"]>(undefined);
-const SignInPage = () => <AuthCard authClient={use(AuthClientContext)} registering={false} />;
-const SignUpPage = () => <AuthCard authClient={use(AuthClientContext)} registering />;
+
+const SignInPage = () => (
+  <AuthCard authClient={use(AuthClientContext)} registering={false} />
+);
+
+const SignUpPage = () => (
+  <AuthCard authClient={use(AuthClientContext)} registering />
+);
+
 const rootRoute = createRootRoute({ component: Outlet });
 
 const signInRoute = createRoute({
@@ -195,14 +257,16 @@ const routeTree = rootRoute.addChildren([signInRoute, signUpRoute]);
 
 export const defaultProps = {} satisfies CardDemoProps;
 
-export default function CardExample({ authClient }: CardDemoProps = defaultProps) {
+export default function CardExample({
+  authClient,
+}: CardDemoProps = defaultProps) {
   const router = useMemo(
     () =>
       createRouter({
         routeTree,
         history: createMemoryHistory({ initialEntries: ["/"] }),
       }),
-    [],
+    []
   );
 
   return (

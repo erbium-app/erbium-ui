@@ -22,7 +22,11 @@ interface Task {
 const statusOptions: FilterOption[] = [
   { icon: "circle-fading-plus", label: "Backlog", value: "backlog" },
   { icon: "circle-fading-arrow-up", label: "Todo", value: "todo" },
-  { icon: "circle-fading-arrow-up", label: "In progress", value: "in-progress" },
+  {
+    icon: "circle-fading-arrow-up",
+    label: "In progress",
+    value: "in-progress",
+  },
   { icon: "circle-check", label: "Done", value: "done" },
   { icon: "x", label: "Canceled", value: "canceled" },
 ];
@@ -83,27 +87,29 @@ const areaOptions: FilterOption[] = [
   },
 ];
 
+const maya = "Maya Okafor";
+const noor = "Noor Haddad";
+const leo = "Leo Brandt";
+const sana = "Sana Rahimi";
+const jonas = "Jonas Weber";
+const aiko = "Aiko Tanaka";
+
+const person = (name: string): FilterOption => ({ label: name, value: name });
+
 /** Assignees grouped by team. The groups are levels; the people are the values. */
 const assigneeOptions: FilterOption[] = [
   {
-    children: [
-      { label: "Maya Okafor", value: "Maya Okafor" },
-      { label: "Noor Haddad", value: "Noor Haddad" },
-    ],
+    children: [person(maya), person(noor)],
     label: "Design",
     value: "team-design",
   },
   {
-    children: [
-      { label: "Leo Brandt", value: "Leo Brandt" },
-      { label: "Sana Rahimi", value: "Sana Rahimi" },
-      { label: "Jonas Weber", value: "Jonas Weber" },
-    ],
+    children: [person(leo), person(sana), person(jonas)],
     label: "Engineering",
     value: "team-engineering",
   },
   {
-    children: [{ label: "Aiko Tanaka", value: "Aiko Tanaka" }],
+    children: [person(aiko)],
     label: "Product",
     value: "team-product",
   },
@@ -124,14 +130,7 @@ const titles = [
   "Add empty state to file tree",
 ];
 
-const assignees = [
-  "Maya Okafor",
-  "Leo Brandt",
-  "Sana Rahimi",
-  "Aiko Tanaka",
-  "Jonas Weber",
-  "Noor Haddad",
-];
+const assignees = [maya, leo, sana, aiko, jonas, noor];
 
 const areas = [
   "dashboard",
@@ -145,16 +144,32 @@ const areas = [
   "settings",
 ];
 
-const statuses: Status[] = ["backlog", "todo", "in-progress", "done", "canceled", "todo"];
+const statuses: Status[] = [
+  "backlog",
+  "todo",
+  "in-progress",
+  "done",
+  "canceled",
+  "todo",
+];
 
 const priorities: Priority[] = ["low", "medium", "high", "medium"];
 
-const labelSets = [["bug"], ["feature"], ["docs"], ["design", "feature"], ["bug", "design"], []];
+const labelSets = [
+  ["bug"],
+  ["feature"],
+  ["docs"],
+  ["design", "feature"],
+  ["bug", "design"],
+  [],
+];
 
 const tasks: Task[] = Array.from({ length: 36 }, (_, index) => ({
   area: areas[index % areas.length] ?? "dashboard",
-  assignee: assignees[index % assignees.length] ?? "Maya Okafor",
-  due: new Date(Date.UTC(2026, 10, 1 + ((index * 5) % 40))).toISOString().slice(0, 10),
+  assignee: assignees[index % assignees.length] ?? maya,
+  due: new Date(Date.UTC(2026, 10, 1 + ((index * 5) % 40)))
+    .toISOString()
+    .slice(0, 10),
   estimate: ((index * 7) % 13) + 1,
   id: `TASK-${String(200 + index)}`,
   labels: labelSets[index % labelSets.length] ?? [],
@@ -167,7 +182,11 @@ const tasks: Task[] = Array.from({ length: 36 }, (_, index) => ({
 const labelOf = (options: FilterOption[], value: string) =>
   findOption(options, value)?.label ?? value;
 
-const priorityVariant = { high: "error", low: "secondary", medium: "warning" } as const;
+const priorityVariant = {
+  high: "error",
+  low: "secondary",
+  medium: "warning",
+} as const;
 
 export {
   areaOptions,

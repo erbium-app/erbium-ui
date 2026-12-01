@@ -1,4 +1,5 @@
 import { Icon } from "@erbium/ui/components/icon";
+
 import { SurfaceStage, control } from "../helpers";
 
 export default function SurfacesNestingExample() {
@@ -6,7 +7,7 @@ export default function SurfacesNestingExample() {
     <SurfaceStage>
       <div className="grid w-full max-w-3xl items-start gap-8 @xl:grid-cols-2">
         <div className="grid gap-related">
-          <span aria-expanded className={`${control} w-fit border surface-control`}>
+          <span className={`${control} w-fit border surface-control`}>
             Workspace <Icon name="chevron-down" className="size-3.5" />
           </span>
           <div className="w-full max-w-56 rounded-xl border surface-overlay p-1">
@@ -23,9 +24,11 @@ export default function SurfacesNestingExample() {
         <div className="grid gap-group rounded-2xl border surface-modal p-6">
           <div>
             <div className="text-body font-medium">Invite people</div>
-            <div className="text-muted-foreground">A menu opened in a dialog climbs above it.</div>
+            <div className="text-muted-foreground">
+              A menu opened in a dialog climbs above it.
+            </div>
           </div>
-          <span aria-expanded className={`${control} w-fit border surface-control`}>
+          <span className={`${control} w-fit border surface-control`}>
             Member <Icon name="chevron-down" className="size-3.5" />
           </span>
           <div className="w-full max-w-48 rounded-xl border surface-overlay p-1 [--surface-face:var(--surface-top)]">

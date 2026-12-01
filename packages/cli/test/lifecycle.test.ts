@@ -1,22 +1,46 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { createReadStream } from "node:fs";
+import {
+  access,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import * as Schema from "effect/Schema";
 import { describe, it } from "vite-plus/test";
+
 import { hash, parseJson, revision, snapshotFor } from "../src/revision.ts";
 
-const record = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Json));
+const record = Schema.decodeUnknownSync(
+  Schema.Record(Schema.String, Schema.Json)
+);
+
 const bin = path.resolve(import.meta.dirname, "../dist/index.js");
 const source = path.join("src", "primitives", "button.tsx");
-const base = 'export const label = "base";\n\n\n\nexport const style = "base";\n';
+
+const base =
+  'export const label = "base";\n\n\n\nexport const style = "base";\n';
 
 const otherRegistries = (registries: ReturnType<typeof record>) =>
-  Object.fromEntries(Object.entries(registries).filter(([name]) => name !== "@erbium-examples"));
+  Object.fromEntries(
+    Object.entries(registries).filter(([name]) => name !== "@erbium-examples")
+  );
+
+/** Runs the built CLI against one project. */
+const cliIn =
+  (project: string) =>
+  (...args: string[]) =>
+    execFileSync(process.execPath, [bin, ...args, "--cwd", project], {
+      encoding: "utf-8",
+    });
 
 const fixture = async () => {
   const root = await mkdtemp(path.join(tmpdir(), "erbium-test-"));
@@ -25,19 +49,22 @@ const fixture = async () => {
   await mkdir(path.join(project, "src", "primitives"), { recursive: true });
   await mkdir(path.join(registry, "revisions"), { recursive: true });
   await Promise.all([
-    writeFile(path.join(project, "package.json"), JSON.stringify({ name: "cli-fixture" })),
+    writeFile(
+      path.join(project, "package.json"),
+      JSON.stringify({ name: "cli-fixture" })
+    ),
     writeFile(
       path.join(project, "components.json"),
       JSON.stringify({
         tsx: true,
         aliases: { components: "@app/components", ui: "@app/primitives" },
-      }),
+      })
     ),
     writeFile(
       path.join(project, "tsconfig.json"),
       JSON.stringify({
         compilerOptions: { paths: { "@app/*": ["./src/*"] } },
-      }),
+      })
     ),
   ]);
 
@@ -66,14 +93,20 @@ const fixture = async () => {
         });
 
         const digest = revision(item);
-        await writeFile(path.join(registry, "revisions", `${digest}.json`), JSON.stringify(item));
+        await writeFile(
+          path.join(registry, "revisions", `${digest}.json`),
+          JSON.stringify(item)
+        );
 
         return [id, digest] as const;
-      }),
+      })
     );
 
     const items = Object.fromEntries(entries);
-    await writeFile(path.join(registry, "index.json"), JSON.stringify({ version: 1, items }));
+    await writeFile(
+      path.join(registry, "index.json"),
+      JSON.stringify({ version: 1, items })
+    );
 
     return items;
   };
@@ -124,7 +157,7 @@ describe("erbium CLI lifecycle", () => {
     run("update");
     assert.equal(
       await readFile(file, "utf-8"),
-      upstream.replace('label = "base"', 'label = "local"'),
+      upstream.replace('label = "base"', 'label = "local"')
     );
 
     const next = upstream.replace('style = "new"', 'style = "newer"');
@@ -138,16 +171,28 @@ describe("erbium CLI lifecycle", () => {
     const previousLock = await readFile(lock, "utf-8");
     const conflict = fail("update");
     assert.notEqual(conflict.status, 0);
-    assert.match(conflict.stdout + conflict.stderr, /Both sides edited the same lines/u);
+    assert.match(
+      conflict.stdout + conflict.stderr,
+      /Both sides edited the same lines/u
+    );
     assert.equal(await readFile(file, "utf-8"), merged);
     assert.equal(await readFile(lock, "utf-8"), previousLock);
     assert.match(run("check", "--json"), /"modified": true/u);
 
-    assert.match(run("update", "--conflict-markers", "--dry-run"), /Would write conflict markers/u);
+    assert.match(
+      run("update", "--conflict-markers", "--dry-run"),
+      /Would write conflict markers/u
+    );
     assert.equal(await readFile(file, "utf-8"), merged);
     assert.equal(await readFile(lock, "utf-8"), previousLock);
-    assert.notEqual(fail("update", "--overwrite", "--conflict-markers").status, 0);
-    assert.match(run("update", "--conflict-markers"), /Wrote conflict markers/u);
+    assert.notEqual(
+      fail("update", "--overwrite", "--conflict-markers").status,
+      0
+    );
+    assert.match(
+      run("update", "--conflict-markers"),
+      /Wrote conflict markers/u
+    );
     assert.match(await readFile(file, "utf-8"), /^<<<<<<< yours$/mu);
     const check = fail("check");
     assert.notEqual(check.status, 0);
@@ -156,12 +201,14 @@ describe("erbium CLI lifecycle", () => {
     run("update", "button", "--overwrite");
     assert.equal(
       await readFile(file, "utf-8"),
-      next.replace('label = "base"', 'label = "upstream"'),
+      next.replace('label = "base"', 'label = "upstream"')
     );
     run("check");
   });
 
-  it("adds a tracked file and reports missing files offline", async ({ onTestFinished }) => {
+  it("adds a tracked file and reports missing files offline", async ({
+    onTestFinished,
+  }) => {
     const { root, project, run, fail } = await fixture();
     onTestFinished(async () => {
       await rm(root, { recursive: true, force: true });
@@ -193,7 +240,10 @@ describe("erbium CLI lifecycle", () => {
     await release(upstream, upstream);
     const conflict = fail("update", "button");
     assert.notEqual(conflict.status, 0);
-    assert.match(conflict.stdout + conflict.stderr, /Update the affected items together/u);
+    assert.match(
+      conflict.stdout + conflict.stderr,
+      /Update the affected items together/u
+    );
     assert.equal(await readFile(file, "utf-8"), base);
 
     run("update");
@@ -219,15 +269,21 @@ describe("erbium CLI lifecycle", () => {
       JSON.stringify([
         { commit: "b".repeat(40), date: "2026-11-02", changes: after },
         { commit: oldCommit, date: "2026-11-01", changes: before },
-      ]),
+      ])
     );
 
     execFileSync(process.execPath, [bin, "init", "--cwd", project, "--agents"]);
     const agents = await readFile(path.join(project, "AGENTS.md"), "utf-8");
     execFileSync(process.execPath, [bin, "init", "--cwd", project, "--agents"]);
-    assert.equal(await readFile(path.join(project, "AGENTS.md"), "utf-8"), agents);
+    assert.equal(
+      await readFile(path.join(project, "AGENTS.md"), "utf-8"),
+      agents
+    );
     assert.match(run("search", "button", "--json"), /@erbium\/button/u);
-    assert.match(run("history", "button", "--json"), new RegExp(oldCommit, "u"));
+    assert.match(
+      run("history", "button", "--json"),
+      new RegExp(oldCommit, "u")
+    );
 
     const file = path.join(project, source);
     await writeFile(file, base);
@@ -238,11 +294,13 @@ describe("erbium CLI lifecycle", () => {
     run("update");
     assert.equal(
       await readFile(file, "utf-8"),
-      local.replace('style = "base"', 'style = "upstream"'),
+      local.replace('style = "base"', 'style = "upstream"')
     );
   });
 
-  it("checks local imports offline and reports usage from Git", async ({ onTestFinished }) => {
+  it("checks local imports offline and reports usage from Git", async ({
+    onTestFinished,
+  }) => {
     const { root, project, run, fail } = await fixture();
     onTestFinished(async () => {
       await rm(root, { recursive: true, force: true });
@@ -254,17 +312,20 @@ describe("erbium CLI lifecycle", () => {
     const importer = path.join(project, "src", "consumer.tsx");
     await writeFile(
       importer,
-      'import { label } from "@app/primitives/button";\nexport { label };\n',
+      'import { label } from "@app/primitives/button";\nexport { label };\n'
     );
     assert.match(run("usage", "--offline", "--json"), /src\/consumer.tsx/u);
 
     const app = path.join(project, "apps", "consumer");
     await mkdir(app, { recursive: true });
     await writeFile(path.join(app, "package.json"), '{"name":"fixture-app"}');
-    await writeFile(path.join(app, "index.ts"), 'export { label } from "../../src/consumer";\n');
+    await writeFile(
+      path.join(app, "index.ts"),
+      'export { label } from "../../src/consumer";\n'
+    );
     assert.match(
       run("usage", "--offline", "--json"),
-      /"usedByProjects"\s*:\s*\[[^\]]*"apps\/consumer"/u,
+      /"usedByProjects"\s*:\s*\[[^\]]*"apps\/consumer"/u
     );
 
     const target = path.join(project, source);
@@ -307,17 +368,25 @@ describe("erbium CLI lifecycle", () => {
             ],
           },
         ],
-      }),
+      })
     );
 
-    const invoke = (...args: string[]) =>
-      execFileSync(process.execPath, [bin, ...args, "--cwd", project], { encoding: "utf-8" });
+    const invoke = cliIn(project);
 
-    assert.match(invoke("registry", "build", catalog, "--out", out), /Built 1 items/u);
+    assert.match(
+      invoke("registry", "build", catalog, "--out", out),
+      /Built 1 items/u
+    );
     await readFile(path.join(out, "r", "ui", "button.json"));
     const location = path.join(out, "r", "erbium");
-    assert.match(invoke("registry", "validate", "--registry", location), /Validated 1 items/u);
-    assert.match(invoke("search", "action", "--registry", location), /@erbium\/button/u);
+    assert.match(
+      invoke("registry", "validate", "--registry", location),
+      /Validated 1 items/u
+    );
+    assert.match(
+      invoke("search", "action", "--registry", location),
+      /@erbium\/button/u
+    );
 
     const docs = invoke("docs", "button", "--registry", location);
     assert.match(docs, /^# Button/u);
@@ -334,7 +403,10 @@ describe("erbium CLI lifecycle", () => {
       writeFile(usageFile, invoke("usage", "--offline", "--json")),
       writeFile(verifyFile, invoke("check", "--json")),
       writeFile(path.join(storybook, "iframe.html"), "<!doctype html>"),
-      writeFile(path.join(storybook, "assets", "font.woff2"), new Uint8Array([0, 255, 1])),
+      writeFile(
+        path.join(storybook, "assets", "font.woff2"),
+        new Uint8Array([0, 255, 1])
+      ),
       writeFile(
         path.join(storybook, "index.json"),
         JSON.stringify({
@@ -347,40 +419,61 @@ describe("erbium CLI lifecycle", () => {
               importPath: "./src/stories/button.stories.tsx",
             },
           },
-        }),
+        })
       ),
     ]);
 
     const build = ["registry", "build", catalog, "--out", out];
-    invoke(...build, "--storybook", storybook, "--usage", usageFile, "--verify", verifyFile);
+    invoke(
+      ...build,
+      "--storybook",
+      storybook,
+      "--usage",
+      usageFile,
+      "--verify",
+      verifyFile
+    );
     assert.match(
       await readFile(path.join(out, "items", "erbium", "button.html"), "utf-8"),
-      /iframe\.html\?id=components-button--default/u,
+      /iframe\.html\?id=components-button--default/u
     );
     assert.match(
       await readFile(path.join(out, "index.html"), "utf-8"),
-      /usage\.json.*Usage report/u,
+      /usage\.json.*Usage report/u
     );
     assert.match(
       await readFile(path.join(out, "index.html"), "utf-8"),
-      /verify\.json.*Verification report/u,
+      /verify\.json.*Verification report/u
     );
-    assert.deepEqual(await readFile(path.join(out, "usage.json")), await readFile(usageFile));
-    assert.deepEqual(await readFile(path.join(out, "verify.json")), await readFile(verifyFile));
+    assert.deepEqual(
+      await readFile(path.join(out, "usage.json")),
+      await readFile(usageFile)
+    );
+    assert.deepEqual(
+      await readFile(path.join(out, "verify.json")),
+      await readFile(verifyFile)
+    );
     assert.deepEqual(
       await readFile(path.join(out, "storybook", "assets", "font.woff2")),
-      Buffer.from([0, 255, 1]),
+      Buffer.from([0, 255, 1])
     );
 
     invoke(...build, "--no-site");
 
     await Promise.all(
-      ["index.html", "verify.json", "usage.json", "storybook", "items"].map(async (file) => {
-        await assert.rejects(access(path.join(out, file)), { code: "ENOENT" });
-      }),
+      ["index.html", "verify.json", "usage.json", "storybook", "items"].map(
+        async (file) => {
+          await assert.rejects(access(path.join(out, file)), {
+            code: "ENOENT",
+          });
+        }
+      )
     );
 
-    assert.match(invoke("registry", "validate", "--registry", location), /Validated 1 items/u);
+    assert.match(
+      invoke("registry", "validate", "--registry", location),
+      /Validated 1 items/u
+    );
   });
 
   it("publishes and adopts older revisions from a custom Git registry", async ({
@@ -403,17 +496,24 @@ describe("erbium CLI lifecycle", () => {
               name: "button",
               type: "registry:ui",
               files: [
-                { path: "button.tsx", target: "@ui/button.tsx", type: "registry:ui", content },
+                {
+                  path: "button.tsx",
+                  target: "@ui/button.tsx",
+                  type: "registry:ui",
+                  content,
+                },
               ],
             },
           ],
-        }),
+        })
       );
     };
 
     const git = (...args: string[]) =>
       // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git's location differs per machine, and the CLI under test also runs it from PATH.
-      execFileSync("git", ["-C", project, ...args], { encoding: "utf-8" }).trim();
+      execFileSync("git", ["-C", project, ...args], {
+        encoding: "utf-8",
+      }).trim();
 
     git("init", "--quiet");
     await writeCatalog(base);
@@ -425,7 +525,7 @@ describe("erbium CLI lifecycle", () => {
       "user.email=test@example.com",
       "commit",
       "-qm",
-      "Initial registry",
+      "Initial registry"
     );
     const initial = git("rev-parse", "HEAD");
     await writeCatalog(base.replace('style = "base"', 'style = "upstream"'));
@@ -437,22 +537,24 @@ describe("erbium CLI lifecycle", () => {
       "user.email=test@example.com",
       "commit",
       "-qm",
-      "Update button",
+      "Update button"
     );
 
-    const invoke = (...args: string[]) =>
-      execFileSync(process.execPath, [bin, ...args, "--cwd", project], { encoding: "utf-8" });
+    const invoke = cliIn(project);
 
     invoke("registry", "build", "registry.json", "--history", "--out", out);
     const location = path.join(out, "r", "erbium");
-    assert.match(invoke("history", "button", "--registry", location), new RegExp(initial, "u"));
+    assert.match(
+      invoke("history", "button", "--registry", location),
+      new RegExp(initial, "u")
+    );
     assert.match(
       await readFile(path.join(out, "items", "erbium", "button.html"), "utf-8"),
-      /Published revisions/u,
+      /Published revisions/u
     );
     assert.match(
       await readFile(path.join(out, "llms.txt"), "utf-8"),
-      /items\/erbium\/button.html/u,
+      /items\/erbium\/button.html/u
     );
 
     await writeFile(path.join(project, source), base);
@@ -463,12 +565,14 @@ describe("erbium CLI lifecycle", () => {
 
     const indexPath = path.join(location, "index.json");
     const published = await readFile(indexPath, "utf-8");
-    await writeCatalog('import { missing } from "./missing";\nexport { missing };');
+    await writeCatalog(
+      'import { missing } from "./missing";\nexport { missing };'
+    );
 
     const invalid = spawnSync(
       process.execPath,
       [bin, "registry", "build", catalog, "--cwd", project, "--out", out],
-      { encoding: "utf-8" },
+      { encoding: "utf-8" }
     );
 
     assert.notEqual(invalid.status, 0);
@@ -490,21 +594,31 @@ describe("erbium CLI lifecycle", () => {
       name: "button",
       type: "registry:ui",
       dependencies: ["missing-test-dependency@1.0.0"],
-      files: [{ path: "button.tsx", target: "@ui/button.tsx", type: "registry:ui", content: base }],
+      files: [
+        {
+          path: "button.tsx",
+          target: "@ui/button.tsx",
+          type: "registry:ui",
+          content: base,
+        },
+      ],
     });
 
     const digest = revision(item);
-    await writeFile(path.join(registry, "revisions", `${digest}.json`), JSON.stringify(item));
+    await writeFile(
+      path.join(registry, "revisions", `${digest}.json`),
+      JSON.stringify(item)
+    );
     await writeFile(
       path.join(registry, "index.json"),
-      JSON.stringify({ version: 1, items: { [id]: digest } }),
+      JSON.stringify({ version: 1, items: { [id]: digest } })
     );
 
     const manifest = path.join(project, "package.json");
     const before = await readFile(manifest, "utf-8");
     assert.match(
       run("add", "button", "--skip-install"),
-      /Install separately: missing-test-dependency/u,
+      /Install separately: missing-test-dependency/u
     );
     assert.equal(await readFile(manifest, "utf-8"), before);
     assert.equal(await readFile(path.join(project, source), "utf-8"), base);
@@ -533,16 +647,27 @@ describe("erbium CLI lifecycle", () => {
 
     await writeFile(components, JSON.stringify({ ...original, registries }));
 
-    const invoke = (...args: string[]) =>
-      execFileSync(process.execPath, [bin, ...args, "--cwd", project], { encoding: "utf-8" });
+    const invoke = cliIn(project);
 
     invoke("init", "--registry", "../registry");
     invoke("init");
-    assert.deepEqual(parseJson(await readFile(path.join(project, "erbium.config.json"), "utf-8")), {
-      registry: "../registry",
-    });
-    const { registries: updated } = record(parseJson(await readFile(components, "utf-8")));
-    assert.deepEqual(otherRegistries(record(updated)), otherRegistries(registries));
+    assert.deepEqual(
+      parseJson(
+        await readFile(path.join(project, "erbium.config.json"), "utf-8")
+      ),
+      {
+        registry: "../registry",
+      }
+    );
+
+    const { registries: updated } = record(
+      parseJson(await readFile(components, "utf-8"))
+    );
+
+    assert.deepEqual(
+      otherRegistries(record(updated)),
+      otherRegistries(registries)
+    );
     assert.match(invoke("search", "button"), /@erbium\/button/u);
     assert.match(invoke("docs", "button"), /^# @erbium\/button/u);
     assert.match(invoke("registry", "validate"), /Validated 1 items/u);
@@ -579,7 +704,11 @@ describe("erbium CLI lifecycle", () => {
         return;
       }
 
-      const file = path.join(registry, resource.replace(/^\/(?:private|public)\//u, ""));
+      const file = path.join(
+        registry,
+        resource.replace(/^\/(?:private|public)\//u, "")
+      );
+
       const stream = createReadStream(file);
       stream.on("error", () => {
         response.writeHead(404).end();
@@ -594,11 +723,19 @@ describe("erbium CLI lifecycle", () => {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const address = server.address();
-    const { port } = Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Number }))(address);
+
+    const { port } = Schema.decodeUnknownSync(
+      Schema.Struct({ port: Schema.Number })
+    )(address);
 
     const url = `http://127.0.0.1:${port}`;
     const args = (...command: string[]) => [bin, ...command, "--cwd", project];
-    const env = { ...process.env, ERBIUM_REGISTRY_TOKEN: "", CLI_SMOKE_TOKEN: "session-value" };
+
+    const env = {
+      ...process.env,
+      ERBIUM_REGISTRY_TOKEN: "",
+      CLI_SMOKE_TOKEN: "session-value",
+    };
 
     const invoke = async (...command: string[]) => {
       const child = spawn(process.execPath, args(...command), { env });
@@ -628,7 +765,7 @@ describe("erbium CLI lifecycle", () => {
         "--header",
         `Authorization: Bearer \${CLI_SMOKE_TOKEN}`,
         "--header",
-        `X-Project: \${CLI_SMOKE_PROJECT}`,
+        `X-Project: \${CLI_SMOKE_PROJECT}`
       );
 
     await configure(`${url}/private`);
@@ -636,29 +773,49 @@ describe("erbium CLI lifecycle", () => {
     assert.deepEqual(requests, []);
     await writeFile(
       path.join(project, ".env"),
-      "CLI_SMOKE_PROJECT=base-value\nCLI_SMOKE_TOKEN=base-value\n",
+      "CLI_SMOKE_PROJECT=base-value\nCLI_SMOKE_TOKEN=base-value\n"
     );
     await writeFile(
       path.join(project, ".env.local"),
-      "CLI_SMOKE_PROJECT=local-value\nCLI_SMOKE_TOKEN=local-value\n",
+      "CLI_SMOKE_PROJECT=local-value\nCLI_SMOKE_TOKEN=local-value\n"
     );
     await invoke("add", "button");
     assert.equal(await readFile(path.join(project, source), "utf-8"), base);
     assert.match(
       await invoke("search", "button", "--registry", `${url}/public`),
-      /@erbium\/button/u,
+      /@erbium\/button/u
     );
 
-    const config = await readFile(path.join(project, "erbium.config.json"), "utf-8");
-    const lock = await readFile(path.join(project, ".erbium", "lock.json"), "utf-8");
+    const config = await readFile(
+      path.join(project, "erbium.config.json"),
+      "utf-8"
+    );
+
+    const lock = await readFile(
+      path.join(project, ".erbium", "lock.json"),
+      "utf-8"
+    );
+
     assert.match(config, /\$\{CLI_SMOKE_TOKEN\}/u);
     assert.doesNotMatch(config + lock, /session-value|local-value/u);
-    await assert.rejects(configure("http://example.test/private"), /require HTTPS/u);
     await assert.rejects(
-      invoke("init", "--registry", `${url}/private`, "--header", "Authorization: literal-value"),
-      /placeholder/u,
+      configure("http://example.test/private"),
+      /require HTTPS/u
     );
-    assert.equal(await readFile(path.join(project, "erbium.config.json"), "utf-8"), config);
+    await assert.rejects(
+      invoke(
+        "init",
+        "--registry",
+        `${url}/private`,
+        "--header",
+        "Authorization: literal-value"
+      ),
+      /placeholder/u
+    );
+    assert.equal(
+      await readFile(path.join(project, "erbium.config.json"), "utf-8"),
+      config
+    );
 
     await configure(`${url}/redirect`);
     const count = requests.length;

@@ -1,19 +1,28 @@
-import { ButtonGroup } from "@erbium/ui/components/button-group";
 import { Button } from "@erbium/ui/components/button";
+import { ButtonGroup } from "@erbium/ui/components/button-group";
+import type { ComponentProps } from "react";
 
-export const defaultProps = { orientation: "horizontal", size: "default" } satisfies {
+interface PlaygroundProps {
   orientation: "horizontal" | "vertical";
-  size: "default" | "xs" | "sm" | "lg";
-};
+  size: Exclude<
+    NonNullable<ComponentProps<typeof Button>["size"]>,
+    `icon${string}`
+  >;
+}
+
+export const defaultProps = {
+  orientation: "horizontal",
+  size: "default",
+} satisfies PlaygroundProps;
 
 export default function ButtonGroupPlaygroundExample(
-  args: {
-    orientation: "horizontal" | "vertical";
-    size: "default" | "xs" | "sm" | "lg";
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
-    <ButtonGroup aria-label="ButtonGroupPlaygroundExample actions" orientation={args.orientation}>
+    <ButtonGroup
+      aria-label="ButtonGroupPlaygroundExample actions"
+      orientation={args.orientation}
+    >
       <Button variant="outline" size={args.size}>
         First
       </Button>

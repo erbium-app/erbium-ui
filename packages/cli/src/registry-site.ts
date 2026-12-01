@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+
 import { atomicWrite } from "./project.ts";
 import { openRegistry } from "./registry.ts";
 
@@ -38,7 +39,7 @@ interface SiteArtifacts {
 export const writeRegistrySite = async (
   output: string,
   location: string,
-  artifacts: SiteArtifacts,
+  artifacts: SiteArtifacts
 ) => {
   const registry = await openRegistry(output, location);
   const history = await registry.history();
@@ -48,7 +49,11 @@ export const writeRegistrySite = async (
   const summaries = entries.map(([id]) => {
     const info = registry.catalog[id];
 
-    return { id, title: info?.title ?? id, description: info?.description ?? "" };
+    return {
+      id,
+      title: info?.title ?? id,
+      description: info?.description ?? "",
+    };
   });
 
   await Promise.all(
@@ -63,7 +68,7 @@ export const writeRegistrySite = async (
 
       const files = (item.files ?? []).map(
         ({ target, content }) =>
-          `<details><summary><code>${html(target)}</code></summary><pre><code>${html(content)}</code></pre></details>`,
+          `<details><summary><code>${html(target)}</code></summary><pre><code>${html(content)}</code></pre></details>`
       );
 
       let previous: string | undefined;
@@ -83,7 +88,7 @@ export const writeRegistrySite = async (
         .toReversed();
 
       const dependencyLinks = (item.registryDependencies ?? []).map(
-        (dependency) => `<li><code>${html(dependency)}</code></li>`,
+        (dependency) => `<li><code>${html(dependency)}</code></li>`
       );
 
       const name = id.split("/")[1] ?? id;
@@ -93,6 +98,14 @@ export const writeRegistrySite = async (
         story === undefined
           ? ""
           : `<p><a href="../../storybook/iframe.html?id=${encodeURIComponent(story)}&amp;viewMode=story">Open Storybook preview</a></p>`;
+
+      const sourceSection =
+        files.length > 0 ? `<h2>Source</h2>${files.join("\n")}` : "";
+
+      const revisionSection =
+        revisions.length > 0
+          ? `<h2>Published revisions</h2><ol>${revisions.join("")}</ol>`
+          : "";
 
       const file = path.join(output, itemPage(id));
       await mkdir(path.dirname(file), { recursive: true });
@@ -106,11 +119,16 @@ export const writeRegistrySite = async (
 <p><a href="../../r/erbium/revisions/${digest}.json">Current snapshot</a></p>
 ${preview}
 ${dependencyLinks.length > 0 ? `<h2>Registry dependencies</h2><ul>${dependencyLinks.join("")}</ul>` : ""}
-${files.length > 0 ? `<h2>Source</h2>${files.join("\n")}` : ""}
-${revisions.length > 0 ? `<h2>Published revisions</h2><ol>${revisions.join("")}</ol>` : ""}`,
-        ),
+${sourceSection}
+${revisionSection}`
+        )
       );
-    }),
+    })
+  );
+
+  const itemLinks = summaries.map(
+    ({ id, title }) =>
+      `<li><a href="${itemPage(id)}">${html(title)}</a> <code>${html(id)}</code></li>`
   );
 
   await Promise.all([
@@ -122,14 +140,14 @@ ${revisions.length > 0 ? `<h2>Published revisions</h2><ol>${revisions.join("")}<
 <p><a href="llms.txt">Agent index</a> · <a href="r/erbium/index.json">Registry index</a></p>
 ${artifacts.usage ? '<p><a href="usage.json">Usage report</a></p>' : ""}
 ${artifacts.verify ? '<p><a href="verify.json">Verification report</a></p>' : ""}
-<ul>${summaries.map(({ id, title }) => `<li><a href="${itemPage(id)}">${html(title)}</a> <code>${html(id)}</code></li>`).join("\n")}</ul>`,
-      ),
+<ul>${itemLinks.join("\n")}</ul>`
+      )
     ),
     atomicWrite(
       path.join(output, "llms.txt"),
       `# Erbium registry\n\n> Source, dependencies, and revisions for each installable item.\n\n## Items\n\n${summaries
         .map(({ id }) => `- [${id}](${itemPage(id)})`)
-        .join("\n")}\n`,
+        .join("\n")}\n`
     ),
   ]);
 };

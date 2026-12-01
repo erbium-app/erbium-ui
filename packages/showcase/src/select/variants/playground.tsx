@@ -5,6 +5,18 @@ import {
   SelectItem,
   Select,
 } from "@erbium/ui/components/select";
+import type { ComponentProps } from "react";
+
+interface PlaygroundProps {
+  size: "default" | "sm";
+  disabled: boolean;
+  placeholder: string;
+  side: Exclude<
+    NonNullable<ComponentProps<typeof SelectContent>["side"]>,
+    "inline-start" | "inline-end"
+  >;
+  align: "start" | "center" | "end";
+}
 
 export const defaultProps = {
   align: "start",
@@ -12,22 +24,10 @@ export const defaultProps = {
   placeholder: "Select a fruit",
   side: "bottom",
   size: "default",
-} satisfies {
-  size: "default" | "sm";
-  disabled: boolean;
-  placeholder: string;
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-};
+} satisfies PlaygroundProps;
 
 export default function SelectPlaygroundExample(
-  args: {
-    size: "default" | "sm";
-    disabled: boolean;
-    placeholder: string;
-    side: "top" | "right" | "bottom" | "left";
-    align: "start" | "center" | "end";
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <Select>

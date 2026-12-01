@@ -1,27 +1,27 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { NavigationMenu } from "@erbium/ui/components/navigation-menu";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import OverviewSource from "./examples/navigation-menu-demo.tsx?raw";
+import LinkComponentExample from "./variants/link-component";
+import LinkComponentSource from "./variants/link-component.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/navigation-menu-demo.tsx?raw";
-
-import LinkComponentExample from "./variants/link-component";
-
-import LinkComponentSource from "./variants/link-component.tsx?raw";
+const componentName = "navigation-menu";
 
 const meta = {
   component: NavigationMenu,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("navigation-menu"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -44,7 +44,9 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("navigation-menu", "playground") },
+      description: {
+        story: variantDocumentation(componentName, "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -54,7 +56,9 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("navigation-menu", "overview") },
+      description: {
+        story: variantDocumentation(componentName, "overview"),
+      },
       source: { code: OverviewSource },
     },
   },
@@ -64,7 +68,9 @@ export const Overview: Story = {
 export const LinkComponent: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("navigation-menu", "link-component") },
+      description: {
+        story: variantDocumentation(componentName, "link-component"),
+      },
       source: { code: LinkComponentSource },
     },
   },

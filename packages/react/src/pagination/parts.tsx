@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { createChangeDetails } from "../internal/change-details";
 import type { ChangeDetails } from "../internal/change-details";
 import { dataFlag, missingContext, visuallyHidden } from "../internal/dom";
@@ -8,7 +9,11 @@ import { resolveStateProp } from "../internal/resolve";
 import type { StateProp } from "../internal/resolve";
 import { useControlledState } from "../internal/use-controlled-state";
 import { getPagination } from "./core";
-import type { PaginationItem as LayoutItem, PaginationLayout, PaginationOptions } from "./core";
+import type {
+  PaginationItem as LayoutItem,
+  PaginationLayout,
+  PaginationOptions,
+} from "./core";
 
 type PaginationChangeReason =
   | "page-press"
@@ -24,10 +29,16 @@ type PaginationMode = "button" | "link";
 interface PaginationContextValue extends PaginationLayout {
   mode: PaginationMode;
   getPageHref: ((page: number) => string) | undefined;
-  goTo: (page: number, reason: PaginationChangeReason, event: React.MouseEvent) => void;
+  goTo: (
+    page: number,
+    reason: PaginationChangeReason,
+    event: React.MouseEvent
+  ) => void;
 }
 
-const PaginationContext = React.createContext<PaginationContextValue | null>(null);
+const PaginationContext = React.createContext<PaginationContextValue | null>(
+  null
+);
 
 const usePaginationContext = (part: string) =>
   React.use(PaginationContext) ?? missingContext(part, "<Pagination.Root>");
@@ -45,10 +56,15 @@ const usePagination = (): PaginationLayout => {
 };
 
 /** Lays out controlled pages without requiring a pagination root. */
-const usePaginationLayout = ({ boundaryCount, page, pageCount, siblingCount }: PaginationOptions) =>
+const usePaginationLayout = ({
+  boundaryCount,
+  page,
+  pageCount,
+  siblingCount,
+}: PaginationOptions) =>
   React.useMemo(
     () => getPagination({ boundaryCount, page, pageCount, siblingCount }),
-    [boundaryCount, page, pageCount, siblingCount],
+    [boundaryCount, page, pageCount, siblingCount]
   );
 
 // Root
@@ -96,9 +112,17 @@ const PaginationRoot = ({
   const [page, setPage] = useControlledState(pageProp, defaultPage);
 
   const mode =
-    modeProp ?? (onPageChange !== undefined && getPageHref === undefined ? "button" : "link");
+    modeProp ??
+    (onPageChange !== undefined && getPageHref === undefined
+      ? "button"
+      : "link");
 
-  const layout = usePaginationLayout({ boundaryCount, page, pageCount, siblingCount });
+  const layout = usePaginationLayout({
+    boundaryCount,
+    page,
+    pageCount,
+    siblingCount,
+  });
 
   const context = React.useMemo<PaginationContextValue>(
     () => ({
@@ -115,7 +139,7 @@ const PaginationRoot = ({
       },
       mode,
     }),
-    [getPageHref, layout, mode, onPageChange, setPage],
+    [getPageHref, layout, mode, onPageChange, setPage]
   );
 
   return <PaginationContext value={context}>{children}</PaginationContext>;
@@ -136,7 +160,10 @@ const PaginationItem = ({ render, ...props }: useRender.ComponentProps<"li">) =>
   useRender({ defaultTagName: "li", props, render });
 
 /** A `<ul>` for the items. */
-const PaginationList = ({ render, ...props }: useRender.ComponentProps<"ul">): React.ReactElement =>
+const PaginationList = ({
+  render,
+  ...props
+}: useRender.ComponentProps<"ul">): React.ReactElement =>
   useRender({ defaultTagName: "ul", props, render });
 
 interface PaginationItemsProps {
@@ -145,7 +172,9 @@ interface PaginationItemsProps {
 }
 
 /** Renders the laid out pages and gaps in order. Renders no element. */
-const PaginationItems = ({ children }: PaginationItemsProps): React.ReactNode => {
+const PaginationItems = ({
+  children,
+}: PaginationItemsProps): React.ReactNode => {
   const { items } = usePaginationContext("Pagination.Items");
 
   return items.map((item) => (
@@ -188,6 +217,7 @@ const controlAttributes = ({
 
 const disabledLinkProps = (rendered: boolean) => ({
   "aria-disabled": true,
+  // oxlint-disable-next-line sonarjs/no-undefined-assignment -- overrides a passed href; React omits it only when undefined fits the prop type.
   href: undefined,
   ...(rendered ? { disabled: true } : { role: "link" }),
   onClick: (event: React.MouseEvent) => {
@@ -195,7 +225,10 @@ const disabledLinkProps = (rendered: boolean) => ({
   },
 });
 
-interface PaginationLinkProps extends useRender.ComponentProps<"a", PaginationControlState> {
+interface PaginationLinkProps extends useRender.ComponentProps<
+  "a",
+  PaginationControlState
+> {
   current?: boolean;
   disabled?: boolean;
 }
@@ -208,13 +241,13 @@ const PaginationLink = ({
   ...props
 }: PaginationLinkProps) =>
   useRender({
+    render,
     defaultTagName: "a",
     props: mergeProps<"a">(
       controlAttributes({ current, disabled }),
       props,
-      disabled ? disabledLinkProps(render !== undefined) : {},
+      disabled ? disabledLinkProps(render !== undefined) : {}
     ),
-    render,
     state: { canPrefetch: !current && !disabled, current, disabled },
     stateAttributesMapping: { canPrefetch: () => null },
   });
@@ -234,12 +267,16 @@ const PaginationButton = ({
   ...props
 }: PaginationButtonProps) =>
   useRender({
-    defaultTagName: "button",
-    props: mergeProps<"button">(controlAttributes({ current, disabled }), props, {
-      disabled,
-      type: "button",
-    }),
     render,
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      controlAttributes({ current, disabled }),
+      props,
+      {
+        disabled,
+        type: "button",
+      }
+    ),
     state: { canPrefetch: !current && !disabled, current, disabled },
     stateAttributesMapping: { canPrefetch: () => null },
   });
@@ -272,7 +309,7 @@ const useTarget = (
   target: number | undefined,
   reason: PaginationChangeReason,
   { className, render, ...props }: PaginationTargetProps,
-  defaults: { children?: React.ReactNode; "aria-label"?: string },
+  defaults: { children?: React.ReactNode; "aria-label"?: string }
 ) => {
   const context = usePaginationContext(part);
   const disabled = target === undefined;
@@ -283,12 +320,14 @@ const useTarget = (
   const state: PaginationTargetState = {
     current,
     disabled,
-    intentPage: disabled || page === context.page ? undefined : page,
     mode,
     page,
+    intentPage: disabled || page === context.page ? undefined : page,
   };
 
-  const linkProps = disabled ? disabledLinkProps(false) : { href: context.getPageHref?.(page) };
+  const linkProps = disabled
+    ? disabledLinkProps(false)
+    : { href: context.getPageHref?.(page) };
 
   const onClick =
     mode === "button"
@@ -302,6 +341,8 @@ const useTarget = (
   const own = mode === "button" ? { disabled, type: "button" } : linkProps;
 
   return useRender({
+    render,
+    state,
     defaultTagName: context.mode === "button" ? "button" : "a",
     props: mergeProps(
       {
@@ -312,11 +353,13 @@ const useTarget = (
       },
       props,
       // Applied last so nothing passed can make a disabled step navigable.
-      own,
+      own
     ),
-    render,
-    state,
-    stateAttributesMapping: { intentPage: () => null, mode: () => null, page: () => null },
+    stateAttributesMapping: {
+      intentPage: () => null,
+      mode: () => null,
+      page: () => null,
+    },
   });
 };
 
@@ -333,9 +376,15 @@ const PaginationPage = ({ page, ...props }: PaginationPageProps) =>
 const PaginationPrevious = (props: PaginationTargetProps) => {
   const { previousPage } = usePaginationContext("Pagination.Previous");
 
-  return useTarget("Pagination.Previous", previousPage, "previous-press", props, {
-    "aria-label": stepLabels.previous,
-  });
+  return useTarget(
+    "Pagination.Previous",
+    previousPage,
+    "previous-press",
+    props,
+    {
+      "aria-label": stepLabels.previous,
+    }
+  );
 };
 
 /** The step to the next page. Disabled on the last page. */
@@ -351,9 +400,15 @@ const PaginationNext = (props: PaginationTargetProps) => {
 const PaginationFirst = (props: PaginationTargetProps) => {
   const { page } = usePaginationContext("Pagination.First");
 
-  return useTarget("Pagination.First", page > 1 ? 1 : undefined, "first-press", props, {
-    "aria-label": stepLabels.first,
-  });
+  return useTarget(
+    "Pagination.First",
+    page > 1 ? 1 : undefined,
+    "first-press",
+    props,
+    {
+      "aria-label": stepLabels.first,
+    }
+  );
 };
 
 /** The step to the last page. Disabled on the last page. */
@@ -365,7 +420,7 @@ const PaginationLast = (props: PaginationTargetProps) => {
     page < pageCount ? pageCount : undefined,
     "last-press",
     props,
-    { "aria-label": "Go to last page" },
+    { "aria-label": "Go to last page" }
   );
 };
 
@@ -385,7 +440,7 @@ const PaginationEllipsis = ({
           <span style={visuallyHidden}>More pages</span>
         ),
       },
-      props,
+      props
     ),
     render,
   });

@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { createChangeDetails } from "../internal/change-details";
 import type { ChangeDetails } from "../internal/change-details";
 import { dataFlag, missingContext } from "../internal/dom";
@@ -32,11 +33,14 @@ interface TableOfContentsContextValue {
     id: string,
     reason: NavigationDetails["reason"],
     event: React.MouseEvent,
-    deferNavigation?: DeferNavigation,
+    deferNavigation?: DeferNavigation
   ) => void;
 }
 
-const TocContext = React.createContext<TableOfContentsContextValue | null>(null);
+const TocContext = React.createContext<TableOfContentsContextValue | null>(
+  null
+);
+
 const TitleContext = React.createContext<string | null>(null);
 
 const useTocContext = (part: string) =>
@@ -58,7 +62,11 @@ const TableOfContentsRoot = ({
   onNavigate,
   scrollRoot = null,
 }: TableOfContentsRootProps) => {
-  const [activeId, setActiveId] = useControlledState(controlledId, defaultActiveId);
+  const [activeId, setActiveId] = useControlledState(
+    controlledId,
+    defaultActiveId
+  );
+
   const cancelScroll = React.useRef<(() => void) | undefined>(undefined);
 
   useScrollSpy({
@@ -79,8 +87,11 @@ const TableOfContentsRoot = ({
   });
 
   // Changing either DOM root invalidates a scroll already in progress.
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  React.useEffect(() => () => cancelScroll.current?.(), [contentRoot, scrollRoot]);
+  React.useEffect(
+    () => () => cancelScroll.current?.(),
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the roots are not read, but the cleanup must run when they change.
+    [contentRoot, scrollRoot]
+  );
 
   const navigate = React.useCallback<TableOfContentsContextValue["navigate"]>(
     (id, reason, event, deferNavigation) => {
@@ -123,10 +134,13 @@ const TableOfContentsRoot = ({
         follow();
       }
     },
-    [contentRoot, onNavigate, scrollRoot],
+    [contentRoot, onNavigate, scrollRoot]
   );
 
-  const context = React.useMemo(() => ({ activeId, items, navigate }), [activeId, items, navigate]);
+  const context = React.useMemo(
+    () => ({ activeId, items, navigate }),
+    [activeId, items, navigate]
+  );
 
   return <TocContext value={context}>{children}</TocContext>;
 };
@@ -141,9 +155,10 @@ const TableOfContentsNav = ({ render, ...props }: TableOfContentsNavProps) => {
     props: mergeProps<"nav">(
       {
         "aria-label": "Table of contents",
-        "aria-labelledby": props["aria-label"] === undefined ? titleId : undefined,
+        "aria-labelledby":
+          props["aria-label"] === undefined ? titleId : undefined,
       },
-      props,
+      props
     ),
     render,
   });
@@ -153,9 +168,13 @@ const TableOfContentsNav = ({ render, ...props }: TableOfContentsNavProps) => {
 
 type TableOfContentsTitleProps = Omit<useRender.ComponentProps<"h2">, "id">;
 
-const TableOfContentsTitle = ({ render, ...props }: TableOfContentsTitleProps) => {
+const TableOfContentsTitle = ({
+  render,
+  ...props
+}: TableOfContentsTitleProps) => {
   const id =
-    React.use(TitleContext) ?? missingContext("TableOfContents.Title", "<TableOfContents.Nav>");
+    React.use(TitleContext) ??
+    missingContext("TableOfContents.Title", "<TableOfContents.Nav>");
 
   return useRender({
     defaultTagName: "h2",
@@ -173,11 +192,18 @@ interface TableOfContentsItemProps extends useRender.ComponentProps<"li"> {
   depth?: number;
 }
 
-const TableOfContentsItem = ({ depth, render, ...props }: TableOfContentsItemProps) =>
+const TableOfContentsItem = ({
+  depth,
+  render,
+  ...props
+}: TableOfContentsItemProps) =>
   useRender({ props, render, defaultTagName: "li", state: { depth } });
 
 /** A same-document link. Custom renderers can supply their own URL and anchor. */
-interface TableOfContentsLinkProps extends useRender.ComponentProps<"a", LinkState> {
+interface TableOfContentsLinkProps extends useRender.ComponentProps<
+  "a",
+  LinkState
+> {
   targetId: string;
   /** Schedules navigation after an enclosing popup has closed. */
   deferNavigation?: DeferNavigation;
@@ -231,12 +257,21 @@ const TableOfContentsLink = ({
         onClick: (event) => {
           const link = event.currentTarget;
 
-          const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+          const modified =
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+
           const sameContext = link.target === "" || link.target === "_self";
           const available = link.getAttribute("aria-disabled") !== "true";
-          const canFollow = sameContext && available && !link.hasAttribute("download");
 
-          if (!canFollow || modified || event.defaultPrevented || event.button !== 0) {
+          const canFollow =
+            sameContext && available && !link.hasAttribute("download");
+
+          if (
+            !canFollow ||
+            modified ||
+            event.defaultPrevented ||
+            event.button !== 0
+          ) {
             return;
           }
 
@@ -245,7 +280,7 @@ const TableOfContentsLink = ({
           }
         },
       },
-      props,
+      props
     ),
     state: { active },
   });
@@ -258,7 +293,11 @@ interface TableOfContentsTriggerProps extends Omit<
   targetId: string;
 }
 
-const TableOfContentsTrigger = ({ render, targetId, ...props }: TableOfContentsTriggerProps) => {
+const TableOfContentsTrigger = ({
+  render,
+  targetId,
+  ...props
+}: TableOfContentsTriggerProps) => {
   const { activeId, navigate } = useTocContext("TableOfContents.Trigger");
   const active = activeId === targetId;
 
@@ -275,7 +314,7 @@ const TableOfContentsTrigger = ({ render, targetId, ...props }: TableOfContentsT
         },
       },
       props,
-      { type: "button" },
+      { type: "button" }
     ),
     state: { active },
   });

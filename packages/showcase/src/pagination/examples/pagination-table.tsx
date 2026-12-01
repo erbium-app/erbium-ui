@@ -1,12 +1,8 @@
-import { useRef, useState } from "react";
-import {
-  createColumnHelper,
-  rowPaginationFeature,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Pagination, PaginationControls } from "@erbium/ui/components/pagination";
+import {
+  Pagination,
+  PaginationControls,
+} from "@erbium/ui/components/pagination";
 import { Switch } from "@erbium/ui/components/switch";
 import {
   Table,
@@ -16,6 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
+import {
+  createColumnHelper,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import { useRef, useState } from "react";
 
 // The server takes this long to answer each page request.
 const loadTime = 700;
@@ -36,12 +39,19 @@ const wait = async (ms: number) => {
 };
 
 const rowsOf = (page: number): Invoice[] =>
-  Array.from({ length: pageSize }, (_, index) => (page - 1) * pageSize + index + 1)
-    .filter((row) => row <= rowCount)
-    .map((row) => ({
-      amount: ((row * 37) % 900) + 100,
-      invoice: `INV${String(row).padStart(3, "0")}`,
-    }));
+  Array.from(
+    { length: pageSize },
+    (_, index) => (page - 1) * pageSize + index + 1
+  ).flatMap((row) =>
+    row <= rowCount
+      ? [
+          {
+            amount: ((row * 37) % 900) + 100,
+            invoice: `INV${String(row).padStart(3, "0")}`,
+          },
+        ]
+      : []
+  );
 
 // Stands in for an API that returns one page of rows.
 const fetchInvoices = async (page: number) => {
@@ -50,7 +60,10 @@ const fetchInvoices = async (page: number) => {
   return rowsOf(page);
 };
 
-const currency = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
+const currency = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
 
 const features = tableFeatures({ rowPaginationFeature });
 
@@ -90,8 +103,14 @@ const statusOf = (page: number, loaded: Loaded) => {
 export default function PaginationTableExample() {
   const [predict, setPredict] = useState(true);
   const [page, setPage] = useState(1);
+
   // The first page arrives with the document, as a route loader would provide it.
-  const [loaded, setLoaded] = useState<Loaded>({ page: 1, rows: rowsOf(1), waited: -1 });
+  const [loaded, setLoaded] = useState<Loaded>({
+    page: 1,
+    rows: rowsOf(1),
+    waited: -1,
+  });
+
   const latestPage = useRef(1);
 
   // A cache of page requests, as TanStack Query or an atom family would keep. A request
@@ -119,16 +138,20 @@ export default function PaginationTableExample() {
 
     // A later click wins over a slower earlier one.
     if (latestPage.current === target) {
-      setLoaded({ page: target, rows, waited: Math.round(performance.now() - clickedAt) });
+      setLoaded({
+        rows,
+        page: target,
+        waited: Math.round(performance.now() - clickedAt),
+      });
     }
   };
 
   const table = useTable({
     columns,
-    data: loaded.rows,
     features,
-    manualPagination: true,
     rowCount,
+    data: loaded.rows,
+    manualPagination: true,
     state: { pagination: { pageIndex: page - 1, pageSize } },
   });
 
@@ -136,7 +159,10 @@ export default function PaginationTableExample() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-group">
-      <Table aria-busy={isLoading} className={isLoading ? "opacity-50" : undefined}>
+      <Table
+        aria-busy={isLoading}
+        className={isLoading ? "opacity-50" : undefined}
+      >
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
@@ -176,7 +202,10 @@ export default function PaginationTableExample() {
           }
         />
       </Pagination>
-      <p className="text-center text-caption text-muted-foreground" aria-live="polite">
+      <p
+        className="text-center text-caption text-muted-foreground"
+        aria-live="polite"
+      >
         {statusOf(page, loaded)}
       </p>
       <Field orientation="horizontal" className="justify-center">

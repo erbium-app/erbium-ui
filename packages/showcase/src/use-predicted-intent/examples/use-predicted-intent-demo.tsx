@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
 } from "@erbium/ui/components/dialog";
 import { Spinner } from "@erbium/ui/components/spinner";
 import { usePredictedIntent } from "@erbium/ui/hooks/use-predicted-intent";
+import { useRef, useState } from "react";
 
 // The report takes this long to load, as a slow API would.
 const loadTime = 900;
@@ -34,12 +34,13 @@ const wait = async (ms: number) => {
 export default function UsePredictedIntentExample() {
   const [status, setStatus] = useState<Status>("idle");
   const [source, setSource] = useState<"click" | "prediction">();
+
   // The current request; a reset clears it so a late response is ignored.
-  const request = useRef<symbol>(undefined);
+  const request = useRef<symbol | null>(null);
 
   // Starts the request once; prediction and opening the dialog share it.
   const load = (trigger: "click" | "prediction") => {
-    if (request.current !== undefined) {
+    if (request.current !== null) {
       return;
     }
 
@@ -61,7 +62,7 @@ export default function UsePredictedIntentExample() {
     () => {
       load("prediction");
     },
-    { reactivateAfter: 0 },
+    { reactivateAfter: 0 }
   );
 
   return (
@@ -73,11 +74,16 @@ export default function UsePredictedIntentExample() {
           }
         }}
       >
-        <DialogTrigger ref={intentRef} render={<Button variant="outline">Open report</Button>} />
+        <DialogTrigger
+          ref={intentRef}
+          render={<Button variant="outline">Open report</Button>}
+        />
         <DialogPanel className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Quarterly report</DialogTitle>
-            <DialogDescription>Revenue and churn for the last quarter.</DialogDescription>
+            <DialogDescription>
+              Revenue and churn for the last quarter.
+            </DialogDescription>
           </DialogHeader>
           <DialogContent>
             {status === "ready" ? (
@@ -98,7 +104,7 @@ export default function UsePredictedIntentExample() {
         variant="ghost"
         size="sm"
         onClick={() => {
-          request.current = undefined;
+          request.current = null;
           setSource(undefined);
           setStatus("idle");
         }}

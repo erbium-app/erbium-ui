@@ -347,6 +347,69 @@ const referenceCopy = async (catalogName) => {
 };
 
 /**
+ * Replaces the catalog's documentation helper calls with the copy they return,
+ * because portable stories cannot import the Markdown package. The catalog name
+ * may be a literal or a constant, and the formatter may wrap the call.
+ * @param {string} source - Catalog source.
+ * @param {string} catalogName - The component catalog name.
+ * @param {string} componentText - Copy returned by `componentDocumentation`.
+ * @param {Map<string, string>} variantText - Copy returned by `variantDocumentation`, by slug.
+ * @returns {string} Source without documentation calls or an unused name constant.
+ */
+const inlineDocumentation = (
+  source,
+  catalogName,
+  componentText,
+  variantText
+) => {
+  const declaration = new RegExp(
+    `const (?<identifier>\\w+) = "${catalogName}";\\s*`,
+    "u"
+  );
+
+  const identifier = declaration.exec(source)?.groups?.identifier;
+  const literal = `"${catalogName}"`;
+
+  const argument =
+    identifier === undefined ? literal : `(?:${literal}|${identifier})`;
+
+  /**
+   * @param {string} helper - Documentation helper name.
+   * @param {string} rest - Pattern for the arguments after the catalog name.
+   * @returns {RegExp} Matches every call of the helper with those arguments.
+   */
+  const call = (helper, rest) =>
+    new RegExp(`${helper}\\(\\s*${argument}${rest}\\s*,?\\s*\\)`, "gu");
+
+  const componentCall = call("componentDocumentation", "");
+
+  const variantCalls = [...variantText].map(([slug, text]) => ({
+    pattern: call("variantDocumentation", `\\s*,\\s*"${slug}"`),
+    text,
+  }));
+
+  // Look for other uses of the constant before any copy is inlined, since the
+  // copy may contain the same word.
+  let code = source.replace(declaration, "").replaceAll(componentCall, "");
+
+  for (const { pattern } of variantCalls) {
+    code = code.replaceAll(pattern, "");
+  }
+
+  const used =
+    identifier !== undefined &&
+    new RegExp(`(?<![.\\w])${identifier}(?![:\\w])`, "u").test(code);
+
+  let result = used ? source : source.replace(declaration, "");
+
+  for (const { pattern, text } of variantCalls) {
+    result = result.replaceAll(pattern, () => JSON.stringify(text));
+  }
+
+  return result.replaceAll(componentCall, () => JSON.stringify(componentText));
+};
+
+/**
  * Builds every registry item for one catalog: its variants, its portable CSF
  * stories file, and an item that installs all of its examples.
  * @param {Catalog} catalog - A showcase manifest catalog.
@@ -403,27 +466,31 @@ const catalogItems = async (catalog) => {
     .replaceAll(rawImports, "")
     .replaceAll(/const \w+Source = \w+Source;\s*/gu, "");
 
-  // Fill source constants from the canonical files without a Vite-specific raw import.
-  for (const [index, variant] of catalog.variants.entries()) {
-    portable = portable.replace(
-      `source: { code: ${variant.exportName}Source }`,
-      `source: { code: ${JSON.stringify(variantSources[index] ?? "")} }`
-    );
-
-    portable = portable.replace(
-      `variantDocumentation("${catalog.name}", "${variant.slug}")`,
-      JSON.stringify(variantCopies[index] ?? "")
-    );
-  }
-
   const copy = [pageCopy, reference.trim()]
     .filter((part) => part !== "")
     .join("\n\n");
 
-  portable = portable.replaceAll(
-    `componentDocumentation("${catalog.name}")`,
-    JSON.stringify(copy)
+  portable = inlineDocumentation(
+    portable,
+    catalog.name,
+    copy,
+    new Map(
+      catalog.variants.map((variant, index) => [
+        variant.slug,
+        variantCopies[index] ?? "",
+      ])
+    )
   );
+
+  // Fill source constants from the canonical files without a Vite-specific raw import.
+  // This follows the documentation, so the name constant is looked up in code only.
+  for (const [index, variant] of catalog.variants.entries()) {
+    portable = portable.replace(
+      `source: { code: ${variant.exportName}Source }`,
+      () => `source: { code: ${JSON.stringify(variantSources[index] ?? "")} }`
+    );
+  }
+
   const toast = catalog.name === "toast";
 
   const toastParameters = toast

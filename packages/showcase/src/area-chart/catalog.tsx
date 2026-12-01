@@ -1,23 +1,25 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { AreaChart } from "@erbium/ui/charts/area-chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
-
 import StackedExample from "./variants/stacked";
-
 import StackedSource from "./variants/stacked.tsx?raw";
+
+const componentName = "area-chart";
 
 const meta = {
   component: AreaChart,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("area-chart"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -50,7 +52,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("area-chart", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -60,7 +62,7 @@ export const Playground: StoryObj<{
 export const Stacked: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("area-chart", "stacked") },
+      description: { story: variantDocumentation(componentName, "stacked") },
       source: { code: StackedSource },
     },
   },

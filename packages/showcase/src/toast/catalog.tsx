@@ -1,36 +1,26 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Toast } from "@erbium/ui/components/toast";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/toast-demo.tsx?raw";
-
-import TypesExample from "./variants/types";
-
-import TypesSource from "./examples/toast-types.tsx?raw";
-
-import PromiseExample from "./variants/promise";
-
 import PromiseSource from "./examples/toast-promise.tsx?raw";
-
+import TypesSource from "./examples/toast-types.tsx?raw";
 import ActionExample from "./variants/action";
-
 import ActionSource from "./variants/action.tsx?raw";
-
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 import ProgressExample from "./variants/progress";
-
 import ProgressSource from "./variants/progress.tsx?raw";
-
+import PromiseExample from "./variants/promise";
 import QueueExample from "./variants/queue";
-
 import QueueSource from "./variants/queue.tsx?raw";
+import TypesExample from "./variants/types";
 
 const meta = {
   component: Toast,
@@ -49,13 +39,15 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  type: "success" | "info" | "warning" | "error";
-  description: string;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     description: { control: "text" },
-    type: { control: "select", options: ["success", "info", "warning", "error"] },
+    type: {
+      control: "select",
+      options: ["success", "info", "warning", "error"],
+    },
   },
   args: PlaygroundDefaults,
   parameters: {
@@ -87,6 +79,7 @@ export const Types: Story = {
   render: TypesExample,
 };
 
+// oxlint-disable-next-line sonarjs/no-globals-shadowing, sonarjs/no-built-in-override -- the export name is the published story id and manifest entry, so renaming it breaks links.
 export const Promise: Story = {
   parameters: {
     docs: {

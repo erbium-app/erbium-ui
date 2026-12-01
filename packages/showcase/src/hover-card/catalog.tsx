@@ -1,39 +1,33 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { HoverCard } from "@erbium/ui/components/hover-card";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/hover-card-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
+import type { Meta, StoryObj } from "../types";
 import BasicSource from "./examples/hover-card-basic.tsx?raw";
-
-import SidesExample from "./variants/sides";
-
+import OverviewSource from "./examples/hover-card-demo.tsx?raw";
 import SidesSource from "./examples/hover-card-sides.tsx?raw";
-
+import BasicExample from "./variants/basic";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PositioningExample from "./variants/positioning";
+import PositioningSource from "./variants/positioning.tsx?raw";
+import SidesExample from "./variants/sides";
 import TriggerDelaysExample from "./variants/trigger-delays";
-
 import TriggerDelaysSource from "./variants/trigger-delays.tsx?raw";
 
-import PositioningExample from "./variants/positioning";
-
-import PositioningSource from "./variants/positioning.tsx?raw";
+const componentName = "hover-card";
 
 const meta = {
   component: HoverCard,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("hover-card"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -45,12 +39,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-  sideOffset: number;
-  defaultOpen: boolean;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "center", "end"] },
     defaultOpen: { control: "boolean" },
@@ -60,7 +51,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -70,7 +61,7 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -80,7 +71,7 @@ export const Overview: Story = {
 export const Basic: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "basic") },
+      description: { story: variantDocumentation(componentName, "basic") },
       source: { code: BasicSource },
     },
   },
@@ -90,7 +81,7 @@ export const Basic: Story = {
 export const Sides: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "sides") },
+      description: { story: variantDocumentation(componentName, "sides") },
       source: { code: SidesSource },
     },
   },
@@ -100,7 +91,9 @@ export const Sides: Story = {
 export const TriggerDelays: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "trigger-delays") },
+      description: {
+        story: variantDocumentation(componentName, "trigger-delays"),
+      },
       source: { code: TriggerDelaysSource },
     },
   },
@@ -110,7 +103,9 @@ export const TriggerDelays: Story = {
 export const Positioning: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("hover-card", "positioning") },
+      description: {
+        story: variantDocumentation(componentName, "positioning"),
+      },
       source: { code: PositioningSource },
     },
   },

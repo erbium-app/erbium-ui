@@ -1,16 +1,22 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "form-demo",
-  "type": "registry:component",
+  "type": "registry:block",
   "title": "form demo",
   "description": "Erbium form demo example.",
   "dependencies": ["effect@4.1.7"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect, Schema } from \"effect\";\nimport { useState } from \"react\";\n\nconst Email = Schema.String.check(\n  Schema.isPattern(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/u, {\n    message: \"Enter a valid email address.\",\n  })\n);\n\nconst OptionalEmail = Schema.Union([Schema.Literal(\"\"), Email]);\n\nconst emailForm = (email: typeof Email | typeof OptionalEmail) =>\n  Schema.toStandardSchemaV1(Schema.Struct({ email }));\n\nconst RequiredEmailForm = emailForm(Email);\nconst OptionalEmailForm = emailForm(OptionalEmail);\n\nconst FormDemo = ({\n  defaultEmail = \"\",\n  required = true,\n  submitLabel = \"Submit\",\n}: {\n  defaultEmail?: string;\n  required?: boolean;\n  submitLabel?: string;\n}) => {\n  const [submitted, setSubmitted] = useState(\"\");\n\n  const form = useAppForm({\n    defaultValues: { email: defaultEmail },\n    onSubmit: async ({ value }) => {\n      // Stands in for the request that sends the form.\n      await Effect.runPromise(Effect.sleep(\"450 millis\"));\n      setSubmitted(value.email);\n    },\n    validators: { onDynamic: required ? RequiredEmailForm : OptionalEmailForm },\n  });\n\n  return (\n    <Form form={form} className=\"w-80 space-y-4\">\n      <form.AppField name=\"email\">\n        {(field) => (\n          <field.TextField\n            label=\"Email\"\n            required={required}\n            type=\"email\"\n            autoComplete=\"email\"\n            description=\"We will use this to contact you.\"\n          />\n        )}\n      </form.AppField>\n      <form.SubmitButton successLabel=\"Submitted\">\n        {submitLabel}\n      </form.SubmitButton>\n      {submitted ? (\n        <output className=\"block\">Submitted: {submitted}</output>\n      ) : null}\n    </Form>\n  );\n};\n\nexport default FormDemo;\n",
+      "content": "import { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect, Schema } from \"effect\";\nimport { useState } from \"react\";\n\nimport { isExampleEmail } from \"../../lib/email-validation\";\n\nconst Email = Schema.String.check(\n  Schema.makeFilter((value) =>\n    isExampleEmail(value) ? undefined : \"Enter a valid email address.\"\n  )\n);\n\nconst OptionalEmail = Schema.Union([Schema.Literal(\"\"), Email]);\n\nconst emailForm = (email: typeof Email | typeof OptionalEmail) =>\n  Schema.toStandardSchemaV1(Schema.Struct({ email }));\n\nconst RequiredEmailForm = emailForm(Email);\nconst OptionalEmailForm = emailForm(OptionalEmail);\n\nconst FormDemo = ({\n  defaultEmail = \"\",\n  required = true,\n  submitLabel = \"Submit\",\n}: {\n  defaultEmail?: string;\n  required?: boolean;\n  submitLabel?: string;\n}) => {\n  const [submitted, setSubmitted] = useState(\"\");\n\n  const form = useAppForm({\n    defaultValues: { email: defaultEmail },\n    onSubmit: async ({ value }) => {\n      // Stands in for the request that sends the form.\n      await Effect.runPromise(Effect.sleep(\"450 millis\"));\n      setSubmitted(value.email);\n    },\n    validators: { onDynamic: required ? RequiredEmailForm : OptionalEmailForm },\n  });\n\n  return (\n    <Form form={form} className=\"w-80 space-y-4\">\n      <form.AppField name=\"email\">\n        {(field) => (\n          <field.TextField\n            label=\"Email\"\n            required={required}\n            type=\"email\"\n            autoComplete=\"email\"\n            description=\"We will use this to contact you.\"\n          />\n        )}\n      </form.AppField>\n      <form.SubmitButton successLabel=\"Submitted\">\n        {submitLabel}\n      </form.SubmitButton>\n      {submitted ? (\n        <output className=\"block\">Submitted: {submitted}</output>\n      ) : null}\n    </Form>\n  );\n};\n\nexport default FormDemo;\n",
       "path": "src/form/examples/form-demo.tsx",
       "target": "@components/showcase/form/examples/form-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "/** Checks the same simple address shape used in the form examples in linear time. */\nconst isExampleEmail = (value: string) => {\n  const at = value.indexOf(\"@\");\n\n  if (at <= 0 || value.includes(\"@\", at + 1) || /\\s/u.test(value)) {\n    return false;\n  }\n\n  const dot = value.indexOf(\".\", at + 2);\n\n  return dot !== -1 && dot < value.length - 1;\n};\n\nexport { isExampleEmail };\n",
+      "path": "src/lib/email-validation.ts",
+      "target": "@components/showcase/lib/email-validation.ts",
       "type": "registry:component"
     }
   ]

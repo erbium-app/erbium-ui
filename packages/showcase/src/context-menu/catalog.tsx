@@ -1,61 +1,45 @@
-import SearchableExample from "./variants/searchable";
-import SearchableSource from "./variants/searchable.tsx?raw";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { ContextMenu } from "@erbium/ui/components/context-menu";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/context-menu-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
 import BasicSource from "./examples/context-menu-basic.tsx?raw";
-
+import CheckboxesSource from "./examples/context-menu-checkboxes.tsx?raw";
+import OverviewSource from "./examples/context-menu-demo.tsx?raw";
+import ErrorVariantSource from "./examples/context-menu-error.tsx?raw";
+import GroupsSource from "./examples/context-menu-groups.tsx?raw";
+import IconsSource from "./examples/context-menu-icons.tsx?raw";
+import RadioSource from "./examples/context-menu-radio.tsx?raw";
+import ShortcutsSource from "./examples/context-menu-shortcuts.tsx?raw";
+import SidesSource from "./examples/context-menu-sides.tsx?raw";
+import SubmenuSource from "./examples/context-menu-submenu.tsx?raw";
+import BasicExample from "./variants/basic";
+import CheckboxesExample from "./variants/checkboxes";
+import ErrorVariantExample from "./variants/error-variant";
+import GroupsExample from "./variants/groups";
+import IconsExample from "./variants/icons";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RadioExample from "./variants/radio";
+import SearchableExample from "./variants/searchable";
+import SearchableSource from "./variants/searchable.tsx?raw";
+import ShortcutsExample from "./variants/shortcuts";
+import SidesExample from "./variants/sides";
 import SubmenuExample from "./variants/submenu";
 
-import SubmenuSource from "./examples/context-menu-submenu.tsx?raw";
-
-import ShortcutsExample from "./variants/shortcuts";
-
-import ShortcutsSource from "./examples/context-menu-shortcuts.tsx?raw";
-
-import GroupsExample from "./variants/groups";
-
-import GroupsSource from "./examples/context-menu-groups.tsx?raw";
-
-import IconsExample from "./variants/icons";
-
-import IconsSource from "./examples/context-menu-icons.tsx?raw";
-
-import CheckboxesExample from "./variants/checkboxes";
-
-import CheckboxesSource from "./examples/context-menu-checkboxes.tsx?raw";
-
-import RadioExample from "./variants/radio";
-
-import RadioSource from "./examples/context-menu-radio.tsx?raw";
-
-import ErrorVariantExample from "./variants/error-variant";
-
-import ErrorVariantSource from "./examples/context-menu-error.tsx?raw";
-
-import SidesExample from "./variants/sides";
-
-import SidesSource from "./examples/context-menu-sides.tsx?raw";
+const componentName = "context-menu";
 
 const meta = {
   component: ContextMenu,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("context-menu"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -67,10 +51,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "center", "end"] },
     side: { control: "select", options: ["top", "right", "bottom", "left"] },
@@ -78,7 +61,9 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "playground") },
+      description: {
+        story: variantDocumentation(componentName, "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -88,7 +73,7 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -98,7 +83,7 @@ export const Overview: Story = {
 export const Basic: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "basic") },
+      description: { story: variantDocumentation(componentName, "basic") },
       source: { code: BasicSource },
     },
   },
@@ -108,7 +93,7 @@ export const Basic: Story = {
 export const Submenu: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "submenu") },
+      description: { story: variantDocumentation(componentName, "submenu") },
       source: { code: SubmenuSource },
     },
   },
@@ -118,7 +103,7 @@ export const Submenu: Story = {
 export const Shortcuts: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "shortcuts") },
+      description: { story: variantDocumentation(componentName, "shortcuts") },
       source: { code: ShortcutsSource },
     },
   },
@@ -128,7 +113,7 @@ export const Shortcuts: Story = {
 export const Groups: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "groups") },
+      description: { story: variantDocumentation(componentName, "groups") },
       source: { code: GroupsSource },
     },
   },
@@ -138,7 +123,7 @@ export const Groups: Story = {
 export const Icons: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "icons") },
+      description: { story: variantDocumentation(componentName, "icons") },
       source: { code: IconsSource },
     },
   },
@@ -148,7 +133,9 @@ export const Icons: Story = {
 export const Checkboxes: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "checkboxes") },
+      description: {
+        story: variantDocumentation(componentName, "checkboxes"),
+      },
       source: { code: CheckboxesSource },
     },
   },
@@ -158,7 +145,7 @@ export const Checkboxes: Story = {
 export const Radio: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "radio") },
+      description: { story: variantDocumentation(componentName, "radio") },
       source: { code: RadioSource },
     },
   },
@@ -169,7 +156,9 @@ export const ErrorVariant: Story = {
   name: "Error",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "error-variant") },
+      description: {
+        story: variantDocumentation(componentName, "error-variant"),
+      },
       source: { code: ErrorVariantSource },
     },
   },
@@ -179,7 +168,7 @@ export const ErrorVariant: Story = {
 export const Sides: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "sides") },
+      description: { story: variantDocumentation(componentName, "sides") },
       source: { code: SidesSource },
     },
   },
@@ -189,7 +178,9 @@ export const Sides: Story = {
 export const Searchable: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("context-menu", "searchable") },
+      description: {
+        story: variantDocumentation(componentName, "searchable"),
+      },
       source: { code: SearchableSource },
     },
   },

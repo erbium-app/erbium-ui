@@ -1,22 +1,35 @@
 import "@/style.css";
+import { IconSprite } from "@erbium/ui/components/icon-sprite";
+import { RouterProvider } from "@tanstack/react-router";
 import { createElement, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "@tanstack/react-router";
-import { IconSprite } from "@erbium/ui/components/icon-sprite";
+
 import { router } from "@/router";
 
-const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
-const syncTheme = () => document.documentElement.classList.toggle("dark", colorScheme.matches);
+const followSystemTheme = () => {
+  const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-syncTheme();
+  const syncTheme = () => {
+    document.documentElement.classList.toggle("dark", colorScheme.matches);
+  };
 
-colorScheme.addEventListener("change", syncTheme);
+  syncTheme();
+  colorScheme.addEventListener("change", syncTheme);
+};
 
-createRoot(document.querySelector<HTMLDivElement>("#app")!).render(
+followSystemTheme();
+
+const container = document.querySelector<HTMLDivElement>("#app");
+
+if (container === null) {
+  throw new Error("Missing the #app element");
+}
+
+createRoot(container).render(
   createElement(
     StrictMode,
     null,
     createElement(IconSprite),
-    createElement(RouterProvider, { router }),
-  ),
+    createElement(RouterProvider, { router })
+  )
 );

@@ -1,27 +1,25 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { StatefulButton } from "@erbium/ui/components/stateful-button";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
+import type { Meta, StoryObj } from "../types";
+import TanStackFormSource from "./examples/stateful-button-form.tsx?raw";
 import AsyncActionExample from "./variants/async-action";
-
 import AsyncActionSource from "./variants/async-action.tsx?raw";
-
+import DirectionsExample from "./variants/directions";
+import DirectionsSource from "./variants/directions.tsx?raw";
 import TanStackFormExample from "./variants/tan-stack-form";
 
-import TanStackFormSource from "./examples/stateful-button-form.tsx?raw";
-
-import DirectionsExample from "./variants/directions";
-
-import DirectionsSource from "./variants/directions.tsx?raw";
+const componentName = "stateful-button";
 
 const meta = {
   component: StatefulButton,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("stateful-button"),
+        component: componentDocumentation(componentName),
       },
     },
   },
@@ -34,7 +32,9 @@ type Story = StoryObj;
 export const AsyncAction: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-button", "async-action") },
+      description: {
+        story: variantDocumentation(componentName, "async-action"),
+      },
       source: { code: AsyncActionSource },
     },
   },
@@ -44,7 +44,9 @@ export const AsyncAction: Story = {
 export const TanStackForm: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-button", "tan-stack-form") },
+      description: {
+        story: variantDocumentation(componentName, "tan-stack-form"),
+      },
       source: { code: TanStackFormSource },
     },
   },
@@ -54,7 +56,9 @@ export const TanStackForm: Story = {
 export const Directions: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-button", "directions") },
+      description: {
+        story: variantDocumentation(componentName, "directions"),
+      },
       source: { code: DirectionsSource },
     },
   },

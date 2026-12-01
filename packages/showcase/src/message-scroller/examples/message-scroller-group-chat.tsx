@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import {
@@ -11,8 +8,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@erbium/ui/components/card";
+import { Icon } from "@erbium/ui/components/icon";
 import { Marker, MarkerContent } from "@erbium/ui/components/marker";
-import { Message, MessageContent, MessageHeader } from "@erbium/ui/components/message";
+import {
+  Message,
+  MessageContent,
+  MessageHeader,
+} from "@erbium/ui/components/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -22,7 +24,12 @@ import {
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { Separator } from "@erbium/ui/components/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@erbium/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
+import * as React from "react";
 
 const currentUser = "Grace";
 
@@ -82,7 +89,17 @@ type GroupChatItem =
       scrollAnchor?: boolean;
     };
 
-const GroupChatMessage = ({ item }: { item: Extract<GroupChatItem, { type: "message" }> }) => {
+const turns = {
+  idle: initialItems,
+  marker: [...initialItems, rockyMarker],
+  message: [...initialItems, rockyMarker, rockyMessage],
+};
+
+const GroupChatMessage = ({
+  item,
+}: {
+  item: Extract<GroupChatItem, { type: "message" }>;
+}) => {
   const isCurrentUser = item.sender === currentUser;
   const receivedVariant = item.role === "assistant" ? "ghost" : "tinted";
   const variant = isCurrentUser ? "muted" : receivedVariant;
@@ -117,17 +134,16 @@ const GroupChatMarker = ({
 
 export default function MessageScrollerGroupChatExample() {
   const [demoKey, setDemoKey] = React.useState(0);
-  const [rockyTurn, setRockyTurn] = React.useState<"idle" | "marker" | "message">("idle");
 
-  const turns = {
-    idle: initialItems,
-    marker: [...initialItems, rockyMarker],
-    message: [...initialItems, rockyMarker, rockyMessage],
-  };
+  const [rockyTurn, setRockyTurn] = React.useState<
+    "idle" | "marker" | "message"
+  >("idle");
 
   const items = turns[rockyTurn];
 
-  const buttonLabel = rockyTurn === "idle" ? "Add Rocky" : "Send Message as Rocky";
+  const buttonLabel =
+    rockyTurn === "idle" ? "Add Rocky" : "Send Message as Rocky";
+
   const isComplete = rockyTurn === "message";
 
   return (
@@ -137,8 +153,8 @@ export default function MessageScrollerGroupChatExample() {
           <CardHeader className="gap-1">
             <CardTitle>Group Chat</CardTitle>
             <CardDescription>
-              A group chat with several participants and an assistant. The Marker is marked as a
-              turn.
+              A group chat with several participants and an assistant. The
+              Marker is marked as a turn.
             </CardDescription>
             <CardAction>
               <Tooltip>
@@ -180,7 +196,7 @@ export default function MessageScrollerGroupChatExample() {
                           item={item}
                           scrollAnchor={item.scrollAnchor}
                         />
-                      ),
+                      )
                     )}
                   </MessageScrollerContent>
                 </MessageScrollerViewport>
@@ -193,7 +209,9 @@ export default function MessageScrollerGroupChatExample() {
               type="button"
               disabled={isComplete}
               onClick={() => {
-                setRockyTurn((turn) => (turn === "idle" ? "marker" : "message"));
+                setRockyTurn((turn) =>
+                  turn === "idle" ? "marker" : "message"
+                );
               }}
               className="w-full"
               variant="secondary"
@@ -208,8 +226,8 @@ export default function MessageScrollerGroupChatExample() {
           </CardFooter>
         </Card>
         <div className="mx-auto max-w-sm px-0.5 text-center text-metadata text-balance text-muted-foreground">
-          When a user joins, a marker is created. scrollAnchor on the marker marks it as the next
-          turn
+          When a user joins, a marker is created. scrollAnchor on the marker
+          marks it as the next turn
         </div>
       </div>
     </MessageScrollerProvider>

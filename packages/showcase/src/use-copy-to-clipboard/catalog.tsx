@@ -1,17 +1,23 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/use-copy-to-clipboard-demo.tsx?raw";
-
 import CustomButtonExample from "./variants/custom-button";
 import CustomButtonSource from "./variants/custom-button.tsx?raw";
+import OverviewExample from "./variants/overview";
+
+const componentName = "use-copy-to-clipboard";
 
 const meta = {
   parameters: {
-    docs: { description: { component: componentDocumentation("use-copy-to-clipboard") } },
+    docs: {
+      description: {
+        component: componentDocumentation(componentName),
+      },
+    },
     layout: "centered",
   },
 } satisfies Meta;
@@ -23,7 +29,9 @@ type Story = StoryObj<typeof meta>;
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("use-copy-to-clipboard", "overview") },
+      description: {
+        story: variantDocumentation(componentName, "overview"),
+      },
       source: { code: OverviewSource },
     },
   },
@@ -33,7 +41,9 @@ export const Overview: Story = {
 export const CustomButton: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("use-copy-to-clipboard", "custom-button") },
+      description: {
+        story: variantDocumentation(componentName, "custom-button"),
+      },
       source: { code: CustomButtonSource },
     },
   },

@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
-import { Input } from "@erbium/ui/components/input";
 import {
   Card,
   CardHeader,
@@ -8,7 +6,6 @@ import {
   CardDescription,
   CardContent,
 } from "@erbium/ui/components/card";
-import { Form, useAppForm } from "@erbium/ui/components/form";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -16,6 +13,8 @@ import {
   DropdownMenuItem,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Input } from "@erbium/ui/components/input";
 import {
   Table,
   TableHeader,
@@ -24,18 +23,30 @@ import {
   TableHead,
   TableCell,
 } from "@erbium/ui/components/table";
+import { useState } from "react";
 
 export default function WorkflowExample() {
-  const [projects, setProjects] = useState(["Design system", "Documentation"]);
+  const [projects, setProjects] = useState([
+    { id: 0, name: "Design system" },
+    { id: 1, name: "Documentation" },
+  ]);
+
   const [query, setQuery] = useState("");
 
   const form = useAppForm({
     defaultValues: { name: "" },
     onSubmit: ({ value, formApi }) => {
-      setProjects((current) => [...current, value.name.trim()]);
+      setProjects((current) => [
+        ...current,
+        { id: current.length, name: value.name.trim() },
+      ]);
       formApi.reset();
     },
   });
+
+  const visibleProjects = projects.filter(({ name }) =>
+    name.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
     <div className="p-panel">
@@ -43,7 +54,8 @@ export default function WorkflowExample() {
         <CardHeader>
           <CardTitle>Workspace projects</CardTitle>
           <CardDescription>
-            Related controls wrap together; validation and longer content grow in place.
+            Related controls wrap together; validation and longer content grow
+            in place.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-section">
@@ -70,7 +82,9 @@ export default function WorkflowExample() {
                   >
                     Show all projects
                   </DropdownMenuItem>
-                  <DropdownMenuItem disabled>Archive workspace</DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    Archive workspace
+                  </DropdownMenuItem>
                 </DropdownMenuList>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -80,14 +94,22 @@ export default function WorkflowExample() {
               name="name"
               validators={{
                 onDynamic: ({ value }) =>
-                  value.trim() ? undefined : "Enter a project name before creating it.",
+                  value.trim()
+                    ? undefined
+                    : "Enter a project name before creating it.",
               }}
             >
               {(field) => (
-                <field.TextField label="Project name" placeholder="Name your project" required />
+                <field.TextField
+                  label="Project name"
+                  placeholder="Name your project"
+                  required
+                />
               )}
             </form.AppField>
-            <form.SubmitButton className="justify-self-start">Create project</form.SubmitButton>
+            <form.SubmitButton className="justify-self-start">
+              Create project
+            </form.SubmitButton>
           </Form>
           <Table>
             <TableHeader>
@@ -99,34 +121,39 @@ export default function WorkflowExample() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {projects
-                .filter((project) => project.toLowerCase().includes(query.toLowerCase()))
-                .map((project, index) => (
-                  <TableRow key={`${project}-${index}`}>
-                    <TableCell className="whitespace-normal">{project}</TableCell>
-                    <TableCell className="text-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={<Button variant="ghost" aria-label={`Actions for ${project}`} />}
-                        >
-                          Actions
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuList>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setQuery(project);
-                              }}
-                            >
-                              Show this project
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled>Archive project</DropdownMenuItem>
-                          </DropdownMenuList>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+              {visibleProjects.map(({ id, name }) => (
+                <TableRow key={id}>
+                  <TableCell className="whitespace-normal">{name}</TableCell>
+                  <TableCell className="text-end">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            aria-label={`Actions for ${name}`}
+                          />
+                        }
+                      >
+                        Actions
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuList>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setQuery(name);
+                            }}
+                          >
+                            Show this project
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled>
+                            Archive project
+                          </DropdownMenuItem>
+                        </DropdownMenuList>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent>

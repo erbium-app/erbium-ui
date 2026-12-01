@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { missingContext, visuallyHidden } from "../internal/dom";
 import {
   createFlow,
@@ -42,7 +43,11 @@ interface StepperLabels {
   invalid: string;
   optional: string;
   /** What the announcer says when the step changes. */
-  announce: (info: { position: number; count: number; value: StepperStepId }) => string;
+  announce: (info: {
+    position: number;
+    count: number;
+    value: StepperStepId;
+  }) => string;
 }
 
 const DEFAULT_LABELS: StepperLabels = {
@@ -67,8 +72,9 @@ const useStepperContext = (part: string) =>
   React.use(StepperContext) ?? missingContext(part, "<Stepper.Root>");
 
 /** The root's store, for adapters inside this package. Not part of the public API. */
-const useStepperInternals = (part: string): Pick<StepperContextValue, "store"> =>
-  useStepperContext(part);
+const useStepperInternals = (
+  part: string
+): Pick<StepperContextValue, "store"> => useStepperContext(part);
 
 // Store subscriptions
 
@@ -80,7 +86,7 @@ const shallowEqual = <T extends Record<string, unknown>>(a: T, b: T) =>
 const useStoreSelector = <T,>(
   store: StepperStore,
   selector: (view: StepperView) => T,
-  isEqual: (a: T, b: T) => boolean = Object.is,
+  isEqual: (a: T, b: T) => boolean = Object.is
 ): T => {
   const cache = React.useRef<{ view: StepperView; value: T } | null>(null);
 
@@ -105,14 +111,23 @@ const useStoreSelector = <T,>(
     return value;
   };
 
-  return React.useSyncExternalStore(store.subscribe, getSelection, getSelection);
+  return React.useSyncExternalStore(
+    store.subscribe,
+    getSelection,
+    getSelection
+  );
 };
 
 /** Reads a slice of the surrounding stepper. */
 const useStepperSelector = <T,>(
   selector: (view: StepperView) => T,
-  isEqual?: (a: T, b: T) => boolean,
-): T => useStoreSelector(useStepperContext("useStepperSelector").store, selector, isEqual);
+  isEqual?: (a: T, b: T) => boolean
+): T =>
+  useStoreSelector(
+    useStepperContext("useStepperSelector").store,
+    selector,
+    isEqual
+  );
 
 interface StepperApi {
   next: StepperStore["next"];
@@ -147,7 +162,7 @@ const useStepper = (): StepperApi => {
       skip: store.skip,
       snapshot: store.snapshot,
     }),
-    [store],
+    [store]
   );
 };
 
@@ -164,8 +179,9 @@ const useStepperGuard = (id: StepperStepId, guard: StepperGuard) => {
   });
 
   React.useLayoutEffect(
-    () => store.registerGuard(id, async (context) => await latest.current(context)),
-    [id, store],
+    () =>
+      store.registerGuard(id, async (context) => await latest.current(context)),
+    [id, store]
   );
 };
 
@@ -225,7 +241,7 @@ const StepperRoot = ({
 }: StepperRootProps) => {
   const flow = React.useMemo(
     () => createFlow(steps, { leaveInvalid, navigation }),
-    [steps, navigation, leaveInvalid],
+    [steps, navigation, leaveInvalid]
   );
 
   // oxlint-disable-next-line react/hook-use-state -- the store is created once and never replaced; it changes through its own actions.
@@ -233,7 +249,7 @@ const StepperRoot = ({
     createStepperStore(flow, {
       ...defaultSnapshot,
       current: value ?? defaultValue ?? defaultSnapshot?.current ?? flow.first,
-    }),
+    })
   );
 
   const moved = React.useRef(false);
@@ -263,7 +279,7 @@ const StepperRoot = ({
       pending: isPending(view.state),
       value: view.state.current,
     }),
-    shallowEqual,
+    shallowEqual
   );
 
   // A controlled value applies whenever it or the flow's step changes, so a parent that keeps
@@ -281,7 +297,10 @@ const StepperRoot = ({
       refused.current = null;
     } else if (refused.current !== value) {
       refused.current = value;
-      onValueChange?.(store.get().state.current, { from: value, reason: "unreachable" });
+      onValueChange?.(store.get().state.current, {
+        from: value,
+        reason: "unreachable",
+      });
     }
   }, [value, state.value, store, onValueChange]);
 
@@ -290,14 +309,17 @@ const StepperRoot = ({
     () => () => {
       store.cancel();
     },
-    [store],
+    [store]
   );
 
-  const labels = React.useMemo(() => ({ ...DEFAULT_LABELS, ...labelsProp }), [labelsProp]);
+  const labels = React.useMemo(
+    () => ({ ...DEFAULT_LABELS, ...labelsProp }),
+    [labelsProp]
+  );
 
   const context = React.useMemo<StepperContextValue>(
     () => ({ labels, moved, orientation, store }),
-    [labels, orientation, store],
+    [labels, orientation, store]
   );
 
   const element = useRender({
@@ -318,10 +340,18 @@ interface StepperListState extends Record<string, unknown> {
 }
 
 /** The steps as an ordered list. Give it an `aria-label`. */
-const StepperList = ({ render, ...props }: useRender.ComponentProps<"ol", StepperListState>) => {
+const StepperList = ({
+  render,
+  ...props
+}: useRender.ComponentProps<"ol", StepperListState>) => {
   const { orientation } = useStepperContext("Stepper.List");
 
-  return useRender({ defaultTagName: "ol", state: { orientation }, props, render });
+  return useRender({
+    defaultTagName: "ol",
+    state: { orientation },
+    props,
+    render,
+  });
 };
 
 interface StepperItemState extends Record<string, unknown> {
@@ -349,13 +379,14 @@ const StepperItemContext = React.createContext<StepperItemState | null>(null);
 
 /** The state of the surrounding `Stepper.Item`. */
 const useStepperItem = (): StepperItemState =>
-  React.use(StepperItemContext) ?? missingContext("useStepperItem", "<Stepper.Item>");
+  React.use(StepperItemContext) ??
+  missingContext("useStepperItem", "<Stepper.Item>");
 
 /** The state of step `id`, as a part shows it. */
 const itemStateOf = (
   view: StepperView,
   value: StepperStepId,
-  orientation: StepperOrientation,
+  orientation: StepperOrientation
 ): StepperItemState => {
   const { flow, state } = view;
   const step = flow.steps.find((candidate) => candidate.id === value);
@@ -378,12 +409,19 @@ const itemStateOf = (
   };
 };
 
-interface StepperItemProps extends useRender.ComponentProps<"li", StepperItemState> {
+interface StepperItemProps extends useRender.ComponentProps<
+  "li",
+  StepperItemState
+> {
   /** The step's id. */
   value: StepperStepId;
 }
 
-const ITEM_ATTRIBUTES = { orientation: () => null, position: () => null, value: () => null };
+const ITEM_ATTRIBUTES = {
+  orientation: () => null,
+  position: () => null,
+  value: () => null,
+};
 
 /** One step in the list. Its parts read its state. Renders an `<li>`. */
 const StepperItem = ({ value, render, ...props }: StepperItemProps) => {
@@ -392,7 +430,7 @@ const StepperItem = ({ value, render, ...props }: StepperItemProps) => {
   const state = useStoreSelector(
     store,
     (view) => itemStateOf(view, value, orientation),
-    shallowEqual,
+    shallowEqual
   );
 
   const element = useRender({
@@ -455,7 +493,7 @@ const StepperTrigger = ({
         },
         type: "button",
       },
-      props,
+      props
     ),
     state: item,
     stateAttributesMapping: ITEM_ATTRIBUTES,
@@ -466,12 +504,19 @@ const StepperTrigger = ({
 type StepperIndicatorProps = useRender.ComponentProps<"span", StepperItemState>;
 
 /** The step's mark. Shows its position unless given children. Hidden from assistive technology. */
-const StepperIndicator = ({ render, children, ...props }: StepperIndicatorProps) => {
+const StepperIndicator = ({
+  render,
+  children,
+  ...props
+}: StepperIndicatorProps) => {
   const item = useStepperItem();
 
   return useRender({
     defaultTagName: "span",
-    props: mergeProps<"span">({ "aria-hidden": true, children: children ?? item.position }, props),
+    props: mergeProps<"span">(
+      { "aria-hidden": true, children: children ?? item.position },
+      props
+    ),
     state: item,
     stateAttributesMapping: ITEM_ATTRIBUTES,
     render,
@@ -503,7 +548,10 @@ const StepperSeparator = ({
 }: useRender.ComponentProps<"div", StepperItemState>) =>
   useRender({
     defaultTagName: "div",
-    props: mergeProps<"div">({ "aria-hidden": true, role: "presentation" }, props),
+    props: mergeProps<"div">(
+      { "aria-hidden": true, role: "presentation" },
+      props
+    ),
     state: useStepperItem(),
     stateAttributesMapping: ITEM_ATTRIBUTES,
     render,
@@ -519,7 +567,10 @@ interface StepperPanelState extends Record<string, unknown> {
   active: boolean;
 }
 
-interface StepperPanelProps extends useRender.ComponentProps<"div", StepperPanelState> {
+interface StepperPanelProps extends useRender.ComponentProps<
+  "div",
+  StepperPanelState
+> {
   /** The step this panel belongs to. */
   value: StepperStepId;
   /** Keeps the panel mounted, `hidden` and `inert`, while its step is not current. */
@@ -542,7 +593,12 @@ const focusIsLost = () => {
  * The content of one step. Only the current step's panel is mounted unless `keepMounted`. After
  * a move, it takes focus when focus would otherwise be lost. Renders a `<div>`.
  */
-const StepperPanel = ({ value, keepMounted = false, render, ...props }: StepperPanelProps) => {
+const StepperPanel = ({
+  value,
+  keepMounted = false,
+  render,
+  ...props
+}: StepperPanelProps) => {
   const { moved, store } = useStepperContext("Stepper.Panel");
   const ref = React.useRef<HTMLDivElement>(null);
 
@@ -554,7 +610,8 @@ const StepperPanel = ({ value, keepMounted = false, render, ...props }: StepperP
       status: getStepStatus(view.state, value),
       value,
     }),
-    (a, b) => a.active === b.active && a.invalid === b.invalid && a.status === b.status,
+    (a, b) =>
+      a.active === b.active && a.invalid === b.invalid && a.status === b.status
   );
 
   React.useLayoutEffect(() => {
@@ -565,7 +622,10 @@ const StepperPanel = ({ value, keepMounted = false, render, ...props }: StepperP
 
   const element = useRender({
     defaultTagName: "div",
-    props: mergeProps<"div">({ hidden: !state.active, inert: !state.active, tabIndex: -1 }, props),
+    props: mergeProps<"div">(
+      { hidden: !state.active, inert: !state.active, tabIndex: -1 },
+      props
+    ),
     stateAttributesMapping: { value: () => null },
     ref,
     render,
@@ -594,15 +654,17 @@ interface StepperNextState extends StepperControlState {
 }
 
 const CONTROL_ATTRIBUTES = {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof -- Base UI types a mapper's input as `unknown` for states with an index signature; it is this part's own `blocked`, a reason string or null.
-  blocked: (blocked: unknown) => (typeof blocked === "string" ? { "data-blocked": blocked } : null),
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Base UI types a mapper's input as `unknown` for states with an index signature.
+  blocked: (blocked: unknown) =>
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- it is this part's own `blocked`, a reason string or null.
+    typeof blocked === "string" ? { "data-blocked": blocked } : null,
 };
 
 /** A control that stays focusable while it cannot act, so a click that disables it keeps focus. */
 const controlProps = (
   state: StepperControlState,
   act: () => Promise<StepperResult>,
-  type: React.ComponentProps<"button">["type"],
+  type: React.ComponentProps<"button">["type"]
 ): React.ComponentProps<"button"> => ({
   "aria-busy": state.pending ? true : undefined,
   "aria-disabled": state.disabled ? true : undefined,
@@ -617,7 +679,10 @@ const controlProps = (
   type: type ?? "button",
 });
 
-const controlStateOf = (view: StepperView, blocked: StepperRejectReason | null) => ({
+const controlStateOf = (
+  view: StepperView,
+  blocked: StepperRejectReason | null
+) => ({
   blocked,
   disabled: blocked !== null,
   pending: isPending(view.state),
@@ -634,12 +699,15 @@ const StepperPrevious = ({
   const state = useStoreSelector(
     store,
     (view) => controlStateOf(view, getPreviousBlock(view.flow, view.state)),
-    shallowEqual,
+    shallowEqual
   );
 
   return useRender({
     defaultTagName: "button",
-    props: mergeProps<"button">(controlProps(state, store.previous, type), props),
+    props: mergeProps<"button">(
+      controlProps(state, store.previous, type),
+      props
+    ),
     stateAttributesMapping: CONTROL_ATTRIBUTES,
     render,
     state,
@@ -665,7 +733,7 @@ const StepperNext = ({
       finishes: view.state.current === view.flow.last,
       review: view.state.current === view.flow.review,
     }),
-    shallowEqual,
+    shallowEqual
   );
 
   return useRender({
@@ -688,7 +756,7 @@ const StepperSkip = ({
   const state = useStoreSelector(
     store,
     (view) => controlStateOf(view, getSkipBlock(view.flow, view.state)),
-    shallowEqual,
+    shallowEqual
   );
 
   const element = useRender({
@@ -727,7 +795,7 @@ const StepperAnnouncer = ({ render, ...props }: StepperAnnouncerProps) => {
         value,
         count: flow.enabled.length,
         position: (flow.position.get(value) ?? 0) + 1,
-      }),
+      })
     );
   }, [labels, store, value]);
 
@@ -741,7 +809,7 @@ const StepperAnnouncer = ({ render, ...props }: StepperAnnouncerProps) => {
         role: "status",
         style: visuallyHidden,
       },
-      props,
+      props
     ),
     render,
   });

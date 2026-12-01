@@ -1,5 +1,23 @@
-import { useMemo } from "react";
-import type { ReactElement } from "react";
+import {
+  DataTable,
+  DataTableContent,
+  DataTableFilters,
+  DataTableToolbar,
+} from "@erbium/ui/blocks/data-table";
+import { Badge } from "@erbium/ui/components/badge";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
+import { Link } from "@erbium/ui/components/link";
+import {
+  createDataTableColumnHelper,
+  useDataTable,
+  useDataTableSearchParams,
+} from "@erbium/ui/hooks/use-data-table";
+import { validateDataTableSearch } from "@erbium/ui/lib/data-table-search";
+import type { DataTableSearchParams } from "@erbium/ui/lib/data-table-search";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,23 +27,16 @@ import {
   RouterProvider,
   useLocation,
 } from "@tanstack/react-router";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
+
 import {
-  DataTable,
-  DataTableContent,
-  DataTableFilters,
-  DataTableToolbar,
-} from "@erbium/ui/blocks/data-table";
-import { Badge } from "@erbium/ui/components/badge";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
-import { Link } from "@erbium/ui/components/link";
-import {
-  createDataTableColumnHelper,
-  useDataTable,
-  useDataTableSearchParams,
-} from "@erbium/ui/hooks/use-data-table";
-import { validateDataTableSearch } from "@erbium/ui/lib/data-table-search";
-import type { DataTableSearchParams } from "@erbium/ui/lib/data-table-search";
-import { labelOf, priorityOptions, priorityVariant, statusOptions, tasks } from "../data";
+  labelOf,
+  priorityOptions,
+  priorityVariant,
+  statusOptions,
+  tasks,
+} from "../data";
 import type { Task } from "../data";
 
 const columnHelper = createDataTableColumnHelper<Task>();
@@ -66,7 +77,10 @@ const columns = columnHelper.columns([
   columnHelper.accessor("estimate", {
     cell: (info) => <span className="tabular-nums">{info.getValue()} h</span>,
     header: "Estimate",
-    meta: { align: "end", filter: { label: "Estimate", step: 1, type: "number" } },
+    meta: {
+      align: "end",
+      filter: { label: "Estimate", step: 1, type: "number" },
+    },
     size: 104,
   }),
 ]);
@@ -79,7 +93,13 @@ const Tasks = (): ReactElement => {
   // The URL is the only copy of the query. Each change replaces the history entry, so typing in
   // a text filter does not add a step to Back.
   const [query, setQuery] = useDataTableSearchParams(tasksTable);
-  const table = useDataTable({ columns, data: tasks, onQueryChange: setQuery, query });
+
+  const table = useDataTable({
+    columns,
+    query,
+    data: tasks,
+    onQueryChange: setQuery,
+  });
 
   return (
     <DataTable table={table}>
@@ -93,7 +113,10 @@ const Tasks = (): ReactElement => {
 
 // Shared links: each one is a filtered view of the same page.
 const savedViews: { label: string; search: DataTableSearchParams }[] = [
-  { label: "Open high priority", search: { priority: "high", status: "todo,in-progress" } },
+  {
+    label: "Open high priority",
+    search: { priority: "high", status: "todo,in-progress" },
+  },
   {
     label: "Quick wins",
     search: { estimate: "lessThanOrEqual.3", status: "isNoneOf.done,canceled" },
@@ -110,9 +133,16 @@ const Shell = () => {
         <InputGroupAddon>
           <span className="text-caption text-muted-foreground">URL</span>
         </InputGroupAddon>
-        <InputGroupInput aria-label="Current URL" readOnly value={decodeURIComponent(href)} />
+        <InputGroupInput
+          aria-label="Current URL"
+          readOnly
+          value={decodeURIComponent(href)}
+        />
       </InputGroup>
-      <nav aria-label="Saved views" className="flex flex-wrap gap-group text-caption">
+      <nav
+        aria-label="Saved views"
+        className="flex flex-wrap gap-group text-caption"
+      >
         {savedViews.map((view) => (
           <Link key={view.label} to="/tasks" search={view.search}>
             {view.label}
@@ -139,7 +169,9 @@ const routeTree = rootRoute.addChildren([tasksRoute]);
 // A memory history keeps the example inside the page; an app's router uses the browser's URL.
 const createExampleRouter = () =>
   createRouter({
-    history: createMemoryHistory({ initialEntries: ["/tasks?status=todo,in-progress"] }),
+    history: createMemoryHistory({
+      initialEntries: ["/tasks?status=todo,in-progress"],
+    }),
     routeTree,
   });
 

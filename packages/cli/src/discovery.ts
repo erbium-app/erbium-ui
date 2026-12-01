@@ -1,11 +1,22 @@
 import * as Schema from "effect/Schema";
-import { atomicWrite, loadLock, lockPath, validateAliases, readText, safePath } from "./project.ts";
+
+import {
+  atomicWrite,
+  loadLock,
+  lockPath,
+  validateAliases,
+  readText,
+  safePath,
+} from "./project.ts";
 import { defaultRegistry, saveRegistryConfig } from "./registry-config.ts";
 import { normalizeItem, openRegistry } from "./registry.ts";
 import { parseJson } from "./revision.ts";
 
 const docsSite = "https://ui.erbium.app";
-const configRecord = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Json));
+
+const configRecord = Schema.decodeUnknownSync(
+  Schema.Record(Schema.String, Schema.Json)
+);
 
 const pageIndex = Schema.decodeUnknownSync(
   Schema.Struct({
@@ -14,9 +25,9 @@ const pageIndex = Schema.decodeUnknownSync(
         route: Schema.String,
         title: Schema.String,
         markdownUrl: Schema.String,
-      }),
+      })
     ),
-  }),
+  })
 );
 
 const skillPath = ".agents/skills/erbium-ui/SKILL.md";
@@ -28,7 +39,9 @@ const fetchText = async (url: URL) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
 
   if (!response.ok) {
-    throw new Error(`Documentation returned HTTP ${response.status} for ${url.pathname}.`);
+    throw new Error(
+      `Documentation returned HTTP ${response.status} for ${url.pathname}.`
+    );
   }
 
   return await response.text();
@@ -38,11 +51,15 @@ export const initialize = async (
   root: string,
   agents: boolean,
   registry: string,
-  headers: readonly string[],
+  headers: readonly string[]
 ) => {
   await validateAliases(root);
   const componentsPath = await safePath(root, "components.json");
-  const config = configRecord(parseJson((await readText(componentsPath)) ?? "{}"));
+
+  const config = configRecord(
+    parseJson((await readText(componentsPath)) ?? "{}")
+  );
+
   const configured = configRecord(config.registries ?? {});
   const lock = await safePath(root, lockPath);
   await loadLock(root);
@@ -56,12 +73,18 @@ export const initialize = async (
     throw new Error("--header requires --registry.");
   }
 
-  const changed = registry ? await saveRegistryConfig(root, registry, headers) : [];
+  const changed = registry
+    ? await saveRegistryConfig(root, registry, headers)
+    : [];
 
-  if (Object.keys(defaults).some((namespace) => !Object.hasOwn(configured, namespace))) {
+  if (
+    Object.keys(defaults).some(
+      (namespace) => !Object.hasOwn(configured, namespace)
+    )
+  ) {
     await atomicWrite(
       componentsPath,
-      `${JSON.stringify({ ...config, registries: { ...defaults, ...configured } }, null, 2)}\n`,
+      `${JSON.stringify({ ...config, registries: { ...defaults, ...configured } }, null, 2)}\n`
     );
     changed.push("components.json");
   }
@@ -79,7 +102,7 @@ export const initialize = async (
     if ((await readText(skill)) === undefined) {
       await atomicWrite(
         skill,
-        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. Review \`erbium diff\` before updating and run \`erbium check\` after editing.\n\nRead ${docsSite}/docs/installation.md for setup.\n`,
+        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. Review \`erbium diff\` before updating and run \`erbium check\` after editing.\n\nRead ${docsSite}/docs/installation.md for setup.\n`
       );
       changed.push(skillPath);
     }
@@ -94,7 +117,11 @@ export const initialize = async (
   return changed;
 };
 
-export const search = async (root: string, location: string, terms: readonly string[]) => {
+export const search = async (
+  root: string,
+  location: string,
+  terms: readonly string[]
+) => {
   const registry = await openRegistry(root, location);
   const words = terms.map((term) => term.toLowerCase());
 
@@ -103,7 +130,12 @@ export const search = async (root: string, location: string, terms: readonly str
     const name = id.split("/")[1] ?? id;
     const title = metadata?.title?.toLowerCase() ?? "";
 
-    const content = [id, title, metadata?.description, ...(metadata?.keywords ?? [])]
+    const content = [
+      id,
+      title,
+      metadata?.description,
+      ...(metadata?.keywords ?? []),
+    ]
       .join(" ")
       .toLowerCase();
 
@@ -117,6 +149,7 @@ export const search = async (root: string, location: string, terms: readonly str
       if (word === id || word === name || word === title) {
         score += 4;
       } else {
+        // oxlint-disable-next-line react-doctor/js-set-map-lookups -- substring searches in two strings, not array lookups.
         score += name.includes(word) || title.includes(word) ? 2 : 1;
       }
     }
@@ -124,16 +157,24 @@ export const search = async (root: string, location: string, terms: readonly str
     return [{ score, item: { id, revision, ...metadata } }];
   });
 
-  return matches.toSorted((left, right) => right.score - left.score).map(({ item }) => item);
+  return matches
+    .toSorted((left, right) => right.score - left.score)
+    .map(({ item }) => item);
 };
 
-export const registryDocumentation = async (cwd: string, location: string, topic: string) => {
+export const registryDocumentation = async (
+  cwd: string,
+  location: string,
+  topic: string
+) => {
   const registry = await openRegistry(cwd, location);
   const id = normalizeItem(topic);
   const digest = registry.items[id];
 
   if (digest === undefined) {
-    throw new Error(`No registry item found for ${id}. Use erbium search to discover items.`);
+    throw new Error(
+      `No registry item found for ${id}. Use erbium search to discover items.`
+    );
   }
 
   const { item } = await registry.load(id, digest);
@@ -161,7 +202,9 @@ export const registryDocumentation = async (cwd: string, location: string, topic
     `# ${info?.title ?? id}`,
     info?.description,
     `Revision: ${digest}`,
-    dependencies.length === 0 ? undefined : `Dependencies: ${dependencies.join(", ")}`,
+    dependencies.length === 0
+      ? undefined
+      : `Dependencies: ${dependencies.join(", ")}`,
     ...files,
   ]
     .filter(Boolean)
@@ -170,7 +213,11 @@ export const registryDocumentation = async (cwd: string, location: string, topic
 
 export const documentation = async (topic: string, site: string) => {
   const origin = new URL(site);
-  const index = pageIndex(parseJson(await fetchText(new URL("/api/docs.json", origin))));
+
+  const index = pageIndex(
+    parseJson(await fetchText(new URL("/api/docs.json", origin)))
+  );
+
   const name = topic.split("/").at(-1);
 
   const match =
@@ -178,7 +225,9 @@ export const documentation = async (topic: string, site: string) => {
     index.pages.find((page) => page.route.split("/").at(-1) === name);
 
   if (match === undefined) {
-    throw new Error(`No documentation found for ${topic}. Use erbium search to discover items.`);
+    throw new Error(
+      `No documentation found for ${topic}. Use erbium search to discover items.`
+    );
   }
 
   const url = new URL(new URL(match.markdownUrl, origin).pathname, origin);
@@ -207,7 +256,10 @@ export const history = async (root: string, location: string, item: string) => {
     .toReversed();
 
   if (current !== undefined && entries[0]?.revision !== current) {
-    return [{ id, revision: current, commit: null, date: null, current: true }, ...entries];
+    return [
+      { id, revision: current, commit: null, date: null, current: true },
+      ...entries,
+    ];
   }
 
   return entries;

@@ -1,24 +1,23 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
+import HorizontalRTLExample from "./variants/horizontal-rtl";
+import HorizontalRTLSource from "./variants/horizontal-rtl.tsx?raw";
+import SingleEdgeAndCustomDepthExample from "./variants/single-edge-and-custom-depth";
+import SingleEdgeAndCustomDepthSource from "./variants/single-edge-and-custom-depth.tsx?raw";
 import VerticalExample from "./variants/vertical";
-
 import VerticalSource from "./variants/vertical.tsx?raw";
 
-import HorizontalRTLExample from "./variants/horizontal-rtl";
-
-import HorizontalRTLSource from "./variants/horizontal-rtl.tsx?raw";
-
-import SingleEdgeAndCustomDepthExample from "./variants/single-edge-and-custom-depth";
-
-import SingleEdgeAndCustomDepthSource from "./variants/single-edge-and-custom-depth.tsx?raw";
+const componentName = "scroll-fade";
 
 const meta = {
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("scroll-fade"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -33,7 +32,7 @@ type Story = StoryObj;
 export const Vertical: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-fade", "vertical") },
+      description: { story: variantDocumentation(componentName, "vertical") },
       source: { code: VerticalSource },
     },
   },
@@ -43,7 +42,9 @@ export const Vertical: Story = {
 export const HorizontalRTL: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-fade", "horizontal-rtl") },
+      description: {
+        story: variantDocumentation(componentName, "horizontal-rtl"),
+      },
       source: { code: HorizontalRTLSource },
     },
   },
@@ -53,7 +54,12 @@ export const HorizontalRTL: Story = {
 export const SingleEdgeAndCustomDepth: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-fade", "single-edge-and-custom-depth") },
+      description: {
+        story: variantDocumentation(
+          componentName,
+          "single-edge-and-custom-depth"
+        ),
+      },
       source: { code: SingleEdgeAndCustomDepthSource },
     },
   },

@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+
 import * as Schema from "effect/Schema";
+
 import { registryRequest } from "./registry-config.ts";
 import {
   manifest,
@@ -27,13 +29,13 @@ export const normalizeItem = (value: string): string => {
 
 const readRegistry = async (
   { location, headers }: Awaited<ReturnType<typeof registryRequest>>,
-  file: string,
+  file: string
 ): Promise<Schema.Json> => {
   if (!/^https?:\/\//u.test(location)) {
     return parseJson(await readFile(path.join(location, file), "utf-8"));
   }
 
-  const endpoint = new URL(`${location}/${file}`);
+  const endpoint = `${location}/${file}`;
   const options: RequestInit = { signal: AbortSignal.timeout(15_000) };
 
   if (headers !== undefined) {
@@ -54,7 +56,7 @@ export const openRegistry = async (root: string, location: string) => {
   const request = await registryRequest(root, location);
 
   const { items, catalog = {} } = Schema.decodeUnknownSync(manifest)(
-    await readRegistry(request, "index.json"),
+    await readRegistry(request, "index.json")
   );
 
   return {
@@ -62,7 +64,7 @@ export const openRegistry = async (root: string, location: string) => {
     catalog,
     async history() {
       const releases = Schema.decodeUnknownSync(releaseHistory)(
-        await readRegistry(request, "history.json"),
+        await readRegistry(request, "history.json")
       );
 
       const published = new Map<string, string>();
@@ -88,7 +90,11 @@ export const openRegistry = async (root: string, location: string) => {
       const decoded = Schema.decodeUnknownSync(snapshot)(raw);
       const value = snapshotFor(decoded.id, decoded.item);
 
-      if (value.id !== id || value.item.name !== id.split("/")[1] || revision(value) !== digest) {
+      if (
+        value.id !== id ||
+        value.item.name !== id.split("/")[1] ||
+        revision(value) !== digest
+      ) {
         throw new Error(`Invalid revision for ${id}: ${digest}`);
       }
 

@@ -1,17 +1,20 @@
+import { IconSprite } from "@erbium/ui/components/icon-sprite";
+import { Toaster } from "@erbium/ui/components/toast";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import type { DocsContainerProps } from "@storybook/addon-docs/blocks";
 import { useEffect, useState } from "react";
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";
 import { themes } from "storybook/theming";
-import { IconSprite } from "@erbium/ui/components/icon-sprite";
-import { Toaster } from "@erbium/ui/components/toast";
 
 const ThemeAwareDocsContainer = ({
   context,
   children,
 }: React.PropsWithChildren<DocsContainerProps>) => {
   const [isDark, setIsDark] = useState(
-    () => context.getStoryContext(context.componentStories()[0]).globals.theme === "dark",
+    () =>
+      // oxlint-disable-next-line typescript/no-unsafe-member-access -- Storybook types globals as `any`; comparing the theme is safe whatever it holds.
+      context.getStoryContext(context.componentStories()[0]).globals.theme ===
+      "dark"
   );
 
   useEffect(() => {
@@ -27,7 +30,10 @@ const ThemeAwareDocsContainer = ({
   }, [context.channel]);
 
   return (
-    <DocsContainer context={context} theme={isDark ? themes.dark : themes.light}>
+    <DocsContainer
+      context={context}
+      theme={isDark ? themes.dark : themes.light}
+    >
       <IconSprite />
       {children}
       <Toaster />

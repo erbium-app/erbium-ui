@@ -1,38 +1,28 @@
-import ReadonlySelectionExample from "./variants/readonly-selection";
-import ReadonlySelectionSource from "./variants/readonly-selection.tsx?raw";
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Select } from "@erbium/ui/components/select";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/select-demo.tsx?raw";
-
-import ScrollableExample from "./variants/scrollable";
-
-import ScrollableSource from "./examples/select-scrollable.tsx?raw";
-
-import GroupsExample from "./variants/groups";
-
-import GroupsSource from "./examples/select-groups.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/select-disabled.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./examples/select-invalid.tsx?raw";
-
-import AlignItemWithTriggerExample from "./variants/align-item-with-trigger";
-
+import type { Meta, StoryObj } from "../types";
 import AlignItemWithTriggerSource from "./examples/select-align-item.tsx?raw";
+import OverviewSource from "./examples/select-demo.tsx?raw";
+import DisabledSource from "./examples/select-disabled.tsx?raw";
+import GroupsSource from "./examples/select-groups.tsx?raw";
+import InvalidSource from "./examples/select-invalid.tsx?raw";
+import ScrollableSource from "./examples/select-scrollable.tsx?raw";
+import AlignItemWithTriggerExample from "./variants/align-item-with-trigger";
+import DisabledExample from "./variants/disabled";
+import GroupsExample from "./variants/groups";
+import InvalidExample from "./variants/invalid";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ReadonlySelectionExample from "./variants/readonly-selection";
+import ReadonlySelectionSource from "./variants/readonly-selection.tsx?raw";
+import ScrollableExample from "./variants/scrollable";
 
 const meta = {
   component: Select,
@@ -51,13 +41,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  size: "default" | "sm";
-  disabled: boolean;
-  placeholder: string;
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "center", "end"] },
     disabled: { control: "boolean" },
@@ -128,7 +114,9 @@ export const Invalid: Story = {
 export const AlignItemWithTrigger: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("select", "align-item-with-trigger") },
+      description: {
+        story: variantDocumentation("select", "align-item-with-trigger"),
+      },
       source: { code: AlignItemWithTriggerSource },
     },
     layout: "padded",
@@ -139,7 +127,9 @@ export const AlignItemWithTrigger: Story = {
 export const ReadonlySelection: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("select", "readonly-selection") },
+      description: {
+        story: variantDocumentation("select", "readonly-selection"),
+      },
       source: { code: ReadonlySelectionSource },
     },
   },

@@ -1,48 +1,32 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Bubble } from "@erbium/ui/components/bubble";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/bubble-demo.tsx?raw";
-
-import AlignmentExample from "./variants/alignment";
-
+import type { Meta, StoryObj } from "../types";
 import AlignmentSource from "./examples/bubble-alignment.tsx?raw";
-
-import GroupDemoExample from "./variants/group-demo";
-
-import GroupDemoSource from "./examples/bubble-group-demo.tsx?raw";
-
-import CollapsibleExample from "./variants/collapsible";
-
 import CollapsibleSource from "./examples/bubble-collapsible.tsx?raw";
-
-import TooltipExample from "./variants/tooltip";
-
-import TooltipSource from "./examples/bubble-tooltip.tsx?raw";
-
-import PopoverExample from "./variants/popover";
-
-import PopoverSource from "./examples/bubble-popover.tsx?raw";
-
-import LinkButtonExample from "./variants/link-button";
-
+import OverviewSource from "./examples/bubble-demo.tsx?raw";
+import GroupDemoSource from "./examples/bubble-group-demo.tsx?raw";
 import LinkButtonSource from "./examples/bubble-link-button.tsx?raw";
-
-import ReactionsExample from "./variants/reactions";
-
+import PopoverSource from "./examples/bubble-popover.tsx?raw";
 import ReactionsSource from "./examples/bubble-reactions.tsx?raw";
-
-import VariantsExample from "./variants/variants";
-
+import TooltipSource from "./examples/bubble-tooltip.tsx?raw";
 import VariantsSource from "./examples/bubble-variants.tsx?raw";
+import AlignmentExample from "./variants/alignment";
+import CollapsibleExample from "./variants/collapsible";
+import GroupDemoExample from "./variants/group-demo";
+import LinkButtonExample from "./variants/link-button";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PopoverExample from "./variants/popover";
+import ReactionsExample from "./variants/reactions";
+import TooltipExample from "./variants/tooltip";
+import VariantsExample from "./variants/variants";
 
 const meta = {
   component: Bubble,
@@ -61,14 +45,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  variant: "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "error";
-  align: "start" | "end";
-  reactionSide: "top" | "bottom";
-  reactionAlign: "start" | "end";
-  contentAs: "text" | "button" | "link";
-  className: string;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "end"] },
     className: { control: "text" },
@@ -77,7 +56,15 @@ export const Playground: StoryObj<{
     reactionSide: { control: "select", options: ["top", "bottom"] },
     variant: {
       control: "select",
-      options: ["default", "secondary", "muted", "tinted", "outline", "ghost", "error"],
+      options: [
+        "default",
+        "secondary",
+        "muted",
+        "tinted",
+        "outline",
+        "ghost",
+        "error",
+      ],
     },
   },
   args: PlaygroundDefaults,

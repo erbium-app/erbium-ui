@@ -1,9 +1,10 @@
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
-import { Icon } from "./icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
+
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 
 type StatefulButtonState = "idle" | "loading" | "success";
@@ -36,7 +37,9 @@ const StatefulButton = ({
   successLabel,
   ...props
 }: StatefulButtonProps) => {
-  const [internalState, setInternalState] = useState<StatefulButtonState>("idle");
+  const [internalState, setInternalState] =
+    useState<StatefulButtonState>("idle");
+
   const controlledState = stateProp;
   const state = controlledState ?? internalState;
   const inFlight = useRef(false);
@@ -49,14 +52,14 @@ const StatefulButton = ({
 
       onStateChange?.(nextState);
     },
-    [controlledState, onStateChange],
+    [controlledState, onStateChange]
   );
 
   const successReset = useDebouncer(
     () => {
       changeState("idle");
     },
-    { wait: successDuration },
+    { wait: successDuration }
   );
 
   useEffect(() => {
@@ -128,7 +131,7 @@ const StatefulButton = ({
       onClick={handleClick}
       className={cn(
         "group/stateful-button data-[state=loading]:data-disabled:opacity-100 data-[state=success]:data-disabled:opacity-100",
-        className,
+        className
       )}
     >
       <span className="grid items-center justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:items-center *:justify-center *:gap-[inherit]">
@@ -148,8 +151,10 @@ const StatefulButton = ({
         </output>
         <output
           aria-hidden={state !== "success"}
-          // oxlint-disable-next-line anti-slop/no-runtime-typeof -- successLabel is a ReactNode; only a plain string can serve as the accessible name.
-          aria-label={typeof successLabel === "string" ? successLabel : "Success"}
+          aria-label={
+            // oxlint-disable-next-line anti-slop/no-runtime-typeof -- successLabel is a ReactNode; only a plain string can serve as the accessible name.
+            typeof successLabel === "string" ? successLabel : "Success"
+          }
           className="pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 group-data-[state=success]/stateful-button:translate-y-0 group-data-[state=success]/stateful-button:opacity-100 motion-reduce:transition-none"
         >
           <Icon name="check" aria-hidden />

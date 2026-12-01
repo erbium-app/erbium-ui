@@ -1,59 +1,43 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { DatePicker } from "@erbium/ui/components/date-picker";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/date-picker-demo.tsx?raw";
-
 import BasicExample from "./variants/basic";
-
 import BasicSource from "./variants/basic.tsx?raw";
-
-import RangeExample from "./variants/range";
-
-import RangeSource from "./variants/range.tsx?raw";
-
-import TriggerExample from "./variants/trigger";
-
-import TriggerSource from "./variants/trigger.tsx?raw";
-
 import DateOfBirthExample from "./variants/date-of-birth";
-
 import DateOfBirthSource from "./variants/date-of-birth.tsx?raw";
-
+import DisabledExample from "./variants/disabled";
+import DisabledSource from "./variants/disabled.tsx?raw";
+import FormExample from "./variants/form";
+import FormSource from "./variants/form.tsx?raw";
+import LocalizedExample from "./variants/localized";
+import LocalizedSource from "./variants/localized.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 import PresetsExample from "./variants/presets";
-
 import PresetsSource from "./variants/presets.tsx?raw";
-
+import RangeExample from "./variants/range";
+import RangeSource from "./variants/range.tsx?raw";
+import TriggerExample from "./variants/trigger";
+import TriggerSource from "./variants/trigger.tsx?raw";
 import WithTimeExample from "./variants/with-time";
-
 import WithTimeSource from "./variants/with-time.tsx?raw";
 
-import LocalizedExample from "./variants/localized";
-
-import LocalizedSource from "./variants/localized.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./variants/disabled.tsx?raw";
-
-import FormExample from "./variants/form";
-
-import FormSource from "./variants/form.tsx?raw";
+const componentName = "date-picker";
 
 const meta = {
   component: DatePicker,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("date-picker"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -82,7 +66,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -92,7 +76,7 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -102,7 +86,7 @@ export const Overview: Story = {
 export const Basic: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "basic") },
+      description: { story: variantDocumentation(componentName, "basic") },
       source: { code: BasicSource },
     },
   },
@@ -112,7 +96,7 @@ export const Basic: Story = {
 export const Range: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "range") },
+      description: { story: variantDocumentation(componentName, "range") },
       source: { code: RangeSource },
     },
   },
@@ -122,7 +106,7 @@ export const Range: Story = {
 export const Trigger: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "trigger") },
+      description: { story: variantDocumentation(componentName, "trigger") },
       source: { code: TriggerSource },
     },
   },
@@ -132,7 +116,9 @@ export const Trigger: Story = {
 export const DateOfBirth: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "date-of-birth") },
+      description: {
+        story: variantDocumentation(componentName, "date-of-birth"),
+      },
       source: { code: DateOfBirthSource },
     },
   },
@@ -142,7 +128,7 @@ export const DateOfBirth: Story = {
 export const Presets: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "presets") },
+      description: { story: variantDocumentation(componentName, "presets") },
       source: { code: PresetsSource },
     },
   },
@@ -152,7 +138,7 @@ export const Presets: Story = {
 export const WithTime: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "with-time") },
+      description: { story: variantDocumentation(componentName, "with-time") },
       source: { code: WithTimeSource },
     },
   },
@@ -162,7 +148,7 @@ export const WithTime: Story = {
 export const Localized: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "localized") },
+      description: { story: variantDocumentation(componentName, "localized") },
       source: { code: LocalizedSource },
     },
   },
@@ -172,7 +158,7 @@ export const Localized: Story = {
 export const Disabled: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "disabled") },
+      description: { story: variantDocumentation(componentName, "disabled") },
       source: { code: DisabledSource },
     },
   },
@@ -182,7 +168,7 @@ export const Disabled: Story = {
 export const Form: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("date-picker", "form") },
+      description: { story: variantDocumentation(componentName, "form") },
       source: { code: FormSource },
     },
   },

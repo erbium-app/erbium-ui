@@ -1,63 +1,45 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { MessageScroller } from "@erbium/ui/components/message-scroller";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/message-scroller-demo.tsx?raw";
-
-import GroupChatExample from "./variants/group-chat";
-
 import GroupChatSource from "./examples/message-scroller-group-chat.tsx?raw";
-
-import OpeningPositionExample from "./variants/opening-position";
-
 import OpeningPositionSource from "./examples/message-scroller-opening-position.tsx?raw";
-
 import AnchoredTurnsExample from "./variants/anchored-turns";
-
 import AnchoredTurnsSource from "./variants/anchored-turns.tsx?raw";
-
-import PreviousTurnContextExample from "./variants/previous-turn-context";
-
-import PreviousTurnContextSource from "./variants/previous-turn-context.tsx?raw";
-
-import StreamingReplyExample from "./variants/streaming-reply";
-
-import StreamingReplySource from "./variants/streaming-reply.tsx?raw";
-
-import LoadEarlierHistoryExample from "./variants/load-earlier-history";
-
-import LoadEarlierHistorySource from "./variants/load-earlier-history.tsx?raw";
-
 import AnimatedReplyExample from "./variants/animated-reply";
-
 import AnimatedReplySource from "./variants/animated-reply.tsx?raw";
-
+import GroupChatExample from "./variants/group-chat";
+import LoadEarlierHistoryExample from "./variants/load-earlier-history";
+import LoadEarlierHistorySource from "./variants/load-earlier-history.tsx?raw";
+import OpeningPositionExample from "./variants/opening-position";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PreviousTurnContextExample from "./variants/previous-turn-context";
+import PreviousTurnContextSource from "./variants/previous-turn-context.tsx?raw";
 import ScrollCommandsExample from "./variants/scroll-commands";
-
 import ScrollCommandsSource from "./variants/scroll-commands.tsx?raw";
-
+import ScrollableExample from "./variants/scrollable";
+import ScrollableSource from "./variants/scrollable.tsx?raw";
+import StreamingReplyExample from "./variants/streaming-reply";
+import StreamingReplySource from "./variants/streaming-reply.tsx?raw";
 import VisibilityExample from "./variants/visibility";
-
 import VisibilitySource from "./variants/visibility.tsx?raw";
 
-import ScrollableExample from "./variants/scrollable";
-
-import ScrollableSource from "./variants/scrollable.tsx?raw";
+const componentName = "message-scroller";
 
 const meta = {
   component: MessageScroller,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("message-scroller"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -84,7 +66,9 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "playground") },
+      description: {
+        story: variantDocumentation(componentName, "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -94,7 +78,9 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "overview") },
+      description: {
+        story: variantDocumentation(componentName, "overview"),
+      },
       source: { code: OverviewSource },
     },
   },
@@ -104,7 +90,9 @@ export const Overview: Story = {
 export const GroupChat: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "group-chat") },
+      description: {
+        story: variantDocumentation(componentName, "group-chat"),
+      },
       source: { code: GroupChatSource },
     },
   },
@@ -114,7 +102,9 @@ export const GroupChat: Story = {
 export const OpeningPosition: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "opening-position") },
+      description: {
+        story: variantDocumentation(componentName, "opening-position"),
+      },
       source: { code: OpeningPositionSource },
     },
   },
@@ -124,7 +114,9 @@ export const OpeningPosition: Story = {
 export const AnchoredTurns: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "anchored-turns") },
+      description: {
+        story: variantDocumentation(componentName, "anchored-turns"),
+      },
       source: { code: AnchoredTurnsSource },
     },
   },
@@ -134,7 +126,9 @@ export const AnchoredTurns: Story = {
 export const PreviousTurnContext: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "previous-turn-context") },
+      description: {
+        story: variantDocumentation(componentName, "previous-turn-context"),
+      },
       source: { code: PreviousTurnContextSource },
     },
   },
@@ -144,7 +138,9 @@ export const PreviousTurnContext: Story = {
 export const StreamingReply: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "streaming-reply") },
+      description: {
+        story: variantDocumentation(componentName, "streaming-reply"),
+      },
       source: { code: StreamingReplySource },
     },
   },
@@ -154,7 +150,9 @@ export const StreamingReply: Story = {
 export const LoadEarlierHistory: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "load-earlier-history") },
+      description: {
+        story: variantDocumentation(componentName, "load-earlier-history"),
+      },
       source: { code: LoadEarlierHistorySource },
     },
   },
@@ -164,7 +162,9 @@ export const LoadEarlierHistory: Story = {
 export const AnimatedReply: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "animated-reply") },
+      description: {
+        story: variantDocumentation(componentName, "animated-reply"),
+      },
       source: { code: AnimatedReplySource },
     },
   },
@@ -174,7 +174,9 @@ export const AnimatedReply: Story = {
 export const ScrollCommands: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "scroll-commands") },
+      description: {
+        story: variantDocumentation(componentName, "scroll-commands"),
+      },
       source: { code: ScrollCommandsSource },
     },
   },
@@ -184,7 +186,9 @@ export const ScrollCommands: Story = {
 export const Visibility: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "visibility") },
+      description: {
+        story: variantDocumentation(componentName, "visibility"),
+      },
       source: { code: VisibilitySource },
     },
   },
@@ -194,7 +198,9 @@ export const Visibility: Story = {
 export const Scrollable: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("message-scroller", "scrollable") },
+      description: {
+        story: variantDocumentation(componentName, "scrollable"),
+      },
       source: { code: ScrollableSource },
     },
   },

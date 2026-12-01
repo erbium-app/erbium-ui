@@ -6,6 +6,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useMotionValue } from "motion/react";
 import type { MotionValue } from "motion/react";
 import * as React from "react";
+
 import { StepIndicator, StepIndicatorItem } from "../blocks/step-indicator";
 import { useAutoplayProgress } from "../hooks/use-autoplay-progress";
 import { cn } from "../lib/utils";
@@ -73,7 +74,8 @@ interface CarouselInternalContextValue extends CarouselContextValue {
   viewportRef: ReturnType<typeof useEmblaCarousel>[0];
 }
 
-const CarouselContext = React.createContext<CarouselInternalContextValue | null>(null);
+const CarouselContext =
+  React.createContext<CarouselInternalContextValue | null>(null);
 
 const useCarouselInternal = () => {
   const context = React.use(CarouselContext);
@@ -93,7 +95,8 @@ const useCarousel = (): CarouselContextValue => {
 };
 
 /** Base UI's prop types do not admit data-* keys in object literals. */
-const dataAttributes = (attributes: Record<string, string | undefined>) => attributes;
+const dataAttributes = (attributes: Record<string, string | undefined>) =>
+  attributes;
 
 /** Cleanup for effects that had nothing to set up. */
 const noCleanup = () => {
@@ -101,7 +104,8 @@ const noCleanup = () => {
 };
 
 const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Whether anyone can see the carousel move: its centre is on screen and not
@@ -132,9 +136,13 @@ const userSources = new Set<CarouselNavigationSource>([
 
 const isEditableTarget = (target: EventTarget) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || /^(?:INPUT|SELECT|TEXTAREA)$/u.test(target.tagName));
+  (target.isContentEditable ||
+    /^(?:INPUT|SELECT|TEXTAREA)$/u.test(target.tagName));
 
-type CarouselProps = Omit<React.ComponentProps<"section">, "defaultValue" | "dir"> & {
+type CarouselProps = Omit<
+  React.ComponentProps<"section">,
+  "defaultValue" | "dir"
+> & {
   /** Zero-based index of the selected position. Controlled. */
   value?: number;
   /** Zero-based index of the selected position when uncontrolled. Defaults to 0. */
@@ -162,28 +170,28 @@ interface CarouselSnapshot {
   canNext: boolean;
 }
 
-const Carousel = ({
-  value: valueProp,
-  defaultValue = 0,
+/**
+ * Mirrors the engine's position into React state, reports moves through
+ * `onValueChange` and keeps a controlled `value` in step.
+ */
+const useCarouselSnapshot = ({
+  api,
+  defaultValue,
   onValueChange,
-  orientation = "horizontal",
-  align = "start",
-  loop = false,
-  dragFree = false,
-  slidesToScroll = 1,
-  dir,
-  className,
-  children,
-  ...props
-}: CarouselProps) => {
-  const rootRef = React.useRef<HTMLElement>(null);
-  const slidesId = React.useId();
-  const [inheritedDirection, setInheritedDirection] = React.useState<CarouselDirection>("ltr");
-  const direction = dir ?? inheritedDirection;
-
-  const [playing, setPlaying] = React.useState(false);
-  const progress = useMotionValue(1);
-
+  rootRef,
+  setPlaying,
+  sourceRef,
+  value: valueProp,
+}: {
+  api: CarouselEngineApi;
+  defaultValue: number;
+  onValueChange: CarouselProps["onValueChange"];
+  rootRef: React.RefObject<HTMLElement | null>;
+  setPlaying: (playing: boolean) => void;
+  /** Who asked for the move that the next `select` event reports. */
+  sourceRef: React.RefObject<CarouselNavigationSource>;
+  value: number | undefined;
+}) => {
   const [snapshot, setSnapshot] = React.useState<CarouselSnapshot>({
     canNext: false,
     canPrevious: false,
@@ -191,41 +199,21 @@ const Carousel = ({
     value: valueProp ?? defaultValue,
   });
 
-  const options = React.useMemo(
-    () => ({
-      axis: orientation === "horizontal" ? ("x" as const) : ("y" as const),
-      align,
-      direction,
-      dragFree,
-      loop,
-      slidesToScroll,
-    }),
-    [align, orientation, direction, dragFree, loop, slidesToScroll],
-  );
-
-  const [viewportRef, api] = useEmblaCarousel(options);
-
-  // Who asked for the move that the next `select` event reports.
-  const sourceRef = React.useRef<CarouselNavigationSource>("imperative");
   // Set while following a controlled `value`, so the change is not reported back.
   const syncingRef = React.useRef(false);
 
   const emitValueChange = React.useEffectEvent(
     (value: number, source: CarouselNavigationSource) => {
       onValueChange?.(value, { source });
-    },
+    }
   );
 
   // The engine starts at slide 0; jump to the initial value without animating.
-  const jumpToInitialValue = React.useEffectEvent((engine: NonNullable<CarouselEngineApi>) => {
-    engine.scrollTo(valueProp ?? defaultValue, true);
-  });
-
-  React.useLayoutEffect(() => {
-    if (!dir && rootRef.current) {
-      setInheritedDirection(getComputedStyle(rootRef.current).direction === "rtl" ? "rtl" : "ltr");
+  const jumpToInitialValue = React.useEffectEvent(
+    (engine: NonNullable<CarouselEngineApi>) => {
+      engine.scrollTo(valueProp ?? defaultValue, true);
     }
-  }, [dir]);
+  );
 
   React.useEffect(() => {
     if (!api) {
@@ -250,7 +238,10 @@ const Carousel = ({
 
       for (const [index, slide] of slides.entries()) {
         // Keep a label the consumer wrote; replace only the ones written here.
-        if (!slide.hasAttribute("aria-label") || slide.dataset.carouselLabel !== undefined) {
+        if (
+          !slide.hasAttribute("aria-label") ||
+          slide.dataset.carouselLabel !== undefined
+        ) {
           slide.setAttribute("aria-label", `${index + 1} of ${slides.length}`);
           slide.dataset.carouselLabel = "";
         }
@@ -328,13 +319,17 @@ const Carousel = ({
       api.off("slideFocus", handleSlideFocus);
       api.off("settle", handleSettle);
     };
-  }, [api]);
+  }, [api, setPlaying, sourceRef]);
 
   // Follow a controlled value. Animate only when someone can watch the move.
   // A carousel covered by another layer (a lightbox sharing its value) jumps
   // instead, so it is already at rest when that layer closes and measures it.
   React.useEffect(() => {
-    if (api && valueProp !== undefined && api.selectedScrollSnap() !== valueProp) {
+    if (
+      api &&
+      valueProp !== undefined &&
+      api.selectedScrollSnap() !== valueProp
+    ) {
       const root = rootRef.current;
       const jump = prefersReducedMotion() || !root || !isCarouselVisible(root);
 
@@ -342,10 +337,134 @@ const Carousel = ({
       api.scrollTo(valueProp, jump);
       syncingRef.current = false;
     }
-  }, [api, valueProp]);
+  }, [api, rootRef, valueProp]);
+
+  return snapshot;
+};
+
+/** Arrow, Home and End keys on the carousel's own element. */
+const useCarouselKeys = ({
+  actions,
+  count,
+  direction,
+  orientation,
+  rootRef,
+}: {
+  actions: CarouselActions;
+  count: number;
+  direction: CarouselDirection;
+  orientation: CarouselOrientation;
+  rootRef: React.RefObject<HTMLElement | null>;
+}) => {
+  // A native listener keeps the section free of interaction handlers. It runs before React's
+  // `onKeyDown`, so opt out with preventDefault() in `onKeyDownCapture`. Not `useHotkeys`: for
+  // React it listens on the document, and a dialog or sheet around the carousel stops arrow
+  // keys before they get there.
+  const handleKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
+    if (
+      event.defaultPrevented ||
+      (event.target && isEditableTarget(event.target))
+    ) {
+      return;
+    }
+
+    const forward = direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const backward = direction === "rtl" ? "ArrowRight" : "ArrowLeft";
+    const nextKey = orientation === "horizontal" ? forward : "ArrowDown";
+    const previousKey = orientation === "horizontal" ? backward : "ArrowUp";
+
+    // Modifiers must match too, so chords such as Alt+ArrowLeft (Back) stay the browser's.
+    if (matchesKeyboardEvent(event, nextKey)) {
+      actions.next("keyboard");
+    } else if (matchesKeyboardEvent(event, previousKey)) {
+      actions.previous("keyboard");
+    } else if (matchesKeyboardEvent(event, "Home")) {
+      actions.goTo(0, "keyboard");
+    } else if (matchesKeyboardEvent(event, "End")) {
+      actions.goTo(count - 1, "keyboard");
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+  });
+
+  React.useEffect(() => {
+    const root = rootRef.current;
+
+    root?.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      root?.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [rootRef]);
+};
+
+const Carousel = ({
+  value: valueProp,
+  defaultValue = 0,
+  onValueChange,
+  orientation = "horizontal",
+  align = "start",
+  loop = false,
+  dragFree = false,
+  slidesToScroll = 1,
+  dir,
+  className,
+  children,
+  ...props
+}: CarouselProps) => {
+  const rootRef = React.useRef<HTMLElement>(null);
+  const slidesId = React.useId();
+
+  const [inheritedDirection, setInheritedDirection] =
+    React.useState<CarouselDirection>("ltr");
+
+  const direction = dir ?? inheritedDirection;
+
+  const [playing, setPlaying] = React.useState(false);
+  const progress = useMotionValue(1);
+
+  const options = React.useMemo(
+    () => ({
+      axis: orientation === "horizontal" ? ("x" as const) : ("y" as const),
+      align,
+      direction,
+      dragFree,
+      loop,
+      slidesToScroll,
+    }),
+    [align, orientation, direction, dragFree, loop, slidesToScroll]
+  );
+
+  const [viewportRef, api] = useEmblaCarousel(options);
+
+  // Who asked for the move that the next `select` event reports.
+  const sourceRef = React.useRef<CarouselNavigationSource>("imperative");
+
+  React.useLayoutEffect(() => {
+    if (!dir && rootRef.current) {
+      setInheritedDirection(
+        getComputedStyle(rootRef.current).direction === "rtl" ? "rtl" : "ltr"
+      );
+    }
+  }, [dir]);
+
+  const snapshot = useCarouselSnapshot({
+    api,
+    defaultValue,
+    onValueChange,
+    rootRef,
+    setPlaying,
+    sourceRef,
+    value: valueProp,
+  });
 
   const actions = React.useMemo<CarouselActions>(() => {
-    const move = (source: CarouselNavigationSource, scroll: (jump: boolean) => void) => {
+    const move = (
+      source: CarouselNavigationSource,
+      scroll: (jump: boolean) => void
+    ) => {
       if (!api) {
         return;
       }
@@ -368,49 +487,17 @@ const Carousel = ({
     };
   }, [api]);
 
-  // A native listener keeps the section free of interaction handlers. It runs before React's
-  // `onKeyDown`, so opt out with preventDefault() in `onKeyDownCapture`. Not `useHotkeys`: for
-  // React it listens on the document, and a dialog or sheet around the carousel stops arrow
-  // keys before they get there.
-  const handleKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || (event.target && isEditableTarget(event.target))) {
-      return;
-    }
-
-    const forward = direction === "rtl" ? "ArrowLeft" : "ArrowRight";
-    const backward = direction === "rtl" ? "ArrowRight" : "ArrowLeft";
-    const nextKey = orientation === "horizontal" ? forward : "ArrowDown";
-    const previousKey = orientation === "horizontal" ? backward : "ArrowUp";
-
-    // Modifiers must match too, so chords such as Alt+ArrowLeft (Back) stay the browser's.
-    if (matchesKeyboardEvent(event, nextKey)) {
-      actions.next("keyboard");
-    } else if (matchesKeyboardEvent(event, previousKey)) {
-      actions.previous("keyboard");
-    } else if (matchesKeyboardEvent(event, "Home")) {
-      actions.goTo(0, "keyboard");
-    } else if (matchesKeyboardEvent(event, "End")) {
-      actions.goTo(snapshot.count - 1, "keyboard");
-    } else {
-      return;
-    }
-
-    event.preventDefault();
+  useCarouselKeys({
+    count: snapshot.count,
+    actions,
+    direction,
+    orientation,
+    rootRef,
   });
-
-  React.useEffect(() => {
-    const root = rootRef.current;
-
-    root?.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      root?.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   const state = React.useMemo<CarouselState>(
     () => ({ ...snapshot, orientation, playing }),
-    [snapshot, orientation, playing],
+    [snapshot, orientation, playing]
   );
 
   const context = React.useMemo<CarouselInternalContextValue>(
@@ -425,7 +512,7 @@ const Carousel = ({
       state,
       viewportRef,
     }),
-    [actions, api, direction, progress, slidesId, state, viewportRef],
+    [actions, api, direction, progress, slidesId, state, viewportRef]
   );
 
   return (
@@ -442,7 +529,7 @@ const Carousel = ({
           // Room outside the slides for surface rims and shadows. Along the scroll
           // axis it stays under half the gap, so a neighbour never shows its edge.
           "[--carousel-bleed:min(var(--spacing),calc(var(--carousel-gap)/2))] [--carousel-cross-bleed:--spacing(2)]",
-          className,
+          className
         )}
         {...props}
       >
@@ -478,7 +565,10 @@ const carouselSlidesVariants = cva("flex", {
 });
 
 /** The viewport and track that hold the slides. `className` styles the track. */
-const CarouselSlides = ({ className, ...props }: React.ComponentProps<"div">) => {
+const CarouselSlides = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => {
   const { viewportRef, slidesId, state } = useCarouselInternal();
 
   return (
@@ -492,7 +582,9 @@ const CarouselSlides = ({ className, ...props }: React.ComponentProps<"div">) =>
         aria-live={state.playing ? "off" : "polite"}
         data-slot="carousel-slides"
         data-orientation={state.orientation}
-        className={cn(carouselSlidesVariants({ className, orientation: state.orientation }))}
+        className={cn(
+          carouselSlidesVariants({ className, orientation: state.orientation })
+        )}
         {...props}
       />
     </div>
@@ -515,36 +607,52 @@ const CarouselSlide = ({ className, render, ...props }: CarouselSlideProps) => {
         "aria-roledescription": "slide",
         className: cn(
           "min-w-0 shrink-0 grow-0 basis-full",
-          state.orientation === "horizontal" ? "ps-(--carousel-gap)" : "pt-(--carousel-gap)",
-          className,
+          state.orientation === "horizontal"
+            ? "ps-(--carousel-gap)"
+            : "pt-(--carousel-gap)",
+          className
         ),
         role: "group",
-        ...dataAttributes({ "data-orientation": state.orientation, "data-slot": "carousel-slide" }),
+        ...dataAttributes({
+          "data-orientation": state.orientation,
+          "data-slot": "carousel-slide",
+        }),
       },
-      props,
+      props
     ),
     state: { orientation: state.orientation },
   });
 };
 
-const carouselControlVariants = cva("absolute touch-manipulation rounded-full", {
-  compoundVariants: [
-    { className: "-inset-s-12", direction: "previous", orientation: "horizontal" },
-    { className: "-inset-e-12", direction: "next", orientation: "horizontal" },
-    { className: "-top-12", direction: "previous", orientation: "vertical" },
-    { className: "-bottom-12", direction: "next", orientation: "vertical" },
-  ],
-  variants: {
-    direction: {
-      next: "",
-      previous: "",
+const carouselControlVariants = cva(
+  "absolute touch-manipulation rounded-full",
+  {
+    compoundVariants: [
+      {
+        className: "-inset-s-12",
+        direction: "previous",
+        orientation: "horizontal",
+      },
+      {
+        className: "-inset-e-12",
+        direction: "next",
+        orientation: "horizontal",
+      },
+      { className: "-top-12", direction: "previous", orientation: "vertical" },
+      { className: "-bottom-12", direction: "next", orientation: "vertical" },
+    ],
+    variants: {
+      direction: {
+        next: "",
+        previous: "",
+      },
+      orientation: {
+        horizontal: "inset-y-0 my-auto",
+        vertical: "inset-x-0 mx-auto",
+      },
     },
-    orientation: {
-      horizontal: "inset-y-0 my-auto",
-      vertical: "inset-x-0 mx-auto",
-    },
-  },
-});
+  }
+);
 
 type CarouselControlProps = React.ComponentProps<typeof Button>;
 
@@ -569,7 +677,7 @@ const CarouselPrevious = ({
           className,
           direction: "previous",
           orientation: state.orientation,
-        }),
+        })
       )}
       disabled={!state.canPrevious}
       onClick={(event) => {
@@ -612,7 +720,11 @@ const CarouselNext = ({
       size={size}
       aria-controls={slidesId}
       className={cn(
-        carouselControlVariants({ className, direction: "next", orientation: state.orientation }),
+        carouselControlVariants({
+          className,
+          direction: "next",
+          orientation: state.orientation,
+        })
       )}
       disabled={!state.canNext}
       onClick={(event) => {
@@ -678,13 +790,17 @@ const CarouselIndicator = ({
         state.orientation === "horizontal"
           ? "mx-auto mt-4"
           : "absolute -inset-e-8 top-1/2 -translate-y-1/2",
-        className,
+        className
       )}
       {...props}
     >
       {Array.from({ length: state.count }, (_, index) => (
-        // oxlint-disable-next-line react-doctor/no-array-index-as-key -- a dot is a scroll position; its index is its identity.
-        <StepIndicatorItem key={index} index={index} label={`Go to slide ${index + 1}`} />
+        <StepIndicatorItem
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- a dot is a scroll position; its index is its identity.
+          key={index}
+          index={index}
+          label={`Go to slide ${index + 1}`}
+        />
       ))}
     </StepIndicator>
   );
@@ -696,18 +812,26 @@ type CarouselCounterProps = Omit<React.ComponentProps<"span">, "children"> & {
 };
 
 /** The selected position as text, e.g. "2 / 5". */
-const CarouselCounter = ({ className, render, ...props }: CarouselCounterProps) => {
+const CarouselCounter = ({
+  className,
+  render,
+  ...props
+}: CarouselCounterProps) => {
   const { state } = useCarouselInternal();
 
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        children: state.count > 0 ? `${state.value + 1} / ${state.count}` : null,
-        className: cn("text-control-sm text-muted-foreground tabular-nums", className),
+        children:
+          state.count > 0 ? `${state.value + 1} / ${state.count}` : null,
+        className: cn(
+          "text-control-sm text-muted-foreground tabular-nums",
+          className
+        ),
         ...dataAttributes({ "data-slot": "carousel-counter" }),
       },
-      props,
+      props
     ),
     render,
     state,
@@ -733,7 +857,9 @@ const CarouselAutoplay = ({
   onClick,
   ...props
 }: CarouselAutoplayProps) => {
-  const { state, actions, progress, rootRef, setPlaying } = useCarouselInternal();
+  const { state, actions, progress, rootRef, setPlaying } =
+    useCarouselInternal();
+
   const [held, setHeld] = React.useState(false);
 
   React.useEffect(() => {
@@ -772,13 +898,19 @@ const CarouselAutoplay = ({
     const handleFocusIn = (event: FocusEvent) => {
       // Focus on the play button itself must not hold the timer it just started.
       focused = !(
-        event.target instanceof Element && event.target.closest("[data-slot=carousel-autoplay]")
+        event.target instanceof Element &&
+        event.target.closest("[data-slot=carousel-autoplay]")
       );
       update();
     };
 
     const handleFocusOut = (event: FocusEvent) => {
-      if (!(event.relatedTarget instanceof Node && root.contains(event.relatedTarget))) {
+      if (
+        !(
+          event.relatedTarget instanceof Node &&
+          root.contains(event.relatedTarget)
+        )
+      ) {
         focused = false;
         update();
       }
@@ -833,7 +965,9 @@ const CarouselAutoplay = ({
             state={state.playing ? "pause" : "play"}
             icons={{ pause: <Icon name="pause" />, play: <Icon name="play" /> }}
           />
-          <span className="sr-only">{state.playing ? "Pause slides" : "Play slides"}</span>
+          <span className="sr-only">
+            {state.playing ? "Pause slides" : "Play slides"}
+          </span>
         </>
       )}
     </Button>

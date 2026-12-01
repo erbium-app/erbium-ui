@@ -1,55 +1,41 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { RadioGroup } from "@erbium/ui/components/radio-group";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/radio-group-demo.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
+import type { Meta, StoryObj } from "../types";
+import ChoiceCardSource from "./examples/radio-group-choice-card.tsx?raw";
 import ControlledSource from "./examples/radio-group-controlled.tsx?raw";
-
+import OverviewSource from "./examples/radio-group-demo.tsx?raw";
+import DescriptionSource from "./examples/radio-group-description.tsx?raw";
+import DisabledSource from "./examples/radio-group-disabled.tsx?raw";
+import FieldsetSource from "./examples/radio-group-fieldset.tsx?raw";
+import FormSource from "./examples/radio-group-form.tsx?raw";
+import InvalidSource from "./examples/radio-group-invalid.tsx?raw";
+import ReadOnlySource from "./examples/radio-group-read-only.tsx?raw";
+import ChoiceCardExample from "./variants/choice-card";
+import ControlledExample from "./variants/controlled";
+import DescriptionExample from "./variants/description";
+import DisabledExample from "./variants/disabled";
+import FieldsetExample from "./variants/fieldset";
+import FormExample from "./variants/form";
+import InvalidExample from "./variants/invalid";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 import ReadOnlyExample from "./variants/read-only";
 
-import ReadOnlySource from "./examples/radio-group-read-only.tsx?raw";
-
-import FormExample from "./variants/form";
-
-import FormSource from "./examples/radio-group-form.tsx?raw";
-
-import DescriptionExample from "./variants/description";
-
-import DescriptionSource from "./examples/radio-group-description.tsx?raw";
-
-import ChoiceCardExample from "./variants/choice-card";
-
-import ChoiceCardSource from "./examples/radio-group-choice-card.tsx?raw";
-
-import FieldsetExample from "./variants/fieldset";
-
-import FieldsetSource from "./examples/radio-group-fieldset.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/radio-group-disabled.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./examples/radio-group-invalid.tsx?raw";
+const componentName = "radio-group";
 
 const meta = {
   component: RadioGroup,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("radio-group"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -68,15 +54,24 @@ export const Playground: StoryObj<typeof RadioGroup> = {
       description: "Initially selected value (uncontrolled).",
       options: ["one", "two", "three"],
     },
-    disabled: { control: "boolean", description: "Disables every item in the group." },
+    disabled: {
+      control: "boolean",
+      description: "Disables every item in the group.",
+    },
     onValueChange: { action: "onValueChange" },
-    readOnly: { control: "boolean", description: "Focusable, but the selection cannot change." },
-    required: { control: "boolean", description: "A value must be chosen before submitting." },
+    readOnly: {
+      control: "boolean",
+      description: "Focusable, but the selection cannot change.",
+    },
+    required: {
+      control: "boolean",
+      description: "A value must be chosen before submitting.",
+    },
   },
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -86,7 +81,7 @@ export const Playground: StoryObj<typeof RadioGroup> = {
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -96,7 +91,7 @@ export const Overview: Story = {
 export const Controlled: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "controlled") },
+      description: { story: variantDocumentation(componentName, "controlled") },
       source: { code: ControlledSource },
     },
   },
@@ -106,7 +101,7 @@ export const Controlled: Story = {
 export const ReadOnly: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "read-only") },
+      description: { story: variantDocumentation(componentName, "read-only") },
       source: { code: ReadOnlySource },
     },
   },
@@ -116,7 +111,7 @@ export const ReadOnly: Story = {
 export const Form: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "form") },
+      description: { story: variantDocumentation(componentName, "form") },
       source: { code: FormSource },
     },
   },
@@ -126,7 +121,9 @@ export const Form: Story = {
 export const Description: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "description") },
+      description: {
+        story: variantDocumentation(componentName, "description"),
+      },
       source: { code: DescriptionSource },
     },
   },
@@ -136,7 +133,9 @@ export const Description: Story = {
 export const ChoiceCard: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "choice-card") },
+      description: {
+        story: variantDocumentation(componentName, "choice-card"),
+      },
       source: { code: ChoiceCardSource },
     },
   },
@@ -146,7 +145,7 @@ export const ChoiceCard: Story = {
 export const Fieldset: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "fieldset") },
+      description: { story: variantDocumentation(componentName, "fieldset") },
       source: { code: FieldsetSource },
     },
   },
@@ -156,7 +155,7 @@ export const Fieldset: Story = {
 export const Disabled: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "disabled") },
+      description: { story: variantDocumentation(componentName, "disabled") },
       source: { code: DisabledSource },
     },
   },
@@ -166,7 +165,7 @@ export const Disabled: Story = {
 export const Invalid: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("radio-group", "invalid") },
+      description: { story: variantDocumentation(componentName, "invalid") },
       source: { code: InvalidSource },
     },
   },

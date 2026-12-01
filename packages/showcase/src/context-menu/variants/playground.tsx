@@ -6,17 +6,23 @@ import {
   ContextMenuItem,
   ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import type { ComponentProps } from "react";
 
-export const defaultProps = { align: "start", side: "bottom" } satisfies {
-  side: "top" | "right" | "bottom" | "left";
+interface PlaygroundProps {
+  side: Exclude<
+    NonNullable<ComponentProps<typeof ContextMenuContent>["side"]>,
+    "inline-start" | "inline-end"
+  >;
   align: "start" | "center" | "end";
-};
+}
+
+export const defaultProps = {
+  align: "start",
+  side: "bottom",
+} satisfies PlaygroundProps;
 
 export default function ContextMenuPlaygroundExample(
-  args: {
-    side: "top" | "right" | "bottom" | "left";
-    align: "start" | "center" | "end";
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <ContextMenu>

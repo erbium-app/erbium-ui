@@ -1,8 +1,16 @@
-export const getFormValue = (formData: FormData, name: string, fallback = "None") => {
+export const getFormValue = (
+  formData: FormData,
+  name: string,
+  fallback = "None"
+) => {
   const value = formData.get(name);
 
-  return typeof value === "string" && value.length > 0 ? value : fallback;
+  return value === null || value instanceof File || value === ""
+    ? fallback
+    : value;
 };
 
 export const getFormValues = (formData: FormData, name: string) =>
-  formData.getAll(name).filter((value): value is string => typeof value === "string");
+  formData
+    .getAll(name)
+    .filter((value): value is string => !(value instanceof File));

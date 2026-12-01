@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   DataTable,
   DataTableContent,
@@ -7,8 +6,13 @@ import {
   DataTableToolbar,
 } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
-import { createDataTableColumnHelper, useDataTable } from "@erbium/ui/hooks/use-data-table";
+import {
+  createDataTableColumnHelper,
+  useDataTable,
+} from "@erbium/ui/hooks/use-data-table";
 import type { DataTableQuery } from "@erbium/ui/lib/data-table-search";
+import { useState } from "react";
+
 import {
   areaOptions,
   labelOf,
@@ -25,7 +29,9 @@ const columnHelper = createDataTableColumnHelper<Task>();
 // `meta.filter` makes a column filterable and is the config its filter UI reads.
 const columns = columnHelper.columns([
   columnHelper.accessor("id", {
-    cell: (info) => <span className="font-medium tabular-nums">{info.getValue()}</span>,
+    cell: (info) => (
+      <span className="font-medium tabular-nums">{info.getValue()}</span>
+    ),
     enableColumnFilter: false,
     header: "Task",
   }),
@@ -82,7 +88,12 @@ const columns = columnHelper.columns([
     cell: (info) => labelOf(areaOptions, info.getValue()),
     header: "Area",
     meta: {
-      filter: { icon: "cube", label: "Area", options: areaOptions, type: "option" },
+      filter: {
+        icon: "cube",
+        label: "Area",
+        options: areaOptions,
+        type: "option",
+      },
     },
   }),
   // No `options`: the choices and their counts come from the rows.
@@ -95,7 +106,12 @@ const columns = columnHelper.columns([
     header: "Estimate",
     meta: {
       align: "end",
-      filter: { icon: "calculator", label: "Estimate", step: 1, type: "number" },
+      filter: {
+        icon: "calculator",
+        label: "Estimate",
+        step: 1,
+        type: "number",
+      },
     },
     size: 104,
   }),
@@ -111,7 +127,11 @@ const initialQuery: DataTableQuery = {
   columnFilters: [
     {
       id: "status",
-      value: { operator: "isAnyOf", type: "option", values: ["todo", "in-progress"] },
+      value: {
+        operator: "isAnyOf",
+        type: "option",
+        values: ["todo", "in-progress"],
+      },
     },
   ],
   globalFilter: "",
@@ -121,7 +141,13 @@ const initialQuery: DataTableQuery = {
 
 export default function FiltersOverviewExample() {
   const [query, setQuery] = useState(initialQuery);
-  const table = useDataTable({ columns, data: tasks, onQueryChange: setQuery, query });
+
+  const table = useDataTable({
+    columns,
+    query,
+    data: tasks,
+    onQueryChange: setQuery,
+  });
 
   return (
     <div className="w-full min-w-72 p-4">

@@ -20,7 +20,7 @@
   ],
   "files": [
     {
-      "content": "export const getFormValue = (\n  formData: FormData,\n  name: string,\n  fallback = \"None\"\n) => {\n  const value = formData.get(name);\n\n  return typeof value === \"string\" && value.length > 0 ? value : fallback;\n};\n\nexport const getFormValues = (formData: FormData, name: string) =>\n  formData\n    .getAll(name)\n    .filter((value): value is string => typeof value === \"string\");\n",
+      "content": "export const getFormValue = (\n  formData: FormData,\n  name: string,\n  fallback = \"None\"\n) => {\n  const value = formData.get(name);\n\n  return value === null || value instanceof File || value === \"\"\n    ? fallback\n    : value;\n};\n\nexport const getFormValues = (formData: FormData, name: string) =>\n  formData\n    .getAll(name)\n    .filter((value): value is string => !(value instanceof File));\n",
       "path": "src/form/examples/form-value.ts",
       "target": "@components/showcase/form/examples/form-value.ts",
       "type": "registry:component"

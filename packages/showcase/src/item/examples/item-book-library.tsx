@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
 import { Badge } from "@erbium/ui/components/badge";
 import { Checkbox } from "@erbium/ui/components/checkbox";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
 import {
   Item,
   ItemActions,
@@ -11,7 +11,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@erbium/ui/components/item";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { useId, useState } from "react";
 
 const books = [
   {
@@ -56,18 +56,32 @@ const books = [
   },
 ] as const;
 
+const toggleBook = (selected: string[], id: string, checked: boolean) =>
+  checked
+    ? [...selected, id]
+    : selected.filter((selectedId) => selectedId !== id);
+
 export default function ItemBookLibraryExample() {
-  const [selected, setSelected] = useState<string[]>([books[0].id, books[1].id]);
+  const [selected, setSelected] = useState<string[]>([
+    books[0].id,
+    books[1].id,
+  ]);
+
   const idPrefix = useId();
   const allSelected = selected.length === books.length;
   const someSelected = selected.length > 0 && !allSelected;
 
   return (
-    <section className="w-[min(42rem,90vw)] space-y-4" aria-label="Book library">
+    <section
+      className="w-[min(42rem,90vw)] space-y-4"
+      aria-label="Book library"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-subtitle">My library</h2>
-          <p className="text-caption text-muted-foreground">Books on your shelf</p>
+          <p className="text-caption text-muted-foreground">
+            Books on your shelf
+          </p>
         </div>
         <output className="text-caption text-muted-foreground">
           {selected.length} of {books.length} selected
@@ -107,13 +121,14 @@ export default function ItemBookLibraryExample() {
                 aria-label={`Select ${book.title}`}
                 onCheckedChange={(nextChecked) => {
                   setSelected((current) =>
-                    nextChecked
-                      ? [...current, book.id]
-                      : current.filter((selectedId) => selectedId !== book.id),
+                    toggleBook(current, book.id, nextChecked)
                   );
                 }}
               />
-              <ItemMedia variant="image" className="h-14 w-10 rounded-sm shadow-sm">
+              <ItemMedia
+                variant="image"
+                className="h-14 w-10 rounded-sm shadow-sm"
+              >
                 <span
                   aria-hidden="true"
                   className={`flex size-full items-end border-s-4 border-border p-1 text-metadata font-semibold ${book.cover}`}

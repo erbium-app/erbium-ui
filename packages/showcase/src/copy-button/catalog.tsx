@@ -1,18 +1,23 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
 import ButtonsExample from "./variants/buttons";
 import ButtonsSource from "./variants/buttons.tsx?raw";
-import InputExample from "./variants/input";
-import InputSource from "./variants/input.tsx?raw";
-
 import DisplayValueExample from "./variants/display-value";
 import DisplayValueSource from "./variants/display-value.tsx?raw";
+import InputExample from "./variants/input";
+import InputSource from "./variants/input.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
+
+const componentName = "copy-button";
 
 const meta = {
   parameters: {
-    docs: { description: { component: componentDocumentation("copy-button") } },
+    docs: { description: { component: componentDocumentation(componentName) } },
     layout: "centered",
   },
 } satisfies Meta;
@@ -24,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("copy-button", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -34,7 +39,7 @@ export const Overview: Story = {
 export const Buttons: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("copy-button", "buttons") },
+      description: { story: variantDocumentation(componentName, "buttons") },
       source: { code: ButtonsSource },
     },
   },
@@ -44,7 +49,7 @@ export const Buttons: Story = {
 export const Input: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("copy-button", "input") },
+      description: { story: variantDocumentation(componentName, "input") },
       source: { code: InputSource },
     },
   },
@@ -55,7 +60,9 @@ export const DisplayValue: Story = {
   name: "Display Value",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("copy-button", "display-value") },
+      description: {
+        story: variantDocumentation(componentName, "display-value"),
+      },
       source: { code: DisplayValueSource },
     },
   },

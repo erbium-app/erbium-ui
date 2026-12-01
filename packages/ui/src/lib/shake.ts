@@ -9,7 +9,7 @@ const shake = (element: Element | null) => {
   activeShakes.get(element)?.cancel();
 
   if (
-    typeof element.animate !== "function" ||
+    !("animate" in element) ||
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   ) {
     return;
@@ -28,8 +28,8 @@ const shake = (element: Element | null) => {
         { easing, offset: 220 / 280, translate: `${4 * direction}px 0` },
         { offset: 1, translate: "0 0" },
       ],
-      { duration: 280 },
-    ),
+      { duration: 280 }
+    )
   );
 };
 

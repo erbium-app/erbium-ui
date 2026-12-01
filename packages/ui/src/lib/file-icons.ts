@@ -2,7 +2,14 @@ import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import { spriteSheets } from "@erbium/icons/sprite";
 
-const byFileName: Record<string, IconName> = {
+type IconRules = Readonly<Record<string, IconName>>;
+
+const javascriptIcon: IconName = "lang-javascript-duo";
+const typescriptIcon: IconName = "lang-typescript-duo";
+const tableIcon: IconName = "file-table-duo";
+const archiveIcon: IconName = "file-zip-duo";
+
+const byFileName = {
   ".gitattributes": "git",
   ".gitignore": "git",
   ".gitmodules": "git",
@@ -12,10 +19,10 @@ const byFileName: Record<string, IconName> = {
   dockerfile: "docker",
   "package-lock.json": "npm-duo",
   "package.json": "npm-duo",
-};
+} satisfies IconRules;
 
 // Matched against the basename, so tool configs resolve to their tool.
-const byFileNameContains: Record<string, IconName> = {
+const byFileNameContains = {
   ".eslintrc": "eslint",
   ".prettierrc": "prettier",
   "biome.json": "biome",
@@ -28,24 +35,24 @@ const byFileNameContains: Record<string, IconName> = {
   "tailwind.config": "tailwind",
   "vite.config": "vite",
   "webpack.config": "webpack",
-};
+} satisfies IconRules;
 
-const byFileExtension: Record<string, IconName> = {
+const byFileExtension = {
   astro: "astro",
   avif: "image-duo",
   bash: "bash-duo",
   c: "lang-c",
   cc: "lang-c",
-  cjs: "lang-javascript-duo",
+  cjs: javascriptIcon,
   cpp: "lang-c",
   css: "lang-css-duo",
-  csv: "file-table-duo",
-  cts: "lang-typescript-duo",
+  csv: tableIcon,
+  cts: typescriptIcon,
   gif: "image-duo",
   go: "lang-go",
   gql: "graphql",
   graphql: "graphql",
-  gz: "file-zip-duo",
+  gz: archiveIcon,
   h: "lang-c",
   hpp: "lang-c",
   htm: "lang-html-duo",
@@ -53,15 +60,15 @@ const byFileExtension: Record<string, IconName> = {
   ico: "image-duo",
   jpeg: "image-duo",
   jpg: "image-duo",
-  js: "lang-javascript-duo",
+  js: javascriptIcon,
   json: "braces",
   json5: "braces",
   jsonc: "braces",
   jsx: "react",
   md: "lang-markdown",
   mdx: "lang-markdown",
-  mjs: "lang-javascript-duo",
-  mts: "lang-typescript-duo",
+  mjs: javascriptIcon,
+  mts: typescriptIcon,
   otf: "font",
   png: "image-duo",
   py: "lang-python",
@@ -70,14 +77,14 @@ const byFileExtension: Record<string, IconName> = {
   sass: "sass",
   scss: "sass",
   sh: "bash-duo",
-  sql: "file-table-duo",
+  sql: tableIcon,
   svelte: "svelte",
   svg: "svg-2",
   swift: "lang-swift",
-  tar: "file-zip-duo",
+  tar: archiveIcon,
   tf: "terraform",
-  ts: "lang-typescript-duo",
-  tsv: "file-table-duo",
+  ts: typescriptIcon,
+  tsv: tableIcon,
   tsx: "react",
   ttf: "font",
   txt: "file-text-duo",
@@ -89,23 +96,28 @@ const byFileExtension: Record<string, IconName> = {
   yaml: "yml",
   yml: "yml",
   zig: "zig",
-  zip: "file-zip-duo",
+  zip: archiveIcon,
   zsh: "bash-duo",
-};
+} satisfies IconRules;
 
 const fallback: IconName = "file-duo";
+
+const ruleFor = (rules: IconRules, key: string): IconName | undefined =>
+  rules[key];
 
 const extensionCandidates = (fileName: string) => {
   const segments = fileName.split(".");
 
   // `a.spec.ts` tries `spec.ts` and then `ts`; a leading dot is not an extension.
-  return segments.slice(1).map((_, index) => segments.slice(index + 1).join("."));
+  return segments
+    .slice(1)
+    .map((_, index) => segments.slice(index + 1).join("."));
 };
 
 /** The icon for a file path: exact name, then tool-config name, then extension. */
 const fileIconName = (path: string): IconName => {
   const fileName = (path.split("/").at(-1) ?? path).toLowerCase();
-  const exact = byFileName[fileName];
+  const exact = ruleFor(byFileName, fileName);
 
   if (exact) {
     return exact;
@@ -118,7 +130,7 @@ const fileIconName = (path: string): IconName => {
   }
 
   for (const extension of extensionCandidates(fileName)) {
-    const icon = byFileExtension[extension];
+    const icon = ruleFor(byFileExtension, extension);
 
     if (icon) {
       return icon;
@@ -140,6 +152,7 @@ const treeInterfaceIcons = [
 const symbolMarkup = (sheet: string, name: IconName) => {
   const match = new RegExp(
     `<symbol[^>]*\\sid="${iconDefinitions[name].id}"[\\s\\S]*?</symbol>`,
+    "u"
   ).exec(sheet);
 
   return match?.[0] ?? "";
@@ -157,8 +170,10 @@ const treeIcon = (name: IconName) => {
   return { name: id, viewBox };
 };
 
-const treeIcons = <Rules extends Record<string, IconName>>(rules: Rules) =>
-  Object.fromEntries(Object.entries(rules).map(([key, name]) => [key, treeIcon(name)]));
+const treeIcons = (rules: IconRules) =>
+  Object.fromEntries(
+    Object.entries(rules).map(([key, name]) => [key, treeIcon(name)])
+  );
 
 const fileTreeIcons = {
   byFileExtension: treeIcons(byFileExtension),

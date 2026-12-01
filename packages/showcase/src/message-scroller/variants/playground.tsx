@@ -25,8 +25,13 @@ export default function MessageScrollerPlaygroundExample(
     scrollPreviousItemPeek: number;
     messageCount: number;
     busy: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
+  const messageIds = Array.from(
+    { length: args.messageCount },
+    (_, index) => `message-${index}`
+  );
+
   return (
     <MessageScrollerProvider
       autoScroll={args.autoScroll}
@@ -35,8 +40,8 @@ export default function MessageScrollerPlaygroundExample(
       <MessageScroller className="h-48 w-80">
         <MessageScrollerViewport>
           <MessageScrollerContent aria-busy={args.busy}>
-            {Array.from({ length: args.messageCount }, (_, index) => (
-              <MessageScrollerItem key={index} messageId={`message-${index}`}>
+            {messageIds.map((id, index) => (
+              <MessageScrollerItem key={id} messageId={id}>
                 Message {index + 1}
               </MessageScrollerItem>
             ))}

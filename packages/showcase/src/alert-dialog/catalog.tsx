@@ -1,43 +1,35 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { AlertDialog } from "@erbium/ui/components/alert-dialog";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/alert-dialog-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
 import BasicSource from "./examples/alert-dialog-basic.tsx?raw";
-
-import SmallExample from "./variants/small";
-
-import SmallSource from "./examples/alert-dialog-small.tsx?raw";
-
-import MediaExample from "./variants/media";
-
+import OverviewSource from "./examples/alert-dialog-demo.tsx?raw";
+import ErrorVariantSource from "./examples/alert-dialog-error.tsx?raw";
 import MediaSource from "./examples/alert-dialog-media.tsx?raw";
-
+import SmallMediaSource from "./examples/alert-dialog-small-media.tsx?raw";
+import SmallSource from "./examples/alert-dialog-small.tsx?raw";
+import BasicExample from "./variants/basic";
+import ErrorVariantExample from "./variants/error-variant";
+import MediaExample from "./variants/media";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SmallExample from "./variants/small";
 import SmallMediaExample from "./variants/small-media";
 
-import SmallMediaSource from "./examples/alert-dialog-small-media.tsx?raw";
-
-import ErrorVariantExample from "./variants/error-variant";
-
-import ErrorVariantSource from "./examples/alert-dialog-error.tsx?raw";
+const componentName = "alert-dialog";
 
 const meta = {
   component: AlertDialog,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("alert-dialog"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -49,7 +41,10 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{ size: "default" | "sm"; defaultOpen: boolean }> = {
+export const Playground: StoryObj<{
+  size: "default" | "sm";
+  defaultOpen: boolean;
+}> = {
   argTypes: {
     defaultOpen: { control: "boolean" },
     size: { control: "select", options: ["default", "sm"] },
@@ -57,7 +52,9 @@ export const Playground: StoryObj<{ size: "default" | "sm"; defaultOpen: boolean
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "playground") },
+      description: {
+        story: variantDocumentation(componentName, "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -67,7 +64,7 @@ export const Playground: StoryObj<{ size: "default" | "sm"; defaultOpen: boolean
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -77,7 +74,7 @@ export const Overview: Story = {
 export const Basic: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "basic") },
+      description: { story: variantDocumentation(componentName, "basic") },
       source: { code: BasicSource },
     },
   },
@@ -87,7 +84,7 @@ export const Basic: Story = {
 export const Small: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "small") },
+      description: { story: variantDocumentation(componentName, "small") },
       source: { code: SmallSource },
     },
   },
@@ -97,7 +94,7 @@ export const Small: Story = {
 export const Media: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "media") },
+      description: { story: variantDocumentation(componentName, "media") },
       source: { code: MediaSource },
     },
   },
@@ -108,7 +105,9 @@ export const SmallMedia: Story = {
   name: "Small with Media",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "small-media") },
+      description: {
+        story: variantDocumentation(componentName, "small-media"),
+      },
       source: { code: SmallMediaSource },
     },
   },
@@ -119,7 +118,9 @@ export const ErrorVariant: Story = {
   name: "Error",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("alert-dialog", "error-variant") },
+      description: {
+        story: variantDocumentation(componentName, "error-variant"),
+      },
       source: { code: ErrorVariantSource },
     },
   },

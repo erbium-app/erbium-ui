@@ -11,7 +11,8 @@ type NumericField = "day" | "month" | "year";
 const defaultFormat: Intl.DateTimeFormatOptions = { dateStyle: "medium" };
 
 /** Separates the two ends of a typed range: an en dash, hyphen, or "to". */
-const rangeSeparator = /\s+[–—-]\s+|\s+to\s+/iu;
+// One space each side is enough: `parseDate` trims any others. A repeated `\s+` would backtrack.
+const rangeSeparator = /\s(?:[–—-]|to)\s/iu;
 
 const numericOrders = new Map<string, NumericField[]>();
 const monthNameLists = new Map<string, string[][]>();
@@ -35,7 +36,9 @@ const numericOrder = (locale: string | undefined): NumericField[] => {
   })
     .formatToParts(new Date(2000, 10, 22))
     .flatMap((part) =>
-      part.type === "day" || part.type === "month" || part.type === "year" ? [part.type] : [],
+      part.type === "day" || part.type === "month" || part.type === "year"
+        ? [part.type]
+        : []
     );
 
   numericOrders.set(key, order);
@@ -54,8 +57,10 @@ const monthNames = (locale: string | undefined): string[][] => {
 
   const formatters = [locale, "en"].flatMap((tag) =>
     (["long", "short"] as const).map(
-      (month) => new Intl.DateTimeFormat(tag, { calendar: "gregory", month }),
-    ),
+      (month) =>
+        // oxlint-disable-next-line react-doctor/js-hoist-intl -- built once per locale and cached in `monthNameLists`.
+        new Intl.DateTimeFormat(tag, { calendar: "gregory", month })
+    )
   );
 
   const names = Array.from({ length: 12 }, (_, month) =>
@@ -63,8 +68,8 @@ const monthNames = (locale: string | undefined): string[][] => {
       formatter
         .format(new Date(2000, month, 1))
         .toLocaleLowerCase()
-        .replaceAll(/[^\p{L}]/gu, ""),
-    ),
+        .replaceAll(/[^\p{L}]/gu, "")
+    )
   );
 
   monthNameLists.set(key, names);
@@ -98,7 +103,9 @@ const toDate = (year: number, month: number, day: number): Date | undefined => {
   // The Date constructor maps years 0–99 to 1900–1999.
   date.setFullYear(year, month, day);
 
-  return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day
+  return date.getFullYear() === year &&
+    date.getMonth() === month &&
+    date.getDate() === day
     ? date
     : undefined;
 };
@@ -106,7 +113,9 @@ const toDate = (year: number, month: number, day: number): Date | undefined => {
 const monthIndex = (word: string, locale: string | undefined) =>
   word.length < 3
     ? -1
-    : monthNames(locale).findIndex((names) => names.some((name) => name.startsWith(word)));
+    : monthNames(locale).findIndex((names) =>
+        names.some((name) => name.startsWith(word))
+      );
 
 /**
  * Formats a calendar day with Intl.
@@ -119,7 +128,7 @@ const monthIndex = (word: string, locale: string | undefined) =>
 const formatDate = (
   date: Date,
   locale?: string,
-  options: Intl.DateTimeFormatOptions = defaultFormat,
+  options: Intl.DateTimeFormatOptions = defaultFormat
 ): string => new Intl.DateTimeFormat(locale, options).format(date);
 
 /**
@@ -133,7 +142,7 @@ const formatDate = (
 const formatDateRange = (
   range: DateRange | undefined,
   locale?: string,
-  options: Intl.DateTimeFormatOptions = defaultFormat,
+  options: Intl.DateTimeFormatOptions = defaultFormat
 ): string => {
   if (!range?.from) {
     return "";
@@ -155,7 +164,10 @@ const formatDateRange = (
  */
 const parseDate = (text: string, locale?: string): Date | undefined => {
   const value = normalizeDigits(text).trim().toLocaleLowerCase();
-  const iso = /^(?<year>\d{4})-(?<month>\d{1,2})-(?<day>\d{1,2})$/u.exec(value)?.groups;
+
+  const iso = /^(?<year>\d{4})-(?<month>\d{1,2})-(?<day>\d{1,2})$/u.exec(
+    value
+  )?.groups;
 
   if (iso) {
     return toDate(Number(iso.year), Number(iso.month) - 1, Number(iso.day));
@@ -169,7 +181,10 @@ const parseDate = (text: string, locale?: string): Date | undefined => {
       return undefined;
     }
 
-    const fields = new Map(numericOrder(locale).map((field, index) => [field, numbers[index]]));
+    const fields = new Map(
+      numericOrder(locale).map((field, index) => [field, numbers[index]])
+    );
+
     const year = fields.get("year");
     const month = fields.get("month");
     const day = fields.get("day");
@@ -179,17 +194,29 @@ const parseDate = (text: string, locale?: string): Date | undefined => {
       : undefined;
   }
 
-  const month = words.map((word) => monthIndex(word, locale)).find((index) => index !== -1);
+  const month = words
+    .map((word) => monthIndex(word, locale))
+    .find((index) => index !== -1);
+
   const [first, second] = numbers;
 
-  if (month === undefined || first === undefined || second === undefined || numbers.length !== 2) {
+  if (
+    month === undefined ||
+    first === undefined ||
+    second === undefined ||
+    numbers.length !== 2
+  ) {
     return undefined;
   }
 
   // The year is the long or out-of-range number; otherwise the day comes first.
   const yearFirst = first.length > 2 || Number(first) > 31;
 
-  return toDate(expandYear(yearFirst ? first : second), month, Number(yearFirst ? second : first));
+  return toDate(
+    expandYear(yearFirst ? first : second),
+    month,
+    Number(yearFirst ? second : first)
+  );
 };
 
 /**
@@ -200,7 +227,10 @@ const parseDate = (text: string, locale?: string): Date | undefined => {
  * @param locale BCP 47 locale that sets the numeric order and month names.
  * @returns The ordered range, or undefined when either end is invalid.
  */
-const parseDateRange = (text: string, locale?: string): DateRange | undefined => {
+const parseDateRange = (
+  text: string,
+  locale?: string
+): DateRange | undefined => {
   const parts = text.split(rangeSeparator);
 
   if (parts.length > 2) {
@@ -247,4 +277,11 @@ const addDays = (date: Date, amount: number): Date => {
   return next;
 };
 
-export { addDays, formatDate, formatDateRange, parseDate, parseDateRange, toISODate };
+export {
+  addDays,
+  formatDate,
+  formatDateRange,
+  parseDate,
+  parseDateRange,
+  toISODate,
+};

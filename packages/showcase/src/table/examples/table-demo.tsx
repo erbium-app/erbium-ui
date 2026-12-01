@@ -1,4 +1,3 @@
-import { cn } from "@erbium/ui/lib/utils";
 import {
   Table,
   TableBody,
@@ -9,7 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-import { createColumnHelper, metaHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import { cn } from "@erbium/ui/lib/utils";
+import {
+  createColumnHelper,
+  metaHelper,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 
 interface Invoice {
   invoice: string;
@@ -18,22 +23,69 @@ interface Invoice {
   totalAmount: number;
 }
 
+const creditCard = "Credit Card";
+
 const invoices: Invoice[] = [
-  { invoice: "INV001", paymentMethod: "Credit Card", paymentStatus: "Paid", totalAmount: 250 },
-  { invoice: "INV002", paymentMethod: "PayPal", paymentStatus: "Pending", totalAmount: 150 },
-  { invoice: "INV003", paymentMethod: "Bank Transfer", paymentStatus: "Unpaid", totalAmount: 350 },
-  { invoice: "INV004", paymentMethod: "Credit Card", paymentStatus: "Paid", totalAmount: 450 },
-  { invoice: "INV005", paymentMethod: "PayPal", paymentStatus: "Paid", totalAmount: 550 },
-  { invoice: "INV006", paymentMethod: "Bank Transfer", paymentStatus: "Pending", totalAmount: 200 },
-  { invoice: "INV007", paymentMethod: "Credit Card", paymentStatus: "Unpaid", totalAmount: 300 },
+  {
+    invoice: "INV001",
+    paymentMethod: creditCard,
+    paymentStatus: "Paid",
+    totalAmount: 250,
+  },
+  {
+    invoice: "INV002",
+    paymentMethod: "PayPal",
+    paymentStatus: "Pending",
+    totalAmount: 150,
+  },
+  {
+    invoice: "INV003",
+    paymentMethod: "Bank Transfer",
+    paymentStatus: "Unpaid",
+    totalAmount: 350,
+  },
+  {
+    invoice: "INV004",
+    paymentMethod: creditCard,
+    paymentStatus: "Paid",
+    totalAmount: 450,
+  },
+  {
+    invoice: "INV005",
+    paymentMethod: "PayPal",
+    paymentStatus: "Paid",
+    totalAmount: 550,
+  },
+  {
+    invoice: "INV006",
+    paymentMethod: "Bank Transfer",
+    paymentStatus: "Pending",
+    totalAmount: 200,
+  },
+  {
+    invoice: "INV007",
+    paymentMethod: creditCard,
+    paymentStatus: "Unpaid",
+    totalAmount: 300,
+  },
 ];
 
-const currency = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
+const currency = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
 
 // Column metadata describes alignment and width shared by the head, cells and footer.
+interface ColumnMeta {
+  alignment?: "end";
+  narrow?: boolean;
+}
+
 const features = tableFeatures({
-  columnMeta: metaHelper<{ alignment?: "end"; narrow?: boolean }>(),
+  columnMeta: metaHelper<ColumnMeta>(),
 });
+
+const endAligned = "text-end tabular-nums";
 
 const columnHelper = createColumnHelper<typeof features, Invoice>();
 
@@ -50,7 +102,9 @@ const columns = columnHelper.columns([
     cell: (info) => currency.format(info.getValue()),
     footer: ({ table }) =>
       currency.format(
-        table.getRowModel().rows.reduce((sum, row) => sum + row.original.totalAmount, 0),
+        table
+          .getRowModel()
+          .rows.reduce((sum, row) => sum + row.original.totalAmount, 0)
       ),
     header: "Amount",
     meta: { alignment: "end" },
@@ -58,7 +112,7 @@ const columns = columnHelper.columns([
 ]);
 
 export default function TableExample() {
-  const table = useTable({ columns, data: invoices, features });
+  const table = useTable({ columns, features, data: invoices });
 
   return (
     <Table>
@@ -69,12 +123,15 @@ export default function TableExample() {
             {headerGroup.headers.map((header) => (
               <TableHead
                 className={cn(
-                  header.column.columnDef.meta?.alignment === "end" && "text-end tabular-nums",
-                  header.column.columnDef.meta?.narrow === true && "w-25",
+                  header.column.columnDef.meta?.alignment === "end" &&
+                    endAligned,
+                  header.column.columnDef.meta?.narrow === true && "w-25"
                 )}
                 key={header.id}
               >
-                {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                {header.isPlaceholder ? null : (
+                  <table.FlexRender header={header} />
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -86,8 +143,8 @@ export default function TableExample() {
             {row.getAllCells().map((cell) => (
               <TableCell
                 className={cn(
-                  cell.column.columnDef.meta?.alignment === "end" && "text-end tabular-nums",
-                  cell.column.columnDef.meta?.narrow === true && "w-25",
+                  cell.column.columnDef.meta?.alignment === "end" && endAligned,
+                  cell.column.columnDef.meta?.narrow === true && "w-25"
                 )}
                 key={cell.id}
               >
@@ -103,8 +160,9 @@ export default function TableExample() {
             {footerGroup.headers.map((footer) => (
               <TableCell
                 className={cn(
-                  footer.column.columnDef.meta?.alignment === "end" && "text-end tabular-nums",
-                  footer.column.columnDef.meta?.narrow === true && "w-25",
+                  footer.column.columnDef.meta?.alignment === "end" &&
+                    endAligned,
+                  footer.column.columnDef.meta?.narrow === true && "w-25"
                 )}
                 key={footer.id}
               >

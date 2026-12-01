@@ -5,6 +5,26 @@ import {
   InputGroupInput,
   InputGroup,
 } from "@erbium/ui/components/input-group";
+import type { ComponentProps } from "react";
+
+export const buttonVariantOptions = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "error",
+  "link",
+] as const satisfies readonly NonNullable<
+  ComponentProps<typeof InputGroupButton>["variant"]
+>[];
+
+interface PlaygroundProps {
+  align: NonNullable<ComponentProps<typeof InputGroupAddon>["align"]>;
+  placeholder: string;
+  buttonSize: NonNullable<ComponentProps<typeof InputGroupButton>["size"]>;
+  buttonVariant: (typeof buttonVariantOptions)[number];
+  className: string;
+}
 
 export const defaultProps = {
   align: "inline-start",
@@ -12,22 +32,10 @@ export const defaultProps = {
   buttonVariant: "ghost",
   className: "",
   placeholder: "Search",
-} satisfies {
-  align: "inline-start" | "inline-end" | "block-start" | "block-end";
-  placeholder: string;
-  buttonSize: "xs" | "sm" | "icon-xs" | "icon-sm";
-  buttonVariant: "default" | "secondary" | "outline" | "ghost" | "error" | "link";
-  className: string;
-};
+} satisfies PlaygroundProps;
 
 export default function InputGroupPlaygroundExample(
-  args: {
-    align: "inline-start" | "inline-end" | "block-start" | "block-end";
-    placeholder: string;
-    buttonSize: "xs" | "sm" | "icon-xs" | "icon-sm";
-    buttonVariant: "default" | "secondary" | "outline" | "ghost" | "error" | "link";
-    className: string;
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <InputGroup className={`w-72 ${args.className}`}>

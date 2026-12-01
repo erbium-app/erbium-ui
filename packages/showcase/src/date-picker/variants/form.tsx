@@ -1,7 +1,4 @@
-import * as React from "react";
-
-import { toISODate } from "@erbium/ui/lib/date";
-import { Form, useAppForm } from "@erbium/ui/components/form";
+import type { DateRange } from "@daypicker/react";
 import {
   DatePicker,
   DatePickerCalendar,
@@ -9,16 +6,12 @@ import {
   DatePickerInput,
 } from "@erbium/ui/components/date-picker";
 import { FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import { Form, useAppForm } from "@erbium/ui/components/form";
+import { toISODate } from "@erbium/ui/lib/date";
+import * as React from "react";
 
-interface Trip {
-  from: Date | undefined;
-  to: Date | undefined;
-}
-
-const emptyTrip: Trip = {
-  from: undefined,
-  to: undefined,
-};
+// SAFETY: widens the empty default to the range the picker reports.
+const emptyTrip = null as DateRange | null;
 
 export default function DatePickerFormExample() {
   const id = React.useId();
@@ -35,7 +28,9 @@ export default function DatePickerFormExample() {
         name="trip"
         validators={{
           onDynamic: ({ value }) =>
-            value.from && value.to ? undefined : "Choose the start and end dates.",
+            value?.from && value.to
+              ? undefined
+              : "Choose the start and end dates.",
         }}
       >
         {(field) => (
@@ -43,9 +38,9 @@ export default function DatePickerFormExample() {
             <FieldLabel htmlFor={id}>Trip</FieldLabel>
             <DatePicker
               mode="range"
-              value={field.state.value}
+              value={field.state.value ?? undefined}
               onValueChange={(value) => {
-                field.handleChange({ from: value?.from, to: value?.to });
+                field.handleChange(value ?? null);
               }}
             >
               <DatePickerInput required id={id} onBlur={field.handleBlur} />
@@ -60,7 +55,9 @@ export default function DatePickerFormExample() {
       </form.AppField>
       <form.SubmitButton className="self-start">Submit</form.SubmitButton>
       <form.Subscribe
-        selector={(state) => (state.isSubmitSuccessful ? state.values.trip : undefined)}
+        selector={(state) =>
+          state.isSubmitSuccessful ? state.values.trip : null
+        }
       >
         {(trip) =>
           trip?.from &&

@@ -1,6 +1,8 @@
 import path from "node:path";
 import { parseEnv } from "node:util";
+
 import * as Schema from "effect/Schema";
+
 import { atomicWrite, readText, safePath } from "./project.ts";
 import { parseJson } from "./revision.ts";
 
@@ -12,10 +14,12 @@ const decodeConfig = Schema.decodeUnknownSync(
       Schema.String,
       Schema.Struct({
         url: Schema.String,
-        headers: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
+        headers: Schema.optionalKey(
+          Schema.Record(Schema.String, Schema.String)
+        ),
       }),
     ]),
-  }),
+  })
 );
 
 const http = /^https?:\/\//iu;
@@ -33,13 +37,19 @@ const resolveLocation = (root: string, location: string) => {
     return path.resolve(root, location);
   }
 
+  if (!URL.canParse(location)) {
+    throw new Error("Use a registry directory or an HTTP(S) URL.");
+  }
+
   const url = new URL(location);
 
   if (url.username || url.password || url.search || url.hash) {
-    throw new Error("Registry URLs cannot contain credentials, query parameters, or fragments.");
+    throw new Error(
+      "Registry URLs cannot contain credentials, query parameters, or fragments."
+    );
   }
 
-  return url.href.replace(/\/+$/u, "");
+  return url.href.replace(/(?<!\/)\/+$/u, "");
 };
 
 const validateHeaders = (location: string, headers: Record<string, string>) => {
@@ -47,18 +57,24 @@ const validateHeaders = (location: string, headers: Record<string, string>) => {
     return;
   }
 
-  const url = http.test(location) ? new URL(location) : undefined;
+  const url = http.test(location) ? URL.parse(location) : null;
 
   if (
-    url === undefined ||
-    (url.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
+    url === null ||
+    (url.protocol !== "https:" &&
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
   ) {
     throw new Error("Registry headers require HTTPS or a loopback HTTP URL.");
   }
 
   for (const [name, template] of Object.entries(headers)) {
-    if (!/^[!#$%&'*+.^_`|~\w-]+$/u.test(name) || [...template.matchAll(variable)].length === 0) {
-      throw new Error(`Use a valid header name and a value containing a \${VARIABLE} placeholder.`);
+    if (
+      !/^[!#$%&'*+.^`|~\w-]+$/u.test(name) ||
+      [...template.matchAll(variable)].length === 0
+    ) {
+      throw new Error(
+        `Use a valid header name and a value containing a \${VARIABLE} placeholder.`
+      );
     }
   }
 };
@@ -78,22 +94,29 @@ const loadConfig = async (root: string) => {
 export const saveRegistryConfig = async (
   root: string,
   location: string,
-  headers: readonly string[],
+  headers: readonly string[]
 ) => {
   const entries = headers.map((header) => {
     const separator = header.indexOf(":");
 
     if (separator < 1) {
-      throw new Error("Use --header 'Name: value' with an environment placeholder.");
+      throw new Error(
+        "Use --header 'Name: value' with an environment placeholder."
+      );
     }
 
-    return [header.slice(0, separator).trim(), header.slice(separator + 1).trim()] as const;
+    return [
+      header.slice(0, separator).trim(),
+      header.slice(separator + 1).trim(),
+    ] as const;
   });
 
   const templates = Object.fromEntries(entries);
   validateHeaders(resolveLocation(root, location), templates);
 
-  const registry = entries.length === 0 ? location : { url: location, headers: templates };
+  const registry =
+    entries.length === 0 ? location : { url: location, headers: templates };
+
   const file = await safePath(root, configFile);
   const content = `${JSON.stringify({ registry }, null, 2)}\n`;
 
@@ -106,21 +129,27 @@ export const saveRegistryConfig = async (
   return [configFile];
 };
 
-export const hasRegistryConfig = async (root: string) => (await loadConfig(root)) !== null;
+export const hasRegistryConfig = async (root: string) =>
+  (await loadConfig(root)) !== null;
 
 export const registryRequest = async (root: string, override: string) => {
   const config = await loadConfig(root);
-  const location = resolveLocation(root, override || (config?.url ?? defaultRegistry));
+
+  const location = resolveLocation(
+    root,
+    override || (config?.url ?? defaultRegistry)
+  );
 
   const templates =
-    config?.headers !== undefined && location === resolveLocation(root, config.url)
+    config?.headers !== undefined &&
+    location === resolveLocation(root, config.url)
       ? config.headers
       : {};
 
   validateHeaders(location, templates);
 
   if (!http.test(location)) {
-    return { location, headers: undefined };
+    return { location };
   }
 
   const url = new URL(location);
@@ -129,8 +158,8 @@ export const registryRequest = async (root: string, override: string) => {
   if (Object.keys(templates).length > 0) {
     const [env, local] = await Promise.all(
       [".env", ".env.local"].map(async (file) =>
-        parseEnv((await readText(path.join(root, file))) ?? ""),
-      ),
+        parseEnv((await readText(path.join(root, file))) ?? "")
+      )
     );
 
     const fileEnv = new Map(Object.entries({ ...env, ...local }));
@@ -156,10 +185,15 @@ export const registryRequest = async (root: string, override: string) => {
     url.origin !== new URL(defaultRegistry).origin &&
     (process.env.ERBIUM_REGISTRY_TOKEN ?? "") !== ""
   ) {
-    validateHeaders(location, { Authorization: `Bearer \${ERBIUM_REGISTRY_TOKEN}` });
+    validateHeaders(location, {
+      Authorization: `Bearer \${ERBIUM_REGISTRY_TOKEN}`,
+    });
 
     try {
-      headers.set("Authorization", `Bearer ${process.env.ERBIUM_REGISTRY_TOKEN}`);
+      headers.set(
+        "Authorization",
+        `Bearer ${process.env.ERBIUM_REGISTRY_TOKEN}`
+      );
     } catch {
       throw new Error("Invalid ERBIUM_REGISTRY_TOKEN value.");
     }

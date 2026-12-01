@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import {
   Card,
@@ -19,6 +17,11 @@ import {
 } from "@erbium/ui/components/message-scroller";
 import { Separator } from "@erbium/ui/components/separator";
 import { Tabs, TabsList, TabsTrigger } from "@erbium/ui/components/tabs";
+import * as React from "react";
+
+const lastAnchor = "last-anchor";
+
+type OpeningPosition = "start" | "end" | typeof lastAnchor;
 
 const messages = [
   {
@@ -50,9 +53,9 @@ const messages = [
 const positions = [
   { label: "start", value: "start" },
   { label: "end", value: "end" },
-  { label: "last-anchor", value: "last-anchor" },
+  { label: lastAnchor, value: lastAnchor },
 ] satisfies {
-  value: "start" | "end" | "last-anchor";
+  value: OpeningPosition;
   label: string;
 }[];
 
@@ -77,8 +80,8 @@ const OpeningPositionScroller = () => (
                         .split(/\n\s*\n/u)
                         .map((paragraph) => paragraph.trim())
                         .filter(Boolean)
-                        .map((paragraph, index) => (
-                          <p key={index} className="whitespace-pre-wrap">
+                        .map((paragraph) => (
+                          <p key={paragraph} className="whitespace-pre-wrap">
                             {paragraph}
                           </p>
                         ))}
@@ -96,19 +99,24 @@ const OpeningPositionScroller = () => (
 );
 
 export default function MessageScrollerOpeningPositionExample() {
-  const [position, setPosition] = React.useState<"start" | "end" | "last-anchor">("last-anchor");
+  const [position, setPosition] = React.useState<OpeningPosition>(lastAnchor);
 
   return (
     <div className="relative flex h-full flex-col gap-group">
       <Card className="mx-auto h-140 w-full max-w-sm shrink-0 grow">
         <CardHeader className="gap-1">
           <CardTitle>Opening Position</CardTitle>
-          <CardDescription>Choose where a saved transcript opens.</CardDescription>
+          <CardDescription>
+            Choose where a saved transcript opens.
+          </CardDescription>
         </CardHeader>
         <Separator variant="full" />
         <div className="min-h-0 flex-1 overflow-hidden">
           {/* Remounting applies the opening position again, as reopening the thread would. */}
-          <MessageScrollerProvider key={position} defaultScrollPosition={position}>
+          <MessageScrollerProvider
+            key={position}
+            defaultScrollPosition={position}
+          >
             <OpeningPositionScroller />
           </MessageScrollerProvider>
         </div>
@@ -135,7 +143,8 @@ export default function MessageScrollerOpeningPositionExample() {
         </CardFooter>
       </Card>
       <div className="mx-auto max-w-sm px-0.5 text-center text-metadata text-muted-foreground">
-        Toggle the defaultScrollPosition to see where the transcript starts when you open the thread
+        Toggle the defaultScrollPosition to see where the transcript starts when
+        you open the thread
       </div>
     </div>
   );

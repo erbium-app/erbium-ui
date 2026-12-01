@@ -1,4 +1,9 @@
-import { createContext, use, useMemo, useState } from "react";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Pagination,
+  PaginationControls,
+} from "@erbium/ui/components/pagination";
+import { Switch } from "@erbium/ui/components/switch";
 import {
   createMemoryHistory,
   createRootRouteWithContext,
@@ -7,9 +12,7 @@ import {
   RouterProvider,
   useLocation,
 } from "@tanstack/react-router";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Pagination, PaginationControls } from "@erbium/ui/components/pagination";
-import { Switch } from "@erbium/ui/components/switch";
+import { createContext, use, useMemo, useState } from "react";
 
 // Each page waits this long for its data, as a slow API would.
 const loadTime = 900;
@@ -25,12 +28,16 @@ const wait = async (ms: number) => {
   });
 };
 
-const toPage = (value: number) => (Number.isInteger(value) && value >= 1 ? value : 1);
+const toPage = (value: number) =>
+  Number.isInteger(value) && value >= 1 ? value : 1;
 
 const rowsOf = (page: number) =>
-  Array.from({ length: pageSize }, (_, index) => (page - 1) * pageSize + index + 1)
-    .filter((row) => row <= rowCount)
-    .map((row) => `INV${String(row).padStart(3, "0")}`);
+  Array.from(
+    { length: pageSize },
+    (_, index) => (page - 1) * pageSize + index + 1
+  ).flatMap((row) =>
+    row <= rowCount ? [`INV${String(row).padStart(3, "0")}`] : []
+  );
 
 // When the latest click happened and when each page finished loading, so a page can
 // report how long the user waited for it.
@@ -70,7 +77,8 @@ const PredictContext = createContext(true);
 
 const useCurrentPage = () =>
   useLocation({
-    select: (location) => toPage(Number(new URLSearchParams(location.searchStr).get("page") ?? 1)),
+    select: (location) =>
+      toPage(Number(new URLSearchParams(location.searchStr).get("page") ?? 1)),
   });
 
 const Controls = () => {
@@ -105,7 +113,10 @@ const Invoices = () => {
         ))}
       </ul>
       <Controls />
-      <p className="text-center text-caption text-muted-foreground" aria-live="polite">
+      <p
+        className="text-center text-caption text-muted-foreground"
+        aria-live="polite"
+      >
         {statusOf(page, timing)}
       </p>
     </div>
@@ -114,7 +125,9 @@ const Invoices = () => {
 
 const InvoicesPending = () => (
   <div className="flex flex-col gap-group">
-    <p className="rounded-lg border border-border p-4 text-muted-foreground">Loading…</p>
+    <p className="rounded-lg border border-border p-4 text-muted-foreground">
+      Loading…
+    </p>
     <Controls />
   </div>
 );
@@ -122,17 +135,21 @@ const InvoicesPending = () => (
 const rootRoute = createRootRouteWithContext<Pick<Timing, "readyAt">>()({});
 
 const invoicesRoute = createRoute({
-  component: Invoices,
   getParentRoute: () => rootRoute,
+  path: "/",
+  validateSearch: ({ page }: { page?: number }) => ({
+    page: toPage(page ?? 1),
+  }),
   // The page is a search param, so each page is its own loader entry and cache key.
+  loaderDeps: ({ search }: { search: { page: number } }) => ({
+    page: search.page,
+  }),
   loader: async ({ context, deps }) => {
     await wait(loadTime);
     context.readyAt.set(deps.page, performance.now());
   },
-  loaderDeps: ({ search }: { search: { page: number } }) => ({ page: search.page }),
-  path: "/",
+  component: Invoices,
   pendingComponent: InvoicesPending,
-  validateSearch: ({ page }: { page?: number }) => ({ page: toPage(page ?? 1) }),
 });
 
 const routeTree = rootRoute.addChildren([invoicesRoute]);
@@ -150,7 +167,7 @@ export default function PaginationRouterExample() {
         history: createMemoryHistory({ initialEntries: ["/?page=1"] }),
         routeTree,
       }),
-    [timing],
+    [timing]
   );
 
   return (

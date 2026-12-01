@@ -1,27 +1,27 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import RequestSource from "./examples/logo-loader-request.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
-
+import ReplayExample from "./variants/replay";
+import ReplaySource from "./variants/replay.tsx?raw";
 import RequestExample from "./variants/request";
 
-import RequestSource from "./examples/logo-loader-request.tsx?raw";
-
-import ReplayExample from "./variants/replay";
-
-import ReplaySource from "./variants/replay.tsx?raw";
+const componentName = "logo-loader";
 
 const meta = {
   component: LogoLoader,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("logo-loader"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -41,7 +41,7 @@ export const Playground: StoryObj<typeof LogoLoader> = {
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("logo-loader", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -51,7 +51,7 @@ export const Playground: StoryObj<typeof LogoLoader> = {
 export const Request: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("logo-loader", "request") },
+      description: { story: variantDocumentation(componentName, "request") },
       source: { code: RequestSource },
     },
   },
@@ -61,7 +61,7 @@ export const Request: Story = {
 export const Replay: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("logo-loader", "replay") },
+      description: { story: variantDocumentation(componentName, "replay") },
       source: { code: ReplaySource },
     },
   },

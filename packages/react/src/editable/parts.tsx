@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { createChangeDetails } from "../internal/change-details";
 import type { ChangeDetails } from "../internal/change-details";
 import { dataFlag, missingContext } from "../internal/dom";
@@ -9,7 +10,11 @@ import { useControlledState } from "../internal/use-controlled-state";
 // Reasons
 
 /** What started editing. */
-type EditableActivationReason = "click" | "dblclick" | "focus" | "trigger-press";
+type EditableActivationReason =
+  | "click"
+  | "dblclick"
+  | "focus"
+  | "trigger-press";
 
 /** What committed the draft. */
 type EditableSubmitReason = "enter" | "blur" | "submit-press";
@@ -17,7 +22,10 @@ type EditableSubmitReason = "enter" | "blur" | "submit-press";
 /** What discarded the draft. */
 type EditableCancelReason = "escape" | "blur" | "cancel-press";
 
-type EditableEditingReason = EditableActivationReason | EditableSubmitReason | EditableCancelReason;
+type EditableEditingReason =
+  | EditableActivationReason
+  | EditableSubmitReason
+  | EditableCancelReason;
 
 type EditableSubmitDetails = ChangeDetails<EditableSubmitReason>;
 
@@ -28,6 +36,10 @@ type EditableEditingChangeDetails = ChangeDetails<EditableEditingReason>;
 type NativeEvent = Event | { nativeEvent: Event };
 
 // State and context
+
+type ActivationMode = "click" | "dblclick" | "focus" | "none";
+
+type SubmitMode = "enter" | "blur" | "both" | "none";
 
 /** The state every part exposes as data attributes and to `className` and `render` functions. */
 interface EditableState extends Record<string, unknown> {
@@ -43,7 +55,7 @@ interface EditableContextValue {
   value: string;
   draft: string;
   placeholder: string | undefined;
-  activationMode: "click" | "dblclick" | "focus" | "none";
+  activationMode: ActivationMode;
   selectOnEdit: boolean;
   maxLength: number | undefined;
   required: boolean;
@@ -90,15 +102,18 @@ interface EditableRootProps extends Omit<
   editing?: boolean;
   defaultEditing?: boolean;
   /** Called when editing starts or ends. `details.cancel()` keeps the current mode. */
-  onEditingChange?: (editing: boolean, details: EditableEditingChangeDetails) => void;
+  onEditingChange?: (
+    editing: boolean,
+    details: EditableEditingChangeDetails
+  ) => void;
   /** Called on every commit, also when the value did not change. */
   onSubmit?: (value: string, details: EditableSubmitDetails) => void;
   /** Called when the draft is discarded. */
   onCancel?: (details: EditableCancelDetails) => void;
   /** What on the preview starts editing. @default "click" */
-  activationMode?: "click" | "dblclick" | "focus" | "none";
+  activationMode?: ActivationMode;
   /** What commits the draft. Blur cancels when it does not commit. @default "both" */
-  submitMode?: "enter" | "blur" | "both" | "none";
+  submitMode?: SubmitMode;
   /** Selects the text when editing starts; otherwise the caret goes to the end. @default true */
   selectOnEdit?: boolean;
   placeholder?: string;
@@ -139,7 +154,11 @@ const EditableRoot = ({
   const rootRef = React.useRef<HTMLElement | null>(null);
   const previewRef = React.useRef<HTMLElement | null>(null);
   const triggerRef = React.useRef<HTMLElement | null>(null);
-  const inputRef = React.useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  const inputRef = React.useRef<HTMLInputElement | HTMLTextAreaElement | null>(
+    null
+  );
+
   const returningFocus = React.useRef(false);
   // Where focus goes when editing ends by key or button: the part that started it.
   const returnTo = React.useRef<"preview" | "trigger">("preview");
@@ -147,8 +166,8 @@ const EditableRoot = ({
   const restoreFocus = React.useRef(false);
 
   const state = React.useMemo<EditableState>(
-    () => ({ disabled, editing, empty: value === "", readOnly }),
-    [disabled, editing, readOnly, value],
+    () => ({ disabled, editing, readOnly, empty: value === "" }),
+    [disabled, editing, readOnly, value]
   );
 
   // Moves focus when the mode changes: into the input when editing starts, and back to the part
@@ -170,7 +189,11 @@ const EditableRoot = ({
 
     if (restoreFocus.current) {
       restoreFocus.current = false;
-      const target = returnTo.current === "trigger" ? triggerRef.current : previewRef.current;
+
+      const target =
+        returnTo.current === "trigger"
+          ? triggerRef.current
+          : previewRef.current;
 
       returningFocus.current = true;
       target?.focus();
@@ -183,7 +206,11 @@ const EditableRoot = ({
   }, [editing]);
 
   const context = React.useMemo<EditableContextValue>(() => {
-    const changeEditing = (next: boolean, reason: EditableEditingReason, event?: NativeEvent) => {
+    const changeEditing = (
+      next: boolean,
+      reason: EditableEditingReason,
+      event?: NativeEvent
+    ) => {
       const details = createChangeDetails(reason, event);
 
       onEditingChange?.(next, details);
@@ -263,12 +290,13 @@ const EditableRoot = ({
     };
 
     return {
+      leaves: (next) =>
+        !(next instanceof Node && rootRef.current?.contains(next) === true),
       activationMode,
       cancel,
       draft,
       edit,
       inputRef,
-      leaves: (next) => !(next instanceof Node && rootRef.current?.contains(next) === true),
       maxLength,
       placeholder,
       previewRef,
@@ -342,7 +370,9 @@ const EditablePreview = ({
       {
         "aria-hidden": state.editing || undefined,
         // A no-break space keeps an empty preview one line tall.
-        children: children ?? (context.value === "" ? (context.placeholder ?? " ") : context.value),
+        children:
+          children ??
+          (context.value === "" ? (context.placeholder ?? " ") : context.value),
         disabled: state.disabled || state.readOnly,
         onClick: (event) => {
           if (context.activationMode === "click") {
@@ -355,7 +385,10 @@ const EditablePreview = ({
           }
         },
         onFocus: (event) => {
-          if (context.activationMode === "focus" && !context.returningFocus.current) {
+          if (
+            context.activationMode === "focus" &&
+            !context.returningFocus.current
+          ) {
             context.edit("focus", event);
           }
         },
@@ -363,7 +396,7 @@ const EditablePreview = ({
         type: "button",
         ...dataAttributes(state),
       },
-      props,
+      props
     ),
     ref: context.previewRef,
     render,
@@ -381,7 +414,10 @@ const EditablePreview = ({
 const EditableInput = ({
   render,
   ...props
-}: Omit<useRender.ComponentProps<"input", EditableState>, "value" | "defaultValue">) => {
+}: Omit<
+  useRender.ComponentProps<"input", EditableState>,
+  "value" | "defaultValue"
+>) => {
   const context = useEditableContext("Editable.Input");
   const { state } = context;
 
@@ -405,8 +441,12 @@ const EditableInput = ({
           // IME composition uses Enter and Escape to confirm or drop candidates.
           // Safari reports the Enter that ends a composition with isComposing false and the
           // composition key code 229.
-          // oxlint-disable-next-line typescript/no-deprecated -- keyCode is the only signal Safari gives.
-          if (!state.editing || event.nativeEvent.isComposing || event.keyCode === 229) {
+          if (
+            !state.editing ||
+            event.nativeEvent.isComposing ||
+            // oxlint-disable-next-line typescript/no-deprecated -- keyCode is the only signal Safari gives.
+            event.keyCode === 229
+          ) {
             return;
           }
 
@@ -430,7 +470,7 @@ const EditableInput = ({
         value: state.editing ? context.draft : context.value,
         ...dataAttributes(state),
       },
-      props,
+      props
     ),
     ref: context.inputRef,
     render,
@@ -465,7 +505,7 @@ const EditableTrigger = ({
         type: "button",
         ...dataAttributes(state),
       },
-      props,
+      props
     ),
     ref: context.triggerRef,
     render,
@@ -495,7 +535,7 @@ const EditableSubmit = ({
         type: "button",
         ...dataAttributes(state),
       },
-      props,
+      props
     ),
     render,
     state,
@@ -524,7 +564,7 @@ const EditableCancel = ({
         type: "button",
         ...dataAttributes(state),
       },
-      props,
+      props
     ),
     render,
     state,

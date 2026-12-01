@@ -1,27 +1,27 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { ScrollArea } from "@erbium/ui/components/scroll-area";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import OverviewSource from "./examples/scroll-area-demo.tsx?raw";
+import HorizontalExample from "./variants/horizontal";
+import HorizontalSource from "./variants/horizontal.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/scroll-area-demo.tsx?raw";
-
-import HorizontalExample from "./variants/horizontal";
-
-import HorizontalSource from "./variants/horizontal.tsx?raw";
+const componentName = "scroll-area";
 
 const meta = {
   component: ScrollArea,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("scroll-area"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -37,12 +37,15 @@ export const Playground: StoryObj<typeof ScrollArea> = {
   argTypes: {
     fade: { control: "select", options: ["vertical", "horizontal", false] },
     scrollbar: { control: "select", options: ["thin", "default", "none"] },
-    scrollbarVisibility: { control: "select", options: ["always", "hover", "scroll"] },
+    scrollbarVisibility: {
+      control: "select",
+      options: ["always", "hover", "scroll"],
+    },
   },
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-area", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -52,7 +55,7 @@ export const Playground: StoryObj<typeof ScrollArea> = {
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-area", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -62,7 +65,7 @@ export const Overview: Story = {
 export const Horizontal: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("scroll-area", "horizontal") },
+      description: { story: variantDocumentation(componentName, "horizontal") },
       source: { code: HorizontalSource },
     },
   },

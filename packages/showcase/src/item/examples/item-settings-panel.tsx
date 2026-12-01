@@ -1,5 +1,5 @@
-import { Fragment } from "react";
 import { Button } from "@erbium/ui/components/button";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
 import {
   Item,
   ItemActions,
@@ -10,7 +10,6 @@ import {
   ItemTitle,
 } from "@erbium/ui/components/item";
 import { Kbd } from "@erbium/ui/components/kbd";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
 import {
   Select,
   SelectContent,
@@ -19,6 +18,7 @@ import {
   SelectValue,
 } from "@erbium/ui/components/select";
 import { Switch } from "@erbium/ui/components/switch";
+import { Fragment } from "react";
 
 const preferenceSelects = [
   {
@@ -40,7 +40,8 @@ const preferenceSelects = [
 
 const interfaceSwitches = [
   {
-    description: "Change the cursor to a pointer when hovering over any interactive elements",
+    description:
+      "Change the cursor to a pointer when hovering over any interactive elements",
     id: "pointer-cursors",
     title: "Use pointer cursors",
   },
@@ -57,10 +58,13 @@ const interfaceSwitches = [
   },
 ] as const;
 
-const ItemGroupSection = ({ title, description }: (typeof interfaceSwitches)[number]) => (
+const ItemGroupSection = ({
+  title,
+  description,
+}: (typeof interfaceSwitches)[number]) => (
   <>
     <ItemSeparator />
-    <Item render={<Field orientation="horizontal" />} role="listitem">
+    <Item render={<Field orientation="horizontal" />}>
       <ItemContent>
         <ItemTitle>
           <FieldLabel>{title}</FieldLabel>
@@ -80,7 +84,7 @@ const ItemSettingsPanel = () => (
       {preferenceSelects.map((preference, index) => (
         <Fragment key={preference.title}>
           {index > 0 && <ItemSeparator />}
-          <Item role="listitem">
+          <Item>
             <ItemContent>
               <ItemTitle>{preference.title}</ItemTitle>
               <ItemDescription>{preference.description}</ItemDescription>
@@ -103,29 +107,36 @@ const ItemSettingsPanel = () => (
         </Fragment>
       ))}
       <ItemSeparator />
-      <Item render={<Field orientation="horizontal" />} role="listitem">
+      <Item render={<Field orientation="horizontal" />}>
         <ItemContent>
           <ItemTitle>
             <FieldLabel>Convert text emoticons into emojis</FieldLabel>
           </ItemTitle>
-          <ItemDescription>Strings like :) will be converted to 🙂</ItemDescription>
+          <ItemDescription>
+            Strings like :) will be converted to 🙂
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Switch defaultChecked />
         </ItemActions>
       </Item>
       <ItemSeparator />
-      <Item role="listitem">
+      <Item>
         <ItemContent>
           <ItemTitle>Send comments on...</ItemTitle>
-          <ItemDescription>Choose which key press is used to submit comments</ItemDescription>
+          <ItemDescription>
+            Choose which key press is used to submit comments
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Select defaultValue="Mod+Enter">
             <SelectTrigger size="sm" aria-label="Send comments on">
               <SelectValue>
                 {(value) => (
-                  <Kbd hotkey={value === "Enter" ? "Enter" : "Mod+Enter"} useSymbols={false} />
+                  <Kbd
+                    hotkey={value === "Enter" ? "Enter" : "Mod+Enter"}
+                    useSymbols={false}
+                  />
                 )}
               </SelectValue>
             </SelectTrigger>
@@ -147,7 +158,7 @@ const ItemSettingsPanel = () => (
         Interface and theme
       </h2>
       <ItemGroup variant="panel">
-        <Item role="listitem">
+        <Item>
           <ItemContent>
             <ItemTitle>App sidebar</ItemTitle>
             <ItemDescription>
@@ -161,10 +172,12 @@ const ItemSettingsPanel = () => (
           </ItemActions>
         </Item>
         <ItemSeparator />
-        <Item role="listitem">
+        <Item>
           <ItemContent>
             <ItemTitle>Font size</ItemTitle>
-            <ItemDescription>Adjust the size of text across the app</ItemDescription>
+            <ItemDescription>
+              Adjust the size of text across the app
+            </ItemDescription>
           </ItemContent>
           <ItemActions>
             <Select defaultValue="Default">

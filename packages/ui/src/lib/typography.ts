@@ -1,10 +1,24 @@
 type ChartTextRole = "metadata" | "control";
 
+/** A CSS length in pixels, or `NaN` for a unit other than `rem` and `px`. */
+const toPixels = (size: string, rootSize: number) => {
+  // oxlint-disable-next-line unicorn/prefer-number-coercion -- reads the number before the unit, which `Number` rejects.
+  const value = Number.parseFloat(size);
+
+  if (size.endsWith("rem")) {
+    return value * rootSize;
+  }
+
+  return size.endsWith("px") ? value : Number.NaN;
+};
+
 // Chart legends require pixel numbers, not CSS lengths. Read the same tokens
 // used by HTML; defaults also make definitions safe to construct during SSR.
 export const chartTextRole = (role: ChartTextRole) => {
   const fallback =
-    role === "metadata" ? { fontSize: 12, fontWeight: 400 } : { fontSize: 14, fontWeight: 500 };
+    role === "metadata"
+      ? { fontSize: 12, fontWeight: 400 }
+      : { fontSize: 14, fontWeight: 500 };
 
   if (typeof document === "undefined") {
     return fallback;
@@ -17,11 +31,14 @@ export const chartTextRole = (role: ChartTextRole) => {
   const weight =
     role === "metadata"
       ? 400
-      : Number.parseFloat(styles.getPropertyValue("--text-control--font-weight"));
+      : // oxlint-disable-next-line unicorn/prefer-number-coercion -- a missing token must read as `NaN`; `Number("")` is 0.
+        Number.parseFloat(
+          styles.getPropertyValue("--text-control--font-weight")
+        );
 
+  // oxlint-disable-next-line unicorn/prefer-number-coercion -- the font size carries a `px` unit.
   const rootSize = Number.parseFloat(styles.fontSize);
-  const value = Number.parseFloat(size);
-  const pixels = size.endsWith("rem") ? value * rootSize : size.endsWith("px") ? value : Number.NaN;
+  const pixels = toPixels(size, rootSize);
 
   return {
     fontSize: Number.isFinite(pixels) ? pixels : fallback.fontSize,

@@ -1,12 +1,16 @@
-import { Effect, Schema } from "effect";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Effect, Schema } from "effect";
+
+import { isExampleEmail } from "../../lib/email-validation";
 
 const Subscription = Schema.toStandardSchemaV1(
   Schema.Struct({
     email: Schema.String.check(
-      Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, { message: "Enter a valid email address." }),
+      Schema.makeFilter((value) =>
+        isExampleEmail(value) ? undefined : "Enter a valid email address."
+      )
     ),
-  }),
+  })
 );
 
 export default function StatefulButtonFormExample() {
@@ -22,7 +26,14 @@ export default function StatefulButtonFormExample() {
   return (
     <Form form={form} className="w-80 space-y-4">
       <form.AppField name="email">
-        {(field) => <field.TextField label="Email" required type="email" autoComplete="email" />}
+        {(field) => (
+          <field.TextField
+            label="Email"
+            required
+            type="email"
+            autoComplete="email"
+          />
+        )}
       </form.AppField>
       <form.SubmitButton successLabel="Subscribed">Subscribe</form.SubmitButton>
     </Form>

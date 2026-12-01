@@ -1,69 +1,49 @@
-import SearchableExample from "./variants/searchable";
-import SearchableSource from "./variants/searchable.tsx?raw";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { DropdownMenu } from "@erbium/ui/components/dropdown-menu";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/dropdown-menu-demo.tsx?raw";
-
-import RadioGroupExample from "./variants/radio-group";
-
-import RadioGroupSource from "./examples/dropdown-menu-radio-group.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
+import AvatarSource from "./examples/dropdown-menu-avatar.tsx?raw";
 import BasicSource from "./examples/dropdown-menu-basic.tsx?raw";
-
+import CheckboxesIconsSource from "./examples/dropdown-menu-checkboxes-icons.tsx?raw";
+import CheckboxesSource from "./examples/dropdown-menu-checkboxes.tsx?raw";
+import ComplexSource from "./examples/dropdown-menu-complex.tsx?raw";
+import OverviewSource from "./examples/dropdown-menu-demo.tsx?raw";
+import ErrorVariantSource from "./examples/dropdown-menu-error.tsx?raw";
+import IconsSource from "./examples/dropdown-menu-icons.tsx?raw";
+import RadioGroupSource from "./examples/dropdown-menu-radio-group.tsx?raw";
+import RadioIconsSource from "./examples/dropdown-menu-radio-icons.tsx?raw";
+import ShortcutsSource from "./examples/dropdown-menu-shortcuts.tsx?raw";
+import SubmenuSource from "./examples/dropdown-menu-submenu.tsx?raw";
+import AvatarExample from "./variants/avatar";
+import BasicExample from "./variants/basic";
+import CheckboxesExample from "./variants/checkboxes";
+import CheckboxesIconsExample from "./variants/checkboxes-icons";
+import ComplexExample from "./variants/complex";
+import ErrorVariantExample from "./variants/error-variant";
+import IconsExample from "./variants/icons";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RadioGroupExample from "./variants/radio-group";
+import RadioIconsExample from "./variants/radio-icons";
+import SearchableExample from "./variants/searchable";
+import SearchableSource from "./variants/searchable.tsx?raw";
+import ShortcutsExample from "./variants/shortcuts";
 import SubmenuExample from "./variants/submenu";
 
-import SubmenuSource from "./examples/dropdown-menu-submenu.tsx?raw";
-
-import ShortcutsExample from "./variants/shortcuts";
-
-import ShortcutsSource from "./examples/dropdown-menu-shortcuts.tsx?raw";
-
-import IconsExample from "./variants/icons";
-
-import IconsSource from "./examples/dropdown-menu-icons.tsx?raw";
-
-import CheckboxesExample from "./variants/checkboxes";
-
-import CheckboxesSource from "./examples/dropdown-menu-checkboxes.tsx?raw";
-
-import CheckboxesIconsExample from "./variants/checkboxes-icons";
-
-import CheckboxesIconsSource from "./examples/dropdown-menu-checkboxes-icons.tsx?raw";
-
-import RadioIconsExample from "./variants/radio-icons";
-
-import RadioIconsSource from "./examples/dropdown-menu-radio-icons.tsx?raw";
-
-import ErrorVariantExample from "./variants/error-variant";
-
-import ErrorVariantSource from "./examples/dropdown-menu-error.tsx?raw";
-
-import AvatarExample from "./variants/avatar";
-
-import AvatarSource from "./examples/dropdown-menu-avatar.tsx?raw";
-
-import ComplexExample from "./variants/complex";
-
-import ComplexSource from "./examples/dropdown-menu-complex.tsx?raw";
+const componentName = "dropdown-menu";
 
 const meta = {
   component: DropdownMenu,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("dropdown-menu"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -75,11 +55,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-  defaultOpen: boolean;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "center", "end"] },
     defaultOpen: { control: "boolean" },
@@ -88,7 +66,9 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "playground") },
+      description: {
+        story: variantDocumentation(componentName, "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -98,7 +78,7 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -108,7 +88,9 @@ export const Overview: Story = {
 export const RadioGroup: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "radio-group") },
+      description: {
+        story: variantDocumentation(componentName, "radio-group"),
+      },
       source: { code: RadioGroupSource },
     },
   },
@@ -118,7 +100,7 @@ export const RadioGroup: Story = {
 export const Basic: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "basic") },
+      description: { story: variantDocumentation(componentName, "basic") },
       source: { code: BasicSource },
     },
   },
@@ -128,7 +110,7 @@ export const Basic: Story = {
 export const Submenu: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "submenu") },
+      description: { story: variantDocumentation(componentName, "submenu") },
       source: { code: SubmenuSource },
     },
   },
@@ -138,7 +120,9 @@ export const Submenu: Story = {
 export const Shortcuts: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "shortcuts") },
+      description: {
+        story: variantDocumentation(componentName, "shortcuts"),
+      },
       source: { code: ShortcutsSource },
     },
   },
@@ -148,7 +132,7 @@ export const Shortcuts: Story = {
 export const Icons: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "icons") },
+      description: { story: variantDocumentation(componentName, "icons") },
       source: { code: IconsSource },
     },
   },
@@ -158,7 +142,9 @@ export const Icons: Story = {
 export const Checkboxes: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "checkboxes") },
+      description: {
+        story: variantDocumentation(componentName, "checkboxes"),
+      },
       source: { code: CheckboxesSource },
     },
   },
@@ -168,7 +154,9 @@ export const Checkboxes: Story = {
 export const CheckboxesIcons: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "checkboxes-icons") },
+      description: {
+        story: variantDocumentation(componentName, "checkboxes-icons"),
+      },
       source: { code: CheckboxesIconsSource },
     },
   },
@@ -178,7 +166,9 @@ export const CheckboxesIcons: Story = {
 export const RadioIcons: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "radio-icons") },
+      description: {
+        story: variantDocumentation(componentName, "radio-icons"),
+      },
       source: { code: RadioIconsSource },
     },
   },
@@ -189,7 +179,9 @@ export const ErrorVariant: Story = {
   name: "Error",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "error-variant") },
+      description: {
+        story: variantDocumentation(componentName, "error-variant"),
+      },
       source: { code: ErrorVariantSource },
     },
   },
@@ -199,7 +191,7 @@ export const ErrorVariant: Story = {
 export const Avatar: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "avatar") },
+      description: { story: variantDocumentation(componentName, "avatar") },
       source: { code: AvatarSource },
     },
   },
@@ -209,7 +201,7 @@ export const Avatar: Story = {
 export const Complex: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "complex") },
+      description: { story: variantDocumentation(componentName, "complex") },
       source: { code: ComplexSource },
     },
   },
@@ -219,7 +211,9 @@ export const Complex: Story = {
 export const Searchable: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dropdown-menu", "searchable") },
+      description: {
+        story: variantDocumentation(componentName, "searchable"),
+      },
       source: { code: SearchableSource },
     },
   },

@@ -1,23 +1,25 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { LineChart } from "@erbium/ui/charts/line-chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
-
 import TimeExample from "./variants/time";
-
 import TimeSource from "./variants/time.tsx?raw";
+
+const componentName = "line-chart";
 
 const meta = {
   component: LineChart,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("line-chart"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -48,7 +50,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("line-chart", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -58,7 +60,7 @@ export const Playground: StoryObj<{
 export const Time: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("line-chart", "time") },
+      description: { story: variantDocumentation(componentName, "time") },
       source: { code: TimeSource },
     },
   },

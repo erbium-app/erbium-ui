@@ -1,25 +1,25 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { CSPProvider } from "@erbium/ui/components/csp-provider";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
+import type { Meta, StoryObj } from "../types";
+import ShowcaseSource from "./examples/csp-provider-demo.tsx?raw";
 import ExternalStylesExample, {
   defaultProps as ExternalStylesDefaults,
 } from "./variants/external-styles";
-
 import ExternalStylesSource from "./variants/external-styles.tsx?raw";
-
 import ShowcaseExample from "./variants/showcase";
 
-import ShowcaseSource from "./examples/csp-provider-demo.tsx?raw";
+const componentName = "csp-provider";
 
 const meta = {
   component: CSPProvider,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("csp-provider"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -34,7 +34,9 @@ export const ExternalStyles: Story = {
   args: ExternalStylesDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("csp-provider", "external-styles") },
+      description: {
+        story: variantDocumentation(componentName, "external-styles"),
+      },
       source: { code: ExternalStylesSource },
     },
   },
@@ -44,7 +46,7 @@ export const ExternalStyles: Story = {
 export const Showcase: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("csp-provider", "showcase") },
+      description: { story: variantDocumentation(componentName, "showcase") },
       source: { code: ShowcaseSource },
     },
   },

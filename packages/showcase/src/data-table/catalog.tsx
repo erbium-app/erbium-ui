@@ -1,24 +1,32 @@
-import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import { latencyArgType } from "../loading";
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-import PlaygroundSource from "./variants/playground.tsx?raw";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
+import type { Meta, StoryObj } from "../types";
 import ClientExample from "./variants/client";
 import ClientSource from "./variants/client.tsx?raw";
-import RouterExample from "./variants/router";
-import RouterSource from "./variants/router.tsx?raw";
 import EmptyStateExample from "./variants/empty";
 import EmptyStateSource from "./variants/empty.tsx?raw";
 import ErrorStateExample from "./variants/error";
 import ErrorStateSource from "./variants/error.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RouterExample from "./variants/router";
+import RouterSource from "./variants/router.tsx?raw";
 import RtlExample from "./variants/rtl";
 import RtlSource from "./variants/rtl.tsx?raw";
 
+const componentName = "data-table";
+
 const meta = {
   parameters: {
-    docs: { description: { component: componentDocumentation("data-table") } },
+    docs: { description: { component: componentDocumentation(componentName) } },
     layout: "centered",
   },
 } satisfies Meta;
@@ -37,7 +45,7 @@ export const Playground: StoryObj<typeof PlaygroundExample> = {
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -47,7 +55,7 @@ export const Playground: StoryObj<typeof PlaygroundExample> = {
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -57,7 +65,7 @@ export const Overview: Story = {
 export const Client: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "client") },
+      description: { story: variantDocumentation(componentName, "client") },
       source: { code: ClientSource },
     },
   },
@@ -67,7 +75,7 @@ export const Client: Story = {
 export const Router: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "router") },
+      description: { story: variantDocumentation(componentName, "router") },
       source: { code: RouterSource },
     },
   },
@@ -77,7 +85,7 @@ export const Router: Story = {
 export const EmptyState: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "empty") },
+      description: { story: variantDocumentation(componentName, "empty") },
       source: { code: EmptyStateSource },
     },
   },
@@ -87,7 +95,7 @@ export const EmptyState: Story = {
 export const ErrorState: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "error") },
+      description: { story: variantDocumentation(componentName, "error") },
       source: { code: ErrorStateSource },
     },
   },
@@ -97,7 +105,7 @@ export const ErrorState: Story = {
 export const Rtl: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("data-table", "rtl") },
+      description: { story: variantDocumentation(componentName, "rtl") },
       source: { code: RtlSource },
     },
   },

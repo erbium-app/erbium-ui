@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -8,6 +7,7 @@ import {
   CodeBlockPanel,
   CodeBlockTabs,
 } from "@erbium/ui/blocks/code-block";
+import { useSyncExternalStore } from "react";
 
 const managers = [
   { label: "Bun", value: "bun" },
@@ -75,18 +75,24 @@ const runners: Record<Manager, Runner> = {
 const isRemote = (pkg: string) => pkg.lastIndexOf("@") > 0;
 
 const translateLine = (line: string, runner: Runner, manager: Manager) => {
-  const packageRun = /^bunx --package (?<pkg>\S+) (?<rest>.*)$/u.exec(line)?.groups;
+  const packageRun = /^bunx --package (?<pkg>\S+) (?<rest>.*)$/u.exec(
+    line
+  )?.groups;
 
   if (packageRun) {
     return `${runner.dlxPackage(packageRun.pkg)} ${packageRun.rest}`;
   }
 
-  const bunx = /^bunx (?<pkg>\S+)(?<rest>.*)$/u.exec(line)?.groups;
+  const bunx = /^bunx (?<pkg>\S+)(?<rest>(?:[^\S\r\n\u2028\u2029].*)?)$/u.exec(
+    line
+  )?.groups;
 
   if (bunx) {
     const { pkg, rest } = bunx;
+    const command = isRemote(pkg) ? runner.dlx : runner.exec;
+    const args = rest.replace(/--pm bun\b/u, `--pm ${manager}`);
 
-    return `${isRemote(pkg) ? runner.dlx : runner.exec} ${pkg}${rest.replace(/--pm bun\b/u, `--pm ${manager}`)}`;
+    return `${command} ${pkg}${args}`;
   }
 
   const rules: [RegExp, string][] = [
@@ -109,15 +115,19 @@ const translateLine = (line: string, runner: Runner, manager: Manager) => {
 export const packageCommands = (code: string) => {
   const lines = code.split("\n");
 
-  if (!lines.some((line) => /^(?:bunx|bun (?:add|install|run))\b/u.test(line))) {
+  if (
+    !lines.some((line) => /^(?:bunx|bun (?:add|install|run))\b/u.test(line))
+  ) {
     return [];
   }
 
   return managers.map(({ label, value }) => ({
-    code: lines.map((line) => translateLine(line, runners[value], value)).join("\n"),
     label,
-    language: "shell",
     value,
+    code: lines
+      .map((line) => translateLine(line, runners[value], value))
+      .join("\n"),
+    language: "shell",
   }));
 };
 
@@ -168,12 +178,31 @@ const selectManager = (value: string) => {
 };
 
 /** A command block whose package-manager tabs follow one choice shared across the docs. */
-export const PackageCommand = ({ code, className }: { code: string; className?: string }) => {
-  const manager = useSyncExternalStore(subscribe, readManager, () => "bun" as const);
+export const PackageCommand = ({
+  code,
+  className,
+}: {
+  code: string;
+  className?: string;
+}) => {
+  const manager = useSyncExternalStore(
+    subscribe,
+    readManager,
+    () => "bun" as const
+  );
+
   const items = packageCommands(code);
 
   if (items.length === 0) {
-    return <CodeBlock wrap code={code} language="shell" surface="command" className={className} />;
+    return (
+      <CodeBlock
+        wrap
+        code={code}
+        language="shell"
+        surface="command"
+        className={className}
+      />
+    );
   }
 
   return (

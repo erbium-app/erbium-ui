@@ -1,4 +1,5 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
+
 import { classContext } from "./typography-lint.mjs";
 
 /** @typedef {import("vite-plus/lint/plugins").Context} Context */
@@ -10,16 +11,21 @@ import { classContext } from "./typography-lint.mjs";
 
 // The guard is scoped to shared control recipes. Media, illustrations, layout
 // widths, and component-specific tracks remain free to own their dimensions.
-const rawControlHeight = /(?:^|:)!?(?:h|min-h|size)-(?:5|6|7|8|9)!?$/u;
+const rawControlHeight = /(?:^|:)!?(?:h|min-h|size)-[5-9]!?$/u;
 const whitespace = /\s+/u;
 const importantPrefix = /^!/u;
 
 const controlSelector =
   /(?:docs-search-trigger|docs-nav-link|data-slot=['"]?(?:button|input|textarea|select-trigger|sidebar-menu-button|toggle|input-group))/u;
 
-const controlElementSelector = /(?:_|>|\s)(?:button|input|select|textarea)(?:\]|_|:|\s|$)/u;
+const controlElementSelector =
+  /(?:_|>|\s)(?:button|input|select|textarea)(?:\]|_|:|\s|$)/u;
+
 const geometryUtility = /^(?:h-|min-h-|size-|p-|px-|py-|pt-|pb-|ps-|pe-)/u;
-const spacingUtility = /(?:^|:)!?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y)-/u;
+
+const spacingUtility =
+  /(?:^|:)!?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y)-/u;
+
 const heightUtility = /(?:^|:)!?(?:h|min-h)-\d+(?:\.\d+)?!?$/u;
 const sizeUtility = /(?:^|:)!?size-(?:[5-9]|[1-9]\d+)(?:\.\d+)?!?$/u;
 const arbitraryHeight = /(?:^|:)!?(?:h|min-h|size)-\[/u;
@@ -69,13 +75,16 @@ export const sizingViolations = (classes) =>
  * @returns {string | undefined} The string, or undefined for any other node.
  */
 const literalText = (node) =>
-  node?.type === "Literal" && node.value === String(node.value) ? node.value : undefined;
+  node?.type === "Literal" && node.value === String(node.value)
+    ? node.value
+    : undefined;
 
 /**
  * @param {Node | null | undefined} node - Any node.
  * @returns {string | undefined} The name when the node is an identifier.
  */
-const identifierName = (node) => (node?.type === "Identifier" ? node.name : undefined);
+const identifierName = (node) =>
+  node?.type === "Identifier" ? node.name : undefined;
 
 /**
  * @param {Node} attribute - A JSX attribute or spread attribute.
@@ -107,7 +116,8 @@ const tagName = (opening) =>
  * @returns {ObjectExpression | undefined} The object literal inside `{...}`, if any.
  */
 const objectValue = (value) =>
-  value?.type === "JSXExpressionContainer" && value.expression.type === "ObjectExpression"
+  value?.type === "JSXExpressionContainer" &&
+  value.expression.type === "ObjectExpression"
     ? value.expression
     : undefined;
 
@@ -116,7 +126,9 @@ const objectValue = (value) =>
  * @returns {ObjectExpression | undefined} The object literal of its first style attribute.
  */
 const styleObject = (opening) => {
-  const style = opening.attributes.find((attribute) => attributeName(attribute) === "style");
+  const style = opening.attributes.find(
+    (attribute) => attributeName(attribute) === "style"
+  );
 
   return style?.type === "JSXAttribute" ? objectValue(style.value) : undefined;
 };
@@ -164,11 +176,15 @@ const strings = (context, deep, node, seen = new Set()) => {
   }
 
   if (node.type === "CallExpression") {
-    return node.arguments.flatMap((argument) => strings(context, deep, argument, seen));
+    return node.arguments.flatMap((argument) =>
+      strings(context, deep, argument, seen)
+    );
   }
 
   if (deep && node.type === "ArrayExpression") {
-    return node.elements.flatMap((element) => strings(context, deep, element, seen));
+    return node.elements.flatMap((element) =>
+      strings(context, deep, element, seen)
+    );
   }
 
   if (deep && node.type === "LogicalExpression") {
@@ -191,7 +207,7 @@ const strings = (context, deep, node, seen = new Set()) => {
       return variable.defs.flatMap((definition) =>
         definition.node.type === "VariableDeclarator"
           ? strings(context, deep, definition.node.init, seen)
-          : [],
+          : []
       );
     }
 
@@ -207,7 +223,9 @@ const strings = (context, deep, node, seen = new Set()) => {
  * @returns {boolean} Whether any property key starts with the prefix.
  */
 const hasStyleKey = (style, prefix) =>
-  style?.properties.some((property) => (propertyKey(property) ?? "").startsWith(prefix)) ?? false;
+  style?.properties.some((property) =>
+    (propertyKey(property) ?? "").startsWith(prefix)
+  ) ?? false;
 
 /**
  * @param {Context} context - The rule context.
@@ -219,7 +237,9 @@ const hasStyleScroll = (context, style) =>
     (property) =>
       property.type === "Property" &&
       (propertyKey(property) ?? "").startsWith("overflow") &&
-      strings(context, true, property.value).some((value) => scrollValues.has(value)),
+      strings(context, true, property.value).some((value) =>
+        scrollValues.has(value)
+      )
   ) ?? false;
 
 /**
@@ -254,9 +274,9 @@ const targetsControl = (selector) =>
  */
 const overridesGeometry = (token, file) =>
   (!file.includes(libraryPath) && spacingUtility.test(token)) ||
-  heightUtility.test(token) ||
-  sizeUtility.test(token) ||
-  arbitraryHeight.test(token);
+  [heightUtility, sizeUtility, arbitraryHeight].some((utility) =>
+    utility.test(token)
+  );
 
 const sizedControls = new Set([
   "Button",
@@ -322,7 +342,11 @@ const useComponentGeometry = defineRule({
         const key = propertyKey(property);
 
         if (key !== undefined && sizedStyleProperties.has(key)) {
-          context.report({ data: { token: `style.${key}` }, messageId: "useSize", node: property });
+          context.report({
+            data: { token: `style.${key}` },
+            messageId: "useSize",
+            node: property,
+          });
         }
       }
     };
@@ -421,7 +445,12 @@ const useGeometry = defineRule({
   },
 });
 
-const separatedFooters = new Set(["CardFooter", "DialogFooter", "DrawerFooter", "SheetFooter"]);
+const separatedFooters = new Set([
+  "CardFooter",
+  "DialogFooter",
+  "DrawerFooter",
+  "SheetFooter",
+]);
 
 const padded = new Set([
   "CardContent",
@@ -479,7 +508,8 @@ const portals = new Set([
  * @param {Set<string>} names - The names to look for.
  * @returns {component is string} Whether the component is one of the names.
  */
-const isOneOf = (component, names) => component !== undefined && names.has(component);
+const isOneOf = (component, names) =>
+  component !== undefined && names.has(component);
 
 /**
  * @param {string | undefined} component - The element's component.
@@ -491,7 +521,9 @@ const footerOwnerOf = (component, parent) => {
     return component;
   }
 
-  return component === "Separator" && isOneOf(parent, separatedFooters) ? parent : "";
+  return component === "Separator" && isOneOf(parent, separatedFooters)
+    ? parent
+    : "";
 };
 
 /**
@@ -541,9 +573,10 @@ const useOverlayLayout = defineRule({
      */
     const attributeStrings = (opening, names) =>
       opening.attributes.flatMap((attribute) =>
-        attribute.type === "JSXAttribute" && isOneOf(attributeName(attribute), names)
+        attribute.type === "JSXAttribute" &&
+        isOneOf(attributeName(attribute), names)
           ? strings(context, true, attribute.value)
-          : [],
+          : []
       );
 
     /**
@@ -563,7 +596,10 @@ const useOverlayLayout = defineRule({
           return "";
         }
 
-        const classes = attributeStrings(ancestor.openingElement, classAttributes);
+        const classes = attributeStrings(
+          ancestor.openingElement,
+          classAttributes
+        );
 
         if (hasStyleScroll(context, styleObject(ancestor.openingElement))) {
           return scrollContainer;
@@ -571,7 +607,7 @@ const useOverlayLayout = defineRule({
 
         if (
           classes.some((value) =>
-            value.split(whitespace).some((token) => scrollUtility.test(token)),
+            value.split(whitespace).some((token) => scrollUtility.test(token))
           )
         ) {
           return scrollContainer;
@@ -585,7 +621,10 @@ const useOverlayLayout = defineRule({
       ImportDeclaration(node) {
         const source = node.source.value;
 
-        if (!source.startsWith("@erbium/ui/components/") && !siblingModule.test(source)) {
+        if (
+          !source.startsWith("@erbium/ui/components/") &&
+          !siblingModule.test(source)
+        ) {
           return;
         }
 
@@ -595,7 +634,9 @@ const useOverlayLayout = defineRule({
           }
 
           const imported =
-            specifier.type === "ImportSpecifier" ? identifierName(specifier.imported) : undefined;
+            specifier.type === "ImportSpecifier"
+              ? identifierName(specifier.imported)
+              : undefined;
 
           if (imported !== undefined && imported !== "") {
             imports.set(specifier.local.name, imported);
@@ -617,9 +658,10 @@ const useOverlayLayout = defineRule({
 
         const parent = name(ancestors[0]);
 
-        const classes = attributeStrings(node.openingElement, overlayClassAttributes).flatMap(
-          (value) => value.split(whitespace),
-        );
+        const classes = attributeStrings(
+          node.openingElement,
+          overlayClassAttributes
+        ).flatMap((value) => value.split(whitespace));
 
         const padding = classes.some((token) => paddingUtility.test(token));
         const nativeScroll = classes.some((token) => scrollUtility.test(token));
@@ -641,7 +683,11 @@ const useOverlayLayout = defineRule({
           });
         }
 
-        const paddingOwner = paddingOwnerOf(component, parent, tagName(node.openingElement) ?? "");
+        const paddingOwner = paddingOwnerOf(
+          component,
+          parent,
+          tagName(node.openingElement) ?? ""
+        );
 
         if (paddingOwner !== "" && (padding || stylePadding)) {
           context.report({

@@ -1,30 +1,41 @@
-import { Effect, Schema } from "effect";
-import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@erbium/ui/components/card";
 import { FieldGroup } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Card, CardContent, CardDescription, CardHeader } from "@erbium/ui/components/card";
+import { Effect, Schema } from "effect";
+import { useState } from "react";
+
+import { isExampleEmail } from "../../lib/email-validation";
 
 /** One schema checks the password and that the confirmation matches it. */
 const Signup = Schema.Struct({
   confirmPassword: Schema.String,
   email: Schema.String.check(
-    Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, { message: "Enter a valid email address." }),
+    Schema.makeFilter((value) =>
+      isExampleEmail(value) ? undefined : "Enter a valid email address."
+    )
   ),
   password: Schema.String.check(
     Schema.isMinLength(8, { message: "Use at least 8 characters." }),
-    Schema.isPattern(/\d/u, { message: "Include at least one number." }),
+    Schema.isPattern(/\d/u, { message: "Include at least one number." })
   ),
 }).check(
   Schema.makeFilter(({ confirmPassword, password }) =>
     confirmPassword === password
       ? undefined
-      : { issue: "The passwords do not match.", path: ["confirmPassword"] },
-  ),
+      : { issue: "The passwords do not match.", path: ["confirmPassword"] }
+  )
 );
 
 const SignIn = Schema.Struct({
   email: Signup.fields.email,
-  password: Schema.String.check(Schema.isNonEmpty({ message: "Enter your password." })),
+  password: Schema.String.check(
+    Schema.isNonEmpty({ message: "Enter your password." })
+  ),
 });
 
 const defaultValues = { confirmPassword: "", email: "", password: "" };
@@ -53,9 +64,13 @@ export default function PasswordInputFormExample() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
-        <h2 className="text-subtitle">{signingIn ? "Sign in" : "Create an account"}</h2>
+        <h2 className="text-subtitle">
+          {signingIn ? "Sign in" : "Create an account"}
+        </h2>
         <CardDescription>
-          {signingIn ? "Enter your email and password." : "Enter your email and choose a password."}
+          {signingIn
+            ? "Enter your email and password."
+            : "Enter your email and choose a password."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -64,15 +79,26 @@ export default function PasswordInputFormExample() {
             <FieldGroup>
               <signIn.AppField name="email">
                 {(field) => (
-                  <field.TextField label="Email" type="email" autoComplete="username" required />
+                  <field.TextField
+                    label="Email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                  />
                 )}
               </signIn.AppField>
               <signIn.AppField name="password">
                 {(field) => (
-                  <field.PasswordField label="Password" autoComplete="current-password" required />
+                  <field.PasswordField
+                    label="Password"
+                    autoComplete="current-password"
+                    required
+                  />
                 )}
               </signIn.AppField>
-              <signIn.SubmitButton successLabel="Signed in">Sign in</signIn.SubmitButton>
+              <signIn.SubmitButton successLabel="Signed in">
+                Sign in
+              </signIn.SubmitButton>
             </FieldGroup>
           </Form>
         ) : (
@@ -80,7 +106,12 @@ export default function PasswordInputFormExample() {
             <FieldGroup>
               <form.AppField name="email">
                 {(field) => (
-                  <field.TextField label="Email" type="email" autoComplete="email" required />
+                  <field.TextField
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                  />
                 )}
               </form.AppField>
               <form.AppField name="password">
@@ -106,7 +137,9 @@ export default function PasswordInputFormExample() {
                   />
                 )}
               </form.AppField>
-              <form.SubmitButton successLabel="Account created">Create account</form.SubmitButton>
+              <form.SubmitButton successLabel="Account created">
+                Create account
+              </form.SubmitButton>
             </FieldGroup>
           </Form>
         )}

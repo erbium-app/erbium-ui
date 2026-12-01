@@ -8,7 +8,15 @@ import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
 // shadcn/lint validates Tailwind vocabulary and component contracts. This rule
 // additionally keeps valid but off-policy typography out of HTML and recipes.
-const classFunctions = new Set(["cn", "cva", "clsx", "classNames", "classnames", "twMerge"]);
+const classFunctions = new Set([
+  "cn",
+  "cva",
+  "clsx",
+  "classNames",
+  "classnames",
+  "twMerge",
+]);
+
 const classAttributes = new Set(["class", "className", "classNames"]);
 
 const fontProperties = new Set([
@@ -21,7 +29,8 @@ const fontProperties = new Set([
   "letterSpacing",
 ]);
 
-const stockSize = /(?:^|:)!?text-(?:xs|sm|base|lg|xl|\d+xl|micro|button-sm)(?:\/.*)?!?$/u;
+const stockSize =
+  /(?:^|:)!?text-(?:xs|sm|base|lg|xl|\d+xl|micro|button-sm)(?:\/.*)?!?$/u;
 
 const arbitraryType =
   /(?:^|:)!?(?:text-\[|text-\(length:|font-\[|leading-|tracking-|\[(?:font(?:-size|-weight|-family|-variation-settings)?|line-height|letter-spacing):)/u;
@@ -71,13 +80,16 @@ const fontUtilities = new Set([
  * @returns {string | undefined} The string, or undefined for any other node.
  */
 const literalText = (node) =>
-  node?.type === "Literal" && node.value === String(node.value) ? node.value : undefined;
+  node?.type === "Literal" && node.value === String(node.value)
+    ? node.value
+    : undefined;
 
 /**
  * @param {Node | null | undefined} node - Any node.
  * @returns {string | undefined} The name when the node is an identifier.
  */
-const identifierName = (node) => (node?.type === "Identifier" ? node.name : undefined);
+const identifierName = (node) =>
+  node?.type === "Identifier" ? node.name : undefined;
 
 /**
  * @param {JSXAttribute} attribute - A JSX attribute.
@@ -118,7 +130,9 @@ const isClassAncestor = (ancestor) => {
   }
 
   if (ancestor.type === "Property") {
-    return classAttributes.has(identifierName(ancestor.key) ?? literalText(ancestor.key) ?? "");
+    return classAttributes.has(
+      identifierName(ancestor.key) ?? literalText(ancestor.key) ?? ""
+    );
   }
 
   if (ancestor.type === "AssignmentExpression") {
@@ -186,11 +200,13 @@ export const classContext = (node, context, seen = new Set()) => {
   let scope = context.sourceCode.getScope(declaration);
 
   while (scope !== null) {
-    const variable = scope.variables.find((candidate) => candidate.name === name);
+    const variable = scope.variables.find(
+      (candidate) => candidate.name === name
+    );
 
     if (variable !== undefined) {
       return variable.references.some((reference) =>
-        classContext(reference.identifier, context, seen),
+        classContext(reference.identifier, context, seen)
       );
     }
 
@@ -198,6 +214,27 @@ export const classContext = (node, context, seen = new Set()) => {
   }
 
   return false;
+};
+
+// Utilities that bypass the typography roles wherever they appear.
+const bannedUtilities = [
+  textOpacityStep,
+  caseTransform,
+  typesetModifier,
+  stockSize,
+  roleLeadingOverride,
+  dynamicType,
+  arbitraryType,
+];
+
+/**
+ * @param {string} token - One class token.
+ * @returns {boolean} Whether the token names a font outside the system.
+ */
+const isUnknownFont = (token) => {
+  const font = fontUtility.exec(token)?.groups?.font;
+
+  return font !== undefined && !fontUtilities.has(font);
 };
 
 /**
@@ -208,28 +245,20 @@ export const typographyViolations = (value) => {
   const tokens = value.split(/\s+/u);
   const hasControlRole = tokens.some((token) => controlRole.test(token));
 
-  return tokens.filter((token) => {
-    const font = fontUtility.exec(token)?.groups?.font;
-
-    return (
+  return tokens.filter(
+    (token) =>
       (hasControlRole && repeatedControlWeight.test(token)) ||
-      textOpacityStep.test(token) ||
-      caseTransform.test(token) ||
-      typesetModifier.test(token) ||
-      stockSize.test(token) ||
-      roleLeadingOverride.test(token) ||
-      dynamicType.test(token) ||
-      arbitraryType.test(token) ||
-      (font !== undefined && !fontUtilities.has(font))
-    );
-  });
+      bannedUtilities.some((utility) => utility.test(token)) ||
+      isUnknownFont(token)
+  );
 };
 
 /**
  * @param {string} key - A style property key, in camel or kebab case.
  * @returns {string} The key in camel case.
  */
-const camelCase = (key) => key.replaceAll(/-[a-z]/gu, (match) => match.slice(1).toUpperCase());
+const camelCase = (key) =>
+  key.replaceAll(/-[a-z]/gu, (match) => match.slice(1).toUpperCase());
 
 const useRoles = defineRule({
   create(context) {
@@ -245,7 +274,7 @@ const useRoles = defineRule({
       const strings = /\bclass=["']/u.test(value)
         ? Array.from(
             value.matchAll(/\bclass=["'](?<classes>[^"']*)/gu),
-            (match) => match.groups?.classes ?? "",
+            (match) => match.groups?.classes ?? ""
           )
         : [value];
 
@@ -258,10 +287,13 @@ const useRoles = defineRule({
 
     return {
       JSXAttribute(node) {
-        const property = node.name.type === "JSXIdentifier" ? node.name.name : "";
+        const property =
+          node.name.type === "JSXIdentifier" ? node.name.name : "";
 
         const value =
-          node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value;
+          node.value?.type === "JSXExpressionContainer"
+            ? node.value.expression
+            : node.value;
 
         if (fontProperties.has(property) && value?.type === "Literal") {
           context.report({ data: { property }, messageId: "useToken", node });
@@ -287,12 +319,16 @@ const useRoles = defineRule({
           return;
         }
 
-        const insideStyle = context.sourceCode.getAncestors(node).some(isStyleAttribute);
+        const insideStyle = context.sourceCode
+          .getAncestors(node)
+          .some(isStyleAttribute);
 
         // SSR defaults for numerical-only chart APIs belong in this adapter.
         if (
           insideStyle ||
-          context.physicalFilename.endsWith("/packages/ui/src/lib/typography.ts")
+          context.physicalFilename.endsWith(
+            "/packages/ui/src/lib/typography.ts"
+          )
         ) {
           return;
         }

@@ -5,7 +5,13 @@ import {
   isOptionType,
   isRangeOperator,
 } from "./rules";
-import type { FilterOperator, FilterRule, FilterState, FilterType, FilterValue } from "./rules";
+import type {
+  FilterOperator,
+  FilterRule,
+  FilterState,
+  FilterType,
+  FilterValue,
+} from "./rules";
 
 /*
  * Filters in the URL. Each field with a rule gets one search param, named by the field id, so a
@@ -23,7 +29,10 @@ import type { FilterOperator, FilterRule, FilterState, FilterType, FilterValue }
  */
 
 /** The fields whose rules live in the URL, by id: each needs only its type. */
-type FilterSearchFields<TKey extends string = string> = Record<TKey, { type: FilterType }>;
+type FilterSearchFields<TKey extends string = string> = Record<
+  TKey,
+  { type: FilterType }
+>;
 
 /** A search param value a filter can be read from. Routers that parse values as JSON, as TanStack
  * Router does, hand numbers and booleans back as well as strings. */
@@ -33,20 +42,27 @@ type ParamText = string | number | boolean;
  * The params of a search object, such as TanStack Router's `Route.useSearch()`. Params of other
  * kinds are ignored at runtime.
  */
-type SearchParams<TKey extends string = string> = Readonly<Partial<Record<TKey, ParamText | null>>>;
+type SearchParams<TKey extends string = string> = Readonly<
+  Partial<Record<TKey, ParamText | null>>
+>;
 
 /**
  * The filter params of a search object. `validateFilterSearch` returns the fields that hold a
  * rule; `toFilterSearch` returns every field, with `undefined` for fields without a rule, so that
  * merging it into the current search removes those params.
  */
-type FilterSearch<TKey extends string = string> = Partial<Record<TKey, string | number>>;
+type FilterSearch<TKey extends string = string> = Partial<
+  Record<TKey, string | number>
+>;
 
 const dayKey = /^\d{4}-\d{2}-\d{2}$/u;
 const operatorPrefix = /^(?<operator>[A-Za-z]+)\.(?<body>.*)$/su;
 
-const escapeOption = (value: string) => value.replaceAll("%", "%25").replaceAll(",", "%2C");
-const unescapeOption = (value: string) => value.replaceAll("%2C", ",").replaceAll("%25", "%");
+const escapeOption = (value: string) =>
+  value.replaceAll("%", "%25").replaceAll(",", "%2C");
+
+const unescapeOption = (value: string) =>
+  value.replaceAll("%2C", ",").replaceAll("%25", "%");
 
 const encodeValues = (rule: FilterRule) => {
   if (rule.type === "text") {
@@ -60,16 +76,24 @@ const encodeValues = (rule: FilterRule) => {
   }
 
   // Numbers and dates. A range keeps both ends, so a blank start stays a blank start.
-  const values = isRangeOperator(rule.operator) ? rule.values.slice(0, 2) : rule.values.slice(0, 1);
+  const values = isRangeOperator(rule.operator)
+    ? rule.values.slice(0, 2)
+    : rule.values.slice(0, 1);
 
   return values.map((value) => (value === null ? "" : String(value))).join(",");
 };
 
-const getOperator = (type: FilterType, name: string): FilterOperator | undefined =>
+const getOperator = (
+  type: FilterType,
+  name: string
+): FilterOperator | undefined =>
   filterOperators[type].find((operator) => operator === name);
 
 // `undefined` marks a token that does not fit the type, which drops the whole param.
-const decodeValue = (type: FilterType, token: string): FilterValue | undefined => {
+const decodeValue = (
+  type: FilterType,
+  token: string
+): FilterValue | undefined => {
   if (token === "") {
     return null;
   }
@@ -83,12 +107,13 @@ const decodeValue = (type: FilterType, token: string): FilterValue | undefined =
   return type === "date" && !dayKey.test(token) ? undefined : token;
 };
 
-const isDecoded = (value: FilterValue | undefined): value is FilterValue => value !== undefined;
+const isDecoded = (value: FilterValue | undefined): value is FilterValue =>
+  value !== undefined;
 
 const decodeValues = (
   type: FilterType,
   operator: FilterOperator,
-  body: string,
+  body: string
 ): FilterValue[] | undefined => {
   if (body === "") {
     return [];
@@ -99,23 +124,35 @@ const decodeValues = (
   }
 
   if (isOptionType(type)) {
-    return body.split(",").flatMap((token) => (token === "" ? [] : [unescapeOption(token)]));
+    return body
+      .split(",")
+      .flatMap((token) => (token === "" ? [] : [unescapeOption(token)]));
   }
 
   const tokens = body.split(",").map((token) => decodeValue(type, token));
-  const values = isRangeOperator(operator) ? tokens.slice(0, 2) : tokens.slice(0, 1);
+
+  const values = isRangeOperator(operator)
+    ? tokens.slice(0, 2)
+    : tokens.slice(0, 1);
 
   return values.every(isDecoded) ? values : undefined;
 };
 
 const isParamText = (value: unknown): value is ParamText =>
-  typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean";
 
-const isFieldId = <TKey extends string>(fields: FilterSearchFields<TKey>, id: string): id is TKey =>
-  Object.hasOwn(fields, id);
+const isFieldId = <TKey extends string>(
+  fields: FilterSearchFields<TKey>,
+  id: string
+): id is TKey => Object.hasOwn(fields, id);
 
 /** The rule a search param value holds for a field of this type, or `undefined` when it does not fit. */
-const decodeFilterParam = (type: FilterType, value: ParamText): FilterRule | undefined => {
+const decodeFilterParam = (
+  type: FilterType,
+  value: ParamText
+): FilterRule | undefined => {
   const param = String(value);
   const groups = operatorPrefix.exec(param)?.groups;
   const prefixed = getOperator(type, groups?.operator ?? "");
@@ -153,7 +190,7 @@ const encodeFilterParam = (rule: FilterRule): string | number => {
  */
 const parseFilterSearch = <TKey extends string>(
   search: SearchParams<TKey>,
-  fields: FilterSearchFields<TKey>,
+  fields: FilterSearchFields<TKey>
 ): FilterState =>
   Object.entries(search).flatMap(([id, value]) => {
     if (!isFieldId(fields, id) || !isParamText(value)) {
@@ -172,18 +209,23 @@ const parseFilterSearch = <TKey extends string>(
  */
 const toFilterSearch = <TKey extends string>(
   state: FilterState,
-  fields: FilterSearchFields<TKey>,
+  fields: FilterSearchFields<TKey>
 ): FilterSearch<TKey> => {
   const search: FilterSearch<TKey> = {};
 
   for (const { id, value } of state) {
-    if (isFieldId(fields, id) && isFilterRule(value) && value.type === fields[id].type) {
+    if (
+      isFieldId(fields, id) &&
+      isFilterRule(value) &&
+      value.type === fields[id].type
+    ) {
       search[id] = encodeFilterParam(value);
     }
   }
 
   for (const id in fields) {
     if (Object.hasOwn(fields, id) && !Object.hasOwn(search, id)) {
+      // oxlint-disable-next-line sonarjs/no-undefined-assignment -- the key must be present and undefined, so merging into the current search removes the param.
       search[id] = undefined;
     }
   }
@@ -201,7 +243,7 @@ const toFilterSearch = <TKey extends string>(
  */
 const validateFilterSearch = <TKey extends string>(
   search: SearchParams<TKey>,
-  fields: FilterSearchFields<TKey>,
+  fields: FilterSearchFields<TKey>
 ): FilterSearch<TKey> => {
   const valid: FilterSearch<TKey> = {};
 
@@ -227,17 +269,21 @@ interface FilterSearchColumn {
  * The filterable fields of column definitions, by column id, for the search codec. Columns made
  * filterable with `filterColumn(…)` are found, including columns inside groups.
  */
-const getColumnFilterFields = (columns: readonly FilterSearchColumn[]): FilterSearchFields =>
+const getColumnFilterFields = (
+  columns: readonly FilterSearchColumn[]
+): FilterSearchFields =>
   Object.fromEntries(
     columns.flatMap(function collect(column): [string, { type: FilterType }][] {
       const nested = column.columns?.flatMap(collect) ?? [];
+
       // TanStack makes an id from an accessor key, writing nested keys' dots as underscores.
-      const id = column.id ?? column.accessorKey?.toString().replaceAll(".", "_");
+      const id =
+        column.id ?? column.accessorKey?.toString().replaceAll(".", "_");
 
       return id !== undefined && hasFilterConfig(column.meta)
         ? [...nested, [id, { type: column.meta.filter.type }]]
         : nested;
-    }),
+    })
   );
 
 export {
@@ -249,4 +295,9 @@ export {
   validateFilterSearch,
 };
 
-export type { FilterSearch, FilterSearchColumn, FilterSearchFields, SearchParams };
+export type {
+  FilterSearch,
+  FilterSearchColumn,
+  FilterSearchFields,
+  SearchParams,
+};

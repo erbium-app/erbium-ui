@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -26,9 +25,22 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@tanstack/react-table";
-import type { ColumnFiltersState, RowData, TableOptions, Updater } from "@tanstack/react-table";
-import { parseDataTableSearch, toDataTableSearch } from "../lib/data-table-search";
-import type { DataTableQuery, DataTableSearchConfig } from "../lib/data-table-search";
+import type {
+  ColumnFiltersState,
+  RowData,
+  TableOptions,
+  Updater,
+} from "@tanstack/react-table";
+import * as React from "react";
+
+import {
+  parseDataTableSearch,
+  toDataTableSearch,
+} from "../lib/data-table-search";
+import type {
+  DataTableQuery,
+  DataTableSearchConfig,
+} from "../lib/data-table-search";
 import { filterFn_rule, isFilterRule, isRuleEmpty } from "../lib/filter-rules";
 import type { FilterColumnMeta } from "../lib/filter-rules";
 import type { SearchParams } from "../lib/filter-search";
@@ -45,18 +57,18 @@ interface DataTableColumnMeta extends FilterColumnMeta {
 const dataTableFeatures = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
-  columnMeta: metaHelper<DataTableColumnMeta>(),
   columnSizingFeature,
   columnVisibilityFeature,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  columnMeta: metaHelper<DataTableColumnMeta>(),
   facetedMinMaxValues: createFacetedMinMaxValues(),
   facetedRowModel: createFacetedRowModel(),
   facetedUniqueValues: createFacetedUniqueValues(),
   filteredRowModel: createFilteredRowModel(),
-  globalFilteringFeature,
   paginatedRowModel: createPaginatedRowModel(),
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   // The names `sortFn: "auto"` picks from.
   sortFns: {
@@ -69,11 +81,13 @@ const dataTableFeatures = tableFeatures({
 
 type DataTableFeatures = typeof dataTableFeatures;
 
-const hasRowId = <TRow>(row: TRow): row is TRow & { id: string | number } =>
-  typeof row === "object" &&
-  row !== null &&
-  "id" in row &&
-  (typeof row.id === "string" || typeof row.id === "number");
+const hasRowId = <TRow>(row: TRow): row is TRow & { id: string | number } => {
+  if (typeof row !== "object" || row === null || !("id" in row)) {
+    return false;
+  }
+
+  return typeof row.id === "string" || typeof row.id === "number";
+};
 
 const {
   createAppColumnHelper: createDataTableColumnHelper,
@@ -84,22 +98,28 @@ const {
   autoResetPageIndex: false,
   // Columns are sized only when they set `size`; the rest share the remaining width, rather
   // than taking the sizing feature's 150px default.
+  // oxlint-disable-next-line sonarjs/no-undefined-assignment -- only undefined clears the sizing feature's default size.
   defaultColumn: { filterFn: filterFn_rule, size: undefined },
   features: dataTableFeatures,
   // Rows with an `id` keep their selection across pages and refetches.
-  getRowId: (row: RowData, index: number) => (hasRowId(row) ? String(row.id) : String(index)),
+  getRowId: (row: RowData, index: number) =>
+    hasRowId(row) ? String(row.id) : String(index),
   globalFilterFn: filterFn_includesString,
 });
 
 /** Changes a query, as React's state setter does with a function. */
-type DataTableQueryChange = (update: (query: DataTableQuery) => DataTableQuery) => void;
+type DataTableQueryChange = (
+  update: (query: DataTableQuery) => DataTableQuery
+) => void;
 
 /**
  * A table's query in React state. Lift it out of the table when the query must be known before
  * the rows, as a server table's request is: give the pair to `useDataTable`.
  */
 const useDataTableQuery = (config: DataTableSearchConfig) => {
-  const [query, setQuery] = React.useState(() => parseDataTableSearch({}, config));
+  const [query, setQuery] = React.useState(() =>
+    parseDataTableSearch({}, config)
+  );
 
   return [query, setQuery] as const;
 };
@@ -113,19 +133,27 @@ const readSearch = (search: SearchParams) => search;
  * can read `parseDataTableSearch(search, config)` instead.
  */
 const useDataTableSearchParams = (
-  config: DataTableSearchConfig,
+  config: DataTableSearchConfig
 ): readonly [DataTableQuery, DataTableQueryChange] => {
   const { columns, defaultSorting, defaultPageSize, prefix } = config;
   const search = useSearch({ select: readSearch, strict: false });
   const navigate = useNavigate();
 
   const query = React.useMemo(
-    () => parseDataTableSearch(search, { columns, defaultPageSize, defaultSorting, prefix }),
-    [search, columns, defaultPageSize, defaultSorting, prefix],
+    () =>
+      parseDataTableSearch(search, {
+        columns,
+        defaultPageSize,
+        defaultSorting,
+        prefix,
+      }),
+    [search, columns, defaultPageSize, defaultSorting, prefix]
   );
 
   // Changes made before the router re-renders build on each other, not on the stale URL.
-  const pending = React.useRef<{ from: DataTableQuery; next: DataTableQuery }>(undefined);
+  const pending = React.useRef<{ from: DataTableQuery; next: DataTableQuery }>(
+    undefined
+  );
 
   const setQuery: DataTableQueryChange = (update) => {
     const last = pending.current?.from === query ? pending.current.next : query;
@@ -142,7 +170,12 @@ const useDataTableSearchParams = (
       replace: true,
       search: (prev: SearchParams) => ({
         ...prev,
-        ...toDataTableSearch(next, { columns, defaultPageSize, defaultSorting, prefix }),
+        ...toDataTableSearch(next, {
+          columns,
+          defaultPageSize,
+          defaultSorting,
+          prefix,
+        }),
       }),
       to: ".",
     });
@@ -214,13 +247,17 @@ const useDataTable = <TData extends RowData>({
       setQuery((last) => {
         // A reset to TanStack's blank state (`resetGlobalFilter(true)`) gives `undefined`, which
         // the types do not admit, so it becomes this table's blank value.
-        const updated: DataTableQuery[TKey] | undefined = functionalUpdate(updater, last[key]);
+        const updated: DataTableQuery[TKey] | undefined = functionalUpdate(
+          updater,
+          last[key]
+        );
 
         const value =
           updated ??
-          parseDataTableSearch({}, { columns: options.columns, defaultPageSize, defaultSorting })[
-            key
-          ];
+          parseDataTableSearch(
+            {},
+            { columns: options.columns, defaultPageSize, defaultSorting }
+          )[key];
 
         if (sameValue(value, last[key])) {
           return last;
@@ -283,7 +320,9 @@ const useDataTable = <TData extends RowData>({
 };
 
 /** A table built by `useDataTable`. */
-type DataTableInstance<TData extends RowData = RowData> = ReturnType<typeof useAppTable<TData>>;
+type DataTableInstance<TData extends RowData = RowData> = ReturnType<
+  typeof useAppTable<TData>
+>;
 
 export {
   createDataTableColumnHelper,

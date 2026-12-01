@@ -100,16 +100,28 @@
   --surface-edge-well: oklch(34.541285% 0.01028535 114.61857deg / 8%);
   --surface-highlight: transparent;
   --surface-highlight-strong: transparent;
-  --surface-highlight-divider: color-mix(in srgb, var(--surface-panel) 10%, transparent);
+  --surface-highlight-divider: color-mix(
+    in srgb,
+    var(--surface-panel) 10%,
+    transparent
+  );
   --surface-seam-line: var(--surface-shadow-divider);
   --surface-catchlight-lift: 0%;
   --surface-shadow: oklch(34.541285% 0.01028535 114.61857deg / 6%);
   --surface-shadow-strong: oklch(34.541285% 0.01028535 114.61857deg / 10%);
   --surface-shadow-inset: oklch(34.541285% 0.01028535 114.61857deg / 10%);
-  --surface-shadow-divider: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --surface-shadow-divider: color-mix(
+    in srgb,
+    var(--foreground) 8%,
+    transparent
+  );
   --surface-tint-hover: oklch(34.541285% 0.01028535 114.61857deg / 4%);
   --surface-tint-pressed: oklch(34.541285% 0.01028535 114.61857deg / 7%);
-  --surface-tint-selected: color-mix(in srgb, var(--selection) 10%, transparent);
+  --surface-tint-selected: color-mix(
+    in srgb,
+    var(--selection) 10%,
+    transparent
+  );
   --surface-tag-alpha: 10%;
 
   /* Fixed on long rules so wide separators do not lose their ends. */
@@ -122,7 +134,11 @@
   --surface-canvas: oklch(18.22037% 0 none);
   --surface-panel: oklch(20.903609% 0 none);
   --surface-control: oklch(23.503113% 0 none);
-  --surface-input: color-mix(in srgb, var(--surface-control) 97.5%, var(--surface-light-source));
+  --surface-input: color-mix(
+    in srgb,
+    var(--surface-control) 97.5%,
+    var(--surface-light-source)
+  );
   --surface-overlay: oklch(25.196475% 0 none);
   --surface-modal: oklch(26.861828% 0 none);
   --surface-top: oklch(28.908005% 0 none);
@@ -140,7 +156,11 @@
   --surface-shadow-divider: var(--surface-shadow);
   --surface-tint-hover: oklch(89.409654% 0.00970052 93.578683deg / 2.5%);
   --surface-tint-pressed: oklch(89.409654% 0.00970052 93.578683deg / 5%);
-  --surface-tint-selected: color-mix(in srgb, var(--selection) 10%, transparent);
+  --surface-tint-selected: color-mix(
+    in srgb,
+    var(--selection) 10%,
+    transparent
+  );
   --surface-tag-alpha: 15%;
 }
 
@@ -250,8 +270,8 @@
 @utility surface-flat {
   --surface-elevation:
     0 -1px 0 0 var(--surface-catchlight), 0 0 0 1px var(--surface-rim),
-    0 0 0 1px var(--surface-backing), var(--surface-drop), inset var(--surface-recess),
-    var(--surface-seam);
+    0 0 0 1px var(--surface-backing), var(--surface-drop),
+    inset var(--surface-recess), var(--surface-seam);
 
   border-color: transparent;
   background-color: var(--surface-face);
@@ -268,7 +288,11 @@
   @media (hover: hover) {
     @variant surface-interactive {
       &:where(:hover):where(
-          :not(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])
+          :not(
+            :disabled,
+            [data-disabled]:not([data-disabled="false"]),
+            [aria-disabled="true"]
+          )
         ) {
         --surface-tint: var(--surface-hover-tint);
       }
@@ -292,7 +316,11 @@
    surface-ghost-error-soft. Press deepens the colour toward the text. */
 @utility surface-ghost-* {
   --surface-hover-tint: --value(--color, [color]);
-  --surface-press-tint: color-mix(in oklab, var(--surface-hover-tint), currentcolor 10%);
+  --surface-press-tint: color-mix(
+    in oklab,
+    var(--surface-hover-tint),
+    currentcolor 10%
+  );
 
   @apply surface-flat;
 }
@@ -319,7 +347,8 @@
   --surface-catchlight: var(--surface-highlight);
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-framed;
 
@@ -345,11 +374,14 @@
     --surface-catchlight: var(--surface-highlight);
     --surface-backing: var(--surface-face);
     --surface-drop:
-      0 1px 1px -0.5px var(--surface-shadow-strong), 0 2px 4px -1px var(--surface-shadow),
-      0 0 0 0 transparent;
+      0 1px 1px -0.5px var(--surface-shadow-strong),
+      0 2px 4px -1px var(--surface-shadow), 0 0 0 0 transparent;
   }
 
-  &:where([aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"])) {
+  &:where(
+    [aria-invalid="true"],
+    :has(> :is(input, textarea)[aria-invalid="true"])
+  ) {
     --surface-rim: var(--error);
   }
 
@@ -361,7 +393,8 @@
   ) {
     --surface-catchlight: transparent;
     --surface-backing: transparent;
-    --surface-drop: 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+    --surface-drop:
+      0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
     --surface-recess: 0 0 0 0 transparent;
   }
 }
@@ -395,7 +428,8 @@
   --surface-catchlight: var(--surface-highlight-strong);
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 4px 8px -2px var(--surface-shadow), 0 16px 32px -8px var(--surface-shadow),
+    0 4px 8px -2px var(--surface-shadow),
+    0 16px 32px -8px var(--surface-shadow),
     0 32px 64px -16px var(--surface-shadow-strong);
 
   @apply surface-framed;
@@ -456,8 +490,8 @@
   --surface-rim: var(--surface-edge);
   --surface-catchlight: var(--surface-highlight-strong);
   --surface-drop:
-    0 1px 2px 0 var(--surface-shadow-strong), 0 2px 4px -1px var(--surface-shadow),
-    0 0 0 0 transparent;
+    0 1px 2px 0 var(--surface-shadow-strong),
+    0 2px 4px -1px var(--surface-shadow), 0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -465,7 +499,8 @@
 /* A recessed track: shaded from the top, no catchlight, no states. */
 @utility surface-well {
   --surface-elevation:
-    inset 0 1px 2px 0 var(--surface-shadow-inset), inset 0 0 0 1px var(--surface-edge-well);
+    inset 0 1px 2px 0 var(--surface-shadow-inset),
+    inset 0 0 0 1px var(--surface-edge-well);
 
   background-color: var(--surface-well);
 
@@ -480,8 +515,16 @@
    Solid fills prefer a contrast-adjusted fill token when the palette defines one. */
 @utility surface-fill-* {
   --surface-face: --value(--color-fill-*, --color-*, [color]);
-  --surface-rim: color-mix(in srgb, var(--surface-face) 88%, var(--surface-dark-source));
-  --surface-catchlight: color-mix(in srgb, var(--surface-face) 80%, var(--surface-light-source));
+  --surface-rim: color-mix(
+    in srgb,
+    var(--surface-face) 88%,
+    var(--surface-dark-source)
+  );
+  --surface-catchlight: color-mix(
+    in srgb,
+    var(--surface-face) 80%,
+    var(--surface-light-source)
+  );
 
   @apply surface-control;
 }
@@ -497,7 +540,8 @@
   );
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -517,11 +561,13 @@
   --surface-rim: color-mix(in oklab, currentcolor 10%, transparent);
   --surface-catchlight: color-mix(
     in srgb,
-    color-mix(in srgb, transparent 80%, var(--surface-light-source)) var(--surface-catchlight-lift),
+    color-mix(in srgb, transparent 80%, var(--surface-light-source))
+      var(--surface-catchlight-lift),
     color-mix(in oklab, currentcolor 5%, transparent)
   );
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -661,14 +707,24 @@
   :is(
     [data-slot="button-group"],
     [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
-  ):has(> [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])) {
+  ):has(
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+  ) {
     @apply rounded-lg surface-control;
 
-    & > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
+    &
+      > [data-slot]:not(
+        [data-slot="button-group"],
+        [data-slot="button-group-separator"]
+      ) {
       --surface-rim: transparent;
       --surface-catchlight: transparent;
       --surface-backing: transparent;
-      --surface-drop: 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+      --surface-drop:
+        0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
 
       border-width: 0;
       margin-block-start: 0;
@@ -686,23 +742,43 @@
     }
 
     &:not(:has(> [data-slot="button-group-separator"]))
-      > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])
-      ~ [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
-      --surface-seam: inset 1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
+      > [data-slot]:not(
+        [data-slot="button-group"],
+        [data-slot="button-group-separator"]
+      )
+      ~ [data-slot]:not(
+        [data-slot="button-group"],
+        [data-slot="button-group-separator"]
+      ) {
+      --surface-seam:
+        inset 1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
 
       &:dir(rtl) {
-        --surface-seam: inset -1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
+        --surface-seam:
+          inset -1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
       }
     }
 
-    &[data-orientation="vertical"]:not(:has(> [data-slot="button-group-separator"]))
-      > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])
-      ~ [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
-      --surface-seam: inset 0 1px 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
+    &[data-orientation="vertical"]:not(
+        :has(> [data-slot="button-group-separator"])
+      )
+      > [data-slot]:not(
+        [data-slot="button-group"],
+        [data-slot="button-group-separator"]
+      )
+      ~ [data-slot]:not(
+        [data-slot="button-group"],
+        [data-slot="button-group-separator"]
+      ) {
+      --surface-seam:
+        inset 0 1px 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
     }
 
     & > [data-slot="button-group-separator"] {
-      background-image: linear-gradient(var(--surface-seam-line), var(--surface-seam-line));
+      background-image: linear-gradient(
+        var(--surface-seam-line),
+        var(--surface-seam-line)
+      );
 
       &[data-orientation="vertical"] {
         width: 1px;

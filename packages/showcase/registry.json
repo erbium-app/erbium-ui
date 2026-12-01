@@ -5435,7 +5435,7 @@
     },
     {
       "name": "card-demo",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "card demo",
       "description": "Erbium card demo example.",
       "dependencies": ["@tanstack/react-router@^1.170.46", "effect@4.1.7"],
@@ -5451,6 +5451,11 @@
         {
           "path": "src/card/examples/card-demo.tsx",
           "target": "@components/showcase/card/examples/card-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -5523,6 +5528,11 @@
         {
           "path": "src/card/variants/overview.tsx",
           "target": "@components/showcase/card/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -5619,6 +5629,11 @@
         {
           "path": "src/card/variants/small.tsx",
           "target": "@components/showcase/card/variants/small.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         },
         {
@@ -7087,6 +7102,8 @@
         "@erbium/code-block",
         "@erbium/copy-button",
         "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/icon-sprite",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/textarea",
@@ -9628,6 +9645,7 @@
       "type": "registry:component",
       "title": "Date Picker: Form",
       "description": "Bind the date range through `form.AppField`. Validate that both dates are present, then format the selected range as an ISO interval.",
+      "dependencies": ["@daypicker/react@^10.0.2"],
       "registryDependencies": [
         "@erbium/date",
         "@erbium/date-picker",
@@ -13053,7 +13071,7 @@
     },
     {
       "name": "form-demo",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "form demo",
       "description": "Erbium form demo example.",
       "dependencies": ["effect@4.1.7"],
@@ -13062,6 +13080,11 @@
         {
           "path": "src/form/examples/form-demo.tsx",
           "target": "@components/showcase/form/examples/form-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -13092,6 +13115,11 @@
         {
           "path": "src/form/variants/playground.tsx",
           "target": "@components/showcase/form/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -13140,6 +13168,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
@@ -13166,6 +13199,11 @@
         {
           "path": "src/form/variants/validation.tsx",
           "target": "@components/showcase/form/variants/validation.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -13710,6 +13748,11 @@
         {
           "path": "src/input/variants/form.tsx",
           "target": "@components/showcase/input/variants/form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -14556,6 +14599,11 @@
         {
           "path": "src/input/variants/required.tsx",
           "target": "@components/showcase/input/variants/required.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         },
         {
@@ -18331,6 +18379,11 @@
       ],
       "files": [
         {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/password-input/examples/password-input-form.tsx",
           "target": "@components/showcase/password-input/examples/password-input-form.tsx",
           "type": "registry:component"
@@ -18447,6 +18500,11 @@
         "@erbium/utils"
       ],
       "files": [
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/password-input/examples/password-input-controlled.tsx",
           "target": "@components/showcase/password-input/examples/password-input-controlled.tsx",
@@ -24101,12 +24159,17 @@
     },
     {
       "name": "stateful-button-form",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "stateful button form",
       "description": "Erbium stateful button form example.",
       "dependencies": ["effect@4.1.7"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/stateful-button/examples/stateful-button-form.tsx",
           "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
@@ -24133,6 +24196,11 @@
         "@erbium/utils"
       ],
       "files": [
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
@@ -24178,6 +24246,11 @@
       "dependencies": ["effect@4.1.7"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/stateful-button/examples/stateful-button-form.tsx",
           "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",

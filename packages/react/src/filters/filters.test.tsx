@@ -1,11 +1,18 @@
-import * as React from "react";
 import { Menu } from "@base-ui/react/menu";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { Cascader } from "../cascader";
 import type { CascaderNode, CascaderRow } from "../cascader";
-import { Filters, useFieldPicker, useFilterField, useListFilters, useOptionPicker } from "./index";
+import {
+  Filters,
+  useFieldPicker,
+  useFilterField,
+  useListFilters,
+  useOptionPicker,
+} from "./index";
 import type { FieldPickerData, FilterState, ListFilterField } from "./index";
 
 interface Task {
@@ -21,7 +28,11 @@ const tasks: Task[] = [
 ];
 
 const fields = {
-  estimate: { label: "Estimate", type: "number", value: (task: Task) => task.estimate },
+  estimate: {
+    label: "Estimate",
+    type: "number",
+    value: (task: Task) => task.estimate,
+  },
   status: {
     label: "Status",
     options: [
@@ -35,7 +46,9 @@ const fields = {
 } satisfies Record<string, ListFilterField<Task>>;
 
 const Titles = ({ items }: { items: Task[] }) => (
-  <output aria-label="Results">{items.map((task) => task.title).join(", ")}</output>
+  <output aria-label="Results">
+    {items.map((task) => task.title).join(", ")}
+  </output>
 );
 
 const OperatorMenu = () => {
@@ -83,7 +96,9 @@ const FieldPicker = ({
                   {(row: CascaderRow<CascaderNode<FieldPickerData>>) => (
                     <Cascader.Item row={row}>
                       {row.node.label}
-                      {row.node.data?.count === undefined ? null : ` (${row.node.data.count})`}
+                      {row.node.data?.count === undefined
+                        ? null
+                        : ` (${row.node.data.count})`}
                     </Cascader.Item>
                   )}
                 </Cascader.Rows>
@@ -109,7 +124,9 @@ const OptionPicker = () => {
             <Cascader.List>
               <Cascader.Level>
                 <Cascader.Rows>
-                  {(row) => <Cascader.Item row={row}>{row.node.label}</Cascader.Item>}
+                  {(row) => (
+                    <Cascader.Item row={row}>{row.node.label}</Cascader.Item>
+                  )}
                 </Cascader.Rows>
               </Cascader.Level>
             </Cascader.List>
@@ -122,7 +139,11 @@ const OptionPicker = () => {
 
 const ignoreAdded = (_id: string) => {};
 
-const Board = ({ onFieldAdded = ignoreAdded }: { onFieldAdded?: (id: string) => void }) => {
+const Board = ({
+  onFieldAdded = ignoreAdded,
+}: {
+  onFieldAdded?: (id: string) => void;
+}) => {
   const { filters, items } = useListFilters({ fields, items: tasks });
 
   return (
@@ -149,7 +170,8 @@ const Board = ({ onFieldAdded = ignoreAdded }: { onFieldAdded?: (id: string) => 
   );
 };
 
-const results = () => screen.getByRole("status", { name: "Results" }).textContent;
+const results = () =>
+  screen.getByRole("status", { name: "Results" }).textContent;
 
 const openPicker = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: "Add filter" }));
@@ -173,7 +195,9 @@ describe("Filters with a list", () => {
     await user.type(screen.getByRole("textbox", { name: "Title" }), "api");
     expect(results()).toBe("Fix API, Ship API");
 
-    await user.click(screen.getByRole("button", { name: "Remove Title filter" }));
+    await user.click(
+      screen.getByRole("button", { name: "Remove Title filter" })
+    );
     expect(results()).toBe("Write docs, Fix API, Ship API");
   });
 
@@ -183,7 +207,9 @@ describe("Filters with a list", () => {
     render(<Board />);
     await openPicker(user);
     await user.click(screen.getByRole("menuitem", { name: "Status" }));
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Paid (1)" }));
+    await user.click(
+      screen.getByRole("menuitemcheckbox", { name: "Paid (1)" })
+    );
 
     expect(results()).toBe("Fix API");
     expect(screen.getByRole("menu")).toBeDefined();
@@ -194,13 +220,17 @@ describe("Filters with a list", () => {
 
     render(<Board />);
     await openPicker(user);
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Estimate" }));
+    await user.click(
+      screen.getByRole("menuitemcheckbox", { name: "Estimate" })
+    );
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
     await user.click(screen.getByRole("button", { name: "Estimate operator" }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "between" }));
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "between" })
+    );
     await user.type(screen.getByRole("spinbutton", { name: "From" }), "3");
     expect(results()).toBe("Fix API, Ship API");
 
@@ -212,7 +242,9 @@ describe("Filters with a list", () => {
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(results()).toBe("Write docs, Fix API, Ship API");
-    expect(screen.getByRole("button", { name: "Clear" }).hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Clear" }).hasAttribute("disabled")
+    ).toBeTruthy();
   });
 
   it("removes an option rule when its last option is unchecked", async () => {
@@ -221,11 +253,15 @@ describe("Filters with a list", () => {
     render(<Board />);
     await openPicker(user);
     await user.click(screen.getByRole("menuitem", { name: "Status" }));
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Open (2)" }));
+    await user.click(
+      screen.getByRole("menuitemcheckbox", { name: "Open (2)" })
+    );
     await user.keyboard("{Escape}");
 
     await user.click(screen.getByRole("button", { name: "Status options" }));
-    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Open" }));
+    await user.click(
+      await screen.findByRole("menuitemcheckbox", { name: "Open" })
+    );
 
     expect(screen.queryByRole("group", { name: "Status filter" })).toBeNull();
     expect(results()).toBe("Write docs, Fix API, Ship API");
@@ -234,8 +270,10 @@ describe("Filters with a list", () => {
 
 const StateField = () => {
   const { filters } = useListFilters({
-    defaultValue: [{ id: "title", value: { operator: "is", type: "text", values: [] } }],
     fields,
+    defaultValue: [
+      { id: "title", value: { operator: "is", type: "text", values: [] } },
+    ],
     items: tasks,
   });
 
@@ -285,8 +323,8 @@ describe("Filters parts", () => {
 
     expect(remove.dataset.type).toBe("text");
     expect(remove.dataset.operator).toBe("is");
-    expect(Object.hasOwn(remove.dataset, "active")).toBe(true);
-    expect(Object.hasOwn(remove.dataset, "empty")).toBe(true);
+    expect(Object.hasOwn(remove.dataset, "active")).toBeTruthy();
+    expect(Object.hasOwn(remove.dataset, "empty")).toBeTruthy();
     expect(screen.queryByText("never")).toBeNull();
   });
 
@@ -294,7 +332,7 @@ describe("Filters parts", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<Filters.Remove />)).toThrow(
-      "Filters.Remove must be placed within <Filters.Field>.",
+      "Filters.Remove must be placed within <Filters.Field>."
     );
   });
 

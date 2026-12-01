@@ -6,23 +6,31 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@erbium/ui/components/combobox";
-import { Item, ItemContent, ItemDescription, ItemTitle } from "@erbium/ui/components/item";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@erbium/ui/components/item";
+
+const northAmerica = "North America";
+const southAmerica = "South America";
 
 const countries = [
   { code: "", continent: "", label: "Select country", value: "" },
   {
     code: "ar",
-    continent: "South America",
+    continent: southAmerica,
     label: "Argentina",
     value: "argentina",
   },
   { code: "au", continent: "Oceania", label: "Australia", value: "australia" },
-  { code: "br", continent: "South America", label: "Brazil", value: "brazil" },
-  { code: "ca", continent: "North America", label: "Canada", value: "canada" },
+  { code: "br", continent: southAmerica, label: "Brazil", value: "brazil" },
+  { code: "ca", continent: northAmerica, label: "Canada", value: "canada" },
   { code: "cn", continent: "Asia", label: "China", value: "china" },
   {
     code: "co",
-    continent: "South America",
+    continent: southAmerica,
     label: "Colombia",
     value: "colombia",
   },
@@ -32,7 +40,7 @@ const countries = [
   { code: "it", continent: "Europe", label: "Italy", value: "italy" },
   { code: "jp", continent: "Asia", label: "Japan", value: "japan" },
   { code: "ke", continent: "Africa", label: "Kenya", value: "kenya" },
-  { code: "mx", continent: "North America", label: "Mexico", value: "mexico" },
+  { code: "mx", continent: northAmerica, label: "Mexico", value: "mexico" },
   {
     code: "nz",
     continent: "Oceania",
@@ -55,7 +63,7 @@ const countries = [
   },
   {
     code: "us",
-    continent: "North America",
+    continent: northAmerica,
     label: "United States",
     value: "united-states",
   },
@@ -75,7 +83,9 @@ export default function ComboboxWithCustomItemsExample() {
             <ComboboxItem key={country.code} value={country}>
               <Item size="xs" className="p-0">
                 <ItemContent>
-                  <ItemTitle className="whitespace-nowrap">{country.label}</ItemTitle>
+                  <ItemTitle className="whitespace-nowrap">
+                    {country.label}
+                  </ItemTitle>
                   <ItemDescription>
                     {country.continent} ({country.code})
                   </ItemDescription>

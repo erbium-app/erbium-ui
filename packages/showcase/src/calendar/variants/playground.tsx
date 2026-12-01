@@ -1,4 +1,14 @@
 import { Calendar } from "@erbium/ui/components/calendar";
+import type { ComponentProps } from "react";
+
+interface PlaygroundProps {
+  showOutsideDays: boolean;
+  showWeekNumber: boolean;
+  fixedWeeks: boolean;
+  numberOfMonths: number;
+  weekStartsOn: NonNullable<ComponentProps<typeof Calendar>["weekStartsOn"]>;
+  captionLayout: NonNullable<ComponentProps<typeof Calendar>["captionLayout"]>;
+}
 
 export const defaultProps = {
   captionLayout: "label",
@@ -7,24 +17,10 @@ export const defaultProps = {
   showOutsideDays: true,
   showWeekNumber: false,
   weekStartsOn: 0,
-} satisfies {
-  showOutsideDays: boolean;
-  showWeekNumber: boolean;
-  fixedWeeks: boolean;
-  numberOfMonths: number;
-  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  captionLayout: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
-};
+} satisfies PlaygroundProps;
 
 export default function CalendarPlaygroundExample(
-  args: {
-    showOutsideDays: boolean;
-    showWeekNumber: boolean;
-    fixedWeeks: boolean;
-    numberOfMonths: number;
-    weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-    captionLayout: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <Calendar

@@ -53,10 +53,12 @@ const watchHeight = (element: HTMLElement) => {
 
     const animation = element.animate(
       [
+        // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the height is what changes; a transform would not move the content around it.
         { ...clip, height: `${from}px` },
+        // oxlint-disable-next-line react-doctor/no-layout-property-animation -- as above.
         { ...clip, height: `${to}px` },
       ],
-      { duration, easing },
+      { duration, easing }
     );
 
     running = animation;
@@ -116,6 +118,7 @@ const attach = (element: HTMLElement) => {
   };
 };
 
-const animateHeight = (element: HTMLElement | null) => (element ? attach(element) : undefined);
+const animateHeight = (element: HTMLElement | null) =>
+  element ? attach(element) : undefined;
 
 export { animateHeight };

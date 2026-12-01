@@ -1,14 +1,20 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stateful-button-form",
-  "type": "registry:component",
+  "type": "registry:block",
   "title": "stateful button form",
   "description": "Erbium stateful button form example.",
   "dependencies": ["effect@4.1.7"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect, Schema } from \"effect\";\n\nconst Subscription = Schema.toStandardSchemaV1(\n  Schema.Struct({\n    email: Schema.String.check(\n      Schema.isPattern(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/u, {\n        message: \"Enter a valid email address.\",\n      })\n    ),\n  })\n);\n\nexport default function StatefulButtonFormExample() {\n  const form = useAppForm({\n    defaultValues: { email: \"\" },\n    onSubmit: async () => {\n      // Stands in for the request that subscribes the address.\n      await Effect.runPromise(Effect.sleep(\"1200 millis\"));\n    },\n    validators: { onDynamic: Subscription },\n  });\n\n  return (\n    <Form form={form} className=\"w-80 space-y-4\">\n      <form.AppField name=\"email\">\n        {(field) => (\n          <field.TextField\n            label=\"Email\"\n            required\n            type=\"email\"\n            autoComplete=\"email\"\n          />\n        )}\n      </form.AppField>\n      <form.SubmitButton successLabel=\"Subscribed\">Subscribe</form.SubmitButton>\n    </Form>\n  );\n}\n",
+      "content": "/** Checks the same simple address shape used in the form examples in linear time. */\nconst isExampleEmail = (value: string) => {\n  const at = value.indexOf(\"@\");\n\n  if (at <= 0 || value.includes(\"@\", at + 1) || /\\s/u.test(value)) {\n    return false;\n  }\n\n  const dot = value.indexOf(\".\", at + 2);\n\n  return dot !== -1 && dot < value.length - 1;\n};\n\nexport { isExampleEmail };\n",
+      "path": "src/lib/email-validation.ts",
+      "target": "@components/showcase/lib/email-validation.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect, Schema } from \"effect\";\n\nimport { isExampleEmail } from \"../../lib/email-validation\";\n\nconst Subscription = Schema.toStandardSchemaV1(\n  Schema.Struct({\n    email: Schema.String.check(\n      Schema.makeFilter((value) =>\n        isExampleEmail(value) ? undefined : \"Enter a valid email address.\"\n      )\n    ),\n  })\n);\n\nexport default function StatefulButtonFormExample() {\n  const form = useAppForm({\n    defaultValues: { email: \"\" },\n    onSubmit: async () => {\n      // Stands in for the request that subscribes the address.\n      await Effect.runPromise(Effect.sleep(\"1200 millis\"));\n    },\n    validators: { onDynamic: Subscription },\n  });\n\n  return (\n    <Form form={form} className=\"w-80 space-y-4\">\n      <form.AppField name=\"email\">\n        {(field) => (\n          <field.TextField\n            label=\"Email\"\n            required\n            type=\"email\"\n            autoComplete=\"email\"\n          />\n        )}\n      </form.AppField>\n      <form.SubmitButton successLabel=\"Subscribed\">Subscribe</form.SubmitButton>\n    </Form>\n  );\n}\n",
       "path": "src/stateful-button/examples/stateful-button-form.tsx",
       "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
       "type": "registry:component"

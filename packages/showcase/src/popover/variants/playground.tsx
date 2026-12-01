@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Popover,
   PopoverTrigger,
@@ -6,24 +7,31 @@ import {
   PopoverTitle,
   PopoverDescription,
 } from "@erbium/ui/components/popover";
-import { Button } from "@erbium/ui/components/button";
+import type { ComponentProps } from "react";
 
-export const defaultProps = { align: "center", defaultOpen: false, side: "bottom" } satisfies {
-  side: "top" | "right" | "bottom" | "left";
+interface PlaygroundProps {
+  side: Exclude<
+    NonNullable<ComponentProps<typeof PopoverContent>["side"]>,
+    "inline-start" | "inline-end"
+  >;
   align: "start" | "center" | "end";
   defaultOpen: boolean;
-};
+}
+
+export const defaultProps = {
+  align: "center",
+  defaultOpen: false,
+  side: "bottom",
+} satisfies PlaygroundProps;
 
 export default function PopoverPlaygroundExample(
-  args: {
-    side: "top" | "right" | "bottom" | "left";
-    align: "start" | "center" | "end";
-    defaultOpen: boolean;
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <Popover key={String(args.defaultOpen)} defaultOpen={args.defaultOpen}>
-      <PopoverTrigger render={<Button variant="outline">Open popover</Button>} />
+      <PopoverTrigger
+        render={<Button variant="outline">Open popover</Button>}
+      />
       <PopoverContent side={args.side} align={args.align}>
         <PopoverHeader>
           <PopoverTitle>Popover title</PopoverTitle>

@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   DataTable,
   DataTableActionBar,
@@ -21,6 +20,8 @@ import {
 import type { DataTableQuery } from "@erbium/ui/lib/data-table-search";
 import { isFilterRule, matchesRule } from "@erbium/ui/lib/filter-rules";
 import type { FilterOption } from "@erbium/ui/lib/filter-rules";
+import { useMemo } from "react";
+
 import { useSimulatedFetch } from "../loading";
 
 /*
@@ -56,11 +57,13 @@ const invoices: Invoice[] = Array.from({ length: 46 }, (_, index) => {
   const [customer, email] = customers[index % customers.length] ?? customers[0];
 
   return {
-    amount: ((index * 7919) % 4200) + 120,
     customer,
     email,
+    amount: ((index * 7919) % 4200) + 120,
     id: `INV-${String(1040 + index)}`,
-    issued: new Date(Date.UTC(2026, 9, 30 - (index % 28))).toISOString().slice(0, 10),
+    issued: new Date(Date.UTC(2026, 9, 30 - (index % 28)))
+      .toISOString()
+      .slice(0, 10),
     status: statuses[index % statuses.length] ?? "paid",
   };
 });
@@ -71,9 +74,22 @@ const statusOptions: FilterOption[] = [
   { icon: "triangle-alert", label: "Overdue", value: "overdue" },
 ];
 
-const statusLabel = { overdue: "Overdue", paid: "Paid", pending: "Pending" } as const;
-const statusVariant = { overdue: "error", paid: "success", pending: "warning" } as const;
-const currency = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
+const statusLabel = {
+  overdue: "Overdue",
+  paid: "Paid",
+  pending: "Pending",
+} as const;
+
+const statusVariant = {
+  overdue: "error",
+  paid: "success",
+  pending: "warning",
+} as const;
+
+const currency = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
 
 const columnHelper = createDataTableColumnHelper<Invoice>();
 
@@ -86,7 +102,9 @@ const columns = columnHelper.columns([
     size: 40,
   }),
   columnHelper.accessor("id", {
-    cell: (info) => <span className="font-medium tabular-nums">{info.getValue()}</span>,
+    cell: (info) => (
+      <span className="font-medium tabular-nums">{info.getValue()}</span>
+    ),
     header: "Invoice",
     size: 112,
   }),
@@ -108,7 +126,9 @@ const columns = columnHelper.columns([
     ),
     enableSorting: false,
     header: "Status",
-    meta: { filter: { label: "Status", options: statusOptions, type: "option" } },
+    meta: {
+      filter: { label: "Status", options: statusOptions, type: "option" },
+    },
     size: 120,
   }),
   columnHelper.accessor("issued", {
@@ -118,11 +138,17 @@ const columns = columnHelper.columns([
     size: 112,
   }),
   columnHelper.accessor("amount", {
-    cell: (info) => <span className="tabular-nums">{currency.format(info.getValue())}</span>,
+    cell: (info) => (
+      <span className="tabular-nums">{currency.format(info.getValue())}</span>
+    ),
     header: "Amount",
     meta: {
       align: "end",
-      filter: { format: { currency: "USD", style: "currency" }, label: "Amount", type: "number" },
+      filter: {
+        format: { currency: "USD", style: "currency" },
+        label: "Amount",
+        type: "number",
+      },
     },
     size: 120,
   }),
@@ -137,15 +163,16 @@ const comparators = new Map<string, (a: Invoice, b: Invoice) => number>([
 ]);
 
 // The filterable fields of an invoice, by column id.
-const filterable = new Set<string>(["amount", "customer", "issued", "status"]);
+const filterableNames = ["amount", "customer", "issued", "status"] as const;
+const filterable = new Set<string>(filterableNames);
 
-const isFilterable = (id: string): id is "amount" | "customer" | "issued" | "status" =>
+const isFilterable = (id: string): id is (typeof filterableNames)[number] =>
   filterable.has(id);
 
 // Stands in for the API: the same query a route loader would pass on.
 const queryInvoices = (
   { globalFilter, columnFilters, sorting, pagination }: DataTableQuery,
-  rows: Invoice[],
+  rows: Invoice[]
 ) => {
   const term = globalFilter.trim().toLowerCase();
 
@@ -156,8 +183,10 @@ const queryInvoices = (
         invoice.id.toLowerCase().includes(term)) &&
       columnFilters.every(
         ({ id, value }) =>
-          !isFilterable(id) || !isFilterRule(value) || matchesRule(invoice[id], value),
-      ),
+          !isFilterable(id) ||
+          !isFilterRule(value) ||
+          matchesRule(invoice[id], value)
+      )
   );
 
   const sorted = matching.toSorted((a, b) => {
@@ -174,7 +203,10 @@ const queryInvoices = (
 
   const start = pagination.pageIndex * pagination.pageSize;
 
-  return { rows: sorted.slice(start, start + pagination.pageSize), total: sorted.length };
+  return {
+    rows: sorted.slice(start, start + pagination.pageSize),
+    total: sorted.length,
+  };
 };
 
 // The skeleton of the first load is drawn from a full page of these, so it is as tall as the page
@@ -210,24 +242,31 @@ const InvoicesTable = ({
   // The query is lifted out of the table: the request needs it before the rows exist.
   const [query, setQuery] = useDataTableQuery({
     columns,
-    defaultPageSize: pageSize,
     defaultSorting,
+    defaultPageSize: pageSize,
   });
 
-  const page = useMemo(() => queryInvoices(query, empty ? noInvoices : invoices), [query, empty]);
+  const page = useMemo(
+    () => queryInvoices(query, empty ? noInvoices : invoices),
+    [query, empty]
+  );
+
   const request = useSimulatedFetch(page, { fail, latency });
 
   const samples = useMemo(
-    () => Array.from({ length: query.pagination.pageSize }, (_, index) => sampleInvoice(index)),
-    [query.pagination.pageSize],
+    () =>
+      Array.from({ length: query.pagination.pageSize }, (_, index) =>
+        sampleInvoice(index)
+      ),
+    [query.pagination.pageSize]
   );
 
   const table = useDataTable({
     columns,
+    query,
     data: request.data?.rows ?? samples,
     defaultPageSize: pageSize,
     onQueryChange: setQuery,
-    query,
     rowCount: request.data?.total ?? 0,
   });
 
@@ -254,6 +293,11 @@ const InvoicesTable = ({
   );
 };
 
-export { columns as invoiceColumns, defaultSorting as invoiceSorting, invoices, InvoicesTable };
+export {
+  columns as invoiceColumns,
+  defaultSorting as invoiceSorting,
+  invoices,
+  InvoicesTable,
+};
 
 export type { Invoice, InvoicesTableProps };

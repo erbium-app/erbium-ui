@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import {
   createRule,
   Filters,
@@ -11,10 +12,10 @@ import {
 import type { FilterField, FilterRule } from "./index";
 
 const fieldFor = (rule: FilterRule): FilterField => ({
+  rule,
   id: "example",
   label: "Example",
   options: [],
-  rule,
   setRule: vi.fn<FilterField["setRule"]>(),
   type: rule.type,
 });
@@ -22,7 +23,10 @@ const fieldFor = (rule: FilterRule): FilterField => ({
 describe("filter summaries", () => {
   it("resolves nested choices and keeps their order when showing a count", () => {
     const field = {
-      ...fieldFor({ ...createRule("option"), values: ["paid", null, "legacy", "open"] }),
+      ...fieldFor({
+        ...createRule("option"),
+        values: ["paid", null, "legacy", "open"],
+      }),
       options: [
         {
           children: [
@@ -37,7 +41,7 @@ describe("filter summaries", () => {
 
     const options = { maxOptionLabels: 2 };
 
-    expect(getFilterSummary(field, options)).toEqual({
+    expect(getFilterSummary(field, options)).toStrictEqual({
       collapsed: true,
       options: [
         { label: "Paid", value: "paid" },
@@ -50,37 +54,54 @@ describe("filter summaries", () => {
     render(
       <Filters.Field field={field}>
         <Filters.Summary options={options} data-testid="summary" />
-      </Filters.Field>,
+      </Filters.Field>
     );
 
     expect(screen.getByTestId("summary").textContent).toBe("3 selected");
-    expect(Object.hasOwn(screen.getByTestId("summary").dataset, "collapsed")).toBe(true);
+    expect(
+      Object.hasOwn(screen.getByTestId("summary").dataset, "collapsed")
+    ).toBeTruthy();
   });
 
   it("formats numbers and dates while keeping open range endpoints", () => {
-    const number = fieldFor({ ...createRule("number"), operator: "between", values: [null, 1250] });
-    expect(getFilterSummary(number, { locale: "en-US" }).text).toBe("… – 1,250");
+    const number = fieldFor({
+      ...createRule("number"),
+      operator: "between",
+      values: [null, 1250],
+    });
+
+    expect(getFilterSummary(number, { locale: "en-US" }).text).toBe(
+      "… – 1,250"
+    );
 
     const date = fieldFor({ ...createRule("date"), values: ["2026-11-18"] });
-    expect(getFilterSummary(date, { locale: "en-US" }).text).toBe("Nov 18, 2026");
+    expect(getFilterSummary(date, { locale: "en-US" }).text).toBe(
+      "Nov 18, 2026"
+    );
   });
 
   it("exposes empty rules for placeholder styling", () => {
     render(
       <Filters.Field field={fieldFor(createRule("text"))}>
         <Filters.Summary placeholder="Choose…" data-testid="summary" />
-      </Filters.Field>,
+      </Filters.Field>
     );
 
     expect(screen.getByTestId("summary").textContent).toBe("Choose…");
-    expect(Object.hasOwn(screen.getByTestId("summary").dataset, "empty")).toBe(true);
+    expect(
+      Object.hasOwn(screen.getByTestId("summary").dataset, "empty")
+    ).toBeTruthy();
   });
 });
 
 describe("filter editor bindings", () => {
   it("binds each numeric range endpoint and formats its bound placeholder", () => {
     const field: FilterField = {
-      ...fieldFor({ ...createRule("number"), operator: "between", values: [10, null] }),
+      ...fieldFor({
+        ...createRule("number"),
+        operator: "between",
+        values: [10, null],
+      }),
       min: 2,
       range: [1, 1000],
     };
@@ -126,7 +147,11 @@ describe("filter editor bindings", () => {
   });
 
   it("labels option operators from the current selection", () => {
-    const field = fieldFor({ ...createRule("option"), values: ["paid", "open"] });
+    const field = fieldFor({
+      ...createRule("option"),
+      values: ["paid", "open"],
+    });
+
     const choices = getFilterOperatorChoices(field);
 
     expect(choices?.items).toContainEqual({
@@ -143,12 +168,12 @@ describe("filter editor bindings", () => {
     act(() => {
       result.current.onFieldAdded(first.id);
     });
-    expect(result.current.getEditorProps(first).open).toBe(true);
+    expect(result.current.getEditorProps(first).open).toBeTruthy();
 
     act(() => {
       result.current.onFieldAdded(second.id);
       result.current.getEditorProps(first).onOpenChange?.(false);
     });
-    expect(result.current.getEditorProps(second).open).toBe(true);
+    expect(result.current.getEditorProps(second).open).toBeTruthy();
   });
 });

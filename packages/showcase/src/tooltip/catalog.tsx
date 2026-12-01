@@ -1,28 +1,22 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Tooltip } from "@erbium/ui/components/tooltip";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/tooltip-demo.tsx?raw";
-
-import SideExample from "./variants/side";
-
-import SideSource from "./examples/tooltip-sides.tsx?raw";
-
-import WithKeyboardShortcutExample from "./variants/with-keyboard-shortcut";
-
-import WithKeyboardShortcutSource from "./examples/tooltip-keyboard.tsx?raw";
-
-import DisabledButtonExample from "./variants/disabled-button";
-
 import DisabledButtonSource from "./examples/tooltip-disabled.tsx?raw";
+import WithKeyboardShortcutSource from "./examples/tooltip-keyboard.tsx?raw";
+import SideSource from "./examples/tooltip-sides.tsx?raw";
+import DisabledButtonExample from "./variants/disabled-button";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SideExample from "./variants/side";
+import WithKeyboardShortcutExample from "./variants/with-keyboard-shortcut";
 
 const meta = {
   component: Tooltip,
@@ -41,12 +35,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  side: "top" | "right" | "bottom" | "left";
-  align: "start" | "center" | "end";
-  sideOffset: number;
-  defaultOpen: boolean;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: { control: "select", options: ["start", "center", "end"] },
     defaultOpen: { control: "boolean" },
@@ -86,7 +77,9 @@ export const Side: Story = {
 export const WithKeyboardShortcut: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("tooltip", "with-keyboard-shortcut") },
+      description: {
+        story: variantDocumentation("tooltip", "with-keyboard-shortcut"),
+      },
       source: { code: WithKeyboardShortcutSource },
     },
   },
@@ -96,7 +89,9 @@ export const WithKeyboardShortcut: Story = {
 export const DisabledButton: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("tooltip", "disabled-button") },
+      description: {
+        story: variantDocumentation("tooltip", "disabled-button"),
+      },
       source: { code: DisabledButtonSource },
     },
   },

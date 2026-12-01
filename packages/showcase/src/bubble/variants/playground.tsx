@@ -1,4 +1,23 @@
-import { BubbleContent, BubbleReactions, Bubble } from "@erbium/ui/components/bubble";
+import {
+  BubbleContent,
+  BubbleReactions,
+  Bubble,
+} from "@erbium/ui/components/bubble";
+import type { ComponentProps } from "react";
+
+interface PlaygroundProps {
+  variant: NonNullable<ComponentProps<typeof Bubble>["variant"]>;
+  align: "start" | "end";
+  reactionSide: "top" | "bottom";
+  reactionAlign: "start" | "end";
+  contentAs: "text" | "button" | "link";
+  className: string;
+}
+
+const contentElements = {
+  button: <button type="button" aria-label="Reply" />,
+  link: <a href="#overview" aria-label="View details" />,
+};
 
 export const defaultProps = {
   align: "start",
@@ -7,35 +26,26 @@ export const defaultProps = {
   reactionAlign: "end",
   reactionSide: "bottom",
   variant: "default",
-} satisfies {
-  variant: "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "error";
-  align: "start" | "end";
-  reactionSide: "top" | "bottom";
-  reactionAlign: "start" | "end";
-  contentAs: "text" | "button" | "link";
-  className: string;
-};
+} satisfies PlaygroundProps;
 
 export default function BubblePlaygroundExample(
-  args: {
-    variant: "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "error";
-    align: "start" | "end";
-    reactionSide: "top" | "bottom";
-    reactionAlign: "start" | "end";
-    contentAs: "text" | "button" | "link";
-    className: string;
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
-  const contentElements = {
-    text: undefined,
-    button: <button type="button" aria-label="Reply" />,
-    link: <a href="#overview" aria-label="View details" />,
-  };
-
   return (
     <div className="flex w-80 flex-col">
-      <Bubble variant={args.variant} align={args.align} className={args.className}>
-        <BubbleContent aria-label="Choose option" render={contentElements[args.contentAs]}>
+      <Bubble
+        variant={args.variant}
+        align={args.align}
+        className={args.className}
+      >
+        <BubbleContent
+          aria-label="Choose option"
+          render={
+            args.contentAs === "text"
+              ? undefined
+              : contentElements[args.contentAs]
+          }
+        >
           How can I help you?
         </BubbleContent>
         <BubbleReactions side={args.reactionSide} align={args.reactionAlign}>

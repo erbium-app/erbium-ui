@@ -1,7 +1,6 @@
-import { useId } from "react";
-import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Button } from "@erbium/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "@erbium/ui/components/field";
+import { Form, useAppForm } from "@erbium/ui/components/form";
 import {
   Select,
   SelectContent,
@@ -10,18 +9,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@erbium/ui/components/select";
+import { useId } from "react";
+
+import { isExampleEmail } from "../../lib/email-validation";
+
+const countries = [
+  { label: "United States", value: "us" },
+  { label: "United Kingdom", value: "uk" },
+  { label: "Canada", value: "ca" },
+];
 
 export default function InputFormExample() {
-  const countries = [
-    { label: "United States", value: "us" },
-    { label: "United Kingdom", value: "uk" },
-    { label: "Canada", value: "ca" },
-  ];
-
   const countryId = useId();
 
   const form = useAppForm({
-    defaultValues: { address: "", country: "us", email: "", name: "", phone: "" },
+    defaultValues: {
+      address: "",
+      country: "us",
+      email: "",
+      name: "",
+      phone: "",
+    },
   });
 
   return (
@@ -29,17 +37,25 @@ export default function InputFormExample() {
       <FieldGroup>
         <form.AppField
           name="name"
-          validators={{ onDynamic: ({ value }) => (value.trim() ? undefined : "Enter your name.") }}
+          validators={{
+            onDynamic: ({ value }) =>
+              value.trim() ? undefined : "Enter your name.",
+          }}
         >
           {(field) => (
-            <field.TextField label="Name" placeholder="Alex Smith" autoComplete="name" required />
+            <field.TextField
+              label="Name"
+              placeholder="Alex Smith"
+              autoComplete="name"
+              required
+            />
           )}
         </form.AppField>
         <form.AppField
           name="email"
           validators={{
             onDynamic: ({ value }) =>
-              !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value)
+              !value || isExampleEmail(value)
                 ? undefined
                 : "Enter a valid email address.",
           }}

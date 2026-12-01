@@ -14,8 +14,22 @@ import type { CascaderNode } from "../cascader/tree";
 type FilterType = "text" | "number" | "date" | "option" | "multiOption";
 
 const filterOperators = {
-  date: ["is", "isNot", "before", "onOrBefore", "after", "onOrAfter", "between", "notBetween"],
-  multiOption: ["includesAnyOf", "includesAllOf", "excludesAnyOf", "excludesAllOf"],
+  date: [
+    "is",
+    "isNot",
+    "before",
+    "onOrBefore",
+    "after",
+    "onOrAfter",
+    "between",
+    "notBetween",
+  ],
+  multiOption: [
+    "includesAnyOf",
+    "includesAllOf",
+    "excludesAnyOf",
+    "excludesAllOf",
+  ],
   number: [
     "is",
     "isNot",
@@ -65,11 +79,14 @@ type FilterStateUpdate = (last: FilterState) => FilterState;
  * option menu opens it as a level, and only options without children are chosen and matched.
  * `TExtra` adds the fields a design reads, such as an icon; they are always optional.
  */
-type FilterOption<TExtra extends object = object> = FilterOptionBase<TExtra> & Partial<TExtra>;
+type FilterOption<TExtra extends object = object> = FilterOptionBase<TExtra> &
+  Partial<TExtra>;
+
+type OptionNodeKey = "value" | "label" | "keywords" | "disabled";
 
 interface FilterOptionBase<TExtra extends object> extends Pick<
   CascaderNode,
-  "value" | "label" | "keywords" | "disabled"
+  OptionNodeKey
 > {
   /** Options of the next level. Values must be unique across the whole tree. */
   children?: FilterOption<TExtra>[];
@@ -100,15 +117,18 @@ interface FilterFieldConfigBase<TOptionExtra extends object> {
 }
 
 /** The column meta a filterable column carries. */
-interface FilterColumnMeta<TExtra extends object = object, TOptionExtra extends object = object> {
+interface FilterColumnMeta<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> {
   filter?: FilterFieldConfig<TExtra, TOptionExtra>;
 }
 
 /** A field as the filter UI sees it: its config, its rule, and the counts from the data. */
-type FilterField<TExtra extends object = object, TOptionExtra extends object = object> = Omit<
-  FilterFieldConfig<TExtra, TOptionExtra>,
-  "options"
-> & {
+type FilterField<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> = Omit<FilterFieldConfig<TExtra, TOptionExtra>, "options"> & {
   id: string;
   options: FilterOption<TOptionExtra>[];
   /** Option fields: how many items have each option under the other active filters. */
@@ -121,7 +141,10 @@ type FilterField<TExtra extends object = object, TOptionExtra extends object = o
 };
 
 /** The filter state of a table or list, as filter components read and change it. */
-interface Filters<TExtra extends object = object, TOptionExtra extends object = object> {
+interface Filters<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> {
   fields: FilterField<TExtra, TOptionExtra>[];
   /** Fields with a rule, in the order the rules were added. */
   active: FilterField<TExtra, TOptionExtra>[];
@@ -134,7 +157,8 @@ interface Filters<TExtra extends object = object, TOptionExtra extends object = 
 const filterTypes = new Set<string>(Object.keys(filterOperators));
 const allOperators = new Set<string>(Object.values(filterOperators).flat());
 
-const isText = (value: FilterCell | FilterValue): value is string => typeof value === "string";
+const isText = (value: FilterCell | FilterValue): value is string =>
+  typeof value === "string";
 
 const isNumber = (value: FilterCell | FilterValue): value is number =>
   typeof value === "number" && !Number.isNaN(value);
@@ -145,15 +169,18 @@ const isFilterScalar = (value: unknown): value is FilterScalar =>
   typeof value === "boolean" ||
   value instanceof Date;
 
+const isBlank = (value: unknown): value is null | undefined =>
+  value === null || value === undefined;
+
 const isFilterCell = (value: unknown): value is FilterCell =>
-  value === null ||
-  value === undefined ||
+  isBlank(value) ||
   isFilterScalar(value) ||
   (Array.isArray(value) && value.every(isFilterScalar));
 
 /** A value read from data as a cell, or no value when it is of another kind. */
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- this parses a value read from a row or item, the boundary where data enters the filter core.
-const toFilterCell = (value: unknown): FilterCell => (isFilterCell(value) ? value : undefined);
+const toFilterCell = (value: unknown): FilterCell =>
+  isFilterCell(value) ? value : undefined;
 
 const isFilterType = (value: unknown): value is FilterType =>
   typeof value === "string" && filterTypes.has(value);
@@ -168,29 +195,41 @@ const isObject = (value: unknown): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Whether a stored filter value is a rule, as rules read back from a URL or a server must be. */
-const isFilterRule = (value: unknown): value is FilterRule =>
-  isObject(value) &&
-  "type" in value &&
-  isFilterType(value.type) &&
-  "operator" in value &&
-  isFilterOperator(value.operator) &&
-  "values" in value &&
-  Array.isArray(value.values) &&
-  value.values.every(isFilterValue);
+const isFilterRule = (value: unknown): value is FilterRule => {
+  if (!(isObject(value) && "type" in value && isFilterType(value.type))) {
+    return false;
+  }
 
-const isFilterFieldConfig = (value: unknown): value is FilterFieldConfigBase<object> =>
-  isObject(value) &&
-  "type" in value &&
-  isFilterType(value.type) &&
-  "label" in value &&
-  typeof value.label === "string";
+  if (!("operator" in value && isFilterOperator(value.operator))) {
+    return false;
+  }
+
+  return (
+    "values" in value &&
+    Array.isArray(value.values) &&
+    value.values.every(isFilterValue)
+  );
+};
+
+const isFilterFieldConfig = (
+  value: unknown
+): value is FilterFieldConfigBase<object> => {
+  if (!(isObject(value) && "type" in value && isFilterType(value.type))) {
+    return false;
+  }
+
+  return "label" in value && typeof value.label === "string";
+};
 
 /**
  * Whether a column's meta holds a filter config, whatever else the meta holds. It checks the type
  * and label; the extra settings a design adds are typed by the caller and not checked here.
  */
-const hasFilterConfig = <TExtra extends object = object, TOptionExtra extends object = object>(
-  meta: unknown,
+const hasFilterConfig = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
+  meta: unknown
 ): meta is { filter: FilterFieldConfig<TExtra, TOptionExtra> } =>
   isObject(meta) && "filter" in meta && isFilterFieldConfig(meta.filter);
 
@@ -228,7 +267,7 @@ const getOperatorLabel = (
   type: FilterType,
   operator: FilterOperator,
   valueCount = 0,
-  labels: Record<FilterOperator, string> = operatorLabels,
+  labels: Record<FilterOperator, string> = operatorLabels
 ) => {
   if (type === "option" && valueCount <= 1) {
     return operator === "isNoneOf" ? labels.isNot : labels.is;
@@ -240,13 +279,18 @@ const getOperatorLabel = (
 const rangeOperators = new Set<FilterOperator>(["between", "notBetween"]);
 
 /** Range operators take a start and an end; the others take one value, or a set for options. */
-const isRangeOperator = (operator: FilterOperator) => rangeOperators.has(operator);
+const isRangeOperator = (operator: FilterOperator) =>
+  rangeOperators.has(operator);
 
 /** Option and multi-option fields hold a set of chosen options rather than one typed value. */
-const isOptionType = (type: FilterType) => type === "option" || type === "multiOption";
+const isOptionType = (type: FilterType) =>
+  type === "option" || type === "multiOption";
 
 /** A new rule for a field, with its default operator and no values yet. */
-const createRule = (type: FilterType, values: FilterValue[] = []): FilterRule => ({
+const createRule = (
+  type: FilterType,
+  values: FilterValue[] = []
+): FilterRule => ({
   operator: filterOperators[type][0],
   type,
   values,
@@ -256,11 +300,16 @@ const createRule = (type: FilterType, values: FilterValue[] = []): FilterRule =>
  * Changes a rule's operator, keeping the values that still apply: ranges and option sets keep
  * them all, and a single-value operator keeps the first.
  */
-const changeOperator = (rule: FilterRule, operator: FilterOperator): FilterRule => ({
+const changeOperator = (
+  rule: FilterRule,
+  operator: FilterOperator
+): FilterRule => ({
   ...rule,
   operator,
   values:
-    isRangeOperator(operator) || isOptionType(rule.type) ? rule.values : rule.values.slice(0, 1),
+    isRangeOperator(operator) || isOptionType(rule.type)
+      ? rule.values
+      : rule.values.slice(0, 1),
 });
 
 /** A rule that constrains nothing yet: it has no values, or only blank ones. */
@@ -313,7 +362,8 @@ const toNumber = (cell: FilterCell) => {
 };
 
 // Array.isArray does not narrow a readonly array out of a union.
-const isScalarList = (cell: FilterCell): cell is readonly FilterScalar[] => Array.isArray(cell);
+const isScalarList = (cell: FilterCell): cell is readonly FilterScalar[] =>
+  Array.isArray(cell);
 
 const scalarText = (scalar: FilterScalar) =>
   scalar instanceof Date ? scalar.toISOString() : String(scalar);
@@ -326,29 +376,43 @@ const toOptionValues = (cell: FilterCell): string[] => {
   return isScalarList(cell) ? cell.map(scalarText) : [scalarText(cell)];
 };
 
-const toText = (cell: FilterCell) => toOptionValues(cell).join(" ").toLocaleLowerCase();
+const toText = (cell: FilterCell) =>
+  toOptionValues(cell).join(" ").toLocaleLowerCase();
 
 type Ordered = number | string;
 
 /** The operators of some field types. */
-type OperatorOf<TType extends FilterType> = (typeof filterOperators)[TType][number];
+type OperatorOf<TType extends FilterType> =
+  (typeof filterOperators)[TType][number];
 
 const isOperatorOf = <TType extends FilterType>(
   types: readonly TType[],
-  operator: FilterOperator,
+  operator: FilterOperator
 ): operator is OperatorOf<TType> =>
-  types.some((type) => filterOperators[type].some((candidate) => candidate === operator));
+  types.some((type) =>
+    filterOperators[type].some((candidate) => candidate === operator)
+  );
 
 // A start and an end, either of which may be open (`null`). Reversed ends are swapped, so 900–100
 // means 100–900.
-const isWithin = (value: Ordered, first: Ordered | null, second: Ordered | null) => {
+const isWithin = (
+  value: Ordered,
+  first: Ordered | null,
+  second: Ordered | null
+) => {
   const [low, high] =
-    first !== null && second !== null && first > second ? [second, first] : [first, second];
+    first !== null && second !== null && first > second
+      ? [second, first]
+      : [first, second];
 
   return (low === null || value >= low) && (high === null || value <= high);
 };
 
-type OrderedTest = (value: Ordered, first: Ordered | null, second: Ordered | null) => boolean;
+type OrderedTest = (
+  value: Ordered,
+  first: Ordered | null,
+  second: Ordered | null
+) => boolean;
 
 // A single-value test passes everything until its value is set.
 const against =
@@ -371,7 +435,10 @@ const orderedTests: Record<OperatorOf<"number" | "date">, OrderedTest> = {
   onOrBefore: against((value, first) => value <= first),
 };
 
-const textTests: Record<OperatorOf<"text">, (text: string, query: string) => boolean> = {
+const textTests: Record<
+  OperatorOf<"text">,
+  (text: string, query: string) => boolean
+> = {
   contains: (text, query) => text.includes(query),
   doesNotContain: (text, query) => !text.includes(query),
   is: (text, query) => text === query,
@@ -380,8 +447,11 @@ const textTests: Record<OperatorOf<"text">, (text: string, query: string) => boo
 
 type OptionTest = (options: Set<string>, chosen: string[]) => boolean;
 
-const hasAny: OptionTest = (options, chosen) => chosen.some((option) => options.has(option));
-const hasAll: OptionTest = (options, chosen) => chosen.every((option) => options.has(option));
+const hasAny: OptionTest = (options, chosen) =>
+  chosen.some((option) => options.has(option));
+
+const hasAll: OptionTest = (options, chosen) =>
+  chosen.every((option) => options.has(option));
 
 const optionTests: Record<OperatorOf<"option" | "multiOption">, OptionTest> = {
   excludesAllOf: (options, chosen) => !hasAll(options, chosen),
@@ -396,7 +466,7 @@ const optionTests: Record<OperatorOf<"option" | "multiOption">, OptionTest> = {
 const matchesOrdered = (
   value: Ordered | null,
   operator: FilterOperator,
-  values: (Ordered | null)[],
+  values: (Ordered | null)[]
 ) => {
   const [first = null, second = null] = values;
 
@@ -405,7 +475,8 @@ const matchesOrdered = (
   }
 
   return (
-    !isOperatorOf(["number", "date"], operator) || orderedTests[operator](value, first, second)
+    !isOperatorOf(["number", "date"], operator) ||
+    orderedTests[operator](value, first, second)
   );
 };
 
@@ -423,7 +494,7 @@ const matchesRule = (cell: FilterCell, rule: FilterRule): boolean => {
     return matchesOrdered(
       Number.isNaN(number) ? null : number,
       operator,
-      values.map((value) => (isNumber(value) ? value : null)),
+      values.map((value) => (isNumber(value) ? value : null))
     );
   }
 
@@ -431,18 +502,23 @@ const matchesRule = (cell: FilterCell, rule: FilterRule): boolean => {
     return matchesOrdered(
       toDayKey(cell),
       operator,
-      values.map((value) => (isText(value) ? value : null)),
+      values.map((value) => (isText(value) ? value : null))
     );
   }
 
   if (type === "text") {
     return (
       !isOperatorOf(["text"], operator) ||
-      textTests[operator](toText(cell), String(values[0] ?? "").toLocaleLowerCase())
+      textTests[operator](
+        toText(cell),
+        String(values[0] ?? "").toLocaleLowerCase()
+      )
     );
   }
 
-  const chosen = values.flatMap((value) => (value === null ? [] : [String(value)]));
+  const chosen = values.flatMap((value) =>
+    value === null ? [] : [String(value)]
+  );
 
   return (
     !isOperatorOf(["option", "multiOption"], operator) ||
@@ -461,12 +537,13 @@ interface FilterRow {
  * `filterFn`. A rule being edited stays in the filter state (so its chip stays on screen) and
  * matches every row; only an `undefined` value removes the filter.
  */
-const filterFn_rule = Object.assign(
+const ruleFilterFn = Object.assign(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the table hands over the stored filter value untyped; isFilterRule parses it here.
   (row: FilterRow, columnId: string, rule: unknown) =>
-    !isFilterRule(rule) || matchesRule(toFilterCell(row.getValue(columnId)), rule),
+    !isFilterRule(rule) ||
+    matchesRule(toFilterCell(row.getValue(columnId)), rule),
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the table asks about any stored filter value; only a missing one is removed.
-  { autoRemove: (value: unknown) => value === undefined || value === null },
+  { autoRemove: (value: unknown) => value === undefined || value === null }
 );
 
 /**
@@ -477,10 +554,13 @@ const filterFn_rule = Object.assign(
  * columnHelper.accessor("status", { ...filterColumn({ type: "option", label: "Status", options }) })
  * ```
  */
-const filterColumn = <TExtra extends object = object, TOptionExtra extends object = object>(
-  config: FilterFieldConfig<NoInfer<TExtra>, NoInfer<TOptionExtra>>,
+const filterColumn = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
+  config: FilterFieldConfig<NoInfer<TExtra>, NoInfer<TOptionExtra>>
 ) => ({
-  filterFn: filterFn_rule,
+  filterFn: ruleFilterFn,
   meta: { filter: config } satisfies FilterColumnMeta<TExtra, TOptionExtra>,
 });
 
@@ -502,14 +582,17 @@ const toOptionCounts = (facets: Map<FilterCell, number>) => {
 /** Finds an option at any depth of an option tree. */
 const findOption = <TOption extends { value: string; children?: TOption[] }>(
   options: readonly TOption[],
-  value: string,
+  value: string
 ): TOption | undefined => {
   for (const option of options) {
     if (option.value === value) {
       return option;
     }
 
-    const found = option.children === undefined ? undefined : findOption(option.children, value);
+    const found =
+      option.children === undefined
+        ? undefined
+        : findOption(option.children, value);
 
     if (found !== undefined) {
       return found;
@@ -522,7 +605,7 @@ const findOption = <TOption extends { value: string; children?: TOption[] }>(
 /** Calls `visit` with every option that has no children, at any depth, in tree order. */
 const forEachLeafOption = <TOption extends { children?: TOption[] }>(
   options: readonly TOption[],
-  visit: (option: TOption) => void,
+  visit: (option: TOption) => void
 ) => {
   for (const option of options) {
     if (option.children === undefined) {
@@ -536,7 +619,7 @@ const forEachLeafOption = <TOption extends { children?: TOption[] }>(
 /** The options of a field: its configured ones, or the values seen in the data, in order. */
 const resolveOptions = <TOptionExtra extends object>(
   options: FilterOption<TOptionExtra>[] | undefined,
-  counts: Map<string, number> | undefined,
+  counts: Map<string, number> | undefined
 ): FilterOption<TOptionExtra>[] => {
   if (options !== undefined) {
     return options;
@@ -554,7 +637,9 @@ const resolveOptions = <TOptionExtra extends object>(
  * A rule's values as text: option ids resolve to their labels, and blank values are left out. For
  * a design's summary, such as "Status is Paid, Open".
  */
-const getRuleValues = (field: Pick<FilterField, "options" | "rule">): string[] =>
+const getRuleValues = (
+  field: Pick<FilterField, "options" | "rule">
+): string[] =>
   (field.rule?.values ?? []).flatMap((value) => {
     if (value === null || value === "") {
       return [];
@@ -584,13 +669,14 @@ interface FilterFieldActions {
 
 /** The changes a filter editor makes to one field's rule. */
 const getFieldActions = (
-  field: Pick<FilterField, "type" | "rule" | "setRule">,
+  field: Pick<FilterField, "type" | "rule" | "setRule">
 ): FilterFieldActions => {
   const setValues = (values: FilterValue[]) => {
     field.setRule({ ...(field.rule ?? createRule(field.type)), values });
   };
 
   return {
+    setValues,
     remove: () => {
       field.setRule(undefined);
     },
@@ -600,19 +686,24 @@ const getFieldActions = (
       }
     },
     setOperator: (operator) => {
-      field.setRule(changeOperator(field.rule ?? createRule(field.type), operator));
+      field.setRule(
+        changeOperator(field.rule ?? createRule(field.type), operator)
+      );
     },
     setValue: (index, value) => {
       const values = Array.from(
         { length: Math.max(index + 1, field.rule?.values.length ?? 0) },
-        (_, position) => (position === index ? value : (field.rule?.values[position] ?? null)),
+        (_, position) =>
+          position === index ? value : (field.rule?.values[position] ?? null)
       );
 
       setValues(values);
     },
-    setValues,
     toggleOption: (value, checked) => {
-      const rest = (field.rule?.values ?? []).filter((current) => current !== value);
+      const rest = (field.rule?.values ?? []).filter(
+        (current) => current !== value
+      );
+
       const next = checked ? [...rest, value] : rest;
 
       if (next.length === 0) {
@@ -624,8 +715,27 @@ const getFieldActions = (
   };
 };
 
+/** The filter state with one field's rule replaced, added, or removed with `undefined`. */
+const withRule = (
+  state: FilterState,
+  id: string,
+  rule: FilterRule | undefined
+): FilterState => {
+  if (rule === undefined) {
+    return state.filter((filter) => filter.id !== id);
+  }
+
+  // A changed rule keeps its place, so its chip does not jump to the end.
+  return state.some((filter) => filter.id === id)
+    ? state.map((filter) => (filter.id === id ? { id, value: rule } : filter))
+    : [...state, { id, value: rule }];
+};
+
 /** One field as an adapter describes it: its config and what the data says about it. */
-interface FilterSource<TExtra extends object = object, TOptionExtra extends object = object> {
+interface FilterSource<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> {
   id: string;
   config: FilterFieldConfig<TExtra, TOptionExtra>;
   /** How many rows hold each value, under the other active filters. */
@@ -637,40 +747,38 @@ interface FilterSource<TExtra extends object = object, TOptionExtra extends obje
  * Builds the `Filters` that filter components read, from field sources and filter state. Adapters
  * call it: a table passes its columns and facets, a list its fields and its own counts.
  */
-const createFilters = <TExtra extends object = object, TOptionExtra extends object = object>(
+const createFilters = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
   sources: FilterSource<NoInfer<TExtra>, NoInfer<TOptionExtra>>[],
   state: FilterState,
-  setState: (update: FilterStateUpdate) => void,
+  setState: (update: FilterStateUpdate) => void
 ): Filters<TExtra, TOptionExtra> => {
   const ids = new Set(sources.map((source) => source.id));
 
-  const fields = sources.map(({ id, config, facets, range }): FilterField<TExtra, TOptionExtra> => {
-    const value = state.find((filter) => filter.id === id)?.value;
+  const fields = sources.map(
+    ({ id, config, facets, range }): FilterField<TExtra, TOptionExtra> => {
+      const value = state.find((filter) => filter.id === id)?.value;
 
-    const counts =
-      isOptionType(config.type) && facets !== undefined ? toOptionCounts(facets) : undefined;
+      const counts =
+        isOptionType(config.type) && facets !== undefined
+          ? toOptionCounts(facets)
+          : undefined;
 
-    return {
-      ...config,
-      counts,
-      id,
-      options: resolveOptions(config.options, counts),
-      range,
-      rule: isFilterRule(value) ? value : undefined,
-      setRule: (rule) => {
-        setState((last) => {
-          if (rule === undefined) {
-            return last.filter((filter) => filter.id !== id);
-          }
-
-          // A changed rule keeps its place, so its chip does not jump to the end.
-          return last.some((filter) => filter.id === id)
-            ? last.map((filter) => (filter.id === id ? { id, value: rule } : filter))
-            : [...last, { id, value: rule }];
-        });
-      },
-    };
-  });
+      return {
+        ...config,
+        counts,
+        id,
+        options: resolveOptions(config.options, counts),
+        range,
+        rule: isFilterRule(value) ? value : undefined,
+        setRule: (rule) => {
+          setState((last) => withRule(last, id, rule));
+        },
+      };
+    }
+  );
 
   const byId = new Map(fields.map((field) => [field.id, field]));
 
@@ -692,7 +800,7 @@ export {
   createFilters,
   createRule,
   filterColumn,
-  filterFn_rule,
+  ruleFilterFn as filterFn_rule,
   filterOperators,
   findOption,
   forEachLeafOption,

@@ -1178,7 +1178,10 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/card/variants/overview.tsx",
-        "usage": ["src/card/examples/card-demo.tsx"],
+        "usage": [
+          "src/card/examples/card-demo.tsx",
+          "src/lib/email-validation.ts"
+        ],
         "title": "Overview"
       },
       {
@@ -2852,7 +2855,8 @@
         "source": "src/form/variants/playground.tsx",
         "usage": [
           "src/form/variants/playground.tsx",
-          "src/form/examples/form-demo.tsx"
+          "src/form/examples/form-demo.tsx",
+          "src/lib/email-validation.ts"
         ],
         "title": "Playground"
       },
@@ -2860,7 +2864,10 @@
         "exportName": "Validation",
         "slug": "validation",
         "source": "src/form/variants/validation.tsx",
-        "usage": ["src/form/examples/form-validation.tsx"],
+        "usage": [
+          "src/form/examples/form-validation.tsx",
+          "src/lib/email-validation.ts"
+        ],
         "title": "Validation"
       }
     ]
@@ -3056,7 +3063,10 @@
         "exportName": "Form",
         "slug": "form",
         "source": "src/input/variants/form.tsx",
-        "usage": ["src/input/examples/input-form.tsx"],
+        "usage": [
+          "src/input/examples/input-form.tsx",
+          "src/lib/email-validation.ts"
+        ],
         "title": "Form"
       }
     ]
@@ -3975,7 +3985,10 @@
         "exportName": "Form",
         "slug": "form",
         "source": "src/password-input/variants/form.tsx",
-        "usage": ["src/password-input/examples/password-input-form.tsx"],
+        "usage": [
+          "src/password-input/examples/password-input-form.tsx",
+          "src/lib/email-validation.ts"
+        ],
         "title": "Form"
       },
       {
@@ -5268,7 +5281,10 @@
         "exportName": "TanStackForm",
         "slug": "tan-stack-form",
         "source": "src/stateful-button/variants/tan-stack-form.tsx",
-        "usage": ["src/stateful-button/examples/stateful-button-form.tsx"],
+        "usage": [
+          "src/stateful-button/examples/stateful-button-form.tsx",
+          "src/lib/email-validation.ts"
+        ],
         "title": "Tan Stack Form"
       },
       {

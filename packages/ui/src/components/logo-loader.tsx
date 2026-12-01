@@ -6,6 +6,7 @@ import type {
 } from "motion/react";
 import { useEffect, useId, useImperativeHandle, useRef } from "react";
 import type { Ref } from "react";
+
 import { skeletonIgnore } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 
@@ -55,8 +56,10 @@ const project = ([a, b, h = 0]: SlabPoint): Point => [
 
 const format = (value: number) => Number(value.toFixed(3)).toString();
 
+const toCoordinates = ([x, y]: Point) => `${format(x)} ${format(y)}`;
+
 const toPath = (points: readonly Point[]) =>
-  `M${points.map(([x, y]) => `${format(x)} ${format(y)}`).join("L")}Z`;
+  `M${points.map(toCoordinates).join("L")}Z`;
 
 const polygon = (points: readonly SlabPoint[]) => toPath(points.map(project));
 
@@ -112,7 +115,7 @@ const scene = (progress: number) => {
       [SLAB_LENGTH, LANDING],
       [SLAB_LENGTH, 4],
       [0, 4],
-    ]),
+    ])
   );
 
   for (const [index, { back, front, height }] of steps.entries()) {
@@ -126,7 +129,7 @@ const scene = (progress: number) => {
         [left, front],
         [left - dropA, front - dropB],
         [left - dropA, back - dropB],
-      ]),
+      ])
     );
     // Faces turned toward the viewer that show the background.
     faces.set(
@@ -136,7 +139,7 @@ const scene = (progress: number) => {
         [right, front, 0],
         [right, front, height],
         [right, back, height],
-      ]),
+      ])
     );
     faces.set(
       `front-${index}`,
@@ -145,7 +148,7 @@ const scene = (progress: number) => {
         [right, front, 0],
         [right, front, height],
         [left, front, height],
-      ]),
+      ])
     );
     faces.set(
       `top-${index}`,
@@ -154,7 +157,7 @@ const scene = (progress: number) => {
         [right, back, height],
         [right, front, height],
         [left, front, height],
-      ]),
+      ])
     );
   }
 
@@ -245,14 +248,17 @@ interface ControllerHooks {
  * Each sequence chains its animations through `onComplete`; starting another
  * animation stops the current one, which also cancels the rest of its chain.
  */
-const createController = (progress: MotionValue<number>, hooks: ControllerHooks) => {
+const createController = (
+  progress: MotionValue<number>,
+  hooks: ControllerHooks
+) => {
   let phase: Phase = "rest";
   let playback: AnimationPlaybackControls | undefined;
 
   const run = (
     target: number | number[],
     transition: ValueAnimationTransition<number>,
-    then?: () => void,
+    then?: () => void
   ) => {
     playback?.stop();
     playback = animate(progress, target, { ...transition, onComplete: then });
@@ -280,7 +286,7 @@ const createController = (progress: MotionValue<number>, hooks: ControllerHooks)
           duration: RISE_SECONDS * Math.max(remaining, 0.25),
           ease: RISE_INTO_LOOP_EASE,
         },
-        loop,
+        loop
       );
 
       return;
@@ -360,7 +366,11 @@ const createController = (progress: MotionValue<number>, hooks: ControllerHooks)
 
       run(target, { duration, ease: settleFrom(slope) }, settled);
     } else {
-      run(target, { duration: 0.3 + 0.6 * distance, ease: SETTLE_EASE }, settled);
+      run(
+        target,
+        { duration: 0.3 + 0.6 * distance, ease: SETTLE_EASE },
+        settled
+      );
     }
 
     return true;
@@ -434,7 +444,8 @@ const LogoLoader = ({
 
   // Draw straight to the DOM: animation frames never re-render React.
   useEffect(() => {
-    const paths = svgRef.current?.querySelectorAll<SVGPathElement>("[data-face]") ?? [];
+    const paths =
+      svgRef.current?.querySelectorAll<SVGPathElement>("[data-face]") ?? [];
 
     const draw = (value: number) => {
       const next = scene(value);
@@ -446,7 +457,11 @@ const LogoLoader = ({
 
     draw(progress.get());
 
-    return progress.on("change", draw);
+    const unsubscribe = progress.on("change", draw);
+
+    return () => {
+      unsubscribe();
+    };
   }, [progress]);
 
   useImperativeHandle(ref, () => ({
@@ -471,7 +486,8 @@ const LogoLoader = ({
       pendingRef.current = false;
 
       // A load that ended before the animation started, or under reduced motion, resolves at once.
-      const settling = controller !== null && !reducedMotion && controller.resolve();
+      const settling =
+        controller !== null && !reducedMotion && controller.resolve();
 
       if (!settling) {
         onResolvedRef.current?.();
@@ -505,7 +521,11 @@ const LogoLoader = ({
         </clipPath>
         {/* Painted back to front: white is surface, black is a face that shows the background. */}
         <mask id={part("visible")} maskUnits="userSpaceOnUse" {...CANVAS}>
-          <path className="fill-white" d={faces.get("floor")} data-face="floor" />
+          <path
+            className="fill-white"
+            d={faces.get("floor")}
+            data-face="floor"
+          />
           {STEPS.map((step) => (
             <g key={step}>
               <path
@@ -513,8 +533,16 @@ const LogoLoader = ({
                 d={faces.get(`front-${step}`)}
                 data-face={`front-${step}`}
               />
-              <path className="fill-black" d={faces.get(`end-${step}`)} data-face={`end-${step}`} />
-              <path className="fill-white" d={faces.get(`top-${step}`)} data-face={`top-${step}`} />
+              <path
+                className="fill-black"
+                d={faces.get(`end-${step}`)}
+                data-face={`end-${step}`}
+              />
+              <path
+                className="fill-white"
+                d={faces.get(`top-${step}`)}
+                data-face={`top-${step}`}
+              />
             </g>
           ))}
           <path className="fill-black" d={CEILING} />
@@ -524,7 +552,11 @@ const LogoLoader = ({
         <rect className="fill-(--logo-body)" {...CANVAS} />
         <g className="fill-(--logo-shadow)" clipPath={`url(#${part("slab")})`}>
           {STEPS.map((step) => (
-            <path key={step} d={faces.get(`shadow-${step}`)} data-face={`shadow-${step}`} />
+            <path
+              key={step}
+              d={faces.get(`shadow-${step}`)}
+              data-face={`shadow-${step}`}
+            />
           ))}
         </g>
         {STEPS.map((step) => (

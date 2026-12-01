@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Sheet,
   SheetTrigger,
@@ -7,20 +8,22 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@erbium/ui/components/sheet";
-import { Button } from "@erbium/ui/components/button";
+import type { ComponentProps } from "react";
 
-export const defaultProps = { defaultOpen: false, showCloseButton: true, side: "right" } satisfies {
-  side: "top" | "right" | "bottom" | "left";
+interface PlaygroundProps {
+  side: NonNullable<ComponentProps<typeof SheetPanel>["side"]>;
   showCloseButton: boolean;
   defaultOpen: boolean;
-};
+}
+
+export const defaultProps = {
+  defaultOpen: false,
+  showCloseButton: true,
+  side: "right",
+} satisfies PlaygroundProps;
 
 export default function SheetPlaygroundExample(
-  args: {
-    side: "top" | "right" | "bottom" | "left";
-    showCloseButton: boolean;
-    defaultOpen: boolean;
-  } = defaultProps,
+  args: PlaygroundProps = defaultProps
 ) {
   return (
     <Sheet key={String(args.defaultOpen)} defaultOpen={args.defaultOpen}>

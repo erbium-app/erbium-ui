@@ -28,15 +28,21 @@
   }
 
   [data-slot="attachment"]:has(> [data-slot="attachment-remove"]) {
-    --attachment-notch: calc(var(--attachment-remove-size) / 2 + var(--attachment-remove-gap));
+    --attachment-notch: calc(
+      var(--attachment-remove-size) / 2 + var(--attachment-remove-gap)
+    );
   }
 
   @media (hover: hover) {
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(:hover, :focus-within) {
+    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(
+        :hover,
+        :focus-within
+      ) {
       --attachment-notch: 0px;
     }
 
-    [data-slot="attachment"]:not(:hover, :focus-within) > [data-slot="attachment-remove"] {
+    [data-slot="attachment"]:not(:hover, :focus-within)
+      > [data-slot="attachment-remove"] {
       opacity: 0;
       scale: 0.6;
     }
@@ -56,22 +62,26 @@
       mask-clip: no-clip;
       mask-composite: add, subtract;
       mask-image:
-        var(--attachment-cut-image), linear-gradient(#000, #000), var(--attachment-cut-image);
+        var(--attachment-cut-image), linear-gradient(#000, #000),
+        var(--attachment-cut-image);
       mask-position:
         right var(--attachment-keep-edge) top var(--attachment-keep-edge),
-        left calc(var(--attachment-bleed) * -1) top calc(var(--attachment-bleed) * -1),
+        left calc(var(--attachment-bleed) * -1) top
+          calc(var(--attachment-bleed) * -1),
         right var(--attachment-cut-edge) top var(--attachment-cut-edge);
       mask-repeat: no-repeat;
       mask-size:
         var(--attachment-keep-size) var(--attachment-keep-size),
-        calc(100% + var(--attachment-bleed) * 2) calc(100% + var(--attachment-bleed) * 2),
+        calc(100% + var(--attachment-bleed) * 2)
+          calc(100% + var(--attachment-bleed) * 2),
         calc(var(--attachment-notch) * 2) calc(var(--attachment-notch) * 2);
     }
 
     [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):dir(rtl) {
       mask-position:
         left var(--attachment-keep-edge) top var(--attachment-keep-edge),
-        left calc(var(--attachment-bleed) * -1) top calc(var(--attachment-bleed) * -1),
+        left calc(var(--attachment-bleed) * -1) top
+          calc(var(--attachment-bleed) * -1),
         left var(--attachment-cut-edge) top var(--attachment-cut-edge);
     }
   }
@@ -91,7 +101,9 @@
   [data-slot="attachment"][data-orientation="vertical"]
     > :is(
       [data-slot="attachment-media"][data-variant="image"],
-      [data-slot="attachment-trigger"]:has(> [data-slot="attachment-media"][data-variant="image"])
+      [data-slot="attachment-trigger"]:has(
+        > [data-slot="attachment-media"][data-variant="image"]
+      )
     ) {
     width: calc(100% + var(--attachment-px) * 2);
     max-width: none;
@@ -109,7 +121,9 @@
     border-radius: inherit;
   }
 
-  [data-slot="attachment"][data-orientation="vertical"]:has(> [data-slot="attachment-content"])
+  [data-slot="attachment"][data-orientation="vertical"]:has(
+      > [data-slot="attachment-content"]
+    )
     [data-slot="attachment-media"][data-variant="image"] {
     aspect-ratio: 4 / 3;
   }
@@ -124,7 +138,9 @@
     )
     > :is(
       [data-slot="attachment-media"][data-variant="image"],
-      [data-slot="attachment-trigger"]:has(> [data-slot="attachment-media"][data-variant="image"])
+      [data-slot="attachment-trigger"]:has(
+        > [data-slot="attachment-media"][data-variant="image"]
+      )
     ) {
     border-radius: inherit;
     margin-block-end: calc(var(--attachment-py) * -1);

@@ -1,24 +1,20 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Sheet } from "@erbium/ui/components/sheet";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/sheet-demo.tsx?raw";
-
-import SideExample from "./variants/side";
-
-import SideSource from "./examples/sheet-side.tsx?raw";
-
-import NoCloseButtonExample from "./variants/no-close-button";
-
 import NoCloseButtonSource from "./examples/sheet-no-close-button.tsx?raw";
+import SideSource from "./examples/sheet-side.tsx?raw";
+import NoCloseButtonExample from "./variants/no-close-button";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SideExample from "./variants/side";
 
 const meta = {
   component: Sheet,
@@ -37,11 +33,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  side: "top" | "right" | "bottom" | "left";
-  showCloseButton: boolean;
-  defaultOpen: boolean;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     defaultOpen: { control: "boolean" },
     showCloseButton: { control: "boolean" },

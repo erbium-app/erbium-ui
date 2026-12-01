@@ -2,19 +2,26 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import * as Schema from "effect/Schema";
 import { getTsconfig } from "get-tsconfig";
+
 import { importSpecifiers, resolveLocalImport } from "./imports.ts";
 import { loadLock, readText, safePath } from "./project.ts";
 import { openRegistry } from "./registry.ts";
 import { hash, parseJson } from "./revision.ts";
 
 const trackedFiles = (root: string) =>
-  execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
-    cwd: root,
-    encoding: "utf-8",
-    maxBuffer: 16 * 1024 * 1024,
-  })
+  execFileSync(
+    // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git has no fixed install path; the CLI runs the user's own.
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    {
+      cwd: root,
+      encoding: "utf-8",
+      maxBuffer: 16 * 1024 * 1024,
+    }
+  )
     .split("\0")
     .filter(Boolean);
 
@@ -30,12 +37,16 @@ const importGraph = async (root: string, files: readonly string[]) => {
 
       const resolutions = await Promise.all(
         importSpecifiers(text).map(
-          async (specifier) => await resolveLocalImport({ tsconfig }, absolute, specifier, true),
-        ),
+          async (specifier) =>
+            await resolveLocalImport({ tsconfig }, absolute, specifier, true)
+        )
       );
 
-      return { file: absolute, targets: resolutions.flatMap(({ target }) => target ?? []) };
-    }),
+      return {
+        file: absolute,
+        targets: resolutions.flatMap(({ target }) => target ?? []),
+      };
+    })
   );
 
   const graph = new Map<string, Set<string>>();
@@ -51,8 +62,14 @@ const importGraph = async (root: string, files: readonly string[]) => {
   return graph;
 };
 
-const consumingFiles = (graph: ReadonlyMap<string, Set<string>>, targets: readonly string[]) => {
-  const direct = new Set(targets.flatMap((file) => [...(graph.get(file) ?? [])]));
+const consumingFiles = (
+  graph: ReadonlyMap<string, Set<string>>,
+  targets: readonly string[]
+) => {
+  const direct = new Set(
+    targets.flatMap((file) => [...(graph.get(file) ?? [])])
+  );
+
   const all = new Set(direct);
 
   // Sets visit entries appended during iteration. This walks each importer once.
@@ -65,13 +82,22 @@ const consumingFiles = (graph: ReadonlyMap<string, Set<string>>, targets: readon
   return { direct, all };
 };
 
+/** The deepest package directory holding a file; `packages` lists the deepest first. */
+const owningPackage = (packages: readonly string[], file: string) =>
+  packages.find((entry) => entry === "." || file.startsWith(`${entry}/`)) ??
+  ".";
+
 const scan = async (
   cwd: string,
-  registry: Awaited<ReturnType<typeof openRegistry>> | undefined,
+  registry: Awaited<ReturnType<typeof openRegistry>> | undefined
 ) => {
   const root = await realpath(cwd);
   const files = [...new Set(trackedFiles(root))].toSorted();
-  const locks = files.filter((file) => /(?:^|\/)\.erbium\/lock\.json$/u.test(file));
+
+  const locks = files.filter((file) =>
+    /(?:^|\/)\.erbium\/lock\.json$/u.test(file)
+  );
+
   const graph = await importGraph(root, files);
 
   const packages = files
@@ -94,57 +120,70 @@ const scan = async (
               const absolute = await safePath(project, target);
               const local = await readText(absolute);
 
-              return { absolute, target, modified: local === undefined || hash(local) !== digest };
-            }),
+              return {
+                absolute,
+                target,
+                modified: local === undefined || hash(local) !== digest,
+              };
+            })
           );
 
           const upstream = registry?.items[id] ?? null;
 
           const { direct, all } = consumingFiles(
             graph,
-            states.map(({ absolute }) => absolute),
+            states.map(({ absolute }) => absolute)
           );
 
-          const importedBy = [...direct].map((file) => path.relative(root, file)).toSorted();
+          const importedBy = [...direct]
+            .map((file) => path.relative(root, file))
+            .toSorted();
 
           const usedByProjects = [
             ...new Set(
-              [...all].map((file) => {
-                const relative = path.relative(root, file);
-
-                return (
-                  packages.find((entry) => entry === "." || relative.startsWith(`${entry}/`)) ?? "."
-                );
-              }),
+              [...all].map((file) =>
+                owningPackage(packages, path.relative(root, file))
+              )
             ),
           ].toSorted();
 
           return {
             id,
-            revision: item.revision,
             upstream,
-            updateAvailable: upstream !== null && upstream !== item.revision,
-            modifiedFiles: states.flatMap(({ target, modified }) => (modified ? [target] : [])),
             importedBy,
             usedByProjects,
+            revision: item.revision,
+            updateAvailable: upstream !== null && upstream !== item.revision,
+            modifiedFiles: states.flatMap(({ target, modified }) =>
+              modified ? [target] : []
+            ),
           };
-        }),
+        })
       );
 
       return { project: directory, items: usageItems };
-    }),
+    })
   );
 };
 
-const scanRemote = async (root: string, registry: Parameters<typeof scan>[1], repo: string) => {
+const scanRemote = async (
+  root: string,
+  registry: Parameters<typeof scan>[1],
+  repo: string
+) => {
   const temporary = await mkdtemp(path.join(tmpdir(), "erbium-usage-"));
   const checkout = path.join(temporary, "checkout");
 
   try {
-    execFileSync("git", ["-C", root, "clone", "--depth", "1", "--quiet", "--", repo, checkout], {
-      cwd: root,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-    });
+    execFileSync(
+      // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git has no fixed install path; the CLI runs the user's own.
+      "git",
+      ["-C", root, "clone", "--depth", "1", "--quiet", "--", repo, checkout],
+      {
+        cwd: root,
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+      }
+    );
 
     return await scan(checkout, registry);
   } finally {
@@ -158,6 +197,7 @@ const githubRepos = (root: string, organization: string) => {
   }
 
   const output = execFileSync(
+    // oxlint-disable-next-line sonarjs/no-os-command-from-path -- gh has no fixed install path; the CLI runs the user's own.
     "gh",
     [
       "api",
@@ -167,7 +207,7 @@ const githubRepos = (root: string, organization: string) => {
       "--slurp",
       `orgs/${organization}/repos?per_page=100`,
     ],
-    { cwd: root, encoding: "utf-8", maxBuffer: 32 * 1024 * 1024 },
+    { cwd: root, encoding: "utf-8", maxBuffer: 32 * 1024 * 1024 }
   );
 
   const pages = Schema.decodeUnknownSync(
@@ -176,14 +216,16 @@ const githubRepos = (root: string, organization: string) => {
         Schema.Struct({
           full_name: Schema.String,
           clone_url: Schema.String,
-        }),
-      ),
-    ),
+        })
+      )
+    )
   )(parseJson(output));
 
   return pages
     .flat()
-    .toSorted((left, right) => left.full_name.localeCompare(right.full_name, "en"));
+    .toSorted((left, right) =>
+      left.full_name.localeCompare(right.full_name, "en")
+    );
 };
 
 export const usage = async (
@@ -191,7 +233,7 @@ export const usage = async (
   location: string,
   offline: boolean,
   repo: string,
-  github: string,
+  github: string
 ) => {
   if (repo.length > 0 && github.length > 0) {
     throw new Error("Use either --repo or --github.");
@@ -221,7 +263,7 @@ export const usage = async (
           project.project === "."
             ? repository.full_name
             : `${repository.full_name}/${project.project}`,
-      })),
+      }))
     );
   }
 

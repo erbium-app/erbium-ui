@@ -1,9 +1,13 @@
+import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Effect, Schema } from "effect";
 import { useState } from "react";
-import { Form, useAppForm } from "@erbium/ui/components/form";
+
+import { isExampleEmail } from "../../lib/email-validation";
 
 const Email = Schema.String.check(
-  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, { message: "Enter a valid email address." }),
+  Schema.makeFilter((value) =>
+    isExampleEmail(value) ? undefined : "Enter a valid email address."
+  )
 );
 
 const OptionalEmail = Schema.Union([Schema.Literal(""), Email]);
@@ -48,8 +52,12 @@ const FormDemo = ({
           />
         )}
       </form.AppField>
-      <form.SubmitButton successLabel="Submitted">{submitLabel}</form.SubmitButton>
-      {submitted ? <output className="block">Submitted: {submitted}</output> : null}
+      <form.SubmitButton successLabel="Submitted">
+        {submitLabel}
+      </form.SubmitButton>
+      {submitted ? (
+        <output className="block">Submitted: {submitted}</output>
+      ) : null}
     </Form>
   );
 };

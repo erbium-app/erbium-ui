@@ -1,60 +1,38 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Calendar } from "@erbium/ui/components/calendar";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/calendar-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
+import type { Meta, StoryObj } from "../types";
 import BasicSource from "./examples/calendar-basic.tsx?raw";
-
-import RangeCalendarExample from "./variants/range-calendar";
-
-import RangeCalendarSource from "./examples/calendar-range.tsx?raw";
-
-import MultipleExample from "./variants/multiple";
-
-import MultipleSource from "./examples/calendar-multiple.tsx?raw";
-
-import MonthAndYearSelectorExample from "./variants/month-and-year-selector";
-
-import MonthAndYearSelectorSource from "./examples/calendar-caption.tsx?raw";
-
-import BookedDatesExample from "./variants/booked-dates";
-
 import BookedDatesSource from "./examples/calendar-booked-dates.tsx?raw";
-
-import WeekNumbersExample from "./variants/week-numbers";
-
-import WeekNumbersSource from "./examples/calendar-week-numbers.tsx?raw";
-
-import PresetsExample from "./variants/presets";
-
-import PresetsSource from "./examples/calendar-presets.tsx?raw";
-
-import DateAndTimePickerExample from "./variants/date-and-time-picker";
-
-import DateAndTimePickerSource from "./examples/calendar-time.tsx?raw";
-
-import CustomDaysExample from "./variants/custom-days";
-
+import MonthAndYearSelectorSource from "./examples/calendar-caption.tsx?raw";
 import CustomDaysSource from "./examples/calendar-custom-days.tsx?raw";
-
-import PersianExample from "./variants/persian";
-
+import OverviewSource from "./examples/calendar-demo.tsx?raw";
+import MultipleSource from "./examples/calendar-multiple.tsx?raw";
 import PersianSource from "./examples/calendar-persian.tsx?raw";
-
-import SelectedDateWithTimezoneExample from "./variants/selected-date-with-timezone";
-
+import PresetsSource from "./examples/calendar-presets.tsx?raw";
+import RangeCalendarSource from "./examples/calendar-range.tsx?raw";
+import DateAndTimePickerSource from "./examples/calendar-time.tsx?raw";
 import SelectedDateWithTimezoneSource from "./examples/calendar-timezone.tsx?raw";
+import WeekNumbersSource from "./examples/calendar-week-numbers.tsx?raw";
+import BasicExample from "./variants/basic";
+import BookedDatesExample from "./variants/booked-dates";
+import CustomDaysExample from "./variants/custom-days";
+import DateAndTimePickerExample from "./variants/date-and-time-picker";
+import MonthAndYearSelectorExample from "./variants/month-and-year-selector";
+import MultipleExample from "./variants/multiple";
+import OverviewExample from "./variants/overview";
+import PersianExample from "./variants/persian";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PresetsExample from "./variants/presets";
+import RangeCalendarExample from "./variants/range-calendar";
+import SelectedDateWithTimezoneExample from "./variants/selected-date-with-timezone";
+import WeekNumbersExample from "./variants/week-numbers";
 
 const meta = {
   component: Calendar,
@@ -73,14 +51,9 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  showOutsideDays: boolean;
-  showWeekNumber: boolean;
-  fixedWeeks: boolean;
-  numberOfMonths: number;
-  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  captionLayout: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     captionLayout: {
       control: "select",
@@ -125,7 +98,9 @@ export const Basic: Story = {
 export const RangeCalendar: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("calendar", "range-calendar") },
+      description: {
+        story: variantDocumentation("calendar", "range-calendar"),
+      },
       source: { code: RangeCalendarSource },
     },
   },
@@ -145,7 +120,9 @@ export const Multiple: Story = {
 export const MonthAndYearSelector: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("calendar", "month-and-year-selector") },
+      description: {
+        story: variantDocumentation("calendar", "month-and-year-selector"),
+      },
       source: { code: MonthAndYearSelectorSource },
     },
   },
@@ -185,7 +162,9 @@ export const Presets: Story = {
 export const DateAndTimePicker: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("calendar", "date-and-time-picker") },
+      description: {
+        story: variantDocumentation("calendar", "date-and-time-picker"),
+      },
       source: { code: DateAndTimePickerSource },
     },
   },
@@ -217,7 +196,9 @@ export const SelectedDateWithTimezone: Story = {
   name: "Selected Date (With TimeZone)",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("calendar", "selected-date-with-timezone") },
+      description: {
+        story: variantDocumentation("calendar", "selected-date-with-timezone"),
+      },
       source: { code: SelectedDateWithTimezoneSource },
     },
   },

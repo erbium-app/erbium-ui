@@ -1,67 +1,48 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { InputGroup } from "@erbium/ui/components/input-group";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/input-group-demo.tsx?raw";
-
-import IconExample from "./variants/icon";
-
-import IconSource from "./examples/input-group-icon.tsx?raw";
-
-import TextExample from "./variants/text";
-
-import TextSource from "./examples/input-group-text.tsx?raw";
-
-import DropdownExample from "./variants/dropdown";
-
-import DropdownSource from "./examples/input-group-dropdown.tsx?raw";
-
-import InlineStartExample from "./variants/inline-start";
-
-import InlineStartSource from "./examples/input-group-inline-start.tsx?raw";
-
-import InlineEndExample from "./variants/inline-end";
-
-import InlineEndSource from "./examples/input-group-inline-end.tsx?raw";
-
-import BlockStartExample from "./variants/block-start";
-
-import BlockStartSource from "./examples/input-group-block-start.tsx?raw";
-
-import BlockEndExample from "./variants/block-end";
-
+import type { Meta, StoryObj } from "../types";
 import BlockEndSource from "./examples/input-group-block-end.tsx?raw";
-
-import KbdExample from "./variants/kbd";
-
+import BlockStartSource from "./examples/input-group-block-start.tsx?raw";
+import ButtonSource from "./examples/input-group-button.tsx?raw";
+import CustomSource from "./examples/input-group-custom.tsx?raw";
+import OverviewSource from "./examples/input-group-demo.tsx?raw";
+import DropdownSource from "./examples/input-group-dropdown.tsx?raw";
+import IconSource from "./examples/input-group-icon.tsx?raw";
+import InlineEndSource from "./examples/input-group-inline-end.tsx?raw";
+import InlineStartSource from "./examples/input-group-inline-start.tsx?raw";
 import KbdSource from "./examples/input-group-kbd.tsx?raw";
-
+import TextSource from "./examples/input-group-text.tsx?raw";
+import TextareaSource from "./examples/input-group-textarea.tsx?raw";
+import BlockEndExample from "./variants/block-end";
+import BlockStartExample from "./variants/block-start";
+import ButtonExample from "./variants/button";
+import CustomExample from "./variants/custom";
+import DropdownExample from "./variants/dropdown";
+import IconExample from "./variants/icon";
+import InlineEndExample from "./variants/inline-end";
+import InlineStartExample from "./variants/inline-start";
+import KbdExample from "./variants/kbd";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  buttonVariantOptions,
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import TextExample from "./variants/text";
 import TextareaExample from "./variants/textarea";
 
-import TextareaSource from "./examples/input-group-textarea.tsx?raw";
-
-import ButtonExample from "./variants/button";
-
-import ButtonSource from "./examples/input-group-button.tsx?raw";
-
-import CustomExample from "./variants/custom";
-
-import CustomSource from "./examples/input-group-custom.tsx?raw";
+const componentName = "input-group";
 
 const meta = {
   component: InputGroup,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("input-group"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -73,22 +54,21 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{
-  align: "inline-start" | "inline-end" | "block-start" | "block-end";
-  placeholder: string;
-  buttonSize: "xs" | "sm" | "icon-xs" | "icon-sm";
-  buttonVariant: "default" | "secondary" | "outline" | "ghost" | "error" | "link";
-  className: string;
-}> = {
+export const Playground: StoryObj<
+  NonNullable<Parameters<typeof PlaygroundExample>[0]>
+> = {
   argTypes: {
     align: {
       control: "select",
       options: ["inline-start", "inline-end", "block-start", "block-end"],
     },
-    buttonSize: { control: "select", options: ["xs", "sm", "icon-xs", "icon-sm"] },
+    buttonSize: {
+      control: "select",
+      options: ["xs", "sm", "icon-xs", "icon-sm"],
+    },
     buttonVariant: {
       control: "select",
-      options: ["default", "secondary", "outline", "ghost", "error", "link"],
+      options: [...buttonVariantOptions],
     },
     className: { control: "text" },
     placeholder: { control: "text" },
@@ -96,7 +76,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -106,7 +86,7 @@ export const Playground: StoryObj<{
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "overview") },
+      description: { story: variantDocumentation(componentName, "overview") },
       source: { code: OverviewSource },
     },
   },
@@ -116,7 +96,7 @@ export const Overview: Story = {
 export const Icon: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "icon") },
+      description: { story: variantDocumentation(componentName, "icon") },
       source: { code: IconSource },
     },
   },
@@ -126,7 +106,7 @@ export const Icon: Story = {
 export const Text: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "text") },
+      description: { story: variantDocumentation(componentName, "text") },
       source: { code: TextSource },
     },
   },
@@ -136,7 +116,7 @@ export const Text: Story = {
 export const Dropdown: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "dropdown") },
+      description: { story: variantDocumentation(componentName, "dropdown") },
       source: { code: DropdownSource },
     },
   },
@@ -146,7 +126,9 @@ export const Dropdown: Story = {
 export const InlineStart: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "inline-start") },
+      description: {
+        story: variantDocumentation(componentName, "inline-start"),
+      },
       source: { code: InlineStartSource },
     },
   },
@@ -156,7 +138,7 @@ export const InlineStart: Story = {
 export const InlineEnd: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "inline-end") },
+      description: { story: variantDocumentation(componentName, "inline-end") },
       source: { code: InlineEndSource },
     },
   },
@@ -166,7 +148,9 @@ export const InlineEnd: Story = {
 export const BlockStart: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "block-start") },
+      description: {
+        story: variantDocumentation(componentName, "block-start"),
+      },
       source: { code: BlockStartSource },
     },
     layout: "padded",
@@ -177,7 +161,7 @@ export const BlockStart: Story = {
 export const BlockEnd: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "block-end") },
+      description: { story: variantDocumentation(componentName, "block-end") },
       source: { code: BlockEndSource },
     },
     layout: "padded",
@@ -188,7 +172,7 @@ export const BlockEnd: Story = {
 export const Kbd: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "kbd") },
+      description: { story: variantDocumentation(componentName, "kbd") },
       source: { code: KbdSource },
     },
   },
@@ -198,7 +182,7 @@ export const Kbd: Story = {
 export const Textarea: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "textarea") },
+      description: { story: variantDocumentation(componentName, "textarea") },
       source: { code: TextareaSource },
     },
   },
@@ -208,7 +192,7 @@ export const Textarea: Story = {
 export const Button: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "button") },
+      description: { story: variantDocumentation(componentName, "button") },
       source: { code: ButtonSource },
     },
   },
@@ -219,7 +203,7 @@ export const Custom: Story = {
   name: "Custom Input",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("input-group", "custom") },
+      description: { story: variantDocumentation(componentName, "custom") },
       source: { code: CustomSource },
     },
   },

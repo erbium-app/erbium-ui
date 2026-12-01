@@ -11,7 +11,13 @@ import {
 } from "@tanstack/react-table";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { createRule, filterColumn, useOptionPicker, useTableFilters } from "./index";
+
+import {
+  createRule,
+  filterColumn,
+  useOptionPicker,
+  useTableFilters,
+} from "./index";
 
 const data = [
   { status: "open", estimate: 2 },
@@ -38,7 +44,12 @@ const columns = helper.columns([
         {
           children: [
             { label: "Open", value: "open" },
-            { disabled: true, keywords: ["settled"], label: "Paid", value: "paid" },
+            {
+              disabled: true,
+              keywords: ["settled"],
+              label: "Paid",
+              value: "paid",
+            },
           ],
           label: "Workflow",
           value: "workflow",
@@ -47,7 +58,9 @@ const columns = helper.columns([
       type: "option",
     }),
   }),
-  helper.accessor("estimate", { ...filterColumn({ label: "Estimate", type: "number" }) }),
+  helper.accessor("estimate", {
+    ...filterColumn({ label: "Estimate", type: "number" }),
+  }),
 ]);
 
 describe("Filters with TanStack Table v9", () => {
@@ -68,7 +81,12 @@ describe("Filters with TanStack Table v9", () => {
 
     expect(result.current.picker.items[0]?.children).toMatchObject([
       { data: { count: 2 }, value: "open" },
-      { data: { count: 1 }, disabled: true, keywords: ["settled"], value: "paid" },
+      {
+        data: { count: 1 },
+        disabled: true,
+        keywords: ["settled"],
+        value: "paid",
+      },
     ]);
 
     act(() => {
@@ -79,17 +97,21 @@ describe("Filters with TanStack Table v9", () => {
       });
     });
 
-    expect(result.current.filters.active.map(({ id }) => id)).toEqual(["estimate"]);
+    expect(result.current.filters.active.map(({ id }) => id)).toStrictEqual([
+      "estimate",
+    ]);
     expect(result.current.picker.items[0]?.children?.[0]?.data.count).toBe(1);
 
     act(() => {
       result.current.picker.onValueChange(["open"]);
     });
 
-    expect(result.current.status.rule?.values).toEqual(["open"]);
-    expect(result.current.estimate.range).toEqual([2, 8]);
-    expect(result.current.table.getRowModel().rows.map(({ original }) => original)).toEqual([
-      data[0],
-    ]);
+    expect({
+      range: result.current.estimate.range,
+      values: result.current.status.rule?.values,
+    }).toStrictEqual({ range: [2, 8], values: ["open"] });
+    expect(
+      result.current.table.getRowModel().rows.map(({ original }) => original)
+    ).toStrictEqual([data[0]]);
   });
 });

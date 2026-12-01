@@ -1,13 +1,24 @@
-import * as React from "react";
 import { Menu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { missingContext } from "../internal/dom";
 import { resolveStateProp } from "../internal/resolve";
 import { getFilterSummary } from "./presentation";
 import type { FilterSummary, FilterSummaryOptions } from "./presentation";
-import { filterOperators, getFieldActions, isFilterOperator, isRuleEmpty } from "./rules";
-import type { FilterField, FilterFieldActions, FilterOperator, Filters } from "./rules";
+import {
+  filterOperators,
+  getFieldActions,
+  isFilterOperator,
+  isRuleEmpty,
+} from "./rules";
+import type {
+  FilterField,
+  FilterFieldActions,
+  FilterOperator,
+  Filters,
+} from "./rules";
 
 // Contexts
 
@@ -18,7 +29,9 @@ interface FilterFieldContextValue {
   actions: FilterFieldActions;
 }
 
-const FilterFieldContext = React.createContext<FilterFieldContextValue | null>(null);
+const FilterFieldContext = React.createContext<FilterFieldContextValue | null>(
+  null
+);
 
 /** The filters of the surrounding `Filters.Root`. */
 const useFilters = (): Filters =>
@@ -34,12 +47,13 @@ interface UseFilterFieldReturnValue extends FilterFieldContextValue {
 /** The field of the surrounding `Filters.Field`, its rule actions and its operators. */
 const useFilterField = (): UseFilterFieldReturnValue => {
   const { actions, field } =
-    React.use(FilterFieldContext) ?? missingContext("useFilterField", "<Filters.Field>");
+    React.use(FilterFieldContext) ??
+    missingContext("useFilterField", "<Filters.Field>");
 
   return {
     actions,
-    empty: field.rule === undefined || isRuleEmpty(field.rule),
     field,
+    empty: field.rule === undefined || isRuleEmpty(field.rule),
     operators: filterOperators[field.type],
   };
 };
@@ -88,20 +102,37 @@ interface FiltersFieldProps {
   children?: React.ReactNode;
 }
 
-const FieldScope = ({ field, children }: { field: FilterField; children: React.ReactNode }) => {
-  const value = React.useMemo(() => ({ actions: getFieldActions(field), field }), [field]);
+const FieldScope = ({
+  field,
+  children,
+}: {
+  field: FilterField;
+  children: React.ReactNode;
+}) => {
+  const value = React.useMemo(
+    () => ({ actions: getFieldActions(field), field }),
+    [field]
+  );
 
   return <FilterFieldContext value={value}>{children}</FilterFieldContext>;
 };
 
 /** Scopes the parts inside it to one field. Renders no element, and nothing for an unknown id. */
-const FiltersField = ({ id, field: fieldProp, children }: FiltersFieldProps) => {
+const FiltersField = ({
+  id,
+  field: fieldProp,
+  children,
+}: FiltersFieldProps) => {
   const filters = React.use(FiltersContext);
-  const field = fieldProp ?? filters?.fields.find((candidate) => candidate.id === id);
+
+  const field =
+    fieldProp ?? filters?.fields.find((candidate) => candidate.id === id);
 
   if (field === undefined) {
     if (filters === null) {
-      throw new Error("Filters.Field needs a `field`, or an `id` inside <Filters.Root>.");
+      throw new Error(
+        "Filters.Field needs a `field`, or an `id` inside <Filters.Root>."
+      );
     }
 
     return null;
@@ -116,7 +147,9 @@ const FiltersField = ({ id, field: fieldProp, children }: FiltersFieldProps) => 
  * The field's operator as Base UI's `Menu.RadioGroup`: render it in a menu popup with an item for
  * each operator. Changing the operator keeps the values that still apply.
  */
-const FiltersOperator = (props: Omit<Menu.RadioGroup.Props, "value" | "defaultValue">) => {
+const FiltersOperator = (
+  props: Omit<Menu.RadioGroup.Props, "value" | "defaultValue">
+) => {
   const { actions, field } = useFieldContext("Filters.Operator");
 
   return (
@@ -137,9 +170,10 @@ interface FiltersOperatorItemProps extends Omit<Menu.RadioItem.Props, "value"> {
 }
 
 /** One operator, as Base UI's `Menu.RadioItem`. */
-const FiltersOperatorItem = ({ operator, ...props }: FiltersOperatorItemProps) => (
-  <Menu.RadioItem value={operator} {...props} />
-);
+const FiltersOperatorItem = ({
+  operator,
+  ...props
+}: FiltersOperatorItemProps) => <Menu.RadioItem value={operator} {...props} />;
 
 // Value
 
@@ -169,6 +203,7 @@ const FiltersValue = ({ index = 0, render, ...props }: FiltersValueProps) => {
   const number = field.type === "number";
 
   return useRender({
+    render,
     defaultTagName: "input",
     props: mergeProps<"input">(
       {
@@ -182,9 +217,8 @@ const FiltersValue = ({ index = 0, render, ...props }: FiltersValueProps) => {
         type: number ? "number" : "text",
         value: value === null ? "" : String(value),
       },
-      props,
+      props
     ),
-    render,
     state: fieldState(field),
   });
 };
@@ -197,7 +231,9 @@ interface FiltersSummaryProps extends Omit<
 > {
   options?: FilterSummaryOptions;
   placeholder?: React.ReactNode;
-  children?: React.ReactNode | ((state: FiltersSummaryState) => React.ReactNode);
+  children?:
+    | React.ReactNode
+    | ((state: FiltersSummaryState) => React.ReactNode);
 }
 
 /** The rule's formatted display value. */
@@ -212,16 +248,18 @@ const FiltersSummary = ({
   const state = { ...fieldState(field), ...getFilterSummary(field, options) };
 
   return useRender({
+    render,
+    state,
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
         children:
-          children === undefined ? (state.text ?? placeholder) : resolveStateProp(children, state),
+          children === undefined
+            ? (state.text ?? placeholder)
+            : resolveStateProp(children, state),
       },
-      props,
+      props
     ),
-    render,
-    state,
     stateAttributesMapping: { options: () => null, text: () => null },
   });
 };
@@ -236,6 +274,7 @@ const FiltersRemove = ({
   const { actions, field } = useFieldContext("Filters.Remove");
 
   return useRender({
+    render,
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
@@ -245,19 +284,22 @@ const FiltersRemove = ({
         },
         type: "button",
       },
-      props,
+      props
     ),
-    render,
     state: fieldState(field),
   });
 };
 
 /** Removes every rule the root owns. Disabled while there are none. */
-const FiltersClear = ({ render, ...props }: useRender.ComponentProps<"button">) => {
+const FiltersClear = ({
+  render,
+  ...props
+}: useRender.ComponentProps<"button">) => {
   const filters = useFilters();
   const empty = filters.active.length === 0;
 
   return useRender({
+    render,
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
@@ -267,9 +309,8 @@ const FiltersClear = ({ render, ...props }: useRender.ComponentProps<"button">) 
         },
         type: "button",
       },
-      props,
+      props
     ),
-    render,
     state: { disabled: empty },
   });
 };
