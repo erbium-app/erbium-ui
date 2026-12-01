@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Control } from "@erbium/ui/components/control";
+import { useState } from "react";
 
 const orientations = [
   { label: "Portrait", value: "portrait" },
@@ -25,9 +25,18 @@ export default function ControlExample() {
           value={orientation}
           onValueChange={setOrientation}
         />
-        <Control.Toggle label="Visible" checked={visible} onCheckedChange={setVisible} />
+        <Control.Toggle
+          label="Visible"
+          checked={visible}
+          onCheckedChange={setVisible}
+        />
         <Control.Section title="Back Photo">
-          <Control.Number label="Frames" steps={[1, 2, 3, 4]} defaultValue={3} marks />
+          <Control.Number
+            label="Frames"
+            steps={[1, 2, 3, 4]}
+            defaultValue={3}
+            marks
+          />
           <Control.Number
             label="Scale"
             value={scale}

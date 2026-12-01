@@ -1,6 +1,7 @@
-import { defaultLatency } from "../../loading";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import type { SkeletonReveal } from "@erbium/ui/components/skeleton";
+
+import { defaultLatency } from "../../loading";
 import SkeletonDemo from "../examples/skeleton-demo";
 
 interface PlaygroundArgs {
@@ -8,7 +9,10 @@ interface PlaygroundArgs {
   reveal: SkeletonReveal;
 }
 
-export const defaultProps = { latency: defaultLatency, reveal: "smart" } satisfies PlaygroundArgs;
+export const defaultProps = {
+  latency: defaultLatency,
+  reveal: "smart",
+} satisfies PlaygroundArgs;
 
 export default function SkeletonPlaygroundExample({
   latency,

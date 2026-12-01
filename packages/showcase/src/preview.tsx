@@ -35,7 +35,7 @@ export const ShowcaseSurface = ({
     data-slot="component-preview"
     className={cn(
       "relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center",
-      fill ? "flex-1" : "min-h-64 max-w-3xl",
+      fill ? "flex-1" : "min-h-64 max-w-3xl"
     )}
   >
     {children}

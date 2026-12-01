@@ -1,5 +1,11 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandItem,
+  CommandEmpty,
+} from "@erbium/ui/components/command";
 import {
   Drawer,
   DrawerTrigger,
@@ -11,15 +17,9 @@ import {
   DrawerFooter,
   DrawerClose,
 } from "@erbium/ui/components/drawer";
-import {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandItem,
-  CommandEmpty,
-} from "@erbium/ui/components/command";
-import { Slider } from "@erbium/ui/components/slider";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Slider } from "@erbium/ui/components/slider";
+import { useState } from "react";
 
 const projects = [
   "Design system",
@@ -40,14 +40,21 @@ export default function SearchAndControlsExample() {
 
   return (
     <Drawer showSwipeHandle>
-      <DrawerTrigger render={<Button variant="outline" />}>Choose workspace project</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Choose workspace project
+      </DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Workspace projects</DrawerTitle>
-          <DrawerDescription>Find a project and adjust its preview scale.</DrawerDescription>
+          <DrawerDescription>
+            Find a project and adjust its preview scale.
+          </DrawerDescription>
         </DrawerHeader>
         <Command items={projects}>
-          <CommandInput aria-label="Search projects" placeholder="Search projects…" />
+          <CommandInput
+            aria-label="Search projects"
+            placeholder="Search projects…"
+          />
           <CommandEmpty>No projects found.</CommandEmpty>
           <CommandList>
             {(project: string) => (

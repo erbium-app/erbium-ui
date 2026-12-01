@@ -1,9 +1,8 @@
-import * as React from "react";
-
 import { Calendar, CalendarDayButton } from "@erbium/ui/components/calendar";
 import type { DateRange } from "@erbium/ui/components/calendar";
 import { Card } from "@erbium/ui/components/card";
 import { addDays } from "@erbium/ui/lib/date";
+import * as React from "react";
 
 const isPeak = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
 
@@ -18,7 +17,10 @@ const RateDayButton = ({
     {children}
     {!modifiers.outside && isPeak(day.date) && (
       <>
-        <span aria-hidden className="absolute inset-e-1 top-1 size-1 rounded-full bg-current" />
+        <span
+          aria-hidden
+          className="absolute inset-e-1 top-1 size-1 rounded-full bg-current"
+        />
         <span className="sr-only">, peak rate</span>
       </>
     )}

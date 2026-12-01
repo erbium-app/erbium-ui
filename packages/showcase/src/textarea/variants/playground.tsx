@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Textarea>;
 
 export default function TextareaPlaygroundExample(
-  args: React.ComponentProps<typeof Textarea> = defaultProps,
+  args: React.ComponentProps<typeof Textarea> = defaultProps
 ) {
   return <Textarea {...args} className={`w-72 ${args.className ?? ""}`} />;
 }

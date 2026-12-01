@@ -1,4 +1,9 @@
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Switch } from "@erbium/ui/components/switch";
 
 export default function SwitchDescriptionExample() {

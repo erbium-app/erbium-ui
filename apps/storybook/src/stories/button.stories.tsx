@@ -19,7 +19,10 @@ export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
 export const Loading = { ...showcases.Loading, name: "Loading" };
 
-export const LoadingDirections = { ...showcases.LoadingDirections, name: "Loading Directions" };
+export const LoadingDirections = {
+  ...showcases.LoadingDirections,
+  name: "Loading Directions",
+};
 
 export const Size = { ...showcases.Size, name: "Size" };
 

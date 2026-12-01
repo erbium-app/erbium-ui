@@ -1,18 +1,26 @@
-import { changelogMarkdown } from "virtual:docs-catalog";
-import matter from "gray-matter";
-import { showcaseExampleControls, showcaseUsageSource } from "@erbium/showcase/docs/metadata";
-import { compileMarkdown, headingsFor } from "@/content/markdown.server";
-import { components, guides } from "@/content/catalog";
 import { componentReference } from "@erbium/content/markdown";
-import theme from "@ui/src/styles/theme.css?raw";
-import surfaces from "@ui/src/styles/surfaces.css?raw";
-import { ogPageForRoute } from "@/build/seo/og-pages";
+import {
+  showcaseExampleControls,
+  showcaseUsageSource,
+} from "@erbium/showcase/docs/metadata";
+import matter from "gray-matter";
+import { changelogMarkdown } from "virtual:docs-catalog";
 
-const documents = import.meta.glob<string>("../../../../../packages/content/**/*.md", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-});
+import { ogPageForRoute } from "@/build/seo/og-pages";
+import { components, guides } from "@/content/catalog";
+import { compileMarkdown, headingsFor } from "@/content/markdown.server";
+
+import surfaces from "@ui/src/styles/surfaces.css?raw";
+import theme from "@ui/src/styles/theme.css?raw";
+
+const documents = import.meta.glob<string>(
+  "../../../../../packages/content/**/*.md",
+  {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  }
+);
 const document = (file: string) => {
   const raw = documents[`../../../../../packages/content/${file}.md`];
   if (!raw) throw new Error(`Missing content: ${file}`);
@@ -20,7 +28,9 @@ const document = (file: string) => {
   return {
     title: String(data.title ?? ""),
     description: String(data.description ?? ""),
-    tree: compileMarkdown(file === "changelog" ? `${content}\n\n${changelogMarkdown}` : content),
+    tree: compileMarkdown(
+      file === "changelog" ? `${content}\n\n${changelogMarkdown}` : content
+    ),
   };
 };
 export const getPage = async (path: string) => {
@@ -33,10 +43,14 @@ export const getPage = async (path: string) => {
   if (file === undefined || section === undefined) return null;
   const content = document(file);
   const headings = headingsFor(content.tree);
-  const exampleName = primitive ? "" : (component?.name ?? guide?.example?.name ?? "");
+  const exampleName = primitive
+    ? ""
+    : (component?.name ?? guide?.example?.name ?? "");
   const exampleSlug = guide?.example?.slug;
-  const examples = (exampleName === "" ? [] : await showcaseExampleControls(exampleName)).filter(
-    (example) => exampleSlug === undefined || example.slug === exampleSlug,
+  const examples = (
+    exampleName === "" ? [] : await showcaseExampleControls(exampleName)
+  ).filter(
+    (example) => exampleSlug === undefined || example.slug === exampleSlug
   );
   const page = {
     ...content,
@@ -44,7 +58,8 @@ export const getPage = async (path: string) => {
     name: component?.name ?? "",
     section,
     headings,
-    reference: component && !primitive ? componentReference(component.name) : undefined,
+    reference:
+      component && !primitive ? componentReference(component.name) : undefined,
     sourceUrl: primitive
       ? `https://github.com/erbium-app/erbium-ui/tree/main/packages/react/src/${component.name}`
       : component?.files[0]
@@ -68,8 +83,8 @@ export const getPage = async (path: string) => {
     // Examples share local files. Ship each source once per page.
     exampleSources: Object.fromEntries(
       examples.flatMap((example) =>
-        example.usage.map((file) => [file, showcaseUsageSource(file)] as const),
-      ),
+        example.usage.map((file) => [file, showcaseUsageSource(file)] as const)
+      )
     ),
   };
   return page;
@@ -89,7 +104,12 @@ const colorExamples = () => {
       appearance: "light",
       source: block(theme, ":root"),
     },
-    { id: "dark-colors", title: "Dark colors", appearance: "dark", source: block(theme, ".dark") },
+    {
+      id: "dark-colors",
+      title: "Dark colors",
+      appearance: "dark",
+      source: block(theme, ".dark"),
+    },
     {
       id: "surface-colors",
       title: "Surface colors",
@@ -107,7 +127,10 @@ const colorExamples = () => {
     ...entry,
     colors: [
       ...new Set(
-        Array.from(entry.source.matchAll(/:\s*(oklch\([^;]+\))\s*;/g), ([, color]) => color),
+        Array.from(
+          entry.source.matchAll(/:\s*(oklch\([^;]+\))\s*;/g),
+          ([, color]) => color
+        )
       ),
     ],
   }));

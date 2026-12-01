@@ -1,4 +1,5 @@
 import { PieChart } from "@erbium/ui/charts/pie-chart";
+
 import { browsers } from "../examples/data";
 
 export const defaultProps = {
@@ -8,7 +9,7 @@ export const defaultProps = {
 } satisfies { donut: boolean; legend: boolean; tooltip: boolean };
 
 export default function PieChartPlaygroundExample(
-  args: { donut: boolean; legend: boolean; tooltip: boolean } = defaultProps,
+  args: { donut: boolean; legend: boolean; tooltip: boolean } = defaultProps
 ) {
   return (
     <div className="w-md max-w-full p-4">

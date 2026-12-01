@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@erbium/ui/components/select";
-import { Toggle } from "@erbium/ui/components/toggle";
 import { Tabs, TabsList, TabsTrigger } from "@erbium/ui/components/tabs";
+import { Toggle } from "@erbium/ui/components/toggle";
 
 export default function ControlsExample() {
   return (
@@ -20,11 +20,17 @@ export default function ControlsExample() {
         <Button size="lg">Large</Button>
       </div>
       <div className="flex flex-wrap items-center gap-related">
-        <Input aria-label="Search projects" placeholder="Search projects" className="w-48" />
+        <Input
+          aria-label="Search projects"
+          placeholder="Search projects"
+          className="w-48"
+        />
         <Select defaultValue="updated">
           <SelectTrigger>
             <SelectValue>
-              {(value) => (value === "updated" ? "Recently updated" : "Project name")}
+              {(value) =>
+                value === "updated" ? "Recently updated" : "Project name"
+              }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -41,13 +47,21 @@ export default function ControlsExample() {
           <TabsTrigger value="board">Board</TabsTrigger>
         </TabsList>
       </Tabs>
-      <div lang="fa" dir="rtl" className="flex flex-wrap items-center gap-related">
-        <Input aria-label="جستجو" placeholder="جستجوی پروژه‌ها" className="w-48" />
+      <div
+        lang="fa"
+        dir="rtl"
+        className="flex flex-wrap items-center gap-related"
+      >
+        <Input
+          aria-label="جستجو"
+          placeholder="جستجوی پروژه‌ها"
+          className="w-48"
+        />
         <Button>پروژه جدید</Button>
       </div>
       <p className="text-caption text-muted-foreground">
-        Resize the container and use touch emulation: layout wraps, editable text stays readable,
-        and general targets expand.
+        Resize the container and use touch emulation: layout wraps, editable
+        text stays readable, and general targets expand.
       </p>
     </div>
   );

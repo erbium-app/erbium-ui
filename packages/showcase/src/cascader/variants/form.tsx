@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Cascader,
   CascaderContent,
@@ -11,6 +9,7 @@ import {
 } from "@erbium/ui/components/cascader";
 import { FieldDescription, FieldLabel } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import * as React from "react";
 
 import { regions } from "../examples/cascader-data";
 
@@ -28,7 +27,8 @@ export default function CascaderFormExample() {
       <form.AppField
         name="office"
         validators={{
-          onDynamic: ({ value }) => (value === "" ? "Choose an office." : undefined),
+          onDynamic: ({ value }) =>
+            value === "" ? "Choose an office." : undefined,
         }}
       >
         {(field) => (
@@ -65,11 +65,15 @@ export default function CascaderFormExample() {
       </form.AppField>
       <form.SubmitButton className="self-start">Submit</form.SubmitButton>
       <form.Subscribe
-        selector={(state) => (state.isSubmitSuccessful ? state.values.office : undefined)}
+        selector={(state) =>
+          state.isSubmitSuccessful ? state.values.office : undefined
+        }
       >
         {(office) =>
           office === undefined ? null : (
-            <output className="text-caption text-muted-foreground">office={office}</output>
+            <output className="text-caption text-muted-foreground">
+              office={office}
+            </output>
           )
         }
       </form.Subscribe>

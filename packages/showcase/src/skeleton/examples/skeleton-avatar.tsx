@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Badge } from "@erbium/ui/components/badge";
 import {
   Item,
@@ -10,11 +14,16 @@ import {
   ItemTitle,
 } from "@erbium/ui/components/item";
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { useSimulatedFetch } from "../../loading";
 import { members, sampleMembers } from "../fixtures";
 import type { Member } from "../fixtures";
 
-export const SkeletonMemberList = ({ members: value }: { members: Member[] }) => (
+export const SkeletonMemberList = ({
+  members: value,
+}: {
+  members: Member[];
+}) => (
   <ItemGroup>
     {value.map((member) => (
       <Item key={member.id} size="sm">

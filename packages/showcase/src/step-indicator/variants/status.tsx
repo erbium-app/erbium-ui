@@ -1,5 +1,8 @@
+import {
+  StepIndicator,
+  StepIndicatorItem,
+} from "@erbium/ui/blocks/step-indicator";
 import { useState } from "react";
-import { StepIndicator, StepIndicatorItem } from "@erbium/ui/blocks/step-indicator";
 
 const photos = [
   { disabled: false, invalid: false, label: "Beach" },
@@ -12,7 +15,12 @@ export default function StepIndicatorStatusExample() {
   const [photo, setPhoto] = useState(2);
 
   return (
-    <StepIndicator variant="dots" value={photo} onValueChange={setPhoto} aria-label="Photos">
+    <StepIndicator
+      variant="dots"
+      value={photo}
+      onValueChange={setPhoto}
+      aria-label="Photos"
+    >
       {photos.map((item, index) => (
         <StepIndicatorItem
           key={item.label}

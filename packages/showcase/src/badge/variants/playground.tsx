@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Badge>;
 
 export default function BadgePlaygroundExample(
-  args: React.ComponentProps<typeof Badge> = defaultProps,
+  args: React.ComponentProps<typeof Badge> = defaultProps
 ) {
   return <Badge {...args} />;
 }

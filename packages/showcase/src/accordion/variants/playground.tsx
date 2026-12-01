@@ -12,7 +12,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Accordion>;
 
 export default function AccordionPlaygroundExample(
-  args: React.ComponentProps<typeof Accordion> = defaultProps,
+  args: React.ComponentProps<typeof Accordion> = defaultProps
 ) {
   return (
     <Accordion {...args} className="w-80">

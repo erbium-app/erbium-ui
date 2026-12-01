@@ -9,9 +9,10 @@ export default function CodeBlockOverflowExample() {
       <CodeBlock code={code} language="ts" title="Horizontal scrolling" />
       <CodeBlock code={code} language="ts" title="Wrapped lines" wrap />
       <CodeBlock
-        code={Array.from({ length: 40 }, (_, index) => `console.log("Line ${index + 1}");`).join(
-          "\n",
-        )}
+        code={Array.from(
+          { length: 40 },
+          (_, index) => `console.log("Line ${index + 1}");`
+        ).join("\n")}
         language="js"
         lineNumbers
       />

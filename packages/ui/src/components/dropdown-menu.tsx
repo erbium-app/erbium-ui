@@ -1,5 +1,6 @@
-import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import * as React from "react";
+
 import {
   menuChoiceIndicatorClassName,
   menuChoiceItemClassName,
@@ -9,11 +10,10 @@ import {
   menuPositionerClassName,
 } from "../classes/dropdown-menu";
 import { cn } from "../lib/utils";
-import { Kbd } from "./kbd";
-import { Separator } from "./separator";
-
 import { Icon } from "./icon";
+import { Kbd } from "./kbd";
 import { MenuSearchProvider } from "./menu-search";
+import { Separator } from "./separator";
 import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
 
 const DropdownMenu = ({
@@ -32,7 +32,10 @@ const DropdownMenuPortal = ({ ...props }: MenuPrimitive.Portal.Props) => (
   <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 );
 
-const DropdownMenuTrigger = ({ className, ...props }: MenuPrimitive.Trigger.Props) => (
+const DropdownMenuTrigger = ({
+  className,
+  ...props
+}: MenuPrimitive.Trigger.Props) => (
   <MenuPrimitive.Trigger
     data-slot="dropdown-menu-trigger"
     className={cn("group/disclosure", className)}
@@ -50,7 +53,10 @@ const DropdownMenuContent = ({
   container,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  > &
   Pick<MenuPrimitive.Portal.Props, "container">) => (
   <MenuPrimitive.Portal container={container}>
     <MenuPrimitive.Positioner
@@ -72,7 +78,11 @@ const DropdownMenuContent = ({
 );
 
 const DropdownMenuGroup = ({ ...props }: MenuPrimitive.Group.Props) => (
-  <MenuPrimitive.Group data-slot="dropdown-menu-group" data-filter-section {...props} />
+  <MenuPrimitive.Group
+    data-slot="dropdown-menu-group"
+    data-filter-section
+    {...props}
+  />
 );
 
 const DropdownMenuLabel = ({
@@ -115,7 +125,9 @@ const DropdownMenuSub = ({
   /** Filter actions using the shared flush search header. */
   searchable?: boolean;
 }) => {
-  const menu = <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
+  const menu = (
+    <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
+  );
 
   return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
 };
@@ -133,7 +145,7 @@ const DropdownMenuSubTrigger = ({
     data-inset={inset}
     className={cn(
       "group/dropdown-menu-sub-trigger group/disclosure flex row-size cursor-default items-center rounded-md text-control-sm whitespace-nowrap outline-hidden select-none hover:bg-accent hover:text-accent-foreground hover:**:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:ps-7 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
-      className,
+      className
     )}
     {...props}
   >
@@ -154,7 +166,7 @@ const DropdownMenuSubContent = ({
     data-slot="dropdown-menu-sub-content"
     className={cn(
       "w-auto min-w-40 rounded-lg surface-overlay text-popover-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-      className,
+      className
     )}
     align={align}
     alignOffset={alignOffset}
@@ -195,8 +207,14 @@ const DropdownMenuCheckboxItem = ({
   </MenuPrimitive.CheckboxItem>
 );
 
-const DropdownMenuRadioGroup = ({ ...props }: MenuPrimitive.RadioGroup.Props) => (
-  <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" data-filter-section {...props} />
+const DropdownMenuRadioGroup = ({
+  ...props
+}: MenuPrimitive.RadioGroup.Props) => (
+  <MenuPrimitive.RadioGroup
+    data-slot="dropdown-menu-radio-group"
+    data-filter-section
+    {...props}
+  />
 );
 
 const DropdownMenuRadioItem = ({
@@ -213,7 +231,10 @@ const DropdownMenuRadioItem = ({
     className={cn(menuChoiceItemClassName, className)}
     {...props}
   >
-    <span className={menuChoiceIndicatorClassName} data-slot="dropdown-menu-radio-item-indicator">
+    <span
+      className={menuChoiceIndicatorClassName}
+      data-slot="dropdown-menu-radio-item-indicator"
+    >
       <MenuPrimitive.RadioItemIndicator>
         <Icon name="check" />
       </MenuPrimitive.RadioItemIndicator>
@@ -222,7 +243,10 @@ const DropdownMenuRadioItem = ({
   </MenuPrimitive.RadioItem>
 );
 
-const DropdownMenuSeparator = ({ className, ...props }: MenuPrimitive.Separator.Props) => (
+const DropdownMenuSeparator = ({
+  className,
+  ...props
+}: MenuPrimitive.Separator.Props) => (
   <MenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
     className={cn("-mx-1 my-1", className)}
@@ -231,12 +255,15 @@ const DropdownMenuSeparator = ({ className, ...props }: MenuPrimitive.Separator.
   />
 );
 
-const DropdownMenuShortcut = ({ className, ...props }: React.ComponentProps<typeof Kbd>) => (
+const DropdownMenuShortcut = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Kbd>) => (
   <Kbd
     data-slot="dropdown-menu-shortcut"
     className={cn(
       "ms-auto group-hover/dropdown-menu-item:text-accent-foreground group-focus/dropdown-menu-item:text-accent-foreground",
-      className,
+      className
     )}
     {...props}
   />

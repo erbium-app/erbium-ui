@@ -1,6 +1,7 @@
 import { ButtonShortcut } from "@erbium/ui/components/button";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 import { StatefulButton } from "@erbium/ui/components/stateful-button";
+
 import { AsyncStatefulButton } from "../examples/stateful-button-demo";
 
 export default function StatefulButtonDirectionsExample() {
@@ -14,9 +15,13 @@ export default function StatefulButtonDirectionsExample() {
         return (
           <DirectionProvider direction={direction} key={direction}>
             <div dir={direction} className="rounded-lg border p-4">
-              <p className="mb-3 text-caption font-medium">{isRtl ? "RTL" : "LTR"}</p>
+              <p className="mb-3 text-caption font-medium">
+                {isRtl ? "RTL" : "LTR"}
+              </p>
               <div className="flex flex-wrap gap-3">
-                <AsyncStatefulButton successLabel={successLabel}>{label}</AsyncStatefulButton>
+                <AsyncStatefulButton successLabel={successLabel}>
+                  {label}
+                </AsyncStatefulButton>
                 <StatefulButton successLabel={successLabel} variant="outline">
                   {label}
                   <ButtonShortcut hotkey="Mod+S" />
@@ -29,7 +34,11 @@ export default function StatefulButtonDirectionsExample() {
                   {label}
                   <ButtonShortcut hotkey="Mod+S" />
                 </StatefulButton>
-                <StatefulButton state="success" successLabel={successLabel} variant="outline">
+                <StatefulButton
+                  state="success"
+                  successLabel={successLabel}
+                  variant="outline"
+                >
                   {label}
                 </StatefulButton>
               </div>

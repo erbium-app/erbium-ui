@@ -1,4 +1,3 @@
-import { useId, useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
   DialogTrigger,
 } from "@erbium/ui/components/dialog";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { useId, useState } from "react";
 
 export default function DialogExample() {
   const [open, setOpen] = useState(false);
@@ -40,12 +40,15 @@ export default function DialogExample() {
           setOpen(nextOpen);
         }}
       >
-        <DialogTrigger render={<Button variant="outline">Open Dialog</Button>} />
+        <DialogTrigger
+          render={<Button variant="outline">Open Dialog</Button>}
+        />
         <DialogPanel className="sm:max-w-106.25">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re done.
+              Make changes to your profile here. Click save when you&apos;re
+              done.
             </DialogDescription>
           </DialogHeader>
           <DialogContent className="grid content-start gap-group">
@@ -53,18 +56,28 @@ export default function DialogExample() {
               <form.AppField
                 name="name"
                 validators={{
-                  onDynamic: ({ value }) => (value.trim() ? undefined : "Enter your name."),
+                  onDynamic: ({ value }) =>
+                    value.trim() ? undefined : "Enter your name.",
                 }}
               >
-                {(field) => <field.TextField label="Name" autoComplete="name" required />}
+                {(field) => (
+                  <field.TextField label="Name" autoComplete="name" required />
+                )}
               </form.AppField>
               <form.AppField
                 name="username"
                 validators={{
-                  onDynamic: ({ value }) => (value.trim() ? undefined : "Enter your username."),
+                  onDynamic: ({ value }) =>
+                    value.trim() ? undefined : "Enter your username.",
                 }}
               >
-                {(field) => <field.TextField label="Username" autoComplete="username" required />}
+                {(field) => (
+                  <field.TextField
+                    label="Username"
+                    autoComplete="username"
+                    required
+                  />
+                )}
               </form.AppField>
             </Form>
           </DialogContent>

@@ -28,10 +28,13 @@ export default function ComboboxPlaygroundExample(
     showTrigger: boolean;
     showClear: boolean;
     autoHighlight: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
-    <Combobox items={["React", "Vue", "Svelte"]} autoHighlight={args.autoHighlight}>
+    <Combobox
+      items={["React", "Vue", "Svelte"]}
+      autoHighlight={args.autoHighlight}
+    >
       <ComboboxInput
         placeholder={args.placeholder}
         disabled={args.disabled}

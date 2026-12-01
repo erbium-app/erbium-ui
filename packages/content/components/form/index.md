@@ -10,12 +10,14 @@ Forms use [TanStack Form](https://tanstack.com/form/latest) for state and submis
 **Import:** `@erbium/ui/components/form`
 
 ```tsx
-import { Schema } from "effect";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Schema } from "effect";
 
 const Signup = Schema.Struct({
   email: Schema.String.check(
-    Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, { message: "Enter a valid email address." }),
+    Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, {
+      message: "Enter a valid email address.",
+    })
   ),
   name: Schema.Trim.check(Schema.isNonEmpty({ message: "Enter your name." })),
 });
@@ -56,17 +58,17 @@ TanStack Form passes the encoded values to `onSubmit`. Decode them with the same
 
 Inside `form.AppField`, the `field` render argument carries Erbium's bound components:
 
-| Component              | Use                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `field.TextField`      | Label, `Input`, description, and error for a string.                                    |
-| `field.PasswordField`  | Label, `PasswordInput`, description, and error for a password string.                   |
-| `field.TextareaField`  | Label, `Textarea`, description, and error for a string.                                 |
-| `field.CheckboxField`  | `Checkbox` with its label and description for a boolean.                                |
-| `field.SwitchField`    | `Switch` after its label and description for a boolean.                                 |
-| `field.SegmentedField` | Label, `SegmentedControl`, description, and error for one of a few string `options`.    |
-| `field.OTPField`       | `OTPField` bound to a string. Validation drives its pending, error, and success states. |
-| `field.Field`          | `Field` with `name`, `invalid`, `touched`, and `dirty` bound, for your own composition. |
-| `field.FieldError`     | `FieldError` showing the field's messages.                                              |
+| Component | Use |
+| --- | --- |
+| `field.TextField` | Label, `Input`, description, and error for a string. |
+| `field.PasswordField` | Label, `PasswordInput`, description, and error for a password string. |
+| `field.TextareaField` | Label, `Textarea`, description, and error for a string. |
+| `field.CheckboxField` | `Checkbox` with its label and description for a boolean. |
+| `field.SwitchField` | `Switch` after its label and description for a boolean. |
+| `field.SegmentedField` | Label, `SegmentedControl`, description, and error for one of a few string `options`. |
+| `field.OTPField` | `OTPField` bound to a string. Validation drives its pending, error, and success states. |
+| `field.Field` | `Field` with `name`, `invalid`, `touched`, and `dirty` bound, for your own composition. |
+| `field.FieldError` | `FieldError` showing the field's messages. |
 
 Use `field.PasswordField` for passwords rather than `field.TextField` with `type="password"`: it adds the show and hide toggle, and pressing the toggle does not touch the field. See [Password Input](/docs/components/password-input).
 
@@ -83,7 +85,10 @@ For a custom composition, set `required` on `field.Field` to mark its label. `fi
 Compose a custom field from `field.Field`, `field.FieldError`, and your own control:
 
 ```tsx
-<form.AppField name="code" validators={{ onSubmit: Schema.toStandardSchemaV1(Code) }}>
+<form.AppField
+  name="code"
+  validators={{ onSubmit: Schema.toStandardSchemaV1(Code) }}
+>
   {(field) => (
     <field.Field required>
       <FieldLabel>Verification code</FieldLabel>

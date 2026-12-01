@@ -13,6 +13,7 @@ Compose, theme, and customize a sidebar for your application.
 
 ```tsx
 import { SidebarProvider, SidebarTrigger } from "@erbium/ui/components/sidebar";
+
 import { AppSidebar } from "@/components/app-sidebar";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -124,16 +125,16 @@ SidebarProvider
 
 The `SidebarProvider` component is used to provide the sidebar context to the `Sidebar` component. You should always wrap your application in a `SidebarProvider` component.
 
-| Name            | Type                                   | Description                                                                |
-| --------------- | -------------------------------------- | -------------------------------------------------------------------------- |
-| `defaultOpen`   | `boolean`                              | Default open state of the sidebar.                                         |
-| `open`          | `boolean`                              | Open state of the sidebar (controlled).                                    |
-| `onOpenChange`  | `(open: boolean) => void`              | Sets open state of the sidebar (controlled).                               |
-| `defaultWidth`  | `number`                               | Initial width in pixels. Unset, the width comes from `--sidebar-width`.    |
-| `width`         | `number`                               | Width in pixels (controlled). `undefined` falls back to `--sidebar-width`. |
-| `onWidthChange` | `(width: number \| undefined) => void` | Called when the rail resizes the sidebar (controlled).                     |
-| `minWidth`      | `number`                               | Smallest width the rail resizes to. Defaults to 224.                       |
-| `maxWidth`      | `number`                               | Largest width the rail resizes to. Defaults to 352.                        |
+| Name | Type | Description |
+| --- | --- | --- |
+| `defaultOpen` | `boolean` | Default open state of the sidebar. |
+| `open` | `boolean` | Open state of the sidebar (controlled). |
+| `onOpenChange` | `(open: boolean) => void` | Sets open state of the sidebar (controlled). |
+| `defaultWidth` | `number` | Initial width in pixels. Unset, the width comes from `--sidebar-width`. |
+| `width` | `number` | Width in pixels (controlled). `undefined` falls back to `--sidebar-width`. |
+| `onWidthChange` | `(width: number \| undefined) => void` | Called when the rail resizes the sidebar (controlled). |
+| `minWidth` | `number` | Smallest width the rail resizes to. Defaults to 224. |
+| `maxWidth` | `number` | Largest width the rail resizes to. Defaults to 352. |
 
 Pass `open` and `onOpenChange` to control the sidebar:
 
@@ -165,16 +166,16 @@ The provider wires the shortcut up with `useHotkey` from `@tanstack/react-hotkey
 
 The main `Sidebar` component used to render a collapsible sidebar.
 
-| Property      | Type                                                         | Description                       |
-| ------------- | ------------------------------------------------------------ | --------------------------------- |
-| `side`        | `left` or `right`                                            | The side of the sidebar.          |
-| `variant`     | `sidebar` or `inset`                                         | The variant of the sidebar.       |
-| `collapsible` | `offcanvas`, `icon`, or `none`                               | Collapsible state of the sidebar. |
-| Prop          | Description                                                  |
-| -----------   | ------------------------------------------------------------ |
-| `offcanvas`   | A collapsible sidebar that slides in from the left or right. |
-| `icon`        | A sidebar that collapses to icons.                           |
-| `none`        | A non-collapsible sidebar.                                   |
+| Property | Type | Description |
+| --- | --- | --- |
+| `side` | `left` or `right` | The side of the sidebar. |
+| `variant` | `sidebar` or `inset` | The variant of the sidebar. |
+| `collapsible` | `offcanvas`, `icon`, or `none` | Collapsible state of the sidebar. |
+| Prop | Description |
+| ----------- | ------------------------------------------------------------ |
+| `offcanvas` | A collapsible sidebar that slides in from the left or right. |
+| `icon` | A sidebar that collapses to icons. |
+| `none` | A non-collapsible sidebar. |
 
 **Note:** If you use the `inset` variant, remember to wrap your main content
 
@@ -193,21 +194,29 @@ in a `SidebarInset` component.
 
 The `useSidebar` hook is used to control the sidebar.
 
-| Property        | Type                      | Description                                   |
-| --------------- | ------------------------- | --------------------------------------------- |
-| `state`         | `expanded` or `collapsed` | The current state of the sidebar.             |
-| `open`          | `boolean`                 | Whether the sidebar is open.                  |
-| `setOpen`       | `(open: boolean) => void` | Sets the open state of the sidebar.           |
-| `openMobile`    | `boolean`                 | Whether the sidebar is open on mobile.        |
+| Property | Type | Description |
+| --- | --- | --- |
+| `state` | `expanded` or `collapsed` | The current state of the sidebar. |
+| `open` | `boolean` | Whether the sidebar is open. |
+| `setOpen` | `(open: boolean) => void` | Sets the open state of the sidebar. |
+| `openMobile` | `boolean` | Whether the sidebar is open on mobile. |
 | `setOpenMobile` | `(open: boolean) => void` | Sets the open state of the sidebar on mobile. |
-| `isMobile`      | `boolean`                 | Whether the sidebar is on mobile.             |
-| `toggleSidebar` | `() => void`              | Toggles the sidebar. Desktop and mobile.      |
+| `isMobile` | `boolean` | Whether the sidebar is on mobile. |
+| `toggleSidebar` | `() => void` | Toggles the sidebar. Desktop and mobile. |
 
 ```tsx
 import { useSidebar } from "@erbium/ui/components/sidebar";
 
 export function AppSidebar() {
-  const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar } = useSidebar();
+  const {
+    state,
+    open,
+    setOpen,
+    openMobile,
+    setOpenMobile,
+    isMobile,
+    toggleSidebar,
+  } = useSidebar();
 }
 ```
 

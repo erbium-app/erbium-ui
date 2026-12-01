@@ -1,4 +1,5 @@
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
+
 import { separatorVariants } from "../classes/separator";
 import { skeletonKnown } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
@@ -21,7 +22,10 @@ const Separator = ({
   ...props
 }: SeparatorProps) => {
   const labeled =
-    children !== null && children !== undefined && children !== false && children !== "";
+    children !== null &&
+    children !== undefined &&
+    children !== false &&
+    children !== "";
 
   return (
     <SeparatorPrimitive

@@ -1,12 +1,16 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { FileTree } from "@erbium/ui/blocks/file-tree";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
-import CompositionExample from "./variants/composition";
-import CompositionSource from "./variants/composition.tsx?raw";
 import ChangesExample from "./variants/changes";
 import ChangesSource from "./variants/changes.tsx?raw";
+import CompositionExample from "./variants/composition";
+import CompositionSource from "./variants/composition.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
 
 const meta = {
   component: FileTree,

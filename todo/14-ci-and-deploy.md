@@ -8,16 +8,16 @@ Approve items by number, ship each as its own commit, and record before and afte
 
 ### Cloudflare deploy (Workers Builds, prod, 2026-11-16 log): 1m54s total
 
-| Phase                                         | Time  | Notes                                                                        |
-| --------------------------------------------- | ----- | ---------------------------------------------------------------------------- |
-| Environment init, clone, node and bun install | ~17s  | Mostly on Cloudflare's side                                                  |
-| `bun install --frozen-lockfile`               | 9.6s  | No cache; installs all 818 packages, including tooling the deploy never uses |
-| `packages/infra/scripts/prepare-history.sh`   | ~6s   | Full unshallow with blobs; grows with history                                |
-| Alchemy state and plan                        | 8.5s  | 4s refreshing state store credentials                                        |
-| Vite client and server builds                 | ~35s  | Largest bucket; chunks over 500 kB warning                                   |
-| Prerender and sitemap                         | ~7s   | 101 pages                                                                    |
-| Asset upload                                  | ~9.5s | "Uploaded 216 of 216"; unclear whether unchanged assets are re-sent          |
-| Script upload and custom domain reconcile     | ~13s  | Runs on every deploy, even when the domain is unchanged                      |
+| Phase | Time | Notes |
+| --- | --- | --- |
+| Environment init, clone, node and bun install | ~17s | Mostly on Cloudflare's side |
+| `bun install --frozen-lockfile` | 9.6s | No cache; installs all 818 packages, including tooling the deploy never uses |
+| `packages/infra/scripts/prepare-history.sh` | ~6s | Full unshallow with blobs; grows with history |
+| Alchemy state and plan | 8.5s | 4s refreshing state store credentials |
+| Vite client and server builds | ~35s | Largest bucket; chunks over 500 kB warning |
+| Prerender and sitemap | ~7s | 101 pages |
+| Asset upload | ~9.5s | "Uploaded 216 of 216"; unclear whether unchanged assets are re-sent |
+| Script upload and custom domain reconcile | ~13s | Runs on every deploy, even when the domain is unchanged |
 
 ### GitHub Actions (`.github/workflows/quality.yml`)
 

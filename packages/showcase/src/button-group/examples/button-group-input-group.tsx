@@ -1,15 +1,18 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@erbium/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
+import * as React from "react";
 
 export default function ButtonGroupInputGroupExample() {
   const [voiceEnabled, setVoiceEnabled] = React.useState(false);
@@ -24,7 +27,9 @@ export default function ButtonGroupInputGroupExample() {
       <ButtonGroup>
         <InputGroup>
           <InputGroupInput
-            placeholder={voiceEnabled ? "Record and send audio..." : "Send a message..."}
+            placeholder={
+              voiceEnabled ? "Record and send audio..." : "Send a message..."
+            }
             disabled={voiceEnabled}
           />
           <InputGroupAddon align="inline-end">

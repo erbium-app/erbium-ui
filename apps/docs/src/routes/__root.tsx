@@ -1,3 +1,6 @@
+import spriteUrl from "@erbium/icons/sprite.svg?url";
+import { IconSpriteProvider } from "@erbium/ui/components/icon";
+import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import {
   createRootRoute,
   HeadContent,
@@ -6,10 +9,9 @@ import {
   ScriptOnce,
   Link,
 } from "@tanstack/react-router";
-import spriteUrl from "@erbium/icons/sprite.svg?url";
-import { IconSpriteProvider } from "@erbium/ui/components/icon";
-import { SkeletonProvider } from "@erbium/ui/components/skeleton";
+
 import { Shell } from "@/components/shell";
+
 import stylesheet from "@/styles.css?url";
 
 // Alchemy supplies the token only to deploy builds; dev and local builds omit the beacon.

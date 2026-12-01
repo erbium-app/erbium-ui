@@ -16,7 +16,9 @@ export default function FieldChoiceCardExample() {
       <FieldGroup>
         <FieldSet>
           <FieldLegend variant="label">Compute Environment</FieldLegend>
-          <FieldDescription>Select the compute environment for your cluster.</FieldDescription>
+          <FieldDescription>
+            Select the compute environment for your cluster.
+          </FieldDescription>
           <Field>
             <RadioGroup defaultValue="kubernetes">
               <FieldItem variant="card" orientation="horizontal">

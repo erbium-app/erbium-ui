@@ -1,4 +1,3 @@
-import { Schema } from "effect";
 import { useAppForm } from "@erbium/ui/components/form";
 import {
   createStepperFormFinish,
@@ -17,6 +16,7 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
+import { Schema } from "effect";
 
 const Required = Schema.Trim.check(Schema.isNonEmpty({ message: "Required" }));
 
@@ -24,7 +24,7 @@ const Account = Schema.Struct({
   email: Schema.String.check(
     Schema.isPattern(/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/u, {
       message: "Enter a valid email address.",
-    }),
+    })
   ),
 });
 
@@ -33,7 +33,11 @@ const Profile = Schema.Struct({ name: Required });
 const Referral = Schema.Struct({ code: Schema.String });
 
 // One schema for the whole form. Each step validates its own slice, named after the step.
-const Signup = Schema.Struct({ account: Account, profile: Profile, referral: Referral });
+const Signup = Schema.Struct({
+  account: Account,
+  profile: Profile,
+  referral: Referral,
+});
 
 const steps = [
   { id: "account", title: "Account" },
@@ -55,7 +59,11 @@ const register = async (email: string) => {
 
 export default function StepperTanstackFormExample() {
   const form = useAppForm({
-    defaultValues: { account: { email: "" }, profile: { name: "" }, referral: { code: "" } },
+    defaultValues: {
+      account: { email: "" },
+      profile: { name: "" },
+      referral: { code: "" },
+    },
     validators: { onDynamic: Schema.toStandardSchemaV1(Signup) },
     onSubmit: async ({ value }) => {
       await register(value.account.email);

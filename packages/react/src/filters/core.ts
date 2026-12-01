@@ -59,7 +59,12 @@ export {
   validateFilterSearch,
 } from "./search";
 
-export type { FilterSearch, FilterSearchColumn, FilterSearchFields, SearchParams } from "./search";
+export type {
+  FilterSearch,
+  FilterSearchColumn,
+  FilterSearchFields,
+  SearchParams,
+} from "./search";
 
 export { getFilterEditor, getFilterOperatorChoices } from "./editor";
 

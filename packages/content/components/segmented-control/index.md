@@ -12,13 +12,23 @@ Segments sit in a recessed track, and a raised indicator slides to the active on
 ```tsx
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { SegmentedControl, SegmentedControlItem } from "@erbium/ui/components/segmented-control";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@erbium/ui/components/segmented-control";
 ```
 
 ```tsx
-<SegmentedControl aria-label="Billing period" render={<RadioGroup defaultValue="monthly" />}>
-  <SegmentedControlItem render={<Radio.Root value="monthly" />}>Monthly</SegmentedControlItem>
-  <SegmentedControlItem render={<Radio.Root value="yearly" />}>Yearly</SegmentedControlItem>
+<SegmentedControl
+  aria-label="Billing period"
+  render={<RadioGroup defaultValue="monthly" />}
+>
+  <SegmentedControlItem render={<Radio.Root value="monthly" />}>
+    Monthly
+  </SegmentedControlItem>
+  <SegmentedControlItem render={<Radio.Root value="yearly" />}>
+    Yearly
+  </SegmentedControlItem>
 </SegmentedControl>
 ```
 
@@ -26,12 +36,12 @@ Put behavior props such as `value`, `defaultValue`, `onValueChange`, `name` and 
 
 ## Choose the behavior
 
-| What the choice does                    | Render                                                 |
-| --------------------------------------- | ------------------------------------------------------ |
-| Picks one value, such as in a form      | Base UI `RadioGroup` with `Radio.Root` items           |
-| Applies a filter or mode that can clear | Base UI `ToggleGroup` with `Toggle` items              |
-| Moves to another route                  | `<nav>` with links, `aria-current="page"` on one       |
-| Shows one of several panels             | [Tabs](/docs/components/tabs), not a segmented control |
+| What the choice does | Render |
+| --- | --- |
+| Picks one value, such as in a form | Base UI `RadioGroup` with `Radio.Root` items |
+| Applies a filter or mode that can clear | Base UI `ToggleGroup` with `Toggle` items |
+| Moves to another route | `<nav>` with links, `aria-current="page"` on one |
+| Shows one of several panels | [Tabs](/docs/components/tabs), not a segmented control |
 
 Tabs share this component's track, segments and indicator, so both look the same.
 
@@ -42,7 +52,9 @@ Inside `form.AppField`, use `field.SegmentedField` for a string value. It render
 ```tsx
 <form.AppField
   name="plan"
-  validators={{ onDynamic: ({ value }) => (value ? undefined : "Choose a plan.") }}
+  validators={{
+    onDynamic: ({ value }) => (value ? undefined : "Choose a plan."),
+  }}
 >
   {(field) => (
     <field.SegmentedField
@@ -76,8 +88,12 @@ For segments with icons or other custom content, compose the same parts by hand.
       />
     }
   >
-    <SegmentedControlItem render={<Radio.Root value="starter" />}>Starter</SegmentedControlItem>
-    <SegmentedControlItem render={<Radio.Root value="team" />}>Team</SegmentedControlItem>
+    <SegmentedControlItem render={<Radio.Root value="starter" />}>
+      Starter
+    </SegmentedControlItem>
+    <SegmentedControlItem render={<Radio.Root value="team" />}>
+      Team
+    </SegmentedControlItem>
   </SegmentedControl>
   <field.FieldError />
 </field.Field>

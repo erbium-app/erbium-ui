@@ -39,7 +39,10 @@ export const ScrollAreaHorizontalDemo = () => (
             />
           </div>
           <figcaption className="pt-2 text-metadata text-muted-foreground">
-            Photo by <span className="font-semibold text-foreground">{artwork.artist}</span>
+            Photo by{" "}
+            <span className="font-semibold text-foreground">
+              {artwork.artist}
+            </span>
           </figcaption>
         </figure>
       ))}

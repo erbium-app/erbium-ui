@@ -1,17 +1,21 @@
-import { useState } from "react";
-
 import {
   NumberField,
   NumberFieldGroup,
   NumberFieldInput,
 } from "@erbium/ui/components/number-field";
+import { useState } from "react";
 
 export const ControlledExample = () => {
   const [value, setValue] = useState<number | null>(2500);
 
   return (
     <div className="flex w-56 flex-col gap-related">
-      <NumberField value={value} onValueChange={setValue} min={0} largeStep={1000}>
+      <NumberField
+        value={value}
+        onValueChange={setValue}
+        min={0}
+        largeStep={1000}
+      >
         <NumberFieldGroup>
           <NumberFieldInput aria-label="Budget" className="text-end" />
         </NumberFieldGroup>
@@ -30,7 +34,9 @@ export const ControlledExample = () => {
           </button>
         ))}
       </div>
-      <p className="text-metadata text-muted-foreground">Value: {value ?? "—"}</p>
+      <p className="text-metadata text-muted-foreground">
+        Value: {value ?? "—"}
+      </p>
     </div>
   );
 };

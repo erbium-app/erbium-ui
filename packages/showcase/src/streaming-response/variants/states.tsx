@@ -17,7 +17,9 @@ export default function StreamingResponseStatesExample() {
     <dl className="grid w-full max-w-md gap-section">
       {states.map(({ error, status, text }) => (
         <div key={status} className="grid gap-related">
-          <dt className="font-mono text-metadata text-muted-foreground">{status}</dt>
+          <dt className="font-mono text-metadata text-muted-foreground">
+            {status}
+          </dt>
           <dd>
             <StreamingResponse status={status} text={text} error={error} />
           </dd>

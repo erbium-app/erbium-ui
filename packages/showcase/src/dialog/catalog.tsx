@@ -1,34 +1,26 @@
-import ProgrammaticExample from "./variants/programmatic";
-import ProgrammaticSource from "./variants/programmatic.tsx?raw";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Dialog } from "@erbium/ui/components/dialog";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/dialog-demo.tsx?raw";
-
-import CustomCloseButtonExample from "./variants/custom-close-button";
-
 import CustomCloseButtonSource from "./examples/dialog-close-button.tsx?raw";
-
-import NoCloseButtonExample from "./variants/no-close-button";
-
+import OverviewSource from "./examples/dialog-demo.tsx?raw";
 import NoCloseButtonSource from "./examples/dialog-no-close-button.tsx?raw";
-
-import StickyFooterExample from "./variants/sticky-footer";
-
-import StickyFooterSource from "./examples/dialog-sticky-footer.tsx?raw";
-
-import ScrollableContentExample from "./variants/scrollable-content";
-
 import ScrollableContentSource from "./examples/dialog-scrollable-content.tsx?raw";
+import StickyFooterSource from "./examples/dialog-sticky-footer.tsx?raw";
+import CustomCloseButtonExample from "./variants/custom-close-button";
+import NoCloseButtonExample from "./variants/no-close-button";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ProgrammaticExample from "./variants/programmatic";
+import ProgrammaticSource from "./variants/programmatic.tsx?raw";
+import ScrollableContentExample from "./variants/scrollable-content";
+import StickyFooterExample from "./variants/sticky-footer";
 
 const meta = {
   component: Dialog,
@@ -47,8 +39,14 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{ defaultOpen: boolean; showCloseButton: boolean }> = {
-  argTypes: { defaultOpen: { control: "boolean" }, showCloseButton: { control: "boolean" } },
+export const Playground: StoryObj<{
+  defaultOpen: boolean;
+  showCloseButton: boolean;
+}> = {
+  argTypes: {
+    defaultOpen: { control: "boolean" },
+    showCloseButton: { control: "boolean" },
+  },
   args: PlaygroundDefaults,
   parameters: {
     docs: {
@@ -72,7 +70,9 @@ export const Overview: Story = {
 export const CustomCloseButton: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dialog", "custom-close-button") },
+      description: {
+        story: variantDocumentation("dialog", "custom-close-button"),
+      },
       source: { code: CustomCloseButtonSource },
     },
   },
@@ -102,7 +102,9 @@ export const StickyFooter: Story = {
 export const ScrollableContent: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("dialog", "scrollable-content") },
+      description: {
+        story: variantDocumentation("dialog", "scrollable-content"),
+      },
       source: { code: ScrollableContentSource },
     },
   },

@@ -45,7 +45,8 @@ interface SegmentGeometry {
   layoutOffset: Point;
 }
 
-const scaleOf = (projected: number, css: number) => (css > 0 ? projected / css : 1);
+const scaleOf = (projected: number, css: number) =>
+  css > 0 ? projected / css : 1;
 
 /**
  * The segment's offset from the control's padding box. Same approach as Base UI's
@@ -62,12 +63,14 @@ const getSegmentOffset = ({
   layoutOffset,
 }: SegmentGeometry): Point => {
   const left =
-    (segmentRect.left - controlRect.left) / scaleOf(controlRect.width, controlSize.width) -
+    (segmentRect.left - controlRect.left) /
+      scaleOf(controlRect.width, controlSize.width) -
     controlBorder.left +
     controlScroll.left;
 
   const top =
-    (segmentRect.top - controlRect.top) / scaleOf(controlRect.height, controlSize.height) -
+    (segmentRect.top - controlRect.top) /
+      scaleOf(controlRect.height, controlSize.height) -
     controlBorder.top +
     controlScroll.top;
 
@@ -84,7 +87,8 @@ const getSegmentOffset = ({
  * inline and some replaced elements, so the rounded offset size wins when they disagree.
  */
 const getCssSize = (computed: Size, offset: Size): Size =>
-  Math.round(computed.width) === offset.width && Math.round(computed.height) === offset.height
+  Math.round(computed.width) === offset.width &&
+  Math.round(computed.height) === offset.height
     ? computed
     : offset;
 
@@ -94,7 +98,12 @@ const isSameSegmentRect = (a: SegmentRect | null, b: SegmentRect | null) => {
     return a === b;
   }
 
-  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+  return (
+    a.left === b.left &&
+    a.top === b.top &&
+    a.width === b.width &&
+    a.height === b.height
+  );
 };
 
 export {

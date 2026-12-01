@@ -1,20 +1,28 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Calendar } from "@erbium/ui/components/calendar";
 import { Card, CardContent, CardFooter } from "@erbium/ui/components/card";
 import { Field, FieldGroup, FieldLabel } from "@erbium/ui/components/field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
+import * as React from "react";
 
 export default function CalendarWithTimeExample() {
   const [date, setDate] = React.useState<Date | undefined>(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 12),
+    () => new Date(new Date().getFullYear(), new Date().getMonth(), 12)
   );
 
   return (
     <Card size="sm" className="mx-auto w-fit">
       <CardContent>
-        <Calendar mode="single" selected={date} onSelect={setDate} className="p-0" />
+        <Calendar
+          mode="single"
+          selected={date}
+          onSelect={setDate}
+          className="p-0"
+        />
       </CardContent>
       <CardFooter>
         <FieldGroup>

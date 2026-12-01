@@ -44,7 +44,9 @@ const outputs = [
  */
 const git = (args) =>
   // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git has no fixed install path; it is the one running this checkout's hooks.
-  execFileSync("git", args, { cwd: root, encoding: "utf-8" }).split("\n").filter(Boolean);
+  execFileSync("git", args, { cwd: root, encoding: "utf-8" })
+    .split("\n")
+    .filter(Boolean);
 
 /**
  * @param {string[]} paths - Files or directories.
@@ -70,7 +72,12 @@ const report = (heading, files) => {
   const shown = files.slice(0, 10).map((file) => `  ${file}`);
   const hidden = files.length - shown.length;
 
-  return [heading, ...shown, ...(hidden > 0 ? [`  and ${hidden} more`] : []), ""].join("\n");
+  return [
+    heading,
+    ...shown,
+    ...(hidden > 0 ? [`  and ${hidden} more`] : []),
+    "",
+  ].join("\n");
 };
 
 const syncStaged = () => {
@@ -85,8 +92,8 @@ const syncStaged = () => {
     process.stderr.write(
       report(
         "Registry not updated: stage or stash these sources, or run `vp run registry` later.",
-        pending,
-      ),
+        pending
+      )
     );
 
     return;
@@ -102,7 +109,9 @@ const check = () => {
   const stale = unstaged(outputs);
 
   if (stale.length > 0) {
-    process.stderr.write(report("The registry was stale. Commit the rebuilt files:", stale));
+    process.stderr.write(
+      report("The registry was stale. Commit the rebuilt files:", stale)
+    );
     process.exitCode = 1;
   }
 };

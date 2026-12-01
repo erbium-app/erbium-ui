@@ -8,7 +8,12 @@ export default function CopyButtonDisplayValueExample() {
       <dt className="text-caption text-muted-foreground">Username</dt>
       <dd className="flex items-center gap-related">
         <code>{username}</code>
-        <CopyButton aria-label="Copy username" size="icon-xs" value={username} variant="embedded" />
+        <CopyButton
+          aria-label="Copy username"
+          size="icon-xs"
+          value={username}
+          variant="embedded"
+        />
       </dd>
     </dl>
   );

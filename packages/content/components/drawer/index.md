@@ -10,6 +10,7 @@ A bottom sheet for supporting content. It rises from the bottom edge and is dism
 ## Usage
 
 ```tsx
+import { Button } from "@erbium/ui/components/button";
 import {
   Drawer,
   DrawerClose,
@@ -21,7 +22,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@erbium/ui/components/drawer";
-import { Button } from "@erbium/ui/components/button";
 ```
 
 ```tsx

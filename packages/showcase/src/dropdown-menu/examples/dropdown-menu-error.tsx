@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -10,11 +8,14 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function DropdownMenuErrorExample() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Actions</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Actions
+      </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuList>
           <DropdownMenuGroup>

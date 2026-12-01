@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Card, CardContent } from "@erbium/ui/components/card";
 import {
   Carousel,
@@ -10,6 +8,7 @@ import {
   CarouselSlides,
 } from "@erbium/ui/components/carousel";
 import type { CarouselNavigationSource } from "@erbium/ui/components/carousel";
+import * as React from "react";
 
 interface CarouselEvent {
   value: number;
@@ -33,7 +32,9 @@ export default function CarouselEventsExample() {
             <CarouselSlide key={index}>
               <Card className="aspect-square">
                 <CardContent className="flex min-h-0 flex-1 items-center justify-center">
-                  <span className="text-display font-semibold">{index + 1}</span>
+                  <span className="text-display font-semibold">
+                    {index + 1}
+                  </span>
                 </CardContent>
               </Card>
             </CarouselSlide>
@@ -44,7 +45,9 @@ export default function CarouselEventsExample() {
         <CarouselIndicator />
       </Carousel>
       <p className="text-control-sm text-muted-foreground" aria-live="polite">
-        {event ? `Slide ${event.value + 1} via ${event.source}` : "Move the carousel"}
+        {event
+          ? `Slide ${event.value + 1} via ${event.source}`
+          : "Move the carousel"}
       </p>
     </div>
   );

@@ -1,33 +1,25 @@
-import type { PlaygroundArgs } from "./helpers";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Table } from "@erbium/ui/components/table";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/table-demo.tsx?raw";
-
-import FooterExample from "./variants/footer";
-
-import FooterSource from "./examples/table-footer.tsx?raw";
-
-import ActionsExample from "./variants/actions";
-
 import ActionsSource from "./examples/table-actions.tsx?raw";
-
-import RowSelectionExample from "./variants/row-selection";
-
-import RowSelectionSource from "./variants/row-selection.tsx?raw";
-
-import RTLExample from "./variants/rtl";
-
+import OverviewSource from "./examples/table-demo.tsx?raw";
+import FooterSource from "./examples/table-footer.tsx?raw";
 import RTLSource from "./examples/table-rtl.tsx?raw";
+import type { PlaygroundArgs } from "./helpers";
+import ActionsExample from "./variants/actions";
+import FooterExample from "./variants/footer";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RowSelectionExample from "./variants/row-selection";
+import RowSelectionSource from "./variants/row-selection.tsx?raw";
+import RTLExample from "./variants/rtl";
 
 const meta = {
   component: Table,

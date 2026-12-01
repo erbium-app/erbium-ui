@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import { Progress } from "@erbium/ui/components/progress";
+import * as React from "react";
 
 export default function ProgressExample() {
   const [progress, setProgress] = React.useState(13);

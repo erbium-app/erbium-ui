@@ -4,7 +4,10 @@ export { usePaginationLayout as usePagination } from "@erbium-ui/react/paginatio
 
 export { getPagination } from "@erbium-ui/react/pagination/core";
 
-export type { PaginationItem, PaginationOptions } from "@erbium-ui/react/pagination/core";
+export type {
+  PaginationItem,
+  PaginationOptions,
+} from "@erbium-ui/react/pagination/core";
 
 /** The laid out pages of a paginated view. */
 type Pagination = PaginationLayout;

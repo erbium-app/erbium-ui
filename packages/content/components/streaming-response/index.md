@@ -12,7 +12,11 @@ const { text, status, error, start, stop } = useTextStream();
 
 const ask = (prompt: string) =>
   start(async (signal) => {
-    const response = await fetch("/api/chat", { body: prompt, method: "POST", signal });
+    const response = await fetch("/api/chat", {
+      body: prompt,
+      method: "POST",
+      signal,
+    });
 
     if (!response.ok || !response.body) {
       throw new Error("The model did not respond.");
@@ -30,16 +34,16 @@ The Markdown is rendered by [Pierre's Words](https://diffs.com) (`@pierre/words`
 
 Blocks in a response look and behave like Erbium's components, in the same themes:
 
-| Markdown                                              | Looks like                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------- |
-| Fenced code                                           | [Code Block](/docs/blocks/code-block), with its copy button   |
-| `title="…"` after the language                        | The code block's header, with the language icon               |
-| Tables                                                | [Table](/docs/components/table), scrolling sideways when wide |
-| Task lists                                            | A read-only [Checkbox](/docs/components/checkbox)             |
-| `> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | An [Alert](/docs/components/alert)                            |
-| `---`                                                 | [Separator](/docs/components/separator)                       |
-| `<kbd>`, with `allowedHtml={{ kbd: [] }}`             | [Kbd](/docs/components/kbd)                                   |
-| An island that is not ready                           | A [Marker](/docs/components/marker)                           |
+| Markdown | Looks like |
+| --- | --- |
+| Fenced code | [Code Block](/docs/blocks/code-block), with its copy button |
+| `title="…"` after the language | The code block's header, with the language icon |
+| Tables | [Table](/docs/components/table), scrolling sideways when wide |
+| Task lists | A read-only [Checkbox](/docs/components/checkbox) |
+| `> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | An [Alert](/docs/components/alert) |
+| `---` | [Separator](/docs/components/separator) |
+| `<kbd>`, with `allowedHtml={{ kbd: [] }}` | [Kbd](/docs/components/kbd) |
+| An island that is not ready | A [Marker](/docs/components/marker) |
 
 Headings, lists, quotes, links and inline code follow [Typography](/docs/foundations/typography). Icons come from the same sprite as `Icon`, including one set with `IconSpriteProvider`. Images do not open in a lightbox.
 
@@ -76,12 +80,12 @@ Without children, `StreamingResponse` renders the waiting state, the content and
 </StreamingResponse>
 ```
 
-| Part                       | Renders                                                       |
-| -------------------------- | ------------------------------------------------------------- |
-| `StreamingResponse`        | The response, with `data-status`.                             |
-| `StreamingResponsePending` | A marker while there is nothing to read yet.                  |
+| Part | Renders |
+| --- | --- |
+| `StreamingResponse` | The response, with `data-status`. |
+| `StreamingResponsePending` | A marker while there is nothing to read yet. |
 | `StreamingResponseContent` | The Markdown. Takes the props of Words' `Markdown` component. |
-| `StreamingResponseError`   | An alert with `error`, when `status` is `error`.              |
+| `StreamingResponseError` | An alert with `error`, when `status` is `error`. |
 | `StreamingResponseActions` | Your controls, once the response is `complete` or in `error`. |
 
 `useStreamingResponse()` returns `text`, `status` and `error` for your own parts.
@@ -95,7 +99,9 @@ const islands: StreamingResponseIslands = {
   deployment: {
     pending: "Preparing the deployment…",
     render: ({ id, service }) =>
-      typeof service === "string" ? <Deployment key={id} service={service} /> : null,
+      typeof service === "string" ? (
+        <Deployment key={id} service={service} />
+      ) : null,
   },
 };
 

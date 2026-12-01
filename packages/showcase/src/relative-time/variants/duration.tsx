@@ -1,6 +1,7 @@
 import { Button } from "@erbium/ui/components/button";
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 import { useState } from "react";
+
 import { MINUTE, useDemoClock } from "../examples/use-demo-clock";
 
 export default function RelativeTimeDurationExample() {
@@ -11,11 +12,22 @@ export default function RelativeTimeDurationExample() {
   return (
     <div className="flex flex-col items-center gap-group text-caption">
       <p>
-        Running for <RelativeTime date={startedAt} format="duration" maxUnits={2} locale="en" />
+        Running for{" "}
+        <RelativeTime
+          date={startedAt}
+          format="duration"
+          maxUnits={2}
+          locale="en"
+        />
       </p>
       <p>
         Session ends in{" "}
-        <RelativeTime date={startedAt + 5 * MINUTE} format="duration" maxUnits={2} locale="en" />
+        <RelativeTime
+          date={startedAt + 5 * MINUTE}
+          format="duration"
+          maxUnits={2}
+          locale="en"
+        />
       </p>
       <Button
         size="sm"

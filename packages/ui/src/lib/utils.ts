@@ -10,7 +10,12 @@ const anySurfaceColor = () => true;
 export const cn = createCn({
   extend: {
     classGroups: {
-      "control-geometry": ["control-size", "control-size-sm", "control-size-xs", "control-size-lg"],
+      "control-geometry": [
+        "control-size",
+        "control-size-sm",
+        "control-size-xs",
+        "control-size-lg",
+      ],
       "font-size": [
         {
           text: [

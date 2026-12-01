@@ -15,4 +15,7 @@ export const Label = { ...showcases.Label, name: "Label" };
 
 export const Controlled = { ...showcases.Controlled, name: "Controlled" };
 
-export const Indeterminate = { ...showcases.Indeterminate, name: "Indeterminate" };
+export const Indeterminate = {
+  ...showcases.Indeterminate,
+  name: "Indeterminate",
+};

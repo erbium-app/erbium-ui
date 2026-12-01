@@ -29,9 +29,30 @@ const ProjectArtwork = () => (
       className="fill-card stroke-border"
       strokeWidth="2"
     />
-    <rect x="149" y="96" width="144" height="14" rx="7" className="fill-muted-foreground/60" />
-    <rect x="149" y="127" width="210" height="9" rx="4.5" className="fill-muted-foreground/30" />
-    <rect x="149" y="146" width="167" height="9" rx="4.5" className="fill-muted-foreground/30" />
+    <rect
+      x="149"
+      y="96"
+      width="144"
+      height="14"
+      rx="7"
+      className="fill-muted-foreground/60"
+    />
+    <rect
+      x="149"
+      y="127"
+      width="210"
+      height="9"
+      rx="4.5"
+      className="fill-muted-foreground/30"
+    />
+    <rect
+      x="149"
+      y="146"
+      width="167"
+      height="9"
+      rx="4.5"
+      className="fill-muted-foreground/30"
+    />
     <path
       d="M155 227L220 189L277 207L352 164L412 185L488 132"
       className="stroke-chart-2"

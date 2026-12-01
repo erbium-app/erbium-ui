@@ -1,5 +1,4 @@
 import { Icon } from "@erbium/ui/components/icon";
-
 import { Tabs, TabsList, TabsTrigger } from "@erbium/ui/components/tabs";
 
 export default function TabsIconsExample() {

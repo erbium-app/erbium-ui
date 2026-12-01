@@ -1,4 +1,8 @@
-import { AvatarFallback, AvatarImage, Avatar } from "@erbium/ui/components/avatar";
+import {
+  AvatarFallback,
+  AvatarImage,
+  Avatar,
+} from "@erbium/ui/components/avatar";
 
 export const defaultProps = {
   alt: "Profile photo",
@@ -21,7 +25,7 @@ export default function AvatarPlaygroundExample(
     alt: string;
     fallback: string;
     className: string;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <Avatar size={args.size} className={args.className}>

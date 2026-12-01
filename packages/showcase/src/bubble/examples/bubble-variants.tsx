@@ -1,4 +1,8 @@
-import { Bubble, BubbleContent, BubbleReactions } from "@erbium/ui/components/bubble";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleReactions,
+} from "@erbium/ui/components/bubble";
 
 export default function BubbleVariantsExample() {
   return (
@@ -20,7 +24,8 @@ export default function BubbleVariantsExample() {
       </Bubble>
       <Bubble variant="tinted" align="end">
         <BubbleContent>
-          This one is tinted. The tint is a softer color derived from the primary color.
+          This one is tinted. The tint is a softer color derived from the
+          primary color.
         </BubbleContent>
       </Bubble>
       <Bubble variant="outline">
@@ -36,7 +41,8 @@ export default function BubbleVariantsExample() {
       <Bubble variant="ghost">
         <BubbleContent>
           <p>
-            Ghost bubbles can contain long assistant responses, formatted text, and code examples.
+            Ghost bubbles can contain long assistant responses, formatted text,
+            and code examples.
           </p>
         </BubbleContent>
       </Bubble>

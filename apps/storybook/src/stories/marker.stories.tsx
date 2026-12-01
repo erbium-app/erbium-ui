@@ -19,4 +19,7 @@ export const Border = { ...showcases.Border, name: "Border" };
 
 export const Icon = { ...showcases.Icon, name: "With Icon" };
 
-export const LinkButton = { ...showcases.LinkButton, name: "Links and Buttons" };
+export const LinkButton = {
+  ...showcases.LinkButton,
+  name: "Links and Buttons",
+};

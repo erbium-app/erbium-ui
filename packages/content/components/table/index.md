@@ -77,11 +77,17 @@ Table
 `Table` renders markup only. The examples drive it with [TanStack Table v9](https://tanstack.com/table/latest): declare the features a table uses with `tableFeatures()`, define columns with `createColumnHelper()`, create the instance with `useTable()`, then map `getHeaderGroups()`, `getRowModel()` and `getFooterGroups()` onto `TableHead`, `TableCell` and `TableFooter` through `table.FlexRender`.
 
 ```tsx
-import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import {
+  createColumnHelper,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 
 const features = tableFeatures({});
 const columnHelper = createColumnHelper<typeof features, Invoice>();
-const columns = columnHelper.columns([columnHelper.accessor("invoice", { header: "Invoice" })]);
+const columns = columnHelper.columns([
+  columnHelper.accessor("invoice", { header: "Invoice" }),
+]);
 
 const table = useTable({ features, columns, data });
 ```

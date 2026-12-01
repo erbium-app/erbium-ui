@@ -1,44 +1,30 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Marker } from "@erbium/ui/components/marker";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/marker-demo.tsx?raw";
-
-import VariantsExample from "./variants/variants";
-
-import VariantsSource from "./variants/variants.tsx?raw";
-
-import StatusExample from "./variants/status";
-
-import StatusSource from "./variants/status.tsx?raw";
-
-import ShimmerExample from "./variants/shimmer";
-
-import ShimmerSource from "./examples/marker-shimmer.tsx?raw";
-
-import SeparatorExample from "./variants/separator";
-
-import SeparatorSource from "./variants/separator.tsx?raw";
-
-import BorderExample from "./variants/border";
-
+import type { Meta, StoryObj } from "../types";
 import BorderSource from "./examples/marker-border.tsx?raw";
-
-import IconExample from "./variants/icon";
-
-import IconSource from "./variants/icon.tsx?raw";
-
-import LinkButtonExample from "./variants/link-button";
-
+import OverviewSource from "./examples/marker-demo.tsx?raw";
 import LinkButtonSource from "./examples/marker-link-button.tsx?raw";
+import ShimmerSource from "./examples/marker-shimmer.tsx?raw";
+import BorderExample from "./variants/border";
+import IconExample from "./variants/icon";
+import IconSource from "./variants/icon.tsx?raw";
+import LinkButtonExample from "./variants/link-button";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SeparatorExample from "./variants/separator";
+import SeparatorSource from "./variants/separator.tsx?raw";
+import ShimmerExample from "./variants/shimmer";
+import StatusExample from "./variants/status";
+import StatusSource from "./variants/status.tsx?raw";
+import VariantsExample from "./variants/variants";
+import VariantsSource from "./variants/variants.tsx?raw";
 
 const meta = {
   component: Marker,

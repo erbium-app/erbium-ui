@@ -14,8 +14,8 @@ export default function FieldGroupExample() {
       <FieldSet>
         <FieldLabel>Responses</FieldLabel>
         <FieldDescription>
-          Get notified when ChatGPT responds to requests that take time, like research or image
-          generation.
+          Get notified when ChatGPT responds to requests that take time, like
+          research or image generation.
         </FieldDescription>
         <FieldGroup data-slot="checkbox-group">
           <Field orientation="horizontal">

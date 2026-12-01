@@ -3,8 +3,17 @@ import meta, * as showcases from "@erbium/showcase/stateful-icon";
 
 export default { ...meta, title: "Components/Stateful Icon" };
 
-export const CopyFeedback = { ...showcases.CopyFeedback, name: "Copy Feedback" };
+export const CopyFeedback = {
+  ...showcases.CopyFeedback,
+  name: "Copy Feedback",
+};
 
-export const RotatingChevron = { ...showcases.RotatingChevron, name: "Rotating Chevron" };
+export const RotatingChevron = {
+  ...showcases.RotatingChevron,
+  name: "Rotating Chevron",
+};
 
-export const CheckboxState = { ...showcases.CheckboxState, name: "Checkbox state" };
+export const CheckboxState = {
+  ...showcases.CheckboxState,
+  name: "Checkbox state",
+};

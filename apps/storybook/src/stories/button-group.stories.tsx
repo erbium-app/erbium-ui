@@ -19,7 +19,10 @@ export const Input = { ...showcases.Input, name: "Input" };
 
 export const InputGroup = { ...showcases.InputGroup, name: "Input Group" };
 
-export const DropdownMenu = { ...showcases.DropdownMenu, name: "Dropdown Menu" };
+export const DropdownMenu = {
+  ...showcases.DropdownMenu,
+  name: "Dropdown Menu",
+};
 
 export const Select = { ...showcases.Select, name: "Select" };
 

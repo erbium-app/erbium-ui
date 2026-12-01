@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Autocomplete,
   AutocompleteSearchInput,
@@ -6,6 +5,7 @@ import {
   AutocompleteItem,
   AutocompleteEmpty,
 } from "@erbium/ui/components/autocomplete";
+import { useState } from "react";
 
 const documents = [
   "Design system overview",
@@ -31,9 +31,18 @@ export default function SearchSurfaceExample() {
 
   return (
     <div className="grid w-80 max-w-full gap-related">
-      <Autocomplete items={documents} inline open autoHighlight="always" keepHighlight>
+      <Autocomplete
+        items={documents}
+        inline
+        open
+        autoHighlight="always"
+        keepHighlight
+      >
         <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border surface-overlay">
-          <AutocompleteSearchInput aria-label="Search documents" placeholder="Search documents…" />
+          <AutocompleteSearchInput
+            aria-label="Search documents"
+            placeholder="Search documents…"
+          />
           <AutocompleteEmpty>No documents found.</AutocompleteEmpty>
           <AutocompleteList>
             {(document: string) => (

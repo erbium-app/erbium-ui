@@ -1,5 +1,6 @@
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 import type { RelativeTimeProps } from "@erbium/ui/components/relative-time";
+
 import { DAY, HOUR, MINUTE, useDemoClock } from "../examples/use-demo-clock";
 
 /** How far from now each choice is. */
@@ -33,5 +34,11 @@ export default function RelativeTimePlaygroundExample({
 }: PlaygroundProps = defaultProps) {
   const now = useDemoClock();
 
-  return <RelativeTime date={now + distances[distance]} className="text-title" {...props} />;
+  return (
+    <RelativeTime
+      date={now + distances[distance]}
+      className="text-title"
+      {...props}
+    />
+  );
 }

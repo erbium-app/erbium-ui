@@ -1,11 +1,10 @@
+import uiRegistry from "../../../ui/registry.json";
 // Build-time showcase data for the documentation site. It reads generated JSON and
 // evaluates catalogs, so import it from build code only; the docs import each page's
 // example variants through a generated module.
 import manifest from "../../manifest.json";
-import uiRegistry from "../../../ui/registry.json";
 import { loadShowcase } from "../catalog";
 import type { ShowcaseStory } from "../catalog";
-
 import { showcaseSource } from "../sources";
 
 export interface ShowcaseExample {
@@ -34,9 +33,9 @@ const installedImports = new Map(
             .replace(/^@ui\//u, "@/components/ui/")
             .replace(/^@(?<folder>components|hooks|lib)\//u, "@/$<folder>/")
             .replace(/\.tsx?$/u, ""),
-        ] as const,
-    ),
-  ),
+        ] as const
+    )
+  )
 );
 
 /** Show the default shadcn aliases described by the installation guide. */
@@ -51,7 +50,7 @@ export const showcaseUsageSource = (path: string): string =>
       }
 
       return `"${installed}"`;
-    },
+    }
   );
 
 /**
@@ -61,12 +60,14 @@ export const showcaseUsageSource = (path: string): string =>
  * @returns The examples, or an empty list when the component has no showcase.
  */
 export const showcaseExamples = (name: string): ShowcaseExample[] =>
-  (manifest.find((entry) => entry.name === name)?.variants ?? []).map((variant) => ({
-    exportName: variant.exportName,
-    slug: variant.slug,
-    usage: variant.usage,
-    title: variant.title,
-  }));
+  (manifest.find((entry) => entry.name === name)?.variants ?? []).map(
+    (variant) => ({
+      exportName: variant.exportName,
+      slug: variant.slug,
+      usage: variant.usage,
+      title: variant.title,
+    })
+  );
 
 /** Every catalog story is a CSF object with a render function. */
 const isStory = (value: unknown): value is ShowcaseStory =>
@@ -79,7 +80,9 @@ const isStory = (value: unknown): value is ShowcaseStory =>
  * @param name Showcase directory, e.g. "button".
  * @returns The examples with controls.
  */
-export const showcaseExampleControls = async (name: string): Promise<ShowcaseExampleControls[]> => {
+export const showcaseExampleControls = async (
+  name: string
+): Promise<ShowcaseExampleControls[]> => {
   const examples = showcaseExamples(name);
 
   if (examples.length === 0) {
@@ -92,14 +95,17 @@ export const showcaseExampleControls = async (name: string): Promise<ShowcaseExa
     const story = catalog[example.exportName];
     const controls = isStory(story) ? story : undefined;
 
-    return { ...example, argTypes: controls?.argTypes ?? {}, args: controls?.args ?? {} };
+    return {
+      ...example,
+      argTypes: controls?.argTypes ?? {},
+      args: controls?.args ?? {},
+    };
   });
 };
 
-const portableStories = import.meta.glob<{ files: { path: string; content: string }[] }>(
-  "../../public/r/*-stories.json",
-  { eager: true, import: "default" },
-);
+const portableStories = import.meta.glob<{
+  files: { path: string; content: string }[];
+}>("../../public/r/*-stories.json", { eager: true, import: "default" });
 
 /**
  * Returns the files of a component's portable stories registry item, with the

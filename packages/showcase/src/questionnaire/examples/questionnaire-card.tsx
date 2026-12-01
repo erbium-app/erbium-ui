@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Card,
   CardContent,
@@ -24,6 +20,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   {
@@ -66,7 +66,11 @@ export default function QuestionnaireCardExample() {
       onSubmit={handleSubmit}
     >
       <Card>
-        <QuestionnaireItem aria-labelledby={taskTitleId} className={itemClassName} name="task">
+        <QuestionnaireItem
+          aria-labelledby={taskTitleId}
+          className={itemClassName}
+          name="task"
+        >
           <CardHeader>
             <QuestionnaireTitle id={taskTitleId} render={<CardTitle />}>
               What should the agent work on?
@@ -77,15 +81,25 @@ export default function QuestionnaireCardExample() {
           </CardHeader>
           <CardContent>
             <QuestionnaireChoices>
-              <QuestionnaireChoice value="fix">Fix the failing tests</QuestionnaireChoice>
-              <QuestionnaireChoice value="refactor">Refactor the data layer</QuestionnaireChoice>
-              <QuestionnaireChoice value="docs">Update the integration guide</QuestionnaireChoice>
+              <QuestionnaireChoice value="fix">
+                Fix the failing tests
+              </QuestionnaireChoice>
+              <QuestionnaireChoice value="refactor">
+                Refactor the data layer
+              </QuestionnaireChoice>
+              <QuestionnaireChoice value="docs">
+                Update the integration guide
+              </QuestionnaireChoice>
             </QuestionnaireChoices>
             <QuestionnaireError />
           </CardContent>
         </QuestionnaireItem>
 
-        <QuestionnaireItem aria-labelledby={outputTitleId} className={itemClassName} name="output">
+        <QuestionnaireItem
+          aria-labelledby={outputTitleId}
+          className={itemClassName}
+          name="output"
+        >
           <CardHeader>
             <QuestionnaireTitle id={outputTitleId} render={<CardTitle />}>
               What should the final handoff include?
@@ -96,9 +110,15 @@ export default function QuestionnaireCardExample() {
           </CardHeader>
           <CardContent>
             <QuestionnaireChoices>
-              <QuestionnaireChoice value="summary">Summary only</QuestionnaireChoice>
-              <QuestionnaireChoice value="files">Summary and changed files</QuestionnaireChoice>
-              <QuestionnaireChoice value="review">Full review handoff</QuestionnaireChoice>
+              <QuestionnaireChoice value="summary">
+                Summary only
+              </QuestionnaireChoice>
+              <QuestionnaireChoice value="files">
+                Summary and changed files
+              </QuestionnaireChoice>
+              <QuestionnaireChoice value="review">
+                Full review handoff
+              </QuestionnaireChoice>
             </QuestionnaireChoices>
             <QuestionnaireError />
           </CardContent>

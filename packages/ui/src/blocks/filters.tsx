@@ -10,6 +10,8 @@ import {
 } from "@erbium-ui/react/filters";
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
+
+import { buttonVariants } from "../classes/button";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { ButtonGroup } from "../components/button-group";
@@ -31,12 +33,15 @@ import {
 } from "../components/dropdown-menu";
 import { Icon } from "../components/icon";
 import { Input } from "../components/input";
-import { NumberField, NumberFieldGroup, NumberFieldInput } from "../components/number-field";
+import {
+  NumberField,
+  NumberFieldGroup,
+  NumberFieldInput,
+} from "../components/number-field";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
 import { Separator } from "../components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import type { FilterField, Filters } from "../lib/filter-rules";
-import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 
 /*
@@ -48,7 +53,10 @@ import { cn } from "../lib/utils";
  */
 
 /** Where a part's menus and popovers portal, such as a fullscreen element. Defaults to the body. */
-type ContainerProps = Pick<React.ComponentProps<typeof PopoverContent>, "container">;
+type ContainerProps = Pick<
+  React.ComponentProps<typeof PopoverContent>,
+  "container"
+>;
 
 const summaryOptions = (field: FilterField) => ({
   formatText: (text: string) => `“${text}”`,
@@ -72,7 +80,9 @@ const OptionRow = ({
     {icon === undefined ? null : <Icon name={icon} aria-hidden="true" />}
     <span className="truncate">{label}</span>
     {count === undefined ? null : (
-      <span className="ms-auto ps-4 text-muted-foreground tabular-nums">{count}</span>
+      <span className="ms-auto ps-4 text-muted-foreground tabular-nums">
+        {count}
+      </span>
     )}
   </>
 );
@@ -89,7 +99,13 @@ const NumberInput = ({ label, placeholder, ...props }: NumberInputProps) => (
   </NumberField>
 );
 
-const ValueEditor = ({ field, editor }: { field: FilterField; editor: FilterEditor }) => {
+const ValueEditor = ({
+  field,
+  editor,
+}: {
+  field: FilterField;
+  editor: FilterEditor;
+}) => {
   if (editor.type === "number") {
     return editor.end === undefined ? (
       <NumberInput {...editor.start} />
@@ -111,14 +127,19 @@ const ValueEditor = ({ field, editor }: { field: FilterField; editor: FilterEdit
 
   return (
     <FiltersPrimitive.Field field={field}>
-      <FiltersPrimitive.Value render={<Input placeholder={field.placeholder ?? "Enter text…"} />} />
+      <FiltersPrimitive.Value
+        render={<Input placeholder={field.placeholder ?? "Enter text…"} />}
+      />
     </FiltersPrimitive.Field>
   );
 };
 
 /** The editor for a text, number or date field's value. Render inside a popover. */
 const FilterValueEditor = ({ field }: { field: FilterField }) => (
-  <ValueEditor field={field} editor={getFilterEditor(field, { numberFormat: field.format })} />
+  <ValueEditor
+    field={field}
+    editor={getFilterEditor(field, { numberFormat: field.format })}
+  />
 );
 
 interface FilterValueControlProps extends ContainerProps {
@@ -153,7 +174,13 @@ const FilterOptionMenu = ({
   // open menu keeps its anchor) when one more chosen option turns the names into a count.
   return (
     <Tooltip disabled={!summary.collapsed}>
-      <Cascader {...picker} multiple searchable open={open} onOpenChange={onOpenChange}>
+      <Cascader
+        {...picker}
+        multiple
+        searchable
+        open={open}
+        onOpenChange={onOpenChange}
+      >
         <CascaderTrigger render={<TooltipTrigger render={trigger} />} />
         <CascaderContent align={align} className="w-64" container={container}>
           <CascaderSearch
@@ -163,7 +190,11 @@ const FilterOptionMenu = ({
           <CascaderEmpty>No options found.</CascaderEmpty>
           <CascaderList<(typeof picker.items)[number]>>
             {({ label, data }) => (
-              <OptionRow label={label} icon={data.option.icon} count={data.count} />
+              <OptionRow
+                label={label}
+                icon={data.option.icon}
+                count={data.count}
+              />
             )}
           </CascaderList>
           {footer}
@@ -203,7 +234,10 @@ const FilterValueControl = ({
     );
   }
 
-  const editor = getFilterEditor(field, { numberFormat: field.format, onOpenChange });
+  const editor = getFilterEditor(field, {
+    numberFormat: field.format,
+    onOpenChange,
+  });
 
   const { onOpenChange: handleOpenChange } = editor;
 
@@ -225,7 +259,10 @@ const FilterValueControl = ({
 // Chip mode
 
 /** The menu that changes a filter's operator. */
-const FilterOperatorMenu = ({ field, container }: ContainerProps & { field: FilterField }) => {
+const FilterOperatorMenu = ({
+  field,
+  container,
+}: ContainerProps & { field: FilterField }) => {
   const choices = getFilterOperatorChoices(field);
 
   if (choices === null) {
@@ -235,7 +272,13 @@ const FilterOperatorMenu = ({ field, container }: ContainerProps & { field: Filt
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" className="text-muted-foreground" />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-muted-foreground"
+          />
+        }
       >
         {choices.label}
       </DropdownMenuTrigger>
@@ -263,14 +306,24 @@ interface FilterChipProps extends ContainerProps {
 }
 
 /** One active filter as a chip: field, operator, value, and a remove button. */
-const FilterChip = ({ field, open, onOpenChange, className, container }: FilterChipProps) => (
-  <ButtonGroup data-slot="filter-chip" aria-label={`${field.label} filter`} className={className}>
+const FilterChip = ({
+  field,
+  open,
+  onOpenChange,
+  className,
+  container,
+}: FilterChipProps) => (
+  <ButtonGroup
+    data-slot="filter-chip"
+    aria-label={`${field.label} filter`}
+    className={className}
+  >
     {/* The field segment takes the buttons' surface and size so the chip reads as one control. */}
     <span
       data-slot="filter-chip-field"
       className={cn(
         buttonVariants({ size: "sm", variant: "outline" }),
-        "pointer-events-none cursor-default",
+        "pointer-events-none cursor-default"
       )}
     >
       {field.icon === undefined ? null : (
@@ -302,7 +355,9 @@ const FilterChip = ({ field, open, onOpenChange, className, container }: FilterC
       }
     />
     <FiltersPrimitive.Field field={field}>
-      <FiltersPrimitive.Remove render={<Button variant="outline" size="icon-sm" />}>
+      <FiltersPrimitive.Remove
+        render={<Button variant="outline" size="icon-sm" />}
+      >
         <Icon name="x" aria-hidden="true" />
       </FiltersPrimitive.Remove>
     </FiltersPrimitive.Field>
@@ -333,7 +388,9 @@ const FilterMenu = ({
 
   return (
     <Cascader multiple {...picker} searchable>
-      <CascaderTrigger render={<Button variant="outline" size="sm" className={className} />}>
+      <CascaderTrigger
+        render={<Button variant="outline" size="sm" className={className} />}
+      >
         <Icon name="list-filter" aria-hidden="true" data-icon="inline-start" />
         {children}
       </CascaderTrigger>
@@ -344,7 +401,9 @@ const FilterMenu = ({
           {({ label, data }) => (
             <OptionRow
               label={label}
-              icon={data.option === undefined ? data.field.icon : data.option.icon}
+              icon={
+                data.option === undefined ? data.field.icon : data.option.icon
+              }
               count={data.count}
             />
           )}
@@ -354,25 +413,45 @@ const FilterMenu = ({
   );
 };
 
-interface FilterBarProps extends Omit<React.ComponentProps<"div">, "children">, ContainerProps {
+interface FilterBarProps
+  extends Omit<React.ComponentProps<"div">, "children">, ContainerProps {
   filters: Filters;
   /** Content after the chips, such as a search input or view options. */
   children?: React.ReactNode;
 }
 
 /** Chip mode: an add-filter menu, a chip for each active filter, and a clear action. */
-const FilterBar = ({ filters, className, children, container, ...props }: FilterBarProps) => {
-  const { getEditorProps, onFieldAdded: handleFieldAdded } = useFilterEditorState();
+const FilterBar = ({
+  filters,
+  className,
+  children,
+  container,
+  ...props
+}: FilterBarProps) => {
+  const { getEditorProps, onFieldAdded: handleFieldAdded } =
+    useFilterEditorState();
 
   return (
     <div
       data-slot="filter-bar"
-      className={cn("flex min-w-0 flex-wrap items-center gap-related", className)}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-related",
+        className
+      )}
       {...props}
     >
-      <FilterMenu filters={filters} onFieldAdded={handleFieldAdded} container={container} />
+      <FilterMenu
+        filters={filters}
+        onFieldAdded={handleFieldAdded}
+        container={container}
+      />
       {filters.active.map((field) => (
-        <FilterChip key={field.id} field={field} container={container} {...getEditorProps(field)} />
+        <FilterChip
+          key={field.id}
+          field={field}
+          container={container}
+          {...getEditorProps(field)}
+        />
       ))}
       {filters.active.length === 0 ? null : (
         <FiltersPrimitive.Root filters={filters}>
@@ -388,7 +467,11 @@ const FilterBar = ({ filters, className, children, container, ...props }: Filter
 
 // Faceted mode
 
-const FacetSummary = ({ summary }: { summary: ReturnType<typeof getFilterSummary> }) =>
+const FacetSummary = ({
+  summary,
+}: {
+  summary: ReturnType<typeof getFilterSummary>;
+}) =>
   summary.collapsed || summary.options.length === 0 ? (
     <Badge variant="secondary" className="max-w-40">
       <span className="truncate">{summary.text}</span>
@@ -429,7 +512,12 @@ interface FilterFacetProps extends ContainerProps {
  * Faceted mode: a button for one field that shows its chosen values and opens its value editor.
  * Option fields mean "is any of"; text, number and date fields use their first operator.
  */
-const FilterFacet = ({ field, className, container, size = "sm" }: FilterFacetProps) => {
+const FilterFacet = ({
+  field,
+  className,
+  container,
+  size = "sm",
+}: FilterFacetProps) => {
   const summary = getFilterSummary(field, summaryOptions(field));
   const active = summary.text !== null;
 
@@ -437,7 +525,9 @@ const FilterFacet = ({ field, className, container, size = "sm" }: FilterFacetPr
     <FilterValueControl
       field={field}
       container={container}
-      footer={active || isOptionType(field.type) ? <FacetClear field={field} /> : null}
+      footer={
+        active || isOptionType(field.type) ? <FacetClear field={field} /> : null
+      }
       trigger={
         <Button
           data-slot="filter-facet"
@@ -454,7 +544,10 @@ const FilterFacet = ({ field, className, container, size = "sm" }: FilterFacetPr
           {field.label}
           {active ? (
             <>
-              <Separator orientation="vertical" className="mx-0.5 -my-px h-auto self-stretch" />
+              <Separator
+                orientation="vertical"
+                className="mx-0.5 -my-px h-auto self-stretch"
+              />
               <FacetSummary summary={summary} />
             </>
           ) : null}
@@ -464,7 +557,8 @@ const FilterFacet = ({ field, className, container, size = "sm" }: FilterFacetPr
   );
 };
 
-interface FilterFacetsProps extends Omit<React.ComponentProps<"div">, "children">, ContainerProps {
+interface FilterFacetsProps
+  extends Omit<React.ComponentProps<"div">, "children">, ContainerProps {
   filters: Filters;
   /** The size of the facet triggers and reset button. */
   size?: FilterFacetProps["size"];
@@ -487,21 +581,33 @@ const FilterFacets = ({
   const shown =
     fields === undefined
       ? filters.fields
-      : fields.flatMap((id) => filters.fields.filter((field) => field.id === id));
+      : fields.flatMap((id) =>
+          filters.fields.filter((field) => field.id === id)
+        );
 
   return (
     <div
       data-slot="filter-facets"
-      className={cn("flex min-w-0 flex-wrap items-center gap-related", className)}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-related",
+        className
+      )}
       {...props}
     >
       {children}
       {shown.map((field) => (
-        <FilterFacet key={field.id} field={field} container={container} size={size} />
+        <FilterFacet
+          key={field.id}
+          field={field}
+          container={container}
+          size={size}
+        />
       ))}
       {filters.active.length === 0 ? null : (
         <FiltersPrimitive.Root filters={filters}>
-          <FiltersPrimitive.Clear render={<Button variant="ghost" size={size} />}>
+          <FiltersPrimitive.Clear
+            render={<Button variant="ghost" size={size} />}
+          >
             Reset
             <Icon name="x" aria-hidden="true" data-icon="inline-end" />
           </FiltersPrimitive.Clear>

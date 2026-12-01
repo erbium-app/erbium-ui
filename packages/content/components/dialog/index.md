@@ -12,6 +12,7 @@ A modal dialog for focused tasks. `DialogPanel` is the popup shell; `DialogConte
 ## Usage
 
 ```tsx
+import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -23,7 +24,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@erbium/ui/components/dialog";
-import { Button } from "@erbium/ui/components/button";
 ```
 
 ```tsx

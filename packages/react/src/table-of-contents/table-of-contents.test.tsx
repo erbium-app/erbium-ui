@@ -1,6 +1,13 @@
-import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import {
   TableOfContents as Toc,
   getActiveHeading,
@@ -18,7 +25,10 @@ const HeadingState = ({ label }: { label: string }) => {
 describe("TableOfContents", () => {
   it("renders a named navigation landmark and an active fragment link on the server", () => {
     const html = renderToString(
-      <Toc.Root activeId="Setup & usage" items={[{ id: "Setup & usage", title: "Setup" }]}>
+      <Toc.Root
+        activeId="Setup & usage"
+        items={[{ id: "Setup & usage", title: "Setup" }]}
+      >
         <Toc.Nav>
           <Toc.Title>On this page</Toc.Title>
           <Toc.List>
@@ -27,17 +37,23 @@ describe("TableOfContents", () => {
             </Toc.Item>
           </Toc.List>
         </Toc.Nav>
-      </Toc.Root>,
+      </Toc.Root>
     );
 
     const content = new DOMParser().parseFromString(html, "text/html");
     const titleId = content.querySelector("h2")?.id;
 
     expect(titleId).toBeTruthy();
-    expect(content.querySelector("nav")?.getAttribute("aria-labelledby")).toBe(titleId);
+    expect(content.querySelector("nav")?.getAttribute("aria-labelledby")).toBe(
+      titleId
+    );
     expect(content.querySelector("li")?.dataset.depth).toBe("2");
-    expect(content.querySelector("a")?.getAttribute("href")).toBe("#Setup%20%26%20usage");
-    expect(content.querySelector("a")?.getAttribute("aria-current")).toBe("location");
+    expect(content.querySelector("a")?.getAttribute("href")).toBe(
+      "#Setup%20%26%20usage"
+    );
+    expect(content.querySelector("a")?.getAttribute("aria-current")).toBe(
+      "location"
+    );
   });
 
   it("shares updated heading entries and active state with sibling views", () => {
@@ -54,16 +70,20 @@ describe("TableOfContents", () => {
     const { rerender } = render(
       <Toc.Root activeId={first.id} items={[first]}>
         {views}
-      </Toc.Root>,
+      </Toc.Root>
     );
 
-    expect(screen.getByLabelText("Inline view").textContent).toBe("Introduction");
-    expect(screen.getByLabelText("Compact view").textContent).toBe("Introduction");
+    expect(screen.getByLabelText("Inline view").textContent).toBe(
+      "Introduction"
+    );
+    expect(screen.getByLabelText("Compact view").textContent).toBe(
+      "Introduction"
+    );
 
     rerender(
       <Toc.Root activeId={next.id} items={[first, next]}>
         {views}
-      </Toc.Root>,
+      </Toc.Root>
     );
 
     expect(screen.getByLabelText("Inline view").textContent).toBe("Setup");
@@ -78,7 +98,12 @@ describe("TableOfContents", () => {
     viewport.scrollTo = scrollTo;
 
     render(
-      <Toc.Root items={[]} activeId="setup" onNavigate={onNavigate} scrollRoot={viewport}>
+      <Toc.Root
+        items={[]}
+        activeId="setup"
+        onNavigate={onNavigate}
+        scrollRoot={viewport}
+      >
         <h2 id="setup">Setup heading</h2>
         <Toc.Link
           targetId="setup"
@@ -92,7 +117,7 @@ describe("TableOfContents", () => {
         >
           Setup
         </Toc.Link>
-      </Toc.Root>,
+      </Toc.Root>
     );
 
     const link = screen.getByRole("link", { name: "Setup" });
@@ -136,11 +161,13 @@ describe("TableOfContents", () => {
           Other document
         </Toc.Link>
         <Toc.Link targetId="setup">This document</Toc.Link>
-      </Toc.Root>,
+      </Toc.Root>
     );
 
     fireEvent.click(screen.getByRole("link", { name: "Other document" }));
-    fireEvent.click(screen.getByRole("link", { name: "This document" }), { metaKey: true });
+    fireEvent.click(screen.getByRole("link", { name: "This document" }), {
+      metaKey: true,
+    });
 
     expect(ownNavigation).toHaveBeenCalledWith(false);
     expect(onNavigate).not.toHaveBeenCalled();
@@ -164,7 +191,9 @@ describe("TableOfContents", () => {
     initial.textContent = "Install";
     root.append(initial);
 
-    const { result } = renderHook(() => useTableOfContentsHeadings(root, "response"));
+    const { result } = renderHook(() =>
+      useTableOfContentsHeadings(root, "response")
+    );
 
     expect(result.current).toStrictEqual([
       { depth: 2, id: "response-heading-1", title: "Install" },

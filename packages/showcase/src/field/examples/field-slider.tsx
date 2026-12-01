@@ -1,7 +1,10 @@
-import { useState } from "react";
-
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Slider } from "@erbium/ui/components/slider";
+import { useState } from "react";
 
 export default function FieldSliderExample() {
   const [value, setValue] = useState([200, 800]);

@@ -1,7 +1,13 @@
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
 import * as React from "react";
-
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
 
 export default function ToggleGroupFontWeightSelectorExample() {
   const [fontWeight, setFontWeight] = React.useState("normal");
@@ -53,8 +59,11 @@ export default function ToggleGroupFontWeightSelectorExample() {
         </ToggleGroupItem>
       </ToggleGroup>
       <FieldDescription>
-        Use <code className="rounded-md bg-muted px-1 py-0.5 font-mono">font-{fontWeight}</code> to
-        set the font weight.
+        Use{" "}
+        <code className="rounded-md bg-muted px-1 py-0.5 font-mono">
+          font-{fontWeight}
+        </code>{" "}
+        to set the font weight.
       </FieldDescription>
     </Field>
   );

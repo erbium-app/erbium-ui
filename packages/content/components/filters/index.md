@@ -61,7 +61,12 @@ Give `useListFilters` the items and a field config for each filterable field, wi
 
 ```tsx
 const fields = {
-  status: { type: "option", label: "Status", options: statusOptions, value: (task) => task.status },
+  status: {
+    type: "option",
+    label: "Status",
+    options: statusOptions,
+    value: (task) => task.status,
+  },
   due: { type: "date", label: "Due", value: (task) => task.due },
 } satisfies Record<string, ListFilterField<Task>>;
 
@@ -126,10 +131,13 @@ The default operators are `contains` for text, `is` for numbers and dates, `isAn
 A [data table](/docs/blocks/data-table) keeps its whole query (search, filters, sort and page) in the URL with `useDataTableSearchParams`, using these filter params. For tables built with `useTable` and for lists, validate the filter params in the route, then pass the route's search and a navigate call to `useFilterSearch`. The URL is the only copy of the rules; the table reads them from `state` and writes them back through the router.
 
 ```tsx
-import { createFileRoute } from "@tanstack/react-router";
 import { useFilterSearch, useTableFilters } from "@erbium/ui/hooks/use-filters";
-import { getColumnFilterFields, validateFilterSearch } from "@erbium/ui/lib/filter-search";
+import {
+  getColumnFilterFields,
+  validateFilterSearch,
+} from "@erbium/ui/lib/filter-search";
 import type { FilterSearch } from "@erbium/ui/lib/filter-search";
+import { createFileRoute } from "@tanstack/react-router";
 
 // The filterable columns by id and type, read from their `filterColumn(…)` configs.
 const filterFields = getColumnFilterFields(columns);
@@ -152,7 +160,10 @@ function TasksPage() {
     // Merge into the current search, go back to the first page, and replace the history entry
     // so typing in a text filter does not add a step to Back.
     onSearchChange: (next) => {
-      void navigate({ search: (prev) => ({ ...prev, ...next, page: 1 }), replace: true });
+      void navigate({
+        search: (prev) => ({ ...prev, ...next, page: 1 }),
+        replace: true,
+      });
     },
   });
 
@@ -177,13 +188,13 @@ function TasksPage() {
 
 ## Field types
 
-| Type          | Operators                                                                    | Values                            |
-| ------------- | ---------------------------------------------------------------------------- | --------------------------------- |
-| `text`        | contains, does not contain, is, is not                                       | One string                        |
-| `number`      | is, is not, less than, at most, greater than, at least, between, not between | One number, or a start and an end |
-| `date`        | is, is not, before, on or before, after, on or after, between, not between   | `YYYY-MM-DD` keys                 |
-| `option`      | is any of, is none of                                                        | Option values                     |
-| `multiOption` | includes any of, includes all of, excludes any of, excludes all of           | Option values                     |
+| Type | Operators | Values |
+| --- | --- | --- |
+| `text` | contains, does not contain, is, is not | One string |
+| `number` | is, is not, less than, at most, greater than, at least, between, not between | One number, or a start and an end |
+| `date` | is, is not, before, on or before, after, on or after, between, not between | `YYYY-MM-DD` keys |
+| `option` | is any of, is none of | Option values |
+| `multiOption` | includes any of, includes all of, excludes any of, excludes all of | Option values |
 
 Option fields without `options` list the values found in the data. A rule with no values matches everything, so a filter being edited does not hide rows; a text, number or date filter left empty is removed when its editor closes.
 

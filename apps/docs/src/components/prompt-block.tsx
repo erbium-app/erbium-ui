@@ -15,7 +15,13 @@ import {
 } from "@erbium/ui/blocks/copy-button";
 
 /** A prompt for a coding agent, composed as in the Code Block prompt example. */
-export const PromptBlock = ({ code, className }: { code: string; className?: string }) => (
+export const PromptBlock = ({
+  code,
+  className,
+}: {
+  code: string;
+  className?: string;
+}) => (
   <CodeBlock code={code} language="text" wrap className={className}>
     <CodeBlockHeader className="pe-32">
       <CodeBlockTitle>Prompt</CodeBlockTitle>

@@ -14,29 +14,29 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 
 ## Entry points
 
-| Import                                     | Contents                                          | Runs on                                                   |
-| ------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------- |
-| `@erbium-ui/react/cascader`                | `Cascader` parts                                  | Client                                                    |
-| `@erbium-ui/react/filters`                 | Filters parts, adapters and utilities             | Utilities on server or client. Parts and hooks on client. |
-| `@erbium-ui/react/editable`                | `Editable` parts                                  | Client                                                    |
-| `@erbium-ui/react/pagination`              | `Pagination` parts, `usePagination`, and the core | Client                                                    |
-| `@erbium-ui/react/pagination/core`         | `getPagination` page layout                       | Server or client                                          |
-| `@erbium-ui/react/qr-code`                 | `QRCode` parts, `useQRCode`, and the core         | Client                                                    |
-| `@erbium-ui/react/qr-code/core`            | QR encoding and SVG paths                         | Server or client                                          |
-| `@erbium-ui/react/relative-time`           | `RelativeTime` parts, hooks, and the core         | Client                                                    |
-| `@erbium-ui/react/relative-time/core`      | Relative and exact time wording                   | Server or client                                          |
-| `@erbium-ui/react/segmented-control`       | `SegmentedControl.Indicator` and the core         | Client                                                    |
-| `@erbium-ui/react/segmented-control/core`  | Measuring math for the indicator                  | Server or client                                          |
-| `@erbium-ui/react/slider`                  | `Slider` parts, `useSlider`, and the core         | Client                                                    |
-| `@erbium-ui/react/slider/core`             | Scales, steps and marks                           | Server or client                                          |
-| `@erbium-ui/react/stepper`                 | `Stepper` parts, hooks, TanStack Form adapter     | Client                                                    |
-| `@erbium-ui/react/stepper/core`            | The flow's pure state machine                     | Server or client                                          |
-| `@erbium-ui/react/streaming-response`      | `useTextStream` and the core                      | Client                                                    |
-| `@erbium-ui/react/streaming-response/core` | Statuses and stream reading                       | Server or client                                          |
-| `@erbium-ui/react/table-of-contents`       | `TableOfContents` parts and heading hooks         | Client                                                    |
-| `@erbium-ui/react/table-of-contents/core`  | Active-heading selection                          | Server or client                                          |
-| `@erbium-ui/react/video-player`            | `VideoPlayer` parts and hooks                     | Client                                                    |
-| `@erbium-ui/react/video-player/hls`        | `HlsVideo`, the HLS engine                        | Client                                                    |
+| Import | Contents | Runs on |
+| --- | --- | --- |
+| `@erbium-ui/react/cascader` | `Cascader` parts | Client |
+| `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
+| `@erbium-ui/react/editable` | `Editable` parts | Client |
+| `@erbium-ui/react/pagination` | `Pagination` parts, `usePagination`, and the core | Client |
+| `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |
+| `@erbium-ui/react/qr-code` | `QRCode` parts, `useQRCode`, and the core | Client |
+| `@erbium-ui/react/qr-code/core` | QR encoding and SVG paths | Server or client |
+| `@erbium-ui/react/relative-time` | `RelativeTime` parts, hooks, and the core | Client |
+| `@erbium-ui/react/relative-time/core` | Relative and exact time wording | Server or client |
+| `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` and the core | Client |
+| `@erbium-ui/react/segmented-control/core` | Measuring math for the indicator | Server or client |
+| `@erbium-ui/react/slider` | `Slider` parts, `useSlider`, and the core | Client |
+| `@erbium-ui/react/slider/core` | Scales, steps and marks | Server or client |
+| `@erbium-ui/react/stepper` | `Stepper` parts, hooks, TanStack Form adapter | Client |
+| `@erbium-ui/react/stepper/core` | The flow's pure state machine | Server or client |
+| `@erbium-ui/react/streaming-response` | `useTextStream` and the core | Client |
+| `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
+| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
+| `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
+| `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
 Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
 
@@ -103,7 +103,11 @@ import { Filters, useListFilters } from "@erbium-ui/react/filters";
 
 const fields = {
   title: { type: "text", label: "Title", value: (task: Task) => task.title },
-  estimate: { type: "number", label: "Estimate", value: (task: Task) => task.estimate },
+  estimate: {
+    type: "number",
+    label: "Estimate",
+    value: (task: Task) => task.estimate,
+  },
 };
 
 export const TaskList = ({ tasks }: { tasks: Task[] }) => {
@@ -133,7 +137,10 @@ Text that reads as text and becomes an input in place. Enter commits, Escape can
 ```tsx
 import { Editable } from "@erbium-ui/react/editable";
 
-<Editable.Root defaultValue="Untitled" onValueChange={(value, { reason }) => save(value)}>
+<Editable.Root
+  defaultValue="Untitled"
+  onValueChange={(value, { reason }) => save(value)}
+>
   <Editable.Preview />
   <Editable.Input aria-label="Title" />
 </Editable.Root>;
@@ -206,7 +213,11 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { SegmentedControl } from "@erbium-ui/react/segmented-control";
 
 export const BillingPeriod = () => (
-  <RadioGroup aria-label="Billing period" defaultValue="monthly" className="track">
+  <RadioGroup
+    aria-label="Billing period"
+    defaultValue="monthly"
+    className="track"
+  >
     <Radio.Root value="monthly">Monthly</Radio.Root>
     <Radio.Root value="yearly">Yearly</Radio.Root>
     <SegmentedControl.Indicator className="indicator" />
@@ -241,7 +252,10 @@ A multi-step flow: steps identified by id, required, optional, disabled or a fin
 ```tsx
 import { Stepper } from "@erbium-ui/react/stepper";
 
-<Stepper.Root steps={[{ id: "account" }, { id: "extras", optional: true }]} guard={check}>
+<Stepper.Root
+  steps={[{ id: "account" }, { id: "extras", optional: true }]}
+  guard={check}
+>
   <Stepper.List aria-label="Checkout">
     <Stepper.Item value="account">
       <Stepper.Trigger>Account</Stepper.Trigger>
@@ -272,7 +286,8 @@ const { text, status, start, stop } = useTextStream();
 await start(async (signal) => {
   const response = await fetch("/api/chat", { signal });
 
-  if (!response.ok || !response.body) throw new Error("The model did not respond.");
+  if (!response.ok || !response.body)
+    throw new Error("The model did not respond.");
 
   return response.body;
 });

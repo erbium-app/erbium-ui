@@ -4,11 +4,13 @@ export const alertContent = {
     title: "Workspace connected",
   },
   error: {
-    description: "The agent could not run the test suite. Check the workspace process.",
+    description:
+      "The agent could not run the test suite. Check the workspace process.",
     title: "Tool call failed",
   },
   info: {
-    description: "The agent identified three files to update before writing code.",
+    description:
+      "The agent identified three files to update before writing code.",
     title: "Plan ready",
   },
   success: {

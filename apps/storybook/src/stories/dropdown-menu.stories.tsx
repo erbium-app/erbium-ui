@@ -19,7 +19,10 @@ export const Icons = { ...showcases.Icons, name: "Icons" };
 
 export const Checkboxes = { ...showcases.Checkboxes, name: "Checkboxes" };
 
-export const CheckboxesIcons = { ...showcases.CheckboxesIcons, name: "Checkboxes Icons" };
+export const CheckboxesIcons = {
+  ...showcases.CheckboxesIcons,
+  name: "Checkboxes Icons",
+};
 
 export const RadioIcons = { ...showcases.RadioIcons, name: "Radio Icons" };
 

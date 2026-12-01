@@ -1,8 +1,17 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@erbium/ui/components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@erbium/ui/components/empty";
 import { Skeleton } from "@erbium/ui/components/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
+import { useState } from "react";
+
 import { useSimulatedFetch } from "../../loading";
 import { members, sampleMembers } from "../fixtures";
 import type { Member } from "../fixtures";
@@ -19,7 +28,9 @@ type Outcome = "rows" | "empty" | "error";
  */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonStatesExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonStatesExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const [outcome, setOutcome] = useState<Outcome>("rows");
 
   const request = useSimulatedFetch(outcome === "empty" ? noMembers : members, {
@@ -55,7 +66,9 @@ export default function SkeletonStatesExample({ latency }: { latency?: number } 
           <Empty>
             <EmptyHeader>
               <EmptyTitle>No members yet</EmptyTitle>
-              <EmptyDescription>Invite someone to start collaborating.</EmptyDescription>
+              <EmptyDescription>
+                Invite someone to start collaborating.
+              </EmptyDescription>
             </EmptyHeader>
           </Empty>
         }

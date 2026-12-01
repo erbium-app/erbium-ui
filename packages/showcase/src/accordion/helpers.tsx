@@ -4,9 +4,7 @@ import {
   AccordionTrigger,
   Accordion,
 } from "@erbium/ui/components/accordion";
-
 import { Button } from "@erbium/ui/components/button";
-
 import { useState } from "react";
 
 const accordionItems = [

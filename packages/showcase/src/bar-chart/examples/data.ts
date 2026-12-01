@@ -1,5 +1,5 @@
-import type { ChartValue } from "@tanstack/charts";
 import { formatChartIndex } from "@erbium/ui/charts/chart";
+import type { ChartValue } from "@tanstack/charts";
 
 export const visitors = [
   { desktop: 186, mobile: 80, month: "January" },
@@ -15,7 +15,8 @@ export const devices = [
   { key: "mobile", label: "Mobile" },
 ] as const;
 
-export const shortMonth = (value: ChartValue) => formatChartIndex(value).slice(0, 3);
+export const shortMonth = (value: ChartValue) =>
+  formatChartIndex(value).slice(0, 3);
 
 export const browsers = [
   { browser: "Chrome", visitors: 275 },

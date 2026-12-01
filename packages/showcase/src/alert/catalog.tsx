@@ -1,40 +1,28 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Alert } from "@erbium/ui/components/alert";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/alert-demo.tsx?raw";
-
-import ErrorVariantExample from "./variants/error-variant";
-
-import ErrorVariantSource from "./examples/alert-error.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
-import BasicSource from "./variants/basic.tsx?raw";
-
-import InfoExample from "./variants/info";
-
-import InfoSource from "./variants/info.tsx?raw";
-
-import SuccessExample from "./variants/success";
-
-import SuccessSource from "./variants/success.tsx?raw";
-
-import ActionExample from "./variants/action";
-
-import ActionSource from "./variants/action.tsx?raw";
-
-import WarningExample from "./variants/warning";
-
+import type { Meta, StoryObj } from "../types";
 import WarningSource from "./examples/alert-colors.tsx?raw";
+import OverviewSource from "./examples/alert-demo.tsx?raw";
+import ErrorVariantSource from "./examples/alert-error.tsx?raw";
+import ActionExample from "./variants/action";
+import ActionSource from "./variants/action.tsx?raw";
+import BasicExample from "./variants/basic";
+import BasicSource from "./variants/basic.tsx?raw";
+import ErrorVariantExample from "./variants/error-variant";
+import InfoExample from "./variants/info";
+import InfoSource from "./variants/info.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SuccessExample from "./variants/success";
+import SuccessSource from "./variants/success.tsx?raw";
+import WarningExample from "./variants/warning";
 
 const meta = {
   component: Alert,

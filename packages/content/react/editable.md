@@ -76,29 +76,29 @@ Keys that confirm or drop IME composition candidates never commit or discard.
 
 Renders a `<div>`.
 
-| Prop                                             | Type                                         | Default   |
-| ------------------------------------------------ | -------------------------------------------- | --------- |
-| `value` / `defaultValue` / `onValueChange`       | `string`                                     | `""`      |
-| `editing` / `defaultEditing` / `onEditingChange` | `boolean`                                    | `false`   |
-| `onSubmit`                                       | `(value, details) => void`                   | —         |
-| `onCancel`                                       | `(details) => void`                          | —         |
-| `activationMode`                                 | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` |
-| `submitMode`                                     | `"enter" \| "blur" \| "both" \| "none"`      | `"both"`  |
-| `selectOnEdit`                                   | `boolean`                                    | `true`    |
-| `placeholder`, `maxLength`                       |                                              | —         |
-| `disabled`, `readOnly`, `required`               | `boolean`                                    | `false`   |
-| `name`                                           | `string`                                     | —         |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `""` |
+| `editing` / `defaultEditing` / `onEditingChange` | `boolean` | `false` |
+| `onSubmit` | `(value, details) => void` | — |
+| `onCancel` | `(details) => void` | — |
+| `activationMode` | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` |
+| `submitMode` | `"enter" \| "blur" \| "both" \| "none"` | `"both"` |
+| `selectOnEdit` | `boolean` | `true` |
+| `placeholder`, `maxLength` |  | — |
+| `disabled`, `readOnly`, `required` | `boolean` | `false` |
+| `name` | `string` | — |
 
 `name` submits the committed value through a hidden input. `onEditingChange` receives the activation, commit or cancel reason, and `details.cancel()` keeps the current mode.
 
 ### Parts
 
-| Part      | Element    | Notes                                                                                                        |
-| --------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| Part | Element | Notes |
+| --- | --- | --- |
 | `Preview` | `<button>` | Shows the value, or the placeholder. While editing it stays in place with `aria-hidden` and `tabIndex={-1}`. |
-| `Input`   | `<input>`  | Edits the draft. Inert while not editing: read-only, `aria-hidden` and out of the tab order.                 |
-| `Trigger` | `<button>` | Starts editing. Focus returns to it afterwards.                                                              |
-| `Submit`  | `<button>` | Commits. Pressing it keeps focus in the input until the commit.                                              |
-| `Cancel`  | `<button>` | Discards the draft.                                                                                          |
+| `Input` | `<input>` | Edits the draft. Inert while not editing: read-only, `aria-hidden` and out of the tab order. |
+| `Trigger` | `<button>` | Starts editing. Focus returns to it afterwards. |
+| `Submit` | `<button>` | Commits. Pressing it keeps focus in the input until the commit. |
+| `Cancel` | `<button>` | Discards the draft. |
 
 Every part carries `data-editing`, `data-empty`, `data-disabled` and `data-readonly`.

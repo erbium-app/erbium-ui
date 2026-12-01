@@ -23,7 +23,9 @@ export default function LineChartTimeExample() {
         data={latency}
         index="date"
         indexType="time"
-        indexFormat={(value) => (value instanceof Date ? dateFormat.format(value) : String(value))}
+        indexFormat={(value) =>
+          value instanceof Date ? dateFormat.format(value) : String(value)
+        }
         series={[
           { key: "p50", label: "Median" },
           { key: "p95", label: "95th percentile" },

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Stepper,
@@ -14,6 +13,7 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
+import { useState } from "react";
 
 const steps = [
   { id: "cart", title: "Cart" },
@@ -35,7 +35,10 @@ export default function StepperControlledExample() {
         onValueChange={(next, details) => {
           setStep(next);
           setLog((entries) =>
-            [`${details.from} → ${next} (${details.reason})`, ...entries].slice(0, 4),
+            [`${details.from} → ${next} (${details.reason})`, ...entries].slice(
+              0,
+              4
+            )
           );
         }}
       >

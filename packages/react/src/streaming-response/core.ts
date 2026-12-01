@@ -17,10 +17,12 @@ import { aborted, untilAborted } from "../internal/until-aborted";
 type ResponseStatus = "idle" | "pending" | "streaming" | "complete" | "error";
 
 /** Whether more text can still arrive. */
-const isResponseBusy = (status: ResponseStatus) => status === "pending" || status === "streaming";
+const isResponseBusy = (status: ResponseStatus) =>
+  status === "pending" || status === "streaming";
 
 /** Whether the response has finished, successfully or not. */
-const isResponseSettled = (status: ResponseStatus) => status === "complete" || status === "error";
+const isResponseSettled = (status: ResponseStatus) =>
+  status === "complete" || status === "error";
 
 /** Whether to show a waiting state: a request is in flight and there is nothing to read yet. */
 const isResponsePending = (status: ResponseStatus, text: string) =>
@@ -47,13 +49,15 @@ interface Reader {
 }
 
 const isReadableStream = (
-  source: TextStreamSource,
-): source is ReadableStream<string> | ReadableStream<Uint8Array> => "getReader" in source;
+  source: TextStreamSource
+): source is ReadableStream<string> | ReadableStream<Uint8Array> =>
+  "getReader" in source;
 
 const openReader = (source: TextStreamSource): Reader => {
   // Safari cannot iterate a ReadableStream, so it is read through its reader.
   if (isReadableStream(source)) {
-    const reader: ReadableStreamDefaultReader<TextStreamChunk> = source.getReader();
+    const reader: ReadableStreamDefaultReader<TextStreamChunk> =
+      source.getReader();
 
     return {
       cancel: async () => {
@@ -86,7 +90,7 @@ const release = async (reader: Reader) => {
 const pump = async (
   reader: Reader,
   emit: (text: string) => void,
-  signal: AbortSignal | undefined,
+  signal: AbortSignal | undefined
 ) => {
   const decoder = new TextDecoder();
 
@@ -112,7 +116,7 @@ const pump = async (
     emit(
       ArrayBuffer.isView(result.value)
         ? decoder.decode(result.value, { stream: true })
-        : result.value,
+        : result.value
     );
   }
 };
@@ -123,7 +127,7 @@ const pump = async (
  */
 const readTextStream = async (
   source: TextStreamSource,
-  { onChunk, signal }: ReadTextStreamOptions,
+  { onChunk, signal }: ReadTextStreamOptions
 ): Promise<void> => {
   const reader = openReader(source);
   let finished = false;
@@ -155,12 +159,25 @@ const isRemoteUrl = (url: string) => {
   try {
     const { host, protocol } = new URL(url, `https://${relativeHost}/`);
 
-    return (protocol === "http:" || protocol === "https:") && host !== relativeHost;
+    return (
+      (protocol === "http:" || protocol === "https:") && host !== relativeHost
+    );
   } catch {
     return false;
   }
 };
 
-export { isRemoteUrl, isResponseBusy, isResponsePending, isResponseSettled, readTextStream };
+export {
+  isRemoteUrl,
+  isResponseBusy,
+  isResponsePending,
+  isResponseSettled,
+  readTextStream,
+};
 
-export type { ReadTextStreamOptions, ResponseStatus, TextStreamChunk, TextStreamSource };
+export type {
+  ReadTextStreamOptions,
+  ResponseStatus,
+  TextStreamChunk,
+  TextStreamSource,
+};

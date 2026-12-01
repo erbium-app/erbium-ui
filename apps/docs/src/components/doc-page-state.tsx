@@ -1,6 +1,10 @@
-import type { ErrorComponentProps } from "@tanstack/react-router";
-import { Alert, AlertDescription, AlertTitle } from "@erbium/ui/components/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@erbium/ui/components/alert";
 import { Button } from "@erbium/ui/components/button";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 
 export const DocPageError = ({ error, reset }: ErrorComponentProps) => (
   <article id="main-content" tabIndex={-1} className="docs-page outline-none">

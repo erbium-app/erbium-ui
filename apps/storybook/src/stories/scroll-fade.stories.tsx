@@ -5,7 +5,10 @@ export default { ...meta, title: "Utilities/Scroll Fade" };
 
 export const Vertical = { ...showcases.Vertical, name: "Vertical" };
 
-export const HorizontalRTL = { ...showcases.HorizontalRTL, name: "Horizontal RTL" };
+export const HorizontalRTL = {
+  ...showcases.HorizontalRTL,
+  name: "Horizontal RTL",
+};
 
 export const SingleEdgeAndCustomDepth = {
   ...showcases.SingleEdgeAndCustomDepth,

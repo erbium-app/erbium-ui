@@ -6,7 +6,7 @@ export const defaultProps = {
 } satisfies { separator: string; currentPage: string };
 
 export default function BreadcrumbPlaygroundExample(
-  args: { separator: string; currentPage: string } = defaultProps,
+  args: { separator: string; currentPage: string } = defaultProps
 ) {
   return (
     <Breadcrumb

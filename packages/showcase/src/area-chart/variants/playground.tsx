@@ -1,4 +1,5 @@
 import { AreaChart } from "@erbium/ui/charts/area-chart";
+
 import { devices, shortMonth, visitors } from "../examples/data";
 
 export const defaultProps = {
@@ -28,7 +29,7 @@ export default function AreaChartPlaygroundExample(
     legend: boolean;
     stacked: boolean;
     tooltip: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <div className="w-full p-4">

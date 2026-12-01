@@ -94,27 +94,27 @@ While the colors are read, `Svg` has `data-exporting`, so the file can differ fr
 
 ### Root
 
-| Prop         | Type                       | Default            | Description                           |
-| ------------ | -------------------------- | ------------------ | ------------------------------------- |
-| `value`      | `string`                   | required           | The text or URL to encode.            |
-| `level`      | `"L" \| "M" \| "Q" \| "H"` | `"M"`, logo: `"H"` | Error correction level.               |
-| `logoSize`   | `number`                   | `0`                | Logo area as a fraction of the width. |
-| `margin`     | `number`                   | `4`                | Empty modules around the code.        |
-| `minVersion` | `number`                   | `1`                | The lowest QR version to use.         |
-| `actionsRef` | `Ref<QRCodeActions>`       |                    | Receives `toBlob()` and `download()`. |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | required | The text or URL to encode. |
+| `level` | `"L" \| "M" \| "Q" \| "H"` | `"M"`, logo: `"H"` | Error correction level. |
+| `logoSize` | `number` | `0` | Logo area as a fraction of the width. |
+| `margin` | `number` | `4` | Empty modules around the code. |
+| `minVersion` | `number` | `1` | The lowest QR version to use. |
+| `actionsRef` | `Ref<QRCodeActions>` |  | Receives `toBlob()` and `download()`. |
 
 `Root` sets `data-level`, `data-version`, and `data-logo`. It throws when the value is too long for a QR code.
 
 ### Parts
 
-| Part         | Element    | Notes                                                                           |
-| ------------ | ---------- | ------------------------------------------------------------------------------- |
-| `Svg`        | `<svg>`    | `role="img"`. Name it with `aria-label`.                                        |
-| `Background` | `<rect>`   | Covers the code and its margin.                                                 |
-| `Modules`    | `<path>`   | The data modules, with rounded outer corners.                                   |
-| `EyeFrames`  | `<path>`   | The rings of the three eyes.                                                    |
-| `EyeCenters` | `<path>`   | The centres of the three eyes.                                                  |
-| `Logo`       | `<svg>`    | Needs `logoSize` on `Root`.                                                     |
-| `Download`   | `<button>` | `format`, `fileName`, `size` (default `1024`), `onExportError`. `data-pending`. |
+| Part | Element | Notes |
+| --- | --- | --- |
+| `Svg` | `<svg>` | `role="img"`. Name it with `aria-label`. |
+| `Background` | `<rect>` | Covers the code and its margin. |
+| `Modules` | `<path>` | The data modules, with rounded outer corners. |
+| `EyeFrames` | `<path>` | The rings of the three eyes. |
+| `EyeCenters` | `<path>` | The centres of the three eyes. |
+| `Logo` | `<svg>` | Needs `logoSize` on `Root`. |
+| `Download` | `<button>` | `format`, `fileName`, `size` (default `1024`), `onExportError`. `data-pending`. |
 
 `useQRCode()` reads the encoded `modules`, `size`, `version`, `level`, `cutout`, `margin`, and `value`, and the export actions.

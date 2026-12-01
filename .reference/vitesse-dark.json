@@ -301,7 +301,11 @@
       }
     },
     {
-      "scope": ["string", "string punctuation.section.embedded source", "attribute.value"],
+      "scope": [
+        "string",
+        "string punctuation.section.embedded source",
+        "attribute.value"
+      ],
       "settings": {
         "foreground": "oklch(0.693 0.08 32.084)"
       }
@@ -364,7 +368,11 @@
       }
     },
     {
-      "scope": ["keyword.operator", "keyword.operator.assignment.compound", "meta.var.expr.ts"],
+      "scope": [
+        "keyword.operator",
+        "keyword.operator.assignment.compound",
+        "meta.var.expr.ts"
+      ],
       "settings": {
         "foreground": "oklch(0.659 0.107 20.347)"
       }
@@ -448,7 +456,11 @@
       }
     },
     {
-      "scope": ["keyword.operator.quantifier.regexp", "constant.numeric", "number"],
+      "scope": [
+        "keyword.operator.quantifier.regexp",
+        "constant.numeric",
+        "number"
+      ],
       "settings": {
         "foreground": "oklch(0.634 0.078 185.543)"
       }
@@ -511,14 +523,22 @@
       }
     },
     {
-      "scope": ["markup.deleted", "meta.diff.header.from-file", "punctuation.definition.deleted"],
+      "scope": [
+        "markup.deleted",
+        "meta.diff.header.from-file",
+        "punctuation.definition.deleted"
+      ],
       "settings": {
         "background": "oklch(0.405 0.144 24.641)",
         "foreground": "oklch(0.829 0.093 11.792)"
       }
     },
     {
-      "scope": ["markup.inserted", "meta.diff.header.to-file", "punctuation.definition.inserted"],
+      "scope": [
+        "markup.inserted",
+        "meta.diff.header.to-file",
+        "punctuation.definition.inserted"
+      ],
       "settings": {
         "background": "oklch(0.35 0.083 148.235)",
         "foreground": "oklch(0.851 0.141 150.336)"
@@ -595,7 +615,10 @@
       }
     },
     {
-      "scope": ["markup.underline.link.markdown", "markup.underline.link.image.markdown"],
+      "scope": [
+        "markup.underline.link.markdown",
+        "markup.underline.link.image.markdown"
+      ],
       "settings": {
         "foreground": "oklch(0.894 0.01 93.579 / 0.565)",
         "fontStyle": "underline"

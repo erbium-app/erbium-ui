@@ -1,4 +1,3 @@
-import { DirectionProvider } from "@erbium/ui/components/direction";
 import {
   VideoPlayer,
   VideoPlayerContainer,
@@ -6,6 +5,8 @@ import {
   VideoPlayerI18nProvider,
   VideoPlayerVideo,
 } from "@erbium/ui/blocks/video-player";
+import { DirectionProvider } from "@erbium/ui/components/direction";
+
 import { clipVideo } from "../examples/sources";
 
 const chapters = [

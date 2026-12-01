@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Attachment,
   AttachmentAction,
@@ -10,6 +8,7 @@ import {
   AttachmentTitle,
 } from "@erbium/ui/components/attachment";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
+import { Icon } from "@erbium/ui/components/icon";
 import { Message, MessageContent } from "@erbium/ui/components/message";
 
 export default function MessageAttachmentExample() {
@@ -27,7 +26,8 @@ export default function MessageAttachmentExample() {
           </Attachment>
           <Bubble>
             <BubbleContent>
-              Here&apos;s the image. Can you add it to the PDF? Use it for the cover page.
+              Here&apos;s the image. Can you add it to the PDF? Use it for the
+              cover page.
             </BubbleContent>
           </Bubble>
         </MessageContent>

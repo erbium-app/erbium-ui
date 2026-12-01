@@ -1,6 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { clientEntries, facades, packageRoot, serverEntries } from "./entries.mjs";
+
+import {
+  clientEntries,
+  facades,
+  packageRoot,
+  serverEntries,
+} from "./entries.mjs";
 
 /*
  * Marks client entries with "use client" and checks the build output.
@@ -23,7 +29,10 @@ const read = async (file) => {
   try {
     return await readFile(file, "utf-8");
   } catch (error) {
-    throw new Error(`Missing build output ${path.relative(packageRoot, file)}`, { cause: error });
+    throw new Error(
+      `Missing build output ${path.relative(packageRoot, file)}`,
+      { cause: error }
+    );
   }
 };
 
@@ -67,7 +76,9 @@ const checkServerModule = async (file, entry, seen, boundary) => {
   }
 
   if (directivePattern.test(code)) {
-    throw new Error(`Server entry ${entry} reaches ${name}, which starts with "use client".`);
+    throw new Error(
+      `Server entry ${entry} reaches ${name}, which starts with "use client".`
+    );
   }
 
   const relative = [];
@@ -76,7 +87,9 @@ const checkServerModule = async (file, entry, seen, boundary) => {
     const specifier = match.groups?.specifier ?? "";
 
     if (clientPackages.test(specifier)) {
-      throw new Error(`Server entry ${entry} reaches ${name}, which imports ${specifier}.`);
+      throw new Error(
+        `Server entry ${entry} reaches ${name}, which imports ${specifier}.`
+      );
     }
 
     if (specifier.startsWith(".")) {
@@ -87,7 +100,7 @@ const checkServerModule = async (file, entry, seen, boundary) => {
   await Promise.all(
     relative.map(async (next) => {
       await checkServerModule(next, entry, seen, boundary);
-    }),
+    })
   );
 };
 
@@ -111,13 +124,20 @@ await Promise.all([
     const seen = new Set();
     const boundary = path.join(dist, `${client}.js`);
 
-    await checkServerModule(path.join(dist, `${entry}.js`), entry, seen, boundary);
+    await checkServerModule(
+      path.join(dist, `${entry}.js`),
+      entry,
+      seen,
+      boundary
+    );
 
     if (!seen.has(boundary)) {
-      throw new Error(`Facade ${entry} must re-export its client entry ${client}.`);
+      throw new Error(
+        `Facade ${entry} must re-export its client entry ${client}.`
+      );
     }
   }),
   ...[...boundaries, ...serverEntries, ...Object.keys(facades)].map(
-    async (entry) => await read(path.join(dist, `${entry}.d.ts`)),
+    async (entry) => await read(path.join(dist, `${entry}.d.ts`))
   ),
 ]);

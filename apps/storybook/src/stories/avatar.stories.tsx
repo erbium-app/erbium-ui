@@ -17,11 +17,17 @@ export const Badge = { ...showcases.Badge, name: "Badge" };
 
 export const Dropdown = { ...showcases.Dropdown, name: "Dropdown" };
 
-export const BadgeWithIcon = { ...showcases.BadgeWithIcon, name: "Badge With Icon" };
+export const BadgeWithIcon = {
+  ...showcases.BadgeWithIcon,
+  name: "Badge With Icon",
+};
 
 export const AvatarGroup = { ...showcases.AvatarGroup, name: "Avatar Group" };
 
-export const AvatarGroupCount = { ...showcases.AvatarGroupCount, name: "Avatar Group Count" };
+export const AvatarGroupCount = {
+  ...showcases.AvatarGroupCount,
+  name: "Avatar Group Count",
+};
 
 export const AvatarGroupWithIcon = {
   ...showcases.AvatarGroupWithIcon,

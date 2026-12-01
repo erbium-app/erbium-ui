@@ -1,9 +1,10 @@
-import * as React from "react";
-
 import { ScrollArea } from "@erbium/ui/components/scroll-area";
 import { Separator } from "@erbium/ui/components/separator";
+import * as React from "react";
 
-const tags = Array.from({ length: 50 }).map((_, i, a) => `v1.2.0-beta.${a.length - i}`);
+const tags = Array.from({ length: 50 }).map(
+  (_, i, a) => `v1.2.0-beta.${a.length - i}`
+);
 
 export default function ScrollAreaExample() {
   return (

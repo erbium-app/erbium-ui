@@ -1,24 +1,29 @@
 import * as React from "react";
+
 import type { TableOfContentsEntry } from "./core";
 
 const emptyEntries: readonly TableOfContentsEntry[] = [];
 
 const sameEntries = (
   before: readonly TableOfContentsEntry[],
-  after: readonly TableOfContentsEntry[],
+  after: readonly TableOfContentsEntry[]
 ) =>
   before.length === after.length &&
   before.every((item, index) => {
     const next = after[index];
 
-    return item.id === next?.id && item.title === next.title && item.depth === next.depth;
+    return (
+      item.id === next?.id &&
+      item.title === next.title &&
+      item.depth === next.depth
+    );
   });
 
 /** Reads committed Markdown headings, including updates made by an incremental HTML renderer. */
 export const useTableOfContentsHeadings = (
   contentRoot: HTMLElement | null,
   /** A unique, stable prefix for one append-only response. */
-  idPrefix: string,
+  idPrefix: string
 ): readonly TableOfContentsEntry[] => {
   const [snapshot, setSnapshot] = React.useState<{
     root: HTMLElement;
@@ -39,19 +44,21 @@ export const useTableOfContentsHeadings = (
     const collect = () => {
       frame = 0;
 
-      const entries = [...contentRoot.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6")].flatMap(
-        (heading, index) => {
-          const title = heading.textContent?.trim();
+      const entries = [
+        ...contentRoot.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6"),
+      ].flatMap((heading, index) => {
+        const title = heading.textContent?.trim();
 
-          if (!title) {
-            return [];
-          }
+        if (!title) {
+          return [];
+        }
 
-          heading.id ||= `${idPrefix}-heading-${index + 1}`;
+        heading.id ||= `${idPrefix}-heading-${index + 1}`;
 
-          return [{ depth: Number(heading.tagName.slice(1)), id: heading.id, title }];
-        },
-      );
+        return [
+          { depth: Number(heading.tagName.slice(1)), id: heading.id, title },
+        ];
+      });
 
       if (!previous || !sameEntries(previous, entries)) {
         previous = entries;

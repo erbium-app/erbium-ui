@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -12,6 +9,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 export default function DropdownMenuRadioIconsExample() {
   const [paymentMethod, setPaymentMethod] = React.useState("card");
@@ -25,7 +24,10 @@ export default function DropdownMenuRadioIconsExample() {
         <DropdownMenuList>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
+            <DropdownMenuRadioGroup
+              value={paymentMethod}
+              onValueChange={setPaymentMethod}
+            >
               <DropdownMenuRadioItem value="card">
                 <Icon name="credit-card" />
                 Credit Card

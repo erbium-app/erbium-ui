@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -13,6 +9,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   {
@@ -46,7 +46,9 @@ export default function QuestionnaireShortcutsExample() {
         value={shortcuts ?? "none"}
         onChange={(event) => {
           const { value } = event.target;
-          setShortcuts(value === "letters" || value === "numbers" ? value : undefined);
+          setShortcuts(
+            value === "letters" || value === "numbers" ? value : undefined
+          );
         }}
       >
         <option value="none">No shortcuts</option>
@@ -61,14 +63,22 @@ export default function QuestionnaireShortcutsExample() {
         onSubmit={handleSubmit}
       >
         <QuestionnaireItem name="action">
-          <QuestionnaireTitle>What should the agent do next?</QuestionnaireTitle>
+          <QuestionnaireTitle>
+            What should the agent do next?
+          </QuestionnaireTitle>
           <QuestionnaireDescription>
             Use the displayed shortcut or navigate with the keyboard.
           </QuestionnaireDescription>
           <QuestionnaireChoices>
-            <QuestionnaireChoice value="inspect">Inspect the implementation</QuestionnaireChoice>
-            <QuestionnaireChoice value="tests">Run the relevant tests</QuestionnaireChoice>
-            <QuestionnaireChoice value="patch">Prepare the patch</QuestionnaireChoice>
+            <QuestionnaireChoice value="inspect">
+              Inspect the implementation
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="tests">
+              Run the relevant tests
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="patch">
+              Prepare the patch
+            </QuestionnaireChoice>
           </QuestionnaireChoices>
           <QuestionnaireError />
         </QuestionnaireItem>

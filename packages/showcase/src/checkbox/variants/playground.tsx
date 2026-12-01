@@ -1,5 +1,5 @@
-import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Checkbox } from "@erbium/ui/components/checkbox";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
 import type * as React from "react";
 
 export const defaultProps = {
@@ -11,11 +11,15 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Checkbox>;
 
 export default function CheckboxPlaygroundExample(
-  args: React.ComponentProps<typeof Checkbox> = defaultProps,
+  args: React.ComponentProps<typeof Checkbox> = defaultProps
 ) {
   return (
     <Field orientation="horizontal" required={args.required}>
-      <Checkbox key={String(args.defaultChecked)} {...args} id="playground-checkbox" />
+      <Checkbox
+        key={String(args.defaultChecked)}
+        {...args}
+        id="playground-checkbox"
+      />
       <FieldLabel htmlFor="playground-checkbox">Accept terms</FieldLabel>
     </Field>
   );

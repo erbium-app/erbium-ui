@@ -15,12 +15,25 @@ const message =
 export default function CodeBlockLineNumbersExample() {
   return (
     <div className="grid w-full max-w-xl gap-group">
-      <CodeBlock code={excerpt} language="ts" title="server.ts" lineNumbers startLine={42} />
-      <CodeBlock code={message} language="text" title="Wrapped lines" lineNumbers wrap />
       <CodeBlock
-        code={Array.from({ length: 12 }, (_, index) => `log.info("step ${index + 995}");`).join(
-          "\n",
-        )}
+        code={excerpt}
+        language="ts"
+        title="server.ts"
+        lineNumbers
+        startLine={42}
+      />
+      <CodeBlock
+        code={message}
+        language="text"
+        title="Wrapped lines"
+        lineNumbers
+        wrap
+      />
+      <CodeBlock
+        code={Array.from(
+          { length: 12 },
+          (_, index) => `log.info("step ${index + 995}");`
+        ).join("\n")}
         language="js"
         title="Wider numbers"
         lineNumbers

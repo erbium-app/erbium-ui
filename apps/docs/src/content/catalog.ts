@@ -5,7 +5,8 @@ export { components, guides } from "virtual:docs-catalog";
 
 export const pages = [...guides, ...components];
 
-const pagesIn = (title: string) => pages.filter((page) => page.section === title);
+const pagesIn = (title: string) =>
+  pages.filter((page) => page.section === title);
 
 // Overview and Guides keep the reading order declared in content-plugin.ts, Charts keeps the
 // order in sections.json so the shared Chart page leads its types, and @erbium-ui/react keeps its overview

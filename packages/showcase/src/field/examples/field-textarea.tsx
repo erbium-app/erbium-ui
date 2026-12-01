@@ -14,8 +14,13 @@ export default function FieldTextareaExample() {
         <FieldGroup>
           <Field>
             <FieldLabel>Feedback</FieldLabel>
-            <Textarea placeholder="Your feedback helps us improve..." rows={4} />
-            <FieldDescription>Share your thoughts about our service.</FieldDescription>
+            <Textarea
+              placeholder="Your feedback helps us improve..."
+              rows={4}
+            />
+            <FieldDescription>
+              Share your thoughts about our service.
+            </FieldDescription>
           </Field>
         </FieldGroup>
       </FieldSet>

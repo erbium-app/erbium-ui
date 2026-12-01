@@ -7,7 +7,10 @@ export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const DisabledControl = { ...showcases.DisabledControl, name: "Disabled Control" };
+export const DisabledControl = {
+  ...showcases.DisabledControl,
+  name: "Disabled Control",
+};
 
 export const Invalid = { ...showcases.Invalid, name: "Invalid" };
 

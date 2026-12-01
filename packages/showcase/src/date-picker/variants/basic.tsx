@@ -1,11 +1,10 @@
-import * as React from "react";
-
 import {
   DatePicker,
   DatePickerCalendar,
   DatePickerContent,
   DatePickerInput,
 } from "@erbium/ui/components/date-picker";
+import * as React from "react";
 
 export default function DatePickerBasicExample() {
   const [date, setDate] = React.useState<Date | undefined>();

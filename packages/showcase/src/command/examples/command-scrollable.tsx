@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   Command,
@@ -14,6 +11,8 @@ import {
   CommandList,
   CommandShortcut,
 } from "@erbium/ui/components/command";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 const commandGroups = [
   {
@@ -304,7 +303,10 @@ export default function CommandManyItemsExample() {
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command items={commandGroups}>
-          <CommandInput aria-label="Search commands" placeholder="Type a command or search..." />
+          <CommandInput
+            aria-label="Search commands"
+            placeholder="Type a command or search..."
+          />
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandList>
             {(group: (typeof commandGroups)[number]) => (

@@ -16,11 +16,15 @@ export default function FieldInputExample() {
           <Field>
             <FieldLabel>Username</FieldLabel>
             <Input type="text" placeholder="Jane Doe" />
-            <FieldDescription>Choose a unique username for your account.</FieldDescription>
+            <FieldDescription>
+              Choose a unique username for your account.
+            </FieldDescription>
           </Field>
           <Field>
             <FieldLabel>Password</FieldLabel>
-            <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+            <FieldDescription>
+              Must be at least 8 characters long.
+            </FieldDescription>
             <PasswordInput autoComplete="new-password" placeholder="••••••••" />
           </Field>
         </FieldGroup>

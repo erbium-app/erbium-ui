@@ -1,10 +1,11 @@
-import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
+import { toggleVariants } from "../classes/toggle";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
-import { toggleVariants } from "../classes/toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -35,7 +36,7 @@ const ToggleGroup = ({
 
   const context = React.useMemo(
     () => ({ orientation, size, spacing, variant }),
-    [orientation, size, spacing, variant],
+    [orientation, size, spacing, variant]
   );
 
   return (
@@ -48,11 +49,13 @@ const ToggleGroup = ({
       style={gapStyle}
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-button-xs data-vertical:flex-col data-vertical:items-stretch",
-        className,
+        className
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={context}>{children}</ToggleGroupContext.Provider>
+      <ToggleGroupContext.Provider value={context}>
+        {children}
+      </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
   );
 };
@@ -78,7 +81,7 @@ const ToggleGroupItem = ({
           size: context.size ?? size,
           variant: context.variant ?? variant,
         }),
-        className,
+        className
       )}
       {...props}
     >

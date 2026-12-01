@@ -1,7 +1,11 @@
-import { useState } from "react";
 import { DiffView } from "@erbium/ui/blocks/diff-view";
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
 import { Toggle } from "@erbium/ui/components/toggle";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
+import { useState } from "react";
+
 import { oldFile, newFile } from "../examples/files";
 
 export default function DiffViewLayoutsExample() {
@@ -27,7 +31,12 @@ export default function DiffViewLayoutsExample() {
           <ToggleGroupItem value="split">Split</ToggleGroupItem>
           <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
         </ToggleGroup>
-        <Toggle pressed={wrap} onPressedChange={setWrap} size="sm" variant="outline">
+        <Toggle
+          pressed={wrap}
+          onPressedChange={setWrap}
+          size="sm"
+          variant="outline"
+        >
           Wrap lines
         </Toggle>
       </div>

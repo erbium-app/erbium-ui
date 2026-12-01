@@ -17,6 +17,9 @@ export const Composition = { ...showcases.Composition, name: "Composition" };
 
 export const States = { ...showcases.States, name: "States" };
 
-export const ChangingSource = { ...showcases.ChangingSource, name: "Changing Source" };
+export const ChangingSource = {
+  ...showcases.ChangingSource,
+  name: "Changing Source",
+};
 
 export const Patch = { ...showcases.Patch, name: "Patch" };

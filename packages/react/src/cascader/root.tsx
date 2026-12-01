@@ -1,5 +1,6 @@
-import * as React from "react";
 import { Menu } from "@base-ui/react/menu";
+import * as React from "react";
+
 import { createChangeDetails } from "../internal/change-details";
 import { useControlledState } from "../internal/use-controlled-state";
 import { CascaderContext } from "./context";
@@ -39,7 +40,10 @@ interface CascaderRootSharedProps<TNode extends CascaderNode> extends Omit<
   level?: readonly string[];
   /** The open level when uncontrolled. */
   defaultLevel?: readonly string[];
-  onLevelChange?: (level: string[], details: CascaderLevelChangeDetails) => void;
+  onLevelChange?: (
+    level: string[],
+    details: CascaderLevelChangeDetails
+  ) => void;
   /**
    * On open, a single selection opens the level that holds it; a multiple one opens at the top.
    * Set to `false` to always open at the top.
@@ -57,7 +61,10 @@ interface CascaderRootSingleProps<
   multiple?: false;
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null, details: CascaderValueChangeDetails<TNode>) => void;
+  onValueChange?: (
+    value: string | null,
+    details: CascaderValueChangeDetails<TNode>
+  ) => void;
 }
 
 interface CascaderRootMultipleProps<
@@ -67,17 +74,23 @@ interface CascaderRootMultipleProps<
   multiple: true;
   value?: readonly string[];
   defaultValue?: readonly string[];
-  onValueChange?: (value: string[], details: CascaderValueChangeDetails<TNode>) => void;
+  onValueChange?: (
+    value: string[],
+    details: CascaderValueChangeDetails<TNode>
+  ) => void;
 }
 
 type CascaderRootProps<TNode extends CascaderNode = CascaderNode> =
   | CascaderRootSingleProps<TNode>
   | CascaderRootMultipleProps<TNode>;
 
-const toList = (value: string | null): readonly string[] => (value === null ? [] : [value]);
+const toList = (value: string | null): readonly string[] =>
+  value === null ? [] : [value];
 
 /** The props that differ between single and multiple roots, as one shape. */
-const selectionOf = <TNode extends CascaderNode>(props: CascaderRootProps<TNode>) =>
+const selectionOf = <TNode extends CascaderNode>(
+  props: CascaderRootProps<TNode>
+) =>
   props.multiple === true
     ? {
         defaultValue: props.defaultValue ?? [],
@@ -97,10 +110,12 @@ const selectionOf = <TNode extends CascaderNode>(props: CascaderRootProps<TNode>
  * Every `Menu.Root` prop passes through.
  */
 function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(
-  props: CascaderRootProps<TNode>,
+  props: CascaderRootProps<TNode>
 ): React.JSX.Element;
 function CascaderRoot(props: CascaderRootProps): React.JSX.Element;
-function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRootProps<TNode>) {
+function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(
+  props: CascaderRootProps<TNode>
+) {
   const {
     children,
     defaultLevel,
@@ -126,16 +141,19 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
   const { onMultipleChange, onSingleChange } = selection;
   const index = React.useMemo(() => createCascaderIndex(items), [items]);
 
-  const [selected, setSelected] = useControlledState(selection.value, selection.defaultValue);
+  const [selected, setSelected] = useControlledState(
+    selection.value,
+    selection.defaultValue
+  );
 
   const revealLevel = React.useCallback(
     () => (revealSelected && !multiple ? getLevelOf(index, selected[0]) : []),
-    [index, multiple, revealSelected, selected],
+    [index, multiple, revealSelected, selected]
   );
 
   const [level, setLevelState] = useControlledState<readonly string[]>(
     levelProp,
-    () => defaultLevel ?? (menuProps.defaultOpen === true ? revealLevel() : []),
+    () => defaultLevel ?? (menuProps.defaultOpen === true ? revealLevel() : [])
   );
 
   const [query, setQuery] = React.useState("");
@@ -160,7 +178,7 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
 
   const selectedCounts = React.useMemo(
     () => countSelectedBelow(index, selected),
-    [index, selected],
+    [index, selected]
   );
 
   const setLevel = React.useCallback(
@@ -174,7 +192,7 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
         setQuery("");
       }
     },
-    [onLevelChange, setLevelState],
+    [onLevelChange, setLevelState]
   );
 
   const actions = React.useMemo<CascaderActions>(() => {
@@ -182,14 +200,18 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
       next: readonly string[],
       reason: CascaderValueChangeReason,
       node: CascaderNode | null,
-      event: Event | undefined,
+      event: Event | undefined
     ) => {
       const entry = node === null ? undefined : index.get(node.value);
 
-      const details: CascaderValueChangeDetails<TNode> = createChangeDetails(reason, event, {
-        node: entry?.node ?? null,
-        path: entry?.path ?? [],
-      });
+      const details: CascaderValueChangeDetails<TNode> = createChangeDetails(
+        reason,
+        event,
+        {
+          node: entry?.node ?? null,
+          path: entry?.path ?? [],
+        }
+      );
 
       onMultipleChange?.([...next], details);
       onSingleChange?.(next[0] ?? null, details);
@@ -200,7 +222,10 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
     };
 
     return {
-      back: ({ reason = "back-press", event }: CascaderLevelChangeCause = {}) => {
+      back: ({
+        reason = "back-press",
+        event,
+      }: CascaderLevelChangeCause = {}) => {
         if (level.length > 0) {
           setLevel(level.slice(0, -1), reason, event);
         }
@@ -214,7 +239,10 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
         setQuery("");
       },
       // A search match can sit deeper than the open level, so its whole path opens.
-      enter: (node, { reason = "branch-press", event }: CascaderLevelChangeCause = {}) => {
+      enter: (
+        node,
+        { reason = "branch-press", event }: CascaderLevelChangeCause = {}
+      ) => {
         if (node.children !== undefined && node.disabled !== true) {
           setLevel(getPathTo(index, node.value), reason, event);
         }
@@ -238,10 +266,23 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
       toggle: (node, checked, event) => {
         const rest = selected.filter((current) => current !== node.value);
 
-        commit(checked ? [...rest, node.value] : rest, "item-press", node, event);
+        commit(
+          checked ? [...rest, node.value] : rest,
+          "item-press",
+          node,
+          event
+        );
       },
     };
-  }, [index, level, onMultipleChange, onSingleChange, selected, setLevel, setSelected]);
+  }, [
+    index,
+    level,
+    onMultipleChange,
+    onSingleChange,
+    selected,
+    setLevel,
+    setSelected,
+  ]);
 
   const levelNode = index.get(level.at(-1) ?? "")?.node ?? null;
   const parentNode = index.get(level.at(-2) ?? "")?.node ?? null;
@@ -254,7 +295,16 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
       match,
       registerSearch,
       selectedCounts,
-      state: { disabled, level, levelNode, multiple, parentNode, query, searchable, selected },
+      state: {
+        disabled,
+        level,
+        levelNode,
+        multiple,
+        parentNode,
+        query,
+        searchable,
+        selected,
+      },
     }),
     [
       actions,
@@ -271,7 +321,7 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
       searchable,
       selected,
       selectedCounts,
-    ],
+    ]
   );
 
   const handleOpenChange: Menu.Root.Props["onOpenChange"] = (open, details) => {
@@ -291,7 +341,12 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
   return (
     <CascaderContext value={context}>
       {searchable ? (
-        <Menu.FilterProvider filter={null} autoHighlight value={query} onValueChange={setQuery}>
+        <Menu.FilterProvider
+          filter={null}
+          autoHighlight
+          value={query}
+          onValueChange={setQuery}
+        >
           {menu}
         </Menu.FilterProvider>
       ) : (
@@ -315,4 +370,8 @@ function CascaderRoot<TNode extends CascaderTreeNode<TNode>>(props: CascaderRoot
 
 export { CascaderRoot };
 
-export type { CascaderRootMultipleProps, CascaderRootProps, CascaderRootSingleProps };
+export type {
+  CascaderRootMultipleProps,
+  CascaderRootProps,
+  CascaderRootSingleProps,
+};

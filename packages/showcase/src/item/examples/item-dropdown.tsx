@@ -1,5 +1,8 @@
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -15,6 +18,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 const people = [
   {

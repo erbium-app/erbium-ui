@@ -1,7 +1,15 @@
 import { act, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import { RelativeTime, useRelativeTime, useTimeZoneMatch } from "./index";
 import type { RelativeTimeRootProps } from "./index";
 
@@ -61,7 +69,10 @@ describe("relative time parts", () => {
   it("writes right to left for a right-to-left language", () => {
     render(<Time date={now + 2 * 86_400_000} locale="fa" />);
 
-    expect([time().getAttribute("dir"), time().getAttribute("lang")]).toStrictEqual(["rtl", "fa"]);
+    expect([
+      time().getAttribute("dir"),
+      time().getAttribute("lang"),
+    ]).toStrictEqual(["rtl", "fa"]);
     expect(time().textContent).toBe("پس‌فردا");
   });
 
@@ -95,13 +106,15 @@ describe("relative time parts", () => {
         <Time date={now} />
         <RelativeTime.Root date={now - 30_000} locale="en" />
         <RelativeTime.Root date={now - 90_000} locale="en" />
-      </>,
+      </>
     );
 
     expect(vi.getTimerCount()).toBe(1);
 
     await advance(30_000);
-    expect(view.container.textContent).toBe("just now1 minute ago2 minutes ago");
+    expect(view.container.textContent).toBe(
+      "just now1 minute ago2 minutes ago"
+    );
 
     view.unmount();
     expect(vi.getTimerCount()).toBe(0);
@@ -151,15 +164,30 @@ describe("relative time parts", () => {
         <RelativeTime.Provider date={now - 3_600_000}>
           <RelativeTime.Root data-testid="time" />
           <RelativeTime.Root data-testid="own" locale="en" />
-          <RelativeTime.Absolute data-testid="absolute" locale="en" timeZone="Asia/Tehran" />
-          <RelativeTime.TimeZoneName data-testid="zone" locale="en" timeZone="Asia/Tehran" />
+          <RelativeTime.Absolute
+            data-testid="absolute"
+            locale="en"
+            timeZone="Asia/Tehran"
+          />
+          <RelativeTime.TimeZoneName
+            data-testid="zone"
+            locale="en"
+            timeZone="Asia/Tehran"
+          />
         </RelativeTime.Provider>
-      </RelativeTime.Provider>,
+      </RelativeTime.Provider>
     );
 
     expect(
-      ["time", "own", "absolute", "zone"].map((id) => screen.getByTestId(id).textContent),
-    ).toStrictEqual(["vor 1 Stunde", "1 hour ago", "Nov 28, 2026, 2:30 PM", "GMT+3:30"]);
+      ["time", "own", "absolute", "zone"].map(
+        (id) => screen.getByTestId(id).textContent
+      )
+    ).toStrictEqual([
+      "vor 1 Stunde",
+      "1 hour ago",
+      "Nov 28, 2026, 2:30 PM",
+      "GMT+3:30",
+    ]);
   });
 
   it("takes content, classes and an element from its state", () => {
@@ -170,16 +198,16 @@ describe("relative time parts", () => {
         render={<span data-testid="span" />}
       >
         {(state) => `${state.value} ${state.unit}`}
-      </Time>,
+      </Time>
     );
 
     const element = screen.getByTestId("span");
 
-    expect([element.tagName, element.className, element.textContent]).toStrictEqual([
-      "SPAN",
-      "future",
-      "1 hour",
-    ]);
+    expect([
+      element.tagName,
+      element.className,
+      element.textContent,
+    ]).toStrictEqual(["SPAN", "future", "1 hour"]);
   });
 
   it("renders nothing for a date that names no moment", () => {
@@ -188,7 +216,7 @@ describe("relative time parts", () => {
         <RelativeTime.Root date="not a date" />
         <RelativeTime.Absolute date="not a date" />
         <RelativeTime.TimeZoneName />
-      </>,
+      </>
     );
 
     expect(view.container.childNodes).toHaveLength(0);
@@ -202,7 +230,9 @@ describe("relative time parts", () => {
     const errors = vi.spyOn(console, "error");
     const element = <RelativeTime.Root date={now - 3_600_000} locale="en" />;
     const container = document.createElement("div");
-    container.append(document.createRange().createContextualFragment(renderToString(element)));
+    container.append(
+      document.createRange().createContextualFragment(renderToString(element))
+    );
 
     expect(container.textContent).toBe("Nov 28, 2026");
 

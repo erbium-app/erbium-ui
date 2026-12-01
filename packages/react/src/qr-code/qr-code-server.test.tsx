@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
+
 import { QRCode } from "./index";
 
 describe("QR code on the server", () => {
@@ -13,7 +14,7 @@ describe("QR code on the server", () => {
           <QRCode.EyeCenters />
           <QRCode.Logo />
         </QRCode.Svg>
-      </QRCode.Root>,
+      </QRCode.Root>
     );
 
     expect([

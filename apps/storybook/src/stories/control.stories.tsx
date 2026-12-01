@@ -7,9 +7,15 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const NumberRow = { ...showcases.NumberRow, name: "Number" };
 
-export const DiscreteNumber = { ...showcases.DiscreteNumber, name: "Discrete Number" };
+export const DiscreteNumber = {
+  ...showcases.DiscreteNumber,
+  name: "Discrete Number",
+};
 
-export const LogarithmicNumber = { ...showcases.LogarithmicNumber, name: "Logarithmic Number" };
+export const LogarithmicNumber = {
+  ...showcases.LogarithmicNumber,
+  name: "Logarithmic Number",
+};
 
 export const Text = { ...showcases.Text, name: "Text" };
 

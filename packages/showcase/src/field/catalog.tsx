@@ -1,71 +1,43 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Field } from "@erbium/ui/components/field";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/field-demo.tsx?raw";
-
-import InputExample from "./variants/input";
-
-import InputSource from "./examples/field-input.tsx?raw";
-
-import TextareaExample from "./variants/textarea";
-
-import TextareaSource from "./examples/field-textarea.tsx?raw";
-
-import SelectExample from "./variants/select";
-
-import SelectSource from "./examples/field-select.tsx?raw";
-
-import SliderExample from "./variants/slider";
-
-import SliderSource from "./examples/field-slider.tsx?raw";
-
-import FieldsetExample from "./variants/fieldset";
-
-import FieldsetSource from "./examples/field-fieldset.tsx?raw";
-
-import CheckboxExample from "./variants/checkbox";
-
+import type { Meta, StoryObj } from "../types";
 import CheckboxSource from "./examples/field-checkbox.tsx?raw";
-
-import RadioExample from "./variants/radio";
-
-import RadioSource from "./examples/field-radio.tsx?raw";
-
-import SwitchExample from "./variants/switch";
-
-import SwitchSource from "./examples/field-switch.tsx?raw";
-
-import ChoiceCardExample from "./variants/choice-card";
-
 import ChoiceCardSource from "./examples/field-choice-card.tsx?raw";
-
-import FieldGroupExample from "./variants/field-group";
-
+import OverviewSource from "./examples/field-demo.tsx?raw";
+import FieldsetSource from "./examples/field-fieldset.tsx?raw";
 import FieldGroupSource from "./examples/field-group.tsx?raw";
-
-import ResponsiveLayoutExample from "./variants/responsive-layout";
-
-import ResponsiveLayoutSource from "./examples/field-responsive.tsx?raw";
-
-import GroupExample from "./variants/group";
-
+import InputSource from "./examples/field-input.tsx?raw";
 import GroupSource from "./examples/field-notification-settings.tsx?raw";
-
-import ResponsiveExample from "./variants/responsive";
-
 import ResponsiveSource from "./examples/field-profile-form.tsx?raw";
-
+import RadioSource from "./examples/field-radio.tsx?raw";
+import ResponsiveLayoutSource from "./examples/field-responsive.tsx?raw";
+import SelectSource from "./examples/field-select.tsx?raw";
+import SliderSource from "./examples/field-slider.tsx?raw";
+import SwitchSource from "./examples/field-switch.tsx?raw";
+import TextareaSource from "./examples/field-textarea.tsx?raw";
+import CheckboxExample from "./variants/checkbox";
+import ChoiceCardExample from "./variants/choice-card";
+import FieldGroupExample from "./variants/field-group";
+import FieldsetExample from "./variants/fieldset";
+import GroupExample from "./variants/group";
+import InputExample from "./variants/input";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RadioExample from "./variants/radio";
+import ResponsiveExample from "./variants/responsive";
+import ResponsiveLayoutExample from "./variants/responsive-layout";
+import SelectExample from "./variants/select";
+import SliderExample from "./variants/slider";
+import SwitchExample from "./variants/switch";
+import TextareaExample from "./variants/textarea";
 import ValidationAndErrorsExample from "./variants/validation-and-errors";
-
 import ValidationAndErrorsSource from "./variants/validation-and-errors.tsx?raw";
 
 const meta = {
@@ -97,7 +69,10 @@ export const Playground: StoryObj<{
     error: { control: "text" },
     invalid: { control: "boolean" },
     legendVariant: { control: "select", options: ["legend", "label"] },
-    orientation: { control: "select", options: ["vertical", "horizontal", "responsive"] },
+    orientation: {
+      control: "select",
+      options: ["vertical", "horizontal", "responsive"],
+    },
   },
   args: PlaygroundDefaults,
   parameters: {
@@ -222,7 +197,9 @@ export const FieldGroup: Story = {
 export const ResponsiveLayout: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("field", "responsive-layout") },
+      description: {
+        story: variantDocumentation("field", "responsive-layout"),
+      },
       source: { code: ResponsiveLayoutSource },
     },
   },
@@ -253,7 +230,9 @@ export const Responsive: Story = {
 export const ValidationAndErrors: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("field", "validation-and-errors") },
+      description: {
+        story: variantDocumentation("field", "validation-and-errors"),
+      },
       source: { code: ValidationAndErrorsSource },
     },
   },

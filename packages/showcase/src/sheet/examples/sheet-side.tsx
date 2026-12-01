@@ -1,6 +1,6 @@
 import { Button } from "@erbium/ui/components/button";
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Input } from "@erbium/ui/components/input";
 import {
   Sheet,
   SheetClose,
@@ -25,7 +25,8 @@ export default function SheetSideExample() {
             <SheetHeader>
               <SheetTitle>Edit profile</SheetTitle>
               <SheetDescription>
-                Make changes to your profile here. Click save when you&apos;re done.
+                Make changes to your profile here. Click save when you&apos;re
+                done.
               </SheetDescription>
             </SheetHeader>
             <SheetContent className="grid content-start gap-group">

@@ -1,64 +1,38 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Control } from "@erbium/ui/components/control";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/control-demo.tsx?raw";
-
-import NumberRowExample from "./variants/number";
-
-import NumberRowSource from "./variants/number.tsx?raw";
-
-import DiscreteNumberExample from "./variants/discrete-number";
-
-import DiscreteNumberSource from "./variants/discrete-number.tsx?raw";
-
-import LogarithmicNumberExample from "./variants/logarithmic-number";
-
-import LogarithmicNumberSource from "./variants/logarithmic-number.tsx?raw";
-
-import TextExample from "./variants/text";
-
-import TextSource from "./variants/text.tsx?raw";
-
-import TextareaExample from "./variants/textarea";
-
-import TextareaSource from "./variants/textarea.tsx?raw";
-
-import ToggleExample from "./variants/toggle";
-
-import ToggleSource from "./variants/toggle.tsx?raw";
-
-import SegmentedExample from "./variants/segmented";
-
-import SegmentedSource from "./variants/segmented.tsx?raw";
-
-import SelectExample from "./variants/select";
-
-import SelectSource from "./variants/select.tsx?raw";
-
-import ImageExample from "./variants/image";
-
-import ImageSource from "./variants/image.tsx?raw";
-
 import ActionExample from "./variants/action";
-
 import ActionSource from "./variants/action.tsx?raw";
-
-import SectionExample from "./variants/section";
-
-import SectionSource from "./variants/section.tsx?raw";
-
+import DiscreteNumberExample from "./variants/discrete-number";
+import DiscreteNumberSource from "./variants/discrete-number.tsx?raw";
 import GroupExample from "./variants/group";
-
 import GroupSource from "./variants/group.tsx?raw";
-
+import ImageExample from "./variants/image";
+import ImageSource from "./variants/image.tsx?raw";
+import LogarithmicNumberExample from "./variants/logarithmic-number";
+import LogarithmicNumberSource from "./variants/logarithmic-number.tsx?raw";
+import NumberRowExample from "./variants/number";
+import NumberRowSource from "./variants/number.tsx?raw";
+import OverviewExample from "./variants/overview";
 import RowExample from "./variants/row";
-
 import RowSource from "./variants/row.tsx?raw";
+import SectionExample from "./variants/section";
+import SectionSource from "./variants/section.tsx?raw";
+import SegmentedExample from "./variants/segmented";
+import SegmentedSource from "./variants/segmented.tsx?raw";
+import SelectExample from "./variants/select";
+import SelectSource from "./variants/select.tsx?raw";
+import TextExample from "./variants/text";
+import TextSource from "./variants/text.tsx?raw";
+import TextareaExample from "./variants/textarea";
+import TextareaSource from "./variants/textarea.tsx?raw";
+import ToggleExample from "./variants/toggle";
+import ToggleSource from "./variants/toggle.tsx?raw";
 
 const meta = {
   component: Control.Number,
@@ -100,7 +74,9 @@ export const NumberRow: Story = {
 export const DiscreteNumber: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("control", "discrete-number") },
+      description: {
+        story: variantDocumentation("control", "discrete-number"),
+      },
       source: { code: DiscreteNumberSource },
     },
   },
@@ -110,7 +86,9 @@ export const DiscreteNumber: Story = {
 export const LogarithmicNumber: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("control", "logarithmic-number") },
+      description: {
+        story: variantDocumentation("control", "logarithmic-number"),
+      },
       source: { code: LogarithmicNumberSource },
     },
   },

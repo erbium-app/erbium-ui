@@ -1,6 +1,3 @@
-import * as React from "react";
-import { useHotkey } from "@tanstack/react-hotkeys";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   Command,
@@ -13,6 +10,8 @@ import {
   CommandItem,
   CommandList,
 } from "@erbium/ui/components/command";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import * as React from "react";
 
 const commandGroups = [
   {
@@ -48,7 +47,7 @@ export default function CommandBasicExample() {
       conflictBehavior: "allow",
       ignoreInputs: true,
       requireReset: true,
-    },
+    }
   );
 
   return (
@@ -69,7 +68,10 @@ export default function CommandBasicExample() {
           }}
         />
         <Command items={commandGroups}>
-          <CommandInput aria-label="Search commands" placeholder="Type a command or search..." />
+          <CommandInput
+            aria-label="Search commands"
+            placeholder="Type a command or search..."
+          />
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandList>
             {(group: (typeof commandGroups)[number]) => (

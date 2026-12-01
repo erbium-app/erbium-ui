@@ -23,7 +23,9 @@ import {{ Button }} from "@erbium/ui/components/button"
 ```tsx
 <HoverCard>
   <HoverCardTrigger render={<Button variant="link">Hover</Button>} />
-  <HoverCardContent>Accessible components for building your next interface.</HoverCardContent>
+  <HoverCardContent>
+    Accessible components for building your next interface.
+  </HoverCardContent>
 </HoverCard>
 ```
 

@@ -15,7 +15,11 @@ import {
 
 const steps = [
   { id: "plan", title: "Plan", body: "Pick the plan that fits your team." },
-  { id: "workspace", title: "Workspace", body: "Name the workspace and choose its region." },
+  {
+    id: "workspace",
+    title: "Workspace",
+    body: "Name the workspace and choose its region.",
+  },
   { id: "invite", title: "Invite", body: "Invite the people you work with." },
 ];
 
@@ -36,7 +40,11 @@ export default function StepperExample() {
         ))}
       </StepperList>
       {steps.map((step) => (
-        <StepperPanel key={step.id} value={step.id} className="text-control text-muted-foreground">
+        <StepperPanel
+          key={step.id}
+          value={step.id}
+          className="text-control text-muted-foreground"
+        >
           {step.body}
         </StepperPanel>
       ))}

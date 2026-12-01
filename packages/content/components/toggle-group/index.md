@@ -12,7 +12,10 @@ Group two-state buttons that can each be toggled on or off.
 ## Usage
 
 ```tsx
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
 ```
 
 ```tsx

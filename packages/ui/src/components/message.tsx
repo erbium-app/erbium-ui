@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import { cn } from "../lib/utils";
 
 const MessageGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
@@ -19,54 +20,73 @@ const Message = ({
     data-align={align}
     className={cn(
       "group/message relative flex w-full min-w-0 gap-related text-caption data-[align=end]:flex-row-reverse",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MessageAvatar = ({ className, ...props }: React.ComponentProps<"div">) => (
+const MessageAvatar = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="message-avatar"
     className={cn(
       "flex w-fit min-w-8 shrink-0 items-center justify-center self-end group-has-data-[slot=message-footer]/message:-translate-y-8",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MessageContent = ({ className, ...props }: React.ComponentProps<"div">) => (
+const MessageContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="message-content"
     className={cn(
       "flex w-full min-w-0 flex-col gap-2.5 wrap-break-word group-data-[align=end]/message:*:data-slot:self-end",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MessageHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
+const MessageHeader = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="message-header"
     className={cn(
       "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MessageFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
+const MessageFooter = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="message-footer"
     className={cn(
       "flex max-w-full min-w-0 items-center rounded-md bg-footer carve-top px-3 py-1 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-export { MessageGroup, Message, MessageAvatar, MessageContent, MessageFooter, MessageHeader };
+export {
+  MessageGroup,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageHeader,
+};

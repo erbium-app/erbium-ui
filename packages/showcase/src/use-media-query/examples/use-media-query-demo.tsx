@@ -5,8 +5,8 @@ export default function UseMediaQueryExample() {
 
   return (
     <p aria-live="polite">
-      Reduced motion: {reducedMotion ? "enabled" : "disabled"}. Change your system preference to
-      update.
+      Reduced motion: {reducedMotion ? "enabled" : "disabled"}. Change your
+      system preference to update.
     </p>
   );
 }

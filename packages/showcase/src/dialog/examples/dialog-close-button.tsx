@@ -10,8 +10,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@erbium/ui/components/dialog";
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Input } from "@erbium/ui/components/input";
 
 export default function DialogCloseButtonExample() {
   return (
@@ -20,12 +20,17 @@ export default function DialogCloseButtonExample() {
       <DialogPanel className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Share link</DialogTitle>
-          <DialogDescription>Anyone who has this link will be able to view this.</DialogDescription>
+          <DialogDescription>
+            Anyone who has this link will be able to view this.
+          </DialogDescription>
         </DialogHeader>
         <DialogContent className="flex items-center gap-related">
           <Field className="flex-1">
             <FieldLabel className="sr-only">Link</FieldLabel>
-            <Input defaultValue="https://ui.erbium.app/docs/installation" readOnly />
+            <Input
+              defaultValue="https://ui.erbium.app/docs/installation"
+              readOnly
+            />
           </Field>
         </DialogContent>
         <DialogFooter className="sm:justify-start">

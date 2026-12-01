@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Empty,
   EmptyContent,
@@ -5,7 +6,6 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@erbium/ui/components/empty";
-import { Button } from "@erbium/ui/components/button";
 
 export default function EmptyExample() {
   return (

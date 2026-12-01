@@ -14,7 +14,9 @@ export default function RadioGroupChoiceCardExample() {
         <FieldItem variant="card" orientation="horizontal">
           <FieldContent>
             <FieldLabel>Plus</FieldLabel>
-            <FieldDescription>For individuals and small teams.</FieldDescription>
+            <FieldDescription>
+              For individuals and small teams.
+            </FieldDescription>
           </FieldContent>
           <RadioGroupItem value="plus" />
         </FieldItem>
@@ -28,7 +30,9 @@ export default function RadioGroupChoiceCardExample() {
         <FieldItem variant="card" orientation="horizontal">
           <FieldContent>
             <FieldLabel>Enterprise</FieldLabel>
-            <FieldDescription>For large teams and enterprises.</FieldDescription>
+            <FieldDescription>
+              For large teams and enterprises.
+            </FieldDescription>
           </FieldContent>
           <RadioGroupItem value="enterprise" />
         </FieldItem>

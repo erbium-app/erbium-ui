@@ -31,7 +31,11 @@ export default function QRCodeExpiringExample() {
   return (
     <QRCode value={`https://ui.erbium.app/pair#token=demo-${issue}`}>
       <QRCodeFrame>
-        <QRCodeImage aria-label={expired ? "Expired pairing code" : "Scan to pair this device"} />
+        <QRCodeImage
+          aria-label={
+            expired ? "Expired pairing code" : "Scan to pair this device"
+          }
+        />
         {expired ? (
           <QRCodeOverlay>
             <span>Code expired</span>
@@ -48,7 +52,9 @@ export default function QRCodeExpiringExample() {
         ) : null}
       </QRCodeFrame>
       <QRCodeCaption className="tabular-nums">
-        {expired ? "Get a new code to pair." : `Expires in ${remaining} seconds.`}
+        {expired
+          ? "Get a new code to pair."
+          : `Expires in ${remaining} seconds.`}
       </QRCodeCaption>
     </QRCode>
   );

@@ -7,12 +7,12 @@ description: "The shared parts of every chart: palette, tooltip, legend, frame, 
 
 Charts live in `@erbium/ui/charts`, apart from the interface components. Each chart type is one file, such as `bar-chart` or `pie-chart`, built on this shared `chart` file.
 
-| Layer         | Owner                                          | Role                                                                                                                                                   |
-| ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Math          | d3 (`d3-scale`, `d3-shape`, `d3-array`)        | Scales, curves, stacks, and pie angles. Bundled inside TanStack Charts; `d3-shape` is imported directly for curves.                                    |
-| Engine        | [TanStack Charts](https://tanstack.com/charts) | Compiles a chart definition of marks, channels, and scales into a scene, lays out axes, and renders SVG with focus, keyboard navigation, and tooltips. |
-| Design system | `charts/chart`                                 | Erbium's palette, theme, tooltip body, HTML legend, empty state, and value formatting.                                                                 |
-| Chart types   | `charts/*-chart`                               | Typed props for common charts. Each builds a definition and renders it through `Chart`.                                                                |
+| Layer | Owner | Role |
+| --- | --- | --- |
+| Math | d3 (`d3-scale`, `d3-shape`, `d3-array`) | Scales, curves, stacks, and pie angles. Bundled inside TanStack Charts; `d3-shape` is imported directly for curves. |
+| Engine | [TanStack Charts](https://tanstack.com/charts) | Compiles a chart definition of marks, channels, and scales into a scene, lays out axes, and renders SVG with focus, keyboard navigation, and tooltips. |
+| Design system | `charts/chart` | Erbium's palette, theme, tooltip body, HTML legend, empty state, and value formatting. |
+| Chart types | `charts/*-chart` | Typed props for common charts. Each builds a definition and renders it through `Chart`. |
 
 ## Colors
 

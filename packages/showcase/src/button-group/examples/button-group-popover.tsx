@@ -1,8 +1,6 @@
-import { Icon } from "@erbium/ui/components/icon";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Popover,
   PopoverContent,
@@ -11,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@erbium/ui/components/popover";
 import { Separator } from "@erbium/ui/components/separator";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Textarea } from "@erbium/ui/components/textarea";
 
 export default function ButtonGroupPopoverExample() {
@@ -39,8 +38,8 @@ export default function ButtonGroupPopoverExample() {
             />
             <p className="font-medium">Start a new task with Copilot</p>
             <p className="text-muted-foreground">
-              Describe your task in natural language. Copilot will work in the background and open a
-              pull request for your review.
+              Describe your task in natural language. Copilot will work in the
+              background and open a pull request for your review.
             </p>
           </div>
         </PopoverContent>

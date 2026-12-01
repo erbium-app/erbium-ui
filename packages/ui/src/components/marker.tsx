@@ -1,7 +1,8 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
 import { markerVariants } from "../classes/marker";
 import { cn } from "../lib/utils";
 
@@ -18,7 +19,7 @@ const Marker = ({
       {
         className: cn(markerVariants({ className, variant })),
       },
-      props,
+      props
     ),
     state: {
       slot: "marker",
@@ -30,17 +31,23 @@ const MarkerIcon = ({ className, ...props }: React.ComponentProps<"span">) => (
   <span
     data-slot="marker-icon"
     aria-hidden="true"
-    className={cn("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", className)}
+    className={cn(
+      "size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      className
+    )}
     {...props}
   />
 );
 
-const MarkerContent = ({ className, ...props }: React.ComponentProps<"span">) => (
+const MarkerContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="marker-content"
     className={cn(
       "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-      className,
+      className
     )}
     {...props}
   />

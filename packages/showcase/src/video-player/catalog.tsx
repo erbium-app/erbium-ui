@@ -1,30 +1,21 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { VideoPlayerContainer } from "@erbium/ui/blocks/video-player";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
 
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/video-player-demo.tsx?raw";
-
-import VideoFileExample from "./variants/file";
-
-import VideoFileSource from "./variants/file.tsx?raw";
-
-import ChaptersExample from "./variants/chapters";
-
-import ChaptersSource from "./variants/chapters.tsx?raw";
-
-import CustomControlsExample from "./variants/custom-controls";
-
-import CustomControlsSource from "./variants/custom-controls.tsx?raw";
-
 import ChangingVideosExample from "./variants/changing-videos";
-
 import ChangingVideosSource from "./variants/changing-videos.tsx?raw";
-
+import ChaptersExample from "./variants/chapters";
+import ChaptersSource from "./variants/chapters.tsx?raw";
+import CustomControlsExample from "./variants/custom-controls";
+import CustomControlsSource from "./variants/custom-controls.tsx?raw";
+import VideoFileExample from "./variants/file";
+import VideoFileSource from "./variants/file.tsx?raw";
+import OverviewExample from "./variants/overview";
 import RightToLeftExample from "./variants/rtl";
-
 import RightToLeftSource from "./variants/rtl.tsx?raw";
 
 const catalog = "video-player";

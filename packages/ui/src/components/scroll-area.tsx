@@ -1,6 +1,7 @@
-import * as React from "react";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { cva } from "class-variance-authority";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 
 type ScrollAreaFade = "vertical" | "horizontal" | false;
@@ -42,15 +43,23 @@ const scrollAreaViewportVariants = cva(
         vertical: "data-has-overflow-y:scroll-fade-y",
       },
     },
-  },
+  }
 );
 
 const scrollBarThumbVariants = cva(
   "relative rounded-full bg-scrollbar-thumb transition-[background-color,transform] duration-200 hover:bg-scrollbar-thumb-hover active:bg-scrollbar-thumb-active data-scrolling:bg-scrollbar-thumb-scrolling forced-colors:bg-[ButtonText]",
   {
     compoundVariants: [
-      { className: "w-scrollbar-thumb-default", orientation: "vertical", size: "default" },
-      { className: "h-scrollbar-thumb-default", orientation: "horizontal", size: "default" },
+      {
+        className: "w-scrollbar-thumb-default",
+        orientation: "vertical",
+        size: "default",
+      },
+      {
+        className: "h-scrollbar-thumb-default",
+        orientation: "horizontal",
+        size: "default",
+      },
     ],
     variants: {
       orientation: {
@@ -62,10 +71,13 @@ const scrollBarThumbVariants = cva(
         thin: "",
       },
     },
-  },
+  }
 );
 
-const ScrollAreaViewport = ({ className, ...props }: ScrollAreaPrimitive.Viewport.Props) => (
+const ScrollAreaViewport = ({
+  className,
+  ...props
+}: ScrollAreaPrimitive.Viewport.Props) => (
   <ScrollAreaPrimitive.Viewport
     data-slot="scroll-area-viewport"
     className={cn("size-full", className)}
@@ -73,7 +85,10 @@ const ScrollAreaViewport = ({ className, ...props }: ScrollAreaPrimitive.Viewpor
   />
 );
 
-const ScrollAreaContent = ({ className, ...props }: ScrollAreaPrimitive.Content.Props) => (
+const ScrollAreaContent = ({
+  className,
+  ...props
+}: ScrollAreaPrimitive.Content.Props) => (
   <ScrollAreaPrimitive.Content
     data-slot="scroll-area-content"
     className={cn("min-w-full", className)}
@@ -103,13 +118,15 @@ const ScrollBar = ({
       "flex touch-none transition-opacity duration-200 select-none data-[orientation=horizontal]:h-scrollbar-track data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-scrollbar-track",
       "data-[visibility=hover]:opacity-0 data-[visibility=hover]:data-hovering:opacity-100 data-[visibility=scroll]:opacity-0 data-[visibility=scroll]:data-scrolling:opacity-100",
       "data-[size=default]:data-[orientation=horizontal]:h-scrollbar-track-default data-[size=default]:data-[orientation=vertical]:w-scrollbar-track-default",
-      className,
+      className
     )}
     {...props}
   >
     <ScrollAreaPrimitive.Thumb
       data-slot="scroll-area-thumb"
-      className={cn(scrollBarThumbVariants({ className: thumbClassName, orientation, size }))}
+      className={cn(
+        scrollBarThumbVariants({ className: thumbClassName, orientation, size })
+      )}
     />
   </ScrollAreaPrimitive.Scrollbar>
 );
@@ -148,21 +165,24 @@ const ScrollArea = ({
           fade: fade === undefined || fade === false ? "none" : fade,
         })}
       >
-        <ScrollAreaContent className={contentClassName}>{children}</ScrollAreaContent>
+        <ScrollAreaContent className={contentClassName}>
+          {children}
+        </ScrollAreaContent>
       </ScrollAreaViewport>
       {showScrollbar &&
-        (orientation === "both" ? (["vertical", "horizontal"] as const) : [orientation]).map(
-          (axis) => (
-            <ScrollBar
-              key={axis}
-              orientation={axis}
-              size={scrollbar}
-              visibility={scrollbarVisibility}
-              className={scrollbarClassName}
-              thumbClassName={thumbClassName}
-            />
-          ),
-        )}
+        (orientation === "both"
+          ? (["vertical", "horizontal"] as const)
+          : [orientation]
+        ).map((axis) => (
+          <ScrollBar
+            key={axis}
+            orientation={axis}
+            size={scrollbar}
+            visibility={scrollbarVisibility}
+            className={scrollbarClassName}
+            thumbClassName={thumbClassName}
+          />
+        ))}
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );
@@ -170,4 +190,9 @@ const ScrollArea = ({
 
 export { ScrollArea, ScrollAreaContent, ScrollAreaViewport, ScrollBar };
 
-export type { ScrollAreaFade, ScrollAreaOrientation, ScrollBarSize, ScrollBarVisibility };
+export type {
+  ScrollAreaFade,
+  ScrollAreaOrientation,
+  ScrollBarSize,
+  ScrollBarVisibility,
+};

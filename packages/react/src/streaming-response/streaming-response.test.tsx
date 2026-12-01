@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { useTextStream } from "./index";
 import type { UseTextStreamOptions } from "./index";
 
@@ -21,7 +22,8 @@ const createSource = () => {
   };
 };
 
-const setup = (options?: UseTextStreamOptions) => renderHook(() => useTextStream(options));
+const setup = (options?: UseTextStreamOptions) =>
+  renderHook(() => useTextStream(options));
 
 describe(useTextStream, () => {
   it("collects a stream from pending to complete", async () => {
@@ -53,7 +55,10 @@ describe(useTextStream, () => {
       await done;
     });
 
-    expect(result.current).toMatchObject({ status: "complete", text: "Hello world" });
+    expect(result.current).toMatchObject({
+      status: "complete",
+      text: "Hello world",
+    });
     expect(onFinish).toHaveBeenCalledWith("Hello world", { stopped: false });
   });
 
@@ -86,7 +91,10 @@ describe(useTextStream, () => {
     });
 
     expect(signal?.aborted).toBeTruthy();
-    expect(result.current).toMatchObject({ status: "complete", text: "Partial" });
+    expect(result.current).toMatchObject({
+      status: "complete",
+      text: "Partial",
+    });
     expect(onFinish).toHaveBeenCalledWith("Partial", { stopped: true });
   });
 

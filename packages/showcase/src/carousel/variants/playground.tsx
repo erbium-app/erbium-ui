@@ -16,11 +16,13 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Carousel>;
 
 export default function CarouselPlaygroundExample(
-  args: React.ComponentProps<typeof Carousel> = defaultProps,
+  args: React.ComponentProps<typeof Carousel> = defaultProps
 ) {
   return (
     <Carousel aria-label="Slides" {...args} className="w-72">
-      <CarouselSlides className={args.orientation === "vertical" ? "h-40" : undefined}>
+      <CarouselSlides
+        className={args.orientation === "vertical" ? "h-40" : undefined}
+      >
         {[1, 2, 3].map((item) => (
           <CarouselSlide key={item}>
             <Card className="h-32">

@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Attachment,
   AttachmentContent,
@@ -7,6 +5,7 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@erbium/ui/components/attachment";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function AttachmentSizesExample() {
   return (

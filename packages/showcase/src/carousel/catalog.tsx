@@ -1,44 +1,30 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Carousel } from "@erbium/ui/components/carousel";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/carousel-demo.tsx?raw";
-
-import SizesExample from "./variants/sizes";
-
-import SizesSource from "./examples/carousel-size.tsx?raw";
-
-import SpacingExample from "./variants/spacing";
-
-import SpacingSource from "./examples/carousel-spacing.tsx?raw";
-
-import OrientationExample from "./variants/orientation";
-
-import OrientationSource from "./examples/carousel-orientation.tsx?raw";
-
-import ApiExample from "./variants/api";
-
+import type { Meta, StoryObj } from "../types";
 import ApiSource from "./examples/carousel-api.tsx?raw";
-
-import AutoplayExample from "./variants/autoplay";
-
 import AutoplaySource from "./examples/carousel-autoplay.tsx?raw";
-
-import EventsExample from "./variants/events";
-
+import OverviewSource from "./examples/carousel-demo.tsx?raw";
 import EventsSource from "./examples/carousel-events.tsx?raw";
-
-import LightboxExample from "./variants/lightbox";
-
 import LightboxSource from "./examples/carousel-lightbox.tsx?raw";
+import OrientationSource from "./examples/carousel-orientation.tsx?raw";
+import SizesSource from "./examples/carousel-size.tsx?raw";
+import SpacingSource from "./examples/carousel-spacing.tsx?raw";
+import ApiExample from "./variants/api";
+import AutoplayExample from "./variants/autoplay";
+import EventsExample from "./variants/events";
+import LightboxExample from "./variants/lightbox";
+import OrientationExample from "./variants/orientation";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SizesExample from "./variants/sizes";
+import SpacingExample from "./variants/spacing";
 
 const meta = {
   component: Carousel,

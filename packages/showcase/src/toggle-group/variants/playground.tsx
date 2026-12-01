@@ -1,4 +1,7 @@
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
 import type * as React from "react";
 
 export const defaultProps = {
@@ -10,7 +13,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof ToggleGroup>;
 
 export default function ToggleGroupPlaygroundExample(
-  args: React.ComponentProps<typeof ToggleGroup> = defaultProps,
+  args: React.ComponentProps<typeof ToggleGroup> = defaultProps
 ) {
   return (
     <ToggleGroup {...args}>

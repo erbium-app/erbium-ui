@@ -1,60 +1,38 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Checkbox } from "@erbium/ui/components/checkbox";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/checkbox-demo.tsx?raw";
-
-import CheckedExample from "./variants/checked";
-
-import CheckedSource from "./variants/checked.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
-import ControlledSource from "./examples/checkbox-controlled.tsx?raw";
-
-import IndeterminateExample from "./variants/indeterminate";
-
-import IndeterminateSource from "./examples/checkbox-indeterminate.tsx?raw";
-
-import ReadOnlyExample from "./variants/read-only";
-
-import ReadOnlySource from "./examples/checkbox-read-only.tsx?raw";
-
-import FormExample from "./variants/form";
-
-import FormSource from "./examples/checkbox-form.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/checkbox-disabled.tsx?raw";
-
-import TableExample from "./variants/table";
-
-import TableSource from "./examples/checkbox-table.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
+import type { Meta, StoryObj } from "../types";
 import BasicSource from "./examples/checkbox-basic.tsx?raw";
-
-import DescriptionExample from "./variants/description";
-
+import ControlledSource from "./examples/checkbox-controlled.tsx?raw";
+import OverviewSource from "./examples/checkbox-demo.tsx?raw";
 import DescriptionSource from "./examples/checkbox-description.tsx?raw";
-
-import GroupExample from "./variants/group";
-
+import DisabledSource from "./examples/checkbox-disabled.tsx?raw";
+import FormSource from "./examples/checkbox-form.tsx?raw";
 import GroupSource from "./examples/checkbox-group.tsx?raw";
-
-import InvalidStateExample from "./variants/invalid-state";
-
+import IndeterminateSource from "./examples/checkbox-indeterminate.tsx?raw";
 import InvalidStateSource from "./examples/checkbox-invalid.tsx?raw";
+import ReadOnlySource from "./examples/checkbox-read-only.tsx?raw";
+import TableSource from "./examples/checkbox-table.tsx?raw";
+import BasicExample from "./variants/basic";
+import CheckedExample from "./variants/checked";
+import CheckedSource from "./variants/checked.tsx?raw";
+import ControlledExample from "./variants/controlled";
+import DescriptionExample from "./variants/description";
+import DisabledExample from "./variants/disabled";
+import FormExample from "./variants/form";
+import GroupExample from "./variants/group";
+import IndeterminateExample from "./variants/indeterminate";
+import InvalidStateExample from "./variants/invalid-state";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ReadOnlyExample from "./variants/read-only";
+import TableExample from "./variants/table";
 
 const meta = {
   component: Checkbox,
@@ -75,12 +53,27 @@ type Story = StoryObj;
 
 export const Playground: StoryObj<typeof Checkbox> = {
   argTypes: {
-    defaultChecked: { control: "boolean", description: "Initial checked state (uncontrolled)." },
-    disabled: { control: "boolean", description: "Ignores interaction and dims the control." },
-    indeterminate: { control: "boolean", description: "Mixed state; shows a minus icon." },
+    defaultChecked: {
+      control: "boolean",
+      description: "Initial checked state (uncontrolled).",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Ignores interaction and dims the control.",
+    },
+    indeterminate: {
+      control: "boolean",
+      description: "Mixed state; shows a minus icon.",
+    },
     onCheckedChange: { action: "onCheckedChange" },
-    readOnly: { control: "boolean", description: "Focusable, but the state cannot change." },
-    required: { control: "boolean", description: "Must be checked before the form submits." },
+    readOnly: {
+      control: "boolean",
+      description: "Focusable, but the state cannot change.",
+    },
+    required: {
+      control: "boolean",
+      description: "Must be checked before the form submits.",
+    },
   },
   args: PlaygroundDefaults,
   parameters: {

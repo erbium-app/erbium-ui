@@ -1,34 +1,26 @@
-import AsyncResultsExample from "./variants/async-results";
-import AsyncResultsSource from "./variants/async-results.tsx?raw";
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Command } from "@erbium/ui/components/command";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/command-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
+import type { Meta, StoryObj } from "../types";
 import BasicSource from "./examples/command-basic.tsx?raw";
-
-import ShortcutsExample from "./variants/shortcuts";
-
-import ShortcutsSource from "./examples/command-shortcuts.tsx?raw";
-
-import GroupsExample from "./variants/groups";
-
+import OverviewSource from "./examples/command-demo.tsx?raw";
 import GroupsSource from "./examples/command-groups.tsx?raw";
-
-import ScrollableExample from "./variants/scrollable";
-
 import ScrollableSource from "./examples/command-scrollable.tsx?raw";
+import ShortcutsSource from "./examples/command-shortcuts.tsx?raw";
+import AsyncResultsExample from "./variants/async-results";
+import AsyncResultsSource from "./variants/async-results.tsx?raw";
+import BasicExample from "./variants/basic";
+import GroupsExample from "./variants/groups";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ScrollableExample from "./variants/scrollable";
+import ShortcutsExample from "./variants/shortcuts";
 
 const meta = {
   component: Command,
@@ -47,17 +39,21 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{ placeholder: string; disabled: boolean }> = {
-  argTypes: { disabled: { control: "boolean" }, placeholder: { control: "text" } },
-  args: PlaygroundDefaults,
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("command", "playground") },
-      source: { code: PlaygroundSource },
+export const Playground: StoryObj<{ placeholder: string; disabled: boolean }> =
+  {
+    argTypes: {
+      disabled: { control: "boolean" },
+      placeholder: { control: "text" },
     },
-  },
-  render: PlaygroundExample,
-};
+    args: PlaygroundDefaults,
+    parameters: {
+      docs: {
+        description: { story: variantDocumentation("command", "playground") },
+        source: { code: PlaygroundSource },
+      },
+    },
+    render: PlaygroundExample,
+  };
 
 export const Overview: Story = {
   parameters: {

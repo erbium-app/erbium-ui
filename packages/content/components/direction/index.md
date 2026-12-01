@@ -18,7 +18,9 @@ import { DirectionProvider } from "@erbium/ui/components/direction";
 ```tsx
 <html dir="rtl">
   <body>
-    <DirectionProvider direction="rtl">{/* Your app content */}</DirectionProvider>
+    <DirectionProvider direction="rtl">
+      {/* Your app content */}
+    </DirectionProvider>
   </body>
 </html>
 ```

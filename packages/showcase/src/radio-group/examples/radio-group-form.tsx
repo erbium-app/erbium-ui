@@ -1,8 +1,8 @@
-import { useId } from "react";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 import { FieldItem, FieldLabel } from "@erbium/ui/components/field";
-import { RadioGroup, RadioGroupItem } from "@erbium/ui/components/radio-group";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { RadioGroup, RadioGroupItem } from "@erbium/ui/components/radio-group";
+import { useId } from "react";
 
 export default function RadioGroupFormExample() {
   const labelId = useId();
@@ -12,7 +12,10 @@ export default function RadioGroupFormExample() {
     <Form form={form} className="flex w-72 flex-col gap-group">
       <form.AppField
         name="shipping"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : "Choose a shipping option.") }}
+        validators={{
+          onDynamic: ({ value }) =>
+            value ? undefined : "Choose a shipping option.",
+        }}
       >
         {(field) => (
           <field.Field required>
@@ -42,7 +45,9 @@ export default function RadioGroupFormExample() {
       <form.SubmitButton className="self-start">Submit</form.SubmitButton>
       <form.Subscribe
         selector={(state) =>
-          state.isSubmitSuccessful && !state.isSubmitting ? state.values : undefined
+          state.isSubmitSuccessful && !state.isSubmitting
+            ? state.values
+            : undefined
         }
       >
         {(values) =>

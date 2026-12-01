@@ -9,7 +9,10 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Pressed = { ...showcases.Pressed, name: "Pressed" };
 
-export const DisabledControl = { ...showcases.DisabledControl, name: "Disabled Control" };
+export const DisabledControl = {
+  ...showcases.DisabledControl,
+  name: "Disabled Control",
+};
 
 export const Outline = { ...showcases.Outline, name: "Outline" };
 

@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import {
   ACTIVE_SEGMENT_ATTRIBUTES,
   ACTIVE_SEGMENT_SELECTOR,
@@ -30,14 +31,15 @@ type IndicatorStyle = React.CSSProperties &
   >;
 
 /** A computed length in pixels. Rendered boxes compute to `px`; anything else counts as unknown. */
-const pixels = (value: string) => (value.endsWith("px") ? Number(value.slice(0, -2)) : 0);
+const pixels = (value: string) =>
+  value.endsWith("px") ? Number(value.slice(0, -2)) : 0;
 
 const cssSizeOf = (element: HTMLElement) => {
   const style = getComputedStyle(element);
 
   return getCssSize(
     { height: pixels(style.height), width: pixels(style.width) },
-    { height: element.offsetHeight, width: element.offsetWidth },
+    { height: element.offsetHeight, width: element.offsetWidth }
   );
 };
 
@@ -81,7 +83,7 @@ const measure = (control: HTMLElement): SegmentRect | null => {
  */
 const observeActiveSegment = (
   control: HTMLElement,
-  onMeasure: (rect: SegmentRect | null) => void,
+  onMeasure: (rect: SegmentRect | null) => void
 ) => {
   const update = () => {
     onMeasure(measure(control));
@@ -132,7 +134,10 @@ const observeActiveSegment = (
  * the control's padding box, so the control moving on the page never moves it. It stays `hidden`
  * until a segment is active and measured. Transition `translate`, `width` and `height` to slide.
  */
-const SegmentedControlIndicator = ({ render, ...props }: SegmentedControlIndicatorProps) => {
+const SegmentedControlIndicator = ({
+  render,
+  ...props
+}: SegmentedControlIndicatorProps) => {
   const ref = React.useRef<HTMLSpanElement>(null);
   const [rect, setRect] = React.useState<SegmentRect | null>(null);
 
@@ -141,7 +146,9 @@ const SegmentedControlIndicator = ({ render, ...props }: SegmentedControlIndicat
 
     return control
       ? observeActiveSegment(control, (next) => {
-          setRect((previous) => (isSameSegmentRect(previous, next) ? previous : next));
+          setRect((previous) =>
+            isSameSegmentRect(previous, next) ? previous : next
+          );
         })
       : undefined;
   }, []);
@@ -161,8 +168,13 @@ const SegmentedControlIndicator = ({ render, ...props }: SegmentedControlIndicat
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
-      { "aria-hidden": true, hidden: rect === null, role: "presentation", style },
-      props,
+      {
+        "aria-hidden": true,
+        hidden: rect === null,
+        role: "presentation",
+        style,
+      },
+      props
     ),
     ref,
     render,

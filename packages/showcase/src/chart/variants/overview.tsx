@@ -2,6 +2,7 @@ import { AreaChart } from "@erbium/ui/charts/area-chart";
 import { BarChart } from "@erbium/ui/charts/bar-chart";
 import { LineChart } from "@erbium/ui/charts/line-chart";
 import { PieChart } from "@erbium/ui/charts/pie-chart";
+
 import { browsers, devices, shortMonth, visitors } from "../examples/data";
 
 export default function ChartExample() {

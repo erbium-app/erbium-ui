@@ -12,7 +12,11 @@ Display an inline status, system note, bordered row, or labeled separator in a c
 ## Usage
 
 ```tsx
-import { Marker, MarkerContent, MarkerIcon } from "@erbium/ui/components/marker";
+import {
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+} from "@erbium/ui/components/marker";
 ```
 
 ```tsx

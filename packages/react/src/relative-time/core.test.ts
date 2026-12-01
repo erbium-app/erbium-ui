@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
+
 import {
   formatDateTime,
   formatRelativeTime,
@@ -20,19 +21,24 @@ const DAY = 24 * HOUR;
 const now = Date.parse("2026-11-28T12:00:00Z");
 
 const at = (offset: number, options?: RelativeTimeOptions) =>
-  formatRelativeTime(now + offset, { locale: "en", now, timeZone: "UTC", ...options });
+  formatRelativeTime(now + offset, {
+    locale: "en",
+    now,
+    timeZone: "UTC",
+    ...options,
+  });
 
 const on = (date: string, options?: RelativeTimeOptions) =>
   formatRelativeTime(date, { locale: "en", now, timeZone: "UTC", ...options });
 
 describe("relative wording", () => {
   it("reads the minute either side of now as just now", () => {
-    expect([at(0), at(-59 * SECOND), at(59 * SECOND), at(-MINUTE)]).toStrictEqual([
-      "just now",
-      "just now",
-      "just now",
-      "1 minute ago",
-    ]);
+    expect([
+      at(0),
+      at(-59 * SECOND),
+      at(59 * SECOND),
+      at(-MINUTE),
+    ]).toStrictEqual(["just now", "just now", "just now", "1 minute ago"]);
   });
 
   it("counts seconds below a lower threshold", () => {
@@ -57,7 +63,13 @@ describe("relative wording", () => {
       at(HOUR - SECOND / 2),
       at(59 * MINUTE + 30 * SECOND),
       at(5 * MINUTE - SECOND / 2),
-    ]).toStrictEqual(["in 2 hours", "in 1 hour", "in 1 hour", "in 59 minutes", "in 5 minutes"]);
+    ]).toStrictEqual([
+      "in 2 hours",
+      "in 1 hour",
+      "in 1 hour",
+      "in 59 minutes",
+      "in 5 minutes",
+    ]);
   });
 
   it("counts days on the calendar", () => {
@@ -68,7 +80,13 @@ describe("relative wording", () => {
       on("2026-11-29T13:00:00Z"),
       on("2026-12-02T12:00:00Z"),
       on("2026-11-27T11:00:00Z", { numeric: "always" }),
-    ]).toStrictEqual(["yesterday", "2 days ago", "tomorrow", "in 4 days", "1 day ago"]);
+    ]).toStrictEqual([
+      "yesterday",
+      "2 days ago",
+      "tomorrow",
+      "in 4 days",
+      "1 day ago",
+    ]);
   });
 
   it("takes the calendar from the time zone", () => {
@@ -103,7 +121,7 @@ describe("relative wording", () => {
         locale: "en",
         now: "2027-01-31T12:00:00Z",
         timeZone: "UTC",
-      }),
+      })
     ).toBe("in 1 month");
   });
 });
@@ -115,8 +133,11 @@ describe("languages", () => {
 
     expect(
       Object.fromEntries(
-        ["fa", "ar", "he", "de", "ja"].map((locale) => [locale, on(twoYears, { locale })]),
-      ),
+        ["fa", "ar", "he", "de", "ja"].map((locale) => [
+          locale,
+          on(twoYears, { locale }),
+        ])
+      )
     ).toStrictEqual({
       ar: "قبل سنتين",
       de: "vor 2 Jahren",
@@ -127,18 +148,27 @@ describe("languages", () => {
   });
 
   it("never leaks the English default for now into another language", () => {
-    expect([at(0, { locale: "fa" }), at(0, { locale: "en-GB" })]).toStrictEqual([
-      "اکنون",
-      "just now",
-    ]);
+    expect([at(0, { locale: "fa" }), at(0, { locale: "en-GB" })]).toStrictEqual(
+      ["اکنون", "just now"]
+    );
   });
 
   it("reports the direction of a locale's script", () => {
     expect(
-      ["fa-IR", "ar", "he", "ur", "ckb", "en", "ja", "ku", "az-Arab"].map((locale) =>
-        getTextDirection(locale),
-      ),
-    ).toStrictEqual(["rtl", "rtl", "rtl", "rtl", "rtl", "ltr", "ltr", "ltr", "rtl"]);
+      ["fa-IR", "ar", "he", "ur", "ckb", "en", "ja", "ku", "az-Arab"].map(
+        (locale) => getTextDirection(locale)
+      )
+    ).toStrictEqual([
+      "rtl",
+      "rtl",
+      "rtl",
+      "rtl",
+      "rtl",
+      "ltr",
+      "ltr",
+      "ltr",
+      "rtl",
+    ]);
   });
 
   it("names the language it wrote, with its direction", () => {
@@ -154,7 +184,9 @@ describe("custom wording and several units", () => {
 
   it("wraps a duration in labels", () => {
     expect(
-      on("2027-01-28T12:00:00Z", { labels: { future: (duration) => `${duration} later` } }),
+      on("2027-01-28T12:00:00Z", {
+        labels: { future: (duration) => `${duration} later` },
+      })
     ).toBe("2 months later");
   });
 
@@ -170,7 +202,9 @@ describe("custom wording and several units", () => {
   });
 
   it("uses one unit in a language without its own wrapping", () => {
-    expect(at(-(HOUR + 30 * MINUTE), { locale: "fa", maxUnits: 2 })).toBe("۱ ساعت پیش");
+    expect(at(-(HOUR + 30 * MINUTE), { locale: "fa", maxUnits: 2 })).toBe(
+      "۱ ساعت پیش"
+    );
   });
 
   it("writes several units in a language that supplies it", () => {
@@ -179,7 +213,7 @@ describe("custom wording and several units", () => {
         labels: { past: (duration) => `${duration} پیش` },
         locale: "fa",
         maxUnits: 2,
-      }),
+      })
     ).toBe("۱ ساعت و ۳۰ دقیقه پیش");
   });
 });
@@ -213,7 +247,7 @@ describe("durations", () => {
       getDurationParts("2024-10-27T10:00:00Z", "2026-11-28T12:00:00Z", {
         locale: "en",
         timeZone: "UTC",
-      }),
+      })
     ).toStrictEqual([
       { unit: "year", value: 2 },
       { unit: "month", value: 1 },
@@ -239,7 +273,9 @@ describe("calendars", () => {
   });
 
   it("keeps Gregorian counting when the locale asks for it", () => {
-    expect(persian("2026-10-29T12:00:00Z", { locale: "fa-IR-u-ca-gregory" })).toBe("۴ هفته پیش");
+    expect(
+      persian("2026-10-29T12:00:00Z", { locale: "fa-IR-u-ca-gregory" })
+    ).toBe("۴ هفته پیش");
   });
 
   it("counts in a calendar named by the locale's extension", () => {
@@ -247,7 +283,7 @@ describe("calendars", () => {
       getDurationParts("2026-10-29T12:00:00Z", "2026-11-28T12:00:00Z", {
         locale: "en-u-ca-persian",
         timeZone: "UTC",
-      }),
+      })
     ).toStrictEqual([{ unit: "month", value: 1 }]);
   });
 
@@ -267,7 +303,7 @@ describe("calendars", () => {
       getDurationParts("2026-02-18T12:00:00Z", "2026-03-20T12:00:00Z", {
         locale: "ar-u-ca-islamic-umalqura",
         timeZone: "UTC",
-      }),
+      })
     ).toStrictEqual([{ unit: "month", value: 1 }]);
   });
 
@@ -276,9 +312,20 @@ describe("calendars", () => {
 
     // 1 Meskerem 2018 to 1 Meskerem 2019, and to the short thirteenth month before it.
     expect([
-      getDurationParts("2025-09-11T12:00:00Z", "2026-09-11T12:00:00Z", ethiopian),
-      getDurationParts("2025-09-11T12:00:00Z", "2026-09-06T12:00:00Z", ethiopian),
-    ]).toStrictEqual([[{ unit: "year", value: 1 }], [{ unit: "month", value: 12 }]]);
+      getDurationParts(
+        "2025-09-11T12:00:00Z",
+        "2026-09-11T12:00:00Z",
+        ethiopian
+      ),
+      getDurationParts(
+        "2025-09-11T12:00:00Z",
+        "2026-09-06T12:00:00Z",
+        ethiopian
+      ),
+    ]).toStrictEqual([
+      [{ unit: "year", value: 1 }],
+      [{ unit: "month", value: 12 }],
+    ]);
   });
 
   it("counts calendars with leap months as Gregorian", () => {
@@ -286,7 +333,7 @@ describe("calendars", () => {
       getDurationParts("2026-10-28T12:00:00Z", "2026-11-28T12:00:00Z", {
         locale: "en-u-ca-hebrew",
         timeZone: "UTC",
-      }),
+      })
     ).toStrictEqual([{ unit: "month", value: 1 }]);
   });
 });
@@ -299,17 +346,28 @@ describe("threshold", () => {
         locale: "en",
         threshold: (7 * DAY) / SECOND,
         timeZone: "UTC",
-      }),
-    ).toMatchObject({ absolute: true, nextChange: null, text: "Nov 20, 2026", unit: "week" });
+      })
+    ).toMatchObject({
+      absolute: true,
+      nextChange: null,
+      text: "Nov 20, 2026",
+      unit: "week",
+    });
   });
 
   it("returns to relative text as a moment to come gets near", () => {
     const date = now + 8 * DAY;
 
     const read = (from: number) =>
-      getRelativeTime(date, { locale: "en", now: from, threshold: (7 * DAY) / SECOND });
+      getRelativeTime(date, {
+        locale: "en",
+        now: from,
+        threshold: (7 * DAY) / SECOND,
+      });
 
-    expect([read(now)?.absolute, read(date - 7 * DAY)?.absolute]).toStrictEqual([true, false]);
+    expect([read(now)?.absolute, read(date - 7 * DAY)?.absolute]).toStrictEqual(
+      [true, false]
+    );
     // Not final: it is read again.
     expect(read(now)?.nextChange).toBeGreaterThan(now);
   });
@@ -359,10 +417,12 @@ describe("next change", () => {
 
         const holds =
           due === null ||
-          (due > now && formatRelativeTime(date, { ...settings, now: due - 1 }) === first?.text);
+          (due > now &&
+            formatRelativeTime(date, { ...settings, now: due - 1 }) ===
+              first?.text);
 
         return holds ? [] : [{ offset, options }];
-      }),
+      })
     );
 
     expect(early).toStrictEqual([]);
@@ -379,9 +439,9 @@ describe("next change", () => {
   it("falls on midnight, where days turn over", () => {
     const evening = Date.parse("2026-11-28T23:59:50Z");
 
-    expect(getRelativeTime(now - 3 * DAY + 45 * SECOND, { now: evening })?.nextChange).toBe(
-      Date.parse("2026-11-29T00:00:00Z"),
-    );
+    expect(
+      getRelativeTime(now - 3 * DAY + 45 * SECOND, { now: evening })?.nextChange
+    ).toBe(Date.parse("2026-11-29T00:00:00Z"));
   });
 });
 
@@ -399,7 +459,11 @@ describe("dates and zones", () => {
   it("writes a moment in a zone and calendar", () => {
     expect([
       formatDateTime(now, { locale: "en", timeZone: "Asia/Tehran" }),
-      formatDateTime(now, { dateFormat: { dateStyle: "long" }, locale: "fa-IR", timeZone: "UTC" }),
+      formatDateTime(now, {
+        dateFormat: { dateStyle: "long" },
+        locale: "fa-IR",
+        timeZone: "UTC",
+      }),
     ]).toStrictEqual(["Nov 28, 2026, 3:30 PM", "۷ آذر ۱۴۰۵"]);
   });
 

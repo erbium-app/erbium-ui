@@ -15,7 +15,10 @@ export const Formats = { ...showcases.Formats, name: "Formats" };
 
 export const Wording = { ...showcases.Wording, name: "Custom wording" };
 
-export const Duration = { ...showcases.Duration, name: "Elapsed time and countdowns" };
+export const Duration = {
+  ...showcases.Duration,
+  name: "Elapsed time and countdowns",
+};
 
 export const Threshold = { ...showcases.Threshold, name: "Threshold" };
 

@@ -13,7 +13,9 @@ import {
 export default function DropdownMenuBasicExample() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Open</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Open
+      </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuList>
           <DropdownMenuGroup>

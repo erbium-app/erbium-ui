@@ -1,9 +1,9 @@
-import * as React from "react";
-
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Slider } from "@erbium/ui/components/slider";
+import * as React from "react";
 
-const hertz = (value: number) => (value >= 1000 ? `${value / 1000} kHz` : `${value} Hz`);
+const hertz = (value: number) =>
+  value >= 1000 ? `${value / 1000} kHz` : `${value} Hz`;
 
 const MARKS = [20, 100, 1000, 10_000, 20_000].map((value) => ({
   label: hertz(value).replace(" ", ""),

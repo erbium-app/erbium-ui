@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import entries from "../entries.json" with { type: "json" };
 
 const packageRoot = path.dirname(import.meta.dirname);

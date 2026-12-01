@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -12,6 +10,7 @@ import {
   ContextMenuLabel,
   ContextMenuItem,
 } from "@erbium/ui/components/context-menu";
+import { useState } from "react";
 
 export default function SearchableExample() {
   const [action, setAction] = useState("No action selected.");
@@ -28,17 +27,19 @@ export default function SearchableExample() {
           <ContextMenuList>
             <ContextMenuGroup>
               <ContextMenuLabel>Project</ContextMenuLabel>
-              {["Open project", "Rename project", "Duplicate project"].map((label) => (
-                <ContextMenuItem
-                  key={label}
-                  label={label}
-                  onClick={() => {
-                    setAction(label);
-                  }}
-                >
-                  {label}
-                </ContextMenuItem>
-              ))}
+              {["Open project", "Rename project", "Duplicate project"].map(
+                (label) => (
+                  <ContextMenuItem
+                    key={label}
+                    label={label}
+                    onClick={() => {
+                      setAction(label);
+                    }}
+                  >
+                    {label}
+                  </ContextMenuItem>
+                )
+              )}
               <CopyButton
                 value="https://erbium.app/projects/erbium"
                 render={<ContextMenuItem label="Copy project link" />}
@@ -52,7 +53,12 @@ export default function SearchableExample() {
 
             <ContextMenuGroup>
               <ContextMenuLabel>Export</ContextMenuLabel>
-              {["Export PDF", "Export Markdown", "Export CSV", "Download archive"].map((label) => (
+              {[
+                "Export PDF",
+                "Export Markdown",
+                "Export CSV",
+                "Download archive",
+              ].map((label) => (
                 <ContextMenuItem
                   key={label}
                   label={label}

@@ -4,6 +4,7 @@ import {
   VideoPlayerDefaultLayout,
   VideoPlayerVideo,
 } from "@erbium/ui/blocks/video-player";
+
 import { clipVideo } from "../examples/sources";
 
 export default function VideoPlayerFileExample() {

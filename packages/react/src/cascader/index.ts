@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+
 import {
   CascaderBack,
   CascaderBackItem,
@@ -69,6 +70,10 @@ export type {
   CascaderValueState,
 } from "./parts";
 
-export type { CascaderRootMultipleProps, CascaderRootProps, CascaderRootSingleProps } from "./root";
+export type {
+  CascaderRootMultipleProps,
+  CascaderRootProps,
+  CascaderRootSingleProps,
+} from "./root";
 
 export type { CascaderNode, CascaderRow } from "./tree";

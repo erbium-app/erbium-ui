@@ -99,7 +99,7 @@ createRoot(document.getElementById("root")!).render(
   <>
     <IconSprite />
     <App />
-  </>,
+  </>
 );
 ```
 
@@ -111,12 +111,13 @@ Inlining adds the whole sprite to every server-rendered page. If your app serves
 
 ```tsx
 import spriteUrl from "@erbium/icons/sprite.svg?url";
+
 import { IconSpriteProvider } from "@/components/ui/icon";
 
 createRoot(document.getElementById("root")!).render(
   <IconSpriteProvider href={spriteUrl}>
     <App />
-  </IconSpriteProvider>,
+  </IconSpriteProvider>
 );
 ```
 

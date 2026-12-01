@@ -8,7 +8,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof ScrollArea>;
 
 export default function ScrollAreaPlaygroundExample(
-  args: React.ComponentProps<typeof ScrollArea> = defaultProps,
+  args: React.ComponentProps<typeof ScrollArea> = defaultProps
 ) {
   return (
     <ScrollArea {...args} className="h-40 w-72 rounded-xl border surface-panel">

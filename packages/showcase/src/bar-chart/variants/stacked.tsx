@@ -1,4 +1,5 @@
 import { BarChart } from "@erbium/ui/charts/bar-chart";
+
 import { devices, shortMonth, visitors } from "../examples/data";
 
 export default function BarChartStackedExample() {

@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import {
   Card,
   CardContent,
@@ -7,6 +11,7 @@ import {
   CardTitle,
 } from "@erbium/ui/components/card";
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { useSimulatedFetch } from "../../loading";
 import { profile, sampleProfile } from "../fixtures";
 import type { Profile } from "../fixtures";

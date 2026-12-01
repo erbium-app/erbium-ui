@@ -1,10 +1,15 @@
-import * as React from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { Cascader } from "./index";
-import type { CascaderNode, CascaderRootMultipleProps, CascaderRootSingleProps } from "./index";
+import type {
+  CascaderNode,
+  CascaderRootMultipleProps,
+  CascaderRootSingleProps,
+} from "./index";
 
 const tree: CascaderNode[] = [
   {
@@ -17,7 +22,11 @@ const tree: CascaderNode[] = [
         label: "Germany",
         value: "germany",
       },
-      { children: [{ label: "Paris", value: "paris" }], label: "France", value: "france" },
+      {
+        children: [{ label: "Paris", value: "paris" }],
+        label: "France",
+        value: "france",
+      },
     ],
     label: "Europe",
     value: "europe",
@@ -59,13 +68,17 @@ const Fixture = ({ withClear = false, ...props }: FixtureProps) => (
               <Cascader.Rows>
                 {(row) => (
                   <Cascader.Item row={row}>
-                    <Cascader.ItemIndicator data-testid={`indicator-${row.node.value}`} />
+                    <Cascader.ItemIndicator
+                      data-testid={`indicator-${row.node.value}`}
+                    />
                     {row.node.label}
                     <Cascader.ItemTrail
                       fallback="Direct option"
                       data-testid={`trail-${row.node.value}`}
                     />
-                    <Cascader.ItemCount data-testid={`count-${row.node.value}`} />
+                    <Cascader.ItemCount
+                      data-testid={`count-${row.node.value}`}
+                    />
                   </Cascader.Item>
                 )}
               </Cascader.Rows>
@@ -79,13 +92,17 @@ const Fixture = ({ withClear = false, ...props }: FixtureProps) => (
 );
 
 const trigger = () =>
-  screen.getByRole("button", { name: /pick a place|\/|,|berlin|munich|paris|antarctica/iu });
+  screen.getByRole("button", {
+    name: /pick a place|\/|,|berlin|munich|paris|antarctica/iu,
+  });
 
 const itemRoles = ["menuitem", "menuitemradio", "menuitemcheckbox"] as const;
 
 const queryItem = (name: string) =>
   itemRoles
-    .flatMap((role) => screen.queryAllByRole(role, { name: new RegExp(`^${name}`, "u") }))
+    .flatMap((role) =>
+      screen.queryAllByRole(role, { name: new RegExp(`^${name}`, "u") })
+    )
     .at(0) ?? null;
 
 const item = (name: string) => {
@@ -148,19 +165,27 @@ describe("Cascader single", () => {
       value: "germany",
     };
 
-    const onValueChange = vi.fn<NonNullable<CascaderRootSingleProps<Place>["onValueChange"]>>();
+    const onValueChange =
+      vi.fn<NonNullable<CascaderRootSingleProps<Place>["onValueChange"]>>();
 
     const filter = vi.fn<(node: Place, query: string) => boolean>(
-      (node, query) => node.code === query,
+      (node, query) => node.code === query
     );
 
     const user = userEvent.setup();
 
     render(
-      <Cascader.Root items={[branch]} filter={filter} onValueChange={onValueChange} searchable>
+      <Cascader.Root
+        items={[branch]}
+        filter={filter}
+        onValueChange={onValueChange}
+        searchable
+      >
         <Cascader.Trigger>
           <Cascader.Value<Place>>
-            {({ paths }) => paths[0]?.map((node) => node.code).join(" / ") ?? "Pick a place"}
+            {({ paths }) =>
+              paths[0]?.map((node) => node.code).join(" / ") ?? "Pick a place"
+            }
           </Cascader.Value>
         </Cascader.Trigger>
         <Cascader.Portal>
@@ -170,14 +195,16 @@ describe("Cascader single", () => {
               <Cascader.List>
                 <Cascader.Level>
                   <Cascader.Rows<Place>>
-                    {(row) => <Cascader.Item row={row}>{row.node.code}</Cascader.Item>}
+                    {(row) => (
+                      <Cascader.Item row={row}>{row.node.code}</Cascader.Item>
+                    )}
                   </Cascader.Rows>
                 </Cascader.Level>
               </Cascader.List>
             </Cascader.Popup>
           </Cascader.Positioner>
         </Cascader.Portal>
-      </Cascader.Root>,
+      </Cascader.Root>
     );
 
     await openMenu(user);
@@ -211,7 +238,7 @@ describe("Cascader single", () => {
     expect(europe.dataset.kind).toBe("branch");
     expect(Object.hasOwn(europe.dataset, "selected")).toBeTruthy();
     expect(screen.getByTestId("count-europe").textContent).toBe(
-      "2, 2 options, holds the selection",
+      "2, 2 options, holds the selection"
     );
     expect(item("Antarctica").dataset.kind).toBe("leaf");
   });
@@ -224,7 +251,7 @@ describe("Cascader single", () => {
         onValueChange={(_value, details) => {
           details.cancel();
         }}
-      />,
+      />
     );
     await openMenu(user);
     await user.click(item("Antarctica"));
@@ -296,7 +323,7 @@ describe("Cascader keyboard without search", () => {
     render(
       <DirectionProvider direction="rtl">
         <Fixture />
-      </DirectionProvider>,
+      </DirectionProvider>
     );
     await openMenu(user);
 
@@ -329,7 +356,9 @@ describe("Cascader search", () => {
     await user.click(group);
     expect(document.activeElement).toBe(search);
 
-    await user.click(screen.getByRole("button", { name: "Back to all options" }));
+    await user.click(
+      screen.getByRole("button", { name: "Back to all options" })
+    );
     expect(Object.hasOwn(group.dataset, "nested")).toBeFalsy();
     expect(document.activeElement).toBe(search);
   });
@@ -344,7 +373,7 @@ describe("Cascader search", () => {
         withClear
         defaultValue={["paris"]}
         onValueChange={onValueChange}
-      />,
+      />
     );
     await openMenu(user);
     await user.click(item("Europe"));
@@ -354,10 +383,15 @@ describe("Cascader search", () => {
       item("Germany").focus();
     });
     await user.pointer({ keys: "[TouchA]", target: back });
-    expect(screen.getByRole("searchbox", { name: "Search options" })).toBeDefined();
+    expect(
+      screen.getByRole("searchbox", { name: "Search options" })
+    ).toBeDefined();
     expect(document.activeElement).not.toBe(screen.getByRole("searchbox"));
 
-    await user.pointer({ keys: "[TouchA]", target: screen.getByRole("button", { name: "Clear" }) });
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Clear" }),
+    });
     expect(onValueChange).toHaveBeenLastCalledWith([], expect.anything());
     expect(document.activeElement).not.toBe(screen.getByRole("searchbox"));
   });
@@ -376,7 +410,9 @@ describe("Cascader search", () => {
       keys: "[TouchA]",
       target: screen.getByRole("button", { name: "Back to all options" }),
     });
-    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search options" }));
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search options" })
+    );
   });
 
   it("moves focus to the field when the keyboard presses Back", async () => {
@@ -389,7 +425,9 @@ describe("Cascader search", () => {
       screen.getByRole("button", { name: "Back to all options" }).focus();
     });
     await user.keyboard("{Enter}");
-    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search options" }));
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search options" })
+    );
   });
 
   it("finds options below the level and shows their trail", async () => {
@@ -397,14 +435,21 @@ describe("Cascader search", () => {
 
     render(<Fixture searchable />);
     await openMenu(user);
-    expect(screen.getByTestId("trail-antarctica").textContent).toBe("Direct option");
-    await user.type(screen.getByRole("searchbox", { name: "Search options" }), "münch");
+    expect(screen.getByTestId("trail-antarctica").textContent).toBe(
+      "Direct option"
+    );
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search options" }),
+      "münch"
+    );
 
     await waitFor(() => {
       expect(item("Munich")).toBeDefined();
     });
     expect(queryItem("Berlin")).toBeNull();
-    expect(screen.getByTestId("trail-munich").textContent).toBe("Europe / Germany");
+    expect(screen.getByTestId("trail-munich").textContent).toBe(
+      "Europe / Germany"
+    );
     expect(Object.hasOwn(item("Munich").dataset, "searchResult")).toBeTruthy();
   });
 
@@ -416,14 +461,18 @@ describe("Cascader search", () => {
     await user.click(item("Europe"));
 
     const search = screen.getByRole("searchbox", { name: "Search Europe" });
-    expect(screen.getByRole("button", { name: "Back to all options" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Back to all options" })
+    ).toBeDefined();
 
     act(() => {
       search.focus();
     });
     await user.keyboard("{Backspace}");
 
-    expect(screen.getByRole("searchbox", { name: "Search options" })).toBeDefined();
+    expect(
+      screen.getByRole("searchbox", { name: "Search options" })
+    ).toBeDefined();
     expect(screen.queryByRole("button", { name: /^Back to/u })).toBeNull();
   });
 
@@ -432,13 +481,20 @@ describe("Cascader search", () => {
 
     render(<Fixture searchable />);
     await openMenu(user);
-    await user.type(screen.getByRole("searchbox", { name: "Search options" }), "germ");
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search options" }),
+      "germ"
+    );
     await waitFor(() => {
-      expect(Object.hasOwn(item("Germany").dataset, "highlighted")).toBeTruthy();
+      expect(
+        Object.hasOwn(item("Germany").dataset, "highlighted")
+      ).toBeTruthy();
     });
     await user.keyboard("{ArrowRight}");
 
-    expect(screen.getByRole("searchbox", { name: "Search Germany" })).toBeDefined();
+    expect(
+      screen.getByRole("searchbox", { name: "Search Germany" })
+    ).toBeDefined();
     expect(item("Berlin")).toBeDefined();
   });
 
@@ -455,8 +511,8 @@ describe("Cascader search", () => {
               </Cascader.Popup>
             </Cascader.Positioner>
           </Cascader.Portal>
-        </Cascader.Root>,
-      ),
+        </Cascader.Root>
+      )
     ).toThrow("Cascader.Search needs <Cascader.Root searchable>.");
   });
 });
@@ -468,8 +524,13 @@ describe("Cascader multiple", () => {
 
     const { container } = render(
       <form>
-        <Fixture multiple name="places" onValueChange={onValueChange} withClear />
-      </form>,
+        <Fixture
+          multiple
+          name="places"
+          onValueChange={onValueChange}
+          withClear
+        />
+      </form>
     );
 
     await openMenu(user);
@@ -478,21 +539,28 @@ describe("Cascader multiple", () => {
     await user.click(item("Berlin"));
     await user.click(item("Munich"));
 
-    expect(onValueChange).toHaveBeenLastCalledWith(["berlin", "munich"], expect.anything());
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      ["berlin", "munich"],
+      expect.anything()
+    );
     expect({
       menuOpen: screen.queryByRole("menu") !== null,
-      submitted: [...container.querySelectorAll<HTMLInputElement>("input[name=places]")].map(
-        (input) => input.value,
-      ),
+      submitted: [
+        ...container.querySelectorAll<HTMLInputElement>("input[name=places]"),
+      ].map((input) => input.value),
     }).toStrictEqual({ menuOpen: true, submitted: ["berlin", "munich"] });
 
     await user.click(screen.getByRole("menuitem", { name: "Back" }));
-    expect(screen.getByTestId("count-germany").textContent).toBe("2, 2 selected");
+    expect(screen.getByTestId("count-germany").textContent).toBe(
+      "2, 2 selected"
+    );
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
     const [cleared, clearDetails] = onValueChange.mock.lastCall ?? [];
     expect({
-      clearDisabled: screen.getByRole("button", { name: "Clear" }).hasAttribute("disabled"),
+      clearDisabled: screen
+        .getByRole("button", { name: "Clear" })
+        .hasAttribute("disabled"),
       reason: clearDetails?.reason,
       value: cleared,
     }).toStrictEqual({ clearDisabled: true, reason: "clear-press", value: [] });
@@ -504,7 +572,7 @@ describe("Cascader outside its root", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<Cascader.Value />)).toThrow(
-      "Cascader.Value must be placed within <Cascader.Root>.",
+      "Cascader.Value must be placed within <Cascader.Root>."
     );
   });
 });

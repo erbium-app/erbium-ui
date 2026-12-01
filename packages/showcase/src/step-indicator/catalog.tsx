@@ -1,19 +1,23 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
+import AutoplayExample from "./variants/autoplay";
+import AutoplaySource from "./variants/autoplay.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
+import ProgressExample from "./variants/progress";
+import ProgressSource from "./variants/progress.tsx?raw";
 import ReadOnlyExample from "./variants/read-only";
 import ReadOnlySource from "./variants/read-only.tsx?raw";
 import StatusExample from "./variants/status";
 import StatusSource from "./variants/status.tsx?raw";
-import ProgressExample from "./variants/progress";
-import ProgressSource from "./variants/progress.tsx?raw";
-import AutoplayExample from "./variants/autoplay";
-import AutoplaySource from "./variants/autoplay.tsx?raw";
-import VerticalExample from "./variants/vertical";
-import VerticalSource from "./variants/vertical.tsx?raw";
 import TabsExample from "./variants/tabs";
 import TabsSource from "./variants/tabs.tsx?raw";
+import VerticalExample from "./variants/vertical";
+import VerticalSource from "./variants/vertical.tsx?raw";
 
 const COMPONENT = "step-indicator";
 

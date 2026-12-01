@@ -7,7 +7,10 @@ export const orders = days.flatMap((day, dayIndex) =>
     day,
     hour,
     orders: Math.round(
-      20 + 30 * Math.sin((hourIndex + 1) / 2) + (dayIndex < 5 ? 15 : -10) + ((dayIndex * 7) % 11),
+      20 +
+        30 * Math.sin((hourIndex + 1) / 2) +
+        (dayIndex < 5 ? 15 : -10) +
+        ((dayIndex * 7) % 11)
     ),
-  })),
+  }))
 );

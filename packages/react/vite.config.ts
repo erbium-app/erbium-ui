@@ -1,6 +1,8 @@
 import { createRequire } from "node:module";
 import path from "node:path";
+
 import { defineConfig } from "vite-plus";
+
 import entries from "./entries.json" with { type: "json" };
 
 /*
@@ -13,11 +15,13 @@ const source = (entry: string) => `src/${entry}.ts`;
 
 // Declaration files come from tsrs, the compiler Vite+ type checks with. tsdown cannot find it
 // by itself, so its path is passed explicitly.
-const vitePlus = createRequire(import.meta.url).resolve("vite-plus/package.json");
+const vitePlus = createRequire(import.meta.url).resolve(
+  "vite-plus/package.json"
+);
 
 const tsrs = path.join(
   path.dirname(createRequire(vitePlus).resolve("tsrs/package.json")),
-  "bin/tsrs",
+  "bin/tsrs"
 );
 
 export default defineConfig({
@@ -30,7 +34,7 @@ export default defineConfig({
         ...entries.server,
         ...Object.keys(entries.facades),
         ...Object.values(entries.facades),
-      ].map((entry) => [entry, source(entry)]),
+      ].map((entry) => [entry, source(entry)])
     ),
     format: ["esm"],
     outDir: "dist",
@@ -40,7 +44,10 @@ export default defineConfig({
       {
         name: "filters-client-boundary",
         resolveId(id, importer) {
-          if (id === "./client" && importer?.endsWith("/src/filters/index.ts") === true) {
+          if (
+            id === "./client" &&
+            importer?.endsWith("/src/filters/index.ts") === true
+          ) {
             return { external: true, id: "./client.js" };
           }
 

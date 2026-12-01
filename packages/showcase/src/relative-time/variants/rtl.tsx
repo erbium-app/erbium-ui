@@ -1,6 +1,16 @@
 import { DirectionProvider } from "@erbium/ui/components/direction";
-import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@erbium/ui/components/item";
-import { RelativeTimeCard, RelativeTimeProvider } from "@erbium/ui/components/relative-time";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@erbium/ui/components/item";
+import {
+  RelativeTimeCard,
+  RelativeTimeProvider,
+} from "@erbium/ui/components/relative-time";
+
 import { DAY, HOUR, MINUTE, useDemoClock } from "../examples/use-demo-clock";
 
 export default function RelativeTimeRtlExample() {

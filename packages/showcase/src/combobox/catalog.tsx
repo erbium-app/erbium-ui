@@ -1,60 +1,40 @@
-import AsyncSearchExample from "./variants/async-search";
-import AsyncSearchSource from "./variants/async-search.tsx?raw";
-import ItemCollectionExample from "./variants/item-collection";
-import ItemCollectionSource from "./variants/item-collection.tsx?raw";
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Combobox } from "@erbium/ui/components/combobox";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/combobox-demo.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
-import BasicSource from "./examples/combobox-basic.tsx?raw";
-
-import MultipleExample from "./variants/multiple";
-
-import MultipleSource from "./examples/combobox-multiple.tsx?raw";
-
-import GroupsExample from "./variants/groups";
-
-import GroupsSource from "./examples/combobox-groups.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./examples/combobox-invalid.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/combobox-disabled.tsx?raw";
-
-import AutoHighlightExample from "./variants/auto-highlight";
-
+import type { Meta, StoryObj } from "../types";
 import AutoHighlightSource from "./examples/combobox-auto-highlight.tsx?raw";
-
-import PopupExample from "./variants/popup";
-
-import PopupSource from "./examples/combobox-popup.tsx?raw";
-
-import InputGroupExample from "./variants/input-group";
-
-import InputGroupSource from "./examples/combobox-input-group.tsx?raw";
-
-import CustomItemsExample from "./variants/custom-items";
-
-import CustomItemsSource from "./examples/combobox-custom.tsx?raw";
-
-import ClearButtonExample from "./variants/clear-button";
-
+import BasicSource from "./examples/combobox-basic.tsx?raw";
 import ClearButtonSource from "./examples/combobox-clear.tsx?raw";
+import CustomItemsSource from "./examples/combobox-custom.tsx?raw";
+import OverviewSource from "./examples/combobox-demo.tsx?raw";
+import DisabledSource from "./examples/combobox-disabled.tsx?raw";
+import GroupsSource from "./examples/combobox-groups.tsx?raw";
+import InputGroupSource from "./examples/combobox-input-group.tsx?raw";
+import InvalidSource from "./examples/combobox-invalid.tsx?raw";
+import MultipleSource from "./examples/combobox-multiple.tsx?raw";
+import PopupSource from "./examples/combobox-popup.tsx?raw";
+import AsyncSearchExample from "./variants/async-search";
+import AsyncSearchSource from "./variants/async-search.tsx?raw";
+import AutoHighlightExample from "./variants/auto-highlight";
+import BasicExample from "./variants/basic";
+import ClearButtonExample from "./variants/clear-button";
+import CustomItemsExample from "./variants/custom-items";
+import DisabledExample from "./variants/disabled";
+import GroupsExample from "./variants/groups";
+import InputGroupExample from "./variants/input-group";
+import InvalidExample from "./variants/invalid";
+import ItemCollectionExample from "./variants/item-collection";
+import ItemCollectionSource from "./variants/item-collection.tsx?raw";
+import MultipleExample from "./variants/multiple";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PopupExample from "./variants/popup";
 
 const meta = {
   component: Combobox,
@@ -161,7 +141,9 @@ export const Disabled: Story = {
 export const AutoHighlight: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("combobox", "auto-highlight") },
+      description: {
+        story: variantDocumentation("combobox", "auto-highlight"),
+      },
       source: { code: AutoHighlightSource },
     },
   },
@@ -211,7 +193,9 @@ export const ClearButton: Story = {
 export const ItemCollection: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("combobox", "item-collection") },
+      description: {
+        story: variantDocumentation("combobox", "item-collection"),
+      },
       source: { code: ItemCollectionSource },
     },
   },

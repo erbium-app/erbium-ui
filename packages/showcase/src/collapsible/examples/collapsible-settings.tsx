@@ -1,6 +1,3 @@
-import * as React from "react";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Card } from "@erbium/ui/components/card";
 import {
   Collapsible,
@@ -14,6 +11,8 @@ import {
   NumberFieldInput,
 } from "@erbium/ui/components/number-field";
 import { Separator } from "@erbium/ui/components/separator";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
+import * as React from "react";
 
 export default function CollapsibleSettingsExample() {
   const [isOpen, setIsOpen] = React.useState(false);

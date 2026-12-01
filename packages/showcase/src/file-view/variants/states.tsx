@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { FileView } from "@erbium/ui/blocks/file-view";
 import { Button } from "@erbium/ui/components/button";
+import { useState } from "react";
+
 import { file } from "../examples/file";
 
 export default function FileViewStatesExample() {
@@ -19,7 +20,10 @@ export default function FileViewStatesExample() {
       </Button>
       <FileView file={{ ...file, contents: empty ? "" : file.contents }} />
       <FileView
-        file={{ contents: "Plaintext remains readable and copyable.", name: "notes.txt" }}
+        file={{
+          contents: "Plaintext remains readable and copyable.",
+          name: "notes.txt",
+        }}
       />
     </div>
   );

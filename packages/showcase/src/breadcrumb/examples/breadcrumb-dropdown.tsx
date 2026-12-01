@@ -1,6 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -17,6 +14,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function BreadcrumbDropdownExample() {
   return (

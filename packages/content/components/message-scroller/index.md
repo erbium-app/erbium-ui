@@ -176,7 +176,9 @@ indicator, separator, join/leave event, or "load earlier" row.
   <MessageScroller>
     <MessageScrollerViewport>
       <MessageScrollerContent>
-        <MessageScrollerItem>{/* a message, marker, or row */}</MessageScrollerItem>
+        <MessageScrollerItem>
+          {/* a message, marker, or row */}
+        </MessageScrollerItem>
         <MessageScrollerItem />
         <MessageScrollerItem />
       </MessageScrollerContent>
@@ -400,7 +402,10 @@ scroller itself, prefer the `data-scrollable` attribute.
 
 ```tsx
 // This tells the scroller to anchor the user's message for the next turn.
-<MessageScrollerItem messageId={message.id} scrollAnchor={message.role === "user"} />
+<MessageScrollerItem
+  messageId={message.id}
+  scrollAnchor={message.role === "user"}
+/>
 ```
 
 ```tsx
@@ -524,8 +529,8 @@ When a transcript is large enough to need virtualization, use
 rows.
 
 ```tsx
-import * as React from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import * as React from "react";
 
 function VirtualizedTranscript({
   messages,
@@ -547,7 +552,10 @@ function VirtualizedTranscript({
       <MessageScroller>
         <MessageScrollerViewport ref={viewportRef}>
           <MessageScrollerContent className="block min-h-full">
-            <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+            <div
+              className="relative w-full"
+              style={{ height: virtualizer.getTotalSize() }}
+            >
               {virtualizer.getVirtualItems().map((virtualItem) => {
                 const message = messages[virtualItem.index];
 
@@ -608,7 +616,9 @@ toward, it sets `inert`, uses `tabIndex={-1}`, and exposes `data-active="false"`
 so inactive scroll controls do not create extra focus stops.
 
 ```tsx
-<MessageScrollerContent aria-busy={status === "streaming"}>{/* messages */}</MessageScrollerContent>
+<MessageScrollerContent aria-busy={status === "streaming"}>
+  {/* messages */}
+</MessageScrollerContent>
 ```
 
 ## Unstyled

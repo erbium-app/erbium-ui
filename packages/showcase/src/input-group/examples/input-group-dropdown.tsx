@@ -1,7 +1,4 @@
 import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
-import { Icon } from "@erbium/ui/components/icon";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,12 +6,14 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function InputGroupDropdownExample() {
   return (
@@ -25,7 +24,11 @@ export default function InputGroupDropdownExample() {
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <InputGroupButton variant="ghost" aria-label="More" size="icon-xs">
+                <InputGroupButton
+                  variant="ghost"
+                  aria-label="More"
+                  size="icon-xs"
+                >
                   <Icon name="more-horizontal" />
                 </InputGroupButton>
               }
@@ -33,7 +36,10 @@ export default function InputGroupDropdownExample() {
             <DropdownMenuContent align="end">
               <DropdownMenuList>
                 <DropdownMenuItem>Settings</DropdownMenuItem>
-                <CopyButton value="/projects/erbium/script.js" render={<DropdownMenuItem />}>
+                <CopyButton
+                  value="/projects/erbium/script.js"
+                  render={<DropdownMenuItem />}
+                >
                   <CopyButtonIcon />
                   <span>Copy path</span>
                 </CopyButton>

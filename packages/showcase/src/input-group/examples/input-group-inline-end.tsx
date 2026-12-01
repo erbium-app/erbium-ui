@@ -1,7 +1,14 @@
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Icon } from "@erbium/ui/components/icon";
-
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
 
 export default function InputGroupInlineEndExample() {
   return (

@@ -1,46 +1,32 @@
-import SearchAndControlsExample from "./variants/search-and-controls";
-import SearchAndControlsSource from "./variants/search-and-controls.tsx?raw";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Drawer } from "@erbium/ui/components/drawer";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/drawer-demo.tsx?raw";
-
-import SwipeHandleExample from "./variants/swipe-handle";
-
-import SwipeHandleSource from "./examples/drawer-swipe-handle.tsx?raw";
-
-import NonModalExample from "./variants/non-modal";
-
-import NonModalSource from "./examples/drawer-non-modal.tsx?raw";
-
-import SnapPointsExample from "./variants/snap-points";
-
-import SnapPointsSource from "./examples/drawer-snap-points.tsx?raw";
-
-import NestedExample from "./variants/nested";
-
 import NestedSource from "./examples/drawer-nested.tsx?raw";
-
+import NonModalSource from "./examples/drawer-non-modal.tsx?raw";
+import SnapPointsSource from "./examples/drawer-snap-points.tsx?raw";
+import SwipeHandleSource from "./examples/drawer-swipe-handle.tsx?raw";
 import CustomSizesExample from "./variants/custom-sizes";
-
 import CustomSizesSource from "./variants/custom-sizes.tsx?raw";
-
-import StylingExample from "./variants/styling";
-
-import StylingSource from "./variants/styling.tsx?raw";
-
+import NestedExample from "./variants/nested";
+import NonModalExample from "./variants/non-modal";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 import ResponsiveExample from "./variants/responsive";
-
 import ResponsiveSource from "./variants/responsive.tsx?raw";
+import SearchAndControlsExample from "./variants/search-and-controls";
+import SearchAndControlsSource from "./variants/search-and-controls.tsx?raw";
+import SnapPointsExample from "./variants/snap-points";
+import StylingExample from "./variants/styling";
+import StylingSource from "./variants/styling.tsx?raw";
+import SwipeHandleExample from "./variants/swipe-handle";
 
 const meta = {
   component: Drawer,
@@ -162,7 +148,9 @@ export const Responsive: Story = {
 export const SearchAndControls: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("drawer", "search-and-controls") },
+      description: {
+        story: variantDocumentation("drawer", "search-and-controls"),
+      },
       source: { code: SearchAndControlsSource },
     },
   },

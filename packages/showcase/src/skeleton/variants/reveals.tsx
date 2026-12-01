@@ -1,7 +1,11 @@
-import { useState } from "react";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import type { SkeletonReveal } from "@erbium/ui/components/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
+import { useState } from "react";
+
 import { SkeletonAvatar } from "../examples/skeleton-avatar";
 
 const reveals: SkeletonReveal[] = ["smart", "together", "sequence", "sweep"];

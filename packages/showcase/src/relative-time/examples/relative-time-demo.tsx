@@ -1,5 +1,15 @@
-import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@erbium/ui/components/item";
-import { RelativeTime, RelativeTimeProvider } from "@erbium/ui/components/relative-time";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@erbium/ui/components/item";
+import {
+  RelativeTime,
+  RelativeTimeProvider,
+} from "@erbium/ui/components/relative-time";
+
 import { DAY, HOUR, useDemoClock } from "./use-demo-clock";
 
 export default function RelativeTimeExample() {
@@ -22,7 +32,10 @@ export default function RelativeTimeExample() {
               <ItemTitle>{event.name}</ItemTitle>
             </ItemContent>
             <ItemActions>
-              <RelativeTime date={event.date} className="text-muted-foreground" />
+              <RelativeTime
+                date={event.date}
+                className="text-muted-foreground"
+              />
             </ItemActions>
           </Item>
         ))}

@@ -18,7 +18,11 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { SegmentedControl } from "@erbium-ui/react/segmented-control";
 
-<RadioGroup aria-label="Billing period" defaultValue="monthly" className="track">
+<RadioGroup
+  aria-label="Billing period"
+  defaultValue="monthly"
+  className="track"
+>
   <Radio.Root value="monthly">Monthly</Radio.Root>
   <Radio.Root value="yearly">Yearly</Radio.Root>
   <SegmentedControl.Indicator className="indicator" />
@@ -67,10 +71,10 @@ It measures again when one of those attributes changes, when segments are added 
 
 The offsets are measured inside the control, so the indicator never moves when the control itself moves on the page. Transforms on the control are undone the same way Base UI's tab indicator undoes them.
 
-| Attribute     | Present when                                                           |
-| ------------- | ---------------------------------------------------------------------- |
-| `data-active` | A segment is active and measured.                                      |
-| `hidden`      | No segment is active, or it has not been measured yet, as on a server. |
+| Attribute | Present when |
+| --- | --- |
+| `data-active` | A segment is active and measured. |
+| `hidden` | No segment is active, or it has not been measured yet, as on a server. |
 
 ## Core
 

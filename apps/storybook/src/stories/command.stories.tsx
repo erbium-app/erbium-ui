@@ -15,4 +15,7 @@ export const Groups = { ...showcases.Groups, name: "Groups" };
 
 export const Scrollable = { ...showcases.Scrollable, name: "Scrollable" };
 
-export const AsyncResults = { ...showcases.AsyncResults, name: "Async results" };
+export const AsyncResults = {
+  ...showcases.AsyncResults,
+  name: "Async results",
+};

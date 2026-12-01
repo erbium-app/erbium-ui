@@ -1,6 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Item,
   ItemActions,
@@ -19,7 +18,9 @@ export default function ItemIconExample() {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Security Alert</ItemTitle>
-          <ItemDescription>New login detected from unknown device.</ItemDescription>
+          <ItemDescription>
+            New login detected from unknown device.
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button size="sm" variant="outline">

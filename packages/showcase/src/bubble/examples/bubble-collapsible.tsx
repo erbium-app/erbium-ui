@@ -1,9 +1,11 @@
-import * as React from "react";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
-import { Collapsible, CollapsibleTrigger } from "@erbium/ui/components/collapsible";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+} from "@erbium/ui/components/collapsible";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
+import * as React from "react";
 
 const text = `The accessibility review found two focus states that were visually too subtle in dark mode.
 
@@ -32,7 +34,9 @@ export default function BubbleCollapsibleExample() {
             <div>{open || !isLong ? text : preview}</div>
             {isLong ? (
               <CollapsibleTrigger
-                render={<Button variant="link" className="text-muted-foreground" />}
+                render={
+                  <Button variant="link" className="text-muted-foreground" />
+                }
               >
                 {open ? "Show less" : "Show more"}
                 <RotatingChevron />

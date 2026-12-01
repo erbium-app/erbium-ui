@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@erbium/ui/components/collapsible";
+import { useState } from "react";
 
 export default function CollapsibleControlledStateExample() {
   const [open, setOpen] = useState(false);

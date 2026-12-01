@@ -1,4 +1,3 @@
-import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Button } from "@erbium/ui/components/button";
 import {
   Field,
@@ -8,6 +7,7 @@ import {
   FieldSeparator,
   FieldSet,
 } from "@erbium/ui/components/field";
+import { Form, useAppForm } from "@erbium/ui/components/form";
 
 export default function FieldResponsiveExample() {
   const form = useAppForm({ defaultValues: { name: "", message: "" } });
@@ -23,7 +23,8 @@ export default function FieldResponsiveExample() {
             <form.AppField
               name="name"
               validators={{
-                onDynamic: ({ value }) => (value.trim() ? undefined : "Enter your name."),
+                onDynamic: ({ value }) =>
+                  value.trim() ? undefined : "Enter your name.",
               }}
             >
               {(field) => (
@@ -40,7 +41,8 @@ export default function FieldResponsiveExample() {
             <form.AppField
               name="message"
               validators={{
-                onDynamic: ({ value }) => (value.trim() ? undefined : "Enter a message."),
+                onDynamic: ({ value }) =>
+                  value.trim() ? undefined : "Enter a message.",
               }}
             >
               {(field) => (

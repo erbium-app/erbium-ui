@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import type { ComponentProps } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Drawer,
@@ -10,7 +8,11 @@ import {
   DrawerTrigger,
 } from "@erbium/ui/components/drawer";
 import { Icon } from "@erbium/ui/components/icon";
-import { Popover, PopoverContent, PopoverTrigger } from "@erbium/ui/components/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@erbium/ui/components/popover";
 import { ScrollArea } from "@erbium/ui/components/scroll-area";
 import {
   TableOfContents,
@@ -22,9 +24,13 @@ import {
   useTableOfContents,
 } from "@erbium/ui/components/table-of-contents";
 import { useIsMobile } from "@erbium/ui/hooks/use-is-mobile";
+import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 
 interface ContentsLinksProps {
-  deferNavigation?: ComponentProps<typeof TableOfContentsLink>["deferNavigation"];
+  deferNavigation?: ComponentProps<
+    typeof TableOfContentsLink
+  >["deferNavigation"];
 }
 
 const ContentsLinks = ({ deferNavigation }: ContentsLinksProps) => {
@@ -57,7 +63,11 @@ interface InlineContentsProps extends ContentsLinksProps {
   title: string;
 }
 
-export const InlineContents = ({ className, deferNavigation, title }: InlineContentsProps) => {
+export const InlineContents = ({
+  className,
+  deferNavigation,
+  title,
+}: InlineContentsProps) => {
   const { items } = useTableOfContents();
 
   return (
@@ -79,7 +89,7 @@ const useContentsDisclosure = () => {
     () => () => {
       cancelAnimationFrame(frame.current);
     },
-    [],
+    []
   );
 
   const deferNavigation = (follow: () => void) => {
@@ -106,7 +116,8 @@ const useContentsDisclosure = () => {
 };
 
 const ContentsPopover = ({ title }: { title: string }) => {
-  const { deferNavigation, disclosureProps, finalFocus } = useContentsDisclosure();
+  const { deferNavigation, disclosureProps, finalFocus } =
+    useContentsDisclosure();
 
   return (
     <Popover {...disclosureProps}>
@@ -115,7 +126,11 @@ const ContentsPopover = ({ title }: { title: string }) => {
         openOnHover
         closeDelay={180}
         render={
-          <Button variant="ghost" size="icon-lg" className="h-auto min-h-control-touch w-12" />
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="h-auto min-h-control-touch w-12"
+          />
         }
       >
         <TableOfContentsRail className="px-1.5" />
@@ -145,19 +160,28 @@ const ContentsPopover = ({ title }: { title: string }) => {
 };
 
 const ContentsDrawer = ({ title }: { title: string }) => {
-  const { deferNavigation, disclosureProps, finalFocus } = useContentsDisclosure();
+  const { deferNavigation, disclosureProps, finalFocus } =
+    useContentsDisclosure();
 
   return (
     <Drawer {...disclosureProps} showSwipeHandle>
       <DrawerTrigger
         render={
-          <Button variant="outline" size="lg" className="min-h-control-touch touch-manipulation" />
+          <Button
+            variant="outline"
+            size="lg"
+            className="min-h-control-touch touch-manipulation"
+          />
         }
       >
         <Icon name="list" />
         {title}
       </DrawerTrigger>
-      <DrawerPanel showCloseButton finalFocus={finalFocus} className="max-h-[70dvh]">
+      <DrawerPanel
+        showCloseButton
+        finalFocus={finalFocus}
+        className="max-h-[70dvh]"
+      >
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
@@ -179,5 +203,9 @@ export const CompactContents = ({ title }: { title: string }) => {
     return null;
   }
 
-  return mobile ? <ContentsDrawer title={title} /> : <ContentsPopover title={title} />;
+  return mobile ? (
+    <ContentsDrawer title={title} />
+  ) : (
+    <ContentsPopover title={title} />
+  );
 };

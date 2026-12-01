@@ -11,7 +11,10 @@ export const Free = { ...showcases.Free, name: "Free" };
 
 export const AsyncGuard = { ...showcases.AsyncGuard, name: "Async Guard" };
 
-export const TanstackForm = { ...showcases.TanstackForm, name: "TanStack Form" };
+export const TanstackForm = {
+  ...showcases.TanstackForm,
+  name: "TanStack Form",
+};
 
 export const Controlled = { ...showcases.Controlled, name: "Controlled" };
 

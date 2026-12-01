@@ -10,7 +10,11 @@ A profile image with a fallback.
 ## Usage
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 ```
 
 ```tsx

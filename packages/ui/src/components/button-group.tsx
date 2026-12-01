@@ -2,6 +2,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
@@ -21,14 +22,15 @@ const buttonGroupVariants = cva(
           "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]~[data-slot]]:-mt-px [&>[data-slot]~[data-slot]]:rounded-t-none",
       },
     },
-  },
+  }
 );
 
 const ButtonGroup = ({
   className,
   orientation = "horizontal",
   ...props
-}: React.ComponentProps<"fieldset"> & VariantProps<typeof buttonGroupVariants>) => (
+}: React.ComponentProps<"fieldset"> &
+  VariantProps<typeof buttonGroupVariants>) => (
   <fieldset
     data-slot="button-group"
     data-orientation={orientation}
@@ -37,7 +39,11 @@ const ButtonGroup = ({
   />
 );
 
-const ButtonGroupText = ({ className, render, ...props }: useRender.ComponentProps<"div">) =>
+const ButtonGroupText = ({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) =>
   useRender({
     render,
     defaultTagName: "div",
@@ -45,10 +51,10 @@ const ButtonGroupText = ({ className, render, ...props }: useRender.ComponentPro
       {
         className: cn(
           "flex items-center gap-related rounded-lg border bg-muted px-control-inset text-control-sm [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-control-icon",
-          className,
+          className
         ),
       },
-      props,
+      props
     ),
     state: {
       slot: "button-group-text",
@@ -66,10 +72,15 @@ const ButtonGroupSeparator = ({
     variant="full"
     className={cn(
       "relative self-stretch data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  buttonGroupVariants,
+};

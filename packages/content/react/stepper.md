@@ -14,7 +14,11 @@ Use [styled Stepper](/docs/components/stepper) for Erbium's marks, connectors an
 ```tsx
 import { Stepper } from "@erbium-ui/react/stepper";
 
-const steps = [{ id: "account" }, { id: "extras", optional: true }, { id: "review", review: true }];
+const steps = [
+  { id: "account" },
+  { id: "extras", optional: true },
+  { id: "review", review: true },
+];
 
 <Stepper.Root steps={steps} onFinish={submit}>
   <Stepper.List aria-label="Checkout">
@@ -125,17 +129,17 @@ WAI-ARIA has no stepper pattern. The steps are an ordered list of buttons, not t
 
 Renders a `<div>`. State: `value`, `orientation`, `navigation`, `pending`, `finished`.
 
-| Prop                                     | Description                                             |
-| ---------------------------------------- | ------------------------------------------------------- |
-| `steps`                                  | The steps, in order. Compared by content, not identity. |
-| `navigation`                             | `linear` (default) or `free`.                           |
-| `leaveInvalid`                           | Free navigation: `block` (default) or `allow`.          |
-| `value`, `defaultValue`, `onValueChange` | The current step.                                       |
-| `defaultSnapshot`                        | A saved flow to resume.                                 |
-| `guard`                                  | Checks the current step, for steps without their own.   |
-| `onFinish`                               | Runs after the last check. Return `{ issues }` to fail. |
-| `orientation`                            | `horizontal` (default) or `vertical`.                   |
-| `labels`                                 | Words for status and announcements.                     |
+| Prop | Description |
+| --- | --- |
+| `steps` | The steps, in order. Compared by content, not identity. |
+| `navigation` | `linear` (default) or `free`. |
+| `leaveInvalid` | Free navigation: `block` (default) or `allow`. |
+| `value`, `defaultValue`, `onValueChange` | The current step. |
+| `defaultSnapshot` | A saved flow to resume. |
+| `guard` | Checks the current step, for steps without their own. |
+| `onFinish` | Runs after the last check. Return `{ issues }` to fail. |
+| `orientation` | `horizontal` (default) or `vertical`. |
+| `labels` | Words for status and announcements. |
 
 ### List, Item and its parts
 

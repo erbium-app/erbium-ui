@@ -28,14 +28,18 @@ export default function ItemPlaygroundExample(
     mediaVariant: "default" | "icon" | "image";
     asLink: boolean;
     className: string;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <Item
       aria-label="Choose option"
       variant={args.variant}
       size={args.size}
-      render={args.asLink ? <a aria-label="View details" href="#overview" /> : undefined}
+      render={
+        args.asLink ? (
+          <a aria-label="View details" href="#overview" />
+        ) : undefined
+      }
       className={`w-80 ${args.className}`}
     >
       <ItemMedia variant={args.mediaVariant}>

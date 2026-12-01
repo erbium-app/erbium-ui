@@ -1,52 +1,35 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { QRCodeImage } from "@erbium/ui/components/qr-code";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
+
 import { latencyArgType } from "../loading";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/qr-code-demo.tsx?raw";
-
-import TonesExample from "./variants/tones";
-
-import TonesSource from "./variants/tones.tsx?raw";
-
-import LogoExample from "./variants/logo";
-
-import LogoSource from "./variants/logo.tsx?raw";
-
-import DownloadExample from "./variants/download";
-
-import DownloadSource from "./variants/download.tsx?raw";
-
-import LoadingExample from "./variants/loading";
-
-import LoadingSource from "./variants/loading.tsx?raw";
-
-import ShareLinkExample from "./variants/share-link";
-
-import ShareLinkSource from "./examples/qr-code-share-link.tsx?raw";
-
-import TwoFactorExample from "./variants/two-factor";
-
-import TwoFactorSource from "./examples/qr-code-two-factor.tsx?raw";
-
-import ExpiringExample from "./variants/expiring";
-
-import ExpiringSource from "./examples/qr-code-expiring.tsx?raw";
-
-import InDialogExample from "./variants/dialog";
-
 import InDialogSource from "./examples/qr-code-dialog.tsx?raw";
-
-import InItemExample from "./variants/item";
-
+import ExpiringSource from "./examples/qr-code-expiring.tsx?raw";
 import InItemSource from "./examples/qr-code-item.tsx?raw";
+import ShareLinkSource from "./examples/qr-code-share-link.tsx?raw";
+import TwoFactorSource from "./examples/qr-code-two-factor.tsx?raw";
+import InDialogExample from "./variants/dialog";
+import DownloadExample from "./variants/download";
+import DownloadSource from "./variants/download.tsx?raw";
+import ExpiringExample from "./variants/expiring";
+import InItemExample from "./variants/item";
+import LoadingExample from "./variants/loading";
+import LoadingSource from "./variants/loading.tsx?raw";
+import LogoExample from "./variants/logo";
+import LogoSource from "./variants/logo.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ShareLinkExample from "./variants/share-link";
+import TonesExample from "./variants/tones";
+import TonesSource from "./variants/tones.tsx?raw";
+import TwoFactorExample from "./variants/two-factor";
 
 const meta = {
   component: QRCodeImage,
@@ -65,7 +48,10 @@ export default meta;
 
 type Story = StoryObj;
 
-const choice = (options: readonly string[]) => ({ control: "inline-radio" as const, options });
+const choice = (options: readonly string[]) => ({
+  control: "inline-radio" as const,
+  options,
+});
 
 export const Playground: StoryObj<typeof PlaygroundExample> = {
   argTypes: {

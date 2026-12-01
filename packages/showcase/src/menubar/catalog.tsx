@@ -1,34 +1,26 @@
-import SearchableExample from "./variants/searchable";
-import SearchableSource from "./variants/searchable.tsx?raw";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Menubar } from "@erbium/ui/components/menubar";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/menubar-demo.tsx?raw";
-
-import CheckboxExample from "./variants/checkbox";
-
 import CheckboxSource from "./examples/menubar-checkbox.tsx?raw";
-
-import RadioExample from "./variants/radio";
-
-import RadioSource from "./examples/menubar-radio.tsx?raw";
-
-import SubmenuExample from "./variants/submenu";
-
-import SubmenuSource from "./examples/menubar-submenu.tsx?raw";
-
-import WithIconsExample from "./variants/with-icons";
-
+import OverviewSource from "./examples/menubar-demo.tsx?raw";
 import WithIconsSource from "./examples/menubar-icons.tsx?raw";
+import RadioSource from "./examples/menubar-radio.tsx?raw";
+import SubmenuSource from "./examples/menubar-submenu.tsx?raw";
+import CheckboxExample from "./variants/checkbox";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RadioExample from "./variants/radio";
+import SearchableExample from "./variants/searchable";
+import SearchableSource from "./variants/searchable.tsx?raw";
+import SubmenuExample from "./variants/submenu";
+import WithIconsExample from "./variants/with-icons";
 
 const meta = {
   component: Menubar,

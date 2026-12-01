@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
   Empty,
@@ -25,7 +29,8 @@ export default function EmptyAvatarExample() {
         </EmptyMedia>
         <EmptyTitle>User Offline</EmptyTitle>
         <EmptyDescription>
-          This user is currently offline. You can leave a message to notify them or try again later.
+          This user is currently offline. You can leave a message to notify them
+          or try again later.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

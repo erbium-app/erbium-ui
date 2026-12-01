@@ -23,15 +23,15 @@ Every primitive follows Base UI, so a registry author who knows Base UI knows th
 
 What each current component does, sorted into the three layers. Only the second and third columns become primitives.
 
-| Component      | Design (stays in the registry)                                                                                  | Function (state and data)                                                                                                                                       | Reactions (input, focus, a11y)                                                                                                                                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cascader       | trigger as `Button`, chevron, path separators, row layout, count badge style, search row, sizes, skeleton hints | tree index, single and multiple selection, open level path, reveal of the selected level on open, deep search per level, selected counts per branch, form value | level keys mirrored in RTL, Backspace on empty search goes up, focus kept on search across levels, focus moved to the right row when a level changes without search, screen-reader counts, `aria-haspopup` on branches                                     |
-| Filters        | chips, facets, bar layout, summaries ("3 selected", quoted text), Intl formatting, editor layouts, icons        | field model, rules, operators per type, matching, facet counts and ranges from data, list and table adapters, URL codec, add-field tree                         | open the value editor after a field is added, remove a rule when its last option is unchecked, operator change keeps compatible values                                                                                                                     |
-| Editable       | text metrics overlay (preview and input share one box), placeholder colour, cursor                              | value, draft, editing, commit or cancel with reasons                                                                                                            | activation by click or double click or focus, Enter commits, Escape cancels, blur commits, IME composition guard, select on edit, focus returns to the preview                                                                                             |
-| Pagination     | button variants, sizes, icons, link vs. button look, intent prediction                                          | page layout with boundaries, siblings and stable item count, previous and next, page in state or in URLs                                                        | `aria-current="page"`, disabled steps (`aria-disabled` for links), labelled navigation                                                                                                                                                                     |
-| Carousel       | controls, counter style, slide shadows, autoplay icon                                                           | position, count, previous and next availability, loop, align, slides per step, drag, change source, autoplay clock                                              | arrow, Home and End keys by orientation and direction, slide labels "n of m", live region off while playing, inactive slides hidden from assistive tech, autoplay pauses on hover, focus, hidden page, off-screen or covered, reduced motion starts paused |
-| Step indicator | dots or numbered steps, fill animation, connector lines                                                         | current step, status per step, progress clock shared with carousel                                                                                              | step buttons, `aria-current="step"`, roving focus                                                                                                                                                                                                          |
-| Date input     | input group, calendar icon, popover, calendar look                                                              | text ↔ date parsing per locale, single and range values, month in view, ISO form value                                                                          | commit on Enter and blur, revert on Escape, reformat after commit, select a day or a range end from a calendar                                                                                                                                             |
+| Component | Design (stays in the registry) | Function (state and data) | Reactions (input, focus, a11y) |
+| --- | --- | --- | --- |
+| Cascader | trigger as `Button`, chevron, path separators, row layout, count badge style, search row, sizes, skeleton hints | tree index, single and multiple selection, open level path, reveal of the selected level on open, deep search per level, selected counts per branch, form value | level keys mirrored in RTL, Backspace on empty search goes up, focus kept on search across levels, focus moved to the right row when a level changes without search, screen-reader counts, `aria-haspopup` on branches |
+| Filters | chips, facets, bar layout, summaries ("3 selected", quoted text), Intl formatting, editor layouts, icons | field model, rules, operators per type, matching, facet counts and ranges from data, list and table adapters, URL codec, add-field tree | open the value editor after a field is added, remove a rule when its last option is unchecked, operator change keeps compatible values |
+| Editable | text metrics overlay (preview and input share one box), placeholder colour, cursor | value, draft, editing, commit or cancel with reasons | activation by click or double click or focus, Enter commits, Escape cancels, blur commits, IME composition guard, select on edit, focus returns to the preview |
+| Pagination | button variants, sizes, icons, link vs. button look, intent prediction | page layout with boundaries, siblings and stable item count, previous and next, page in state or in URLs | `aria-current="page"`, disabled steps (`aria-disabled` for links), labelled navigation |
+| Carousel | controls, counter style, slide shadows, autoplay icon | position, count, previous and next availability, loop, align, slides per step, drag, change source, autoplay clock | arrow, Home and End keys by orientation and direction, slide labels "n of m", live region off while playing, inactive slides hidden from assistive tech, autoplay pauses on hover, focus, hidden page, off-screen or covered, reduced motion starts paused |
+| Step indicator | dots or numbered steps, fill animation, connector lines | current step, status per step, progress clock shared with carousel | step buttons, `aria-current="step"`, roving focus |
+| Date input | input group, calendar icon, popover, calendar look | text ↔ date parsing per locale, single and range values, month in view, ISO form value | commit on Enter and blur, revert on Escape, reformat after commit, select a day or a range end from a calendar |
 
 Not primitives: Data table (TanStack Table is the headless layer; filters and pagination cover its URL state), Form, Skeleton, Toast, Drawer and the other Base UI wrappers, Questionnaire (stays on `@shadcn/react`), Control (deferred).
 
@@ -54,7 +54,8 @@ A select whose options form a tree. Levels open in place inside one popup, and t
         <Cascader.SearchClear />
         <Cascader.Empty>No results</Cascader.Empty>
         <Cascader.List>
-          <Cascader.BackItem>Back</Cascader.BackItem> {/* inside a level, without search */}
+          <Cascader.BackItem>Back</Cascader.BackItem>{" "}
+          {/* inside a level, without search */}
           <Cascader.Level>
             <Cascader.LevelLabel /> {/* inside a level only */}
             <Cascader.Rows>
@@ -97,18 +98,18 @@ Pure module `@erbium-ui/react/cascader/tree` (no React, server-safe): `createCas
 
 **Root** — renders no element. Holds selection, open level and query, and renders `Menu.Root` (wrapped in `Menu.FilterProvider` when searchable) plus hidden inputs.
 
-| Prop                                       | Type                               | Default                                      | Notes                                                                                                                       |
-| ------------------------------------------ | ---------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `items`                                    | `CascaderNode[]`                   | —                                            |                                                                                                                             |
-| `multiple`                                 | `boolean`                          | `false`                                      | discriminates the value types below                                                                                         |
-| `value` / `defaultValue`                   | `string \| null` or `string[]`     | `null` / `[]`                                |                                                                                                                             |
-| `onValueChange`                            | `(value, details) => void`         |                                              | `details.reason`: `"item-press" \| "clear" \| "keyboard"`; `details.node`, `details.path` (root first, empty when cleared)  |
-| `searchable`                               | `boolean`                          | `false`                                      | enables `Search`, `Empty`, `SearchClear`; changes keyboard behavior (below)                                                 |
-| `filter`                                   | `(node, query) => boolean`         | locale-aware substring on label and keywords |                                                                                                                             |
-| `level` / `defaultLevel` / `onLevelChange` | `string[]` (path of branch values) | reveal path                                  | lets a registry persist or drive the open level                                                                             |
-| `revealSelected`                           | `boolean`                          | `true`                                       | on open, a single selection opens the level that holds it; multiple opens at the top                                        |
-| `name`, `form`, `required`, `disabled`     |                                    |                                              | one hidden input per selected value                                                                                         |
-| …Menu.Root props                           |                                    |                                              | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `modal`, `loopFocus`, `actionsRef`, `handle`, … pass through |
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `items` | `CascaderNode[]` | — |  |
+| `multiple` | `boolean` | `false` | discriminates the value types below |
+| `value` / `defaultValue` | `string \| null` or `string[]` | `null` / `[]` |  |
+| `onValueChange` | `(value, details) => void` |  | `details.reason`: `"item-press" \| "clear" \| "keyboard"`; `details.node`, `details.path` (root first, empty when cleared) |
+| `searchable` | `boolean` | `false` | enables `Search`, `Empty`, `SearchClear`; changes keyboard behavior (below) |
+| `filter` | `(node, query) => boolean` | locale-aware substring on label and keywords |  |
+| `level` / `defaultLevel` / `onLevelChange` | `string[]` (path of branch values) | reveal path | lets a registry persist or drive the open level |
+| `revealSelected` | `boolean` | `true` | on open, a single selection opens the level that holds it; multiple opens at the top |
+| `name`, `form`, `required`, `disabled` |  |  | one hidden input per selected value |
+| …Menu.Root props |  |  | `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `modal`, `loopFocus`, `actionsRef`, `handle`, … pass through |
 
 **Trigger** — `Menu.Trigger` (`<button>`). Adds `data-placeholder` when nothing is selected and `aria-haspopup="menu"`.
 
@@ -136,13 +137,13 @@ Pure module `@erbium-ui/react/cascader/tree` (no React, server-safe): `createCas
 
 **Item** — one row. Takes `row` (or `node`). A branch renders `Menu.Item` that opens its level; a leaf renders `Menu.RadioItem` (single) or `Menu.CheckboxItem` (multiple). Item-level `closeOnClick` defaults: leaf in single mode `true`, otherwise `false`.
 
-| Data attribute                      | When                                       |
-| ----------------------------------- | ------------------------------------------ |
-| `data-kind="leaf" \| "branch"`      | always                                     |
-| `data-checked`                      | leaf is selected                           |
-| `data-selected`                     | branch holds a selected leaf below it      |
-| `data-highlighted`, `data-disabled` | from Menu                                  |
-| `data-search-result`                | row is a search match below the open level |
+| Data attribute | When |
+| --- | --- |
+| `data-kind="leaf" \| "branch"` | always |
+| `data-checked` | leaf is selected |
+| `data-selected` | branch holds a selected leaf below it |
+| `data-highlighted`, `data-disabled` | from Menu |
+| `data-search-result` | row is a search match below the open level |
 
 **ItemIndicator** — the radio or checkbox indicator for a leaf (`Menu.RadioItemIndicator` / `Menu.CheckboxItemIndicator`, with `keepMounted`). Renders nothing for a branch.
 
@@ -154,14 +155,14 @@ Pure module `@erbium-ui/react/cascader/tree` (no React, server-safe): `createCas
 
 ### Keyboard
 
-| Key                                         | With search (focus in the field)                     | Without search (focus on rows)                         |
-| ------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Arrow Up / Down                             | move the highlight (Menu)                            | move focus (Menu)                                      |
-| Enter-key arrow (Right in LTR, Left in RTL) | at the end of the text, opens the highlighted branch | opens the focused branch                               |
-| Back-key arrow (Left in LTR, Right in RTL)  | at the start of the text, goes to the parent level   | goes to the parent level and focuses the row just left |
-| Backspace                                   | on an empty field, goes to the parent level          | —                                                      |
-| Enter / Space                               | picks a leaf or opens a branch                       | picks a leaf or opens a branch                         |
-| Escape                                      | closes (Menu)                                        | closes (Menu)                                          |
+| Key | With search (focus in the field) | Without search (focus on rows) |
+| --- | --- | --- |
+| Arrow Up / Down | move the highlight (Menu) | move focus (Menu) |
+| Enter-key arrow (Right in LTR, Left in RTL) | at the end of the text, opens the highlighted branch | opens the focused branch |
+| Back-key arrow (Left in LTR, Right in RTL) | at the start of the text, goes to the parent level | goes to the parent level and focuses the row just left |
+| Backspace | on an empty field, goes to the parent level | — |
+| Enter / Space | picks a leaf or opens a branch | picks a leaf or opens a branch |
+| Escape | closes (Menu) | closes (Menu) |
 
 ### Hook
 
@@ -248,16 +249,16 @@ Text that reads as plain text and becomes an input in place. Base UI has no equi
 
 **Root** — `<div>`.
 
-| Prop                                                                   | Type                                                    | Default   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------- | --------- |
-| `value` / `defaultValue` / `onValueChange`                             | `string`                                                | `""`      |
-| `editing` / `defaultEditing` / `onEditingChange`                       | `boolean`                                               | `false`   |
-| `onSubmit(value, details)`                                             | `details.reason`: `"enter" \| "blur" \| "submit-press"` |           |
-| `onCancel(details)`                                                    | `details.reason`: `"escape" \| "cancel-press"`          |           |
-| `activationMode`                                                       | `"click" \| "dblclick" \| "focus" \| "none"`            | `"click"` |
-| `submitMode`                                                           | `"enter" \| "blur" \| "both" \| "none"`                 | `"both"`  |
-| `selectOnEdit`                                                         | `boolean`                                               | `true`    |
-| `placeholder`, `disabled`, `readOnly`, `required`, `name`, `maxLength` |                                                         |           |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `""` |
+| `editing` / `defaultEditing` / `onEditingChange` | `boolean` | `false` |
+| `onSubmit(value, details)` | `details.reason`: `"enter" \| "blur" \| "submit-press"` |  |
+| `onCancel(details)` | `details.reason`: `"escape" \| "cancel-press"` |  |
+| `activationMode` | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` |
+| `submitMode` | `"enter" \| "blur" \| "both" \| "none"` | `"both"` |
+| `selectOnEdit` | `boolean` | `true` |
+| `placeholder`, `disabled`, `readOnly`, `required`, `name`, `maxLength` |  |  |
 
 `onValueChange` fires on commit only; the draft is internal. `name` submits the committed value.
 
@@ -287,12 +288,12 @@ Pure: `getPagination({ page, pageCount, siblingCount, boundaryCount })` → `{ p
 
 **Root** — `<nav>`, `aria-label="Pagination"` by default.
 
-| Prop                                                   | Type               | Default  |
-| ------------------------------------------------------ | ------------------ | -------- |
-| `page` / `defaultPage` / `onPageChange(page, details)` | `number`, 1-based  | `1`      |
-| `pageCount`                                            | `number`           | —        |
-| `siblingCount`, `boundaryCount`                        | `number`           | `1`, `1` |
-| `getPageHref`                                          | `(page) => string` | —        |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `page` / `defaultPage` / `onPageChange(page, details)` | `number`, 1-based | `1` |
+| `pageCount` | `number` | — |
+| `siblingCount`, `boundaryCount` | `number` | `1`, `1` |
+| `getPageHref` | `(page) => string` | — |
 
 With `getPageHref`, page parts render `<a href>`; without it, `<button>`s that call `onPageChange`. A router link goes through `render` and reads the page from state: `render={(props, state) => <Link {...props} to="." search={{ page: state.page }} />}`.
 
@@ -316,14 +317,14 @@ An ordered list of steps with one current step, optionally advancing on a clock.
 
 **Root** — `<ol>`.
 
-| Prop                                                       | Type                                               | Default                                         |
-| ---------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
-| `value` / `defaultValue` / `onValueChange(index, details)` | `number`, 0-based                                  | `0`                                             |
-| `count`                                                    | `number`                                           | number of `Item`s                               |
-| `orientation`                                              | `"horizontal" \| "vertical"`                       | `"horizontal"`                                  |
-| `autoplay`                                                 | `boolean \| { duration?: number; loop?: boolean }` | `false`                                         |
-| `progress`                                                 | `number` 0–1                                       | controlled fill; takes precedence over autoplay |
-| `navigation`                                               | `"free" \| "visited" \| "none"`                    | `"free"` — which steps can be pressed           |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` / `onValueChange(index, details)` | `number`, 0-based | `0` |
+| `count` | `number` | number of `Item`s |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `autoplay` | `boolean \| { duration?: number; loop?: boolean }` | `false` |
+| `progress` | `number` 0–1 | controlled fill; takes precedence over autoplay |
+| `navigation` | `"free" \| "visited" \| "none"` | `"free"` — which steps can be pressed |
 
 The current step's fill is written to `--step-progress` on the Root and on the current Item, every frame, with no re-render. Autoplay pauses while the Root is hovered, while the page is hidden and under reduced motion.
 
@@ -345,15 +346,15 @@ Slides moved by buttons, keys, drag or a timer. Built on Embla, which becomes a 
 
 **Root** — `<section aria-roledescription="carousel">`.
 
-| Prop                                                       | Type                                                                                       | Default        |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------- |
-| `value` / `defaultValue` / `onValueChange(index, details)` | `number`                                                                                   | `0`            |
-| `details.reason`                                           | `"button" \| "drag" \| "keyboard" \| "indicator" \| "autoplay" \| "focus" \| "imperative"` |                |
-| `orientation`                                              | `"horizontal" \| "vertical"`                                                               | `"horizontal"` |
-| `align`                                                    | `"start" \| "center" \| "end"`                                                             | `"start"`      |
-| `loop`, `dragFree`                                         | `boolean`                                                                                  | `false`        |
-| `slidesToScroll`                                           | `number \| "auto"`                                                                         | `1`            |
-| `engineOptions`, `plugins`                                 | Embla options and plugins                                                                  | pass through   |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` / `onValueChange(index, details)` | `number` | `0` |
+| `details.reason` | `"button" \| "drag" \| "keyboard" \| "indicator" \| "autoplay" \| "focus" \| "imperative"` |  |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `align` | `"start" \| "center" \| "end"` | `"start"` |
+| `loop`, `dragFree` | `boolean` | `false` |
+| `slidesToScroll` | `number \| "auto"` | `1` |
+| `engineOptions`, `plugins` | Embla options and plugins | pass through |
 
 `actionsRef` exposes `{ goTo, previous, next }`.
 
@@ -385,14 +386,14 @@ A text field that reads and writes dates in the reader's locale, for a single da
 
 **Root** — `<div>`.
 
-| Prop                                                       | Type                                                             | Default                                                      |
-| ---------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| `mode`                                                     | `"single" \| "range"`                                            | `"single"`                                                   |
-| `value` / `defaultValue` / `onValueChange(value, details)` | `Date \| undefined` or `{ from?: Date; to?: Date } \| undefined` |                                                              |
-| `locale`                                                   | BCP 47                                                           | page locale                                                  |
-| `formatOptions`                                            | `Intl.DateTimeFormatOptions`                                     | `{ dateStyle: "medium" }`                                    |
-| `parse`                                                    | `(text, locale) => Date \| undefined`                            | built-in locale-aware parser                                 |
-| `min`, `max`, `disabled`, `readOnly`, `required`, `name`   |                                                                  | `name` submits ISO (`2026-11-18` or `2026-11-18/2026-11-30`) |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `mode` | `"single" \| "range"` | `"single"` |
+| `value` / `defaultValue` / `onValueChange(value, details)` | `Date \| undefined` or `{ from?: Date; to?: Date } \| undefined` |  |
+| `locale` | BCP 47 | page locale |
+| `formatOptions` | `Intl.DateTimeFormatOptions` | `{ dateStyle: "medium" }` |
+| `parse` | `(text, locale) => Date \| undefined` | built-in locale-aware parser |
+| `min`, `max`, `disabled`, `readOnly`, `required`, `name` |  | `name` submits ISO (`2026-11-18` or `2026-11-18/2026-11-30`) |
 
 **Input** — `<input>`. Holds free text while typing. Enter or blur parses and commits: valid text sets the value and is rewritten in the canonical format, invalid text reverts and sets `data-invalid` until the next edit. Escape reverts.
 

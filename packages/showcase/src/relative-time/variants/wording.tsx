@@ -1,5 +1,6 @@
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 import type { RelativeTimeProps } from "@erbium/ui/components/relative-time";
+
 import { DAY, HOUR, useDemoClock } from "../examples/use-demo-clock";
 
 type Labels = NonNullable<RelativeTimeProps["labels"]>;
@@ -31,7 +32,13 @@ export default function RelativeTimeWordingExample() {
       {/* Two units need labels outside English; without them the time uses one unit. */}
       <div dir="rtl" className="flex flex-col gap-1">
         {dates.map((date) => (
-          <RelativeTime key={date} date={date} locale="fa-IR" labels={persian} maxUnits={2} />
+          <RelativeTime
+            key={date}
+            date={date}
+            locale="fa-IR"
+            labels={persian}
+            maxUnits={2}
+          />
         ))}
       </div>
     </div>

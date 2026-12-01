@@ -22,7 +22,11 @@ const attributes: CascaderNode[] = [
     label: "Person",
     icon: <Icon name="user" aria-hidden="true" />,
     children: [
-      { value: "person.name", label: "Name", icon: <Icon name="user" aria-hidden="true" /> },
+      {
+        value: "person.name",
+        label: "Name",
+        icon: <Icon name="user" aria-hidden="true" />,
+      },
       {
         value: "person.email",
         label: "Email addresses",
@@ -75,7 +79,9 @@ export default function CascaderCustomExample() {
             ) : (
               <span className="flex items-center gap-related">
                 {leaf.icon}
-                <span className="truncate">{path.map((node) => node.label).join(" › ")}</span>
+                <span className="truncate">
+                  {path.map((node) => node.label).join(" › ")}
+                </span>
               </span>
             );
           }}

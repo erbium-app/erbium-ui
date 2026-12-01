@@ -27,7 +27,12 @@ const wait = async (milliseconds: number) => {
  */
 const simulateStream = async function* simulateStream(
   text: string,
-  { signal, chunkSize = 6, interval = 24, delay = 600 }: SimulatedStreamOptions = {},
+  {
+    signal,
+    chunkSize = 6,
+    interval = 24,
+    delay = 600,
+  }: SimulatedStreamOptions = {}
 ) {
   await wait(delay);
 

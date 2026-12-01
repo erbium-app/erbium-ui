@@ -1,56 +1,36 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Switch } from "@erbium/ui/components/switch";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/switch-demo.tsx?raw";
-
-import OnExample from "./variants/on";
-
-import OnSource from "./variants/on.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./variants/disabled.tsx?raw";
-
-import DescriptionExample from "./variants/description";
-
-import DescriptionSource from "./examples/switch-description.tsx?raw";
-
-import ChoiceCardExample from "./variants/choice-card";
-
+import type { Meta, StoryObj } from "../types";
 import ChoiceCardSource from "./examples/switch-choice-card.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./examples/switch-invalid.tsx?raw";
-
-import SizeExample from "./variants/size";
-
-import SizeSource from "./examples/switch-sizes.tsx?raw";
-
-import IconsExample from "./variants/icons";
-
-import IconsSource from "./examples/switch-icons.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
 import ControlledSource from "./examples/switch-controlled.tsx?raw";
-
-import ReadOnlyExample from "./variants/read-only";
-
-import ReadOnlySource from "./examples/switch-read-only.tsx?raw";
-
-import FormExample from "./variants/form";
-
+import OverviewSource from "./examples/switch-demo.tsx?raw";
+import DescriptionSource from "./examples/switch-description.tsx?raw";
 import FormSource from "./examples/switch-form.tsx?raw";
+import IconsSource from "./examples/switch-icons.tsx?raw";
+import InvalidSource from "./examples/switch-invalid.tsx?raw";
+import ReadOnlySource from "./examples/switch-read-only.tsx?raw";
+import SizeSource from "./examples/switch-sizes.tsx?raw";
+import ChoiceCardExample from "./variants/choice-card";
+import ControlledExample from "./variants/controlled";
+import DescriptionExample from "./variants/description";
+import DisabledExample from "./variants/disabled";
+import DisabledSource from "./variants/disabled.tsx?raw";
+import FormExample from "./variants/form";
+import IconsExample from "./variants/icons";
+import InvalidExample from "./variants/invalid";
+import OnExample from "./variants/on";
+import OnSource from "./variants/on.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ReadOnlyExample from "./variants/read-only";
+import SizeExample from "./variants/size";
 
 const meta = {
   component: Switch,
@@ -71,11 +51,20 @@ type Story = StoryObj;
 
 export const Playground: StoryObj<typeof Switch> = {
   argTypes: {
-    defaultChecked: { control: "boolean", description: "Initial state (uncontrolled)." },
+    defaultChecked: {
+      control: "boolean",
+      description: "Initial state (uncontrolled).",
+    },
     disabled: { control: "boolean", description: "Ignores user interaction." },
     onCheckedChange: { action: "onCheckedChange" },
-    readOnly: { control: "boolean", description: "Focusable, but the state cannot change." },
-    required: { control: "boolean", description: "Must be on before the form submits." },
+    readOnly: {
+      control: "boolean",
+      description: "Focusable, but the state cannot change.",
+    },
+    required: {
+      control: "boolean",
+      description: "Must be on before the form submits.",
+    },
     size: { control: "inline-radio", options: ["sm", "default"] },
   },
   args: PlaygroundDefaults,

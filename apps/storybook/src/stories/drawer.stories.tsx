@@ -21,4 +21,7 @@ export const Styling = { ...showcases.Styling, name: "Styling" };
 
 export const Responsive = { ...showcases.Responsive, name: "Responsive" };
 
-export const SearchAndControls = { ...showcases.SearchAndControls, name: "Search and controls" };
+export const SearchAndControls = {
+  ...showcases.SearchAndControls,
+  name: "Search and controls",
+};

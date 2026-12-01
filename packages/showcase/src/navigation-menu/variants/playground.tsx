@@ -7,7 +7,10 @@ import {
   NavigationMenuContent,
 } from "@erbium/ui/components/navigation-menu";
 
-export const defaultProps = { align: "start", orientation: "horizontal" } satisfies {
+export const defaultProps = {
+  align: "start",
+  orientation: "horizontal",
+} satisfies {
   orientation: "horizontal" | "vertical";
   align: "start" | "center" | "end";
 };
@@ -16,7 +19,7 @@ export default function NavigationMenuPlaygroundExample(
   args: {
     orientation: "horizontal" | "vertical";
     align: "start" | "center" | "end";
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <NavigationMenu orientation={args.orientation} align={args.align}>

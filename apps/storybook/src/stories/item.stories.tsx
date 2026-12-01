@@ -17,11 +17,17 @@ export const Avatar = { ...showcases.Avatar, name: "Avatar" };
 
 export const Group = { ...showcases.Group, name: "Group" };
 
-export const SettingsPanel = { ...showcases.SettingsPanel, name: "Settings Panel" };
+export const SettingsPanel = {
+  ...showcases.SettingsPanel,
+  name: "Settings Panel",
+};
 
 export const BookLibrary = { ...showcases.BookLibrary, name: "Book Library" };
 
-export const JoinedSelection = { ...showcases.JoinedSelection, name: "Joined Selection" };
+export const JoinedSelection = {
+  ...showcases.JoinedSelection,
+  name: "Joined Selection",
+};
 
 export const Link = { ...showcases.Link, name: "Link" };
 

@@ -1,5 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import type * as React from "react";
 
 export const defaultProps = {
@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Button>;
 
 export default function ButtonPlaygroundExample(
-  args: React.ComponentProps<typeof Button> = defaultProps,
+  args: React.ComponentProps<typeof Button> = defaultProps
 ) {
   const iconOnly = args.size?.startsWith("icon") === true;
 

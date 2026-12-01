@@ -1,5 +1,8 @@
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@erbium/ui/components/segmented-control";
 import { useState } from "react";
-import { SegmentedControl, SegmentedControlItem } from "@erbium/ui/components/segmented-control";
 
 const sections = [
   { href: "#overview", label: "Overview" },

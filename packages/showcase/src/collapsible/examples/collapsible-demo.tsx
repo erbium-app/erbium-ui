@@ -1,14 +1,13 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Card } from "@erbium/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@erbium/ui/components/collapsible";
+import { Icon } from "@erbium/ui/components/icon";
 import { Separator } from "@erbium/ui/components/separator";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
+import * as React from "react";
 
 const files = ["README.md", "package.json", "tsconfig.json"];
 
@@ -25,7 +24,9 @@ export default function CollapsibleExample() {
             className="size-4 shrink-0 text-muted-foreground"
           />
           <span className="min-w-0 flex-1">
-            <span className="block text-caption font-medium">Project files</span>
+            <span className="block text-caption font-medium">
+              Project files
+            </span>
             <span className="block text-metadata text-muted-foreground">
               3 files in this workspace
             </span>
@@ -36,7 +37,10 @@ export default function CollapsibleExample() {
           <Separator />
           <div className="space-y-1 px-3 pt-2 pb-3">
             {files.map((file) => (
-              <div key={file} className="flex items-center gap-related py-1 text-caption">
+              <div
+                key={file}
+                className="flex items-center gap-related py-1 text-caption"
+              >
                 <Icon
                   name="file-text"
                   aria-hidden="true"

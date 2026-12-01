@@ -11,6 +11,9 @@ const SegmentedControl = {
 
 export { SegmentedControl };
 
-export type { SegmentedControlIndicatorProps, SegmentedControlIndicatorState } from "./parts";
+export type {
+  SegmentedControlIndicatorProps,
+  SegmentedControlIndicatorState,
+} from "./parts";
 
 export * from "./core";

@@ -1,4 +1,3 @@
-import { Button } from "@erbium/ui/components/button";
 import {
   useCurrentChapter,
   useVideoPlayer,
@@ -7,6 +6,8 @@ import {
   VideoPlayerDefaultLayout,
   VideoPlayerVideo,
 } from "@erbium/ui/blocks/video-player";
+import { Button } from "@erbium/ui/components/button";
+
 import { clipVideo } from "../examples/sources";
 
 const chapters = [

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
+
 import { isRemoteUrl, isResponsePending, readTextStream } from "./core";
 import type { TextStreamSource } from "./core";
 
@@ -116,10 +117,14 @@ describe(isRemoteUrl, () => {
     expect(isRemoteUrl(url)).toBeTruthy();
   });
 
-  it.each(["/a.png", "a.png", "../a.png", "?a=1", "#a", "mailto:a@example.com"])(
-    "is false for %j",
-    (url) => {
-      expect(isRemoteUrl(url)).toBeFalsy();
-    },
-  );
+  it.each([
+    "/a.png",
+    "a.png",
+    "../a.png",
+    "?a=1",
+    "#a",
+    "mailto:a@example.com",
+  ])("is false for %j", (url) => {
+    expect(isRemoteUrl(url)).toBeFalsy();
+  });
 });

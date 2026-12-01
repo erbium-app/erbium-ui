@@ -30,15 +30,15 @@ Supply unique, nonempty heading IDs in document order. Links render fragment URL
 
 ## API
 
-| Part      | Behavior                                                                                                                                                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`    | Provides state. Takes `items`, optional `contentRoot` and `scrollRoot` elements, and optional `defaultActiveId` and `onActiveIdChange`. A controlled `activeId` supplies the current section and disables built-in tracking. |
-| `Nav`     | Renders a navigation landmark. Supports explicit `aria-label` or `aria-labelledby`.                                                                                                                                          |
-| `Title`   | Renders an `h2` and labels its enclosing navigation landmark. Use `render` to change the heading level.                                                                                                                      |
-| `List`    | Renders an ordered list. Nest a list inside an item for a semantic hierarchy.                                                                                                                                                |
-| `Item`    | Renders a list item. Optional `depth` is exposed as `data-depth`.                                                                                                                                                            |
-| `Link`    | Renders a fragment anchor from `targetId`. Current links expose `data-active` and `aria-current="location"`.                                                                                                                 |
-| `Trigger` | Renders a button that reports `targetId` to `Root.onNavigate`. Use it for app-managed destinations such as unmounted chat turns.                                                                                             |
+| Part | Behavior |
+| --- | --- |
+| `Root` | Provides state. Takes `items`, optional `contentRoot` and `scrollRoot` elements, and optional `defaultActiveId` and `onActiveIdChange`. A controlled `activeId` supplies the current section and disables built-in tracking. |
+| `Nav` | Renders a navigation landmark. Supports explicit `aria-label` or `aria-labelledby`. |
+| `Title` | Renders an `h2` and labels its enclosing navigation landmark. Use `render` to change the heading level. |
+| `List` | Renders an ordered list. Nest a list inside an item for a semantic hierarchy. |
+| `Item` | Renders a list item. Optional `depth` is exposed as `data-depth`. |
+| `Link` | Renders a fragment anchor from `targetId`. Current links expose `data-active` and `aria-current="location"`. |
+| `Trigger` | Renders a button that reports `targetId` to `Root.onNavigate`. Use it for app-managed destinations such as unmounted chat turns. |
 
 `useTableOfContents()` returns `{ activeId, items }` from the nearest root. The entries keep their document order, and sibling views read the same entries and active section as the root updates.
 
@@ -51,7 +51,9 @@ Use the Base UI `render` prop to supply your app’s anchor or router link. Pass
 ```tsx
 <Toc.Link
   targetId="installation"
-  render={({ href, ...anchorProps }) => <AppLink {...anchorProps} to={href ?? "#installation"} />}
+  render={({ href, ...anchorProps }) => (
+    <AppLink {...anchorProps} to={href ?? "#installation"} />
+  )}
 >
   Installation
 </Toc.Link>

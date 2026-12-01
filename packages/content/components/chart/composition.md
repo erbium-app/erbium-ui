@@ -16,7 +16,10 @@ import {
 import { barY, defineChart, ruleY } from "@tanstack/charts";
 
 const definition = defineChart({
-  marks: [barY(revenue, { x: "month", y: "revenue", fill: "var(--chart-1)" }), ruleY([target])],
+  marks: [
+    barY(revenue, { x: "month", y: "revenue", fill: "var(--chart-1)" }),
+    ruleY([target]),
+  ],
   scales,
   theme: chartTheme,
   tooltip: chartTooltip,

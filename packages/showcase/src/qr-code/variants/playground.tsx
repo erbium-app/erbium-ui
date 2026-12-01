@@ -1,5 +1,8 @@
 import { QRCode, QRCodeImage } from "@erbium/ui/components/qr-code";
-import type { QRCodeProps, QRCodeSvgProps } from "@erbium/ui/components/qr-code";
+import type {
+  QRCodeProps,
+  QRCodeSvgProps,
+} from "@erbium/ui/components/qr-code";
 
 export const defaultProps = {
   size: "default",
@@ -7,7 +10,8 @@ export const defaultProps = {
   value: "https://ui.erbium.app",
 } satisfies PlaygroundProps;
 
-type PlaygroundProps = Pick<QRCodeSvgProps, "size"> & Pick<QRCodeProps, "tone" | "value">;
+type PlaygroundProps = Pick<QRCodeSvgProps, "size"> &
+  Pick<QRCodeProps, "tone" | "value">;
 
 export default function QRCodePlaygroundExample({
   size,

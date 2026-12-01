@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Cascader,
   CascaderClear,
@@ -10,15 +8,25 @@ import {
   CascaderTrigger,
   CascaderValue,
 } from "@erbium/ui/components/cascader";
+import * as React from "react";
 
 import { permissions } from "../examples/cascader-permissions";
 
 export default function CascaderMultipleExample() {
-  const [value, setValue] = React.useState<string[]>(["members.view", "projects.view"]);
+  const [value, setValue] = React.useState<string[]>([
+    "members.view",
+    "projects.view",
+  ]);
 
   return (
     <div className="flex w-72 flex-col gap-related">
-      <Cascader multiple searchable items={permissions} value={value} onValueChange={setValue}>
+      <Cascader
+        multiple
+        searchable
+        items={permissions}
+        value={value}
+        onValueChange={setValue}
+      >
         <CascaderTrigger aria-label="Permissions" className="w-full">
           <CascaderValue placeholder="Select permissions" />
         </CascaderTrigger>

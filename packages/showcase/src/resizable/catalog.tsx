@@ -1,22 +1,19 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/resizable-demo.tsx?raw";
-
-import VerticalExample from "./variants/vertical";
-
-import VerticalSource from "./examples/resizable-vertical.tsx?raw";
-
-import HandleExample from "./variants/handle";
-
 import HandleSource from "./examples/resizable-handle.tsx?raw";
+import VerticalSource from "./examples/resizable-vertical.tsx?raw";
+import HandleExample from "./variants/handle";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import VerticalExample from "./variants/vertical";
 
 const meta = {
   parameters: {

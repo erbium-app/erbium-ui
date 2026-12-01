@@ -1,4 +1,3 @@
-import { useCallback, useEffect } from "react";
 import {
   StreamingResponse,
   StreamingResponseContent,
@@ -13,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@erbium/ui/components/card";
+import { useCallback, useEffect } from "react";
+
 import { simulateStream } from "../../streaming";
 
 // Island data is model output, so each field is checked before it is shown.
@@ -62,7 +63,12 @@ export default function StreamingResponseCustomUiExample() {
 
   return (
     <div className="grid w-full max-w-md gap-group">
-      <Button className="justify-self-start" variant="outline" size="sm" onClick={ask}>
+      <Button
+        className="justify-self-start"
+        variant="outline"
+        size="sm"
+        onClick={ask}
+      >
         Replay
       </Button>
       <StreamingResponse text={text} status={status}>

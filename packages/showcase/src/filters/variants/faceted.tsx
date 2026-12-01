@@ -6,7 +6,11 @@ import {
   DataTableToolbar,
 } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
-import { createDataTableColumnHelper, useDataTable } from "@erbium/ui/hooks/use-data-table";
+import {
+  createDataTableColumnHelper,
+  useDataTable,
+} from "@erbium/ui/hooks/use-data-table";
+
 import {
   labelOf,
   labelOptions,
@@ -68,7 +72,10 @@ const columns = columnHelper.columns([
   columnHelper.accessor("estimate", {
     cell: (info) => <span className="tabular-nums">{info.getValue()} h</span>,
     header: "Estimate",
-    meta: { align: "end", filter: { label: "Estimate", step: 1, type: "number" } },
+    meta: {
+      align: "end",
+      filter: { label: "Estimate", step: 1, type: "number" },
+    },
     size: 104,
   }),
 ]);
@@ -81,7 +88,9 @@ export default function FiltersFacetedExample() {
       <DataTable table={table}>
         <DataTableToolbar>
           {/* One button per field; option counts follow the other active filters. */}
-          <DataTableFacets fields={["status", "priority", "labels", "estimate"]} />
+          <DataTableFacets
+            fields={["status", "priority", "labels", "estimate"]}
+          />
         </DataTableToolbar>
         <DataTableContent />
         <DataTablePagination />

@@ -7,7 +7,10 @@ export default function ToastTypesExample() {
       <Button
         variant="outline"
         onClick={() => {
-          void toast.add({ description: "Event has been created.", id: "toast-type-default" });
+          void toast.add({
+            description: "Event has been created.",
+            id: "toast-type-default",
+          });
         }}
       >
         Default

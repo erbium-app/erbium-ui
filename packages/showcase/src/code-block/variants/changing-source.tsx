@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 import { Textarea } from "@erbium/ui/components/textarea";
+import { useState } from "react";
 
 export default function CodeBlockChangingSourceExample() {
   const [code, setCode] = useState('const greeting = "Hello, Erbium.";\n');
@@ -19,7 +19,8 @@ export default function CodeBlockChangingSourceExample() {
       </label>
       <CodeBlock code={code} language="ts" title="Live source" />
       <p className="text-metadata text-muted-foreground">
-        Copy, then edit the source. Feedback resets and the next copy uses the new text.
+        Copy, then edit the source. Feedback resets and the next copy uses the
+        new text.
       </p>
     </div>
   );

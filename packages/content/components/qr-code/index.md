@@ -36,10 +36,10 @@ import { QRCode, QRCodeImage } from "@erbium/ui/components/qr-code";
 
 ## Compositions
 
-| Part            | Use                                                                   |
-| --------------- | --------------------------------------------------------------------- |
-| `QRCodeCaption` | A line under the code: what it opens, or how long it lasts.           |
-| `QRCodeFrame`   | Holds the image and an overlay.                                       |
+| Part | Use |
+| --- | --- |
+| `QRCodeCaption` | A line under the code: what it opens, or how long it lasts. |
+| `QRCodeFrame` | Holds the image and an overlay. |
 | `QRCodeOverlay` | Lies over a faded code that should not be scanned, with the way back. |
 
 ```tsx
@@ -95,11 +95,11 @@ A download has nothing behind it, so it is painted on `card` and keeps the theme
 
 ## API
 
-| Part             | Props                                                                                               |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| `QRCode`         | `value`, `level`, `logoSize`, `margin`, `minVersion`, `tone`, `actionsRef`                          |
-| `QRCodeImage`    | `size` (`sm`, `default`, `lg`)                                                                      |
-| `QRCodeLogo`     | An `Icon` fills the space `logoSize` clears. Size other content `100%`.                             |
+| Part | Props |
+| --- | --- |
+| `QRCode` | `value`, `level`, `logoSize`, `margin`, `minVersion`, `tone`, `actionsRef` |
+| `QRCodeImage` | `size` (`sm`, `default`, `lg`) |
+| `QRCodeLogo` | An `Icon` fills the space `logoSize` clears. Size other content `100%`. |
 | `QRCodeDownload` | `format` (`png`, `svg`), `fileName`, `fileSize`, `variant`, `buttonSize`, `render`, `onExportError` |
 
 The state, encoding and export come from the [unstyled QR Code](/docs/react/qr-code).

@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Field,
   FieldContent,
@@ -16,6 +14,7 @@ import {
   SelectValue,
 } from "@erbium/ui/components/select";
 import { Switch } from "@erbium/ui/components/switch";
+import * as React from "react";
 
 const items = [
   { label: "Select a fruit", value: null },
@@ -34,9 +33,14 @@ export default function SelectAlignItemExample() {
       <Field orientation="horizontal">
         <FieldContent>
           <FieldLabel>Align Item</FieldLabel>
-          <FieldDescription>Toggle to align the item with the trigger.</FieldDescription>
+          <FieldDescription>
+            Toggle to align the item with the trigger.
+          </FieldDescription>
         </FieldContent>
-        <Switch checked={alignItemWithTrigger} onCheckedChange={setAlignItemWithTrigger} />
+        <Switch
+          checked={alignItemWithTrigger}
+          onCheckedChange={setAlignItemWithTrigger}
+        />
       </Field>
       <Field>
         <Select items={items} defaultValue="banana">

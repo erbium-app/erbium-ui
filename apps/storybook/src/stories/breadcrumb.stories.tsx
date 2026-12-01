@@ -13,6 +13,12 @@ export const Basic = { ...showcases.Basic, name: "Basic" };
 
 export const Dropdown = { ...showcases.Dropdown, name: "Dropdown" };
 
-export const CustomSeparator = { ...showcases.CustomSeparator, name: "Custom Separator" };
+export const CustomSeparator = {
+  ...showcases.CustomSeparator,
+  name: "Custom Separator",
+};
 
-export const LinkComponent = { ...showcases.LinkComponent, name: "TanStack Router" };
+export const LinkComponent = {
+  ...showcases.LinkComponent,
+  name: "TanStack Router",
+};

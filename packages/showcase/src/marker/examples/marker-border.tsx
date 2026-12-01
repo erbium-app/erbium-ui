@@ -1,6 +1,9 @@
 import { Icon } from "@erbium/ui/components/icon";
-
-import { Marker, MarkerContent, MarkerIcon } from "@erbium/ui/components/marker";
+import {
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+} from "@erbium/ui/components/marker";
 
 export default function MarkerBorderExample() {
   return (

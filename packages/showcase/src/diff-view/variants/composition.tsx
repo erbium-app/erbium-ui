@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { CopyButtonIcon, CopyButtonLabel } from "@erbium/ui/blocks/copy-button";
 import {
   DiffView,
   DiffViewHeader,
@@ -8,8 +8,9 @@ import {
   DiffViewCopyButton,
   DiffViewContent,
 } from "@erbium/ui/blocks/diff-view";
-import { CopyButtonIcon, CopyButtonLabel } from "@erbium/ui/blocks/copy-button";
 import { Toggle } from "@erbium/ui/components/toggle";
+import { useState } from "react";
+
 import { oldFile, newFile } from "../examples/files";
 
 export default function DiffViewCompositionExample() {

@@ -9,22 +9,40 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const GroupChat = { ...showcases.GroupChat, name: "Group Chat" };
 
-export const OpeningPosition = { ...showcases.OpeningPosition, name: "Opening Position" };
+export const OpeningPosition = {
+  ...showcases.OpeningPosition,
+  name: "Opening Position",
+};
 
-export const AnchoredTurns = { ...showcases.AnchoredTurns, name: "Anchored Turns" };
+export const AnchoredTurns = {
+  ...showcases.AnchoredTurns,
+  name: "Anchored Turns",
+};
 
 export const PreviousTurnContext = {
   ...showcases.PreviousTurnContext,
   name: "Previous Turn Context",
 };
 
-export const StreamingReply = { ...showcases.StreamingReply, name: "Streaming Reply" };
+export const StreamingReply = {
+  ...showcases.StreamingReply,
+  name: "Streaming Reply",
+};
 
-export const LoadEarlierHistory = { ...showcases.LoadEarlierHistory, name: "Load Earlier History" };
+export const LoadEarlierHistory = {
+  ...showcases.LoadEarlierHistory,
+  name: "Load Earlier History",
+};
 
-export const AnimatedReply = { ...showcases.AnimatedReply, name: "Animated Reply" };
+export const AnimatedReply = {
+  ...showcases.AnimatedReply,
+  name: "Animated Reply",
+};
 
-export const ScrollCommands = { ...showcases.ScrollCommands, name: "Scroll Commands" };
+export const ScrollCommands = {
+  ...showcases.ScrollCommands,
+  name: "Scroll Commands",
+};
 
 export const Visibility = { ...showcases.Visibility, name: "Visibility" };
 

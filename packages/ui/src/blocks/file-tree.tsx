@@ -1,8 +1,12 @@
-import { FileTree as PierreTree, useFileTree as usePierreTree } from "@pierre/trees/react";
-import type { FileTreeProps as PierreTreeProps } from "@pierre/trees/react";
 import type { FileTreeOptions as PierreTreeOptions } from "@pierre/trees";
+import {
+  FileTree as PierreTree,
+  useFileTree as usePierreTree,
+} from "@pierre/trees/react";
+import type { FileTreeProps as PierreTreeProps } from "@pierre/trees/react";
 import { createContext, use, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
 import { DirectionProvider } from "../components/direction";
 import { fileTreeIcons } from "../lib/file-icons";
 import { treeThemeCSS } from "../lib/tree-theme";
@@ -30,8 +34,13 @@ const useFileTree = (options: FileTreeOptions) =>
     unsafeCSS: treeThemeCSS,
   });
 
-type FileTreeProps = Omit<ComponentProps<"div">, "children" | "dangerouslySetInnerHTML" | "dir"> &
-  Pick<PierreTreeProps, "model" | "preloadedData" | "renderContextMenu"> & { children?: ReactNode };
+type FileTreeProps = Omit<
+  ComponentProps<"div">,
+  "children" | "dangerouslySetInnerHTML" | "dir"
+> &
+  Pick<PierreTreeProps, "model" | "preloadedData" | "renderContextMenu"> & {
+    children?: ReactNode;
+  };
 
 const TreeContext = createContext<Pick<
   PierreTreeProps,
@@ -41,7 +50,10 @@ const TreeContext = createContext<Pick<
 const FileTreeContent = ({
   className,
   ...props
-}: Omit<PierreTreeProps, "model" | "header" | "preloadedData" | "renderContextMenu">) => {
+}: Omit<
+  PierreTreeProps,
+  "model" | "header" | "preloadedData" | "renderContextMenu"
+>) => {
   const context = use(TreeContext);
 
   if (!context) {
@@ -70,7 +82,7 @@ const FileTree = ({
 }: FileTreeProps) => {
   const context = useMemo(
     () => ({ model, preloadedData, renderContextMenu }),
-    [model, preloadedData, renderContextMenu],
+    [model, preloadedData, renderContextMenu]
   );
 
   return (
@@ -84,7 +96,7 @@ const FileTree = ({
           data-slot="file-tree"
           className={cn(
             "w-full min-w-0 overflow-hidden text-sidebar-foreground group-data-[collapsible=icon]:hidden",
-            className,
+            className
           )}
         >
           {children ?? <FileTreeContent />}
@@ -100,7 +112,7 @@ const FileTreeHeader = ({ className, ...props }: ComponentProps<"div">) => (
     data-slot="file-tree-header"
     className={cn(
       "flex min-h-control items-center justify-between gap-related px-2 py-1",
-      className,
+      className
     )}
   />
 );
@@ -109,7 +121,10 @@ const FileTreeTitle = ({ className, ...props }: ComponentProps<"span">) => (
   <span
     {...props}
     data-slot="file-tree-title"
-    className={cn("min-w-0 truncate text-control-sm text-muted-foreground", className)}
+    className={cn(
+      "min-w-0 truncate text-control-sm text-muted-foreground",
+      className
+    )}
   />
 );
 
@@ -121,6 +136,13 @@ const FileTreeActions = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-export { FileTree, useFileTree, FileTreeHeader, FileTreeTitle, FileTreeActions, FileTreeContent };
+export {
+  FileTree,
+  useFileTree,
+  FileTreeHeader,
+  FileTreeTitle,
+  FileTreeActions,
+  FileTreeContent,
+};
 
 export type { FileTreeProps, FileTreeOptions };

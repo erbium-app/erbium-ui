@@ -1,7 +1,9 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
-import { ButtonGroup, ButtonGroupText } from "@erbium/ui/components/button-group";
+import {
+  ButtonGroup,
+  ButtonGroupText,
+} from "@erbium/ui/components/button-group";
+import { Icon } from "@erbium/ui/components/icon";
 import { Input } from "@erbium/ui/components/input";
 
 export default function ButtonGroupTextExample() {
@@ -32,7 +34,11 @@ export default function ButtonGroupTextExample() {
         <Button variant="outline" size="sm">
           Feature
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Remove labels filter">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label="Remove labels filter"
+        >
           <Icon name="x" aria-hidden="true" />
         </Button>
       </ButtonGroup>

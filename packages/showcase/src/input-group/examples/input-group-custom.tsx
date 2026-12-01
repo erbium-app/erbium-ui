@@ -1,6 +1,9 @@
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+} from "@erbium/ui/components/input-group";
 import TextareaAutosize from "react-textarea-autosize";
-
-import { InputGroup, InputGroupAddon, InputGroupButton } from "@erbium/ui/components/input-group";
 
 export default function InputGroupCustomExample() {
   return (

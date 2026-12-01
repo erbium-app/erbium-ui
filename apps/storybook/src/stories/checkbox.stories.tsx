@@ -11,7 +11,10 @@ export const Checked = { ...showcases.Checked, name: "Checked State" };
 
 export const Controlled = { ...showcases.Controlled, name: "Controlled" };
 
-export const Indeterminate = { ...showcases.Indeterminate, name: "Indeterminate" };
+export const Indeterminate = {
+  ...showcases.Indeterminate,
+  name: "Indeterminate",
+};
 
 export const ReadOnly = { ...showcases.ReadOnly, name: "Read Only" };
 
@@ -27,4 +30,7 @@ export const Description = { ...showcases.Description, name: "Description" };
 
 export const Group = { ...showcases.Group, name: "Group" };
 
-export const InvalidState = { ...showcases.InvalidState, name: "Invalid State" };
+export const InvalidState = {
+  ...showcases.InvalidState,
+  name: "Invalid State",
+};

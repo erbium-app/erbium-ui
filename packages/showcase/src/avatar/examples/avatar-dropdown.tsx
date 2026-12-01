@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -14,7 +18,9 @@ export default function AvatarDropdownExample() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-lg" className="rounded-avatar" />}
+        render={
+          <Button variant="ghost" size="icon-lg" className="rounded-avatar" />
+        }
       >
         <Avatar>
           <AvatarImage

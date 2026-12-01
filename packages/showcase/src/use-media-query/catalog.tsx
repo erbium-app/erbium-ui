@@ -1,14 +1,17 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/use-media-query-demo.tsx?raw";
+import OverviewExample from "./variants/overview";
 
 const meta = {
   parameters: {
-    docs: { description: { component: componentDocumentation("use-media-query") } },
+    docs: {
+      description: { component: componentDocumentation("use-media-query") },
+    },
     layout: "centered",
   },
 } satisfies Meta;
@@ -20,7 +23,9 @@ type Story = StoryObj<typeof meta>;
 export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("use-media-query", "overview") },
+      description: {
+        story: variantDocumentation("use-media-query", "overview"),
+      },
       source: { code: OverviewSource },
     },
   },

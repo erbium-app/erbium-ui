@@ -15,8 +15,12 @@ export default function FieldCheckboxExample() {
     <div className="w-full max-w-md">
       <FieldGroup>
         <FieldSet>
-          <FieldLegend variant="label">Show these items on the desktop</FieldLegend>
-          <FieldDescription>Select the items you want to show on the desktop.</FieldDescription>
+          <FieldLegend variant="label">
+            Show these items on the desktop
+          </FieldLegend>
+          <FieldDescription>
+            Select the items you want to show on the desktop.
+          </FieldDescription>
           <FieldGroup className="gap-related">
             <Field orientation="horizontal">
               <Checkbox defaultChecked />
@@ -28,7 +32,9 @@ export default function FieldCheckboxExample() {
             </Field>
             <Field orientation="horizontal">
               <Checkbox />
-              <FieldLabel className="font-normal">CDs, DVDs, and iPods</FieldLabel>
+              <FieldLabel className="font-normal">
+                CDs, DVDs, and iPods
+              </FieldLabel>
             </Field>
             <Field orientation="horizontal">
               <Checkbox />
@@ -42,8 +48,8 @@ export default function FieldCheckboxExample() {
           <FieldContent>
             <FieldLabel>Sync Desktop & Documents folders</FieldLabel>
             <FieldDescription>
-              Your Desktop & Documents folders are being synced with iCloud Drive. You can access
-              them from other devices.
+              Your Desktop & Documents folders are being synced with iCloud
+              Drive. You can access them from other devices.
             </FieldDescription>
           </FieldContent>
         </Field>

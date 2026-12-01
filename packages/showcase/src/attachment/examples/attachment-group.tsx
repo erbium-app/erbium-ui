@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-import type { IconProps } from "@erbium/ui/components/icon";
 import {
   Lightbox,
   LightboxCaption,
@@ -27,6 +25,8 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@erbium/ui/components/attachment";
+import { Icon } from "@erbium/ui/components/icon";
+import type { IconProps } from "@erbium/ui/components/icon";
 
 interface FileItem {
   kind: "file";
@@ -44,7 +44,12 @@ interface ImageItem {
 }
 
 const items: (FileItem | ImageItem)[] = [
-  { icon: "file-text", kind: "file", meta: "PDF · 1.4 MB", name: "briefing-notes.pdf" },
+  {
+    icon: "file-text",
+    kind: "file",
+    meta: "PDF · 1.4 MB",
+    name: "briefing-notes.pdf",
+  },
   {
     alt: "A workspace with long desks and hanging lights",
     kind: "image",
@@ -60,7 +65,12 @@ const items: (FileItem | ImageItem)[] = [
     name: "desk-reference.jpg",
     src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
   },
-  { icon: "file-code", kind: "file", meta: "TSX · 12 KB", name: "renderer.tsx" },
+  {
+    icon: "file-code",
+    kind: "file",
+    meta: "TSX · 12 KB",
+    name: "renderer.tsx",
+  },
 ];
 
 // The lightbox holds only the images.
@@ -108,7 +118,10 @@ export default function AttachmentGroupExample() {
       </div>
 
       <LightboxContent aria-label="Attached images">
-        <LightboxSlides aria-label="Attached images" aria-roledescription="carousel">
+        <LightboxSlides
+          aria-label="Attached images"
+          aria-roledescription="carousel"
+        >
           {images.map((image, index) => (
             <LightboxSlide key={image.name}>
               <LightboxItem

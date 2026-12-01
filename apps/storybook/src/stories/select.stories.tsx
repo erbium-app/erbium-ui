@@ -20,4 +20,7 @@ export const AlignItemWithTrigger = {
   name: "Align Item With Trigger",
 };
 
-export const ReadonlySelection = { ...showcases.ReadonlySelection, name: "Readonly selection" };
+export const ReadonlySelection = {
+  ...showcases.ReadonlySelection,
+  name: "Readonly selection",
+};

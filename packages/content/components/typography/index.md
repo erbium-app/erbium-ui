@@ -19,27 +19,27 @@ All three fonts are bundled with the shared styles under the SIL Open Font Licen
 
 Load the shared styles following [Installation](/docs/installation). Components already carry their text defaults. For headings, paragraphs, and other text you compose yourself, choose a role by its purpose.
 
-| Text role         | Size / line height | Weight | Use                                                    |
-| ----------------- | ------------------ | ------ | ------------------------------------------------------ |
-| `text-display`    | 32px / 40px        | 700    | Page title                                             |
-| `text-title`      | 24px / 32px        | 600    | Section heading                                        |
-| `text-subtitle`   | 18px / 26px        | 600    | Panel heading                                          |
-| `text-body`       | 16px / 26px        | 400    | Prose and essential instructions                       |
-| `text-caption`    | 14px / 22px        | 400    | Descriptions and supporting sentences                  |
-| `text-control`    | 14px / 20px        | 500    | Larger actions and field labels                        |
-| `text-control-sm` | 12px / 18px        | 500    | Dense controls, menus, tabs, badges, and keyboard keys |
+| Text role | Size / line height | Weight | Use |
+| --- | --- | --- | --- |
+| `text-display` | 32px / 40px | 700 | Page title |
+| `text-title` | 24px / 32px | 600 | Section heading |
+| `text-subtitle` | 18px / 26px | 600 | Panel heading |
+| `text-body` | 16px / 26px | 400 | Prose and essential instructions |
+| `text-caption` | 14px / 22px | 400 | Descriptions and supporting sentences |
+| `text-control` | 14px / 20px | 500 | Larger actions and field labels |
+| `text-control-sm` | 12px / 18px | 500 | Dense controls, menus, tabs, badges, and keyboard keys |
 
 Values assume a 16px root; rem units respect browser text sizing. Native h1, h2, and h3 use display, title, and subtitle. h4–h6 use body size at semibold. Preserve semantic heading levels for navigation; do not choose an element only for its visual size.
 
 Fields, metadata, and code reuse the same scale:
 
-| Treatment          | Behavior                                                                     | Use                                               |
-| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------- |
-| `text-metadata`    | Small control size and leading, regular weight                               | Timestamps, filenames, and secondary short values |
-| `text-code-block`  | Caption size, 22px line height, regular Paper Mono                           | Standalone code and commands                      |
-| `text-inline-code` | 0.875em, inherited leading, regular Paper Mono                               | Identifiers within a sentence                     |
-| `text-field`       | Body size and leading; control size and leading on wide fine-pointer layouts | Editable input text                               |
-| `text-editable`    | Inherits the owning text treatment                                           | Inline editing without a size jump                |
+| Treatment | Behavior | Use |
+| --- | --- | --- |
+| `text-metadata` | Small control size and leading, regular weight | Timestamps, filenames, and secondary short values |
+| `text-code-block` | Caption size, 22px line height, regular Paper Mono | Standalone code and commands |
+| `text-inline-code` | 0.875em, inherited leading, regular Paper Mono | Identifiers within a sentence |
+| `text-field` | Body size and leading; control size and leading on wide fine-pointer layouts | Editable input text |
+| `text-editable` | Inherits the owning text treatment | Inline editing without a size jump |
 
 Do not put essential instructions in metadata. Color expresses importance separately: use foreground for primary text and muted foreground for supporting text.
 

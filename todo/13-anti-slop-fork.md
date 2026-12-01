@@ -10,12 +10,12 @@ Reviewed 2026-11-17.
 
 ## What the fork adds
 
-| Set                                     | Rules                                                                                                                                       | Fit for Erbium                                                                                                                                                                            |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core `anti-slop` (21)                   | Ultracite's rules plus `max-ternary-depth`, `no-conditional-spread`, `no-disabled-type-assertion-rules` and `no-reprovide-ambient-service`. | `max-ternary-depth` fills a gap: Ultracite core sets `unicorn/no-nested-ternary` to `off`. `no-disabled-type-assertion-rules` blocks disabling the type-assertion rules to get past them. |
-| `anti-slop-effect` (14, error)          | Effect patterns such as `prefer-effect-match`, `require-cause-when-narrowing`, `require-operation-span` and `no-service-parameters`.        | `effect` 4.1.4 is a dependency of `packages/ui`, `cli`, `infra` and `showcase`. Check whether the rules target Effect 4 or Effect 3 before enabling them.                                 |
-| `anti-slop-martinfowler` (8, warn)      | `long-function`, `long-parameter-list`, `message-chains`, `mutable-data`, `mysterious-name`, `repeated-switches`, `global-data`, `loops`.   | Ultracite core enables no `max-params`, `max-lines-per-function` or `complexity` rule, so nothing duplicates these. `long-function` will likely warn on many React components.            |
-| Jev (23, LLM-judged) and diff rules (4) | A model answers yes/no questions about code or a whole branch.                                                                              | Need API keys and cost money per run. Keep them out of `vp check`; at most an opt-in script.                                                                                              |
+| Set | Rules | Fit for Erbium |
+| --- | --- | --- |
+| Core `anti-slop` (21) | Ultracite's rules plus `max-ternary-depth`, `no-conditional-spread`, `no-disabled-type-assertion-rules` and `no-reprovide-ambient-service`. | `max-ternary-depth` fills a gap: Ultracite core sets `unicorn/no-nested-ternary` to `off`. `no-disabled-type-assertion-rules` blocks disabling the type-assertion rules to get past them. |
+| `anti-slop-effect` (14, error) | Effect patterns such as `prefer-effect-match`, `require-cause-when-narrowing`, `require-operation-span` and `no-service-parameters`. | `effect` 4.1.4 is a dependency of `packages/ui`, `cli`, `infra` and `showcase`. Check whether the rules target Effect 4 or Effect 3 before enabling them. |
+| `anti-slop-martinfowler` (8, warn) | `long-function`, `long-parameter-list`, `message-chains`, `mutable-data`, `mysterious-name`, `repeated-switches`, `global-data`, `loops`. | Ultracite core enables no `max-params`, `max-lines-per-function` or `complexity` rule, so nothing duplicates these. `long-function` will likely warn on many React components. |
+| Jev (23, LLM-judged) and diff rules (4) | A model answers yes/no questions about code or a whole branch. | Need API keys and cost money per run. Keep them out of `vp check`; at most an opt-in script. |
 
 ## Integration issues
 

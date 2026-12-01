@@ -1,6 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
-import documents from "virtual:docs-pages";
 import examplePreloads from "virtual:docs-example-preloads";
+import documents from "virtual:docs-pages";
+
 import { examplesRequest } from "@/components/preview-resources";
 import type { DocPage } from "@/content/types";
 

@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Combobox,
   ComboboxCollection,
@@ -11,6 +9,7 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@erbium/ui/components/combobox";
+import { Icon } from "@erbium/ui/components/icon";
 import { InputGroupAddon } from "@erbium/ui/components/input-group";
 
 const timezones = [

@@ -28,6 +28,8 @@ Image attachments open in a [Lightbox](/docs/components/lightbox). Wrap the medi
       </Attachment>
     ))}
   </AttachmentGroup>
-  <LightboxContent aria-label="Attached images">{/* one LightboxItem per image */}</LightboxContent>
+  <LightboxContent aria-label="Attached images">
+    {/* one LightboxItem per image */}
+  </LightboxContent>
 </Lightbox>
 ```

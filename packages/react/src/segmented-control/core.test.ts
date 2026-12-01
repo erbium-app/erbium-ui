@@ -1,9 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
+
 import { getCssSize, getSegmentOffset, isSameSegmentRect } from "./core";
 import type { SegmentGeometry } from "./core";
 
-const geometry = (overrides: Partial<SegmentGeometry> = {}): SegmentGeometry => ({
+const geometry = (
+  overrides: Partial<SegmentGeometry> = {}
+): SegmentGeometry => ({
   controlBorder: { left: 0, top: 0 },
   controlRect: { height: 32, left: 100, top: 400, width: 200 },
   controlScroll: { left: 0, top: 0 },
@@ -23,8 +26,8 @@ describe(getSegmentOffset, () => {
         geometry({
           controlRect: { height: 32, left: 100, top: 520, width: 200 },
           segmentRect: { left: 160.5, top: 523 },
-        }),
-      ),
+        })
+      )
     ).toStrictEqual({ left: 60.5, top: 3 });
   });
 
@@ -36,8 +39,8 @@ describe(getSegmentOffset, () => {
           controlScroll: { left: 40, top: 0 },
           layoutOffset: { left: 99, top: 2 },
           segmentRect: { left: 160, top: 403 },
-        }),
-      ),
+        })
+      )
     ).toStrictEqual({ left: 99, top: 2 });
   });
 
@@ -47,32 +50,40 @@ describe(getSegmentOffset, () => {
         geometry({
           controlRect: { height: 64, left: 100, top: 400, width: 400 },
           segmentRect: { left: 220, top: 406 },
-        }),
-      ),
+        })
+      )
     ).toStrictEqual({ left: 60, top: 3 });
   });
 
   it("falls back to the layout offset when a transform distorts the rects", () => {
-    expect(getSegmentOffset(geometry({ segmentRect: { left: 140, top: 430 } }))).toStrictEqual({
+    expect(
+      getSegmentOffset(geometry({ segmentRect: { left: 140, top: 430 } }))
+    ).toStrictEqual({
       left: 60,
       top: 3,
     });
     expect(
-      getSegmentOffset(geometry({ controlRect: { height: 0, left: 100, top: 400, width: 0 } })),
+      getSegmentOffset(
+        geometry({ controlRect: { height: 0, left: 100, top: 400, width: 0 } })
+      )
     ).toStrictEqual({ left: 60, top: 3 });
   });
 });
 
 describe(getCssSize, () => {
   it("keeps the sub-pixel computed size when it rounds to the offset size", () => {
-    expect(getCssSize({ height: 26, width: 48.6 }, { height: 26, width: 49 })).toStrictEqual({
+    expect(
+      getCssSize({ height: 26, width: 48.6 }, { height: 26, width: 49 })
+    ).toStrictEqual({
       height: 26,
       width: 48.6,
     });
   });
 
   it("uses the offset size when the computed size is unusable", () => {
-    expect(getCssSize({ height: 0, width: 0 }, { height: 26, width: 49 })).toStrictEqual({
+    expect(
+      getCssSize({ height: 0, width: 0 }, { height: 26, width: 49 })
+    ).toStrictEqual({
       height: 26,
       width: 49,
     });

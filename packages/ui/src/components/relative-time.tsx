@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   RelativeTime as RelativeTimePrimitive,
   useRelativeTimeLocale,
@@ -9,10 +8,20 @@ import type {
   RelativeTimeRootProps,
   RelativeTimeSettings,
 } from "@erbium-ui/react/relative-time";
-import { cn } from "../lib/utils";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "./popover";
+import * as React from "react";
 
-const zoneDateFormat: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "medium" };
+import { cn } from "../lib/utils";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "./popover";
+
+const zoneDateFormat: Intl.DateTimeFormatOptions = {
+  dateStyle: "medium",
+  timeStyle: "medium",
+};
 
 const titleDateFormat: Intl.DateTimeFormatOptions = { dateStyle: "full" };
 
@@ -25,7 +34,9 @@ const noZones: readonly string[] = [];
 
 const RelativeTimeProvider = RelativeTimePrimitive.Provider;
 
-type RelativeTimeProps = Omit<RelativeTimeRootProps, "className"> & { className?: string };
+type RelativeTimeProps = Omit<RelativeTimeRootProps, "className"> & {
+  className?: string;
+};
 
 /** A live "3 hours ago". Not interactive, so it can sit inside a link, button or row. */
 const RelativeTime = ({ className, ...props }: RelativeTimeProps) => (
@@ -36,11 +47,17 @@ const RelativeTime = ({ className, ...props }: RelativeTimeProps) => (
   />
 );
 
-type RelativeTimeAbsoluteProps = Omit<RelativeTimeAbsolutePrimitiveProps, "className"> & {
+type RelativeTimeAbsoluteProps = Omit<
+  RelativeTimeAbsolutePrimitiveProps,
+  "className"
+> & {
   className?: string;
 };
 
-const RelativeTimeAbsolute = ({ className, ...props }: RelativeTimeAbsoluteProps) => (
+const RelativeTimeAbsolute = ({
+  className,
+  ...props
+}: RelativeTimeAbsoluteProps) => (
   <RelativeTimePrimitive.Absolute
     data-slot="relative-time-absolute"
     className={cn("tabular-nums", className)}
@@ -49,7 +66,10 @@ const RelativeTimeAbsolute = ({ className, ...props }: RelativeTimeAbsoluteProps
 );
 
 type RelativeTimeCardProps = RelativeTimeSettings &
-  Pick<React.ComponentProps<typeof Popover>, "defaultOpen" | "onOpenChange" | "open"> & {
+  Pick<
+    React.ComponentProps<typeof Popover>,
+    "defaultOpen" | "onOpenChange" | "open"
+  > & {
     /** A trigger and content of your own. Without them, the card renders both. */
     children?: React.ReactNode;
   };
@@ -83,7 +103,9 @@ const RelativeTimeCardTrigger = ({
   openOnHover = true,
   render,
   ...props
-}: Omit<React.ComponentProps<typeof PopoverTrigger>, "className"> & { className?: string }) => (
+}: Omit<React.ComponentProps<typeof PopoverTrigger>, "className"> & {
+  className?: string;
+}) => (
   <PopoverTrigger
     data-slot="relative-time-card-trigger"
     openOnHover={openOnHover}
@@ -102,7 +124,9 @@ const RelativeTimeCardContent = ({
   children,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof PopoverContent>, "className"> & { className?: string }) => {
+}: Omit<React.ComponentProps<typeof PopoverContent>, "className"> & {
+  className?: string;
+}) => {
   // The popup renders in a portal, so it inherits neither from the trigger.
   const { direction, locale } = useRelativeTimeLocale();
 
@@ -129,7 +153,9 @@ const RelativeTimeCardTitle = ({
   children,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof PopoverTitle>, "className"> & { className?: string }) => (
+}: Omit<React.ComponentProps<typeof PopoverTitle>, "className"> & {
+  className?: string;
+}) => (
   <PopoverTitle
     data-slot="relative-time-card-title"
     className={cn("text-control", className)}
@@ -162,7 +188,11 @@ const RelativeTimeZone = ({
   }
 
   return (
-    <div data-slot="relative-time-zone" className={cn("contents", className)} {...props}>
+    <div
+      data-slot="relative-time-zone"
+      className={cn("contents", className)}
+      {...props}
+    >
       <dt className="text-muted-foreground">
         {label === undefined ? (
           <RelativeTimePrimitive.TimeZoneName timeZone={timeZone} />
@@ -193,7 +223,10 @@ const RelativeTimeZoneList = ({
 }: RelativeTimeZoneListProps) => (
   <dl
     data-slot="relative-time-zone-list"
-    className={cn("grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1", className)}
+    className={cn(
+      "grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1",
+      className
+    )}
     {...props}
   >
     {children ?? (

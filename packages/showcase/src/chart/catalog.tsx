@@ -1,16 +1,14 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Chart } from "@erbium/ui/charts/chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./variants/overview.tsx?raw";
-
+import type { Meta, StoryObj } from "../types";
 import CompositionExample from "./variants/composition";
-
 import CompositionSource from "./variants/composition.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
 
 const meta = {
   component: Chart,

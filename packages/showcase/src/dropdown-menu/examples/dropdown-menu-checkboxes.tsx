@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -10,6 +8,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import * as React from "react";
 
 export default function DropdownMenuCheckboxesExample() {
   const [showStatusBar, setShowStatusBar] = React.useState(true);
@@ -18,7 +17,9 @@ export default function DropdownMenuCheckboxesExample() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Open</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Open
+      </DropdownMenuTrigger>
       <DropdownMenuContent className="w-40">
         <DropdownMenuList>
           <DropdownMenuGroup>
@@ -36,7 +37,10 @@ export default function DropdownMenuCheckboxesExample() {
             >
               Activity Bar
             </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem checked={showPanel} onCheckedChange={setShowPanel}>
+            <DropdownMenuCheckboxItem
+              checked={showPanel}
+              onCheckedChange={setShowPanel}
+            >
               Panel
             </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>

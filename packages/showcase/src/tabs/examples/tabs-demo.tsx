@@ -7,10 +7,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@erbium/ui/components/card";
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Input } from "@erbium/ui/components/input";
 import { PasswordInput } from "@erbium/ui/components/password-input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@erbium/ui/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@erbium/ui/components/tabs";
 
 export default function TabsExample() {
   return (
@@ -25,7 +30,8 @@ export default function TabsExample() {
             <CardHeader>
               <CardTitle>Account</CardTitle>
               <CardDescription>
-                Make changes to your account here. Click save when you&apos;re done.
+                Make changes to your account here. Click save when you&apos;re
+                done.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-section">
@@ -48,7 +54,8 @@ export default function TabsExample() {
             <CardHeader>
               <CardTitle>Password</CardTitle>
               <CardDescription>
-                Change your password here. After saving, you&apos;ll be logged out.
+                Change your password here. After saving, you&apos;ll be logged
+                out.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-section">

@@ -1,32 +1,24 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Kbd } from "@erbium/ui/components/kbd";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/kbd-demo.tsx?raw";
-
-import ButtonExample from "./variants/button";
-
+import type { Meta, StoryObj } from "../types";
 import ButtonSource from "./examples/kbd-button.tsx?raw";
-
-import HintExample from "./variants/hint";
-
+import OverviewSource from "./examples/kbd-demo.tsx?raw";
 import HintSource from "./examples/kbd-hint.tsx?raw";
-
-import TooltipExample from "./variants/tooltip";
-
-import TooltipSource from "./examples/kbd-tooltip.tsx?raw";
-
-import InputGroupExample from "./variants/input-group";
-
 import InputGroupSource from "./examples/kbd-input-group.tsx?raw";
+import TooltipSource from "./examples/kbd-tooltip.tsx?raw";
+import ButtonExample from "./variants/button";
+import HintExample from "./variants/hint";
+import InputGroupExample from "./variants/input-group";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import TooltipExample from "./variants/tooltip";
 
 const meta = {
   component: Kbd,

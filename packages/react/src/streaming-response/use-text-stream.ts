@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import { aborted, untilAborted } from "../internal/until-aborted";
 import { readTextStream } from "./core";
 import type { ResponseStatus, TextStreamSource } from "./core";
@@ -13,7 +14,9 @@ type TextStreamInput =
 
 interface UseTextStreamOptions {
   /** The stream ended or was stopped. */
-  onFinish?: ((text: string, details: { stopped: boolean }) => void) | undefined;
+  onFinish?:
+    | ((text: string, details: { stopped: boolean }) => void)
+    | undefined;
   /** Opening or reading the stream failed. */
   onError?: ((error: Error, text: string) => void) | undefined;
 }
@@ -39,13 +42,18 @@ const idle: TextStreamState = { status: "idle", text: "" };
 const isOpener = (input: TextStreamInput) => typeof input === "function";
 
 const toError = (cause: unknown) =>
-  cause instanceof Error ? cause : new Error("The response stream failed.", { cause });
+  cause instanceof Error
+    ? cause
+    : new Error("The response stream failed.", { cause });
 
 /**
  * Collects a text stream into the `text` and `status` a response renders. Text updates at most
  * once a frame, however fast it arrives.
  */
-const useTextStream = ({ onError, onFinish }: UseTextStreamOptions = {}): TextStream => {
+const useTextStream = ({
+  onError,
+  onFinish,
+}: UseTextStreamOptions = {}): TextStream => {
   const [state, setState] = React.useState(idle);
   const current = React.useRef<AbortController | null>(null);
   const callbacks = React.useRef({ onError, onFinish });
@@ -140,12 +148,20 @@ const useTextStream = ({ onError, onFinish }: UseTextStreamOptions = {}): TextSt
       current.current = null;
       controller?.abort();
     },
-    [],
+    []
   );
 
-  return React.useMemo(() => ({ ...state, reset, start, stop }), [reset, start, state, stop]);
+  return React.useMemo(
+    () => ({ ...state, reset, start, stop }),
+    [reset, start, state, stop]
+  );
 };
 
 export { useTextStream };
 
-export type { TextStream, TextStreamInput, TextStreamState, UseTextStreamOptions };
+export type {
+  TextStream,
+  TextStreamInput,
+  TextStreamState,
+  UseTextStreamOptions,
+};

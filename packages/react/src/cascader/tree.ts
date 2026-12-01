@@ -45,7 +45,7 @@ interface CascaderRow<TNode extends CascaderNode = CascaderNode> {
 
 type CascaderMatch<TNode extends CascaderNode = CascaderNode> = (
   node: TNode,
-  query: string,
+  query: string
 ) => boolean;
 
 const noNodes: readonly never[] = [];
@@ -54,7 +54,7 @@ const isBranch = (node: CascaderNode) => node.children !== undefined;
 
 /** Indexes every node by value in one pass. When two nodes share a value, the first one wins. */
 const createCascaderIndex = <TNode extends CascaderTreeNode<TNode>>(
-  items: readonly TNode[],
+  items: readonly TNode[]
 ): CascaderIndex<TNode> => {
   const index = new Map<string, CascaderEntry<TNode>>();
 
@@ -74,7 +74,10 @@ const createCascaderIndex = <TNode extends CascaderTreeNode<TNode>>(
   return index;
 };
 
-const toRow = <TNode extends CascaderNode>(node: TNode, trail: TNode[]): CascaderRow<TNode> => ({
+const toRow = <TNode extends CascaderNode>(
+  node: TNode,
+  trail: TNode[]
+): CascaderRow<TNode> => ({
   kind: isBranch(node) ? "branch" : "leaf",
   node,
   trail,
@@ -87,7 +90,7 @@ const toRow = <TNode extends CascaderNode>(node: TNode, trail: TNode[]): Cascade
 const getLevelRows = <TNode extends CascaderTreeNode<TNode>>(
   nodes: readonly TNode[],
   query: string,
-  match: CascaderMatch<TNode>,
+  match: CascaderMatch<TNode>
 ): CascaderRow<TNode>[] => {
   if (query === "") {
     return nodes.map((node) => toRow(node, []));
@@ -115,7 +118,7 @@ const getLevelRows = <TNode extends CascaderTreeNode<TNode>>(
 /** How many selected leaves sit below each branch, keyed by the branch's value. */
 const countSelectedBelow = <TNode extends CascaderNode>(
   index: CascaderIndex<TNode>,
-  selected: readonly string[],
+  selected: readonly string[]
 ): Map<string, number> => {
   const counts = new Map<string, number>();
 
@@ -131,7 +134,7 @@ const countSelectedBelow = <TNode extends CascaderNode>(
 /** The branch values from the top to the level that holds `value`, or none at the top level. */
 const getLevelOf = <TNode extends CascaderNode>(
   index: CascaderIndex<TNode>,
-  value: string | undefined,
+  value: string | undefined
 ): string[] => {
   const path = value === undefined ? undefined : index.get(value)?.path;
 
@@ -141,13 +144,13 @@ const getLevelOf = <TNode extends CascaderNode>(
 /** The branch values from the top down to and including `value`, to open that branch's level. */
 const getPathTo = <TNode extends CascaderNode>(
   index: CascaderIndex<TNode>,
-  value: string,
+  value: string
 ): string[] => index.get(value)?.path.map((node) => node.value) ?? [value];
 
 /** A matcher from a text test: a node matches on its label or any keyword. */
 const createMatch =
   <TNode extends CascaderNode>(
-    contains: (text: string, query: string) => boolean,
+    contains: (text: string, query: string) => boolean
   ): CascaderMatch<TNode> =>
   (node, query) =>
     contains(node.label, query) ||

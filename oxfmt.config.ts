@@ -2,7 +2,7 @@ import ultracite from "ultracite/oxfmt";
 import type { OxfmtConfig } from "vite-plus/fmt";
 
 export default {
-  extends: [ultracite],
+  ...ultracite,
   // Vendored skill content is third-party; reformatting it breaks skill update hashes.
   ignorePatterns: [
     "**/dist/**",

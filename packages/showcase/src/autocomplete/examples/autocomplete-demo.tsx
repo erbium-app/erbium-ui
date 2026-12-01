@@ -18,7 +18,10 @@ export default function AutocompleteShowcaseExample() {
   return (
     <div className="w-full max-w-72">
       <Autocomplete items={autocompleteItems}>
-        <AutocompleteInput aria-label="Search fruits" placeholder="Search fruits…" />
+        <AutocompleteInput
+          aria-label="Search fruits"
+          placeholder="Search fruits…"
+        />
         <AutocompletePopup>
           <AutocompleteEmpty>No fruits found.</AutocompleteEmpty>
           <AutocompleteList>

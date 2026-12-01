@@ -14,7 +14,13 @@ import {
   SelectValue,
 } from "@erbium/ui/components/select";
 import { Switch } from "@erbium/ui/components/switch";
-import { Table, TableBody, TableCell, TableRow } from "@erbium/ui/components/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@erbium/ui/components/table";
+
 import { controlRows, displayValue } from "./control-metadata";
 
 type Args = NonNullable<ShowcaseStory["args"]>;
@@ -64,7 +70,9 @@ const ControlInput = ({
         value={selectedIndex === -1 ? "unset" : String(selectedIndex)}
         onValueChange={(selected) => {
           onChange(
-            selected === "unset" || selected === null ? undefined : row.options?.[Number(selected)],
+            selected === "unset" || selected === null
+              ? undefined
+              : row.options?.[Number(selected)]
           );
         }}
       >
@@ -83,13 +91,23 @@ const ControlInput = ({
   }
 
   if (row.control === "boolean") {
-    return <Switch aria-label={row.name} checked={Boolean(value)} onCheckedChange={onChange} />;
+    return (
+      <Switch
+        aria-label={row.name}
+        checked={Boolean(value)}
+        onCheckedChange={onChange}
+      />
+    );
   }
 
   if (row.control === "number" || row.control === "range") {
     return (
       <NumberField
-        value={value === undefined || !Number.isFinite(Number(value)) ? null : Number(value)}
+        value={
+          value === undefined || !Number.isFinite(Number(value))
+            ? null
+            : Number(value)
+        }
         min={row.constraints?.min}
         max={row.constraints?.max}
         step={row.constraints?.step}
@@ -134,8 +152,12 @@ export const Controls = ({
   onChange: (args: Args) => void;
   onReset: () => void;
 }) => {
-  const rows = controlRows({ argTypes, args: defaults, render: () => null }).filter(
-    (row) => Boolean(row.options?.length) || EDITABLE_CONTROLS.has(row.control),
+  const rows = controlRows({
+    argTypes,
+    args: defaults,
+    render: () => null,
+  }).filter(
+    (row) => Boolean(row.options?.length) || EDITABLE_CONTROLS.has(row.control)
   );
 
   if (!rows.length) {
@@ -163,10 +185,14 @@ export const Controls = ({
                   value={args[row.name]}
                   onChange={(value) => {
                     const next = Object.fromEntries(
-                      Object.entries(args).filter(([name]) => name !== row.name),
+                      Object.entries(args).filter(([name]) => name !== row.name)
                     );
 
-                    onChange(value === undefined ? next : { ...next, [row.name]: value });
+                    onChange(
+                      value === undefined
+                        ? next
+                        : { ...next, [row.name]: value }
+                    );
                   }}
                 />
               </TableCell>

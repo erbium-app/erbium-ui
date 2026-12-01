@@ -1,5 +1,4 @@
 import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Menubar,
   MenubarContent,

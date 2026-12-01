@@ -20,9 +20,17 @@ Render the visible message surface inside it with
 conversation, use [`MessageScroller`](/docs/components/message-scroller).
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
-import { Message, MessageAvatar, MessageContent } from "@erbium/ui/components/message";
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+} from "@erbium/ui/components/message";
 ```
 
 ```tsx

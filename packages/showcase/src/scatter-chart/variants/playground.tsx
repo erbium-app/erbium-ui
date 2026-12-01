@@ -1,10 +1,11 @@
 import { chartNumberFormat } from "@erbium/ui/charts/chart";
 import { ScatterChart } from "@erbium/ui/charts/scatter-chart";
+
 import { products } from "../examples/data";
 
 const priceFormat = chartNumberFormat(
   { currency: "USD", maximumFractionDigits: 0, style: "currency" },
-  "en",
+  "en"
 );
 
 const ratingFormat = chartNumberFormat({ maximumFractionDigits: 1 }, "en");
@@ -14,10 +15,20 @@ export const defaultProps = {
   legend: true,
   radius: 4,
   tooltip: true,
-} satisfies { grid: boolean; legend: boolean; radius: number; tooltip: boolean };
+} satisfies {
+  grid: boolean;
+  legend: boolean;
+  radius: number;
+  tooltip: boolean;
+};
 
 export default function ScatterChartPlaygroundExample(
-  args: { grid: boolean; legend: boolean; radius: number; tooltip: boolean } = defaultProps,
+  args: {
+    grid: boolean;
+    legend: boolean;
+    radius: number;
+    tooltip: boolean;
+  } = defaultProps
 ) {
   return (
     <div className="w-full p-4">

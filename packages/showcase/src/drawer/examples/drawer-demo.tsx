@@ -18,7 +18,9 @@ export default function DrawerExample() {
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Edit profile</DrawerTitle>
-          <DrawerDescription>Make changes and close when finished.</DrawerDescription>
+          <DrawerDescription>
+            Make changes and close when finished.
+          </DrawerDescription>
         </DrawerHeader>
         <DrawerContent>Review your profile details here.</DrawerContent>
         <DrawerFooter>

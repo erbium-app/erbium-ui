@@ -1,34 +1,26 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Progress } from "@erbium/ui/components/progress";
+
+import type { Meta, StoryObj } from "../types";
+import ControlledSource from "./examples/progress-controlled.tsx?raw";
+import OverviewSource from "./examples/progress-demo.tsx?raw";
+import LabelSource from "./examples/progress-label.tsx?raw";
+import CompleteExample from "./variants/complete";
+import CompleteSource from "./variants/complete.tsx?raw";
+import ControlledExample from "./variants/controlled";
 import IndeterminateExample from "./variants/indeterminate";
 import IndeterminateSource from "./variants/indeterminate.tsx?raw";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/progress-demo.tsx?raw";
-
-import PartialExample from "./variants/partial";
-
-import PartialSource from "./variants/partial.tsx?raw";
-
-import CompleteExample from "./variants/complete";
-
-import CompleteSource from "./variants/complete.tsx?raw";
-
 import LabelExample from "./variants/label";
-
-import LabelSource from "./examples/progress-label.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
-import ControlledSource from "./examples/progress-controlled.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PartialExample from "./variants/partial";
+import PartialSource from "./variants/partial.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const meta = {
   component: Progress,
@@ -48,7 +40,9 @@ export default meta;
 type Story = StoryObj;
 
 export const Playground: StoryObj<typeof Progress> = {
-  argTypes: { value: { control: { max: 100, min: 0, step: 1, type: "range" } } },
+  argTypes: {
+    value: { control: { max: 100, min: 0, step: 1, type: "range" } },
+  },
   args: PlaygroundDefaults,
   parameters: {
     docs: {

@@ -13,7 +13,9 @@ export default function ItemVariantExample() {
       <Item>
         <ItemContent>
           <ItemTitle>Default Variant</ItemTitle>
-          <ItemDescription>Flat styling that inherits its surrounding surface.</ItemDescription>
+          <ItemDescription>
+            Flat styling that inherits its surrounding surface.
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button variant="outline" size="sm">
@@ -24,7 +26,9 @@ export default function ItemVariantExample() {
       <Item variant="card">
         <ItemContent>
           <ItemTitle>Card Variant</ItemTitle>
-          <ItemDescription>Raised panel styling with a subtle edge and shadow.</ItemDescription>
+          <ItemDescription>
+            Raised panel styling with a subtle edge and shadow.
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button variant="outline" size="sm">

@@ -14,7 +14,9 @@ export default function SegmentedControlFormExample() {
     <Form form={form} className="flex w-80 flex-col gap-group">
       <form.AppField
         name="plan"
-        validators={{ onDynamic: ({ value }) => (value ? undefined : "Choose a plan.") }}
+        validators={{
+          onDynamic: ({ value }) => (value ? undefined : "Choose a plan."),
+        }}
       >
         {(field) => (
           <field.SegmentedField
@@ -28,7 +30,9 @@ export default function SegmentedControlFormExample() {
       <form.SubmitButton className="self-start">Continue</form.SubmitButton>
       <form.Subscribe
         selector={(state) =>
-          state.isSubmitSuccessful && !state.isSubmitting ? state.values : undefined
+          state.isSubmitSuccessful && !state.isSubmitting
+            ? state.values
+            : undefined
         }
       >
         {(values) =>

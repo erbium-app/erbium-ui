@@ -11,6 +11,11 @@ const Image = {
 
 export { Image };
 
-export type { ImageDefaults, ImageProviderProps, ImageRootProps, ImageRootState } from "./parts";
+export type {
+  ImageDefaults,
+  ImageProviderProps,
+  ImageRootProps,
+  ImageRootState,
+} from "./parts";
 
 export * from "./core";

@@ -1,13 +1,17 @@
-import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Icon } from "./icon";
+import * as React from "react";
+
+import {
+  menuEmptyClassName,
+  menuListClassName,
+} from "../classes/dropdown-menu";
 import { searchInputClassName } from "../classes/menu-search";
-import { menuEmptyClassName, menuListClassName } from "../classes/dropdown-menu";
-import { cn } from "../lib/utils";
 import { focusSearchInput } from "../lib/focus-search-input";
+import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { Separator } from "./separator";
+import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
+import { Separator } from "./separator";
 
 const MenuSearchContext = React.createContext<(() => void) | null>(null);
 
@@ -25,7 +29,11 @@ const MenuSearchProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <MenuSearchContext value={clear}>
-      <MenuPrimitive.FilterProvider autoHighlight value={query} onValueChange={setQuery}>
+      <MenuPrimitive.FilterProvider
+        autoHighlight
+        value={query}
+        onValueChange={setQuery}
+      >
         {children}
       </MenuPrimitive.FilterProvider>
     </MenuSearchContext>
@@ -97,7 +105,11 @@ const MenuScroll = ({ children }: { children: React.ReactNode }) => (
   </ScrollArea>
 );
 
-const MenuList = ({ className, children, ...props }: MenuPrimitive.List.Props) => (
+const MenuList = ({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.List.Props) => (
   <MenuScroll>
     <MenuPrimitive.List
       data-slot="menu-list"

@@ -4,7 +4,11 @@ import {
   DatePickerContent,
   DatePickerInput,
 } from "@erbium/ui/components/date-picker";
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 
 export default function DatePickerExample() {
   return (
@@ -16,7 +20,9 @@ export default function DatePickerExample() {
           <DatePickerCalendar />
         </DatePickerContent>
       </DatePicker>
-      <FieldDescription>Type a date or press the down arrow to open the calendar.</FieldDescription>
+      <FieldDescription>
+        Type a date or press the down arrow to open the calendar.
+      </FieldDescription>
     </Field>
   );
 }

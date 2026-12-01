@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Control } from "@erbium/ui/components/control";
+import { useState } from "react";
 
 export default function ControlActionExample() {
   const [reset, setReset] = useState(false);

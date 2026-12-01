@@ -2,7 +2,7 @@ import { DiffView } from "@erbium/ui/blocks/diff-view";
 
 const before = `${Array.from(
   { length: 80 },
-  (_, index) => `export const value${index + 1} = ${index + 1};`,
+  (_, index) => `export const value${index + 1} = ${index + 1};`
 ).join("\n")}\n`;
 
 const after = before.replace("value40 = 40", "value40 = 400");

@@ -4,45 +4,45 @@ Reviewed 2026-11-27. The goal is an agent chat whose transcript scrolls and rend
 
 ## References
 
-| Source                                             | Revision                               | What it contributes                                              |
-| -------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
-| `/Volumes/AlirezaDev/Codes/Packages/ui`            | `968d8cb9d`, `@shadcn/react` 0.3.1     | Message Scroller primitive and docs, Trace, styled chat parts    |
-| `.../Codes/Packages/chatbot-template`              | `4106041`                              | A working AI SDK chat built from those parts                     |
-| `.../Codes/Packages/coss`                          | `106c20b6`                             | Chat between people, a scroll hook, a token composer             |
-| `.../Codes/Chat/opencode` (MIT)                    | `907b3bc518`, `packages/session-ui`    | A coding agent session: timeline, tool rows, docks, prompt input |
-| <https://ui.shadcn.com/docs/ai-elements/base/chat> | read 2026-11-27                        | Composition, plus the Message Scroller, Tool and Reasoning pages |
-| `.../Codes/Chat/t3code` (MIT)                      | `2292cca56a`, `apps/web`               | A larger agent client: work log, scroll follow, composer states  |
-| `.../Codes/Chat/pierre`                            | see [11](./11-files-and-session-ui.md) | Markdown, code, diff and file rendering                          |
+| Source | Revision | What it contributes |
+| --- | --- | --- |
+| `/Volumes/AlirezaDev/Codes/Packages/ui` | `968d8cb9d`, `@shadcn/react` 0.3.1 | Message Scroller primitive and docs, Trace, styled chat parts |
+| `.../Codes/Packages/chatbot-template` | `4106041` | A working AI SDK chat built from those parts |
+| `.../Codes/Packages/coss` | `106c20b6` | Chat between people, a scroll hook, a token composer |
+| `.../Codes/Chat/opencode` (MIT) | `907b3bc518`, `packages/session-ui` | A coding agent session: timeline, tool rows, docks, prompt input |
+| <https://ui.shadcn.com/docs/ai-elements/base/chat> | read 2026-11-27 | Composition, plus the Message Scroller, Tool and Reasoning pages |
+| `.../Codes/Chat/t3code` (MIT) | `2292cca56a`, `apps/web` | A larger agent client: work log, scroll follow, composer states |
+| `.../Codes/Chat/pierre` | see [11](./11-files-and-session-ui.md) | Markdown, code, diff and file rendering |
 
 ## Where Erbium stands
 
-| Concern                              | State                                                    |
-| ------------------------------------ | -------------------------------------------------------- |
-| Message, Bubble, Marker, Attachment  | Shipped                                                  |
-| Questionnaire                        | Shipped, on `@shadcn/react/questionnaire`                |
-| Streaming Markdown                   | Shipped: `StreamingResponse` and `useTextStream`         |
-| Code, diff and file blocks           | Shipped                                                  |
-| Message Scroller                     | Shipped on `@shadcn/react` 0.3.1, with the defects below |
-| Reasoning and tool steps (Trace)     | Missing                                                  |
-| Rendering a list of message parts    | Missing; `useTextStream` handles text only               |
-| Composer                             | Missing; `InputGroup` is the starting point              |
-| Question, permission and queue docks | Missing as compositions                                  |
+| Concern | State |
+| --- | --- |
+| Message, Bubble, Marker, Attachment | Shipped |
+| Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
+| Streaming Markdown | Shipped: `StreamingResponse` and `useTextStream` |
+| Code, diff and file blocks | Shipped |
+| Message Scroller | Shipped on `@shadcn/react` 0.3.1, with the defects below |
+| Reasoning and tool steps (Trace) | Missing |
+| Rendering a list of message parts | Missing; `useTextStream` handles text only |
+| Composer | Missing; `InputGroup` is the starting point |
+| Question, permission and queue docks | Missing as compositions |
 
 ## Message Scroller defects
 
 Measured 2026-11-27 in headless Chromium, on a test page that used the `@shadcn/react` primitive with the layout rules of Erbium's styled parts copied into plain CSS. The viewport was 600px tall, and rows had uneven heights.
 
-| Scenario                                                            | Measured                                                                                | Cause                        |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
-| `scrollToMessage` to a distant row, first call                      | Off by up to 2,232px; the second call lands                                             | `content-visibility`         |
-| Open with `defaultScrollPosition="last-anchor"`                     | The anchor is 456px above the view, expected 64px below its top                         | `content-visibility`         |
-| Prepend history                                                     | The reading position moves 128–168px (0px at the very top with native scroll anchoring) | `content-visibility`         |
-| Prepend history below a persistent "load earlier" row               | Jumps 2,100–2,700px, with or without `content-visibility`                               | Primitive                    |
-| Sideways wheel over a code block, or a downward wheel at the bottom | Following stops: 720px behind after 30 new lines                                        | Primitive, with `autoScroll` |
-| Open a 500px disclosure while at the bottom                         | Its button moves 500px, off the top                                                     | Primitive, with `autoScroll` |
-| Hold the pointer to select text while a reply grows                 | The held line moves 360px                                                               | Primitive, with `autoScroll` |
-| Streamed growth                                                     | 20 of 20 updates painted one frame behind (24px)                                        | Primitive                    |
-| An anchored row appended while reading history                      | The reader is moved to it                                                               | By design                    |
+| Scenario | Measured | Cause |
+| --- | --- | --- |
+| `scrollToMessage` to a distant row, first call | Off by up to 2,232px; the second call lands | `content-visibility` |
+| Open with `defaultScrollPosition="last-anchor"` | The anchor is 456px above the view, expected 64px below its top | `content-visibility` |
+| Prepend history | The reading position moves 128–168px (0px at the very top with native scroll anchoring) | `content-visibility` |
+| Prepend history below a persistent "load earlier" row | Jumps 2,100–2,700px, with or without `content-visibility` | Primitive |
+| Sideways wheel over a code block, or a downward wheel at the bottom | Following stops: 720px behind after 30 new lines | Primitive, with `autoScroll` |
+| Open a 500px disclosure while at the bottom | Its button moves 500px, off the top | Primitive, with `autoScroll` |
+| Hold the pointer to select text while a reply grows | The held line moves 360px | Primitive, with `autoScroll` |
+| Streamed growth | 20 of 20 updates painted one frame behind (24px) | Primitive |
+| An anchored row appended while reading history | The reader is moved to it | By design |
 
 With `content-visibility` turned off, jumps landed at 0px, `last-anchor` opened at 64px, and prepending without the extra row moved nothing.
 
@@ -59,15 +59,15 @@ Not tested: the styled component itself, real Safari (imitated with `overflow-an
 
 ## Scrolling compared
 
-| Concern           | shadcn primitive                               | coss `useChatScroll`           | OpenCode                                                                     |
-| ----------------- | ---------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
+| Concern | shadcn primitive | coss `useChatScroll` | OpenCode |
+| --- | --- | --- | --- |
 | Release following | Any wheel, touch or scroll key; scrollbar drag | More than 64px from the bottom | User gestures only; upward wheel; nested scrollers excluded until their edge |
-| Turn anchoring    | Yes, with a peek of the previous turn          | No                             | None found; it follows the bottom                                            |
-| Older history     | One correction when the first row moves        | None                           | Holds a visible row, corrected over several frames                           |
-| Jump to message   | `scrollToMessage`, queued until rows mount     | `scrollIntoView` in the demo   | Virtualizer index and URL hash; loads older pages until found                |
-| Long transcripts  | `content-visibility` in the styled component   | Nothing                        | TanStack Virtual                                                             |
-| Composer height   | Follows viewport resizes while following       | Observes the viewport          | Observes the dock and keeps the bottom                                       |
-| Per-session state | None                                           | Pause and reset                | Caches row sizes and open tools for 16 sessions                              |
+| Turn anchoring | Yes, with a peek of the previous turn | No | None found; it follows the bottom |
+| Older history | One correction when the first row moves | None | Holds a visible row, corrected over several frames |
+| Jump to message | `scrollToMessage`, queued until rows mount | `scrollIntoView` in the demo | Virtualizer index and URL hash; loads older pages until found |
+| Long transcripts | `content-visibility` in the styled component | Nothing | TanStack Virtual |
+| Composer height | Follows viewport resizes while following | Observes the viewport | Observes the dock and keeps the bottom |
+| Per-session state | None | Pause and reset | Caches row sizes and open tools for 16 sessions |
 
 ## OpenCode session UI
 
@@ -133,25 +133,25 @@ Names below are file names in the first folder unless a path says otherwise.
 
 ### Take with the core plan
 
-| Primitive           | Source                                                     | Keep                                                                                                      |
-| ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Follow state        | `timelineViewport.ts`                                      | Pure following and released states, fed by one signal for wheel, touch, scrollbar, key and command input  |
-| Disclosure hold     | `preserveDisclosurePosition` in `MessagesTimeline.tsx`     | Anchor the pressed row before it opens, unless a live reply is being followed                             |
-| Settle after a jump | `settleListScroll` in `useTimelinePositionRestore.ts`      | Correct until still for two frames, at most 60; reader input cancels                                      |
-| Position per thread | `timelineScrollAnchoring.ts`                               | Row ID, offset in the row, at-end flag and open disclosures, for 100 threads                              |
-| Selection hold      | `useSelectedTimelineRowIds`                                | Keep selected rows mounted; needed only with virtualization                                               |
-| Work log row        | `WorkLog.tsx`                                              | Icon, one-line label and trailing slot; only the header toggles, so details stay selectable               |
-| Live step           | `LiveActivityRow` in `TimelineWorkGroupRows.tsx`           | One row showing the current step, shimmering only while visible, with a failed state                      |
-| Output pane         | `WorkLogDetails`, `CommandOutputPanel.tsx`                 | Bounded height, follows the end until scrolled away, loading, empty, error and truncated states           |
-| Tool call body      | `V2ItemInspector.tsx`, `ShellCommandBlock.tsx`             | Command, arguments, output and exit code; plain text first, highlighted in place                          |
-| Summary label       | `work-log/presentation.ts`, `commandLabel.ts`              | One sentence per call or group, with failure marked; copy the idea, not the 1,500-line command parser     |
-| Inline approval     | `TimelinePendingApprovalRow.tsx`                           | The request in the work log, with provider-defined choices, extra ones in a menu, and a can't-reply state |
-| Question card       | `ComposerPendingUserInputPanel.tsx`                        | Number keys, single choice advances, custom answer, collapse; compare with Questionnaire                  |
-| Divider             | `TimelineSystemDivider.tsx`                                | Labelled rule with detail, error tone and an optional action; extend Marker                               |
-| Jump to latest      | `ScrollToEndButton`                                        | Names what waits below; pressing it does not take focus                                                   |
-| Folded message      | `CollapsibleUserMessageBody`, `useTallEnoughToFold.ts`     | Fold only content at least twice the folded height                                                        |
-| Elapsed time        | `AgentElapsed.tsx`, `lib/tickTextContent.ts`               | One shared timer writing text without re-rendering                                                        |
-| Announcements       | `ThreadActivityAnnouncer.tsx`, `turnDetailAnnouncement.ts` | Separate polite regions for status and detail, paced by text length                                       |
+| Primitive | Source | Keep |
+| --- | --- | --- |
+| Follow state | `timelineViewport.ts` | Pure following and released states, fed by one signal for wheel, touch, scrollbar, key and command input |
+| Disclosure hold | `preserveDisclosurePosition` in `MessagesTimeline.tsx` | Anchor the pressed row before it opens, unless a live reply is being followed |
+| Settle after a jump | `settleListScroll` in `useTimelinePositionRestore.ts` | Correct until still for two frames, at most 60; reader input cancels |
+| Position per thread | `timelineScrollAnchoring.ts` | Row ID, offset in the row, at-end flag and open disclosures, for 100 threads |
+| Selection hold | `useSelectedTimelineRowIds` | Keep selected rows mounted; needed only with virtualization |
+| Work log row | `WorkLog.tsx` | Icon, one-line label and trailing slot; only the header toggles, so details stay selectable |
+| Live step | `LiveActivityRow` in `TimelineWorkGroupRows.tsx` | One row showing the current step, shimmering only while visible, with a failed state |
+| Output pane | `WorkLogDetails`, `CommandOutputPanel.tsx` | Bounded height, follows the end until scrolled away, loading, empty, error and truncated states |
+| Tool call body | `V2ItemInspector.tsx`, `ShellCommandBlock.tsx` | Command, arguments, output and exit code; plain text first, highlighted in place |
+| Summary label | `work-log/presentation.ts`, `commandLabel.ts` | One sentence per call or group, with failure marked; copy the idea, not the 1,500-line command parser |
+| Inline approval | `TimelinePendingApprovalRow.tsx` | The request in the work log, with provider-defined choices, extra ones in a menu, and a can't-reply state |
+| Question card | `ComposerPendingUserInputPanel.tsx` | Number keys, single choice advances, custom answer, collapse; compare with Questionnaire |
+| Divider | `TimelineSystemDivider.tsx` | Labelled rule with detail, error tone and an optional action; extend Marker |
+| Jump to latest | `ScrollToEndButton` | Names what waits below; pressing it does not take focus |
+| Folded message | `CollapsibleUserMessageBody`, `useTallEnoughToFold.ts` | Fold only content at least twice the folded height |
+| Elapsed time | `AgentElapsed.tsx`, `lib/tickTextContent.ts` | One shared timer writing text without re-rendering |
+| Announcements | `ThreadActivityAnnouncer.tsx`, `turnDetailAnnouncement.ts` | Separate polite regions for status and detail, paced by text length |
 
 Also keep these rules:
 
@@ -163,20 +163,20 @@ Also keep these rules:
 
 ### Take later
 
-| Primitive         | Source                                          | When                                         |
-| ----------------- | ----------------------------------------------- | -------------------------------------------- |
-| Follow-up queue   | `QueuedRunsControl.tsx`                         | Composer docks: send now, edit, cancel       |
-| Notice stack      | `ComposerBanner.tsx`, `ComposerBannerStack.tsx` | Fixed order above the composer               |
-| Command menu      | `ComposerCommandMenu.tsx`                       | Mentions and commands, on Autocomplete       |
-| Prompt history    | `composerPromptHistory.ts`                      | With the composer; skip automated messages   |
-| Draft stash       | `useComposerStash.ts`                           | After drafts persist                         |
-| Plan card         | `ProposedPlanCard.tsx`                          | Plan mode: collapse, copy, download          |
-| Turn minimap      | `TimelineMinimap.tsx`                           | After previous and next message commands     |
-| Find in thread    | `threadFind.ts`, `threadFindHighlights.ts`      | Long threads; CSS highlights, opens folds    |
-| Quote a selection | `AssistantSelectionToolbar.tsx`                 | When the composer accepts context chips      |
-| Page keys         | `pageScrollController.ts`                       | Page Up and Down scroll from the composer    |
-| Diff counts       | `DiffStatLabel.tsx`                             | Changed-file summary                         |
-| Fresh turn anchor | `observeTimelineRun`                            | A queued turn anchors when it starts running |
+| Primitive | Source | When |
+| --- | --- | --- |
+| Follow-up queue | `QueuedRunsControl.tsx` | Composer docks: send now, edit, cancel |
+| Notice stack | `ComposerBanner.tsx`, `ComposerBannerStack.tsx` | Fixed order above the composer |
+| Command menu | `ComposerCommandMenu.tsx` | Mentions and commands, on Autocomplete |
+| Prompt history | `composerPromptHistory.ts` | With the composer; skip automated messages |
+| Draft stash | `useComposerStash.ts` | After drafts persist |
+| Plan card | `ProposedPlanCard.tsx` | Plan mode: collapse, copy, download |
+| Turn minimap | `TimelineMinimap.tsx` | After previous and next message commands |
+| Find in thread | `threadFind.ts`, `threadFindHighlights.ts` | Long threads; CSS highlights, opens folds |
+| Quote a selection | `AssistantSelectionToolbar.tsx` | When the composer accepts context chips |
+| Page keys | `pageScrollController.ts` | Page Up and Down scroll from the composer |
+| Diff counts | `DiffStatLabel.tsx` | Changed-file summary |
+| Fresh turn anchor | `observeTimelineRun` | A queued turn anchors when it starts running |
 
 ### Skip
 
@@ -192,14 +192,14 @@ Also keep these rules:
 - **Chatbot template:** group consecutive steps into one Trace, join adjacent text parts, show sources and actions after streaming, and pin a pending question to the bottom of the scroll area.
 - **coss:** pause following while an overlay is open, and collapse very long messages. Its composer is the reference if mentions need a token editor.
 
-| Tool part state                      | Shown as                                |
-| ------------------------------------ | --------------------------------------- |
+| Tool part state | Shown as |
+| --- | --- |
 | `input-streaming`, `input-available` | Running; failed if the chat has stopped |
-| `approval-requested`                 | Approve and Deny                        |
-| `approval-responded`                 | Running if approved, otherwise denied   |
-| `output-available`                   | Done                                    |
-| `output-error`                       | Failed                                  |
-| `output-denied`                      | Denied                                  |
+| `approval-requested` | Approve and Deny |
+| `approval-responded` | Running if approved, otherwise denied |
+| `output-available` | Done |
+| `output-error` | Failed |
+| `output-denied` | Denied |
 
 A tool the user answers in the interface stays `input-available` after the stream stops. Show it as waiting, not failed.
 

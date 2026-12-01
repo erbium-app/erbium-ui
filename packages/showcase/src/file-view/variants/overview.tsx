@@ -1,4 +1,5 @@
 import { FileView } from "@erbium/ui/blocks/file-view";
+
 import { file } from "../examples/file";
 
 export default function FileViewExample() {

@@ -25,7 +25,9 @@ import {{ Button }} from "@erbium/ui/components/button"
 
 ```tsx
 <Popover>
-  <PopoverTrigger render={<Button variant="outline" />}>Open Popover</PopoverTrigger>
+  <PopoverTrigger render={<Button variant="outline" />}>
+    Open Popover
+  </PopoverTrigger>
   <PopoverContent>
     <PopoverHeader>
       <PopoverTitle>Title</PopoverTitle>

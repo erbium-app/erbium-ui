@@ -1,38 +1,27 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Empty } from "@erbium/ui/components/empty";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/empty-demo.tsx?raw";
-
-import AvatarExample from "./variants/avatar";
-
-import AvatarSource from "./examples/empty-avatar.tsx?raw";
-
-import AvatarGroupExample from "./variants/avatar-group";
-
+import type { Meta, StoryObj } from "../types";
 import AvatarGroupSource from "./examples/empty-avatar-group.tsx?raw";
-
-import InputgroupExample from "./variants/inputgroup";
-
-import InputgroupSource from "./examples/empty-input-group.tsx?raw";
-
-import InputGroupExample from "./variants/input-group";
-
-import OutlineExample from "./variants/outline";
-
-import OutlineSource from "./examples/empty-outline.tsx?raw";
-
-import BackgroundExample from "./variants/background";
-
+import AvatarSource from "./examples/empty-avatar.tsx?raw";
 import BackgroundSource from "./examples/empty-background.tsx?raw";
+import OverviewSource from "./examples/empty-demo.tsx?raw";
+import InputgroupSource from "./examples/empty-input-group.tsx?raw";
+import OutlineSource from "./examples/empty-outline.tsx?raw";
+import AvatarExample from "./variants/avatar";
+import AvatarGroupExample from "./variants/avatar-group";
+import BackgroundExample from "./variants/background";
+import InputGroupExample from "./variants/input-group";
+import InputgroupExample from "./variants/inputgroup";
+import OutlineExample from "./variants/outline";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const InputGroupSource = InputgroupSource;
 

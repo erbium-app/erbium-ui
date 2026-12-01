@@ -65,7 +65,10 @@ export default function GalleryExample() {
       </div>
 
       <LightboxContent aria-label="Workspace photos">
-        <LightboxSlides aria-label="Workspace photos" aria-roledescription="carousel">
+        <LightboxSlides
+          aria-label="Workspace photos"
+          aria-roledescription="carousel"
+        >
           {photos.map((photo, index) => (
             <LightboxSlide key={photo.src}>
               <LightboxItem
@@ -92,7 +95,9 @@ export default function GalleryExample() {
 
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
           <div />
-          <LightboxStepIndicator labels={photos.map((photo) => photo.caption)} />
+          <LightboxStepIndicator
+            labels={photos.map((photo) => photo.caption)}
+          />
           <div className="flex items-center gap-2 justify-self-end">
             <LightboxZoomOut />
             <LightboxZoomIn />
@@ -108,7 +113,11 @@ export default function GalleryExample() {
           <LightboxThumbnailStrip>
             <LightboxThumbnailStripTrack aria-label="Workspace photo thumbnails">
               {photos.map((photo, index) => (
-                <LightboxThumbnail aria-label={photo.caption} index={index} key={photo.src}>
+                <LightboxThumbnail
+                  aria-label={photo.caption}
+                  index={index}
+                  key={photo.src}
+                >
                   <img
                     alt=""
                     height={112}

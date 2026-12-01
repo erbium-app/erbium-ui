@@ -75,13 +75,13 @@ The hook currently returns copyToClipboard, isCopied, isPending, and error. copy
 
 Inspected local checkout: /Volumes/AlirezaDev/Codes/Fullstack/elavie.
 
-| Consumer                                              | Requirement                                                       | Implication                                                      |
-| ----------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Settings addresses, keys, referral URLs               | Copy supplied text                                                | Keep a simple value API                                          |
-| Code, table, diagram, error and session detail blocks | Copy serialized content; disable while streaming where applicable | Serialization and availability belong to adapters                |
-| PDF selection toolbar                                 | Let the PDF capability perform copying                            | A supplied string is not sufficient for every consumer           |
-| Selection toolbar                                     | Dismiss after confirmation has remained visible                   | Operation completion and feedback completion are distinct events |
-| Toolbar controls                                      | Match an existing button footprint                                | Reuse button styling and allow render composition                |
+| Consumer | Requirement | Implication |
+| --- | --- | --- |
+| Settings addresses, keys, referral URLs | Copy supplied text | Keep a simple value API |
+| Code, table, diagram, error and session detail blocks | Copy serialized content; disable while streaming where applicable | Serialization and availability belong to adapters |
+| PDF selection toolbar | Let the PDF capability perform copying | A supplied string is not sufficient for every consumer |
+| Selection toolbar | Dismiss after confirmation has remained visible | Operation completion and feedback completion are distinct events |
+| Toolbar controls | Match an existing button footprint | Reuse button styling and allow render composition |
 
 Relevant Elavie source paths, relative to that checkout:
 

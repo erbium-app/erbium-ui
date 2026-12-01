@@ -8,14 +8,16 @@ type StateProp<TValue, TState> = TValue | ((state: TState) => TValue);
  * so a function is always the deriving form.
  */
 const isDeriving = <TValue, TState>(
-  prop: StateProp<TValue, TState>,
+  prop: StateProp<TValue, TState>
 ): prop is (state: TState) => TValue =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- "a value or a function of state" is this package's prop contract (as in Base UI); the guard reads that contract, not unparsed input.
   typeof prop === "function";
 
 /** Reads a prop that is a value or a function of state, as Base UI's `className` is. */
-const resolveStateProp = <TValue, TState>(prop: StateProp<TValue, TState>, state: TState): TValue =>
-  isDeriving(prop) ? prop(state) : prop;
+const resolveStateProp = <TValue, TState>(
+  prop: StateProp<TValue, TState>,
+  state: TState
+): TValue => (isDeriving(prop) ? prop(state) : prop);
 
 /** Sets a ref of either kind. */
 const assignRef = <T>(ref: React.Ref<T> | undefined, value: T | null) => {

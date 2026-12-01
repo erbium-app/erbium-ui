@@ -1,5 +1,9 @@
 import { Button } from "@erbium/ui/components/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@erbium/ui/components/hover-card";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@erbium/ui/components/hover-card";
 
 const HOVER_CARD_SIDES = ["left", "top", "bottom", "right"] as const;
 

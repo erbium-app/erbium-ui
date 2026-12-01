@@ -1,8 +1,9 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 
 const BubbleGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
@@ -37,7 +38,7 @@ const bubbleVariants = cva(
           "*:data-[slot=bubble-content]:bg-accent *:data-[slot=bubble-content]:text-accent-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted",
       },
     },
-  },
+  }
 );
 
 const Bubble = ({
@@ -58,17 +59,21 @@ const Bubble = ({
   />
 );
 
-const BubbleContent = ({ className, render, ...props }: useRender.ComponentProps<"div">) =>
+const BubbleContent = ({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) =>
   useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
         className: cn(
           "w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-body wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring",
-          className,
+          className
         ),
       },
-      props,
+      props
     ),
     state: {
       slot: "bubble-content",
@@ -93,7 +98,7 @@ const bubbleReactionsVariants = cva(
         top: "top-0 -translate-y-3/4",
       },
     },
-  },
+  }
 );
 
 const BubbleReactions = ({

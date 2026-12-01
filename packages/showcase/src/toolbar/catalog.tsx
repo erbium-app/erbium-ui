@@ -1,28 +1,20 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Toolbar } from "@erbium/ui/components/toolbar";
 
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import FormattingExample from "./variants/formatting";
-
-import FormattingSource from "./variants/formatting.tsx?raw";
-
-import VerticalExample from "./variants/vertical";
-
-import VerticalSource from "./variants/vertical.tsx?raw";
-
-import SearchAndLinkExample from "./variants/search-and-link";
-
-import SearchAndLinkSource from "./variants/search-and-link.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./variants/disabled.tsx?raw";
-
-import ShowcaseExample from "./variants/showcase";
-
 import ShowcaseSource from "./examples/toolbar-demo.tsx?raw";
+import DisabledExample from "./variants/disabled";
+import DisabledSource from "./variants/disabled.tsx?raw";
+import FormattingExample from "./variants/formatting";
+import FormattingSource from "./variants/formatting.tsx?raw";
+import SearchAndLinkExample from "./variants/search-and-link";
+import SearchAndLinkSource from "./variants/search-and-link.tsx?raw";
+import ShowcaseExample from "./variants/showcase";
+import VerticalExample from "./variants/vertical";
+import VerticalSource from "./variants/vertical.tsx?raw";
 
 const meta = {
   component: Toolbar,
@@ -64,7 +56,9 @@ export const Vertical: Story = {
 export const SearchAndLink: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("toolbar", "search-and-link") },
+      description: {
+        story: variantDocumentation("toolbar", "search-and-link"),
+      },
       source: { code: SearchAndLinkSource },
     },
   },

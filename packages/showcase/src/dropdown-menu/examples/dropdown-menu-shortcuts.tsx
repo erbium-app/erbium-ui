@@ -14,7 +14,9 @@ import {
 export default function DropdownMenuShortcutsExample() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Open</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Open
+      </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuList>
           <DropdownMenuGroup>

@@ -30,13 +30,13 @@ import { Filters } from "@erbium-ui/react/filters";
 
 A field has a type, a label and, for option fields, options. Option trees group options under a parent.
 
-| Type          | Operators                                                                                                  | Values                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `text`        | `contains`, `doesNotContain`, `is`, `isNot`                                                                | `string`                               |
-| `number`      | `is`, `isNot`, `lessThan`, `lessThanOrEqual`, `greaterThan`, `greaterThanOrEqual`, `between`, `notBetween` | `number`, two for a range              |
-| `date`        | `is`, `isNot`, `before`, `onOrBefore`, `after`, `onOrAfter`, `between`, `notBetween`                       | `YYYY-MM-DD` day keys, two for a range |
-| `option`      | `isAnyOf`, `isNoneOf`                                                                                      | option values                          |
-| `multiOption` | `includesAnyOf`, `includesAllOf`, `excludesAnyOf`, `excludesAllOf`                                         | option values                          |
+| Type | Operators | Values |
+| --- | --- | --- |
+| `text` | `contains`, `doesNotContain`, `is`, `isNot` | `string` |
+| `number` | `is`, `isNot`, `lessThan`, `lessThanOrEqual`, `greaterThan`, `greaterThanOrEqual`, `between`, `notBetween` | `number`, two for a range |
+| `date` | `is`, `isNot`, `before`, `onOrBefore`, `after`, `onOrAfter`, `between`, `notBetween` | `YYYY-MM-DD` day keys, two for a range |
+| `option` | `isAnyOf`, `isNoneOf` | option values |
+| `multiOption` | `includesAnyOf`, `includesAllOf`, `excludesAnyOf`, `excludesAllOf` | option values |
 
 The first operator of each type is its default. `getOperatorLabel(type, operator, valueCount)` returns English labels such as "is any of"; pass your own `labels` to translate them.
 
@@ -57,7 +57,12 @@ Three adapters return the `filters` the parts read.
 const { filters, items } = useListFilters({
   items: tasks,
   fields: {
-    status: { type: "option", label: "Status", options, value: (task) => task.status },
+    status: {
+      type: "option",
+      label: "Status",
+      options,
+      value: (task) => task.status,
+    },
     title: { type: "text", label: "Title", value: (task) => task.title },
   },
 });
@@ -66,7 +71,11 @@ const { filters, items } = useListFilters({
 const filters = useTableFilters(table);
 
 // The URL: one search param per field, such as ?status=todo,done&estimate=between.2,8
-const { value, onValueChange } = useFilterSearch({ search, fields, onSearchChange });
+const { value, onValueChange } = useFilterSearch({
+  search,
+  fields,
+  onSearchChange,
+});
 ```
 
 `useListFilters` and `useTableFilters` count options and number ranges under the other active filters. For TanStack Table v9, register `columnFilteringFeature` and the faceting feature and row-model factories you need. The adapter subscribes to `columnFilters` even when the table owner selects a different state slice. To control the rules, pass `value` and `onValueChange` to `useListFilters`, or supply the table’s `state.columnFilters` and `onColumnFiltersChange`.
@@ -76,7 +85,9 @@ const { value, onValueChange } = useFilterSearch({ search, fields, onSearchChang
 `useFieldPicker(filters)` and `useOptionPicker(field)` return props for a multiple `Cascader.Root`: `items`, `value`, `onValueChange`, and for the field picker `open`, `onOpenChange` and `onOpenChangeComplete`.
 
 ```tsx
-const picker = useFieldPicker(filters, { onFieldAdded: (id) => openEditor(id) });
+const picker = useFieldPicker(filters, {
+  onFieldAdded: (id) => openEditor(id),
+});
 
 <Cascader.Root multiple searchable {...picker}>
   …
@@ -91,7 +102,11 @@ Use `Filters.Summary` inside a field to display its current rule. It resolves ne
 
 ```tsx
 <Filters.Field field={field}>
-  <Filters.Summary className="truncate" options={{ maxOptionLabels: 2 }} placeholder="Choose…" />
+  <Filters.Summary
+    className="truncate"
+    options={{ maxOptionLabels: 2 }}
+    placeholder="Choose…"
+  />
 </Filters.Field>
 ```
 
@@ -119,14 +134,14 @@ Scopes the parts inside it to one field. Takes `id`, or the `field` itself. Rend
 
 ### Parts
 
-| Part           | Element           | Notes                                                                                              |
-| -------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
-| `Operator`     | `Menu.RadioGroup` | The field's operator. Place it inside a Base UI menu.                                              |
-| `OperatorItem` | `Menu.RadioItem`  | `operator` prop.                                                                                   |
-| `Value`        | `<input>`         | One value of a text or number field. `index` picks the end of a range. Blank numbers write `null`. |
-| `Summary`      | `<span>`          | Displays the formatted rule. `data-collapsed` marks summaries that use a selection count.          |
-| `Remove`       | `<button>`        | Removes the field's rule. Named `Remove {label} filter`.                                           |
-| `Clear`        | `<button>`        | Removes every rule. Disabled while there are none.                                                 |
+| Part | Element | Notes |
+| --- | --- | --- |
+| `Operator` | `Menu.RadioGroup` | The field's operator. Place it inside a Base UI menu. |
+| `OperatorItem` | `Menu.RadioItem` | `operator` prop. |
+| `Value` | `<input>` | One value of a text or number field. `index` picks the end of a range. Blank numbers write `null`. |
+| `Summary` | `<span>` | Displays the formatted rule. `data-collapsed` marks summaries that use a selection count. |
+| `Remove` | `<button>` | Removes the field's rule. Named `Remove {label} filter`. |
+| `Clear` | `<button>` | Removes every rule. Disabled while there are none. |
 
 Field parts carry `data-type`, `data-operator`, `data-active` and `data-empty`.
 

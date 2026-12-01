@@ -1,8 +1,11 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Icon } from "@erbium/ui/components/icon";
-
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@erbium/ui/components/field";
 import {
   InputGroup,
   InputGroupAddon,
@@ -11,6 +14,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@erbium/ui/components/input-group";
+import { useState } from "react";
 
 export default function InputGroupBlockStartExample() {
   const [code, setCode] = useState("console.log('Hello, world!');");
@@ -44,11 +48,19 @@ export default function InputGroupBlockStartExample() {
             <CopyButton
               value={code}
               aria-label="Copy script"
-              render={<InputGroupButton variant="embedded" size="icon-xs" className="ml-auto" />}
+              render={
+                <InputGroupButton
+                  variant="embedded"
+                  size="icon-xs"
+                  className="ml-auto"
+                />
+              }
             />
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription>Header positioned above the textarea.</FieldDescription>
+        <FieldDescription>
+          Header positioned above the textarea.
+        </FieldDescription>
       </Field>
     </FieldGroup>
   );

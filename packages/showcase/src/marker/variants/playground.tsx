@@ -1,6 +1,10 @@
 import { Marker } from "@erbium/ui/components/marker";
 
-export const defaultProps = { asSpan: false, className: "", variant: "default" } satisfies {
+export const defaultProps = {
+  asSpan: false,
+  className: "",
+  variant: "default",
+} satisfies {
   variant: "default" | "separator" | "border";
   asSpan: boolean;
   className: string;
@@ -11,7 +15,7 @@ export default function MarkerPlaygroundExample(
     variant: "default" | "separator" | "border";
     asSpan: boolean;
     className: string;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <div className="w-72 max-w-[calc(100vw-2rem)]">

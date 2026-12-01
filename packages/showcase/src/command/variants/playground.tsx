@@ -13,7 +13,11 @@ const commandGroups = [
   {
     items: [
       { content: <> Open file </>, disabled: false, label: "Open file" },
-      { content: <> Open settings </>, disabled: false, label: "Open settings" },
+      {
+        content: <> Open settings </>,
+        disabled: false,
+        label: "Open settings",
+      },
     ],
     label: "Actions",
   },
@@ -25,7 +29,7 @@ export const defaultProps = {
 } satisfies { placeholder: string; disabled: boolean };
 
 export default function CommandPlaygroundExample(
-  args: { placeholder: string; disabled: boolean } = defaultProps,
+  args: { placeholder: string; disabled: boolean } = defaultProps
 ) {
   return (
     <Command items={commandGroups} className="w-72">
@@ -41,7 +45,11 @@ export default function CommandPlaygroundExample(
             <CommandGroupLabel>{group.label}</CommandGroupLabel>
             <CommandCollection>
               {(item: (typeof commandGroups)[number]["items"][number]) => (
-                <CommandItem key={item.label} value={item} disabled={item.disabled}>
+                <CommandItem
+                  key={item.label}
+                  value={item}
+                  disabled={item.disabled}
+                >
                   {item.content}
                 </CommandItem>
               )}

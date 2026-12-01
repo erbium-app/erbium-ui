@@ -1,6 +1,11 @@
-import { createElement } from "react";
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
 import { Link } from "@erbium/ui/components/link";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+} from "@tanstack/react-router";
+import { createElement } from "react";
 
 const rootRoute = createRootRoute({
   component: () =>
@@ -12,9 +17,9 @@ const rootRoute = createRootRoute({
         null,
         createElement(Link, { to: "/" }, "Home"),
         " ",
-        createElement(Link, { to: "/about" }, "About"),
+        createElement(Link, { to: "/about" }, "About")
       ),
-      createElement(Outlet),
+      createElement(Outlet)
     ),
 });
 

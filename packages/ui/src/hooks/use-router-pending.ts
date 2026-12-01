@@ -5,6 +5,7 @@ import { useRouterState } from "@tanstack/react-router";
  * loaders and lazy route chunks. Preloads do not count. Pass it to a loading
  * indicator such as `LogoLoader`'s `loading` prop.
  */
-const useRouterPending = () => useRouterState({ select: (state) => state.status === "pending" });
+const useRouterPending = () =>
+  useRouterState({ select: (state) => state.status === "pending" });
 
 export { useRouterPending };

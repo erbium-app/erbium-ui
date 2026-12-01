@@ -1,96 +1,56 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Button } from "@erbium/ui/components/button";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/button-demo.tsx?raw";
-
-import VariantsExample from "./variants/variants";
-
-import VariantsSource from "./variants/variants.tsx?raw";
-
-import SizesExample from "./variants/sizes";
-
-import SizesSource from "./variants/sizes.tsx?raw";
-
-import ShortcutsExample from "./variants/shortcuts";
-
-import ShortcutsSource from "./variants/shortcuts.tsx?raw";
-
-import HotkeyExample from "./variants/hotkey";
-
-import HotkeySource from "./variants/hotkey.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./variants/disabled.tsx?raw";
-
-import LoadingExample from "./variants/loading";
-
-import LoadingSource from "./variants/loading.tsx?raw";
-
-import LoadingDirectionsExample from "./variants/loading-directions";
-
-import LoadingDirectionsSource from "./variants/loading-directions.tsx?raw";
-
-import SizeExample from "./variants/size";
-
-import SizeSource from "./examples/button-size.tsx?raw";
-
-import DefaultExample from "./variants/default";
-
+import type { Meta, StoryObj } from "../types";
 import DefaultSource from "./examples/button-default.tsx?raw";
-
-import OutlineExample from "./variants/outline";
-
-import OutlineSource from "./examples/button-outline.tsx?raw";
-
-import SecondaryExample from "./variants/secondary";
-
-import SecondarySource from "./examples/button-secondary.tsx?raw";
-
-import GhostExample from "./variants/ghost";
-
-import GhostSource from "./examples/button-ghost.tsx?raw";
-
-import ErrorVariantExample from "./variants/error-variant";
-
+import OverviewSource from "./examples/button-demo.tsx?raw";
 import ErrorVariantSource from "./examples/button-error.tsx?raw";
-
-import LinkExample from "./variants/link";
-
-import LinkSource from "./examples/button-link.tsx?raw";
-
-import IconExample from "./variants/icon";
-
+import GhostSource from "./examples/button-ghost.tsx?raw";
 import IconSource from "./examples/button-icon.tsx?raw";
-
-import RoundedExample from "./variants/rounded";
-
+import LinkSource from "./examples/button-link.tsx?raw";
+import OutlineSource from "./examples/button-outline.tsx?raw";
 import RoundedSource from "./examples/button-rounded.tsx?raw";
-
-import ButtonGroupExample from "./variants/button-group";
-
-import ButtonGroupSource from "./variants/button-group.tsx?raw";
-
-import WithSpinnerExample from "./variants/with-spinner";
-
+import SecondarySource from "./examples/button-secondary.tsx?raw";
+import SizeSource from "./examples/button-size.tsx?raw";
 import WithSpinnerSource from "./examples/button-spinner.tsx?raw";
-
-import WithIconExample from "./variants/with-icon";
-
 import WithIconSource from "./examples/button-with-icon.tsx?raw";
-
 import AsLinkExample from "./variants/as-link";
-
 import AsLinkSource from "./variants/as-link.tsx?raw";
+import ButtonGroupExample from "./variants/button-group";
+import ButtonGroupSource from "./variants/button-group.tsx?raw";
+import DefaultExample from "./variants/default";
+import DisabledExample from "./variants/disabled";
+import DisabledSource from "./variants/disabled.tsx?raw";
+import ErrorVariantExample from "./variants/error-variant";
+import GhostExample from "./variants/ghost";
+import HotkeyExample from "./variants/hotkey";
+import HotkeySource from "./variants/hotkey.tsx?raw";
+import IconExample from "./variants/icon";
+import LinkExample from "./variants/link";
+import LoadingExample from "./variants/loading";
+import LoadingDirectionsExample from "./variants/loading-directions";
+import LoadingDirectionsSource from "./variants/loading-directions.tsx?raw";
+import LoadingSource from "./variants/loading.tsx?raw";
+import OutlineExample from "./variants/outline";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RoundedExample from "./variants/rounded";
+import SecondaryExample from "./variants/secondary";
+import ShortcutsExample from "./variants/shortcuts";
+import ShortcutsSource from "./variants/shortcuts.tsx?raw";
+import SizeExample from "./variants/size";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
+import VariantsExample from "./variants/variants";
+import VariantsSource from "./variants/variants.tsx?raw";
+import WithIconExample from "./variants/with-icon";
+import WithSpinnerExample from "./variants/with-spinner";
 
 const meta = {
   component: Button,
@@ -117,7 +77,16 @@ export const Playground: StoryObj<typeof Button> = {
     size: {
       control: "select",
       description: "Button size, including icon-only sizes.",
-      options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+      options: [
+        "default",
+        "xs",
+        "sm",
+        "lg",
+        "icon",
+        "icon-xs",
+        "icon-sm",
+        "icon-lg",
+      ],
       table: { defaultValue: { summary: "default" } },
     },
     variant: {
@@ -221,7 +190,9 @@ export const Loading: Story = {
 export const LoadingDirections: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("button", "loading-directions") },
+      description: {
+        story: variantDocumentation("button", "loading-directions"),
+      },
       source: { code: LoadingDirectionsSource },
     },
   },

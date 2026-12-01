@@ -1,7 +1,6 @@
-import * as React from "react";
-
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Slider } from "@erbium/ui/components/slider";
+import * as React from "react";
 
 export default function SliderControlledExample() {
   const [value, setValue] = React.useState([0.3, 0.7]);
@@ -10,7 +9,9 @@ export default function SliderControlledExample() {
     <Field className="mx-auto max-w-xs gap-related">
       <div className="flex items-center justify-between gap-related">
         <FieldLabel>Temperature</FieldLabel>
-        <span className="text-caption text-muted-foreground">{value.join(", ")}</span>
+        <span className="text-caption text-muted-foreground">
+          {value.join(", ")}
+        </span>
       </div>
       <Slider
         value={value}

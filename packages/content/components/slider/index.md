@@ -19,14 +19,14 @@ import { Slider } from "@erbium/ui/components/slider";
 
 ## Choosing a slider
 
-| Need                                                  | Use                                           |
-| ----------------------------------------------------- | --------------------------------------------- |
-| One value or a range on an even grid                  | `min`, `max`, `step`                          |
-| Two or more thumbs                                    | An array value; see Range and Thumb Collision |
-| Ticks or labelled positions                           | `marks`                                       |
-| A fixed set of values with uneven gaps (0.5×, 1×, 4×) | `steps`                                       |
-| A range across orders of magnitude (20 Hz–20 kHz)     | `scale="log"`                                 |
-| A compact numeric row in a settings panel or sidebar  | `Control.Number` from the Control component   |
+| Need | Use |
+| --- | --- |
+| One value or a range on an even grid | `min`, `max`, `step` |
+| Two or more thumbs | An array value; see Range and Thumb Collision |
+| Ticks or labelled positions | `marks` |
+| A fixed set of values with uneven gaps (0.5×, 1×, 4×) | `steps` |
+| A range across orders of magnitude (20 Hz–20 kHz) | `scale="log"` |
+| A compact numeric row in a settings panel or sidebar | `Control.Number` from the Control component |
 
 `Slider` and `Control.Number` share the same scale code (`@erbium-ui/react/slider/core`), so `steps` and `scale="log"` behave the same in both: the same positions, the same snapping and the same keys.
 
@@ -34,11 +34,11 @@ import { Slider } from "@erbium/ui/components/slider";
 
 `Slider` takes every [Base UI Slider Root](https://base-ui.com/react/components/slider) prop and adds three:
 
-| Prop    | Type                                                | Description                                                                                                    |
-| ------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Prop | Type | Description |
+| --- | --- | --- |
 | `marks` | `boolean \| { value: number; label?: ReactNode }[]` | Ticks along the track. `true` derives them from `steps`, a short `step` grid, or powers of ten on a log scale. |
-| `steps` | `number[]`                                          | Allowed values, including uneven intervals. Replaces `min`, `max` and `step`.                                  |
-| `scale` | `"linear" \| "log" \| { toPosition, toValue }`      | How values spread along the track. A custom scale maps a value to a 0–1 track fraction and back.               |
+| `steps` | `number[]` | Allowed values, including uneven intervals. Replaces `min`, `max` and `step`. |
+| `scale` | `"linear" \| "log" \| { toPosition, toValue }` | How values spread along the track. A custom scale maps a value to a 0–1 track fraction and back. |
 
 ## Value shape and gestures
 
@@ -60,8 +60,10 @@ A custom scale is any `{ toPosition(value, min, max), toValue(position, min, max
 
 ```tsx
 const sqrtScale = {
-  toPosition: (value: number, min: number, max: number) => Math.sqrt((value - min) / (max - min)),
-  toValue: (position: number, min: number, max: number) => min + position ** 2 * (max - min),
+  toPosition: (value: number, min: number, max: number) =>
+    Math.sqrt((value - min) / (max - min)),
+  toValue: (position: number, min: number, max: number) =>
+    min + position ** 2 * (max - min),
 };
 
 <Slider scale={sqrtScale} min={0} max={1000} step={1} />;

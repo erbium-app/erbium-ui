@@ -12,13 +12,15 @@ import {
 export default function SheetNoCloseButtonExample() {
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="outline" />}>Open Sheet</SheetTrigger>
+      <SheetTrigger render={<Button variant="outline" />}>
+        Open Sheet
+      </SheetTrigger>
       <SheetPanel showCloseButton={false}>
         <SheetHeader>
           <SheetTitle>No Close Button</SheetTitle>
           <SheetDescription>
-            This sheet doesn&apos;t have a close button in the top-right corner. Click outside to
-            close.
+            This sheet doesn&apos;t have a close button in the top-right corner.
+            Click outside to close.
           </SheetDescription>
         </SheetHeader>
         <SheetContent>Review your changes here.</SheetContent>

@@ -15,7 +15,9 @@ export default function RadioGroupDescriptionExample() {
           <RadioGroupItem value="default" />
           <FieldContent>
             <FieldLabel>Default</FieldLabel>
-            <FieldDescription>Standard spacing for most use cases.</FieldDescription>
+            <FieldDescription>
+              Standard spacing for most use cases.
+            </FieldDescription>
           </FieldContent>
         </FieldItem>
         <FieldItem orientation="horizontal">
@@ -29,7 +31,9 @@ export default function RadioGroupDescriptionExample() {
           <RadioGroupItem value="compact" />
           <FieldContent>
             <FieldLabel>Compact</FieldLabel>
-            <FieldDescription>Minimal spacing for dense layouts.</FieldDescription>
+            <FieldDescription>
+              Minimal spacing for dense layouts.
+            </FieldDescription>
           </FieldContent>
         </FieldItem>
       </RadioGroup>

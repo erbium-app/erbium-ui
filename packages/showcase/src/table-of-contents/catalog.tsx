@@ -1,11 +1,14 @@
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { TableOfContents } from "@erbium/ui/components/table-of-contents";
-import type { Meta, StoryObj } from "../types";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./examples/table-of-contents-demo.tsx?raw";
 
-import StreamingChatExample from "./variants/streaming-chat";
+import type { Meta, StoryObj } from "../types";
+import OverviewSource from "./examples/table-of-contents-demo.tsx?raw";
 import StreamingChatSource from "./examples/table-of-contents-streaming-chat.tsx?raw";
+import OverviewExample from "./variants/overview";
+import StreamingChatExample from "./variants/streaming-chat";
 
 const componentName = "table-of-contents";
 
@@ -33,7 +36,9 @@ export const Overview: StoryObj = {
 export const StreamingChat: StoryObj = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(componentName, "streaming-chat") },
+      description: {
+        story: variantDocumentation(componentName, "streaming-chat"),
+      },
       source: { code: StreamingChatSource },
     },
   },

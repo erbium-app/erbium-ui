@@ -16,7 +16,9 @@ export default function MultilingualExample() {
       <Card dir="rtl" lang="fa">
         <CardHeader>
           <CardTitle>تنظیمات فضای کاری</CardTitle>
-          <CardDescription>متن فارسی با فونت وزیرمتن نمایش داده می‌شود.</CardDescription>
+          <CardDescription>
+            متن فارسی با فونت وزیرمتن نمایش داده می‌شود.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-related">
           <Field>
@@ -32,7 +34,9 @@ export default function MultilingualExample() {
       <Card dir="rtl" lang="ar">
         <CardHeader>
           <CardTitle>إعدادات مساحة العمل</CardTitle>
-          <CardDescription>النص العربي يستخدم نفس الأدوار الطباعية.</CardDescription>
+          <CardDescription>
+            النص العربي يستخدم نفس الأدوار الطباعية.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-related">
           <Field>

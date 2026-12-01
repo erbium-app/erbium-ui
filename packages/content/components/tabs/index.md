@@ -12,7 +12,12 @@ Display one tab panel at a time, switching between related sections of content. 
 ## Usage
 
 ```tsx
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@erbium/ui/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@erbium/ui/components/tabs";
 ```
 
 ```tsx

@@ -2,6 +2,7 @@
 // rather than letting the operating system choose light-dark() colors.
 import { canUseWASM } from "@pierre/diffs";
 import type { HighlighterTypes } from "@pierre/diffs";
+
 import { controlShadow } from "./surface-shadows";
 
 const diffTheme = { dark: "vitesse-dark", light: "vitesse-light" };
@@ -10,7 +11,8 @@ const diffTheme = { dark: "vitesse-dark", light: "vitesse-light" };
  * Highlights, the backend Code Block uses, so a page loads one highlighter. It needs WebAssembly
  * with SIMD; where that is missing or blocked, Shiki's JavaScript engine takes over.
  */
-const diffHighlighter = (): HighlighterTypes => (canUseWASM() ? "highlights" : "shiki-js");
+const diffHighlighter = (): HighlighterTypes =>
+  canUseWASM() ? "highlights" : "shiki-js";
 
 const diffThemeCSS = `
 :host {

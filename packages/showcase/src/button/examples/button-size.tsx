@@ -1,6 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function ButtonSizeExample() {
   return (

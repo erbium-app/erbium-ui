@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { Stepper, useStepperGuard } from "./index";
 import type { StepperFinish, StepperGuard, StepperRootProps } from "./index";
 
@@ -33,7 +34,10 @@ const deferred = <T,>() => {
 };
 
 /** Settles `gate` inside `act`, then waits for the stepper to apply the outcome. */
-const settleGuard = async <T,>(gate: ReturnType<typeof deferred<T>>, value: T) => {
+const settleGuard = async <T,>(
+  gate: ReturnType<typeof deferred<T>>,
+  value: T
+) => {
   await act(async () => {
     gate.settle(value);
     await gate.promise;
@@ -67,19 +71,25 @@ const Flow = ({ children, ...props }: Partial<StepperRootProps>) => (
 
 /** Registers a guard for the account step that always reports an issue. */
 const BlockingAccount = () => {
-  useStepperGuard("account", () => ({ issues: ["Email is taken"], status: "invalid" }));
+  useStepperGuard("account", () => ({
+    issues: ["Email is taken"],
+    status: "invalid",
+  }));
 
   return null;
 };
 
-const statusOf = (name: RegExp) => screen.getByRole("button", { name }).dataset.status;
+const statusOf = (name: RegExp) =>
+  screen.getByRole("button", { name }).dataset.status;
 
 describe("Stepper parts", () => {
   it("starts on the first step with nowhere to go back to", () => {
     render(<Flow />);
 
     expect({
-      back: screen.getByRole("button", { name: "Back" }).getAttribute("aria-disabled"),
+      back: screen
+        .getByRole("button", { name: "Back" })
+        .getAttribute("aria-disabled"),
       panel: screen.getByText("Account panel").textContent,
       skip: screen.queryByRole("button", { name: "Skip" }),
     }).toStrictEqual({ back: "true", panel: "Account panel", skip: null });
@@ -97,22 +107,35 @@ describe("Stepper parts", () => {
       account: statusOf(/Account/u),
       announced: screen.getByRole("status").textContent,
       panel: screen.getByText("Extras panel").textContent,
-    }).toStrictEqual({ account: "complete", announced: "Step 2 of 3", panel: "Extras panel" });
+    }).toStrictEqual({
+      account: "complete",
+      announced: "Step 2 of 3",
+      panel: "Extras panel",
+    });
 
     await user.click(screen.getByRole("button", { name: "Skip" }));
 
     const extras = screen.getByRole("button", { name: /Extras/u });
 
     expect({
-      current: screen.getByRole("button", { name: /Review/u }).getAttribute("aria-current"),
+      current: screen
+        .getByRole("button", { name: /Review/u })
+        .getAttribute("aria-current"),
       name: extras.textContent,
       status: extras.dataset.status,
-    }).toStrictEqual({ current: "step", name: "2Extras, skipped, optional", status: "skipped" });
+    }).toStrictEqual({
+      current: "step",
+      name: "2Extras, skipped, optional",
+      status: "skipped",
+    });
 
     await user.click(screen.getByRole("button", { name: "Next" }));
 
     expect({
-      changes: onValueChange.mock.calls.map(([value, details]) => [value, details.reason]),
+      changes: onValueChange.mock.calls.map(([value, details]) => [
+        value,
+        details.reason,
+      ]),
       finished: onFinish.mock.calls.length,
     }).toStrictEqual({
       changes: [
@@ -136,7 +159,11 @@ describe("Stepper parts", () => {
       name: account.textContent,
       resolution: account.dataset.resolution,
       status: account.dataset.status,
-    }).toStrictEqual({ name: "1Account, completed", resolution: "complete", status: "current" });
+    }).toStrictEqual({
+      name: "1Account, completed",
+      resolution: "complete",
+      status: "current",
+    });
   });
 
   it("keeps a move pending while its guard runs and ignores a second click", async () => {
@@ -151,7 +178,10 @@ describe("Stepper parts", () => {
     await user.click(next);
     await user.click(next);
 
-    expect({ busy: next.getAttribute("aria-busy"), calls: guard.mock.calls.length }).toStrictEqual({
+    expect({
+      busy: next.getAttribute("aria-busy"),
+      calls: guard.mock.calls.length,
+    }).toStrictEqual({
       busy: "true",
       calls: 1,
     });
@@ -159,7 +189,10 @@ describe("Stepper parts", () => {
     await settleGuard(gate, false);
 
     expect({
-      invalid: Object.hasOwn(screen.getByRole("button", { name: /Account/u }).dataset, "invalid"),
+      invalid: Object.hasOwn(
+        screen.getByRole("button", { name: /Account/u }).dataset,
+        "invalid"
+      ),
       panel: screen.getByText("Account panel").textContent,
     }).toStrictEqual({ invalid: true, panel: "Account panel" });
   });
@@ -170,7 +203,7 @@ describe("Stepper parts", () => {
     render(
       <Flow guard={() => true}>
         <BlockingAccount />
-      </Flow>,
+      </Flow>
     );
 
     await user.click(screen.getByRole("button", { name: "Next" }));
@@ -203,7 +236,7 @@ describe("Stepper parts", () => {
           Next
         </Stepper.Next>
         <Stepper.Panel value="account">Account panel</Stepper.Panel>
-      </Stepper.Root>,
+      </Stepper.Root>
     );
 
     await user.click(screen.getByRole("button", { name: "Next" }));

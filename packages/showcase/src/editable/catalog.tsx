@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Editable } from "@erbium/ui/components/editable";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import RenameTabExample from "./variants/rename-tab";
-
+import type { Meta, StoryObj } from "../types";
 import RenameTabSource from "./examples/editable-demo.tsx?raw";
+import RenameTabExample from "./variants/rename-tab";
 
 const meta = {
   component: Editable,

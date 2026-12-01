@@ -1,6 +1,10 @@
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
+
 import { SurfaceStage } from "../helpers";
 
 export default function SurfacesControlStatesExample() {
@@ -8,10 +12,17 @@ export default function SurfacesControlStatesExample() {
     <SurfaceStage>
       <div className="grid gap-8">
         {(["ltr", "rtl"] as const).map((direction) => (
-          <section key={direction} dir={direction} className="grid justify-items-start gap-group">
+          <section
+            key={direction}
+            dir={direction}
+            className="grid justify-items-start gap-group"
+          >
             <h2 className="text-subtitle">{direction.toUpperCase()}</h2>
             {(["xs", "sm", "default", "lg"] as const).map((size) => (
-              <ButtonGroup key={size} aria-label={`${direction} ${size} states`}>
+              <ButtonGroup
+                key={size}
+                aria-label={`${direction} ${size} states`}
+              >
                 <Button variant="outline" size={size}>
                   Rest
                 </Button>
@@ -27,7 +38,10 @@ export default function SurfacesControlStatesExample() {
               </ButtonGroup>
             ))}
             <div className="flex flex-wrap items-start gap-section">
-              <ButtonGroup orientation="vertical" aria-label={`${direction} vertical states`}>
+              <ButtonGroup
+                orientation="vertical"
+                aria-label={`${direction} vertical states`}
+              >
                 <Button variant="outline">Rest</Button>
                 <Button variant="outline" aria-pressed>
                   Selected

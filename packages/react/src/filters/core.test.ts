@@ -1,5 +1,3 @@
-// @vitest-environment node
-import { describe, expect, it, vi } from "vite-plus/test";
 import {
   changeOperator,
   createFilters,
@@ -14,21 +12,31 @@ import {
   toFilterSearch,
   validateFilterSearch,
 } from "@erbium-ui/react/filters";
-import type { Filters, FilterRule, FilterState } from "@erbium-ui/react/filters";
+import type {
+  Filters,
+  FilterRule,
+  FilterState,
+} from "@erbium-ui/react/filters";
+// @vitest-environment node
+import { describe, expect, it, vi } from "vite-plus/test";
 
-const rule = (overrides: Partial<FilterRule> & Pick<FilterRule, "type">): FilterRule => ({
+const rule = (
+  overrides: Partial<FilterRule> & Pick<FilterRule, "type">
+): FilterRule => ({
   ...createRule(overrides.type),
   ...overrides,
 });
 
 describe(matchesRule, () => {
   it("matches text without case", () => {
-    expect(matchesRule("Fix the API", rule({ type: "text", values: ["api"] }))).toBeTruthy();
+    expect(
+      matchesRule("Fix the API", rule({ type: "text", values: ["api"] }))
+    ).toBeTruthy();
     expect(
       matchesRule(
         "Fix the API",
-        rule({ operator: "doesNotContain", type: "text", values: ["api"] }),
-      ),
+        rule({ operator: "doesNotContain", type: "text", values: ["api"] })
+      )
     ).toBeFalsy();
   });
 
@@ -40,12 +48,19 @@ describe(matchesRule, () => {
     expect(matchesRule(5, between([8, 2]))).toBeTruthy();
     expect(matchesRule(9, between([2, null]))).toBeTruthy();
     expect(
-      matchesRule("7", rule({ operator: "lessThan", type: "number", values: [5] })),
+      matchesRule(
+        "7",
+        rule({ operator: "lessThan", type: "number", values: [5] })
+      )
     ).toBeFalsy();
   });
 
   it("matches dates by local day", () => {
-    const after = rule({ operator: "onOrAfter", type: "date", values: ["2026-03-01"] });
+    const after = rule({
+      operator: "onOrAfter",
+      type: "date",
+      values: ["2026-03-01"],
+    });
 
     expect(matchesRule(new Date(2026, 2, 1, 23), after)).toBeTruthy();
     expect(matchesRule("2026-02-28T10:00:00", after)).toBeFalsy();
@@ -55,17 +70,28 @@ describe(matchesRule, () => {
     expect(
       matchesRule(
         ["a", "b"],
-        rule({ operator: "includesAllOf", type: "multiOption", values: ["a", "b"] }),
-      ),
+        rule({
+          operator: "includesAllOf",
+          type: "multiOption",
+          values: ["a", "b"],
+        })
+      )
     ).toBeTruthy();
-    expect(matchesRule("c", rule({ type: "option", values: ["a", "b"] }))).toBeFalsy();
     expect(
-      matchesRule(undefined, rule({ operator: "isNot", type: "number", values: [1] })),
+      matchesRule("c", rule({ type: "option", values: ["a", "b"] }))
+    ).toBeFalsy();
+    expect(
+      matchesRule(
+        undefined,
+        rule({ operator: "isNot", type: "number", values: [1] })
+      )
     ).toBeTruthy();
   });
 
   it("matches everything while a rule has no values", () => {
-    expect(matchesRule("anything", rule({ type: "text", values: [""] }))).toBeTruthy();
+    expect(
+      matchesRule("anything", rule({ type: "text", values: [""] }))
+    ).toBeTruthy();
   });
 });
 
@@ -75,7 +101,8 @@ describe("operators", () => {
 
     expect(changeOperator(range, "is").values).toStrictEqual([1]);
     expect(
-      changeOperator(rule({ type: "option", values: ["a", "b"] }), "isNoneOf").values,
+      changeOperator(rule({ type: "option", values: ["a", "b"] }), "isNoneOf")
+        .values
     ).toStrictEqual(["a", "b"]);
   });
 
@@ -83,17 +110,26 @@ describe("operators", () => {
     expect(getOperatorLabel("option", "isAnyOf", 1)).toBe("is");
     expect(getOperatorLabel("option", "isNoneOf", 2)).toBe("is none of");
     expect(
-      getOperatorLabel("text", "contains", 0, { ...operatorLabels, contains: "enthält" }),
+      getOperatorLabel("text", "contains", 0, {
+        ...operatorLabels,
+        contains: "enthält",
+      })
     ).toBe("enthält");
   });
 });
 
 describe("table filter function", () => {
   it("reads the row value and treats non-rules as no filter", () => {
-    const row = { getValue: (columnId: string) => (columnId === "status" ? "paid" : 3) };
+    const row = {
+      getValue: (columnId: string) => (columnId === "status" ? "paid" : 3),
+    };
 
-    expect(filterFn_rule(row, "status", rule({ type: "option", values: ["paid"] }))).toBeTruthy();
-    expect(filterFn_rule(row, "status", rule({ type: "option", values: ["open"] }))).toBeFalsy();
+    expect(
+      filterFn_rule(row, "status", rule({ type: "option", values: ["paid"] }))
+    ).toBeTruthy();
+    expect(
+      filterFn_rule(row, "status", rule({ type: "option", values: ["open"] }))
+    ).toBeFalsy();
     expect(filterFn_rule(row, "status", "not a rule")).toBeTruthy();
     expect(filterFn_rule.autoRemove(undefined)).toBeTruthy();
     expect(filterFn_rule.autoRemove(rule({ type: "text" }))).toBeFalsy();
@@ -113,9 +149,11 @@ const fieldAt = (filters: Filters, position: number) => {
 const setup = (initial: FilterState) => {
   let state = initial;
 
-  const setState = vi.fn<(update: (last: FilterState) => FilterState) => void>((update) => {
-    state = update(state);
-  });
+  const setState = vi.fn<(update: (last: FilterState) => FilterState) => void>(
+    (update) => {
+      state = update(state);
+    }
+  );
 
   const build = () =>
     createFilters(
@@ -142,7 +180,7 @@ const setup = (initial: FilterState) => {
         },
       ],
       state,
-      setState,
+      setState
     );
 
   return { build, state: () => state };
@@ -158,8 +196,13 @@ describe("createFilters and field actions", () => {
 
     const filters = build();
 
-    expect(filters.active.map((field) => field.id)).toStrictEqual(["title", "status"]);
-    expect(filters.fields[2]?.options.map((option) => option.value)).toStrictEqual(["a", "b"]);
+    expect(filters.active.map((field) => field.id)).toStrictEqual([
+      "title",
+      "status",
+    ]);
+    expect(
+      filters.fields[2]?.options.map((option) => option.value)
+    ).toStrictEqual(["a", "b"]);
     expect(filters.fields[2]?.counts?.get("b")).toBe(2);
   });
 
@@ -183,7 +226,9 @@ describe("createFilters and field actions", () => {
     ]);
 
     getFieldActions(fieldAt(build(), 1)).setValue(1, "end");
-    expect(state()[2]?.value).toStrictEqual(rule({ type: "text", values: [null, "end"] }));
+    expect(state()[2]?.value).toStrictEqual(
+      rule({ type: "text", values: [null, "end"] })
+    );
 
     getFieldActions(fieldAt(build(), 0)).setOperator("isNoneOf");
     expect(state()[0]?.id).toBe("status");
@@ -204,8 +249,14 @@ describe("URL codec", () => {
 
   it("round-trips rules, writing default operators without a prefix", () => {
     const state: FilterState = [
-      { id: "status", value: rule({ type: "option", values: ["to,do", "done"] }) },
-      { id: "estimate", value: rule({ operator: "between", type: "number", values: [2, null] }) },
+      {
+        id: "status",
+        value: rule({ type: "option", values: ["to,do", "done"] }),
+      },
+      {
+        id: "estimate",
+        value: rule({ operator: "between", type: "number", values: [2, null] }),
+      },
       { id: "title", value: rule({ type: "text", values: ["is.done"] }) },
     ];
 
@@ -221,7 +272,10 @@ describe("URL codec", () => {
 
   it("drops values that do not fit and writes numbers as numbers", () => {
     expect(
-      validateFilterSearch({ estimate: "lots", status: "paid", title: 3 }, fields),
+      validateFilterSearch(
+        { estimate: "lots", status: "paid", title: 3 },
+        fields
+      )
     ).toStrictEqual({
       status: "paid",
       title: 3,

@@ -21,7 +21,11 @@ export const ladder = [
   ["field", "border surface-field", "input, textarea"],
   ["overlay", "border surface-overlay", "popover, menu"],
   ["modal", "border surface-modal", "dialog, sheet, drawer"],
-  ["top", "border surface-overlay [--surface-face:var(--surface-top)]", "menu in a dialog"],
+  [
+    "top",
+    "border surface-overlay [--surface-face:var(--surface-top)]",
+    "menu in a dialog",
+  ],
 ] as const;
 
 export const control =

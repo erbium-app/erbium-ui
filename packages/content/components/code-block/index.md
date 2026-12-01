@@ -18,7 +18,13 @@ The default layout includes the source and an anchored icon copy button. A heade
 ## Line numbers
 
 ```tsx
-<CodeBlock code={excerpt} language="ts" title="server.ts" lineNumbers startLine={42} />
+<CodeBlock
+  code={excerpt}
+  language="ts"
+  title="server.ts"
+  lineNumbers
+  startLine={42}
+/>
 ```
 
 `lineNumbers` adds a gutter, and `startLine` sets the number of the first line for an excerpt from the middle of a file. The gutter is one column sized by the widest number, so lines stay aligned past line 999. With `wrap`, a wrapped line continues in the code column rather than under its number. Code blocks share their line metrics with File View and Diff View, so a numbered snippet lines up with a file view of the same source.

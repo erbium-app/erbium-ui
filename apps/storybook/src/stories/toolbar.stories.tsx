@@ -7,7 +7,10 @@ export const Formatting = { ...showcases.Formatting, name: "Formatting" };
 
 export const Vertical = { ...showcases.Vertical, name: "Vertical" };
 
-export const SearchAndLink = { ...showcases.SearchAndLink, name: "Search And Link" };
+export const SearchAndLink = {
+  ...showcases.SearchAndLink,
+  name: "Search And Link",
+};
 
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 

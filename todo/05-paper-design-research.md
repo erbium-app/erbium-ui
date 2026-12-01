@@ -12,18 +12,18 @@ Use the maintained components, CSS tokens, and showcase definitions as the publi
 
 ## Verified Paper capabilities and limitations
 
-| Capability             | Current finding                                                                                                                   | Implication                                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Page and element links | Paper's changelog documents links to pages and individual elements.                                                               | Docs can link to a component page or a specific specimen. Store actual copied links rather than constructing undocumented URLs. |
-| External viewing       | The changelog documents external view-only sharing and anonymous visitors.                                                        | Verify access to the chosen canonical file from a signed-out browser before publishing links.                                   |
-| File duplication       | Dashboard duplication is documented.                                                                                              | Verify whether an external viewer can duplicate the shared kit into their own workspace before advertising that workflow.       |
-| Editable HTML import   | HTML can become editable layers, but only inline styles are supported; classes and selector styles are ignored.                   | Export rendered appearance rather than raw Tailwind JSX.                                                                        |
-| Imported inputs        | Inputs become frames with text children.                                                                                          | Paper specimens demonstrate appearance; live docs and Storybook demonstrate behavior.                                           |
-| Tokens                 | Colors, radius, spacing, containers, breakpoints, and typography tokens are supported. CSS variables can be imported through MCP. | Keep names consistent with repository tokens and synchronize deliberately.                                                      |
-| Shared token libraries | Libraries are being developed; copied tokens do not update across files.                                                          | Begin with one canonical file. Treat user copies as independent snapshots.                                                      |
-| Theme modes            | Multiple theme modes are on the token roadmap.                                                                                    | Use separate light/dark specimen sections and an explicit token mapping initially.                                              |
-| Native components      | Components are listed as coming soon; using existing code components is in progress.                                              | Do not promise Figma-style linked instances, props, or automatic library updates yet.                                           |
-| MCP automation         | Desktop MCP can read and write files; remote MCP is listed as coming soon.                                                        | Start with a maintainer-run sync operation rather than assuming headless CI can publish to Paper.                               |
+| Capability | Current finding | Implication |
+| --- | --- | --- |
+| Page and element links | Paper's changelog documents links to pages and individual elements. | Docs can link to a component page or a specific specimen. Store actual copied links rather than constructing undocumented URLs. |
+| External viewing | The changelog documents external view-only sharing and anonymous visitors. | Verify access to the chosen canonical file from a signed-out browser before publishing links. |
+| File duplication | Dashboard duplication is documented. | Verify whether an external viewer can duplicate the shared kit into their own workspace before advertising that workflow. |
+| Editable HTML import | HTML can become editable layers, but only inline styles are supported; classes and selector styles are ignored. | Export rendered appearance rather than raw Tailwind JSX. |
+| Imported inputs | Inputs become frames with text children. | Paper specimens demonstrate appearance; live docs and Storybook demonstrate behavior. |
+| Tokens | Colors, radius, spacing, containers, breakpoints, and typography tokens are supported. CSS variables can be imported through MCP. | Keep names consistent with repository tokens and synchronize deliberately. |
+| Shared token libraries | Libraries are being developed; copied tokens do not update across files. | Begin with one canonical file. Treat user copies as independent snapshots. |
+| Theme modes | Multiple theme modes are on the token roadmap. | Use separate light/dark specimen sections and an explicit token mapping initially. |
+| Native components | Components are listed as coming soon; using existing code components is in progress. | Do not promise Figma-style linked instances, props, or automatic library updates yet. |
+| MCP automation | Desktop MCP can read and write files; remote MCP is listed as coming soon. | Start with a maintainer-run sync operation rather than assuming headless CI can publish to Paper. |
 
 Sources: [Paper changelog](https://paper.design/build-log), [roadmap](https://paper.design/roadmap), [tokens](https://paper.design/docs/tokens), [HTML import](https://paper.design/docs/paste/html), and [MCP documentation](https://paper.design/docs/mcp). These capabilities should be checked again before implementation because Paper is changing quickly.
 

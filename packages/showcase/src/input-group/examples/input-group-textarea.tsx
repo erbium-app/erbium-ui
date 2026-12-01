@@ -1,8 +1,5 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Icon } from "@erbium/ui/components/icon";
-import { Separator } from "@erbium/ui/components/separator";
-
 import {
   InputGroup,
   InputGroupAddon,
@@ -10,6 +7,8 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@erbium/ui/components/input-group";
+import { Separator } from "@erbium/ui/components/separator";
+import { useState } from "react";
 
 export default function InputGroupTextareaExample() {
   const [code, setCode] = useState("console.log('Hello, world!');");

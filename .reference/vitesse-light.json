@@ -299,7 +299,11 @@
       }
     },
     {
-      "scope": ["string", "string punctuation.section.embedded source", "attribute.value"],
+      "scope": [
+        "string",
+        "string punctuation.section.embedded source",
+        "attribute.value"
+      ],
       "settings": {
         "foreground": "oklch(0.602 0.101 32.79)"
       }
@@ -362,7 +366,11 @@
       }
     },
     {
-      "scope": ["keyword.operator", "keyword.operator.assignment.compound", "meta.var.expr.ts"],
+      "scope": [
+        "keyword.operator",
+        "keyword.operator.assignment.compound",
+        "meta.var.expr.ts"
+      ],
       "settings": {
         "foreground": "oklch(0.562 0.107 21.062)"
       }
@@ -446,7 +454,11 @@
       }
     },
     {
-      "scope": ["keyword.operator.quantifier.regexp", "constant.numeric", "number"],
+      "scope": [
+        "keyword.operator.quantifier.regexp",
+        "constant.numeric",
+        "number"
+      ],
       "settings": {
         "foreground": "oklch(0.537 0.077 215.596)"
       }
@@ -509,14 +521,22 @@
       }
     },
     {
-      "scope": ["markup.deleted", "meta.diff.header.from-file", "punctuation.definition.deleted"],
+      "scope": [
+        "markup.deleted",
+        "meta.diff.header.from-file",
+        "punctuation.definition.deleted"
+      ],
       "settings": {
         "background": "oklch(0.963 0.019 9.298)",
         "foreground": "oklch(0.496 0.183 24.187)"
       }
     },
     {
-      "scope": ["markup.inserted", "meta.diff.header.to-file", "punctuation.definition.inserted"],
+      "scope": [
+        "markup.inserted",
+        "meta.diff.header.to-file",
+        "punctuation.definition.inserted"
+      ],
       "settings": {
         "background": "oklch(0.986 0.021 154.14)",
         "foreground": "oklch(0.546 0.144 147.32)"
@@ -593,7 +613,10 @@
       }
     },
     {
-      "scope": ["markup.underline.link.markdown", "markup.underline.link.image.markdown"],
+      "scope": [
+        "markup.underline.link.markdown",
+        "markup.underline.link.image.markdown"
+      ],
       "settings": {
         "foreground": "oklch(0.345 0.01 114.619 / 0.565)",
         "fontStyle": "underline"

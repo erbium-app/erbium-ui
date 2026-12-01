@@ -1,4 +1,9 @@
-import { Field, FieldControl, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Input } from "@erbium/ui/components/input";
 
 export default function InputRequiredExample() {

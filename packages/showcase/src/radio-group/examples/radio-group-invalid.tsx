@@ -12,7 +12,9 @@ export default function RadioGroupInvalidExample() {
   return (
     <FieldSet invalid className="w-full max-w-xs">
       <FieldLegend variant="label">Notification Preferences</FieldLegend>
-      <FieldDescription>Choose how you want to receive notifications.</FieldDescription>
+      <FieldDescription>
+        Choose how you want to receive notifications.
+      </FieldDescription>
       <RadioGroup defaultValue="email">
         <FieldItem orientation="horizontal">
           <RadioGroupItem value="email" />
@@ -27,7 +29,9 @@ export default function RadioGroupInvalidExample() {
           <FieldLabel className="font-normal">Both Email & SMS</FieldLabel>
         </FieldItem>
       </RadioGroup>
-      <FieldError match>Choose an available notification preference.</FieldError>
+      <FieldError match>
+        Choose an available notification preference.
+      </FieldError>
     </FieldSet>
   );
 }

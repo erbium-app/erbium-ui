@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { StepIndicator } from "@erbium/ui/blocks/step-indicator";
 import { Button } from "@erbium/ui/components/button";
 import { Card, CardContent } from "@erbium/ui/components/card";
 import { Icon } from "@erbium/ui/components/icon";
 import { StatefulIcon } from "@erbium/ui/components/stateful-icon";
+import { useState } from "react";
 
 const folders = ["Inbox", "Drafts", "Sent", "Archive"];
 
@@ -31,7 +31,9 @@ export default function StepIndicatorAutoplayExample() {
             state={paused ? "play" : "pause"}
             icons={{ pause: <Icon name="pause" />, play: <Icon name="play" /> }}
           />
-          <span className="sr-only">{paused ? "Play folders" : "Pause folders"}</span>
+          <span className="sr-only">
+            {paused ? "Play folders" : "Pause folders"}
+          </span>
         </Button>
         <StepIndicator
           variant="dots"

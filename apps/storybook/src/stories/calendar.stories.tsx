@@ -9,7 +9,10 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Basic = { ...showcases.Basic, name: "Basic" };
 
-export const RangeCalendar = { ...showcases.RangeCalendar, name: "Range Calendar" };
+export const RangeCalendar = {
+  ...showcases.RangeCalendar,
+  name: "Range Calendar",
+};
 
 export const Multiple = { ...showcases.Multiple, name: "Multiple" };
 
@@ -24,11 +27,17 @@ export const WeekNumbers = { ...showcases.WeekNumbers, name: "Week Numbers" };
 
 export const Presets = { ...showcases.Presets, name: "Presets" };
 
-export const DateAndTimePicker = { ...showcases.DateAndTimePicker, name: "Date And Time Picker" };
+export const DateAndTimePicker = {
+  ...showcases.DateAndTimePicker,
+  name: "Date And Time Picker",
+};
 
 export const CustomDays = { ...showcases.CustomDays, name: "Custom Days" };
 
-export const Persian = { ...showcases.Persian, name: "Persian (Jalali) Calendar" };
+export const Persian = {
+  ...showcases.Persian,
+  name: "Persian (Jalali) Calendar",
+};
 
 export const SelectedDateWithTimezone = {
   ...showcases.SelectedDateWithTimezone,

@@ -1,6 +1,7 @@
 import { Icon } from "@erbium/ui/components/icon";
 import type { IconProps } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
+
 import { SurfaceStage, control } from "../helpers";
 
 const stats = [
@@ -20,9 +21,14 @@ export default function SurfacesRolesExample() {
         <div className="flex flex-wrap items-center gap-related">
           <div className="flex control-size w-full max-w-72 items-center rounded-lg border surface-field">
             <Icon name="search-01" className="size-3.5 text-muted-foreground" />
-            <span className="text-muted-foreground">Search repositories and people…</span>
+            <span className="text-muted-foreground">
+              Search repositories and people…
+            </span>
           </div>
-          <button type="button" className={`${control} border surface-control text-foreground`}>
+          <button
+            type="button"
+            className={`${control} border surface-control text-foreground`}
+          >
             <Icon name="sparkles" className="size-3.5" />
             Selected
           </button>
@@ -51,7 +57,10 @@ export default function SurfacesRolesExample() {
             <div key={label} className="rounded-xl border surface-panel p-5">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-related">
-                  <Icon name={icon} className="size-3.5 text-muted-foreground" />
+                  <Icon
+                    name={icon}
+                    className="size-3.5 text-muted-foreground"
+                  />
                   {label}
                 </span>
                 <span className="tabular-nums">{value}</span>
@@ -59,11 +68,17 @@ export default function SurfacesRolesExample() {
             </div>
           ))}
           {emptyPanels.map(({ empty, icon, label }) => (
-            <div key={label} className="flex h-56 flex-col rounded-xl border surface-panel p-5">
+            <div
+              key={label}
+              className="flex h-56 flex-col rounded-xl border surface-panel p-5"
+            >
               <span className="font-medium">{label}</span>
               <div className="grid flex-1 place-content-center justify-items-center gap-3">
                 <span className="grid size-8 place-content-center rounded-lg border surface-control">
-                  <Icon name={icon} className="size-3.5 text-muted-foreground" />
+                  <Icon
+                    name={icon}
+                    className="size-3.5 text-muted-foreground"
+                  />
                 </span>
                 <span>{empty}</span>
               </div>
@@ -73,9 +88,21 @@ export default function SurfacesRolesExample() {
 
         <div className="flex flex-wrap items-center gap-group rounded-xl border surface-panel p-5">
           <div className="inline-flex rounded-lg surface-well p-0.5">
-            <span className={`${control} min-h-control-sm border surface-control`}>Overview</span>
-            <span className={`${control} min-h-control-sm text-muted-foreground`}>Traces</span>
-            <span className={`${control} min-h-control-sm text-muted-foreground`}>Costs</span>
+            <span
+              className={`${control} min-h-control-sm border surface-control`}
+            >
+              Overview
+            </span>
+            <span
+              className={`${control} min-h-control-sm text-muted-foreground`}
+            >
+              Traces
+            </span>
+            <span
+              className={`${control} min-h-control-sm text-muted-foreground`}
+            >
+              Costs
+            </span>
           </div>
           <span className="flex h-4.5 w-8 items-center rounded-full surface-well px-0.5">
             <span className="size-3.5 rounded-full surface-knob" />

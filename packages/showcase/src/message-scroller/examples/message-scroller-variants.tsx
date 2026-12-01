@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -13,6 +12,7 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@erbium/ui/components/message-scroller";
+import * as React from "react";
 
 const initialMessages = Array.from({ length: 12 }, (_, index) => ({
   id: `message-${index + 1}`,
@@ -89,7 +89,8 @@ const Visibility = () => {
 
   return (
     <p className="text-metadata text-muted-foreground tabular-nums">
-      Current turn: {currentAnchorId ?? "none"} · Visible: {visibleMessageIds.length}
+      Current turn: {currentAnchorId ?? "none"} · Visible:{" "}
+      {visibleMessageIds.length}
     </p>
   );
 };
@@ -115,7 +116,11 @@ export const Anchoring = () => {
           onClick={() => {
             setMessages((current) => [
               ...current,
-              { id: `message-${current.length + 1}`, fromUser: true, text: "A new anchored turn" },
+              {
+                id: `message-${current.length + 1}`,
+                fromUser: true,
+                text: "A new anchored turn",
+              },
             ]);
           }}
         >

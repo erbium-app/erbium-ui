@@ -1,4 +1,9 @@
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import {
   InputGroup,
   InputGroupAddon,
@@ -32,7 +37,9 @@ export default function InputGroupBlockEndExample() {
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription>Footer positioned below the textarea.</FieldDescription>
+        <FieldDescription>
+          Footer positioned below the textarea.
+        </FieldDescription>
       </Field>
     </FieldGroup>
   );

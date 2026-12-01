@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -12,6 +10,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import * as React from "react";
 
 export default function DropdownMenuRadioGroupExample() {
   const [position, setPosition] = React.useState("bottom");

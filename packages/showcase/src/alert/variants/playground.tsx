@@ -1,5 +1,10 @@
-import { Alert, AlertDescription, AlertTitle } from "@erbium/ui/components/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@erbium/ui/components/alert";
 import type * as React from "react";
+
 import { alertContent } from "../helpers";
 
 export const defaultProps = {
@@ -8,7 +13,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Alert>;
 
 export default function AlertPlaygroundExample(
-  args: React.ComponentProps<typeof Alert> = defaultProps,
+  args: React.ComponentProps<typeof Alert> = defaultProps
 ) {
   const content = alertContent[args.variant ?? "default"];
 

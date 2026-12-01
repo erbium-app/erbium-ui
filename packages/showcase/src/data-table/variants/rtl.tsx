@@ -1,4 +1,5 @@
 import { DirectionProvider } from "@erbium/ui/components/direction";
+
 import { InvoicesTable } from "../helpers";
 
 export default function DataTableRtlExample() {

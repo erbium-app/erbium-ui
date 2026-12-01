@@ -1,4 +1,5 @@
 import { BarChart } from "@erbium/ui/charts/bar-chart";
+
 import { devices, shortMonth, visitors } from "../examples/data";
 
 export const defaultProps = {
@@ -25,7 +26,7 @@ export default function BarChartPlaygroundExample(
     orientation: "vertical" | "horizontal";
     stacked: boolean;
     tooltip: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <div className="w-full p-4">

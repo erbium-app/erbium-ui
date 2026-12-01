@@ -6,7 +6,7 @@ import * as React from "react";
  */
 const useControlledState = <T>(
   controlled: T | undefined,
-  defaultValue: T | (() => T),
+  defaultValue: T | (() => T)
 ): [T, (next: T) => void] => {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
   const isControlled = controlled !== undefined;

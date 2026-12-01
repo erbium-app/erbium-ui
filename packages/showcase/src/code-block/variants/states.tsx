@@ -16,7 +16,10 @@ export default function CodeBlockStatesExample() {
         code="An unsupported language remains readable and copyable."
         language="unknown-language"
       />
-      <CodeBlock code="This source remains copyable with a custom header." title="Custom header">
+      <CodeBlock
+        code="This source remains copyable with a custom header."
+        title="Custom header"
+      >
         <CodeBlockHeader>
           <CodeBlockTitle>
             <CodeBlockIcon />

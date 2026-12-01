@@ -1,5 +1,6 @@
-import * as React from "react";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 import {
   DropdownMenu,
@@ -22,20 +23,29 @@ import {
 const Menubar = ({ className, ...props }: MenubarPrimitive.Props) => (
   <MenubarPrimitive
     data-slot="menubar"
-    className={cn("flex min-h-control items-center gap-0.5 rounded-lg border p-0.75", className)}
+    className={cn(
+      "flex min-h-control items-center gap-0.5 rounded-lg border p-0.75",
+      className
+    )}
     {...props}
   />
 );
 
-const MenubarMenu = ({ ...props }: React.ComponentProps<typeof DropdownMenu>) => (
+const MenubarMenu = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenu>) => (
   <DropdownMenu data-slot="menubar-menu" {...props} />
 );
 
-const MenubarGroup = ({ ...props }: React.ComponentProps<typeof DropdownMenuGroup>) => (
+const MenubarGroup = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuGroup>) => (
   <DropdownMenuGroup data-slot="menubar-group" data-filter-section {...props} />
 );
 
-const MenubarPortal = ({ ...props }: React.ComponentProps<typeof DropdownMenuPortal>) => (
+const MenubarPortal = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPortal>) => (
   <DropdownMenuPortal data-slot="menubar-portal" {...props} />
 );
 
@@ -47,7 +57,7 @@ const MenubarTrigger = ({
     data-slot="menubar-trigger"
     className={cn(
       "flex segmented-size items-center rounded-sm px-control-inset py-0 text-control-sm outline-hidden select-none hover:bg-muted aria-expanded:bg-muted",
-      className,
+      className
     )}
     {...props}
   />
@@ -67,7 +77,7 @@ const MenubarContent = ({
     sideOffset={sideOffset}
     className={cn(
       "min-w-40 rounded-lg surface-overlay text-popover-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
-      className,
+      className
     )}
     {...props}
   />
@@ -94,11 +104,19 @@ const MenubarCheckboxItem = ({
   <DropdownMenuCheckboxItem data-slot="menubar-checkbox-item" {...props} />
 );
 
-const MenubarRadioGroup = ({ ...props }: React.ComponentProps<typeof DropdownMenuRadioGroup>) => (
-  <DropdownMenuRadioGroup data-slot="menubar-radio-group" data-filter-section {...props} />
+const MenubarRadioGroup = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuRadioGroup>) => (
+  <DropdownMenuRadioGroup
+    data-slot="menubar-radio-group"
+    data-filter-section
+    {...props}
+  />
 );
 
-const MenubarRadioItem = ({ ...props }: React.ComponentProps<typeof DropdownMenuRadioItem>) => (
+const MenubarRadioItem = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuRadioItem>) => (
   <DropdownMenuRadioItem data-slot="menubar-radio-item" {...props} />
 );
 
@@ -136,13 +154,15 @@ const MenubarShortcut = ({
     data-slot="menubar-shortcut"
     className={cn(
       "group-hover/menubar-item:text-accent-foreground group-focus/menubar-item:text-accent-foreground",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MenubarSub = ({ ...props }: React.ComponentProps<typeof DropdownMenuSub>) => (
+const MenubarSub = ({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuSub>) => (
   <DropdownMenuSub data-slot="menubar-sub" {...props} />
 );
 
@@ -169,7 +189,7 @@ const MenubarSubContent = ({
     data-slot="menubar-sub-content"
     className={cn(
       "min-w-40 rounded-lg surface-overlay text-popover-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-      className,
+      className
     )}
     {...props}
   />

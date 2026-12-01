@@ -1,22 +1,28 @@
-import { useState } from "react";
+import { CodeBlock as UICodeBlock } from "@erbium/ui/blocks/code-block";
 import { Button } from "@erbium/ui/components/button";
 import {
   Collapsible,
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@erbium/ui/components/collapsible";
-import { CodeBlock as UICodeBlock } from "@erbium/ui/blocks/code-block";
-import { Prose } from "./markdown";
-import { PackageCommand } from "./package-command";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@erbium/ui/components/tabs";
 import { Separator } from "@erbium/ui/components/separator";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@erbium/ui/components/tabs";
+import { useState } from "react";
+
+import type { DocPage } from "@/content/types";
 
 import { Controls } from "./controls";
+import { Prose } from "./markdown";
+import { PackageCommand } from "./package-command";
 import { ShowcaseFrame, useShowcaseState } from "./showcase-frame";
 import type { Variant } from "./showcase-frame";
 import { ShowcaseFullScreenTrigger } from "./showcase-gallery";
-import type { DocPage } from "@/content/types";
 
 // The source ships with the page, so the lines show at once and highlighting lands in place.
 const SourceContent = ({
@@ -50,7 +56,8 @@ const SourceContent = ({
     <div className="flex flex-col gap-related">
       <UICodeBlock wrap items={items} />
       <p className="text-caption text-muted-foreground">
-        Keep these files in the same relative locations when copying the example.
+        Keep these files in the same relative locations when copying the
+        example.
       </p>
     </div>
   );
@@ -76,7 +83,9 @@ export const Showcase = ({
 
   return (
     <section id={variant.anchor} className="demo-section my-10 scroll-mt-8">
-      {separator && <Separator className="mb-4" variant="full" role="presentation" />}
+      {separator && (
+        <Separator className="mb-4" variant="full" role="presentation" />
+      )}
       <h2 className="text-title font-semibold">{variant.title}</h2>
       <Prose tree={variant.tree} />
       <Tabs
@@ -93,7 +102,9 @@ export const Showcase = ({
           <TabsTrigger value="code">Code</TabsTrigger>
         </TabsList>
         <TabsContent value="code" keepMounted>
-          {sourceShown && <SourceContent files={variant.files} sources={sources} />}
+          {sourceShown && (
+            <SourceContent files={variant.files} sources={sources} />
+          )}
         </TabsContent>
         <TabsContent value="preview" keepMounted>
           <ShowcaseFrame
@@ -112,7 +123,11 @@ export const Showcase = ({
           update((state) => ({ ...state, args: next }));
         }}
         onReset={() => {
-          update((state) => ({ ...state, args: variant.args, mount: state.mount + 1 }));
+          update((state) => ({
+            ...state,
+            args: variant.args,
+            mount: state.mount + 1,
+          }));
         }}
       />
       <Collapsible className="mt-3">

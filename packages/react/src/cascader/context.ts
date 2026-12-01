@@ -1,7 +1,13 @@
 import * as React from "react";
+
 import type { ChangeDetails } from "../internal/change-details";
 import { missingContext } from "../internal/dom";
-import type { CascaderIndex, CascaderMatch, CascaderNode, CascaderRow } from "./tree";
+import type {
+  CascaderIndex,
+  CascaderMatch,
+  CascaderNode,
+  CascaderRow,
+} from "./tree";
 
 type CascaderValueChangeReason = "item-press" | "clear-press";
 
@@ -13,15 +19,16 @@ type CascaderLevelChangeReason =
   | "backspace-key"
   | "open";
 
-type CascaderValueChangeDetails<TNode extends CascaderNode = CascaderNode> = ChangeDetails<
-  CascaderValueChangeReason,
-  {
-    /** The leaf that was picked or toggled, or `null` when the selection was cleared. */
-    node: TNode | null;
-    /** The leaf's ancestors and the leaf itself, root first. Empty when cleared. */
-    path: TNode[];
-  }
->;
+type CascaderValueChangeDetails<TNode extends CascaderNode = CascaderNode> =
+  ChangeDetails<
+    CascaderValueChangeReason,
+    {
+      /** The leaf that was picked or toggled, or `null` when the selection was cleared. */
+      node: TNode | null;
+      /** The leaf's ancestors and the leaf itself, root first. Empty when cleared. */
+      path: TNode[];
+    }
+  >;
 
 type CascaderLevelChangeDetails = ChangeDetails<CascaderLevelChangeReason>;
 
@@ -77,7 +84,9 @@ interface CascaderContextValue<TNode extends CascaderNode = CascaderNode> {
 
 const CascaderContext = React.createContext<CascaderContextValue | null>(null);
 
-const useCascaderContext = <TNode extends CascaderNode = CascaderNode>(part: string) =>
+const useCascaderContext = <TNode extends CascaderNode = CascaderNode>(
+  part: string
+) =>
   // SAFETY: Callers use the same node type for the root and its typed parts.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   (React.use(CascaderContext) as CascaderContextValue<TNode> | null) ??
@@ -88,12 +97,18 @@ interface CascaderItemContextValue {
   checked: boolean;
 }
 
-const CascaderItemContext = React.createContext<CascaderItemContextValue | null>(null);
+const CascaderItemContext =
+  React.createContext<CascaderItemContextValue | null>(null);
 
 const useCascaderItemContext = (part: string) =>
   React.use(CascaderItemContext) ?? missingContext(part, "<Cascader.Item>");
 
-export { CascaderContext, CascaderItemContext, useCascaderContext, useCascaderItemContext };
+export {
+  CascaderContext,
+  CascaderItemContext,
+  useCascaderContext,
+  useCascaderItemContext,
+};
 
 export type {
   CascaderActions,

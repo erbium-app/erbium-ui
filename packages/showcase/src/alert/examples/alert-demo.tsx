@@ -1,4 +1,8 @@
-import { Alert, AlertDescription, AlertTitle } from "@erbium/ui/components/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@erbium/ui/components/alert";
 
 export default function AlertExample() {
   return (
@@ -18,7 +22,9 @@ export default function AlertExample() {
         </Alert>
         <Alert variant="success">
           <AlertTitle>Verification passed</AlertTitle>
-          <AlertDescription>Type checks and 42 tests passed after the changes.</AlertDescription>
+          <AlertDescription>
+            Type checks and 42 tests passed after the changes.
+          </AlertDescription>
         </Alert>
         <Alert variant="warning">
           <AlertTitle>Approval required</AlertTitle>

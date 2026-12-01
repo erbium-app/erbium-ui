@@ -17,7 +17,10 @@ export default function ToolbarFormattingExample() {
         <ToolbarButton render={<Toggle aria-label="Italic" />} size="icon-sm">
           <Icon name="italic" />
         </ToolbarButton>
-        <ToolbarButton render={<Toggle aria-label="Underline" />} size="icon-sm">
+        <ToolbarButton
+          render={<Toggle aria-label="Underline" />}
+          size="icon-sm"
+        >
           <Icon name="underline" />
         </ToolbarButton>
       </ToolbarGroup>

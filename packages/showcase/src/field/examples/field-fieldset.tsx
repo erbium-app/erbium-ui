@@ -13,7 +13,9 @@ export default function FieldFieldsetExample() {
     <div className="w-full max-w-md space-y-6">
       <FieldSet>
         <FieldLegend>Address Information</FieldLegend>
-        <FieldDescription>We need your address to deliver your order.</FieldDescription>
+        <FieldDescription>
+          We need your address to deliver your order.
+        </FieldDescription>
         <FieldGroup>
           <Field>
             <FieldLabel>Street Address</FieldLabel>

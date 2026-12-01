@@ -1,8 +1,11 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@erbium/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
 
 export default function TooltipKeyboardExample() {
   return (

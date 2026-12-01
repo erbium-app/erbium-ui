@@ -5,4 +5,7 @@ export default { ...meta, title: "Blocks/App Shell" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const Documentation = { ...showcases.Documentation, name: "Documentation" };
+export const Documentation = {
+  ...showcases.Documentation,
+  name: "Documentation",
+};

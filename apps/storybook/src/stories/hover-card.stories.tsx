@@ -11,6 +11,9 @@ export const Basic = { ...showcases.Basic, name: "Basic" };
 
 export const Sides = { ...showcases.Sides, name: "Sides" };
 
-export const TriggerDelays = { ...showcases.TriggerDelays, name: "Trigger Delays" };
+export const TriggerDelays = {
+  ...showcases.TriggerDelays,
+  name: "Trigger Delays",
+};
 
 export const Positioning = { ...showcases.Positioning, name: "Positioning" };

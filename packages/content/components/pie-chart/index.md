@@ -10,7 +10,12 @@ Pass one row per slice. `index` names each slice and `value` sizes it. Slices ta
 ```tsx
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-<PieChart ariaLabel="Visitors by browser" data={browsers} index="browser" value="visitors" />;
+<PieChart
+  ariaLabel="Visitors by browser"
+  data={browsers}
+  index="browser"
+  value="visitors"
+/>;
 ```
 
 Keep a pie to five slices and group the rest into "Other". When slices are close in size, compare them in a [Bar Chart](/docs/charts/bar-chart) instead.

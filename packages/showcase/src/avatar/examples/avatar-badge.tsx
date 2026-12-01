@@ -1,4 +1,9 @@
-import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 
 export default function AvatarWithBadgeExample() {
   return (

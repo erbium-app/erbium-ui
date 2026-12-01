@@ -1,52 +1,34 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { OTPField } from "@erbium/ui/components/otp-field";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/otp-field-demo.tsx?raw";
-
-import SeparatorExample from "./variants/separator";
-
-import SeparatorSource from "./examples/otp-field-separator.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
-import ControlledSource from "./examples/otp-field-controlled.tsx?raw";
-
-import FormExample from "./variants/form";
-
-import FormSource from "./examples/otp-field-form.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/otp-field-disabled.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./examples/otp-field-invalid.tsx?raw";
-
-import StatusExample from "./variants/status";
-
-import StatusSource from "./examples/otp-field-status.tsx?raw";
-
-import PatternExample from "./variants/pattern";
-
-import PatternSource from "./examples/otp-field-pattern.tsx?raw";
-
-import FourDigitsExample from "./variants/four-digits";
-
-import FourDigitsSource from "./examples/otp-field-four-digits.tsx?raw";
-
-import AlphanumericExample from "./variants/alphanumeric";
-
+import type { Meta, StoryObj } from "../types";
 import AlphanumericSource from "./examples/otp-field-alphanumeric.tsx?raw";
+import ControlledSource from "./examples/otp-field-controlled.tsx?raw";
+import OverviewSource from "./examples/otp-field-demo.tsx?raw";
+import DisabledSource from "./examples/otp-field-disabled.tsx?raw";
+import FormSource from "./examples/otp-field-form.tsx?raw";
+import FourDigitsSource from "./examples/otp-field-four-digits.tsx?raw";
+import InvalidSource from "./examples/otp-field-invalid.tsx?raw";
+import PatternSource from "./examples/otp-field-pattern.tsx?raw";
+import SeparatorSource from "./examples/otp-field-separator.tsx?raw";
+import StatusSource from "./examples/otp-field-status.tsx?raw";
+import AlphanumericExample from "./variants/alphanumeric";
+import ControlledExample from "./variants/controlled";
+import DisabledExample from "./variants/disabled";
+import FormExample from "./variants/form";
+import FourDigitsExample from "./variants/four-digits";
+import InvalidExample from "./variants/invalid";
+import OverviewExample from "./variants/overview";
+import PatternExample from "./variants/pattern";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SeparatorExample from "./variants/separator";
+import StatusExample from "./variants/status";
 
 const meta = {
   component: OTPField,
@@ -75,7 +57,10 @@ export const Playground: StoryObj<{
     disabled: { control: "boolean" },
     isValidating: { control: "boolean" },
     length: { control: { max: 8, min: 1, type: "number" } },
-    validationType: { control: "select", options: ["numeric", "alphanumeric", "none"] },
+    validationType: {
+      control: "select",
+      options: ["numeric", "alphanumeric", "none"],
+    },
   },
   args: PlaygroundDefaults,
   parameters: {

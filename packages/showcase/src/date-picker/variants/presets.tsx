@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DatePicker,
@@ -10,6 +8,7 @@ import {
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Separator } from "@erbium/ui/components/separator";
 import { addDays } from "@erbium/ui/lib/date";
+import * as React from "react";
 
 const presets = [
   { days: 0, label: "Today" },
@@ -26,7 +25,12 @@ export default function DatePickerPresetsExample() {
   return (
     <Field className="w-64">
       <FieldLabel htmlFor="date-picker-presets">Remind me</FieldLabel>
-      <DatePicker value={date} onValueChange={setDate} open={open} onOpenChange={setOpen}>
+      <DatePicker
+        value={date}
+        onValueChange={setDate}
+        open={open}
+        onOpenChange={setOpen}
+      >
         <DatePickerInput id="date-picker-presets" />
         <DatePickerContent className="flex-row gap-group max-sm:flex-col-reverse">
           <div className="flex flex-col gap-0.5">
@@ -41,9 +45,13 @@ export default function DatePickerPresetsExample() {
 
                   setDate(
                     addDays(
-                      new Date(today.getFullYear(), today.getMonth(), today.getDate()),
-                      preset.days,
-                    ),
+                      new Date(
+                        today.getFullYear(),
+                        today.getMonth(),
+                        today.getDate()
+                      ),
+                      preset.days
+                    )
                   );
                   setOpen(false);
                 }}

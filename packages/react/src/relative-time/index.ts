@@ -15,7 +15,11 @@ const RelativeTime = {
 
 export { RelativeTime };
 
-export { useRelativeTime, useRelativeTimeLocale, useTimeZoneMatch } from "./parts";
+export {
+  useRelativeTime,
+  useRelativeTimeLocale,
+  useTimeZoneMatch,
+} from "./parts";
 
 export type {
   RelativeTimeAbsoluteProps,

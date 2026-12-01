@@ -6,8 +6,6 @@ story: CustomItems
 Use `itemToStringValue` when your items are objects.
 
 ```tsx
-import * as React from "react";
-
 import {
   Combobox,
   ComboboxContent,
@@ -16,6 +14,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@erbium/ui/components/combobox";
+import * as React from "react";
 
 type Framework = {
   label: string;
@@ -30,7 +29,10 @@ const frameworks: Framework[] = [
 
 export function ExampleComboboxCustomItems() {
   return (
-    <Combobox items={frameworks} itemToStringValue={(framework) => framework.label}>
+    <Combobox
+      items={frameworks}
+      itemToStringValue={(framework) => framework.label}
+    >
       <ComboboxInput placeholder="Select a framework" />
       <ComboboxContent>
         <ComboboxEmpty>No items found.</ComboboxEmpty>

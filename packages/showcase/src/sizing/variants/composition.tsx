@@ -7,8 +7,8 @@ import {
   CardContent,
   CardFooter,
 } from "@erbium/ui/components/card";
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel, FieldGroup } from "@erbium/ui/components/field";
+import { Input } from "@erbium/ui/components/input";
 
 export default function CompositionExample() {
   return (

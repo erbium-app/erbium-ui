@@ -1,7 +1,6 @@
-import * as React from "react";
 import { faIR, getDateLib } from "@daypicker/persian";
-
 import { Calendar } from "@erbium/ui/components/calendar";
+import * as React from "react";
 
 // The Jalali date library drives months, weeks, and numerals; Calendar keeps
 // its styling and RTL layout.

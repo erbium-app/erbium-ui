@@ -31,8 +31,16 @@ export const Route = createFileRoute("/_app")({
         <AppShellSidebarHeader>{/* brand */}</AppShellSidebarHeader>
         <AppShellNav label="Main">
           <AppShellNavSection label="Workspace">
-            <AppShellNavLink to="/inbox" icon={<Icon name="inbox" />} label="Inbox" />
-            <AppShellNavLink to="/projects" icon={<Icon name="folder-open" />} label="Projects" />
+            <AppShellNavLink
+              to="/inbox"
+              icon={<Icon name="inbox" />}
+              label="Inbox"
+            />
+            <AppShellNavLink
+              to="/projects"
+              icon={<Icon name="folder-open" />}
+              label="Projects"
+            />
           </AppShellNavSection>
         </AppShellNav>
         <AppShellSidebarFooter>{/* account menu */}</AppShellSidebarFooter>

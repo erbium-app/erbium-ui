@@ -17,13 +17,19 @@ This page covers Erbium’s styled Pagination. Build your own design with [unsty
 Both modes start loading a page before it is clicked. Links preload the route when the user is about to follow it. Buttons call `onPageIntent` at the same moment, so the page can be fetched ahead of time.
 
 ```tsx
-import { Pagination, PaginationControls } from "@erbium/ui/components/pagination";
+import {
+  Pagination,
+  PaginationControls,
+} from "@erbium/ui/components/pagination";
 
 <Pagination>
   <PaginationControls
     page={page}
     pageCount={pageCount}
-    linkOptions={(page) => ({ to: ".", search: (previous) => ({ ...previous, page }) })}
+    linkOptions={(page) => ({
+      to: ".",
+      search: (previous) => ({ ...previous, page }),
+    })}
   />
 </Pagination>;
 ```
@@ -59,7 +65,8 @@ const invoicesQuery = (page: number) =>
 
 export const Route = createFileRoute("/invoices")({
   component: Invoices,
-  loader: ({ context: { queryClient }, deps: { page } }) => queryClient.query(invoicesQuery(page)),
+  loader: ({ context: { queryClient }, deps: { page } }) =>
+    queryClient.query(invoicesQuery(page)),
   loaderDeps: ({ search }) => ({ page: search.page }),
   validateSearch: (search: Record<string, unknown>) => ({
     page: Math.max(1, Math.trunc(Number(search.page)) || 1),
@@ -75,7 +82,10 @@ function Invoices() {
       <PaginationControls
         page={page}
         pageCount={data.pageCount}
-        linkOptions={(page) => ({ to: ".", search: (previous) => ({ ...previous, page }) })}
+        linkOptions={(page) => ({
+          to: ".",
+          search: (previous) => ({ ...previous, page }),
+        })}
       />
     </Pagination>
   );
@@ -98,7 +108,9 @@ const router = createRouter({
   context: { registry },
   defaultPreloadStaleTime: 0,
   routeTree,
-  Wrap: ({ children }) => <RegistryContext value={registry}>{children}</RegistryContext>,
+  Wrap: ({ children }) => (
+    <RegistryContext value={registry}>{children}</RegistryContext>
+  ),
 });
 ```
 
@@ -110,7 +122,7 @@ import { Effect } from "effect";
 import { Atom, AtomRegistry } from "effect/reactivity";
 
 const invoicesAtom = Atom.family((page: number) =>
-  Atom.make(api.invoices({ page })).pipe(Atom.setIdleTTL("5 minutes")),
+  Atom.make(api.invoices({ page })).pipe(Atom.setIdleTTL("5 minutes"))
 );
 
 export const Route = createFileRoute("/invoices")({
@@ -133,8 +145,16 @@ function Invoices() {
 A table that pages on the server keeps its page in table state. Pass `manualPagination` and the row count to TanStack Table, then drive the table from the controls. `table.getPageCount()` gives the page count, and `table.setPageIndex` takes a zero-based index:
 
 ```tsx
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { rowPaginationFeature, tableFeatures, useTable } from "@tanstack/react-table";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 
 const features = tableFeatures({ rowPaginationFeature });
 
@@ -142,7 +162,10 @@ function InvoicesTable() {
   const queryClient = useQueryClient();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 });
   const page = pagination.pageIndex + 1;
-  const { data } = useQuery({ ...invoicesQuery(page), placeholderData: keepPreviousData });
+  const { data } = useQuery({
+    ...invoicesQuery(page),
+    placeholderData: keepPreviousData,
+  });
 
   const table = useTable({
     columns,
@@ -162,7 +185,9 @@ function InvoicesTable() {
           page={page}
           pageCount={table.getPageCount()}
           onPageChange={(page) => table.setPageIndex(page - 1)}
-          onPageIntent={(page) => void queryClient.prefetchQuery(invoicesQuery(page))}
+          onPageIntent={(page) =>
+            void queryClient.prefetchQuery(invoicesQuery(page))
+          }
         />
       </Pagination>
     </>

@@ -9,6 +9,11 @@ export function SaveButton() {
 
 export default function CodeBlockExample() {
   return (
-    <CodeBlock className="w-full max-w-xl" code={code} language="tsx" title="save-button.tsx" />
+    <CodeBlock
+      className="w-full max-w-xl"
+      code={code}
+      language="tsx"
+      title="save-button.tsx"
+    />
   );
 }

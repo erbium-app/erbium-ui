@@ -12,6 +12,7 @@ Displays supporting content beside or above the main screen. `SheetPanel` owns t
 ## Usage
 
 ```tsx
+import { Button } from "@erbium/ui/components/button";
 import {
   Sheet,
   SheetClose,
@@ -23,7 +24,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@erbium/ui/components/sheet";
-import { Button } from "@erbium/ui/components/button";
 ```
 
 ```tsx

@@ -1,4 +1,8 @@
-import { CopyButton, CopyButtonIcon, CopyButtonLabel } from "@erbium/ui/blocks/copy-button";
+import {
+  CopyButton,
+  CopyButtonIcon,
+  CopyButtonLabel,
+} from "@erbium/ui/blocks/copy-button";
 import {
   InputGroup,
   InputGroupAddon,

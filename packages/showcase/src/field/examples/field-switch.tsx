@@ -1,4 +1,9 @@
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { Switch } from "@erbium/ui/components/switch";
 
 export default function FieldSwitchExample() {
@@ -8,8 +13,8 @@ export default function FieldSwitchExample() {
         <FieldContent>
           <FieldLabel>Multi-factor authentication</FieldLabel>
           <FieldDescription>
-            Enable multi-factor authentication. If you do not have a two-factor device, you can use
-            a one-time code sent to your email.
+            Enable multi-factor authentication. If you do not have a two-factor
+            device, you can use a one-time code sent to your email.
           </FieldDescription>
         </FieldContent>
         <Switch />

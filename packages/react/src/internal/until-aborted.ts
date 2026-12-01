@@ -4,7 +4,7 @@ const aborted = Symbol("aborted");
 /** `promise`, unless `signal` aborts first, which resolves to `aborted` without waiting. */
 const untilAborted = async <T>(
   promise: PromiseLike<T>,
-  signal: AbortSignal | undefined,
+  signal: AbortSignal | undefined
 ): Promise<T | typeof aborted> => {
   if (signal === undefined) {
     return await promise;
@@ -19,7 +19,10 @@ const untilAborted = async <T>(
       resolve(aborted);
     };
 
-    signal.addEventListener("abort", onAbort, { once: true, signal: settled.signal });
+    signal.addEventListener("abort", onAbort, {
+      once: true,
+      signal: settled.signal,
+    });
 
     if (signal.aborted) {
       onAbort();

@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Combobox,
   ComboboxChip,
@@ -12,14 +10,26 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@erbium/ui/components/combobox";
+import * as React from "react";
 
-const frameworks = ["TanStack Start", "SvelteKit", "Nuxt.js", "Remix", "Astro"] as const;
+const frameworks = [
+  "TanStack Start",
+  "SvelteKit",
+  "Nuxt.js",
+  "Remix",
+  "Astro",
+] as const;
 
 export default function ComboboxMultipleExample() {
   const anchor = useComboboxAnchor();
 
   return (
-    <Combobox multiple autoHighlight items={frameworks} defaultValue={[frameworks[0]]}>
+    <Combobox
+      multiple
+      autoHighlight
+      items={frameworks}
+      defaultValue={[frameworks[0]]}
+    >
       <ComboboxChips ref={anchor} className="w-full max-w-xs">
         <ComboboxValue>
           {(values: string[]) => (

@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Toggle>;
 
 export default function TogglePlaygroundExample(
-  args: React.ComponentProps<typeof Toggle> = defaultProps,
+  args: React.ComponentProps<typeof Toggle> = defaultProps
 ) {
   return <Toggle {...args}>Toggle</Toggle>;
 }

@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -16,6 +12,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   { name: "scope", required: true },
@@ -76,28 +76,48 @@ export default function QuestionnaireControlledExample() {
             The host stores the active checkpoint while Questionnaire navigates.
           </QuestionnaireDescription>
           <QuestionnaireChoices>
-            <QuestionnaireChoice value="component">Only the target component</QuestionnaireChoice>
-            <QuestionnaireChoice value="tests">Component and related tests</QuestionnaireChoice>
-            <QuestionnaireChoice value="feature">The complete feature area</QuestionnaireChoice>
+            <QuestionnaireChoice value="component">
+              Only the target component
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="tests">
+              Component and related tests
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="feature">
+              The complete feature area
+            </QuestionnaireChoice>
           </QuestionnaireChoices>
           <QuestionnaireError />
         </QuestionnaireItem>
 
         <QuestionnaireItem name="checks">
-          <QuestionnaireTitle>Which verification level should it use?</QuestionnaireTitle>
+          <QuestionnaireTitle>
+            Which verification level should it use?
+          </QuestionnaireTitle>
           <QuestionnaireChoices>
-            <QuestionnaireChoice value="targeted">Targeted tests</QuestionnaireChoice>
-            <QuestionnaireChoice value="package">Package tests and typecheck</QuestionnaireChoice>
-            <QuestionnaireChoice value="full">Full workspace verification</QuestionnaireChoice>
+            <QuestionnaireChoice value="targeted">
+              Targeted tests
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="package">
+              Package tests and typecheck
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="full">
+              Full workspace verification
+            </QuestionnaireChoice>
           </QuestionnaireChoices>
           <QuestionnaireError />
         </QuestionnaireItem>
 
         <QuestionnaireItem name="output">
-          <QuestionnaireTitle>What should the agent return when finished?</QuestionnaireTitle>
+          <QuestionnaireTitle>
+            What should the agent return when finished?
+          </QuestionnaireTitle>
           <QuestionnaireChoices>
-            <QuestionnaireChoice value="summary">Concise summary</QuestionnaireChoice>
-            <QuestionnaireChoice value="diff">Summary with changed files</QuestionnaireChoice>
+            <QuestionnaireChoice value="summary">
+              Concise summary
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value="diff">
+              Summary with changed files
+            </QuestionnaireChoice>
             <QuestionnaireChoice value="handoff">
               Detailed implementation handoff
             </QuestionnaireChoice>

@@ -79,11 +79,19 @@ const encodeQRCode = ({
     minVersion,
   });
 
-  return { cutout: getCutout(size, logoSize), level: resolved, modules: data, size, version };
+  return {
+    cutout: getCutout(size, logoSize),
+    level: resolved,
+    modules: data,
+    size,
+    version,
+  };
 };
 
 /** The top left corner of each finder pattern. */
-const getEyeOrigins = (size: number): readonly (readonly [number, number])[] => [
+const getEyeOrigins = (
+  size: number
+): readonly (readonly [number, number])[] => [
   [0, 0],
   [size - EYE_SIZE, 0],
   [0, size - EYE_SIZE],
@@ -91,18 +99,23 @@ const getEyeOrigins = (size: number): readonly (readonly [number, number])[] => 
 
 const isInEye = (size: number, x: number, y: number) =>
   getEyeOrigins(size).some(
-    ([left, top]) => x >= left && x < left + EYE_SIZE && y >= top && y < top + EYE_SIZE,
+    ([left, top]) =>
+      x >= left && x < left + EYE_SIZE && y >= top && y < top + EYE_SIZE
   );
 
 const isWithin = (position: number, start: number, length: number) =>
   position >= start && position < start + length;
 
 const isInArea = (area: QRCodeArea | null, x: number, y: number) =>
-  area !== null && isWithin(x, area.x, area.size) && isWithin(y, area.y, area.size);
+  area !== null &&
+  isWithin(x, area.x, area.size) &&
+  isWithin(y, area.y, area.size);
 
 /** Whether a data module is drawn: dark, not part of an eye, and not under the logo. */
 const isQRCodeDataModule = (data: QRCodeData, x: number, y: number) =>
-  data.modules[y]?.[x] === true && !isInEye(data.size, x, y) && !isInArea(data.cutout, x, y);
+  data.modules[y]?.[x] === true &&
+  !isInEye(data.size, x, y) &&
+  !isInArea(data.cutout, x, y);
 
 /** The radius of each corner: top left, top right, bottom right, bottom left. */
 type Corners = readonly [number, number, number, number];
@@ -134,10 +147,16 @@ const roundedRect = (x: number, y: number, side: number, corners: Corners) => {
 type IsDark = (x: number, y: number) => boolean;
 
 /** Half a module where neither side beside a corner has a neighbour. */
-const cornerRadius = (first: boolean, second: boolean) => (first || second ? 0 : 0.5);
+const cornerRadius = (first: boolean, second: boolean) =>
+  first || second ? 0 : 0.5;
 
 /** A module whose corners are round where neither adjacent side has a neighbour. */
-const roundedModule = (x: number, y: number, margin: number, isDark: IsDark) => {
+const roundedModule = (
+  x: number,
+  y: number,
+  margin: number,
+  isDark: IsDark
+) => {
   const top = isDark(x, y - 1);
   const right = isDark(x + 1, y);
   const bottom = isDark(x, y + 1);
@@ -162,7 +181,7 @@ interface QRCodePathOptions {
  */
 const getQRCodeModulesPath = (
   data: QRCodeData,
-  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {},
+  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {}
 ) => {
   const isDark: IsDark = (x, y) => isQRCodeDataModule(data, x, y);
   let path = "";
@@ -185,23 +204,30 @@ const eyeRadii = { center: evenly(1), inner: evenly(1), outer: evenly(2) };
 /** The SVG path of the eyes' rings. Fill it with `fill-rule="evenodd"`. */
 const getQRCodeEyeFramesPath = (
   size: number,
-  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {},
+  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {}
 ) =>
   getEyeOrigins(size)
     .map(
       ([x, y]) =>
         roundedRect(x + margin, y + margin, EYE_SIZE, eyeRadii.outer) +
-        roundedRect(x + margin + 1, y + margin + 1, EYE_SIZE - 2, eyeRadii.inner),
+        roundedRect(
+          x + margin + 1,
+          y + margin + 1,
+          EYE_SIZE - 2,
+          eyeRadii.inner
+        )
     )
     .join("");
 
 /** The SVG path of the eyes' centres. */
 const getQRCodeEyeCentersPath = (
   size: number,
-  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {},
+  { margin = QR_CODE_MARGIN }: QRCodePathOptions = {}
 ) =>
   getEyeOrigins(size)
-    .map(([x, y]) => roundedRect(x + margin + 2, y + margin + 2, 3, eyeRadii.center))
+    .map(([x, y]) =>
+      roundedRect(x + margin + 2, y + margin + 2, 3, eyeRadii.center)
+    )
     .join("");
 
 export {
@@ -214,4 +240,10 @@ export {
   QR_CODE_MAX_LOGO_SIZE,
 };
 
-export type { QRCodeArea, QRCodeData, QRCodeLevel, QRCodeOptions, QRCodePathOptions };
+export type {
+  QRCodeArea,
+  QRCodeData,
+  QRCodeLevel,
+  QRCodeOptions,
+  QRCodePathOptions,
+};

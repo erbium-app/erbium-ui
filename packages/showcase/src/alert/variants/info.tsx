@@ -1,4 +1,8 @@
-import { Alert, AlertDescription, AlertTitle } from "@erbium/ui/components/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@erbium/ui/components/alert";
 
 export default function AlertInfoExample() {
   return (

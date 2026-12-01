@@ -1,5 +1,9 @@
 import { Badge } from "@erbium/ui/components/badge";
-import { RelativeTime, RelativeTimeProvider } from "@erbium/ui/components/relative-time";
+import {
+  RelativeTime,
+  RelativeTimeProvider,
+} from "@erbium/ui/components/relative-time";
+
 import { DAY, useDemoClock } from "../examples/use-demo-clock";
 
 export default function RelativeTimeStateExample() {
@@ -22,7 +26,11 @@ export default function RelativeTimeStateExample() {
               />
             )}
           >
-            {(state) => (state.tense === "past" ? `Overdue, ${state.text}` : `Due ${state.text}`)}
+            {(state) =>
+              state.tense === "past"
+                ? `Overdue, ${state.text}`
+                : `Due ${state.text}`
+            }
           </RelativeTime>
         ))}
       </div>

@@ -10,14 +10,16 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof RadioGroup>;
 
 export default function RadioGroupPlaygroundExample(
-  args: React.ComponentProps<typeof RadioGroup> = defaultProps,
+  args: React.ComponentProps<typeof RadioGroup> = defaultProps
 ) {
   return (
     <RadioGroup key={String(args.defaultValue)} {...args}>
       {["one", "two", "three"].map((value) => (
         <Field orientation="horizontal" key={value}>
           <RadioGroupItem value={value} id={`playground-${value}`} />
-          <FieldLabel htmlFor={`playground-${value}`}>Option {value}</FieldLabel>
+          <FieldLabel htmlFor={`playground-${value}`}>
+            Option {value}
+          </FieldLabel>
         </Field>
       ))}
     </RadioGroup>

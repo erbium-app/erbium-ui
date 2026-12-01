@@ -1,32 +1,24 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Tabs } from "@erbium/ui/components/tabs";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/tabs-demo.tsx?raw";
-
-import SelectionExample from "./variants/selection";
-
-import SelectionSource from "./variants/selection.tsx?raw";
-
-import VerticalExample from "./variants/vertical";
-
-import VerticalSource from "./examples/tabs-vertical.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
 import DisabledSource from "./examples/tabs-disabled.tsx?raw";
-
-import IconsExample from "./variants/icons";
-
 import IconsSource from "./examples/tabs-icons.tsx?raw";
+import VerticalSource from "./examples/tabs-vertical.tsx?raw";
+import DisabledExample from "./variants/disabled";
+import IconsExample from "./variants/icons";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SelectionExample from "./variants/selection";
+import SelectionSource from "./variants/selection.tsx?raw";
+import VerticalExample from "./variants/vertical";
 
 const meta = {
   component: Tabs,

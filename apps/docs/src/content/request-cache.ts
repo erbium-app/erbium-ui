@@ -1,4 +1,8 @@
-import type { FulfilledReactPromise, PendingReactPromise, RejectedReactPromise } from "react";
+import type {
+  FulfilledReactPromise,
+  PendingReactPromise,
+  RejectedReactPromise,
+} from "react";
 
 /**
  * A promise that React's `use` reads synchronously once settled, so data loaded
@@ -28,7 +32,9 @@ export const createRequestCache = <T>(load: (key: string) => Promise<T>) => {
       return cached;
     }
 
-    const request: TrackedRequest<T> = Object.assign(load(key), { status: "pending" as const });
+    const request: TrackedRequest<T> = Object.assign(load(key), {
+      status: "pending" as const,
+    });
 
     void track(request);
     requests.set(key, request);

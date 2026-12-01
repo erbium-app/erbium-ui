@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@erbium/ui/components/card";
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { useSimulatedFetch } from "../../loading";
 import { article, sampleArticle } from "../fixtures";
 import type { Article } from "../fixtures";
@@ -38,7 +39,9 @@ const ArticleCard = ({ article: value }: { article: Article }) => (
 /** Badges are drawn as pills, text as bars, and the card keeps its surface while it loads. */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonCardExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonCardExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(article, { latency });
 
   return (

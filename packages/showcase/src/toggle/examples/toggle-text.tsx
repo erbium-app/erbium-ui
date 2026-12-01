@@ -1,5 +1,4 @@
 import { Icon } from "@erbium/ui/components/icon";
-
 import { Toggle } from "@erbium/ui/components/toggle";
 
 export default function ToggleTextExample() {

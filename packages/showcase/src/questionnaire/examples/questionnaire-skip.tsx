@@ -1,8 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -19,6 +14,11 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   { name: "task", required: true },
@@ -44,7 +44,9 @@ export default function QuestionnaireSkipExample() {
 
     toast.add({
       description: `Task: ${answers.task ?? "None"} · Constraints: ${
-        answers.constraintStatus === "skipped" ? "Skipped" : (answers.constraints ?? "None")
+        answers.constraintStatus === "skipped"
+          ? "Skipped"
+          : (answers.constraints ?? "None")
       } · Review: ${answers.review ?? "None"}`,
       title: "Agent brief submitted",
     });
@@ -72,17 +74,26 @@ export default function QuestionnaireSkipExample() {
         <QuestionnaireError />
       </QuestionnaireItem>
 
-      <QuestionnaireItem name="constraints" onStatusChange={setConstraintStatus}>
-        <QuestionnaireTitle>Are there any implementation constraints?</QuestionnaireTitle>
+      <QuestionnaireItem
+        name="constraints"
+        onStatusChange={setConstraintStatus}
+      >
+        <QuestionnaireTitle>
+          Are there any implementation constraints?
+        </QuestionnaireTitle>
         <QuestionnaireDescription>
           Answer if needed, or intentionally skip this question.
         </QuestionnaireDescription>
         <QuestionnaireChoices>
-          <QuestionnaireChoice value="no-dependencies">Do not add dependencies</QuestionnaireChoice>
+          <QuestionnaireChoice value="no-dependencies">
+            Do not add dependencies
+          </QuestionnaireChoice>
           <QuestionnaireChoice value="no-migrations">
             Do not change the database
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="preserve-api">Preserve the public API</QuestionnaireChoice>
+          <QuestionnaireChoice value="preserve-api">
+            Preserve the public API
+          </QuestionnaireChoice>
           <QuestionnaireInput
             aria-label="Another implementation constraint"
             placeholder="Describe another constraint…"
@@ -91,14 +102,22 @@ export default function QuestionnaireSkipExample() {
       </QuestionnaireItem>
 
       <QuestionnaireItem name="review">
-        <QuestionnaireTitle>How should the work be reviewed?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          How should the work be reviewed?
+        </QuestionnaireTitle>
         <QuestionnaireDescription>
           Choose the checks the agent should complete before handoff.
         </QuestionnaireDescription>
         <QuestionnaireChoices>
-          <QuestionnaireChoice value="tests">Run the test suite</QuestionnaireChoice>
-          <QuestionnaireChoice value="diff">Review the final diff</QuestionnaireChoice>
-          <QuestionnaireChoice value="both">Tests and diff review</QuestionnaireChoice>
+          <QuestionnaireChoice value="tests">
+            Run the test suite
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="diff">
+            Review the final diff
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="both">
+            Tests and diff review
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>

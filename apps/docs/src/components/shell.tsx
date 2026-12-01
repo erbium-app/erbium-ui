@@ -1,7 +1,3 @@
-import { useHotkey } from "@tanstack/react-hotkeys";
-import { useRouter } from "@tanstack/react-router";
-import { useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
 import {
   AppShell,
   AppShellContent,
@@ -14,11 +10,8 @@ import {
   AppShellSurface,
   AppShellTrigger,
 } from "@erbium/ui/blocks/app-shell";
-import { Button } from "@erbium/ui/components/button";
 import { buttonVariants } from "@erbium/ui/classes/button";
-import { Icon } from "@erbium/ui/components/icon";
-import { Kbd } from "@erbium/ui/components/kbd";
-import { useSidebar } from "@erbium/ui/components/sidebar";
+import { Button } from "@erbium/ui/components/button";
 import {
   Command,
   CommandDialog,
@@ -30,13 +23,22 @@ import {
   CommandCollection,
   CommandItem,
 } from "@erbium/ui/components/command";
-import { releases } from "virtual:docs-catalog";
-import { releaseDay, wasRecentlyUpdated } from "@/content/release-date";
-import { navigationGroups } from "@/content/catalog";
+import { Icon } from "@erbium/ui/components/icon";
+import { Kbd } from "@erbium/ui/components/kbd";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
+import { useSidebar } from "@erbium/ui/components/sidebar";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { useRouter } from "@tanstack/react-router";
+import { useRef, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
+import { releases } from "virtual:docs-catalog";
+
+import { navigationGroups } from "@/content/catalog";
+import { releaseDay, wasRecentlyUpdated } from "@/content/release-date";
+
 import { useTheme, toggleTheme } from "./theme";
 import { ThemeIcon } from "./theme-icon";
 
@@ -55,7 +57,11 @@ const Brand = () => {
       onPointerEnter={() => logo.current?.replay()}
     >
       {/* The logo doubles as the navigation indicator. */}
-      <LogoLoader ref={logo} loading={navigating} delay={navigationIndicatorDelay} />
+      <LogoLoader
+        ref={logo}
+        loading={navigating}
+        delay={navigationIndicatorDelay}
+      />
       <span
         className="inline-flex items-baseline gap-(--docs-tight-gap) text-subtitle whitespace-nowrap"
         aria-hidden="true"
@@ -85,7 +91,11 @@ const RecentlyUpdated = () => (
 );
 
 const Navigation = () => {
-  const today = useSyncExternalStore(subscribeReleaseDay, currentReleaseDay, builtReleaseDay);
+  const today = useSyncExternalStore(
+    subscribeReleaseDay,
+    currentReleaseDay,
+    builtReleaseDay
+  );
 
   return (
     <AppShellNav label="Documentation">
@@ -99,8 +109,9 @@ const Navigation = () => {
               activeOptions={{ exact: true }}
               label={page.title}
               badge={
-                releases.changed[page.href]?.some((day) => wasRecentlyUpdated(day, today)) ===
-                true ? (
+                releases.changed[page.href]?.some((day) =>
+                  wasRecentlyUpdated(day, today)
+                ) === true ? (
                   <RecentlyUpdated />
                 ) : undefined
               }
@@ -169,7 +180,9 @@ const SearchTrigger = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
       className="w-full justify-start text-muted-foreground"
     >
       <Icon name="search-01" />
-      <span className="min-w-0 flex-1 truncate text-start">Search documentation…</span>
+      <span className="min-w-0 flex-1 truncate text-start">
+        Search documentation…
+      </span>
       {!isMobile && <Kbd hotkey="Mod+K" />}
     </Button>
   );
@@ -212,9 +225,14 @@ const Search = ({
       />
       <Command
         items={searchGroups}
-        itemToStringValue={(item) => `${item.title} ${item.section} ${item.description}`}
+        itemToStringValue={(item) =>
+          `${item.title} ${item.section} ${item.description}`
+        }
       >
-        <CommandInput aria-label="Search documentation" placeholder="Search documentation…" />
+        <CommandInput
+          aria-label="Search documentation"
+          placeholder="Search documentation…"
+        />
         <CommandEmpty>No matching documentation.</CommandEmpty>
         <CommandList>
           {(group: (typeof searchGroups)[number]) => (
@@ -254,7 +272,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
     () => {
       setSearchOpen((open) => !open);
     },
-    { requireReset: true },
+    { requireReset: true }
   );
 
   const openSearch = () => {
@@ -266,7 +284,12 @@ export const Shell = ({ children }: { children: ReactNode }) => {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <AppShell sidebar="fixed" scroll="page" storageKey={null} className="docs-shell">
+      <AppShell
+        sidebar="fixed"
+        scroll="page"
+        storageKey={null}
+        className="docs-shell"
+      >
         <AppShellSidebar className="docs-sidebar">
           <AppShellSidebarHeader className="gap-3 pt-3">
             <Brand />
@@ -282,7 +305,9 @@ export const Shell = ({ children }: { children: ReactNode }) => {
             <Brand />
             <AppShellTrigger size="icon" />
           </div>
-          <AppShellContent className="flex flex-col">{children}</AppShellContent>
+          <AppShellContent className="flex flex-col">
+            {children}
+          </AppShellContent>
         </AppShellSurface>
       </AppShell>
       <Search open={searchOpen} onOpenChange={setSearchOpen} />

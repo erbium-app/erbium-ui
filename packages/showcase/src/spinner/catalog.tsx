@@ -1,32 +1,24 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Spinner } from "@erbium/ui/components/spinner";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/spinner-demo.tsx?raw";
-
-import SizeExample from "./variants/size";
-
-import SizeSource from "./examples/spinner-size.tsx?raw";
-
-import ButtonExample from "./variants/button";
-
-import ButtonSource from "./examples/spinner-button.tsx?raw";
-
-import BadgeExample from "./variants/badge";
-
+import type { Meta, StoryObj } from "../types";
 import BadgeSource from "./examples/spinner-badge.tsx?raw";
-
-import InputGroupExample from "./variants/input-group";
-
+import ButtonSource from "./examples/spinner-button.tsx?raw";
+import OverviewSource from "./examples/spinner-demo.tsx?raw";
 import InputGroupSource from "./examples/spinner-input-group.tsx?raw";
+import SizeSource from "./examples/spinner-size.tsx?raw";
+import BadgeExample from "./variants/badge";
+import ButtonExample from "./variants/button";
+import InputGroupExample from "./variants/input-group";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SizeExample from "./variants/size";
 
 const meta = {
   component: Spinner,

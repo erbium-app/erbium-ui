@@ -1,8 +1,17 @@
-import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { getTsconfig, resolvePathAlias } from "get-tsconfig";
+import {
+  lstat,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import path from "node:path";
+
 import * as Schema from "effect/Schema";
+import { getTsconfig, resolvePathAlias } from "get-tsconfig";
+
 import { parseJson } from "./revision.ts";
 import type { Snapshot } from "./revision.ts";
 
@@ -52,9 +61,12 @@ export type LockedItem = typeof trackedItem.Type;
 
 export type Lock = typeof lockSchema.Type;
 
-export type ProjectConfig = ReturnType<typeof projectConfig> extends Promise<infer A> ? A : never;
+export type ProjectConfig =
+  ReturnType<typeof projectConfig> extends Promise<infer A> ? A : never;
 
-const errorCode = Schema.decodeUnknownOption(Schema.Struct({ code: Schema.Literal("ENOENT") }));
+const errorCode = Schema.decodeUnknownOption(
+  Schema.Struct({ code: Schema.Literal("ENOENT") })
+);
 
 export const readText = async (file: string): Promise<string | undefined> => {
   try {
@@ -73,7 +85,10 @@ const unsafeSegment = (part: string) =>
 
 const closedDirectories = new Set([".git", "node_modules"]);
 
-export const safePath = async (root: string, target: string): Promise<string> => {
+export const safePath = async (
+  root: string,
+  target: string
+): Promise<string> => {
   const segments = target.split("/");
 
   if (
@@ -85,7 +100,9 @@ export const safePath = async (root: string, target: string): Promise<string> =>
     throw new Error(`Unsafe project path: ${target}`);
   }
 
-  const prefixes = segments.map((_part, index) => path.join(root, ...segments.slice(0, index + 1)));
+  const prefixes = segments.map((_part, index) =>
+    path.join(root, ...segments.slice(0, index + 1))
+  );
 
   const entries = await Promise.all(
     prefixes.map(async (entry) => {
@@ -98,7 +115,7 @@ export const safePath = async (root: string, target: string): Promise<string> =>
 
         return null;
       }
-    }),
+    })
   );
 
   if (entries.some((entry) => entry?.isSymbolicLink() === true)) {
@@ -108,7 +125,10 @@ export const safePath = async (root: string, target: string): Promise<string> =>
   return path.join(root, ...segments);
 };
 
-export const atomicWrite = async (file: string, text: string): Promise<void> => {
+export const atomicWrite = async (
+  file: string,
+  text: string
+): Promise<void> => {
   await mkdir(path.dirname(file), { recursive: true });
   const temporary = `${file}.${randomUUID()}.tmp`;
 
@@ -138,8 +158,14 @@ export const projectConfig = async (root: string) => {
   const config = Schema.decodeUnknownSync(configSchema)(parseJson(text));
   const { components } = config.aliases;
 
-  if (components === undefined || components.length === 0 || config.tsx === false) {
-    throw new Error("Erbium requires a TypeScript shadcn project with a components alias.");
+  if (
+    components === undefined ||
+    components.length === 0 ||
+    config.tsx === false
+  ) {
+    throw new Error(
+      "Erbium requires a TypeScript shadcn project with a components alias."
+    );
   }
 
   const prefix = components.slice(0, components.lastIndexOf("/"));
@@ -157,7 +183,7 @@ export const projectConfig = async (root: string) => {
 };
 
 const aliasName = Schema.decodeUnknownSync(
-  Schema.Literals(["ui", "components", "hooks", "lib", "blocks", "charts"]),
+  Schema.Literals(["ui", "components", "hooks", "lib", "blocks", "charts"])
 );
 
 const importAlias = (config: ProjectConfig, group: string): string =>
@@ -173,7 +199,7 @@ export const planFiles = (
   root: string,
   config: ProjectConfig,
   snapshot: Snapshot,
-  preserveExtensions = false,
+  preserveExtensions = false
 ) =>
   (snapshot.item.files ?? []).map((file) => {
     let target = file.target.slice(2);
@@ -184,13 +210,18 @@ export const planFiles = (
       const suffix = match?.groups?.suffix;
 
       const [absolute] =
-        alias !== undefined && suffix !== undefined && config.tsconfig !== undefined
-          ? resolvePathAlias(config.tsconfig, `${importAlias(config, alias)}/${suffix}`)
+        alias !== undefined &&
+        suffix !== undefined &&
+        config.tsconfig !== undefined
+          ? resolvePathAlias(
+              config.tsconfig,
+              `${importAlias(config, alias)}/${suffix}`
+            )
           : [];
 
       if (absolute === undefined) {
         throw new Error(
-          `Cannot resolve ${file.target} for ${snapshot.id}. Check components.json and tsconfig.json.`,
+          `Cannot resolve ${file.target} for ${snapshot.id}. Check components.json and tsconfig.json.`
         );
       }
 
@@ -206,14 +237,21 @@ export const planFiles = (
     }
 
     const content =
-      /\.tsx?$/u.test(target) && file.type !== "registry:file" && file.type !== "registry:item"
+      /\.tsx?$/u.test(target) &&
+      file.type !== "registry:file" &&
+      file.type !== "registry:item"
         ? file.content
             .replace(leadingTrivia, "")
-            .replaceAll(canonicalImport, (_match, quote: string, group: string, name: string) => {
-              const module = preserveExtensions ? name : name.replace(/\.jsx?$/u, "");
+            .replaceAll(
+              canonicalImport,
+              (_match, quote: string, group: string, name: string) => {
+                const module = preserveExtensions
+                  ? name
+                  : name.replace(/\.jsx?$/u, "");
 
-              return `${quote}${importAlias(config, group)}/${module}${quote}`;
-            })
+                return `${quote}${importAlias(config, group)}/${module}${quote}`;
+              }
+            )
         : file.content;
 
     return { content, target };
@@ -231,11 +269,13 @@ export const validateAliases = async (root: string) => {
 
     if (resolved === undefined) {
       throw new Error(
-        `Alias ${specifier} does not resolve. Check components.json and tsconfig.json.`,
+        `Alias ${specifier} does not resolve. Check components.json and tsconfig.json.`
       );
     }
 
-    aliases[name] = path.relative(root, path.dirname(resolved)).split(path.sep).join("/") || ".";
+    aliases[name] =
+      path.relative(root, path.dirname(resolved)).split(path.sep).join("/") ||
+      ".";
   }
 
   return aliases;

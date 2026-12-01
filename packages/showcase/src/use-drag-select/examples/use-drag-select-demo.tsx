@@ -1,6 +1,6 @@
-import { Icon } from "@erbium/ui/components/icon";
-import { useId, useState } from "react";
 import { Checkbox } from "@erbium/ui/components/checkbox";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Item,
   ItemActions,
@@ -9,11 +9,23 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@erbium/ui/components/item";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { useId, useState } from "react";
 
 const projects = [
-  { color: "text-tag-orange", icon: "cloud", id: "gateway", issues: 30, name: "Cloud gateway" },
-  { color: "text-tag-blue", icon: "cube", id: "reader", issues: 13, name: "Read platform" },
+  {
+    color: "text-tag-orange",
+    icon: "cloud",
+    id: "gateway",
+    issues: 30,
+    name: "Cloud gateway",
+  },
+  {
+    color: "text-tag-blue",
+    icon: "cube",
+    id: "reader",
+    issues: 13,
+    name: "Read platform",
+  },
   {
     color: "text-tag-red",
     icon: "book-open-01",
@@ -35,7 +47,13 @@ const projects = [
     issues: 27,
     name: "Admin panel",
   },
-  { color: "text-tag-cyan", icon: "database-01", id: "data", issues: 29, name: "Data layer" },
+  {
+    color: "text-tag-cyan",
+    icon: "database-01",
+    id: "data",
+    issues: 29,
+    name: "Data layer",
+  },
   {
     color: "text-tag-green",
     icon: "magic-wand-01",
@@ -43,11 +61,19 @@ const projects = [
     issues: 15,
     name: "Generate",
   },
-  { color: "text-tag-blue", icon: "globe-02", id: "website", issues: 15, name: "Website" },
+  {
+    color: "text-tag-blue",
+    icon: "globe-02",
+    id: "website",
+    issues: 15,
+    name: "Website",
+  },
 ] as const;
 
 const toggleSelection = (current: string[], id: string, checked: boolean) =>
-  checked ? [...current, id] : current.filter((selectedId) => selectedId !== id);
+  checked
+    ? [...current, id]
+    : current.filter((selectedId) => selectedId !== id);
 
 export default function ItemJoinedSelectionExample() {
   const [selected, setSelected] = useState<string[]>([
@@ -85,12 +111,18 @@ export default function ItemJoinedSelectionExample() {
                 checked={selected.includes(project.id)}
                 aria-label={`Select ${project.name}`}
                 onCheckedChange={(checked) => {
-                  setSelected((current) => toggleSelection(current, project.id, checked));
+                  setSelected((current) =>
+                    toggleSelection(current, project.id, checked)
+                  );
                 }}
               />
               <ItemMedia variant="icon">
                 <span className={project.color}>
-                  <Icon name={project.icon} className="size-4" aria-hidden="true" />
+                  <Icon
+                    name={project.icon}
+                    className="size-4"
+                    aria-hidden="true"
+                  />
                 </span>
               </ItemMedia>
               <ItemContent>
@@ -101,7 +133,9 @@ export default function ItemJoinedSelectionExample() {
                 </ItemTitle>
               </ItemContent>
               <ItemActions>
-                <span className="text-muted-foreground tabular-nums">{project.issues}</span>
+                <span className="text-muted-foreground tabular-nums">
+                  {project.issues}
+                </span>
               </ItemActions>
             </Item>
           );

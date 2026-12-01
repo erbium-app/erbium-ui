@@ -21,7 +21,7 @@ const toggleVariants = cva(
         outline: "surface-control",
       },
     },
-  },
+  }
 );
 
 export { toggleVariants };

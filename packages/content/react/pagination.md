@@ -56,7 +56,11 @@ With `onPageChange` or `mode="button"`, the parts are `<button>`s that change th
 With `getPageHref`, they are links:
 
 ```tsx
-<Pagination.Root page={page} pageCount={pageCount} getPageHref={(page) => `?page=${page}`} />
+<Pagination.Root
+  page={page}
+  pageCount={pageCount}
+  getPageHref={(page) => `?page=${page}`}
+/>
 ```
 
 For a router link, leave out both and render the link from the part's state, which holds the page it goes to:
@@ -100,15 +104,15 @@ Holds the page and lays out the pages. Renders no element.
 
 `Nav`, `List`, and `Item` render the navigation landmark, list, and list item. For layouts that supply their own destinations, `Link`, `Button`, and `Step` also work outside a root. `Link` and `Button` accept `current` and `disabled`. `Step` adds a default accessible label from its `direction`.
 
-| Part       | Element             | Notes                                                                      |
-| ---------- | ------------------- | -------------------------------------------------------------------------- |
-| `List`     | `<ul>`              |                                                                            |
-| `Items`    | none                | `children(item)` for each page and gap.                                    |
-| `Page`     | `<button>` or `<a>` | `page` prop. `aria-current="page"` and `data-current` on the current page. |
-| `Previous` | `<button>` or `<a>` | Named "Go to previous page".                                               |
-| `Next`     | `<button>` or `<a>` | Named "Go to next page".                                                   |
-| `First`    | `<button>` or `<a>` | Named "Go to first page".                                                  |
-| `Last`     | `<button>` or `<a>` | Named "Go to last page".                                                   |
-| `Ellipsis` | `<span>`            | Hidden from assistive technology, with "More pages" as its default text.   |
+| Part | Element | Notes |
+| --- | --- | --- |
+| `List` | `<ul>` |  |
+| `Items` | none | `children(item)` for each page and gap. |
+| `Page` | `<button>` or `<a>` | `page` prop. `aria-current="page"` and `data-current` on the current page. |
+| `Previous` | `<button>` or `<a>` | Named "Go to previous page". |
+| `Next` | `<button>` or `<a>` | Named "Go to next page". |
+| `First` | `<button>` or `<a>` | Named "Go to first page". |
+| `Last` | `<button>` or `<a>` | Named "Go to last page". |
+| `Ellipsis` | `<span>` | Hidden from assistive technology, with "More pages" as its default text. |
 
 Page and step parts carry `data-current` and `data-disabled`, and pass `{ page, current, disabled, mode, intentPage }` to `render` and `className`. `intentPage` is undefined for disabled controls and the current page, so an app can wire its own prefetch strategy.

@@ -12,7 +12,6 @@ Use `Empty` for an absent item or an initial state. It includes a subtle dashed 
 ## Usage
 
 ```tsx
-import { Icon } from "@erbium/ui/components/icon";
 import { Button } from "@erbium/ui/components/button";
 import {
   Empty,
@@ -22,6 +21,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@erbium/ui/components/empty";
+import { Icon } from "@erbium/ui/components/icon";
 
 <Empty>
   <EmptyHeader>

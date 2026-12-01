@@ -1,5 +1,10 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@erbium/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@erbium/ui/components/card";
 import { FieldLabel } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { QRCode, QRCodeImage } from "@erbium/ui/components/qr-code";
@@ -24,16 +29,24 @@ export default function QRCodeTwoFactorExample() {
           <QRCodeImage aria-label="Scan to add Erbium to your authenticator app" />
         </QRCode>
         <div className="flex items-center gap-1">
-          <code dir="ltr" className="font-mono text-caption text-muted-foreground">
+          <code
+            dir="ltr"
+            className="font-mono text-caption text-muted-foreground"
+          >
             {groupedSecret}
           </code>
-          <CopyButton value={secret} aria-label="Copy setup key" size="icon-xs" />
+          <CopyButton
+            value={secret}
+            aria-label="Copy setup key"
+            size="icon-xs"
+          />
         </div>
         <Form form={form} className="flex w-full flex-col gap-group">
           <form.AppField
             name="code"
             validators={{
-              onSubmit: ({ value }) => (value.length === 6 ? undefined : "Enter all 6 digits."),
+              onSubmit: ({ value }) =>
+                value.length === 6 ? undefined : "Enter all 6 digits.",
             }}
           >
             {(field) => (
@@ -44,7 +57,9 @@ export default function QRCodeTwoFactorExample() {
               </field.Field>
             )}
           </form.AppField>
-          <form.SubmitButton successLabel="Turned on">Turn on</form.SubmitButton>
+          <form.SubmitButton successLabel="Turned on">
+            Turn on
+          </form.SubmitButton>
         </Form>
       </CardContent>
     </Card>

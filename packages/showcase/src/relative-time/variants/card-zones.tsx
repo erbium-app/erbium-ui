@@ -1,4 +1,8 @@
-import { CopyButton, CopyButtonIcon, CopyButtonLabel } from "@erbium/ui/blocks/copy-button";
+import {
+  CopyButton,
+  CopyButtonIcon,
+  CopyButtonLabel,
+} from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import {
   RelativeTime,
@@ -9,6 +13,7 @@ import {
   RelativeTimeZone,
   RelativeTimeZoneList,
 } from "@erbium/ui/components/relative-time";
+
 import { DAY, useDemoClock } from "../examples/use-demo-clock";
 
 export default function RelativeTimeCardZonesExample() {
@@ -22,7 +27,9 @@ export default function RelativeTimeCardZonesExample() {
       <RelativeTimeCardContent>
         <RelativeTimeCardTitle />
         <RelativeTimeZoneList>
-          <RelativeTimeZone hideIfSameAs={["Europe/London", "Asia/Tehran", "Asia/Tokyo"]} />
+          <RelativeTimeZone
+            hideIfSameAs={["Europe/London", "Asia/Tehran", "Asia/Tokyo"]}
+          />
           <RelativeTimeZone timeZone="Europe/London" label="London" />
           <RelativeTimeZone timeZone="Asia/Tehran" label="Tehran" />
           <RelativeTimeZone timeZone="Asia/Tokyo" label="Tokyo" />

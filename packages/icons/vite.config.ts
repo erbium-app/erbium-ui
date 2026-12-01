@@ -5,7 +5,13 @@ export default defineConfig({
     tasks: {
       build: {
         cache: {
-          input: ["svg/**/*.svg", "scripts/**", "package.json", "vite.config.ts", "../../bun.lock"],
+          input: [
+            "svg/**/*.svg",
+            "scripts/**",
+            "package.json",
+            "vite.config.ts",
+            "../../bun.lock",
+          ],
           output: ["src/generated/**"],
         },
         command: "node scripts/generate.mjs",

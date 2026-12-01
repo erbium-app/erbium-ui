@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Input>;
 
 export default function InputPlaygroundExample(
-  args: React.ComponentProps<typeof Input> = defaultProps,
+  args: React.ComponentProps<typeof Input> = defaultProps
 ) {
   return <Input {...args} className={`w-72 ${args.className ?? ""}`} />;
 }

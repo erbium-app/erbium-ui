@@ -34,8 +34,13 @@ export default function StepperVerticalExample() {
               </StepperText>
             </StepperTrigger>
             <StepperContent>
-              <StepperPanel value={step.id} className="flex flex-col gap-related pt-2">
-                <p className="text-control-sm text-muted-foreground">{step.title} settings.</p>
+              <StepperPanel
+                value={step.id}
+                className="flex flex-col gap-related pt-2"
+              >
+                <p className="text-control-sm text-muted-foreground">
+                  {step.title} settings.
+                </p>
                 <div className="flex gap-related">
                   <StepperPrevious />
                   <StepperNext finishLabel="Deploy" />

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Select,
   SelectTrigger,
@@ -6,6 +5,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@erbium/ui/components/select";
+import { useState } from "react";
 
 const options = [
   { label: "Design", value: "design" },

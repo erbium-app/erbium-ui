@@ -14,7 +14,9 @@ import {
 export default function DrawerSwipeHandleExample() {
   return (
     <Drawer showSwipeHandle>
-      <DrawerTrigger render={<Button variant="secondary" />}>Open Drawer</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="secondary" />}>
+        Open Drawer
+      </DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Drawer</DrawerTitle>

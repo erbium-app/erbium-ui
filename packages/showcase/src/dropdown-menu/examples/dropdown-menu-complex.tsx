@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -20,6 +17,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 export default function DropdownMenuComplexExample() {
   const [notifications, setNotifications] = React.useState({
@@ -32,7 +31,9 @@ export default function DropdownMenuComplexExample() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Complex Menu</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Complex Menu
+      </DropdownMenuTrigger>
       <DropdownMenuContent className="w-44">
         <DropdownMenuList>
           <DropdownMenuGroup>
@@ -184,7 +185,9 @@ export default function DropdownMenuComplexExample() {
                           <DropdownMenuSubContent>
                             <DropdownMenuList>
                               <DropdownMenuGroup>
-                                <DropdownMenuLabel>Notification Types</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                  Notification Types
+                                </DropdownMenuLabel>
                                 <DropdownMenuCheckboxItem
                                   checked={notifications.push}
                                   onCheckedChange={(checked) => {

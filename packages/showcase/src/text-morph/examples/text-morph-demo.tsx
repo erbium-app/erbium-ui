@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { TextMorph } from "@erbium/ui/components/text-morph";
 import { Button } from "@erbium/ui/components/button";
+import { TextMorph } from "@erbium/ui/components/text-morph";
+import { useState } from "react";
 
 export default function TextMorphExample() {
   const [count, setCount] = useState(10);

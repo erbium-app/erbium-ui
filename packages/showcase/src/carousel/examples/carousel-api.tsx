@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { Button } from "@erbium/ui/components/button";
 import { Card, CardContent } from "@erbium/ui/components/card";
 import {
@@ -11,6 +9,7 @@ import {
   CarouselSlide,
   CarouselSlides,
 } from "@erbium/ui/components/carousel";
+import * as React from "react";
 
 const slides = ["Plan", "Build", "Review", "Ship", "Measure"];
 
@@ -19,7 +18,12 @@ export default function CarouselApiExample() {
 
   return (
     <div className="mx-auto flex max-w-xs flex-col items-center gap-4">
-      <Carousel aria-label="Workflow" value={value} onValueChange={setValue} className="w-full">
+      <Carousel
+        aria-label="Workflow"
+        value={value}
+        onValueChange={setValue}
+        className="w-full"
+      >
         <CarouselSlides>
           {slides.map((slide) => (
             <CarouselSlide key={slide}>

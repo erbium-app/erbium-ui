@@ -1,7 +1,11 @@
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
 import { Kbd } from "@erbium/ui/components/kbd";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@erbium/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
 
 export default function KbdTooltipExample() {
   return (

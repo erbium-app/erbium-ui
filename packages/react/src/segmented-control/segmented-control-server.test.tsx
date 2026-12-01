@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
+
 import { SegmentedControl } from "./index";
 
 describe("SegmentedControl on the server", () => {
@@ -11,7 +12,7 @@ describe("SegmentedControl on the server", () => {
           Overview
         </button>
         <SegmentedControl.Indicator data-testid="indicator" />
-      </div>,
+      </div>
     );
 
     expect(html).toContain('data-testid="indicator"');

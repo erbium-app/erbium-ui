@@ -14,7 +14,9 @@ import { Button } from "@erbium/ui/components/button";
 export default function AlertDialogSmallExample() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="outline">Show Dialog</Button>} />
+      <AlertDialogTrigger
+        render={<Button variant="outline">Show Dialog</Button>}
+      />
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>

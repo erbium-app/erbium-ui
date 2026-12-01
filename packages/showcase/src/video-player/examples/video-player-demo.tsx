@@ -4,6 +4,7 @@ import {
   VideoPlayerDefaultLayout,
   VideoPlayerHlsVideo,
 } from "@erbium/ui/blocks/video-player";
+
 import { trailerVideo } from "./sources";
 
 export default function VideoPlayerExample() {
@@ -15,7 +16,12 @@ export default function VideoPlayerExample() {
           poster={trailerVideo.poster}
           crossOrigin="anonymous"
         >
-          <track kind="metadata" label="thumbnails" src={trailerVideo.thumbnails} default />
+          <track
+            kind="metadata"
+            label="thumbnails"
+            src={trailerVideo.thumbnails}
+            default
+          />
         </VideoPlayerHlsVideo>
         <VideoPlayerDefaultLayout />
       </VideoPlayerContainer>

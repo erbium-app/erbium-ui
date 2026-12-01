@@ -1,4 +1,5 @@
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { useSimulatedFetch } from "../../loading";
 import { profile, sampleProfile } from "../fixtures";
 import { ProfileCard } from "./skeleton-demo";
@@ -9,7 +10,9 @@ import { ProfileCard } from "./skeleton-demo";
  */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonRefetchExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonRefetchExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(profile, { latency });
 
   return (

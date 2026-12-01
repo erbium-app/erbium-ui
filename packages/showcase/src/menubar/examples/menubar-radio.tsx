@@ -1,6 +1,4 @@
-import * as React from "react";
 import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Menubar,
   MenubarContent,
@@ -12,6 +10,7 @@ import {
   MenubarTrigger,
   MenubarList,
 } from "@erbium/ui/components/menubar";
+import * as React from "react";
 
 export default function MenubarRadioExample() {
   const [user, setUser] = React.useState("benoit");

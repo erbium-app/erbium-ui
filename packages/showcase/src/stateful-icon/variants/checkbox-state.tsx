@@ -1,14 +1,5 @@
-import { useState } from "react";
-import { Checkbox } from "@erbium/ui/components/checkbox";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Button } from "@erbium/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuList,
-  DropdownMenuCheckboxItem,
-} from "@erbium/ui/components/dropdown-menu";
+import { Checkbox } from "@erbium/ui/components/checkbox";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -17,6 +8,14 @@ import {
   ContextMenuCheckboxItem,
 } from "@erbium/ui/components/context-menu";
 import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuList,
+  DropdownMenuCheckboxItem,
+} from "@erbium/ui/components/dropdown-menu";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
+import {
   Menubar,
   MenubarMenu,
   MenubarTrigger,
@@ -24,6 +23,7 @@ import {
   MenubarList,
   MenubarCheckboxItem,
 } from "@erbium/ui/components/menubar";
+import { useState } from "react";
 
 export default function CheckboxStateExample() {
   const [checked, setChecked] = useState(false);
@@ -44,7 +44,10 @@ export default function CheckboxStateExample() {
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuList>
-            <DropdownMenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
+            <DropdownMenuCheckboxItem
+              checked={checked}
+              onCheckedChange={setChecked}
+            >
               Show details
             </DropdownMenuCheckboxItem>
           </DropdownMenuList>
@@ -55,7 +58,10 @@ export default function CheckboxStateExample() {
           <MenubarTrigger>View</MenubarTrigger>
           <MenubarContent>
             <MenubarList>
-              <MenubarCheckboxItem checked={checked} onCheckedChange={setChecked}>
+              <MenubarCheckboxItem
+                checked={checked}
+                onCheckedChange={setChecked}
+              >
                 Show details
               </MenubarCheckboxItem>
             </MenubarList>
@@ -68,7 +74,10 @@ export default function CheckboxStateExample() {
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuList>
-            <ContextMenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
+            <ContextMenuCheckboxItem
+              checked={checked}
+              onCheckedChange={setChecked}
+            >
               Show details
             </ContextMenuCheckboxItem>
           </ContextMenuList>

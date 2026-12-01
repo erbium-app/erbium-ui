@@ -1,5 +1,10 @@
 import { Checkbox } from "@erbium/ui/components/checkbox";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 
 export default function CheckboxExample() {
   return (
@@ -25,7 +30,9 @@ export default function CheckboxExample() {
         <Checkbox defaultChecked />
         <FieldContent>
           <FieldLabel>Enable notifications</FieldLabel>
-          <FieldDescription>You can enable or disable notifications at any time.</FieldDescription>
+          <FieldDescription>
+            You can enable or disable notifications at any time.
+          </FieldDescription>
         </FieldContent>
       </Field>
     </div>

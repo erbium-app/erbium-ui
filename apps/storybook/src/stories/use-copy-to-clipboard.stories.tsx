@@ -5,4 +5,7 @@ export default { ...meta, title: "Hooks/Use Copy To Clipboard" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const CustomButton = { ...showcases.CustomButton, name: "Custom Button" };
+export const CustomButton = {
+  ...showcases.CustomButton,
+  name: "Custom Button",
+};

@@ -1,5 +1,6 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+
 import { packageRoot } from "./entries.mjs";
 
 /*
@@ -40,7 +41,7 @@ if (mode === "publish") {
   await writeFile(backup, text);
   await writeFile(
     manifest,
-    `${JSON.stringify({ ...json, exports, publishConfig }, undefined, 2)}\n`,
+    `${JSON.stringify({ ...json, exports, publishConfig }, undefined, 2)}\n`
   );
 } else if (mode === "restore") {
   await rename(backup, manifest);

@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { StreamingResponse, useTextStream } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  useTextStream,
+} from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -11,6 +13,8 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
+import { useState } from "react";
+
 import { simulateStream } from "../../streaming";
 
 const question = "How should I name the new endpoints?";
@@ -62,13 +66,19 @@ export default function MessageScrollerStreamingReplyExample() {
   return (
     <MessageScrollerProvider autoScroll>
       <div className="grid w-full max-w-md gap-related">
-        <Button className="justify-self-start" size="sm" onClick={busy ? stop : ask}>
+        <Button
+          className="justify-self-start"
+          size="sm"
+          onClick={busy ? stop : ask}
+        >
           {busy ? "Stop" : "Ask"}
         </Button>
         <MessageScroller className="h-96 rounded-lg border">
           <MessageScrollerViewport>
             <MessageScrollerContent aria-busy={busy} className="gap-4 p-4">
-              <UserMessage id="greeting">Can you help me design an API?</UserMessage>
+              <UserMessage id="greeting">
+                Can you help me design an API?
+              </UserMessage>
               <MessageScrollerItem messageId="offer">
                 <StreamingResponse text="Of course. What would you like to decide first?" />
               </MessageScrollerItem>
@@ -77,8 +87,15 @@ export default function MessageScrollerStreamingReplyExample() {
                   <UserMessage key={`question-${turn}`} id={`question-${turn}`}>
                     {question}
                   </UserMessage>
-                  <MessageScrollerItem key={`reply-${turn}`} messageId={`reply-${turn}`}>
-                    <StreamingResponse text={text} status={status} error={error?.message} />
+                  <MessageScrollerItem
+                    key={`reply-${turn}`}
+                    messageId={`reply-${turn}`}
+                  >
+                    <StreamingResponse
+                      text={text}
+                      status={status}
+                      error={error?.message}
+                    />
                   </MessageScrollerItem>
                 </>
               )}

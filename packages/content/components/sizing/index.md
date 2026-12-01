@@ -11,12 +11,12 @@ Erbium starts with Mira's dense proportions and adopts Fluid Functionalism's use
 
 ## Control ladder
 
-| Size      | Desktop minimum | Text role  | Icon | Inline padding | Internal gap | Purpose                                |
-| --------- | --------------- | ---------- | ---- | -------------- | ------------ | -------------------------------------- |
-| `xs`      | 20px            | control-sm | 12px | 6px            | 4px          | Embedded action inside another control |
-| `sm`      | 24px            | control-sm | 12px | 8px            | 4px          | Supplementary compact action           |
-| `default` | 28px            | control-sm | 14px | 8px            | 4px          | Ordinary interface action              |
-| `lg`      | 32px            | control    | 16px | 10px           | 6px          | Larger or emphasized action            |
+| Size | Desktop minimum | Text role | Icon | Inline padding | Internal gap | Purpose |
+| --- | --- | --- | --- | --- | --- | --- |
+| `xs` | 20px | control-sm | 12px | 6px | 4px | Embedded action inside another control |
+| `sm` | 24px | control-sm | 12px | 8px | 4px | Supplementary compact action |
+| `default` | 28px | control-sm | 14px | 8px | 4px | Ordinary interface action |
+| `lg` | 32px | control | 16px | 10px | 6px | Larger or emphasized action |
 
 Measurements assume a 16px root and use rem units. These are minimums, not fixed boxes. Text-bearing controls can grow for longer line boxes, translated content, or text enlargement. Icon-only counterparts use the same ladder. Not every component needs every size variant: use its default unless its existing API exposes a meaningful alternative.
 
@@ -26,11 +26,11 @@ Fields use the shared minimum with editable typography. Single-line fields grow 
 
 ## Responsive behavior
 
-| Environment                          | General control minimum | Editable text | Layout behavior                          |
-| ------------------------------------ | ----------------------- | ------------- | ---------------------------------------- |
-| At least 48rem, fine primary pointer | Selected desktop size   | 14px          | Dense composition when it fits           |
-| Below 48rem, fine primary pointer    | 36px                    | 16px          | Wrap or stack before compressing content |
-| Coarse primary pointer, any width    | 44px                    | 16px          | Preserve usable targets and separation   |
+| Environment | General control minimum | Editable text | Layout behavior |
+| --- | --- | --- | --- |
+| At least 48rem, fine primary pointer | Selected desktop size | 14px | Dense composition when it fits |
+| Below 48rem, fine primary pointer | 36px | 16px | Wrap or stack before compressing content |
+| Coarse primary pointer, any width | 44px | 16px | Preserve usable targets and separation |
 
 Touch behavior follows the primary pointer, not a phone-width assumption. A wide touch tablet still uses touch targets. Narrow fine-pointer layouts receive the 36px readability floor so fields and neighboring actions stay aligned. Embedded actions retain their supporting geometry and need clear placement within their containing control.
 

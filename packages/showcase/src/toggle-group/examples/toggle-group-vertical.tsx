@@ -1,10 +1,17 @@
 import { Icon } from "@erbium/ui/components/icon";
-
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
 
 export default function ToggleGroupVerticalExample() {
   return (
-    <ToggleGroup multiple orientation="vertical" spacing={1} defaultValue={["bold", "italic"]}>
+    <ToggleGroup
+      multiple
+      orientation="vertical"
+      spacing={1}
+      defaultValue={["bold", "italic"]}
+    >
       <ToggleGroupItem value="bold" aria-label="Toggle bold">
         <Icon name="bold" />
       </ToggleGroupItem>

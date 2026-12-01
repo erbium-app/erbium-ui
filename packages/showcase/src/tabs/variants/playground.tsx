@@ -1,4 +1,9 @@
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@erbium/ui/components/tabs";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@erbium/ui/components/tabs";
 import type * as React from "react";
 
 export const defaultProps = {
@@ -7,7 +12,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Tabs>;
 
 export default function TabsPlaygroundExample(
-  args: React.ComponentProps<typeof Tabs> = defaultProps,
+  args: React.ComponentProps<typeof Tabs> = defaultProps
 ) {
   return (
     <Tabs {...args} className="w-72">

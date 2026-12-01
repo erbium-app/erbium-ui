@@ -19,7 +19,12 @@ A player in Erbium's design for video files and HLS streams. Video.js 10 runs pl
 <VideoPlayer title="Launch trailer" chapters={chapters}>
   <VideoPlayerContainer>
     <VideoPlayerVideo src="/trailer.mp4" poster="/trailer.webp">
-      <track kind="captions" src="/trailer.en.vtt" srcLang="en" label="English" />
+      <track
+        kind="captions"
+        src="/trailer.en.vtt"
+        srcLang="en"
+        label="English"
+      />
     </VideoPlayerVideo>
     <VideoPlayerDefaultLayout />
   </VideoPlayerContainer>
@@ -139,12 +144,19 @@ Shortcuts are registered with [TanStack Hotkeys](https://tanstack.com/hotkeys) a
 Declare them with the app's own shortcuts. The player finds them by id, so a user's change applies to every player. `null` unbinds one.
 
 ```tsx
-import { defineAppHotkeys, HotkeysProvider } from "@tanstack/react-hotkeys";
 import { videoPlayerHotkeys } from "@erbium/ui/blocks/video-player";
+import { defineAppHotkeys, HotkeysProvider } from "@tanstack/react-hotkeys";
 
-const appHotkeys = defineAppHotkeys({ ...videoPlayerHotkeys, "doc.save": { hotkey: "Mod+S" } });
+const appHotkeys = defineAppHotkeys({
+  ...videoPlayerHotkeys,
+  "doc.save": { hotkey: "Mod+S" },
+});
 
-<HotkeysProvider appHotkeys={appHotkeys} customHotkeys={saved} onCustomHotkeysChange={save}>
+<HotkeysProvider
+  appHotkeys={appHotkeys}
+  customHotkeys={saved}
+  onCustomHotkeysChange={save}
+>
   <App />
 </HotkeysProvider>;
 ```
@@ -179,40 +191,40 @@ Wrap the player in `VideoPlayerI18nProvider` to translate its names, menus and m
 
 ## Not included yet
 
-| Missing                                      | For now                                                                      |
-| -------------------------------------------- | ---------------------------------------------------------------------------- |
-| Playlists and autoplaying the next video     | Change `src` yourself.                                                       |
-| Cloudflare Stream helpers                    | Play the HLS manifest URL. Its captions and audio tracks are not yet tested. |
-| hls.js                                       | Video.js also ships an hls.js adapter you can use in place of the video.     |
-| DRM, ads, casting and AirPlay                | Use Video.js's own features.                                                 |
-| Live and DVR controls                        | The controls are made for videos with a known length.                        |
-| Custom caption rendering and caption styling | The browser draws captions.                                                  |
-| Retry after an error                         | The message can be dismissed. Change `src` to load again.                    |
-| Pausing other players when one starts        | Pause them from your app.                                                    |
-| Transcript panel and audio-only player       | Build them on `useVideoPlayer` and the text track hooks.                     |
-| Editing: trim, frame stepping, multi-track   | Not planned for this player yet.                                             |
-| Marker labels on the timeline                | Show labels in your own list.                                                |
+| Missing | For now |
+| --- | --- |
+| Playlists and autoplaying the next video | Change `src` yourself. |
+| Cloudflare Stream helpers | Play the HLS manifest URL. Its captions and audio tracks are not yet tested. |
+| hls.js | Video.js also ships an hls.js adapter you can use in place of the video. |
+| DRM, ads, casting and AirPlay | Use Video.js's own features. |
+| Live and DVR controls | The controls are made for videos with a known length. |
+| Custom caption rendering and caption styling | The browser draws captions. |
+| Retry after an error | The message can be dismissed. Change `src` to load again. |
+| Pausing other players when one starts | Pause them from your app. |
+| Transcript panel and audio-only player | Build them on `useVideoPlayer` and the text track hooks. |
+| Editing: trim, frame stepping, multi-track | Not planned for this player yet. |
+| Marker labels on the timeline | Show labels in your own list. |
 
 ## API
 
-| Part                                | Props                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| `VideoPlayer`                       | `chapters`, `markers`, `title`, `poster`, `defaultPlaybackRates`.               |
-| `VideoPlayerContainer`              | `shortcuts` (`true`), `gestures` (`true`), `div` props.                         |
-| `VideoPlayerVideo`                  | `<video>` props. `playsInline` and `preload="metadata"` by default.             |
-| `VideoPlayerHlsVideo`               | `<video>` props and the HLS engine's props.                                     |
-| `VideoPlayerDefaultLayout`          | `thumbnails`.                                                                   |
-| `VideoPlayerControls`               | `div` props.                                                                    |
-| `VideoPlayerTimeline`               | `thumbnails`, Video.js time slider props.                                       |
-| `VideoPlayerControlBar`             | `div` props.                                                                    |
-| `VideoPlayerSeekButton`             | `seconds` (`10`; negative goes back).                                           |
-| `VideoPlayerSettings`               | `label` (“Settings” in the player's language).                                  |
-| `VideoPlayerButton`                 | `icon`, `hotkeys` (ids to announce), `tooltip`, `aria-label`, `Button` props.   |
-| `VideoPlayerBuffering`, `…Error`    | A spinner while data loads, and a short message on failure.                     |
-| `…PlayButton`, `…MuteButton`        | Video.js button props.                                                          |
-| `…Volume`, `…Time`, `…ChapterTitle` | The mute button with its slider popup, the times, and the current chapter.      |
-| `…CaptionsButton`                   | Video.js button props. Hidden without captions.                                 |
-| `…PictureInPictureButton`           | Video.js button props.                                                          |
-| `…FullscreenButton`, `…Spacer`      | Video.js button props, and a gap that pushes the following controls to the end. |
+| Part | Props |
+| --- | --- |
+| `VideoPlayer` | `chapters`, `markers`, `title`, `poster`, `defaultPlaybackRates`. |
+| `VideoPlayerContainer` | `shortcuts` (`true`), `gestures` (`true`), `div` props. |
+| `VideoPlayerVideo` | `<video>` props. `playsInline` and `preload="metadata"` by default. |
+| `VideoPlayerHlsVideo` | `<video>` props and the HLS engine's props. |
+| `VideoPlayerDefaultLayout` | `thumbnails`. |
+| `VideoPlayerControls` | `div` props. |
+| `VideoPlayerTimeline` | `thumbnails`, Video.js time slider props. |
+| `VideoPlayerControlBar` | `div` props. |
+| `VideoPlayerSeekButton` | `seconds` (`10`; negative goes back). |
+| `VideoPlayerSettings` | `label` (“Settings” in the player's language). |
+| `VideoPlayerButton` | `icon`, `hotkeys` (ids to announce), `tooltip`, `aria-label`, `Button` props. |
+| `VideoPlayerBuffering`, `…Error` | A spinner while data loads, and a short message on failure. |
+| `…PlayButton`, `…MuteButton` | Video.js button props. |
+| `…Volume`, `…Time`, `…ChapterTitle` | The mute button with its slider popup, the times, and the current chapter. |
+| `…CaptionsButton` | Video.js button props. Hidden without captions. |
+| `…PictureInPictureButton` | Video.js button props. |
+| `…FullscreenButton`, `…Spacer` | Video.js button props, and a gap that pushes the following controls to the end. |
 
 For another look, use the [unstyled Video Player](/docs/react/video-player).

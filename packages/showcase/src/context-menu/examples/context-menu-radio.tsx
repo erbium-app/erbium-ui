@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   ContextMenu,
   ContextMenuContent,
@@ -12,6 +9,8 @@ import {
   ContextMenuTrigger,
   ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 export default function ContextMenuRadioExample() {
   const [user, setUser] = React.useState("pedro");
@@ -20,16 +19,24 @@ export default function ContextMenuRadioExample() {
   return (
     <ContextMenu>
       <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
-        <span className="hidden pointer-fine:inline-block">Right click here</span>
-        <span className="hidden pointer-coarse:inline-block">Long press here</span>
+        <span className="hidden pointer-fine:inline-block">
+          Right click here
+        </span>
+        <span className="hidden pointer-coarse:inline-block">
+          Long press here
+        </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuList>
           <ContextMenuGroup>
             <ContextMenuLabel>People</ContextMenuLabel>
             <ContextMenuRadioGroup value={user} onValueChange={setUser}>
-              <ContextMenuRadioItem value="pedro">Pedro Duarte</ContextMenuRadioItem>
-              <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="pedro">
+                Pedro Duarte
+              </ContextMenuRadioItem>
+              <ContextMenuRadioItem value="colm">
+                Colm Tuite
+              </ContextMenuRadioItem>
             </ContextMenuRadioGroup>
           </ContextMenuGroup>
           <ContextMenuSeparator />

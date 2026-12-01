@@ -25,7 +25,7 @@ export default function MenubarPlaygroundExample(
     align: "start" | "center" | "end";
     itemVariant: "default" | "error";
     disabled: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <Menubar className={args.className}>

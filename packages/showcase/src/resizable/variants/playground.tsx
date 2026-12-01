@@ -19,7 +19,7 @@ export default function ResizablePlaygroundExample(
     orientation: "horizontal" | "vertical";
     firstPanelSize: number;
     showHandle: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <ResizablePanelGroup

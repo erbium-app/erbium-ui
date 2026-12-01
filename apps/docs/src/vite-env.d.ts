@@ -13,5 +13,7 @@ interface ImportMeta {
 
 // The one Worker binding the docs use: Alchemy adds it on deploy, vite.config.ts locally.
 declare module "cloudflare:workers" {
-  export const env: { ASSETS: { fetch: (request: Request) => Promise<Response> } };
+  export const env: {
+    ASSETS: { fetch: (request: Request) => Promise<Response> };
+  };
 }

@@ -11,6 +11,9 @@ export const Footer = { ...showcases.Footer, name: "Footer" };
 
 export const Actions = { ...showcases.Actions, name: "Actions" };
 
-export const RowSelection = { ...showcases.RowSelection, name: "Row Selection" };
+export const RowSelection = {
+  ...showcases.RowSelection,
+  name: "Row Selection",
+};
 
 export const RTL = { ...showcases.RTL, name: "RTL" };

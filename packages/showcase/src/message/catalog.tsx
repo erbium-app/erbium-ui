@@ -1,36 +1,26 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Message } from "@erbium/ui/components/message";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/message-demo.tsx?raw";
-
-import AvatarExample from "./variants/avatar";
-
-import AvatarSource from "./examples/message-avatar.tsx?raw";
-
-import GroupExample from "./variants/group";
-
-import GroupSource from "./examples/message-group.tsx?raw";
-
-import HeaderFooterExample from "./variants/header-footer";
-
-import HeaderFooterSource from "./examples/message-header-footer.tsx?raw";
-
-import ActionsExample from "./variants/actions";
-
+import type { Meta, StoryObj } from "../types";
 import ActionsSource from "./examples/message-actions.tsx?raw";
-
-import AttachmentExample from "./variants/attachment";
-
 import AttachmentSource from "./examples/message-attachment.tsx?raw";
+import AvatarSource from "./examples/message-avatar.tsx?raw";
+import OverviewSource from "./examples/message-demo.tsx?raw";
+import GroupSource from "./examples/message-group.tsx?raw";
+import HeaderFooterSource from "./examples/message-header-footer.tsx?raw";
+import ActionsExample from "./variants/actions";
+import AttachmentExample from "./variants/attachment";
+import AvatarExample from "./variants/avatar";
+import GroupExample from "./variants/group";
+import HeaderFooterExample from "./variants/header-footer";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const meta = {
   component: Message,

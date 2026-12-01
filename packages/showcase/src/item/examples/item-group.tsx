@@ -1,8 +1,10 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Item,
   ItemActions,
@@ -13,6 +15,7 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import * as React from "react";
 
 const people = [
   {
@@ -44,7 +47,11 @@ export default function ItemGroupExample() {
             <Item>
               <ItemMedia>
                 <Avatar>
-                  <AvatarImage alt={person.username} src={person.avatar} className="grayscale" />
+                  <AvatarImage
+                    alt={person.username}
+                    src={person.avatar}
+                    className="grayscale"
+                  />
                   <AvatarFallback>
                     {person.username
                       .split(" ")

@@ -1,15 +1,19 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import TypefacesExample from "./variants/typefaces";
-import TypefacesSource from "./variants/typefaces.tsx?raw";
-import InterfaceExample from "./variants/interface";
-import InterfaceSource from "./variants/interface.tsx?raw";
 import CodeExample from "./variants/code";
 import CodeSource from "./variants/code.tsx?raw";
-import ReadingExample from "./variants/reading";
-import ReadingSource from "./variants/reading.tsx?raw";
+import InterfaceExample from "./variants/interface";
+import InterfaceSource from "./variants/interface.tsx?raw";
 import MultilingualExample from "./variants/multilingual";
 import MultilingualSource from "./variants/multilingual.tsx?raw";
+import ReadingExample from "./variants/reading";
+import ReadingSource from "./variants/reading.tsx?raw";
+import TypefacesExample from "./variants/typefaces";
+import TypefacesSource from "./variants/typefaces.tsx?raw";
 
 const meta = {
   parameters: {
@@ -65,7 +69,9 @@ export const Reading: Story = {
 export const Multilingual: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("typography", "multilingual") },
+      description: {
+        story: variantDocumentation("typography", "multilingual"),
+      },
       source: { code: MultilingualSource },
     },
   },

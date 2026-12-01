@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Drawer,
   DrawerTrigger,
@@ -7,7 +8,6 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from "@erbium/ui/components/drawer";
-import { Button } from "@erbium/ui/components/button";
 
 export const defaultProps = {
   modal: true,
@@ -24,7 +24,7 @@ export default function DrawerPlaygroundExample(
     modal: boolean;
     showSwipeHandle: boolean;
     showCloseButton: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <Drawer modal={args.modal} showSwipeHandle={args.showSwipeHandle}>

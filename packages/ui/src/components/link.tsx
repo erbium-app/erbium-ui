@@ -1,7 +1,12 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { createLink, useRouter } from "@tanstack/react-router";
-import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
+import type {
+  AnyRouter,
+  LinkComponentProps,
+  RegisteredRouter,
+} from "@tanstack/react-router";
 import type { ComponentProps, ReactElement, Ref } from "react";
+
 import { usePredictedIntent } from "../hooks/use-predicted-intent";
 
 const RouterLink = createLink("a");
@@ -32,7 +37,9 @@ function Link<
   const TTo extends string | undefined = undefined,
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
->(props: LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo>): ReactElement;
+>(
+  props: LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo>
+): ReactElement;
 
 // The implementation sees the options of any link; the overload above restores the generic
 // parameters for callers.
@@ -72,9 +79,9 @@ function Link({
       // Predict again once the router would treat the preloaded match as stale or collect it.
       reactivateAfter: Math.min(
         staleTime ?? defaultPreloadStaleTime,
-        gcTime ?? defaultPreloadGcTime,
+        gcTime ?? defaultPreloadGcTime
       ),
-    },
+    }
   );
 
   // Router leaves itself only for an absolute `to`. A bare `href` is resolved as a route, which
@@ -99,7 +106,9 @@ type LinkTargetProps<
   TTo extends string | undefined = undefined,
   TMaskFrom extends string = TFrom,
   TMaskTo extends string = "",
-> = LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & { render?: never };
+> = LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {
+  render?: never;
+};
 
 /** A fully built or external URL. Router's link types require `to` beside a bare `href`. */
 type HrefTargetProps = Omit<ComponentProps<"a">, "href"> & {
@@ -115,9 +124,14 @@ interface NoTargetProps {
 }
 
 /** What an implementation sees for a destination: the options of any link. */
-type AnyLinkTargetProps = Omit<LinkComponentProps<"a", RegisteredRouter, string, string>, "render">;
+type AnyLinkTargetProps = Omit<
+  LinkComponentProps<"a", RegisteredRouter, string, string>,
+  "render"
+>;
 
-type TargetLinkProps = AnyLinkTargetProps | (HrefTargetProps & { reloadDocument?: boolean });
+type TargetLinkProps =
+  | AnyLinkTargetProps
+  | (HrefTargetProps & { reloadDocument?: boolean });
 
 /**
  * A bare `href` uses native navigation when `reloadDocument` is enabled
@@ -192,7 +206,12 @@ const linkTarget = <TRender,>({
   to?: string;
   href?: string;
   render?: TRender;
-}) => (to === undefined && href === undefined ? render : <TargetLink to={to} href={href} />);
+}) =>
+  to === undefined && href === undefined ? (
+    render
+  ) : (
+    <TargetLink to={to} href={href} />
+  );
 
 /** Whether a component's props carry a destination. */
 const hasLinkTarget = (props: {
@@ -205,8 +224,15 @@ const hasLinkTarget = (props: {
  * The link for a component's link options, for a component whose own element types its props
  * and so cannot take Router's options alongside them.
  */
-const linkFromTarget = (props: AnyLinkTargetProps | HrefTargetProps) => <TargetLink {...props} />;
+const linkFromTarget = (props: AnyLinkTargetProps | HrefTargetProps) => (
+  <TargetLink {...props} />
+);
 
 export { hasLinkTarget, Link, linkFromTarget, linkTarget, TargetLink };
 
-export type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps };
+export type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+};

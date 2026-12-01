@@ -18,8 +18,8 @@ export const Route = createFileRoute("/projects")({
 Set `staticData: { breadcrumb: "Settings" }` on the nested settings route. Render `RouteBreadcrumb` in the shared layout alongside its `Outlet`:
 
 ```tsx
-import { trimPathRight, useMatches } from "@tanstack/react-router";
 import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
+import { trimPathRight, useMatches } from "@tanstack/react-router";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {

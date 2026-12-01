@@ -1,4 +1,5 @@
 import { HeatmapChart } from "@erbium/ui/charts/heatmap-chart";
+
 import { days, hours, orders } from "../examples/data";
 
 export const defaultProps = { legend: true, tooltip: true } satisfies {
@@ -7,7 +8,7 @@ export const defaultProps = { legend: true, tooltip: true } satisfies {
 };
 
 export default function HeatmapChartPlaygroundExample(
-  args: { legend: boolean; tooltip: boolean } = defaultProps,
+  args: { legend: boolean; tooltip: boolean } = defaultProps
 ) {
   return (
     <div className="w-full p-4">

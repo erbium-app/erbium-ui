@@ -1,6 +1,6 @@
+import { StatefulButton } from "@erbium/ui/components/stateful-button";
 import { useAsyncDebouncer } from "@tanstack/react-pacer/async-debouncer";
 import type { ComponentProps } from "react";
-import { StatefulButton } from "@erbium/ui/components/stateful-button";
 
 export const AsyncStatefulButton = ({
   children,
@@ -15,7 +15,7 @@ export const AsyncStatefulButton = ({
     async () => {
       // An app sends its request here; the debouncer's wait stands in for the request's latency.
     },
-    { wait: 1200 },
+    { wait: 1200 }
   );
 
   return (

@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Cascader,
   CascaderContent,
@@ -9,6 +7,7 @@ import {
   CascaderTrigger,
   CascaderValue,
 } from "@erbium/ui/components/cascader";
+import * as React from "react";
 
 import { regions } from "../examples/cascader-data";
 
@@ -37,7 +36,9 @@ export default function CascaderControlledExample() {
         </CascaderContent>
       </Cascader>
       <output className="text-caption text-muted-foreground">
-        {value === null ? "No city selected." : `value="${value}" · ${path.join(" › ")}`}
+        {value === null
+          ? "No city selected."
+          : `value="${value}" · ${path.join(" › ")}`}
       </output>
     </div>
   );

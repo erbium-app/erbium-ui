@@ -9,7 +9,10 @@ import {
 
 export default function CarouselSpacingExample() {
   return (
-    <Carousel aria-label="Numbers" className="w-full max-w-sm [--carousel-gap:--spacing(1)]">
+    <Carousel
+      aria-label="Numbers"
+      className="w-full max-w-sm [--carousel-gap:--spacing(1)]"
+    >
       <CarouselSlides>
         {Array.from({ length: 5 }, (_, index) => (
           <CarouselSlide key={index} className="md:basis-1/2 lg:basis-1/3">

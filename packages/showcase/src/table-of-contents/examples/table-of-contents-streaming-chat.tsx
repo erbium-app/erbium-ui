@@ -1,12 +1,15 @@
-import { useId, useState } from "react";
-import { StreamingResponse, useTextStream } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  useTextStream,
+} from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
 import {
   TableOfContentsRoot,
   useTableOfContentsHeadings,
 } from "@erbium/ui/components/table-of-contents";
-import { simulateStream } from "../../streaming";
+import { useId, useState } from "react";
 
+import { simulateStream } from "../../streaming";
 import { CompactContents, InlineContents } from "../contents";
 
 const reply = `## Start with the faintest light
@@ -45,10 +48,18 @@ export default function TableOfContentsStreamingChatExample() {
   };
 
   return (
-    <TableOfContentsRoot contentRoot={response} items={items} scrollRoot={viewport}>
+    <TableOfContentsRoot
+      contentRoot={response}
+      items={items}
+      scrollRoot={viewport}
+    >
       <div className="mx-auto grid w-full max-w-4xl min-w-0 grid-cols-1 items-start gap-related p-panel lg:grid-cols-[minmax(0,1fr)_10rem]">
         <div className="col-span-full flex min-h-11 flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={busy ? stop : streamReply}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={busy ? stop : streamReply}
+          >
             {busy ? "Stop" : "Stream reply"}
           </Button>
           <CompactContents title="In this reply" />
@@ -60,7 +71,12 @@ export default function TableOfContentsStreamingChatExample() {
           <p className="max-w-[85%] self-end rounded-xl bg-muted px-3 py-2 text-caption">
             How should I plan my first night of stargazing?
           </p>
-          <StreamingResponse ref={setResponse} status={status} text={text} error={error?.message} />
+          <StreamingResponse
+            ref={setResponse}
+            status={status}
+            text={text}
+            error={error?.message}
+          />
         </div>
         <InlineContents className="hidden lg:block" title="In this reply" />
       </div>

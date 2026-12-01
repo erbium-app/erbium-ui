@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import * as Schema from "effect/Schema";
 
 export const rev = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/u));
@@ -30,7 +31,7 @@ export const releaseHistory = Schema.Array(
     commit: Schema.String,
     date: Schema.String,
     changes: Schema.Record(Schema.String, Schema.NullOr(rev)),
-  }),
+  })
 );
 
 export const manifest = Schema.Struct({
@@ -43,10 +44,16 @@ export const snapshot = Schema.Struct({ id: Schema.String, item: payload });
 
 export type Snapshot = typeof snapshot.Type;
 
-export const hash = (content: string): string => createHash("sha256").update(content).digest("hex");
+export const hash = (content: string): string =>
+  createHash("sha256").update(content).digest("hex");
 
 export const revision = (value: Snapshot): string =>
-  hash(JSON.stringify({ id: value.id, item: Schema.decodeUnknownSync(payload)(value.item) }));
+  hash(
+    JSON.stringify({
+      id: value.id,
+      item: Schema.decodeUnknownSync(payload)(value.item),
+    })
+  );
 
 const payloadKeys = new Set([
   "$schema",
@@ -60,14 +67,21 @@ const payloadKeys = new Set([
   ...Object.keys(payload.fields),
 ]);
 
-export const snapshotFor = (id: string, input: Readonly<Record<string, Schema.Json>>): Snapshot => {
+export const snapshotFor = (
+  id: string,
+  input: Readonly<Record<string, Schema.Json>>
+): Snapshot => {
   const unsupported = Object.keys(input).filter((key) => !payloadKeys.has(key));
 
   if (unsupported.length > 0) {
-    throw new Error(`Unsupported install fields in ${id}: ${unsupported.join(", ")}`);
+    throw new Error(
+      `Unsupported install fields in ${id}: ${unsupported.join(", ")}`
+    );
   }
 
   return { id, item: Schema.decodeUnknownSync(payload)(input) };
 };
 
-export const parseJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Json));
+export const parseJson = Schema.decodeUnknownSync(
+  Schema.fromJsonString(Schema.Json)
+);

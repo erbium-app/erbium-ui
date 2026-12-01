@@ -1,4 +1,8 @@
-import { Bubble, BubbleContent, BubbleGroup } from "@erbium/ui/components/bubble";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+} from "@erbium/ui/components/bubble";
 
 export default function BubbleExample() {
   return (

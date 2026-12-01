@@ -8,7 +8,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@erbium/ui/components/dialog";
-import { QRCode, QRCodeDownload, QRCodeImage } from "@erbium/ui/components/qr-code";
+import {
+  QRCode,
+  QRCodeDownload,
+  QRCodeImage,
+} from "@erbium/ui/components/qr-code";
 
 export default function QRCodeDialogExample() {
   return (

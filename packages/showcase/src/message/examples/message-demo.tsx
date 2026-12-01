@@ -1,5 +1,9 @@
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
-import { Message, MessageContent, MessageGroup } from "@erbium/ui/components/message";
+import {
+  Message,
+  MessageContent,
+  MessageGroup,
+} from "@erbium/ui/components/message";
 
 export default function MessageExample() {
   return (

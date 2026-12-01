@@ -11,7 +11,9 @@ export default function RadioGroupFieldsetExample() {
   return (
     <FieldSet className="w-full max-w-xs">
       <FieldLegend variant="label">Subscription Plan</FieldLegend>
-      <FieldDescription>Yearly and lifetime plans offer significant savings.</FieldDescription>
+      <FieldDescription>
+        Yearly and lifetime plans offer significant savings.
+      </FieldDescription>
       <RadioGroup defaultValue="monthly">
         <FieldItem orientation="horizontal">
           <RadioGroupItem value="monthly" />

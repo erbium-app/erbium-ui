@@ -1,40 +1,28 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Toggle } from "@erbium/ui/components/toggle";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/toggle-demo.tsx?raw";
-
-import PressedExample from "./variants/pressed";
-
-import PressedSource from "./variants/pressed.tsx?raw";
-
-import DisabledControlExample from "./variants/disabled-control";
-
-import DisabledControlSource from "./variants/disabled-control.tsx?raw";
-
-import OutlineExample from "./variants/outline";
-
-import OutlineSource from "./examples/toggle-outline.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
 import DisabledSource from "./examples/toggle-disabled.tsx?raw";
-
-import WithTextExample from "./variants/with-text";
-
-import WithTextSource from "./examples/toggle-text.tsx?raw";
-
-import SizeExample from "./variants/size";
-
+import OutlineSource from "./examples/toggle-outline.tsx?raw";
 import SizeSource from "./examples/toggle-sizes.tsx?raw";
+import WithTextSource from "./examples/toggle-text.tsx?raw";
+import DisabledExample from "./variants/disabled";
+import DisabledControlExample from "./variants/disabled-control";
+import DisabledControlSource from "./variants/disabled-control.tsx?raw";
+import OutlineExample from "./variants/outline";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import PressedExample from "./variants/pressed";
+import PressedSource from "./variants/pressed.tsx?raw";
+import SizeExample from "./variants/size";
+import WithTextExample from "./variants/with-text";
 
 const meta = {
   component: Toggle,
@@ -92,7 +80,9 @@ export const Pressed: Story = {
 export const DisabledControl: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("toggle", "disabled-control") },
+      description: {
+        story: variantDocumentation("toggle", "disabled-control"),
+      },
       source: { code: DisabledControlSource },
     },
   },

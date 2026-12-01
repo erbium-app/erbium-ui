@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Input } from "@erbium/ui/components/input";
 import {
   Stepper,
@@ -15,6 +14,7 @@ import {
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
 import type { StepperGuard } from "@erbium/ui/components/stepper";
+import { useState } from "react";
 
 const steps = [
   { id: "handle", title: "Handle" },
@@ -75,7 +75,9 @@ export default function StepperAsyncGuardExample() {
             setHandle(event.target.value);
           }}
         />
-        <p className="text-control-sm text-muted-foreground">admin, erbium and root are taken.</p>
+        <p className="text-control-sm text-muted-foreground">
+          admin, erbium and root are taken.
+        </p>
       </StepperPanel>
       <StepperPanel value="confirm" className="text-control">
         @{handle} is yours.

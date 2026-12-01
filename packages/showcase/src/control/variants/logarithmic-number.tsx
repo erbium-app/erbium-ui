@@ -1,6 +1,7 @@
 import { Control } from "@erbium/ui/components/control";
 
-const hertz = (value: number) => (value >= 1000 ? `${value / 1000} kHz` : `${value} Hz`);
+const hertz = (value: number) =>
+  value >= 1000 ? `${value / 1000} kHz` : `${value} Hz`;
 
 export default function ControlLogarithmicNumberExample() {
   return (
@@ -14,7 +15,13 @@ export default function ControlLogarithmicNumberExample() {
         defaultValue={440}
         formatValue={hertz}
       />
-      <Control.Number label="Scale" scale="log" min={0.01} max={100} defaultValue={1} />
+      <Control.Number
+        label="Scale"
+        scale="log"
+        min={0.01}
+        max={100}
+        defaultValue={1}
+      />
     </Control.Group>
   );
 }

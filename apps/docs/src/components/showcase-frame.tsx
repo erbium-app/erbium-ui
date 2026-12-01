@@ -1,21 +1,38 @@
-import { createContext, use, useCallback, useMemo, useSyncExternalStore, Suspense } from "react";
+import type { ShowcaseStory } from "@erbium/showcase/catalog";
+import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
+import { codePanelSurface } from "@erbium/ui/classes/code-panel";
+import {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+} from "@erbium/ui/components/alert";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarSeparator,
+} from "@erbium/ui/components/toolbar";
+import { changeTheme } from "@erbium/ui/lib/change-theme";
+import { cn } from "@erbium/ui/lib/utils";
+import { CatchBoundary } from "@tanstack/react-router";
+import {
+  createContext,
+  use,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+  Suspense,
+} from "react";
 import type { ReactNode, Ref } from "react";
 // changeTheme reads the new palette right after its callback returns, so the
 // theme state has to commit synchronously inside it.
 // oxlint-disable-next-line react-doctor/no-flush-sync
 import { flushSync } from "react-dom";
-import { CatchBoundary } from "@tanstack/react-router";
-import type { ShowcaseStory } from "@erbium/showcase/catalog";
-import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
-import { Alert, AlertTitle, AlertDescription } from "@erbium/ui/components/alert";
-import { Icon } from "@erbium/ui/components/icon";
-import { Toolbar, ToolbarButton, ToolbarSeparator } from "@erbium/ui/components/toolbar";
-import { codePanelSurface } from "@erbium/ui/classes/code-panel";
-import { changeTheme } from "@erbium/ui/lib/change-theme";
-import { cn } from "@erbium/ui/lib/utils";
+
+import type { DocPage } from "@/content/types";
+
 import { examplesRequest } from "./preview-resources";
 import { useTheme } from "./theme";
-import type { DocPage } from "@/content/types";
 import { ThemeIcon } from "./theme-icon";
 
 type Args = NonNullable<ShowcaseStory["args"]>;
@@ -68,7 +85,10 @@ const createShowcaseStore = () => {
         keyListeners.delete(listener);
       };
     },
-    update: (variant: Variant, update: (state: ShowcaseState) => ShowcaseState) => {
+    update: (
+      variant: Variant,
+      update: (state: ShowcaseState) => ShowcaseState
+    ) => {
       states.set(variant.anchor, update(get(variant)));
 
       for (const listener of listeners.get(variant.anchor) ?? []) {
@@ -95,16 +115,20 @@ const ShowcaseStoreProvider = ({ children }: { children?: ReactNode }) => {
   return <ShowcaseStoreContext value={store}>{children}</ShowcaseStoreContext>;
 };
 
-const useShowcaseState = (variant: Variant): [ShowcaseState, ShowcaseUpdate] => {
+const useShowcaseState = (
+  variant: Variant
+): [ShowcaseState, ShowcaseUpdate] => {
   const store = use(ShowcaseStoreContext);
 
   if (store === null) {
-    throw new Error("useShowcaseState must be used inside ShowcaseStoreProvider.");
+    throw new Error(
+      "useShowcaseState must be used inside ShowcaseStoreProvider."
+    );
   }
 
   const subscribe = useCallback(
     (listener: () => void) => store.subscribe(variant.anchor, listener),
-    [store, variant.anchor],
+    [store, variant.anchor]
   );
 
   const getState = () => store.get(variant);
@@ -114,7 +138,7 @@ const useShowcaseState = (variant: Variant): [ShowcaseState, ShowcaseUpdate] => 
     (change) => {
       store.update(variant, change);
     },
-    [store, variant],
+    [store, variant]
   );
 
   return [state, update];
@@ -129,9 +153,19 @@ const PreviewError = () => (
 
 // Shown only on client navigation before an example chunk arrives. The surface keeps
 // its minimum height, so the example replaces this without shifting the page.
-const PreviewLoading = () => <output aria-label="Loading preview" className="sr-only" />;
+const PreviewLoading = () => (
+  <output aria-label="Loading preview" className="sr-only" />
+);
 
-const PreviewContent = ({ path, example, args }: { path: string; example: string; args: Args }) => {
+const PreviewContent = ({
+  path,
+  example,
+  args,
+}: {
+  path: string;
+  example: string;
+  args: Args;
+}) => {
   const examples = use(examplesRequest(path));
 
   if (!Object.hasOwn(examples, example)) {
@@ -142,7 +176,9 @@ const PreviewContent = ({ path, example, args }: { path: string; example: string
 
   return (
     <Example
-      key={JSON.stringify(Object.entries(args).filter(([key]) => key.startsWith("default")))}
+      key={JSON.stringify(
+        Object.entries(args).filter(([key]) => key.startsWith("default"))
+      )}
       {...args}
     />
   );
@@ -177,18 +213,25 @@ const ShowcaseFrame = ({
     // full-screen morph clips its snapshot to the morph element's box. This transparent box
     // reaches 8px past the panel (the panel's shadow reaches 6px) so the snapshot keeps the whole
     // surface; its negative margin keeps the page layout as it was.
-    <div ref={ref} data-slot="showcase-frame" className={fill ? "size-full md:p-2" : "-m-2 p-2"}>
+    <div
+      ref={ref}
+      data-slot="showcase-frame"
+      className={fill ? "size-full md:p-2" : "-m-2 p-2"}
+    >
       <div
         className={cn(
           "showcase-content relative",
           codePanelSurface,
           appearance,
-          fill && "flex size-full flex-col overflow-hidden max-md:rounded-none",
+          fill && "flex size-full flex-col overflow-hidden max-md:rounded-none"
         )}
       >
         <Toolbar
           aria-label="Showcase controls"
-          className={cn("z-1", fill ? "m-2 shrink-0 self-end" : "absolute inset-e-2 top-2")}
+          className={cn(
+            "z-1",
+            fill ? "m-2 shrink-0 self-end" : "absolute inset-e-2 top-2"
+          )}
         >
           <ToolbarButton
             size="icon-sm"
@@ -202,11 +245,16 @@ const ShowcaseFrame = ({
           <ToolbarButton
             size="icon-sm"
             aria-label={
-              dark ? "Use light theme for this showcase" : "Use dark theme for this showcase"
+              dark
+                ? "Use light theme for this showcase"
+                : "Use dark theme for this showcase"
             }
             onClick={() => {
               changeThemeNow(() => {
-                update((state) => ({ ...state, appearance: dark ? "light" : "dark" }));
+                update((state) => ({
+                  ...state,
+                  appearance: dark ? "light" : "dark",
+                }));
               });
             }}
           >
@@ -222,10 +270,13 @@ const ShowcaseFrame = ({
         <div
           className={cn(
             fill &&
-              "min-h-0 flex-1 overflow-auto overscroll-contain *:data-[slot=component-preview]:min-h-full",
+              "min-h-0 flex-1 overflow-auto overscroll-contain *:data-[slot=component-preview]:min-h-full"
           )}
         >
-          <CatchBoundary getResetKey={() => mount} errorComponent={PreviewError}>
+          <CatchBoundary
+            getResetKey={() => mount}
+            errorComponent={PreviewError}
+          >
             <ShowcaseProviders key={mount}>
               <ShowcaseSurface fill={fill}>
                 <Suspense fallback={<PreviewLoading />}>

@@ -1,7 +1,8 @@
-import * as React from "react";
 import { OTPField as OTPFieldPrimitive } from "@base-ui/react/otp-field";
-import { cn } from "../lib/utils";
+import * as React from "react";
+
 import { shake } from "../lib/shake";
+import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
 /** Structural subset of TanStack Form's field.state.meta. */
@@ -16,7 +17,10 @@ type OTPFieldStatus = "idle" | "loading" | "success" | "error";
 
 const OTPFieldStatusContext = React.createContext<OTPFieldStatus>("idle");
 
-const OTPFieldGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
+const OTPFieldGroup = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="otp-field-group"
     className={cn("flex items-center gap-related", className)}
@@ -24,7 +28,11 @@ const OTPFieldGroup = ({ className, ...props }: React.ComponentProps<"div">) => 
   />
 );
 
-const OTPFieldInput = ({ className, render, ...props }: OTPFieldPrimitive.Input.Props) => {
+const OTPFieldInput = ({
+  className,
+  render,
+  ...props
+}: OTPFieldPrimitive.Input.Props) => {
   const status = React.useContext(OTPFieldStatusContext);
 
   return (
@@ -52,28 +60,40 @@ const OTPFieldInput = ({ className, render, ...props }: OTPFieldPrimitive.Input.
       }
       className={cn(
         "relative size-control min-w-0 rounded-lg border surface-field text-center text-field transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-(length:--control-ring-width) focus-visible:ring-focus-halo-strong data-invalid:border-error focus-visible:data-invalid:ring-0 data-[status=error]:border-error data-[status=loading]:text-transparent data-[status=success]:border-success data-[status=success]:text-success-soft-foreground motion-safe:data-[status=loading]:animate-pulse motion-reduce:transition-none dark:data-invalid:border-invalid dark:data-[status=error]:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        className,
+        className
       )}
       {...props}
     />
   );
 };
 
-const OTPFieldSeparator = ({ className, ...props }: OTPFieldPrimitive.Separator.Props) => (
+const OTPFieldSeparator = ({
+  className,
+  ...props
+}: OTPFieldPrimitive.Separator.Props) => (
   <OTPFieldPrimitive.Separator
     render={
       <Separator
         data-slot="otp-field-separator"
         orientation="horizontal"
         variant="full"
-        className={cn("rounded-full data-horizontal:w-3 data-horizontal:self-auto", className)}
+        className={cn(
+          "rounded-full data-horizontal:w-3 data-horizontal:self-auto",
+          className
+        )}
       />
     }
     {...props}
   />
 );
 
-const OTPFieldSlots = ({ groups, length }: { groups?: number[]; length: number }) => {
+const OTPFieldSlots = ({
+  groups,
+  length,
+}: {
+  groups?: number[];
+  length: number;
+}) => {
   const sizes = groups ?? [length];
   let index = 0;
 
@@ -93,7 +113,9 @@ const OTPFieldSlots = ({ groups, length }: { groups?: number[]; length: number }
             return (
               <OTPFieldInput
                 key={slot}
-                aria-label={slot === 0 ? undefined : `Character ${slot + 1} of ${length}`}
+                aria-label={
+                  slot === 0 ? undefined : `Character ${slot + 1} of ${length}`
+                }
               />
             );
           })}
@@ -107,7 +129,7 @@ const otpFieldStatus = (
   value: string | undefined,
   length: number,
   validation: OTPFieldValidation | undefined,
-  verifiedValue: string | undefined,
+  verifiedValue: string | undefined
 ): OTPFieldStatus => {
   const complete = value?.length === length;
 
@@ -186,7 +208,10 @@ const OTPField = ({
 
           assignRef(ref, node);
         }}
-        className={cn("mx-auto flex w-fit items-center justify-center gap-related", className)}
+        className={cn(
+          "mx-auto flex w-fit items-center justify-center gap-related",
+          className
+        )}
         {...props}
       >
         {children ?? <OTPFieldSlots groups={groups} length={length} />}

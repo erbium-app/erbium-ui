@@ -19,8 +19,12 @@ export default function MenubarCheckboxExample() {
         <MenubarContent className="w-64">
           <MenubarList>
             <MenubarGroup>
-              <MenubarCheckboxItem>Always Show Bookmarks Bar</MenubarCheckboxItem>
-              <MenubarCheckboxItem checked>Always Show Full URLs</MenubarCheckboxItem>
+              <MenubarCheckboxItem>
+                Always Show Bookmarks Bar
+              </MenubarCheckboxItem>
+              <MenubarCheckboxItem checked>
+                Always Show Full URLs
+              </MenubarCheckboxItem>
             </MenubarGroup>
             <MenubarSeparator />
             <MenubarItem inset>

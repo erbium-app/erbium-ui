@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
+import { useState } from "react";
 
 const items = [
   { code: "bun install", label: "Bun", language: "shell", value: "bun" },
@@ -19,8 +19,18 @@ export default function CodeBlockControlledExample() {
       <p className="text-caption text-muted-foreground">
         Choose once. Both commands follow your preference.
       </p>
-      <CodeBlock surface="command" items={items} value={manager} onValueChange={setManager} />
-      <CodeBlock surface="command" items={runItems} value={manager} onValueChange={setManager} />
+      <CodeBlock
+        surface="command"
+        items={items}
+        value={manager}
+        onValueChange={setManager}
+      />
+      <CodeBlock
+        surface="command"
+        items={runItems}
+        value={manager}
+        onValueChange={setManager}
+      />
     </div>
   );
 }

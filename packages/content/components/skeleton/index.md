@@ -34,7 +34,10 @@ Pass `loading` to show the skeleton over data that is already on screen, as duri
 With `use(promise)` or a suspending query, use `SkeletonSuspense` with the component rendered from the sample as its `skeleton`:
 
 ```tsx
-<SkeletonSuspense skeleton={<ProfileCard user={SAMPLE_USER} />} label="Loading profile">
+<SkeletonSuspense
+  skeleton={<ProfileCard user={SAMPLE_USER} />}
+  label="Loading profile"
+>
   <LoadedProfile />
 </SkeletonSuspense>
 ```

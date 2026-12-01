@@ -8,7 +8,10 @@ story: Lightbox
 ```tsx
 const [value, setValue] = React.useState(0);
 
-<Lightbox value={photos[value]?.id} onValueChange={(_, { index }) => setValue(index)}>
+<Lightbox
+  value={photos[value]?.id}
+  onValueChange={(_, { index }) => setValue(index)}
+>
   <Carousel aria-label="Photos" value={value} onValueChange={setValue}>
     <CarouselSlides>
       <CarouselSlide>

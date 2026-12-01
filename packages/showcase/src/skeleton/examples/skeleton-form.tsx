@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { FieldGroup, FieldLabel } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import {
@@ -10,6 +9,8 @@ import {
   SelectValue,
 } from "@erbium/ui/components/select";
 import { Skeleton } from "@erbium/ui/components/skeleton";
+import { useId } from "react";
+
 import { useSimulatedFetch } from "../../loading";
 import { preferences, samplePreferences } from "../fixtures";
 import type { Preferences } from "../fixtures";
@@ -28,10 +29,14 @@ const PreferencesForm = ({ initial }: { initial: Preferences }) => {
     <Form form={form} className="w-full">
       <FieldGroup>
         <form.AppField name="displayName">
-          {(field) => <field.TextField label="Display name" autoComplete="name" />}
+          {(field) => (
+            <field.TextField label="Display name" autoComplete="name" />
+          )}
         </form.AppField>
         <form.AppField name="email">
-          {(field) => <field.TextField label="Email" type="email" autoComplete="email" />}
+          {(field) => (
+            <field.TextField label="Email" type="email" autoComplete="email" />
+          )}
         </form.AppField>
         <form.AppField name="language">
           {(field) => (
@@ -44,7 +49,11 @@ const PreferencesForm = ({ initial }: { initial: Preferences }) => {
                   field.handleChange(value ?? "en");
                 }}
               >
-                <SelectTrigger id={languageId} className="w-full" onBlur={field.handleBlur}>
+                <SelectTrigger
+                  id={languageId}
+                  className="w-full"
+                  onBlur={field.handleBlur}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -69,9 +78,13 @@ const PreferencesForm = ({ initial }: { initial: Preferences }) => {
           )}
         </form.AppField>
         <form.AppField name="mentions">
-          {(field) => <field.SwitchField label="Email me when I am mentioned" />}
+          {(field) => (
+            <field.SwitchField label="Email me when I am mentioned" />
+          )}
         </form.AppField>
-        <form.SubmitButton className="self-start">Save preferences</form.SubmitButton>
+        <form.SubmitButton className="self-start">
+          Save preferences
+        </form.SubmitButton>
       </FieldGroup>
     </Form>
   );
@@ -83,7 +96,9 @@ const PreferencesForm = ({ initial }: { initial: Preferences }) => {
  */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonFormExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonFormExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(preferences, { latency });
 
   return (

@@ -1,16 +1,22 @@
-import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
+import { buttonVariants } from "../classes/button";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
-import { buttonVariants } from "../classes/button";
 import { Kbd, KbdHint } from "./kbd";
 import { hasLinkTarget, TargetLink } from "./link";
-import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "./link";
+import type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+} from "./link";
 import { Spinner } from "./spinner";
 
 type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
@@ -25,9 +31,14 @@ const spinnerSizes = {
   lg: "default",
   sm: "xs",
   xs: "xs",
-} as const satisfies Record<ButtonSize, NonNullable<React.ComponentProps<typeof Spinner>["size"]>>;
+} as const satisfies Record<
+  ButtonSize,
+  NonNullable<React.ComponentProps<typeof Spinner>["size"]>
+>;
 
-const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(undefined);
+const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(
+  undefined
+);
 
 interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
   /**
@@ -56,7 +67,7 @@ type ButtonLinkProps = (AnyLinkTargetProps | HrefTargetProps) &
 const useButtonHotkey = (
   hotkey: RegisterableHotkey | undefined,
   enabled: boolean,
-  name: string | undefined,
+  name: string | undefined
 ) => {
   const ref = React.useRef<HTMLElement>(null);
   const formatForAria = useFormatForAria();
@@ -67,7 +78,7 @@ const useButtonHotkey = (
     () => {
       ref.current?.click();
     },
-    { enabled, meta: name === undefined ? undefined : { name } },
+    { enabled, meta: name === undefined ? undefined : { name } }
   );
 
   // The formatter also announces keys that another control holds, so check this one is enabled.
@@ -97,12 +108,14 @@ const ButtonLink = ({
     className={cn(
       buttonVariants({ size, variant }),
       hotkey !== undefined && hotkeyClassName,
-      className,
+      className
     )}
     {...target}
   >
     {children}
-    {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
+    {hotkey !== undefined && (
+      <KbdHint hotkey={hotkey} container={hotkeyContainer} />
+    )}
   </TargetLink>
 );
 
@@ -114,7 +127,7 @@ const HotkeyButtonLink = ({
   const binding = useButtonHotkey(
     props.hotkey,
     !("disabled" in props && props.disabled === true),
-    props["aria-label"] ?? props.title,
+    props["aria-label"] ?? props.title
   );
 
   return (
@@ -158,15 +171,21 @@ const ButtonElement = ({
         buttonVariants({ size, variant }),
         // KbdHint hides its badge when Base UI marks the anchor hidden.
         hotkey !== undefined && hotkeyClassName,
-        className,
+        className
       )}
       {...props}
     >
       {loading && (
-        <Spinner aria-hidden data-icon={iconOnly ? undefined : "inline-start"} size={spinnerSize} />
+        <Spinner
+          aria-hidden
+          data-icon={iconOnly ? undefined : "inline-start"}
+          size={spinnerSize}
+        />
       )}
       {loading && iconOnly ? null : children}
-      {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
+      {hotkey !== undefined && (
+        <KbdHint hotkey={hotkey} container={hotkeyContainer} />
+      )}
     </ButtonPrimitive>
   );
 };
@@ -179,7 +198,7 @@ const HotkeyButtonElement = ({
   const binding = useButtonHotkey(
     props.hotkey,
     props.disabled !== true && props.loading !== true,
-    props["aria-label"] ?? props.title,
+    props["aria-label"] ?? props.title
   );
 
   return (
@@ -205,10 +224,12 @@ function Button<
   const TMaskTo extends string = "",
 >(
   props: (
-    | (LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & { to: string })
+    | (LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {
+        to: string;
+      })
     | HrefTargetProps
   ) &
-    ButtonOwnProps & { children?: React.ReactNode },
+    ButtonOwnProps & { children?: React.ReactNode }
 ): React.ReactElement;
 
 // The button signature comes last, so `ComponentProps<typeof Button>` reads a button's props.
@@ -223,11 +244,19 @@ function Button(props: ButtonProps | ButtonLinkProps) {
     return bound ? <HotkeyButtonLink {...props} /> : <ButtonLink {...props} />;
   }
 
-  return bound ? <HotkeyButtonElement {...props} /> : <ButtonElement {...props} />;
+  return bound ? (
+    <HotkeyButtonElement {...props} />
+  ) : (
+    <ButtonElement {...props} />
+  );
 }
 
 /** Labels a shortcut inside a button. Without `hotkey`, it labels the hotkey of its button. */
-const ButtonShortcut = ({ className, hotkey, ...props }: React.ComponentProps<typeof Kbd>) => {
+const ButtonShortcut = ({
+  className,
+  hotkey,
+  ...props
+}: React.ComponentProps<typeof Kbd>) => {
   const buttonHotkey = React.useContext(ButtonHotkeyContext);
 
   return (
@@ -240,7 +269,7 @@ const ButtonShortcut = ({ className, hotkey, ...props }: React.ComponentProps<ty
         hotkey={hotkey ?? buttonHotkey}
         className={cn(
           "group-data-[size=xs]/button:h-4 group-data-[size=xs]/button:min-w-4 group-data-[size=xs]/button:text-control-sm",
-          className,
+          className
         )}
         {...props}
       />

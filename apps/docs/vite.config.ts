@@ -1,13 +1,15 @@
+import { cp } from "node:fs/promises";
+
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
+
 import { publishRevisions } from "../../packages/cli/src/publish.ts";
-import { cp } from "node:fs/promises";
-import { registryPlugin } from "./registry-plugin.mjs";
 import { contentPlugin, docsCatalog } from "./content-plugin";
+import { registryPlugin } from "./registry-plugin.mjs";
 import { staticContentPlugin } from "./static-content-plugin";
 import { assets, compatibility } from "./worker.config";
 
@@ -35,7 +37,11 @@ export default defineConfig(({ isPreview }) => ({
           worker: { assets, bindings: [assetsBinding("ASSETS")], name: "docs" },
         }),
     contentPlugin(),
-    staticContentPlugin({ pagePaths, root, toolingPlugins: () => [contentPlugin()] }),
+    staticContentPlugin({
+      pagePaths,
+      root,
+      toolingPlugins: () => [contentPlugin()],
+    }),
     tailwindcss({ optimize: { minify: false } }),
     registryPlugin(),
     tanstackStart({
@@ -54,7 +60,10 @@ export default defineConfig(({ isPreview }) => ({
         }
 
         await Promise.all([
-          publishRevisions(`${this.environment.config.build.outDir}/r/erbium`, true),
+          publishRevisions(
+            `${this.environment.config.build.outDir}/r/erbium`,
+            true
+          ),
           ...[
             ["../../packages/ui/public/r", "r/ui"],
             ["../../packages/showcase/public/r", "r/examples"],
@@ -63,7 +72,7 @@ export default defineConfig(({ isPreview }) => ({
             await cp(
               new URL(source, import.meta.url),
               `${this.environment.config.build.outDir}/${target}`,
-              { recursive: true },
+              { recursive: true }
             );
           }),
         ]);

@@ -20,7 +20,7 @@ const useDemoClock = () => {
   return useSyncExternalStore(
     subscribe,
     () => appeared,
-    () => reference,
+    () => reference
   );
 };
 

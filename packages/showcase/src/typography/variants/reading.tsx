@@ -1,4 +1,9 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@erbium/ui/components/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@erbium/ui/components/card";
 
 export default function ReadingExample() {
   return (
@@ -11,12 +16,12 @@ export default function ReadingExample() {
           <article className="typeset max-w-[65ch]">
             <h2>Workspace access</h2>
             <p>
-              Members can view shared projects. Administrators can also manage access and workspace
-              settings.
+              Members can view shared projects. Administrators can also manage
+              access and workspace settings.
             </p>
             <p>
-              Changes apply to <strong>all workspace members</strong>. Invitations remain{" "}
-              <em>pending</em> until accepted.
+              Changes apply to <strong>all workspace members</strong>.
+              Invitations remain <em>pending</em> until accepted.
             </p>
             <ul>
               <li>Review member roles before granting access.</li>
@@ -34,7 +39,10 @@ export default function ReadingExample() {
             <p>
               Use <code>workspace.members</code> to inspect the current members.
             </p>
-            <section className="typeset-scroll" aria-label="Workspace role comparison">
+            <section
+              className="typeset-scroll"
+              aria-label="Workspace role comparison"
+            >
               <table>
                 <caption>Access by workspace role</caption>
                 <thead>

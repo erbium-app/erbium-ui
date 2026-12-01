@@ -43,7 +43,12 @@ interface PredictedIntentOptions {
  */
 const usePredictedIntent = (
   onIntent: () => void,
-  { enabled = true, hitSlop, name, reactivateAfter }: PredictedIntentOptions = {},
+  {
+    enabled = true,
+    hitSlop,
+    name,
+    reactivateAfter,
+  }: PredictedIntentOptions = {}
 ) => {
   const { elementRef } = useForesight({
     callback: onIntent,

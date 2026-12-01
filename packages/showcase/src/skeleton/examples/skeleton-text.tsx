@@ -1,11 +1,14 @@
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { useSimulatedFetch } from "../../loading";
 import { paragraphs, sampleParagraphs } from "../fixtures";
 
 /** Each line of text gets a bar from the font's ascender to its descender, wrapped as it will be. */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonTextExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonTextExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(paragraphs, { latency });
 
   return (

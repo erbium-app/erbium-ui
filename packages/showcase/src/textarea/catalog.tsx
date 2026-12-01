@@ -1,36 +1,26 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Textarea } from "@erbium/ui/components/textarea";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/textarea-demo.tsx?raw";
-
-import DisabledControlExample from "./variants/disabled-control";
-
-import DisabledControlSource from "./variants/disabled-control.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./variants/invalid.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/textarea-disabled.tsx?raw";
-
-import FieldExample from "./variants/field";
-
-import FieldSource from "./examples/textarea-field.tsx?raw";
-
-import ButtonExample from "./variants/button";
-
+import type { Meta, StoryObj } from "../types";
 import ButtonSource from "./examples/textarea-button.tsx?raw";
+import OverviewSource from "./examples/textarea-demo.tsx?raw";
+import DisabledSource from "./examples/textarea-disabled.tsx?raw";
+import FieldSource from "./examples/textarea-field.tsx?raw";
+import ButtonExample from "./variants/button";
+import DisabledExample from "./variants/disabled";
+import DisabledControlExample from "./variants/disabled-control";
+import DisabledControlSource from "./variants/disabled-control.tsx?raw";
+import FieldExample from "./variants/field";
+import InvalidExample from "./variants/invalid";
+import InvalidSource from "./variants/invalid.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const meta = {
   component: Textarea,
@@ -77,7 +67,9 @@ export const Overview: Story = {
 export const DisabledControl: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("textarea", "disabled-control") },
+      description: {
+        story: variantDocumentation("textarea", "disabled-control"),
+      },
       source: { code: DisabledControlSource },
     },
   },

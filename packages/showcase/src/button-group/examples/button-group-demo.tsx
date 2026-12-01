@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
 import {
@@ -17,6 +14,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 export default function ButtonGroupExample() {
   const [label, setLabel] = React.useState("personal");
@@ -75,10 +74,19 @@ export default function ButtonGroupExample() {
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                     <DropdownMenuList>
-                      <DropdownMenuRadioGroup value={label} onValueChange={setLabel}>
-                        <DropdownMenuRadioItem value="personal">Personal</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="work">Work</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="other">Other</DropdownMenuRadioItem>
+                      <DropdownMenuRadioGroup
+                        value={label}
+                        onValueChange={setLabel}
+                      >
+                        <DropdownMenuRadioItem value="personal">
+                          Personal
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="work">
+                          Work
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="other">
+                          Other
+                        </DropdownMenuRadioItem>
                       </DropdownMenuRadioGroup>
                     </DropdownMenuList>
                   </DropdownMenuSubContent>

@@ -27,7 +27,10 @@ export default function CheckboxIndeterminateExample() {
       {permissions.map((permission) => (
         <Field orientation="horizontal" className="ps-6" key={permission.id}>
           <Checkbox id={`permissions-${permission.id}`} value={permission.id} />
-          <FieldLabel className="font-normal" htmlFor={`permissions-${permission.id}`}>
+          <FieldLabel
+            className="font-normal"
+            htmlFor={`permissions-${permission.id}`}
+          >
             {permission.label}
           </FieldLabel>
         </Field>

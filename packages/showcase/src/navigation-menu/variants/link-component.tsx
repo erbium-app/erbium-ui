@@ -1,4 +1,9 @@
-import { useMemo } from "react";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@erbium/ui/components/navigation-menu";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -7,12 +12,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@erbium/ui/components/navigation-menu";
+import { useMemo } from "react";
 
 const Navigation = () => (
   <div className="flex flex-col items-center gap-related">
@@ -35,7 +35,11 @@ const Navigation = () => (
 const rootRoute = createRootRoute({ component: Navigation });
 
 const routeTree = rootRoute.addChildren([
-  createRoute({ component: () => <p>Home page</p>, getParentRoute: () => rootRoute, path: "/" }),
+  createRoute({
+    component: () => <p>Home page</p>,
+    getParentRoute: () => rootRoute,
+    path: "/",
+  }),
   createRoute({
     component: () => <p>Documentation page</p>,
     getParentRoute: () => rootRoute,
@@ -45,8 +49,13 @@ const routeTree = rootRoute.addChildren([
 
 export default function NavigationMenuLinkComponentExample() {
   const router = useMemo(
-    () => createRouter({ defaultPreload: "intent", history: createMemoryHistory(), routeTree }),
-    [],
+    () =>
+      createRouter({
+        defaultPreload: "intent",
+        history: createMemoryHistory(),
+        routeTree,
+      }),
+    []
   );
 
   return <RouterProvider router={router} />;

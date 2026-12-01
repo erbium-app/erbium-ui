@@ -10,7 +10,13 @@ Area charts take the same props as the [Line Chart](/docs/charts/line-chart), pl
 ```tsx
 import { AreaChart } from "@erbium/ui/charts/area-chart";
 
-<AreaChart ariaLabel="Visitors by month" data={visitors} index="month" series={devices} stacked />;
+<AreaChart
+  ariaLabel="Visitors by month"
+  data={visitors}
+  index="month"
+  series={devices}
+  stacked
+/>;
 ```
 
 Unstacked areas overlap, so keep them to two or three series. When exact values matter more than shape, use a line chart or a table.

@@ -1,37 +1,27 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Attachment } from "@erbium/ui/components/attachment";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-import type { PlaygroundArgs } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/attachment-demo.tsx?raw";
-
-import ImageExample from "./variants/image";
-
-import ImageSource from "./examples/attachment-image.tsx?raw";
-
-import StatesExample from "./variants/states";
-
-import StatesSource from "./examples/attachment-states.tsx?raw";
-
-import SizesExample from "./variants/sizes";
-
-import SizesSource from "./examples/attachment-sizes.tsx?raw";
-
-import GroupExample from "./variants/group";
-
 import GroupSource from "./examples/attachment-group.tsx?raw";
-
-import TriggerExample from "./variants/trigger";
-
+import ImageSource from "./examples/attachment-image.tsx?raw";
+import SizesSource from "./examples/attachment-sizes.tsx?raw";
+import StatesSource from "./examples/attachment-states.tsx?raw";
 import TriggerSource from "./examples/attachment-trigger.tsx?raw";
+import GroupExample from "./variants/group";
+import ImageExample from "./variants/image";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import type { PlaygroundArgs } from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SizesExample from "./variants/sizes";
+import StatesExample from "./variants/states";
+import TriggerExample from "./variants/trigger";
 
 const meta = {
   component: Attachment,
@@ -56,7 +46,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     mediaVariant: { control: "select", options: ["icon", "image"] },
     orientation: { control: "select", options: ["horizontal", "vertical"] },
     size: { control: "select", options: ["default", "sm", "xs"] },
-    state: { control: "select", options: ["idle", "uploading", "processing", "error", "done"] },
+    state: {
+      control: "select",
+      options: ["idle", "uploading", "processing", "error", "done"],
+    },
     title: { control: "text" },
     triggerAsLink: { control: "boolean" },
   },

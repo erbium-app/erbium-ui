@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,11 +11,14 @@ import {
   AlertDialogTrigger,
 } from "@erbium/ui/components/alert-dialog";
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function AlertDialogSmallWithMediaExample() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="outline">Show Dialog</Button>} />
+      <AlertDialogTrigger
+        render={<Button variant="outline">Show Dialog</Button>}
+      />
 
       <AlertDialogContent size="sm">
         <AlertDialogHeader>

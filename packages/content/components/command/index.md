@@ -33,7 +33,11 @@ const actions = [
   <CommandEmpty>No results found.</CommandEmpty>
   <CommandList>
     {(action: (typeof actions)[number]) => (
-      <CommandItem key={action.value} value={action} onClick={() => runAction(action.value)}>
+      <CommandItem
+        key={action.value}
+        value={action}
+        onClick={() => runAction(action.value)}
+      >
         {action.label}
       </CommandItem>
     )}

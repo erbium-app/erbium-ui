@@ -77,15 +77,15 @@ The parts read the open level from `Cascader`, so the same composition serves ev
 
 `items` is the tree. A node with `children` opens a level; a node without children is a leaf, and only leaves are selected.
 
-| Field         | Type             | Description                                                                 |
-| :------------ | :--------------- | :-------------------------------------------------------------------------- |
-| `value`       | `string`         | Stable unique id, and the committed value of a leaf.                        |
-| `label`       | `string`         | Display text, used by search and typeahead.                                 |
-| `icon`        | `ReactNode`      | Leading icon of the row.                                                    |
-| `description` | `string`         | Secondary line under the label.                                             |
-| `children`    | `CascaderNode[]` | Nodes of the next level.                                                    |
-| `disabled`    | `boolean`        | Keeps the node visible but unselectable. A disabled level cannot be opened. |
-| `keywords`    | `string[]`       | Extra terms the search matches, such as abbreviations or other spellings.   |
+| Field | Type | Description |
+| :-- | :-- | :-- |
+| `value` | `string` | Stable unique id, and the committed value of a leaf. |
+| `label` | `string` | Display text, used by search and typeahead. |
+| `icon` | `ReactNode` | Leading icon of the row. |
+| `description` | `string` | Secondary line under the label. |
+| `children` | `CascaderNode[]` | Nodes of the next level. |
+| `disabled` | `boolean` | Keeps the node visible but unselectable. A disabled level cannot be opened. |
+| `keywords` | `string[]` | Extra terms the search matches, such as abbreviations or other spellings. |
 
 A row with children shows how many options it holds. The tree is indexed once per `items` reference, so keep `items` stable: define it outside the component or memoize it.
 
@@ -128,15 +128,15 @@ Most rows need only `icon` and `description` on the node. For anything else, pas
 
 With a search field, focus stays in the field and the arrow keys move the highlight:
 
-| Key                   | Action                                                                 |
-| :-------------------- | :--------------------------------------------------------------------- |
-| `Enter`, `Space`, `↓` | Open the cascader from the trigger.                                    |
-| `↓`, `↑`              | Move through the options of the level.                                 |
-| `→`                   | Open the highlighted level, when the caret is at the end of the query. |
-| `←`                   | Go back one level, when the caret is at the start of the query.        |
-| `Backspace`           | Go back one level, when the query is empty.                            |
-| `Enter`               | Pick the highlighted leaf, or open the highlighted level.              |
-| `Esc`                 | Close the cascader.                                                    |
+| Key | Action |
+| :-- | :-- |
+| `Enter`, `Space`, `↓` | Open the cascader from the trigger. |
+| `↓`, `↑` | Move through the options of the level. |
+| `→` | Open the highlighted level, when the caret is at the end of the query. |
+| `←` | Go back one level, when the caret is at the start of the query. |
+| `Backspace` | Go back one level, when the query is empty. |
+| `Enter` | Pick the highlighted leaf, or open the highlighted level. |
+| `Esc` | Close the cascader. |
 
 Without a search field, focus moves through the rows, and `→`, `←` and `Enter` work the same way. Opening a level focuses its first option, and going back focuses the row of the level you left. In right-to-left layouts, `←` and `→` swap.
 

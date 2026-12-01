@@ -1,4 +1,5 @@
 import { Meter as MeterPrimitive } from "@base-ui/react/meter";
+
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 
@@ -8,16 +9,22 @@ const MeterTrack = ({ className, ...props }: MeterPrimitive.Track.Props) => (
     {...skeletonBlock}
     className={cn(
       "relative flex h-track w-full items-center overflow-x-hidden rounded-full bg-muted",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const MeterIndicator = ({ className, ...props }: MeterPrimitive.Indicator.Props) => (
+const MeterIndicator = ({
+  className,
+  ...props
+}: MeterPrimitive.Indicator.Props) => (
   <MeterPrimitive.Indicator
     data-slot="meter-indicator"
-    className={cn("h-full bg-primary transition-all motion-reduce:transition-none", className)}
+    className={cn(
+      "h-full bg-primary transition-all motion-reduce:transition-none",
+      className
+    )}
     {...props}
   />
 );
@@ -26,7 +33,11 @@ const MeterIndicator = ({ className, ...props }: MeterPrimitive.Indicator.Props)
  * A scalar value within a known range, such as disk usage or a score. For work
  * that is moving toward completion use `Progress` instead.
  */
-const Meter = ({ className, children, ...props }: MeterPrimitive.Root.Props) => (
+const Meter = ({
+  className,
+  children,
+  ...props
+}: MeterPrimitive.Root.Props) => (
   <MeterPrimitive.Root
     data-slot="meter"
     className={cn("flex w-full flex-wrap gap-3", className)}
@@ -51,7 +62,10 @@ const MeterLabel = ({ className, ...props }: MeterPrimitive.Label.Props) => (
 const MeterValue = ({ className, ...props }: MeterPrimitive.Value.Props) => (
   <MeterPrimitive.Value
     data-slot="meter-value"
-    className={cn("ms-auto text-caption text-muted-foreground tabular-nums", className)}
+    className={cn(
+      "ms-auto text-caption text-muted-foreground tabular-nums",
+      className
+    )}
     {...props}
   />
 );

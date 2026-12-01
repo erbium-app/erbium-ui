@@ -13,11 +13,15 @@ import {
 export default function PopoverFormExample() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Open Popover</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        Open Popover
+      </PopoverTrigger>
       <PopoverContent className="w-64" align="start">
         <PopoverHeader>
           <PopoverTitle>Dimensions</PopoverTitle>
-          <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+          <PopoverDescription>
+            Set the dimensions for the layer.
+          </PopoverDescription>
         </PopoverHeader>
         <FieldGroup className="gap-group">
           <Field orientation="horizontal">

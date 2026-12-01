@@ -1,6 +1,10 @@
 import { DataTable, DataTableContent } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
-import { createDataTableColumnHelper, useDataTable } from "@erbium/ui/hooks/use-data-table";
+import {
+  createDataTableColumnHelper,
+  useDataTable,
+} from "@erbium/ui/hooks/use-data-table";
+
 import { useSimulatedFetch } from "../../loading";
 import { members, sampleMembers } from "../fixtures";
 import type { Member } from "../fixtures";
@@ -28,7 +32,9 @@ const columns = columnHelper.columns([
  */
 export const defaultProps = {} satisfies { latency?: number };
 
-export default function SkeletonTableExample({ latency }: { latency?: number } = defaultProps) {
+export default function SkeletonTableExample({
+  latency,
+}: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(members, { latency });
   const table = useDataTable({ columns, data: request.data ?? sampleMembers });
 

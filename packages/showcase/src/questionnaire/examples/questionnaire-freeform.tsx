@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -14,10 +10,18 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   {
-    choices: [{ value: "incremental" }, { value: "module" }, { value: "rewrite" }],
+    choices: [
+      { value: "incremental" },
+      { value: "module" },
+      { value: "rewrite" },
+    ],
     name: "approach",
     required: true,
   },
@@ -28,7 +32,10 @@ const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
 
   const approach = getFormValue(new FormData(event.currentTarget), "approach");
 
-  toast.add({ description: `Approach: ${approach ?? "None"}`, title: "Approach selected" });
+  toast.add({
+    description: `Approach: ${approach ?? "None"}`,
+    title: "Approach selected",
+  });
 };
 
 export default function QuestionnaireFreeformExample() {
@@ -40,7 +47,9 @@ export default function QuestionnaireFreeformExample() {
       onSubmit={handleSubmit}
     >
       <QuestionnaireItem name="approach">
-        <QuestionnaireTitle>How should the agent approach this refactor?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          How should the agent approach this refactor?
+        </QuestionnaireTitle>
         <QuestionnaireDescription>
           Choose a strategy or write a more specific instruction.
         </QuestionnaireDescription>
@@ -48,7 +57,9 @@ export default function QuestionnaireFreeformExample() {
           <QuestionnaireChoice value="incremental">
             Make the smallest safe change
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="module">Refactor one module at a time</QuestionnaireChoice>
+          <QuestionnaireChoice value="module">
+            Refactor one module at a time
+          </QuestionnaireChoice>
           <QuestionnaireChoice value="rewrite">
             Replace the implementation completely
           </QuestionnaireChoice>

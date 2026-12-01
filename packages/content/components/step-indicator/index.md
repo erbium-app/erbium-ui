@@ -22,7 +22,12 @@ Use `StepIndicatorItem` children when steps need their own state or names. Each 
 ```tsx
 <StepIndicator value={step} onValueChange={setStep}>
   {steps.map((item, index) => (
-    <StepIndicatorItem key={item.id} index={index} label={item.label} invalid={item.invalid} />
+    <StepIndicatorItem
+      key={item.id}
+      index={index}
+      label={item.label}
+      invalid={item.invalid}
+    />
   ))}
 </StepIndicator>
 ```

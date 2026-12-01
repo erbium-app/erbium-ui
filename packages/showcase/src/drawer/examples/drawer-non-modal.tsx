@@ -13,7 +13,9 @@ import {
 export default function DrawerNonModalExample() {
   return (
     <Drawer modal={false} disablePointerDismissal>
-      <DrawerTrigger render={<Button variant="outline" />}>Non Modal</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Non Modal
+      </DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Non Modal Drawer</DrawerTitle>

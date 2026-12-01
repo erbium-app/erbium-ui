@@ -1,8 +1,14 @@
-import * as React from "react";
-import { Gesture, TimeSlider, useCreateTextTrack, useTranslator } from "@videojs/react";
+import {
+  Gesture,
+  TimeSlider,
+  useCreateTextTrack,
+  useTranslator,
+} from "@videojs/react";
 import type { GestureProps, PlayerProps } from "@videojs/react";
 import { settingsText } from "@videojs/react/i18n/text/menu";
 import { labelText as volumeText } from "@videojs/react/i18n/text/volume";
+import * as React from "react";
+
 import { OverlayContext, useOverlayContext, useOverlayState } from "./overlay";
 import { player, useVideoPlayer } from "./player";
 
@@ -43,9 +49,17 @@ const useStableCues = <TItem,>(items: readonly TItem[]): TItem[] => {
   return React.useMemo(() => JSON.parse(key) as TItem[], [key]);
 };
 
-const ChaptersTrack = ({ chapters }: { chapters: readonly VideoPlayerChapter[] }) => {
+const ChaptersTrack = ({
+  chapters,
+}: {
+  chapters: readonly VideoPlayerChapter[];
+}) => {
   const cues = useStableCues(
-    chapters.map(({ endTime, startTime, title }) => ({ endTime, startTime, text: title })),
+    chapters.map(({ endTime, startTime, title }) => ({
+      endTime,
+      startTime,
+      text: title,
+    }))
   );
 
   useCreateTextTrack({ cues, kind: "chapters" });
@@ -53,9 +67,17 @@ const ChaptersTrack = ({ chapters }: { chapters: readonly VideoPlayerChapter[] }
   return null;
 };
 
-const MarkersTrack = ({ markers }: { markers: readonly VideoPlayerMarker[] }) => {
+const MarkersTrack = ({
+  markers,
+}: {
+  markers: readonly VideoPlayerMarker[];
+}) => {
   const cues = useStableCues(
-    markers.map(({ endTime, label, startTime }) => ({ endTime, startTime, text: label })),
+    markers.map(({ endTime, label, startTime }) => ({
+      endTime,
+      startTime,
+      text: label,
+    }))
   );
 
   useCreateTextTrack({ ...markersTrack, cues });
@@ -71,8 +93,9 @@ const useCurrentChapter = (): string =>
   useVideoPlayer(
     (state) =>
       state.chaptersCues.find(
-        (cue) => state.currentTime >= cue.startTime && state.currentTime < cue.endTime,
-      )?.text ?? "",
+        (cue) =>
+          state.currentTime >= cue.startTime && state.currentTime < cue.endTime
+      )?.text ?? ""
   );
 
 // Root
@@ -95,7 +118,12 @@ type VideoPlayerRootProps = PlayerProps<{
  * Creates one player and shares it with everything inside. It renders no element, so a chapter
  * list or a transcript beside the video can use the same player.
  */
-const VideoPlayerRoot = ({ chapters, children, markers, ...props }: VideoPlayerRootProps) => {
+const VideoPlayerRoot = ({
+  chapters,
+  children,
+  markers,
+  ...props
+}: VideoPlayerRootProps) => {
   const overlay = useOverlayState();
 
   return (
@@ -109,7 +137,10 @@ const VideoPlayerRoot = ({ chapters, children, markers, ...props }: VideoPlayerR
   );
 };
 
-type VideoPlayerMarkersProps = Omit<React.ComponentProps<typeof TimeSlider.Markers>, "filter">;
+type VideoPlayerMarkersProps = Omit<
+  React.ComponentProps<typeof TimeSlider.Markers>,
+  "filter"
+>;
 
 /** The root's `markers` on a `VideoPlayer.TimeSlider`. */
 const VideoPlayerMarkers = (props: VideoPlayerMarkersProps) => (

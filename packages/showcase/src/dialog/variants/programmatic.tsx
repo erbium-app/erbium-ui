@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@erbium/ui/components/dialog";
+import { useState } from "react";
 
 export default function ProgrammaticExample() {
   const [open, setOpen] = useState(false);
@@ -38,7 +38,8 @@ export default function ProgrammaticExample() {
           </DialogHeader>
           <DialogContent>
             <p className="text-body">
-              Close this dialog and check that focus returns to the control that opened it.
+              Close this dialog and check that focus returns to the control that
+              opened it.
             </p>
           </DialogContent>
           <DialogFooter>

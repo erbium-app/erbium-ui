@@ -1,7 +1,3 @@
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-import type { StatefulButtonState } from "@erbium/ui/components/stateful-button";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -15,6 +11,9 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import type { StatefulButtonState } from "@erbium/ui/components/stateful-button";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
 
 const items = [
   { name: "environment", required: true },
@@ -40,7 +39,11 @@ export default function QuestionnaireSubmitStateExample() {
   };
 
   return (
-    <Questionnaire className="mx-auto max-w-md" items={items} onSubmit={handleSubmit}>
+    <Questionnaire
+      className="mx-auto max-w-md"
+      items={items}
+      onSubmit={handleSubmit}
+    >
       <QuestionnaireStepIndicator />
 
       <QuestionnaireItem name="environment">
@@ -48,7 +51,9 @@ export default function QuestionnaireSubmitStateExample() {
         <QuestionnaireChoices>
           <QuestionnaireChoice value="preview">Preview</QuestionnaireChoice>
           <QuestionnaireChoice value="staging">Staging</QuestionnaireChoice>
-          <QuestionnaireChoice value="production">Production</QuestionnaireChoice>
+          <QuestionnaireChoice value="production">
+            Production
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
@@ -65,7 +70,11 @@ export default function QuestionnaireSubmitStateExample() {
       <QuestionnaireActions>
         <QuestionnairePrevious />
         <QuestionnaireNext>Next</QuestionnaireNext>
-        <QuestionnaireSubmit state={state} onStateChange={setState} successLabel="Queued">
+        <QuestionnaireSubmit
+          state={state}
+          onStateChange={setState}
+          successLabel="Queued"
+        >
           Deploy
         </QuestionnaireSubmit>
       </QuestionnaireActions>

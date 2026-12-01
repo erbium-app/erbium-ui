@@ -1,4 +1,5 @@
 import { Separator } from "@erbium/ui/components/separator";
+
 import { surfaceSamples } from "../helpers";
 
 export default function SeparatorOnSurfacesExample() {

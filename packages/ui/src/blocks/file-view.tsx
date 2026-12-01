@@ -1,8 +1,9 @@
+import type { FileContents } from "@pierre/diffs";
 import { File as PierreFile } from "@pierre/diffs/react";
 import type { FileProps, FileOptions } from "@pierre/diffs/react";
-import type { FileContents } from "@pierre/diffs";
 import { createContext, use, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
 import { Icon } from "../components/icon";
 import { enhanceDiffAccessibility } from "../lib/diff-accessibility";
 import { applyDiffIcons } from "../lib/diff-icons";
@@ -74,7 +75,10 @@ const FileViewHeader = (props: ComponentProps<typeof CodePanelHeader>) => (
   <CodePanelHeader {...props} data-slot="file-view-header" />
 );
 
-const FileViewTitle = ({ children, ...props }: ComponentProps<typeof CodePanelTitle>) => {
+const FileViewTitle = ({
+  children,
+  ...props
+}: ComponentProps<typeof CodePanelTitle>) => {
   const { file } = useFileView();
 
   return (
@@ -90,7 +94,10 @@ const FileViewActions = (props: ComponentProps<typeof CodePanelActions>) => (
 );
 
 const FileViewContent = (
-  props: Omit<CodePanelContentProps, "children" | "empty" | "fallback" | "loading">,
+  props: Omit<
+    CodePanelContentProps,
+    "children" | "empty" | "fallback" | "loading"
+  >
 ) => {
   const { content, file, rendered, numbered } = useFileView();
 
@@ -100,11 +107,16 @@ const FileViewContent = (
       {...props}
       data-slot="file-view-content"
       fallback={
-        rendered ? undefined : <CodePanelLines lines={sourceLines(file.contents, numbered)} />
+        rendered ? undefined : (
+          <CodePanelLines lines={sourceLines(file.contents, numbered)} />
+        )
       }
       empty={
         file.contents.length === 0 ? (
-          <CodePanelEmpty title="Empty file" description="This file has no contents." />
+          <CodePanelEmpty
+            title="Empty file"
+            description="This file has no contents."
+          />
         ) : undefined
       }
     >
@@ -116,7 +128,13 @@ const FileViewContent = (
 const FileViewCopyButton = (props: Omit<CopyButtonProps, "value">) => {
   const { file } = useFileView();
 
-  return <CodePanelCopyButton aria-label="Copy file" {...props} value={file.contents} />;
+  return (
+    <CodePanelCopyButton
+      aria-label="Copy file"
+      {...props}
+      value={file.contents}
+    />
+  );
 };
 
 const FileView = <Annotation = undefined,>({
@@ -189,7 +207,7 @@ const FileView = <Annotation = undefined,>({
       renderAnnotation,
       renderGutterUtility,
       selectedLines,
-    ],
+    ]
   );
 
   return (
@@ -222,4 +240,8 @@ export {
 
 export type { FileViewProps, FileViewOptions };
 
-export type { FileContents, LineAnnotation, SelectedLineRange } from "@pierre/diffs";
+export type {
+  FileContents,
+  LineAnnotation,
+  SelectedLineRange,
+} from "@pierre/diffs";

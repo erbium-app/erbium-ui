@@ -122,6 +122,13 @@ The `error` state uses a error color. Keep the failure reason in `AttachmentDesc
 
 ```tsx
 <AttachmentTrigger
-  render={<a href={url} target="_blank" rel="noreferrer" aria-label="Open workspace.png" />}
+  render={
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Open workspace.png"
+    />
+  }
 />
 ```

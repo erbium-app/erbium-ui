@@ -15,10 +15,10 @@ import type { Filters as FilterSet } from "./rules";
  * the parts, so `Filters` is both the model type and the namespace.
  */
 // oxlint-disable-next-line eslint/no-redeclare -- TypeScript keeps types and values apart; the namespace and the model it reads share one name, as Base UI's parts and their types do.
-type Filters<TExtra extends object = object, TOptionExtra extends object = object> = FilterSet<
-  TExtra,
-  TOptionExtra
->;
+type Filters<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> = FilterSet<TExtra, TOptionExtra>;
 
 /**
  * A filter builder for lists and tables: one set of filters provided by `Root`, and parts scoped to
@@ -63,7 +63,11 @@ export type {
   TableFiltersOptions,
 } from "./adapters";
 
-export { useFieldPicker, useFilterEditorState, useOptionPicker } from "./pickers";
+export {
+  useFieldPicker,
+  useFilterEditorState,
+  useOptionPicker,
+} from "./pickers";
 
 export type {
   FieldPickerData,

@@ -1,7 +1,9 @@
-import { Schema } from "effect";
-import { toast } from "@erbium/ui/components/toast";
-
-import { Card, CardContent, CardFooter, CardHeader } from "@erbium/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@erbium/ui/components/card";
 import {
   QuestionnaireActions,
   QuestionnaireChoices,
@@ -14,6 +16,8 @@ import {
   QuestionnaireTitle,
   useQuestionnaireForm,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import { Schema } from "effect";
 
 const items = [
   { name: "detail", required: true },
@@ -33,11 +37,12 @@ const Answers = Schema.Struct({ audience: Audience, detail: Detail }).check(
   Schema.makeFilter(({ audience, detail }) =>
     audience === "public" && detail === "summary"
       ? {
-          issue: "Public answers need enough context. Choose a complete answer.",
+          issue:
+            "Public answers need enough context. Choose a complete answer.",
           path: ["detail"],
         }
-      : undefined,
-  ),
+      : undefined
+  )
 );
 
 const defaultValues = { audience: "", detail: "" };
@@ -63,8 +68,12 @@ export default function QuestionnaireValidationExample() {
           {(field) => (
             <field.QuestionnaireItem>
               <CardHeader>
-                <QuestionnaireTitle>How much detail should the answer include?</QuestionnaireTitle>
-                <QuestionnaireDescription>Choose the response depth.</QuestionnaireDescription>
+                <QuestionnaireTitle>
+                  How much detail should the answer include?
+                </QuestionnaireTitle>
+                <QuestionnaireDescription>
+                  Choose the response depth.
+                </QuestionnaireDescription>
               </CardHeader>
               <CardContent>
                 <QuestionnaireChoices>
@@ -85,14 +94,18 @@ export default function QuestionnaireValidationExample() {
           {(field) => (
             <field.QuestionnaireItem>
               <CardHeader>
-                <QuestionnaireTitle>Who will read the answer?</QuestionnaireTitle>
+                <QuestionnaireTitle>
+                  Who will read the answer?
+                </QuestionnaireTitle>
                 <QuestionnaireDescription>
                   Public answers require complete context.
                 </QuestionnaireDescription>
               </CardHeader>
               <CardContent>
                 <QuestionnaireChoices>
-                  <field.QuestionnaireChoice value="team">My team</field.QuestionnaireChoice>
+                  <field.QuestionnaireChoice value="team">
+                    My team
+                  </field.QuestionnaireChoice>
                   <field.QuestionnaireChoice value="public">
                     Public audience
                   </field.QuestionnaireChoice>

@@ -11,10 +11,17 @@ export default function CheckboxFormExample() {
       <form.AppField
         name="terms"
         validators={{
-          onDynamic: ({ value }) => (value ? undefined : "Accept the terms to continue."),
+          onDynamic: ({ value }) =>
+            value ? undefined : "Accept the terms to continue.",
         }}
       >
-        {(field) => <field.CheckboxField label="Accept terms and conditions" required showError />}
+        {(field) => (
+          <field.CheckboxField
+            label="Accept terms and conditions"
+            required
+            showError
+          />
+        )}
       </form.AppField>
       <form.AppField name="newsletter">
         {(field) => <field.CheckboxField label="Subscribe to the newsletter" />}
@@ -22,7 +29,9 @@ export default function CheckboxFormExample() {
       <form.SubmitButton className="self-start">Submit</form.SubmitButton>
       <form.Subscribe
         selector={(state) =>
-          state.isSubmitSuccessful && !state.isSubmitting ? state.values : undefined
+          state.isSubmitSuccessful && !state.isSubmitting
+            ? state.values
+            : undefined
         }
       >
         {(values) =>

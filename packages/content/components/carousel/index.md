@@ -53,17 +53,17 @@ Only `CarouselSlides` and its slides are required. The controls read the carouse
 
 `Carousel` takes the selected position and the scrolling behavior. It renders a `section`, so it also accepts that element's props.
 
-| Prop             | Type                           | Default        | Description                                                          |
-| ---------------- | ------------------------------ | -------------- | -------------------------------------------------------------------- |
-| `value`          | `number`                       |                | Zero-based selected position. Controlled.                            |
-| `defaultValue`   | `number`                       | `0`            | Initial position when uncontrolled.                                  |
-| `onValueChange`  | `(value, { source }) => void`  |                | Called when the position changes, with what caused it.               |
-| `orientation`    | `"horizontal" \| "vertical"`   | `"horizontal"` | Scroll axis. Vertical carousels need a height on `CarouselSlides`.   |
-| `align`          | `"start" \| "center" \| "end"` | `"start"`      | Where slides rest inside the viewport.                               |
-| `loop`           | `boolean`                      | `false`        | Wraps from the last slide to the first and back.                     |
-| `dragFree`       | `boolean`                      | `false`        | Lets a swipe glide freely instead of settling on a slide.            |
-| `slidesToScroll` | `number \| "auto"`             | `1`            | Slides moved per step. `auto` moves by however many fit in the view. |
-| `dir`            | `"ltr" \| "rtl"`               | inherited      | Reading direction. Arrow keys and swipes follow it.                  |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` |  | Zero-based selected position. Controlled. |
+| `defaultValue` | `number` | `0` | Initial position when uncontrolled. |
+| `onValueChange` | `(value, { source }) => void` |  | Called when the position changes, with what caused it. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Scroll axis. Vertical carousels need a height on `CarouselSlides`. |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Where slides rest inside the viewport. |
+| `loop` | `boolean` | `false` | Wraps from the last slide to the first and back. |
+| `dragFree` | `boolean` | `false` | Lets a swipe glide freely instead of settling on a slide. |
+| `slidesToScroll` | `number \| "auto"` | `1` | Slides moved per step. `auto` moves by however many fit in the view. |
+| `dir` | `"ltr" \| "rtl"` | inherited | Reading direction. Arrow keys and swipes follow it. |
 
 `source` is one of `button`, `drag`, `focus`, `indicator`, `keyboard`, `autoplay`, or `imperative`.
 

@@ -1,9 +1,11 @@
 import * as Effect from "effect/Effect";
-import * as HttpServer from "effect/http/HttpServer";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
+import * as HttpServer from "effect/http/HttpServer";
 import * as Layer from "effect/Layer";
+
 import { site } from "@/config/site";
+
 import { SiteApi } from "./api";
 
 const robots = `User-agent: *\n${import.meta.env.VITE_DOCS_PREVIEW === "true" ? "Disallow: /" : "Allow: /"}\nSitemap: ${site}/sitemap.xml\n`;
@@ -15,7 +17,9 @@ const apiCatalog = HttpApiSchema.withHeaders({
     linkset: [
       {
         anchor: `${site}/api/docs.json`,
-        "service-desc": [{ href: `${site}/openapi.json`, type: "application/json" }],
+        "service-desc": [
+          { href: `${site}/openapi.json`, type: "application/json" },
+        ],
         "service-doc": [{ href: `${site}/llms.txt`, type: "text/plain" }],
       },
     ],
@@ -28,10 +32,10 @@ const discovery = HttpApiBuilder.group(SiteApi, "discovery", (handlers) =>
   handlers
     .handle("robots", () => Effect.succeed(robots))
     .handle("sitemapIndex", () => Effect.succeed(sitemapIndex))
-    .handle("apiCatalog", () => Effect.succeed(apiCatalog)),
+    .handle("apiCatalog", () => Effect.succeed(apiCatalog))
 );
 
 export const siteApi = HttpApiBuilder.layer(SiteApi).pipe(
   Layer.provide(discovery),
-  Layer.provide(HttpServer.layerServices),
+  Layer.provide(HttpServer.layerServices)
 );

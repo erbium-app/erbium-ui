@@ -9,7 +9,11 @@ closes.
 
 ```tsx
 <HoverCard>
-  <HoverCardTrigger delay={100} closeDelay={200} render={<Button variant="link">Hover</Button>} />
+  <HoverCardTrigger
+    delay={100}
+    closeDelay={200}
+    render={<Button variant="link">Hover</Button>}
+  />
   <HoverCardContent>Content</HoverCardContent>
 </HoverCard>
 ```

@@ -1,5 +1,9 @@
 import { Button } from "@erbium/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@erbium/ui/components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
 
 export default function TooltipExample() {
   return (

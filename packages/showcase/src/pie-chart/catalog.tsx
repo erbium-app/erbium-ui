@@ -1,16 +1,16 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
+import type { Meta, StoryObj } from "../types";
 import CenterExample from "./variants/center";
-
 import CenterSource from "./variants/center.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const meta = {
   component: PieChart,
@@ -29,7 +29,11 @@ export default meta;
 
 type Story = StoryObj;
 
-export const Playground: StoryObj<{ donut: boolean; legend: boolean; tooltip: boolean }> = {
+export const Playground: StoryObj<{
+  donut: boolean;
+  legend: boolean;
+  tooltip: boolean;
+}> = {
   argTypes: {
     donut: { control: "boolean" },
     legend: { control: "boolean" },

@@ -1,72 +1,44 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Questionnaire } from "@erbium/ui/components/questionnaire";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/questionnaire-demo.tsx?raw";
-
-import MultipleExample from "./variants/multiple";
-
-import MultipleSource from "./examples/questionnaire-multiple.tsx?raw";
-
-import FreeformExample from "./variants/freeform";
-
-import FreeformSource from "./examples/questionnaire-freeform.tsx?raw";
-
-import ShortcutsExample from "./variants/shortcuts";
-
-import ShortcutsSource from "./examples/questionnaire-shortcuts.tsx?raw";
-
-import SubmitStateExample from "./variants/submit-state";
-
-import SubmitStateSource from "./examples/questionnaire-submit-state.tsx?raw";
-
-import ValidationExample from "./variants/validation";
-
-import ValidationSource from "./examples/questionnaire-validation.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
-import ControlledSource from "./examples/questionnaire-controlled.tsx?raw";
-
-import ResumeExample from "./variants/resume";
-
-import ResumeSource from "./examples/questionnaire-resume.tsx?raw";
-
-import ConditionalExample from "./variants/conditional";
-
-import ConditionalSource from "./examples/questionnaire-conditional.tsx?raw";
-
-import ProgressExample from "./variants/progress";
-
-import ProgressSource from "./examples/questionnaire-progress.tsx?raw";
-
-import AnimatedExample from "./variants/animated";
-
+import type { Meta, StoryObj } from "../types";
 import AnimatedSource from "./examples/questionnaire-animated.tsx?raw";
-
-import CardExample from "./variants/card";
-
 import CardSource from "./examples/questionnaire-card.tsx?raw";
-
-import DialogExample from "./variants/dialog";
-
+import ConditionalSource from "./examples/questionnaire-conditional.tsx?raw";
+import ControlledSource from "./examples/questionnaire-controlled.tsx?raw";
+import OverviewSource from "./examples/questionnaire-demo.tsx?raw";
 import DialogSource from "./examples/questionnaire-dialog.tsx?raw";
-
-import SkipExample from "./variants/skip";
-
-import SkipSource from "./examples/questionnaire-skip.tsx?raw";
-
-import NavigationStateExample from "./variants/navigation-state";
-
+import FreeformSource from "./examples/questionnaire-freeform.tsx?raw";
+import MultipleSource from "./examples/questionnaire-multiple.tsx?raw";
 import NavigationStateSource from "./examples/questionnaire-navigation-state.tsx?raw";
+import ProgressSource from "./examples/questionnaire-progress.tsx?raw";
+import ResumeSource from "./examples/questionnaire-resume.tsx?raw";
+import ShortcutsSource from "./examples/questionnaire-shortcuts.tsx?raw";
+import SkipSource from "./examples/questionnaire-skip.tsx?raw";
+import SubmitStateSource from "./examples/questionnaire-submit-state.tsx?raw";
+import ValidationSource from "./examples/questionnaire-validation.tsx?raw";
+import AnimatedExample from "./variants/animated";
+import CardExample from "./variants/card";
+import ConditionalExample from "./variants/conditional";
+import ControlledExample from "./variants/controlled";
+import DialogExample from "./variants/dialog";
+import FreeformExample from "./variants/freeform";
+import MultipleExample from "./variants/multiple";
+import NavigationStateExample from "./variants/navigation-state";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import ProgressExample from "./variants/progress";
+import ResumeExample from "./variants/resume";
+import ShortcutsExample from "./variants/shortcuts";
+import SkipExample from "./variants/skip";
+import SubmitStateExample from "./variants/submit-state";
+import ValidationExample from "./variants/validation";
 
 const meta = {
   component: Questionnaire,
@@ -100,7 +72,9 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "playground") },
+      description: {
+        story: variantDocumentation("questionnaire", "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },
@@ -142,7 +116,9 @@ export const Freeform: Story = {
 export const Shortcuts: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "shortcuts") },
+      description: {
+        story: variantDocumentation("questionnaire", "shortcuts"),
+      },
       source: { code: ShortcutsSource },
     },
   },
@@ -153,7 +129,9 @@ export const Validation: Story = {
   name: "Custom Validation",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "validation") },
+      description: {
+        story: variantDocumentation("questionnaire", "validation"),
+      },
       source: { code: ValidationSource },
     },
   },
@@ -163,7 +141,9 @@ export const Validation: Story = {
 export const Controlled: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "controlled") },
+      description: {
+        story: variantDocumentation("questionnaire", "controlled"),
+      },
       source: { code: ControlledSource },
     },
   },
@@ -184,7 +164,9 @@ export const Conditional: Story = {
   name: "Conditional Items",
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "conditional") },
+      description: {
+        story: variantDocumentation("questionnaire", "conditional"),
+      },
       source: { code: ConditionalSource },
     },
   },
@@ -247,7 +229,9 @@ export const Skip: Story = {
 export const NavigationState: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "navigation-state") },
+      description: {
+        story: variantDocumentation("questionnaire", "navigation-state"),
+      },
       source: { code: NavigationStateSource },
     },
   },
@@ -257,7 +241,9 @@ export const NavigationState: Story = {
 export const SubmitState: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("questionnaire", "submit-state") },
+      description: {
+        story: variantDocumentation("questionnaire", "submit-state"),
+      },
       source: { code: SubmitStateSource },
     },
   },

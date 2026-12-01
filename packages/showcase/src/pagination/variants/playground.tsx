@@ -6,10 +6,12 @@ import {
 } from "@erbium/ui/components/pagination";
 import type * as React from "react";
 
-export const defaultProps = { className: "" } satisfies React.ComponentProps<typeof Pagination>;
+export const defaultProps = { className: "" } satisfies React.ComponentProps<
+  typeof Pagination
+>;
 
 export default function PaginationPlaygroundExample(
-  args: React.ComponentProps<typeof Pagination> = defaultProps,
+  args: React.ComponentProps<typeof Pagination> = defaultProps
 ) {
   return (
     <Pagination {...args}>

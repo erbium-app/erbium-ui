@@ -10,7 +10,7 @@ const markerVariants = cva(
         separator: "before:me-1 after:ms-1",
       },
     },
-  },
+  }
 );
 
 export { markerVariants };

@@ -12,12 +12,18 @@ Displays conversational content in a message bubble. Supports variants, alignmen
 ## Usage
 
 ```tsx
-import { Bubble, BubbleContent, BubbleReactions } from "@erbium/ui/components/bubble";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleReactions,
+} from "@erbium/ui/components/bubble";
 ```
 
 ```tsx
 <Bubble>
-  <BubbleContent>I checked the registry output and removed the stale route.</BubbleContent>
+  <BubbleContent>
+    I checked the registry output and removed the stale route.
+  </BubbleContent>
   <BubbleReactions>
     <span>👍</span>
   </BubbleReactions>

@@ -1,5 +1,5 @@
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Input } from "@erbium/ui/components/input";
 
 export default function InputFileExample() {
   return (

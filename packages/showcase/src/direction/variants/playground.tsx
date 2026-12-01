@@ -1,9 +1,11 @@
 import { DirectionProvider } from "@erbium/ui/components/direction";
 
-export const defaultProps = { direction: "ltr" } satisfies { direction: "ltr" | "rtl" };
+export const defaultProps = { direction: "ltr" } satisfies {
+  direction: "ltr" | "rtl";
+};
 
 export default function DirectionPlaygroundExample(
-  args: { direction: "ltr" | "rtl" } = defaultProps,
+  args: { direction: "ltr" | "rtl" } = defaultProps
 ) {
   return (
     <DirectionProvider direction={args.direction}>

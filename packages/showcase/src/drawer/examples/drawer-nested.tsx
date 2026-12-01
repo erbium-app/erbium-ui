@@ -14,18 +14,24 @@ import {
 export default function DrawerNestedExample() {
   return (
     <Drawer showSwipeHandle>
-      <DrawerTrigger render={<Button variant="secondary" />}>Open Drawer</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="secondary" />}>
+        Open Drawer
+      </DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Drawer</DrawerTitle>
-          <DrawerDescription>Open another drawer on top of this one.</DrawerDescription>
+          <DrawerDescription>
+            Open another drawer on top of this one.
+          </DrawerDescription>
         </DrawerHeader>
         <DrawerContent>
           <div className="aspect-video w-full rounded-2xl bg-muted" />
         </DrawerContent>
         <DrawerFooter>
           <Drawer showSwipeHandle>
-            <DrawerTrigger render={<Button variant="outline" />}>Open Nested Drawer</DrawerTrigger>
+            <DrawerTrigger render={<Button variant="outline" />}>
+              Open Nested Drawer
+            </DrawerTrigger>
             <DrawerPanel>
               <DrawerHeader>
                 <DrawerTitle>Nested Drawer</DrawerTitle>
@@ -67,15 +73,21 @@ export default function DrawerNestedExample() {
                             <div className="aspect-video w-full rounded-2xl bg-muted" />
                           </DrawerContent>
                           <DrawerFooter>
-                            <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+                            <DrawerClose render={<Button variant="outline" />}>
+                              Close
+                            </DrawerClose>
                           </DrawerFooter>
                         </DrawerPanel>
                       </Drawer>
-                      <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+                      <DrawerClose render={<Button variant="outline" />}>
+                        Close
+                      </DrawerClose>
                     </DrawerFooter>
                   </DrawerPanel>
                 </Drawer>
-                <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+                <DrawerClose render={<Button variant="outline" />}>
+                  Close
+                </DrawerClose>
               </DrawerFooter>
             </DrawerPanel>
           </Drawer>

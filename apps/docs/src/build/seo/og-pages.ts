@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import { pageIndex } from "@/build/agent/artifacts";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -24,7 +25,15 @@ export const ogPages: OgPage[] = pageIndex.map((entry) => {
   const description = plainText(entry.description);
   // Version the design as well as the content so shared cards refresh after changes.
   const hash = createHash("sha256")
-    .update(JSON.stringify(["erbium-og-v1", entry.route, title, description, entry.section]))
+    .update(
+      JSON.stringify([
+        "erbium-og-v1",
+        entry.route,
+        title,
+        description,
+        entry.section,
+      ])
+    )
     .digest("hex")
     .slice(0, 12);
   return {

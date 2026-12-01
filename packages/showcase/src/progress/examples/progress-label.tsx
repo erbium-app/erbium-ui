@@ -1,4 +1,8 @@
-import { Progress, ProgressLabel, ProgressValue } from "@erbium/ui/components/progress";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@erbium/ui/components/progress";
 
 export default function ProgressWithLabelExample() {
   return (

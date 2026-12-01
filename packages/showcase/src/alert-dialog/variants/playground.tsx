@@ -17,15 +17,19 @@ export const defaultProps = {
 } satisfies { size: "default" | "sm"; defaultOpen: boolean };
 
 export default function AlertDialogPlaygroundExample(
-  args: { size: "default" | "sm"; defaultOpen: boolean } = defaultProps,
+  args: { size: "default" | "sm"; defaultOpen: boolean } = defaultProps
 ) {
   return (
     <AlertDialog key={String(args.defaultOpen)} defaultOpen={args.defaultOpen}>
-      <AlertDialogTrigger render={<Button variant="outline">Open alert dialog</Button>} />
+      <AlertDialogTrigger
+        render={<Button variant="outline">Open alert dialog</Button>}
+      />
       <AlertDialogContent size={args.size}>
         <AlertDialogHeader>
           <AlertDialogTitle>Confirm action</AlertDialogTitle>
-          <AlertDialogDescription>This action needs confirmation.</AlertDialogDescription>
+          <AlertDialogDescription>
+            This action needs confirmation.
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

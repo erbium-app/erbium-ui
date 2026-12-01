@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
+
 import {
   fromTrackPosition,
   getSliderAxis,
@@ -51,19 +52,27 @@ describe("slider core", () => {
         stepwise: false,
         track: TRACK_RESOLUTION / 2,
         values: [10],
-      }),
+      })
     ).toBe(100);
   });
 
   it("derives marks and places them as track fractions", () => {
-    const marks = getSliderMarks(getSliderAxis({ max: 1000, min: 1, scale: "log" }), true);
+    const marks = getSliderMarks(
+      getSliderAxis({ max: 1000, min: 1, scale: "log" }),
+      true
+    );
 
-    expect(marks.map(({ value, position }) => [value, Number(position.toFixed(3))])).toStrictEqual([
+    expect(
+      marks.map(({ value, position }) => [value, Number(position.toFixed(3))])
+    ).toStrictEqual([
       [1, 0],
       [10, 0.333],
       [100, 0.667],
       [1000, 1],
     ]);
-    expect([isMarkInRange(10, [50]), isMarkInRange(10, [20, 50])]).toStrictEqual([true, false]);
+    expect([
+      isMarkInRange(10, [50]),
+      isMarkInRange(10, [20, 50]),
+    ]).toStrictEqual([true, false]);
   });
 });

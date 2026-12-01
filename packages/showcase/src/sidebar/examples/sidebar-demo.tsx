@@ -29,7 +29,12 @@ const main = [
   { badge: 4, icon: "inbox", label: "Inbox" },
   { current: true, icon: "folder-open", label: "Projects" },
   { icon: "settings-01", label: "Settings" },
-] satisfies { badge?: number; current?: boolean; icon: IconProps["name"]; label: string }[];
+] satisfies {
+  badge?: number;
+  current?: boolean;
+  icon: IconProps["name"];
+  label: string;
+}[];
 
 const projects = [
   { icon: "frame", label: "Design Engineering" },
@@ -90,7 +95,9 @@ export default function SidebarExample({
                       <Icon name={item.icon} />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
-                    {"badge" in item && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
+                    {"badge" in item && (
+                      <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
@@ -124,7 +131,9 @@ export default function SidebarExample({
           {collapsible !== "none" && <SidebarTrigger side={side} />}
           <span className="text-control">Projects</span>
         </header>
-        <div className="p-6 text-body text-muted-foreground">Three projects are on track.</div>
+        <div className="p-6 text-body text-muted-foreground">
+          Three projects are on track.
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

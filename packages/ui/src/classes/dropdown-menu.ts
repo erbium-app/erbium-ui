@@ -4,12 +4,14 @@
  * own parts, so every menu row, label and popup looks the same.
  */
 
-const menuPositionerClassName = "isolate z-50 max-w-(--available-width) outline-none";
+const menuPositionerClassName =
+  "isolate z-50 max-w-(--available-width) outline-none";
 
 const menuPopupClassName =
   "z-50 flex max-h-(--available-height) min-w-40 max-w-(--available-width) flex-col origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-popover-foreground duration-100 outline-none has-[>[data-slot=scroll-area]]:overflow-hidden has-[>[data-slot=scroll-area]]:p-0 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95";
 
-const menuLabelClassName = "px-2 py-1.5 text-control-sm text-muted-foreground data-inset:ps-7";
+const menuLabelClassName =
+  "px-2 py-1.5 text-control-sm text-muted-foreground data-inset:ps-7";
 
 /** An action row. Supports `data-variant="error"`. */
 const menuItemClassName =

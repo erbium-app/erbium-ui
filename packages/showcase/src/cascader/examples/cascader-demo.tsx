@@ -7,7 +7,11 @@ import {
   CascaderTrigger,
   CascaderValue,
 } from "@erbium/ui/components/cascader";
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 
 import { regions } from "./cascader-data";
 
@@ -25,7 +29,9 @@ export default function CascaderExample() {
           <CascaderList />
         </CascaderContent>
       </Cascader>
-      <FieldDescription>Open a continent, then a country, then pick a city.</FieldDescription>
+      <FieldDescription>
+        Open a continent, then a country, then pick a city.
+      </FieldDescription>
     </Field>
   );
 }

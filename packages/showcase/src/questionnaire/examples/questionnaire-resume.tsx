@@ -1,7 +1,3 @@
-import { getFormValue, getFormValues } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   Questionnaire,
@@ -18,6 +14,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue, getFormValues } from "../../form/examples/form-value";
 
 const items = [
   { name: "change", required: true },
@@ -64,13 +64,17 @@ export default function QuestionnaireResumeExample() {
           <QuestionnaireChoice value="incremental" defaultChecked>
             Incremental migration
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="cutover">Single cutover</QuestionnaireChoice>
+          <QuestionnaireChoice value="cutover">
+            Single cutover
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
 
       <QuestionnaireItem name="verification" multiple>
-        <QuestionnaireTitle>How should the migration be verified?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          How should the migration be verified?
+        </QuestionnaireTitle>
         <QuestionnaireDescription>
           These checks were selected during the previous session.
         </QuestionnaireDescription>
@@ -81,14 +85,20 @@ export default function QuestionnaireResumeExample() {
           <QuestionnaireChoice value="typecheck" defaultChecked>
             Run the typecheck
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="manual">Perform a manual smoke test</QuestionnaireChoice>
+          <QuestionnaireChoice value="manual">
+            Perform a manual smoke test
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
 
       <QuestionnaireItem name="notes">
-        <QuestionnaireTitle>Anything else the agent should remember?</QuestionnaireTitle>
-        <QuestionnaireDescription>This note was saved with the draft.</QuestionnaireDescription>
+        <QuestionnaireTitle>
+          Anything else the agent should remember?
+        </QuestionnaireTitle>
+        <QuestionnaireDescription>
+          This note was saved with the draft.
+        </QuestionnaireDescription>
         <QuestionnaireInput
           aria-label="Saved migration note"
           defaultValue="Keep the existing public API stable."

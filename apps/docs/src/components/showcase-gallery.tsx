@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
   Lightbox,
   LightboxCaption,
@@ -16,6 +15,8 @@ import {
 } from "@erbium/ui/blocks/lightbox";
 import { Icon } from "@erbium/ui/components/icon";
 import { ToolbarButton } from "@erbium/ui/components/toolbar";
+import type { ReactNode } from "react";
+
 import { ShowcaseFrame, ShowcaseStoreProvider } from "./showcase-frame";
 import type { Variant } from "./showcase-frame";
 
@@ -53,7 +54,9 @@ const ShowcaseGallery = ({
         className="[--lb-inset-bottom:calc(3.5rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(2.5rem+var(--lb-safe-top))] md:[--lb-inset-bottom:calc(4.5rem+var(--lb-safe-bottom))]"
       >
         <LightboxHeader className="justify-center">
-          <LightboxStepIndicator labels={variants.map((variant) => variant.title)} />
+          <LightboxStepIndicator
+            labels={variants.map((variant) => variant.title)}
+          />
         </LightboxHeader>
         <LightboxSlides aria-label="Showcases" aria-roledescription="carousel">
           {variants.map((variant, index) => (
@@ -133,7 +136,9 @@ const ShowcaseFullScreenTrigger = ({ itemId }: { itemId: string }) => (
         // DOM nodes are in the document before refs attach, so the enclosing frame is
         // already there for the lookup, whatever order React attaches its own ref in.
         ref={(icon) => {
-          morphRef(icon?.closest<HTMLElement>("[data-slot=showcase-frame]") ?? null);
+          morphRef(
+            icon?.closest<HTMLElement>("[data-slot=showcase-frame]") ?? null
+          );
 
           return () => {
             morphRef(null);

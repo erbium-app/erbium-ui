@@ -1,7 +1,10 @@
-import { Icon } from "@erbium/ui/components/icon";
-
-import { Bubble, BubbleContent, BubbleReactions } from "@erbium/ui/components/bubble";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleReactions,
+} from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Popover,
   PopoverContent,

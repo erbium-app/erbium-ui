@@ -1,6 +1,18 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
-import { Bubble, BubbleContent, BubbleGroup } from "@erbium/ui/components/bubble";
-import { Message, MessageAvatar, MessageContent } from "@erbium/ui/components/message";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+} from "@erbium/ui/components/bubble";
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+} from "@erbium/ui/components/message";
 
 export default function MessageAvatarExample() {
   return (
@@ -17,7 +29,9 @@ export default function MessageAvatarExample() {
         </MessageAvatar>
         <MessageContent>
           <Bubble variant="muted">
-            <BubbleContent>The build failed during dependency installation.</BubbleContent>
+            <BubbleContent>
+              The build failed during dependency installation.
+            </BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
@@ -54,8 +68,8 @@ export default function MessageAvatarExample() {
             </Bubble>
             <Bubble variant="muted">
               <BubbleContent>
-                Something went wrong with the build. The libraries are not installed correctly. Try
-                running the build again.
+                Something went wrong with the build. The libraries are not
+                installed correctly. Try running the build again.
               </BubbleContent>
             </Bubble>
           </BubbleGroup>

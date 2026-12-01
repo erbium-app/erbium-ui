@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-import type * as React from "react";
 import {
   AttachmentMedia,
   AttachmentContent,
@@ -9,6 +7,8 @@ import {
   AttachmentTrigger,
   Attachment,
 } from "@erbium/ui/components/attachment";
+import { Icon } from "@erbium/ui/components/icon";
+import type * as React from "react";
 
 type AttachmentProps = React.ComponentProps<typeof Attachment>;
 
@@ -17,7 +17,9 @@ export interface PlaygroundArgs {
   state: NonNullable<AttachmentProps["state"]>;
   size: NonNullable<AttachmentProps["size"]>;
   orientation: NonNullable<AttachmentProps["orientation"]>;
-  mediaVariant: NonNullable<React.ComponentProps<typeof AttachmentMedia>["variant"]>;
+  mediaVariant: NonNullable<
+    React.ComponentProps<typeof AttachmentMedia>["variant"]
+  >;
   className: string;
   title: string;
   triggerAsLink: boolean;
@@ -33,7 +35,9 @@ export const defaultProps = {
   triggerAsLink: false,
 } satisfies PlaygroundArgs;
 
-export default function AttachmentPlaygroundExample(args: PlaygroundArgs = defaultProps) {
+export default function AttachmentPlaygroundExample(
+  args: PlaygroundArgs = defaultProps
+) {
   return (
     <Attachment
       state={args.state}
@@ -42,7 +46,10 @@ export default function AttachmentPlaygroundExample(args: PlaygroundArgs = defau
       className={args.className}
     >
       <AttachmentMedia variant={args.mediaVariant}>
-        <Icon name={args.mediaVariant === "icon" ? "file-text" : "image-01"} aria-hidden="true" />
+        <Icon
+          name={args.mediaVariant === "icon" ? "file-text" : "image-01"}
+          aria-hidden="true"
+        />
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>{args.title}</AttachmentTitle>
@@ -50,7 +57,11 @@ export default function AttachmentPlaygroundExample(args: PlaygroundArgs = defau
       </AttachmentContent>
       <AttachmentTrigger
         aria-label={`Open ${args.title}`}
-        render={args.triggerAsLink ? <a aria-label="View details" href="#overview" /> : undefined}
+        render={
+          args.triggerAsLink ? (
+            <a aria-label="View details" href="#overview" />
+          ) : undefined
+        }
       />
       <AttachmentRemove aria-label="Remove attachment" />
     </Attachment>

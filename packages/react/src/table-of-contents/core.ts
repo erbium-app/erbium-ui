@@ -12,7 +12,7 @@ interface HeadingPosition {
 /** Chooses the last heading that has reached its reading line. Entries are in document order. */
 export const getActiveHeading = (
   headings: readonly HeadingPosition[],
-  atEnd = false,
+  atEnd = false
 ): string | null => {
   if (atEnd) {
     return headings.at(-1)?.id ?? null;

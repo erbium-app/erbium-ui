@@ -1,13 +1,17 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
 import FacetedExample from "./variants/faceted";
 import FacetedSource from "./variants/faceted.tsx?raw";
 import ListExample from "./variants/list";
 import ListSource from "./variants/list.tsx?raw";
 import NestedOptionsExample from "./variants/nested-options";
 import NestedOptionsSource from "./variants/nested-options.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
 import RouterExample from "./variants/router";
 import RouterSource from "./variants/router.tsx?raw";
 

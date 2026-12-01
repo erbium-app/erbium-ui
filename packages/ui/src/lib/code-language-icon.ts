@@ -28,7 +28,9 @@ const icons: [IconName, string[]][] = [
 ];
 
 const languageIcons = new Map(
-  icons.flatMap(([icon, languages]) => languages.map((language) => [language, icon] as const)),
+  icons.flatMap(([icon, languages]) =>
+    languages.map((language) => [language, icon] as const)
+  )
 );
 
 export const codeLanguageIcon = (language = "text"): IconName =>

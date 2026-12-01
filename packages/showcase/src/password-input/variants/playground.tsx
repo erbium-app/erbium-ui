@@ -10,7 +10,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof PasswordInput>;
 
 export default function PasswordInputPlaygroundExample(
-  args: React.ComponentProps<typeof PasswordInput> = defaultProps,
+  args: React.ComponentProps<typeof PasswordInput> = defaultProps
 ) {
   return <PasswordInput {...args} groupClassName="w-72" />;
 }

@@ -42,7 +42,11 @@ export default function StepperOptionalExample() {
         ))}
       </StepperList>
       {steps.map((step) => (
-        <StepperPanel key={step.id} value={step.id} className="text-control text-muted-foreground">
+        <StepperPanel
+          key={step.id}
+          value={step.id}
+          className="text-control text-muted-foreground"
+        >
           {step.title} settings go here.
         </StepperPanel>
       ))}

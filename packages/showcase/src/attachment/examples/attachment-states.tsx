@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Attachment,
   AttachmentAction,
@@ -10,6 +8,7 @@ import {
   AttachmentRemove,
   AttachmentTitle,
 } from "@erbium/ui/components/attachment";
+import { Icon } from "@erbium/ui/components/icon";
 import { Spinner } from "@erbium/ui/components/spinner";
 
 export default function AttachmentStatesExample() {
@@ -51,7 +50,9 @@ export default function AttachmentStatesExample() {
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
-          <AttachmentDescription>Upload failed. Try again.</AttachmentDescription>
+          <AttachmentDescription>
+            Upload failed. Try again.
+          </AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Retry upload">

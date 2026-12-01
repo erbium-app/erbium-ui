@@ -1,4 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
 import {
   EmptyHeader,
   EmptyMedia,
@@ -6,6 +5,7 @@ import {
   EmptyDescription,
   Empty,
 } from "@erbium/ui/components/empty";
+import { Icon } from "@erbium/ui/components/icon";
 
 export const defaultProps = {
   className: "",
@@ -25,7 +25,7 @@ export default function EmptyPlaygroundExample(
     mediaVariant: "default" | "icon";
     title: string;
     description: string;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <Empty className={`w-80 ${args.className}`}>

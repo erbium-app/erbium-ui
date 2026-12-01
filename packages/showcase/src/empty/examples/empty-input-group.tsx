@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Empty,
   EmptyContent,
@@ -7,7 +5,12 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@erbium/ui/components/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
 
 export default function EmptyInputGroupExample() {
@@ -16,8 +19,8 @@ export default function EmptyInputGroupExample() {
       <EmptyHeader>
         <EmptyTitle>404 - Not Found</EmptyTitle>
         <EmptyDescription>
-          The page you&apos;re looking for doesn&apos;t exist. Try searching for what you need
-          below.
+          The page you&apos;re looking for doesn&apos;t exist. Try searching for
+          what you need below.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

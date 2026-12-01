@@ -1,4 +1,8 @@
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import { PasswordInput } from "@erbium/ui/components/password-input";
 
 export default function PasswordInputNewPasswordExample() {

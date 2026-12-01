@@ -1,4 +1,8 @@
-import { RelativeTime, RelativeTimeProvider } from "@erbium/ui/components/relative-time";
+import {
+  RelativeTime,
+  RelativeTimeProvider,
+} from "@erbium/ui/components/relative-time";
+
 import { DAY, MINUTE, useDemoClock } from "../examples/use-demo-clock";
 
 const formats = [

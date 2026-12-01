@@ -1,11 +1,11 @@
+import { Card } from "@erbium/ui/components/card";
 import {
   CollapsibleTrigger,
   CollapsibleContent,
   Collapsible,
 } from "@erbium/ui/components/collapsible";
-import { Card } from "@erbium/ui/components/card";
-import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import { Separator } from "@erbium/ui/components/separator";
+import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 import type * as React from "react";
 
 export const defaultProps = {
@@ -14,7 +14,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Collapsible>;
 
 export default function CollapsiblePlaygroundExample(
-  args: React.ComponentProps<typeof Collapsible> = defaultProps,
+  args: React.ComponentProps<typeof Collapsible> = defaultProps
 ) {
   return (
     <Card className="w-72 gap-0 p-0" size="sm">

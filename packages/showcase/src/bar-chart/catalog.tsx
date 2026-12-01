@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { BarChart } from "@erbium/ui/charts/bar-chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import StackedExample from "./variants/stacked";
-
-import StackedSource from "./variants/stacked.tsx?raw";
-
+import type { Meta, StoryObj } from "../types";
 import HorizontalExample from "./variants/horizontal";
-
 import HorizontalSource from "./variants/horizontal.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import StackedExample from "./variants/stacked";
+import StackedSource from "./variants/stacked.tsx?raw";
 
 const meta = {
   component: BarChart,
@@ -45,7 +43,10 @@ export const Playground: StoryObj<{
     axis: { control: "boolean" },
     grid: { control: "boolean" },
     legend: { control: "boolean" },
-    orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
+    orientation: {
+      control: "inline-radio",
+      options: ["vertical", "horizontal"],
+    },
     stacked: { control: "boolean" },
     tooltip: { control: "boolean" },
   },

@@ -1,80 +1,48 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Input } from "@erbium/ui/components/input";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/input-demo.tsx?raw";
-
-import DisabledControlExample from "./variants/disabled-control";
-
-import DisabledControlSource from "./variants/disabled-control.tsx?raw";
-
-import InvalidExample from "./variants/invalid";
-
-import InvalidSource from "./variants/invalid.tsx?raw";
-
-import FileControlExample from "./variants/file-control";
-
-import FileControlSource from "./variants/file-control.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./examples/input-disabled.tsx?raw";
-
-import FileExample from "./variants/file";
-
-import FileSource from "./examples/input-file.tsx?raw";
-
-import BasicExample from "./variants/basic";
-
-import BasicSource from "./examples/input-basic.tsx?raw";
-
-import FieldExample from "./variants/field";
-
-import FieldSource from "./examples/input-field.tsx?raw";
-
-import FieldgroupExample from "./variants/fieldgroup";
-
-import FieldgroupSource from "./examples/input-fieldgroup.tsx?raw";
-
-import InlineExample from "./variants/inline";
-
-import InlineSource from "./examples/input-inline.tsx?raw";
-
-import GridExample from "./variants/grid";
-
-import GridSource from "./examples/input-grid.tsx?raw";
-
-import RequiredExample from "./variants/required";
-
-import RequiredSource from "./examples/input-required.tsx?raw";
-
-import BadgeExample from "./variants/badge";
-
+import type { Meta, StoryObj } from "../types";
 import BadgeSource from "./examples/input-badge.tsx?raw";
-
-import InputGroupExample from "./variants/input-group";
-
-import InputGroupSource from "./examples/input-input-group.tsx?raw";
-
-import PasswordExample from "./variants/password";
-
-import PasswordSource from "./examples/input-password.tsx?raw";
-
-import ButtonGroupExample from "./variants/button-group";
-
+import BasicSource from "./examples/input-basic.tsx?raw";
 import ButtonGroupSource from "./examples/input-button-group.tsx?raw";
-
-import FormExample from "./variants/form";
-
+import OverviewSource from "./examples/input-demo.tsx?raw";
+import DisabledSource from "./examples/input-disabled.tsx?raw";
+import FieldSource from "./examples/input-field.tsx?raw";
+import FieldgroupSource from "./examples/input-fieldgroup.tsx?raw";
+import FileSource from "./examples/input-file.tsx?raw";
 import FormSource from "./examples/input-form.tsx?raw";
+import GridSource from "./examples/input-grid.tsx?raw";
+import InlineSource from "./examples/input-inline.tsx?raw";
+import InputGroupSource from "./examples/input-input-group.tsx?raw";
+import PasswordSource from "./examples/input-password.tsx?raw";
+import RequiredSource from "./examples/input-required.tsx?raw";
+import BadgeExample from "./variants/badge";
+import BasicExample from "./variants/basic";
+import ButtonGroupExample from "./variants/button-group";
+import DisabledExample from "./variants/disabled";
+import DisabledControlExample from "./variants/disabled-control";
+import DisabledControlSource from "./variants/disabled-control.tsx?raw";
+import FieldExample from "./variants/field";
+import FieldgroupExample from "./variants/fieldgroup";
+import FileExample from "./variants/file";
+import FileControlExample from "./variants/file-control";
+import FileControlSource from "./variants/file-control.tsx?raw";
+import FormExample from "./variants/form";
+import GridExample from "./variants/grid";
+import InlineExample from "./variants/inline";
+import InputGroupExample from "./variants/input-group";
+import InvalidExample from "./variants/invalid";
+import InvalidSource from "./variants/invalid.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PasswordExample from "./variants/password";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RequiredExample from "./variants/required";
 
 const meta = {
   component: Input,

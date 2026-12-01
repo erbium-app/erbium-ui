@@ -13,7 +13,11 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
-import { QRCode, QRCodeDownload, QRCodeImage } from "@erbium/ui/components/qr-code";
+import {
+  QRCode,
+  QRCodeDownload,
+  QRCodeImage,
+} from "@erbium/ui/components/qr-code";
 
 const link = "https://ui.erbium.app/invite/9f8a7b6c";
 
@@ -28,7 +32,12 @@ export default function QRCodeShareLinkExample() {
         <QRCode value={link} className="w-full">
           <QRCodeImage aria-label="Scan to open the invite link" />
           <InputGroup>
-            <InputGroupInput aria-label="Invite link" dir="ltr" readOnly value={link} />
+            <InputGroupInput
+              aria-label="Invite link"
+              dir="ltr"
+              readOnly
+              value={link}
+            />
             <InputGroupAddon align="inline-end">
               <CopyButton
                 value={link}

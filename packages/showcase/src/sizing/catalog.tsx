@@ -1,9 +1,13 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import ControlsExample from "./variants/controls";
-import ControlsSource from "./variants/controls.tsx?raw";
 import CompositionExample from "./variants/composition";
 import CompositionSource from "./variants/composition.tsx?raw";
+import ControlsExample from "./variants/controls";
+import ControlsSource from "./variants/controls.tsx?raw";
 import WorkflowExample from "./variants/workflow";
 import WorkflowSource from "./variants/workflow.tsx?raw";
 

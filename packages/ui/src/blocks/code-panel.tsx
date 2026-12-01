@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+
 import {
   codePanelFocusRing,
   codePanelHeader,
@@ -6,7 +7,12 @@ import {
   codePanelTitle,
 } from "../classes/code-panel";
 import { DirectionProvider } from "../components/direction";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "../components/empty";
 import { Separator } from "../components/separator";
 import { Skeleton } from "../components/skeleton";
 import { cn } from "../lib/utils";
@@ -16,11 +22,19 @@ import type { CopyButtonProps } from "./copy-button";
 // Shared chrome for blocks that present source code: the surface, header, title,
 // actions, and the scrollable body. Code is direction-neutral, so every panel
 // stays LTR even on RTL pages.
-type CodePanelProps = Omit<ComponentProps<"div">, "dir" | "dangerouslySetInnerHTML">;
+type CodePanelProps = Omit<
+  ComponentProps<"div">,
+  "dir" | "dangerouslySetInnerHTML"
+>;
 
 const CodePanel = ({ className, ...props }: CodePanelProps) => (
   <DirectionProvider direction="ltr">
-    <div data-slot="code-panel" {...props} dir="ltr" className={cn(codePanelSurface, className)} />
+    <div
+      data-slot="code-panel"
+      {...props}
+      dir="ltr"
+      className={cn(codePanelSurface, className)}
+    />
   </DirectionProvider>
 );
 
@@ -36,7 +50,11 @@ const CodePanelHeader = ({ className, ...props }: ComponentProps<"div">) => (
 );
 
 const CodePanelTitle = ({ className, ...props }: ComponentProps<"span">) => (
-  <span data-slot="code-panel-title" {...props} className={cn(codePanelTitle, className)} />
+  <span
+    data-slot="code-panel-title"
+    {...props}
+    className={cn(codePanelTitle, className)}
+  />
 );
 
 const CodePanelActions = ({ className, ...props }: ComponentProps<"div">) => (
@@ -121,7 +139,7 @@ const CodePanelLines = ({
   // One gutter width for every row, sized by the widest number.
   const digits = Math.max(
     String(Math.max(...shown.map((line) => line.number ?? 0), 1)).length,
-    minDigits,
+    minDigits
   );
 
   const gutter = { minWidth: `${digits + 3}ch`, paddingInline: "2ch 1ch" };
@@ -135,7 +153,11 @@ const CodePanelLines = ({
     <span
       data-slot="code-panel-lines"
       data-wrap={wrap ? "" : undefined}
-      className={cn("grid text-code-block", wrap ? "min-w-0" : "min-w-max", className)}
+      className={cn(
+        "grid text-code-block",
+        wrap ? "min-w-0" : "min-w-max",
+        className
+      )}
     >
       {shown.map((line, index) =>
         line.tone === "separator" ? (
@@ -157,7 +179,10 @@ const CodePanelLines = ({
           >
             {line.tone === "highlight" ? (
               // The edge marker keeps a highlighted line distinct without relying on its tint.
-              <span aria-hidden="true" className="absolute inset-y-0 inset-s-0 w-0.5 bg-primary" />
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 inset-s-0 w-0.5 bg-primary"
+              />
             ) : null}
             {numbered ? (
               <span
@@ -172,11 +197,12 @@ const CodePanelLines = ({
               className={cn(
                 "relative min-w-0",
                 codeClassName ?? "pe-4",
-                wrap ? "wrap-break-word whitespace-pre-wrap" : "whitespace-pre",
+                wrap ? "wrap-break-word whitespace-pre-wrap" : "whitespace-pre"
               )}
               style={codeInset}
             >
-              {indicators && (line.tone === "addition" || line.tone === "deletion") ? (
+              {indicators &&
+              (line.tone === "addition" || line.tone === "deletion") ? (
                 <span
                   aria-hidden="true"
                   data-tone={line.tone}
@@ -189,7 +215,7 @@ const CodePanelLines = ({
               {line.content ?? (line.text === "" ? "\n" : line.text)}
             </span>
           </span>
-        ),
+        )
       )}
     </span>
   );
@@ -216,10 +242,13 @@ const placeholderLines = sourceLines(
     "",
     "  return thing;",
     "};",
-  ].join("\n"),
+  ].join("\n")
 );
 
-type CodePanelContentProps = Omit<ComponentProps<"section">, "dir" | "dangerouslySetInnerHTML"> & {
+type CodePanelContentProps = Omit<
+  ComponentProps<"section">,
+  "dir" | "dangerouslySetInnerHTML"
+> & {
   /**
    * Shown in place of the rendered code until the renderer has produced output. Pass the known
    * source as `CodePanelLines` so it reads at once and highlighting lands without a loading state.
@@ -270,7 +299,7 @@ const CodePanelContent = ({
       className={cn(
         "max-h-120 min-w-0 overflow-auto bg-surface-panel",
         codePanelFocusRing,
-        className,
+        className
       )}
     >
       {body}
@@ -278,7 +307,13 @@ const CodePanelContent = ({
   );
 };
 
-const CodePanelEmpty = ({ title, description }: { title: ReactNode; description?: ReactNode }) => (
+const CodePanelEmpty = ({
+  title,
+  description,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+}) => (
   <Empty className="rounded-none border-0 p-panel sm:p-panel">
     <EmptyHeader>
       <EmptyTitle>{title}</EmptyTitle>
@@ -301,4 +336,9 @@ export {
   sourceLines,
 };
 
-export type { CodePanelProps, CodePanelContentProps, CodePanelLine, CodePanelLinesProps };
+export type {
+  CodePanelProps,
+  CodePanelContentProps,
+  CodePanelLine,
+  CodePanelLinesProps,
+};

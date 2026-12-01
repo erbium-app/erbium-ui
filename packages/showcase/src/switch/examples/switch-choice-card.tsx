@@ -14,7 +14,8 @@ export default function SwitchChoiceCardExample() {
         <FieldContent>
           <FieldLabel>Share across devices</FieldLabel>
           <FieldDescription>
-            Focus is shared across devices, and turns off when you leave the app.
+            Focus is shared across devices, and turns off when you leave the
+            app.
           </FieldDescription>
         </FieldContent>
         <Switch />

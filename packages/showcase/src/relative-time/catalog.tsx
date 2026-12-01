@@ -1,54 +1,35 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { RelativeTime } from "@erbium/ui/components/relative-time";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
 
+import type { Meta, StoryObj } from "../types";
+import OverviewSource from "./examples/relative-time-demo.tsx?raw";
+import CardExample from "./variants/card";
+import CardZonesExample from "./variants/card-zones";
+import CardZonesSource from "./variants/card-zones.tsx?raw";
+import CardSource from "./variants/card.tsx?raw";
+import DurationExample from "./variants/duration";
+import DurationSource from "./variants/duration.tsx?raw";
+import FormatsExample from "./variants/formats";
+import FormatsSource from "./variants/formats.tsx?raw";
+import LanguagesExample from "./variants/languages";
+import LanguagesSource from "./variants/languages.tsx?raw";
+import OverviewExample from "./variants/overview";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
   distances,
 } from "./variants/playground";
-
 import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/relative-time-demo.tsx?raw";
-
-import LanguagesExample from "./variants/languages";
-
-import LanguagesSource from "./variants/languages.tsx?raw";
-
 import RightToLeftExample from "./variants/rtl";
-
 import RightToLeftSource from "./variants/rtl.tsx?raw";
-
-import FormatsExample from "./variants/formats";
-
-import FormatsSource from "./variants/formats.tsx?raw";
-
-import WordingExample from "./variants/wording";
-
-import WordingSource from "./variants/wording.tsx?raw";
-
-import DurationExample from "./variants/duration";
-
-import DurationSource from "./variants/duration.tsx?raw";
-
-import ThresholdExample from "./variants/threshold";
-
-import ThresholdSource from "./variants/threshold.tsx?raw";
-
 import StateExample from "./variants/state";
-
 import StateSource from "./variants/state.tsx?raw";
-
-import CardExample from "./variants/card";
-
-import CardSource from "./variants/card.tsx?raw";
-
-import CardZonesExample from "./variants/card-zones";
-
-import CardZonesSource from "./variants/card-zones.tsx?raw";
+import ThresholdExample from "./variants/threshold";
+import ThresholdSource from "./variants/threshold.tsx?raw";
+import WordingExample from "./variants/wording";
+import WordingSource from "./variants/wording.tsx?raw";
 
 const catalog = "relative-time";
 
@@ -69,16 +50,33 @@ export default meta;
 
 type Story = StoryObj;
 
-const choice = (options: readonly string[]) => ({ control: "inline-radio" as const, options });
+const choice = (options: readonly string[]) => ({
+  control: "inline-radio" as const,
+  options,
+});
 
-const select = (options: readonly string[]) => ({ control: "select" as const, options });
+const select = (options: readonly string[]) => ({
+  control: "select" as const,
+  options,
+});
 
 export const Playground: StoryObj<typeof PlaygroundExample> = {
   argTypes: {
     distance: select(Object.keys(distances)),
     format: choice(["relative", "duration"]),
     formatStyle: choice(["long", "short", "narrow"]),
-    locale: select(["en", "de", "es", "fr", "ja", "zh-CN", "fa-IR", "ar", "he", "ur"]),
+    locale: select([
+      "en",
+      "de",
+      "es",
+      "fr",
+      "ja",
+      "zh-CN",
+      "fa-IR",
+      "ar",
+      "he",
+      "ur",
+    ]),
     maxUnits: { control: { max: 3, min: 1, step: 1, type: "number" } },
     numeric: choice(["auto", "always"]),
   },

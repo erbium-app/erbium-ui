@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   DataTable,
   DataTableContent,
@@ -9,6 +8,8 @@ import {
   DataTableViewOptions,
 } from "@erbium/ui/blocks/data-table";
 import { useDataTable } from "@erbium/ui/hooks/use-data-table";
+import { useState } from "react";
+
 import { invoiceColumns, invoiceSorting, invoices } from "../helpers";
 
 export default function DataTableClientExample() {

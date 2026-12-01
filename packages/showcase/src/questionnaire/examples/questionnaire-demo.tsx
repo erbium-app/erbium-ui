@@ -16,7 +16,9 @@ export default function QuestionnaireExample() {
     <Questionnaire items={items}>
       <QuestionnaireItem name="plan">
         <QuestionnaireTitle>What is your preferred plan?</QuestionnaireTitle>
-        <QuestionnaireDescription>Choose one option to continue.</QuestionnaireDescription>
+        <QuestionnaireDescription>
+          Choose one option to continue.
+        </QuestionnaireDescription>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="starter">Starter</QuestionnaireChoice>
           <QuestionnaireChoice value="pro">Pro</QuestionnaireChoice>

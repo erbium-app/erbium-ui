@@ -1,6 +1,3 @@
-import { barY, defineChart, ruleY } from "@tanstack/charts";
-import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
 import {
   Chart,
   ChartLegend,
@@ -8,6 +5,9 @@ import {
   chartTooltip,
   resolveChartSeries,
 } from "@erbium/ui/charts/chart";
+import { barY, defineChart, ruleY } from "@tanstack/charts";
+import { scaleBand } from "@tanstack/charts/scales/band";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
 
 const revenue = [
   { month: "Jan", revenue: 186 },
@@ -28,8 +28,17 @@ const series = resolveChartSeries([
 const definition = defineChart({
   focus: "group-x",
   marks: [
-    barY(revenue, { fill: "var(--chart-1)", inset: 1, radius: 4, x: "month", y: "revenue" }),
-    ruleY([target], { stroke: "var(--muted-foreground)", strokeDasharray: "4 4" }),
+    barY(revenue, {
+      fill: "var(--chart-1)",
+      inset: 1,
+      radius: 4,
+      x: "month",
+      y: "revenue",
+    }),
+    ruleY([target], {
+      stroke: "var(--muted-foreground)",
+      strokeDasharray: "4 4",
+    }),
   ],
   scales: {
     x: { scale: scaleBand },

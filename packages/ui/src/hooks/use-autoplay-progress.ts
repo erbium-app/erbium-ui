@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useMotionValue, useReducedMotion } from "motion/react";
 import type { MotionValue } from "motion/react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 interface AutoplayProgressOptions {
   /** Index of the current item. A new value restarts the clock at 0. */

@@ -1,6 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Badge } from "@erbium/ui/components/badge";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function BadgeWithIconLeftExample() {
   return (

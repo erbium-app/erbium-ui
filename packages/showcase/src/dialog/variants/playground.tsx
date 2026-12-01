@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
   DialogTrigger,
@@ -7,7 +8,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@erbium/ui/components/dialog";
-import { Button } from "@erbium/ui/components/button";
 
 export const defaultProps = {
   defaultOpen: false,
@@ -15,7 +15,7 @@ export const defaultProps = {
 } satisfies { defaultOpen: boolean; showCloseButton: boolean };
 
 export default function DialogPlaygroundExample(
-  args: { defaultOpen: boolean; showCloseButton: boolean } = defaultProps,
+  args: { defaultOpen: boolean; showCloseButton: boolean } = defaultProps
 ) {
   return (
     <Dialog key={String(args.defaultOpen)} defaultOpen={args.defaultOpen}>

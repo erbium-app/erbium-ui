@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+
 import type satoriType from "satori";
 
 // Satori embeds Yoga with CommonJS path handling. Use its supported Node entry
@@ -6,16 +7,25 @@ import type satoriType from "satori";
 const { default: satori } = createRequire(import.meta.url)("satori") as {
   default: typeof satoriType;
 };
+import logo from "@public/brand/erbium-logo-dark.svg?raw";
 import sharp from "sharp";
+
 import regularFont from "@/assets/og/Geist-Regular.ttf?inline";
 import semiboldFont from "@/assets/og/Geist-SemiBold.ttf?inline";
-import logo from "@public/brand/erbium-logo-dark.svg?raw";
-import { darkColors } from "@/build/theme/colors";
 import { ogSize, type OgPage } from "@/build/seo/og-pages";
+import { darkColors } from "@/build/theme/colors";
 
 const fonts = [
-  { name: "Geist", data: Buffer.from(regularFont.split(",")[1], "base64"), weight: 400 as const },
-  { name: "Geist", data: Buffer.from(semiboldFont.split(",")[1], "base64"), weight: 600 as const },
+  {
+    name: "Geist",
+    data: Buffer.from(regularFont.split(",")[1], "base64"),
+    weight: 400 as const,
+  },
+  {
+    name: "Geist",
+    data: Buffer.from(semiboldFont.split(",")[1], "base64"),
+    weight: 600 as const,
+  },
 ];
 const logoSource = `data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`;
 
@@ -30,7 +40,7 @@ const excerpt = (value: string, limit: number) => {
 // Satori consumes a stateless element tree and inline layout data, not browser CSS.
 const imageBlock = (
   style: import("react").CSSProperties,
-  children: import("react").ReactNode,
+  children: import("react").ReactNode
 ): import("react").ReactElement => {
   return { type: "div", key: null, props: { style, children } };
 };
@@ -48,13 +58,28 @@ export const createOgImage = async (page: OgPage) => {
       padding: "64px 72px",
     },
     [
-      imageBlock({ display: "flex", justifyContent: "space-between", alignItems: "center" }, [
-        { type: "img", key: null, props: { src: logoSource, alt: "", width: 64, height: 64 } },
-        imageBlock(
-          { display: "flex", fontSize: 20, color: darkColors.mutedForeground },
-          page.section,
-        ),
-      ]),
+      imageBlock(
+        {
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        },
+        [
+          {
+            type: "img",
+            key: null,
+            props: { src: logoSource, alt: "", width: 64, height: 64 },
+          },
+          imageBlock(
+            {
+              display: "flex",
+              fontSize: 20,
+              color: darkColors.mutedForeground,
+            },
+            page.section
+          ),
+        ]
+      ),
       imageBlock(
         {
           display: "flex",
@@ -73,7 +98,7 @@ export const createOgImage = async (page: OgPage) => {
               letterSpacing: "-3px",
               maxWidth: 1056,
             },
-            page.title,
+            page.title
           ),
           imageBlock(
             {
@@ -83,9 +108,9 @@ export const createOgImage = async (page: OgPage) => {
               color: darkColors.mutedForeground,
               maxWidth: 960,
             },
-            excerpt(page.description, 180),
+            excerpt(page.description, 180)
           ),
-        ],
+        ]
       ),
       imageBlock(
         {
@@ -99,10 +124,12 @@ export const createOgImage = async (page: OgPage) => {
         [
           imageBlock({ display: "flex" }, "ui.erbium.app"),
           imageBlock({ display: "flex" }, page.route),
-        ],
+        ]
       ),
-    ],
+    ]
   );
   const svg = await satori(image, { ...ogSize, fonts });
-  return sharp(Buffer.from(svg)).jpeg({ mozjpeg: true, quality: 88 }).toBuffer();
+  return sharp(Buffer.from(svg))
+    .jpeg({ mozjpeg: true, quality: 88 })
+    .toBuffer();
 };

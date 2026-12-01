@@ -11,9 +11,11 @@ const buttonVariants = cva(
     },
     variants: {
       size: {
-        default: "control-size text-control-sm [&_svg:not([class*='size-'])]:size-control-icon",
+        default:
+          "control-size text-control-sm [&_svg:not([class*='size-'])]:size-control-icon",
         icon: "size-control [&_svg:not([class*='size-'])]:size-control-icon",
-        "icon-lg": "size-control-lg [&_svg:not([class*='size-'])]:size-control-icon-lg",
+        "icon-lg":
+          "size-control-lg [&_svg:not([class*='size-'])]:size-control-icon-lg",
         "icon-sm":
           "size-control-sm rounded-button-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
         "icon-xs":
@@ -24,7 +26,8 @@ const buttonVariants = cva(
       },
       variant: {
         default: "surface-fill-primary text-primary-foreground",
-        error: "surface-fill-error text-error-foreground focus-visible:border-error-focus",
+        error:
+          "surface-fill-error text-error-foreground focus-visible:border-error-focus",
         embedded:
           "border-0 bg-transparent text-muted-foreground shadow-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:text-foreground",
         ghost: "surface-flat hover:text-foreground engaged:text-foreground",
@@ -40,11 +43,13 @@ const buttonVariants = cva(
         link: "text-link underline-offset-4 hover:underline",
         outline: "surface-control text-foreground",
         secondary: "surface-flat bg-secondary text-secondary-foreground",
-        success: "surface-fill-success text-success-foreground focus-visible:border-success-focus",
-        warning: "surface-fill-warning text-warning-foreground focus-visible:border-warning-focus",
+        success:
+          "surface-fill-success text-success-foreground focus-visible:border-success-focus",
+        warning:
+          "surface-fill-warning text-warning-foreground focus-visible:border-warning-focus",
       },
     },
-  },
+  }
 );
 
 export { buttonVariants };

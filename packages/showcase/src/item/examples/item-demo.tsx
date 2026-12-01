@@ -1,6 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Item,
   ItemActions,
@@ -16,7 +15,9 @@ export default function ItemExample() {
       <Item variant="card">
         <ItemContent>
           <ItemTitle>Basic Item</ItemTitle>
-          <ItemDescription>A simple item with title and description.</ItemDescription>
+          <ItemDescription>
+            A simple item with title and description.
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button variant="outline" size="sm">

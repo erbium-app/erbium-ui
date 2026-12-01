@@ -9,4 +9,7 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Side = { ...showcases.Side, name: "Side" };
 
-export const NoCloseButton = { ...showcases.NoCloseButton, name: "No Close Button" };
+export const NoCloseButton = {
+  ...showcases.NoCloseButton,
+  name: "No Close Button",
+};

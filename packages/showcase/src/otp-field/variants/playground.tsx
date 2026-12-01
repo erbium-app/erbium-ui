@@ -18,7 +18,7 @@ export default function OtpFieldPlaygroundExample(
     disabled: boolean;
     validationType: "numeric" | "alphanumeric" | "none";
     isValidating: boolean;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <OTPField

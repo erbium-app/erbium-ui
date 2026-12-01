@@ -1,5 +1,8 @@
-import { createContext, use, useMemo, useState } from "react";
-import type { RefObject } from "react";
+import { buttonVariants } from "@erbium/ui/classes/button";
+import { Button } from "@erbium/ui/components/button";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Link } from "@erbium/ui/components/link";
+import { Switch } from "@erbium/ui/components/switch";
 import {
   createMemoryHistory,
   createRootRouteWithContext,
@@ -11,11 +14,8 @@ import {
   useLocation,
   useRouter,
 } from "@tanstack/react-router";
-import { Button } from "@erbium/ui/components/button";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Link } from "@erbium/ui/components/link";
-import { Switch } from "@erbium/ui/components/switch";
-import { buttonVariants } from "@erbium/ui/classes/button";
+import { createContext, use, useMemo, useState } from "react";
+import type { RefObject } from "react";
 
 // Each page waits this long for its data, as a slow API would.
 const loadTime = 900;
@@ -38,7 +38,8 @@ type PageId = keyof typeof pages;
 
 const pageIds: PageId[] = ["reports", "invoices", "settings"];
 
-const isPageId = (value: string): value is PageId => Object.hasOwn(pages, value);
+const isPageId = (value: string): value is PageId =>
+  Object.hasOwn(pages, value);
 
 const titleOf = (page: string) => (isPageId(page) ? pages[page] : page);
 
@@ -49,7 +50,10 @@ interface Timing {
   readyAt: Map<string, number>;
 }
 
-const TimingContext = createContext<Timing>({ clickedAt: { current: 0 }, readyAt: new Map() });
+const TimingContext = createContext<Timing>({
+  clickedAt: { current: 0 },
+  readyAt: new Map(),
+});
 
 const Shell = () => {
   const router = useRouter();
@@ -66,7 +70,9 @@ const Shell = () => {
             to="/$page"
             params={{ page }}
             className={buttonVariants({ size: "sm", variant: "ghost" })}
-            activeProps={{ className: buttonVariants({ size: "sm", variant: "outline" }) }}
+            activeProps={{
+              className: buttonVariants({ size: "sm", variant: "outline" }),
+            }}
             onClick={() => {
               clickedAt.current = performance.now();
             }}
@@ -100,14 +106,20 @@ const Shell = () => {
 
 const Intro = () => (
   <p className="text-muted-foreground">
-    Each page takes {loadTime} ms to load. Move to a page link and click it, then reset and try
-    again with prediction off.
+    Each page takes {loadTime} ms to load. Move to a page link and click it,
+    then reset and try again with prediction off.
   </p>
 );
 
-const rootRoute = createRootRouteWithContext<Pick<Timing, "readyAt">>()({ component: Shell });
+const rootRoute = createRootRouteWithContext<Pick<Timing, "readyAt">>()({
+  component: Shell,
+});
 
-const indexRoute = createRoute({ component: Intro, getParentRoute: () => rootRoute, path: "/" });
+const indexRoute = createRoute({
+  component: Intro,
+  getParentRoute: () => rootRoute,
+  path: "/",
+});
 
 const pageRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -118,7 +130,8 @@ const pageRoute = createRoute({
   path: "/$page",
 });
 
-const useCurrentPage = () => useLocation({ select: (location) => location.pathname.slice(1) });
+const useCurrentPage = () =>
+  useLocation({ select: (location) => location.pathname.slice(1) });
 
 const PagePending = () => (
   <p className="text-muted-foreground">Loading {titleOf(useCurrentPage())}…</p>
@@ -146,7 +159,10 @@ pageRoute.update({ component: Page, pendingComponent: PagePending });
 const routeTree = rootRoute.addChildren([indexRoute, pageRoute]);
 
 export default function LinkExample() {
-  const timing = useMemo<Timing>(() => ({ clickedAt: { current: 0 }, readyAt: new Map() }), []);
+  const timing = useMemo<Timing>(
+    () => ({ clickedAt: { current: 0 }, readyAt: new Map() }),
+    []
+  );
 
   const router = useMemo(
     () =>
@@ -157,7 +173,7 @@ export default function LinkExample() {
         history: createMemoryHistory({ initialEntries: ["/"] }),
         routeTree,
       }),
-    [timing],
+    [timing]
   );
 
   return (

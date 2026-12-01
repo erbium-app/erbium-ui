@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
 import { Button } from "@erbium/ui/components/button";
-import { Spinner } from "@erbium/ui/components/spinner";
 import {
   Combobox,
   ComboboxTrigger,
@@ -12,6 +10,8 @@ import {
   ComboboxEmpty,
   ComboboxStatus,
 } from "@erbium/ui/components/combobox";
+import { Spinner } from "@erbium/ui/components/spinner";
+import { useEffect, useState } from "react";
 
 const projects = [
   "Design system",
@@ -44,7 +44,7 @@ export default function AsyncSearchExample() {
     const timer = setTimeout(() => {
       setResponse({
         items: projects.filter((project) =>
-          project.name.toLowerCase().includes(query.toLowerCase()),
+          project.name.toLowerCase().includes(query.toLowerCase())
         ),
         query,
       });
@@ -69,11 +69,16 @@ export default function AsyncSearchExample() {
           setPreview(project?.name ?? "");
         }}
       >
-        <ComboboxTrigger render={<Button variant="outline" className="w-72 justify-between" />}>
+        <ComboboxTrigger
+          render={<Button variant="outline" className="w-72 justify-between" />}
+        >
           <ComboboxValue placeholder="Find a project" />
         </ComboboxTrigger>
         <ComboboxContent className="w-72">
-          <ComboboxSearchInput aria-label="Search projects" placeholder="Search projects…" />
+          <ComboboxSearchInput
+            aria-label="Search projects"
+            placeholder="Search projects…"
+          />
           <ComboboxStatus className="p-0">
             {loading && (
               <span className="flex h-10 items-center justify-center">
@@ -94,8 +99,12 @@ export default function AsyncSearchExample() {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      <p className="text-caption text-muted-foreground">Highlighted: {preview || "none"}</p>
-      <output className="text-control">Selected: {selected?.name ?? "none"}</output>
+      <p className="text-caption text-muted-foreground">
+        Highlighted: {preview || "none"}
+      </p>
+      <output className="text-control">
+        Selected: {selected?.name ?? "none"}
+      </output>
     </div>
   );
 }

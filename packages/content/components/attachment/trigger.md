@@ -9,7 +9,9 @@ Add an `AttachmentTrigger` to make the whole card open a link or dialog. Empty, 
 <Dialog>
   <Attachment>
     {/* media, content, actions */}
-    <DialogTrigger render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />} />
+    <DialogTrigger
+      render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />}
+    />
   </Attachment>
   <DialogPanel>{/* ... */}</DialogPanel>
 </Dialog>

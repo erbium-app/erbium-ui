@@ -28,7 +28,7 @@ export default function CascaderPlaygroundExample(
     multiple: boolean;
     searchable: boolean;
     size: "sm" | "default";
-  } = defaultProps,
+  } = defaultProps
 ) {
   const content = (
     <CascaderContent>
@@ -44,7 +44,9 @@ export default function CascaderPlaygroundExample(
 
   const trigger = (
     <CascaderTrigger aria-label="City" size={args.size} className="w-72">
-      <CascaderValue placeholder={args.multiple ? "Choose cities" : "Choose a city"} />
+      <CascaderValue
+        placeholder={args.multiple ? "Choose cities" : "Choose a city"}
+      />
     </CascaderTrigger>
   );
 

@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   Dialog,
@@ -28,6 +24,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   { name: "scope", required: true },
@@ -51,7 +51,9 @@ export default function QuestionnaireDialogExample() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>Open clarification</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>
+        Open clarification
+      </DialogTrigger>
       <DialogPanel>
         <DialogTitle className="sr-only">Workspace clarification</DialogTitle>
         <DialogDescription className="sr-only">
@@ -77,7 +79,9 @@ export default function QuestionnaireDialogExample() {
             </DialogHeader>
             <DialogContent>
               <QuestionnaireChoices>
-                <QuestionnaireChoice value="component">Component only</QuestionnaireChoice>
+                <QuestionnaireChoice value="component">
+                  Component only
+                </QuestionnaireChoice>
                 <QuestionnaireChoice value="feature">
                   Complete feature directory
                 </QuestionnaireChoice>
@@ -91,23 +95,33 @@ export default function QuestionnaireDialogExample() {
 
           <QuestionnaireItem name="tests" className="min-h-0 flex-1 gap-0">
             <DialogHeader className="pt-2">
-              <QuestionnaireTitle>How much verification is needed?</QuestionnaireTitle>
+              <QuestionnaireTitle>
+                How much verification is needed?
+              </QuestionnaireTitle>
               <QuestionnaireDescription>
                 Choose the checks the agent should run before handoff.
               </QuestionnaireDescription>
             </DialogHeader>
             <DialogContent>
               <QuestionnaireChoices>
-                <QuestionnaireChoice value="targeted">Targeted tests</QuestionnaireChoice>
-                <QuestionnaireChoice value="package">Package tests</QuestionnaireChoice>
-                <QuestionnaireChoice value="full">Full workspace verification</QuestionnaireChoice>
+                <QuestionnaireChoice value="targeted">
+                  Targeted tests
+                </QuestionnaireChoice>
+                <QuestionnaireChoice value="package">
+                  Package tests
+                </QuestionnaireChoice>
+                <QuestionnaireChoice value="full">
+                  Full workspace verification
+                </QuestionnaireChoice>
               </QuestionnaireChoices>
               <QuestionnaireError />
             </DialogContent>
           </QuestionnaireItem>
 
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              Cancel
+            </DialogClose>
             <QuestionnaireActions>
               <QuestionnairePrevious />
               <QuestionnaireNext>Next</QuestionnaireNext>

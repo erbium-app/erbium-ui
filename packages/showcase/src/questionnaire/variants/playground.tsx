@@ -27,19 +27,24 @@ export default function QuestionnairePlaygroundExample(
     description: string;
     required: boolean;
     choices: number;
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
-    <Questionnaire className="w-80" items={[{ name: "plan", required: args.required }]}>
+    <Questionnaire
+      className="w-80"
+      items={[{ name: "plan", required: args.required }]}
+    >
       <QuestionnaireItem name="plan">
         <QuestionnaireTitle>{args.prompt}</QuestionnaireTitle>
         <QuestionnaireDescription>{args.description}</QuestionnaireDescription>
         <QuestionnaireChoices>
-          {Array.from({ length: args.choices }, (_, index) => index + 1).map((option) => (
-            <QuestionnaireChoice key={option} value={`option-${option}`}>
-              Option {option}
-            </QuestionnaireChoice>
-          ))}
+          {Array.from({ length: args.choices }, (_, index) => index + 1).map(
+            (option) => (
+              <QuestionnaireChoice key={option} value={`option-${option}`}>
+                Option {option}
+              </QuestionnaireChoice>
+            )
+          )}
         </QuestionnaireChoices>
         <QuestionnaireActions>
           <QuestionnaireNext>Continue</QuestionnaireNext>

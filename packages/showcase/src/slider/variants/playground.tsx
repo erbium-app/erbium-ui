@@ -11,9 +11,14 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Slider>;
 
 export default function SliderPlaygroundExample(
-  args: React.ComponentProps<typeof Slider> = defaultProps,
+  args: React.ComponentProps<typeof Slider> = defaultProps
 ) {
   return (
-    <Slider key={JSON.stringify(args.defaultValue)} {...args} className="w-64" aria-label="Value" />
+    <Slider
+      key={JSON.stringify(args.defaultValue)}
+      {...args}
+      className="w-64"
+      aria-label="Value"
+    />
   );
 }

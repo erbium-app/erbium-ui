@@ -20,10 +20,17 @@ interface ModalHotkeysScopeProps {
  * A non-modal overlay still gets its own scope, without `exclusive`: the page's hotkeys keep
  * working, and the overlay's hotkeys win when both register the same key.
  */
-const ModalHotkeysScope = ({ modal = true, ...props }: ModalHotkeysScopeProps) => {
+const ModalHotkeysScope = ({
+  modal = true,
+  ...props
+}: ModalHotkeysScopeProps) => {
   const scope = `overlay-${useId()}`;
 
-  return createElement(HotkeysProvider, { ...props, exclusive: modal !== false, scope });
+  return createElement(HotkeysProvider, {
+    ...props,
+    exclusive: modal !== false,
+    scope,
+  });
 };
 
 export { ModalHotkeysScope };

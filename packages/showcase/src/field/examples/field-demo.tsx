@@ -1,5 +1,3 @@
-import { Form, useAppForm } from "@erbium/ui/components/form";
-import { useId } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Field,
@@ -10,6 +8,7 @@ import {
   FieldSeparator,
   FieldSet,
 } from "@erbium/ui/components/field";
+import { Form, useAppForm } from "@erbium/ui/components/form";
 import {
   Select,
   SelectContent,
@@ -17,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@erbium/ui/components/select";
+import { useId } from "react";
 
 export default function FieldExample() {
   const id = useId();
@@ -39,7 +39,9 @@ export default function FieldExample() {
         <FieldGroup>
           <FieldSet>
             <FieldLegend>Payment Method</FieldLegend>
-            <FieldDescription>All transactions are secure and encrypted</FieldDescription>
+            <FieldDescription>
+              All transactions are secure and encrypted
+            </FieldDescription>
             <FieldGroup>
               <form.AppField
                 name="cardholder"
@@ -81,7 +83,8 @@ export default function FieldExample() {
                 <form.AppField
                   name="month"
                   validators={{
-                    onDynamic: ({ value }) => (value ? undefined : "Choose an expiry month."),
+                    onDynamic: ({ value }) =>
+                      value ? undefined : "Choose an expiry month.",
                   }}
                 >
                   {(field) => (
@@ -94,7 +97,10 @@ export default function FieldExample() {
                           field.handleChange(value ?? "");
                         }}
                       >
-                        <SelectTrigger id={`${id}-month`} onBlur={field.handleBlur}>
+                        <SelectTrigger
+                          id={`${id}-month`}
+                          onBlur={field.handleBlur}
+                        >
                           <SelectValue placeholder="MM" />
                         </SelectTrigger>
                         <SelectContent>
@@ -119,7 +125,8 @@ export default function FieldExample() {
                 <form.AppField
                   name="year"
                   validators={{
-                    onDynamic: ({ value }) => (value ? undefined : "Choose an expiry year."),
+                    onDynamic: ({ value }) =>
+                      value ? undefined : "Choose an expiry year.",
                   }}
                 >
                   {(field) => (
@@ -132,7 +139,10 @@ export default function FieldExample() {
                           field.handleChange(value ?? "");
                         }}
                       >
-                        <SelectTrigger id={`${id}-year`} onBlur={field.handleBlur}>
+                        <SelectTrigger
+                          id={`${id}-year`}
+                          onBlur={field.handleBlur}
+                        >
                           <SelectValue placeholder="YYYY" />
                         </SelectTrigger>
                         <SelectContent>
@@ -152,7 +162,9 @@ export default function FieldExample() {
                   name="cvv"
                   validators={{
                     onDynamic: ({ value }) =>
-                      /^\d{3,4}$/u.test(value) ? undefined : "Enter 3 or 4 digits.",
+                      /^\d{3,4}$/u.test(value)
+                        ? undefined
+                        : "Enter 3 or 4 digits.",
                   }}
                 >
                   {(field) => (
@@ -176,7 +188,9 @@ export default function FieldExample() {
             </FieldDescription>
             <FieldGroup>
               <form.AppField name="sameAddress">
-                {(field) => <field.CheckboxField label="Same as shipping address" />}
+                {(field) => (
+                  <field.CheckboxField label="Same as shipping address" />
+                )}
               </form.AppField>
             </FieldGroup>
           </FieldSet>
@@ -184,7 +198,10 @@ export default function FieldExample() {
             <FieldGroup>
               <form.AppField name="comments">
                 {(field) => (
-                  <field.TextareaField label="Comments" placeholder="Add any additional comments" />
+                  <field.TextareaField
+                    label="Comments"
+                    placeholder="Add any additional comments"
+                  />
                 )}
               </form.AppField>
             </FieldGroup>

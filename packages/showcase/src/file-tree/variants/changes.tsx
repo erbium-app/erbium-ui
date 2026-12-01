@@ -7,6 +7,7 @@ import {
   FileTreeContent,
 } from "@erbium/ui/blocks/file-tree";
 import { Button } from "@erbium/ui/components/button";
+
 import { paths } from "../examples/paths";
 
 export default function FileTreeChangesExample() {

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import {
   InputGroup,
@@ -6,6 +5,7 @@ import {
   InputGroupAddon,
   InputGroupButton,
 } from "@erbium/ui/components/input-group";
+import { useState } from "react";
 
 export default function CopyButtonInputExample() {
   const [value, setValue] = useState("https://ui.erbium.app");

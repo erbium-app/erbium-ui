@@ -76,13 +76,17 @@ const items = [
   {items.map((question) => (
     <QuestionnaireItem key={question.name} name={question.name}>
       <QuestionnaireTitle>{question.prompt}</QuestionnaireTitle>
-      <QuestionnaireDescription>{question.description}</QuestionnaireDescription>
+      <QuestionnaireDescription>
+        {question.description}
+      </QuestionnaireDescription>
       <QuestionnaireChoices>
         {question.choices.map((choice) => (
           <QuestionnaireChoice key={choice.value} value={choice.value}>
             {choice.label}
             {"description" in choice ? (
-              <QuestionnaireChoiceDescription>{choice.description}</QuestionnaireChoiceDescription>
+              <QuestionnaireChoiceDescription>
+                {choice.description}
+              </QuestionnaireChoiceDescription>
             ) : null}
           </QuestionnaireChoice>
         ))}

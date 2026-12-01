@@ -7,7 +7,7 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof CSPProvider>;
 
 export default function CspProviderExternalStylesExample(
-  args: React.ComponentProps<typeof CSPProvider> = defaultProps,
+  args: React.ComponentProps<typeof CSPProvider> = defaultProps
 ) {
   return (
     <CSPProvider {...args}>

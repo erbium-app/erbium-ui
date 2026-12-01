@@ -24,7 +24,11 @@ import { Progress } from "@erbium/ui/components/progress";
 Use `ProgressLabel` and `ProgressValue` to add a label and value display.
 
 ```tsx
-import { Progress, ProgressLabel, ProgressValue } from "@erbium/ui/components/progress";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@erbium/ui/components/progress";
 
 <Progress value={56} className="w-full max-w-sm">
   <ProgressLabel>Upload progress</ProgressLabel>

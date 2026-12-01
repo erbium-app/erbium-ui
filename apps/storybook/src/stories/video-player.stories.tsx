@@ -9,8 +9,14 @@ export const VideoFile = { ...showcases.VideoFile, name: "Video file" };
 
 export const Chapters = { ...showcases.Chapters, name: "Chapters and markers" };
 
-export const CustomControls = { ...showcases.CustomControls, name: "Custom controls" };
+export const CustomControls = {
+  ...showcases.CustomControls,
+  name: "Custom controls",
+};
 
-export const ChangingVideos = { ...showcases.ChangingVideos, name: "Changing videos" };
+export const ChangingVideos = {
+  ...showcases.ChangingVideos,
+  name: "Changing videos",
+};
 
 export const RightToLeft = { ...showcases.RightToLeft, name: "Right to left" };

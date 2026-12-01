@@ -10,15 +10,15 @@ Provide consistent, polished sidebars through a constrained abstraction over sha
 
 Reference: `/Volumes/AlirezaDev/Codes/Fullstack/elavie/packages/ui/web/src/components/sidebar.tsx`. The supplied `elavie ui` directory does not exist; the comparison used the `elavie` repository. Findings are from source inspection, not a rendered visual comparison.
 
-| Area            | Elavie                                                   | Current Erbium                                             |
-| --------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
-| Navigation rows | 28px height, 13px text, muted resting color, 2px gaps    | `h-control` rows, `text-control` text, no row gaps         |
-| Header/footer   | Distinct spacing for each region                         | Both reuse the same `p-2` styles                           |
-| Content padding | Horizontal padding belongs to the scroll viewport        | Padding belongs to each group                              |
-| Inset frame     | Tight 0.3rem margin, layered shadows, spring animation   | 0.5rem margin, simple shadow                               |
-| Resize          | Drag rail, bounded width, persisted width                | Click rail toggles visibility                              |
-| Direction       | Resolves placement and tooltip direction through context | Some RTL styling; menu tooltip placement stays right       |
-| API             | shadcn variants plus resize and trailing-content options | shadcn variants, sizes, render overrides, free composition |
+| Area | Elavie | Current Erbium |
+| --- | --- | --- |
+| Navigation rows | 28px height, 13px text, muted resting color, 2px gaps | `h-control` rows, `text-control` text, no row gaps |
+| Header/footer | Distinct spacing for each region | Both reuse the same `p-2` styles |
+| Content padding | Horizontal padding belongs to the scroll viewport | Padding belongs to each group |
+| Inset frame | Tight 0.3rem margin, layered shadows, spring animation | 0.5rem margin, simple shadow |
+| Resize | Drag rail, bounded width, persisted width | Click rail toggles visibility |
+| Direction | Resolves placement and tooltip direction through context | Some RTL styling; menu tooltip placement stays right |
+| API | shadcn variants plus resize and trailing-content options | shadcn variants, sizes, render overrides, free composition |
 
 Use Elavie's visual discipline as inspiration. Its API still exposes many knobs and should not be copied wholesale.
 
@@ -66,7 +66,11 @@ Illustrative composition:
           active={isInbox}
           render={<Link to="/inbox" />}
         />
-        <SidebarAction label="Create project" icon={<PlusIcon />} onClick={createProject} />
+        <SidebarAction
+          label="Create project"
+          icon={<PlusIcon />}
+          onClick={createProject}
+        />
       </SidebarSection>
     </SidebarNavigation>
     <SidebarFooter>

@@ -9,7 +9,7 @@ export const defaultProps = {
 } satisfies Required<SidebarExampleProps>;
 
 export default function SidebarPlaygroundExample(
-  args: Required<SidebarExampleProps> = defaultProps,
+  args: Required<SidebarExampleProps> = defaultProps
 ) {
   return <SidebarExample {...args} />;
 }

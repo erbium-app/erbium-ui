@@ -13,4 +13,7 @@ export const Nesting = { ...showcases.Nesting, name: "Nesting" };
 
 export const States = { ...showcases.States, name: "States" };
 
-export const ControlStates = { ...showcases.ControlStates, name: "Control States" };
+export const ControlStates = {
+  ...showcases.ControlStates,
+  name: "Control States",
+};

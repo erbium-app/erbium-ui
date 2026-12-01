@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { FileTree, useFileTree } from "@erbium/ui/blocks/file-tree";
+import { useState } from "react";
+
 import { paths } from "../examples/paths";
 
 export default function FileTreeExample() {

@@ -1,6 +1,7 @@
 import Color from "colorjs.io";
-import themeCss from "@ui/src/styles/theme.css?raw";
+
 import surfacesCss from "@ui/src/styles/surfaces.css?raw";
+import themeCss from "@ui/src/styles/theme.css?raw";
 
 // Build-time renderers cannot read browser CSS variables. Resolve only the
 // shared semantic colors needed by metadata and social preview images.
@@ -18,7 +19,10 @@ const colorsFor = (selector: ":root" | ".dark") => {
     const alias = /^var\(--([\w-]+)\)$/.exec(value);
     if (alias) return resolve(alias[1]);
     const color = new Color(value).to("srgb");
-    return color.toString({ format: color.alpha < 1 ? "rgba_number" : "rgb_number", precision: 8 });
+    return color.toString({
+      format: color.alpha < 1 ? "rgba_number" : "rgb_number",
+      precision: 8,
+    });
   };
   return {
     background: resolve("background"),

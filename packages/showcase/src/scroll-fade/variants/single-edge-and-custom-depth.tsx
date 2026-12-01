@@ -1,5 +1,5 @@
-import { Fragment } from "react";
 import { Separator } from "@erbium/ui/components/separator";
+import { Fragment } from "react";
 
 import { rows } from "../helpers";
 
@@ -10,7 +10,9 @@ export default function ScrollFadeSingleEdgeAndCustomDepthExample() {
         {rows.map((row, index) => (
           <Fragment key={row}>
             {index > 0 ? <Separator /> : null}
-            <div className="py-4 text-caption">Bottom edge only · row {row}</div>
+            <div className="py-4 text-caption">
+              Bottom edge only · row {row}
+            </div>
           </Fragment>
         ))}
       </div>

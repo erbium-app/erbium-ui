@@ -14,4 +14,7 @@ export const WithKeyboardShortcut = {
   name: "With Keyboard Shortcut",
 };
 
-export const DisabledButton = { ...showcases.DisabledButton, name: "Disabled Button" };
+export const DisabledButton = {
+  ...showcases.DisabledButton,
+  name: "Disabled Button",
+};

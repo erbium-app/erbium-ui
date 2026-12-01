@@ -1,24 +1,18 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { SegmentedControl } from "@erbium/ui/components/segmented-control";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/segmented-control-demo.tsx?raw";
-
-import FilterExample from "./variants/filter";
-
 import FilterSource from "./examples/segmented-control-filter.tsx?raw";
-
-import NavigationExample from "./variants/navigation";
-
-import NavigationSource from "./examples/segmented-control-navigation.tsx?raw";
-
-import FormExample from "./variants/form";
-
 import FormSource from "./examples/segmented-control-form.tsx?raw";
+import NavigationSource from "./examples/segmented-control-navigation.tsx?raw";
+import FilterExample from "./variants/filter";
+import FormExample from "./variants/form";
+import NavigationExample from "./variants/navigation";
+import OverviewExample from "./variants/overview";
 
 const name = "segmented-control";
 

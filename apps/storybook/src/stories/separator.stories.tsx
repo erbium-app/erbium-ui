@@ -19,4 +19,7 @@ export const Menu = { ...showcases.Menu, name: "Menu" };
 
 export const List = { ...showcases.List, name: "List" };
 
-export const MarginSizing = { ...showcases.MarginSizing, name: "Margin Sizing" };
+export const MarginSizing = {
+  ...showcases.MarginSizing,
+  name: "Margin Sizing",
+};

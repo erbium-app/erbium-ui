@@ -1,7 +1,8 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import type { VariantProps } from "class-variance-authority";
-import { cn } from "../lib/utils";
+
 import { buttonVariants } from "../classes/button";
+import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
 type ToolbarActionProps = VariantProps<typeof buttonVariants>;
@@ -11,18 +12,21 @@ const Toolbar = ({ className, ...props }: ToolbarPrimitive.Root.Props) => (
     data-slot="toolbar"
     className={cn(
       "flex w-fit items-center gap-1 rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const ToolbarGroup = ({ className, ...props }: ToolbarPrimitive.Group.Props) => (
+const ToolbarGroup = ({
+  className,
+  ...props
+}: ToolbarPrimitive.Group.Props) => (
   <ToolbarPrimitive.Group
     data-slot="toolbar-group"
     className={cn(
       "flex items-center gap-0.5 data-vertical:flex-col data-vertical:items-stretch",
-      className,
+      className
     )}
     {...props}
   />
@@ -58,12 +62,15 @@ const ToolbarLink = ({
   />
 );
 
-const ToolbarInput = ({ className, ...props }: ToolbarPrimitive.Input.Props) => (
+const ToolbarInput = ({
+  className,
+  ...props
+}: ToolbarPrimitive.Input.Props) => (
   <ToolbarPrimitive.Input
     data-slot="toolbar-input"
     className={cn(
       "control-size min-w-0 rounded-lg border surface-field text-field outline-none data-disabled:opacity-50",
-      className,
+      className
     )}
     {...props}
   />
@@ -78,10 +85,20 @@ const ToolbarSeparator = ({
 }) => (
   <ToolbarPrimitive.Separator
     data-slot="toolbar-separator"
-    className={cn("self-stretch data-horizontal:mx-1 data-vertical:my-1", className)}
+    className={cn(
+      "self-stretch data-horizontal:mx-1 data-vertical:my-1",
+      className
+    )}
     render={<Separator variant={variant} />}
     {...props}
   />
 );
 
-export { Toolbar, ToolbarButton, ToolbarGroup, ToolbarInput, ToolbarLink, ToolbarSeparator };
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarLink,
+  ToolbarSeparator,
+};

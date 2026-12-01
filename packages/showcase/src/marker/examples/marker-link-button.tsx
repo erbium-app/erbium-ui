@@ -1,8 +1,10 @@
 import { Icon } from "@erbium/ui/components/icon";
-
+import {
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+} from "@erbium/ui/components/marker";
 import { toast } from "@erbium/ui/components/toast";
-
-import { Marker, MarkerContent, MarkerIcon } from "@erbium/ui/components/marker";
 
 export default function MarkerLinkButtonExample() {
   return (

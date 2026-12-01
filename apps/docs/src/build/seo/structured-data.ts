@@ -4,7 +4,7 @@ export const structuredData = (
   route: string,
   title: string,
   description: string,
-  image: string,
+  image: string
 ) => {
   const url = new URL(route, site).href;
   const websiteId = `${site}/#website`;
@@ -52,8 +52,8 @@ export const structuredData = (
     });
   }
   // Prevent content from closing the inline script element.
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll(
-    "<",
-    "\\u003c",
-  );
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": graph,
+  }).replaceAll("<", "\\u003c");
 };

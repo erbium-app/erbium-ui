@@ -26,7 +26,7 @@ export default function DatePickerPlaygroundExample(
     closeOnSelect: boolean;
     numberOfMonths: number;
     captionLayout: "label" | "dropdown";
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <DatePicker

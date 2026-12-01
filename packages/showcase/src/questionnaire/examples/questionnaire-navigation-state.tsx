@@ -1,8 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -17,6 +12,11 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   { name: "permission", required: true },
@@ -42,7 +42,9 @@ const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
 export default function QuestionnaireNavigationStateExample() {
   const [item, setItem] = React.useState<ItemName>("permission");
 
-  const [statuses, setStatuses] = React.useState<Record<ItemName, QuestionnaireItemStatus>>({
+  const [statuses, setStatuses] = React.useState<
+    Record<ItemName, QuestionnaireItemStatus>
+  >({
     permission: "unanswered",
     verification: "unanswered",
   });
@@ -79,8 +81,12 @@ export default function QuestionnaireNavigationStateExample() {
         </QuestionnaireDescription>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="files">Project files</QuestionnaireChoice>
-          <QuestionnaireChoice value="tests">Project files and tests</QuestionnaireChoice>
-          <QuestionnaireChoice value="config">Files, tests, and configuration</QuestionnaireChoice>
+          <QuestionnaireChoice value="tests">
+            Project files and tests
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="config">
+            Files, tests, and configuration
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
@@ -91,11 +97,17 @@ export default function QuestionnaireNavigationStateExample() {
           setStatus("verification", status);
         }}
       >
-        <QuestionnaireTitle>What must pass before completion?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          What must pass before completion?
+        </QuestionnaireTitle>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="tests">Tests</QuestionnaireChoice>
-          <QuestionnaireChoice value="types">Tests and types</QuestionnaireChoice>
-          <QuestionnaireChoice value="all">Tests, types, and visual QA</QuestionnaireChoice>
+          <QuestionnaireChoice value="types">
+            Tests and types
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="all">
+            Tests, types, and visual QA
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
@@ -109,7 +121,9 @@ export default function QuestionnaireNavigationStateExample() {
         >
           Next
         </QuestionnaireNext>
-        <QuestionnaireSubmit disabled={unanswered}>Save permissions</QuestionnaireSubmit>
+        <QuestionnaireSubmit disabled={unanswered}>
+          Save permissions
+        </QuestionnaireSubmit>
       </QuestionnaireActions>
     </Questionnaire>
   );

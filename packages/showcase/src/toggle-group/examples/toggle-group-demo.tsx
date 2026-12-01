@@ -1,6 +1,8 @@
 import { Icon } from "@erbium/ui/components/icon";
-
-import { ToggleGroup, ToggleGroupItem } from "@erbium/ui/components/toggle-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@erbium/ui/components/toggle-group";
 
 export default function ToggleGroupExample() {
   return (

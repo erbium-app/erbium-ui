@@ -12,15 +12,21 @@ export default function FieldRadioExample() {
     <div className="w-full max-w-md">
       <FieldSet>
         <FieldLegend variant="label">Subscription Plan</FieldLegend>
-        <FieldDescription>Yearly and lifetime plans offer significant savings.</FieldDescription>
+        <FieldDescription>
+          Yearly and lifetime plans offer significant savings.
+        </FieldDescription>
         <RadioGroup defaultValue="monthly">
           <FieldItem orientation="horizontal">
             <RadioGroupItem value="monthly" />
-            <FieldLabel className="font-normal">Monthly ($9.99/month)</FieldLabel>
+            <FieldLabel className="font-normal">
+              Monthly ($9.99/month)
+            </FieldLabel>
           </FieldItem>
           <FieldItem orientation="horizontal">
             <RadioGroupItem value="yearly" />
-            <FieldLabel className="font-normal">Yearly ($99.99/year)</FieldLabel>
+            <FieldLabel className="font-normal">
+              Yearly ($99.99/year)
+            </FieldLabel>
           </FieldItem>
           <FieldItem orientation="horizontal">
             <RadioGroupItem value="lifetime" />

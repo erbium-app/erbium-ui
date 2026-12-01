@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -17,6 +13,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const items = [
   { name: "task", required: true },
@@ -50,33 +50,47 @@ export default function QuestionnaireAnimatedExample() {
 
       <QuestionnaireItem className={itemClassName} name="task">
         <QuestionnaireTitle>What should the agent do?</QuestionnaireTitle>
-        <QuestionnaireDescription>Choose the task for this run.</QuestionnaireDescription>
+        <QuestionnaireDescription>
+          Choose the task for this run.
+        </QuestionnaireDescription>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="implement">
             Implement the requested change
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="debug">Debug the current behavior</QuestionnaireChoice>
-          <QuestionnaireChoice value="review">Review the implementation</QuestionnaireChoice>
+          <QuestionnaireChoice value="debug">
+            Debug the current behavior
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="review">
+            Review the implementation
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
 
       {/* No description and two answers: the questionnaire eases to the shorter question. */}
       <QuestionnaireItem className={itemClassName} name="review">
-        <QuestionnaireTitle>How should the work be reviewed?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          How should the work be reviewed?
+        </QuestionnaireTitle>
         <QuestionnaireChoices>
-          <QuestionnaireChoice value="targeted">Targeted checks</QuestionnaireChoice>
-          <QuestionnaireChoice value="complete">Complete test suite</QuestionnaireChoice>
+          <QuestionnaireChoice value="targeted">
+            Targeted checks
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="complete">
+            Complete test suite
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
 
       {/* A longer description and four described answers: it eases to the taller question. */}
       <QuestionnaireItem className={itemClassName} name="delivery">
-        <QuestionnaireTitle>How should the result be delivered?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          How should the result be delivered?
+        </QuestionnaireTitle>
         <QuestionnaireDescription>
-          Choose the final handoff format. The agent attaches the run log to every format, so pick
-          the one your reviewers read first.
+          Choose the final handoff format. The agent attaches the run log to
+          every format, so pick the one your reviewers read first.
         </QuestionnaireDescription>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="summary">

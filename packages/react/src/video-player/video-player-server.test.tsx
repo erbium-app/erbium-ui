@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
+
 import { VideoPlayer } from "./index";
 
 describe("VideoPlayer on the server", () => {
@@ -16,7 +17,7 @@ describe("VideoPlayer on the server", () => {
             <VideoPlayer.TimeSlider.Thumb />
           </VideoPlayer.TimeSlider.Root>
         </VideoPlayer.Container>
-      </VideoPlayer.Root>,
+      </VideoPlayer.Root>
     );
 
     expect(markup).toContain('src="/video.mp4"');

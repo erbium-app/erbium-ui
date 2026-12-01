@@ -1,6 +1,14 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@erbium/ui/components/hover-card";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@erbium/ui/components/hover-card";
 
 export default function HoverCardExample() {
   return (
@@ -18,8 +26,12 @@ export default function HoverCardExample() {
           </Avatar>
           <div className="space-y-1">
             <h4 className="text-subtitle">@erbium</h4>
-            <p className="text-caption">Accessible components for building your next interface.</p>
-            <div className="text-metadata text-muted-foreground">Joined December 2021</div>
+            <p className="text-caption">
+              Accessible components for building your next interface.
+            </p>
+            <div className="text-metadata text-muted-foreground">
+              Joined December 2021
+            </div>
           </div>
         </div>
       </HoverCardContent>

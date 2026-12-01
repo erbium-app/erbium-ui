@@ -5,11 +5,12 @@ const separatorVariants = cva(
   {
     variants: {
       labeled: {
-        false: "data-horizontal:h-0.5 data-vertical:w-0.5 data-vertical:self-stretch",
+        false:
+          "data-horizontal:h-0.5 data-vertical:w-0.5 data-vertical:self-stretch",
         true: "flex items-center gap-related data-vertical:h-full data-vertical:flex-col",
       },
     },
-  },
+  }
 );
 
 export { separatorVariants };

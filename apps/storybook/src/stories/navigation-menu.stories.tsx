@@ -7,4 +7,7 @@ export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const LinkComponent = { ...showcases.LinkComponent, name: "Link Component" };
+export const LinkComponent = {
+  ...showcases.LinkComponent,
+  name: "Link Component",
+};

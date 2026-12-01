@@ -1,6 +1,9 @@
 import { Icon } from "@erbium/ui/components/icon";
-
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
 
 export default function InputGroupIconExample() {
   return (

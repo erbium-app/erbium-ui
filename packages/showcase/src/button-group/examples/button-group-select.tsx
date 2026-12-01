@@ -1,14 +1,18 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   NumberField,
   NumberFieldGroup,
   NumberFieldInput,
 } from "@erbium/ui/components/number-field";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@erbium/ui/components/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@erbium/ui/components/select";
+import * as React from "react";
 
 const CURRENCIES = [
   {
@@ -41,7 +45,8 @@ export default function ButtonGroupSelectExample() {
           <SelectContent className="min-w-24">
             {CURRENCIES.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.value} <span className="text-muted-foreground">{option.label}</span>
+                {option.value}{" "}
+                <span className="text-muted-foreground">{option.label}</span>
               </SelectItem>
             ))}
           </SelectContent>

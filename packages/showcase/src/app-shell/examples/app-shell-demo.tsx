@@ -1,12 +1,3 @@
-import { useMemo } from "react";
-import {
-  createMemoryHistory,
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router";
 import {
   AppShell,
   AppShellActions,
@@ -26,6 +17,15 @@ import type { AppShellSidebarMode } from "@erbium/ui/blocks/app-shell";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { useMemo } from "react";
 
 // Each project waits this long for its data, as a slow API would.
 const loadTime = 600;
@@ -87,15 +87,25 @@ const Navigation = () => (
           label="Inbox"
           badge={4}
         />
-        <AppShellNavLink to="/projects" icon={<Icon name="folder-open" />} label="Projects" />
+        <AppShellNavLink
+          to="/projects"
+          icon={<Icon name="folder-open" />}
+          label="Projects"
+        />
       </AppShellNavSection>
       <AppShellNavSection label="Workspace">
-        <AppShellNavLink to="/settings" icon={<Icon name="settings-01" />} label="Settings" />
+        <AppShellNavLink
+          to="/settings"
+          icon={<Icon name="settings-01" />}
+          label="Settings"
+        />
         <AppShellNavAction icon={<Icon name="plus" />} label="New project" />
       </AppShellNavSection>
     </AppShellNav>
     <AppShellSidebarFooter>
-      <span className="px-2 text-control-sm text-muted-foreground">ada@erbium.app</span>
+      <span className="px-2 text-control-sm text-muted-foreground">
+        ada@erbium.app
+      </span>
     </AppShellSidebarFooter>
   </AppShellSidebar>
 );
@@ -113,7 +123,11 @@ const Shell = (): React.ReactElement => {
   return (
     // The frame fills its container, at least 36rem tall. In an app, the shell fills the viewport.
     <div className="relative flex h-full min-h-144 w-full flex-col overflow-hidden rounded-lg border contain-layout">
-      <AppShell sidebar={sidebar} storageKey={null} className="h-auto min-h-0 flex-1">
+      <AppShell
+        sidebar={sidebar}
+        storageKey={null}
+        className="h-auto min-h-0 flex-1"
+      >
         <Navigation />
         <AppShellSurface>
           <AppShellHeader>
@@ -195,7 +209,8 @@ const projectRoute = createRoute({
   loader: async ({ params }) => {
     await wait(loadTime);
 
-    const project = projects.find(({ id }) => id === params.projectId) ?? projects[0];
+    const project =
+      projects.find(({ id }) => id === params.projectId) ?? projects[0];
 
     return { crumb: project.name, project };
   },
@@ -235,7 +250,7 @@ export default function AppShellExample({
         history: createMemoryHistory({ initialEntries: ["/projects/atlas"] }),
         routeTree,
       }),
-    [sidebar],
+    [sidebar]
   );
 
   return <RouterProvider router={router} />;

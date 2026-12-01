@@ -39,7 +39,8 @@ export default function AccordionCardExample() {
       <CardHeader>
         <CardTitle>Subscription & Billing</CardTitle>
         <CardDescription>
-          Common questions about your account, plans, payments and cancellations.
+          Common questions about your account, plans, payments and
+          cancellations.
         </CardDescription>
       </CardHeader>
       <CardContent>

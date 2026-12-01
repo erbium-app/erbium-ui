@@ -85,7 +85,10 @@ export default function AttachmentImageExample() {
       </div>
 
       <LightboxContent aria-label="Attached images">
-        <LightboxSlides aria-label="Attached images" aria-roledescription="carousel">
+        <LightboxSlides
+          aria-label="Attached images"
+          aria-roledescription="carousel"
+        >
           {images.map((image, index) => (
             <LightboxSlide key={image.name}>
               <LightboxItem

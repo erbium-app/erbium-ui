@@ -1,5 +1,5 @@
-import tailwindcss from "@tailwindcss/vite";
 import type { StorybookConfig } from "@storybook/tanstack-react";
+import tailwindcss from "@tailwindcss/vite";
 
 const config: StorybookConfig = {
   addons: ["@storybook/addon-docs", "@storybook/addon-themes"],

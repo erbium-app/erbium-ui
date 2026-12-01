@@ -17,7 +17,9 @@ import {
 export default function DropdownMenuSubmenuExample() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Open</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Open
+      </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuList>
           <DropdownMenuGroup>
@@ -30,7 +32,9 @@ export default function DropdownMenuSubmenuExample() {
                     <DropdownMenuItem>Email</DropdownMenuItem>
                     <DropdownMenuItem>Message</DropdownMenuItem>
                     <DropdownMenuSub>
-                      <DropdownMenuSubTrigger>More options</DropdownMenuSubTrigger>
+                      <DropdownMenuSubTrigger>
+                        More options
+                      </DropdownMenuSubTrigger>
                       <DropdownMenuPortal>
                         <DropdownMenuSubContent>
                           <DropdownMenuList>

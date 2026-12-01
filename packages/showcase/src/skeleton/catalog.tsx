@@ -1,33 +1,39 @@
-import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Skeleton } from "@erbium/ui/components/skeleton";
+
 import { latencyArgType } from "../loading";
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-import PlaygroundSource from "./variants/playground.tsx?raw";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
-import CardExample from "./variants/card";
+import type { Meta, StoryObj } from "../types";
+import BoxSource from "./examples/skeleton-box.tsx?raw";
 import CardSource from "./examples/skeleton-card.tsx?raw";
-import TextExample from "./variants/text";
+import FormSource from "./examples/skeleton-form.tsx?raw";
+import RefetchSource from "./examples/skeleton-refetch.tsx?raw";
+import SectionsSource from "./examples/skeleton-sections.tsx?raw";
+import StatesSource from "./examples/skeleton-states.tsx?raw";
+import SuspenseSource from "./examples/skeleton-suspense.tsx?raw";
+import TableSource from "./examples/skeleton-table.tsx?raw";
 import TextSource from "./examples/skeleton-text.tsx?raw";
 import AvatarExample from "./variants/avatar";
 import AvatarSource from "./variants/avatar.tsx?raw";
-import FormExample from "./variants/form";
-import FormSource from "./examples/skeleton-form.tsx?raw";
-import TableExample from "./variants/table";
-import TableSource from "./examples/skeleton-table.tsx?raw";
-import RefetchExample from "./variants/refetch";
-import RefetchSource from "./examples/skeleton-refetch.tsx?raw";
-import SuspenseExample from "./variants/suspense";
-import SuspenseSource from "./examples/skeleton-suspense.tsx?raw";
-import StatesExample from "./variants/states";
-import StatesSource from "./examples/skeleton-states.tsx?raw";
-import SectionsExample from "./variants/sections";
-import SectionsSource from "./examples/skeleton-sections.tsx?raw";
 import BoxExample from "./variants/box";
-import BoxSource from "./examples/skeleton-box.tsx?raw";
+import CardExample from "./variants/card";
+import FormExample from "./variants/form";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RefetchExample from "./variants/refetch";
 import RevealsExample from "./variants/reveals";
 import RevealsSource from "./variants/reveals.tsx?raw";
+import SectionsExample from "./variants/sections";
+import StatesExample from "./variants/states";
+import SuspenseExample from "./variants/suspense";
+import TableExample from "./variants/table";
+import TextExample from "./variants/text";
 
 const meta = {
   component: Skeleton,
@@ -49,7 +55,10 @@ type Story = StoryObj;
 export const Playground: StoryObj<typeof PlaygroundExample> = {
   argTypes: {
     ...latencyArgType,
-    reveal: { control: { type: "select" }, options: ["smart", "together", "sequence", "sweep"] },
+    reveal: {
+      control: { type: "select" },
+      options: ["smart", "together", "sequence", "sweep"],
+    },
   },
   args: PlaygroundDefaults,
   parameters: {

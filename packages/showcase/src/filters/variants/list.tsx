@@ -1,6 +1,11 @@
 import { FilterBar } from "@erbium/ui/blocks/filters";
 import { Badge } from "@erbium/ui/components/badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@erbium/ui/components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@erbium/ui/components/empty";
 import {
   Item,
   ItemContent,
@@ -10,6 +15,7 @@ import {
 } from "@erbium/ui/components/item";
 import { useListFilters } from "@erbium/ui/hooks/use-filters";
 import type { ListFilterField } from "@erbium/ui/hooks/use-filters";
+
 import {
   labelOf,
   labelOptions,
@@ -22,8 +28,18 @@ import type { Task } from "../data";
 
 // The same field configs a table column takes, plus a `value` accessor for each field.
 const fields = {
-  assignee: { icon: "user", label: "Assignee", type: "option", value: (task) => task.assignee },
-  due: { icon: "calendar-01", label: "Due", type: "date", value: (task) => task.due },
+  assignee: {
+    icon: "user",
+    label: "Assignee",
+    type: "option",
+    value: (task) => task.assignee,
+  },
+  due: {
+    icon: "calendar-01",
+    label: "Due",
+    type: "date",
+    value: (task) => task.due,
+  },
   labels: {
     icon: "tag-01",
     label: "Labels",
@@ -45,7 +61,12 @@ const fields = {
     type: "option",
     value: (task) => task.status,
   },
-  title: { icon: "file-text", label: "Title", type: "text", value: (task) => task.title },
+  title: {
+    icon: "file-text",
+    label: "Title",
+    type: "text",
+    value: (task) => task.title,
+  },
 } satisfies Record<string, ListFilterField<Task>>;
 
 export default function FiltersListExample() {
@@ -72,8 +93,8 @@ export default function FiltersListExample() {
               <ItemContent>
                 <ItemTitle>{task.title}</ItemTitle>
                 <ItemDescription>
-                  {task.id} · {labelOf(statusOptions, task.status)} · {task.assignee} · due{" "}
-                  {task.due}
+                  {task.id} · {labelOf(statusOptions, task.status)} ·{" "}
+                  {task.assignee} · due {task.due}
                 </ItemDescription>
               </ItemContent>
               <Badge variant={priorityVariant[task.priority]}>

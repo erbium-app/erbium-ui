@@ -1,7 +1,6 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function ButtonGroupSizeExample() {
   return (

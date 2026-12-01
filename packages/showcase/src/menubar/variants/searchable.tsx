@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-
 import {
   Menubar,
   MenubarMenu,
@@ -13,6 +11,7 @@ import {
   MenubarLabel,
   MenubarItem,
 } from "@erbium/ui/components/menubar";
+import { useState } from "react";
 
 export default function SearchableExample() {
   const [action, setAction] = useState("No action selected.");
@@ -28,17 +27,19 @@ export default function SearchableExample() {
             <MenubarList>
               <MenubarGroup>
                 <MenubarLabel>Project</MenubarLabel>
-                {["Open project", "Rename project", "Duplicate project"].map((label) => (
-                  <MenubarItem
-                    key={label}
-                    label={label}
-                    onClick={() => {
-                      setAction(label);
-                    }}
-                  >
-                    {label}
-                  </MenubarItem>
-                ))}
+                {["Open project", "Rename project", "Duplicate project"].map(
+                  (label) => (
+                    <MenubarItem
+                      key={label}
+                      label={label}
+                      onClick={() => {
+                        setAction(label);
+                      }}
+                    >
+                      {label}
+                    </MenubarItem>
+                  )
+                )}
                 <CopyButton
                   value="https://erbium.app/projects/erbium"
                   render={<MenubarItem label="Copy project link" />}
@@ -52,19 +53,22 @@ export default function SearchableExample() {
 
               <MenubarGroup>
                 <MenubarLabel>Export</MenubarLabel>
-                {["Export PDF", "Export Markdown", "Export CSV", "Download archive"].map(
-                  (label) => (
-                    <MenubarItem
-                      key={label}
-                      label={label}
-                      onClick={() => {
-                        setAction(label);
-                      }}
-                    >
-                      {label}
-                    </MenubarItem>
-                  ),
-                )}
+                {[
+                  "Export PDF",
+                  "Export Markdown",
+                  "Export CSV",
+                  "Download archive",
+                ].map((label) => (
+                  <MenubarItem
+                    key={label}
+                    label={label}
+                    onClick={() => {
+                      setAction(label);
+                    }}
+                  >
+                    {label}
+                  </MenubarItem>
+                ))}
               </MenubarGroup>
             </MenubarList>
           </MenubarContent>

@@ -1,4 +1,8 @@
-import { RelativeTime, RelativeTimeProvider } from "@erbium/ui/components/relative-time";
+import {
+  RelativeTime,
+  RelativeTimeProvider,
+} from "@erbium/ui/components/relative-time";
+
 import { DAY, HOUR, useDemoClock } from "../examples/use-demo-clock";
 
 /** Seven days, in seconds. */

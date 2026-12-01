@@ -7,7 +7,11 @@ export const defaultProps = {
 } satisfies { defaultEmail: string; required: boolean; submitLabel: string };
 
 export default function FormPlaygroundExample(
-  args: { defaultEmail: string; required: boolean; submitLabel: string } = defaultProps,
+  args: {
+    defaultEmail: string;
+    required: boolean;
+    submitLabel: string;
+  } = defaultProps
 ) {
   return <Demo key={args.defaultEmail} {...args} />;
 }

@@ -1,6 +1,5 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroup,
   InputGroupAddon,

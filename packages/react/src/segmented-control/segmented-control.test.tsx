@@ -3,6 +3,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+
 import { SegmentedControl } from "./index";
 
 // jsdom has no layout. Each element carries its box in `data-box` as "left top width height",
@@ -36,41 +37,43 @@ class ResizeObserverStub {
 }
 
 const stubLayout = () => {
-  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function offsetLeft(
-    this: HTMLElement,
-  ) {
-    return boxOf(this).left;
-  });
-  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function offsetTop(
-    this: HTMLElement,
-  ) {
-    return boxOf(this).top;
-  });
-  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function offsetWidth(
-    this: HTMLElement,
-  ) {
-    return boxOf(this).width;
-  });
-  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function offsetHeight(
-    this: HTMLElement,
-  ) {
-    return boxOf(this).height;
-  });
-  vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function offsetParent(
-    this: HTMLElement,
-  ) {
-    return this.parentElement;
-  });
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+    function offsetLeft(this: HTMLElement) {
+      return boxOf(this).left;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+    function offsetTop(this: HTMLElement) {
+      return boxOf(this).top;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
+    function offsetWidth(this: HTMLElement) {
+      return boxOf(this).width;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+    function offsetHeight(this: HTMLElement) {
+      return boxOf(this).height;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(
+    function offsetParent(this: HTMLElement) {
+      return this.parentElement;
+    }
+  );
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function getBoundingClientRect(this: HTMLElement) {
       return pageRectOf(this);
-    },
+    }
   );
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
 };
 
 const indicatorOf = (container: HTMLElement) => {
-  const indicator = container.querySelector<HTMLElement>("[data-testid=indicator]");
+  const indicator = container.querySelector<HTMLElement>(
+    "[data-testid=indicator]"
+  );
 
   if (indicator === null) {
     throw new Error("No indicator rendered.");
@@ -98,7 +101,12 @@ describe("SegmentedControl.Indicator", () => {
     const user = userEvent.setup();
 
     const { container } = render(
-      <RadioGroup aria-label="Billing" defaultValue="monthly" data-control="" data-box="0 0 200 32">
+      <RadioGroup
+        aria-label="Billing"
+        defaultValue="monthly"
+        data-control=""
+        data-box="0 0 200 32"
+      >
         <Radio.Root value="monthly" data-box="3 3 80 26">
           Monthly
         </Radio.Root>
@@ -106,7 +114,7 @@ describe("SegmentedControl.Indicator", () => {
           Yearly
         </Radio.Root>
         <SegmentedControl.Indicator data-testid="indicator" />
-      </RadioGroup>,
+      </RadioGroup>
     );
 
     const indicator = indicatorOf(container);
@@ -145,7 +153,7 @@ describe("SegmentedControl.Indicator", () => {
           Two
         </a>
         <SegmentedControl.Indicator data-testid="indicator" />
-      </nav>,
+      </nav>
     );
 
     const indicator = indicatorOf(container);
@@ -163,7 +171,7 @@ describe("SegmentedControl.Indicator", () => {
           Two
         </a>
         <SegmentedControl.Indicator data-testid="indicator" />
-      </nav>,
+      </nav>
     );
 
     await waitFor(() => {
@@ -178,7 +186,7 @@ describe("SegmentedControl.Indicator", () => {
           One
         </button>
         <SegmentedControl.Indicator data-testid="indicator" />
-      </div>,
+      </div>
     );
 
     await waitFor(() => {

@@ -1,4 +1,7 @@
-import { StreamingResponse, StreamingResponseContent } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  StreamingResponseContent,
+} from "@erbium/ui/blocks/streaming-response";
 
 const reply = `# Release checklist
 

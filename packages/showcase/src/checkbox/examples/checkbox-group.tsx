@@ -10,8 +10,12 @@ import {
 export default function CheckboxGroupFieldsetExample() {
   return (
     <FieldSet>
-      <FieldLegend variant="label">Show these items on the desktop:</FieldLegend>
-      <FieldDescription>Select the items you want to show on the desktop.</FieldDescription>
+      <FieldLegend variant="label">
+        Show these items on the desktop:
+      </FieldLegend>
+      <FieldDescription>
+        Select the items you want to show on the desktop.
+      </FieldDescription>
       <CheckboxGroup defaultValue={["hard-disks", "external-disks"]}>
         <FieldItem orientation="horizontal">
           <Checkbox name="desktop-items" value="hard-disks" />

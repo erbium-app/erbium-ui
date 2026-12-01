@@ -20,7 +20,8 @@ export default function TypefacesExample() {
           <p className="text-display">A place for your ideas</p>
           <p className="text-title">Projects take shape here</p>
           <p className="text-body">
-            Collect your notes, share a first draft, and keep the next step in view.
+            Collect your notes, share a first draft, and keep the next step in
+            view.
           </p>
           <div className="flex flex-wrap items-baseline gap-group">
             <span className="text-control">Create project</span>
@@ -35,7 +36,9 @@ export default function TypefacesExample() {
       <Card>
         <CardHeader>
           <CardTitle>Paper Mono</CardTitle>
-          <CardDescription>Code, commands, and identifiers · Paper</CardDescription>
+          <CardDescription>
+            Code, commands, and identifiers · Paper
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-group">
           <pre className="overflow-x-auto text-code-block" dir="ltr">
@@ -46,9 +49,12 @@ export default function TypefacesExample() {
             </code>
           </pre>
           <p className="text-body">
-            Open <code className="text-inline-code">src/project.tsx</code> to edit the project.
+            Open <code className="text-inline-code">src/project.tsx</code> to
+            edit the project.
           </p>
-          <p className="text-code-block break-all">Aa Bb Cc · 0123456789 · {"{} [] () => != /"}</p>
+          <p className="text-code-block break-all">
+            Aa Bb Cc · 0123456789 · {"{} [] () => != /"}
+          </p>
         </CardContent>
       </Card>
     </div>

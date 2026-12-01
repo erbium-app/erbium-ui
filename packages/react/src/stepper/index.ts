@@ -38,7 +38,12 @@ const Stepper = {
 
 export { Stepper };
 
-export { useStepper, useStepperGuard, useStepperItem, useStepperSelector } from "./parts";
+export {
+  useStepper,
+  useStepperGuard,
+  useStepperItem,
+  useStepperSelector,
+} from "./parts";
 
 export type {
   StepperAnnouncerProps,

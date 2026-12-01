@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "@erbium/ui/components/button";
 import {
   Combobox,
@@ -11,9 +10,14 @@ import {
   ComboboxEmpty,
   ComboboxValue,
 } from "@erbium/ui/components/combobox";
+import { useState } from "react";
 
 const projects = [
-  { description: "Shared components and foundations", id: "design", name: "Design system" },
+  {
+    description: "Shared components and foundations",
+    id: "design",
+    name: "Design system",
+  },
   { description: "Guides and examples", id: "docs", name: "Documentation" },
   { description: "Product experience", id: "website", name: "Website" },
 ] as const;
@@ -24,12 +28,21 @@ const items = createComboboxItems(projects, {
 });
 
 export default function ItemCollectionExample() {
-  const [value, setValue] = useState<(typeof projects)[number]["id"] | null>("design");
+  const [value, setValue] = useState<(typeof projects)[number]["id"] | null>(
+    "design"
+  );
 
   return (
     <div className="grid gap-related">
-      <Combobox items={items} value={value} onValueChange={setValue} autoHighlight>
-        <ComboboxTrigger render={<Button variant="outline" className="w-64 justify-between" />}>
+      <Combobox
+        items={items}
+        value={value}
+        onValueChange={setValue}
+        autoHighlight
+      >
+        <ComboboxTrigger
+          render={<Button variant="outline" className="w-64 justify-between" />}
+        >
           <ComboboxValue placeholder="Choose a project" />
         </ComboboxTrigger>
         <ComboboxContent className="w-72">
@@ -40,7 +53,9 @@ export default function ItemCollectionExample() {
               <ComboboxItem key={project.id} value={project.id}>
                 <span className="grid gap-1">
                   <span>{project.name}</span>
-                  <span className="text-caption text-muted-foreground">{project.description}</span>
+                  <span className="text-caption text-muted-foreground">
+                    {project.description}
+                  </span>
                 </span>
               </ComboboxItem>
             )}

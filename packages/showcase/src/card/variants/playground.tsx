@@ -8,10 +8,12 @@ import {
 } from "@erbium/ui/components/card";
 import type * as React from "react";
 
-export const defaultProps = { size: "default" } satisfies React.ComponentProps<typeof Card>;
+export const defaultProps = { size: "default" } satisfies React.ComponentProps<
+  typeof Card
+>;
 
 export default function CardPlaygroundExample(
-  args: React.ComponentProps<typeof Card> = defaultProps,
+  args: React.ComponentProps<typeof Card> = defaultProps
 ) {
   return (
     <Card {...args} className="w-80">

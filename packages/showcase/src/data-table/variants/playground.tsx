@@ -9,7 +9,9 @@ export const defaultProps = {
   pageSize: 6,
 } satisfies InvoicesTableProps;
 
-export default function DataTablePlaygroundExample(args: InvoicesTableProps = defaultProps) {
+export default function DataTablePlaygroundExample(
+  args: InvoicesTableProps = defaultProps
+) {
   return (
     <div className="w-full min-w-72 p-4">
       <InvoicesTable {...args} />

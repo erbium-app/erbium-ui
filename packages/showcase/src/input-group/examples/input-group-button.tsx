@@ -1,14 +1,17 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import * as React from "react";
 import { Icon } from "@erbium/ui/components/icon";
-
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
-import { Popover, PopoverContent, PopoverTrigger } from "@erbium/ui/components/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@erbium/ui/components/popover";
+import * as React from "react";
 
 const profileUrl = "https://example.com/john-doe";
 
@@ -41,13 +44,20 @@ export default function InputGroupButtonExample() {
                 </InputGroupButton>
               }
             />
-            <PopoverContent align="start" className="flex flex-col gap-1 rounded-xl text-caption">
+            <PopoverContent
+              align="start"
+              className="flex flex-col gap-1 rounded-xl text-caption"
+            >
               <p className="font-medium">Your connection is not secure.</p>
-              <p>You should not enter any sensitive information on this site.</p>
+              <p>
+                You should not enter any sensitive information on this site.
+              </p>
             </PopoverContent>
           </Popover>
         </InputGroupAddon>
-        <InputGroupAddon className="pl-1.5 text-muted-foreground">https://</InputGroupAddon>
+        <InputGroupAddon className="pl-1.5 text-muted-foreground">
+          https://
+        </InputGroupAddon>
         <InputGroupInput id="input-secure-19" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton

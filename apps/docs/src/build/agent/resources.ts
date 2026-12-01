@@ -39,7 +39,8 @@ export const artifacts = [
       skills: [
         {
           name: "erbium-ui",
-          description: "Install and compose Erbium UI React components and examples.",
+          description:
+            "Install and compose Erbium UI React components and examples.",
           url: `${site}/.well-known/agent-skills/erbium-ui/SKILL.md`,
         },
       ],
@@ -63,11 +64,14 @@ export const artifacts = [
           {
             get: {
               operationId: "listPages",
-              summary: "List every documentation page and its Markdown and JSON URLs",
+              summary:
+                "List every documentation page and its Markdown and JSON URLs",
               responses: {
                 "200": {
                   description: "Page catalog",
-                  content: { "application/json": { schema: { type: "object" } } },
+                  content: {
+                    "application/json": { schema: { type: "object" } },
+                  },
                 },
               },
             },
@@ -87,7 +91,10 @@ export const artifacts = [
                       schema: {
                         type: "object",
                         required: ["title", "markdown"],
-                        properties: { title: { type: "string" }, markdown: { type: "string" } },
+                        properties: {
+                          title: { type: "string" },
+                          markdown: { type: "string" },
+                        },
                       },
                     },
                   },
@@ -100,7 +107,11 @@ export const artifacts = [
     }),
   },
   ...agentPages.flatMap((entry, index) => [
-    { path: markdownPath(entry.route), type: "text/markdown", body: entry.markdown },
+    {
+      path: markdownPath(entry.route),
+      type: "text/markdown",
+      body: entry.markdown,
+    },
     {
       path: new URL(pageIndex[index].jsonUrl).pathname,
       type: "application/json",

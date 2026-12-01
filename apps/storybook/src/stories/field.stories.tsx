@@ -27,7 +27,10 @@ export const ChoiceCard = { ...showcases.ChoiceCard, name: "Choice Card" };
 
 export const FieldGroup = { ...showcases.FieldGroup, name: "Field Group" };
 
-export const ResponsiveLayout = { ...showcases.ResponsiveLayout, name: "Responsive Layout" };
+export const ResponsiveLayout = {
+  ...showcases.ResponsiveLayout,
+  name: "Responsive Layout",
+};
 
 export const Group = { ...showcases.Group, name: "Group" };
 

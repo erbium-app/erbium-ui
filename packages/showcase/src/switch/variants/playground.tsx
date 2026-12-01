@@ -11,11 +11,15 @@ export const defaultProps = {
 } satisfies React.ComponentProps<typeof Switch>;
 
 export default function SwitchPlaygroundExample(
-  args: React.ComponentProps<typeof Switch> = defaultProps,
+  args: React.ComponentProps<typeof Switch> = defaultProps
 ) {
   return (
     <Field orientation="horizontal" required={args.required}>
-      <Switch key={String(args.defaultChecked)} id="playground-switch" {...args} />
+      <Switch
+        key={String(args.defaultChecked)}
+        id="playground-switch"
+        {...args}
+      />
       <FieldLabel htmlFor="playground-switch">Airplane mode</FieldLabel>
     </Field>
   );

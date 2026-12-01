@@ -1,17 +1,16 @@
-import * as React from "react";
-
 import { Button } from "@erbium/ui/components/button";
 import { Calendar } from "@erbium/ui/components/calendar";
 import { Card, CardContent, CardFooter } from "@erbium/ui/components/card";
 import { addDays } from "@erbium/ui/lib/date";
+import * as React from "react";
 
 export default function CalendarWithPresetsExample() {
   const [date, setDate] = React.useState<Date | undefined>(
-    () => new Date(new Date().getFullYear(), 1, 12),
+    () => new Date(new Date().getFullYear(), 1, 12)
   );
 
   const [currentMonth, setCurrentMonth] = React.useState<Date>(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   );
 
   return (
@@ -43,7 +42,9 @@ export default function CalendarWithPresetsExample() {
             onClick={() => {
               const newDate = addDays(new Date(), preset.value);
               setDate(newDate);
-              setCurrentMonth(new Date(newDate.getFullYear(), newDate.getMonth(), 1));
+              setCurrentMonth(
+                new Date(newDate.getFullYear(), newDate.getMonth(), 1)
+              );
             }}
           >
             {preset.label}

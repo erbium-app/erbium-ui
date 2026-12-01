@@ -5,6 +5,7 @@ import type {
   SliderValue,
 } from "@erbium-ui/react/slider";
 import type * as React from "react";
+
 import { skeletonBlock, skeletonIgnore } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
@@ -12,14 +13,16 @@ import type { CSSVariableStyle } from "../lib/utils";
 /** A tick on the track. A mark with a `label` also shows it beside the track. */
 type SliderMark = SliderMarkInput<React.ReactNode>;
 
-type SliderProps<Value extends SliderValue = SliderValue> = SliderRootProps<Value>;
+type SliderProps<Value extends SliderValue = SliderValue> =
+  SliderRootProps<Value>;
 
 /*
  * With edge alignment a thumb's centre stays half of `size-thumb` (0.375rem) inside each end, so
  * marks and labels are offset onto the same line: inset + position * (100% - 2 * inset).
  */
 const markOffset: CSSVariableStyle = {
-  "--slider-mark-offset": "calc(0.375rem + var(--slider-mark-position) * (100% - 0.75rem))",
+  "--slider-mark-offset":
+    "calc(0.375rem + var(--slider-mark-position) * (100% - 0.75rem))",
 };
 
 const markLineClassName = {
@@ -30,7 +33,8 @@ const markLineClassName = {
 };
 
 const labelLineClassName = {
-  horizontal: "inset-s-(--slider-mark-offset) top-0 -translate-x-1/2 rtl:translate-x-1/2",
+  horizontal:
+    "inset-s-(--slider-mark-offset) top-0 -translate-x-1/2 rtl:translate-x-1/2",
   vertical: "inset-s-0 bottom-(--slider-mark-offset) translate-y-1/2",
 };
 
@@ -62,7 +66,10 @@ const SliderMarkLabels = () => {
           key={mark.value}
           mark={mark}
           data-slot="slider-mark-label"
-          className={cn("absolute whitespace-nowrap", labelLineClassName[orientation])}
+          className={cn(
+            "absolute whitespace-nowrap",
+            labelLineClassName[orientation]
+          )}
           style={markOffset}
         />
       ))}
@@ -79,7 +86,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
     className={cn(
       "w-full data-vertical:h-full data-vertical:w-auto",
       "has-data-[slot=slider-mark-labels]:flex has-data-[slot=slider-mark-labels]:data-horizontal:flex-col has-data-[slot=slider-mark-labels]:data-horizontal:gap-1 has-data-[slot=slider-mark-labels]:data-vertical:gap-2",
-      className,
+      className
     )}
     data-slot="slider"
     orientation={orientation}
@@ -105,7 +112,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
             {...skeletonIgnore}
             className={cn(
               "pointer-events-none absolute size-0.5 rounded-full bg-muted-foreground/60 data-in-range:bg-background/80",
-              markLineClassName[orientation],
+              markLineClassName[orientation]
             )}
             style={markOffset}
           />

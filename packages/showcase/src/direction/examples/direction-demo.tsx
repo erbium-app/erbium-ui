@@ -1,5 +1,5 @@
-import { DirectionProvider } from "@erbium/ui/components/direction";
 import { Button } from "@erbium/ui/components/button";
+import { DirectionProvider } from "@erbium/ui/components/direction";
 
 export default function DirectionExample() {
   return (

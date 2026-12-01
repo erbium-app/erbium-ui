@@ -1,6 +1,9 @@
-import { Icon } from "@erbium/ui/components/icon";
-
-import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
   Empty,
@@ -10,6 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@erbium/ui/components/empty";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function EmptyAvatarGroupExample() {
   return (
@@ -41,7 +45,9 @@ export default function EmptyAvatarGroupExample() {
           </AvatarGroup>
         </EmptyMedia>
         <EmptyTitle>No Team Members</EmptyTitle>
-        <EmptyDescription>Invite your team to collaborate on this project.</EmptyDescription>
+        <EmptyDescription>
+          Invite your team to collaborate on this project.
+        </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button size="sm">

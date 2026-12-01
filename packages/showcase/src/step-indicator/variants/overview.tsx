@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { StepIndicator } from "@erbium/ui/blocks/step-indicator";
+import { useState } from "react";
 
 const tips = [
   "Drag files onto any page to upload them.",
@@ -13,8 +13,15 @@ export default function StepIndicatorExample() {
 
   return (
     <div className="flex w-72 flex-col items-center gap-4">
-      <p className="min-h-12 text-center text-control text-pretty">{tips[tip]}</p>
-      <StepIndicator count={tips.length} value={tip} onValueChange={setTip} aria-label="Tips" />
+      <p className="min-h-12 text-center text-control text-pretty">
+        {tips[tip]}
+      </p>
+      <StepIndicator
+        count={tips.length}
+        value={tip}
+        onValueChange={setTip}
+        aria-label="Tips"
+      />
     </div>
   );
 }

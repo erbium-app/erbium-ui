@@ -1,4 +1,8 @@
-import { Field, FieldDescription, FieldLabel } from "@erbium/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@erbium/ui/components/field";
 import {
   Select,
   SelectContent,
@@ -27,7 +31,9 @@ export default function FieldSelectExample() {
             <SelectItem value="operations">Operations</SelectItem>
           </SelectContent>
         </Select>
-        <FieldDescription>Select your department or area of work.</FieldDescription>
+        <FieldDescription>
+          Select your department or area of work.
+        </FieldDescription>
       </Field>
     </div>
   );

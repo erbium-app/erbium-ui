@@ -1,6 +1,11 @@
 import { FilterFacets } from "@erbium/ui/blocks/filters";
 import { Badge } from "@erbium/ui/components/badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@erbium/ui/components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@erbium/ui/components/empty";
 import {
   Item,
   ItemContent,
@@ -10,6 +15,7 @@ import {
 } from "@erbium/ui/components/item";
 import { useListFilters } from "@erbium/ui/hooks/use-filters";
 import type { ListFilterField } from "@erbium/ui/hooks/use-filters";
+
 import {
   areaOptions,
   assigneeOptions,
@@ -70,8 +76,8 @@ export default function FiltersNestedOptionsExample() {
               <ItemContent>
                 <ItemTitle>{task.title}</ItemTitle>
                 <ItemDescription>
-                  {task.id} · {labelOf(areaOptions, task.area)} · {task.assignee} ·{" "}
-                  {labelOf(statusOptions, task.status)}
+                  {task.id} · {labelOf(areaOptions, task.area)} ·{" "}
+                  {task.assignee} · {labelOf(statusOptions, task.status)}
                 </ItemDescription>
               </ItemContent>
               <Badge variant={priorityVariant[task.priority]}>

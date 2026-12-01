@@ -1,17 +1,25 @@
 import { Button } from "@erbium/ui/components/button";
-import { Input } from "@erbium/ui/components/input";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Popover, PopoverContent, PopoverTrigger } from "@erbium/ui/components/popover";
+import { Input } from "@erbium/ui/components/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@erbium/ui/components/popover";
 
 export default function PopoverExample() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline">Open popover</Button>} />
+      <PopoverTrigger
+        render={<Button variant="outline">Open popover</Button>}
+      />
       <PopoverContent className="w-80">
         <div className="grid gap-group">
           <div className="space-y-2">
             <h4 className="text-subtitle">Dimensions</h4>
-            <p className="text-caption text-muted-foreground">Set the dimensions for the layer.</p>
+            <p className="text-caption text-muted-foreground">
+              Set the dimensions for the layer.
+            </p>
           </div>
           <div className="grid gap-related">
             <Field className="grid grid-cols-3 items-center gap-group">

@@ -1,6 +1,9 @@
 import { Icon } from "@erbium/ui/components/icon";
-
-import { Marker, MarkerContent, MarkerIcon } from "@erbium/ui/components/marker";
+import {
+  Marker,
+  MarkerContent,
+  MarkerIcon,
+} from "@erbium/ui/components/marker";
 
 export const MarkerIconDemo = () => (
   <div className="flex w-full max-w-sm flex-col gap-12 py-12">

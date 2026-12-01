@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Checkbox } from "@erbium/ui/components/checkbox";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import {
@@ -16,6 +15,7 @@ import {
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
 import type { StepperGuard } from "@erbium/ui/components/stepper";
+import { useState } from "react";
 
 const steps = [
   { id: "general", title: "General" },

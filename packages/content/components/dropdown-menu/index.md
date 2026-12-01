@@ -14,6 +14,7 @@ For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus 
 ## Searchable actions
 
 ```tsx
+import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -23,12 +24,13 @@ import {
   DropdownMenuList,
   DropdownMenuItem,
 } from "@erbium/ui/components/dropdown-menu";
-import { Button } from "@erbium/ui/components/button";
 ```
 
 ```tsx
 <DropdownMenu searchable>
-  <DropdownMenuTrigger render={<Button variant="outline" />}>Project actions</DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>
+    Project actions
+  </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuSearch aria-label="Search project actions" />
     <DropdownMenuEmpty>No project actions found.</DropdownMenuEmpty>

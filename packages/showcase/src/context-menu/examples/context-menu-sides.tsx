@@ -12,8 +12,12 @@ export default function ContextMenuSidesExample() {
     <div className="grid w-full max-w-sm grid-cols-2 gap-group">
       <ContextMenu>
         <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
-          <span className="hidden pointer-fine:inline-block">Right click (top)</span>
-          <span className="hidden pointer-coarse:inline-block">Long press (top)</span>
+          <span className="hidden pointer-fine:inline-block">
+            Right click (top)
+          </span>
+          <span className="hidden pointer-coarse:inline-block">
+            Long press (top)
+          </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="top">
           <ContextMenuList>
@@ -27,8 +31,12 @@ export default function ContextMenuSidesExample() {
       </ContextMenu>
       <ContextMenu>
         <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
-          <span className="hidden pointer-fine:inline-block">Right click (right)</span>
-          <span className="hidden pointer-coarse:inline-block">Long press (right)</span>
+          <span className="hidden pointer-fine:inline-block">
+            Right click (right)
+          </span>
+          <span className="hidden pointer-coarse:inline-block">
+            Long press (right)
+          </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="right">
           <ContextMenuList>
@@ -42,8 +50,12 @@ export default function ContextMenuSidesExample() {
       </ContextMenu>
       <ContextMenu>
         <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
-          <span className="hidden pointer-fine:inline-block">Right click (bottom)</span>
-          <span className="hidden pointer-coarse:inline-block">Long press (bottom)</span>
+          <span className="hidden pointer-fine:inline-block">
+            Right click (bottom)
+          </span>
+          <span className="hidden pointer-coarse:inline-block">
+            Long press (bottom)
+          </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="bottom">
           <ContextMenuList>
@@ -57,8 +69,12 @@ export default function ContextMenuSidesExample() {
       </ContextMenu>
       <ContextMenu>
         <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed bg-surface-panel text-caption">
-          <span className="hidden pointer-fine:inline-block">Right click (left)</span>
-          <span className="hidden pointer-coarse:inline-block">Long press (left)</span>
+          <span className="hidden pointer-fine:inline-block">
+            Right click (left)
+          </span>
+          <span className="hidden pointer-coarse:inline-block">
+            Long press (left)
+          </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="left">
           <ContextMenuList>

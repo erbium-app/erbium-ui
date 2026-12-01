@@ -6,8 +6,6 @@ story: Multiple
 Use `multiple` with chips for multi-select behavior.
 
 ```tsx
-import * as React from "react";
-
 import {
   Combobox,
   ComboboxChip,
@@ -20,6 +18,7 @@ import {
   ComboboxList,
   ComboboxValue,
 } from "@erbium/ui/components/combobox";
+import * as React from "react";
 
 const frameworks = ["TanStack Start", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
 
@@ -27,7 +26,12 @@ export function ExampleComboboxMultiple() {
   const [value, setValue] = React.useState<string[]>([]);
 
   return (
-    <Combobox items={frameworks} multiple value={value} onValueChange={setValue}>
+    <Combobox
+      items={frameworks}
+      multiple
+      value={value}
+      onValueChange={setValue}
+    >
       <ComboboxChips>
         <ComboboxValue>
           {value.map((item) => (

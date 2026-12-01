@@ -13,7 +13,10 @@ export const Spacing = { ...showcases.Spacing, name: "Spacing" };
 
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
-export const FontWeightSelector = { ...showcases.FontWeightSelector, name: "Custom" };
+export const FontWeightSelector = {
+  ...showcases.FontWeightSelector,
+  name: "Custom",
+};
 
 export const Vertical = { ...showcases.Vertical, name: "Vertical" };
 

@@ -19,8 +19,13 @@ import {
   VolumeSlider,
 } from "@videojs/react";
 import { Video } from "@videojs/react/video";
+
 import { VideoPlayerHotkeys } from "./hotkeys";
-import { VideoPlayerGestures, VideoPlayerMarkers, VideoPlayerRoot } from "./parts";
+import {
+  VideoPlayerGestures,
+  VideoPlayerMarkers,
+  VideoPlayerRoot,
+} from "./parts";
 
 /**
  * A video player on Video.js 10. `Root` holds the player and `Container` is the box that goes
@@ -57,7 +62,11 @@ export { VideoPlayer };
 
 export { useCurrentChapter, useSettingsLabel, useVolumeLabel } from "./parts";
 
-export { useVideoPlayerHotkeyOptions, videoPlayerHotkeys, VideoPlayerShortcuts } from "./hotkeys";
+export {
+  useVideoPlayerHotkeyOptions,
+  videoPlayerHotkeys,
+  VideoPlayerShortcuts,
+} from "./hotkeys";
 
 export { useVideoPlayerOverlay } from "./overlay";
 

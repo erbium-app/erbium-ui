@@ -1,5 +1,6 @@
-import * as React from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
+import * as React from "react";
+
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 
@@ -16,7 +17,7 @@ const Avatar = ({
     data-size={size}
     className={cn(
       "group/avatar image-hairline relative isolate inline-flex size-(--avatar-size,2rem) shrink-0 items-center justify-center rounded-avatar align-middle select-none data-[size=lg]:[--avatar-size:2.5rem] data-[size=sm]:[--avatar-size:1.5rem]",
-      className,
+      className
     )}
     {...props}
   />
@@ -27,18 +28,21 @@ const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
     data-slot="avatar-image"
     className={cn(
       "absolute inset-0 z-10 size-full rounded-[inherit] object-cover data-error:invisible data-loading:invisible",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const AvatarFallback = ({ className, ...props }: AvatarPrimitive.Fallback.Props) => (
+const AvatarFallback = ({
+  className,
+  ...props
+}: AvatarPrimitive.Fallback.Props) => (
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
       "absolute inset-0 flex size-full items-center justify-center rounded-[inherit] bg-muted font-medium text-muted-foreground select-none [&>svg]:size-[calc(var(--avatar-size,2rem)*0.5)]",
-      className,
+      className
     )}
     {...props}
   />
@@ -49,7 +53,7 @@ const AvatarBadge = ({ className, ...props }: React.ComponentProps<"span">) => (
     data-slot="avatar-badge"
     className={cn(
       "absolute inset-e-0 bottom-0 z-30 inline-flex size-[max(0.5rem,calc(var(--avatar-size,2rem)*0.3125))] items-center justify-center rounded-full bg-primary text-primary-foreground bg-blend-color select-none [&>svg]:size-[calc(var(--avatar-size,2rem)*0.25)]",
-      className,
+      className
     )}
     {...props}
   />
@@ -82,4 +86,11 @@ const AvatarGroupCount = ({
   </Avatar>
 );
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarBadge };
+export {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarBadge,
+};

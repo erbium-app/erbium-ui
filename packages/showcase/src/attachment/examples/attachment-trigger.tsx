@@ -1,6 +1,4 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Attachment,
   AttachmentAction,
@@ -21,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@erbium/ui/components/dialog";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function AttachmentTriggerExample() {
   return (
@@ -42,17 +41,23 @@ export default function AttachmentTriggerExample() {
             />
           </AttachmentActions>
           <AttachmentRemove aria-label="Remove research-summary.pdf" />
-          <DialogTrigger render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />} />
+          <DialogTrigger
+            render={
+              <AttachmentTrigger aria-label="Preview research-summary.pdf" />
+            }
+          />
         </Attachment>
         <DialogPanel className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>research-summary.pdf</DialogTitle>
             <DialogDescription>
-              The attachment trigger fills the card and opens the dialog, while the actions stay
-              independently clickable above it.
+              The attachment trigger fills the card and opens the dialog, while
+              the actions stay independently clickable above it.
             </DialogDescription>
           </DialogHeader>
-          <DialogContent>Preview the attachment before opening it.</DialogContent>
+          <DialogContent>
+            Preview the attachment before opening it.
+          </DialogContent>
         </DialogPanel>
       </Dialog>
     </div>

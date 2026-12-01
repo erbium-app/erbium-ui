@@ -67,7 +67,9 @@ Arrow keys move one step, and Shift+arrow and Page Up/Down move ten steps, or 10
   {(mark) => (
     <>
       <Slider.Mark mark={mark} className="mark" />
-      {mark.label === undefined ? null : <Slider.MarkLabel mark={mark} className="label" />}
+      {mark.label === undefined ? null : (
+        <Slider.MarkLabel mark={mark} className="label" />
+      )}
     </>
   )}
 </Slider.Marks>
@@ -79,13 +81,13 @@ Both parts set `--slider-mark-position`, a number from 0 to 1, so CSS can place 
 
 `@erbium-ui/react/slider/core` holds the value math without React, so other track-based controls can share it:
 
-| Function                                  | Purpose                                     |
-| ----------------------------------------- | ------------------------------------------- |
-| `getSliderAxis`                           | Resolves the range, steps, and scale.       |
-| `getSliderMarks`                          | Places marks on the track.                  |
+| Function | Purpose |
+| --- | --- |
+| `getSliderAxis` | Resolves the range, steps, and scale. |
+| `getSliderMarks` | Places marks on the track. |
 | `toTrackPosition` and `fromTrackPosition` | Convert between values and track positions. |
-| `snapValue`                               | Snaps a value to an allowed value.          |
-| `moveAlongScale`                          | Gives the value a key press reaches.        |
+| `snapValue` | Snaps a value to an allowed value. |
+| `moveAlongScale` | Gives the value a key press reaches. |
 
 `linearScale`, `logScale`, and `resolveScale` are the scales.
 
@@ -95,18 +97,18 @@ Both parts set `--slider-mark-position`, a number from 0 to 1, so CSS can place 
 
 Takes every [Base UI Slider Root](https://base-ui.com/react/components/slider#root) prop, and adds:
 
-| Prop    | Type                                                | Description                                                           |
-| ------- | --------------------------------------------------- | --------------------------------------------------------------------- |
-| `steps` | `number[]`                                          | Allowed values, including uneven gaps. Replaces `min`, `max`, `step`. |
-| `scale` | `"linear" \| "log" \| { toPosition, toValue }`      | How values spread along the track.                                    |
-| `marks` | `boolean \| { value: number; label?: ReactNode }[]` | Ticks handed out by `Marks`.                                          |
+| Prop | Type | Description |
+| --- | --- | --- |
+| `steps` | `number[]` | Allowed values, including uneven gaps. Replaces `min`, `max`, `step`. |
+| `scale` | `"linear" \| "log" \| { toPosition, toValue }` | How values spread along the track. |
+| `marks` | `boolean \| { value: number; label?: ReactNode }[]` | Ticks handed out by `Marks`. |
 
 ### Parts
 
-| Part        | Element  | Notes                                                                       |
-| ----------- | -------- | --------------------------------------------------------------------------- |
-| `Thumb`     | Base UI  | On a remapped slider, `getAriaValueText` receives the formatted real value. |
-| `Thumbs`    | none     | One `Thumb` per value. Takes the props of every thumb.                      |
-| `Marks`     | none     | `children(mark)` for each mark: `{ value, label, position, inRange }`.      |
-| `Mark`      | `<span>` | `mark` prop. `--slider-mark-position`, `data-in-range`, `aria-hidden`.      |
-| `MarkLabel` | `<span>` | Like `Mark`, with the mark's `label` as its text.                           |
+| Part | Element | Notes |
+| --- | --- | --- |
+| `Thumb` | Base UI | On a remapped slider, `getAriaValueText` receives the formatted real value. |
+| `Thumbs` | none | One `Thumb` per value. Takes the props of every thumb. |
+| `Marks` | none | `children(mark)` for each mark: `{ value, label, position, inRange }`. |
+| `Mark` | `<span>` | `mark` prop. `--slider-mark-position`, `data-in-range`, `aria-hidden`. |
+| `MarkLabel` | `<span>` | Like `Mark`, with the mark's `label` as its text. |

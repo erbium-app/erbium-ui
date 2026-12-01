@@ -5,11 +5,11 @@ description: "Animated icons that reflect changing states."
 
 Import from `@erbium/ui/components/stateful-icon`.
 
-| Component           | Use it for                                                                  |
-| ------------------- | --------------------------------------------------------------------------- |
-| `StatefulIcon`      | Swapping the content of one slot, such as copy and check or play and pause. |
-| `RotatingChevron`   | The open state of a disclosure trigger or submenu.                          |
-| `CheckboxStateIcon` | The check and mixed marks of a checkbox surface.                            |
+| Component | Use it for |
+| --- | --- |
+| `StatefulIcon` | Swapping the content of one slot, such as copy and check or play and pause. |
+| `RotatingChevron` | The open state of a disclosure trigger or submenu. |
+| `CheckboxStateIcon` | The check and mixed marks of a checkbox surface. |
 
 ## StatefulIcon
 
@@ -32,8 +32,8 @@ Theme changes suppress transitions while the palette swaps. Add `data-theme-moti
 
 The chevron turns while its trigger has `aria-expanded="true"`. Accordion, Collapsible, Select, Combobox, Cascader, NavigationMenu, DropdownMenu and Popover triggers work as they are, as do submenu triggers. Add `group/disclosure` to a custom trigger.
 
-| Prop        | Values                             | Closed direction                                            |
-| ----------- | ---------------------------------- | ----------------------------------------------------------- |
+| Prop | Values | Closed direction |
+| --- | --- | --- |
 | `direction` | `"down"` (default), `"inline-end"` | Down for content below, toward the inline end for submenus. |
 
 ## Checkbox state

@@ -54,7 +54,11 @@ const catchUp = () => {
 
 /** Calls `notify` whenever the time `getDue` returns arrives. Returns the way to stop. */
 const subscribeClock = (getDue: () => number | null, notify: () => void) => {
-  const subscriber = { due: getDue() ?? Number.POSITIVE_INFINITY, getDue, notify };
+  const subscriber = {
+    due: getDue() ?? Number.POSITIVE_INFINITY,
+    getDue,
+    notify,
+  };
 
   if (subscribers.size === 0) {
     document.addEventListener("visibilitychange", catchUp);

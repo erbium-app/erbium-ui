@@ -9,6 +9,12 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Basic = { ...showcases.Basic, name: "Basic" };
 
-export const SettingsPanel = { ...showcases.SettingsPanel, name: "Settings Panel" };
+export const SettingsPanel = {
+  ...showcases.SettingsPanel,
+  name: "Settings Panel",
+};
 
-export const ControlledState = { ...showcases.ControlledState, name: "Controlled State" };
+export const ControlledState = {
+  ...showcases.ControlledState,
+  name: "Controlled State",
+};

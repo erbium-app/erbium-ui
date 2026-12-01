@@ -1,64 +1,40 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Item } from "@erbium/ui/components/item";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/item-demo.tsx?raw";
-
-import VariantExample from "./variants/variant";
-
-import VariantSource from "./examples/item-variant.tsx?raw";
-
-import SizeExample from "./variants/size";
-
-import SizeSource from "./examples/item-size.tsx?raw";
-
-import IconExample from "./variants/icon";
-
-import IconSource from "./examples/item-icon.tsx?raw";
-
-import AvatarExample from "./variants/avatar";
-
+import type { Meta, StoryObj } from "../types";
 import AvatarSource from "./examples/item-avatar.tsx?raw";
-
-import GroupExample from "./variants/group";
-
-import GroupSource from "./examples/item-group.tsx?raw";
-
-import SettingsPanelExample from "./variants/settings-panel";
-
-import SettingsPanelSource from "./variants/settings-panel.tsx?raw";
-
-import BookLibraryExample from "./variants/book-library";
-
 import BookLibrarySource from "./examples/item-book-library.tsx?raw";
-
-import JoinedSelectionExample from "./variants/joined-selection";
-
-import JoinedSelectionSource from "./examples/item-joined-selection.tsx?raw";
-
-import LinkExample from "./variants/link";
-
-import LinkSource from "./examples/item-link.tsx?raw";
-
-import DropdownExample from "./variants/dropdown";
-
+import OverviewSource from "./examples/item-demo.tsx?raw";
 import DropdownSource from "./examples/item-dropdown.tsx?raw";
-
-import HeaderExample from "./variants/header";
-
+import GroupSource from "./examples/item-group.tsx?raw";
 import HeaderSource from "./examples/item-header.tsx?raw";
-
-import ImageExample from "./variants/image";
-
+import IconSource from "./examples/item-icon.tsx?raw";
 import ImageSource from "./examples/item-image.tsx?raw";
+import JoinedSelectionSource from "./examples/item-joined-selection.tsx?raw";
+import LinkSource from "./examples/item-link.tsx?raw";
+import SizeSource from "./examples/item-size.tsx?raw";
+import VariantSource from "./examples/item-variant.tsx?raw";
+import AvatarExample from "./variants/avatar";
+import BookLibraryExample from "./variants/book-library";
+import DropdownExample from "./variants/dropdown";
+import GroupExample from "./variants/group";
+import HeaderExample from "./variants/header";
+import IconExample from "./variants/icon";
+import ImageExample from "./variants/image";
+import JoinedSelectionExample from "./variants/joined-selection";
+import LinkExample from "./variants/link";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import SettingsPanelExample from "./variants/settings-panel";
+import SettingsPanelSource from "./variants/settings-panel.tsx?raw";
+import SizeExample from "./variants/size";
+import VariantExample from "./variants/variant";
 
 const meta = {
   component: Item,

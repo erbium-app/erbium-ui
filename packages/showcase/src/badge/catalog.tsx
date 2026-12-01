@@ -1,32 +1,24 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Badge } from "@erbium/ui/components/badge";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/badge-demo.tsx?raw";
-
-import VariantsExample from "./variants/variants";
-
-import VariantsSource from "./variants/variants.tsx?raw";
-
-import LinkExample from "./variants/link";
-
-import LinkSource from "./examples/badge-link.tsx?raw";
-
-import WithIconExample from "./variants/with-icon";
-
 import WithIconSource from "./examples/badge-icon.tsx?raw";
-
-import WithSpinnerExample from "./variants/with-spinner";
-
+import LinkSource from "./examples/badge-link.tsx?raw";
 import WithSpinnerSource from "./examples/badge-spinner.tsx?raw";
+import LinkExample from "./variants/link";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import VariantsExample from "./variants/variants";
+import VariantsSource from "./variants/variants.tsx?raw";
+import WithIconExample from "./variants/with-icon";
+import WithSpinnerExample from "./variants/with-spinner";
 
 const meta = {
   component: Badge,

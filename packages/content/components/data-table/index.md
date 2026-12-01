@@ -17,7 +17,10 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
 } from "@erbium/ui/blocks/data-table";
-import { createDataTableColumnHelper, useDataTable } from "@erbium/ui/hooks/use-data-table";
+import {
+  createDataTableColumnHelper,
+  useDataTable,
+} from "@erbium/ui/hooks/use-data-table";
 
 const columnHelper = createDataTableColumnHelper<Invoice>();
 
@@ -25,9 +28,15 @@ const columns = columnHelper.columns([
   columnHelper.accessor("customer", { header: "Customer" }),
   columnHelper.accessor("status", {
     header: "Status",
-    meta: { filter: { label: "Status", options: statusOptions, type: "option" } },
+    meta: {
+      filter: { label: "Status", options: statusOptions, type: "option" },
+    },
   }),
-  columnHelper.accessor("amount", { header: "Amount", meta: { align: "end" }, size: 120 }),
+  columnHelper.accessor("amount", {
+    header: "Amount",
+    meta: { align: "end" },
+    size: 120,
+  }),
 ]);
 
 function Invoices({ invoices }: { invoices: Invoice[] }) {
@@ -109,12 +118,16 @@ The query holds `globalFilter`, `columnFilters` (Erbium filter rules, which `mat
 `useDataTableSearchParams` keeps the query in the URL through TanStack Router, so every view of a table is a link. Share one config between the route and the table:
 
 ```tsx
-const invoicesTable = { columns, defaultSorting: [{ id: "issued", desc: true }] };
+const invoicesTable = {
+  columns,
+  defaultSorting: [{ id: "issued", desc: true }],
+};
 
 export const Route = createFileRoute("/invoices")({
   validateSearch: validateDataTableSearch(invoicesTable),
   loaderDeps: ({ search }) => search,
-  loader: ({ deps }) => fetchInvoices(parseDataTableSearch(deps, invoicesTable)),
+  loader: ({ deps }) =>
+    fetchInvoices(parseDataTableSearch(deps, invoicesTable)),
   component: Invoices,
 });
 

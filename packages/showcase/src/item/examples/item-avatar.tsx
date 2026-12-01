@@ -1,7 +1,11 @@
-import { Icon } from "@erbium/ui/components/icon";
-
-import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@erbium/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarImage,
+} from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Item,
   ItemActions,
@@ -29,7 +33,12 @@ export default function ItemAvatarExample() {
           <ItemDescription>Last seen 5 months ago</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Button size="icon-sm" variant="outline" className="rounded-full" aria-label="Invite">
+          <Button
+            size="icon-sm"
+            variant="outline"
+            className="rounded-full"
+            aria-label="Invite"
+          >
             <Icon name="plus" />
           </Button>
         </ItemActions>
@@ -62,7 +71,9 @@ export default function ItemAvatarExample() {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>No Team Members</ItemTitle>
-          <ItemDescription>Invite your team to collaborate on this project.</ItemDescription>
+          <ItemDescription>
+            Invite your team to collaborate on this project.
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Button size="sm" variant="outline">

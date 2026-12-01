@@ -110,21 +110,21 @@ Playlists, Cloudflare helpers, live and DVR controls, DRM, ads, casting, error r
 
 ## API
 
-| Part                 | Description                                                                     |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `Root`               | `chapters`, `markers`, `title`, `poster`, `defaultPlaybackRates`.               |
-| `Hotkeys`            | The player's shortcuts. `disabled`.                                             |
-| `Gestures`           | Tap and double tap actions of Video.js's video skin. `disabled`.                |
-| `Markers`            | Video.js `TimeSlider.Markers` with the root's markers. Needs `renderMarker`.    |
-| `Container`, `Video` | The player's box and a native video.                                            |
-| Buttons              | Play, seek, mute, captions, picture in picture (`PiPButton`) and fullscreen.    |
-| Sliders              | `TimeSlider`, `VolumeSlider`, `Slider` (with `Slider.Thumbnail` for previews).  |
-| Display              | `Controls`, `Time`, `Poster`, `Thumbnail`, `BufferingIndicator`, `ErrorDialog`. |
-| Input                | `Gesture` for bindings of your own, and `StatusAnnouncer` for messages.         |
+| Part | Description |
+| --- | --- |
+| `Root` | `chapters`, `markers`, `title`, `poster`, `defaultPlaybackRates`. |
+| `Hotkeys` | The player's shortcuts. `disabled`. |
+| `Gestures` | Tap and double tap actions of Video.js's video skin. `disabled`. |
+| `Markers` | Video.js `TimeSlider.Markers` with the root's markers. Needs `renderMarker`. |
+| `Container`, `Video` | The player's box and a native video. |
+| Buttons | Play, seek, mute, captions, picture in picture (`PiPButton`) and fullscreen. |
+| Sliders | `TimeSlider`, `VolumeSlider`, `Slider` (with `Slider.Thumbnail` for previews). |
+| Display | `Controls`, `Time`, `Poster`, `Thumbnail`, `BufferingIndicator`, `ErrorDialog`. |
+| Input | `Gesture` for bindings of your own, and `StatusAnnouncer` for messages. |
 
-| Chapter or marker | Type     | Description                                     |
-| ----------------- | -------- | ----------------------------------------------- |
-| `startTime`       | `number` | Seconds.                                        |
-| `endTime`         | `number` | Optional. A chapter runs to the next one.       |
-| `title`           | `string` | A chapter's name.                               |
-| `label`           | `string` | A marker's name, for your own lists. Not drawn. |
+| Chapter or marker | Type | Description |
+| --- | --- | --- |
+| `startTime` | `number` | Seconds. |
+| `endTime` | `number` | Optional. A chapter runs to the next one. |
+| `title` | `string` | A chapter's name. |
+| `label` | `string` | A marker's name, for your own lists. Not drawn. |

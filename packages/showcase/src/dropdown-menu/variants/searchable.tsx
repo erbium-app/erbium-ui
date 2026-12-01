@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import {
@@ -16,6 +15,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuCheckboxItem,
 } from "@erbium/ui/components/dropdown-menu";
+import { useState } from "react";
 
 export default function SearchableExample() {
   const [action, setAction] = useState("No action selected.");
@@ -32,17 +32,19 @@ export default function SearchableExample() {
           <DropdownMenuList>
             <DropdownMenuGroup>
               <DropdownMenuLabel>Project</DropdownMenuLabel>
-              {["Open project", "Rename project", "Duplicate project"].map((label) => (
-                <DropdownMenuItem
-                  key={label}
-                  label={label}
-                  onClick={() => {
-                    setAction(label);
-                  }}
-                >
-                  {label}
-                </DropdownMenuItem>
-              ))}
+              {["Open project", "Rename project", "Duplicate project"].map(
+                (label) => (
+                  <DropdownMenuItem
+                    key={label}
+                    label={label}
+                    onClick={() => {
+                      setAction(label);
+                    }}
+                  >
+                    {label}
+                  </DropdownMenuItem>
+                )
+              )}
               <CopyButton
                 value="https://erbium.app/projects/erbium"
                 render={<DropdownMenuItem label="Copy project link" />}
@@ -54,9 +56,14 @@ export default function SearchableExample() {
               </CopyButton>
             </DropdownMenuGroup>
             <DropdownMenuSub searchable>
-              <DropdownMenuSubTrigger label="Move to folder">Move to folder</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger label="Move to folder">
+                Move to folder
+              </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-64">
-                <DropdownMenuSearch aria-label="Search folders" placeholder="Search folders…" />
+                <DropdownMenuSearch
+                  aria-label="Search folders"
+                  placeholder="Search folders…"
+                />
                 <DropdownMenuEmpty>No folders found.</DropdownMenuEmpty>
                 <DropdownMenuList>
                   {["Design", "Engineering", "Research"].map((folder) => (
@@ -73,12 +80,20 @@ export default function SearchableExample() {
                 </DropdownMenuList>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuCheckboxItem label="Keep available offline" defaultChecked>
+            <DropdownMenuCheckboxItem
+              label="Keep available offline"
+              defaultChecked
+            >
               Keep available offline
             </DropdownMenuCheckboxItem>
             <DropdownMenuGroup>
               <DropdownMenuLabel>Export</DropdownMenuLabel>
-              {["Export PDF", "Export Markdown", "Export CSV", "Download archive"].map((label) => (
+              {[
+                "Export PDF",
+                "Export Markdown",
+                "Export CSV",
+                "Download archive",
+              ].map((label) => (
                 <DropdownMenuItem
                   key={label}
                   label={label}

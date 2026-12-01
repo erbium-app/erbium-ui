@@ -1,9 +1,3 @@
-import { Markdown } from "@tanstack/markdown/react";
-import type { MarkdownComponents } from "@tanstack/markdown/react";
-import type { MarkdownDocument } from "@tanstack/markdown";
-import { useCallback } from "react";
-import type { ComponentProps, ReactNode } from "react";
-import { Link } from "@erbium/ui/components/link";
 import { CodeBlock as UICodeBlock } from "@erbium/ui/blocks/code-block";
 import {
   CopyButton,
@@ -13,6 +7,7 @@ import {
   CopyButtonLabelCopied,
   CopyButtonLabelError,
 } from "@erbium/ui/blocks/copy-button";
+import { Link } from "@erbium/ui/components/link";
 import {
   Table,
   TableHeader,
@@ -23,11 +18,18 @@ import {
   TableCell,
   TableCaption,
 } from "@erbium/ui/components/table";
+import type { MarkdownDocument } from "@tanstack/markdown";
+import { Markdown } from "@tanstack/markdown/react";
+import type { MarkdownComponents } from "@tanstack/markdown/react";
+import { useCallback } from "react";
+import type { ComponentProps, ReactNode } from "react";
+
 import { PackageCommand } from "./package-command";
 import { PromptBlock } from "./prompt-block";
 
 const MarkdownLink = ({ href, children, ...props }: ComponentProps<"a">) => {
-  const internal = href?.startsWith("/") === true && !/\.(?:md|json|txt|xml)$/u.test(href);
+  const internal =
+    href?.startsWith("/") === true && !/\.(?:md|json|txt|xml)$/u.test(href);
 
   if (internal) {
     return (
@@ -66,9 +68,14 @@ const MarkdownTable = (props: ComponentProps<"table">) => (
 
 const shellLanguages = new Set(["bash", "sh", "shell", "zsh"]);
 
-const isCodeText = (value: ReactNode): value is string => typeof value === "string";
+const isCodeText = (value: ReactNode): value is string =>
+  typeof value === "string";
 
-const MarkdownCode = ({ children, className, ...props }: ComponentProps<"code">) => {
+const MarkdownCode = ({
+  children,
+  className,
+  ...props
+}: ComponentProps<"code">) => {
   if (className?.startsWith("language-") === true && isCodeText(children)) {
     const language = className.slice(9);
 
@@ -80,7 +87,14 @@ const MarkdownCode = ({ children, className, ...props }: ComponentProps<"code">)
       return <PackageCommand code={children} className="not-typeset my-4" />;
     }
 
-    return <UICodeBlock wrap code={children} language={language} className="not-typeset my-4" />;
+    return (
+      <UICodeBlock
+        wrap
+        code={children}
+        language={language}
+        className="not-typeset my-4"
+      />
+    );
   }
 
   return (
@@ -90,7 +104,8 @@ const MarkdownCode = ({ children, className, ...props }: ComponentProps<"code">)
   );
 };
 
-const MarkdownPre = ({ children }: ComponentProps<"pre">): ReactNode => children;
+const MarkdownPre = ({ children }: ComponentProps<"pre">): ReactNode =>
+  children;
 
 const components = {
   a: MarkdownLink,
@@ -124,7 +139,12 @@ export const CopyPageButton = ({ path }: { path: string }) => {
   }, [path]);
 
   return (
-    <CopyButton value={markdown} variant="outline" size="xs" aria-label="Copy page as Markdown">
+    <CopyButton
+      value={markdown}
+      variant="outline"
+      size="xs"
+      aria-label="Copy page as Markdown"
+    >
       <CopyButtonIcon />
       <CopyButtonLabel>
         <CopyButtonLabelIdle>Copy Markdown</CopyButtonLabelIdle>

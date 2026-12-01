@@ -1,10 +1,11 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
 import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import OverviewExample from "./variants/overview";
-
 import OverviewSource from "./examples/link-demo.tsx?raw";
+import OverviewExample from "./variants/overview";
 
 const meta = {
   parameters: {

@@ -11,13 +11,19 @@ export const Alignment = { ...showcases.Alignment, name: "Alignment" };
 
 export const GroupDemo = { ...showcases.GroupDemo, name: "Bubble Group" };
 
-export const Collapsible = { ...showcases.Collapsible, name: "Show More / Collapsible" };
+export const Collapsible = {
+  ...showcases.Collapsible,
+  name: "Show More / Collapsible",
+};
 
 export const Tooltip = { ...showcases.Tooltip, name: "Tooltip" };
 
 export const Popover = { ...showcases.Popover, name: "Popover" };
 
-export const LinkButton = { ...showcases.LinkButton, name: "Links and Buttons" };
+export const LinkButton = {
+  ...showcases.LinkButton,
+  name: "Links and Buttons",
+};
 
 export const Reactions = { ...showcases.Reactions, name: "Reactions" };
 

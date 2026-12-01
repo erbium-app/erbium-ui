@@ -2,7 +2,10 @@ import { rows } from "../helpers";
 
 export default function ScrollFadeHorizontalRtlExample() {
   return (
-    <div dir="rtl" className="flex w-96 scroll-fade-x gap-3 overflow-x-auto p-4">
+    <div
+      dir="rtl"
+      className="flex w-96 scroll-fade-x gap-3 overflow-x-auto p-4"
+    >
       {rows.map((row) => (
         <div
           key={row}

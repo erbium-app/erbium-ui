@@ -1,4 +1,5 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
+
 import {
   SliderMark,
   SliderMarkLabel,

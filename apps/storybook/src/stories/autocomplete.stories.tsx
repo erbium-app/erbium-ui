@@ -13,27 +13,48 @@ export const LargeSize = { ...showcases.LargeSize, name: "Large Size" };
 
 export const WithLabel = { ...showcases.WithLabel, name: "With Label" };
 
-export const InlineAutocomplete = { ...showcases.InlineAutocomplete, name: "Inline Autocomplete" };
+export const InlineAutocomplete = {
+  ...showcases.InlineAutocomplete,
+  name: "Inline Autocomplete",
+};
 
-export const AutoHighlight = { ...showcases.AutoHighlight, name: "Auto Highlight" };
+export const AutoHighlight = {
+  ...showcases.AutoHighlight,
+  name: "Auto Highlight",
+};
 
-export const WithClearButton = { ...showcases.WithClearButton, name: "With Clear Button" };
+export const WithClearButton = {
+  ...showcases.WithClearButton,
+  name: "With Clear Button",
+};
 
 export const WithTriggerAndClear = {
   ...showcases.WithTriggerAndClear,
   name: "With Trigger And Clear",
 };
 
-export const WithStartAddon = { ...showcases.WithStartAddon, name: "With Start Addon" };
+export const WithStartAddon = {
+  ...showcases.WithStartAddon,
+  name: "With Start Addon",
+};
 
 export const WithGroups = { ...showcases.WithGroups, name: "With Groups" };
 
-export const WithLimitResults = { ...showcases.WithLimitResults, name: "With Limit Results" };
+export const WithLimitResults = {
+  ...showcases.WithLimitResults,
+  name: "With Limit Results",
+};
 
 export const AsyncSearch = { ...showcases.AsyncSearch, name: "Async Search" };
 
-export const FormIntegration = { ...showcases.FormIntegration, name: "Form Integration" };
+export const FormIntegration = {
+  ...showcases.FormIntegration,
+  name: "Form Integration",
+};
 
 export const Showcase = { ...showcases.Showcase, name: "Showcase" };
 
-export const SearchSurface = { ...showcases.SearchSurface, name: "Search surface" };
+export const SearchSurface = {
+  ...showcases.SearchSurface,
+  name: "Search surface",
+};

@@ -1,7 +1,7 @@
-import { Effect } from "effect";
-import { useState } from "react";
 import { FieldDescription, FieldLabel } from "@erbium/ui/components/field";
 import { useAppForm } from "@erbium/ui/components/form";
+import { Effect } from "effect";
+import { useState } from "react";
 
 /** Stands in for a server check of a complete code. */
 const verify = async (code: string, signal: AbortSignal) => {
@@ -34,7 +34,9 @@ export default function OTPFieldStatusExample() {
             setVerifiedValue(value);
           }
 
-          return complete && current && !verified ? "Incorrect code. Try 123456." : null;
+          return complete && current && !verified
+            ? "Incorrect code. Try 123456."
+            : null;
         },
       }}
     >
@@ -42,7 +44,11 @@ export default function OTPFieldStatusExample() {
         <field.Field>
           <FieldLabel>Verification code</FieldLabel>
           <FieldDescription>Demo code: 123456</FieldDescription>
-          <field.OTPField length={6} groups={[3, 3]} verifiedValue={verifiedValue} />
+          <field.OTPField
+            length={6}
+            groups={[3, 3]}
+            verifiedValue={verifiedValue}
+          />
           <field.FieldError />
         </field.Field>
       )}

@@ -1,11 +1,13 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { HeatmapChart } from "@erbium/ui/charts/heatmap-chart";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
+import type { Meta, StoryObj } from "../types";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 
 const meta = {
@@ -28,7 +30,9 @@ export const Playground: StoryObj<{ legend: boolean; tooltip: boolean }> = {
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("heatmap-chart", "playground") },
+      description: {
+        story: variantDocumentation("heatmap-chart", "playground"),
+      },
       source: { code: PlaygroundSource },
     },
   },

@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Lightbox,
   LightboxCaption,
@@ -25,6 +23,7 @@ import {
   CarouselSlide,
   CarouselSlides,
 } from "@erbium/ui/components/carousel";
+import * as React from "react";
 
 const photos = [
   {
@@ -89,7 +88,10 @@ export default function CarouselLightboxExample() {
       </Carousel>
 
       <LightboxContent aria-label="Workspace photos">
-        <LightboxSlides aria-label="Workspace photos" aria-roledescription="carousel">
+        <LightboxSlides
+          aria-label="Workspace photos"
+          aria-roledescription="carousel"
+        >
           {photos.map((photo, index) => (
             <LightboxSlide key={photo.src}>
               <LightboxItem
@@ -116,7 +118,9 @@ export default function CarouselLightboxExample() {
 
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
           <div />
-          <LightboxStepIndicator labels={photos.map((photo) => photo.caption)} />
+          <LightboxStepIndicator
+            labels={photos.map((photo) => photo.caption)}
+          />
           <div className="flex items-center gap-2 justify-self-end">
             <LightboxClose />
           </div>

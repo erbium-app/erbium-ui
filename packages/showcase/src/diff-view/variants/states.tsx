@@ -1,4 +1,5 @@
 import { DiffView } from "@erbium/ui/blocks/diff-view";
+
 import { oldFile, newFile } from "../examples/files";
 
 export default function DiffViewStatesExample() {
@@ -14,7 +15,10 @@ export default function DiffViewStatesExample() {
       </div>
       <div className="grid gap-2">
         <p className="text-caption text-muted-foreground">Renamed file</p>
-        <DiffView oldFile={oldFile} newFile={{ ...newFile, name: "welcome.ts" }} />
+        <DiffView
+          oldFile={oldFile}
+          newFile={{ ...newFile, name: "welcome.ts" }}
+        />
       </div>
       <div className="grid gap-2">
         <p className="text-caption text-muted-foreground">Unchanged file</p>
@@ -22,7 +26,10 @@ export default function DiffViewStatesExample() {
       </div>
       <div className="grid gap-2">
         <p className="text-caption text-muted-foreground">Empty file</p>
-        <DiffView oldFile={null} newFile={{ contents: "", name: "empty.txt" }} />
+        <DiffView
+          oldFile={null}
+          newFile={{ contents: "", name: "empty.txt" }}
+        />
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export default function FieldPlaygroundExample(
     error: string;
     className: string;
     legendVariant: "legend" | "label";
-  } = defaultProps,
+  } = defaultProps
 ) {
   return (
     <FieldSet>

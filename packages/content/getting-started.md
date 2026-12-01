@@ -63,7 +63,11 @@ export default function App() {
       <DrawerProvider>
         <DrawerIndent>
           <main className="min-h-screen p-8">
-            <Button onClick={() => toast.add({ title: "Saved", type: "success" })}>Save</Button>
+            <Button
+              onClick={() => toast.add({ title: "Saved", type: "success" })}
+            >
+              Save
+            </Button>
           </main>
         </DrawerIndent>
         <Toaster />

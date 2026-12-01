@@ -16,12 +16,15 @@ const SNAP_POINTS = ["31rem", 1];
 export default function DrawerSnapPointsExample() {
   return (
     <Drawer snapPoints={SNAP_POINTS} showSwipeHandle>
-      <DrawerTrigger render={<Button variant="outline" />}>Open Snap Drawer</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Open Snap Drawer
+      </DrawerTrigger>
       <DrawerPanel>
         <DrawerHeader>
           <DrawerTitle>Snap points</DrawerTitle>
           <DrawerDescription>
-            Drag the drawer to snap between a compact peek and a near full-height view.
+            Drag the drawer to snap between a compact peek and a near
+            full-height view.
           </DrawerDescription>
         </DrawerHeader>
         <DrawerContent>

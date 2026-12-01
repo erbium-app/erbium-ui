@@ -1,6 +1,5 @@
-import { useState } from "react";
-
 import { Control } from "@erbium/ui/components/control";
+import { useState } from "react";
 
 export const NumberExample = () => {
   const [value, setValue] = useState(0.7);

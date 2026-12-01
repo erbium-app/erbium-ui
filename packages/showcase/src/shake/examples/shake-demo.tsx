@@ -1,6 +1,6 @@
-import { useRef } from "react";
-import { shake } from "@erbium/ui/lib/shake";
 import { Button } from "@erbium/ui/components/button";
+import { shake } from "@erbium/ui/lib/shake";
+import { useRef } from "react";
 
 export default function ShakeExample() {
   const ref = useRef<HTMLButtonElement>(null);

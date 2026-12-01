@@ -1,16 +1,15 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
+import type { Meta, StoryObj } from "../types";
+import CopyFeedbackSource from "./examples/stateful-icon-demo.tsx?raw";
 // oxlint-disable sonarjs/no-duplicate-string -- the registry build inlines these docs calls by their literal text
 import CheckboxStateExample from "./variants/checkbox-state";
 import CheckboxStateSource from "./variants/checkbox-state.tsx?raw";
-import type { Meta, StoryObj } from "../types";
-
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
 import CopyFeedbackExample from "./variants/copy-feedback";
-
-import CopyFeedbackSource from "./examples/stateful-icon-demo.tsx?raw";
-
 import RotatingChevronExample from "./variants/rotating-chevron";
-
 import RotatingChevronSource from "./variants/rotating-chevron.tsx?raw";
 
 const meta = {
@@ -30,7 +29,9 @@ type Story = StoryObj<typeof meta>;
 export const CopyFeedback: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-icon", "copy-feedback") },
+      description: {
+        story: variantDocumentation("stateful-icon", "copy-feedback"),
+      },
       source: { code: CopyFeedbackSource },
     },
   },
@@ -40,7 +41,9 @@ export const CopyFeedback: Story = {
 export const RotatingChevron: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-icon", "rotating-chevron") },
+      description: {
+        story: variantDocumentation("stateful-icon", "rotating-chevron"),
+      },
       source: { code: RotatingChevronSource },
     },
   },
@@ -50,7 +53,9 @@ export const RotatingChevron: Story = {
 export const CheckboxState: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("stateful-icon", "checkbox-state") },
+      description: {
+        story: variantDocumentation("stateful-icon", "checkbox-state"),
+      },
       source: { code: CheckboxStateSource },
     },
   },

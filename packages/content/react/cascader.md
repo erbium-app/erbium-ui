@@ -97,14 +97,14 @@ The open level is the list of branch values from the top. It can be controlled w
 
 ## Keyboard
 
-| Key                    | Action                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| ArrowDown, ArrowUp     | Move between rows.                                                            |
-| ArrowRight (RTL: Left) | Open the highlighted branch. In the search field, with the caret at the end.  |
+| Key | Action |
+| --- | --- |
+| ArrowDown, ArrowUp | Move between rows. |
+| ArrowRight (RTL: Left) | Open the highlighted branch. In the search field, with the caret at the end. |
 | ArrowLeft (RTL: Right) | Return to the parent level. In the search field, with the caret at the start. |
-| Backspace              | In an empty search field, return to the parent level.                         |
-| Enter, Space           | Open a branch, or select a leaf.                                              |
-| Escape                 | Close the popup.                                                              |
+| Backspace | In an empty search field, return to the parent level. |
+| Enter, Space | Open a branch, or select a leaf. |
+| Escape | Close the popup. |
 
 Focus stays in the search field while levels change. Without one, focus moves to the row just left when going back, or to the first row when going in.
 
@@ -116,37 +116,37 @@ A press on `Back`, `Clear` or `SearchClear` never moves focus, so on touch scree
 
 Holds the selection, the open level and the search text, and renders Base UI's `Menu.Root`. Every `Menu.Root` prop passes through.
 
-| Prop                                       | Type                                          | Default      |
-| ------------------------------------------ | --------------------------------------------- | ------------ |
-| `items`                                    | `CascaderNode[]`                              | —            |
-| `multiple`                                 | `boolean`                                     | `false`      |
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `CascaderNode[]` | — |
+| `multiple` | `boolean` | `false` |
 | `value` / `defaultValue` / `onValueChange` | `string \| null`, or `string[]` when multiple | `null`, `[]` |
-| `level` / `defaultLevel` / `onLevelChange` | `string[]`                                    | `[]`         |
-| `searchable`                               | `boolean`                                     | `false`      |
-| `filter`                                   | `(node, query) => boolean`                    | —            |
-| `revealSelected`                           | `boolean`                                     | `true`       |
-| `name`, `form`                             | `string`                                      | —            |
+| `level` / `defaultLevel` / `onLevelChange` | `string[]` | `[]` |
+| `searchable` | `boolean` | `false` |
+| `filter` | `(node, query) => boolean` | — |
+| `revealSelected` | `boolean` | `true` |
+| `name`, `form` | `string` | — |
 
 ### Parts
 
-| Part            | Element                                    | Notes                                                                                                 |
-| --------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `Trigger`       | `Menu.Trigger`                             | `data-placeholder` while nothing is selected.                                                         |
-| `Value`         | `<span>`                                   | The selection as text: the path of a single selection, the labels of a multiple one.                  |
-| `SearchGroup`   | `<div>`                                    | Focuses the search input when the surrounding surface is pressed. `data-nested` marks an open branch. |
-| `Search`        | `Menu.Input`                               | `levelLabel` and `levelPlaceholder` name the field per level.                                         |
-| `SearchClear`   | `Menu.Clear`                               | Clears the search text.                                                                               |
-| `Back`          | `<button>`                                 | Back to the parent level. Renders nothing at the top level.                                           |
-| `BackItem`      | `Menu.Item`                                | A back row for a cascader without search.                                                             |
-| `List`          | `Menu.List`                                | The open level's list.                                                                                |
-| `Level`         | `Menu.RadioGroup` or `Menu.Group`          | `data-level-depth`.                                                                                   |
-| `LevelLabel`    | `Menu.GroupLabel`                          | The open branch's label. Renders nothing at the top level.                                            |
-| `Rows`          | none                                       | `children(row)` for each row of the open level, or each search match.                                 |
-| `Item`          | `Menu.Item`, `RadioItem` or `CheckboxItem` | `data-kind`, `data-selected`, `data-search-result`, `data-value`.                                     |
-| `ItemIndicator` | Base UI item indicator                     | Renders nothing for a branch. Items expose `data-multiple` in multiple mode.                          |
-| `ItemTrail`     | `<span>`                                   | The path to a search match. `fallback` supplies content for direct children.                          |
-| `ItemCount`     | `<span>`                                   | Selected leaves below a branch, or its options. Labelled for screen readers.                          |
-| `Empty`         | `Menu.Empty`                               | Shown when the search matches nothing.                                                                |
-| `Clear`         | `<button>`                                 | Clears the selection. Disabled while nothing is selected.                                             |
+| Part | Element | Notes |
+| --- | --- | --- |
+| `Trigger` | `Menu.Trigger` | `data-placeholder` while nothing is selected. |
+| `Value` | `<span>` | The selection as text: the path of a single selection, the labels of a multiple one. |
+| `SearchGroup` | `<div>` | Focuses the search input when the surrounding surface is pressed. `data-nested` marks an open branch. |
+| `Search` | `Menu.Input` | `levelLabel` and `levelPlaceholder` name the field per level. |
+| `SearchClear` | `Menu.Clear` | Clears the search text. |
+| `Back` | `<button>` | Back to the parent level. Renders nothing at the top level. |
+| `BackItem` | `Menu.Item` | A back row for a cascader without search. |
+| `List` | `Menu.List` | The open level's list. |
+| `Level` | `Menu.RadioGroup` or `Menu.Group` | `data-level-depth`. |
+| `LevelLabel` | `Menu.GroupLabel` | The open branch's label. Renders nothing at the top level. |
+| `Rows` | none | `children(row)` for each row of the open level, or each search match. |
+| `Item` | `Menu.Item`, `RadioItem` or `CheckboxItem` | `data-kind`, `data-selected`, `data-search-result`, `data-value`. |
+| `ItemIndicator` | Base UI item indicator | Renders nothing for a branch. Items expose `data-multiple` in multiple mode. |
+| `ItemTrail` | `<span>` | The path to a search match. `fallback` supplies content for direct children. |
+| `ItemCount` | `<span>` | Selected leaves below a branch, or its options. Labelled for screen readers. |
+| `Empty` | `Menu.Empty` | Shown when the search matches nothing. |
+| `Clear` | `<button>` | Clears the selection. Disabled while nothing is selected. |
 
 `Portal`, `Positioner`, `Popup`, `Arrow` and `Backdrop` are Base UI's `Menu` parts.

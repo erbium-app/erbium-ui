@@ -45,9 +45,13 @@ export default function CardEdgeToEdgeExample() {
         <TableBody>
           {expenses.map(({ amount, date, merchant }) => (
             <TableRow key={merchant}>
-              <TableCell className="ps-(--card-spacing) font-medium">{merchant}</TableCell>
+              <TableCell className="ps-(--card-spacing) font-medium">
+                {merchant}
+              </TableCell>
               <TableCell className="text-muted-foreground">{date}</TableCell>
-              <TableCell className="pe-(--card-spacing) text-end tabular-nums">{amount}</TableCell>
+              <TableCell className="pe-(--card-spacing) text-end tabular-nums">
+                {amount}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

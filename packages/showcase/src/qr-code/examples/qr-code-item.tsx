@@ -17,7 +17,9 @@ export default function QRCodeItemExample() {
       </ItemMedia>
       <ItemContent>
         <ItemTitle>Get the mobile app</ItemTitle>
-        <ItemDescription>Point your phone’s camera at the code to install it.</ItemDescription>
+        <ItemDescription>
+          Point your phone’s camera at the code to install it.
+        </ItemDescription>
       </ItemContent>
     </Item>
   );

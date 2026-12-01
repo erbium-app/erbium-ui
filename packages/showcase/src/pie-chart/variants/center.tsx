@@ -1,4 +1,5 @@
 import { PieChart } from "@erbium/ui/charts/pie-chart";
+
 import { browsers } from "../examples/data";
 
 const total = browsers.reduce((sum, row) => sum + row.visitors, 0);
@@ -14,8 +15,12 @@ export default function PieChartCenterExample() {
         initialWidth={400}
         center={
           <>
-            <span className="text-subtitle tabular-nums">{total.toLocaleString("en")}</span>
-            <span className="text-metadata text-muted-foreground">Visitors</span>
+            <span className="text-subtitle tabular-nums">
+              {total.toLocaleString("en")}
+            </span>
+            <span className="text-metadata text-muted-foreground">
+              Visitors
+            </span>
           </>
         }
       />

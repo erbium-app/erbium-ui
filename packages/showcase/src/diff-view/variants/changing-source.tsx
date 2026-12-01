@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { DiffView } from "@erbium/ui/blocks/diff-view";
 import { Button } from "@erbium/ui/components/button";
+import { useState } from "react";
+
 import { oldFile, newFile } from "../examples/files";
 
 export default function DiffViewChangingSourceExample() {
@@ -18,7 +19,10 @@ export default function DiffViewChangingSourceExample() {
       >
         Swap file versions
       </Button>
-      <DiffView oldFile={reversed ? newFile : oldFile} newFile={reversed ? oldFile : newFile} />
+      <DiffView
+        oldFile={reversed ? newFile : oldFile}
+        newFile={reversed ? oldFile : newFile}
+      />
     </div>
   );
 }

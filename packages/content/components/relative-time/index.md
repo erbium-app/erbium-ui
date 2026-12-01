@@ -83,7 +83,11 @@ A trigger given `render`, such as a `Button`, takes that element's look.
 By default the server writes the date, in `locale` or English and `timeZone` or UTC, and the text turns relative after hydration. For relative text in the server's HTML, pass the request time as `serverNow`, along with `locale` and `timeZone`.
 
 ```tsx
-<RelativeTimeProvider locale={locale} timeZone={timeZone} serverNow={renderedAt}>
+<RelativeTimeProvider
+  locale={locale}
+  timeZone={timeZone}
+  serverNow={renderedAt}
+>
   {children}
 </RelativeTimeProvider>
 ```
@@ -92,31 +96,31 @@ By default the server writes the date, in `locale` or English and `timeZone` or 
 
 `RelativeTime`, `RelativeTimeCard` and `RelativeTimeProvider` accept these. A component's own prop wins over the provider's.
 
-| Prop           | Type                            | Default      | Description                                      |
-| -------------- | ------------------------------- | ------------ | ------------------------------------------------ |
-| `date`         | `Date \| string \| number`      |              | The moment.                                      |
-| `locale`       | `string`                        | viewer's     | A BCP 47 tag.                                    |
-| `timeZone`     | `string`                        | viewer's     | An IANA zone.                                    |
-| `format`       | `"relative" \| "duration"`      | `"relative"` | A duration has no “ago” or “in”.                 |
-| `formatStyle`  | `"long" \| "short" \| "narrow"` | `"long"`     | How short the units are.                         |
-| `numeric`      | `"auto" \| "always"`            | `"auto"`     | `"always"` writes “1 day ago” for “yesterday”.   |
-| `maxUnits`     | `number`                        | `1`          | Units written, largest first.                    |
-| `nowThreshold` | `number`                        | `60`         | Seconds from now read as “just now”.             |
-| `threshold`    | `number`                        |              | Seconds from now beyond which the date is shown. |
-| `dateFormat`   | `Intl.DateTimeFormatOptions`    | medium date  | The date shown beyond `threshold`.               |
-| `labels`       | `{ now?, past?, future? }`      |              | Custom wording.                                  |
-| `serverNow`    | `Date \| string \| number`      |              | The time of the server render.                   |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `date` | `Date \| string \| number` |  | The moment. |
+| `locale` | `string` | viewer's | A BCP 47 tag. |
+| `timeZone` | `string` | viewer's | An IANA zone. |
+| `format` | `"relative" \| "duration"` | `"relative"` | A duration has no “ago” or “in”. |
+| `formatStyle` | `"long" \| "short" \| "narrow"` | `"long"` | How short the units are. |
+| `numeric` | `"auto" \| "always"` | `"auto"` | `"always"` writes “1 day ago” for “yesterday”. |
+| `maxUnits` | `number` | `1` | Units written, largest first. |
+| `nowThreshold` | `number` | `60` | Seconds from now read as “just now”. |
+| `threshold` | `number` |  | Seconds from now beyond which the date is shown. |
+| `dateFormat` | `Intl.DateTimeFormatOptions` | medium date | The date shown beyond `threshold`. |
+| `labels` | `{ now?, past?, future? }` |  | Custom wording. |
+| `serverNow` | `Date \| string \| number` |  | The time of the server render. |
 
-| Part                      | Props                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| `RelativeTime`            | The props above, `render`, and `children` as content or a function of the state. |
-| `RelativeTimeCard`        | The props above, `open`, `defaultOpen`, `onOpenChange`.                          |
-| `RelativeTimeCardTrigger` | Popover trigger props: `openOnHover`, `delay` (`400`), `closeDelay` (`150`).     |
-| `RelativeTimeCardContent` | Popover content props.                                                           |
-| `RelativeTimeCardTitle`   | The date in full, which names the card for screen readers.                       |
-| `RelativeTimeAbsolute`    | `date`, `locale`, `timeZone`, `dateFormat` (medium date, short time).            |
-| `RelativeTimeZoneList`    | `timeZones` (`["UTC"]`), listed after the viewer's.                              |
-| `RelativeTimeZone`        | `timeZone`, `label`, `dateFormat`, `hideIfSameAs`.                               |
+| Part | Props |
+| --- | --- |
+| `RelativeTime` | The props above, `render`, and `children` as content or a function of the state. |
+| `RelativeTimeCard` | The props above, `open`, `defaultOpen`, `onOpenChange`. |
+| `RelativeTimeCardTrigger` | Popover trigger props: `openOnHover`, `delay` (`400`), `closeDelay` (`150`). |
+| `RelativeTimeCardContent` | Popover content props. |
+| `RelativeTimeCardTitle` | The date in full, which names the card for screen readers. |
+| `RelativeTimeAbsolute` | `date`, `locale`, `timeZone`, `dateFormat` (medium date, short time). |
+| `RelativeTimeZoneList` | `timeZones` (`["UTC"]`), listed after the viewer's. |
+| `RelativeTimeZone` | `timeZone`, `label`, `dateFormat`, `hideIfSameAs`. |
 
 `useRelativeTime(date, options)` returns the live `text`, `tense`, `unit`, `value`, `locale` and `direction`. For your own markup, use the [unstyled Relative Time](/docs/react/relative-time).
 

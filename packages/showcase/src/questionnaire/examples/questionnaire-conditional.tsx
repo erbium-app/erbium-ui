@@ -1,7 +1,3 @@
-import { getFormValue } from "../../form/examples/form-value";
-import * as React from "react";
-import { toast } from "@erbium/ui/components/toast";
-
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -16,6 +12,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import { toast } from "@erbium/ui/components/toast";
+import * as React from "react";
+
+import { getFormValue } from "../../form/examples/form-value";
 
 const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
   event.preventDefault();
@@ -42,7 +42,7 @@ export default function QuestionnaireConditionalExample() {
       },
       { name: "approval", required: true },
     ],
-    [environmentDisabled],
+    [environmentDisabled]
   );
 
   return (
@@ -83,21 +83,33 @@ export default function QuestionnaireConditionalExample() {
       </QuestionnaireItem>
 
       <QuestionnaireItem disabled={environmentDisabled} name="environment">
-        <QuestionnaireTitle>Which cloud environment should it use?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          Which cloud environment should it use?
+        </QuestionnaireTitle>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="preview">Preview</QuestionnaireChoice>
           <QuestionnaireChoice value="staging">Staging</QuestionnaireChoice>
-          <QuestionnaireChoice value="isolated">Isolated sandbox</QuestionnaireChoice>
+          <QuestionnaireChoice value="isolated">
+            Isolated sandbox
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>
 
       <QuestionnaireItem name="approval">
-        <QuestionnaireTitle>When should the agent request approval?</QuestionnaireTitle>
+        <QuestionnaireTitle>
+          When should the agent request approval?
+        </QuestionnaireTitle>
         <QuestionnaireChoices>
-          <QuestionnaireChoice value="writes">Before writing files</QuestionnaireChoice>
-          <QuestionnaireChoice value="commands">Before running commands</QuestionnaireChoice>
-          <QuestionnaireChoice value="sensitive">Only for sensitive actions</QuestionnaireChoice>
+          <QuestionnaireChoice value="writes">
+            Before writing files
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="commands">
+            Before running commands
+          </QuestionnaireChoice>
+          <QuestionnaireChoice value="sensitive">
+            Only for sensitive actions
+          </QuestionnaireChoice>
         </QuestionnaireChoices>
         <QuestionnaireError />
       </QuestionnaireItem>

@@ -1,6 +1,10 @@
-import { useCallback, useEffect } from "react";
-import { StreamingResponse, useTextStream } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  useTextStream,
+} from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
+import { useCallback, useEffect } from "react";
+
 import { simulateStream } from "../../streaming";
 
 const reply = `## Retry with backoff

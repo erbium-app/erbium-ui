@@ -1,44 +1,30 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Separator } from "@erbium/ui/components/separator";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/separator-demo.tsx?raw";
-
-import VerticalExample from "./variants/vertical";
-
-import VerticalSource from "./examples/separator-vertical.tsx?raw";
-
-import LabeledExample from "./variants/labeled";
-
-import LabeledSource from "./variants/labeled.tsx?raw";
-
-import FullWidthExample from "./variants/full-width";
-
-import FullWidthSource from "./variants/full-width.tsx?raw";
-
-import OnSurfacesExample from "./variants/on-surfaces";
-
-import OnSurfacesSource from "./variants/on-surfaces.tsx?raw";
-
-import MenuExample from "./variants/menu";
-
 import MenuSource from "./examples/separator-menu.tsx?raw";
-
+import VerticalSource from "./examples/separator-vertical.tsx?raw";
+import FullWidthExample from "./variants/full-width";
+import FullWidthSource from "./variants/full-width.tsx?raw";
+import LabeledExample from "./variants/labeled";
+import LabeledSource from "./variants/labeled.tsx?raw";
 import ListExample from "./variants/list";
-
 import ListSource from "./variants/list.tsx?raw";
-
 import MarginSizingExample from "./variants/margin-sizing";
-
 import MarginSizingSource from "./variants/margin-sizing.tsx?raw";
+import MenuExample from "./variants/menu";
+import OnSurfacesExample from "./variants/on-surfaces";
+import OnSurfacesSource from "./variants/on-surfaces.tsx?raw";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import VerticalExample from "./variants/vertical";
 
 const meta = {
   component: Separator,
@@ -145,7 +131,9 @@ export const List: Story = {
 export const MarginSizing: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("separator", "margin-sizing") },
+      description: {
+        story: variantDocumentation("separator", "margin-sizing"),
+      },
       source: { code: MarginSizingSource },
     },
   },

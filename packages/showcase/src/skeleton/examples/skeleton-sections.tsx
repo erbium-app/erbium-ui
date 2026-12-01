@@ -1,5 +1,3 @@
-import { Fragment, useId, useState } from "react";
-import type { ReactNode } from "react";
 import { Badge } from "@erbium/ui/components/badge";
 import { Button } from "@erbium/ui/components/button";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
@@ -23,8 +21,16 @@ import {
 } from "@erbium/ui/components/select";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 import { Switch } from "@erbium/ui/components/switch";
+import { Fragment, useId, useState } from "react";
+import type { ReactNode } from "react";
+
 import { useSimulatedFetch } from "../../loading";
-import { sampleSessions, sampleSettings, sessions, settings } from "../fixtures";
+import {
+  sampleSessions,
+  sampleSettings,
+  sessions,
+  settings,
+} from "../fixtures";
 import type { Session, Settings } from "../fixtures";
 
 const timezones = [
@@ -62,7 +68,9 @@ const PreferenceRows = ({ value }: { value: Settings }) => (
         <ItemTitle>
           <FieldLabel>Security alerts</FieldLabel>
         </ItemTitle>
-        <ItemDescription>Email me when someone signs in from a new device</ItemDescription>
+        <ItemDescription>
+          Email me when someone signs in from a new device
+        </ItemDescription>
       </ItemContent>
       <ItemActions>
         <Switch defaultChecked={value.securityAlerts} />
@@ -74,7 +82,9 @@ const PreferenceRows = ({ value }: { value: Settings }) => (
         <ItemTitle>
           <FieldLabel>Product updates</FieldLabel>
         </ItemTitle>
-        <ItemDescription>A short note when we ship something new</ItemDescription>
+        <ItemDescription>
+          A short note when we ship something new
+        </ItemDescription>
       </ItemContent>
       <ItemActions>
         <Switch defaultChecked={value.productUpdates} />
@@ -95,7 +105,9 @@ const SessionRows = ({ value }: { value: Session[] }) => (
           <ItemContent>
             <ItemTitle>
               {session.device}
-              {session.current ? <Badge variant="success">This device</Badge> : null}
+              {session.current ? (
+                <Badge variant="success">This device</Badge>
+              ) : null}
             </ItemTitle>
             <ItemDescription>
               {session.location} · {session.lastActive}
@@ -185,7 +197,10 @@ export default function SkeletonSectionsExample({
           Reload page
         </Button>
       </div>
-      <Section title="Preferences" description="How dates appear and when we contact you.">
+      <Section
+        title="Preferences"
+        description="How dates appear and when we contact you."
+      >
         <Skeleton
           data={settingsRequest.data}
           sample={sampleSettings}
@@ -196,7 +211,10 @@ export default function SkeletonSectionsExample({
           {(value) => <PreferenceRows value={value} />}
         </Skeleton>
       </Section>
-      <Section title="Sessions" description="Devices signed in to your account.">
+      <Section
+        title="Sessions"
+        description="Devices signed in to your account."
+      >
         <Skeleton
           data={sessionsRequest.data}
           sample={sampleSessions}

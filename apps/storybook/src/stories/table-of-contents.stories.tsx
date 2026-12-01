@@ -5,4 +5,7 @@ export default { ...meta, title: "Components/Table of Contents" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const StreamingChat = { ...showcases.StreamingChat, name: "Streaming Chat" };
+export const StreamingChat = {
+  ...showcases.StreamingChat,
+  name: "Streaming Chat",
+};

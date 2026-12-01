@@ -9,14 +9,14 @@ Use a toast for optional background or cross-surface news with no stable on-scre
 
 For feedback tied to an action, keep cause and effect together:
 
-| Situation                                         | Preferred feedback                                                                                               |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Copy or another brief button action               | Change the button’s icon, label, or state.                                                                       |
-| Form submission                                   | Show pending state at submit and errors beside the relevant field or submit area. Keep the form open on failure. |
-| Toggle or optimistic row change                   | Update the affected state; show pending work locally and restore it with an explanation on failure.              |
-| Autosave or keyboard command                      | Use a stable status region near the document or controls when the visible effect needs explanation.              |
-| Long-running job                                  | Keep progress, results, failures, and recovery in a persistent activity surface.                                 |
-| Information requiring attention or acknowledgment | Use a persistent notice, notification center, or dialog appropriate to the task.                                 |
+| Situation | Preferred feedback |
+| --- | --- |
+| Copy or another brief button action | Change the button’s icon, label, or state. |
+| Form submission | Show pending state at submit and errors beside the relevant field or submit area. Keep the form open on failure. |
+| Toggle or optimistic row change | Update the affected state; show pending work locally and restore it with an explanation on failure. |
+| Autosave or keyboard command | Use a stable status region near the document or controls when the visible effect needs explanation. |
+| Long-running job | Keep progress, results, failures, and recovery in a persistent activity surface. |
+| Information requiring attention or acknowledgment | Use a persistent notice, notification center, or dialog appropriate to the task. |
 
 Base UI supports anchored toasts for brief, nonessential results that a stable control cannot express clearly. Erbium’s `Toaster` renders a global stack; anchored compositions require the underlying Base UI primitives.
 

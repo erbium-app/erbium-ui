@@ -1,9 +1,12 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
-import { Message, MessageContent, MessageFooter } from "@erbium/ui/components/message";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  Message,
+  MessageContent,
+  MessageFooter,
+} from "@erbium/ui/components/message";
 
 export default function MessageActionsExample() {
   return (
@@ -11,7 +14,9 @@ export default function MessageActionsExample() {
       <Message>
         <MessageContent>
           <Bubble variant="muted">
-            <BubbleContent>The install failure is coming from the workspace package.</BubbleContent>
+            <BubbleContent>
+              The install failure is coming from the workspace package.
+            </BubbleContent>
           </Bubble>
           <MessageFooter>
             <CopyButton
@@ -21,7 +26,12 @@ export default function MessageActionsExample() {
             <Button variant="ghost" size="icon" aria-label="Like" title="Like">
               <Icon name="thumbs-up" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Dislike" title="Dislike">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Dislike"
+              title="Dislike"
+            >
               <Icon name="thumbs-down" />
             </Button>
           </MessageFooter>
@@ -34,7 +44,12 @@ export default function MessageActionsExample() {
           </Bubble>
           <MessageFooter className="gap-related">
             <span className="font-normal text-error">Failed to send</span>
-            <Button variant="ghost" size="icon-xs" title="Retry" aria-label="Retry">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              title="Retry"
+              aria-label="Retry"
+            >
               <Icon name="refresh-ccw" />
             </Button>
           </MessageFooter>

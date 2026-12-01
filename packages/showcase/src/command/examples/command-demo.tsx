@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Command,
   CommandEmpty,
@@ -11,6 +9,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@erbium/ui/components/command";
+import { Icon } from "@erbium/ui/components/icon";
 
 const commandGroups = [
   {
@@ -91,7 +90,10 @@ const commandGroups = [
 export default function CommandExample() {
   return (
     <Command items={commandGroups} className="md:min-w-112.5">
-      <CommandInput aria-label="Search commands" placeholder="Type a command or search..." />
+      <CommandInput
+        aria-label="Search commands"
+        placeholder="Type a command or search..."
+      />
       <CommandEmpty>No results found.</CommandEmpty>
       <CommandList>
         {(group: (typeof commandGroups)[number]) => (
@@ -99,7 +101,11 @@ export default function CommandExample() {
             <CommandGroupLabel>{group.label}</CommandGroupLabel>
             <CommandCollection>
               {(item: (typeof commandGroups)[number]["items"][number]) => (
-                <CommandItem key={item.label} value={item} disabled={item.disabled}>
+                <CommandItem
+                  key={item.label}
+                  value={item}
+                  disabled={item.disabled}
+                >
                   {item.content}
                 </CommandItem>
               )}

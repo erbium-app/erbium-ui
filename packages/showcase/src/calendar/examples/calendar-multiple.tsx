@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import { Calendar } from "@erbium/ui/components/calendar";
+import * as React from "react";
 
 export default function CalendarMultipleExample() {
   const [dates, setDates] = React.useState<Date[] | undefined>(() => {

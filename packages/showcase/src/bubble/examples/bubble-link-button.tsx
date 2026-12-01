@@ -1,6 +1,9 @@
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+} from "@erbium/ui/components/bubble";
 import { toast } from "@erbium/ui/components/toast";
-
-import { Bubble, BubbleContent, BubbleGroup } from "@erbium/ui/components/bubble";
 
 export default function BubbleLinkButtonExample() {
   return (
@@ -49,7 +52,9 @@ export default function BubbleLinkButtonExample() {
                 aria-label="Choose option"
                 type="button"
                 onClick={() => {
-                  toast.add({ title: "You clicked something else. Talk to a human." });
+                  toast.add({
+                    title: "You clicked something else. Talk to a human.",
+                  });
                 }}
               />
             }

@@ -1,10 +1,10 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import { cn } from "../lib/utils";
+import * as React from "react";
 
+import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
 const itemGroupVariants = cva(
@@ -17,10 +17,11 @@ const itemGroupVariants = cva(
       variant: {
         default:
           "gap-group has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-related has-[>[data-slot=item-separator]]:gap-0",
-        panel: "gap-0 overflow-hidden rounded-xl surface-panel text-card-foreground",
+        panel:
+          "gap-0 overflow-hidden rounded-xl surface-panel text-card-foreground",
       },
     },
-  },
+  }
 );
 
 const ItemGroup = ({
@@ -36,14 +37,17 @@ const ItemGroup = ({
   />
 );
 
-const ItemSeparator = ({ className, ...props }: React.ComponentProps<typeof Separator>) => (
+const ItemSeparator = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Separator>) => (
   <Separator
     data-slot="item-separator"
     orientation="horizontal"
     variant="inset"
     className={cn(
       "my-2 group-data-[variant=panel]/item-group:mx-1 group-data-[variant=panel]/item-group:my-0",
-      className,
+      className
     )}
     {...props}
   />
@@ -67,7 +71,7 @@ const itemVariants = cva(
         default: "surface-flat",
       },
     },
-  },
+  }
 );
 
 const Item = ({
@@ -84,7 +88,7 @@ const Item = ({
       {
         className: cn(itemVariants({ className, size, variant })),
       },
-      props,
+      props
     ),
     state: {
       size,
@@ -107,7 +111,7 @@ const itemMediaVariants = cva(
           "image-hairline size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
       },
     },
-  },
+  }
 );
 
 const ItemMedia = ({
@@ -128,7 +132,7 @@ const ItemContent = ({ className, ...props }: React.ComponentProps<"div">) => (
     data-slot="item-content"
     className={cn(
       "flex min-w-0 flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
-      className,
+      className
     )}
     {...props}
   />
@@ -139,18 +143,21 @@ const ItemTitle = ({ className, ...props }: React.ComponentProps<"div">) => (
     data-slot="item-title"
     className={cn(
       "line-clamp-1 flex w-fit items-center gap-related text-control underline-offset-4 has-data-[slot=badge]:overflow-visible",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const ItemDescription = ({ className, ...props }: React.ComponentProps<"p">) => (
+const ItemDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"p">) => (
   <p
     data-slot="item-description"
     className={cn(
       "line-clamp-2 text-start text-caption font-normal text-muted-foreground group-data-[size=xs]/item:text-metadata [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link",
-      className,
+      className
     )}
     {...props}
   />
@@ -167,7 +174,10 @@ const ItemActions = ({ className, ...props }: React.ComponentProps<"div">) => (
 const ItemHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="item-header"
-    className={cn("flex basis-full items-center justify-between gap-related", className)}
+    className={cn(
+      "flex basis-full items-center justify-between gap-related",
+      className
+    )}
     {...props}
   />
 );
@@ -177,7 +187,7 @@ const ItemFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
     data-slot="item-footer"
     className={cn(
       "flex basis-full items-center justify-between gap-related rounded-md bg-footer carve-top p-2",
-      className,
+      className
     )}
     {...props}
   />

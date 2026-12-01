@@ -1,12 +1,16 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { FileView } from "@erbium/ui/blocks/file-view";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import OverviewExample from "./variants/overview";
-import OverviewSource from "./variants/overview.tsx?raw";
-import CompositionExample from "./variants/composition";
-import CompositionSource from "./variants/composition.tsx?raw";
 import AnnotationsExample from "./variants/annotations";
 import AnnotationsSource from "./variants/annotations.tsx?raw";
+import CompositionExample from "./variants/composition";
+import CompositionSource from "./variants/composition.tsx?raw";
+import OverviewExample from "./variants/overview";
+import OverviewSource from "./variants/overview.tsx?raw";
 import StatesExample from "./variants/states";
 import StatesSource from "./variants/states.tsx?raw";
 

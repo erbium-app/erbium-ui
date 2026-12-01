@@ -38,7 +38,7 @@ const getFilterSummary = (
     formatCount = (count) => `${count} selected`,
     formatText = (text) => text,
     formatRange = (start, end) => `${start ?? "…"} – ${end ?? "…"}`,
-  }: FilterSummaryOptions = {},
+  }: FilterSummaryOptions = {}
 ): FilterSummary => {
   const { rule, type } = field;
 
@@ -62,11 +62,14 @@ const getFilterSummary = (
     return {
       collapsed,
       options,
-      text: collapsed ? formatCount(options.length) : options.map(({ label }) => label).join(", "),
+      text: collapsed
+        ? formatCount(options.length)
+        : options.map(({ label }) => label).join(", "),
     };
   }
 
-  const number = type === "number" ? new Intl.NumberFormat(locale, numberFormat) : undefined;
+  const number =
+    type === "number" ? new Intl.NumberFormat(locale, numberFormat) : undefined;
 
   const date =
     type === "date"

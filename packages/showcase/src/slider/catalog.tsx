@@ -1,56 +1,36 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Slider } from "@erbium/ui/components/slider";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
-import OverviewSource from "./examples/slider-demo.tsx?raw";
-
-import MidpointExample from "./variants/midpoint";
-
-import MidpointSource from "./variants/midpoint.tsx?raw";
-
-import DisabledExample from "./variants/disabled";
-
-import DisabledSource from "./variants/disabled.tsx?raw";
-
-import RangeExample from "./variants/range";
-
-import RangeSource from "./examples/slider-range.tsx?raw";
-
-import VerticalExample from "./variants/vertical";
-
-import VerticalSource from "./examples/slider-vertical.tsx?raw";
-
-import ControlledExample from "./variants/controlled";
-
+import type { Meta, StoryObj } from "../types";
 import ControlledSource from "./examples/slider-controlled.tsx?raw";
-
-import MultipleThumbsExample from "./variants/multiple-thumbs";
-
+import OverviewSource from "./examples/slider-demo.tsx?raw";
 import MultipleThumbsSource from "./examples/slider-multiple.tsx?raw";
-
-import ThumbCollisionExample from "./variants/thumb-collision";
-
-import ThumbCollisionSource from "./variants/thumb-collision.tsx?raw";
-
-import MarksExample from "./variants/marks";
-
-import MarksSource from "./variants/marks.tsx?raw";
-
-import StepsExample from "./variants/steps";
-
-import StepsSource from "./variants/steps.tsx?raw";
-
+import RangeSource from "./examples/slider-range.tsx?raw";
+import VerticalSource from "./examples/slider-vertical.tsx?raw";
+import ControlledExample from "./variants/controlled";
+import DisabledExample from "./variants/disabled";
+import DisabledSource from "./variants/disabled.tsx?raw";
 import LogarithmicExample from "./variants/logarithmic";
-
 import LogarithmicSource from "./variants/logarithmic.tsx?raw";
+import MarksExample from "./variants/marks";
+import MarksSource from "./variants/marks.tsx?raw";
+import MidpointExample from "./variants/midpoint";
+import MidpointSource from "./variants/midpoint.tsx?raw";
+import MultipleThumbsExample from "./variants/multiple-thumbs";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RangeExample from "./variants/range";
+import StepsExample from "./variants/steps";
+import StepsSource from "./variants/steps.tsx?raw";
+import ThumbCollisionExample from "./variants/thumb-collision";
+import ThumbCollisionSource from "./variants/thumb-collision.tsx?raw";
+import VerticalExample from "./variants/vertical";
 
 const meta = {
   component: Slider,

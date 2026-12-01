@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Switch } from "@erbium/ui/components/switch";
 import {
   Stepper,
   StepperActions,
@@ -15,6 +13,8 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
+import { Switch } from "@erbium/ui/components/switch";
+import { useState } from "react";
 
 export default function StepperDynamicExample() {
   const [business, setBusiness] = useState(false);
@@ -43,7 +43,7 @@ export default function StepperDynamicExample() {
                   </StepperTrigger>
                   <StepperSeparator />
                 </StepperItem>,
-              ],
+              ]
         )}
       </StepperList>
       <StepperPanel value="account">
@@ -52,10 +52,16 @@ export default function StepperDynamicExample() {
           <FieldLabel>This is a business account</FieldLabel>
         </Field>
       </StepperPanel>
-      <StepperPanel value="company" className="text-control text-muted-foreground">
+      <StepperPanel
+        value="company"
+        className="text-control text-muted-foreground"
+      >
         Company details go here.
       </StepperPanel>
-      <StepperPanel value="review" className="text-control text-muted-foreground">
+      <StepperPanel
+        value="review"
+        className="text-control text-muted-foreground"
+      >
         Everything looks good.
       </StepperPanel>
       <StepperActions>

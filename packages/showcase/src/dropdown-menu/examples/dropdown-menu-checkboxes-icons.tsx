@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -11,6 +8,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
+import * as React from "react";
 
 export default function DropdownMenuCheckboxesIconsExample() {
   const [notifications, setNotifications] = React.useState({
@@ -21,7 +20,9 @@ export default function DropdownMenuCheckboxesIconsExample() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Notifications</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        Notifications
+      </DropdownMenuTrigger>
       <DropdownMenuContent className="w-48">
         <DropdownMenuList>
           <DropdownMenuGroup>

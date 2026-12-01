@@ -1,4 +1,3 @@
-import type { OxlintConfig } from "vite-plus/lint";
 import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
 import jsPlugins, { jsPluginSettings } from "ultracite/oxlint/js-plugins";
@@ -7,6 +6,7 @@ import shadcn from "ultracite/oxlint/shadcn";
 import tanstack from "ultracite/oxlint/tanstack";
 import tanstackJsPlugins from "ultracite/oxlint/tanstack/js-plugins";
 import vitest from "ultracite/oxlint/vitest";
+import type { OxlintConfig } from "vite-plus/lint";
 
 // eslint-plugin-sonarjs leaves choosing test files to the lint config (since
 // 4.2.3 no rule reads the filename), and Ultracite enables these rules for every
@@ -32,12 +32,25 @@ const sonarTestRelatedFiles = [
 //   turns off the core rules whose autofixes loop against its own.
 export default {
   env: core.env,
-  extends: [core, react, tanstack, vitest, jsPlugins, tanstackJsPlugins, antiSlop, shadcn],
+  extends: [
+    core,
+    react,
+    tanstack,
+    vitest,
+    jsPlugins,
+    tanstackJsPlugins,
+    antiSlop,
+    shadcn,
+  ],
   // Core's canonical ignore list already covers node_modules, dist,
   // storybook-static, and generated files (`**/*.gen.*` matches
   // routeTree.gen.ts). The Cloudflare/SSR build outputs and the registry
   // build dir come from this repo's .gitignore.
-  ignorePatterns: [...(core.ignorePatterns ?? []), "**/dist-ssr", "packages/ui/.registry-build"],
+  ignorePatterns: [
+    ...(core.ignorePatterns ?? []),
+    "**/dist-ssr",
+    "packages/ui/.registry-build",
+  ],
   jsPlugins: [
     // Re-declared on the root config so dependency analyzers (Knip) can see
     // the plugin packages; oxlint loads them from the extended presets either
@@ -69,7 +82,10 @@ export default {
     },
     {
       // The one home of the copy icon and of the clipboard write.
-      files: ["packages/ui/src/blocks/copy-button.tsx", "packages/ui/src/lib/copy-to-clipboard.ts"],
+      files: [
+        "packages/ui/src/blocks/copy-button.tsx",
+        "packages/ui/src/lib/copy-to-clipboard.ts",
+      ],
       rules: { "erbium-controls/use-copy-button": "off" },
     },
     {
@@ -154,7 +170,10 @@ export default {
     "sonarjs/prefer-cypress-should": "off",
     // Sonar's default camelCase pattern rejects React components, which must
     // be PascalCase for JSX to treat them as components.
-    "sonarjs/function-name": ["error", { format: "^(?:[_a-z][a-zA-Z0-9]*|[A-Z][a-zA-Z0-9]*)$" }],
+    "sonarjs/function-name": [
+      "error",
+      { format: "^(?:[_a-z][a-zA-Z0-9]*|[A-Z][a-zA-Z0-9]*)$" },
+    ],
     // `prop?: T | undefined` is deliberate: registry components are copied into
     // projects that may enable exactOptionalPropertyTypes, where the explicit
     // `| undefined` lets callers pass a possibly-undefined value (as Base UI's

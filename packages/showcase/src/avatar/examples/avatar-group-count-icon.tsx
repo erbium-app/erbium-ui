@@ -1,5 +1,3 @@
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   Avatar,
   AvatarFallback,
@@ -7,6 +5,7 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from "@erbium/ui/components/avatar";
+import { Icon } from "@erbium/ui/components/icon";
 
 export default function AvatarGroupCountIconExample() {
   return (

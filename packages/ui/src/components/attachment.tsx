@@ -1,8 +1,9 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
@@ -29,7 +30,7 @@ const attachmentVariants = cva(
         xs: "gap-1.5 rounded-lg text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
       },
     },
-  },
+  }
 );
 
 type AttachmentState = "idle" | "uploading" | "processing" | "error" | "done";
@@ -69,14 +70,15 @@ const attachmentMediaVariants = cva(
           "image-hairline opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 *:[img]:size-full *:[img]:object-cover",
       },
     },
-  },
+  }
 );
 
 const AttachmentMedia = ({
   className,
   variant = "icon",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof attachmentMediaVariants>) => (
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof attachmentMediaVariants>) => (
   <div
     data-slot="attachment-media"
     data-variant={variant}
@@ -85,46 +87,58 @@ const AttachmentMedia = ({
   />
 );
 
-const AttachmentContent = ({ className, ...props }: React.ComponentProps<"div">) => (
+const AttachmentContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="attachment-content"
     className={cn(
       "max-w-full min-w-0 flex-1 group-data-[orientation=vertical]/attachment:px-1",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const AttachmentTitle = ({ className, ...props }: React.ComponentProps<"span">) => (
+const AttachmentTitle = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="attachment-title"
     className={cn(
       "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const AttachmentDescription = ({ className, ...props }: React.ComponentProps<"span">) => (
+const AttachmentDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="attachment-description"
     className={cn(
       "mt-0.5 block min-w-0 truncate text-metadata text-muted-foreground group-data-[state=error]/attachment:text-error",
       "max-w-full",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const AttachmentActions = ({ className, ...props }: React.ComponentProps<"div">) => (
+const AttachmentActions = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="attachment-actions"
     className={cn(
       "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-1",
-      className,
+      className
     )}
     {...props}
   />
@@ -163,11 +177,11 @@ const AttachmentTrigger = ({
       {
         className: cn(
           "shrink-0 outline-none not-empty:rounded-lg group-data-[size=xs]/attachment:not-empty:rounded-md not-empty:before:absolute not-empty:before:inset-0 not-empty:before:z-10 empty:absolute empty:inset-0 empty:z-10",
-          className,
+          className
         ),
         type: render ? type : (type ?? "button"),
       },
-      props,
+      props
     ),
     state: {
       slot: "attachment-trigger",
@@ -191,18 +205,22 @@ const AttachmentRemove = ({
         children: children ?? <Icon name="x" />,
         className: cn(
           "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-[opacity,scale,color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
-          className,
+          className
         ),
         type: render ? type : (type ?? "button"),
       },
-      props,
+      props
     ),
     state: {
       slot: "attachment-remove",
     },
   });
 
-const AttachmentGroup = ({ className, children, ...props }: React.ComponentProps<"div">) => (
+const AttachmentGroup = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => (
   <ScrollArea
     className="min-w-0"
     fade="horizontal"
@@ -211,7 +229,10 @@ const AttachmentGroup = ({ className, children, ...props }: React.ComponentProps
     viewportRender={
       <div
         data-slot="attachment-group"
-        className={cn("snap-x snap-mandatory scroll-px-1 overscroll-x-contain", className)}
+        className={cn(
+          "snap-x snap-mandatory scroll-px-1 overscroll-x-contain",
+          className
+        )}
         {...props}
       />
     }

@@ -1,9 +1,4 @@
-import { useId, useState } from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import { Field, FieldLabel } from "@erbium/ui/components/field";
-import { Input } from "@erbium/ui/components/input";
-import { Icon } from "@erbium/ui/components/icon";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +12,10 @@ import {
   AlertDialogTrigger,
 } from "@erbium/ui/components/alert-dialog";
 import { Button } from "@erbium/ui/components/button";
+import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { Icon } from "@erbium/ui/components/icon";
+import { Input } from "@erbium/ui/components/input";
+import { useId, useState } from "react";
 
 const confirmation = "delete chat";
 
@@ -32,7 +31,9 @@ export default function AlertDialogErrorExample() {
         }
       }}
     >
-      <AlertDialogTrigger render={<Button variant="error">Delete Chat</Button>} />
+      <AlertDialogTrigger
+        render={<Button variant="error">Delete Chat</Button>}
+      />
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia className="bg-error/10 text-error dark:bg-error/20 dark:text-error">

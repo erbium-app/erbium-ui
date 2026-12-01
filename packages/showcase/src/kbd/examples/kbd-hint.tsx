@@ -1,8 +1,8 @@
-import * as React from "react";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Button, ButtonShortcut } from "@erbium/ui/components/button";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 import { Kbd } from "@erbium/ui/components/kbd";
+import * as React from "react";
 
 export default function KbdHintExample() {
   const [action, setAction] = React.useState("None yet");

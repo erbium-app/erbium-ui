@@ -1,14 +1,3 @@
-import { useMemo } from "react";
-import type { ReactElement } from "react";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-  useLocation,
-} from "@tanstack/react-router";
 import {
   DataTable,
   DataTableContent,
@@ -18,15 +7,37 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
 } from "@erbium/ui/blocks/data-table";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@erbium/ui/components/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@erbium/ui/components/input-group";
 import { Link } from "@erbium/ui/components/link";
-import { useDataTable, useDataTableSearchParams } from "@erbium/ui/hooks/use-data-table";
+import {
+  useDataTable,
+  useDataTableSearchParams,
+} from "@erbium/ui/hooks/use-data-table";
 import { validateDataTableSearch } from "@erbium/ui/lib/data-table-search";
 import type { DataTableSearchParams } from "@erbium/ui/lib/data-table-search";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "@tanstack/react-router";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
+
 import { invoiceColumns, invoiceSorting, invoices } from "../helpers";
 
 // One config for the route and the table, so both read the URL the same way.
-const invoicesTable = { columns: invoiceColumns, defaultSorting: invoiceSorting };
+const invoicesTable = {
+  columns: invoiceColumns,
+  defaultSorting: invoiceSorting,
+};
 
 // The return type breaks the inference cycle between the page and the route it reads from.
 const Invoices = (): ReactElement => {
@@ -68,9 +79,16 @@ const Shell = () => {
         <InputGroupAddon>
           <span className="text-caption text-muted-foreground">URL</span>
         </InputGroupAddon>
-        <InputGroupInput aria-label="Current URL" readOnly value={decodeURIComponent(href)} />
+        <InputGroupInput
+          aria-label="Current URL"
+          readOnly
+          value={decodeURIComponent(href)}
+        />
       </InputGroup>
-      <nav aria-label="Saved views" className="flex flex-wrap gap-group text-caption">
+      <nav
+        aria-label="Saved views"
+        className="flex flex-wrap gap-group text-caption"
+      >
         {savedViews.map((view) => (
           <Link key={view.label} to="/invoices" search={view.search}>
             {view.label}
@@ -96,7 +114,9 @@ const routeTree = rootRoute.addChildren([invoicesRoute]);
 // A memory history keeps the example inside the page; an app's router uses the browser's URL.
 const createExampleRouter = () =>
   createRouter({
-    history: createMemoryHistory({ initialEntries: ["/invoices?status=pending,overdue"] }),
+    history: createMemoryHistory({
+      initialEntries: ["/invoices?status=pending,overdue"],
+    }),
     routeTree,
   });
 

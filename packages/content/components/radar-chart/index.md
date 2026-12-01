@@ -10,7 +10,13 @@ Pass one row per axis, with one numeric field per series. Set `max` when several
 ```tsx
 import { RadarChart } from "@erbium/ui/charts/radar-chart";
 
-<RadarChart ariaLabel="Skills by player" data={skills} index="skill" series={players} max={100} />;
+<RadarChart
+  ariaLabel="Skills by player"
+  data={skills}
+  index="skill"
+  series={players}
+  max={100}
+/>;
 ```
 
 Radar charts need axes on the same scale. With fewer than five axes, or axes in different units, use a [Bar Chart](/docs/charts/bar-chart).

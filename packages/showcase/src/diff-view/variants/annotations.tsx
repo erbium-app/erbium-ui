@@ -1,13 +1,20 @@
-import { useState } from "react";
 import { DiffView } from "@erbium/ui/blocks/diff-view";
-import type { SelectedLineRange, DiffLineAnnotation } from "@erbium/ui/blocks/diff-view";
+import type {
+  SelectedLineRange,
+  DiffLineAnnotation,
+} from "@erbium/ui/blocks/diff-view";
 import { Button } from "@erbium/ui/components/button";
+import { useState } from "react";
+
 import { oldFile, newFile } from "../examples/files";
 
 const annotations: DiffLineAnnotation<{ author: string; message: string }>[] = [
   {
     lineNumber: 2,
-    metadata: { author: "Alex", message: "The default greeting reads well. Let's keep this." },
+    metadata: {
+      author: "Alex",
+      message: "The default greeting reads well. Let's keep this.",
+    },
     side: "additions",
   },
 ];
@@ -43,7 +50,9 @@ export default function DiffViewAnnotationsExample() {
         renderAnnotation={({ metadata }) => (
           <div className="m-2 grid gap-0.5 rounded-lg border surface-panel px-2.5 py-2 font-sans text-foreground">
             <p className="text-control">{metadata.author}</p>
-            <p className="text-caption text-muted-foreground">{metadata.message}</p>
+            <p className="text-caption text-muted-foreground">
+              {metadata.message}
+            </p>
           </div>
         )}
       />

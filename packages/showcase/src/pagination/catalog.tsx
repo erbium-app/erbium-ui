@@ -1,32 +1,24 @@
-import type { Meta, StoryObj } from "../types";
-
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { Pagination } from "@erbium/ui/components/pagination";
 
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-
-import PlaygroundExample, { defaultProps as PlaygroundDefaults } from "./variants/playground";
-
-import PlaygroundSource from "./variants/playground.tsx?raw";
-
-import OverviewExample from "./variants/overview";
-
+import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/pagination-demo.tsx?raw";
-
-import SimpleExample from "./variants/simple";
-
-import SimpleSource from "./examples/pagination-simple.tsx?raw";
-
-import IconsOnlyExample from "./variants/icons-only";
-
 import IconsOnlySource from "./examples/pagination-icons-only.tsx?raw";
-
-import RouterExample from "./variants/router";
-
 import RouterSource from "./examples/pagination-router.tsx?raw";
-
-import TableExample from "./variants/table";
-
+import SimpleSource from "./examples/pagination-simple.tsx?raw";
 import TableSource from "./examples/pagination-table.tsx?raw";
+import IconsOnlyExample from "./variants/icons-only";
+import OverviewExample from "./variants/overview";
+import PlaygroundExample, {
+  defaultProps as PlaygroundDefaults,
+} from "./variants/playground";
+import PlaygroundSource from "./variants/playground.tsx?raw";
+import RouterExample from "./variants/router";
+import SimpleExample from "./variants/simple";
+import TableExample from "./variants/table";
 
 const meta = {
   component: Pagination,

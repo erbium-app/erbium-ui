@@ -1,10 +1,14 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
 import { AppShell } from "@erbium/ui/blocks/app-shell";
+
 import type { Meta, StoryObj } from "../types";
-import { componentDocumentation, variantDocumentation } from "@erbium/content/markdown";
-import OverviewExample from "./variants/overview";
 import OverviewSource from "./examples/app-shell-demo.tsx?raw";
 import DocumentationExample from "./variants/documentation";
 import DocumentationSource from "./variants/documentation.tsx?raw";
+import OverviewExample from "./variants/overview";
 
 const meta = {
   component: AppShell,
@@ -32,7 +36,9 @@ export const Overview: Story = {
 export const Documentation: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("app-shell", "documentation") },
+      description: {
+        story: variantDocumentation("app-shell", "documentation"),
+      },
       source: { code: DocumentationSource },
     },
   },

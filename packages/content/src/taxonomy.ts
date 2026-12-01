@@ -31,15 +31,19 @@ export const kindPaths: Record<DocumentationKind, string> = {
 const isDocumentationKind = (value: string): value is DocumentationKind =>
   Object.hasOwn(kindPaths, value);
 
-export const documentationSections: DocumentationSection[] = sections.map((section) => {
-  const { kind } = section;
+export const documentationSections: DocumentationSection[] = sections.map(
+  (section) => {
+    const { kind } = section;
 
-  if (!isDocumentationKind(kind)) {
-    throw new Error(`Unknown documentation kind "${kind}" in section "${section.title}"`);
+    if (!isDocumentationKind(kind)) {
+      throw new Error(
+        `Unknown documentation kind "${kind}" in section "${section.title}"`
+      );
+    }
+
+    return { ...section, kind };
   }
-
-  return { ...section, kind };
-});
+);
 
 export const kindTitles: Record<DocumentationKind, string> = {
   block: "Blocks",
