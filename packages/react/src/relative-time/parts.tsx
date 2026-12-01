@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { resolveStateProp } from "../internal/resolve";
 import type { StateProp } from "../internal/resolve";
 import { subscribeClock } from "./clock";
@@ -36,7 +37,8 @@ interface RelativeTimeLocale {
   direction: TextDirection;
 }
 
-interface RelativeTimeAbsoluteState extends Record<string, unknown>, RelativeTimeLocale {
+interface RelativeTimeAbsoluteState
+  extends Record<string, unknown>, RelativeTimeLocale {
   date: Date;
   text: string;
 }
@@ -59,14 +61,17 @@ const SettingsContext = React.createContext<RelativeTimeSettings>({});
 /** A part's own settings over the provider's, ignoring those left `undefined`. */
 const mergeSettings = (
   inherited: RelativeTimeSettings,
-  own: RelativeTimeSettings,
+  own: RelativeTimeSettings
 ): RelativeTimeSettings => ({
   ...inherited,
   ...Object.fromEntries(
     Object.entries(own)
       .filter(([, value]) => value !== undefined)
       // By its time, so a `new Date()` written inline changes nothing.
-      .map(([key, value]) => [key, value instanceof Date ? value.getTime() : value]),
+      .map(([key, value]) => [
+        key,
+        value instanceof Date ? value.getTime() : value,
+      ])
   ),
   labels:
     inherited.labels && own.labels
@@ -119,14 +124,19 @@ const useSettings = (own: RelativeTimeSettings): RelativeTimeSettings => {
       serverNow,
       threshold,
       timeZone,
-    ],
+    ]
   );
 };
 
-type RelativeTimeProviderProps = RelativeTimeSettings & { children?: React.ReactNode };
+type RelativeTimeProviderProps = RelativeTimeSettings & {
+  children?: React.ReactNode;
+};
 
 /** Shares settings with the parts and hooks inside it. Nested providers add up. No element. */
-const RelativeTimeProvider = ({ children, ...own }: RelativeTimeProviderProps) => {
+const RelativeTimeProvider = ({
+  children,
+  ...own
+}: RelativeTimeProviderProps) => {
   const settings = useSettings(own);
 
   return <SettingsContext value={settings}>{children}</SettingsContext>;
@@ -140,13 +150,16 @@ const useHydrated = () =>
   React.useSyncExternalStore(
     subscribeNever,
     () => true,
-    () => false,
+    () => false
   );
 
 /** The language and zone to write in: fixed ones until hydrated, then the viewer's. */
 const useViewer = ({ locale, timeZone }: RelativeTimeSettings) => {
   const hydrated = useHydrated();
-  const resolved = resolveLocale(locale ?? (hydrated ? undefined : SERVER_LOCALE));
+
+  const resolved = resolveLocale(
+    locale ?? (hydrated ? undefined : SERVER_LOCALE)
+  );
 
   return {
     direction: getTextDirection(resolved),
@@ -162,8 +175,10 @@ const useRelativeTimeLocale = (locale?: string): RelativeTimeLocale => {
   return { direction: viewer.direction, locale: viewer.locale };
 };
 
-const toState = ({ nextChange: _nextChange, ...state }: RelativeTimeResult): RelativeTimeState =>
-  state;
+const toState = ({
+  nextChange: _nextChange,
+  ...state
+}: RelativeTimeResult): RelativeTimeState => state;
 
 /** What a server renders: relative text if told its time, the date otherwise. */
 const readServer = ({
@@ -226,7 +241,8 @@ const createStore = (settings: RelativeTimeSettings) => {
 
       return client;
     },
-    subscribe: (notify: () => void) => subscribeClock(() => read()?.nextChange ?? null, notify),
+    subscribe: (notify: () => void) =>
+      subscribeClock(() => read()?.nextChange ?? null, notify),
   };
 };
 
@@ -236,12 +252,16 @@ const createStore = (settings: RelativeTimeSettings) => {
  */
 const useRelativeTime = (
   date?: RelativeTimeInput,
-  options: Omit<RelativeTimeSettings, "date"> = {},
+  options: Omit<RelativeTimeSettings, "date"> = {}
 ): RelativeTimeState | null => {
   const settings = useSettings({ ...options, date });
   const store = React.useMemo(() => createStore(settings), [settings]);
 
-  return React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  return React.useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot
+  );
 };
 
 /** `render`, plus `className`, `style` and `children` as values or functions of the state. */
@@ -266,7 +286,7 @@ const hiddenState = {
 /** The `<time>` of a state, in its language and direction. Nothing without a state. */
 const useTimeElement = <State extends RelativeTimeAbsoluteState>(
   state: State | null,
-  { render, className, style, children, ...props }: TimePartProps<State>,
+  { render, className, style, children, ...props }: TimePartProps<State>
 ) =>
   useRender({
     render,
@@ -285,10 +305,13 @@ const useTimeElement = <State extends RelativeTimeAbsoluteState>(
             },
             props,
             {
-              children: children === undefined ? state.text : resolveStateProp(children, state),
+              children:
+                children === undefined
+                  ? state.text
+                  : resolveStateProp(children, state),
               className: resolveStateProp(className, state),
               style: resolveStateProp(style, state),
-            },
+            }
           ),
     state: state ?? undefined,
     stateAttributesMapping: hiddenState,
@@ -296,7 +319,8 @@ const useTimeElement = <State extends RelativeTimeAbsoluteState>(
 
 // Root
 
-type RelativeTimeRootProps = TimePartProps<RelativeTimeState> & RelativeTimeSettings;
+type RelativeTimeRootProps = TimePartProps<RelativeTimeState> &
+  RelativeTimeSettings;
 
 /**
  * A live `<time>`, such as "3 hours ago". Renders nothing without a valid date.
@@ -377,7 +401,12 @@ const RelativeTimeZoneName = ({
   render,
   ...props
 }: RelativeTimeZoneNameProps) => {
-  const settings = useSettings({ date: dateProp, locale: localeProp, timeZone: timeZoneProp });
+  const settings = useSettings({
+    date: dateProp,
+    locale: localeProp,
+    timeZone: timeZoneProp,
+  });
+
   const viewer = useViewer(settings);
   const date = parseRelativeTimeDate(settings.date);
 
@@ -386,11 +415,13 @@ const RelativeTimeZoneName = ({
     enabled: date !== null,
     props: mergeProps<"bdi">(
       {
-        children: date ? getTimeZoneName(date, { ...viewer, timeZoneName }) : null,
+        children: date
+          ? getTimeZoneName(date, { ...viewer, timeZoneName })
+          : null,
         lang: viewer.locale,
         suppressHydrationWarning: true,
       },
-      props,
+      props
     ),
     render,
   });
@@ -402,7 +433,7 @@ const RelativeTimeZoneName = ({
  */
 const useTimeZoneMatch = (
   others: readonly string[],
-  options: Pick<RelativeTimeSettings, "date" | "timeZone"> = {},
+  options: Pick<RelativeTimeSettings, "date" | "timeZone"> = {}
 ): boolean => {
   const { date, timeZone } = useSettings(options);
   const hydrated = useHydrated();

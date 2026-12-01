@@ -1,9 +1,4 @@
-import * as React from "react";
-import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
-import type {
-  QuestionnaireItemDefinition,
-  QuestionnaireItemStatus,
-} from "@shadcn/react/questionnaire";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   createStepperFormFinish,
   Stepper as StepperPrimitive,
@@ -17,24 +12,35 @@ import type {
   StepperSnapshot,
   StepperStep,
 } from "@erbium-ui/react/stepper";
+import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
+import type {
+  QuestionnaireItemDefinition,
+  QuestionnaireItemStatus,
+} from "@shadcn/react/questionnaire";
 import { revalidateLogic, useSelector } from "@tanstack/react-form";
 import type { AnyFormApi } from "@tanstack/react-form";
-import { extendForm, formContext, useFieldContext, visibleMessages } from "./form";
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import { animateHeight } from "../lib/animate-height";
-import { shake } from "../lib/shake";
-import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
+import * as React from "react";
+
+import { buttonVariants } from "../classes/button";
 import { checkboxClassName } from "../classes/checkbox";
 import { choiceCardClassName } from "../classes/field";
-import { radioClassName, radioDotClassName } from "../classes/radio-group";
 import { inputClassName } from "../classes/input";
+import { radioClassName, radioDotClassName } from "../classes/radio-group";
+import { animateHeight } from "../lib/animate-height";
+import { shake } from "../lib/shake";
 import { cn } from "../lib/utils";
-import { buttonVariants } from "../classes/button";
 import type { Button } from "./button";
+import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
+import {
+  extendForm,
+  formContext,
+  useFieldContext,
+  visibleMessages,
+} from "./form";
 import { Kbd } from "./kbd";
-import { CheckboxStateIcon } from "./stateful-icon";
 import { StatefulButton } from "./stateful-button";
 import type { StatefulButtonProps } from "./stateful-button";
+import { CheckboxStateIcon } from "./stateful-icon";
 import { StepperDots } from "./stepper";
 import type { StepperDotsProps } from "./stepper";
 
@@ -54,7 +60,9 @@ interface QuestionnaireFlow {
   markSkip: () => void;
 }
 
-const QuestionnaireFlowContext = React.createContext<QuestionnaireFlow | null>(null);
+const QuestionnaireFlowContext = React.createContext<QuestionnaireFlow | null>(
+  null
+);
 
 const useQuestionnaireFlow = (part: string) => {
   const flow = React.use(QuestionnaireFlowContext);
@@ -67,10 +75,15 @@ const useQuestionnaireFlow = (part: string) => {
 };
 
 const ITEM = '[data-slot="questionnaire-item"]';
-const ANSWERS = '[data-slot="questionnaire-choices"], [data-slot="questionnaire-input-wrapper"]';
-const ANSWER = '[data-slot="questionnaire-choice-input"], [data-slot="questionnaire-input"]';
 
-const activeItem = (root: Element) => root.querySelector(`${ITEM}:not([hidden])`);
+const ANSWERS =
+  '[data-slot="questionnaire-choices"], [data-slot="questionnaire-input-wrapper"]';
+
+const ANSWER =
+  '[data-slot="questionnaire-choice-input"], [data-slot="questionnaire-input"]';
+
+const activeItem = (root: Element) =>
+  root.querySelector(`${ITEM}:not([hidden])`);
 
 // One rejection can be reported twice (the flow's mark and a field's own errors).
 const lastShake = new WeakMap<Element, number>();
@@ -89,11 +102,12 @@ const shakeAnswers = (item: Element) => {
   lastShake.set(item, now);
 
   const answers = [...item.querySelectorAll(ANSWERS)].filter(
-    (answer) => answer.closest(ITEM) === item,
+    (answer) => answer.closest(ITEM) === item
   );
 
   const outermost = answers.filter(
-    (answer) => !answers.some((other) => other !== answer && other.contains(answer)),
+    (answer) =>
+      !answers.some((other) => other !== answer && other.contains(answer))
   );
 
   for (const target of outermost.length > 0 ? outermost : [item]) {
@@ -108,8 +122,12 @@ const shakenIssues = new WeakSet<object>();
  * Shakes the shown item's answers whenever the flow rejects it: a refused Next, Enter, Submit or
  * step dot, or a submit that failed and returned to it, on every attempt like a rejected submit.
  */
-const useShakeOnRejection = (rootRef: React.RefObject<HTMLFormElement | null>) => {
-  const issues = useStepperSelector((view) => view.state.issues[view.state.current]);
+const useShakeOnRejection = (
+  rootRef: React.RefObject<HTMLFormElement | null>
+) => {
+  const issues = useStepperSelector(
+    (view) => view.state.issues[view.state.current]
+  );
 
   React.useEffect(() => {
     if (issues === undefined || shakenIssues.has(issues)) {
@@ -138,7 +156,13 @@ const advanceFlow = async (stepper: StepperApi) => {
   }
 };
 
-const NON_TEXT_INPUTS = new Set(["button", "checkbox", "radio", "reset", "submit"]);
+const NON_TEXT_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "radio",
+  "reset",
+  "submit",
+]);
 
 const isTextInput = (target: HTMLElement) =>
   target instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(target.type);
@@ -155,7 +179,9 @@ const isRadio = (target: HTMLElement) =>
 
 /** A chosen answer: a checked choice, or an input holding text. */
 const isChosen = (input: HTMLInputElement) =>
-  input.type === "checkbox" || input.type === "radio" ? input.checked : input.value.trim() !== "";
+  input.type === "checkbox" || input.type === "radio"
+    ? input.checked
+    : input.value.trim() !== "";
 
 interface KeyMoves {
   advance: () => void;
@@ -185,7 +211,9 @@ const stay: KeyMove = () => {
 };
 
 /** What a key asks of the flow, or `null` to leave it to the primitive. */
-const keyMove = (event: React.KeyboardEvent<HTMLFormElement>): KeyMove | null => {
+const keyMove = (
+  event: React.KeyboardEvent<HTMLFormElement>
+): KeyMove | null => {
   const { key, target } = event;
   const modified = event.metaKey || event.ctrlKey;
 
@@ -205,7 +233,11 @@ const keyMove = (event: React.KeyboardEvent<HTMLFormElement>): KeyMove | null =>
     return key === "ArrowLeft" ? goBack : goForward;
   }
 
-  if (key === "Enter" && target instanceof HTMLInputElement && target.matches(ANSWER)) {
+  if (
+    key === "Enter" &&
+    target instanceof HTMLInputElement &&
+    target.matches(ANSWER)
+  ) {
     return isChosen(target) ? goNext : stay;
   }
 
@@ -217,8 +249,14 @@ const keyMove = (event: React.KeyboardEvent<HTMLFormElement>): KeyMove | null =>
  * on a chosen answer go next, ArrowLeft and ArrowRight move outside text entry. Answer focus and
  * choice shortcuts stay with the primitive.
  */
-const moveWithKeys = (event: React.KeyboardEvent<HTMLFormElement>, moves: KeyMoves) => {
-  const move = event.defaultPrevented || event.nativeEvent.isComposing ? null : keyMove(event);
+const moveWithKeys = (
+  event: React.KeyboardEvent<HTMLFormElement>,
+  moves: KeyMoves
+) => {
+  const move =
+    event.defaultPrevented || event.nativeEvent.isComposing
+      ? null
+      : keyMove(event);
 
   if (move === null) {
     return;
@@ -231,7 +269,9 @@ const moveWithKeys = (event: React.KeyboardEvent<HTMLFormElement>, moves: KeyMov
   }
 };
 
-type QuestionnaireRootProps = React.ComponentProps<typeof QuestionnairePrimitive.Root>;
+type QuestionnaireRootProps = React.ComponentProps<
+  typeof QuestionnairePrimitive.Root
+>;
 
 /** What the flow takes over from the primitive's root. */
 interface QuestionnaireFlowProps {
@@ -254,7 +294,10 @@ interface QuestionnaireFlowProps {
   onFinish?: StepperFinish;
 }
 
-type QuestionnaireFormAttributes = Omit<QuestionnaireRootProps, keyof QuestionnaireFlowProps>;
+type QuestionnaireFormAttributes = Omit<
+  QuestionnaireRootProps,
+  keyof QuestionnaireFlowProps
+>;
 
 interface QuestionnaireFormElementProps extends QuestionnaireFormAttributes {
   items: readonly QuestionnaireItemDefinition[];
@@ -302,7 +345,7 @@ const QuestionnaireFormElement = ({
       },
       items,
     }),
-    [items, statuses, stepper],
+    [items, statuses, stepper]
   );
 
   return (
@@ -332,7 +375,8 @@ const QuestionnaireFormElement = ({
 
               return (
                 state.current !== steps.last &&
-                (statuses.current.get(state.current) ?? "unanswered") !== "unanswered"
+                (statuses.current.get(state.current) ?? "unanswered") !==
+                  "unanswered"
               );
             },
             previous: () => {
@@ -370,7 +414,10 @@ const QuestionnaireFormElement = ({
 };
 
 /** Submits `form` natively, flagged so its submit handler knows the flow already passed it. */
-const submitNow = (form: HTMLFormElement | null, submitting: React.RefObject<boolean>) => {
+const submitNow = (
+  form: HTMLFormElement | null,
+  submitting: React.RefObject<boolean>
+) => {
   submitting.current = true;
 
   try {
@@ -390,7 +437,7 @@ const toSteps = (items: readonly QuestionnaireItemDefinition[]) =>
 /** Resuming at `defaultItem` counts the enabled items before it as answered. */
 const resumeAt = (
   items: readonly QuestionnaireItemDefinition[],
-  name: string | undefined,
+  name: string | undefined
 ): Partial<StepperSnapshot> | undefined => {
   if (name === undefined) {
     return undefined;
@@ -402,13 +449,15 @@ const resumeAt = (
     0,
     Math.max(
       enabled.findIndex((item) => item.name === name),
-      0,
-    ),
+      0
+    )
   );
 
   return {
     current: name,
-    resolution: Object.fromEntries(before.map((item) => [item.name, "complete" as const])),
+    resolution: Object.fromEntries(
+      before.map((item) => [item.name, "complete" as const])
+    ),
   };
 };
 
@@ -474,7 +523,8 @@ const Questionnaire = ({
   );
 };
 
-const questionNumber = (_step: StepperStep, position: number) => `Question ${position}`;
+const questionNumber = (_step: StepperStep, position: number) =>
+  `Question ${position}`;
 
 type QuestionnaireStepIndicatorProps = Omit<StepperDotsProps, "label">;
 
@@ -488,7 +538,7 @@ const QuestionnaireStepIndicator = ({
   ...props
 }: QuestionnaireStepIndicatorProps) => {
   const position = useStepperSelector(
-    (view) => (view.flow.position.get(view.state.current) ?? 0) + 1,
+    (view) => (view.flow.position.get(view.state.current) ?? 0) + 1
   );
 
   const count = useStepperSelector((view) => view.flow.enabled.length);
@@ -522,8 +572,13 @@ const QuestionnaireItem = ({
   const stepper = useStepper();
   const definition = flow.items.find((item) => item.name === name);
   const required = requiredProp ?? definition?.required ?? false;
-  const rejected = useStepperSelector((view) => Object.hasOwn(view.state.issues, name));
-  const [status, setStatus] = React.useState<QuestionnaireItemStatus>("unanswered");
+
+  const rejected = useStepperSelector((view) =>
+    Object.hasOwn(view.state.issues, name)
+  );
+
+  const [status, setStatus] =
+    React.useState<QuestionnaireItemStatus>("unanswered");
 
   // An answer clears the flow's mark, once the item has no errors of its own.
   React.useEffect(() => {
@@ -546,7 +601,10 @@ const QuestionnaireItem = ({
           setStatus(next);
           onStatusChange?.(next);
         }}
-        className={cn("flex min-w-0 flex-col gap-group border-0 p-0 outline-none", className)}
+        className={cn(
+          "flex min-w-0 flex-col gap-group border-0 p-0 outline-none",
+          className
+        )}
         {...props}
       />
     </FieldRequiredContext.Provider>
@@ -566,7 +624,7 @@ const QuestionnaireTitle = ({
       data-slot="questionnaire-title"
       className={cn(
         "text-subtitle text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
-        className,
+        className
       )}
       {...props}
     >
@@ -598,7 +656,10 @@ const QuestionnaireChoices = ({
 }: React.ComponentProps<typeof QuestionnairePrimitive.Choices>) => (
   <QuestionnairePrimitive.Choices
     data-slot="questionnaire-choices"
-    className={cn("group/questionnaire-choices grid min-w-0 gap-related", className)}
+    className={cn(
+      "group/questionnaire-choices grid min-w-0 gap-related",
+      className
+    )}
     {...props}
   />
 );
@@ -624,13 +685,16 @@ const ChoiceIndicator = ({ checked, invalid, type }: ChoiceIndicatorProps) => {
 
   if (type === "radio") {
     return (
-      <span {...state} className={cn(radioClassName, "pointer-events-none choice-first-line")}>
+      <span
+        {...state}
+        className={cn(radioClassName, "pointer-events-none choice-first-line")}
+      >
         {/* The dot grows from the center with a slight overshoot and shrinks back, like the radio's. */}
         <span className="absolute inset-0 grid place-content-center">
           <span
             className={cn(
               radioDotClassName,
-              "scale-0 opacity-0 transition-[scale,opacity] duration-150 ease-in group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:duration-200 group-data-checked/radio-group-item:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+              "scale-0 opacity-0 transition-[scale,opacity] duration-150 ease-in group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:duration-200 group-data-checked/radio-group-item:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
             )}
           />
         </span>
@@ -639,7 +703,10 @@ const ChoiceIndicator = ({ checked, invalid, type }: ChoiceIndicatorProps) => {
   }
 
   return (
-    <span {...state} className={cn(checkboxClassName, "pointer-events-none choice-first-line")}>
+    <span
+      {...state}
+      className={cn(checkboxClassName, "pointer-events-none choice-first-line")}
+    >
       <span
         data-checked={state["data-checked"]}
         className="group/check-indicator grid place-content-center text-current"
@@ -665,7 +732,7 @@ const QuestionnaireChoice = ({
       choiceCardClassName,
       "group/questionnaire-choice flex cursor-pointer items-start gap-related text-start select-none",
       "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
-      className,
+      className
     )}
     {...props}
   >
@@ -675,7 +742,11 @@ const QuestionnaireChoice = ({
       render={(inputProps, state) => (
         <>
           <input {...inputProps} />
-          <ChoiceIndicator checked={state.checked} invalid={state.invalid} type={state.type} />
+          <ChoiceIndicator
+            checked={state.checked}
+            invalid={state.invalid}
+            type={state.type}
+          />
         </>
       )}
     />
@@ -694,7 +765,10 @@ const QuestionnaireChoice = ({
 );
 
 /** Secondary text under a choice's label, styled like a field description. */
-const QuestionnaireChoiceDescription = ({ className, ...props }: React.ComponentProps<"span">) => (
+const QuestionnaireChoiceDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="questionnaire-choice-description"
     className={cn("text-caption text-pretty text-muted-foreground", className)}
@@ -727,18 +801,21 @@ const QuestionnaireError = ({
     data-slot="questionnaire-error"
     className={cn(
       "mt-2 text-caption text-error transition-opacity duration-200 ease-out motion-reduce:transition-none starting:opacity-0",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const QuestionnaireActions = ({ className, ...props }: React.ComponentProps<"div">) => (
+const QuestionnaireActions = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="questionnaire-actions"
     className={cn(
       "grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-related",
-      className,
+      className
     )}
     {...props}
   />
@@ -773,7 +850,7 @@ const QuestionnairePrevious = ({
       className={cn(
         buttonVariants({ size, variant }),
         "col-start-1 row-start-1 justify-self-start",
-        className,
+        className
       )}
       {...props}
     >
@@ -809,7 +886,7 @@ const QuestionnaireSkip = ({
       className={cn(
         buttonVariants({ size, variant }),
         "col-start-2 row-start-1 justify-self-end",
-        className,
+        className
       )}
       {...props}
     >
@@ -846,7 +923,7 @@ const QuestionnaireNext = ({
       className={cn(
         buttonVariants({ size, variant }),
         "col-start-3 row-start-1 justify-self-end",
-        className,
+        className
       )}
       {...props}
     >
@@ -869,7 +946,10 @@ const QuestionnaireSubmit = ({
   ...props
 }: Omit<React.ComponentProps<typeof QuestionnairePrimitive.Submit>, "render"> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant"> &
-  Pick<StatefulButtonProps, "state" | "successLabel" | "successDuration" | "onStateChange">) => {
+  Pick<
+    StatefulButtonProps,
+    "state" | "successLabel" | "successDuration" | "onStateChange"
+  >) => {
   const flow = useQuestionnaireFlow("QuestionnaireSubmit");
 
   return (
@@ -921,16 +1001,27 @@ const useFieldMessages = () => {
 const QuestionnaireFieldItem = ({
   ref,
   ...props
-}: Omit<React.ComponentProps<typeof QuestionnaireItem>, "invalid" | "name">) => {
+}: Omit<
+  React.ComponentProps<typeof QuestionnaireItem>,
+  "invalid" | "name"
+>) => {
   const field = useFieldContext<unknown>();
   const messages = useFieldMessages();
 
-  return <QuestionnaireItem ref={ref} name={field.name} invalid={messages.length > 0} {...props} />;
+  return (
+    <QuestionnaireItem
+      ref={ref}
+      name={field.name}
+      invalid={messages.length > 0}
+      {...props}
+    />
+  );
 };
 
 /** A `multiple` item's field holds every chosen value. */
-const isChoiceList = (value: string | readonly string[]): value is readonly string[] =>
-  Array.isArray(value);
+const isChoiceList = (
+  value: string | readonly string[]
+): value is readonly string[] => Array.isArray(value);
 
 /**
  * `QuestionnaireChoice` controlled by the field: a string field holds the
@@ -940,20 +1031,27 @@ const isChoiceList = (value: string | readonly string[]): value is readonly stri
 const QuestionnaireFieldChoice = ({
   value,
   ...props
-}: Omit<React.ComponentProps<typeof QuestionnaireChoice>, "checked" | "defaultChecked">) => {
+}: Omit<
+  React.ComponentProps<typeof QuestionnaireChoice>,
+  "checked" | "defaultChecked"
+>) => {
   const field = useFieldContext<string | readonly string[]>();
   const current = field.state.value;
 
   return (
     <QuestionnaireChoice
       value={value}
-      checked={isChoiceList(current) ? current.includes(value) : current === value}
+      checked={
+        isChoiceList(current) ? current.includes(value) : current === value
+      }
       onChange={(event) => {
         const { checked } = event.target;
 
         if (isChoiceList(current)) {
           field.handleChange(
-            checked ? [...current, value] : current.filter((chosen) => chosen !== value),
+            checked
+              ? [...current, value]
+              : current.filter((chosen) => chosen !== value)
           );
         } else {
           field.handleChange(value);
@@ -976,7 +1074,7 @@ const QuestionnaireFieldChoice = ({
  * message for an unanswered item.
  */
 const QuestionnaireFieldError = (
-  props: Omit<React.ComponentProps<typeof QuestionnaireError>, "children">,
+  props: Omit<React.ComponentProps<typeof QuestionnaireError>, "children">
 ) => {
   const messages = useFieldMessages();
 
@@ -987,7 +1085,10 @@ const QuestionnaireFieldError = (
   );
 };
 
-type QuestionnaireFormProps = Omit<QuestionnaireProps, "guard" | "noValidate" | "onFinish"> & {
+type QuestionnaireFormProps = Omit<
+  QuestionnaireProps,
+  "guard" | "noValidate" | "onFinish"
+> & {
   form: AnyFormApi;
 };
 
@@ -996,7 +1097,11 @@ type QuestionnaireFormProps = Omit<QuestionnaireProps, "guard" | "noValidate" | 
  * validators before moving past it, and submitting runs the whole form: a rejected submit returns
  * to the first item, in `items` order, whose field has an error.
  */
-const QuestionnaireForm = ({ form, onSubmit, ...props }: QuestionnaireFormProps) => {
+const QuestionnaireForm = ({
+  form,
+  onSubmit,
+  ...props
+}: QuestionnaireFormProps) => {
   const finish = React.useMemo(() => createStepperFormFinish(form), [form]);
 
   const guard: StepperGuard = async ({ step }) => {

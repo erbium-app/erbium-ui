@@ -1,4 +1,11 @@
-import { mkdir, readFile, readdir, stat, unlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  readdir,
+  stat,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 
 /** @typedef {"registry:ui" | "registry:block" | "registry:component" | "registry:hook" | "registry:lib"} SourceType */
@@ -54,7 +61,9 @@ const keysAt = (value, key) => {
 };
 
 /** @type {unknown} */
-const packageJson = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf-8"));
+const packageJson = JSON.parse(
+  await readFile(path.join(packageRoot, "package.json"), "utf-8")
+);
 
 const dependencies = new Set([
   ...keysAt(packageJson, "dependencies"),
@@ -98,7 +107,9 @@ const peerRangeOf = (value, name) => {
 
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this is the I/O boundary: it parses a package.json read from disk.
   if (typeof range !== "string") {
-    throw new TypeError(`The published package needs a peer range for ${name}.`);
+    throw new TypeError(
+      `The published package needs a peer range for ${name}.`
+    );
   }
 
   return range;
@@ -111,16 +122,18 @@ const peerRangeOf = (value, name) => {
  */
 const publishedWorkspacePackages = new Map(
   await Promise.all(
-    [["@erbium-ui/react", "../react/package.json"]].map(async ([name, manifest]) => {
-      /** @type {unknown} */
-      const workspacePackage = JSON.parse(
-        await readFile(path.join(packageRoot, manifest), "utf-8"),
-      );
+    [["@erbium-ui/react", "../react/package.json"]].map(
+      async ([name, manifest]) => {
+        /** @type {unknown} */
+        const workspacePackage = JSON.parse(
+          await readFile(path.join(packageRoot, manifest), "utf-8")
+        );
 
-      /** @type {[string, string]} */
-      return [name, `${name}@^${versionOf(workspacePackage)}`];
-    }),
-  ),
+        /** @type {[string, string]} */
+        return [name, `${name}@^${versionOf(workspacePackage)}`];
+      }
+    )
+  )
 );
 
 /**
@@ -131,7 +144,7 @@ const dependencySpec = (name) => publishedWorkspacePackages.get(name) ?? name;
 
 /** @type {unknown} */
 const reactPackageJson = JSON.parse(
-  await readFile(path.join(packageRoot, "../react/package.json"), "utf-8"),
+  await readFile(path.join(packageRoot, "../react/package.json"), "utf-8")
 );
 
 /*
@@ -139,7 +152,10 @@ const reactPackageJson = JSON.parse(
  * installs them too, at the range the package asks for.
  */
 const optionalPeersByEntry = new Map([
-  ["@erbium-ui/react/video-player", ["@tanstack/react-hotkeys", "@videojs/react"]],
+  [
+    "@erbium-ui/react/video-player",
+    ["@tanstack/react-hotkeys", "@videojs/react"],
+  ],
   ["@erbium-ui/react/video-player/hls", ["@videojs/react"]],
 ]);
 
@@ -149,7 +165,7 @@ const optionalPeersByEntry = new Map([
  */
 const optionalPeerSpecs = (specifier) =>
   (optionalPeersByEntry.get(specifier) ?? []).map(
-    (peer) => `${peer}@${peerRangeOf(reactPackageJson, peer)}`,
+    (peer) => `${peer}@${peerRangeOf(reactPackageJson, peer)}`
   );
 
 const sourceExtensions = [".tsx", ".ts", ".jsx", ".js", ".css"];
@@ -205,7 +221,9 @@ const compareLocale = (left, right) => left.localeCompare(right);
 const packageName = (specifier) => {
   const parts = specifier.split("/");
 
-  return (specifier.startsWith("@") ? parts.slice(0, 2) : parts.slice(0, 1)).join("/");
+  return (
+    specifier.startsWith("@") ? parts.slice(0, 2) : parts.slice(0, 1)
+  ).join("/");
 };
 
 /**
@@ -213,14 +231,18 @@ const packageName = (specifier) => {
  * @returns {string} The name in title case.
  */
 const title = (name) =>
-  name.replaceAll(titleWord, (match) => ` ${match.at(-1)?.toUpperCase() ?? ""}`).trim();
+  name
+    .replaceAll(titleWord, (match) => ` ${match.at(-1)?.toUpperCase() ?? ""}`)
+    .trim();
 
 /**
  * @param {string} source - Module source text.
  * @returns {string[]} The import specifiers, in source order.
  */
 const readImports = (source) =>
-  [...source.matchAll(importSpecifier)].flatMap((match) => match.groups?.specifier ?? []);
+  [...source.matchAll(importSpecifier)].flatMap(
+    (match) => match.groups?.specifier ?? []
+  );
 
 /**
  * @param {string} file - A file path.
@@ -249,7 +271,9 @@ const getInternalItem = async (specifier, sourceFile) => {
     ? sourceExtensions.map((extension) => `${basePath}${extension}`)
     : [];
 
-  const found = await Promise.all(candidates.map(async (candidate) => await isFile(candidate)));
+  const found = await Promise.all(
+    candidates.map(async (candidate) => await isFile(candidate))
+  );
 
   return candidates.find((_candidate, index) => found[index]);
 };
@@ -275,8 +299,10 @@ const filesInRecursive = async (directory) => {
     entries.map(async (entry) => {
       const entryPath = path.join(directory, entry.name);
 
-      return entry.isDirectory() ? await filesInRecursive(entryPath) : [entryPath];
-    }),
+      return entry.isDirectory()
+        ? await filesInRecursive(entryPath)
+        : [entryPath];
+    })
   );
 
   return nested.flat();
@@ -309,7 +335,7 @@ for (const filePath of await filesInRecursive(componentRoot)) {
 const namedRoots = [blockRoot, chartRoot];
 
 const namedListings = await Promise.all(
-  namedRoots.map(async (root) => await filesInRecursive(root)),
+  namedRoots.map(async (root) => await filesInRecursive(root))
 );
 
 for (const [index, root] of namedRoots.entries()) {
@@ -317,7 +343,9 @@ for (const [index, root] of namedRoots.entries()) {
     if (scriptExtensions.has(path.extname(filePath))) {
       itemBySource.set(
         filePath,
-        withoutExtension(path.relative(root, filePath)).split(path.sep).join("-"),
+        withoutExtension(path.relative(root, filePath))
+          .split(path.sep)
+          .join("-")
       );
     }
   }
@@ -326,7 +354,9 @@ for (const [index, root] of namedRoots.entries()) {
 const flatDirectories = ["classes", "hooks", "lib"];
 
 const flatListings = await Promise.all(
-  flatDirectories.map(async (directory) => await filesIn(path.join(sourceRoot, directory))),
+  flatDirectories.map(
+    async (directory) => await filesIn(path.join(sourceRoot, directory))
+  )
 );
 
 for (const [index, directory] of flatDirectories.entries()) {
@@ -335,7 +365,7 @@ for (const [index, directory] of flatDirectories.entries()) {
       const name = withoutExtension(file);
       itemBySource.set(
         path.join(sourceRoot, directory, file),
-        directory === "classes" ? `${name}-classes` : name,
+        directory === "classes" ? `${name}-classes` : name
       );
     }
   }
@@ -347,12 +377,18 @@ for (const [index, directory] of flatDirectories.entries()) {
 const typeScriptDirectories = new Set(flatDirectories);
 
 for (const sourceFile of itemBySource.keys()) {
-  const sourcePath = path.relative(sourceRoot, sourceFile).split(path.sep).join("/");
+  const sourcePath = path
+    .relative(sourceRoot, sourceFile)
+    .split(path.sep)
+    .join("/");
+
   const [directory = ""] = sourcePath.split("/");
   const expected = typeScriptDirectories.has(directory) ? ".ts" : ".tsx";
 
   if (path.extname(sourceFile) !== expected) {
-    throw new Error(`src/${sourcePath} must be a ${expected} file to resolve once installed.`);
+    throw new Error(
+      `src/${sourcePath} must be a ${expected} file to resolve once installed.`
+    );
   }
 }
 
@@ -368,7 +404,9 @@ const itemFor = async (sourceFile, name, type) => {
   const specifiers = readImports(source);
 
   const internalFiles = await Promise.all(
-    specifiers.map(async (specifier) => await getInternalItem(specifier, sourceFile)),
+    specifiers.map(
+      async (specifier) => await getInternalItem(specifier, sourceFile)
+    )
   );
 
   /** @type {Set<string>} */
@@ -379,14 +417,19 @@ const itemFor = async (sourceFile, name, type) => {
 
   for (const [index, specifier] of specifiers.entries()) {
     const internalFile = internalFiles[index];
-    const internalName = internalFile === undefined ? undefined : itemBySource.get(internalFile);
+
+    const internalName =
+      internalFile === undefined ? undefined : itemBySource.get(internalFile);
 
     if (internalName !== undefined) {
       registryDependencies.add(`@erbium/${internalName}`);
       continue;
     }
 
-    if (!specifier.startsWith(".") && dependencies.has(packageName(specifier))) {
+    if (
+      !specifier.startsWith(".") &&
+      dependencies.has(packageName(specifier))
+    ) {
       npmDependencies.add(dependencySpec(packageName(specifier)));
     }
 
@@ -395,8 +438,13 @@ const itemFor = async (sourceFile, name, type) => {
     }
   }
 
-  const sourcePath = path.relative(packageRoot, sourceFile).split(path.sep).join("/");
-  const kind = type === "registry:ui" ? "component" : type.slice("registry:".length);
+  const sourcePath = path
+    .relative(packageRoot, sourceFile)
+    .split(path.sep)
+    .join("/");
+
+  const kind =
+    type === "registry:ui" ? "component" : type.slice("registry:".length);
 
   /** @type {Omit<RegistryItem, "files">} */
   const head = {
@@ -411,11 +459,15 @@ const itemFor = async (sourceFile, name, type) => {
   }
 
   if (registryDependencies.size > 0) {
-    head.registryDependencies = [...registryDependencies].toSorted(compareLocale);
+    head.registryDependencies = [...registryDependencies].toSorted(
+      compareLocale
+    );
   }
 
   const targetFile =
-    name === "utils" ? "erbium-utils.ts" : sourcePath.split("/").slice(2).join("/");
+    name === "utils"
+      ? "erbium-utils.ts"
+      : sourcePath.split("/").slice(2).join("/");
 
   const targetDirectory = sourcePath.startsWith("src/classes/")
     ? "@lib/classes"
@@ -423,16 +475,24 @@ const itemFor = async (sourceFile, name, type) => {
 
   return {
     ...head,
-    files: [{ path: sourcePath, target: `${targetDirectory}/${targetFile}`, type }],
+    files: [
+      { path: sourcePath, target: `${targetDirectory}/${targetFile}`, type },
+    ],
   };
 };
 
 const sourceItems = await Promise.all(
   [...itemBySource].map(async ([sourceFile, name]) => {
-    const [directory = ""] = path.relative(sourceRoot, path.dirname(sourceFile)).split(path.sep);
+    const [directory = ""] = path
+      .relative(sourceRoot, path.dirname(sourceFile))
+      .split(path.sep);
 
-    return await itemFor(sourceFile, name, typeByDirectory[directory] ?? "registry:lib");
-  }),
+    return await itemFor(
+      sourceFile,
+      name,
+      typeByDirectory[directory] ?? "registry:lib"
+    );
+  })
 );
 
 // Global styles rely on Tailwind v4 and the listed plugins. Preserve the source
@@ -449,8 +509,15 @@ const fontLicenses = ["OFL.txt", "Vazirmatn-OFL.txt", "PaperMono-OFL.txt"];
 
 /** @type {RegistryItem} */
 const stylesItem = {
-  dependencies: ["easing-gradients", "shadcn", "shadow-plugin", "tailwindcss", "tw-animate-css"],
-  description: "Erbium global styles, theme tokens, fonts, and Tailwind utilities.",
+  dependencies: [
+    "easing-gradients",
+    "shadcn",
+    "shadow-plugin",
+    "tailwindcss",
+    "tw-animate-css",
+  ],
+  description:
+    "Erbium global styles, theme tokens, fonts, and Tailwind utilities.",
   files: [
     ...styleFiles.map((file) => ({
       path: `src/styles/${file}`,
@@ -468,7 +535,9 @@ const stylesItem = {
   type: "registry:item",
 };
 
-const items = [...sourceItems, stylesItem].toSorted((a, b) => compareLocale(a.name, b.name));
+const items = [...sourceItems, stylesItem].toSorted((a, b) =>
+  compareLocale(a.name, b.name)
+);
 
 await writeJson(path.join(packageRoot, "registry.json"), {
   items,
@@ -491,14 +560,19 @@ const publicFile = async (file) => {
     for (const match of content.matchAll(fontUrl)) {
       const [url] = match;
       const fontFile = match.groups?.file.split("/").pop() ?? "";
-      content = content.replace(url, `url("https://ui.erbium.app/fonts/${fontFile}")`);
+      content = content.replace(
+        url,
+        `url("https://ui.erbium.app/fonts/${fontFile}")`
+      );
     }
   }
 
   const specifiers = readImports(content);
 
   const internals = await Promise.all(
-    specifiers.map(async (specifier) => await getInternalItem(specifier, sourceFile)),
+    specifiers.map(
+      async (specifier) => await getInternalItem(specifier, sourceFile)
+    )
   );
 
   for (const [index, specifier] of specifiers.entries()) {
@@ -543,7 +617,10 @@ await mkdir(path.join(packageRoot, "public/r"), { recursive: true });
 // the sorted order for the public index.
 const publicItems = await Promise.all(
   items.map(async (item) => {
-    const files = await Promise.all(item.files.map(async (file) => await publicFile(file)));
+    const files = await Promise.all(
+      item.files.map(async (file) => await publicFile(file))
+    );
+
     const entry = { ...item, files };
 
     await writeJson(path.join(packageRoot, "public/r", `${item.name}.json`), {
@@ -552,7 +629,7 @@ const publicItems = await Promise.all(
     });
 
     return entry;
-  }),
+  })
 );
 
 await writeJson(path.join(packageRoot, "public/r/registry.json"), {
@@ -565,17 +642,26 @@ await writeJson(path.join(packageRoot, "public/r/registry.json"), {
 // A deleted source leaves its public file behind, which the registry would keep serving. Remove
 // every file that no current item writes, as the showcase registry does.
 const publicDirectory = path.join(packageRoot, "public/r");
-const expectedFiles = new Set(["registry.json", ...items.map((item) => `${item.name}.json`)]);
+
+const expectedFiles = new Set([
+  "registry.json",
+  ...items.map((item) => `${item.name}.json`),
+]);
 
 const publicFiles = await readdir(publicDirectory);
-const orphans = publicFiles.filter((file) => file.endsWith(".json") && !expectedFiles.has(file));
+
+const orphans = publicFiles.filter(
+  (file) => file.endsWith(".json") && !expectedFiles.has(file)
+);
 
 await Promise.all(
   orphans.map(async (file) => {
     await unlink(path.join(publicDirectory, file));
-  }),
+  })
 );
 
 if (orphans.length > 0) {
-  process.stdout.write(`Removed orphaned registry items: ${orphans.join(", ")}\n`);
+  process.stdout.write(
+    `Removed orphaned registry items: ${orphans.join(", ")}\n`
+  );
 }

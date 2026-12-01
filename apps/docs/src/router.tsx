@@ -1,15 +1,16 @@
 import { createRouter } from "@tanstack/react-router";
+
 import { routeTree } from "./routeTree.gen";
 
 const minute = 60 * 1000;
 
 export const getRouter = () =>
   createRouter({
+    routeTree,
     defaultGcTime: 30 * minute,
     defaultPreload: "intent",
     defaultPreloadStaleTime: Number.POSITIVE_INFINITY,
     defaultStaleTime: Number.POSITIVE_INFINITY,
-    routeTree,
     scrollRestoration: true,
   });
 

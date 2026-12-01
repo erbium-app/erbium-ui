@@ -1,7 +1,8 @@
-import * as React from "react";
 import { defineChart, lineY } from "@tanstack/charts";
 import type { ChartValue } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -15,7 +16,13 @@ import {
   formatChartNumber,
   useChartSeries,
 } from "./chart";
-import type { ChartCurve, ChartDatum, ChartFrameProps, ChartIndexType, ChartSeries } from "./chart";
+import type {
+  ChartCurve,
+  ChartDatum,
+  ChartFrameProps,
+  ChartIndexType,
+  ChartSeries,
+} from "./chart";
 
 type LineChartProps<
   TIndex extends string,
@@ -85,9 +92,9 @@ const LineChart = <
         focus: "group-x",
         marks: [
           lineY(foldChartSeries(data, index, visible), {
+            points,
             color: "series",
             curve: chartCurves[curve],
-            points,
             strokeWidth: 2,
             x: "index",
             y: "value",
@@ -100,16 +107,22 @@ const LineChart = <
             scale: chartIndexScale(indexType),
           },
           y: {
-            axis: axis
-              ? { ticks: { format: (value: number) => formatChartNumber(value, format) } }
-              : false,
             grid,
+            axis: axis
+              ? {
+                  ticks: {
+                    format: (value: number) => formatChartNumber(value, format),
+                  },
+                }
+              : false,
             nice: true,
             scale: scaleLinear,
           },
         },
         theme: chartTheme,
-        tooltip: tooltip ? chartValueTooltip({ format, indexFormat, locale }) : false,
+        tooltip: tooltip
+          ? chartValueTooltip({ format, indexFormat, locale })
+          : false,
       }),
     [
       all,
@@ -125,7 +138,7 @@ const LineChart = <
       points,
       tooltip,
       visible,
-    ],
+    ]
   );
 
   return (
@@ -137,7 +150,11 @@ const LineChart = <
       height={height}
       legend={
         showLegend ? (
-          <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} />
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
         ) : null
       }
     >

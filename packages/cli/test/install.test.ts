@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { describe, it } from "vite-plus/test";
 import type { TestContext } from "vite-plus/test";
+
 import { revision, snapshotFor } from "../src/revision.ts";
 
 const bin = path.resolve(import.meta.dirname, "../dist/index.js");
@@ -38,14 +47,20 @@ const workspace = async (onTestFinished: TestContext["onTestFinished"]) => {
   await mkdir(path.join(project, "src"), { recursive: true });
   await mkdir(path.join(registry, "revisions"), { recursive: true });
   await Promise.all([
-    writeFile(path.join(project, "package.json"), JSON.stringify({ name: "app" })),
+    writeFile(
+      path.join(project, "package.json"),
+      JSON.stringify({ name: "app" })
+    ),
     writeFile(
       path.join(project, "components.json"),
-      JSON.stringify({ tsx: true, aliases: { components: "@app/components", lib: "@app/lib" } }),
+      JSON.stringify({
+        tsx: true,
+        aliases: { components: "@app/components", lib: "@app/lib" },
+      })
     ),
     writeFile(
       path.join(project, "tsconfig.json"),
-      JSON.stringify({ compilerOptions: { paths: { "@app/*": ["./src/*"] } } }),
+      JSON.stringify({ compilerOptions: { paths: { "@app/*": ["./src/*"] } } })
     ),
   ]);
 
@@ -57,27 +72,34 @@ const workspace = async (onTestFinished: TestContext["onTestFinished"]) => {
         const digest = revision(snapshot);
         await writeFile(
           path.join(registry, "revisions", `${digest}.json`),
-          JSON.stringify(snapshot),
+          JSON.stringify(snapshot)
         );
 
         return [id, digest] as const;
-      }),
+      })
     );
 
     await writeFile(
       path.join(registry, "index.json"),
-      JSON.stringify({ version: 1, items: Object.fromEntries(entries) }),
+      JSON.stringify({ version: 1, items: Object.fromEntries(entries) })
     );
   };
 
   const run = (...command: string[]) =>
-    execFileSync(process.execPath, [bin, ...command, "--cwd", project], { encoding: "utf-8" });
+    execFileSync(process.execPath, [bin, ...command, "--cwd", project], {
+      encoding: "utf-8",
+    });
 
   const fail = (...command: string[]) =>
-    spawnSync(process.execPath, [bin, ...command, "--cwd", project], { encoding: "utf-8" });
+    spawnSync(process.execPath, [bin, ...command, "--cwd", project], {
+      encoding: "utf-8",
+    });
 
-  const from = (...command: string[]) => run(...command, "--registry", registry);
-  const read = async (file: string) => await readFile(path.join(project, file), "utf-8");
+  const from = (...command: string[]) =>
+    run(...command, "--registry", registry);
+
+  const read = async (file: string) =>
+    await readFile(path.join(project, file), "utf-8");
 
   return { root, project, registry, release, run, fail, from, read };
 };
@@ -91,7 +113,10 @@ const button =
 
 const catalogItems: Item[] = [
   { name: "button-classes", files: [["@lib/classes/button.ts", classes]] },
-  { name: "chart", files: [["@components/charts/chart.tsx", "export const Chart = 1;\n"]] },
+  {
+    name: "chart",
+    files: [["@components/charts/chart.tsx", "export const Chart = 1;\n"]],
+  },
   {
     name: "button",
     needs: ["button-classes", "chart"],
@@ -110,10 +135,15 @@ describe("erbium CLI installs", () => {
     const installed = await read("src/components/ui/button.tsx");
     assert.match(installed, /"@app\/lib\/classes\/button";/u);
     assert.match(installed, /"@app\/components\/charts\/chart";/u);
-    assert.match(run("check", "--only", "config,provenance,imports"), /imports: passed/u);
+    assert.match(
+      run("check", "--only", "config,provenance,imports"),
+      /imports: passed/u
+    );
   });
 
-  it("adopts a shadcn install that kept the extensions", async ({ onTestFinished }) => {
+  it("adopts a shadcn install that kept the extensions", async ({
+    onTestFinished,
+  }) => {
     const { project, release, from, read } = await workspace(onTestFinished);
     await release(...catalogItems);
 
@@ -127,9 +157,11 @@ describe("erbium CLI installs", () => {
         ["src/components/charts/chart.tsx", "export const Chart = 1;\n"],
         ["src/components/ui/button.tsx", shadcn],
       ].map(async ([file = "", content = ""]) => {
-        await mkdir(path.dirname(path.join(project, file)), { recursive: true });
+        await mkdir(path.dirname(path.join(project, file)), {
+          recursive: true,
+        });
         await writeFile(path.join(project, file), content);
-      }),
+      })
     );
 
     from("adopt", "button");
@@ -137,19 +169,30 @@ describe("erbium CLI installs", () => {
 
     // Naming the item moves it to the managed form without losing track of it.
     from("update", "button");
-    assert.match(await read("src/components/ui/button.tsx"), /classes\/button";/u);
+    assert.match(
+      await read("src/components/ui/button.tsx"),
+      /classes\/button";/u
+    );
   });
 
-  it("uses the package manager the workspace root declares", async ({ onTestFinished }) => {
+  it("uses the package manager the workspace root declares", async ({
+    onTestFinished,
+  }) => {
     const { root, release, from } = await workspace(onTestFinished);
-    await release({ name: "chart", files: [["@ui/chart.tsx", "export const Chart = 1;\n"]] });
+    await release({
+      name: "chart",
+      files: [["@ui/chart.tsx", "export const Chart = 1;\n"]],
+    });
     const manifest = path.join(root, "package.json");
     const plan = () => from("add", "chart", "--dry-run", "--json");
 
     await writeFile(path.join(root, "bun.lock"), "");
     assert.match(plan(), /"manager": "bun"/u);
 
-    await writeFile(manifest, JSON.stringify({ devEngines: { packageManager: { name: "pnpm" } } }));
+    await writeFile(
+      manifest,
+      JSON.stringify({ devEngines: { packageManager: { name: "pnpm" } } })
+    );
     assert.match(plan(), /"manager": "pnpm"/u);
 
     await writeFile(manifest, JSON.stringify({ packageManager: "yarn@4.0.0" }));
@@ -159,7 +202,8 @@ describe("erbium CLI installs", () => {
   it("removes retired items but keeps edited files and needed items", async ({
     onTestFinished,
   }) => {
-    const { project, release, from, run, fail, read } = await workspace(onTestFinished);
+    const { project, release, from, run, fail, read } =
+      await workspace(onTestFinished);
 
     const styles: Item = {
       name: "styles",
@@ -180,15 +224,24 @@ describe("erbium CLI installs", () => {
 
     const blocked = fail("remove", "styles");
     assert.notEqual(blocked.status, 0);
-    assert.match(blocked.stdout + blocked.stderr, /@erbium\/card requires @erbium\/styles/u);
+    assert.match(
+      blocked.stdout + blocked.stderr,
+      /@erbium\/card requires @erbium\/styles/u
+    );
 
-    await release({ name: "card", files: [["@ui/card.tsx", "export const Card = 2;\n"]] });
+    await release({
+      name: "card",
+      files: [["@ui/card.tsx", "export const Card = 2;\n"]],
+    });
     assert.match(from("update"), /erbium remove @erbium\/styles/u);
 
     const edited = "export const extra = 2;\n";
     await writeFile(path.join(project, "src/lib/extra.ts"), edited);
 
-    assert.match(run("remove", "styles", "--dry-run"), /1 source files would be deleted/u);
+    assert.match(
+      run("remove", "styles", "--dry-run"),
+      /1 source files would be deleted/u
+    );
     await access(path.join(project, "src/lib/styles.ts"));
 
     assert.match(run("remove", "styles"), /Kept src\/lib\/extra\.ts/u);
@@ -202,17 +255,26 @@ describe("erbium CLI installs", () => {
     assert.match(unknown.stdout + unknown.stderr, /is not tracked/u);
   });
 
-  it("builds a catalog whose items import charts", async ({ onTestFinished }) => {
+  it("builds a catalog whose items import charts", async ({
+    onTestFinished,
+  }) => {
     const { root, run } = await workspace(onTestFinished);
     const catalog = path.join(root, "catalog.json");
     await writeFile(
       catalog,
-      JSON.stringify({ name: "erbium", items: catalogItems.map(definition) }),
+      JSON.stringify({ name: "erbium", items: catalogItems.map(definition) })
     );
 
     assert.match(
-      run("registry", "build", catalog, "--no-site", "--out", path.join(root, "out")),
-      /Built 3 items/u,
+      run(
+        "registry",
+        "build",
+        catalog,
+        "--no-site",
+        "--out",
+        path.join(root, "out")
+      ),
+      /Built 3 items/u
     );
   });
 });

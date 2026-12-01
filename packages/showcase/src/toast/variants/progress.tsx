@@ -6,9 +6,18 @@ export default function ToastProgressExample() {
     <Button
       variant="outline"
       onClick={() => {
-        const id = toast.add({ timeout: 0, title: "Syncing changes…", type: "loading" });
+        const id = toast.add({
+          timeout: 0,
+          title: "Syncing changes…",
+          type: "loading",
+        });
+
         window.setTimeout(() => {
-          toast.update(id, { timeout: 4000, title: "Changes synced", type: "success" });
+          toast.update(id, {
+            timeout: 4000,
+            title: "Changes synced",
+            type: "success",
+          });
         }, 1200);
       }}
     >

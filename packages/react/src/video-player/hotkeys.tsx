@@ -1,13 +1,18 @@
-import { DEFAULT_SEEK_STEP, useContainer } from "@videojs/react";
-import type { VideoPlayerStore } from "@videojs/react";
 import {
   useAppHotkeys,
   useFormatForAria,
   useHotkeys,
   useHotkeysContext,
 } from "@tanstack/react-hotkeys";
-import type { AppHotkey, AppHotkeyInput, UseHotkeyDefinition } from "@tanstack/react-hotkeys";
+import type {
+  AppHotkey,
+  AppHotkeyInput,
+  UseHotkeyDefinition,
+} from "@tanstack/react-hotkeys";
+import { DEFAULT_SEEK_STEP, useContainer } from "@videojs/react";
+import type { VideoPlayerStore } from "@videojs/react";
 import * as React from "react";
+
 import { useOverlayContext } from "./overlay";
 import { useVideoPlayer } from "./player";
 
@@ -41,13 +46,19 @@ const videoPlayerHotkeys = {
     meta: { group, name: "Seek back" },
     options: early,
   },
-  "videoPlayer.seekBackwardAlt": { hotkey: "J", meta: { group, name: "Seek back" } },
+  "videoPlayer.seekBackwardAlt": {
+    hotkey: "J",
+    meta: { group, name: "Seek back" },
+  },
   "videoPlayer.seekForward": {
     hotkey: "ArrowRight",
     meta: { group, name: "Seek forward" },
     options: early,
   },
-  "videoPlayer.seekForwardAlt": { hotkey: "L", meta: { group, name: "Seek forward" } },
+  "videoPlayer.seekForwardAlt": {
+    hotkey: "L",
+    meta: { group, name: "Seek forward" },
+  },
   "videoPlayer.seekTo0": jump("0", 0),
   "videoPlayer.seekTo10": jump("1", 10),
   "videoPlayer.seekTo20": jump("2", 20),
@@ -138,10 +149,14 @@ const seekBy = (state: PlayerState, seconds: number) => {
 };
 
 const changeRate = (state: PlayerState, direction: 1 | -1) => {
-  const beyond = state.playbackRates.filter((rate) => (rate - state.playbackRate) * direction > 0);
+  const beyond = state.playbackRates.filter(
+    (rate) => (rate - state.playbackRate) * direction > 0
+  );
 
   if (beyond.length > 0) {
-    state.setPlaybackRate(direction === 1 ? Math.min(...beyond) : Math.max(...beyond));
+    state.setPlaybackRate(
+      direction === 1 ? Math.min(...beyond) : Math.max(...beyond)
+    );
   }
 };
 
@@ -155,12 +170,16 @@ const togglePaused = (state: PlayerState) => {
 };
 
 const toggleFullscreen = (state: PlayerState) => {
-  ignoreRejection(state.isFullscreen ? state.exitFullscreen() : state.requestFullscreen());
+  ignoreRejection(
+    state.isFullscreen ? state.exitFullscreen() : state.requestFullscreen()
+  );
 };
 
 const togglePictureInPicture = (state: PlayerState) => {
   ignoreRejection(
-    state.isPictureInPicture ? state.exitPictureInPicture() : state.requestPictureInPicture(),
+    state.isPictureInPicture
+      ? state.exitPictureInPicture()
+      : state.requestPictureInPicture()
   );
 };
 
@@ -242,7 +261,13 @@ const useVideoPlayerHotkeyOptions = () => {
   };
 };
 
-const Bindings = ({ declared, disabled }: { declared: DeclaredHotkeys; disabled: boolean }) => {
+const Bindings = ({
+  declared,
+  disabled,
+}: {
+  declared: DeclaredHotkeys;
+  disabled: boolean;
+}) => {
   const player = useVideoPlayer();
   const options = useVideoPlayerHotkeyOptions();
   const shared = { ...options, enabled: options.enabled && !disabled };
@@ -266,8 +291,12 @@ const Bindings = ({ declared, disabled }: { declared: DeclaredHotkeys; disabled:
         return { callback, hotkey: appHotkey, options: heard };
       }
 
-      return { callback, hotkey: own.hotkey, options: { ...heard, meta: own.meta } };
-    }),
+      return {
+        callback,
+        hotkey: own.hotkey,
+        options: { ...heard, meta: own.meta },
+      };
+    })
   );
 
   return null;
@@ -278,7 +307,8 @@ const DeclaredBindings = ({ disabled }: { disabled: boolean }) => (
 );
 
 /* `useAppHotkeys` needs a provider that declares app hotkeys, so ask for one first. */
-const useHasAppHotkeys = () => (useHotkeysContext()?.appHotkeysStore ?? null) !== null;
+const useHasAppHotkeys = () =>
+  (useHotkeysContext()?.appHotkeysStore ?? null) !== null;
 
 /**
  * The player's keyboard shortcuts, registered with TanStack Hotkeys on the container. An app
@@ -304,7 +334,11 @@ const AriaShortcuts = ({
 
   const shortcuts = ids.flatMap((id) => {
     const appHotkey = declared[id];
-    const hotkey = appHotkey === undefined ? videoPlayerHotkeys[id].hotkey : appHotkey.hotkey;
+
+    const hotkey =
+      appHotkey === undefined
+        ? videoPlayerHotkeys[id].hotkey
+        : appHotkey.hotkey;
 
     return formatForAria(hotkey) ?? [];
   });
@@ -312,7 +346,10 @@ const AriaShortcuts = ({
   return children(shortcuts.length > 0 ? shortcuts.join(" ") : undefined);
 };
 
-type VideoPlayerShortcutsProps = Omit<React.ComponentProps<typeof AriaShortcuts>, "declared">;
+type VideoPlayerShortcutsProps = Omit<
+  React.ComponentProps<typeof AriaShortcuts>,
+  "declared"
+>;
 
 const DeclaredAriaShortcuts = (props: VideoPlayerShortcutsProps) => (
   <AriaShortcuts declared={useAppHotkeys()} {...props} />

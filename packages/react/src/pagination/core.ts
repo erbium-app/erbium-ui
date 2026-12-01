@@ -33,11 +33,14 @@ interface PaginationLayout {
 }
 
 const range = (start: number, end: number) =>
-  Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
+  Array.from(
+    { length: Math.max(end - start + 1, 0) },
+    (_, index) => start + index
+  );
 
 const toPage = (page: number, current: number): PaginationItem => ({
-  current: page === current,
   page,
+  current: page === current,
   type: "page",
 });
 
@@ -59,17 +62,21 @@ const getPagination = ({
   const boundaries = Math.max(0, Math.floor(boundaryCount));
 
   const startPages = range(1, Math.min(boundaries, count));
-  const endPages = range(Math.max(count - boundaries + 1, boundaries + 1), count);
+
+  const endPages = range(
+    Math.max(count - boundaries + 1, boundaries + 1),
+    count
+  );
 
   // The sibling window keeps its full width near either end.
   const siblingsStart = Math.max(
     Math.min(current - siblings, count - boundaries - siblings * 2 - 1),
-    boundaries + 2,
+    boundaries + 2
   );
 
   const siblingsEnd = Math.min(
     Math.max(current + siblings, boundaries + siblings * 2 + 2),
-    count - boundaries - 1,
+    count - boundaries - 1
   );
 
   // Small page counts can reach a page twice; keep the first of each.

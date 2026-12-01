@@ -1,24 +1,31 @@
-import type { DocPage } from "./types";
-import { site, siteName } from "@/config/site";
 import { structuredData } from "@/build/seo/structured-data";
+import { site, siteName } from "@/config/site";
+
+import type { DocPage } from "./types";
 
 /** `preloads` comes from the route loader, which adds it to the compiled page. */
-export const pageHead = (page: (DocPage & { preloads: string[] }) | null | undefined) => {
+export const pageHead = (
+  page: (DocPage & { preloads: string[] }) | null | undefined
+) => {
   if (!page) {
     return {
-      meta: [{ title: "Page not found | Erbium UI" }, { content: "noindex", name: "robots" }],
+      meta: [
+        { title: "Page not found | Erbium UI" },
+        { content: "noindex", name: "robots" },
+      ],
     };
   }
 
   const title = `${page.title} | ${siteName}`;
   const url = `${site}${page.path}`;
   const image = `${site}${page.image}`;
+  const markdownUrl = page.path === "/" ? `${site}/index.md` : `${url}.md`;
 
   return {
     links: [
       { href: url, rel: "canonical" },
       {
-        href: `${site}${page.path === "/" ? "/index.md" : `${page.path}.md`}`,
+        href: markdownUrl,
         rel: "alternate",
         type: "text/markdown",
       },
@@ -43,7 +50,12 @@ export const pageHead = (page: (DocPage & { preloads: string[] }) | null | undef
     ],
     scripts: [
       {
-        children: structuredData(page.path, page.title, page.description, image),
+        children: structuredData(
+          page.path,
+          page.title,
+          page.description,
+          image
+        ),
         type: "application/ld+json",
       },
     ],

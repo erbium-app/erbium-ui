@@ -2,8 +2,9 @@ import { watch } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { format } from "vite-plus/fmt";
+
 import { optimize } from "svgo";
+import { format } from "vite-plus/fmt";
 
 /** @typedef {{ id: string, viewBox: string }} IconDefinition */
 /** @typedef {{ names: string[], symbols: string[] }} IconGroup */
@@ -35,7 +36,8 @@ const compareNames = (left, right) => {
  * @param {string[]} list - Optimized symbol markup.
  * @returns {string} An SVG document holding the symbols.
  */
-const sheet = (list) => `<svg xmlns="http://www.w3.org/2000/svg">\n${list.join("\n")}\n</svg>\n`;
+const sheet = (list) =>
+  `<svg xmlns="http://www.w3.org/2000/svg">\n${list.join("\n")}\n</svg>\n`;
 
 /**
  * Finds every SVG file below a directory.
@@ -54,7 +56,7 @@ const collect = async (directory) => {
       }
 
       return entry.isFile() && entry.name.endsWith(".svg") ? [file] : [];
-    }),
+    })
   );
 
   return nested.flat().toSorted(compareNames);
@@ -173,7 +175,9 @@ const generate = async () => {
     throw new Error("No SVG icons found.");
   }
 
-  const sources = await Promise.all(files.map(async (file) => await readFile(file, "utf-8")));
+  const sources = await Promise.all(
+    files.map(async (file) => await readFile(file, "utf-8"))
+  );
 
   /** @type {Record<string, IconDefinition>} */
   const definitions = {};
@@ -186,7 +190,11 @@ const generate = async () => {
 
   for (const [index, file] of files.entries()) {
     const name = path.basename(file, ".svg");
-    const [group] = path.relative(sourceDirectory, file).split(path.sep).slice(0, -1);
+
+    const [group] = path
+      .relative(sourceDirectory, file)
+      .split(path.sep)
+      .slice(0, -1);
 
     if (group === undefined || group === "") {
       throw new Error(`Icons must live in a group directory: ${file}`);
@@ -212,21 +220,29 @@ const generate = async () => {
   }
 
   const names = Object.keys(definitions).toSorted(compareNames);
-  const sortedDefinitions = Object.fromEntries(names.map((name) => [name, definitions[name]]));
+
+  const sortedDefinitions = Object.fromEntries(
+    names.map((name) => [name, definitions[name]])
+  );
+
   const spriteSheet = sheet(symbols);
   const groupNames = Object.keys(groups).toSorted(compareNames);
 
   const iconGroups = Object.fromEntries(
-    groupNames.map((group) => [group, (groups[group]?.names ?? []).toSorted(compareNames)]),
+    groupNames.map((group) => [
+      group,
+      (groups[group]?.names ?? []).toSorted(compareNames),
+    ])
   );
 
   const spriteSheets = Object.fromEntries(
-    groupNames.map((group) => [group, sheet(groups[group]?.symbols ?? [])]),
+    groupNames.map((group) => [group, sheet(groups[group]?.symbols ?? [])])
   );
 
   const iconGroupTypes = groupNames
     .map(
-      (group) => `readonly ${JSON.stringify(group)}: readonly ${JSON.stringify(iconGroups[group])}`,
+      (group) =>
+        `readonly ${JSON.stringify(group)}: readonly ${JSON.stringify(iconGroups[group])}`
     )
     .join("; ");
 
@@ -239,14 +255,14 @@ const generate = async () => {
       "index.js",
       await formatSource(
         "index.js",
-        `export const iconNames = ${JSON.stringify(names)};\nexport const iconGroups = ${JSON.stringify(iconGroups)};\nexport const iconDefinitions = ${JSON.stringify(sortedDefinitions)};\n`,
+        `export const iconNames = ${JSON.stringify(names)};\nexport const iconGroups = ${JSON.stringify(iconGroups)};\nexport const iconDefinitions = ${JSON.stringify(sortedDefinitions)};\n`
       ),
     ],
     [
       "index.d.ts",
       await formatSource(
         "index.d.ts",
-        `export declare const iconNames: readonly ${JSON.stringify(names)};\nexport declare const iconGroups: { ${iconGroupTypes} };\nexport type IconGroup = keyof typeof iconGroups;\nexport type IconName = (typeof iconNames)[number];\nexport type IconSymbolId = \`erbium-icon-\${IconName}\`;\nexport declare const iconDefinitions: { readonly [Name in IconName]: { readonly id: \`erbium-icon-\${Name}\`; readonly viewBox: string } };\n`,
+        `export declare const iconNames: readonly ${JSON.stringify(names)};\nexport declare const iconGroups: { ${iconGroupTypes} };\nexport type IconGroup = keyof typeof iconGroups;\nexport type IconName = (typeof iconNames)[number];\nexport type IconSymbolId = \`erbium-icon-\${IconName}\`;\nexport declare const iconDefinitions: { readonly [Name in IconName]: { readonly id: \`erbium-icon-\${Name}\`; readonly viewBox: string } };\n`
       ),
     ],
     ["sprite.svg", spriteSheet],
@@ -254,14 +270,14 @@ const generate = async () => {
       "sprite.js",
       await formatSource(
         "sprite.js",
-        `export const spriteSheet = ${JSON.stringify(spriteSheet)};\nexport const spriteSheets = ${JSON.stringify(spriteSheets)};\n`,
+        `export const spriteSheet = ${JSON.stringify(spriteSheet)};\nexport const spriteSheets = ${JSON.stringify(spriteSheets)};\n`
       ),
     ],
     [
       "sprite.d.ts",
       await formatSource(
         "sprite.d.ts",
-        `export declare const spriteSheet: string;\nexport declare const spriteSheets: { ${spriteSheetTypes} };\n`,
+        `export declare const spriteSheet: string;\nexport declare const spriteSheets: { ${spriteSheetTypes} };\n`
       ),
     ],
   ]);
@@ -285,16 +301,20 @@ const generate = async () => {
       }
 
       return [name];
-    }),
+    })
   );
 
   const stale = changed.flat();
 
   if (check && stale.length > 0) {
-    throw new Error(`Stale icon outputs: ${stale.join(", ")}. Run vp run icons:generate.`);
+    throw new Error(
+      `Stale icon outputs: ${stale.join(", ")}. Run vp run icons:generate.`
+    );
   }
 
-  process.stdout.write(`${check ? "Checked" : "Generated"} ${names.length} icons.\n`);
+  process.stdout.write(
+    `${check ? "Checked" : "Generated"} ${names.length} icons.\n`
+  );
 };
 
 /** Regenerates and reports a failure without stopping the watcher. */
@@ -302,7 +322,9 @@ const regenerate = async () => {
   try {
     await generate();
   } catch (error) {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`
+    );
   }
 };
 

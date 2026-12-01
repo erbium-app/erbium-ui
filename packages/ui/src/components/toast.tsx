@@ -1,21 +1,28 @@
-import * as React from "react";
-import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import type {
   ToastManager as BaseToastManager,
   ToastManagerAddOptions,
   ToastManagerUpdateOptions,
 } from "@base-ui/react/toast";
+import { useDebouncer } from "@tanstack/react-pacer/debouncer";
+import * as React from "react";
+
+import { shake } from "../lib/shake";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
 import { Button } from "./button";
 import { useDirection } from "./direction";
-import { Spinner } from "./spinner";
-import { shake } from "../lib/shake";
 import { Icon } from "./icon";
+import { Spinner } from "./spinner";
 
 // `loading`, `success`, and `error` match the types Base UI assigns in `toast.promise`.
-type ToastType = "default" | "loading" | "success" | "info" | "warning" | "error";
+type ToastType =
+  | "default"
+  | "loading"
+  | "success"
+  | "info"
+  | "warning"
+  | "error";
 
 type WithToastType<T> = Omit<T, "type"> & { type?: ToastType | undefined };
 
@@ -28,15 +35,21 @@ type ToastUpdateOptions = WithToastType<ToastManagerUpdateOptions<object>>;
 
 // Writes accept only known toast types. Base UI's manager takes any string, so it is
 // assignable to this narrower interface as is.
-interface ToastManager extends Pick<BaseToastManager<object>, "close" | "promise"> {
+interface ToastManager extends Pick<
+  BaseToastManager<object>,
+  "close" | "promise"
+> {
   add: (options: ToastAddOptions) => string;
   update: (
     id: string,
-    updates: ToastUpdateOptions | ((previous: ToastItem) => ToastUpdateOptions),
+    updates: ToastUpdateOptions | ((previous: ToastItem) => ToastUpdateOptions)
   ) => void;
 }
 
-const toastTypes: Record<ToastType, { className: string; icon?: React.ReactNode }> = {
+const toastTypes: Record<
+  ToastType,
+  { className: string; icon?: React.ReactNode }
+> = {
   default: { className: "surface-overlay text-popover-foreground" },
   error: {
     className: "surface-tint-error-soft text-error-soft-foreground",
@@ -52,18 +65,23 @@ const toastTypes: Record<ToastType, { className: string; icon?: React.ReactNode 
   },
   success: {
     className: "surface-tint-success-soft text-success-soft-foreground",
-    icon: <Icon name="circle-check" className="text-success" aria-hidden="true" />,
+    icon: (
+      <Icon name="circle-check" className="text-success" aria-hidden="true" />
+    ),
   },
   warning: {
     className: "surface-tint-warning-soft text-warning-soft-foreground",
-    icon: <Icon name="triangle-alert" className="text-warning" aria-hidden="true" />,
+    icon: (
+      <Icon name="triangle-alert" className="text-warning" aria-hidden="true" />
+    ),
   },
 };
 
 // Older toasts stay mounted so the expanded viewport can show them.
 const VISIBLE_STACK_SIZE = 3;
 
-const isToastType = (type: string): type is ToastType => Object.hasOwn(toastTypes, type);
+const isToastType = (type: string): type is ToastType =>
+  Object.hasOwn(toastTypes, type);
 
 /** Falls back to `default` for a missing type or one this library does not style. */
 const toastTypeOf = (item: ToastItem): ToastType =>
@@ -83,7 +101,10 @@ const ToastPortal = (props: ToastPrimitive.Portal.Props) => (
   <ToastPrimitive.Portal data-slot="toast-portal" {...props} />
 );
 
-const ToastViewport = ({ className, ...props }: ToastPrimitive.Viewport.Props) => {
+const ToastViewport = ({
+  className,
+  ...props
+}: ToastPrimitive.Viewport.Props) => {
   const direction = useDirection();
 
   return (
@@ -93,7 +114,7 @@ const ToastViewport = ({ className, ...props }: ToastPrimitive.Viewport.Props) =
       className={cn(
         "group/toast-viewport pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-4 sm:mx-0 sm:w-full",
         "data-expanded:inset-x-0 data-expanded:bottom-0 data-expanded:flex data-expanded:max-h-dvh data-expanded:max-w-104 data-expanded:scroll-fade-y data-expanded:flex-col-reverse data-expanded:overflow-y-auto data-expanded:p-panel sm:data-expanded:inset-s-auto sm:data-expanded:inset-e-0",
-        className,
+        className
       )}
       {...props}
     />
@@ -104,7 +125,9 @@ const Toast = ({
   className,
   toast: item,
   ...props
-}: Omit<ToastPrimitive.Root.Props, "swipeDirection" | "toast"> & { toast: ToastItem }) => {
+}: Omit<ToastPrimitive.Root.Props, "swipeDirection" | "toast"> & {
+  toast: ToastItem;
+}) => {
   // Toasts sit at the inline end of the page, so that is the side they swipe away to.
   const swipeDirection = useDirection() === "rtl" ? "left" : "right";
 
@@ -128,19 +151,22 @@ const Toast = ({
         "data-ending-style:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--position-y)+100%))_scale(var(--scale))] data-ending-style:opacity-0",
         "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--position-y))_scale(var(--scale))]",
         "data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--position-y))_scale(var(--scale))]",
-        className,
+        className
       )}
       {...props}
     />
   );
 };
 
-const ToastContent = ({ className, ...props }: ToastPrimitive.Content.Props) => (
+const ToastContent = ({
+  className,
+  ...props
+}: ToastPrimitive.Content.Props) => (
   <ToastPrimitive.Content
     data-slot="toast-content"
     className={cn(
       "flex items-center gap-3 overflow-hidden p-panel transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
-      className,
+      className
     )}
     {...props}
   />
@@ -154,7 +180,10 @@ const ToastTitle = ({ className, ...props }: ToastPrimitive.Title.Props) => (
   />
 );
 
-const ToastDescription = ({ className, ...props }: ToastPrimitive.Description.Props) => (
+const ToastDescription = ({
+  className,
+  ...props
+}: ToastPrimitive.Description.Props) => (
   <ToastPrimitive.Description
     data-slot="toast-description"
     className={cn("text-caption text-muted-foreground", className)}
@@ -192,7 +221,7 @@ const ToastClose = ({
     render={render}
     className={cn(
       "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
-      className,
+      className
     )}
     {...props}
   >
@@ -251,7 +280,7 @@ const ToasterItem = ({
     () => () => {
       window.clearTimeout(shakeTimer.current);
     },
-    [],
+    []
   );
 
   // Base UI bumps `updateKey` on every upsert; shake only when nothing visible changed.
@@ -287,7 +316,7 @@ const ToasterItem = ({
         shake(root);
         collapse.maybeExecute(viewport);
       },
-      opened ? REVEAL_SETTLE : 0,
+      opened ? REVEAL_SETTLE : 0
     );
   }, [item, buried, collapse]);
 
@@ -321,9 +350,16 @@ const ToasterStack = () => {
   const { toasts } = useToastManager();
   // Each repeat restarts the hold, so the stack closes once the last shake has had its moment.
   const collapse = useDebouncer(collapseStack, { wait: REVEAL_HOLD });
-  const stackHeight = toasts.reduce((height, item) => height + (item.height ?? 0), 0);
+
+  const stackHeight = toasts.reduce(
+    (height, item) => height + (item.height ?? 0),
+    0
+  );
+
   // Toasts are newest first; anything after the first one that is not leaving sits behind it.
-  const frontIndex = toasts.findIndex((item) => item.transitionStatus !== "ending");
+  const frontIndex = toasts.findIndex(
+    (item) => item.transitionStatus !== "ending"
+  );
 
   const stackStyle: CSSVariableStyle = {
     "--toast-stack-height": `calc(${stackHeight}px + ${Math.max(0, toasts.length - 1)} * var(--gap))`,
@@ -348,7 +384,9 @@ const ToasterStack = () => {
   );
 };
 
-const Toaster = ({ container }: Pick<ToastPrimitive.Portal.Props, "container">) => (
+const Toaster = ({
+  container,
+}: Pick<ToastPrimitive.Portal.Props, "container">) => (
   <ToastProvider toastManager={toastManager} limit={Number.POSITIVE_INFINITY}>
     <ToastPortal container={container}>
       <ToastViewport>

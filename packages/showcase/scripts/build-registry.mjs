@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { imports, localImport } from "./source-imports.mjs";
+
 import workspaceJson from "../../../package.json" with { type: "json" };
 import uiRegistry from "../../ui/registry.json" with { type: "json" };
 import manifest from "../manifest.json" with { type: "json" };
 import packageJson from "../package.json" with { type: "json" };
+import { imports, localImport } from "./source-imports.mjs";
 
 /** @typedef {{ content: string, path: string, target: string, type: string }} RegistryFile */
 
@@ -28,18 +29,26 @@ const root = path.dirname(import.meta.dirname);
 const sourceRoot = path.join(root, "src");
 const check = process.argv.includes("--check");
 const showcaseDependencies = new Map(Object.entries(packageJson.dependencies));
-const defaultCatalog = new Map(Object.entries(workspaceJson.workspaces.catalog));
+
+const defaultCatalog = new Map(
+  Object.entries(workspaceJson.workspaces.catalog)
+);
 
 const namedCatalogs = new Map(
   Object.entries(workspaceJson.workspaces.catalogs).map(([name, catalog]) => [
     name,
     new Map(Object.entries(catalog)),
-  ]),
+  ])
 );
 
-const uiSpecifier = /@erbium\/ui\/(?:classes|components|blocks|charts|hooks|lib)\/[\w-]+/gu;
+const uiSpecifier =
+  /@erbium\/ui\/(?:classes|components|blocks|charts|hooks|lib)\/[\w-]+/gu;
+
 const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/u;
-const localTypesImport = /import type \{ Meta, StoryObj \} from "\.\.\/types";/u;
+
+const localTypesImport =
+  /import type \{ Meta, StoryObj \} from "\.\.\/types";/u;
+
 const markdownImport = /import[^;]*from "@erbium\/content\/markdown";\s*/gu;
 const rawImports = /import \w+ from "[^"\n]+\?raw";/gu;
 const defaultExport = /export default meta;/u;
@@ -82,7 +91,10 @@ const dependencyVersion = (name) => {
   }
 
   const catalogName = version.slice("catalog:".length);
-  const catalog = catalogName === "" ? defaultCatalog : namedCatalogs.get(catalogName);
+
+  const catalog =
+    catalogName === "" ? defaultCatalog : namedCatalogs.get(catalogName);
+
   const resolved = catalog?.get(name);
 
   if (resolved === undefined || resolved === "") {
@@ -122,7 +134,8 @@ const output = async (file, value) => {
  * @param {string} file - A source path.
  * @returns {Promise<string>} The generated text for virtual files, or the file on disk.
  */
-const sourceAt = async (file) => virtual.get(file) ?? (await readFile(file, "utf-8"));
+const sourceAt = async (file) =>
+  virtual.get(file) ?? (await readFile(file, "utf-8"));
 
 /**
  * @param {string} directory - The UI source directory.
@@ -143,7 +156,10 @@ const uiImport = (directory, name) => {
 
   if (directory === "classes") {
     target = `lib/classes/${file}.js`;
-  } else if (["components", "blocks"].includes(directory) && uiNames.has(`${name}-classes`)) {
+  } else if (
+    ["components", "blocks"].includes(directory) &&
+    uiNames.has(`${name}-classes`)
+  ) {
     target += ".jsx";
   }
 
@@ -157,7 +173,9 @@ const uiImport = (directory, name) => {
 const packageName = (specifier) => {
   const parts = specifier.split("/");
 
-  return (specifier.startsWith("@") ? parts.slice(0, 2) : parts.slice(0, 1)).join("/");
+  return (
+    specifier.startsWith("@") ? parts.slice(0, 2) : parts.slice(0, 1)
+  ).join("/");
 };
 
 /**
@@ -221,7 +239,9 @@ const itemFor = async (name, entry, title, description, story = false) => {
       return uiImport(directory, item);
     });
 
-    if (imports(rewritten).some((specifier) => specifier.startsWith("@erbium/"))) {
+    if (
+      imports(rewritten).some((specifier) => specifier.startsWith("@erbium/"))
+    ) {
       throw new Error(`Workspace import leaked into registry: ${file}`);
     }
 
@@ -249,7 +269,7 @@ const itemFor = async (name, entry, title, description, story = false) => {
         if (specifier.startsWith(".")) {
           await collect(await localImport(specifier, file));
         }
-      }),
+      })
     );
   };
 
@@ -280,7 +300,10 @@ const itemFor = async (name, entry, title, description, story = false) => {
         content,
         path: path.relative(root, file),
         target: `@components/showcase/${path.relative(sourceRoot, file)}`,
-        type: story && file.endsWith(".stories.tsx") ? "registry:file" : "registry:component",
+        type:
+          story && file.endsWith(".stories.tsx")
+            ? "registry:file"
+            : "registry:component",
       })),
   };
 };
@@ -298,7 +321,10 @@ const markdownBody = (text) => text.replace(frontmatter, "").trim();
  */
 const componentCopy = async (catalogName, slug) =>
   markdownBody(
-    await readFile(path.join(root, "../content/components", catalogName, `${slug}.md`), "utf-8"),
+    await readFile(
+      path.join(root, "../content/components", catalogName, `${slug}.md`),
+      "utf-8"
+    )
   );
 
 /**
@@ -307,7 +333,10 @@ const componentCopy = async (catalogName, slug) =>
  */
 const referenceCopy = async (catalogName) => {
   try {
-    return await readFile(path.join(root, "../content/references", `${catalogName}.md`), "utf-8");
+    return await readFile(
+      path.join(root, "../content/references", `${catalogName}.md`),
+      "utf-8"
+    );
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return "";
@@ -327,20 +356,26 @@ const catalogItems = async (catalog) => {
   const componentPath = path.join(sourceRoot, catalog.name);
   const catalogTitle = catalog.title.split("/").at(-1) ?? "";
 
-  const [variantCopies, variantSources, catalogSource, pageCopy, reference] = await Promise.all([
-    Promise.all(
-      catalog.variants.map(async (variant) => await componentCopy(catalog.name, variant.slug)),
-    ),
-    Promise.all(
-      catalog.variants.map(
-        async (variant) =>
-          await readFile(path.join(root, variant.usage[0] ?? variant.source), "utf-8"),
+  const [variantCopies, variantSources, catalogSource, pageCopy, reference] =
+    await Promise.all([
+      Promise.all(
+        catalog.variants.map(
+          async (variant) => await componentCopy(catalog.name, variant.slug)
+        )
       ),
-    ),
-    readFile(path.join(componentPath, "catalog.tsx"), "utf-8"),
-    componentCopy(catalog.name, "index"),
-    referenceCopy(catalog.name),
-  ]);
+      Promise.all(
+        catalog.variants.map(
+          async (variant) =>
+            await readFile(
+              path.join(root, variant.usage[0] ?? variant.source),
+              "utf-8"
+            )
+        )
+      ),
+      readFile(path.join(componentPath, "catalog.tsx"), "utf-8"),
+      componentCopy(catalog.name, "index"),
+      referenceCopy(catalog.name),
+    ]);
 
   const variantItems = await Promise.all(
     catalog.variants.map(async (variant, index) => {
@@ -350,17 +385,17 @@ const catalogItems = async (catalog) => {
         name,
         path.join(root, variant.source),
         `${catalogTitle}: ${variant.title}`,
-        variantCopies[index] ?? "",
+        variantCopies[index] ?? ""
       );
 
       return named(name, item);
-    }),
+    })
   );
 
   // Standalone CSF uses the same examples, args, controls and copy.
   let portable = catalogSource.replace(
     localTypesImport,
-    'import type { Meta, StoryObj } from "@storybook/react";',
+    'import type { Meta, StoryObj } from "@storybook/react";'
   );
 
   portable = portable.replaceAll(markdownImport, "");
@@ -372,18 +407,23 @@ const catalogItems = async (catalog) => {
   for (const [index, variant] of catalog.variants.entries()) {
     portable = portable.replace(
       `source: { code: ${variant.exportName}Source }`,
-      `source: { code: ${JSON.stringify(variantSources[index] ?? "")} }`,
+      `source: { code: ${JSON.stringify(variantSources[index] ?? "")} }`
     );
 
     portable = portable.replace(
       `variantDocumentation("${catalog.name}", "${variant.slug}")`,
-      JSON.stringify(variantCopies[index] ?? ""),
+      JSON.stringify(variantCopies[index] ?? "")
     );
   }
 
-  const copy = [pageCopy, reference.trim()].filter((part) => part !== "").join("\n\n");
+  const copy = [pageCopy, reference.trim()]
+    .filter((part) => part !== "")
+    .join("\n\n");
 
-  portable = portable.replaceAll(`componentDocumentation("${catalog.name}")`, JSON.stringify(copy));
+  portable = portable.replaceAll(
+    `componentDocumentation("${catalog.name}")`,
+    JSON.stringify(copy)
+  );
   const toast = catalog.name === "toast";
 
   const toastParameters = toast
@@ -392,7 +432,7 @@ const catalogItems = async (catalog) => {
 
   portable = portable.replace(
     defaultExport,
-    `export default { ...meta, title: ${JSON.stringify(catalog.title)}, ${toastParameters} decorators: [(Story, context) => <ShowcaseProviders toast={${toast} && context.viewMode !== "docs"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;`,
+    `export default { ...meta, title: ${JSON.stringify(catalog.title)}, ${toastParameters} decorators: [(Story, context) => <ShowcaseProviders toast={${toast} && context.viewMode !== "docs"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;`
   );
 
   const toastDocs = toast
@@ -409,7 +449,7 @@ const catalogItems = async (catalog) => {
     storyPath,
     `${catalogTitle} stories`,
     `All ${catalog.name} variants as portable React CSF stories.`,
-    true,
+    true
   );
 
   /** @type {RegistryItem} */
@@ -417,13 +457,17 @@ const catalogItems = async (catalog) => {
     description: `All ${catalog.name} examples.`,
     name: `${catalog.name}-examples`,
     registryDependencies: catalog.variants.map(
-      (variant) => `@erbium-examples/${catalog.name}-${variant.slug}`,
+      (variant) => `@erbium-examples/${catalog.name}-${variant.slug}`
     ),
     title: `${catalogTitle} examples`,
     type: "registry:item",
   };
 
-  return [...variantItems, named(storiesName, storiesItem), named(examplesItem.name, examplesItem)];
+  return [
+    ...variantItems,
+    named(storiesName, storiesItem),
+    named(examplesItem.name, examplesItem),
+  ];
 };
 
 /**
@@ -438,7 +482,7 @@ const walk = async (directory) => {
       const file = path.join(directory, entry.name);
 
       return entry.isDirectory() ? await walk(file) : [file];
-    }),
+    })
   );
 
   return nested.flat();
@@ -452,13 +496,16 @@ const walk = async (directory) => {
 const standaloneItem = async (name, file) => {
   const label = name.replaceAll("-", " ");
 
-  return named(name, await itemFor(name, file, label, `Erbium ${label} example.`));
+  return named(
+    name,
+    await itemFor(name, file, label, `Erbium ${label} example.`)
+  );
 };
 
 // Catalogs only share the virtual map through their own stories file, so they
 // build in parallel. Items are inserted in manifest order, as before.
 const catalogEntries = await Promise.all(
-  manifest.map(async (catalog) => await catalogItems(catalog)),
+  manifest.map(async (catalog) => await catalogItems(catalog))
 );
 
 /** @type {Map<string, RegistryItem>} */
@@ -469,7 +516,11 @@ const items = new Map(catalogEntries.flat());
 const standaloneSources = new Map();
 
 for (const file of await walk(sourceRoot)) {
-  if (!file.includes("/examples/") || path.extname(file) !== ".tsx" || file.endsWith(".test.tsx")) {
+  if (
+    !file.includes("/examples/") ||
+    path.extname(file) !== ".tsx" ||
+    file.endsWith(".test.tsx")
+  ) {
     continue;
   }
 
@@ -477,7 +528,9 @@ for (const file of await walk(sourceRoot)) {
   const existing = standaloneSources.get(name);
 
   if (existing !== undefined) {
-    throw new Error(`Ambiguous standalone example ${name}: ${existing} and ${file}`);
+    throw new Error(
+      `Ambiguous standalone example ${name}: ${existing} and ${file}`
+    );
   }
 
   standaloneSources.set(name, file);
@@ -485,8 +538,8 @@ for (const file of await walk(sourceRoot)) {
 
 const standaloneItems = await Promise.all(
   [...standaloneSources].flatMap(([name, file]) =>
-    items.has(name) ? [] : [standaloneItem(name, file)],
-  ),
+    items.has(name) ? [] : [standaloneItem(name, file)]
+  )
 );
 
 for (const [name, item] of standaloneItems) {
@@ -496,7 +549,9 @@ for (const [name, item] of standaloneItems) {
 const registry = {
   $schema: "https://ui.shadcn.com/schema/registry.json",
   homepage: "https://github.com/erbium-app/erbium-ui",
-  items: [...items.values()].toSorted((left, right) => compareLocale(left.name, right.name)),
+  items: [...items.values()].toSorted((left, right) =>
+    compareLocale(left.name, right.name)
+  ),
   name: "erbium-examples",
 };
 
@@ -514,20 +569,25 @@ await Promise.all(
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       ...item,
     });
-  }),
+  })
 );
 
 await output(path.join(root, "public/r/registry.json"), registry);
 
 process.stdout.write(
-  `${check ? "Verified" : "Built"} ${registry.items.length} installable showcase registry items.\n`,
+  `${check ? "Verified" : "Built"} ${registry.items.length} installable showcase registry items.\n`
 );
 
 if (!check) {
   execFileSync(
     path.join(root, "../../node_modules/.bin/vp"),
-    ["fmt", "packages/showcase/registry.json", "packages/showcase/public/r", "--write"],
-    { cwd: path.join(root, "../.."), stdio: "pipe" },
+    [
+      "fmt",
+      "packages/showcase/registry.json",
+      "packages/showcase/public/r",
+      "--write",
+    ],
+    { cwd: path.join(root, "../.."), stdio: "pipe" }
   );
 }
 
@@ -539,7 +599,11 @@ const expectedFiles = new Set([
 ]);
 
 const publicFiles = await readdir(publicDirectory);
-const orphans = publicFiles.filter((file) => file.endsWith(".json") && !expectedFiles.has(file));
+
+const orphans = publicFiles.filter(
+  (file) => file.endsWith(".json") && !expectedFiles.has(file)
+);
+
 const [firstOrphan] = orphans;
 
 if (check && firstOrphan !== undefined) {
@@ -549,5 +613,5 @@ if (check && firstOrphan !== undefined) {
 await Promise.all(
   orphans.map(async (file) => {
     await unlink(path.join(publicDirectory, file));
-  }),
+  })
 );

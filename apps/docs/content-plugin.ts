@@ -1,21 +1,25 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import matter from "gray-matter";
-import type { Plugin } from "vite-plus";
+
 import {
   documentationSections,
   documentFile,
   kindPaths,
   kindTitles,
 } from "@erbium/content/taxonomy";
+import matter from "gray-matter";
+import type { Plugin } from "vite-plus";
+
+import registry from "../../packages/ui/registry.json" with { type: "json" };
 import { changelogDirectory, readChangelog } from "./changelog";
 import { releaseDay } from "./src/content/release-date";
-import registry from "../../packages/ui/registry.json" with { type: "json" };
 
 const root = new URL("../../packages/", import.meta.url);
 
 const frontmatter = (file: string) => {
-  const { data } = matter(readFileSync(new URL(`content/${file}.md`, root), "utf-8"));
+  const { data } = matter(
+    readFileSync(new URL(`content/${file}.md`, root), "utf-8")
+  );
 
   return { description: String(data.description), title: String(data.title) };
 };
@@ -54,9 +58,12 @@ export const docsCatalog = () => ({
       kind: section.kind,
       name,
       section: section.title,
-    })),
+    }))
   ),
-  guides: guideRoutes.map((guide) => ({ ...guide, ...frontmatter(guide.file) })),
+  guides: guideRoutes.map((guide) => ({
+    ...guide,
+    ...frontmatter(guide.file),
+  })),
 });
 
 const virtualId = "virtual:docs-catalog";
@@ -65,7 +72,11 @@ const resolvedId = `\0${virtualId}`;
 export const contentPlugin = (): Plugin => {
   const light = ["theme", "surfaces"]
     .map((name) => {
-      const source = readFileSync(new URL(`ui/src/styles/${name}.css`, root), "utf-8");
+      const source = readFileSync(
+        new URL(`ui/src/styles/${name}.css`, root),
+        "utf-8"
+      );
+
       const start = source.indexOf(":root {");
 
       return source

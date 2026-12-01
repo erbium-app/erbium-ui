@@ -1,7 +1,8 @@
-import * as React from "react";
 import { defineChart } from "@tanstack/charts";
 import type { ChartValue } from "@tanstack/charts";
 import { pie, polar, radialArc } from "@tanstack/charts/polar";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -15,7 +16,10 @@ import {
 } from "./chart";
 import type { ChartFrameProps, ChartSeries } from "./chart";
 
-type PieDatum<TIndex extends string, TValue extends string> = Record<TIndex, ChartValue> &
+type PieDatum<TIndex extends string, TValue extends string> = Record<
+  TIndex,
+  ChartValue
+> &
   Record<TValue, number>;
 
 type PieChartProps<
@@ -77,12 +81,12 @@ const PieChart = <
         amount: datum[value],
         name: formatChartIndex(datum[index], locale),
       })),
-    [data, index, locale, value],
+    [data, index, locale, value]
   );
 
   const sliceSeries = React.useMemo(
     () => series ?? slices.map((slice) => ({ key: slice.name })),
-    [series, slices],
+    [series, slices]
   );
 
   const { all, hidden, toggle, visible } = useChartSeries(sliceSeries, {
@@ -95,9 +99,13 @@ const PieChart = <
     const labels = new Map(all.map((item) => [item.key, item.label]));
     const shown = new Set(visible.map((item) => item.key));
 
-    const rows = slices
-      .filter((slice) => shown.has(slice.name))
-      .map((slice) => ({ ...slice, label: labels.get(slice.name) ?? slice.name }));
+    const rows: (Slice & { label: string })[] = [];
+
+    for (const slice of slices) {
+      if (shown.has(slice.name)) {
+        rows.push({ ...slice, label: labels.get(slice.name) ?? slice.name });
+      }
+    }
 
     return defineChart({
       color: { scale: chartColorScale(all) },
@@ -141,7 +149,13 @@ const PieChart = <
       emptyMessage={emptyMessage}
       height={height}
       legend={
-        legend ? <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} /> : null
+        legend ? (
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
+        ) : null
       }
     >
       <div className="relative">

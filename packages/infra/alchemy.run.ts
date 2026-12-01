@@ -1,8 +1,9 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { getSubdomain } from "@distilled.cloud/cloudflare/workers";
 import * as Alchemy from "alchemy";
 import * as Effect from "effect/Effect";
 import { Path } from "effect/Path";
-import { getSubdomain } from "@distilled.cloud/cloudflare/workers";
+
 import { assets, compatibility } from "../../apps/docs/worker.config.ts";
 
 export default Alchemy.Stack(
@@ -20,10 +21,18 @@ export default Alchemy.Stack(
 
     if (stage === "preview") {
       const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
-      const { subdomain } = yield* getSubdomain({ accountId }).pipe(Effect.orDie);
+
+      const { subdomain } = yield* getSubdomain({ accountId }).pipe(
+        Effect.orDie
+      );
+
       const name = "erbium-docs-start-preview";
       const host = `${name}.${subdomain}.workers.dev`;
-      const analytics = yield* Cloudflare.Rum.Site("StartAnalytics", { autoInstall: false, host });
+
+      const analytics = yield* Cloudflare.Rum.Site("StartAnalytics", {
+        autoInstall: false,
+        host,
+      });
 
       const start = yield* Cloudflare.Website.Vite("DocsStart", {
         assets,
@@ -43,7 +52,12 @@ export default Alchemy.Stack(
         },
         observability: {
           enabled: true,
-          logs: { enabled: true, headSamplingRate: 1, invocationLogs: true, persist: true },
+          logs: {
+            enabled: true,
+            headSamplingRate: 1,
+            invocationLogs: true,
+            persist: true,
+          },
           traces: { enabled: true, headSamplingRate: 1, persist: true },
         },
         rootDir: path.resolve(import.meta.dirname, "../../apps/docs"),
@@ -58,7 +72,9 @@ export default Alchemy.Stack(
 
     if (stage !== "prod") {
       return yield* Effect.die(
-        new Error("This stack deploys only to prod. Run bun run deploy from the repository root."),
+        new Error(
+          "This stack deploys only to prod. Run bun run deploy from the repository root."
+        )
       );
     }
 
@@ -83,12 +99,20 @@ export default Alchemy.Stack(
       },
       observability: {
         enabled: true,
-        logs: { enabled: true, headSamplingRate: 1, invocationLogs: true, persist: true },
+        logs: {
+          enabled: true,
+          headSamplingRate: 1,
+          invocationLogs: true,
+          persist: true,
+        },
         traces: { enabled: true, headSamplingRate: 1, persist: true },
       },
       rootDir: path.resolve(import.meta.dirname, "../../apps/docs"),
     });
 
-    return { analyticsSiteId: analytics.siteTag, docsUrl: docs.url.as<string>() };
-  }),
+    return {
+      analyticsSiteId: analytics.siteTag,
+      docsUrl: docs.url.as<string>(),
+    };
+  })
 );

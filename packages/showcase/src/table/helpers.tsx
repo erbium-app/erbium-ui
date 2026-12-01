@@ -7,8 +7,11 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-
-import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import {
+  createColumnHelper,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 
 export interface PlaygroundArgs {
   rows: number;
@@ -22,7 +25,10 @@ interface PlaygroundRow {
 
 const playgroundFeatures = tableFeatures({});
 
-const playgroundColumnHelper = createColumnHelper<typeof playgroundFeatures, PlaygroundRow>();
+const playgroundColumnHelper = createColumnHelper<
+  typeof playgroundFeatures,
+  PlaygroundRow
+>();
 
 const playgroundColumns = playgroundColumnHelper.columns([
   playgroundColumnHelper.accessor("item", { header: "Item" }),
@@ -35,7 +41,11 @@ export const PlaygroundTable = ({ rows, caption }: PlaygroundArgs) => {
     value: index + 1,
   }));
 
-  const table = useTable({ columns: playgroundColumns, data, features: playgroundFeatures });
+  const table = useTable({
+    data,
+    columns: playgroundColumns,
+    features: playgroundFeatures,
+  });
 
   return (
     <Table className="w-80">

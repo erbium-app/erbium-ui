@@ -1,6 +1,3 @@
-import { cn } from "@erbium/ui/lib/utils";
-import { Icon } from "@erbium/ui/components/icon";
-
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
@@ -10,6 +7,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Table,
   TableBody,
@@ -18,7 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-import { createColumnHelper, metaHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import { cn } from "@erbium/ui/lib/utils";
+import {
+  createColumnHelper,
+  metaHelper,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 
 interface Product {
   id: string;
@@ -32,7 +36,10 @@ const products: Product[] = [
   { id: "hub", name: "USB-C Hub", price: 49.99 },
 ];
 
-const currency = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
+const currency = new Intl.NumberFormat("en-US", {
+  currency: "USD",
+  style: "currency",
+});
 
 const features = tableFeatures({
   columnMeta: metaHelper<{ alignment?: "end"; narrow?: boolean }>(),
@@ -74,7 +81,12 @@ const columns = columnHelper.columns([
 ]);
 
 export default function TableActionsExample() {
-  const table = useTable({ columns, data: products, features, getRowId: (row) => row.id });
+  const table = useTable({
+    columns,
+    features,
+    data: products,
+    getRowId: (row) => row.id,
+  });
 
   return (
     <Table>
@@ -84,12 +96,15 @@ export default function TableActionsExample() {
             {headerGroup.headers.map((header) => (
               <TableHead
                 className={cn(
-                  header.column.columnDef.meta?.alignment === "end" && "text-end tabular-nums",
-                  header.column.columnDef.meta?.narrow === true && "w-25",
+                  header.column.columnDef.meta?.alignment === "end" &&
+                    "text-end tabular-nums",
+                  header.column.columnDef.meta?.narrow === true && "w-25"
                 )}
                 key={header.id}
               >
-                {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                {header.isPlaceholder ? null : (
+                  <table.FlexRender header={header} />
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -101,8 +116,9 @@ export default function TableActionsExample() {
             {row.getAllCells().map((cell) => (
               <TableCell
                 className={cn(
-                  cell.column.columnDef.meta?.alignment === "end" && "text-end tabular-nums",
-                  cell.column.columnDef.meta?.narrow === true && "w-25",
+                  cell.column.columnDef.meta?.alignment === "end" &&
+                    "text-end tabular-nums",
+                  cell.column.columnDef.meta?.narrow === true && "w-25"
                 )}
                 key={cell.id}
               >

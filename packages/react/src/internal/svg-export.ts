@@ -67,7 +67,8 @@ const setHref = (element: Element, href: string) => {
   element.setAttribute("href", href);
 };
 
-const findById = (root: ParentNode, id: string) => root.querySelector(`[id="${id}"]`);
+const findById = (root: ParentNode, id: string) =>
+  root.querySelector(`[id="${id}"]`);
 
 const fetchResource = async (url: string) => {
   const response = await fetch(url);
@@ -86,7 +87,11 @@ const findReference = async (url: string, id: string) => {
   }
 
   const response = await fetchResource(url);
-  const sprite = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+
+  const sprite = new DOMParser().parseFromString(
+    await response.text(),
+    "image/svg+xml"
+  );
 
   return findById(sprite, id);
 };
@@ -98,7 +103,7 @@ const findReference = async (url: string, id: string) => {
 const copyReferences = async (
   svg: Element,
   defs: Element,
-  [use, ...rest]: readonly Element[],
+  [use, ...rest]: readonly Element[]
 ): Promise<void> => {
   if (use === undefined) {
     return;
@@ -159,7 +164,7 @@ const inlineImages = async (svg: Element) => {
 
         setHref(image, await toDataURL(await response.blob()));
       }
-    }),
+    })
   );
 };
 
@@ -212,7 +217,9 @@ const loadImage = async (source: string) => {
 
 /** Draws SVG markup on a square canvas and encodes it as a PNG. */
 const rasterizeSvg = async (markup: string, size: number) => {
-  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob([markup], { type: "image/svg+xml;charset=utf-8" })
+  );
 
   try {
     const image = await loadImage(url);

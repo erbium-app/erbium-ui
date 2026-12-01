@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
 import { QRCode, useQRCode } from "./index";
 import type { QRCodeActions, QRCodeRootProps } from "./index";
 
@@ -56,7 +57,7 @@ describe("QR code parts", () => {
             className={(state) => `${state.level} v${state.version}`}
           />
         </QRCode.Svg>
-      </QRCode.Root>,
+      </QRCode.Root>
     );
 
     const modules = screen.getByTestId("modules");
@@ -72,7 +73,7 @@ describe("QR code parts", () => {
     render(
       <Code>
         <Version />
-      </Code>,
+      </Code>
     );
 
     expect(screen.getByText("version 2")).toBeDefined();
@@ -84,12 +85,16 @@ describe("QR code parts", () => {
         <QRCode.Svg>
           <QRCode.Logo data-testid="logo" />
         </QRCode.Svg>
-      </QRCode.Root>,
+      </QRCode.Root>
     );
 
     const logo = screen.getByTestId("logo");
-    const centre = Number(logo.getAttribute("x")) + Number(logo.getAttribute("width")) / 2;
-    const viewBox = screen.getByRole("img").getAttribute("viewBox")?.split(" ") ?? [];
+
+    const centre =
+      Number(logo.getAttribute("x")) + Number(logo.getAttribute("width")) / 2;
+
+    const viewBox =
+      screen.getByRole("img").getAttribute("viewBox")?.split(" ") ?? [];
 
     expect(centre).toBe(Number(viewBox[2]) / 2);
   });
@@ -103,8 +108,8 @@ describe("QR code parts", () => {
           <QRCode.Svg>
             <QRCode.Logo />
           </QRCode.Svg>
-        </QRCode.Root>,
-      ),
+        </QRCode.Root>
+      )
     ).toThrow(/logoSize/u);
   });
 
@@ -132,7 +137,7 @@ describe("QR code parts", () => {
             </QRCode.Logo>
           </QRCode.Svg>
         </QRCode.Root>
-      </>,
+      </>
     );
 
     const blob = await actions.current?.toBlob({ format: "svg", size: 512 });
@@ -144,7 +149,12 @@ describe("QR code parts", () => {
       fill: file.querySelector("path")?.getAttribute("fill"),
       symbol: file.querySelector("defs #mark circle") !== null,
       width: file.documentElement.getAttribute("width"),
-    }).toStrictEqual({ classes: 0, fill: "rgb(10, 20, 30)", symbol: true, width: "512" });
+    }).toStrictEqual({
+      classes: 0,
+      fill: "rgb(10, 20, 30)",
+      symbol: true,
+      width: "512",
+    });
 
     stylesheet.remove();
   });
@@ -178,18 +188,18 @@ describe("QR code parts", () => {
       createObjectURL: vi.fn<typeof URL.createObjectURL>(() => "blob:qr"),
       revokeObjectURL: vi.fn<typeof URL.revokeObjectURL>(),
     });
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click(
-      this: HTMLAnchorElement,
-    ) {
-      names.push(this.download);
-    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function click(this: HTMLAnchorElement) {
+        names.push(this.download);
+      }
+    );
 
     render(
       <Code>
         <QRCode.Download format="svg" fileName="pairing">
           Save
         </QRCode.Download>
-      </Code>,
+      </Code>
     );
 
     const button = screen.getByRole("button", { name: "Save" });
@@ -208,7 +218,7 @@ describe("QR code parts", () => {
     render(
       <QRCode.Root value={url}>
         <QRCode.Download onExportError={onExportError}>Save</QRCode.Download>
-      </QRCode.Root>,
+      </QRCode.Root>
     );
 
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -226,7 +236,7 @@ describe("QR code parts", () => {
         <QRCode.Download disabled onExportError={onExportError}>
           Save
         </QRCode.Download>
-      </QRCode.Root>,
+      </QRCode.Root>
     );
 
     await user.click(screen.getByRole("button", { name: "Save" }));

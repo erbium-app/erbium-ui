@@ -1,6 +1,10 @@
-import * as React from "react";
 import { d3Curve } from "@tanstack/charts";
-import type { ChartPoint, ChartTheme, ChartTooltipContent, ChartValue } from "@tanstack/charts";
+import type {
+  ChartPoint,
+  ChartTheme,
+  ChartTooltipContent,
+  ChartValue,
+} from "@tanstack/charts";
 import { Chart as TanStackChart } from "@tanstack/charts/react/tooltip";
 import type {
   ChartProps as TanStackChartProps,
@@ -12,6 +16,8 @@ import { scalePoint } from "@tanstack/charts/scales/point";
 import { scaleUtc } from "@tanstack/charts/scales/time";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 
 /**
@@ -39,20 +45,28 @@ const chartTheme = {
 } satisfies Partial<ChartTheme>;
 
 /** The built-in tooltip, styled by `.erbium-chart-tooltip` in `chart.css`. */
-const chartTooltip = { className: "erbium-chart-tooltip", use: tooltip } as const;
+const chartTooltip = {
+  className: "erbium-chart-tooltip",
+  use: tooltip,
+} as const;
 
 /** Formats a number for ticks and tooltips. Build one with `chartNumberFormat`. */
 type ChartFormat = (value: number) => string;
 
 /** A `ChartFormat` from `Intl.NumberFormat` options, such as `{ style: "percent" }`. */
-const chartNumberFormat = (options?: Intl.NumberFormatOptions, locale?: string): ChartFormat => {
+const chartNumberFormat = (
+  options?: Intl.NumberFormatOptions,
+  locale?: string
+): ChartFormat => {
   const formatter = new Intl.NumberFormat(locale, options);
 
   return (value) => formatter.format(value);
 };
 
-const formatChartNumber = (value: number, format: ChartFormat = chartNumberFormat()) =>
-  format(value);
+const formatChartNumber = (
+  value: number,
+  format: ChartFormat = chartNumberFormat()
+) => format(value);
 
 /** Prints an x or category value: dates in the reader's locale, everything else as written. */
 const formatChartIndex = (value: ChartValue, locale?: string) =>
@@ -68,7 +82,10 @@ type ChartFieldOf<TDatum, TValue> = {
   string;
 
 /** A row with an x or category field and numeric series fields. */
-type ChartDatum<TIndex extends string, TKey extends string> = Record<TIndex, ChartValue> &
+type ChartDatum<TIndex extends string, TKey extends string> = Record<
+  TIndex,
+  ChartValue
+> &
   Partial<Record<TKey, number | null>>;
 
 /** One series, or one category of a pie, scatter, or heatmap. */
@@ -88,10 +105,13 @@ interface ResolvedChartSeries<TKey extends string = string> {
 }
 
 const resolveChartSeries = <TKey extends string>(
-  series: readonly ChartSeries<TKey>[],
+  series: readonly ChartSeries<TKey>[]
 ): ResolvedChartSeries<TKey>[] =>
   series.map((item, position) => ({
-    color: item.color ?? chartColors[position % chartColors.length] ?? "var(--chart-1)",
+    color:
+      item.color ??
+      chartColors[position % chartColors.length] ??
+      "var(--chart-1)",
     key: item.key,
     label: item.label ?? item.key,
   }));
@@ -114,7 +134,7 @@ const foldChartSeries = <
 >(
   data: readonly TDatum[],
   index: TIndex,
-  series: readonly ResolvedChartSeries<TKey>[],
+  series: readonly ResolvedChartSeries<TKey>[]
 ): ChartRow<TDatum>[] =>
   data.flatMap((datum) =>
     series.map((item) => ({
@@ -122,14 +142,14 @@ const foldChartSeries = <
       index: datum[index],
       series: item.label,
       value: datum[item.key] ?? null,
-    })),
+    }))
   );
 
 /** Maps series labels to their colors. Pass every series, hidden ones included, so colors stay put. */
 const chartColorScale = (series: readonly ResolvedChartSeries[]) =>
   scaleOrdinal(
     series.map((item) => item.label),
-    series.map((item) => item.color),
+    series.map((item) => item.color)
   );
 
 /** How the x axis reads its values: categories, numbers, or UTC dates. */
@@ -172,8 +192,11 @@ const chartValueTooltip = ({
   indexFormat,
   locale,
 }: ChartTooltipFormatOptions) => {
-  const valueAt = (point: ChartPoint) => Number(valueAxis === "y" ? point.yValue : point.xValue);
-  const indexOf = (point: ChartPoint) => (valueAxis === "y" ? point.xValue : point.yValue);
+  const valueAt = (point: ChartPoint) =>
+    Number(valueAxis === "y" ? point.yValue : point.xValue);
+
+  const indexOf = (point: ChartPoint) =>
+    valueAxis === "y" ? point.xValue : point.yValue;
 
   return {
     ...chartTooltip,
@@ -185,7 +208,9 @@ const chartValueTooltip = ({
         return "";
       }
 
-      return indexFormat ? indexFormat(indexOf(first)) : formatChartIndex(indexOf(first), locale);
+      return indexFormat
+        ? indexFormat(indexOf(first))
+        : formatChartIndex(indexOf(first), locale);
     },
   };
 };
@@ -209,9 +234,11 @@ const useChartSeries = <TKey extends string>(
     hiddenSeries,
     defaultHiddenSeries = noSeries,
     onHiddenSeriesChange,
-  }: ChartSeriesStateOptions = {},
+  }: ChartSeriesStateOptions = {}
 ) => {
-  const [uncontrolled, setUncontrolled] = React.useState<readonly string[]>(defaultHiddenSeries);
+  const [uncontrolled, setUncontrolled] =
+    React.useState<readonly string[]>(defaultHiddenSeries);
+
   const hidden = hiddenSeries ?? uncontrolled;
   const all = React.useMemo(() => resolveChartSeries(series), [series]);
 
@@ -223,7 +250,9 @@ const useChartSeries = <TKey extends string>(
 
   const toggle = React.useCallback(
     (key: string) => {
-      const next = hidden.includes(key) ? hidden.filter((item) => item !== key) : [...hidden, key];
+      const next = hidden.includes(key)
+        ? hidden.filter((item) => item !== key)
+        : [...hidden, key];
 
       if (hiddenSeries === undefined) {
         setUncontrolled(next);
@@ -231,14 +260,19 @@ const useChartSeries = <TKey extends string>(
 
       onHiddenSeriesChange?.(next);
     },
-    [hidden, hiddenSeries, onHiddenSeriesChange],
+    [hidden, hiddenSeries, onHiddenSeriesChange]
   );
 
   return { all, hidden, toggle, visible };
 };
 
 /** The key beside a legend entry or tooltip value. */
-const ChartSwatch = ({ className, color, style, ...props }: React.ComponentProps<"span">) => (
+const ChartSwatch = ({
+  className,
+  color,
+  style,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     aria-hidden
     data-slot="chart-swatch"
@@ -269,7 +303,10 @@ const ChartLegend = ({
   return (
     <ul
       data-slot="chart-legend"
-      className={cn("flex flex-wrap items-center gap-x-1 gap-y-0.5 text-metadata", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-x-1 gap-y-0.5 text-metadata",
+        className
+      )}
       {...props}
     >
       {series.map((item) => {
@@ -316,7 +353,11 @@ const tooltipSurface =
   "rounded-lg surface-overlay px-2 py-1.5 text-control-sm text-popover-foreground";
 
 /** Tooltip content in Erbium markup. Passed to TanStack Charts as `renderTooltipBody`. */
-const ChartTooltipBody = ({ content }: { content: ChartTooltipContent | string }) => {
+const ChartTooltipBody = ({
+  content,
+}: {
+  content: ChartTooltipContent | string;
+}) => {
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- TanStack Charts types tooltip content as its own union of a plain string or rows; this branches on that library contract, not on unparsed input.
   if (typeof content === "string") {
     return (
@@ -329,7 +370,10 @@ const ChartTooltipBody = ({ content }: { content: ChartTooltipContent | string }
   const { title = "", rows } = content;
 
   return (
-    <div data-slot="chart-tooltip" className={cn(tooltipSurface, "grid min-w-32 gap-1")}>
+    <div
+      data-slot="chart-tooltip"
+      className={cn(tooltipSurface, "grid min-w-32 gap-1")}
+    >
       {title === "" ? null : (
         <div data-slot="chart-tooltip-title" className="text-muted-foreground">
           {title}
@@ -425,7 +469,11 @@ const ChartRoot = ({
   children,
   ...props
 }: ChartRootProps) => (
-  <div data-slot="chart" className={cn("flex min-w-0 flex-col gap-3", className)} {...props}>
+  <div
+    data-slot="chart"
+    className={cn("flex min-w-0 flex-col gap-3", className)}
+    {...props}
+  >
     {legend}
     {empty ? (
       <output

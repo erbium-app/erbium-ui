@@ -1,7 +1,8 @@
-import * as React from "react";
 import { defineChart, dot } from "@tanstack/charts";
 import type { ChartValue } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -15,11 +16,11 @@ import {
 } from "./chart";
 import type { ChartFormat, ChartFrameProps, ChartSeries } from "./chart";
 
-type ScatterDatum<TX extends string, TY extends string, TGroup extends string> = Record<
-  TX | TY,
-  number
-> &
-  Record<TGroup, ChartValue>;
+type ScatterDatum<
+  TX extends string,
+  TY extends string,
+  TGroup extends string,
+> = Record<TX | TY, number> & Record<TGroup, ChartValue>;
 
 type ScatterChartProps<
   TX extends string,
@@ -89,16 +90,21 @@ const ScatterChart = <
   const points = React.useMemo(
     () =>
       data.map((datum): ScatterPoint => ({
-        group: group === undefined ? ariaLabel : formatChartIndex(datum[group], locale),
+        group:
+          group === undefined
+            ? ariaLabel
+            : formatChartIndex(datum[group], locale),
         x: datum[x],
         y: datum[y],
       })),
-    [ariaLabel, data, group, locale, x, y],
+    [ariaLabel, data, group, locale, x, y]
   );
 
   const groups = React.useMemo(
-    () => series ?? [...new Set(points.map((point) => point.group))].map((key) => ({ key })),
-    [points, series],
+    () =>
+      series ??
+      [...new Set(points.map((point) => point.group))].map((key) => ({ key })),
+    [points, series]
   );
 
   const { all, hidden, toggle, visible } = useChartSeries(groups, {
@@ -113,22 +119,46 @@ const ScatterChart = <
     const labels = new Map(all.map((item) => [item.key, item.label]));
     const shown = new Set(visible.map((item) => item.key));
 
-    const rows = points
-      .filter((point) => shown.has(point.group))
-      .map((point) => ({ ...point, series: labels.get(point.group) ?? point.group }));
+    const rows: (ScatterPoint & { series: string })[] = [];
+
+    for (const point of points) {
+      if (shown.has(point.group)) {
+        rows.push({ ...point, series: labels.get(point.group) ?? point.group });
+      }
+    }
 
     const axisFor = (label: string, valueFormat: ChartFormat | undefined) => ({
       label,
-      ticks: { format: (value: number) => formatChartNumber(value, valueFormat) },
+      ticks: {
+        format: (value: number) => formatChartNumber(value, valueFormat),
+      },
     });
 
     return defineChart({
       color: { scale: chartColorScale(all) },
       focus: "nearest",
-      marks: [dot(rows, { color: "series", fillOpacity: 0.8, r: radius, x: "x", y: "y" })],
+      marks: [
+        dot(rows, {
+          color: "series",
+          fillOpacity: 0.8,
+          r: radius,
+          x: "x",
+          y: "y",
+        }),
+      ],
       scales: {
-        x: { axis: axisFor(xLabel, xFormat), grid, nice: true, scale: scaleLinear },
-        y: { axis: axisFor(yLabel, format), grid, nice: true, scale: scaleLinear },
+        x: {
+          grid,
+          axis: axisFor(xLabel, xFormat),
+          nice: true,
+          scale: scaleLinear,
+        },
+        y: {
+          grid,
+          axis: axisFor(yLabel, format),
+          nice: true,
+          scale: scaleLinear,
+        },
       },
       theme: chartTheme,
       tooltip: tooltip
@@ -140,15 +170,33 @@ const ScatterChart = <
                 : {
                     color: point.color,
                     rows: [
-                      { label: xLabel, value: formatChartNumber(point.datum.x, xFormat) },
-                      { label: yLabel, value: formatChartNumber(point.datum.y, format) },
+                      {
+                        label: xLabel,
+                        value: formatChartNumber(point.datum.x, xFormat),
+                      },
+                      {
+                        label: yLabel,
+                        value: formatChartNumber(point.datum.y, format),
+                      },
                     ],
                     title: group === undefined ? "" : point.datum.series,
                   },
           }
         : false,
     });
-  }, [all, format, grid, group, points, radius, tooltip, visible, xFormat, xLabel, yLabel]);
+  }, [
+    all,
+    format,
+    grid,
+    group,
+    points,
+    radius,
+    tooltip,
+    visible,
+    xFormat,
+    xLabel,
+    yLabel,
+  ]);
 
   return (
     <ChartRoot
@@ -159,7 +207,11 @@ const ScatterChart = <
       height={height}
       legend={
         showLegend ? (
-          <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} />
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
         ) : null
       }
     >

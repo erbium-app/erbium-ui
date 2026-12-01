@@ -1,4 +1,3 @@
-import * as React from "react";
 import { defineChart } from "@tanstack/charts";
 import {
   angleGrid,
@@ -11,6 +10,8 @@ import {
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { curveLinearClosed } from "d3-shape";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -79,16 +80,21 @@ const RadarChart = <
 
   const definition = React.useMemo(() => {
     const rows = foldChartSeries(data, index, visible).flatMap((row) =>
-      row.value === null ? [] : [{ ...row, value: row.value }],
+      row.value === null ? [] : [{ ...row, value: row.value }]
     );
 
     const axes = data.map((datum) => formatChartIndex(datum[index], locale));
     const outer = max ?? Math.max(1, ...rows.map((row) => row.value));
-    const ringValues = Array.from({ length: rings }, (_, ring) => (outer * (ring + 1)) / rings);
+
+    const ringValues = Array.from(
+      { length: rings },
+      (_, ring) => (outer * (ring + 1)) / rings
+    );
 
     // Radial marks take d3 curve factories directly, unlike cartesian marks.
     const profile = {
-      angle: (row: (typeof rows)[number]) => formatChartIndex(row.index, locale),
+      angle: (row: (typeof rows)[number]) =>
+        formatChartIndex(row.index, locale),
       color: "series",
       curve: curveLinearClosed,
       radius: "value",
@@ -144,7 +150,10 @@ const RadarChart = <
                   label: point.datum.series,
                   value: formatChartNumber(point.datum.value, format),
                 })),
-                title: first === undefined ? "" : formatChartIndex(first.datum.index, locale),
+                title:
+                  first === undefined
+                    ? ""
+                    : formatChartIndex(first.datum.index, locale),
               };
             },
           }
@@ -161,7 +170,11 @@ const RadarChart = <
       height={height}
       legend={
         showLegend ? (
-          <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} />
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
         ) : null
       }
     >

@@ -1,10 +1,14 @@
 const length = (value: string, size = 0) =>
-  (Number(value.replace(/(?:px|%)$/u, "")) || 0) * (value.endsWith("%") ? size / 100 : 1);
+  (Number(value.replace(/(?:px|%)$/u, "")) || 0) *
+  (value.endsWith("%") ? size / 100 : 1);
 
 const getViewport = (root: HTMLElement | null, document: Document) =>
   root ?? document.scrollingElement ?? document.documentElement;
 
-export const getScrollGeometry = (root: HTMLElement | null, document: Document) => {
+export const getScrollGeometry = (
+  root: HTMLElement | null,
+  document: Document
+) => {
   const viewport = getViewport(root, document);
   const height = viewport.clientHeight;
   const padding = length(getComputedStyle(viewport).scrollPaddingTop, height);
@@ -12,7 +16,8 @@ export const getScrollGeometry = (root: HTMLElement | null, document: Document) 
   return {
     max: Math.max(0, viewport.scrollHeight - height),
     position: viewport.scrollTop,
-    readingLine: (root ? root.getBoundingClientRect().top + root.clientTop : 0) + padding,
+    readingLine:
+      (root ? root.getBoundingClientRect().top + root.clientTop : 0) + padding,
     viewport,
   };
 };
@@ -22,23 +27,37 @@ export const getHeadingOffset = (target: HTMLElement, readingLine: number) =>
   readingLine -
   length(getComputedStyle(target).scrollMarginTop);
 
-export const resolveHeading = (id: string, document: Document, contentRoot: HTMLElement | null) => {
+export const resolveHeading = (
+  id: string,
+  document: Document,
+  contentRoot: HTMLElement | null
+) => {
   if (id === "") {
     return null;
   }
 
-  return (contentRoot ?? document).querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+  return (contentRoot ?? document).querySelector<HTMLElement>(
+    `#${CSS.escape(id)}`
+  );
 };
 
 /** Scrolls only the chosen viewport and lets subsequent input take over immediately. */
 const scrollToHeading = (
   target: HTMLElement,
   root: HTMLElement | null,
-  instant: boolean,
+  instant: boolean
 ): (() => void) => {
   const window = target.ownerDocument.defaultView;
-  const { max, position, readingLine, viewport } = getScrollGeometry(root, target.ownerDocument);
-  const destination = Math.min(max, Math.max(0, position + getHeadingOffset(target, readingLine)));
+
+  const { max, position, readingLine, viewport } = getScrollGeometry(
+    root,
+    target.ownerDocument
+  );
+
+  const destination = Math.min(
+    max,
+    Math.max(0, position + getHeadingOffset(target, readingLine))
+  );
 
   const scroll = (top: number) => {
     viewport.scrollTo({ behavior: "instant", top });
@@ -52,7 +71,11 @@ const scrollToHeading = (
     controller.abort();
   };
 
-  if (!window || instant || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    !window ||
+    instant ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
     scroll(destination);
 
     return cancel;
@@ -82,7 +105,11 @@ const scrollToHeading = (
   return cancel;
 };
 
-export const followHeading = (target: HTMLElement, root: HTMLElement | null, instant: boolean) => {
+export const followHeading = (
+  target: HTMLElement,
+  root: HTMLElement | null,
+  instant: boolean
+) => {
   const window = target.ownerDocument.defaultView;
   const hash = `#${encodeURIComponent(target.id)}`;
 

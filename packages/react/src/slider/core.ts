@@ -29,14 +29,17 @@ const clamp = (value: number, lower: number, upper: number) =>
   Math.max(lower, Math.min(upper, value));
 
 const linearScale: SliderScale = {
-  toPosition: (value, min, max) => (max === min ? 0 : (value - min) / (max - min)),
+  toPosition: (value, min, max) =>
+    max === min ? 0 : (value - min) / (max - min),
   toValue: (position, min, max) => min + position * (max - min),
 };
 
 /** Equal track distances cover equal ratios, e.g. 20 → 200 → 2000. Requires min > 0. */
 const logScale: SliderScale = {
   toPosition: (value, min, max) =>
-    max === min ? 0 : Math.log(Math.max(value, min) / min) / Math.log(max / min),
+    max === min
+      ? 0
+      : Math.log(Math.max(value, min) / min) / Math.log(max / min),
   toValue: (position, min, max) => min * (max / min) ** position,
 };
 
@@ -44,7 +47,10 @@ const isLinear = (option: SliderScaleOption | undefined) =>
   option === undefined || option === "linear" || option === linearScale;
 
 /** Resolves a scale option. A log scale needs a positive range and falls back to linear. */
-const resolveScale = (option: SliderScaleOption | undefined, min: number): SliderScale => {
+const resolveScale = (
+  option: SliderScaleOption | undefined,
+  min: number
+): SliderScale => {
   if (option === "log") {
     return min > 0 ? logScale : linearScale;
   }
@@ -58,7 +64,9 @@ const resolveScale = (option: SliderScaleOption | undefined, min: number): Slide
 
 /** Sorted, de-duplicated, finite allowed values. */
 const normalizeSteps = (steps: readonly number[] | undefined) =>
-  steps === undefined ? [] : [...new Set(steps.filter(Number.isFinite))].toSorted((a, b) => a - b);
+  steps === undefined
+    ? []
+    : [...new Set(steps.filter(Number.isFinite))].toSorted((a, b) => a - b);
 
 /** Index of the entry in `values` closest to `target`. */
 const nearestIndex = (values: readonly number[], target: number) => {
@@ -80,14 +88,20 @@ const nearestIndex = (values: readonly number[], target: number) => {
 const decimalPlaces = (step: number) => {
   const text = String(step);
 
-  return text.includes("e-") ? Number(text.split("e-")[1]) : (text.split(".")[1]?.length ?? 0);
+  return text.includes("e-")
+    ? Number(text.split("e-")[1])
+    : (text.split(".")[1]?.length ?? 0);
 };
 
 /**
  * Rounds a value onto `lower + n * step`. Without a step, keeps four significant digits so
  * non-linear tracks do not emit long floating-point tails.
  */
-const roundToStep = (value: number, lower: number, step: number | undefined) => {
+const roundToStep = (
+  value: number,
+  lower: number,
+  step: number | undefined
+) => {
   if (step === undefined || step <= 0) {
     return value === 0 ? 0 : Number(value.toPrecision(4));
   }
@@ -139,17 +153,30 @@ interface ScaleMove {
  * percent of the track (ten with `large`), then rounds onto the step grid, and moves at least one
  * step so rounding cannot hold the value in place.
  */
-const moveAlongScale = ({ value, direction, large, scale, lower, upper, step }: ScaleMove) => {
+const moveAlongScale = ({
+  value,
+  direction,
+  large,
+  scale,
+  lower,
+  upper,
+  step,
+}: ScaleMove) => {
   const count = large ? LARGE_STEP_COUNT : 1;
 
   if (scale === linearScale && step !== undefined && step > 0) {
-    return clamp(roundToStep(value + direction * step * count, lower, step), lower, upper);
+    return clamp(
+      roundToStep(value + direction * step * count, lower, step),
+      lower,
+      upper
+    );
   }
 
   const position = clamp(
-    scale.toPosition(value, lower, upper) + direction * KEY_POSITION_STEP * count,
+    scale.toPosition(value, lower, upper) +
+      direction * KEY_POSITION_STEP * count,
     0,
-    1,
+    1
   );
 
   let next = roundToStep(scale.toValue(position, lower, upper), lower, step);
@@ -202,7 +229,10 @@ const getSliderAxis = ({
   const steps = normalizeSteps(stepsOption);
   const [first] = steps;
   const last = steps.at(-1);
-  const hasSteps = steps.length > 1 && first !== undefined && last !== undefined;
+
+  const hasSteps =
+    steps.length > 1 && first !== undefined && last !== undefined;
+
   const lower = hasSteps ? first : min;
   const upper = hasSteps ? last : max;
 
@@ -232,7 +262,10 @@ const snapValue = (axis: SliderAxis, value: number) =>
 
 /** The allowed value under a track position. */
 const valueAtTrackPosition = (axis: SliderAxis, track: number) =>
-  snapValue(axis, axis.scale.toValue(track / TRACK_RESOLUTION, axis.lower, axis.upper));
+  snapValue(
+    axis,
+    axis.scale.toValue(track / TRACK_RESOLUTION, axis.lower, axis.upper)
+  );
 
 interface TrackMove {
   /** The track position the thumb moved to. */
@@ -252,7 +285,10 @@ interface TrackMove {
  * The value a thumb moved to a track position stands for. A stepwise move goes one allowed value
  * (ten for a large move) and stops at the neighbouring thumbs, so thumbs stay in order.
  */
-const fromTrackPosition = (axis: SliderAxis, { track, index, values, stepwise }: TrackMove) => {
+const fromTrackPosition = (
+  axis: SliderAxis,
+  { track, index, values, stepwise }: TrackMove
+) => {
   const { lower, upper, steps, scale, step } = axis;
   const previous = values[index] ?? lower;
 
@@ -272,9 +308,22 @@ const fromTrackPosition = (axis: SliderAxis, { track, index, values, stepwise }:
 
   const next =
     steps.length > 0
-      ? (steps[clamp(nearestIndex(steps, previous) + direction * count, 0, steps.length - 1)] ??
-        previous)
-      : moveAlongScale({ direction, large, lower, scale, step, upper, value: previous });
+      ? (steps[
+          clamp(
+            nearestIndex(steps, previous) + direction * count,
+            0,
+            steps.length - 1
+          )
+        ] ?? previous)
+      : moveAlongScale({
+          direction,
+          large,
+          lower,
+          scale,
+          step,
+          upper,
+          value: previous,
+        });
 
   return clamp(next, values[index - 1] ?? lower, values[index + 1] ?? upper);
 };
@@ -285,7 +334,11 @@ const fromTrackPosition = (axis: SliderAxis, { track, index, values, stepwise }:
 const decadeMarks = (lower: number, upper: number) => {
   const marks = new Set([lower, upper]);
 
-  for (let decade = 10 ** Math.ceil(Math.log10(lower)); decade < upper; decade *= 10) {
+  for (
+    let decade = 10 ** Math.ceil(Math.log10(lower));
+    decade < upper;
+    decade *= 10
+  ) {
     marks.add(decade);
   }
 
@@ -293,7 +346,13 @@ const decadeMarks = (lower: number, upper: number) => {
 };
 
 /** The value of each mark `marks={true}` derives: the steps, decades on a log scale, or a short step grid. */
-const derivedMarkValues = ({ lower, upper, steps, scale, step = 1 }: SliderAxis) => {
+const derivedMarkValues = ({
+  lower,
+  upper,
+  steps,
+  scale,
+  step = 1,
+}: SliderAxis) => {
   if (steps.length > 0) {
     return steps;
   }
@@ -308,7 +367,10 @@ const derivedMarkValues = ({ lower, upper, steps, scale, step = 1 }: SliderAxis)
 
   const count = Math.ceil((upper - lower) / step);
 
-  return [...Array.from({ length: count }, (_, index) => lower + index * step), upper];
+  return [
+    ...Array.from({ length: count }, (_, index) => lower + index * step),
+    upper,
+  ];
 };
 
 /**
@@ -317,7 +379,7 @@ const derivedMarkValues = ({ lower, upper, steps, scale, step = 1 }: SliderAxis)
  */
 const getSliderMarks = <TLabel>(
   axis: SliderAxis,
-  marks: boolean | readonly SliderMark<TLabel>[] | undefined,
+  marks: boolean | readonly SliderMark<TLabel>[] | undefined
 ): SliderMarkPosition<TLabel>[] => {
   if (marks === undefined || marks === false) {
     return [];
@@ -326,9 +388,14 @@ const getSliderMarks = <TLabel>(
   const list: readonly SliderMark<TLabel>[] =
     marks === true
       ? derivedMarkValues(axis).map((value) => ({ value }))
-      : marks.filter((mark) => mark.value >= axis.lower && mark.value <= axis.upper);
+      : marks.filter(
+          (mark) => mark.value >= axis.lower && mark.value <= axis.upper
+        );
 
-  return list.map((mark) => ({ ...mark, position: positionOf(axis, mark.value) }));
+  return list.map((mark) => ({
+    ...mark,
+    position: positionOf(axis, mark.value),
+  }));
 };
 
 /**
@@ -342,7 +409,9 @@ const isMarkInRange = (value: number, values: readonly number[]) => {
 
   const first = Math.min(...values);
 
-  return values.length > 1 ? value >= first && value <= Math.max(...values) : value <= first;
+  return values.length > 1
+    ? value >= first && value <= Math.max(...values)
+    : value <= first;
 };
 
 export {

@@ -1,11 +1,23 @@
-import * as React from "react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type { DateRange } from "@daypicker/react";
-import { formatDate, formatDateRange, parseDate, parseDateRange, toISODate } from "../lib/date";
+import * as React from "react";
+
+import {
+  formatDate,
+  formatDateRange,
+  parseDate,
+  parseDateRange,
+  toISODate,
+} from "../lib/date";
 import { cn } from "../lib/utils";
 import { Calendar } from "./calendar";
 import { Icon } from "./icon";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
 type DatePickerMode = "single" | "range";
@@ -28,7 +40,9 @@ interface DatePickerContextValue {
   value: DatePickerValue;
 }
 
-const DatePickerContext = React.createContext<DatePickerContextValue | null>(null);
+const DatePickerContext = React.createContext<DatePickerContextValue | null>(
+  null
+);
 
 const useDatePicker = (part: string) => {
   const context = React.use(DatePickerContext);
@@ -40,11 +54,18 @@ const useDatePicker = (part: string) => {
   return context;
 };
 
-const startOf = (value: DatePickerValue) => (value instanceof Date ? value : value?.from);
+const startOf = (value: DatePickerValue) =>
+  value instanceof Date ? value : value?.from;
 
-const placeholders = { range: "Pick a date range", single: "Pick a date" } as const;
+const placeholders = {
+  range: "Pick a date range",
+  single: "Pick a date",
+} as const;
 
-const triggerLabels = { range: "Choose date range", single: "Choose date" } as const;
+const triggerLabels = {
+  range: "Choose date range",
+  single: "Choose date",
+} as const;
 
 interface DatePickerSharedProps {
   children?: React.ReactNode;
@@ -93,12 +114,15 @@ const DatePicker = (props: DatePickerProps) => {
 
   const mode = props.mode ?? "single";
   const valueControlled = "value" in props;
-  const onRangeChange = props.mode === "range" ? props.onValueChange : undefined;
-  const onSingleChange = props.mode === "range" ? undefined : props.onValueChange;
 
-  const [uncontrolledValue, setUncontrolledValue] = React.useState<DatePickerValue>(
-    props.defaultValue,
-  );
+  const onRangeChange =
+    props.mode === "range" ? props.onValueChange : undefined;
+
+  const onSingleChange =
+    props.mode === "range" ? undefined : props.onValueChange;
+
+  const [uncontrolledValue, setUncontrolledValue] =
+    React.useState<DatePickerValue>(props.defaultValue);
 
   const value = valueControlled ? props.value : uncontrolledValue;
 
@@ -134,7 +158,9 @@ const DatePicker = (props: DatePickerProps) => {
   const formValue =
     value instanceof Date
       ? toISODate(value)
-      : [value?.from, value?.to].flatMap((day) => (day ? [toISODate(day)] : [])).join("/");
+      : [value?.from, value?.to]
+          .flatMap((day) => (day ? [toISODate(day)] : []))
+          .join("/");
 
   const context = React.useMemo<DatePickerContextValue>(() => {
     const setValue = (next: DatePickerValue) => {
@@ -191,7 +217,11 @@ const DatePicker = (props: DatePickerProps) => {
         return;
       }
 
-      const next = mode === "range" ? parseDateRange(typed, locale) : parseDate(typed, locale);
+      const next =
+        mode === "range"
+          ? parseDateRange(typed, locale)
+          : parseDate(typed, locale);
+
       const start = startOf(next);
 
       // Invalid text leaves the value unchanged; the input then shows it again.
@@ -243,7 +273,12 @@ const DatePicker = (props: DatePickerProps) => {
         {children}
       </Popover>
       {name === undefined ? null : (
-        <input type="hidden" name={name} value={formValue} disabled={disabled} />
+        <input
+          type="hidden"
+          name={name}
+          value={formValue}
+          disabled={disabled}
+        />
       )}
     </DatePickerContext>
   );
@@ -321,7 +356,10 @@ const DatePickerInput = ({
         <PopoverTrigger
           disabled={disabled}
           render={
-            <InputGroupButton size="icon-xs" aria-label={triggerLabel ?? triggerLabels[mode]} />
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={triggerLabel ?? triggerLabels[mode]}
+            />
           }
         >
           <Icon name="calendar-01" />
@@ -347,14 +385,16 @@ const DatePickerTrigger = ({
       disabled={context.disabled}
       className={cn(
         "touch-target flex control-size w-fit min-w-0 items-center gap-control-gap rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
-        className,
+        className
       )}
       {...props}
     >
       <Icon name="calendar-01" className="text-muted-foreground" />
       <span className="truncate">
         {children ??
-          (context.text === "" ? (placeholder ?? placeholders[context.mode]) : context.text)}
+          (context.text === ""
+            ? (placeholder ?? placeholders[context.mode])
+            : context.text)}
       </span>
     </PopoverTrigger>
   );
@@ -376,7 +416,7 @@ const DatePickerContent = ({
       // Focus the selected day, or today, so arrow keys move through the grid.
       initialFocus={() =>
         popupRef.current?.querySelector<HTMLElement>(
-          "[data-slot=calendar] [role=gridcell] button[tabindex='0']",
+          "[data-slot=calendar] [role=gridcell] button[tabindex='0']"
         ) ?? true
       }
       finalFocus={() => context.input ?? true}
@@ -407,7 +447,11 @@ const DatePickerCalendar = (props: DatePickerCalendarProps) => {
         {...props}
         {...shared}
         mode="range"
-        selected={context.value instanceof Date ? { from: context.value } : context.value}
+        selected={
+          context.value instanceof Date
+            ? { from: context.value }
+            : context.value
+        }
         onSelect={(_, day) => {
           context.selectDay(day);
         }}
@@ -428,4 +472,10 @@ const DatePickerCalendar = (props: DatePickerCalendarProps) => {
   );
 };
 
-export { DatePicker, DatePickerCalendar, DatePickerContent, DatePickerInput, DatePickerTrigger };
+export {
+  DatePicker,
+  DatePickerCalendar,
+  DatePickerContent,
+  DatePickerInput,
+  DatePickerTrigger,
+};

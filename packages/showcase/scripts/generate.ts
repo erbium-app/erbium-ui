@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { imports, localImport } from "./source-imports.mjs";
+
 import sectionsJson from "../../content/src/sections.json" with { type: "json" };
+import { imports, localImport } from "./source-imports.mjs";
 
 interface DocumentationSection {
   title: string;
@@ -37,20 +38,26 @@ interface Catalog {
 const unquote = (value: string): string => value.slice(1, -1);
 
 /** Runs a command and throws when it exits unsuccessfully. */
-const runCommand = (command: string, args: string[], options: { cwd: string }): void => {
+const runCommand = (
+  command: string,
+  args: string[],
+  options: { cwd: string }
+): void => {
   execFileSync(command, args, options);
 };
 
 // The @erbium-ui/react section documents the headless primitives without showcases, under the
 // same names as the styled components.
 const sections = (sectionsJson satisfies DocumentationSection[]).filter(
-  (section) => section.kind !== "primitive",
+  (section) => section.kind !== "primitive"
 );
 
 const classifiedNames = sections.flatMap((section) => section.names);
 
 if (new Set(classifiedNames).size !== classifiedNames.length) {
-  throw new Error("Showcase names must belong to exactly one documentation section");
+  throw new Error(
+    "Showcase names must belong to exactly one documentation section"
+  );
 }
 
 const root = path.dirname(import.meta.dirname);
@@ -102,9 +109,10 @@ const directories = entries
 
 const uncatalogued = await Promise.all(
   directories.map(async (directory): Promise<CatalogInput | null> => {
-    const source = await readFile(path.join(root, "src", directory, "catalog.tsx"), "utf-8").catch(
-      () => null,
-    );
+    const source = await readFile(
+      path.join(root, "src", directory, "catalog.tsx"),
+      "utf-8"
+    ).catch(() => null);
 
     if (source === null || source === "") {
       return null;
@@ -112,11 +120,11 @@ const uncatalogued = await Promise.all(
 
     const markdown = await readFile(
       path.join(root, "../content/components", directory, "index.md"),
-      "utf-8",
+      "utf-8"
     );
 
     return { directory, markdown, source };
-  }),
+  })
 );
 
 /** The catalogs whose source directory contains a catalog module. */
@@ -130,28 +138,38 @@ interface CatalogPlan {
 }
 
 const plans: CatalogPlan[] = catalogInputs.flatMap((input) => {
-  const section = sections.find((candidate) => candidate.names.includes(input.directory));
+  const section = sections.find((candidate) =>
+    candidate.names.includes(input.directory)
+  );
 
   if (section === undefined) {
     throw new Error(`Missing documentation classification: ${input.directory}`);
   }
 
-  const headingMatch = /^title:[ \t]*(?<title>[^ \t\n].*)$/mu.exec(input.markdown);
+  const headingMatch = /^title:[ \t]*(?<title>[^ \t\n].*)$/mu.exec(
+    input.markdown
+  );
+
   const heading = headingMatch?.groups?.title;
 
   if (heading === undefined) {
     throw new Error(`Missing Markdown title: ${input.directory}`);
   }
 
-  const headingTitle = heading.startsWith('"') ? unquote(heading) : heading.trim();
+  const headingTitle = heading.startsWith('"')
+    ? unquote(heading)
+    : heading.trim();
+
   const title = `${section.title}/${headingTitle}`;
   const exportPattern = /export const (?<exportName>\w+)(?:\s*:[^=]+|\s*)=/gu;
 
   const exportMatches = [...input.source.matchAll(exportPattern)].map(
-    (match) => match.groups?.exportName,
+    (match) => match.groups?.exportName
   );
 
-  const exportNames = exportMatches.filter((exportName) => exportName !== undefined);
+  const exportNames = exportMatches.filter(
+    (exportName) => exportName !== undefined
+  );
 
   if (exportNames.length !== exportMatches.length) {
     throw new Error(`Unnamed export in catalog: ${input.directory}`);
@@ -160,8 +178,8 @@ const plans: CatalogPlan[] = catalogInputs.flatMap((input) => {
   return [{ exportNames, input, title }];
 });
 
-const variantTasks: { plan: CatalogPlan; exportName: string }[] = plans.flatMap((plan) =>
-  plan.exportNames.map((exportName) => ({ exportName, plan })),
+const variantTasks: { plan: CatalogPlan; exportName: string }[] = plans.flatMap(
+  (plan) => plan.exportNames.map((exportName) => ({ exportName, plan }))
 );
 
 const usageDependencies = async (entry: string): Promise<string[]> => {
@@ -185,11 +203,13 @@ const usageDependencies = async (entry: string): Promise<string[]> => {
         const resolved = await localImport(fileName, path.join(root, file));
 
         if (!resolved.startsWith(path.join(root, "src") + path.sep)) {
-          throw new Error(`Unresolved local usage import ${fileName} in ${file}`);
+          throw new Error(
+            `Unresolved local usage import ${fileName} in ${file}`
+          );
         }
 
         await visit(path.relative(root, resolved));
-      }),
+      })
     );
   };
 
@@ -205,7 +225,7 @@ const variants: Variant[] = await Promise.all(
 
     const variantPattern = new RegExp(
       `import ${exportName}Example(?:, [{][^}]*[}])? from "\\./variants/(?<slug>[^"/]+)"`,
-      "u",
+      "u"
     );
 
     const variantMatch = variantPattern.exec(source);
@@ -217,7 +237,7 @@ const variants: Variant[] = await Promise.all(
 
     const variantMarkdown = await readFile(
       path.join(root, "../content/components", directory, `${slug}.md`),
-      "utf-8",
+      "utf-8"
     );
 
     const displayMatch = /^title:\s*(?<title>".*")$/mu.exec(variantMarkdown);
@@ -230,12 +250,13 @@ const variants: Variant[] = await Promise.all(
     const entry = `src/${directory}/variants/${slug}.tsx`;
 
     const sourceBinding =
-      new RegExp(`const ${exportName}Source = (?<binding>\\w+);`, "u").exec(source)?.groups
-        ?.binding ?? `${exportName}Source`;
+      new RegExp(`const ${exportName}Source = (?<binding>\\w+);`, "u").exec(
+        source
+      )?.groups?.binding ?? `${exportName}Source`;
 
     const rawImport = new RegExp(
       `import ${sourceBinding} from "(?<request>\\./[^"]+)\\?raw";`,
-      "u",
+      "u"
     ).exec(source)?.groups?.request;
 
     if (rawImport === undefined) {
@@ -246,7 +267,9 @@ const variants: Variant[] = await Promise.all(
     const usageSource = await readFile(path.join(root, usageEntry), "utf-8");
 
     if (!/export default function [A-Z]\w*Example\(/u.test(usageSource)) {
-      throw new Error(`Usage entry must export a named Example function: ${usageEntry}`);
+      throw new Error(
+        `Usage entry must export a named Example function: ${usageEntry}`
+      );
     }
 
     const previewFiles = await usageDependencies(entry);
@@ -262,7 +285,7 @@ const variants: Variant[] = await Promise.all(
       usage: await usageDependencies(usageEntry),
       title: variantTitle,
     };
-  }),
+  })
 );
 
 const manifest: Catalog[] = plans.map((plan, index) => {
@@ -289,10 +312,14 @@ await Promise.all(
     const content = `// Generated by @erbium/showcase. Edit packages/showcase/src/${catalog.name} instead.\nimport meta, * as showcases from "@erbium/showcase/${catalog.name}";\n\nexport default { ...meta, title: ${JSON.stringify(catalog.title)} };\n\n${stories}\n`;
 
     await output(
-      path.join(root, "../../apps/storybook/src/stories", `${catalog.name}.stories.tsx`),
-      content,
+      path.join(
+        root,
+        "../../apps/storybook/src/stories",
+        `${catalog.name}.stories.tsx`
+      ),
+      content
     );
-  }),
+  })
 );
 
 for (const name of classifiedNames) {
@@ -301,22 +328,34 @@ for (const name of classifiedNames) {
   }
 }
 
-await output(path.join(root, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+await output(
+  path.join(root, "manifest.json"),
+  `${JSON.stringify(manifest, null, 2)}\n`
+);
 
 process.stdout.write(
-  `${check ? "Verified" : "Generated"} ${manifest.length} catalogs and ${manifest.reduce((total, catalog) => total + catalog.variants.length, 0)} variants.\n`,
+  `${check ? "Verified" : "Generated"} ${manifest.length} catalogs and ${manifest.reduce((total, catalog) => total + catalog.variants.length, 0)} variants.\n`
 );
 
 if (!check) {
   runCommand(
     "vp",
-    ["fmt", "packages/showcase/manifest.json", "apps/storybook/src/stories", "--write"],
-    { cwd: path.join(root, "../..") },
+    [
+      "fmt",
+      "packages/showcase/manifest.json",
+      "apps/storybook/src/stories",
+      "--write",
+    ],
+    { cwd: path.join(root, "../..") }
   );
 }
 
 const adaptersDirectory = path.join(root, "../../apps/storybook/src/stories");
-const expectedAdapters = new Set(manifest.map((catalog) => `${catalog.name}.stories.tsx`));
+
+const expectedAdapters = new Set(
+  manifest.map((catalog) => `${catalog.name}.stories.tsx`)
+);
+
 const adapterFiles = await readdir(adaptersDirectory);
 
 const orphanCandidates = await Promise.all(
@@ -328,8 +367,10 @@ const orphanCandidates = await Promise.all(
     const orphanPath = path.join(adaptersDirectory, file);
     const content = await readFile(orphanPath, "utf-8");
 
-    return content.startsWith("// Generated by @erbium/showcase.") ? orphanPath : null;
-  }),
+    return content.startsWith("// Generated by @erbium/showcase.")
+      ? orphanPath
+      : null;
+  })
 );
 
 const orphans = orphanCandidates.filter((candidate) => candidate !== null);
@@ -341,5 +382,5 @@ await Promise.all(
     }
 
     await unlink(orphan);
-  }),
+  })
 );

@@ -1,8 +1,9 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { useForm } from "@tanstack/react-form";
 import type { AnyFieldApi } from "@tanstack/react-form";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { createStepperFormFinish, Stepper, useStepperFormGroup } from "./index";
 import type { StepperFormGroup, StepperRootProps, StepperStep } from "./index";
 
@@ -14,7 +15,8 @@ const steps: StepperStep[] = [
 
 type OnSubmit = () => Promise<void> | void;
 
-const required = ({ value }: { value: string }) => (value.trim() === "" ? "Required" : undefined);
+const required = ({ value }: { value: string }) =>
+  value.trim() === "" ? "Required" : undefined;
 
 const TextInput = ({ field, label }: { field: AnyFieldApi; label: string }) => (
   <div>
@@ -34,11 +36,21 @@ const TextInput = ({ field, label }: { field: AnyFieldApi; label: string }) => (
   </div>
 );
 
-const StepForm = ({ group, children }: { group: StepperFormGroup; children: React.ReactNode }) => {
+const StepForm = ({
+  group,
+  children,
+}: {
+  group: StepperFormGroup;
+  children: React.ReactNode;
+}) => {
   const { attempts, formProps } = useStepperFormGroup(group);
 
   return (
-    <form aria-label={`${group.name} form`} data-attempts={attempts} {...formProps}>
+    <form
+      aria-label={`${group.name} form`}
+      data-attempts={attempts}
+      {...formProps}
+    >
       {children}
     </form>
   );
@@ -52,7 +64,11 @@ const Wizard = ({
   onValueChange?: StepperRootProps["onValueChange"];
 }) => {
   const form = useForm({
-    defaultValues: { account: { email: "" }, newsletter: { topic: "" }, profile: { name: "" } },
+    defaultValues: {
+      account: { email: "" },
+      newsletter: { topic: "" },
+      profile: { name: "" },
+    },
     onSubmit,
   });
 
@@ -78,7 +94,10 @@ const Wizard = ({
         <form.FormGroup name="account">
           {(group) => (
             <StepForm group={group}>
-              <form.Field name="account.email" validators={{ onChange: required }}>
+              <form.Field
+                name="account.email"
+                validators={{ onChange: required }}
+              >
                 {(field) => <TextInput field={field} label="Email" />}
               </form.Field>
             </StepForm>
@@ -100,7 +119,10 @@ const Wizard = ({
         <form.FormGroup name="profile">
           {(group) => (
             <StepForm group={group}>
-              <form.Field name="profile.name" validators={{ onChange: required }}>
+              <form.Field
+                name="profile.name"
+                validators={{ onChange: required }}
+              >
                 {(field) => <TextInput field={field} label="Name" />}
               </form.Field>
             </StepForm>
@@ -114,7 +136,8 @@ const Wizard = ({
 };
 
 const statusOf = (name: string) =>
-  screen.getByRole("button", { name: new RegExp(`^${name}`, "u") }).dataset.status;
+  screen.getByRole("button", { name: new RegExp(`^${name}`, "u") }).dataset
+    .status;
 
 describe("Stepper with TanStack Form", () => {
   it("validates the current group, marks it invalid and focuses the first invalid field", async () => {
@@ -129,13 +152,18 @@ describe("Stepper with TanStack Form", () => {
 
     expect({
       error: screen.getByText("Required").textContent,
-      invalid: Object.hasOwn(screen.getByRole("button", { name: /^account/u }).dataset, "invalid"),
+      invalid: Object.hasOwn(
+        screen.getByRole("button", { name: /^account/u }).dataset,
+        "invalid"
+      ),
     }).toStrictEqual({ error: "Required", invalid: true });
 
     // Fixing the field clears the step's error mark before Next is pressed again.
     await user.type(screen.getByLabelText("Email"), "a@b.co");
 
-    expect(screen.getByRole("button", { name: /^account/u }).dataset.invalid).toBeUndefined();
+    expect(
+      screen.getByRole("button", { name: /^account/u }).dataset.invalid
+    ).toBeUndefined();
   });
 
   it("counts each rejected Next as a submit of the step's group", async () => {
@@ -148,7 +176,9 @@ describe("Stepper with TanStack Form", () => {
 
     // Fields replay their rejected-submit shake from this count.
     await waitFor(() => {
-      expect(screen.getByRole("form", { name: "account form" }).dataset.attempts).toBe("2");
+      expect(
+        screen.getByRole("form", { name: "account form" }).dataset.attempts
+      ).toBe("2");
     });
   });
 
@@ -161,7 +191,10 @@ describe("Stepper with TanStack Form", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
     await screen.findByLabelText("Name");
 
-    expect({ account: statusOf("account"), newsletter: statusOf("newsletter") }).toStrictEqual({
+    expect({
+      account: statusOf("account"),
+      newsletter: statusOf("newsletter"),
+    }).toStrictEqual({
       account: "complete",
       newsletter: "skipped",
     });
@@ -170,7 +203,10 @@ describe("Stepper with TanStack Form", () => {
     await user.type(screen.getByLabelText("Email"), "m");
 
     // Editing the email reopens the account step and every step after it.
-    expect({ newsletter: statusOf("newsletter"), profile: statusOf("profile") }).toStrictEqual({
+    expect({
+      newsletter: statusOf("newsletter"),
+      profile: statusOf("profile"),
+    }).toStrictEqual({
       newsletter: "pending",
       profile: "pending",
     });
@@ -178,7 +214,9 @@ describe("Stepper with TanStack Form", () => {
 
   it("returns to the step a server error belongs to when the final submit fails", async () => {
     const user = userEvent.setup();
-    const onValueChange = vi.fn<NonNullable<StepperRootProps["onValueChange"]>>();
+
+    const onValueChange =
+      vi.fn<NonNullable<StepperRootProps["onValueChange"]>>();
 
     const onSubmit = vi.fn<OnSubmit>(() => {
       throw new Error("taken");
@@ -200,6 +238,10 @@ describe("Stepper with TanStack Form", () => {
       calls: onSubmit.mock.calls.length,
       error: screen.getByText("Email is taken").textContent,
       reason: onValueChange.mock.calls.at(-1)?.[1].reason,
-    }).toStrictEqual({ calls: 1, error: "Email is taken", reason: "finish-failed" });
+    }).toStrictEqual({
+      calls: 1,
+      error: "Email is taken",
+      reason: "finish-failed",
+    });
   });
 });

@@ -1,4 +1,6 @@
-import { useId, useMemo, useState } from "react";
+import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
+import { Link } from "@erbium/ui/components/link";
+import { Slider } from "@erbium/ui/components/slider";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -7,9 +9,7 @@ import {
   RouterProvider,
   useLocation,
 } from "@tanstack/react-router";
-import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
-import { Link } from "@erbium/ui/components/link";
-import { Slider } from "@erbium/ui/components/slider";
+import { useId, useMemo, useState } from "react";
 
 const pages = [
   { label: "Home", path: "/" },
@@ -27,9 +27,9 @@ const BreadcrumbDemoPage = () => {
   const currentPage = pages[index]?.label ?? "Home";
 
   const items = pages.slice(0, index).map(({ label, path: to }) => ({
-    id: to,
     label,
     to,
+    id: to,
     activeOptions: { exact: true },
   }));
 
@@ -52,8 +52,12 @@ const rootRoute = createRootRoute();
 
 const routeTree = rootRoute.addChildren(
   pages.map(({ path }) =>
-    createRoute({ component: BreadcrumbDemoPage, getParentRoute: () => rootRoute, path }),
-  ),
+    createRoute({
+      component: BreadcrumbDemoPage,
+      getParentRoute: () => rootRoute,
+      path,
+    })
+  )
 );
 
 const BreadcrumbDemoRouter = () => {
@@ -63,7 +67,7 @@ const BreadcrumbDemoRouter = () => {
         history: createMemoryHistory({ initialEntries: [settings] }),
         routeTree,
       }),
-    [],
+    []
   );
 
   return <RouterProvider router={router} />;
@@ -93,7 +97,10 @@ export default function BreadcrumbEllipsisExample() {
           }}
         />
       </div>
-      <div className="max-w-full rounded-lg border p-2" style={{ width: width + 18 }}>
+      <div
+        className="max-w-full rounded-lg border p-2"
+        style={{ width: width + 18 }}
+      >
         <BreadcrumbDemoRouter />
       </div>
     </div>

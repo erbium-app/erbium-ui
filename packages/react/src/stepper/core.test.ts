@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
+
 import { explore, fuzz, POLICIES } from "../../test/stepper-model";
 import {
   createFlow,
@@ -11,12 +12,21 @@ import {
   isStepReached,
   reduce,
 } from "./core";
-import type { StepperEvent, StepperFlow, StepperState, StepperStep } from "./core";
+import type {
+  StepperEvent,
+  StepperFlow,
+  StepperState,
+  StepperStep,
+} from "./core";
 
 const machine = { createFlow, createInitialState, reduce };
 
 /** Sends events in order and collects every effect. */
-const run = (flow: StepperFlow, events: StepperEvent[], from = createInitialState(flow)) => {
+const run = (
+  flow: StepperFlow,
+  events: StepperEvent[],
+  from = createInitialState(flow)
+) => {
   let state: StepperState = from;
   const effects = [];
 
@@ -57,7 +67,7 @@ const reopenFrom = (flow: StepperFlow) =>
       current: "d",
       resolution: { a: "complete", b: "complete", c: "complete" },
     }),
-    { id: "b", type: "INVALIDATE" },
+    { id: "b", type: "INVALIDATE" }
   ).state;
 
 describe("stepper machine: model check", () => {
@@ -70,7 +80,7 @@ describe("stepper machine: model check", () => {
       expect(report.finished).toBeGreaterThan(0);
       expect(report.deadEnds).toBe(0);
       expect(Object.fromEntries(report.violations)).toStrictEqual({});
-    },
+    }
   );
 
   it("holds every invariant over seeded random walks of larger flows", () => {
@@ -102,7 +112,10 @@ describe("stepper machine: behaviour", () => {
       current: "extras",
       effects: [
         { from: "account", reason: "next", to: "extras", type: "change" },
-        { result: { accepted: true, from: "account", to: "extras" }, type: "settle" },
+        {
+          result: { accepted: true, from: "account", to: "extras" },
+          type: "settle",
+        },
       ],
       status: "complete",
     });
@@ -110,7 +123,12 @@ describe("stepper machine: behaviour", () => {
 
   it("rejects a second move while one is checked, and ignores a stale outcome", () => {
     const flow = createFlow(checkout);
-    const { state, effects } = run(flow, [{ type: "NEXT" }, { type: "NEXT" }, { type: "CANCEL" }]);
+
+    const { state, effects } = run(flow, [
+      { type: "NEXT" },
+      { type: "NEXT" },
+      { type: "CANCEL" },
+    ]);
 
     expect(effects.filter((effect) => effect.type === "settle")).toStrictEqual([
       { result: { accepted: false, reason: "pending" }, type: "settle" },
@@ -123,16 +141,23 @@ describe("stepper machine: behaviour", () => {
       type: "GUARD_RESOLVED",
     });
 
-    expect({ effects: late.effects, same: late.state === state }).toStrictEqual({
-      effects: [],
-      same: true,
-    });
+    expect({ effects: late.effects, same: late.state === state }).toStrictEqual(
+      {
+        effects: [],
+        same: true,
+      }
+    );
   });
 
   it("skips an optional step without its guard and keeps it apart from completed", () => {
     const flow = createFlow(checkout);
     const first = reduce(flow, createInitialState(flow), { type: "NEXT" });
-    const { state } = run(flow, [pass(first.state), { type: "SKIP" }], first.state);
+
+    const { state } = run(
+      flow,
+      [pass(first.state), { type: "SKIP" }],
+      first.state
+    );
 
     expect({
       account: getStepStatus(state, "account"),
@@ -155,12 +180,9 @@ describe("stepper machine: behaviour", () => {
       resolution: { account: "complete", extras: "skipped" },
     });
 
-    expect(checkout.map((step) => isStepReached(flow, back, step.id))).toStrictEqual([
-      true,
-      true,
-      true,
-      false,
-    ]);
+    expect(
+      checkout.map((step) => isStepReached(flow, back, step.id))
+    ).toStrictEqual([true, true, true, false]);
   });
 
   it("blocks a linear jump over an unresolved required step, but not over an optional one", () => {
@@ -183,9 +205,13 @@ describe("stepper machine: behaviour", () => {
       resolution: { account: "complete", extras: "skipped" },
     });
 
-    expect(getGoToBlock(flow, { ...state, current: "account", resolution: {} }, "review")).toBe(
-      "incomplete",
-    );
+    expect(
+      getGoToBlock(
+        flow,
+        { ...state, current: "account", resolution: {} },
+        "review"
+      )
+    ).toBe("incomplete");
 
     const guarded = reduce(flow, state, { type: "NEXT" });
     const onReview = reduce(flow, guarded.state, pass(guarded.state));
@@ -208,14 +234,21 @@ describe("stepper machine: behaviour", () => {
     const state: StepperState = {
       ...createInitialState(flow, {
         current: "review",
-        resolution: { account: "complete", billing: "complete", extras: "skipped" },
+        resolution: {
+          account: "complete",
+          billing: "complete",
+          extras: "skipped",
+        },
       }),
       phase: { token: 5, type: "finishing" },
       token: 5,
     };
 
     const out = reduce(flow, state, {
-      issues: { account: [{ message: "Email is taken" }], billing: ["Card declined"] },
+      issues: {
+        account: [{ message: "Email is taken" }],
+        billing: ["Card declined"],
+      },
       token: 5,
       type: "FINISH_FAILED",
     });
@@ -227,9 +260,15 @@ describe("stepper machine: behaviour", () => {
       result: out.effects.at(-1),
     }).toStrictEqual({
       current: "account",
-      issues: { account: [{ message: "Email is taken" }], billing: ["Card declined"] },
+      issues: {
+        account: [{ message: "Email is taken" }],
+        billing: ["Card declined"],
+      },
       resolution: {},
-      result: { result: { accepted: false, reason: "invalid" }, type: "settle" },
+      result: {
+        result: { accepted: false, reason: "invalid" },
+        type: "settle",
+      },
     });
   });
 
@@ -244,15 +283,22 @@ describe("stepper machine: behaviour", () => {
   });
 
   it("moves to the nearest earlier step when the current one is removed", () => {
-    const before = createFlow([{ id: "a" }, { id: "b" }, { id: "c" }], { navigation: "free" });
-    const after = createFlow([{ id: "a" }, { id: "c" }], { navigation: "free" });
+    const before = createFlow([{ id: "a" }, { id: "b" }, { id: "c" }], {
+      navigation: "free",
+    });
+
+    const after = createFlow([{ id: "a" }, { id: "c" }], {
+      navigation: "free",
+    });
 
     const out = reduce(before, createInitialState(before, { current: "b" }), {
       flow: after,
       type: "STEPS",
     });
 
-    expect(out.effects).toStrictEqual([{ from: "b", reason: "missing", to: "a", type: "change" }]);
+    expect(out.effects).toStrictEqual([
+      { from: "b", reason: "missing", to: "a", type: "change" },
+    ]);
   });
 
   it("ignores a new step list with the same steps, so a running guard survives", () => {
@@ -264,15 +310,22 @@ describe("stepper machine: behaviour", () => {
       type: "STEPS",
     });
 
-    expect({ effects: out.effects, same: out.state === guarding.state }).toStrictEqual({
+    expect({
+      effects: out.effects,
+      same: out.state === guarding.state,
+    }).toStrictEqual({
       effects: [],
       same: true,
     });
   });
 
   it("refuses step lists no flow can run on", () => {
-    expect(() => createFlow([{ disabled: true, id: "a" }])).toThrow("at least one enabled step");
+    expect(() => createFlow([{ disabled: true, id: "a" }])).toThrow(
+      "at least one enabled step"
+    );
     expect(() => createFlow([{ id: "a" }, { id: "a" }])).toThrow("unique");
-    expect(() => createFlow([{ id: "a", review: true }, { id: "b" }])).toThrow("last enabled step");
+    expect(() => createFlow([{ id: "a", review: true }, { id: "b" }])).toThrow(
+      "last enabled step"
+    );
   });
 });

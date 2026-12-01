@@ -1,6 +1,3 @@
-import * as React from "react";
-import { Icon } from "./icon";
-import { RotatingChevron } from "./stateful-icon";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -17,21 +14,33 @@ import {
   positionOf,
   snapValue,
 } from "@erbium-ui/react/slider/core";
-import type { SliderAxis, SliderScaleOption } from "@erbium-ui/react/slider/core";
+import type {
+  SliderAxis,
+  SliderScaleOption,
+} from "@erbium-ui/react/slider/core";
 import { animate } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
-import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
-import { Separator } from "./separator";
-import { ScrollArea } from "./scroll-area";
-import { TextMorph } from "./text-morph";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./collapsible";
+import { Icon } from "./icon";
+import { ScrollArea } from "./scroll-area";
+import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
+import { Separator } from "./separator";
+import { RotatingChevron } from "./stateful-icon";
+import { TextMorph } from "./text-morph";
 
 const rowClass =
   "group/control relative flex control-size w-full min-w-0 items-center rounded-lg border surface-control text-control-sm text-foreground transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none has-disabled:opacity-50 has-data-disabled:opacity-50";
 
-const labelClass = "min-w-0 shrink-0 truncate text-control text-muted-foreground";
+const labelClass =
+  "min-w-0 shrink-0 truncate text-control text-muted-foreground";
 
 const valueClass =
   "ms-auto min-w-0 flex-1 text-end text-field text-foreground outline-none placeholder:text-muted-foreground";
@@ -131,7 +140,11 @@ const Row = ({ label, className, children, ...props }: RowProps) => {
 
   return (
     <RowContext value={row}>
-      <div data-slot="control-row" className={cn(rowClass, className)} {...props}>
+      <div
+        data-slot="control-row"
+        className={cn(rowClass, className)}
+        {...props}
+      >
         <span id={labelId} className={labelClass}>
           {label}
         </span>
@@ -154,7 +167,12 @@ interface SegmentsProps {
 }
 
 /** A radio group drawn as segments, labelled by its row. The selection slides between them. */
-const Segments = ({ options, className, onValueChange, ...props }: SegmentsProps) => {
+const Segments = ({
+  options,
+  className,
+  onValueChange,
+  ...props
+}: SegmentsProps) => {
   const { labelId } = useControlRow("Control.Segments");
 
   return (
@@ -163,10 +181,14 @@ const Segments = ({ options, className, onValueChange, ...props }: SegmentsProps
     <SegmentedControl
       className={cn(
         "ms-auto flex min-h-0 min-w-0 self-stretch rounded-md p-0.5 *:data-[slot=segmented-control-indicator]:rounded-sm",
-        className,
+        className
       )}
       render={
-        <RadioGroupPrimitive aria-labelledby={labelId} onValueChange={onValueChange} {...props} />
+        <RadioGroupPrimitive
+          aria-labelledby={labelId}
+          onValueChange={onValueChange}
+          {...props}
+        />
       }
     >
       {options.map((option) => (
@@ -191,7 +213,11 @@ type ChoiceProps = CommonProps & {
 };
 
 const Segmented = ({ label, className, ...props }: ChoiceProps) => (
-  <Row data-slot="control-segmented" label={label} className={cn(segmentedRowClass, className)}>
+  <Row
+    data-slot="control-segmented"
+    label={label}
+    className={cn(segmentedRowClass, className)}
+  >
     <Segments className="max-w-[65%]" {...props} />
   </Row>
 );
@@ -221,7 +247,11 @@ const Toggle = ({
   className,
   ...props
 }: CheckedProps) => (
-  <Row data-slot="control-toggle" label={label} className={cn(segmentedRowClass, className)}>
+  <Row
+    data-slot="control-toggle"
+    label={label}
+    className={cn(segmentedRowClass, className)}
+  >
     <Segments
       options={onOff}
       value={checked === undefined ? undefined : toOnOff(checked)}
@@ -284,7 +314,9 @@ const Text = ({
     disabled={disabled}
     className={cn(rowClass, className)}
   >
-    <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>{label}</FieldPrimitive.Label>
+    <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>
+      {label}
+    </FieldPrimitive.Label>
     <InputPrimitive
       value={value}
       defaultValue={defaultValue}
@@ -296,7 +328,10 @@ const Text = ({
 );
 
 type TextareaProps = CommonProps &
-  Omit<React.ComponentProps<"textarea">, "onChange" | "value" | "defaultValue" | "disabled"> & {
+  Omit<
+    React.ComponentProps<"textarea">,
+    "onChange" | "value" | "defaultValue" | "disabled"
+  > & {
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
@@ -321,7 +356,9 @@ const Textarea = ({
     disabled={disabled}
     className={cn(rowClass, "items-start", className)}
   >
-    <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>{label}</FieldPrimitive.Label>
+    <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>
+      {label}
+    </FieldPrimitive.Label>
     <FieldPrimitive.Control
       value={value}
       defaultValue={defaultValue}
@@ -333,7 +370,7 @@ const Textarea = ({
           rows={1}
           className={cn(
             valueClass,
-            "relative field-sizing-content max-h-40 min-h-5 resize-none bg-transparent",
+            "relative field-sizing-content max-h-40 min-h-5 resize-none bg-transparent"
           )}
           {...mergeProps(defaultProps, props)}
         />
@@ -346,7 +383,8 @@ const Textarea = ({
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-const prefersReducedMotion = () => window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+const prefersReducedMotion = () =>
+  window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
 
 /** How far a pointer has travelled past either horizontal edge of `bounds`. */
 const overflowPast = (x: number, bounds: DOMRect) => {
@@ -367,7 +405,13 @@ const overflowPast = (x: number, bounds: DOMRect) => {
  */
 const useElasticScrub = () => {
   const surfaceRef = React.useRef<HTMLDivElement>(null);
-  const pointerRef = React.useRef<{ x: number; y: number; bounds: DOMRect } | null>(null);
+
+  const pointerRef = React.useRef<{
+    x: number;
+    y: number;
+    bounds: DOMRect;
+  } | null>(null);
+
   const stretchRef = React.useRef(0);
   const settleRef = React.useRef<AnimationPlaybackControls | null>(null);
   const [scrubbing, setScrubbing] = React.useState(false);
@@ -384,7 +428,8 @@ const useElasticScrub = () => {
     }
 
     surface.style.transformOrigin = pixels > 0 ? "left" : "right";
-    surface.style.scale = pixels === 0 ? "" : `${1 + Math.abs(pixels) / surface.offsetWidth} 1`;
+    surface.style.scale =
+      pixels === 0 ? "" : `${1 + Math.abs(pixels) / surface.offsetWidth} 1`;
   };
 
   const release = () => {
@@ -427,7 +472,10 @@ const useElasticScrub = () => {
     onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
       const pointer = pointerRef.current;
 
-      if (!pointer || Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= 3) {
+      if (
+        !pointer ||
+        Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= 3
+      ) {
         return;
       }
 
@@ -439,7 +487,7 @@ const useElasticScrub = () => {
       stretch(
         prefersReducedMotion()
           ? 0
-          : Math.sign(overflow) * 8 * Math.sqrt(Math.min(distance / 200, 1)),
+          : Math.sign(overflow) * 8 * Math.sqrt(Math.min(distance / 200, 1))
       );
     },
     onPointerUp: release,
@@ -463,11 +511,13 @@ const formatAxisValue = (value: number, axis: SliderAxis) => {
 
 // Marks, fill and handle share one mapping: 4px in from each edge of the row.
 const handleStyle: CSSVariableStyle = {
-  "--control-number-offset": "calc(4px + var(--control-number-position) * (100% - 8px))",
+  "--control-number-offset":
+    "calc(4px + var(--control-number-position) * (100% - 8px))",
 };
 
 const markStyle: CSSVariableStyle = {
-  "--control-number-mark": "calc(4px + var(--slider-mark-position) * (100% - 8px))",
+  "--control-number-mark":
+    "calc(4px + var(--slider-mark-position) * (100% - 8px))",
 };
 
 interface NumberSurfaceProps {
@@ -521,7 +571,14 @@ interface NumberValueProps {
 }
 
 /** The value at the end of the row. Clicking it opens an input for an exact number. */
-const NumberValue = ({ label, text, value, disabled, scrubbing, onCommit }: NumberValueProps) => {
+const NumberValue = ({
+  label,
+  text,
+  value,
+  disabled,
+  scrubbing,
+  onCommit,
+}: NumberValueProps) => {
   // The typed text while editing; null when the value shows.
   const [draft, setDraft] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -552,7 +609,7 @@ const NumberValue = ({ label, text, value, disabled, scrubbing, onCommit }: Numb
           aria-label={`${label} value`}
           className={cn(
             "absolute inset-e-2.5 top-1/2 z-30 w-20 -translate-y-1/2 border-b border-ring bg-surface-control text-end text-field outline-none",
-            monoClass,
+            monoClass
           )}
           inputMode="decimal"
           value={draft}
@@ -578,7 +635,7 @@ const NumberValue = ({ label, text, value, disabled, scrubbing, onCommit }: Numb
         className={cn(
           "absolute inset-e-2.5 top-1/2 z-20 -translate-y-1/2 rounded-sm px-0.5 text-control text-muted-foreground hover:text-foreground",
           monoClass,
-          editing && "invisible",
+          editing && "invisible"
         )}
         onClick={() => {
           setDraft(String(value));
@@ -638,10 +695,13 @@ const ControlNumber = ({
 
   const axis = React.useMemo(
     () => getSliderAxis({ max, min, scale, step, steps }),
-    [max, min, scale, step, steps],
+    [max, min, scale, step, steps]
   );
 
-  const [localValue, setLocalValue] = React.useState(defaultValue ?? axis.lower);
+  const [localValue, setLocalValue] = React.useState(
+    defaultValue ?? axis.lower
+  );
+
   const current = value ?? localValue;
   const text = formatValue?.(current) ?? formatAxisValue(current, axis);
   const labelId = React.useId();
@@ -663,7 +723,7 @@ const ControlNumber = ({
       aria-labelledby={labelId}
       className={cn(
         "group/number relative block min-h-control w-full min-w-0 data-disabled:opacity-50",
-        className,
+        className
       )}
       style={position}
       disabled={disabled}
@@ -696,7 +756,7 @@ const ControlNumber = ({
         aria-hidden="true"
         className={cn(
           labelClass,
-          "pointer-events-none absolute inset-s-2.5 top-1/2 z-20 max-w-[55%] -translate-y-1/2",
+          "pointer-events-none absolute inset-s-2.5 top-1/2 z-20 max-w-[55%] -translate-y-1/2"
         )}
       >
         {label}
@@ -773,7 +833,11 @@ const Select = ({
     <SelectPrimitive.Trigger
       data-slot="control-select"
       aria-label={label}
-      className={cn(rowClass, "group/disclosure justify-between outline-none", className)}
+      className={cn(
+        rowClass,
+        "group/disclosure justify-between outline-none",
+        className
+      )}
     >
       <span className={labelClass}>{label}</span>
       <span className="ms-auto flex min-w-0 items-center gap-related text-muted-foreground">
@@ -815,7 +879,10 @@ interface ImageOption extends Option {
   src: string;
 }
 
-interface ImageSelectProps extends Pick<SelectPrimitive.Portal.Props, "container"> {
+interface ImageSelectProps extends Pick<
+  SelectPrimitive.Portal.Props,
+  "container"
+> {
   options: readonly ImageOption[];
   value?: string;
   defaultValue?: string;
@@ -857,7 +924,9 @@ const ImageSelect = ({
       >
         <SelectPrimitive.Value className="flex min-w-0 items-center gap-related">
           {(selected: string | null) => {
-            const option = options.find((candidate) => candidate.value === selected);
+            const option = options.find(
+              (candidate) => candidate.value === selected
+            );
 
             return option === undefined ? null : (
               <>
@@ -954,13 +1023,18 @@ const ImageUpload = ({
 
 // Action
 
-type ActionProps = CommonProps & Omit<React.ComponentProps<"button">, "children" | "disabled">;
+type ActionProps = CommonProps &
+  Omit<React.ComponentProps<"button">, "children" | "disabled">;
 
 const Action = ({ label, disabled, className, ...props }: ActionProps) => (
   <ButtonPrimitive
     data-slot="control-action"
     disabled={disabled}
-    className={cn(rowClass, "justify-center font-medium outline-none", className)}
+    className={cn(
+      rowClass,
+      "justify-center font-medium outline-none",
+      className
+    )}
     {...props}
   >
     {label}

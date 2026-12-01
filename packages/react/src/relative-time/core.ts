@@ -3,7 +3,14 @@
 /** A `Date`, an ISO 8601 string, or milliseconds since the epoch. */
 type RelativeTimeInput = Date | number | string;
 
-type RelativeTimeUnit = "second" | "minute" | "hour" | "day" | "week" | "month" | "year";
+type RelativeTimeUnit =
+  | "second"
+  | "minute"
+  | "hour"
+  | "day"
+  | "week"
+  | "month"
+  | "year";
 
 type RelativeTimeTense = "past" | "present" | "future";
 
@@ -69,7 +76,8 @@ interface DurationPart {
 }
 
 /** Where a distance is counted: the zone its days turn over in, and the locale of its calendar. */
-type Place = Required<Pick<DateTimeOptions, "locale">> & Pick<DateTimeOptions, "timeZone">;
+type Place = Required<Pick<DateTimeOptions, "locale">> &
+  Pick<DateTimeOptions, "timeZone">;
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -93,7 +101,7 @@ const rtlScripts = new Set([
 
 /** One formatter per locale and options: building one costs far more than using it. */
 const memoize = <Options, Formatter>(
-  Constructor: new (locale: string | undefined, options: Options) => Formatter,
+  Constructor: new (locale: string | undefined, options: Options) => Formatter
 ) => {
   const cache = new Map<string, Formatter>();
 
@@ -106,23 +114,31 @@ const memoize = <Options, Formatter>(
   };
 };
 
-const dateTimeFormatter = memoize<Intl.DateTimeFormatOptions, Intl.DateTimeFormat>(
-  Intl.DateTimeFormat,
+const dateTimeFormatter = memoize<
+  Intl.DateTimeFormatOptions,
+  Intl.DateTimeFormat
+>(Intl.DateTimeFormat);
+
+const listFormatter = memoize<Intl.ListFormatOptions, Intl.ListFormat>(
+  Intl.ListFormat
 );
 
-const listFormatter = memoize<Intl.ListFormatOptions, Intl.ListFormat>(Intl.ListFormat);
-const numberFormatter = memoize<Intl.NumberFormatOptions, Intl.NumberFormat>(Intl.NumberFormat);
-
-const relativeFormatter = memoize<Intl.RelativeTimeFormatOptions, Intl.RelativeTimeFormat>(
-  Intl.RelativeTimeFormat,
+const numberFormatter = memoize<Intl.NumberFormatOptions, Intl.NumberFormat>(
+  Intl.NumberFormat
 );
+
+const relativeFormatter = memoize<
+  Intl.RelativeTimeFormatOptions,
+  Intl.RelativeTimeFormat
+>(Intl.RelativeTimeFormat);
 
 /**
  * The locale text is written in: `locale` when the runtime has data for it, and its own locale
  * otherwise. Throws a `RangeError` for a malformed tag.
  */
 const resolveLocale = (locale?: string): string => {
-  const [supported] = locale === undefined ? [] : Intl.DateTimeFormat.supportedLocalesOf(locale);
+  const [supported] =
+    locale === undefined ? [] : Intl.DateTimeFormat.supportedLocalesOf(locale);
 
   return supported ?? dateTimeFormatter(undefined, {}).resolvedOptions().locale;
 };
@@ -135,7 +151,9 @@ const getTextDirection = (locale?: string): TextDirection => {
 };
 
 /** The date an input names, or `null` when it names none. */
-const parseRelativeTimeDate = (input: RelativeTimeInput | null | undefined): Date | null => {
+const parseRelativeTimeDate = (
+  input: RelativeTimeInput | null | undefined
+): Date | null => {
   if (input === null || input === undefined || input === "") {
     return null;
   }
@@ -177,7 +195,7 @@ const toWallClock = (date: Date, timeZone: string | undefined): number => {
     read("hour"),
     read("minute"),
     read("second"),
-    date.getUTCMilliseconds(),
+    date.getUTCMilliseconds()
   );
 };
 
@@ -190,7 +208,9 @@ const getMonthCalendar = (locale: string) => {
   }
 
   return {
-    calendar: /^(?:indian|islamic|persian)/u.test(calendar) ? calendar : "gregory",
+    calendar: /^(?:indian|islamic|persian)/u.test(calendar)
+      ? calendar
+      : "gregory",
     monthsPerYear: 12,
   };
 };
@@ -209,7 +229,11 @@ const countMonths = (from: number, to: number, locale: string) => {
   const endsMonth = read(midnight + DAY)("day") === 1;
   const day = endsMonth ? Math.min(start("day"), end("day")) : start("day");
 
-  let months = (end("year") - start("year")) * monthsPerYear + end("month") - start("month");
+  let months =
+    (end("year") - start("year")) * monthsPerYear +
+    end("month") -
+    start("month");
+
   let anchor = midnight + (day - end("day")) * DAY + timeOfDay;
 
   // This month's turn has not come, so the last whole month ended in the one before.
@@ -218,7 +242,8 @@ const countMonths = (from: number, to: number, locale: string) => {
     const length = read(previous)("day");
 
     months -= 1;
-    anchor = previous + (Math.min(start("day"), length) - length) * DAY + timeOfDay;
+    anchor =
+      previous + (Math.min(start("day"), length) - length) * DAY + timeOfDay;
   }
 
   return { anchor, months, monthsPerYear };
@@ -227,15 +252,16 @@ const countMonths = (from: number, to: number, locale: string) => {
 /** Past time counts the whole seconds that have gone, time to come every started one. */
 const toWholeSeconds = (difference: number): number =>
   // The absolute value keeps now itself from becoming `-0`.
-  (difference > 0 ? Math.ceil(difference / SECOND) : Math.floor(Math.abs(difference) / SECOND)) *
-  SECOND;
+  (difference > 0
+    ? Math.ceil(difference / SECOND)
+    : Math.floor(Math.abs(difference) / SECOND)) * SECOND;
 
 /** At most `maxUnits` neighbouring calendar units from the largest, without the zero ones. */
 const measureDuration = (
   date: Date,
   now: Date,
   maxUnits: number,
-  { locale, timeZone }: Place,
+  { locale, timeZone }: Place
 ): DurationPart[] => {
   const span = toWholeSeconds(date.getTime() - now.getTime());
   let rest = span;
@@ -244,9 +270,10 @@ const measureDuration = (
 
   // From a day on, count on the calendar: months differ in length and some days are not 24 hours.
   if (span >= DAY) {
-    const [start = 0, end = 0] = [toWallClock(now, timeZone), toWallClock(date, timeZone)].toSorted(
-      (a, b) => a - b,
-    );
+    const [start = 0, end = 0] = [
+      toWallClock(now, timeZone),
+      toWallClock(date, timeZone),
+    ].toSorted((a, b) => a - b);
 
     // The calendar distance is the elapsed one plus whatever the clocks were moved in between.
     const until = end + span - Math.abs(date.getTime() - now.getTime());
@@ -279,7 +306,11 @@ const measureDuration = (
 };
 
 /** The one unit relative text is written in, and how many of it. */
-const measureUnit = (date: Date, now: Date, { locale, timeZone }: Place): DurationPart => {
+const measureUnit = (
+  date: Date,
+  now: Date,
+  { locale, timeZone }: Place
+): DurationPart => {
   const difference = date.getTime() - now.getTime();
   const seconds = toWholeSeconds(difference) / SECOND;
 
@@ -299,7 +330,10 @@ const measureUnit = (date: Date, now: Date, { locale, timeZone }: Place): Durati
     return { unit: "hour", value: hours };
   }
 
-  const [start = 0, end = 0] = [toWallClock(now, timeZone), toWallClock(date, timeZone)]
+  const [start = 0, end = 0] = [
+    toWallClock(now, timeZone),
+    toWallClock(date, timeZone),
+  ]
     .map((wall) => Math.floor(wall / DAY) * DAY)
     .toSorted((a, b) => a - b);
 
@@ -320,7 +354,9 @@ const measureUnit = (date: Date, now: Date, { locale, timeZone }: Place): Durati
     return { unit: "month", value: months };
   }
 
-  return days >= 7 ? { unit: "week", value: Math.floor(days / 7) } : { unit: "day", value: days };
+  return days >= 7
+    ? { unit: "week", value: Math.floor(days / 7) }
+    : { unit: "day", value: days };
 };
 
 /**
@@ -334,20 +370,23 @@ const getDurationParts = (
     locale,
     maxUnits = 7,
     timeZone,
-  }: Pick<RelativeTimeOptions, "locale" | "maxUnits" | "timeZone"> = {},
+  }: Pick<RelativeTimeOptions, "locale" | "maxUnits" | "timeZone"> = {}
 ): DurationPart[] => {
   const start = parseRelativeTimeDate(from);
   const end = parseRelativeTimeDate(to);
 
   return start && end
-    ? measureDuration(end, start, maxUnits, { locale: resolveLocale(locale), timeZone })
+    ? measureDuration(end, start, maxUnits, {
+        locale: resolveLocale(locale),
+        timeZone,
+      })
     : [];
 };
 
 /** A moment's date and time, by default a medium date and a short time. `""` when invalid. */
 const formatDateTime = (
   input: RelativeTimeInput,
-  { locale, timeZone, dateFormat }: DateTimeOptions = {},
+  { locale, timeZone, dateFormat }: DateTimeOptions = {}
 ): string => {
   const date = parseRelativeTimeDate(input);
 
@@ -368,7 +407,8 @@ const getTimeZoneName = (
     locale,
     timeZone,
     timeZoneName = "short",
-  }: Pick<Intl.DateTimeFormatOptions, "timeZoneName"> & Omit<DateTimeOptions, "dateFormat"> = {},
+  }: Pick<Intl.DateTimeFormatOptions, "timeZoneName"> &
+    Omit<DateTimeOptions, "dateFormat"> = {}
 ): string => {
   const date = parseRelativeTimeDate(input);
 
@@ -386,10 +426,15 @@ const getTimeZoneName = (
 };
 
 /** Minutes a zone is ahead of UTC at a moment, negative when behind. */
-const getTimeZoneOffset = (input: RelativeTimeInput, timeZone?: string): number => {
+const getTimeZoneOffset = (
+  input: RelativeTimeInput,
+  timeZone?: string
+): number => {
   const date = parseRelativeTimeDate(input);
 
-  return date ? Math.round((toWallClock(date, timeZone) - date.getTime()) / MINUTE) : Number.NaN;
+  return date
+    ? Math.round((toWallClock(date, timeZone) - date.getTime()) / MINUTE)
+    : Number.NaN;
 };
 
 const isEnglish = (locale: string) => new Intl.Locale(locale).language === "en";
@@ -397,12 +442,16 @@ const isEnglish = (locale: string) => new Intl.Locale(locale).language === "en";
 const formatDuration = (
   parts: DurationPart[],
   locale: string,
-  style: Intl.RelativeTimeFormatStyle,
+  style: Intl.RelativeTimeFormatStyle
 ) =>
   listFormatter(locale, { style, type: "unit" }).format(
     parts.map(({ unit, value }) =>
-      numberFormatter(locale, { unit, style: "unit", unitDisplay: style }).format(value),
-    ),
+      numberFormatter(locale, {
+        unit,
+        style: "unit",
+        unitDisplay: style,
+      }).format(value)
+    )
   );
 
 /** One description to make, with the locale resolved. */
@@ -421,7 +470,7 @@ const toDescription = (
   task: Task,
   text: string,
   { unit, value }: DurationPart,
-  tense: RelativeTimeTense = getTense(task),
+  tense: RelativeTimeTense = getTense(task)
 ) => ({
   text,
   unit,
@@ -438,7 +487,12 @@ const describeDuration = (task: Task) => {
   const [first = nothing] = parts;
   const text = formatDuration(parts, locale, formatStyle);
 
-  return toDescription(task, text, first, first.value === 0 ? "present" : getTense(task));
+  return toDescription(
+    task,
+    text,
+    first,
+    first.value === 0 ? "present" : getTense(task)
+  );
 };
 
 const describeDate = (task: Task) => {
@@ -457,14 +511,25 @@ const describePresent = (task: Task) => {
   const word = () =>
     isEnglish(locale)
       ? "just now"
-      : relativeFormatter(locale, { numeric: "auto", style: formatStyle }).format(0, "second");
+      : relativeFormatter(locale, {
+          numeric: "auto",
+          style: formatStyle,
+        }).format(0, "second");
 
   return toDescription(task, labels?.now ?? word(), nothing, "present");
 };
 
 const describeRelative = (task: Task) => {
   const { date, now, locale, options } = task;
-  const { formatStyle = "long", labels, maxUnits = 1, numeric = "auto", timeZone } = options;
+
+  const {
+    formatStyle = "long",
+    labels,
+    maxUnits = 1,
+    numeric = "auto",
+    timeZone,
+  } = options;
+
   const place = { locale, timeZone };
   const tense = getTense(task);
 
@@ -472,7 +537,9 @@ const describeRelative = (task: Task) => {
     tense === "future" ? `in ${duration}` : `${duration} ago`;
 
   // `Intl` words one unit by itself. Several need wrapping, which only English has by default.
-  const wrap = labels?.[tense] ?? (maxUnits > 1 && isEnglish(locale) ? wrapEnglish : undefined);
+  const wrap =
+    labels?.[tense] ??
+    (maxUnits > 1 && isEnglish(locale) ? wrapEnglish : undefined);
 
   const parts =
     wrap && maxUnits > 1
@@ -505,23 +572,43 @@ const describe = (task: Task) => {
     return describeDate(task);
   }
 
-  return distance < nowThreshold * SECOND ? describePresent(task) : describeRelative(task);
+  return distance < nowThreshold * SECOND
+    ? describePresent(task)
+    : describeRelative(task);
 };
 
 /**
  * When to read the text again: each second for durations, several units and dates within an hour,
  * and each minute otherwise. Counts change in step with the date, and days with the wall clock.
  */
-const getNextCheck = (difference: number, now: number, options: RelativeTimeOptions) => {
-  const { format, maxUnits = 1, nowThreshold = 60, threshold = Number.NaN } = options;
+const getNextCheck = (
+  difference: number,
+  now: number,
+  options: RelativeTimeOptions
+) => {
+  const {
+    format,
+    maxUnits = 1,
+    nowThreshold = 60,
+    threshold = Number.NaN,
+  } = options;
 
   const everySecond =
-    format === "duration" || maxUnits > 1 || Math.abs(difference) <= HOUR + MINUTE;
+    format === "duration" ||
+    maxUnits > 1 ||
+    Math.abs(difference) <= HOUR + MINUTE;
 
   const step = everySecond ? SECOND : MINUTE;
-  const steps = [difference, -now].map((offset) => ((offset % step) + step) % step || step);
+
+  const steps = [difference, -now].map(
+    (offset) => ((offset % step) + step) % step || step
+  );
+
   // Just after a step: a moment to come turns "just now", and a past one crosses `threshold`.
-  const edges = [difference - nowThreshold * SECOND + 1, difference + threshold * SECOND + 1];
+  const edges = [
+    difference - nowThreshold * SECOND + 1,
+    difference + threshold * SECOND + 1,
+  ];
 
   return now + Math.min(...steps, ...edges.filter((wait) => wait > 0));
 };
@@ -529,7 +616,7 @@ const getNextCheck = (difference: number, now: number, options: RelativeTimeOpti
 /** How far a moment is from now, in the words of a locale. `null` for an invalid date. */
 const getRelativeTime = (
   input: RelativeTimeInput,
-  options: RelativeTimeOptions = {},
+  options: RelativeTimeOptions = {}
 ): RelativeTimeResult | null => {
   const date = parseRelativeTimeDate(input);
   const now = parseRelativeTimeDate(options.now ?? Date.now());
@@ -548,13 +635,17 @@ const getRelativeTime = (
     date,
     direction: getTextDirection(locale),
     locale,
-    nextChange: final ? null : getNextCheck(date.getTime() - now.getTime(), now.getTime(), options),
+    nextChange: final
+      ? null
+      : getNextCheck(date.getTime() - now.getTime(), now.getTime(), options),
   };
 };
 
 /** The text of `getRelativeTime`, or `""` for an invalid date. */
-const formatRelativeTime = (input: RelativeTimeInput, options?: RelativeTimeOptions): string =>
-  getRelativeTime(input, options)?.text ?? "";
+const formatRelativeTime = (
+  input: RelativeTimeInput,
+  options?: RelativeTimeOptions
+): string => getRelativeTime(input, options)?.text ?? "";
 
 export {
   formatDateTime,

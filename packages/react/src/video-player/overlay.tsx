@@ -1,5 +1,6 @@
 import { useContainer } from "@videojs/react";
 import * as React from "react";
+
 import { missingContext } from "../internal/dom";
 import { useVideoPlayer } from "./player";
 
@@ -24,7 +25,10 @@ const useOverlayState = (): OverlayContextValue => {
     };
   }, []);
 
-  return React.useMemo(() => ({ suspend, suspended: suspensions > 0 }), [suspend, suspensions]);
+  return React.useMemo(
+    () => ({ suspend, suspended: suspensions > 0 }),
+    [suspend, suspensions]
+  );
 };
 
 const useOverlayContext = (part: string) =>
@@ -49,7 +53,7 @@ const releaseAfterPress = (release: () => void) => {
       () => {
         pressed = type === "pointerdown";
       },
-      { capture: true, signal: following.signal },
+      { capture: true, signal: following.signal }
     );
   };
 
@@ -100,7 +104,10 @@ const useVideoPlayerOverlay = (open = false): VideoPlayerOverlay => {
   const { suspend } = useOverlayContext("useVideoPlayerOverlay");
   const container = useContainer();
   const isFullscreen = useVideoPlayer((state) => state.isFullscreen);
-  const requestControlsLock = useVideoPlayer((state) => state.requestControlsLock);
+
+  const requestControlsLock = useVideoPlayer(
+    (state) => state.requestControlsLock
+  );
 
   React.useEffect(() => {
     const releases = open ? [suspend(), requestControlsLock()] : [];
@@ -118,6 +125,11 @@ const useVideoPlayerOverlay = (open = false): VideoPlayerOverlay => {
   };
 };
 
-export { OverlayContext, useOverlayContext, useOverlayState, useVideoPlayerOverlay };
+export {
+  OverlayContext,
+  useOverlayContext,
+  useOverlayState,
+  useVideoPlayerOverlay,
+};
 
 export type { VideoPlayerOverlay };

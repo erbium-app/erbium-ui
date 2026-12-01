@@ -1,16 +1,21 @@
+import { useDirection } from "@base-ui/react/direction-provider";
+import { Menu } from "@base-ui/react/menu";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 // A level change made from a row unmounts the focused row, so the new rows must be in the DOM
 // before focus moves to one of them.
 // oxlint-disable-next-line react-doctor/no-flush-sync
 import { flushSync } from "react-dom";
-import { useDirection } from "@base-ui/react/direction-provider";
-import { Menu } from "@base-ui/react/menu";
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+
 import { dataFlag, visuallyHidden } from "../internal/dom";
 import { assignRef, resolveStateProp } from "../internal/resolve";
 import type { StateProp } from "../internal/resolve";
-import { CascaderItemContext, useCascaderContext, useCascaderItemContext } from "./context";
+import {
+  CascaderItemContext,
+  useCascaderContext,
+  useCascaderItemContext,
+} from "./context";
 import { getLevelRows } from "./tree";
 import type { CascaderNode, CascaderRow } from "./tree";
 
@@ -30,7 +35,11 @@ const backItemSelector = "[data-cascader-back]";
  * change unmounts the focused one, so focus moves to the row just left (going back) or to the
  * first option (going in).
  */
-const changeLevel = (row: HTMLElement, change: () => void, returnTo?: string) => {
+const changeLevel = (
+  row: HTMLElement,
+  change: () => void,
+  returnTo?: string
+) => {
   const list = row.closest(listSelector);
   const hadFocus = row.contains(row.ownerDocument.activeElement);
 
@@ -40,11 +49,16 @@ const changeLevel = (row: HTMLElement, change: () => void, returnTo?: string) =>
     return;
   }
 
-  const rows = [...list.querySelectorAll<HTMLElement>("[role^=menuitem]:not([data-disabled])")];
+  const rows = [
+    ...list.querySelectorAll<HTMLElement>(
+      "[role^=menuitem]:not([data-disabled])"
+    ),
+  ];
 
   const target =
-    rows.find((element) => returnTo !== undefined && element.dataset.value === returnTo) ??
-    rows.find((element) => !element.matches(backItemSelector));
+    rows.find(
+      (element) => returnTo !== undefined && element.dataset.value === returnTo
+    ) ?? rows.find((element) => !element.matches(backItemSelector));
 
   target?.focus();
 };
@@ -59,16 +73,16 @@ const keepFocus = (event: React.MouseEvent) => {
   event.preventDefault();
 };
 
-const isFocused = (element: Element) => element.ownerDocument.activeElement === element;
+const isFocused = (element: Element) =>
+  element.ownerDocument.activeElement === element;
 
 type ClassName<TState> = StateProp<string | undefined, TState>;
 
 // Value
 
-interface CascaderValueState<TNode extends CascaderNode = CascaderNode> extends Record<
-  string,
-  unknown
-> {
+interface CascaderValueState<
+  TNode extends CascaderNode = CascaderNode,
+> extends Record<string, unknown> {
   /** Each selected leaf's path, root first. */
   paths: TNode[][];
   multiple: boolean;
@@ -77,7 +91,9 @@ interface CascaderValueState<TNode extends CascaderNode = CascaderNode> extends 
   text: string | null;
 }
 
-interface CascaderValueProps<TNode extends CascaderNode = CascaderNode> extends Omit<
+interface CascaderValueProps<
+  TNode extends CascaderNode = CascaderNode,
+> extends Omit<
   useRender.ComponentProps<"span", CascaderValueState<TNode>>,
   "children" | "className"
 > {
@@ -85,7 +101,9 @@ interface CascaderValueProps<TNode extends CascaderNode = CascaderNode> extends 
   /** Shown while nothing is selected. */
   placeholder?: React.ReactNode;
   /** Replaces the default text: the single path joined with " / ", or the leaf labels joined with ", ". */
-  children?: React.ReactNode | ((state: CascaderValueState<TNode>) => React.ReactNode);
+  children?:
+    | React.ReactNode
+    | ((state: CascaderValueState<TNode>) => React.ReactNode);
 }
 
 /** The selection as text. */
@@ -112,16 +130,23 @@ const CascaderValue = <TNode extends CascaderNode>({
       : paths[0].map((node) => node.label).join(" / ");
   }
 
-  const valueState = { multiple: state.multiple, placeholder: text === null, paths, text };
+  const valueState = {
+    multiple: state.multiple,
+    placeholder: text === null,
+    paths,
+    text,
+  };
 
   const content =
-    children === undefined ? (text ?? placeholder) : resolveStateProp(children, valueState);
+    children === undefined
+      ? (text ?? placeholder)
+      : resolveStateProp(children, valueState);
 
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       { children: content, className: resolveStateProp(className, valueState) },
-      props,
+      props
     ),
     state: valueState,
     stateAttributesMapping: { paths: () => null, text: () => null },
@@ -135,7 +160,12 @@ const CascaderValue = <TNode extends CascaderNode>({
 const CascaderTrigger = (props: Menu.Trigger.Props) => {
   const { state } = useCascaderContext("Cascader.Trigger");
 
-  return <Menu.Trigger data-placeholder={dataFlag(state.selected.length === 0)} {...props} />;
+  return (
+    <Menu.Trigger
+      data-placeholder={dataFlag(state.selected.length === 0)}
+      {...props}
+    />
+  );
 };
 
 // Search
@@ -148,12 +178,17 @@ const isSurfacePress = (event: React.PointerEvent) => {
     event.button === 0 &&
     !event.defaultPrevented &&
     target instanceof Element &&
-    target.closest("input, button, a, select, textarea, [role=button], [contenteditable]") === null
+    target.closest(
+      "input, button, a, select, textarea, [role=button], [contenteditable]"
+    ) === null
   );
 };
 
 /** Groups the search field and its controls. Pressing the surrounding surface focuses the field. */
-const CascaderSearchGroup = ({ render, ...props }: useRender.ComponentProps<"div">) => {
+const CascaderSearchGroup = ({
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) => {
   const { actions, state } = useSearchable("Cascader.SearchGroup");
 
   return useRender({
@@ -161,12 +196,16 @@ const CascaderSearchGroup = ({ render, ...props }: useRender.ComponentProps<"div
     props: mergeProps<"div">(
       {
         onPointerDown(event) {
-          if (!state.disabled && isSurfacePress(event) && actions.focusSearch()) {
+          if (
+            !state.disabled &&
+            isSurfacePress(event) &&
+            actions.focusSearch()
+          ) {
             event.preventDefault();
           }
         },
       },
-      props,
+      props
     ),
     state: { nested: state.levelNode !== null },
     render,
@@ -193,7 +232,9 @@ const useSearchable = (part: string) => {
 };
 
 const defaultLevelLabel = (level: CascaderNode) => `Search ${level.label}`;
-const defaultLevelPlaceholder = (level: CascaderNode) => `Search ${level.label}…`;
+
+const defaultLevelPlaceholder = (level: CascaderNode) =>
+  `Search ${level.label}…`;
 
 /**
  * Base UI's `Menu.Input`, filtering the open level. It keeps focus while levels change. With the
@@ -208,16 +249,21 @@ const CascaderSearch = ({
   ref,
   ...props
 }: CascaderSearchProps) => {
-  const { actions, index, registerSearch, state } = useSearchable("Cascader.Search");
+  const { actions, index, registerSearch, state } =
+    useSearchable("Cascader.Search");
+
   const keys = useLevelKeys();
   const level = state.levelNode;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
-    const caret = input.selectionStart === input.selectionEnd ? input.selectionStart : null;
+
+    const caret =
+      input.selectionStart === input.selectionEnd ? input.selectionStart : null;
 
     const backKey =
-      (event.key === "Backspace" && input.value === "") || (event.key === keys.back && caret === 0);
+      (event.key === "Backspace" && input.value === "") ||
+      (event.key === keys.back && caret === 0);
 
     if (level !== null && backKey) {
       event.preventDefault();
@@ -231,9 +277,14 @@ const CascaderSearch = ({
       const active =
         activeId === null
           ? null
-          : input.ownerDocument.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`);
+          : input.ownerDocument.querySelector<HTMLElement>(
+              `#${CSS.escape(activeId)}`
+            );
 
-      const node = active === null ? undefined : index.get(active.dataset.value ?? "")?.node;
+      const node =
+        active === null
+          ? undefined
+          : index.get(active.dataset.value ?? "")?.node;
 
       if (node?.children !== undefined && node.disabled !== true) {
         event.preventDefault();
@@ -247,7 +298,7 @@ const CascaderSearch = ({
       registerSearch(input);
       assignRef(ref, input);
     },
-    [ref, registerSearch],
+    [ref, registerSearch]
   );
 
   return (
@@ -276,7 +327,7 @@ const CascaderSearchClear = (props: Menu.Clear.Props) => {
             actions.clearSearch();
           },
         },
-        props,
+        props
       )}
     />
   );
@@ -291,19 +342,28 @@ const CascaderEmpty = (props: Menu.Empty.Props) => {
 
 // Back
 
-interface CascaderBackProps extends Omit<useRender.ComponentProps<"button">, "aria-label"> {
+interface CascaderBackProps extends Omit<
+  useRender.ComponentProps<"button">,
+  "aria-label"
+> {
   /** Defaults to "Back to <parent>", or "Back to all options" one level down. */
   "aria-label"?: StateProp<string, CascaderNode | null>;
 }
 
 /** A button back to the parent level. Renders nothing at the top level. */
-const CascaderBack = ({ "aria-label": ariaLabel, render, ...props }: CascaderBackProps) => {
+const CascaderBack = ({
+  "aria-label": ariaLabel,
+  render,
+  ...props
+}: CascaderBackProps) => {
   const { actions, state } = useCascaderContext("Cascader.Back");
   const parent = state.parentNode;
 
   const label = resolveStateProp(
-    ariaLabel ?? ((node: CascaderNode | null) => `Back to ${node?.label ?? "all options"}`),
-    parent,
+    ariaLabel ??
+      ((node: CascaderNode | null) =>
+        `Back to ${node?.label ?? "all options"}`),
+    parent
   );
 
   return useRender({
@@ -324,7 +384,7 @@ const CascaderBack = ({ "aria-label": ariaLabel, render, ...props }: CascaderBac
         onMouseDown: keepFocus,
         type: "button",
       },
-      props,
+      props
     ),
     render,
   });
@@ -353,7 +413,7 @@ const CascaderBackItem = ({ onClick, ...props }: Menu.Item.Props) => {
           () => {
             actions.back({ event: event.nativeEvent, reason: "back-press" });
           },
-          level.value,
+          level.value
         );
       }}
       {...props}
@@ -379,11 +439,13 @@ const CascaderList = ({ onKeyDown, ...props }: Menu.List.Props) => {
           event.preventDefault();
           event.stopPropagation();
           changeLevel(
-            event.target instanceof HTMLElement ? event.target : event.currentTarget,
+            event.target instanceof HTMLElement
+              ? event.target
+              : event.currentTarget,
             () => {
               actions.back({ event: event.nativeEvent, reason: "arrow-key" });
             },
-            level.value,
+            level.value
           );
         }
       }}
@@ -397,7 +459,7 @@ const CascaderList = ({ onKeyDown, ...props }: Menu.List.Props) => {
  * one. Carries `data-level-depth`.
  */
 const CascaderLevel = (
-  props: Omit<Menu.Group.Props, "children"> & { children?: React.ReactNode },
+  props: Omit<Menu.Group.Props, "children"> & { children?: React.ReactNode }
 ) => {
   const { actions, index, state } = useCascaderContext("Cascader.Level");
   const depth = state.level.length;
@@ -430,7 +492,11 @@ const CascaderLevelLabel = ({ children, ...props }: Menu.GroupLabel.Props) => {
     return null;
   }
 
-  return <Menu.GroupLabel {...props}>{children ?? state.levelNode.label}</Menu.GroupLabel>;
+  return (
+    <Menu.GroupLabel {...props}>
+      {children ?? state.levelNode.label}
+    </Menu.GroupLabel>
+  );
 };
 
 interface CascaderRowsProps<TNode extends CascaderNode = CascaderNode> {
@@ -442,16 +508,21 @@ interface CascaderRowsProps<TNode extends CascaderNode = CascaderNode> {
  * The rows of the open level, or its search matches at any depth below it. Renders no element of
  * its own.
  */
-const CascaderRows = <TNode extends CascaderNode>({ children }: CascaderRowsProps<TNode>) => {
+const CascaderRows = <TNode extends CascaderNode>({
+  children,
+}: CascaderRowsProps<TNode>) => {
   const { items, match, state } = useCascaderContext("Cascader.Rows");
   const query = React.useDeferredValue(state.query.trim());
 
   const nodes = React.useMemo(
     () => (state.levelNode === null ? items : (state.levelNode.children ?? [])),
-    [items, state.levelNode],
+    [items, state.levelNode]
   );
 
-  const rows = React.useMemo(() => getLevelRows(nodes, query, match), [match, nodes, query]);
+  const rows = React.useMemo(
+    () => getLevelRows(nodes, query, match),
+    [match, nodes, query]
+  );
 
   // SAFETY: Rows contain the original nodes provided to the root.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -476,7 +547,10 @@ interface CascaderItemState extends Record<string, unknown> {
 
 type ItemRender =
   | React.ReactElement
-  | ((props: React.HTMLAttributes<HTMLElement>, state: CascaderItemState) => React.ReactElement);
+  | ((
+      props: React.HTMLAttributes<HTMLElement>,
+      state: CascaderItemState
+    ) => React.ReactElement);
 
 interface CascaderItemProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -531,7 +605,8 @@ const CascaderItem = ({
 
   const shared = {
     ...props,
-    className: (base: BaseItemState) => resolveStateProp(className, toState(base)),
+    className: (base: BaseItemState) =>
+      resolveStateProp(className, toState(base)),
     "data-kind": row.kind,
     "data-multiple": dataFlag(state.multiple),
     "data-search-result": dataFlag(row.trail.length > 0),
@@ -542,8 +617,10 @@ const CascaderItem = ({
     render:
       render === undefined || React.isValidElement(render)
         ? render
-        : (renderProps: React.HTMLAttributes<HTMLElement>, base: BaseItemState) =>
-            render(renderProps, toState(base)),
+        : (
+            renderProps: React.HTMLAttributes<HTMLElement>,
+            base: BaseItemState
+          ) => render(renderProps, toState(base)),
   };
 
   let item: React.ReactElement;
@@ -551,7 +628,7 @@ const CascaderItem = ({
   if (row.kind === "branch") {
     const enter = (
       event: React.SyntheticEvent<HTMLElement>,
-      reason: "branch-press" | "arrow-key",
+      reason: "branch-press" | "arrow-key"
     ) => {
       changeLevel(event.currentTarget, () => {
         actions.enter(node, { event: event.nativeEvent, reason });
@@ -574,7 +651,11 @@ const CascaderItem = ({
           onKeyDown?.(event);
 
           // With a search field, the field handles the level keys.
-          if (!event.defaultPrevented && !state.searchable && event.key === keys.enter) {
+          if (
+            !event.defaultPrevented &&
+            !state.searchable &&
+            event.key === keys.enter
+          ) {
             event.preventDefault();
             event.stopPropagation();
             enter(event, "arrow-key");
@@ -610,7 +691,9 @@ const CascaderItem = ({
     );
   }
 
-  return <CascaderItemContext value={{ checked, row }}>{item}</CascaderItemContext>;
+  return (
+    <CascaderItemContext value={{ checked, row }}>{item}</CascaderItemContext>
+  );
 };
 
 /**
@@ -618,7 +701,9 @@ const CascaderItem = ({
  * animate both states). Renders nothing for a branch.
  */
 const CascaderItemIndicator = (
-  props: Omit<Menu.CheckboxItemIndicator.Props, "className"> & { className?: string },
+  props: Omit<Menu.CheckboxItemIndicator.Props, "className"> & {
+    className?: string;
+  }
 ) => {
   const { row } = useCascaderItemContext("Cascader.ItemIndicator");
   const { state } = useCascaderContext("Cascader.ItemIndicator");
@@ -634,7 +719,10 @@ const CascaderItemIndicator = (
   );
 };
 
-interface CascaderItemTrailProps extends Omit<useRender.ComponentProps<"span">, "children"> {
+interface CascaderItemTrailProps extends Omit<
+  useRender.ComponentProps<"span">,
+  "children"
+> {
   /** Replaces the default text, the trail labels joined with " / ". */
   children?: (trail: CascaderNode[]) => React.ReactNode;
   /** Content for a direct child, when there is no trail. */
@@ -642,7 +730,12 @@ interface CascaderItemTrailProps extends Omit<useRender.ComponentProps<"span">, 
 }
 
 /** The path from the open level to a search match. Renders nothing for a direct child. */
-const CascaderItemTrail = ({ children, fallback, render, ...props }: CascaderItemTrailProps) => {
+const CascaderItemTrail = ({
+  children,
+  fallback,
+  render,
+  ...props
+}: CascaderItemTrailProps) => {
   const { row } = useCascaderItemContext("Cascader.ItemTrail");
   const hasTrail = row.trail.length > 0;
   let content = fallback;
@@ -672,13 +765,20 @@ interface CascaderItemCountState {
   multiple: boolean;
 }
 
-interface CascaderItemCountProps extends Omit<useRender.ComponentProps<"span">, "children"> {
+interface CascaderItemCountProps extends Omit<
+  useRender.ComponentProps<"span">,
+  "children"
+> {
   children?: (state: CascaderItemCountState) => React.ReactNode;
   /** Text for screen readers after the visible number. */
   srLabel?: (state: CascaderItemCountState) => string;
 }
 
-const defaultSrLabel = ({ childCount, multiple, selected }: CascaderItemCountState) => {
+const defaultSrLabel = ({
+  childCount,
+  multiple,
+  selected,
+}: CascaderItemCountState) => {
   const amount =
     multiple && selected > 0
       ? `, ${selected} selected`
@@ -724,7 +824,7 @@ const CascaderItemCount = ({
           </>
         ),
       },
-      props,
+      props
     ),
     render,
   });
@@ -733,7 +833,10 @@ const CascaderItemCount = ({
 // Clear
 
 /** Clears the selection. Disabled while nothing is selected. */
-const CascaderClear = ({ render, ...props }: useRender.ComponentProps<"button">) => {
+const CascaderClear = ({
+  render,
+  ...props
+}: useRender.ComponentProps<"button">) => {
   const { actions, state } = useCascaderContext("Cascader.Clear");
   const empty = state.selected.length === 0;
 
@@ -754,7 +857,7 @@ const CascaderClear = ({ render, ...props }: useRender.ComponentProps<"button">)
         onMouseDown: keepFocus,
         type: "button",
       },
-      props,
+      props
     ),
     state: { disabled: empty },
     render,

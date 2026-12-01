@@ -1,7 +1,8 @@
-import * as React from "react";
 import { areaY, defineChart, lineY, stack } from "@tanstack/charts";
 import type { ChartGradient, ChartValue } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -93,7 +94,10 @@ const AreaChart = <
 
   const definition = React.useMemo(() => {
     const rows = foldChartSeries(data, index, visible);
-    const seriesPosition = new Map(all.map((item, position) => [item.label, position]));
+
+    const seriesPosition = new Map(
+      all.map((item, position) => [item.label, position])
+    );
 
     const gradients: ChartGradient[] = all.map((item, position) => ({
       id: `${gradientPrefix}-${position}`,
@@ -111,9 +115,9 @@ const AreaChart = <
       `url(#${gradientPrefix}-${seriesPosition.get(row.series) ?? 0})`;
 
     return defineChart({
+      gradients,
       color: { scale: chartColorScale(all) },
       focus: "group-x",
-      gradients,
       marks: [
         // Without explicit endpoints, areaY stacks its series, so unstacked areas
         // span from zero to their own value.
@@ -158,16 +162,22 @@ const AreaChart = <
           scale: chartIndexScale(indexType),
         },
         y: {
-          axis: axis
-            ? { ticks: { format: (value: number) => formatChartNumber(value, format) } }
-            : false,
           grid,
+          axis: axis
+            ? {
+                ticks: {
+                  format: (value: number) => formatChartNumber(value, format),
+                },
+              }
+            : false,
           nice: true,
           scale: scaleLinear,
         },
       },
       theme: chartTheme,
-      tooltip: tooltip ? chartValueTooltip({ format, indexFormat, locale }) : false,
+      tooltip: tooltip
+        ? chartValueTooltip({ format, indexFormat, locale })
+        : false,
     });
   }, [
     all,
@@ -195,7 +205,11 @@ const AreaChart = <
       height={height}
       legend={
         showLegend ? (
-          <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} />
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
         ) : null
       }
     >

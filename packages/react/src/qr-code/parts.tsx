@@ -1,6 +1,7 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { missingContext } from "../internal/dom";
 import { resolveStateProp } from "../internal/resolve";
 import type { StateProp } from "../internal/resolve";
@@ -48,7 +49,9 @@ interface QRCodeInternalContextValue {
   svgRef: React.RefObject<SVGSVGElement | null>;
 }
 
-const QRCodeContext = React.createContext<QRCodeInternalContextValue | null>(null);
+const QRCodeContext = React.createContext<QRCodeInternalContextValue | null>(
+  null
+);
 
 const useQRCodeContext = (part: string) =>
   React.use(QRCodeContext) ?? missingContext(part, "<QRCode.Root>");
@@ -68,7 +71,7 @@ type QRCodePartProps<Tag extends React.ElementType, State> = Omit<
 const resolveStyling = <State,>(
   className: StateProp<string | undefined, State> | undefined,
   style: StateProp<React.CSSProperties | undefined, State> | undefined,
-  state: State,
+  state: State
 ) => ({
   className: resolveStateProp(className, state),
   style: resolveStateProp(style, state),
@@ -113,14 +116,17 @@ const QRCodeRoot = ({
 }: QRCodeRootProps) => {
   const data = React.useMemo(
     () => encodeQRCode({ level, logoSize, minVersion, value }),
-    [level, logoSize, minVersion, value],
+    [level, logoSize, minVersion, value]
   );
 
   const margin = Math.max(0, Math.floor(marginProp));
   const svgRef = React.useRef<SVGSVGElement>(null);
 
   const actions = React.useMemo<QRCodeActions>(() => {
-    const toBlob = async ({ format = "png", size = 1024 }: QRCodeExportOptions = {}) => {
+    const toBlob = async ({
+      format = "png",
+      size = 1024,
+    }: QRCodeExportOptions = {}) => {
       if (svgRef.current === null) {
         throw new Error("Exporting a QR code needs a mounted <QRCode.Svg>.");
       }
@@ -133,8 +139,14 @@ const QRCodeRoot = ({
     };
 
     return {
-      download: async ({ fileName = "qr-code", ...options }: QRCodeDownloadOptions = {}) => {
-        saveBlob(await toBlob(options), `${fileName}.${options.format ?? "png"}`);
+      download: async ({
+        fileName = "qr-code",
+        ...options
+      }: QRCodeDownloadOptions = {}) => {
+        saveBlob(
+          await toBlob(options),
+          `${fileName}.${options.format ?? "png"}`
+        );
       },
       toBlob,
     };
@@ -143,13 +155,17 @@ const QRCodeRoot = ({
   React.useImperativeHandle(actionsRef, () => actions, [actions]);
 
   const state = React.useMemo<QRCodeRootState>(
-    () => ({ level: data.level, logo: data.cutout !== null, version: data.version }),
-    [data],
+    () => ({
+      level: data.level,
+      logo: data.cutout !== null,
+      version: data.version,
+    }),
+    [data]
   );
 
   const context = React.useMemo<QRCodeInternalContextValue>(
     () => ({ code: { ...data, ...actions, margin, value }, state, svgRef }),
-    [actions, data, margin, state, value],
+    [actions, data, margin, state, value]
   );
 
   const element = useRender({
@@ -172,7 +188,13 @@ type QRCodeSvgProps = QRCodePartProps<"svg", QRCodeRootState>;
  *
  * While a file is made it has `data-exporting`, so CSS can paint the file differently.
  */
-const QRCodeSvg = ({ render, ref, className, style, ...props }: QRCodeSvgProps) => {
+const QRCodeSvg = ({
+  render,
+  ref,
+  className,
+  style,
+  ...props
+}: QRCodeSvgProps) => {
   const { code, state, svgRef } = useQRCodeContext("QRCode.Svg");
   const total = code.size + code.margin * 2;
 
@@ -185,7 +207,7 @@ const QRCodeSvg = ({ render, ref, className, style, ...props }: QRCodeSvgProps) 
         viewBox: `0 0 ${total} ${total}`,
         ...resolveStyling(className, style, state),
       },
-      props,
+      props
     ),
     ref: ref === undefined ? svgRef : [svgRef, ref],
     render,
@@ -196,15 +218,25 @@ const QRCodeSvg = ({ render, ref, className, style, ...props }: QRCodeSvgProps) 
 type QRCodeBackgroundProps = QRCodePartProps<"rect", QRCodeRootState>;
 
 /** The light square behind the code, margin included. White unless CSS fills it. */
-const QRCodeBackground = ({ render, className, style, ...props }: QRCodeBackgroundProps) => {
+const QRCodeBackground = ({
+  render,
+  className,
+  style,
+  ...props
+}: QRCodeBackgroundProps) => {
   const { code, state } = useQRCodeContext("QRCode.Background");
   const total = code.size + code.margin * 2;
 
   return useRender({
     defaultTagName: "rect",
     props: mergeProps<"rect">(
-      { fill: "#fff", height: total, width: total, ...resolveStyling(className, style, state) },
-      props,
+      {
+        fill: "#fff",
+        height: total,
+        width: total,
+        ...resolveStyling(className, style, state),
+      },
+      props
     ),
     state,
     render,
@@ -214,15 +246,24 @@ const QRCodeBackground = ({ render, className, style, ...props }: QRCodeBackgrou
 type QRCodePathProps = QRCodePartProps<"path", QRCodeRootState>;
 
 /** The data modules, as one path. Black unless CSS fills it. */
-const QRCodeModules = ({ render, className, style, ...props }: QRCodePathProps) => {
+const QRCodeModules = ({
+  render,
+  className,
+  style,
+  ...props
+}: QRCodePathProps) => {
   const { code, state } = useQRCodeContext("QRCode.Modules");
-  const d = React.useMemo(() => getQRCodeModulesPath(code, { margin: code.margin }), [code]);
+
+  const d = React.useMemo(
+    () => getQRCodeModulesPath(code, { margin: code.margin }),
+    [code]
+  );
 
   return useRender({
     defaultTagName: "path",
     props: mergeProps<"path">(
       { d, fill: "#000", ...resolveStyling(className, style, state) },
-      props,
+      props
     ),
     state,
     render,
@@ -230,15 +271,25 @@ const QRCodeModules = ({ render, className, style, ...props }: QRCodePathProps) 
 };
 
 /** The rings of the three eyes, as one path. Black unless CSS fills it. */
-const QRCodeEyeFrames = ({ render, className, style, ...props }: QRCodePathProps) => {
+const QRCodeEyeFrames = ({
+  render,
+  className,
+  style,
+  ...props
+}: QRCodePathProps) => {
   const { code, state } = useQRCodeContext("QRCode.EyeFrames");
   const d = getQRCodeEyeFramesPath(code.size, { margin: code.margin });
 
   return useRender({
     defaultTagName: "path",
     props: mergeProps<"path">(
-      { d, fill: "#000", fillRule: "evenodd", ...resolveStyling(className, style, state) },
-      props,
+      {
+        d,
+        fill: "#000",
+        fillRule: "evenodd",
+        ...resolveStyling(className, style, state),
+      },
+      props
     ),
     state,
     render,
@@ -246,7 +297,12 @@ const QRCodeEyeFrames = ({ render, className, style, ...props }: QRCodePathProps
 };
 
 /** The centres of the three eyes, as one path. Black unless CSS fills it. */
-const QRCodeEyeCenters = ({ render, className, style, ...props }: QRCodePathProps) => {
+const QRCodeEyeCenters = ({
+  render,
+  className,
+  style,
+  ...props
+}: QRCodePathProps) => {
   const { code, state } = useQRCodeContext("QRCode.EyeCenters");
   const d = getQRCodeEyeCentersPath(code.size, { margin: code.margin });
 
@@ -254,7 +310,7 @@ const QRCodeEyeCenters = ({ render, className, style, ...props }: QRCodePathProp
     defaultTagName: "path",
     props: mergeProps<"path">(
       { d, fill: "#000", ...resolveStyling(className, style, state) },
-      props,
+      props
     ),
     state,
     render,
@@ -270,16 +326,25 @@ const LOGO_PADDING = 0.5;
  * A nested `<svg>` over the area `logoSize` keeps clear. Give its content `width="100%"` and
  * `height="100%"`: an `<image>`, an icon's `<svg>`, or shapes with percentages.
  */
-const QRCodeLogo = ({ render, className, style, ...props }: QRCodeLogoProps) => {
+const QRCodeLogo = ({
+  render,
+  className,
+  style,
+  ...props
+}: QRCodeLogoProps) => {
   const { code, state } = useQRCodeContext("QRCode.Logo");
 
   if (code.cutout === null) {
     throw new Error(
-      "<QRCode.Logo> needs `logoSize` on <QRCode.Root>, which keeps its space clear.",
+      "<QRCode.Logo> needs `logoSize` on <QRCode.Root>, which keeps its space clear."
     );
   }
 
-  const side = Math.max(code.cutout.size - LOGO_PADDING * 2, code.cutout.size / 2);
+  const side = Math.max(
+    code.cutout.size - LOGO_PADDING * 2,
+    code.cutout.size / 2
+  );
+
   const start = code.margin + code.cutout.x + (code.cutout.size - side) / 2;
 
   return useRender({
@@ -292,7 +357,7 @@ const QRCodeLogo = ({ render, className, style, ...props }: QRCodeLogoProps) => 
         y: start,
         ...resolveStyling(className, style, state),
       },
-      props,
+      props
     ),
     render,
     state,
@@ -302,7 +367,9 @@ const QRCodeLogo = ({ render, className, style, ...props }: QRCodeLogoProps) => 
 // Controls
 
 const toError = (cause: unknown) =>
-  cause instanceof Error ? cause : new Error("Could not export the QR code.", { cause });
+  cause instanceof Error
+    ? cause
+    : new Error("Could not export the QR code.", { cause });
 
 interface QRCodeDownloadState extends QRCodeRootState {
   /** The file is being prepared. */
@@ -367,7 +434,7 @@ const QRCodeDownload = ({
         type: "button",
         ...resolveStyling(className, style, partState),
       },
-      props,
+      props
     ),
     state: partState,
     render,

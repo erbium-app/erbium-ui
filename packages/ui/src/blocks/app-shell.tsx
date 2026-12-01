@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useMatches, useRouter } from "@tanstack/react-router";
 import type {
   AnyRouteMatch,
@@ -6,9 +5,11 @@ import type {
   LinkComponentProps,
   RegisteredRouter,
 } from "@tanstack/react-router";
+import * as React from "react";
+
 import { Breadcrumb } from "../components/breadcrumb";
-import { DrawerIndent, DrawerProvider } from "../components/drawer";
 import type { BreadcrumbDestination } from "../components/breadcrumb";
+import { DrawerIndent, DrawerProvider } from "../components/drawer";
 import {
   Sidebar,
   SidebarContent,
@@ -43,7 +44,8 @@ declare module "@tanstack/react-router" {
   }
 }
 
-const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
 
 // A loader names its route by returning `{ crumb }` alongside its data.
 const hasCrumb = (data: unknown): data is { crumb: string } =>
@@ -101,7 +103,9 @@ const isSidebarState = (value: unknown): value is SidebarState => {
 // shell then starts from its defaults.
 const readSidebarState = (storageKey: string): SidebarState => {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+    const stored: unknown = JSON.parse(
+      localStorage.getItem(storageKey) ?? "null"
+    );
 
     return isSidebarState(stored) ? stored : defaultSidebarState;
   } catch {
@@ -134,7 +138,7 @@ const CloseDrawerOnNavigation = () => {
           setOpenMobile(false);
         }
       }),
-    [router, setOpenMobile],
+    [router, setOpenMobile]
   );
 
   return null;
@@ -142,7 +146,12 @@ const CloseDrawerOnNavigation = () => {
 
 type AppShellProps = Omit<
   React.ComponentProps<typeof SidebarProvider>,
-  "defaultOpen" | "open" | "onOpenChange" | "defaultWidth" | "width" | "onWidthChange"
+  | "defaultOpen"
+  | "open"
+  | "onOpenChange"
+  | "defaultWidth"
+  | "width"
+  | "onWidthChange"
 > & {
   sidebar?: AppShellSidebarMode;
   scroll?: AppShellScrollMode;
@@ -168,7 +177,7 @@ const AppShell = ({
   ...props
 }: AppShellProps) => {
   const [state, setState] = React.useState(() =>
-    storageKey === null ? defaultSidebarState : readSidebarState(storageKey),
+    storageKey === null ? defaultSidebarState : readSidebarState(storageKey)
   );
 
   const update = (next: SidebarState) => {
@@ -204,7 +213,7 @@ const AppShell = ({
         className={cn(
           "[--app-shell-header-height:--spacing(12)]",
           scroll === "content" && "h-svh min-h-0 overflow-hidden",
-          className,
+          className
         )}
         {...props}
       >
@@ -250,13 +259,13 @@ const AppShellSidebar = ({
   );
 };
 
-const AppShellSidebarHeader = (props: React.ComponentProps<typeof SidebarHeader>) => (
-  <SidebarHeader data-slot="app-shell-sidebar-header" {...props} />
-);
+const AppShellSidebarHeader = (
+  props: React.ComponentProps<typeof SidebarHeader>
+) => <SidebarHeader data-slot="app-shell-sidebar-header" {...props} />;
 
-const AppShellSidebarFooter = (props: React.ComponentProps<typeof SidebarFooter>) => (
-  <SidebarFooter data-slot="app-shell-sidebar-footer" {...props} />
-);
+const AppShellSidebarFooter = (
+  props: React.ComponentProps<typeof SidebarFooter>
+) => <SidebarFooter data-slot="app-shell-sidebar-footer" {...props} />;
 
 /*
  * Scrolls the sidebar's own viewport by the least amount that shows the row, like
@@ -279,7 +288,7 @@ const revealRow = (row: HTMLElement) => {
   } else if (rowRect.bottom > viewportRect.bottom) {
     viewport.scrollTop += Math.min(
       rowRect.bottom - viewportRect.bottom,
-      rowRect.top - viewportRect.top,
+      rowRect.top - viewportRect.top
     );
   }
 };
@@ -298,7 +307,9 @@ const useRevealCurrentRow = (nav: React.RefObject<HTMLElement | null>) => {
     const reveal = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const row = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+        const row = nav.current?.querySelector<HTMLElement>(
+          '[aria-current="page"]'
+        );
 
         if (row) {
           revealRow(row);
@@ -361,7 +372,9 @@ const AppShellNavSection = ({
       className={className}
       {...props}
     >
-      {label !== undefined && <SidebarGroupLabel id={labelId}>{label}</SidebarGroupLabel>}
+      {label !== undefined && (
+        <SidebarGroupLabel id={labelId}>{label}</SidebarGroupLabel>
+      )}
       <SidebarMenu>{children}</SidebarMenu>
     </SidebarGroup>
   );
@@ -388,7 +401,7 @@ function AppShellNavLink<
   // An intersection rather than `Omit`, which would resolve Router's conditional types early
   // and stop `to` inferring from the value, so destinations built from data would not type.
   props: LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
-    AppShellNavRowProps & { children?: never },
+    AppShellNavRowProps & { children?: never }
 ): React.ReactElement;
 
 // The implementation accepts the options of any link; the overload restores the generics.
@@ -417,7 +430,10 @@ const AppShellNavAction = ({
   icon,
   badge,
   ...props
-}: Omit<Extract<SidebarMenuButtonProps, { href?: never }>, "children" | "render"> &
+}: Omit<
+  Extract<SidebarMenuButtonProps, { href?: never }>,
+  "children" | "render"
+> &
   AppShellNavRowProps) => (
   <SidebarMenuItem data-slot="app-shell-nav-action">
     <SidebarMenuButton type="button" {...props}>
@@ -435,7 +451,10 @@ const AppShellNavAction = ({
  * `overflow-clip` rounds its content without making it a scroll container, so sticky content
  * inside a page-scrolling shell sticks to the viewport.
  */
-const AppShellSurface = ({ className, ...props }: React.ComponentProps<typeof SidebarInset>) => (
+const AppShellSurface = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof SidebarInset>) => (
   <SidebarInset
     data-slot="app-shell-surface"
     className={cn("min-h-0 min-w-0 overflow-clip bg-surface-panel", className)}
@@ -462,7 +481,10 @@ const AppShellPendingBar = () => {
  * on mobile, where it opens the drawer. `AppShellHeader` renders one; a shell without a header
  * places this wherever its mobile layout needs it.
  */
-const AppShellTrigger = ({ className, ...props }: React.ComponentProps<typeof SidebarTrigger>) => {
+const AppShellTrigger = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof SidebarTrigger>) => {
   const { sidebar } = React.use(AppShellContext);
 
   return (
@@ -480,7 +502,11 @@ const AppShellTrigger = ({ className, ...props }: React.ComponentProps<typeof Si
  * Leave it out for a surface that is all content, and render `AppShellTrigger` instead. When
  * the page scrolls, the header sticks to the top of the viewport.
  */
-const AppShellHeader = ({ className, children, ...props }: React.ComponentProps<"header">) => {
+const AppShellHeader = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"header">) => {
   const { scroll } = React.use(AppShellContext);
 
   return (
@@ -489,7 +515,7 @@ const AppShellHeader = ({ className, children, ...props }: React.ComponentProps<
       className={cn(
         "relative flex h-(--app-shell-header-height) shrink-0 items-center gap-related carve-bottom px-3",
         scroll === "page" && "sticky top-0 z-10 bg-surface-panel",
-        className,
+        className
       )}
       {...props}
     >
@@ -507,7 +533,9 @@ interface Crumb {
 }
 
 const trimTrailingSlash = (pathname: string) =>
-  pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  pathname.length > 1 && pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname;
 
 /** The active route trail: each match's loader `crumb`, or else its `staticData.crumb`. */
 const useAppShellCrumbs = (): readonly Crumb[] => {
@@ -540,7 +568,10 @@ const useAppShellCrumbs = (): readonly Crumb[] => {
 const AppShellBreadcrumbs = ({
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Breadcrumb>, "items" | "currentPage" | "children">) => {
+}: Omit<
+  React.ComponentProps<typeof Breadcrumb>,
+  "items" | "currentPage" | "children"
+>) => {
   const crumbs = useAppShellCrumbs();
 
   const items = React.useMemo(
@@ -551,7 +582,7 @@ const AppShellBreadcrumbs = ({
         // The matched path is already resolved, so its params are filled in.
         to: crumb.pathname,
       })),
-    [crumbs],
+    [crumbs]
   );
 
   const current = crumbs.at(-1);
@@ -572,7 +603,10 @@ const AppShellBreadcrumbs = ({
 };
 
 /** The current route's crumb as the page heading. */
-const AppShellTitle = ({ className, ...props }: Omit<React.ComponentProps<"h1">, "children">) => {
+const AppShellTitle = ({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"h1">, "children">) => {
   const current = useAppShellCrumbs().at(-1);
 
   if (current === undefined) {
@@ -594,18 +628,31 @@ const AppShellTitle = ({ className, ...props }: Omit<React.ComponentProps<"h1">,
  * The header's trailing controls: the deepest route's `staticData.actions`, then `children`
  * for actions every route shares.
  */
-const AppShellActions = ({ className, children, ...props }: React.ComponentProps<"div">) => {
+const AppShellActions = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => {
   const matches = useMatches();
-  const match = matches.findLast((candidate) => candidate.staticData.actions !== undefined);
+
+  const match = matches.findLast(
+    (candidate) => candidate.staticData.actions !== undefined
+  );
+
   const RouteActions = match?.staticData.actions;
 
   return (
     <div
       data-slot="app-shell-actions"
-      className={cn("ms-auto flex shrink-0 items-center gap-related", className)}
+      className={cn(
+        "ms-auto flex shrink-0 items-center gap-related",
+        className
+      )}
       {...props}
     >
-      {RouteActions !== undefined && match !== undefined && <RouteActions key={match.id} />}
+      {RouteActions !== undefined && match !== undefined && (
+        <RouteActions key={match.id} />
+      )}
       {children}
     </div>
   );
@@ -619,7 +666,10 @@ const AppShellActions = ({ className, children, ...props }: React.ComponentProps
  * without either. The region is `aria-busy` while a navigation resolves, since the previous
  * page stays on screen until the next one is ready.
  */
-const AppShellContent = ({ className, ...props }: React.ComponentProps<"div">) => {
+const AppShellContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => {
   const { scroll } = React.use(AppShellContext);
   const pending = useRouterPending();
   const scrolls = scroll === "content";
@@ -632,7 +682,7 @@ const AppShellContent = ({ className, ...props }: React.ComponentProps<"div">) =
       className={cn(
         "relative flex-1",
         scrolls && "min-h-0 overflow-y-auto overscroll-contain",
-        className,
+        className
       )}
       {...props}
     />

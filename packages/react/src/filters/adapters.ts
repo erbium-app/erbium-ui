@@ -1,5 +1,12 @@
 import * as React from "react";
-import { createFilters, hasFilterConfig, isFilterRule, isNumber, matchesRule } from "./rules";
+
+import {
+  createFilters,
+  hasFilterConfig,
+  isFilterRule,
+  isNumber,
+  matchesRule,
+} from "./rules";
 import type {
   FilterCell,
   FilterFieldConfig,
@@ -21,8 +28,10 @@ import type { FilterSearch, FilterSearchFields, SearchParams } from "./search";
 /** A new state, or a function from the latest state to a new one, as TanStack Table passes. */
 type FilterStateUpdater = FilterState | FilterStateUpdate;
 
-const applyUpdate = (updater: FilterStateUpdater, last: FilterState): FilterState =>
-  Array.isArray(updater) ? updater : updater(last);
+const applyUpdate = (
+  updater: FilterStateUpdater,
+  last: FilterState
+): FilterState => (Array.isArray(updater) ? updater : updater(last));
 
 /** The parts of a filterable column the adapter reads; TanStack Table columns have them. */
 interface FilterableColumn {
@@ -63,9 +72,12 @@ const noFilters: FilterState = [];
  * Register faceting with unique values and min/max values for option counts and number ranges
  * that follow the other active filters.
  */
-const useTableFilters = <TExtra extends object = object, TOptionExtra extends object = object>(
+const useTableFilters = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
   table: FilterableTable,
-  { counts }: TableFiltersOptions = {},
+  { counts }: TableFiltersOptions = {}
 ): Filters<TExtra, TOptionExtra> => {
   const atom = table.atoms.columnFilters;
 
@@ -75,7 +87,7 @@ const useTableFilters = <TExtra extends object = object, TOptionExtra extends ob
 
       return () => subscription?.unsubscribe();
     },
-    [atom],
+    [atom]
   );
 
   const getSnapshot = React.useCallback(() => atom?.get() ?? noFilters, [atom]);
@@ -86,7 +98,10 @@ const useTableFilters = <TExtra extends object = object, TOptionExtra extends ob
     .flatMap((column): FilterSource<TExtra, TOptionExtra>[] => {
       const { meta } = column.columnDef;
 
-      if (!hasFilterConfig<TExtra, TOptionExtra>(meta) || !column.getCanFilter()) {
+      if (
+        !hasFilterConfig<TExtra, TOptionExtra>(meta) ||
+        !column.getCanFilter()
+      ) {
         return [];
       }
 
@@ -97,9 +112,14 @@ const useTableFilters = <TExtra extends object = object, TOptionExtra extends ob
         {
           config,
           facets:
-            serverCounts === undefined ? column.getFacetedUniqueValues?.() : new Map(serverCounts),
+            serverCounts === undefined
+              ? column.getFacetedUniqueValues?.()
+              : new Map(serverCounts),
           id: column.id,
-          range: config.type === "number" ? column.getFacetedMinMaxValues?.() : undefined,
+          range:
+            config.type === "number"
+              ? column.getFacetedMinMaxValues?.()
+              : undefined,
         },
       ];
     });
@@ -133,8 +153,13 @@ interface ListFiltersOptions<
   defaultValue?: FilterState;
 }
 
-const widen = (range: [number, number] | undefined, value: number): [number, number] =>
-  range === undefined ? [value, value] : [Math.min(range[0], value), Math.max(range[1], value)];
+const widen = (
+  range: [number, number] | undefined,
+  value: number
+): [number, number] =>
+  range === undefined
+    ? [value, value]
+    : [Math.min(range[0], value), Math.max(range[1], value)];
 
 /**
  * Filters for a plain list. Returns the `filters` to give the filter parts and the `items` that
@@ -166,7 +191,7 @@ const useListFilters = <
         onValueChange(update);
       }
     },
-    [onValueChange],
+    [onValueChange]
   );
 
   return React.useMemo(() => {
@@ -175,7 +200,7 @@ const useListFilters = <
     const rules = state.flatMap((filter) =>
       isFilterRule(filter.value) && filter.id in fields
         ? [{ id: filter.id, rule: filter.value }]
-        : [],
+        : []
     );
 
     // Each item's field values, read once.
@@ -185,27 +210,36 @@ const useListFilters = <
     }));
 
     const passes = (cells: Map<string, FilterCell>, except?: string) =>
-      rules.every(({ id, rule }) => id === except || matchesRule(cells.get(id), rule));
+      rules.every(
+        ({ id, rule }) => id === except || matchesRule(cells.get(id), rule)
+      );
 
-    const sources = entries.map(([id, config]): FilterSource<TExtra, TOptionExtra> => {
-      const facets = new Map<FilterCell, number>();
-      let range: [number, number] | undefined;
+    const sources = entries.map(
+      ([id, config]): FilterSource<TExtra, TOptionExtra> => {
+        const facets = new Map<FilterCell, number>();
+        let range: [number, number] | undefined;
 
-      for (const { cells } of rows) {
-        const cell = cells.get(id);
+        for (const { cells } of rows) {
+          const cell = cells.get(id);
 
-        if (passes(cells, id) && cell !== null && cell !== undefined) {
-          facets.set(cell, (facets.get(cell) ?? 0) + 1);
-          range = isNumber(cell) ? widen(range, cell) : range;
+          if (passes(cells, id) && cell !== null && cell !== undefined) {
+            facets.set(cell, (facets.get(cell) ?? 0) + 1);
+            range = isNumber(cell) ? widen(range, cell) : range;
+          }
         }
-      }
 
-      return { config, facets, id, range: config.type === "number" ? range : undefined };
-    });
+        return {
+          config,
+          facets,
+          id,
+          range: config.type === "number" ? range : undefined,
+        };
+      }
+    );
 
     return {
       filters: createFilters(sources, state, setState),
-      items: rows.filter(({ cells }) => passes(cells)).map(({ item }) => item),
+      items: rows.flatMap(({ cells, item }) => (passes(cells) ? [item] : [])),
     };
   }, [items, fields, state, setState]);
 };
@@ -233,9 +267,15 @@ const useFilterSearch = <TKey extends string>({
   fields,
   onSearchChange,
 }: FilterSearchOptions<TKey>) => {
-  const value = React.useMemo(() => parseFilterSearch(search, fields), [search, fields]);
+  const value = React.useMemo(
+    () => parseFilterSearch(search, fields),
+    [search, fields]
+  );
+
   // Updates made before the router re-renders build on each other, not on stale search.
-  const pending = React.useRef<{ from: FilterState; next: FilterState }>(undefined);
+  const pending = React.useRef<{ from: FilterState; next: FilterState }>(
+    undefined
+  );
 
   const onValueChange = (updater: FilterStateUpdater) => {
     const last = pending.current?.from === value ? pending.current.next : value;

@@ -17,12 +17,15 @@ const useSlider = defineRule({
         }
 
         const { value } = attribute;
-        const inputType = value?.type === "JSXExpressionContainer" ? value.expression : value;
+
+        const inputType =
+          value?.type === "JSXExpressionContainer" ? value.expression : value;
 
         if (inputType?.type === "Literal" && inputType.value === "range") {
           context.report({
             node,
-            message: 'Use Slider from "@erbium/ui/components/slider" for showcase range controls.',
+            message:
+              'Use Slider from "@erbium/ui/components/slider" for showcase range controls.',
           });
         }
       }
@@ -95,7 +98,7 @@ const useCopyButton = defineRule({
         (attribute) =>
           attribute.type === "JSXAttribute" &&
           attribute.name.name === "name" &&
-          namesCopyIcon(attribute.value),
+          namesCopyIcon(attribute.value)
       );
 
       if (copyIcon) {

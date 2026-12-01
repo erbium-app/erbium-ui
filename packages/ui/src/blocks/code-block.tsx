@@ -1,16 +1,28 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
-import { createContext, use, useMemo, useState, useSyncExternalStore } from "react";
-import type { ComponentProps } from "react";
 import type { TokensResult } from "@pierre/highlights";
+import {
+  createContext,
+  use,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { ComponentProps } from "react";
+
 import { codeBlockActionsClassName } from "../classes/code-block";
 import { codePanelFocusRing, codePanelSurface } from "../classes/code-panel";
-import { TabsList, TabsTrigger } from "../components/tabs";
 import { DirectionProvider } from "../components/direction";
 import { Icon } from "../components/icon";
+import { TabsList, TabsTrigger } from "../components/tabs";
 import { codeLanguageIcon } from "../lib/code-language-icon";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
-import { CodePanelCopyButton, CodePanelHeader, CodePanelLines, CodePanelTitle } from "./code-panel";
+import {
+  CodePanelCopyButton,
+  CodePanelHeader,
+  CodePanelLines,
+  CodePanelTitle,
+} from "./code-panel";
 import type { CodePanelLine } from "./code-panel";
 import type { CopyButtonProps } from "./copy-button";
 
@@ -31,11 +43,12 @@ let loading: Promise<Highlight> | null = null;
 // Highlights compiles its WebAssembly at import, so it loads the first time a block needs it.
 // Diff View and File View select the same backend, so a page loads it once.
 const createHighlight = async (): Promise<Highlight> => {
-  const [{ codeToTokens, isSupportedLanguage }, light, dark] = await Promise.all([
-    import("@pierre/highlights"),
-    import("@pierre/highlights/themes/vitesse-light"),
-    import("@pierre/highlights/themes/vitesse-dark"),
-  ]);
+  const [{ codeToTokens, isSupportedLanguage }, light, dark] =
+    await Promise.all([
+      import("@pierre/highlights"),
+      import("@pierre/highlights/themes/vitesse-light"),
+      import("@pierre/highlights/themes/vitesse-dark"),
+    ]);
 
   const themes = { dark: dark.default, light: light.default };
 
@@ -97,7 +110,11 @@ const getServerHighlight = () => null;
 
 // Colors and ANSI backgrounds are custom properties per theme; an unset background stays clear.
 // Vitesse and ANSI style fonts the same in both themes, so the light keys decide them.
-const CodeBlockToken = ({ token: { content, htmlStyle } }: { token: CodeToken }) => {
+const CodeBlockToken = ({
+  token: { content, htmlStyle },
+}: {
+  token: CodeToken;
+}) => {
   const colors: CSSVariableStyle = {
     "--hls-dark": htmlStyle?.["--hls-dark"],
     "--hls-dark-bg": htmlStyle?.["--hls-dark-bg"],
@@ -108,8 +125,12 @@ const CodeBlockToken = ({ token: { content, htmlStyle } }: { token: CodeToken })
   return (
     <span
       style={colors}
-      data-italic={htmlStyle?.["--hls-light-font-style"] === "italic" ? "" : undefined}
-      data-bold={htmlStyle?.["--hls-light-font-weight"] === undefined ? undefined : ""}
+      data-italic={
+        htmlStyle?.["--hls-light-font-style"] === "italic" ? "" : undefined
+      }
+      data-bold={
+        htmlStyle?.["--hls-light-font-weight"] === undefined ? undefined : ""
+      }
       className="bg-(--hls-light-bg) text-(--hls-light) data-bold:font-bold data-italic:italic dark:bg-(--hls-dark-bg) dark:text-(--hls-dark)"
     >
       {content}
@@ -153,7 +174,10 @@ type CodeBlockProps = Omit<
     dir?: never;
     value?: string;
     defaultValue?: string;
-    onValueChange?: (value: string, details: TabsPrimitive.Root.ChangeEventDetails) => void;
+    onValueChange?: (
+      value: string,
+      details: TabsPrimitive.Root.ChangeEventDetails
+    ) => void;
     surface?: "code" | "command";
     lineNumbers?: boolean;
     /** The number of the first line, when `lineNumbers` is set. */
@@ -185,16 +209,29 @@ const useCodeBlock = () => {
   return context;
 };
 
-const CodeBlockHeader = ({ className, ...props }: ComponentProps<typeof CodePanelHeader>) => (
+const CodeBlockHeader = ({
+  className,
+  ...props
+}: ComponentProps<typeof CodePanelHeader>) => (
   <CodePanelHeader
     {...props}
     data-slot="code-block-header"
-    className={cn("flex-nowrap pe-12 group-data-[surface=command]/code-block:min-h-9", className)}
+    className={cn(
+      "flex-nowrap pe-12 group-data-[surface=command]/code-block:min-h-9",
+      className
+    )}
   />
 );
 
-const CodeBlockTitle = ({ className, ...props }: ComponentProps<typeof CodePanelTitle>) => (
-  <CodePanelTitle {...props} data-slot="code-block-title" className={cn("truncate", className)} />
+const CodeBlockTitle = ({
+  className,
+  ...props
+}: ComponentProps<typeof CodePanelTitle>) => (
+  <CodePanelTitle
+    {...props}
+    data-slot="code-block-title"
+    className={cn("truncate", className)}
+  />
 );
 
 const CodeBlockActions = ({ className, ...props }: ComponentProps<"div">) => (
@@ -205,14 +242,26 @@ const CodeBlockActions = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const CodeBlockLanguage = ({ children, ...props }: ComponentProps<typeof CodeBlockTitle>) => {
+const CodeBlockLanguage = ({
+  children,
+  ...props
+}: ComponentProps<typeof CodeBlockTitle>) => {
   const { active } = useCodeBlock();
 
-  return <CodeBlockTitle {...props}>{children ?? active?.language ?? "text"}</CodeBlockTitle>;
+  return (
+    <CodeBlockTitle {...props}>
+      {children ?? active?.language ?? "text"}
+    </CodeBlockTitle>
+  );
 };
 
-const itemIcon = (item: CodeBlockItem | undefined, surface: "code" | "command") =>
-  codeLanguageIcon(item?.language ?? (surface === "command" ? "shell" : undefined));
+const itemIcon = (
+  item: CodeBlockItem | undefined,
+  surface: "code" | "command"
+) =>
+  codeLanguageIcon(
+    item?.language ?? (surface === "command" ? "shell" : undefined)
+  );
 
 const CodeBlockIcon = ({
   value,
@@ -220,7 +269,9 @@ const CodeBlockIcon = ({
   ...props
 }: Omit<ComponentProps<typeof Icon>, "name"> & { value?: string }) => {
   const { active, items, surface } = useCodeBlock();
-  const item = value === undefined ? active : items.find((entry) => entry.value === value);
+
+  const item =
+    value === undefined ? active : items.find((entry) => entry.value === value);
 
   return (
     <Icon
@@ -232,7 +283,9 @@ const CodeBlockIcon = ({
   );
 };
 
-const CodeBlockTab = (props: ComponentProps<typeof TabsTrigger>) => <TabsTrigger {...props} />;
+const CodeBlockTab = (props: ComponentProps<typeof TabsTrigger>) => (
+  <TabsTrigger {...props} />
+);
 
 const CodeBlockTabs = ({
   children,
@@ -250,7 +303,11 @@ const CodeBlockTabs = ({
     >
       {children ??
         items.map((item) => (
-          <CodeBlockTab key={item.value} value={item.value} disabled={item.disabled}>
+          <CodeBlockTab
+            key={item.value}
+            value={item.value}
+            disabled={item.disabled}
+          >
             {sharedIcon ? null : <CodeBlockIcon value={item.value} />}
             {item.label}
           </CodeBlockTab>
@@ -294,10 +351,13 @@ interface CodeLinesOptions {
 const codeLines = (
   code: string,
   result: CodeBlockTokens | undefined,
-  options: CodeLinesOptions,
+  options: CodeLinesOptions
 ): CodePanelLine[] => {
   const calledOut = new Set(options.highlightLines);
-  const texts = (options.ansi ? code.replaceAll(ansiStyle, "") : code).split(lineBreak);
+
+  const texts = (options.ansi ? code.replaceAll(ansiStyle, "") : code).split(
+    lineBreak
+  );
 
   // A final line break ends the last line rather than starting an empty one. Copying still uses
   // the exact source.
@@ -313,7 +373,9 @@ const codeLines = (
       text,
       content:
         row.length > 0
-          ? row.map((token, tokenIndex) => <CodeBlockToken key={tokenIndex} token={token} />)
+          ? row.map((token, tokenIndex) => (
+              <CodeBlockToken key={tokenIndex} token={token} />
+            ))
           : undefined,
       number: options.lineNumbers ? number : undefined,
       tone: calledOut.has(number) ? "highlight" : undefined,
@@ -326,7 +388,11 @@ type CodeBlockContentProps = Omit<
   "children" | "dangerouslySetInnerHTML" | "dir"
 >;
 
-const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps) => {
+const CodeBlockContent = ({
+  className,
+  style,
+  ...props
+}: CodeBlockContentProps) => {
   const { active, lineNumbers, startLine, wrap, surface } = useCodeBlock();
   const code = active?.code ?? "";
   const language = active?.language ?? "text";
@@ -337,12 +403,13 @@ const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps)
   const highlighter = useSyncExternalStore(
     highlighted ? subscribeHighlight : skipHighlight,
     getHighlight,
-    getServerHighlight,
+    getServerHighlight
   );
 
   // Tokenizing is synchronous once the highlighter has loaded, so a changing or streamed source
   // highlights in full on each render and never shows stale colors.
-  const result = tokens ?? (highlighted ? highlighter?.(code, language) : undefined);
+  const result =
+    tokens ?? (highlighted ? highlighter?.(code, language) : undefined);
 
   // Numbered rows use the file and diff view gutter; plain rows pad to the panel. The code column
   // keeps clear of the anchored actions, so row tints still reach both edges.
@@ -379,11 +446,16 @@ const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps)
         surface === "command" ? "px-3 py-3" : "p-panel",
         // Rows pad themselves so highlighted lines reach both edges.
         "px-0",
-        className,
+        className
       )}
     >
       <code>
-        <CodePanelLines lines={lines} wrap={wrap} limit={lines.length} codeClassName={codeInset} />
+        <CodePanelLines
+          lines={lines}
+          wrap={wrap}
+          limit={lines.length}
+          codeClassName={codeInset}
+        />
       </code>
     </pre>
   );
@@ -392,12 +464,17 @@ const CodeBlockContent = ({ className, style, ...props }: CodeBlockContentProps)
 const CodeBlockPanel = ({
   value,
   ...props
-}: Omit<TabsPrimitive.Panel.Props, "children" | "value"> & { value: string }) => {
+}: Omit<TabsPrimitive.Panel.Props, "children" | "value"> & {
+  value: string;
+}) => {
   const context = useCodeBlock();
 
   const panelContext = useMemo(
-    () => ({ ...context, active: context.items.find((entry) => entry.value === value) }),
-    [context, value],
+    () => ({
+      ...context,
+      active: context.items.find((entry) => entry.value === value),
+    }),
+    [context, value]
   );
 
   return (
@@ -439,14 +516,16 @@ const CodeBlock = ({
           value: "code",
         },
       ],
-    [providedItems, code, highlightLines, language, title, tokens],
+    [providedItems, code, highlightLines, language, title, tokens]
   );
 
   const [selection, setSelection] = useState(defaultValue);
   const requested = value ?? selection;
 
   const enabled = items.filter((item) => item.disabled !== true);
-  const active = enabled.find((item) => item.value === requested) ?? enabled.at(0);
+
+  const active =
+    enabled.find((item) => item.value === requested) ?? enabled.at(0);
 
   // Command tabs are alternatives for one command (package managers), so a shared icon shows once;
   // file tabs keep an icon each, even when the files share a language.
@@ -456,8 +535,16 @@ const CodeBlock = ({
     new Set(items.map((item) => itemIcon(item, surface))).size === 1;
 
   const context = useMemo(
-    () => ({ active, items, lineNumbers, sharedIcon, startLine, surface, wrap }),
-    [active, items, lineNumbers, sharedIcon, startLine, surface, wrap],
+    () => ({
+      active,
+      items,
+      lineNumbers,
+      sharedIcon,
+      startLine,
+      surface,
+      wrap,
+    }),
+    [active, items, lineNumbers, sharedIcon, startLine, surface, wrap]
   );
 
   const hasTabs = providedItems !== undefined && items.length > 0;
@@ -465,7 +552,9 @@ const CodeBlock = ({
 
   const headerContent = hasTabs ? (
     <div className="flex min-w-0 items-center gap-related">
-      {sharedIcon ? <CodeBlockIcon className="shrink-0 text-muted-foreground" /> : null}
+      {sharedIcon ? (
+        <CodeBlockIcon className="shrink-0 text-muted-foreground" />
+      ) : null}
       <CodeBlockTabs />
     </div>
   ) : (
@@ -475,7 +564,10 @@ const CodeBlock = ({
     </CodeBlockTitle>
   );
 
-  const header = hasTabs || hasTitle ? <CodeBlockHeader>{headerContent}</CodeBlockHeader> : null;
+  const header =
+    hasTabs || hasTitle ? (
+      <CodeBlockHeader>{headerContent}</CodeBlockHeader>
+    ) : null;
 
   return (
     <DirectionProvider direction="ltr">
@@ -485,7 +577,11 @@ const CodeBlock = ({
           dir="ltr"
           data-slot="code-block"
           data-surface={surface}
-          className={cn("group/code-block relative", codePanelSurface, className)}
+          className={cn(
+            "group/code-block relative",
+            codePanelSurface,
+            className
+          )}
           value={active?.value ?? null}
           onValueChange={(next, details) => {
             // Tabs report any value; only an item's value selects code.
@@ -509,7 +605,9 @@ const CodeBlock = ({
                 <CodeBlockCopyButton />
               </CodeBlockActions>
               {providedItems ? (
-                items.map((item) => <CodeBlockPanel key={item.value} value={item.value} />)
+                items.map((item) => (
+                  <CodeBlockPanel key={item.value} value={item.value} />
+                ))
               ) : (
                 <CodeBlockContent />
               )}
@@ -536,4 +634,9 @@ export {
   highlightCode,
 };
 
-export type { CodeBlockProps, CodeBlockItem, CodeBlockContentProps, CodeBlockTokens };
+export type {
+  CodeBlockProps,
+  CodeBlockItem,
+  CodeBlockContentProps,
+  CodeBlockTokens,
+};

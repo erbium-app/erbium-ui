@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
@@ -10,6 +9,8 @@ import {
 } from "@tanstack/react-form";
 import type { AnyFieldMeta, AnyFormApi } from "@tanstack/react-form";
 import { Option, Schema, SchemaTransformation } from "effect";
+import * as React from "react";
+
 import { shake } from "../lib/shake";
 import { Checkbox } from "./checkbox";
 import {
@@ -22,11 +23,14 @@ import {
 } from "./field";
 import { Input } from "./input";
 import { OTPField as OTPFieldControl } from "./otp-field";
-import { PasswordInput } from "./password-input";
 import type { OTPFieldProps } from "./otp-field";
+import { PasswordInput } from "./password-input";
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
 import { StatefulButton } from "./stateful-button";
-import type { StatefulButtonProps, StatefulButtonState } from "./stateful-button";
+import type {
+  StatefulButtonProps,
+  StatefulButtonState,
+} from "./stateful-button";
 import { Switch } from "./switch";
 import { Textarea } from "./textarea";
 
@@ -48,7 +52,8 @@ import { Textarea } from "./textarea";
  *   the same way as the prebuilt ones.
  */
 
-const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
+const { fieldContext, formContext, useFieldContext, useFormContext } =
+  createFormHookContexts();
 
 /** A Standard Schema issue, e.g. an Effect Schema failure, read as its message. */
 const IssueMessage = Schema.Struct({ message: Schema.String }).pipe(
@@ -57,8 +62,8 @@ const IssueMessage = Schema.Struct({ message: Schema.String }).pipe(
     SchemaTransformation.transform({
       decode: (issue) => issue.message,
       encode: (message) => ({ message }),
-    }),
-  ),
+    })
+  )
 );
 
 /**
@@ -75,7 +80,9 @@ const decodeValidationMessage = Schema.decodeUnknownOption(ValidationMessage);
  */
 const visibleMessages = (meta: AnyFieldMeta): string[] =>
   meta.isTouched
-    ? meta.errors.flatMap((entry) => Option.toArray(decodeValidationMessage(entry)))
+    ? meta.errors.flatMap((entry) =>
+        Option.toArray(decodeValidationMessage(entry))
+      )
     : [];
 
 const useFieldMeta = () => {
@@ -124,7 +131,9 @@ const shakeTargets = (root: Element, shakeOn: FormFieldShake): Element[] => {
     return [root];
   }
 
-  const controls = [...root.children].filter((child) => !child.matches(FIELD_CHROME));
+  const controls = [...root.children].filter(
+    (child) => !child.matches(FIELD_CHROME)
+  );
 
   return controls.length > 0 ? controls : [root];
 };
@@ -133,7 +142,10 @@ const shakeTargets = (root: Element, shakeOn: FormFieldShake): Element[] => {
  * The submissions of the `FormGroup` around a field, such as a stepper step. A group submits on
  * its own, so its fields shake on its rejected submits as well as the form's.
  */
-const FormGroupSubmitContext = React.createContext<{ attempts: number; submitting: boolean }>({
+const FormGroupSubmitContext = React.createContext<{
+  attempts: number;
+  submitting: boolean;
+}>({
   attempts: 0,
   submitting: false,
 });
@@ -141,12 +153,21 @@ const FormGroupSubmitContext = React.createContext<{ attempts: number; submittin
 /** Replays the error shake on the field after each submit that left it invalid. */
 const useShakeOnRejectedSubmit = (
   rootRef: React.RefObject<Element | null>,
-  shakeOn: FormFieldShake,
+  shakeOn: FormFieldShake
 ) => {
   const field = useFieldContext<unknown>();
   const group = React.use(FormGroupSubmitContext);
-  const formAttempts = useSelector(field.form.store, (state) => state.submissionAttempts);
-  const formSubmitting = useSelector(field.form.store, (state) => state.isSubmitting);
+
+  const formAttempts = useSelector(
+    field.form.store,
+    (state) => state.submissionAttempts
+  );
+
+  const formSubmitting = useSelector(
+    field.form.store,
+    (state) => state.isSubmitting
+  );
+
   const attempts = formAttempts + group.attempts;
   const submitting = formSubmitting || group.submitting;
   const shaken = React.useRef(attempts);
@@ -207,26 +228,41 @@ const FormField = ({ ref, shakeOn = "auto", ...props }: FieldProps) => {
 
 /** `FieldError` showing the surrounding field's visible messages. */
 const FormFieldError = (
-  props: Omit<React.ComponentProps<typeof FieldErrorMessage>, "errors" | "match">,
+  props: Omit<
+    React.ComponentProps<typeof FieldErrorMessage>,
+    "errors" | "match"
+  >
 ) => {
   const messages = useVisibleMessages();
 
   return <FieldErrorMessage errors={messages} {...props} />;
 };
 
-type LabelledFieldProps = Pick<FieldProps, "className" | "hidden" | "orientation"> & {
+type LabelledFieldProps = Pick<
+  FieldProps,
+  "className" | "hidden" | "orientation"
+> & {
   /** Helper text below the control. The error replaces it while invalid. */
   description?: React.ReactNode;
   label: React.ReactNode;
 };
 
 const Description = ({ children }: { children?: React.ReactNode }) =>
-  children === undefined ? null : <FieldDescription>{children}</FieldDescription>;
+  children === undefined ? null : (
+    <FieldDescription>{children}</FieldDescription>
+  );
 
 type TextFieldProps = LabelledFieldProps &
   Omit<
     React.ComponentProps<typeof Input>,
-    "className" | "defaultValue" | "hidden" | "name" | "onBlur" | "onChange" | "ref" | "value"
+    | "className"
+    | "defaultValue"
+    | "hidden"
+    | "name"
+    | "onBlur"
+    | "onChange"
+    | "ref"
+    | "value"
   >;
 
 /** A labelled text input for a string field. */
@@ -242,7 +278,12 @@ const TextField = ({
   const field = useFieldContext<string>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       <FieldLabel>{label}</FieldLabel>
       <Input
         value={field.state.value}
@@ -262,7 +303,14 @@ const TextField = ({
 type PasswordFieldProps = LabelledFieldProps &
   Omit<
     React.ComponentProps<typeof PasswordInput>,
-    "className" | "defaultValue" | "hidden" | "name" | "onBlur" | "onChange" | "ref" | "value"
+    | "className"
+    | "defaultValue"
+    | "hidden"
+    | "name"
+    | "onBlur"
+    | "onChange"
+    | "ref"
+    | "value"
   >;
 
 /**
@@ -283,7 +331,12 @@ const PasswordField = ({
   const field = useFieldContext<string>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       <FieldLabel>{label}</FieldLabel>
       <PasswordInput
         value={field.state.value}
@@ -303,7 +356,14 @@ const PasswordField = ({
 type TextareaFieldProps = LabelledFieldProps &
   Omit<
     React.ComponentProps<typeof Textarea>,
-    "className" | "defaultValue" | "hidden" | "name" | "onBlur" | "onChange" | "ref" | "value"
+    | "className"
+    | "defaultValue"
+    | "hidden"
+    | "name"
+    | "onBlur"
+    | "onChange"
+    | "ref"
+    | "value"
   >;
 
 /** A labelled textarea for a string field. */
@@ -319,7 +379,12 @@ const TextareaField = ({
   const field = useFieldContext<string>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       <FieldLabel>{label}</FieldLabel>
       <Textarea
         value={field.state.value}
@@ -379,7 +444,12 @@ const CheckboxField = ({
   const field = useFieldContext<boolean>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       <Checkbox
         checked={field.state.value}
         onBlur={field.handleBlur}
@@ -415,7 +485,12 @@ const SwitchField = ({
   const field = useFieldContext<boolean>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       <FieldContent>
         <FieldLabel>{label}</FieldLabel>
         <Description>{description}</Description>
@@ -479,7 +554,12 @@ const SegmentedField = ({
   const field = useFieldContext<string>();
 
   return (
-    <FormField className={className} hidden={hidden} orientation={orientation} required={required}>
+    <FormField
+      className={className}
+      hidden={hidden}
+      orientation={orientation}
+      required={required}
+    >
       {/* A group has no single control for a native label; Base UI names the group with it. */}
       <FieldLabel nativeLabel={false} render={<div />}>
         {label}
@@ -500,7 +580,12 @@ const SegmentedField = ({
         {options.map((option) => (
           <SegmentedControlItem
             key={option.value}
-            render={<RadioPrimitive.Root value={option.value} disabled={option.disabled} />}
+            render={
+              <RadioPrimitive.Root
+                value={option.value}
+                disabled={option.disabled}
+              />
+            }
           >
             {option.label}
           </SegmentedControlItem>
@@ -519,7 +604,10 @@ const SegmentedField = ({
 const FormOTPField = ({
   required,
   ...props
-}: Omit<OTPFieldProps, "name" | "onBlur" | "onValueChange" | "validation" | "value">) => {
+}: Omit<
+  OTPFieldProps,
+  "name" | "onBlur" | "onValueChange" | "validation" | "value"
+>) => {
   const field = useFieldContext<string>();
   const meta = useFieldMeta();
   const fieldRequired = useFieldRequired();
@@ -553,8 +641,17 @@ const SubmitButton = ({
 }: Omit<StatefulButtonProps, "onStateChange" | "state" | "type">) => {
   const form = useFormContext();
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
-  const isSubmitSuccessful = useSelector(form.store, (state) => state.isSubmitSuccessful);
-  const submissionAttempts = useSelector(form.store, (state) => state.submissionAttempts);
+
+  const isSubmitSuccessful = useSelector(
+    form.store,
+    (state) => state.isSubmitSuccessful
+  );
+
+  const submissionAttempts = useSelector(
+    form.store,
+    (state) => state.submissionAttempts
+  );
+
   const [dismissedAttempt, setDismissedAttempt] = React.useState(0);
 
   let state: StatefulButtonState = "idle";

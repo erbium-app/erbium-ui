@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { Pagination } from "./index";
 import type { PaginationRootProps } from "./index";
 
@@ -44,9 +45,13 @@ const ignorePage = (_page: number) => {};
 describe("Pagination parts", () => {
   it("renders buttons that change the page", async () => {
     const user = userEvent.setup();
-    const onPageChange = vi.fn<NonNullable<PaginationRootProps["onPageChange"]>>();
 
-    render(<Pages defaultPage={1} pageCount={10} onPageChange={onPageChange} />);
+    const onPageChange =
+      vi.fn<NonNullable<PaginationRootProps["onPageChange"]>>();
+
+    render(
+      <Pages defaultPage={1} pageCount={10} onPageChange={onPageChange} />
+    );
 
     const first = screen.getByRole("button", { name: "1" });
 
@@ -56,22 +61,31 @@ describe("Pagination parts", () => {
       previousDisabled: screen.getByRole<HTMLButtonElement>("button", {
         name: "Go to previous page",
       }).disabled,
-    }).toStrictEqual({ ariaCurrent: "page", dataCurrent: true, previousDisabled: true });
+    }).toStrictEqual({
+      ariaCurrent: "page",
+      dataCurrent: true,
+      previousDisabled: true,
+    });
 
     await user.click(screen.getByRole("button", { name: "Go to next page" }));
 
     const [page, details] = onPageChange.mock.calls[0] ?? [];
     expect({
       page,
-      ariaCurrent: screen.getByRole("button", { name: "2" }).getAttribute("aria-current"),
+      ariaCurrent: screen
+        .getByRole("button", { name: "2" })
+        .getAttribute("aria-current"),
       reason: details?.reason,
     }).toStrictEqual({ ariaCurrent: "page", page: 2, reason: "next-press" });
 
     await user.click(screen.getByRole("button", { name: "Go to last page" }));
     expect({
-      ariaCurrent: screen.getByRole("button", { name: "10" }).getAttribute("aria-current"),
-      nextDisabled: screen.getByRole<HTMLButtonElement>("button", { name: "Go to next page" })
-        .disabled,
+      ariaCurrent: screen
+        .getByRole("button", { name: "10" })
+        .getAttribute("aria-current"),
+      nextDisabled: screen.getByRole<HTMLButtonElement>("button", {
+        name: "Go to next page",
+      }).disabled,
     }).toStrictEqual({ ariaCurrent: "page", nextDisabled: true });
   });
 
@@ -85,7 +99,11 @@ describe("Pagination parts", () => {
             <Pagination.Item>
               <Pagination.Previous
                 render={(props, state) => (
-                  <button {...props} type="button" data-intent={state.intentPage} />
+                  <button
+                    {...props}
+                    type="button"
+                    data-intent={state.intentPage}
+                  />
                 )}
               />
             </Pagination.Item>
@@ -98,28 +116,45 @@ describe("Pagination parts", () => {
             <Pagination.Item>
               <Pagination.Next
                 render={(props, state) => (
-                  <button {...props} type="button" data-intent={state.intentPage} />
+                  <button
+                    {...props}
+                    type="button"
+                    data-intent={state.intentPage}
+                  />
                 )}
               />
             </Pagination.Item>
           </Pagination.List>
         </Pagination.Root>
-      </Pagination.Nav>,
+      </Pagination.Nav>
     );
 
-    expect(screen.getByRole("navigation", { name: "pagination" })).toBeDefined();
-    const previous = screen.getByRole("button", { name: "Go to previous page" });
+    expect(
+      screen.getByRole("navigation", { name: "pagination" })
+    ).toBeDefined();
+
+    const previous = screen.getByRole("button", {
+      name: "Go to previous page",
+    });
+
     const next = screen.getByRole("button", { name: "Go to next page" });
 
     expect({
       currentClass: screen.getByRole("button", { name: "1" }).className,
       nextIntent: next.dataset.intent,
       previousHasIntent: Object.hasOwn(previous.dataset, "intent"),
-    }).toStrictEqual({ currentClass: "current", nextIntent: "2", previousHasIntent: false });
+    }).toStrictEqual({
+      currentClass: "current",
+      nextIntent: "2",
+      previousHasIntent: false,
+    });
 
     await user.click(next);
 
-    expect([previous.dataset.intent, next.dataset.intent]).toStrictEqual(["1", "3"]);
+    expect([previous.dataset.intent, next.dataset.intent]).toStrictEqual([
+      "1",
+      "3",
+    ]);
   });
 
   it("preserves standalone control semantics without a pagination root", () => {
@@ -129,18 +164,23 @@ describe("Pagination parts", () => {
           1
         </Pagination.Link>
         <Pagination.Step direction="previous" disabled href="?page=0" />
-        <Pagination.Step direction="next" disabled render={<button type="button">Next</button>} />
-      </>,
+        <Pagination.Step
+          direction="next"
+          disabled
+          render={<button type="button">Next</button>}
+        />
+      </>
     );
 
-    expect(screen.getByRole("link", { name: "1" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("link", { name: "1" }).getAttribute("aria-current")
+    ).toBe("page");
     const previous = screen.getByRole("link", { name: "Go to previous page" });
     expect(previous.hasAttribute("href")).toBeFalsy();
     expect(previous.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByRole("button", { name: "Go to next page" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(
+      screen.getByRole("button", { name: "Go to next page" })
+    ).toHaveProperty("disabled", true);
   });
 
   it("keeps the page when onPageChange cancels", async () => {
@@ -153,33 +193,45 @@ describe("Pagination parts", () => {
         onPageChange={(_page, details) => {
           details.cancel();
         }}
-      />,
+      />
     );
     await user.click(screen.getByRole("button", { name: "3" }));
 
-    expect(screen.getByRole("button", { name: "1" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("button", { name: "1" }).getAttribute("aria-current")
+    ).toBe("page");
   });
 
   it("follows a controlled page", () => {
-    const { rerender } = render(<Pages page={4} pageCount={9} onPageChange={ignorePage} />);
+    const { rerender } = render(
+      <Pages page={4} pageCount={9} onPageChange={ignorePage} />
+    );
 
-    expect(screen.getByRole("button", { name: "4" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("button", { name: "4" }).getAttribute("aria-current")
+    ).toBe("page");
     rerender(<Pages page={9} pageCount={9} onPageChange={ignorePage} />);
-    expect(screen.getByRole("button", { name: "9" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.getByRole("button", { name: "9" }).getAttribute("aria-current")
+    ).toBe("page");
   });
 
   it("renders links with getPageHref and disables steps without a page", () => {
-    render(<Pages page={1} pageCount={3} getPageHref={(page) => `?page=${page}`} />);
+    render(
+      <Pages page={1} pageCount={3} getPageHref={(page) => `?page=${page}`} />
+    );
 
-    expect(screen.getByRole("link", { name: "2" }).getAttribute("href")).toBe("?page=2");
+    expect(screen.getByRole("link", { name: "2" }).getAttribute("href")).toBe(
+      "?page=2"
+    );
 
     const previous = screen.getByRole("link", { name: "Go to previous page" });
 
     expect(previous.hasAttribute("href")).toBeFalsy();
     expect(previous.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")).toBe(
-      "?page=2",
-    );
+    expect(
+      screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")
+    ).toBe("?page=2");
   });
 
   it("passes the target page to render functions for router links", () => {
@@ -192,16 +244,19 @@ describe("Pagination parts", () => {
             </a>
           )}
         />
-      </Pagination.Root>,
+      </Pagination.Root>
     );
 
-    expect(screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")).toBe(
-      "/items/3",
-    );
+    expect(
+      screen.getByRole("link", { name: "Go to next page" }).getAttribute("href")
+    ).toBe("/items/3");
   });
 
   it("hides gaps and names them for screen readers", () => {
-    const { container } = render(<Pages page={10} pageCount={20} onPageChange={ignorePage} />);
+    const { container } = render(
+      <Pages page={10} pageCount={20} onPageChange={ignorePage} />
+    );
+
     const gaps = container.querySelectorAll("span[aria-hidden]");
 
     expect(gaps).toHaveLength(2);
@@ -220,7 +275,7 @@ describe("Pagination parts", () => {
     render(
       <Pagination.Root page={3} pageCount={8}>
         <Summary />
-      </Pagination.Root>,
+      </Pagination.Root>
     );
 
     expect(screen.getByRole("status").textContent).toBe("3 of 8");
@@ -228,7 +283,7 @@ describe("Pagination parts", () => {
 
   it("renders on the server", () => {
     const html = renderToString(
-      <Pages page={2} pageCount={4} getPageHref={(page) => `?p=${page}`} />,
+      <Pages page={2} pageCount={4} getPageHref={(page) => `?p=${page}`} />
     );
 
     expect(html).toContain('href="?p=3"');
@@ -238,7 +293,9 @@ describe("Pagination parts", () => {
   it("throws outside a root", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    expect(() => render(<Pagination.Next />)).toThrow("Pagination.Next must be placed within");
+    expect(() => render(<Pagination.Next />)).toThrow(
+      "Pagination.Next must be placed within"
+    );
     spy.mockRestore();
   });
 });

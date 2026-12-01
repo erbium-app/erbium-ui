@@ -14,10 +14,11 @@ import {
   SidebarGroup,
   SidebarGroupContent,
 } from "@erbium/ui/components/sidebar";
+
 import { paths } from "../examples/paths";
 
 export default function FileTreeCompositionExample() {
-  const { model } = useFileTree({ initialExpansion: 1, paths, search: true });
+  const { model } = useFileTree({ paths, initialExpansion: 1, search: true });
 
   return (
     <SidebarProvider className="min-h-0 w-80">

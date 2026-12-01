@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import { getActiveHeading } from "./core";
 import { getHeadingOffset, getScrollGeometry, resolveHeading } from "./scroll";
 
@@ -22,7 +23,11 @@ export const useScrollSpy = ({
       return undefined;
     }
 
-    const document = contentRoot?.ownerDocument ?? scrollRoot?.ownerDocument ?? globalThis.document;
+    const document =
+      contentRoot?.ownerDocument ??
+      scrollRoot?.ownerDocument ??
+      globalThis.document;
+
     const window = document.defaultView;
 
     if (!window) {
@@ -35,7 +40,11 @@ export const useScrollSpy = ({
 
     const update = () => {
       frame = 0;
-      const { max, position, readingLine } = getScrollGeometry(scrollRoot, document);
+
+      const { max, position, readingLine } = getScrollGeometry(
+        scrollRoot,
+        document
+      );
 
       const headings = orderedIds.flatMap((id) => {
         const target = resolveHeading(id, document, contentRoot);
@@ -68,7 +77,12 @@ export const useScrollSpy = ({
       childList: true,
       subtree: true,
     });
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+
+    const resize =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(schedule);
+
     resize?.observe(scope);
 
     if (scrollRoot && scrollRoot !== scope) {

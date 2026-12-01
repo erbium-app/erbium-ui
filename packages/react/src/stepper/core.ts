@@ -176,7 +176,11 @@ type StepperEvent =
       readonly token: number;
       readonly outcome: StepperGuardOutcome;
     }
-  | { readonly type: "GUARD_FAILED"; readonly token: number; readonly error?: unknown }
+  | {
+      readonly type: "GUARD_FAILED";
+      readonly token: number;
+      readonly error?: unknown;
+    }
   | { readonly type: "FINISH_RESOLVED"; readonly token: number }
   | {
       readonly type: "FINISH_FAILED";
@@ -228,13 +232,15 @@ interface StepperTransition {
 /** Compiles the steps. Throws for a list no flow can run on. */
 const createFlow = (
   steps: readonly StepperStep[],
-  { navigation = "linear", leaveInvalid = "block" }: StepperFlowOptions = {},
+  { navigation = "linear", leaveInvalid = "block" }: StepperFlowOptions = {}
 ): StepperFlow => {
   const index = new Map<StepperStepId, number>();
 
   for (const [at, step] of steps.entries()) {
     if (index.has(step.id)) {
-      throw new Error(`Stepper step ids must be unique; "${step.id}" appears twice.`);
+      throw new Error(
+        `Stepper step ids must be unique; "${step.id}" appears twice.`
+      );
     }
 
     index.set(step.id, at);
@@ -248,10 +254,14 @@ const createFlow = (
     throw new Error("A stepper needs at least one enabled step.");
   }
 
-  const misplaced = enabled.find((step) => step.review === true && step !== last);
+  const misplaced = enabled.find(
+    (step) => step.review === true && step !== last
+  );
 
   if (misplaced !== undefined) {
-    throw new Error(`Only the last enabled step can be a review step; "${misplaced.id}" is not.`);
+    throw new Error(
+      `Only the last enabled step can be a review step; "${misplaced.id}" is not.`
+    );
   }
 
   const position = new Map(enabled.map((step, at) => [step.id, at]));
@@ -270,9 +280,16 @@ const createFlow = (
   };
 };
 
-const STEP_KEYS = ["id", "optional", "disabled", "review", "invalidatesDownstream"] as const;
+const STEP_KEYS = [
+  "id",
+  "optional",
+  "disabled",
+  "review",
+  "invalidatesDownstream",
+] as const;
 
-const sameStep = (a: StepperStep, b: StepperStep) => STEP_KEYS.every((key) => a[key] === b[key]);
+const sameStep = (a: StepperStep, b: StepperStep) =>
+  STEP_KEYS.every((key) => a[key] === b[key]);
 
 const sameSteps = (a: readonly StepperStep[], b: readonly StepperStep[]) =>
   a.length === b.length &&
@@ -291,16 +308,21 @@ const isSameFlow = (a: StepperFlow, b: StepperFlow) =>
 
 // Queries
 
-const has = <T>(record: Readonly<Record<string, T>>, key: string) => Object.hasOwn(record, key);
+const has = <T>(record: Readonly<Record<string, T>>, key: string) =>
+  Object.hasOwn(record, key);
 
-const stepOf = (flow: StepperFlow, id: StepperStepId): StepperStep | undefined => {
+const stepOf = (
+  flow: StepperFlow,
+  id: StepperStepId
+): StepperStep | undefined => {
   const at = flow.index.get(id);
 
   return at === undefined ? undefined : flow.steps[at];
 };
 
 /** Position among the enabled steps, or -1 for a disabled or unknown step. */
-const positionOf = (flow: StepperFlow, id: StepperStepId) => flow.position.get(id) ?? -1;
+const positionOf = (flow: StepperFlow, id: StepperStepId) =>
+  flow.position.get(id) ?? -1;
 
 /** Whether the step must be resolved before the flow can finish. The review step never is. */
 const needsResolution = (flow: StepperFlow, step: StepperStep) =>
@@ -312,11 +334,15 @@ type Readiness = "ok" | "incomplete" | "invalid";
 const readiness = (
   flow: StepperFlow,
   state: Pick<StepperState, "resolution" | "issues">,
-  except: StepperStepId | null,
+  except: StepperStepId | null
 ): Readiness => {
   const others = flow.enabled.filter((step) => step.id !== except);
 
-  if (others.some((step) => needsResolution(flow, step) && !has(state.resolution, step.id))) {
+  if (
+    others.some(
+      (step) => needsResolution(flow, step) && !has(state.resolution, step.id)
+    )
+  ) {
     return "incomplete";
   }
 
@@ -324,16 +350,23 @@ const readiness = (
 };
 
 /** The first enabled step a linear flow cannot pass: unresolved and required. */
-const frontierOf = (flow: StepperFlow, resolution: StepperState["resolution"]): StepperStepId =>
-  flow.enabled.find((step) => needsResolution(flow, step) && !has(resolution, step.id))?.id ??
-  flow.last;
+const frontierOf = (
+  flow: StepperFlow,
+  resolution: StepperState["resolution"]
+): StepperStepId =>
+  flow.enabled.find(
+    (step) => needsResolution(flow, step) && !has(resolution, step.id)
+  )?.id ?? flow.last;
 
 /** The first step that keeps the flow from finishing, for leaving a review it cannot show. */
-const blockerOf = (flow: StepperFlow, state: Pick<StepperState, "resolution" | "issues">) =>
+const blockerOf = (
+  flow: StepperFlow,
+  state: Pick<StepperState, "resolution" | "issues">
+) =>
   flow.enabled.find(
     (step) =>
       (needsResolution(flow, step) && !has(state.resolution, step.id)) ||
-      has(state.issues, step.id),
+      has(state.issues, step.id)
   )?.id ?? flow.first;
 
 const isPending = (state: StepperState) =>
@@ -343,7 +376,7 @@ const isPending = (state: StepperState) =>
 const forwardBlock = (
   flow: StepperFlow,
   state: StepperState,
-  to: StepperStepId,
+  to: StepperStepId
 ): StepperRejectReason | null => {
   const from = positionOf(flow, state.current);
   const target = positionOf(flow, to);
@@ -351,7 +384,9 @@ const forwardBlock = (
   if (flow.navigation === "linear") {
     const skipped = flow.enabled
       .slice(from + 1, target)
-      .some((step) => needsResolution(flow, step) && !has(state.resolution, step.id));
+      .some(
+        (step) => needsResolution(flow, step) && !has(state.resolution, step.id)
+      );
 
     if (skipped) {
       return "blocked";
@@ -374,7 +409,7 @@ const forwardBlock = (
 const getGoToBlock = (
   flow: StepperFlow,
   state: StepperState,
-  id: StepperStepId,
+  id: StepperStepId
 ): StepperRejectReason | null => {
   if (isPending(state)) {
     return "pending";
@@ -404,7 +439,10 @@ const getGoToBlock = (
 };
 
 /** Why Next would be refused before its guard runs, or `null`. */
-const getNextBlock = (flow: StepperFlow, state: StepperState): StepperRejectReason | null => {
+const getNextBlock = (
+  flow: StepperFlow,
+  state: StepperState
+): StepperRejectReason | null => {
   if (isPending(state)) {
     return "pending";
   }
@@ -414,7 +452,11 @@ const getNextBlock = (flow: StepperFlow, state: StepperState): StepperRejectReas
   }
 
   if (state.current === flow.last) {
-    const ready = readiness(flow, state, state.current === flow.review ? null : state.current);
+    const ready = readiness(
+      flow,
+      state,
+      state.current === flow.review ? null : state.current
+    );
 
     return ready === "ok" ? null : ready;
   }
@@ -425,7 +467,10 @@ const getNextBlock = (flow: StepperFlow, state: StepperState): StepperRejectReas
 };
 
 /** Why Previous would be refused, or `null`. */
-const getPreviousBlock = (flow: StepperFlow, state: StepperState): StepperRejectReason | null => {
+const getPreviousBlock = (
+  flow: StepperFlow,
+  state: StepperState
+): StepperRejectReason | null => {
   if (isPending(state)) {
     return "pending";
   }
@@ -445,7 +490,10 @@ const skippedDraft = (state: StepperState): StepperState => ({
 });
 
 /** Why Skip would be refused, or `null`. */
-const getSkipBlock = (flow: StepperFlow, state: StepperState): StepperRejectReason | null => {
+const getSkipBlock = (
+  flow: StepperFlow,
+  state: StepperState
+): StepperRejectReason | null => {
   if (isPending(state)) {
     return "pending";
   }
@@ -472,7 +520,10 @@ const getSkipBlock = (flow: StepperFlow, state: StepperState): StepperRejectReas
 type StepperStepStatus = "current" | "complete" | "skipped" | "pending";
 
 /** A step's status. Derived, never stored: current wins, then its resolution. */
-const getStepStatus = (state: StepperState, id: StepperStepId): StepperStepStatus => {
+const getStepStatus = (
+  state: StepperState,
+  id: StepperStepId
+): StepperStepStatus => {
   if (id === state.current) {
     return "current";
   }
@@ -484,15 +535,21 @@ const getStepStatus = (state: StepperState, id: StepperStepId): StepperStepStatu
  * What the user has done with step `id`, wherever they are now. Unlike the status, a step the
  * user went back to keeps its resolution, so its connector stays filled.
  */
-const getStepResolution = (state: StepperState, id: StepperStepId): StepperResolution | "pending" =>
-  state.resolution[id] ?? "pending";
+const getStepResolution = (
+  state: StepperState,
+  id: StepperStepId
+): StepperResolution | "pending" => state.resolution[id] ?? "pending";
 
 /**
  * Whether the user has got as far as step `id`: it is current or resolved, or the enabled step
  * before it is resolved. A step the user left by going back stays reached, so its connector and
  * its mark agree.
  */
-const isStepReached = (flow: StepperFlow, state: StepperState, id: StepperStepId): boolean => {
+const isStepReached = (
+  flow: StepperFlow,
+  state: StepperState,
+  id: StepperStepId
+): boolean => {
   const at = positionOf(flow, id);
 
   if (at < 0) {
@@ -511,22 +568,33 @@ const isStepReached = (flow: StepperFlow, state: StepperState, id: StepperStepId
 
 // Transitions
 
-const omit = <T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> => {
+const omit = <T>(
+  record: Readonly<Record<string, T>>,
+  key: string
+): Record<string, T> => {
   const { [key]: _removed, ...rest } = record;
 
   return rest;
 };
 
-const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>) => {
+const sameRecord = <T>(
+  a: Readonly<Record<string, T>>,
+  b: Readonly<Record<string, T>>
+) => {
   const keys = Object.keys(a);
 
   return (
-    keys.length === Object.keys(b).length && keys.every((key) => has(b, key) && a[key] === b[key])
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => has(b, key) && a[key] === b[key])
   );
 };
 
 /** Reopens a step, and in linear navigation the steps after it. Returns `state` when nothing changes. */
-const dropResolution = (flow: StepperFlow, state: StepperState, id: StepperStepId) => {
+const dropResolution = (
+  flow: StepperFlow,
+  state: StepperState,
+  id: StepperStepId
+) => {
   const at = flow.index.get(id);
   const step = stepOf(flow, id);
 
@@ -538,7 +606,10 @@ const dropResolution = (flow: StepperFlow, state: StepperState, id: StepperStepI
     flow.navigation === "linear" &&
     (step.invalidatesDownstream !== false || step.optional !== true);
 
-  const reopened = downstream ? flow.steps.slice(at).map((other) => other.id) : [id];
+  const reopened = downstream
+    ? flow.steps.slice(at).map((other) => other.id)
+    : [id];
+
   const kept = reopened.filter((other) => has(state.resolution, other));
 
   if (kept.length === 0) {
@@ -560,7 +631,10 @@ interface Normalized {
 }
 
 /** Resolutions that fit `flow`: real steps only, skipped only when optional, a linear prefix. */
-const fitResolution = (flow: StepperFlow, resolution: StepperState["resolution"]) => {
+const fitResolution = (
+  flow: StepperFlow,
+  resolution: StepperState["resolution"]
+) => {
   const fitted: Record<StepperStepId, StepperResolution> = {};
   let blocked = false;
 
@@ -577,7 +651,8 @@ const fitResolution = (flow: StepperFlow, resolution: StepperState["resolution"]
     }
 
     // In linear navigation nothing after an unresolved required step can be resolved.
-    const gap = step.disabled !== true && needsResolution(flow, step) && !allowed;
+    const gap =
+      step.disabled !== true && needsResolution(flow, step) && !allowed;
 
     blocked ||= flow.navigation === "linear" && gap;
   }
@@ -589,25 +664,28 @@ const fitResolution = (flow: StepperFlow, resolution: StepperState["resolution"]
 const fitIssues = (
   flow: StepperFlow,
   issues: StepperState["issues"],
-  resolution: StepperState["resolution"],
+  resolution: StepperState["resolution"]
 ) =>
   Object.fromEntries(
     Object.entries(issues).filter(
-      ([id]) => flow.position.has(id) && id !== flow.review && !has(resolution, id),
-    ),
+      ([id]) =>
+        flow.position.has(id) && id !== flow.review && !has(resolution, id)
+    )
   );
 
 /** Where a step that left the flow lands: the fallback, else the linear frontier or the first. */
 const landing = (
   flow: StepperFlow,
   resolution: StepperState["resolution"],
-  fallback: StepperStepId | null,
+  fallback: StepperStepId | null
 ) => {
   if (fallback !== null && flow.position.has(fallback)) {
     return fallback;
   }
 
-  return flow.navigation === "linear" ? frontierOf(flow, resolution) : flow.first;
+  return flow.navigation === "linear"
+    ? frontierOf(flow, resolution)
+    : flow.first;
 };
 
 interface Placement {
@@ -620,22 +698,33 @@ const fitCurrent = (
   flow: StepperFlow,
   current: StepperStepId,
   fitted: Pick<StepperState, "resolution" | "issues">,
-  fallback: StepperStepId | null,
+  fallback: StepperStepId | null
 ): Placement => {
   if (!flow.position.has(current)) {
     const reason = flow.index.has(current) ? "disabled" : "missing";
 
     // The first reason wins: the step left, even if where it lands moves again.
     return {
-      ...fitCurrent(flow, landing(flow, fitted.resolution, fallback), fitted, null),
+      ...fitCurrent(
+        flow,
+        landing(flow, fitted.resolution, fallback),
+        fitted,
+        null
+      ),
       reason,
     };
   }
 
   const frontier = frontierOf(flow, fitted.resolution);
 
-  if (flow.navigation === "linear" && positionOf(flow, current) > positionOf(flow, frontier)) {
-    return { ...fitCurrent(flow, frontier, fitted, null), reason: "unreachable" };
+  if (
+    flow.navigation === "linear" &&
+    positionOf(flow, current) > positionOf(flow, frontier)
+  ) {
+    return {
+      ...fitCurrent(flow, frontier, fitted, null),
+      reason: "unreachable",
+    };
   }
 
   if (current === flow.review && readiness(flow, fitted, null) !== "ok") {
@@ -652,16 +741,20 @@ const fitCurrent = (
 const normalize = (
   flow: StepperFlow,
   state: StepperState,
-  fallback: StepperStepId | null = null,
+  fallback: StepperStepId | null = null
 ): Normalized => {
   const resolution = fitResolution(flow, state.resolution);
   const issues = fitIssues(flow, state.issues, resolution);
   const fitted = { issues, resolution };
   const { current, reason } = fitCurrent(flow, state.current, fitted, fallback);
-  const finishable = readiness(flow, fitted, null) === "ok" && current === flow.last;
+
+  const finishable =
+    readiness(flow, fitted, null) === "ok" && current === flow.last;
 
   const phase: StepperPhase =
-    state.phase.type === "finished" && !finishable ? { type: "idle" } : state.phase;
+    state.phase.type === "finished" && !finishable
+      ? { type: "idle" }
+      : state.phase;
 
   const same =
     phase === state.phase &&
@@ -669,15 +762,22 @@ const normalize = (
     sameRecord(resolution, state.resolution) &&
     sameRecord(issues, state.issues);
 
-  return { reason, state: same ? state : { ...state, current, issues, phase, resolution } };
+  return {
+    reason,
+    state: same ? state : { ...state, current, issues, phase, resolution },
+  };
 };
 
 /** The first state for `flow`, optionally resuming a snapshot. */
-const createInitialState = (flow: StepperFlow, snapshot?: Partial<StepperSnapshot>): StepperState =>
+const createInitialState = (
+  flow: StepperFlow,
+  snapshot?: Partial<StepperSnapshot>
+): StepperState =>
   normalize(flow, {
     current: snapshot?.current ?? flow.first,
     issues: snapshot?.issues ?? {},
-    phase: snapshot?.finished === true ? { type: "finished" } : { type: "idle" },
+    phase:
+      snapshot?.finished === true ? { type: "finished" } : { type: "idle" },
     resolution: snapshot?.resolution ?? {},
     token: 0,
   }).state;
@@ -694,7 +794,11 @@ type Outcome =
   | { accepted: true }
   | { accepted: false; reason: StepperRejectReason; error?: unknown };
 
-const resultOf = (before: StepperState, after: StepperState, outcome: Outcome): StepperResult => {
+const resultOf = (
+  before: StepperState,
+  after: StepperState,
+  outcome: Outcome
+): StepperResult => {
   if (outcome.accepted) {
     return { accepted: true, from: before.current, to: after.current };
   }
@@ -704,7 +808,11 @@ const resultOf = (before: StepperState, after: StepperState, outcome: Outcome): 
     : { accepted: false, error: outcome.error, reason: outcome.reason };
 };
 
-const settle = (before: StepperState, after: StepperState, outcome: Outcome): StepperEffect => ({
+const settle = (
+  before: StepperState,
+  after: StepperState,
+  outcome: Outcome
+): StepperEffect => ({
   result: resultOf(before, after, outcome),
   type: "settle",
 });
@@ -719,7 +827,7 @@ const finalize = (
   {
     fallback = null,
     cancelled = [],
-  }: { fallback?: StepperStepId | null; cancelled?: StepperEffect[] } = {},
+  }: { fallback?: StepperStepId | null; cancelled?: StepperEffect[] } = {}
 ): StepperTransition => {
   const normalized = normalize(flow, draft, fallback);
   const effects: StepperEffect[] = [...cancelled];
@@ -743,17 +851,20 @@ const finalize = (
 const transition = (
   flow: StepperFlow,
   state: StepperState,
-  effects: readonly StepperEffect[] = [],
+  effects: readonly StepperEffect[] = []
 ): StepperTransition => ({ effects, flow, state });
 
-const unchanged = (flow: StepperFlow, state: StepperState) => transition(flow, state);
+const unchanged = (flow: StepperFlow, state: StepperState) =>
+  transition(flow, state);
 
 const rejected = (
   flow: StepperFlow,
   state: StepperState,
-  reason: StepperRejectReason,
+  reason: StepperRejectReason
 ): StepperTransition =>
-  transition(flow, state, [{ result: { reason, accepted: false }, type: "settle" }]);
+  transition(flow, state, [
+    { result: { reason, accepted: false }, type: "settle" },
+  ]);
 
 /** Stops a running move. Its action settles as cancelled and its late outcome is ignored. */
 interface Stopped {
@@ -763,14 +874,17 @@ interface Stopped {
 
 const cancelMove = (state: StepperState, finishing: boolean): Stopped => {
   const running =
-    state.phase.type === "guarding" || (finishing && state.phase.type === "finishing");
+    state.phase.type === "guarding" ||
+    (finishing && state.phase.type === "finishing");
 
   if (!running) {
     return { effects: [], state };
   }
 
   return {
-    effects: [{ result: { accepted: false, reason: "cancelled" }, type: "settle" }],
+    effects: [
+      { result: { accepted: false, reason: "cancelled" }, type: "settle" },
+    ],
     state: { ...state, phase: { type: "idle" }, token: state.token + 1 },
   };
 };
@@ -778,37 +892,48 @@ const cancelMove = (state: StepperState, finishing: boolean): Stopped => {
 const startGuard = (
   flow: StepperFlow,
   state: StepperState,
-  to: StepperStepId | null,
+  to: StepperStepId | null
 ): StepperTransition => {
   const token = state.token + 1;
 
   const from = state.current;
 
-  return transition(flow, { ...state, token, phase: { from, to, token, type: "guarding" } }, [
-    { from, to, token, type: "guard" },
-  ]);
+  return transition(
+    flow,
+    { ...state, token, phase: { from, to, token, type: "guarding" } },
+    [{ from, to, token, type: "guard" }]
+  );
 };
 
-const startFinish = (flow: StepperFlow, state: StepperState): StepperTransition => {
+const startFinish = (
+  flow: StepperFlow,
+  state: StepperState
+): StepperTransition => {
   const token = state.token + 1;
 
-  return transition(flow, { ...state, token, phase: { token, type: "finishing" } }, [
-    { token, type: "finish" },
-  ]);
+  return transition(
+    flow,
+    { ...state, token, phase: { token, type: "finishing" } },
+    [{ token, type: "finish" }]
+  );
 };
 
 const move = (
   flow: StepperFlow,
   state: StepperState,
   to: StepperStepId,
-  why: StepperChangeReason,
+  why: StepperChangeReason
 ) => finalize(flow, { ...state, current: to }, state, why, { accepted: true });
 
 type NavigationType = "NEXT" | "PREVIOUS" | "GO_TO" | "SKIP";
 
 type NavigationEvent = Extract<StepperEvent, { type: NavigationType }>;
 
-const navigate = (flow: StepperFlow, state: StepperState, event: NavigationEvent) => {
+const navigate = (
+  flow: StepperFlow,
+  state: StepperState,
+  event: NavigationEvent
+) => {
   const at = positionOf(flow, state.current);
 
   switch (event.type) {
@@ -833,7 +958,9 @@ const navigate = (flow: StepperFlow, state: StepperState, event: NavigationEvent
 
       return next === undefined
         ? startFinish(flow, draft)
-        : finalize(flow, { ...draft, current: next.id }, state, "skip", { accepted: true });
+        : finalize(flow, { ...draft, current: next.id }, state, "skip", {
+            accepted: true,
+          });
     }
 
     case "NEXT": {
@@ -868,13 +995,16 @@ const navigate = (flow: StepperFlow, state: StepperState, event: NavigationEvent
   }
 };
 
-const isLive = (state: StepperState, phase: "guarding" | "finishing", token: number) =>
-  state.phase.type === phase && state.phase.token === token;
+const isLive = (
+  state: StepperState,
+  phase: "guarding" | "finishing",
+  token: number
+) => state.phase.type === phase && state.phase.token === token;
 
 const resolveGuard = (
   flow: StepperFlow,
   state: StepperState,
-  outcome: StepperGuardOutcome,
+  outcome: StepperGuardOutcome
 ): StepperTransition => {
   if (state.phase.type !== "guarding") {
     return unchanged(flow, state);
@@ -882,16 +1012,24 @@ const resolveGuard = (
 
   const { from, to } = state.phase;
   const idle: StepperState = { ...state, phase: { type: "idle" } };
-  const why = to === flow.enabled[positionOf(flow, from) + 1]?.id ? "next" : "go-to";
+
+  const why =
+    to === flow.enabled[positionOf(flow, from) + 1]?.id ? "next" : "go-to";
 
   // A required step cannot be skipped, so a guard that tries reports it invalid.
   const verdict =
-    outcome.status === "skip" && stepOf(flow, from)?.optional !== true ? "invalid" : outcome.status;
+    outcome.status === "skip" && stepOf(flow, from)?.optional !== true
+      ? "invalid"
+      : outcome.status;
 
   if (verdict === "invalid") {
     const reopened = dropResolution(flow, idle, from);
     const issues = outcome.status === "invalid" ? (outcome.issues ?? []) : [];
-    const marked: StepperState = { ...reopened, issues: { ...reopened.issues, [from]: issues } };
+
+    const marked: StepperState = {
+      ...reopened,
+      issues: { ...reopened.issues, [from]: issues },
+    };
 
     // Free navigation may leave an invalid step, but never into a review it would fail.
     if (
@@ -900,23 +1038,34 @@ const resolveGuard = (
       to !== null &&
       to !== flow.review
     ) {
-      return finalize(flow, { ...marked, current: to }, state, why, { accepted: true });
+      return finalize(flow, { ...marked, current: to }, state, why, {
+        accepted: true,
+      });
     }
 
-    return finalize(flow, marked, state, why, { accepted: false, reason: "invalid" });
+    return finalize(flow, marked, state, why, {
+      accepted: false,
+      reason: "invalid",
+    });
   }
 
   const resolved: StepperState = {
     ...idle,
     issues: omit(idle.issues, from),
-    resolution: { ...idle.resolution, [from]: verdict === "valid" ? "complete" : "skipped" },
+    resolution: {
+      ...idle.resolution,
+      [from]: verdict === "valid" ? "complete" : "skipped",
+    },
   };
 
   if (to === null || to === flow.review) {
     const ready = readiness(flow, resolved, null);
 
     if (ready !== "ok") {
-      return finalize(flow, resolved, state, "next", { accepted: false, reason: ready });
+      return finalize(flow, resolved, state, "next", {
+        accepted: false,
+        reason: ready,
+      });
     }
 
     if (to === null) {
@@ -925,13 +1074,15 @@ const resolveGuard = (
     }
   }
 
-  return finalize(flow, { ...resolved, current: to }, state, why, { accepted: true });
+  return finalize(flow, { ...resolved, current: to }, state, why, {
+    accepted: true,
+  });
 };
 
 const failFinish = (
   flow: StepperFlow,
   state: StepperState,
-  event: Extract<StepperEvent, { type: "FINISH_FAILED" }>,
+  event: Extract<StepperEvent, { type: "FINISH_FAILED" }>
 ): StepperTransition => {
   const failing = Object.entries(event.issues ?? {})
     .filter(([id]) => flow.position.has(id) && id !== flow.review)
@@ -960,7 +1111,11 @@ const failFinish = (
 };
 
 /** Where a flow lands when its current step disappears: the nearest earlier step that remains. */
-const fallbackFor = (previous: StepperFlow, next: StepperFlow, current: StepperStepId) => {
+const fallbackFor = (
+  previous: StepperFlow,
+  next: StepperFlow,
+  current: StepperStepId
+) => {
   const at = previous.index.get(current) ?? 0;
 
   return (
@@ -974,18 +1129,26 @@ const fallbackFor = (previous: StepperFlow, next: StepperFlow, current: StepperS
 const failGuard = (
   flow: StepperFlow,
   state: StepperState,
-  { error }: Extract<StepperEvent, { type: "GUARD_FAILED" }>,
+  { error }: Extract<StepperEvent, { type: "GUARD_FAILED" }>
 ) => {
   const idle: StepperState = { ...state, phase: { type: "idle" } };
 
-  return transition(flow, idle, [settle(state, idle, { error, accepted: false, reason: "error" })]);
+  return transition(flow, idle, [
+    settle(state, idle, { error, accepted: false, reason: "error" }),
+  ]);
 };
 
 /** `onFinish` succeeded. The flow finishes unless it changed underneath, which makes it stale. */
-const completeFinish = (flow: StepperFlow, state: StepperState): StepperTransition => {
+const completeFinish = (
+  flow: StepperFlow,
+  state: StepperState
+): StepperTransition => {
   if (readiness(flow, state, null) === "ok" && state.current === flow.last) {
     return transition(flow, { ...state, phase: { type: "finished" } }, [
-      { result: { accepted: true, from: state.current, to: null }, type: "settle" },
+      {
+        result: { accepted: true, from: state.current, to: null },
+        type: "settle",
+      },
     ]);
   }
 
@@ -994,7 +1157,11 @@ const completeFinish = (flow: StepperFlow, state: StepperState): StepperTransiti
   ]);
 };
 
-const invalidate = (flow: StepperFlow, state: StepperState, id: StepperStepId) => {
+const invalidate = (
+  flow: StepperFlow,
+  state: StepperState,
+  id: StepperStepId
+) => {
   const reopened = dropResolution(flow, state, id);
 
   // Reopening nothing must not cancel the running move.
@@ -1021,14 +1188,21 @@ const canSync = (flow: StepperFlow, state: StepperState, id: StepperStepId) => {
 
   const frontier = frontierOf(flow, state.resolution);
 
-  if (flow.navigation === "linear" && positionOf(flow, id) > positionOf(flow, frontier)) {
+  if (
+    flow.navigation === "linear" &&
+    positionOf(flow, id) > positionOf(flow, frontier)
+  ) {
     return false;
   }
 
   return id !== flow.review || readiness(flow, state, null) === "ok";
 };
 
-const sync = (flow: StepperFlow, state: StepperState, id: StepperStepId): StepperTransition => {
+const sync = (
+  flow: StepperFlow,
+  state: StepperState,
+  id: StepperStepId
+): StepperTransition => {
   if (!canSync(flow, state, id)) {
     return unchanged(flow, state);
   }
@@ -1039,11 +1213,15 @@ const sync = (flow: StepperFlow, state: StepperState, id: StepperStepId): Steppe
   return transition(
     flow,
     normalize(flow, { ...stopped.state, current: id }).state,
-    stopped.effects,
+    stopped.effects
   );
 };
 
-const replaceSteps = (flow: StepperFlow, state: StepperState, next: StepperFlow) => {
+const replaceSteps = (
+  flow: StepperFlow,
+  state: StepperState,
+  next: StepperFlow
+) => {
   if (isSameFlow(flow, next)) {
     return unchanged(flow, state);
   }
@@ -1059,26 +1237,39 @@ const replaceSteps = (flow: StepperFlow, state: StepperState, next: StepperFlow)
 const restore = (
   flow: StepperFlow,
   state: StepperState,
-  { snapshot, reason }: Extract<StepperEvent, { type: "RESTORE" }>,
+  { snapshot, reason }: Extract<StepperEvent, { type: "RESTORE" }>
 ) => {
   const stopped = cancelMove(state, true);
   const restored = createInitialState(flow, snapshot);
 
-  return finalize(flow, { ...restored, token: stopped.state.token + 1 }, state, reason, null, {
-    cancelled: stopped.effects,
-  });
+  return finalize(
+    flow,
+    { ...restored, token: stopped.state.token + 1 },
+    state,
+    reason,
+    null,
+    {
+      cancelled: stopped.effects,
+    }
+  );
 };
 
-type RunOutcomeType = "GUARD_RESOLVED" | "GUARD_FAILED" | "FINISH_RESOLVED" | "FINISH_FAILED";
+type RunOutcomeType =
+  | "GUARD_RESOLVED"
+  | "GUARD_FAILED"
+  | "FINISH_RESOLVED"
+  | "FINISH_FAILED";
 
 /** Outcomes of a guard or `onFinish`. One carrying a stale token changes nothing. */
 const settleRun = (
   flow: StepperFlow,
   state: StepperState,
-  event: Extract<StepperEvent, { type: RunOutcomeType }>,
+  event: Extract<StepperEvent, { type: RunOutcomeType }>
 ): StepperTransition => {
   const phase =
-    event.type === "GUARD_RESOLVED" || event.type === "GUARD_FAILED" ? "guarding" : "finishing";
+    event.type === "GUARD_RESOLVED" || event.type === "GUARD_FAILED"
+      ? "guarding"
+      : "finishing";
 
   if (!isLive(state, phase, event.token)) {
     return unchanged(flow, state);
@@ -1108,7 +1299,11 @@ const settleRun = (
 };
 
 /** The machine. Total: every event is handled in every phase. */
-const reduce = (flow: StepperFlow, state: StepperState, event: StepperEvent): StepperTransition => {
+const reduce = (
+  flow: StepperFlow,
+  state: StepperState,
+  event: StepperEvent
+): StepperTransition => {
   switch (event.type) {
     case "NEXT":
     case "PREVIOUS":
@@ -1131,7 +1326,9 @@ const reduce = (flow: StepperFlow, state: StepperState, event: StepperEvent): St
     case "CLEAR_ISSUES": {
       return unchanged(
         flow,
-        has(state.issues, event.id) ? { ...state, issues: omit(state.issues, event.id) } : state,
+        has(state.issues, event.id)
+          ? { ...state, issues: omit(state.issues, event.id) }
+          : state
       );
     }
 

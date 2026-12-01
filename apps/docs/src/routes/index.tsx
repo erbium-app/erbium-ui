@@ -1,4 +1,9 @@
-import { createFileRoute, notFound, useLoaderData } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  notFound,
+  useLoaderData,
+} from "@tanstack/react-router";
+
 import { DocPageView } from "@/components/doc-page";
 import { DocPageError } from "@/components/doc-page-state";
 import { pageHead } from "@/content/head";
@@ -9,7 +14,6 @@ const Home = () => <DocPageView page={useLoaderData({ from: "/" })} />;
 export const Route = createFileRoute("/")({
   component: Home,
   errorComponent: DocPageError,
-  head: ({ loaderData }) => pageHead(loaderData),
   loader: async () => {
     const page = await getDocPage("/");
 
@@ -19,4 +23,5 @@ export const Route = createFileRoute("/")({
 
     return page;
   },
+  head: ({ loaderData }) => pageHead(loaderData),
 });

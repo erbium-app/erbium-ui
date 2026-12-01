@@ -18,13 +18,18 @@ type ChangeDetails<
   TExtra extends object = object,
 > = ChangeDetailsBase<TReason> & TExtra;
 
-const createChangeDetails = <TReason extends string, TExtra extends object = object>(
+const createChangeDetails = <
+  TReason extends string,
+  TExtra extends object = object,
+>(
   reason: TReason,
   event?: Event | { nativeEvent: Event },
-  extra?: TExtra,
+  extra?: TExtra
 ): ChangeDetails<TReason, TExtra> => {
   let canceled = false;
-  const nativeEvent = event !== undefined && "nativeEvent" in event ? event.nativeEvent : event;
+
+  const nativeEvent =
+    event !== undefined && "nativeEvent" in event ? event.nativeEvent : event;
 
   const details: ChangeDetailsBase<TReason> = {
     cancel: () => {

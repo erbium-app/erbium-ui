@@ -111,7 +111,9 @@ interface ImageAttributes {
  * tablets, 1920 for desktops) with steps between and 2× for large screens, and stay few because
  * every distinct width is a separate transformation.
  */
-const DEFAULT_IMAGE_WIDTHS: readonly number[] = [320, 480, 640, 960, 1280, 1920, 2560];
+const DEFAULT_IMAGE_WIDTHS: readonly number[] = [
+  320, 480, 640, 960, 1280, 1920, 2560,
+];
 
 /** The width a `"blur"` placeholder asks the loader for. */
 const PLACEHOLDER_WIDTH = 32;
@@ -174,19 +176,21 @@ const joinCandidates = (candidates: { url: string; descriptor: string }[]) => {
 
 const placeholderUrl = (
   placeholder: Exclude<ImagePlaceholder, { color: string }>,
-  blurUrl: () => string | undefined,
+  blurUrl: () => string | undefined
 ) => {
   if (placeholder === "blur") {
     return blurUrl();
   }
 
-  return "thumbhash" in placeholder ? thumbHashToDataUrl(placeholder.thumbhash) : placeholder.src;
+  return "thumbhash" in placeholder
+    ? thumbHashToDataUrl(placeholder.thumbhash)
+    : placeholder.src;
 };
 
 /** Paints a placeholder as a background that covers the image's box. */
 const placeholderStyleOf = (
   placeholder: ImagePlaceholder | undefined,
-  blurUrl: () => string | undefined,
+  blurUrl: () => string | undefined
 ): ImageStyle | undefined => {
   if (placeholder === undefined) {
     return undefined;
@@ -234,7 +238,7 @@ const generateSrcSet = ({ url, width, sizes, widths }: SrcSetInput) => {
     return joinCandidates(
       widths
         .toSorted((first, second) => first - second)
-        .map((target) => ({ descriptor: `${target}w`, url: url(target) })),
+        .map((target) => ({ descriptor: `${target}w`, url: url(target) }))
     );
   }
 
@@ -247,17 +251,23 @@ const generateSrcSet = ({ url, width, sizes, widths }: SrcSetInput) => {
 };
 
 /** The box an image keeps before it loads: its aspect ratio, when both dimensions are known. */
-const isLength = (value: number | undefined): value is number => value !== undefined && value > 0;
+const isLength = (value: number | undefined): value is number =>
+  value !== undefined && value > 0;
 
-const reservedStyle = (width: number | undefined, height: number | undefined): ImageStyle =>
-  isLength(width) && isLength(height) ? { aspectRatio: `${width} / ${height}` } : {};
+const reservedStyle = (
+  width: number | undefined,
+  height: number | undefined
+): ImageStyle =>
+  isLength(width) && isLength(height)
+    ? { aspectRatio: `${width} / ${height}` }
+    : {};
 
 /** One loader call's input. */
 const loaderInput = (
   src: string,
   width: number | undefined,
   quality: number | undefined,
-  placeholder = false,
+  placeholder = false
 ): ImageLoaderInput => ({ placeholder, quality, src, width });
 
 /**
@@ -284,7 +294,9 @@ const getImageProps = ({
   const transforms = canTransform(loader, source);
 
   const url = (target: number | undefined) =>
-    transforms ? (loader?.(loaderInput(source, target, quality)) ?? source) : source;
+    transforms
+      ? (loader?.(loaderInput(source, target, quality)) ?? source)
+      : source;
 
   const loading = priority ? "eager" : (loadingProp ?? "lazy");
   const fetchPriority = priority ? "high" : (fetchPriorityProp ?? "auto");
@@ -301,7 +313,9 @@ const getImageProps = ({
       : widths.at(Math.floor(widths.length / 2));
 
   const placeholderStyle = placeholderStyleOf(placeholder, () =>
-    transforms ? loader?.(loaderInput(source, PLACEHOLDER_WIDTH, quality, true)) : undefined,
+    transforms
+      ? loader?.(loaderInput(source, PLACEHOLDER_WIDTH, quality, true))
+      : undefined
   );
 
   const sizes = resolveSizes(sizesProp, loading);
@@ -348,13 +362,21 @@ type CloudflareFit =
   | "scale-up"
   | "squeeze";
 
-type CloudflareFitOption = CloudflareFit | { mode: CloudflareFit; upscale?: CloudflareUpscale };
+type CloudflareFitOption =
+  | CloudflareFit
+  | { mode: CloudflareFit; upscale?: CloudflareUpscale };
 
 type CloudflareUpscale = "generate" | "interpolate";
 
 type CloudflareFlip = "h" | "hv" | "v";
 
-type CloudflareFormat = "auto" | "avif" | "baseline-jpeg" | "jpeg" | "json" | "webp";
+type CloudflareFormat =
+  | "auto"
+  | "avif"
+  | "baseline-jpeg"
+  | "jpeg"
+  | "json"
+  | "webp";
 
 type CloudflareGravity =
   | "auto"
@@ -463,14 +485,18 @@ interface GroupedValue {
 }
 
 /** `slowConnection` becomes `slow-connection`, as Cloudflare names it. */
-const kebab = (key: string) => key.replaceAll(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+const kebab = (key: string) =>
+  key.replaceAll(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
 
 // `#` would start a URL fragment, so colours spell it `%23`.
-const scalar = (value: boolean | number | string) => String(value).replaceAll("#", "%23");
+const scalar = (value: boolean | number | string) =>
+  String(value).replaceAll("#", "%23");
 
 const grouped = (value: GroupedValue) =>
   `(${Object.entries(value)
-    .filter((entry): entry is [string, number | string] => entry[1] !== undefined)
+    .filter(
+      (entry): entry is [string, number | string] => entry[1] !== undefined
+    )
     .map(([key, setting]) => `${kebab(key)}=${scalar(setting)}`)
     .join(",")})`;
 
@@ -492,11 +518,13 @@ const PLACEHOLDER_OPTIONS: CloudflareImageOptions = { blur: 2, quality: 50 };
 /** The options of one URL: the loader's, then the placeholder's or the image's quality, then the width. */
 const urlOptions = (
   options: CloudflareImageOptions,
-  { width, quality, placeholder }: ImageLoaderInput,
+  { width, quality, placeholder }: ImageLoaderInput
 ): CloudflareUrlOptions => ({
   format: "auto",
   ...options,
-  ...(placeholder === true ? PLACEHOLDER_OPTIONS : quality !== undefined && { quality }),
+  ...(placeholder === true
+    ? PLACEHOLDER_OPTIONS
+    : quality !== undefined && { quality }),
   width,
 });
 
@@ -533,7 +561,9 @@ const cloudflareLoader = ({
       return input.src;
     }
 
-    const isAbsolute = input.src.startsWith("https://") || input.src.startsWith("http://");
+    const isAbsolute =
+      input.src.startsWith("https://") || input.src.startsWith("http://");
+
     const source = isAbsolute ? input.src : trimLeadingSlashes(input.src);
 
     return `${base}/cdn-cgi/image/${serializeCloudflareOptions(urlOptions(options, input))}/${source}`;

@@ -29,14 +29,21 @@
 /** The byte at `index`, or 0 past the end, so a truncated hash decodes to a flat colour. */
 const byteAt = (hash: Uint8Array, index: number) => hash[index] ?? 0;
 
-const valueAt = (values: readonly number[], index: number) => values[index] ?? 0;
+const valueAt = (values: readonly number[], index: number) =>
+  values[index] ?? 0;
 
 /** The number of luminance terms along each axis, before the minimum of 3 is applied. */
-const luminanceCounts = (header: number, hasAlpha: boolean, isLandscape: boolean) => {
+const luminanceCounts = (
+  header: number,
+  hasAlpha: boolean,
+  isLandscape: boolean
+) => {
   const longSide = hasAlpha ? 5 : 7;
   const shortSide = header & 7;
 
-  return isLandscape ? { lx: longSide, ly: shortSide } : { lx: shortSide, ly: longSide };
+  return isLandscape
+    ? { lx: longSide, ly: shortSide }
+    : { lx: shortSide, ly: longSide };
 };
 
 /** The approximate aspect ratio (width / height) of the image a ThumbHash was made from. */
@@ -44,7 +51,7 @@ const thumbHashAspectRatio = (hash: Uint8Array) => {
   const { lx, ly } = luminanceCounts(
     byteAt(hash, 3),
     (byteAt(hash, 2) & 0x80) !== 0,
-    (byteAt(hash, 4) & 0x80) !== 0,
+    (byteAt(hash, 4) & 0x80) !== 0
   );
 
   return ly === 0 ? 1 : lx / ly;
@@ -54,7 +61,7 @@ const thumbHashAspectRatio = (hash: Uint8Array) => {
 const decodeChannel = (
   hash: Uint8Array,
   cursor: { start: number; index: number },
-  [nx, ny, scale]: readonly [number, number, number],
+  [nx, ny, scale]: readonly [number, number, number]
 ) => {
   const ac: number[] = [];
 
@@ -76,14 +83,18 @@ const sumTerms = (
   ac: readonly number[],
   [nx, ny]: readonly [number, number],
   fx: readonly number[],
-  fy: readonly number[],
+  fy: readonly number[]
 ) => {
   let sum = 0;
 
   for (let cy = 0, term = 0; cy < ny; cy += 1) {
     const fy2 = valueAt(fy, cy) * 2;
 
-    for (let cx = cy === 0 ? 1 : 0; cx * ny < nx * (ny - cy); cx += 1, term += 1) {
+    for (
+      let cx = cy === 0 ? 1 : 0;
+      cx * ny < nx * (ny - cy);
+      cx += 1, term += 1
+    ) {
       sum += valueAt(ac, term) * valueAt(fx, cx) * fy2;
     }
   }
@@ -92,13 +103,17 @@ const sumTerms = (
 };
 
 const cosines = (count: number, size: number, position: number) =>
-  Array.from({ length: count }, (_, term) => Math.cos((Math.PI / size) * (position + 0.5) * term));
+  Array.from({ length: count }, (_, term) =>
+    Math.cos((Math.PI / size) * (position + 0.5) * term)
+  );
 
 const toByte = (value: number) => Math.max(0, 255 * Math.min(1, value));
 
 /** Reads a ThumbHash's header and AC terms. */
 const readThumbHash = (hash: Uint8Array) => {
-  const header24 = byteAt(hash, 0) | (byteAt(hash, 1) << 8) | (byteAt(hash, 2) << 16);
+  const header24 =
+    byteAt(hash, 0) | (byteAt(hash, 1) << 8) | (byteAt(hash, 2) << 16);
+
   const header16 = byteAt(hash, 3) | (byteAt(hash, 4) << 8);
   const hasAlpha = header24 >> 23 !== 0;
   const counts = luminanceCounts(header16, hasAlpha, header16 >> 15 !== 0);
@@ -107,10 +122,28 @@ const readThumbHash = (hash: Uint8Array) => {
 
   // The varying factors. Saturation is boosted by 1.25× to make up for quantization.
   const cursor = { index: 0, start: hasAlpha ? 6 : 5 };
-  const lAc = decodeChannel(hash, cursor, [lx, ly, ((header24 >> 18) & 31) / 31]);
-  const pAc = decodeChannel(hash, cursor, [3, 3, (((header16 >> 3) & 63) / 63) * 1.25]);
-  const qAc = decodeChannel(hash, cursor, [3, 3, (((header16 >> 9) & 63) / 63) * 1.25]);
-  const aAc = hasAlpha ? decodeChannel(hash, cursor, [5, 5, (byteAt(hash, 5) >> 4) / 15]) : [];
+
+  const lAc = decodeChannel(hash, cursor, [
+    lx,
+    ly,
+    ((header24 >> 18) & 31) / 31,
+  ]);
+
+  const pAc = decodeChannel(hash, cursor, [
+    3,
+    3,
+    (((header16 >> 3) & 63) / 63) * 1.25,
+  ]);
+
+  const qAc = decodeChannel(hash, cursor, [
+    3,
+    3,
+    (((header16 >> 9) & 63) / 63) * 1.25,
+  ]);
+
+  const aAc = hasAlpha
+    ? decodeChannel(hash, cursor, [5, 5, (byteAt(hash, 5) >> 4) / 15])
+    : [];
 
   const aDc = hasAlpha ? (byteAt(hash, 5) & 15) / 15 : 1;
   const lDc = (header24 & 63) / 63;
@@ -137,7 +170,11 @@ const thumbHashToRgba = (hash: Uint8Array) => {
       const l = terms.lDc + sumTerms(terms.lAc, [terms.lx, terms.ly], fx, fy);
       const p = terms.pDc + sumTerms(terms.pAc, [3, 3], fx, fy);
       const q = terms.qDc + sumTerms(terms.qAc, [3, 3], fx, fy);
-      const a = terms.hasAlpha ? terms.aDc + sumTerms(terms.aAc, [5, 5], fx, fy) : terms.aDc;
+
+      const a = terms.hasAlpha
+        ? terms.aDc + sumTerms(terms.aAc, [5, 5], fx, fy)
+        : terms.aDc;
+
       const b = l - (2 / 3) * p;
       const r = (3 * l - b + q) / 2;
       const index = (y * width + x) * 4;
@@ -219,7 +256,14 @@ const rgbaToDataUrl = (width: number, height: number, rgba: Uint8Array) => {
 
   // One stored deflate block per row: the block header, then the row's filter byte (0) and pixels.
   for (let y = 0; y < height; y += 1) {
-    bytes.push(y + 1 < height ? 0 : 1, row & 255, row >> 8, ~row & 255, (row >> 8) ^ 255, 0);
+    bytes.push(
+      y + 1 < height ? 0 : 1,
+      row & 255,
+      row >> 8,
+      ~row & 255,
+      (row >> 8) ^ 255,
+      0
+    );
     b = (b + a) % 65_521;
 
     for (const value of rgba.subarray(y * (row - 1), (y + 1) * (row - 1))) {
@@ -249,7 +293,7 @@ const rgbaToDataUrl = (width: number, height: number, rgba: Uint8Array) => {
     174,
     66,
     96,
-    130,
+    130
   );
 
   for (const [start, stop] of [

@@ -1,10 +1,11 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
 import { useIsMobile } from "../hooks/use-is-mobile";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
@@ -12,10 +13,21 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { KbdHint } from "./kbd";
 import { linkTarget } from "./link";
-import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "./link";
+import type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+} from "./link";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
-import { Sheet, SheetPanel, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
+import {
+  Sheet,
+  SheetPanel,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "./sheet";
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
@@ -35,11 +47,12 @@ const sidebarGapVariants = cva(
   {
     variants: {
       variant: {
-        inset: "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]",
+        inset:
+          "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]",
         sidebar: "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
       },
     },
-  },
+  }
 );
 
 const sidebarContainerVariants = cva(
@@ -53,15 +66,17 @@ const sidebarContainerVariants = cva(
           "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=right]:border-s",
       },
     },
-  },
+  }
 );
 
 const sidebarStyles = {
-  group: "relative flex w-full min-w-0 flex-col px-3 py-2 group-data-[collapsible=icon]:px-2",
+  group:
+    "relative flex w-full min-w-0 flex-col px-3 py-2 group-data-[collapsible=icon]:px-2",
   groupContent: "w-full text-control-sm",
   groupLabel:
     "flex min-h-6 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
-  header: "flex flex-col gap-related px-3 py-2 group-data-[collapsible=icon]:px-2",
+  header:
+    "flex flex-col gap-related px-3 py-2 group-data-[collapsible=icon]:px-2",
   menu: "flex w-full min-w-0 flex-col gap-px",
   menuItem: "group/menu-item relative",
 } as const;
@@ -92,10 +107,11 @@ const sidebarMenuButtonVariants = cva(
       },
       variant: {
         default: "",
-        outline: "bg-background shadow-sidebar-outline hover:shadow-sidebar-outline-hover",
+        outline:
+          "bg-background shadow-sidebar-outline hover:shadow-sidebar-outline-hover",
       },
     },
-  },
+  }
 );
 
 interface SidebarContextProps {
@@ -168,10 +184,12 @@ const SidebarProvider = ({
         setUncontrolledOpen(openState);
       }
     },
-    [setOpenProp],
+    [setOpenProp]
   );
 
-  const [uncontrolledWidth, setUncontrolledWidth] = React.useState(defaultWidth);
+  const [uncontrolledWidth, setUncontrolledWidth] =
+    React.useState(defaultWidth);
+
   const width = onWidthChange ? widthProp : (widthProp ?? uncontrolledWidth);
 
   const setWidth = React.useCallback(
@@ -182,7 +200,7 @@ const SidebarProvider = ({
         setUncontrolledWidth(nextWidth);
       }
     },
-    [onWidthChange],
+    [onWidthChange]
   );
 
   const toggleSidebar = React.useCallback(() => {
@@ -232,11 +250,13 @@ const SidebarProvider = ({
       setWidth,
       minWidth,
       maxWidth,
-    ],
+    ]
   );
 
   const widthStyle: CSSVariableStyle = { "--sidebar-width": `${width}px` };
-  const wrapperStyle = width === undefined ? style : { ...style, ...widthStyle };
+
+  const wrapperStyle =
+    width === undefined ? style : { ...style, ...widthStyle };
 
   return (
     <SidebarContext.Provider value={contextValue}>
@@ -246,7 +266,7 @@ const SidebarProvider = ({
         // `--sidebar-inset-gap` spaces an inset sidebar and its surface from the viewport edges.
         className={cn(
           "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-inset-gap:--spacing(2)] [--sidebar-width-icon:3rem] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
-          className,
+          className
         )}
         style={wrapperStyle}
         {...props}
@@ -292,7 +312,7 @@ const Sidebar = ({
         data-slot="sidebar"
         className={cn(
           "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
-          className,
+          className
         )}
         {...props}
       >
@@ -337,14 +357,20 @@ const Sidebar = ({
       data-slot="sidebar"
     >
       {/* This is what handles the sidebar gap on desktop */}
-      <div data-slot="sidebar-gap" className={cn(sidebarGapVariants({ variant }))} />
+      <div
+        data-slot="sidebar-gap"
+        className={cn(sidebarGapVariants({ variant }))}
+      />
       <div
         data-slot="sidebar-container"
         data-side={side}
         className={cn(sidebarContainerVariants({ className, variant }))}
         {...props}
       >
-        <div data-slot="sidebar-inner" className="flex size-full flex-col bg-sidebar">
+        <div
+          data-slot="sidebar-inner"
+          className="flex size-full flex-col bg-sidebar"
+        >
           {children}
         </div>
       </div>
@@ -353,12 +379,18 @@ const Sidebar = ({
 };
 
 /** Sidebar frame whose inner panel widens while the sidebar is open. */
-const SidebarToggleIcon = ({ isOpen, side }: { isOpen: boolean; side: "left" | "right" }) => (
+const SidebarToggleIcon = ({
+  isOpen,
+  side,
+}: {
+  isOpen: boolean;
+  side: "left" | "right";
+}) => (
   <svg
     aria-hidden="true"
     className={cn(
       "size-3.75 text-muted-foreground rtl:rotate-180",
-      side === "right" && "-scale-x-100",
+      side === "right" && "-scale-x-100"
     )}
     data-slot="sidebar-toggle-icon"
     data-state={isOpen ? "open" : "closed"}
@@ -366,12 +398,20 @@ const SidebarToggleIcon = ({ isOpen, side }: { isOpen: boolean; side: "left" | "
     focusable="false"
     viewBox="0 0 24 24"
   >
-    <rect height="18" rx="4" stroke="currentColor" strokeWidth="2" width="20" x="2" y="3" />
+    <rect
+      height="18"
+      rx="4"
+      stroke="currentColor"
+      strokeWidth="2"
+      width="20"
+      x="2"
+      y="3"
+    />
     {/* Scaled rather than resized, so the transition skips layout. */}
     <rect
       className={cn(
         "origin-left transition-[scale] duration-panel ease-ui-out transform-fill motion-reduce:transition-none",
-        isOpen ? "scale-x-100" : "scale-x-33",
+        isOpen ? "scale-x-100" : "scale-x-33"
       )}
       fill="currentColor"
       height="12"
@@ -456,7 +496,9 @@ const SidebarRail = ({
   onPointerCancel,
   ...props
 }: React.ComponentProps<"div">) => {
-  const { open, setOpen, toggleSidebar, width, setWidth, minWidth, maxWidth } = useSidebar();
+  const { open, setOpen, toggleSidebar, width, setWidth, minWidth, maxWidth } =
+    useSidebar();
+
   const drag = React.useRef<RailDrag | null>(null);
   const suppressClick = React.useRef(false);
   const railRef = React.useRef<HTMLDivElement>(null);
@@ -464,7 +506,8 @@ const SidebarRail = ({
 
   // Assistive technology hears the width before the first resize too, when only CSS sets it.
   React.useLayoutEffect(() => {
-    const container = railRef.current && railElements(railRef.current).container;
+    const container =
+      railRef.current && railElements(railRef.current).container;
 
     if (container) {
       setMeasuredWidth(Math.round(container.getBoundingClientRect().width));
@@ -543,8 +586,11 @@ const SidebarRail = ({
         }
 
         const direction = railSide(event.currentTarget);
+
         // Arrow keys are physical: the side's own arrow narrows the sidebar.
-        const step = event.shiftKey ? SIDEBAR_RESIZE_STEP * 4 : SIDEBAR_RESIZE_STEP;
+        const step = event.shiftKey
+          ? SIDEBAR_RESIZE_STEP * 4
+          : SIDEBAR_RESIZE_STEP;
 
         switch (event.key) {
           case "ArrowRight": {
@@ -645,7 +691,10 @@ const SidebarRail = ({
         // Write the width straight to the wrapper while dragging, so a drag does not re-render
         // every sidebar consumer on each pointer move. The provider's state follows on release.
         active.width = clampWidth(next, minWidth, maxWidth);
-        active.wrapper.style.setProperty("--sidebar-width", `${active.width}px`);
+        active.wrapper.style.setProperty(
+          "--sidebar-width",
+          `${active.width}px`
+        );
       }}
       onPointerUp={(event) => {
         onPointerUp?.(event);
@@ -663,7 +712,7 @@ const SidebarRail = ({
         "[[data-side=left][data-collapsible=offcanvas]_&]:-inset-e-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-inset-s-2",
         "group-data-resizing/sidebar-wrapper:after:bg-ring",
-        className,
+        className
       )}
       {...props}
     />
@@ -678,28 +727,48 @@ const SidebarRail = ({
  * panel eases out to the viewport edges and drops its corners and frame. An icon sidebar stays
  * on screen, so the panel keeps its frame and only takes the gap back at its start edge.
  */
-const SidebarInset = ({ className, ...props }: React.ComponentProps<"main">) => (
+const SidebarInset = ({
+  className,
+  ...props
+}: React.ComponentProps<"main">) => (
   <main
     data-slot="sidebar-inset"
     className={cn(
       "relative flex w-full flex-1 flex-col bg-background transition-[margin,border-radius,box-shadow] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none motion-reduce:transition-none",
       "md:peer-data-[variant=inset]:m-(--sidebar-inset-gap) md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:surface-panel md:peer-data-[variant=inset]:peer-data-[collapsible=icon]:ms-(--sidebar-inset-gap)",
       "md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:m-0 md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:rounded-none md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:shadow-none",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const SidebarInput = ({ className, ...props }: React.ComponentProps<typeof Input>) => (
-  <Input data-slot="sidebar-input" className={cn("min-h-control w-full", className)} {...props} />
+const SidebarInput = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Input>) => (
+  <Input
+    data-slot="sidebar-input"
+    className={cn("min-h-control w-full", className)}
+    {...props}
+  />
 );
 
-const SidebarHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div data-slot="sidebar-header" className={cn(sidebarStyles.header, className)} {...props} />
+const SidebarHeader = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
+  <div
+    data-slot="sidebar-header"
+    className={cn(sidebarStyles.header, className)}
+    {...props}
+  />
 );
 
-const SidebarFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
+const SidebarFooter = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="sidebar-footer"
     className={cn(sidebarStyles.header, "carve-top", className)}
@@ -707,7 +776,10 @@ const SidebarFooter = ({ className, ...props }: React.ComponentProps<"div">) => 
   />
 );
 
-const SidebarSeparator = ({ className, ...props }: React.ComponentProps<typeof Separator>) => (
+const SidebarSeparator = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Separator>) => (
   <Separator
     data-slot="sidebar-separator"
     variant="inset"
@@ -730,7 +802,10 @@ const SidebarContent = ({
     viewportRender={
       <div
         data-slot="sidebar-content"
-        className={cn("min-h-0 flex-1 group-data-[collapsible=icon]:overflow-hidden!", className)}
+        className={cn(
+          "min-h-0 flex-1 group-data-[collapsible=icon]:overflow-hidden!",
+          className
+        )}
         {...props}
       />
     }
@@ -743,7 +818,11 @@ const SidebarContent = ({
 );
 
 const SidebarGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div data-slot="sidebar-group" className={cn(sidebarStyles.group, className)} {...props} />
+  <div
+    data-slot="sidebar-group"
+    className={cn(sidebarStyles.group, className)}
+    {...props}
+  />
 );
 
 const SidebarGroupLabel = ({
@@ -758,7 +837,7 @@ const SidebarGroupLabel = ({
       {
         className: cn(sidebarStyles.groupLabel, className),
       },
-      props,
+      props
     ),
     state: {
       slot: "sidebar-group-label",
@@ -777,17 +856,20 @@ const SidebarGroupAction = ({
       {
         className: cn(
           "absolute inset-e-4 top-2.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
-          className,
+          className
         ),
       },
-      props,
+      props
     ),
     state: {
       slot: "sidebar-group-action",
     },
   });
 
-const SidebarGroupContent = ({ className, ...props }: React.ComponentProps<"div">) => (
+const SidebarGroupContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="sidebar-group-content"
     className={cn(sidebarStyles.groupContent, className)}
@@ -796,11 +878,22 @@ const SidebarGroupContent = ({ className, ...props }: React.ComponentProps<"div"
 );
 
 const SidebarMenu = ({ className, ...props }: React.ComponentProps<"ul">) => (
-  <ul data-slot="sidebar-menu" className={cn(sidebarStyles.menu, className)} {...props} />
+  <ul
+    data-slot="sidebar-menu"
+    className={cn(sidebarStyles.menu, className)}
+    {...props}
+  />
 );
 
-const SidebarMenuItem = ({ className, ...props }: React.ComponentProps<"li">) => (
-  <li data-slot="sidebar-menu-item" className={cn(sidebarStyles.menuItem, className)} {...props} />
+const SidebarMenuItem = ({
+  className,
+  ...props
+}: React.ComponentProps<"li">) => (
+  <li
+    data-slot="sidebar-menu-item"
+    className={cn(sidebarStyles.menuItem, className)}
+    {...props}
+  />
 );
 
 /* Menu rows navigate with Router's own link options (see `link.tsx`): `to` names a route, which
@@ -815,11 +908,14 @@ type SidebarRowImplementationProps =
   | HrefTargetProps
   | (AnyLinkTargetProps & Pick<SidebarButtonProps, "render">);
 
-interface SidebarMenuButtonOwnProps extends VariantProps<typeof sidebarMenuButtonVariants> {
+interface SidebarMenuButtonOwnProps extends VariantProps<
+  typeof sidebarMenuButtonVariants
+> {
   tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 }
 
-type SidebarMenuButtonProps = (SidebarButtonProps | HrefTargetProps) & SidebarMenuButtonOwnProps;
+type SidebarMenuButtonProps = (SidebarButtonProps | HrefTargetProps) &
+  SidebarMenuButtonOwnProps;
 
 /** A menu row: a link when given `to`, otherwise a button. */
 function SidebarMenuButton(props: SidebarMenuButtonProps): React.ReactElement;
@@ -833,7 +929,8 @@ function SidebarMenuButton<
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & SidebarMenuButtonOwnProps,
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
+    SidebarMenuButtonOwnProps
 ): React.ReactElement;
 
 function SidebarMenuButton({
@@ -856,7 +953,7 @@ function SidebarMenuButton({
       {
         className: cn(sidebarMenuButtonVariants({ size, variant }), className),
       },
-      props,
+      props
     ),
     render: hasTooltip ? <TooltipTrigger render={element} /> : element,
     state: {
@@ -870,7 +967,8 @@ function SidebarMenuButton({
   }
 
   // A string tooltip is shorthand for its content.
-  const tooltipProps = tooltip instanceof Object ? tooltip : { children: tooltip };
+  const tooltipProps =
+    tooltip instanceof Object ? tooltip : { children: tooltip };
 
   return (
     <Tooltip>
@@ -903,22 +1001,25 @@ const SidebarMenuAction = ({
           "absolute inset-e-1 top-1/2 flex aspect-square w-5 -translate-y-1/2 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-aria-[current=page]/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
-          className,
+          className
         ),
       },
-      props,
+      props
     ),
     state: {
       slot: "sidebar-menu-action",
     },
   });
 
-const SidebarMenuBadge = ({ className, ...props }: React.ComponentProps<"div">) => (
+const SidebarMenuBadge = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="sidebar-menu-badge"
     className={cn(
       "pointer-events-none absolute inset-e-1 top-1/2 flex h-5 max-w-8 min-w-5 -translate-y-1/2 items-center justify-center rounded-md px-1 text-control-sm text-sidebar-foreground tabular-nums select-none group-has-data-[slot=sidebar-menu-action]/menu-item:inset-e-7 group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-aria-[current=page]/menu-button:text-sidebar-accent-foreground",
-      className,
+      className
     )}
     {...props}
   />
@@ -940,32 +1041,46 @@ const SidebarMenuSkeleton = ({
     seed += character.codePointAt(0) ?? 0;
   }
 
-  const skeletonStyle: CSSVariableStyle = { "--skeleton-width": `${50 + (seed % 40)}%` };
+  const skeletonStyle: CSSVariableStyle = {
+    "--skeleton-width": `${50 + (seed % 40)}%`,
+  };
 
   return (
     <div
       data-slot="sidebar-menu-skeleton"
-      className={cn("flex min-h-control items-center gap-1.5 rounded-md px-2.5", className)}
+      className={cn(
+        "flex min-h-control items-center gap-1.5 rounded-md px-2.5",
+        className
+      )}
       {...props}
     >
       {showIcon && <Skeleton className="size-3.5 rounded-md" />}
-      <Skeleton className="h-4 max-w-(--skeleton-width) flex-1" style={skeletonStyle} />
+      <Skeleton
+        className="h-4 max-w-(--skeleton-width) flex-1"
+        style={skeletonStyle}
+      />
     </div>
   );
 };
 
-const SidebarMenuSub = ({ className, ...props }: React.ComponentProps<"ul">) => (
+const SidebarMenuSub = ({
+  className,
+  ...props
+}: React.ComponentProps<"ul">) => (
   <ul
     data-slot="sidebar-menu-sub"
     className={cn(
       "mt-px flex min-w-0 flex-col gap-px ps-4 group-data-[collapsible=icon]:hidden",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const SidebarMenuSubItem = ({ className, ...props }: React.ComponentProps<"li">) => (
+const SidebarMenuSubItem = ({
+  className,
+  ...props
+}: React.ComponentProps<"li">) => (
   <li
     data-slot="sidebar-menu-sub-item"
     className={cn("group/menu-sub-item relative", className)}
@@ -981,7 +1096,9 @@ type SidebarMenuSubButtonProps = (SidebarButtonProps | HrefTargetProps) &
   SidebarMenuSubButtonOwnProps;
 
 /** A submenu row: a link when given `to`, otherwise a button. */
-function SidebarMenuSubButton(props: SidebarMenuSubButtonProps): React.ReactElement;
+function SidebarMenuSubButton(
+  props: SidebarMenuSubButtonProps
+): React.ReactElement;
 
 function SidebarMenuSubButton<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -990,7 +1107,8 @@ function SidebarMenuSubButton<
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & SidebarMenuSubButtonOwnProps,
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
+    SidebarMenuSubButtonOwnProps
 ): React.ReactElement;
 
 function SidebarMenuSubButton({
@@ -1009,10 +1127,10 @@ function SidebarMenuSubButton({
           sidebarRowLayout,
           sidebarRowStates,
           "min-h-control py-0.5 group-data-[collapsible=icon]:hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-control data-[size=sm]:text-control-sm",
-          className,
+          className
         ),
       },
-      props,
+      props
     ),
     render: linkTarget({ href, render, to }),
     state: {

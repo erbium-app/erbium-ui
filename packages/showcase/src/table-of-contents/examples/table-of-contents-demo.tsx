@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
 import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
+import { useId, useState } from "react";
 
 import { CompactContents, InlineContents } from "../contents";
 
@@ -39,13 +39,24 @@ const sections = [
 export default function TableOfContentsExample() {
   const prefix = useId();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const items = sections.map((section) => ({ ...section, id: `${prefix}-${section.id}` }));
+
+  const items = sections.map((section) => ({
+    ...section,
+    id: `${prefix}-${section.id}`,
+  }));
 
   return (
-    <TableOfContentsRoot contentRoot={viewport} items={items} scrollRoot={viewport}>
+    <TableOfContentsRoot
+      contentRoot={viewport}
+      items={items}
+      scrollRoot={viewport}
+    >
       <div className="flex w-full max-w-3xl items-start gap-4 p-4">
         <CompactContents title="On this page" />
-        <div ref={setViewport} className="h-72 min-w-0 flex-1 overflow-auto rounded-lg border p-4">
+        <div
+          ref={setViewport}
+          className="h-72 min-w-0 flex-1 overflow-auto rounded-lg border p-4"
+        >
           {items.map(({ id, depth, title, text }) => (
             <section key={id} className="min-h-48 pb-6">
               {depth === 2 ? (
@@ -61,7 +72,10 @@ export default function TableOfContentsExample() {
             </section>
           ))}
         </div>
-        <InlineContents className="hidden w-40 shrink-0 lg:block" title="On this page" />
+        <InlineContents
+          className="hidden w-40 shrink-0 lg:block"
+          title="On this page"
+        />
       </div>
     </TableOfContentsRoot>
   );

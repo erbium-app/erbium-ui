@@ -29,7 +29,7 @@ interface SimulatedFetch<T> {
 
 const useSimulatedFetch = <T,>(
   value: T,
-  { latency = defaultLatency, fail = false }: SimulatedFetchOptions = {},
+  { latency = defaultLatency, fail = false }: SimulatedFetchOptions = {}
 ): SimulatedFetch<T> => {
   const [request, setRequest] = useState({ id: 0 });
 
@@ -46,8 +46,12 @@ const useSimulatedFetch = <T,>(
     const timer = setTimeout(() => {
       setSettled(
         fail
-          ? { error: new Error("The server did not respond. Try again."), id: request.id, value }
-          : { data: value, id: request.id, value },
+          ? {
+              error: new Error("The server did not respond. Try again."),
+              id: request.id,
+              value,
+            }
+          : { data: value, id: request.id, value }
       );
     }, latency);
 
@@ -56,7 +60,9 @@ const useSimulatedFetch = <T,>(
     };
   }, [request, latency, fail, value]);
 
-  const current = settled?.id === request.id && settled.value === value ? settled : null;
+  const current =
+    settled?.id === request.id && settled.value === value ? settled : null;
+
   // `reload` clears the last response, so only refetches keep data on screen.
   const previous = settled?.data;
 

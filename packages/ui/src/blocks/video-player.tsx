@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   useAudioTrackOptions,
   useCaptionsOptions,
@@ -13,25 +12,38 @@ import {
   VideoPlayer as VideoPlayerPrimitive,
   VideoPlayerShortcuts,
 } from "@erbium-ui/react/video-player";
-import { HlsVideo } from "@erbium-ui/react/video-player/hls";
-import type { HlsVideoProps } from "@erbium-ui/react/video-player/hls";
 import type {
   ThumbnailImage,
   VideoPlayerHotkeyId,
   VideoPlayerRootProps,
 } from "@erbium-ui/react/video-player";
+import { HlsVideo } from "@erbium-ui/react/video-player/hls";
+import type { HlsVideoProps } from "@erbium-ui/react/video-player/hls";
 import type { IconName } from "@erbium/icons";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import * as React from "react";
+
 import { Button } from "../components/button";
-import { Card, CardContent, CardDescription, CardMedia, CardTitle } from "../components/card";
-import { Cascader, CascaderContent, CascaderList, CascaderTrigger } from "../components/cascader";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardMedia,
+  CardTitle,
+} from "../components/card";
+import {
+  Cascader,
+  CascaderContent,
+  CascaderList,
+  CascaderTrigger,
+} from "../components/cascader";
 import type { CascaderNode } from "../components/cascader";
 import { useDirection } from "../components/direction";
 import { Icon } from "../components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
 import { Spinner } from "../components/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
+import { skeletonBlock } from "../lib/skeleton-hints";
+import { cn } from "../lib/utils";
 
 /*
  * Erbium's video player: the @erbium-ui/react video player (Video.js 10) with our controls. The
@@ -62,9 +74,13 @@ const usePopup = (open = false) => {
 
 // Player and container
 
-const VideoPlayer = (props: VideoPlayerRootProps) => <VideoPlayerPrimitive.Root {...props} />;
+const VideoPlayer = (props: VideoPlayerRootProps) => (
+  <VideoPlayerPrimitive.Root {...props} />
+);
 
-type VideoPlayerContainerProps = React.ComponentProps<typeof VideoPlayerPrimitive.Container> & {
+type VideoPlayerContainerProps = React.ComponentProps<
+  typeof VideoPlayerPrimitive.Container
+> & {
   /** Keyboard shortcuts while focus is in the player. */
   shortcuts?: boolean;
   /** Click and tap to play or pause, double click or tap to seek and go fullscreen. */
@@ -87,7 +103,7 @@ const VideoPlayerContainer = ({
     {...skeletonBlock}
     className={cn(
       "dark group/video-player @container/video-player relative isolate aspect-video w-full overflow-hidden rounded-xl bg-overlay-base text-foreground outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring data-controls-visible:[&_video::-webkit-media-text-track-container]:-translate-y-20 [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none",
-      className,
+      className
     )}
     {...props}
   >
@@ -136,7 +152,7 @@ const VideoPlayerBuffering = ({
     data-slot="video-player-buffering"
     className={cn(
       "pointer-events-none absolute inset-0 hidden place-content-center data-visible:grid",
-      className,
+      className
     )}
     {...props}
   >
@@ -156,11 +172,13 @@ const VideoPlayerError = ({ className }: { className?: string }) => (
       data-slot="video-player-error"
       className={cn(
         "absolute inset-0 z-20 flex flex-col items-center justify-center gap-related bg-overlay-base/80 p-panel text-center outline-hidden",
-        className,
+        className
       )}
     >
       <VideoPlayerPrimitive.ErrorDialog.Title className="text-title" />
-      <VideoPlayerPrimitive.ErrorDialog.Close render={<Button variant="secondary" size="sm" />} />
+      <VideoPlayerPrimitive.ErrorDialog.Close
+        render={<Button variant="secondary" size="sm" />}
+      />
     </VideoPlayerPrimitive.ErrorDialog.Popup>
   </VideoPlayerPrimitive.ErrorDialog.Root>
 );
@@ -168,14 +186,17 @@ const VideoPlayerError = ({ className }: { className?: string }) => (
 // Controls
 
 /** The controls over the bottom of the video. They hide while the video plays untouched. */
-const VideoPlayerControls = ({ className, ...props }: React.ComponentProps<"div">) => (
+const VideoPlayerControls = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <VideoPlayerPrimitive.Controls.Root>
     <VideoPlayerPrimitive.Controls.Content
       data-slot="video-player-controls"
       className={cn(
         "absolute inset-x-0 bottom-0 z-10 flex flex-col px-2 pb-2 transition-opacity duration-200 not-data-visible:pointer-events-none not-data-visible:opacity-0 before:pointer-events-none before:absolute before:inset-x-0 before:-top-32 before:bottom-0 before:-z-10 motion-reduce:transition-none",
         scrimClassName,
-        className,
+        className
       )}
       {...props}
     />
@@ -186,7 +207,11 @@ const VideoPlayerControls = ({ className, ...props }: React.ComponentProps<"div"
  * What the timeline shows at the pointer: a card with the frame there as its media, over one line
  * with the chapter and the time. Without a frame, the card holds that line alone.
  */
-const VideoPlayerPreviewCard = ({ thumbnails }: { thumbnails: ThumbnailImage[] | undefined }) => {
+const VideoPlayerPreviewCard = ({
+  thumbnails,
+}: {
+  thumbnails: ThumbnailImage[] | undefined;
+}) => {
   // The timeline is left-to-right in every language; its card reads in the player's.
   const dir = useDirection();
 
@@ -235,11 +260,19 @@ type VideoPlayerTimelineProps = Omit<
  * The seek slider: the buffered range, a segment per chapter, markers, and a preview with the
  * thumbnail, chapter and time under the pointer. Media time runs left to right in any language.
  */
-const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTimelineProps) => (
+const VideoPlayerTimeline = ({
+  className,
+  thumbnails,
+  ...props
+}: VideoPlayerTimelineProps) => (
   <VideoPlayerPrimitive.TimeSlider.Root
     data-slot="video-player-timeline"
     dir="ltr"
-    className={cn("group/timeline mx-1.5 min-h-control items-center", sliderClassName, className)}
+    className={cn(
+      "group/timeline mx-1.5 min-h-control items-center",
+      sliderClassName,
+      className
+    )}
     {...props}
   >
     <VideoPlayerPrimitive.TimeSlider.Chapters
@@ -278,7 +311,7 @@ const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTim
       data-slot="video-player-thumb"
       className={cn(
         thumbClassName,
-        "top-1/2 left-(--media-slider-fill) -translate-y-1/2 group-data-dragging/timeline:left-(--media-slider-pointer)",
+        "top-1/2 left-(--media-slider-fill) -translate-y-1/2 group-data-dragging/timeline:left-(--media-slider-pointer)"
       )}
     />
     <VideoPlayerPrimitive.TimeSlider.Preview
@@ -291,7 +324,10 @@ const VideoPlayerTimeline = ({ className, thumbnails, ...props }: VideoPlayerTim
 );
 
 /** The row of controls under the timeline, in the order media controls keep in any language. */
-const VideoPlayerControlBar = ({ className, ...props }: React.ComponentProps<"div">) => (
+const VideoPlayerControlBar = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="video-player-control-bar"
     dir="ltr"
@@ -304,9 +340,22 @@ const VideoPlayerControlBar = ({ className, ...props }: React.ComponentProps<"di
 const VideoPlayerSpacer = () => <div aria-hidden="true" className="flex-1" />;
 
 const noHotkeys: readonly VideoPlayerHotkeyId[] = [];
-const playHotkeys = ["videoPlayer.togglePaused", "videoPlayer.togglePausedAlt"] as const;
-const backHotkeys = ["videoPlayer.seekBackward", "videoPlayer.seekBackwardAlt"] as const;
-const forwardHotkeys = ["videoPlayer.seekForward", "videoPlayer.seekForwardAlt"] as const;
+
+const playHotkeys = [
+  "videoPlayer.togglePaused",
+  "videoPlayer.togglePausedAlt",
+] as const;
+
+const backHotkeys = [
+  "videoPlayer.seekBackward",
+  "videoPlayer.seekBackwardAlt",
+] as const;
+
+const forwardHotkeys = [
+  "videoPlayer.seekForward",
+  "videoPlayer.seekForwardAlt",
+] as const;
+
 const muteHotkeys = ["videoPlayer.toggleMuted"] as const;
 const captionsHotkeys = ["videoPlayer.toggleCaptions"] as const;
 const pictureInPictureHotkeys = ["videoPlayer.togglePictureInPicture"] as const;
@@ -353,14 +402,16 @@ const VideoPlayerButton = ({
           ...props,
           className: cn(
             "hover:bg-foreground/20 data-hidden:hidden data-popup-open:bg-foreground/20",
-            className,
+            className
           ),
           "aria-keyshortcuts": ariaKeyShortcuts ?? shortcuts,
         };
 
         return tooltip ? (
           <Tooltip>
-            <TooltipTrigger render={<Button {...buttonProps} />}>{content}</TooltipTrigger>
+            <TooltipTrigger render={<Button {...buttonProps} />}>
+              {content}
+            </TooltipTrigger>
             <TooltipContent container={portalContainer} {...popupProps}>
               {props["aria-label"]}
             </TooltipContent>
@@ -379,7 +430,13 @@ type ControlProps<TComponent extends React.ElementType> = Omit<
   "className" | "render" | "children"
 > & { className?: string };
 
-const playIcon = ({ ended, paused }: { ended: boolean; paused: boolean }): IconName => {
+const playIcon = ({
+  ended,
+  paused,
+}: {
+  ended: boolean;
+  paused: boolean;
+}): IconName => {
   if (ended) {
     return "rotate-ccw";
   }
@@ -436,7 +493,13 @@ const VideoPlayerSeekButton = ({
   />
 );
 
-const volumeIcon = ({ muted, volumeLevel }: { muted: boolean; volumeLevel: string }): IconName => {
+const volumeIcon = ({
+  muted,
+  volumeLevel,
+}: {
+  muted: boolean;
+  volumeLevel: string;
+}): IconName => {
   if (muted || volumeLevel === "off") {
     return "volume-off";
   }
@@ -473,15 +536,25 @@ const VideoPlayerVolume = ({
   ...props
 }: ControlProps<typeof VideoPlayerPrimitive.MuteButton>) => {
   const label = useVolumeLabel();
-  const adjustable = useVideoPlayer((state) => state.volumeAvailability === "available");
-  const requestControlsLock = useVideoPlayer((state) => state.requestControlsLock);
+
+  const adjustable = useVideoPlayer(
+    (state) => state.volumeAvailability === "available"
+  );
+
+  const requestControlsLock = useVideoPlayer(
+    (state) => state.requestControlsLock
+  );
+
   const { popupProps, portalContainer } = usePopup();
   const [open, setOpen] = React.useState(false);
   const dragging = React.useRef(false);
   const popup = React.useRef<HTMLDivElement>(null);
 
   // The controls stay while the popup is open. Unlike a menu's, it leaves the shortcuts working.
-  React.useEffect(() => (open ? requestControlsLock() : undefined), [open, requestControlsLock]);
+  React.useEffect(
+    () => (open ? requestControlsLock() : undefined),
+    [open, requestControlsLock]
+  );
 
   if (!adjustable) {
     return <VideoPlayerMuteButton className={className} {...props} />;
@@ -491,7 +564,10 @@ const VideoPlayerVolume = ({
     <Popover
       open={open}
       onOpenChange={(nextOpen, details) => {
-        if (details.reason === "trigger-press" || (!nextOpen && dragging.current)) {
+        if (
+          details.reason === "trigger-press" ||
+          (!nextOpen && dragging.current)
+        ) {
           details.cancel();
 
           return;
@@ -557,7 +633,10 @@ const VideoPlayerVolume = ({
             <VideoPlayerPrimitive.VolumeSlider.Fill className="absolute inset-x-0 bottom-0 h-(--media-slider-fill) bg-selection" />
           </VideoPlayerPrimitive.VolumeSlider.Track>
           <VideoPlayerPrimitive.VolumeSlider.Thumb
-            className={cn(thumbClassName, "bottom-(--media-slider-fill) left-1/2 translate-y-1/2")}
+            className={cn(
+              thumbClassName,
+              "bottom-(--media-slider-fill) left-1/2 translate-y-1/2"
+            )}
           />
         </VideoPlayerPrimitive.VolumeSlider.Root>
       </PopoverContent>
@@ -569,7 +648,10 @@ const VideoPlayerVolume = ({
 const VideoPlayerTime = ({ className }: { className?: string }) => (
   <VideoPlayerPrimitive.Time.Group
     data-slot="video-player-time"
-    className={cn("flex items-center gap-1 px-1 text-metadata tabular-nums", className)}
+    className={cn(
+      "flex items-center gap-1 px-1 text-metadata tabular-nums",
+      className
+    )}
   >
     <VideoPlayerPrimitive.Time.Value type="current" />
     <VideoPlayerPrimitive.Time.Separator className="hidden text-muted-foreground @sm/video-player:inline" />
@@ -581,7 +663,10 @@ const VideoPlayerTime = ({ className }: { className?: string }) => (
 );
 
 /** The name of the chapter that is playing, in a wide enough player. */
-const VideoPlayerChapterTitle = ({ className, ...props }: React.ComponentProps<"span">) => {
+const VideoPlayerChapterTitle = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => {
   const chapter = useCurrentChapter();
 
   return chapter === "" ? null : (
@@ -590,7 +675,7 @@ const VideoPlayerChapterTitle = ({ className, ...props }: React.ComponentProps<"
       dir="auto"
       className={cn(
         "hidden min-w-0 truncate px-1 text-metadata text-muted-foreground @lg/video-player:block",
-        className,
+        className
       )}
       {...props}
     >
@@ -663,8 +748,11 @@ const useSettings = () => {
   const speed = usePlaybackRateOptions();
   const quality = useQualityOptions();
 
-  return Object.entries({ audio, captions, quality, speed }).flatMap(([key, setting]) =>
-    setting === null || setting.hidden || setting.disabled ? [] : [{ key, ...setting }],
+  return Object.entries({ audio, captions, quality, speed }).flatMap(
+    ([key, setting]) =>
+      setting === null || setting.hidden || setting.disabled
+        ? []
+        : [{ key, ...setting }]
   );
 };
 
@@ -744,7 +832,9 @@ const VideoPlayerSettings = ({
 // Layout
 
 /** Every part in its usual place: put it in a `VideoPlayerContainer` after the video. */
-const VideoPlayerDefaultLayout = ({ thumbnails }: Pick<VideoPlayerTimelineProps, "thumbnails">) => (
+const VideoPlayerDefaultLayout = ({
+  thumbnails,
+}: Pick<VideoPlayerTimelineProps, "thumbnails">) => (
   <>
     <VideoPlayerBuffering />
     <VideoPlayerError />
@@ -752,8 +842,14 @@ const VideoPlayerDefaultLayout = ({ thumbnails }: Pick<VideoPlayerTimelineProps,
       <VideoPlayerTimeline thumbnails={thumbnails} />
       <VideoPlayerControlBar>
         <VideoPlayerPlayButton />
-        <VideoPlayerSeekButton seconds={-10} className="hidden @md/video-player:inline-flex" />
-        <VideoPlayerSeekButton seconds={10} className="hidden @md/video-player:inline-flex" />
+        <VideoPlayerSeekButton
+          seconds={-10}
+          className="hidden @md/video-player:inline-flex"
+        />
+        <VideoPlayerSeekButton
+          seconds={10}
+          className="hidden @md/video-player:inline-flex"
+        />
         <VideoPlayerTime />
         <VideoPlayerChapterTitle />
         <VideoPlayerSpacer />

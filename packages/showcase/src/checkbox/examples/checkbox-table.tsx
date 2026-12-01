@@ -1,5 +1,4 @@
 import { Checkbox } from "@erbium/ui/components/checkbox";
-import { useDragSelect } from "@erbium/ui/hooks/use-drag-select";
 import {
   Table,
   TableBody,
@@ -8,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
+import { useDragSelect } from "@erbium/ui/hooks/use-drag-select";
 import {
   createColumnHelper,
   metaHelper,
@@ -24,10 +24,30 @@ interface User {
 }
 
 const tableData: User[] = [
-  { email: "sarah.chen@example.com", id: "1", name: "Sarah Chen", role: "Admin" },
-  { email: "marcus.rodriguez@example.com", id: "2", name: "Marcus Rodriguez", role: "User" },
-  { email: "priya.patel@example.com", id: "3", name: "Priya Patel", role: "User" },
-  { email: "david.kim@example.com", id: "4", name: "David Kim", role: "Editor" },
+  {
+    email: "sarah.chen@example.com",
+    id: "1",
+    name: "Sarah Chen",
+    role: "Admin",
+  },
+  {
+    email: "marcus.rodriguez@example.com",
+    id: "2",
+    name: "Marcus Rodriguez",
+    role: "User",
+  },
+  {
+    email: "priya.patel@example.com",
+    id: "3",
+    name: "Priya Patel",
+    role: "User",
+  },
+  {
+    email: "david.kim@example.com",
+    id: "4",
+    name: "David Kim",
+    role: "Editor",
+  },
 ];
 
 const features = tableFeatures({
@@ -54,7 +74,9 @@ const columns = columnHelper.columns([
         aria-label="Select all rows"
         checked={table.getIsAllRowsSelected()}
         // v9's getIsSomeRowsSelected() is also true when every row is selected.
-        indeterminate={table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
+        indeterminate={
+          table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
+        }
         onCheckedChange={(checked) => {
           table.toggleAllRowsSelected(checked);
         }}
@@ -74,8 +96,8 @@ const columns = columnHelper.columns([
 export default function CheckboxInTableExample() {
   const table = useTable({
     columns,
-    data: tableData,
     features,
+    data: tableData,
     getRowId: (row) => row.id,
     initialState: { rowSelection: { "1": true } },
   });
@@ -87,7 +109,9 @@ export default function CheckboxInTableExample() {
       const index = target.closest("tr")?.sectionRowIndex ?? -1;
       const row = rows[index];
 
-      return row?.getCanSelect() ? { index, selected: row.getIsSelected() } : null;
+      return row?.getCanSelect()
+        ? { index, selected: row.getIsSelected() }
+        : null;
     },
     selectRange(start, end, selected) {
       for (const row of rows.slice(start, end + 1)) {
@@ -105,10 +129,16 @@ export default function CheckboxInTableExample() {
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
               <TableHead
-                className={header.column.columnDef.meta?.selection === true ? "w-8" : undefined}
+                className={
+                  header.column.columnDef.meta?.selection === true
+                    ? "w-8"
+                    : undefined
+                }
                 key={header.id}
               >
-                {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                {header.isPlaceholder ? null : (
+                  <table.FlexRender header={header} />
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -116,10 +146,17 @@ export default function CheckboxInTableExample() {
       </TableHeader>
       <TableBody {...dragSelect}>
         {rows.map((row) => (
-          <TableRow data-state={row.getIsSelected() ? "selected" : undefined} key={row.id}>
+          <TableRow
+            data-state={row.getIsSelected() ? "selected" : undefined}
+            key={row.id}
+          >
             {row.getAllCells().map((cell) => (
               <TableCell
-                className={cell.column.columnDef.meta?.selection === true ? "w-8" : undefined}
+                className={
+                  cell.column.columnDef.meta?.selection === true
+                    ? "w-8"
+                    : undefined
+                }
                 key={cell.id}
               >
                 <table.FlexRender cell={cell} />

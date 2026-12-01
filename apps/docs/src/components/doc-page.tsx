@@ -1,8 +1,9 @@
-import { Fragment } from "react";
-import { Button } from "@erbium/ui/components/button";
+import { CodeBlock } from "@erbium/ui/blocks/code-block";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { buttonVariants } from "@erbium/ui/classes/button";
-import { Link } from "@erbium/ui/components/link";
+import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
+import { Link } from "@erbium/ui/components/link";
 import { Separator } from "@erbium/ui/components/separator";
 import {
   TableOfContents,
@@ -12,31 +13,42 @@ import {
   TableOfContentsRoot,
 } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
+import { Fragment } from "react";
+
+import { pages } from "@/content/catalog";
+import type { DocPage } from "@/content/types";
+
 import { CopyPageButton, Prose } from "./markdown";
-import { CodeBlock } from "@erbium/ui/blocks/code-block";
-import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Showcase } from "./showcase";
 import { ShowcaseGallery } from "./showcase-gallery";
-import type { DocPage } from "@/content/types";
-import { pages } from "@/content/catalog";
 
 export const DocPageView = ({ page }: { page: DocPage }) => {
   // The overview leads the page, above the prose; the other showcases follow it. This is also the
   // order full screen steps through.
   const lead =
-    page.variants.find((variant) => variant.exportName === "Overview") ?? page.variants.at(0);
+    page.variants.find((variant) => variant.exportName === "Overview") ??
+    page.variants.at(0);
 
   const showcases =
-    lead === undefined ? [] : [lead, ...page.variants.filter((variant) => variant !== lead)];
+    lead === undefined
+      ? []
+      : [lead, ...page.variants.filter((variant) => variant !== lead)];
 
   const headings: TableOfContentsEntry[] = [
-    ...showcases.slice(0, 1).map((variant) => ({ id: variant.anchor, title: variant.title })),
+    ...showcases
+      .slice(0, 1)
+      .map((variant) => ({ id: variant.anchor, title: variant.title })),
     ...page.headings,
     ...page.colorSources.map((item) => ({ id: item.id, title: item.title })),
-    ...showcases.slice(1).map((variant) => ({ id: variant.anchor, title: variant.title })),
+    ...showcases
+      .slice(1)
+      .map((variant) => ({ id: variant.anchor, title: variant.title })),
   ];
 
-  const neighbors = page.name ? pages.filter((item) => item.section === page.section) : pages;
+  const neighbors = page.name
+    ? pages.filter((item) => item.section === page.section)
+    : pages;
+
   const index = neighbors.findIndex((item) => item.href === page.path);
 
   const previousPage = index > 0 ? neighbors.at(index - 1) : undefined;
@@ -45,7 +57,11 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
   return (
     // Keyed by page, so showcase state and the full-screen gallery start over on navigation.
     <ShowcaseGallery key={page.path} path={page.path} variants={showcases}>
-      <article id="main-content" tabIndex={-1} className="docs-page outline-none">
+      <article
+        id="main-content"
+        tabIndex={-1}
+        className="docs-page outline-none"
+      >
         <div className="docs-page-body">
           <div className="docs-page-inner">
             <div className="grow *:last:mb-0">
@@ -74,7 +90,10 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                         aria-label={`Next: ${nextPage.title}`}
                         title={nextPage.title}
                       >
-                        <Icon name="arrow-right-01" className="rtl:rotate-180" />
+                        <Icon
+                          name="arrow-right-01"
+                          className="rtl:rotate-180"
+                        />
                       </Button>
                     )}
                   </div>
@@ -88,14 +107,21 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                       href={page.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={buttonVariants({ size: "xs", variant: "outline" })}
+                      className={buttonVariants({
+                        size: "xs",
+                        variant: "outline",
+                      })}
                     >
                       View source <Icon name="arrow-up-right-01" />
                     </a>
                   )}
                   <CopyPageButton key={page.path} path={page.path} />
                 </div>
-                <Separator className="mt-6" variant="full" role="presentation" />
+                <Separator
+                  className="mt-6"
+                  variant="full"
+                  role="presentation"
+                />
               </header>
               {showcases.map((variant, order) => (
                 <Fragment key={variant.anchor}>
@@ -153,7 +179,10 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
               ))}
               {page.reference && (
                 <section className="mt-8">
-                  <h2 id="component-reference-title" className="text-title font-semibold">
+                  <h2
+                    id="component-reference-title"
+                    className="text-title font-semibold"
+                  >
                     {page.reference.title}
                   </h2>
                   <p className="mt-3 text-body">{page.reference.description}</p>

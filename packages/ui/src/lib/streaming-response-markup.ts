@@ -1,13 +1,7 @@
 import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import type { MarkdownProps } from "@pierre/words/react";
-import { codeBlockActionsClassName } from "../classes/code-block";
-import {
-  codePanelFocusRing,
-  codePanelHeader,
-  codePanelSurface,
-  codePanelTitle,
-} from "../classes/code-panel";
+
 import {
   alertClassName,
   alertDescriptionClassName,
@@ -15,7 +9,20 @@ import {
   alertVariants,
 } from "../classes/alert";
 import type { AlertVariant } from "../classes/alert";
+import { buttonVariants } from "../classes/button";
+import {
+  checkboxClassName,
+  checkboxIndicatorClassName,
+} from "../classes/checkbox";
+import { codeBlockActionsClassName } from "../classes/code-block";
+import {
+  codePanelFocusRing,
+  codePanelHeader,
+  codePanelSurface,
+  codePanelTitle,
+} from "../classes/code-panel";
 import { iconClassName } from "../classes/icon";
+import { kbdClassName } from "../classes/kbd";
 import { markerVariants } from "../classes/marker";
 import { separatorVariants } from "../classes/separator";
 import {
@@ -25,11 +32,8 @@ import {
   statefulIconItemClassName,
   statefulIconStateClassNames,
 } from "../classes/stateful-icon";
-import { buttonVariants } from "../classes/button";
-import { checkboxClassName, checkboxIndicatorClassName } from "../classes/checkbox";
-import { codeLanguageIcon } from "./code-language-icon";
-import { kbdClassName } from "../classes/kbd";
 import { tableStyles } from "../classes/table";
+import { codeLanguageIcon } from "./code-language-icon";
 import { cn } from "./utils";
 
 /*
@@ -82,7 +86,10 @@ const copyIcons: [CopyStatus, IconName][] = [
 ];
 
 const copyIconClassName = (active: boolean) =>
-  cn(statefulIconItemClassName, statefulIconStateClassNames[active ? "active" : "inactive"]);
+  cn(
+    statefulIconItemClassName,
+    statefulIconStateClassNames[active ? "active" : "inactive"]
+  );
 
 /** `CodeBlockCopyButton`, which the response's click handler operates. */
 const copyButton = (spriteHref: string) => {
@@ -92,7 +99,7 @@ const copyButton = (spriteHref: string) => {
         `<span${attributes({
           class: copyIconClassName(status === "idle"),
           "data-state": status,
-        })}>${icon(spriteHref, name, "size-control-icon-sm")}</span>`,
+        })}>${icon(spriteHref, name, "size-control-icon-sm")}</span>`
     )
     .join("");
 
@@ -116,7 +123,8 @@ const responseCopyButtons = (content: Element) => [
 
 /** Shows the outcome of a copy on a button that `copyButton` made. */
 const showCopyStatus = (button: Element | undefined, status: CopyStatus) => {
-  for (const item of button?.querySelectorAll<HTMLElement>("[data-state]") ?? []) {
+  for (const item of button?.querySelectorAll<HTMLElement>("[data-state]") ??
+    []) {
     item.className = copyIconClassName(item.dataset.state === status);
   }
 };
@@ -126,7 +134,9 @@ const titlePattern =
   /(?:^|\s|;)(?:title|filename)=(?:&quot;(?<double>.*?)&quot;|(?:'|&#39;)(?<single>.*?)(?:'|&#39;)|(?<bare>(?:(?!&quot;)[^\s'"])+))/u;
 
 const codeTitle = (openTag: string) => {
-  const meta = /\sdata-meta="(?<meta>[^"]*)"/u.exec(openTag)?.groups?.meta ?? "";
+  const meta =
+    /\sdata-meta="(?<meta>[^"]*)"/u.exec(openTag)?.groups?.meta ?? "";
+
   const groups = titlePattern.exec(meta)?.groups;
 
   // Still escaped, so it is safe to place in the markup.
@@ -136,7 +146,10 @@ const codeTitle = (openTag: string) => {
 /** `CodeBlock`: a header only when the fence has a title, and a copy action over the source. */
 const codeBlock = (html: string, spriteHref: string) => {
   const openTag = html.slice(0, html.indexOf(">") + 1);
-  const language = /\sdata-language="(?<language>[^"]*)"/u.exec(openTag)?.groups?.language;
+
+  const language = /\sdata-language="(?<language>[^"]*)"/u.exec(openTag)?.groups
+    ?.language;
+
   const title = codeTitle(openTag);
 
   const header =
@@ -157,7 +170,7 @@ const codeBlock = (html: string, spriteHref: string) => {
             "data-slot": "separator",
             "data-variant": "full",
             role: "separator",
-          },
+          }
         )}></div>`;
 
   const actions = `<div${attributes({
@@ -171,15 +184,21 @@ const codeBlock = (html: string, spriteHref: string) => {
     "data-surface": "code",
     dir: "ltr",
   })
-    .replace(/<div data-markdown="code-header">.*?<\/div>/su, () => `${header}${actions}`)
+    .replace(
+      /<div data-markdown="code-header">.*?<\/div>/su,
+      () => `${header}${actions}`
+    )
     .replace(
       "<pre",
       () =>
         `<pre${attributes({
-          class: cn("m-0 overflow-x-auto p-panel pe-12 text-code-block tab-2", codePanelFocusRing),
+          class: cn(
+            "m-0 overflow-x-auto p-panel pe-12 text-code-block tab-2",
+            codePanelFocusRing
+          ),
           "data-slot": "code-block-content",
           tabindex: "0",
-        })}`,
+        })}`
     );
 };
 
@@ -238,9 +257,15 @@ const tableParts = new Map([
   ["table", tablePart("table", tableStyles.table)],
   ["tbody", tablePart("table-body", tableStyles.tableBody)],
   // Model tables often hold sentences, so cells wrap.
-  ["td", tablePart("table-cell", cn(tableStyles.tableCell, "whitespace-normal"))],
+  [
+    "td",
+    tablePart("table-cell", cn(tableStyles.tableCell, "whitespace-normal")),
+  ],
   ["tfoot", tablePart("table-footer", tableStyles.tableFooter)],
-  ["th", tablePart("table-head", cn(tableStyles.tableHead, "whitespace-normal"))],
+  [
+    "th",
+    tablePart("table-head", cn(tableStyles.tableHead, "whitespace-normal")),
+  ],
   ["thead", tablePart("table-header", tableStyles.tableHeader)],
   ["tr", tablePart("table-row", tableStyles.tableRow)],
 ]);
@@ -249,12 +274,15 @@ const tableParts = new Map([
 const table = (html: string) => {
   const parts = html.replaceAll(
     /<(?<tag>table|tbody|td|tfoot|th|thead|tr)(?=[\s>])/gu,
-    (open, tag: string) => `${open}${tableParts.get(tag) ?? ""}`,
+    (open, tag: string) => `${open}${tableParts.get(tag) ?? ""}`
   );
 
   return `<div${attributes({
     "aria-label": "Table",
-    class: cn("not-typeset relative w-full overflow-x-auto", codePanelFocusRing),
+    class: cn(
+      "not-typeset relative w-full overflow-x-auto",
+      codePanelFocusRing
+    ),
     "data-slot": "table-container",
     role: "region",
     tabindex: "0",
@@ -268,13 +296,16 @@ const taskCheckbox = (html: string, spriteHref: string) => {
   }
 
   const checked = /\schecked(?:=|\s|>)/u.test(html);
-  const state: Record<string, string> = checked ? { "data-checked": "" } : { "data-unchecked": "" };
+
+  const state: Record<string, string> = checked
+    ? { "data-checked": "" }
+    : { "data-unchecked": "" };
 
   const check = checked
     ? `<span${attributes({ "aria-hidden": "true", class: checkboxStateIconClassName })}>${icon(
         spriteHref,
         "check",
-        checkboxCheckClassName,
+        checkboxCheckClassName
       )}</span>`
     : "";
 
@@ -296,7 +327,9 @@ const taskCheckbox = (html: string, spriteHref: string) => {
 };
 
 /** Element hooks for icons drawn from `spriteHref`. */
-const createResponseElementHooks = (spriteHref: string): ResponseElementHooks => ({
+const createResponseElementHooks = (
+  spriteHref: string
+): ResponseElementHooks => ({
   // A link to another site opens a new tab, so the conversation stays open.
   a: (html) =>
     /^<a\s[^>]*href="(?:https?:)?\/\//iu.test(html)
@@ -319,7 +352,11 @@ const createResponseElementHooks = (spriteHref: string): ResponseElementHooks =>
       "data-slot": "separator",
     }),
   input: (html) => taskCheckbox(html, spriteHref),
-  kbd: (html) => decorate(html, { class: cn(kbdClassName, "not-typeset"), "data-slot": "kbd" }),
+  kbd: (html) =>
+    decorate(html, {
+      class: cn(kbdClassName, "not-typeset"),
+      "data-slot": "kbd",
+    }),
   table,
 });
 

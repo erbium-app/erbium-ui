@@ -1,14 +1,20 @@
 import { parseDiffFromFile, parsePatchFiles } from "@pierre/diffs";
-import type { ChangeContent, ContextContent, DiffFileInput, FileDiffMetadata } from "@pierre/diffs";
+import type {
+  ChangeContent,
+  ContextContent,
+  DiffFileInput,
+  FileDiffMetadata,
+} from "@pierre/diffs";
 import { FileDiff } from "@pierre/diffs/react";
 import type { FileDiffProps, FileDiffOptions } from "@pierre/diffs/react";
 import { createContext, use, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
 import { Icon } from "../components/icon";
-import { applyDiffIcons } from "../lib/diff-icons";
 import { enhanceDiffAccessibility } from "../lib/diff-accessibility";
-import { fileIconName } from "../lib/file-icons";
+import { applyDiffIcons } from "../lib/diff-icons";
 import { diffHighlighter, diffTheme, diffThemeCSS } from "../lib/diff-theme";
+import { fileIconName } from "../lib/file-icons";
 import { cn } from "../lib/utils";
 import {
   CodePanel,
@@ -20,7 +26,11 @@ import {
   CodePanelLines,
   CodePanelTitle,
 } from "./code-panel";
-import type { CodePanelContentProps, CodePanelLine, CodePanelProps } from "./code-panel";
+import type {
+  CodePanelContentProps,
+  CodePanelLine,
+  CodePanelProps,
+} from "./code-panel";
 import type { CopyButtonProps } from "./copy-button";
 
 type OwnedOptions =
@@ -41,7 +51,12 @@ type DiffViewOptions<Annotation = undefined> = Omit<
 
 type DiffViewSource =
   | (DiffFileInput & { fileDiff?: never; patch?: never })
-  | { fileDiff: FileDiffMetadata; oldFile?: never; newFile?: never; patch?: never }
+  | {
+      fileDiff: FileDiffMetadata;
+      oldFile?: never;
+      newFile?: never;
+      patch?: never;
+    }
   | {
       /** A unified diff or `git diff` output for one file. */
       patch: string;
@@ -57,7 +72,7 @@ const patchDiff = (patch: string): FileDiffMetadata => {
 
   if (file === undefined || files.length > 1) {
     throw new Error(
-      `DiffView expects a patch for exactly one file; this patch changes ${files.length}.`,
+      `DiffView expects a patch for exactly one file; this patch changes ${files.length}.`
     );
   }
 
@@ -112,7 +127,10 @@ const DiffViewHeader = (props: ComponentProps<typeof CodePanelHeader>) => (
   <CodePanelHeader {...props} data-slot="diff-view-header" />
 );
 
-const DiffViewTitle = ({ children, ...props }: ComponentProps<typeof CodePanelTitle>) => {
+const DiffViewTitle = ({
+  children,
+  ...props
+}: ComponentProps<typeof CodePanelTitle>) => {
   const { fileDiff } = useDiffView();
   const { name, prevName = "" } = fileDiff;
   const renamed = prevName !== "" && prevName !== name;
@@ -120,7 +138,9 @@ const DiffViewTitle = ({ children, ...props }: ComponentProps<typeof CodePanelTi
   return (
     <CodePanelTitle {...props} data-slot="diff-view-title">
       <Icon name={fileIconName(name)} className="size-4.5" />
-      <span className="truncate">{children ?? (renamed ? `${prevName} → ${name}` : name)}</span>
+      <span className="truncate">
+        {children ?? (renamed ? `${prevName} → ${name}` : name)}
+      </span>
     </CodePanelTitle>
   );
 };
@@ -129,16 +149,30 @@ const DiffViewActions = (props: ComponentProps<typeof CodePanelActions>) => (
   <CodePanelActions {...props} data-slot="diff-view-actions" />
 );
 
-const DiffViewStats = ({ className, ...props }: Omit<ComponentProps<"span">, "children">) => {
+const DiffViewStats = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"span">, "children">) => {
   const { fileDiff } = useDiffView();
-  const additions = fileDiff.hunks.reduce((total, hunk) => total + hunk.additionLines, 0);
-  const deletions = fileDiff.hunks.reduce((total, hunk) => total + hunk.deletionLines, 0);
+
+  const additions = fileDiff.hunks.reduce(
+    (total, hunk) => total + hunk.additionLines,
+    0
+  );
+
+  const deletions = fileDiff.hunks.reduce(
+    (total, hunk) => total + hunk.deletionLines,
+    0
+  );
 
   return (
     <span
       {...props}
       data-slot="diff-view-stats"
-      className={cn("inline-flex items-center gap-2 text-metadata tabular-nums", className)}
+      className={cn(
+        "inline-flex items-center gap-2 text-metadata tabular-nums",
+        className
+      )}
     >
       <span className="text-success">
         +{additions}
@@ -157,14 +191,15 @@ interface DiffRow {
   new?: CodePanelLine;
 }
 
-const stripEOL = (line: string | undefined) => (line ?? "").replace(/\r?\n$/u, "");
+const stripEOL = (line: string | undefined) =>
+  (line ?? "").replace(/\r?\n$/u, "");
 
 const changedLines = (
   source: string[],
   index: number,
   count: number,
   firstNumber: number,
-  tone: "addition" | "deletion",
+  tone: "addition" | "deletion"
 ): CodePanelLine[] =>
   Array.from({ length: count }, (_, offset) => ({
     number: firstNumber + offset,
@@ -174,14 +209,17 @@ const changedLines = (
 
 const separatorRow = (split: boolean): DiffRow =>
   split
-    ? { new: { text: "", tone: "separator" }, old: { text: "", tone: "separator" } }
+    ? {
+        new: { text: "", tone: "separator" },
+        old: { text: "", tone: "separator" },
+      }
     : { new: { text: "", tone: "separator" } };
 
 /** Unchanged lines `count` long, ending just before line `oldEnd` and `newEnd`. */
 const unchangedRows = (
   fileDiff: FileDiffMetadata,
   split: boolean,
-  { count, oldEnd, newEnd }: { count: number; oldEnd: number; newEnd: number },
+  { count, oldEnd, newEnd }: { count: number; oldEnd: number; newEnd: number }
 ): DiffRow[] =>
   Array.from({ length: count }, (_, offset) => {
     const newNumber = newEnd - count + offset;
@@ -202,7 +240,7 @@ const gapRows = (
   fileDiff: FileDiffMetadata,
   split: boolean,
   collapse: number,
-  gap: { count: number; oldEnd: number; newEnd: number },
+  gap: { count: number; oldEnd: number; newEnd: number }
 ): DiffRow[] => {
   if (gap.count <= 0) {
     return [];
@@ -224,13 +262,18 @@ const contextRows = (
   fileDiff: FileDiffMetadata,
   split: boolean,
   block: ContextContent,
-  cursor: DiffCursor,
+  cursor: DiffCursor
 ): DiffRow[] =>
   Array.from({ length: block.lines }, (_, offset) => {
-    const text = stripEOL(fileDiff.additionLines[block.additionLineIndex + offset]);
+    const text = stripEOL(
+      fileDiff.additionLines[block.additionLineIndex + offset]
+    );
+
     const newLine = { number: cursor.new + offset, text };
 
-    return split ? { new: newLine, old: { number: cursor.old + offset, text } } : { new: newLine };
+    return split
+      ? { new: newLine, old: { number: cursor.old + offset, text } }
+      : { new: newLine };
   });
 
 /** Deleted then added lines, side by side for `split`, from `cursor`. */
@@ -238,14 +281,14 @@ const changeRows = (
   fileDiff: FileDiffMetadata,
   split: boolean,
   block: ChangeContent,
-  cursor: DiffCursor,
+  cursor: DiffCursor
 ): DiffRow[] => {
   const deletions = changedLines(
     fileDiff.deletionLines,
     block.deletionLineIndex,
     block.deletions,
     cursor.old,
-    "deletion",
+    "deletion"
   );
 
   const additions = changedLines(
@@ -253,28 +296,32 @@ const changeRows = (
     block.additionLineIndex,
     block.additions,
     cursor.new,
-    "addition",
+    "addition"
   );
 
   if (!split) {
     return [...deletions, ...additions].map((line) => ({ new: line }));
   }
 
-  return Array.from({ length: Math.max(deletions.length, additions.length) }, (_, index) => ({
-    new: additions[index] ?? { text: "" },
-    old: deletions[index] ?? { text: "" },
-  }));
+  return Array.from(
+    { length: Math.max(deletions.length, additions.length) },
+    (_, index) => ({
+      new: additions[index] ?? { text: "" },
+      old: deletions[index] ?? { text: "" },
+    })
+  );
 };
 
 /** The first line number of a hunk side; an empty side starts after its anchor line. */
-const hunkStart = (start: number, count: number) => (count === 0 ? start + 1 : start);
+const hunkStart = (start: number, count: number) =>
+  count === 0 ? start + 1 : start;
 
 /** Unchanged lines after the last hunk, which a partial patch does not know. */
 const trailingRows = (
   fileDiff: FileDiffMetadata,
   split: boolean,
   collapse: number,
-  cursor: DiffCursor,
+  cursor: DiffCursor
 ): DiffRow[] => {
   const trailing = fileDiff.additionLines.length - cursor.new + 1;
   const known = !fileDiff.isPartial && fileDiff.deletionLines.length > 0;
@@ -295,7 +342,11 @@ const trailingRows = (
  * side for `split`, with Pierre's separators. Shown until Pierre's first render, so the code reads
  * at once and highlighting lands in place.
  */
-const diffRows = (fileDiff: FileDiffMetadata, split: boolean, collapse: number): DiffRow[] => {
+const diffRows = (
+  fileDiff: FileDiffMetadata,
+  split: boolean,
+  collapse: number
+): DiffRow[] => {
   const rows: DiffRow[] = [];
   let cursor: DiffCursor = { new: 1, old: 1 };
 
@@ -310,16 +361,22 @@ const diffRows = (fileDiff: FileDiffMetadata, split: boolean, collapse: number):
         count: hunk.collapsedBefore,
         oldEnd: cursor.old,
         newEnd: cursor.new,
-      }),
+      })
     );
 
     for (const block of hunk.hunkContent) {
       if (block.type === "context") {
         rows.push(...contextRows(fileDiff, split, block, cursor));
-        cursor = { new: cursor.new + block.lines, old: cursor.old + block.lines };
+        cursor = {
+          new: cursor.new + block.lines,
+          old: cursor.old + block.lines,
+        };
       } else {
         rows.push(...changeRows(fileDiff, split, block, cursor));
-        cursor = { new: cursor.new + block.additions, old: cursor.old + block.deletions };
+        cursor = {
+          new: cursor.new + block.additions,
+          old: cursor.old + block.deletions,
+        };
       }
     }
   }
@@ -330,7 +387,8 @@ const diffRows = (fileDiff: FileDiffMetadata, split: boolean, collapse: number):
 };
 
 /** The last line number of a hunk side, or its anchor line when the side is empty. */
-const hunkEnd = (start: number, count: number) => (count === 0 ? start : start + count - 1);
+const hunkEnd = (start: number, count: number) =>
+  count === 0 ? start : start + count - 1;
 
 /** The digits Pierre sizes its number column for: the longest side of the file. */
 const diffDigits = (fileDiff: FileDiffMetadata) => {
@@ -339,12 +397,18 @@ const diffDigits = (fileDiff: FileDiffMetadata) => {
   const lastLine = last
     ? Math.max(
         hunkEnd(last.additionStart, last.additionCount),
-        hunkEnd(last.deletionStart, last.deletionCount),
+        hunkEnd(last.deletionStart, last.deletionCount)
       )
     : 0;
 
-  return String(Math.max(lastLine, fileDiff.additionLines.length, fileDiff.deletionLines.length, 1))
-    .length;
+  return String(
+    Math.max(
+      lastLine,
+      fileDiff.additionLines.length,
+      fileDiff.deletionLines.length,
+      1
+    )
+  ).length;
 };
 
 const DiffViewFallback = () => {
@@ -370,20 +434,36 @@ const DiffViewFallback = () => {
 
   return (
     <div className="grid grid-cols-2">
-      <CodePanelLines lines={side("old")} className="min-w-0 overflow-hidden" {...lines} />
-      <CodePanelLines lines={side("new")} className="min-w-0 overflow-hidden" {...lines} />
+      <CodePanelLines
+        lines={side("old")}
+        className="min-w-0 overflow-hidden"
+        {...lines}
+      />
+      <CodePanelLines
+        lines={side("new")}
+        className="min-w-0 overflow-hidden"
+        {...lines}
+      />
     </div>
   );
 };
 
 const DiffViewContent = (
-  props: Omit<CodePanelContentProps, "children" | "empty" | "fallback" | "loading">,
+  props: Omit<
+    CodePanelContentProps,
+    "children" | "empty" | "fallback" | "loading"
+  >
 ) => {
   const { content, fileDiff, rendered } = useDiffView();
-  const blank = fileDiff.additionLines.length === 0 && fileDiff.deletionLines.length === 0;
+
+  const blank =
+    fileDiff.additionLines.length === 0 && fileDiff.deletionLines.length === 0;
 
   const noChanges = blank ? (
-    <CodePanelEmpty title="Empty file" description="This file has no contents." />
+    <CodePanelEmpty
+      title="Empty file"
+      description="This file has no contents."
+    />
   ) : (
     <CodePanelEmpty
       title="No content changes"
@@ -444,9 +524,13 @@ const DiffView = <Annotation = undefined,>({
     () =>
       providedDiff ??
       (patch === undefined
-        ? parseDiffFromFile(oldFile ?? null, newFile ?? null, options?.parseDiffOptions)
+        ? parseDiffFromFile(
+            oldFile ?? null,
+            newFile ?? null,
+            options?.parseDiffOptions
+          )
         : patchDiff(patch)),
-    [providedDiff, patch, oldFile, newFile, options?.parseDiffOptions],
+    [providedDiff, patch, oldFile, newFile, options?.parseDiffOptions]
   );
 
   // Pierre highlights asynchronously, so its host stays empty until the first render; the plain
@@ -472,7 +556,7 @@ const DiffView = <Annotation = undefined,>({
         return options?.onPostRender?.(node, instance, phase);
       },
     }),
-    [options],
+    [options]
   );
 
   const context = useMemo(
@@ -529,7 +613,7 @@ const DiffView = <Annotation = undefined,>({
       rendered,
       rendererOptions,
       selectedLines,
-    ],
+    ]
   );
 
   return (

@@ -32,12 +32,13 @@ const toDay = (value: FilterValue | undefined): Date | undefined => {
   return Number.isNaN(day.getTime()) ? undefined : day;
 };
 
-const dayValue = (date: Date | undefined) => (date === undefined ? null : formatDayKey(date));
+const dayValue = (date: Date | undefined) =>
+  date === undefined ? null : formatDayKey(date);
 
 /** Bindings for native or custom number and date editors. */
 const getFilterEditor = (
   field: FilterField,
-  { locale, numberFormat, onOpenChange }: FilterEditorOptions = {},
+  { locale, numberFormat, onOpenChange }: FilterEditorOptions = {}
 ) => {
   const actions = getFieldActions(field);
   const { rule, type, label } = field;
@@ -59,12 +60,12 @@ const getFilterEditor = (
       const value = rule?.values[index];
 
       return {
+        locale,
         label: name,
         value: value !== undefined && isNumber(value) ? value : null,
         min: field.min,
         max: field.max,
         step: field.step,
-        locale,
         format: numberFormat,
         placeholder: bound === undefined ? undefined : formatter.format(bound),
         onValueChange: (next: number | null) => {
@@ -78,9 +79,11 @@ const getFilterEditor = (
       start: input(
         0,
         range ? `${label} from` : label,
-        range ? (field.min ?? field.range?.[0]) : undefined,
+        range ? (field.min ?? field.range?.[0]) : undefined
       ),
-      end: range ? input(1, `${label} to`, field.max ?? field.range?.[1]) : undefined,
+      end: range
+        ? input(1, `${label} to`, field.max ?? field.range?.[1])
+        : undefined,
       onOpenChange: onEditorOpenChange,
     };
   }
@@ -121,7 +124,9 @@ const getFilterEditor = (
 };
 
 /** The active operator and its alternatives, with labels resolved for the rule's arity. */
-const getFilterOperatorChoices = (field: Pick<FilterField, "rule" | "type">) => {
+const getFilterOperatorChoices = (
+  field: Pick<FilterField, "rule" | "type">
+) => {
   const { rule, type } = field;
 
   if (rule === undefined) {

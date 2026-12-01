@@ -3,6 +3,7 @@ import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Console, Effect } from "effect";
 import { Argument, CliError, Command, Flag } from "effect/cli";
+
 import packageJson from "../package.json" with { type: "json" };
 import {
   defaultDocs,
@@ -13,23 +14,31 @@ import {
   search,
 } from "./discovery.ts";
 import { runOperation } from "./operations.ts";
-import { usage } from "./usage.ts";
-import { buildRegistry, serveRegistry, validateRegistry } from "./registry-tools.ts";
 import { hasRegistryConfig } from "./registry-config.ts";
+import {
+  buildRegistry,
+  serveRegistry,
+  validateRegistry,
+} from "./registry-tools.ts";
+import { usage } from "./usage.ts";
 
 const cwd = Flag.String("cwd").pipe(
-  Flag.withDescription("Run from this project directory (default: current directory)"),
-  Flag.withDefault("."),
+  Flag.withDescription(
+    "Run from this project directory (default: current directory)"
+  ),
+  Flag.withDefault(".")
 );
 
 const registry = Flag.String("registry").pipe(
-  Flag.withDescription("Use this managed registry directory or URL for this command"),
-  Flag.withDefault(""),
+  Flag.withDescription(
+    "Use this managed registry directory or URL for this command"
+  ),
+  Flag.withDefault("")
 );
 
 const json = Flag.Boolean("json").pipe(
   Flag.withDescription("Print machine-readable JSON"),
-  Flag.withDefault(false),
+  Flag.withDefault(false)
 );
 
 const commands = {
@@ -63,10 +72,15 @@ const reportLine = (entry: Report): string[] => {
       ...(file.modified ? ["modified locally"] : []),
     ];
 
-    return conditions.length === 0 ? [] : [`  ${file.target}  ${conditions.join(", ")}`];
+    return conditions.length === 0
+      ? []
+      : [`  ${file.target}  ${conditions.join(", ")}`];
   });
 
-  return [`${entry.id}  ${states.length === 0 ? "current" : states.join(", ")}`, ...files];
+  return [
+    `${entry.id}  ${states.length === 0 ? "current" : states.join(", ")}`,
+    ...files,
+  ];
 };
 
 const render = (result: Result, jsonOutput: boolean): string => {
@@ -75,12 +89,17 @@ const render = (result: Result, jsonOutput: boolean): string => {
   }
 
   if (Array.isArray(result)) {
-    return result.length === 0 ? "No tracked items." : result.flatMap(reportLine).join("\n");
+    return result.length === 0
+      ? "No tracked items."
+      : result.flatMap(reportLine).join("\n");
   }
 
   if ("steps" in result) {
     return result.steps
-      .flatMap(({ step, ok, notes }) => [`${step}: ${ok ? "passed" : "failed"}`, ...notes])
+      .flatMap(({ step, ok, notes }) => [
+        `${step}: ${ok ? "passed" : "failed"}`,
+        ...notes,
+      ])
       .join("\n");
   }
 
@@ -102,22 +121,33 @@ const render = (result: Result, jsonOutput: boolean): string => {
       ? `${action} ${result.items.length} items. ${result.files.length} source files ${change}.`
       : "No updates to apply.";
 
-  const dropped = result.dropped.map((file) => `Kept ${file}. The item no longer ships it.`);
-  const dependencies = [...result.packages.dependencies, ...result.packages.devDependencies];
+  const dropped = result.dropped.map(
+    (file) => `Kept ${file}. The item no longer ships it.`
+  );
+
+  const dependencies = [
+    ...result.packages.dependencies,
+    ...result.packages.devDependencies,
+  ];
 
   const packages = [];
 
   if (dependencies.length > 0 && (result.skipInstall || result.dryRun)) {
-    const actionLabel = result.skipInstall ? "Install separately:" : "Would install";
+    const actionLabel = result.skipInstall
+      ? "Install separately:"
+      : "Would install";
+
     packages.push(`${actionLabel} ${dependencies.join(", ")}.`);
   }
 
   const conflicts = result.conflicts.map(
-    (file) => `${result.dryRun ? "Would write" : "Wrote"} conflict markers in ${file}.`,
+    (file) =>
+      `${result.dryRun ? "Would write" : "Wrote"} conflict markers in ${file}.`
   );
 
   const retired = result.retired.map(
-    (id) => `${id} was removed upstream. Run erbium remove ${id} once nothing imports it.`,
+    (id) =>
+      `${id} was removed upstream. Run erbium remove ${id} once nothing imports it.`
   );
 
   return [
@@ -136,46 +166,62 @@ const visibleFlag = <A>(visible: boolean, flag: Flag.Flag<A>) =>
 const needsItem = new Set<keyof typeof commands>(["add", "adopt", "remove"]);
 
 const operation = (mode: keyof typeof commands) => {
-  const writes = mode === "add" || mode === "adopt" || mode === "update" || mode === "remove";
+  const writes =
+    mode === "add" ||
+    mode === "adopt" ||
+    mode === "update" ||
+    mode === "remove";
+
   const installs = mode === "add" || mode === "update";
 
   const item = Argument.String("item").pipe(
-    Argument.withDescription("Erbium item name, such as button or @erbium-examples/button-demo"),
+    Argument.withDescription(
+      "Erbium item name, such as button or @erbium-examples/button-demo"
+    )
   );
 
   const common = {
     cwd,
     json,
-    registry: mode === "check" || mode === "remove" ? Flag.withHidden(registry) : registry,
+    registry:
+      mode === "check" || mode === "remove"
+        ? Flag.withHidden(registry)
+        : registry,
     dryRun: visibleFlag(
       writes,
       Flag.Boolean("dry-run").pipe(
-        Flag.withDescription("Plan file and dependency changes without applying them"),
-        Flag.withDefault(false),
-      ),
+        Flag.withDescription(
+          "Plan file and dependency changes without applying them"
+        ),
+        Flag.withDefault(false)
+      )
     ),
     local: visibleFlag(
       mode === "diff",
       Flag.Boolean("local").pipe(
-        Flag.withDescription("Compare the installed baseline with the local files offline"),
-        Flag.withDefault(false),
-      ),
+        Flag.withDescription(
+          "Compare the installed baseline with the local files offline"
+        ),
+        Flag.withDefault(false)
+      )
     ),
     at: visibleFlag(
       mode === "adopt",
       Flag.String("at").pipe(
-        Flag.withDescription("Adopt from a published Git commit or unique commit prefix"),
-        Flag.withDefault(""),
-      ),
+        Flag.withDescription(
+          "Adopt from a published Git commit or unique commit prefix"
+        ),
+        Flag.withDefault("")
+      )
     ),
     only: visibleFlag(
       mode === "check",
       Flag.String("only").pipe(
         Flag.withDescription(
-          "Run comma-separated checks: config, provenance, dependencies, imports",
+          "Run comma-separated checks: config, provenance, dependencies, imports"
         ),
-        Flag.withDefault(""),
-      ),
+        Flag.withDefault("")
+      )
     ),
     names:
       mode === "diff"
@@ -188,17 +234,19 @@ const operation = (mode: keyof typeof commands) => {
         ...common,
         skipInstall: Flag.Boolean("skip-install").pipe(
           Flag.withDescription(
-            "Track source and report missing packages for separate installation",
+            "Track source and report missing packages for separate installation"
           ),
-          Flag.withDefault(false),
+          Flag.withDefault(false)
         ),
         overwrite: Flag.Boolean("overwrite").pipe(
           Flag.withDescription("Replace selected files with registry copies"),
-          Flag.withDefault(false),
+          Flag.withDefault(false)
         ),
         conflictMarkers: Flag.Boolean("conflict-markers").pipe(
-          Flag.withDescription("Write overlapping edits with Git conflict markers"),
-          Flag.withDefault(false),
+          Flag.withDescription(
+            "Write overlapping edits with Git conflict markers"
+          ),
+          Flag.withDefault(false)
         ),
       }
     : common;
@@ -217,16 +265,18 @@ const operation = (mode: keyof typeof commands) => {
       }
 
       if ("ok" in result && !result.ok) {
-        yield* new CliError.UserError({ cause: new Error("Erbium check failed.") });
+        yield* new CliError.UserError({
+          cause: new Error("Erbium check failed."),
+        });
       }
-    }),
+    })
   ).pipe(Command.withDescription(commands[mode]));
 };
 
 const query = <A, Args extends readonly unknown[]>(
   work: (...args: Args) => Promise<A>,
   args: Args,
-  print: (result: A) => string,
+  print: (result: A) => string
 ) =>
   Effect.gen(function* runQuery() {
     const result = yield* Effect.tryPromise({
@@ -244,21 +294,30 @@ const init = Command.make(
   {
     cwd,
     json,
-    registry: registry.pipe(Flag.withDescription("Save a managed registry directory or URL")),
+    registry: registry.pipe(
+      Flag.withDescription("Save a managed registry directory or URL")
+    ),
     headers: Flag.String("header").pipe(
-      Flag.withDescription(`Save a header template such as 'Authorization: Bearer \${TOKEN}'`),
-      Flag.atLeast(0),
+      Flag.withDescription(
+        `Save a header template such as 'Authorization: Bearer \${TOKEN}'`
+      ),
+      Flag.atLeast(0)
     ),
     agents: Flag.Boolean("agents").pipe(
       Flag.withDescription("Write the Erbium skill and add it to AGENTS.md"),
-      Flag.withDefault(false),
+      Flag.withDefault(false)
     ),
   },
   (options) =>
-    query(initialize, [options.cwd, options.agents, options.registry, options.headers], (files) =>
-      options.json ? data(files) : files.join("\n") || "Erbium is configured.",
-    ),
-).pipe(Command.withDescription("Configure the Erbium registries in a shadcn project"));
+    query(
+      initialize,
+      [options.cwd, options.agents, options.registry, options.headers],
+      (files) =>
+        options.json ? data(files) : files.join("\n") || "Erbium is configured."
+    )
+).pipe(
+  Command.withDescription("Configure the Erbium registries in a shadcn project")
+);
 
 const searchCommand = Command.make(
   "search",
@@ -273,9 +332,11 @@ const searchCommand = Command.make(
       options.json
         ? data(items)
         : items
-            .map((item) => `${item.id}  ${item.description?.split("\n")[0] ?? ""}`.trimEnd())
-            .join("\n"),
-    ),
+            .map((item) =>
+              `${item.id}  ${item.description?.split("\n")[0] ?? ""}`.trimEnd()
+            )
+            .join("\n")
+    )
 ).pipe(Command.withDescription("Find registry items by name and description"));
 
 const docs = Command.make(
@@ -285,22 +346,31 @@ const docs = Command.make(
     registry,
     topic: Argument.String("topic").pipe(Argument.withDefault("installation")),
     site: Flag.String("site").pipe(
-      Flag.withDescription("Read a guide from this docs site (public site by default)"),
-      Flag.withDefault(""),
+      Flag.withDescription(
+        "Read a guide from this docs site (public site by default)"
+      ),
+      Flag.withDefault("")
     ),
   },
   (options) =>
     query(
       async () => {
-        if (options.registry || (!options.site && (await hasRegistryConfig(options.cwd)))) {
-          return await registryDocumentation(options.cwd, options.registry, options.topic);
+        if (
+          options.registry ||
+          (!options.site && (await hasRegistryConfig(options.cwd)))
+        ) {
+          return await registryDocumentation(
+            options.cwd,
+            options.registry,
+            options.topic
+          );
         }
 
         return await documentation(options.topic, options.site || defaultDocs);
       },
       [],
-      (markdown) => markdown,
-    ),
+      (markdown) => markdown
+    )
 ).pipe(Command.withDescription("Read Erbium documentation as Markdown"));
 
 const historyCommand = Command.make(
@@ -318,10 +388,10 @@ const historyCommand = Command.make(
         : releases
             .map(
               ({ revision, commit, date, current }) =>
-                `${revision}  ${commit ?? ""}  ${date ?? ""}${current ? "  current" : ""}`,
+                `${revision}  ${commit ?? ""}  ${date ?? ""}${current ? "  current" : ""}`
             )
-            .join("\n"),
-    ),
+            .join("\n")
+    )
 ).pipe(Command.withDescription("Show published revisions of an item"));
 
 const usageCommand = Command.make(
@@ -332,21 +402,29 @@ const usageCommand = Command.make(
     json,
     offline: Flag.Boolean("offline").pipe(
       Flag.withDescription("Skip registry lookups and report local usage"),
-      Flag.withDefault(false),
+      Flag.withDefault(false)
     ),
     repo: Flag.String("repo").pipe(
       Flag.withDescription("Scan a temporary checkout of this Git repository"),
-      Flag.withDefault(""),
+      Flag.withDefault("")
     ),
     github: Flag.String("github").pipe(
-      Flag.withDescription("Scan repositories visible to the GitHub CLI in this organization"),
-      Flag.withDefault(""),
+      Flag.withDescription(
+        "Scan repositories visible to the GitHub CLI in this organization"
+      ),
+      Flag.withDefault("")
     ),
   },
   (options) =>
     query(
       usage,
-      [options.cwd, options.registry, options.offline, options.repo, options.github],
+      [
+        options.cwd,
+        options.registry,
+        options.offline,
+        options.repo,
+        options.github,
+      ],
       (projects) =>
         options.json
           ? data(projects)
@@ -354,74 +432,100 @@ const usageCommand = Command.make(
               .flatMap(({ project, items }) =>
                 items.map(
                   (item) =>
-                    `${project}  ${item.id}  ${item.importedBy.length} importing files${item.updateAvailable ? "  update available" : ""}`,
-                ),
+                    `${project}  ${item.id}  ${item.importedBy.length} importing files${item.updateAvailable ? "  update available" : ""}`
+                )
               )
-              .join("\n") || "No tracked projects.",
-    ),
-).pipe(Command.withDescription("Show tracked items and their imports in a Git repository"));
+              .join("\n") || "No tracked projects."
+    )
+).pipe(
+  Command.withDescription(
+    "Show tracked items and their imports in a Git repository"
+  )
+);
 
 const registryCommands = Command.make("registry").pipe(
-  Command.withDescription("Build, validate, and serve a versioned Erbium registry"),
+  Command.withDescription(
+    "Build, validate, and serve a versioned Erbium registry"
+  ),
   Command.withSubcommands([
     Command.make(
       "build",
       {
         cwd,
         input: Argument.String("catalog").pipe(
-          Argument.withDescription("Path to a shadcn catalog with inlined file contents"),
+          Argument.withDescription(
+            "Path to a shadcn catalog with inlined file contents"
+          )
         ),
         examples: Flag.String("examples").pipe(
-          Flag.withDescription("Include a second catalog for @erbium-examples items"),
-          Flag.withDefault(""),
+          Flag.withDescription(
+            "Include a second catalog for @erbium-examples items"
+          ),
+          Flag.withDefault("")
         ),
         storybook: Flag.String("storybook").pipe(
-          Flag.withDescription("Include a static Storybook build for item previews"),
-          Flag.withDefault(""),
+          Flag.withDescription(
+            "Include a static Storybook build for item previews"
+          ),
+          Flag.withDefault("")
         ),
         usage: Flag.String("usage").pipe(
           Flag.withDescription("Publish a report from erbium usage --json"),
-          Flag.withDefault(""),
+          Flag.withDefault("")
         ),
         verify: Flag.String("verify").pipe(
           Flag.withDescription("Publish a report from erbium check --json"),
-          Flag.withDefault(""),
+          Flag.withDefault("")
         ),
         noSite: Flag.Boolean("no-site").pipe(
-          Flag.withDescription("Publish only the managed and shadcn registry files"),
-          Flag.withDefault(false),
+          Flag.withDescription(
+            "Publish only the managed and shadcn registry files"
+          ),
+          Flag.withDefault(false)
         ),
         history: Flag.Boolean("history").pipe(
-          Flag.withDescription("Publish revisions from the catalogs’ first-parent Git history"),
-          Flag.withDefault(false),
+          Flag.withDescription(
+            "Publish revisions from the catalogs’ first-parent Git history"
+          ),
+          Flag.withDefault(false)
         ),
         out: Flag.String("out").pipe(
-          Flag.withDescription("Write artifacts to this directory (default: dist/registry)"),
-          Flag.withDefault("dist/registry"),
+          Flag.withDescription(
+            "Write artifacts to this directory (default: dist/registry)"
+          ),
+          Flag.withDefault("dist/registry")
         ),
       },
       (options) =>
         query(
           buildRegistry,
           [options],
-          ({ output, count }) => `Built ${count} items in ${output}.`,
-        ),
-    ).pipe(Command.withDescription("Validate catalogs and write a static registry")),
+          ({ output, count }) => `Built ${count} items in ${output}.`
+        )
+    ).pipe(
+      Command.withDescription("Validate catalogs and write a static registry")
+    ),
     Command.make("validate", { cwd, registry }, (options) =>
       query(
         validateRegistry,
         [options.cwd, options.registry],
-        (count) => `Validated ${count} items.`,
-      ),
-    ).pipe(Command.withDescription("Validate a managed registry’s revisions and imports")),
+        (count) => `Validated ${count} items.`
+      )
+    ).pipe(
+      Command.withDescription(
+        "Validate a managed registry’s revisions and imports"
+      )
+    ),
     Command.make(
       "serve",
       {
         cwd,
-        directory: Argument.String("directory").pipe(Argument.withDefault("dist/registry")),
+        directory: Argument.String("directory").pipe(
+          Argument.withDefault("dist/registry")
+        ),
         port: Flag.Int("port").pipe(
           Flag.withDescription("Listen on this loopback port (default: 4178)"),
-          Flag.withDefault(4178),
+          Flag.withDefault(4178)
         ),
       },
       ({ cwd: root, directory, port }) =>
@@ -433,9 +537,13 @@ const registryCommands = Command.make("registry").pipe(
             },
             catch: (cause) => new CliError.UserError({ cause }),
           });
-        }),
-    ).pipe(Command.withDescription("Serve a built registry on loopback for local testing")),
-  ]),
+        })
+    ).pipe(
+      Command.withDescription(
+        "Serve a built registry on loopback for local testing"
+      )
+    ),
+  ])
 );
 
 const cli = Command.make("erbium").pipe(
@@ -454,9 +562,11 @@ const cli = Command.make("erbium").pipe(
     operation("update"),
     operation("remove"),
     operation("check"),
-  ]),
+  ])
 );
 
 NodeRuntime.runMain(
-  Command.run(cli, { version: packageJson.version }).pipe(Effect.provide(NodeServices.layer)),
+  Command.run(cli, { version: packageJson.version }).pipe(
+    Effect.provide(NodeServices.layer)
+  )
 );

@@ -1,7 +1,12 @@
 import * as React from "react";
+
 import type { StepperStepId } from "./core";
 import { useStepperGuard, useStepperInternals } from "./parts";
-import type { StepperFinish, StepperFinishFailure, StepperStore } from "./store";
+import type {
+  StepperFinish,
+  StepperFinishFailure,
+  StepperStore,
+} from "./store";
 
 /*
  * TanStack Form adapters. The stepper owns the flow and the form owns fields and validation: each
@@ -43,7 +48,9 @@ interface StepperForm {
   handleSubmit: () => Promise<void>;
   /** Shows errors on fields, as TanStack's server errors do. */
   // oxlint-disable-next-line typescript/method-signature-style -- a method's parameter is bivariant, which lets TanStack's form, whose `onServer` type is a generic that defaults to undefined, match; a property would reject it.
-  setErrorMap(errorMap: { onServer?: { fields: Record<string, string> } }): void;
+  setErrorMap(errorMap: {
+    onServer?: { fields: Record<string, string> };
+  }): void;
 }
 
 /** Subscribes to a group's store and returns the function that ends it, whatever the version. */
@@ -61,7 +68,12 @@ const subscribeTo = (group: StepperFormGroup, listener: () => void) => {
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a group's value is whatever its form holds; this walks it structurally and reads nothing else.
 const isEmptyValue = (value: unknown): boolean => {
-  if (value === undefined || value === null || value === "" || value === false) {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    value === false
+  ) {
     return true;
   }
 
@@ -133,7 +145,7 @@ const useStepperFormGroup = (
     isEmpty = isEmptyValue,
     invalidateOnEdit = true,
     focusInvalid = focusFirstInvalid,
-  }: StepperFormGroupOptions = {},
+  }: StepperFormGroupOptions = {}
 ) => {
   const step = stepOption ?? group.name;
   const { store } = useStepperInternals("useStepperFormGroup");
@@ -201,14 +213,24 @@ const useStepperFormGroup = (
 
   const subscribe = React.useCallback(
     (listener: () => void) => subscribeTo(group, listener),
-    [group],
+    [group]
   );
 
   // Each Next submits the group, so its fields can replay a rejected-submit effect.
   const readAttempts = () => group.state.meta.submissionAttempts ?? 0;
   const readSubmitting = () => group.state.meta.isSubmitting === true;
-  const attempts = React.useSyncExternalStore(subscribe, readAttempts, readAttempts);
-  const submitting = React.useSyncExternalStore(subscribe, readSubmitting, readSubmitting);
+
+  const attempts = React.useSyncExternalStore(
+    subscribe,
+    readAttempts,
+    readAttempts
+  );
+
+  const submitting = React.useSyncExternalStore(
+    subscribe,
+    readSubmitting,
+    readSubmitting
+  );
 
   const formProps = React.useMemo(
     () => ({
@@ -234,7 +256,7 @@ const useStepperFormGroup = (
       },
       ref: formRef,
     }),
-    [store],
+    [store]
   );
 
   return { attempts, formProps, submitting };
@@ -282,7 +304,10 @@ const failureOf = (form: StepperForm): StepperFinishFailure => {
  * by `fieldErrors` is shown on its fields the same way; any other rejects the finish with `error`.
  */
 const createStepperFormFinish =
-  (form: StepperForm, { fieldErrors }: StepperFormFinishOptions = {}): StepperFinish =>
+  (
+    form: StepperForm,
+    { fieldErrors }: StepperFormFinishOptions = {}
+  ): StepperFinish =>
   async () => {
     try {
       await form.handleSubmit();
@@ -297,7 +322,10 @@ const createStepperFormFinish =
 
       return {
         issues: Object.fromEntries(
-          Object.entries(mapped).map(([path, message]) => [stepOfPath(path), [message]]),
+          Object.entries(mapped).map(([path, message]) => [
+            stepOfPath(path),
+            [message],
+          ])
         ),
       };
     }

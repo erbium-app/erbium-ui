@@ -1,7 +1,18 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { defineAppHotkeys, getHotkeyManager, HotkeysProvider } from "@tanstack/react-hotkeys";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  defineAppHotkeys,
+  getHotkeyManager,
+  HotkeysProvider,
+} from "@tanstack/react-hotkeys";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+
 import {
   useCurrentChapter,
   useTextTracks,
@@ -68,7 +79,10 @@ describe("video player", () => {
       Object.defineProperty(HTMLMediaElement.prototype, name, {
         configurable: true,
         get: () =>
-          Object.assign(new EventTarget(), { length: 0, [Symbol.iterator]: [][Symbol.iterator] }),
+          Object.assign(new EventTarget(), {
+            length: 0,
+            [Symbol.iterator]: [][Symbol.iterator],
+          }),
       });
     }
   });
@@ -81,7 +95,9 @@ describe("video player", () => {
     render(<Player />);
 
     await waitFor(() => {
-      expect(screen.getByTestId("tracks").textContent).toBe("chapters metadata");
+      expect(screen.getByTestId("tracks").textContent).toBe(
+        "chapters metadata"
+      );
     });
   });
 
@@ -97,7 +113,10 @@ describe("video player", () => {
   });
 
   it("pauses its shortcuts while a popup is open", () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+
     const { rerender } = render(<Player popupOpen />);
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "k" });
@@ -109,7 +128,10 @@ describe("video player", () => {
   });
 
   it("stays paused until the press that closed a popup is released", () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+
     const { rerender } = render(<Player popupOpen />);
     const container = screen.getByTestId("container");
 
@@ -130,9 +152,13 @@ describe("video player", () => {
 
     expect(registrations).toHaveLength(Object.keys(videoPlayerHotkeys).length);
     expect(
-      registrations.every((entry) => entry.target === screen.getByTestId("container")),
+      registrations.every(
+        (entry) => entry.target === screen.getByTestId("container")
+      )
     ).toBeTruthy();
-    expect(registrations.map((entry) => entry.options.meta?.name)).toContain("Play or pause");
+    expect(registrations.map((entry) => entry.options.meta?.name)).toContain(
+      "Play or pause"
+    );
 
     unmount();
 
@@ -140,7 +166,9 @@ describe("video player", () => {
   });
 
   it("leaves Space to a focused button", () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
 
     render(
       <VideoPlayer.Root>
@@ -149,16 +177,22 @@ describe("video player", () => {
           <VideoPlayer.Hotkeys />
           <button type="button">Other</button>
         </VideoPlayer.Container>
-      </VideoPlayer.Root>,
+      </VideoPlayer.Root>
     );
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Other" }), { code: "Space", key: " " });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Other" }), {
+      code: "Space",
+      key: " ",
+    });
 
     expect(play).not.toHaveBeenCalled();
   });
 
   it("uses the app's hotkey in place of its own, with the user's change", () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+
     const appHotkeys = defineAppHotkeys(videoPlayerHotkeys);
 
     render(
@@ -175,7 +209,7 @@ describe("video player", () => {
             </VideoPlayerShortcuts>
           </VideoPlayer.Container>
         </VideoPlayer.Root>
-      </HotkeysProvider>,
+      </HotkeysProvider>
     );
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "k" });
@@ -195,12 +229,12 @@ describe("video player", () => {
     render(
       <HotkeysProvider appHotkeys={appHotkeys}>
         <Player />
-      </HotkeysProvider>,
+      </HotkeysProvider>
     );
 
-    const redeclared = [...getHotkeyManager().registrations.state.values()].find(
-      (entry) => entry.hotkey === "U",
-    );
+    const redeclared = [
+      ...getHotkeyManager().registrations.state.values(),
+    ].find((entry) => entry.hotkey === "U");
 
     expect(redeclared?.options).toMatchObject({ requireReset: true });
   });
@@ -213,13 +247,13 @@ describe("video player", () => {
             <Player />
           </Dialog.Popup>
         </Dialog.Portal>
-      </Dialog.Root>,
+      </Dialog.Root>
     );
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "ArrowUp" });
 
     const volumeUp = [...getHotkeyManager().registrations.state.values()].find(
-      (entry) => entry.options.meta?.name === "Volume up",
+      (entry) => entry.options.meta?.name === "Volume up"
     );
 
     expect(volumeUp?.triggerCount).toBe(1);

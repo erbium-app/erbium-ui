@@ -1,7 +1,13 @@
-import * as React from "react";
 import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
 import { FlexRender, Subscribe } from "@tanstack/react-table";
-import type { CellContext, HeaderContext, Row, RowData } from "@tanstack/react-table";
+import type {
+  CellContext,
+  HeaderContext,
+  Row,
+  RowData,
+} from "@tanstack/react-table";
+import * as React from "react";
+
 import { Button } from "../components/button";
 import { Checkbox } from "../components/checkbox";
 import {
@@ -38,9 +44,19 @@ import {
 } from "../components/select";
 import { Separator } from "../components/separator";
 import { Skeleton } from "../components/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/table";
 import { useDataTableContext } from "../hooks/use-data-table";
-import type { DataTableFeatures, DataTableInstance } from "../hooks/use-data-table";
+import type {
+  DataTableFeatures,
+  DataTableInstance,
+} from "../hooks/use-data-table";
 import { useTableFilters } from "../hooks/use-filters";
 import { dataTablePageSizes } from "../lib/data-table-search";
 import { skeletonKnown } from "../lib/skeleton-hints";
@@ -67,16 +83,21 @@ type Column = ReturnType<DataTableInstance["getAllLeafColumns"]>[number];
 
 type Header = ReturnType<DataTableInstance["getFlatHeaders"]>[number];
 
-const isText = <TValue,>(value: TValue): value is TValue & string => typeof value === "string";
+const isText = <TValue,>(value: TValue): value is TValue & string =>
+  typeof value === "string";
 
 /** A column's name in menus: its `meta.label`, its string header, or its id. */
 const columnLabel = (column: Column) => {
   const { header, meta } = column.columnDef;
 
-  return meta?.label ?? meta?.filter?.label ?? (isText(header) ? header : column.id);
+  return (
+    meta?.label ?? meta?.filter?.label ?? (isText(header) ? header : column.id)
+  );
 };
 
-interface DataTableProps<TData extends RowData> extends React.ComponentProps<"div"> {
+interface DataTableProps<
+  TData extends RowData,
+> extends React.ComponentProps<"div"> {
   table: DataTableInstance<TData>;
   /**
    * Opens a row, such as its detail page, when the row is clicked. Clicks on a control in the row
@@ -88,13 +109,17 @@ interface DataTableProps<TData extends RowData> extends React.ComponentProps<"di
   container?: PortalContainer;
 }
 
-type PortalContainer = React.ComponentProps<typeof DropdownMenuContent>["container"];
+type PortalContainer = React.ComponentProps<
+  typeof DropdownMenuContent
+>["container"];
 
 /** The table's `container`, for the parts that open menus. */
 const ContainerContext = React.createContext<PortalContainer>(undefined);
 
 /** Opens a row by id, when the table's rows can be opened. */
-const RowClickContext = React.createContext<((rowId: string) => void) | undefined>(undefined);
+const RowClickContext = React.createContext<
+  ((rowId: string) => void) | undefined
+>(undefined);
 
 /** The rows on screen are being replaced, so their selection is not shown. */
 const LoadingContext = React.createContext(false);
@@ -103,7 +128,10 @@ const interactive =
   "a, button, input, label, select, textarea, [contenteditable], [role=button], [role=checkbox], [role=menuitem], [role=switch]";
 
 /** A click on the row itself: not on a control inside it, nor in a menu it opened, nor a text selection. */
-const isRowClick = ({ target, currentTarget }: React.MouseEvent<HTMLElement>) => {
+const isRowClick = ({
+  target,
+  currentTarget,
+}: React.MouseEvent<HTMLElement>) => {
   if (!(target instanceof Element) || !currentTarget.contains(target)) {
     return false;
   }
@@ -128,7 +156,7 @@ const DataTable = <TData extends RowData>({
     (rowId: string) => {
       onRowClick?.(table.getRow(rowId, true));
     },
-    [onRowClick, table],
+    [onRowClick, table]
   );
 
   const openRow = onRowClick === undefined ? undefined : openRowById;
@@ -149,7 +177,10 @@ const DataTable = <TData extends RowData>({
 };
 
 /** The row of search, filters and view options above the table. Stays readable while rows load. */
-const DataTableToolbar = ({ className, ...props }: React.ComponentProps<"div">) => (
+const DataTableToolbar = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="data-table-toolbar"
     className={cn("flex flex-wrap items-center gap-related", className)}
@@ -183,7 +214,7 @@ const DataTableSearch = ({
     (next: string) => {
       table.setGlobalFilter(next);
     },
-    { wait: table.options.manualFiltering === true ? 300 : 0 },
+    { wait: table.options.manualFiltering === true ? 300 : 0 }
   );
 
   const change = (next: string) => {
@@ -192,7 +223,10 @@ const DataTableSearch = ({
   };
 
   return (
-    <InputGroup data-slot="data-table-search" className={cn("w-full sm:max-w-64", className)}>
+    <InputGroup
+      data-slot="data-table-search"
+      className={cn("w-full sm:max-w-64", className)}
+    >
       <InputGroupAddon>
         <Icon name="search-01" aria-hidden="true" />
       </InputGroupAddon>
@@ -222,7 +256,10 @@ const DataTableSearch = ({
   );
 };
 
-interface DataTableFiltersProps extends Omit<React.ComponentProps<"div">, "children"> {
+interface DataTableFiltersProps extends Omit<
+  React.ComponentProps<"div">,
+  "children"
+> {
   /**
    * Option counts by column id, for a server table: it holds one page, so counts it derives would
    * describe that page rather than every row.
@@ -247,7 +284,14 @@ const DataTableFacets = ({
   const filters = useTableFilters(useDataTableContext(), { counts });
   const container = React.use(ContainerContext);
 
-  return <FilterFacets filters={filters} fields={fields} container={container} {...props} />;
+  return (
+    <FilterFacets
+      filters={filters}
+      fields={fields}
+      container={container}
+      {...props}
+    />
+  );
 };
 
 /** Shows and hides columns. Lists every data column that can be hidden. */
@@ -262,7 +306,13 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" className={cn("ms-auto", className)} />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn("ms-auto", className)}
+          />
+        }
       >
         <Icon name="settings-01" aria-hidden="true" data-icon="inline-start" />
         View
@@ -308,7 +358,9 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="xs" className="-mx-2 font-medium" />}
+        render={
+          <Button variant="ghost" size="xs" className="-mx-2 font-medium" />
+        }
       >
         {content}
         {sorted === false ? null : (
@@ -372,14 +424,18 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
 /** The empty state: offers to clear the search and filters when they hide every row. */
 const DataTableEmpty = () => {
   const table = useDataTableContext();
-  const filtered = table.state.columnFilters.length > 0 || table.state.globalFilter !== "";
+
+  const filtered =
+    table.state.columnFilters.length > 0 || table.state.globalFilter !== "";
 
   return (
     <Empty className="border-0">
       <EmptyHeader>
         <EmptyTitle>{filtered ? "No matching rows" : "No rows yet"}</EmptyTitle>
         <EmptyDescription>
-          {filtered ? "Change the search or filters." : "Rows appear here once they are added."}
+          {filtered
+            ? "Change the search or filters."
+            : "Rows appear here once they are added."}
         </EmptyDescription>
       </EmptyHeader>
       {filtered ? (
@@ -458,7 +514,9 @@ const DataTableContent = ({
                     <TableHead
                       key={header.id}
                       colSpan={header.colSpan}
-                      aria-sort={sorted === false ? undefined : ariaSort[sorted]}
+                      aria-sort={
+                        sorted === false ? undefined : ariaSort[sorted]
+                      }
                       data-align={header.column.columnDef.meta?.align}
                       className="data-[align=end]:text-end"
                     >
@@ -476,7 +534,10 @@ const DataTableContent = ({
           <TableBody>
             {rows.length === 0 && !loading ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={columns.length} className="p-0 whitespace-normal">
+                <TableCell
+                  colSpan={columns.length}
+                  className="p-0 whitespace-normal"
+                >
                   {empty ?? <DataTableEmpty />}
                 </TableCell>
               </TableRow>
@@ -486,7 +547,9 @@ const DataTableContent = ({
                   key={row.id}
                   // The selected tint is a cell background, which the skeleton would draw as a
                   // block over the row, so loading rows show plain; it returns with the rows.
-                  data-state={!loading && row.getIsSelected() ? "selected" : undefined}
+                  data-state={
+                    !loading && row.getIsSelected() ? "selected" : undefined
+                  }
                   className={cn(openRow !== undefined && "cursor-pointer")}
                   onClick={
                     openRow === undefined
@@ -507,7 +570,7 @@ const DataTableContent = ({
                       // ellipsis. Cells holding controls keep overflow visible for focus rings.
                       className={cn(
                         "data-[align=end]:text-end",
-                        sized && "not-has-[button,[role=checkbox]]:truncate",
+                        sized && "not-has-[button,[role=checkbox]]:truncate"
                       )}
                     >
                       <FlexRender cell={cell} />
@@ -537,7 +600,11 @@ const DataTablePagination = ({
   const { pageIndex, pageSize } = table.state.pagination;
   const rowCount = table.getRowCount();
   const selected = table.getSelectedRowIds().length;
-  const sizes = pageSizes.includes(pageSize) ? pageSizes : [pageSize, ...pageSizes];
+
+  const sizes = pageSizes.includes(pageSize)
+    ? pageSizes
+    : [pageSize, ...pageSizes];
+
   const rowLabel = rowCount === 1 ? "row" : "rows";
 
   return (
@@ -545,7 +612,7 @@ const DataTablePagination = ({
       data-slot="data-table-pagination"
       className={cn(
         "flex flex-wrap items-center justify-between gap-related text-caption text-muted-foreground",
-        className,
+        className
       )}
       {...props}
     >
@@ -557,7 +624,10 @@ const DataTablePagination = ({
       <div className="flex flex-wrap items-center gap-related">
         <Select
           value={pageSize}
-          items={sizes.map((size) => ({ label: `${size} per page`, value: size }))}
+          items={sizes.map((size) => ({
+            label: `${size} per page`,
+            value: size,
+          }))}
           onValueChange={(size) => {
             if (size !== null) {
               table.setPageSize(size);
@@ -590,7 +660,11 @@ const DataTablePagination = ({
 };
 
 /** Actions for the selected rows. Shown while rows are selected; read them with `useDataTableContext`. */
-const DataTableActionBar = ({ className, children, ...props }: React.ComponentProps<"div">) => {
+const DataTableActionBar = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => {
   const table = useDataTableContext();
   const selected = table.getSelectedRowIds().length;
 
@@ -605,7 +679,7 @@ const DataTableActionBar = ({ className, children, ...props }: React.ComponentPr
       data-slot="data-table-action-bar"
       className={cn(
         "sticky bottom-4 z-10 mx-auto flex w-fit animate-in items-center gap-related rounded-xl surface-overlay p-1 ps-3 text-caption fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none",
-        className,
+        className
       )}
       {...props}
     >

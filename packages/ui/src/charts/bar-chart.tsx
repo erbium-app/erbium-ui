@@ -1,8 +1,9 @@
-import * as React from "react";
 import { barX, barY, defineChart, group, stack } from "@tanstack/charts";
 import type { ChartValue } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import * as React from "react";
+
 import {
   Chart,
   ChartLegend,
@@ -87,10 +88,14 @@ const BarChart = <
     };
 
     const valueAxis = {
-      axis: axis
-        ? { ticks: { format: (value: number) => formatChartNumber(value, format) } }
-        : (false as const),
       grid,
+      axis: axis
+        ? {
+            ticks: {
+              format: (value: number) => formatChartNumber(value, format),
+            },
+          }
+        : (false as const),
       nice: true,
       scale: scaleLinear,
     };
@@ -101,25 +106,27 @@ const BarChart = <
       marks: [
         horizontal
           ? barX(rows, {
-              color: "series",
-              inset: 1,
               layout,
               radius,
+              color: "series",
+              inset: 1,
               x: "value",
               y: "index",
               z: "series",
             })
           : barY(rows, {
-              color: "series",
-              inset: 1,
               layout,
               radius,
+              color: "series",
+              inset: 1,
               x: "index",
               y: "value",
               z: "series",
             }),
       ],
-      scales: horizontal ? { x: valueAxis, y: indexAxis } : { x: indexAxis, y: valueAxis },
+      scales: horizontal
+        ? { x: valueAxis, y: indexAxis }
+        : { x: indexAxis, y: valueAxis },
       theme: chartTheme,
       tooltip: tooltip
         ? chartValueTooltip({
@@ -154,7 +161,11 @@ const BarChart = <
       height={height}
       legend={
         showLegend ? (
-          <ChartLegend series={all} hiddenSeries={hidden} onToggleSeries={toggle} />
+          <ChartLegend
+            series={all}
+            hiddenSeries={hidden}
+            onToggleSeries={toggle}
+          />
         ) : null
       }
     >

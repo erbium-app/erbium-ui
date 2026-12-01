@@ -17,9 +17,19 @@ import type {
 } from "../src/stepper/core";
 
 interface Machine {
-  createFlow: (steps: readonly StepperStep[], options?: StepperFlowOptions) => StepperFlow;
-  createInitialState: (flow: StepperFlow, snapshot?: Partial<StepperSnapshot>) => StepperState;
-  reduce: (flow: StepperFlow, state: StepperState, event: StepperEvent) => StepperTransition;
+  createFlow: (
+    steps: readonly StepperStep[],
+    options?: StepperFlowOptions
+  ) => StepperFlow;
+  createInitialState: (
+    flow: StepperFlow,
+    snapshot?: Partial<StepperSnapshot>
+  ) => StepperState;
+  reduce: (
+    flow: StepperFlow,
+    state: StepperState,
+    event: StepperEvent
+  ) => StepperTransition;
 }
 
 type Policy = Required<StepperFlowOptions>;
@@ -59,9 +69,11 @@ type Steps = readonly StepperStep[];
 
 type Marks = Pick<StepperState, "resolution" | "issues">;
 
-const has = <T>(record: Readonly<Record<string, T>>, key: string) => Object.hasOwn(record, key);
+const has = <T>(record: Readonly<Record<string, T>>, key: string) =>
+  Object.hasOwn(record, key);
 
-const enabledOf = (steps: Steps) => steps.filter((step) => step.disabled !== true);
+const enabledOf = (steps: Steps) =>
+  steps.filter((step) => step.disabled !== true);
 
 const reviewOf = (steps: Steps) => {
   const enabled = enabledOf(steps);
@@ -72,7 +84,8 @@ const reviewOf = (steps: Steps) => {
 
 const lastOf = (steps: Steps) => enabledOf(steps).at(-1)?.id;
 
-const at = (steps: Steps, id: string) => enabledOf(steps).findIndex((step) => step.id === id);
+const at = (steps: Steps, id: string) =>
+  enabledOf(steps).findIndex((step) => step.id === id);
 
 const needs = (steps: Steps, step: StepperStep) =>
   step.optional !== true && step.id !== reviewOf(steps);
@@ -91,12 +104,18 @@ const ready = (steps: Steps, marks: Marks, except: string | null) => {
 };
 
 const frontier = (steps: Steps, marks: Marks) =>
-  enabledOf(steps).find((step) => unresolvedRequired(steps, marks, step))?.id ?? lastOf(steps);
+  enabledOf(steps).find((step) => unresolvedRequired(steps, marks, step))?.id ??
+  lastOf(steps);
 
 const isPending = (state: StepperState) =>
   state.phase.type === "guarding" || state.phase.type === "finishing";
 
-const NAVIGATION = new Set<StepperEvent["type"]>(["NEXT", "PREVIOUS", "GO_TO", "SKIP"]);
+const NAVIGATION = new Set<StepperEvent["type"]>([
+  "NEXT",
+  "PREVIOUS",
+  "GO_TO",
+  "SKIP",
+]);
 
 const RUN_OUTCOMES = new Set<StepperEvent["type"]>([
   "GUARD_RESOLVED",
@@ -108,7 +127,9 @@ const RUN_OUTCOMES = new Set<StepperEvent["type"]>([
 // Invariants every state holds for its flow
 
 const checkCurrent = (flow: StepperFlow, state: StepperState) =>
-  at(flow.steps, state.current) === -1 ? ["I1 current is not an enabled step"] : [];
+  at(flow.steps, state.current) === -1
+    ? ["I1 current is not an enabled step"]
+    : [];
 
 const checkResolution = (flow: StepperFlow, state: StepperState) =>
   Object.entries(state.resolution).flatMap(([id, value]) => {
@@ -156,11 +177,17 @@ const checkLinear = (flow: StepperFlow, state: StepperState) => {
   const current = at(steps, state.current);
 
   const behind = enabledOf(steps)
-    .filter((step) => at(steps, step.id) < current && unresolvedRequired(steps, state, step))
-    .map((step) => `I6 required ${step.id} is unresolved before current ${state.current}`);
+    .filter(
+      (step) =>
+        at(steps, step.id) < current && unresolvedRequired(steps, state, step)
+    )
+    .map(
+      (step) =>
+        `I6 required ${step.id} is unresolved before current ${state.current}`
+    );
 
   const gap = steps.findIndex(
-    (step) => step.disabled !== true && unresolvedRequired(steps, state, step),
+    (step) => step.disabled !== true && unresolvedRequired(steps, state, step)
   );
 
   const beyond =
@@ -169,17 +196,25 @@ const checkLinear = (flow: StepperFlow, state: StepperState) => {
       : steps
           .slice(gap + 1)
           .filter((step) => has(state.resolution, step.id))
-          .map((step) => `I7 ${step.id} is resolved after an unresolved required step`);
+          .map(
+            (step) =>
+              `I7 ${step.id} is resolved after an unresolved required step`
+          );
 
   return [...behind, ...beyond];
 };
 
 const checkReview = (flow: StepperFlow, state: StepperState) =>
-  state.current === reviewOf(flow.steps) && ready(flow.steps, state, null) !== "ok"
+  state.current === reviewOf(flow.steps) &&
+  ready(flow.steps, state, null) !== "ok"
     ? ["I8 the review step is shown while the flow cannot finish"]
     : [];
 
-const checkGuardTarget = (flow: StepperFlow, state: StepperState, to: string) => {
+const checkGuardTarget = (
+  flow: StepperFlow,
+  state: StepperState,
+  to: string
+) => {
   const { steps } = flow;
   const from = at(steps, state.current);
   const target = at(steps, to);
@@ -226,7 +261,10 @@ const checkGuarding = (flow: StepperFlow, state: StepperState) => {
     return [...found, ...checkGuardTarget(flow, state, phase.to)];
   }
 
-  if (state.current !== lastOf(flow.steps) || state.current === reviewOf(flow.steps)) {
+  if (
+    state.current !== lastOf(flow.steps) ||
+    state.current === reviewOf(flow.steps)
+  ) {
     found.push("I4 a finishing guard on a step that is not the last");
   }
 
@@ -241,7 +279,9 @@ const checkFinish = (flow: StepperFlow, state: StepperState) => {
   const { phase } = state;
 
   if (phase.type === "finishing") {
-    return phase.token === state.token ? [] : ["I4 the finish's token is not the state's"];
+    return phase.token === state.token
+      ? []
+      : ["I4 the finish's token is not the state's"];
   }
 
   if (phase.type !== "finished") {
@@ -301,12 +341,14 @@ const checkChanges = ({ before, event, out }: Step) => {
   }
 
   const mismatch =
-    change !== undefined && (change.to !== after.current || change.from !== before.current);
+    change !== undefined &&
+    (change.to !== after.current || change.from !== before.current);
 
   return mismatch ? ["E1 the change does not match the move"] : [];
 };
 
-const tokenOf = (state: StepperState) => ("token" in state.phase ? state.phase.token : null);
+const tokenOf = (state: StepperState) =>
+  "token" in state.phase ? state.phase.token : null;
 
 /** E2: a guard or finish is requested exactly when its phase is entered. */
 const checkRuns = ({ before, event, out }: Step) => {
@@ -342,13 +384,15 @@ const checkSettlement = ({ before, event, out }: Step) => {
   const settles = out.effects.filter((effect) => effect.type === "settle");
 
   const outstanding =
-    Number(isPending(before)) + Number(NAVIGATION.has(event.type)) - settles.length;
+    Number(isPending(before)) +
+    Number(NAVIGATION.has(event.type)) -
+    settles.length;
 
   const found: string[] = [];
 
   if (outstanding !== Number(isPending(after))) {
     found.push(
-      `E3 ${outstanding} actions outstanding but pending is ${isPending(after)} (${event.type})`,
+      `E3 ${outstanding} actions outstanding but pending is ${isPending(after)} (${event.type})`
     );
   }
 
@@ -356,7 +400,10 @@ const checkSettlement = ({ before, event, out }: Step) => {
 
   if (
     settles.some(
-      (effect) => effect.type === "settle" && effect.result.accepted && effect.result.to !== landed,
+      (effect) =>
+        effect.type === "settle" &&
+        effect.result.accepted &&
+        effect.result.to !== landed
     )
   ) {
     found.push("E4 an accepted result does not name where the flow landed");
@@ -382,7 +429,9 @@ const checkStale = ({ before, event, out }: Step) => {
   const ignored = RUN_OUTCOMES.has(event.type) && !isLive(before, event);
   const changed = out.state !== before || out.effects.length > 0;
 
-  return ignored && changed ? [`P1 an ignored outcome changed something (${event.type})`] : [];
+  return ignored && changed
+    ? [`P1 an ignored outcome changed something (${event.type})`]
+    : [];
 };
 
 /** P3 and P4: a guard's verdict lands on the step it checked. */
@@ -397,8 +446,14 @@ const checkGuardOutcome = ({ flow, before, event, out }: Step) => {
 
   const { from } = before.phase;
   const after = out.state;
-  const optional = flow.steps.find((step) => step.id === from)?.optional === true;
-  const verdict = event.outcome.status === "skip" && !optional ? "invalid" : event.outcome.status;
+
+  const optional =
+    flow.steps.find((step) => step.id === from)?.optional === true;
+
+  const verdict =
+    event.outcome.status === "skip" && !optional
+      ? "invalid"
+      : event.outcome.status;
 
   if (verdict === "valid") {
     return after.resolution[from] === "complete"
@@ -407,7 +462,9 @@ const checkGuardOutcome = ({ flow, before, event, out }: Step) => {
   }
 
   if (verdict === "skip") {
-    return after.resolution[from] === "skipped" ? [] : ["P3 a skip did not mark its step skipped"];
+    return after.resolution[from] === "skipped"
+      ? []
+      : ["P3 a skip did not mark its step skipped"];
   }
 
   return has(after.issues, from) && !has(after.resolution, from)
@@ -437,15 +494,21 @@ const checkFinishFailure = ({ flow, before, event, out }: Step) => {
   const edge = frontier(steps, after) ?? earliest;
 
   const expected =
-    flow.navigation === "linear" && at(steps, edge) < at(steps, earliest) ? edge : earliest;
+    flow.navigation === "linear" && at(steps, edge) < at(steps, earliest)
+      ? edge
+      : earliest;
 
   const found: string[] = [];
 
   if (after.current !== expected) {
-    found.push(`P2 a failed finish landed on ${after.current}, expected ${expected}`);
+    found.push(
+      `P2 a failed finish landed on ${after.current}, expected ${expected}`
+    );
   }
 
-  if (failing.some((id) => !has(after.issues, id) || has(after.resolution, id))) {
+  if (
+    failing.some((id) => !has(after.issues, id) || has(after.resolution, id))
+  ) {
     found.push("P2 a failed finish did not mark its steps invalid");
   }
 
@@ -479,22 +542,51 @@ const ISSUE_SETS: readonly Record<string, readonly string[]>[] = [
 
 const SNAPSHOTS: readonly StepperSnapshot[] = [
   { current: "c", resolution: { a: "complete", b: "skipped" } },
-  { current: "r", finished: true, resolution: { a: "complete", b: "complete", c: "complete" } },
+  {
+    current: "r",
+    finished: true,
+    resolution: { a: "complete", b: "complete", c: "complete" },
+  },
 ];
 
 const outcomesFor = (token: number): StepperEvent[] => [
   { token, outcome: { status: "valid" }, type: "GUARD_RESOLVED" },
   { token, outcome: { status: "skip" }, type: "GUARD_RESOLVED" },
-  { token, outcome: { issues: ["bad"], status: "invalid" }, type: "GUARD_RESOLVED" },
+  {
+    token,
+    outcome: { issues: ["bad"], status: "invalid" },
+    type: "GUARD_RESOLVED",
+  },
   { token, error: new Error("guard"), type: "GUARD_FAILED" },
   { token, type: "FINISH_RESOLVED" },
-  ...ISSUE_SETS.map((issues): StepperEvent => ({ issues, token, type: "FINISH_FAILED" })),
+  ...ISSUE_SETS.map((issues): StepperEvent => ({
+    issues,
+    token,
+    type: "FINISH_FAILED",
+  })),
 ];
 
-const eventsFor = (state: StepperState, flows: readonly StepperFlow[], flow: StepperFlow) => [
-  ...([{ type: "NEXT" }, { type: "PREVIOUS" }, { type: "SKIP" }, { type: "CANCEL" }] as const),
-  { reason: "reset", snapshot: { current: flow.first, resolution: {} }, type: "RESTORE" } as const,
-  ...SNAPSHOTS.map((snapshot): StepperEvent => ({ snapshot, reason: "restore", type: "RESTORE" })),
+const eventsFor = (
+  state: StepperState,
+  flows: readonly StepperFlow[],
+  flow: StepperFlow
+) => [
+  ...([
+    { type: "NEXT" },
+    { type: "PREVIOUS" },
+    { type: "SKIP" },
+    { type: "CANCEL" },
+  ] as const),
+  {
+    reason: "reset",
+    snapshot: { current: flow.first, resolution: {} },
+    type: "RESTORE",
+  } as const,
+  ...SNAPSHOTS.map((snapshot): StepperEvent => ({
+    snapshot,
+    reason: "restore",
+    type: "RESTORE",
+  })),
   ...IDS.flatMap((id): StepperEvent[] => [
     { id, type: "GO_TO" },
     { id, type: "INVALIDATE" },
@@ -504,7 +596,7 @@ const eventsFor = (state: StepperState, flows: readonly StepperFlow[], flow: Ste
   ...outcomesFor(state.token),
   ...outcomesFor(state.token - 1),
   ...flows.flatMap((other): StepperEvent[] =>
-    other === flow ? [] : [{ flow: other, type: "STEPS" }],
+    other === flow ? [] : [{ flow: other, type: "STEPS" }]
   ),
 ];
 
@@ -526,14 +618,20 @@ const byKey = (a: string, b: string) => a.localeCompare(b);
 const keyOf = (variant: number, state: StepperState) =>
   JSON.stringify([
     variant,
-    state.phase.type === "guarding" ? [state.phase.from, state.phase.to] : state.phase.type,
+    state.phase.type === "guarding"
+      ? [state.phase.from, state.phase.to]
+      : state.phase.type,
     state.current,
     Object.entries(state.resolution).toSorted(([a], [b]) => byKey(a, b)),
     Object.keys(state.issues).toSorted(byKey),
   ]);
 
 const labelOf = (event: StepperEvent) =>
-  [event.type, "id" in event ? event.id : "", "outcome" in event ? event.outcome.status : ""]
+  [
+    event.type,
+    "id" in event ? event.id : "",
+    "outcome" in event ? event.outcome.status : "",
+  ]
     .filter(Boolean)
     .join(":");
 
@@ -556,7 +654,11 @@ interface ExploreReport {
 const traceOf = (nodes: ReadonlyMap<string, Node>, key: string) => {
   const path: string[] = [];
 
-  for (let node = nodes.get(key); node !== undefined; node = nodes.get(node.parent ?? "")) {
+  for (
+    let node = nodes.get(key);
+    node !== undefined;
+    node = nodes.get(node.parent ?? "")
+  ) {
     path.unshift(node.via);
   }
 
@@ -564,7 +666,10 @@ const traceOf = (nodes: ReadonlyMap<string, Node>, key: string) => {
 };
 
 /** Keys of states from which cooperative events never reach `finished`. */
-const deadEnds = (nodes: ReadonlyMap<string, Node>, happy: ReadonlyMap<string, string[]>) => {
+const deadEnds = (
+  nodes: ReadonlyMap<string, Node>,
+  happy: ReadonlyMap<string, string[]>
+) => {
   const reverse = new Map<string, string[]>();
 
   for (const [from, targets] of happy) {
@@ -574,13 +679,17 @@ const deadEnds = (nodes: ReadonlyMap<string, Node>, happy: ReadonlyMap<string, s
   }
 
   const live = new Set(
-    [...nodes].flatMap(([key, node]) => (node.state.phase.type === "finished" ? [key] : [])),
+    [...nodes].flatMap(([key, node]) =>
+      node.state.phase.type === "finished" ? [key] : []
+    )
   );
 
   const stack = [...live];
 
   for (let key = stack.pop(); key !== undefined; key = stack.pop()) {
-    const fresh = (reverse.get(key) ?? []).filter((parent) => !live.has(parent));
+    const fresh = (reverse.get(key) ?? []).filter(
+      (parent) => !live.has(parent)
+    );
 
     for (const parent of fresh) {
       live.add(parent);
@@ -595,10 +704,16 @@ const deadEnds = (nodes: ReadonlyMap<string, Node>, happy: ReadonlyMap<string, s
 /** Visits every reachable state of the variants under one policy. */
 const explore = (machine: Machine, policy: Policy): ExploreReport => {
   const flows = VARIANTS.map((steps) => machine.createFlow(steps, policy));
-  const initial = machine.createInitialState(machine.createFlow(VARIANTS[0] ?? [], policy));
+
+  const initial = machine.createInitialState(
+    machine.createFlow(VARIANTS[0] ?? [], policy)
+  );
 
   const nodes = new Map<string, Node>([
-    [keyOf(0, initial), { parent: null, state: initial, variant: 0, via: "start" }],
+    [
+      keyOf(0, initial),
+      { parent: null, state: initial, variant: 0, via: "start" },
+    ],
   ]);
 
   const happy = new Map<string, string[]>();
@@ -606,7 +721,12 @@ const explore = (machine: Machine, policy: Policy): ExploreReport => {
   const queue = [...nodes.keys()];
   let transitions = 0;
 
-  const visit = (key: string, node: Node, flow: StepperFlow, event: StepperEvent) => {
+  const visit = (
+    key: string,
+    node: Node,
+    flow: StepperFlow,
+    event: StepperEvent
+  ) => {
     let out: StepperTransition;
 
     try {
@@ -614,23 +734,35 @@ const explore = (machine: Machine, policy: Policy): ExploreReport => {
     } catch (error) {
       violations.set(
         `TOTAL the reducer threw on ${event.type}: ${String(error)}`,
-        traceOf(nodes, key),
+        traceOf(nodes, key)
       );
 
       return null;
     }
 
-    for (const message of checkTransition({ event, flow, out, before: node.state })) {
+    for (const message of checkTransition({
+      event,
+      flow,
+      out,
+      before: node.state,
+    })) {
       if (!violations.has(message)) {
         violations.set(message, `${traceOf(nodes, key)} > ${labelOf(event)}`);
       }
     }
 
-    const variant = event.type === "STEPS" ? flows.indexOf(event.flow) : node.variant;
+    const variant =
+      event.type === "STEPS" ? flows.indexOf(event.flow) : node.variant;
+
     const reached = keyOf(variant, out.state);
 
     if (!nodes.has(reached)) {
-      nodes.set(reached, { variant, parent: key, state: out.state, via: labelOf(event) });
+      nodes.set(reached, {
+        variant,
+        parent: key,
+        state: out.state,
+        via: labelOf(event),
+      });
       queue.push(reached);
     }
 
@@ -669,7 +801,9 @@ const explore = (machine: Machine, policy: Policy): ExploreReport => {
     transitions,
     violations,
     deadEnds: dead.length,
-    finished: [...nodes.values()].filter((node) => node.state.phase.type === "finished").length,
+    finished: [...nodes.values()].filter(
+      (node) => node.state.phase.type === "finished"
+    ).length,
     policy: `${policy.navigation}/${policy.leaveInvalid}`,
     states: nodes.size,
   };
@@ -702,12 +836,15 @@ const pick = <T>(random: Random, list: readonly T[]): T => {
 };
 
 const randomSteps = (random: Random): StepperStep[] => {
-  const steps = Array.from({ length: 6 + Math.floor(random() * 5) }, (_, index): StepperStep => ({
-    disabled: random() < 0.15,
-    id: `s${index}`,
-    invalidatesDownstream: random() < 0.2 ? false : undefined,
-    optional: random() < 0.3,
-  }));
+  const steps = Array.from(
+    { length: 6 + Math.floor(random() * 5) },
+    (_, index): StepperStep => ({
+      disabled: random() < 0.15,
+      id: `s${index}`,
+      invalidatesDownstream: random() < 0.2 ? false : undefined,
+      optional: random() < 0.3,
+    })
+  );
 
   if (steps.every((step) => step.disabled === true)) {
     steps[0] = { id: "s0" };
@@ -729,10 +866,13 @@ const randomEvent = (
   random: Random,
   machine: Machine,
   flow: StepperFlow,
-  state: StepperState,
+  state: StepperState
 ): StepperEvent => {
   const ids = [...flow.steps.map((item) => item.id), "z"];
-  const token = random() < 0.8 ? state.token : state.token - 1 - Math.floor(random() * 3);
+
+  const token =
+    random() < 0.8 ? state.token : state.token - 1 - Math.floor(random() * 3);
+
   const id = pick(random, ids);
   const roll = random();
 
@@ -750,11 +890,13 @@ const randomEvent = (
     [
       0.55,
       () =>
-        (["valid", "valid", "valid", "skip", "invalid"] as const).map((status) => ({
-          token,
-          outcome: { status },
-          type: "GUARD_RESOLVED",
-        })),
+        (["valid", "valid", "valid", "skip", "invalid"] as const).map(
+          (status) => ({
+            token,
+            outcome: { status },
+            type: "GUARD_RESOLVED",
+          })
+        ),
     ],
     [
       0.65,
@@ -792,7 +934,11 @@ const randomEvent = (
     [
       0.86,
       () => [
-        { reason: "reset", snapshot: { current: flow.first, resolution: {} }, type: "RESTORE" },
+        {
+          reason: "reset",
+          snapshot: { current: flow.first, resolution: {} },
+          type: "RESTORE",
+        },
         { type: "CANCEL" },
       ],
     ],
@@ -809,7 +955,12 @@ interface FuzzReport {
   violations: Map<string, string>;
 }
 
-const walk = (machine: Machine, seed: number, length: number, report: FuzzReport) => {
+const walk = (
+  machine: Machine,
+  seed: number,
+  length: number,
+  report: FuzzReport
+) => {
   const random = seeded(seed);
   let flow = machine.createFlow(randomSteps(random), pick(random, POLICIES));
   let state = machine.createInitialState(flow);
@@ -825,14 +976,18 @@ const walk = (machine: Machine, seed: number, length: number, report: FuzzReport
     } catch (error) {
       report.violations.set(
         `TOTAL the reducer threw on ${event.type}: ${String(error)}`,
-        `seed ${seed}`,
+        `seed ${seed}`
       );
 
       return;
     }
 
     const messages = checkTransition({ event, flow, out, before: state });
-    const settles = out.effects.filter((effect) => effect.type === "settle").length;
+
+    const settles = out.effects.filter(
+      (effect) => effect.type === "settle"
+    ).length;
+
     outstanding += Number(NAVIGATION.has(event.type)) - settles;
 
     if (outstanding !== Number(isPending(out.state))) {
@@ -843,14 +998,17 @@ const walk = (machine: Machine, seed: number, length: number, report: FuzzReport
       if (!report.violations.has(message)) {
         report.violations.set(
           message,
-          `seed ${seed}, event ${index}: ${[...log.slice(-6), event.type].join(" > ")}`,
+          `seed ${seed}, event ${index}: ${[...log.slice(-6), event.type].join(" > ")}`
         );
       }
     }
 
     log.push(event.type);
     report.events += 1;
-    report.phases.set(out.state.phase.type, (report.phases.get(out.state.phase.type) ?? 0) + 1);
+    report.phases.set(
+      out.state.phase.type,
+      (report.phases.get(out.state.phase.type) ?? 0) + 1
+    );
     ({ flow, state } = out);
   }
 };
@@ -858,9 +1016,13 @@ const walk = (machine: Machine, seed: number, length: number, report: FuzzReport
 /** Random walks over larger random flows. */
 const fuzz = (
   machine: Machine,
-  { walks, length }: { walks: number; length: number },
+  { walks, length }: { walks: number; length: number }
 ): FuzzReport => {
-  const report: FuzzReport = { events: 0, phases: new Map(), violations: new Map() };
+  const report: FuzzReport = {
+    events: 0,
+    phases: new Map(),
+    violations: new Map(),
+  };
 
   for (let seed = 1; seed <= walks; seed += 1) {
     walk(machine, seed, length, report);

@@ -33,7 +33,7 @@ type StepperGuardVerdict = StepperGuardOutcome | boolean;
  * `error`.
  */
 type StepperGuard = (
-  context: StepperGuardContext,
+  context: StepperGuardContext
 ) => StepperGuardVerdict | Promise<StepperGuardVerdict>;
 
 /** `onFinish` reports issues by step to send the user back to the first failing one. */
@@ -101,9 +101,13 @@ const toOutcome = (verdict: StepperGuardVerdict): StepperGuardOutcome => {
 
 const createStepperStore = (
   initialFlow: StepperFlow,
-  initial: Partial<StepperSnapshot> = {},
+  initial: Partial<StepperSnapshot> = {}
 ): StepperStore => {
-  let view: StepperView = { flow: initialFlow, state: createInitialState(initialFlow, initial) };
+  let view: StepperView = {
+    flow: initialFlow,
+    state: createInitialState(initialFlow, initial),
+  };
+
   let callbacks: StepperCallbacks = {};
   const listeners = new Set<() => void>();
   const guards = new Map<StepperStepId, StepperGuard>();
@@ -122,7 +126,11 @@ const createStepperStore = (
     const guard = guards.get(effect.from) ?? callbacks.guard;
 
     if (guard === undefined) {
-      queue.push({ outcome: { status: "valid" }, token: effect.token, type: "GUARD_RESOLVED" });
+      queue.push({
+        outcome: { status: "valid" },
+        token: effect.token,
+        type: "GUARD_RESOLVED",
+      });
 
       return;
     }
@@ -133,9 +141,17 @@ const createStepperStore = (
 
     void (async () => {
       try {
-        const verdict = await guard({ signal, step: effect.from, to: effect.to });
+        const verdict = await guard({
+          signal,
+          step: effect.from,
+          to: effect.to,
+        });
 
-        dispatch({ token, outcome: toOutcome(verdict), type: "GUARD_RESOLVED" });
+        dispatch({
+          token,
+          outcome: toOutcome(verdict),
+          type: "GUARD_RESOLVED",
+        });
       } catch (error) {
         dispatch({ error, token, type: "GUARD_FAILED" });
       }
@@ -162,7 +178,7 @@ const createStepperStore = (
         dispatch(
           failure === undefined
             ? { token, type: "FINISH_RESOLVED" }
-            : { token, issues: failure.issues, type: "FINISH_FAILED" },
+            : { token, issues: failure.issues, type: "FINISH_FAILED" }
         );
       } catch (error) {
         dispatch({ error, token, type: "FINISH_FAILED" });
@@ -170,7 +186,10 @@ const createStepperStore = (
     })();
   };
 
-  const apply = (effect: StepperEffect, own: ((result: StepperResult) => void) | null) => {
+  const apply = (
+    effect: StepperEffect,
+    own: ((result: StepperResult) => void) | null
+  ) => {
     switch (effect.type) {
       case "settle": {
         // A navigation event settled itself, unless a move was already waiting.
@@ -187,7 +206,10 @@ const createStepperStore = (
       }
 
       case "change": {
-        callbacks.onValueChange?.(effect.to, { from: effect.from, reason: effect.reason });
+        callbacks.onValueChange?.(effect.to, {
+          from: effect.from,
+          reason: effect.reason,
+        });
         break;
       }
 
@@ -207,7 +229,10 @@ const createStepperStore = (
     }
   };
 
-  const process = (event: StepperEvent, own: ((result: StepperResult) => void) | null) => {
+  const process = (
+    event: StepperEvent,
+    own: ((result: StepperResult) => void) | null
+  ) => {
     const before = view.state;
     const out = reduce(view.flow, view.state, event);
 
@@ -216,7 +241,8 @@ const createStepperStore = (
     }
 
     // A navigation event while a move runs is refused; it settles its own promise.
-    const settlesOwn = own !== null && (isPending(before) || !isPending(out.state));
+    const settlesOwn =
+      own !== null && (isPending(before) || !isPending(out.state));
 
     for (const effect of out.effects) {
       apply(effect, effect.type === "settle" && settlesOwn ? own : null);
@@ -229,7 +255,10 @@ const createStepperStore = (
   };
 
   /** Events run one at a time, so effects that dispatch never re-enter the reducer. */
-  const dispatch = (event: StepperEvent, own: ((result: StepperResult) => void) | null = null) => {
+  const dispatch = (
+    event: StepperEvent,
+    own: ((result: StepperResult) => void) | null = null
+  ) => {
     const before = view;
     process(event, own);
 

@@ -1,7 +1,9 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
 
-const importSpecifier = /(?:from\s*|import\s*(?:\(\s*)?)["'](?<specifier>[^"']+)["']/gu;
+const importSpecifier =
+  /(?:from\s*|import\s*(?:\(\s*)?)["'](?<specifier>[^"']+)["']/gu;
+
 const localSuffixes = ["", ".tsx", ".ts", ".json", "/index.tsx", "/index.ts"];
 
 /**
@@ -9,7 +11,9 @@ const localSuffixes = ["", ".tsx", ".ts", ".json", "/index.tsx", "/index.ts"];
  * @returns {string[]} The static and dynamic import specifiers, in source order.
  */
 export const imports = (source) =>
-  [...source.matchAll(importSpecifier)].flatMap((match) => match.groups?.specifier ?? []);
+  [...source.matchAll(importSpecifier)].flatMap(
+    (match) => match.groups?.specifier ?? []
+  );
 
 /**
  * Resolves a relative import the way the bundler does.
@@ -27,7 +31,7 @@ export const localImport = async (specifier, from) => {
       const info = await stat(candidate, { throwIfNoEntry: false });
 
       return info?.isFile() === true;
-    }),
+    })
   );
 
   const match = candidates.find((_candidate, index) => found[index]);

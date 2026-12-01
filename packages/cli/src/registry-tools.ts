@@ -2,7 +2,9 @@ import { once } from "node:events";
 import { cp, mkdir, readFile, realpath, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
+
 import * as Schema from "effect/Schema";
+
 import { importSpecifiers } from "./imports.ts";
 import { atomicWrite, safePath } from "./project.ts";
 import { publishRevisions } from "./publish.ts";
@@ -15,10 +17,13 @@ import type { Snapshot } from "./revision.ts";
 const decodeCatalog = Schema.decodeUnknownSync(
   Schema.Struct({
     items: Schema.Array(Schema.Record(Schema.String, Schema.Json)),
-  }),
+  })
 );
 
-const itemName = Schema.decodeUnknownSync(Schema.Struct({ name: Schema.String }));
+const itemName = Schema.decodeUnknownSync(
+  Schema.Struct({ name: Schema.String })
+);
+
 const sourceFile = /\.[cm]?[jt]sx?$/u;
 const canonicalPrefix = "@/registry/erbium/";
 const moduleExtensions = [".ts", ".tsx", ".js", ".jsx", ".json", ".css"];
@@ -29,7 +34,9 @@ const resolvesModule = (targets: ReadonlySet<string>, target: string) => {
   return (
     targets.has(target) ||
     moduleExtensions.some(
-      (extension) => targets.has(stem + extension) || targets.has(`${target}/index${extension}`),
+      (extension) =>
+        targets.has(stem + extension) ||
+        targets.has(`${target}/index${extension}`)
     )
   );
 };
@@ -37,7 +44,7 @@ const resolvesModule = (targets: ReadonlySet<string>, target: string) => {
 const validateImports = (
   id: string,
   files: readonly { target: string; content: string }[],
-  targets: ReadonlySet<string>,
+  targets: ReadonlySet<string>
 ) => {
   for (const file of files) {
     if (!sourceFile.test(file.target)) {
@@ -49,7 +56,9 @@ const validateImports = (
 
       if (specifier.startsWith(canonicalPrefix)) {
         const name = specifier.slice(canonicalPrefix.length);
-        target = /^(?:blocks|charts)\//u.test(name) ? `@components/${name}` : `@${name}`;
+        target = /^(?:blocks|charts)\//u.test(name)
+          ? `@components/${name}`
+          : `@${name}`;
       } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
         // Different shadcn aliases can point to unrelated directories.
         target = path.posix.join(path.posix.dirname(file.target), specifier);
@@ -59,7 +68,7 @@ const validateImports = (
 
       if (!resolvesModule(targets, target)) {
         throw new Error(
-          `Unresolved registry import ${specifier} in ${id} (${file.target}). Declare the item that ships it as a registry dependency.`,
+          `Unresolved registry import ${specifier} in ${id} (${file.target}). Declare the item that ships it as a registry dependency.`
         );
       }
     }
@@ -148,7 +157,9 @@ export const validateRegistry = async (cwd: string, location: string) => {
 
     // oxlint-disable-next-line eslint/no-await-in-loop -- Bound simultaneous HTTP and file requests.
     const snapshots = await Promise.all(
-      batch.map(async ([id, digest]) => await registry.load(normalizeItem(id), digest)),
+      batch.map(
+        async ([id, digest]) => await registry.load(normalizeItem(id), digest)
+      )
     );
 
     items.push(...snapshots);
@@ -166,9 +177,9 @@ const storyIndex = Schema.decodeUnknownSync(
         type: Schema.String,
         importPath: Schema.String,
         name: Schema.String,
-      }),
+      })
     ),
-  }),
+  })
 );
 
 const usageReport = Schema.decodeUnknownSync(
@@ -176,8 +187,8 @@ const usageReport = Schema.decodeUnknownSync(
     Schema.Struct({
       project: Schema.String,
       items: Schema.Array(Schema.Struct({ id: Schema.String })),
-    }),
-  ),
+    })
+  )
 );
 
 const verificationReport = Schema.decodeUnknownSync(
@@ -188,12 +199,16 @@ const verificationReport = Schema.decodeUnknownSync(
         step: Schema.String,
         ok: Schema.Boolean,
         notes: Schema.Array(Schema.String),
-      }),
+      })
     ),
-  }),
+  })
 );
 
-const readReport = async (cwd: string, file: string, validate: (json: Schema.Json) => object) => {
+const readReport = async (
+  cwd: string,
+  file: string,
+  validate: (json: Schema.Json) => object
+) => {
   if (!file) {
     return null;
   }
@@ -204,20 +219,30 @@ const readReport = async (cwd: string, file: string, validate: (json: Schema.Jso
   return content;
 };
 
-const readStorybook = async (cwd: string, directory: string, output: string) => {
+const readStorybook = async (
+  cwd: string,
+  directory: string,
+  output: string
+) => {
   if (!directory) {
     return null;
   }
 
   const source = await realpath(path.resolve(cwd, directory));
-  const destination = path.join(await realpath(output).catch(() => output), "storybook");
+
+  const destination = path.join(
+    await realpath(output).catch(() => output),
+    "storybook"
+  );
 
   if (
     source === destination ||
     source.startsWith(destination + path.sep) ||
     destination.startsWith(source + path.sep)
   ) {
-    throw new Error("Keep the Storybook input and output directories separate.");
+    throw new Error(
+      "Keep the Storybook input and output directories separate."
+    );
   }
 
   const [index] = await Promise.all([
@@ -229,7 +254,10 @@ const readStorybook = async (cwd: string, directory: string, output: string) => 
   const previews = new Map<string, string>();
 
   for (const entry of Object.values(entries)) {
-    const match = /(?:^|\/)(?<name>[a-z0-9-]+)\.stories\.[cm]?[jt]sx?$/u.exec(entry.importPath);
+    const match = /(?:^|\/)(?<name>[a-z0-9-]+)\.stories\.[cm]?[jt]sx?$/u.exec(
+      entry.importPath
+    );
+
     const name = match?.groups?.name;
 
     if (
@@ -284,18 +312,20 @@ export const buildRegistry = async ({
         const id = normalizeItem(`@${namespace}/${name}`);
 
         if (name === "registry") {
-          throw new Error(`Registry item ${id} conflicts with the catalog filename.`);
+          throw new Error(
+            `Registry item ${id} conflicts with the catalog filename.`
+          );
         }
 
         return { name, item, snapshot: snapshotFor(id, item) };
       });
 
       return { namespace, text, records };
-    }),
+    })
   );
 
   const count = validateSnapshots(
-    catalogs.flatMap(({ records }) => records.map(({ snapshot }) => snapshot)),
+    catalogs.flatMap(({ records }) => records.map(({ snapshot }) => snapshot))
   );
 
   const [stories, usageJson, verifyJson] = await Promise.all([
@@ -308,7 +338,10 @@ export const buildRegistry = async ({
 
   const historySources = history
     ? await Promise.all(
-        sources.map(async ([namespace, file]) => [namespace, await realpath(file)] as const),
+        sources.map(
+          async ([namespace, file]) =>
+            [namespace, await realpath(file)] as const
+        )
       )
     : sources;
 
@@ -316,7 +349,12 @@ export const buildRegistry = async ({
 
   await Promise.all(
     catalogs.map(async ({ namespace, text, records }) => {
-      const target = path.join(output, "r", namespace === "erbium" ? "ui" : "examples");
+      const target = path.join(
+        output,
+        "r",
+        namespace === "erbium" ? "ui" : "examples"
+      );
+
       await mkdir(target, { recursive: true });
       await Promise.all(
         records.map(async ({ name, item }) => {
@@ -325,12 +363,12 @@ export const buildRegistry = async ({
             `${JSON.stringify({
               ...item,
               $schema: "https://ui.shadcn.com/schema/registry-item.json",
-            })}\n`,
+            })}\n`
           );
-        }),
+        })
       );
       await atomicWrite(path.join(target, "registry.json"), text);
-    }),
+    })
   );
 
   await Promise.all([
@@ -348,9 +386,15 @@ export const buildRegistry = async ({
 
   if (!noSite) {
     await Promise.all([
-      stories === null ? undefined : cp(stories.source, stories.destination, { recursive: true }),
-      usageJson === null ? undefined : atomicWrite(path.join(output, "usage.json"), usageJson),
-      verifyJson === null ? undefined : atomicWrite(path.join(output, "verify.json"), verifyJson),
+      stories === null
+        ? undefined
+        : cp(stories.source, stories.destination, { recursive: true }),
+      usageJson === null
+        ? undefined
+        : atomicWrite(path.join(output, "usage.json"), usageJson),
+      verifyJson === null
+        ? undefined
+        : atomicWrite(path.join(output, "verify.json"), verifyJson),
       writeRegistrySite(output, managed, {
         previews: stories?.previews,
         usage: usageJson !== null,
@@ -394,13 +438,16 @@ export const serveRegistry = async (
   cwd: string,
   directory: string,
   port: number,
-  signal: AbortSignal,
+  signal: AbortSignal
 ) => {
   const root = path.resolve(cwd, directory);
 
   const server = createServer((request, response) => {
     const [url = ""] = request.url?.split("?") ?? [];
-    const route = url === "/" || url === "/storybook/" ? `${url}index.html` : url;
+
+    const route =
+      url === "/" || url === "/storybook/" ? `${url}index.html` : url;
+
     let file: string | undefined;
 
     try {
@@ -411,7 +458,10 @@ export const serveRegistry = async (
       return;
     }
 
-    if (file === undefined || (request.method !== "GET" && request.method !== "HEAD")) {
+    if (
+      file === undefined ||
+      (request.method !== "GET" && request.method !== "HEAD")
+    ) {
       response.writeHead(404).end();
 
       return;
@@ -419,10 +469,15 @@ export const serveRegistry = async (
 
     const send = async () => {
       const content = await readFile(await safePath(root, file));
-      const type = contentTypes.get(path.extname(file)) ?? "application/octet-stream";
+
+      const type =
+        contentTypes.get(path.extname(file)) ?? "application/octet-stream";
 
       response
-        .writeHead(200, { "Content-Type": type, "Content-Length": content.length })
+        .writeHead(200, {
+          "Content-Type": type,
+          "Content-Length": content.length,
+        })
         .end(request.method === "HEAD" ? undefined : content);
     };
 

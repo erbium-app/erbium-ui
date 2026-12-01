@@ -1,7 +1,8 @@
-import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { dataFlag, missingContext } from "../internal/dom";
 import { useControlledState } from "../internal/use-controlled-state";
 import {
@@ -57,7 +58,7 @@ const sameValues = (a: readonly number[], b: readonly number[]) =>
 
 const useNumberFormat = (
   locale: Intl.LocalesArgument,
-  format: Intl.NumberFormatOptions | undefined,
+  format: Intl.NumberFormatOptions | undefined
 ) =>
   React.useMemo(() => {
     if (format === undefined && locale === undefined) {
@@ -71,23 +72,24 @@ const useNumberFormat = (
 
 // Root
 
-type SliderRootProps<Value extends SliderValue = SliderValue> = BaseSlider.Root.Props<Value> & {
-  /**
-   * Allowed values, including uneven intervals. Thumbs snap to the nearest one and arrow keys move
-   * one allowed value at a time. Replaces `min`, `max` and `step`.
-   */
-  steps?: readonly number[] | undefined;
-  /**
-   * How values spread along the track: `"linear"` (default), `"log"` for ranges that span orders
-   * of magnitude (needs `min > 0`), or a custom `{ toPosition, toValue }`.
-   */
-  scale?: SliderScaleOption | undefined;
-  /**
-   * Tick marks along the track, handed out by `Slider.Marks`. `true` marks each allowed value
-   * (`steps`, a short `step` grid, or each power of ten on a log scale). An array places marks.
-   */
-  marks?: boolean | readonly SliderMark<React.ReactNode>[] | undefined;
-};
+type SliderRootProps<Value extends SliderValue = SliderValue> =
+  BaseSlider.Root.Props<Value> & {
+    /**
+     * Allowed values, including uneven intervals. Thumbs snap to the nearest one and arrow keys move
+     * one allowed value at a time. Replaces `min`, `max` and `step`.
+     */
+    steps?: readonly number[] | undefined;
+    /**
+     * How values spread along the track: `"linear"` (default), `"log"` for ranges that span orders
+     * of magnitude (needs `min > 0`), or a custom `{ toPosition, toValue }`.
+     */
+    scale?: SliderScaleOption | undefined;
+    /**
+     * Tick marks along the track, handed out by `Slider.Marks`. `true` marks each allowed value
+     * (`steps`, a short `step` grid, or each power of ten on a log scale). An array places marks.
+     */
+    marks?: boolean | readonly SliderMark<React.ReactNode>[] | undefined;
+  };
 
 interface RemapInput {
   axis: SliderAxis;
@@ -102,7 +104,13 @@ interface RemapInput {
  * Base UI props for a remapped slider: Base UI works on track positions, and its callbacks are
  * translated back to values.
  */
-const useRemappedProps = ({ axis, values, array, report, commit }: RemapInput) => {
+const useRemappedProps = ({
+  axis,
+  values,
+  array,
+  report,
+  commit,
+}: RemapInput) => {
   // The value the last change reported, so the commit reports the same value.
   const latestRef = React.useRef<SliderValue | null>(null);
 
@@ -111,12 +119,13 @@ const useRemappedProps = ({ axis, values, array, report, commit }: RemapInput) =
     max: TRACK_RESOLUTION,
     min: 0,
     onValueChange: (track: SliderValue, details: SliderChangeDetails) => {
-      const stepwise = details.reason === "keyboard" || details.reason === "input-change";
+      const stepwise =
+        details.reason === "keyboard" || details.reason === "input-change";
 
       const next = [track]
         .flat()
         .map((position, index) =>
-          fromTrackPosition(axis, { index, stepwise, values, track: position }),
+          fromTrackPosition(axis, { index, stepwise, values, track: position })
         );
 
       if (sameValues(next, values)) {
@@ -130,10 +139,13 @@ const useRemappedProps = ({ axis, values, array, report, commit }: RemapInput) =
       }
     },
     onValueCommitted: (track: SliderValue, details: SliderCommitDetails) => {
-      const snapped = [track].flat().map((position) => valueAtTrackPosition(axis, position));
+      const snapped = [track]
+        .flat()
+        .map((position) => valueAtTrackPosition(axis, position));
 
       const committed =
-        latestRef.current ?? (Array.isArray(track) ? snapped : (snapped[0] ?? axis.lower));
+        latestRef.current ??
+        (Array.isArray(track) ? snapped : (snapped[0] ?? axis.lower));
 
       latestRef.current = null;
       commit(committed, details);
@@ -174,10 +186,14 @@ const SliderRoot = <Value extends SliderValue = SliderValue>({
 }: SliderRootProps<Value>) => {
   const axis = React.useMemo(
     () => getSliderAxis({ max, min, scale, step, steps }),
-    [max, min, scale, step, steps],
+    [max, min, scale, step, steps]
   );
 
-  const [current, setCurrent] = useControlledState<SliderValue>(value, defaultValue ?? axis.lower);
+  const [current, setCurrent] = useControlledState<SliderValue>(
+    value,
+    defaultValue ?? axis.lower
+  );
+
   const values = React.useMemo(() => [current].flat(), [current]);
   const formatValue = useNumberFormat(locale, format);
 
@@ -246,12 +262,17 @@ const SliderRoot = <Value extends SliderValue = SliderValue>({
         value: mark.value,
       })),
     }),
-    [axis, formatValue, marks, orientation, values],
+    [axis, formatValue, marks, orientation, values]
   );
 
   return (
     <SliderContext value={context}>
-      <BaseSlider.Root disabled={disabled} orientation={orientation} {...changeProps} {...props}>
+      <BaseSlider.Root
+        disabled={disabled}
+        orientation={orientation}
+        {...changeProps}
+        {...props}
+      >
         {children}
         {axis.remapped && name !== undefined
           ? values.map((thumbValue, index) => (
@@ -303,7 +324,9 @@ const SliderThumb = ({ getAriaValueText, ...props }: SliderThumbProps) => {
 };
 
 /** One `Slider.Thumb` per value, in thumb order. Takes the props of every thumb. */
-const SliderThumbs = (props: Omit<SliderThumbProps, "index">): React.ReactNode => {
+const SliderThumbs = (
+  props: Omit<SliderThumbProps, "index">
+): React.ReactNode => {
   const { values } = useSliderContext("Slider.Thumbs");
 
   return values.map((_, index) => (
@@ -324,21 +347,36 @@ interface SliderMarksProps {
 const SliderMarks = ({ children }: SliderMarksProps): React.ReactNode => {
   const { marks } = useSliderContext("Slider.Marks");
 
-  return marks.map((mark) => <React.Fragment key={mark.value}>{children(mark)}</React.Fragment>);
+  return marks.map((mark) => (
+    <React.Fragment key={mark.value}>{children(mark)}</React.Fragment>
+  ));
 };
 
-interface SliderMarkProps extends useRender.ComponentProps<"span", SliderMarkState> {
+interface SliderMarkProps extends useRender.ComponentProps<
+  "span",
+  SliderMarkState
+> {
   /** The mark, from `Slider.Marks`. */
   mark: SliderMarkState;
 }
 
 type MarkStyle = React.CSSProperties & Record<"--slider-mark-position", number>;
 
-const markProps = (mark: SliderMarkState, style: React.CSSProperties | undefined) => {
+const markProps = (
+  mark: SliderMarkState,
+  style: React.CSSProperties | undefined
+) => {
   // A number from 0 to 1: offset the mark along the track with it in CSS.
-  const markStyle: MarkStyle = { "--slider-mark-position": mark.position, ...style };
+  const markStyle: MarkStyle = {
+    "--slider-mark-position": mark.position,
+    ...style,
+  };
 
-  return { "aria-hidden": true, "data-in-range": dataFlag(mark.inRange), style: markStyle };
+  return {
+    "aria-hidden": true,
+    "data-in-range": dataFlag(mark.inRange),
+    style: markStyle,
+  };
 };
 
 const hiddenState = {
@@ -369,7 +407,10 @@ const SliderMarkLabel = ({ mark, render, style, ...props }: SliderMarkProps) =>
   useRender({
     render,
     defaultTagName: "span",
-    props: mergeProps<"span">({ children: mark.label, ...markProps(mark, style) }, props),
+    props: mergeProps<"span">(
+      { children: mark.label, ...markProps(mark, style) },
+      props
+    ),
     state: mark,
     stateAttributesMapping: hiddenState,
   });

@@ -1,9 +1,15 @@
-import * as React from "react";
-import { preload } from "react-dom";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+import { preload } from "react-dom";
+
 import { blankImage, getImageProps } from "./core";
-import type { ImageAttributes, ImageLoader, ImageOptions, ImageStatus } from "./core";
+import type {
+  ImageAttributes,
+  ImageLoader,
+  ImageOptions,
+  ImageStatus,
+} from "./core";
 
 interface ImageDefaults {
   /** Builds every image's URLs. `null` turns loaders off below this provider. */
@@ -24,7 +30,12 @@ interface ImageProviderProps extends ImageDefaults {
  * Sets the loader, widths and quality for every image inside it, such as a Cloudflare loader at
  * the app's root. Nested providers override only what they set.
  */
-const ImageProvider = ({ children, loader, widths, quality }: ImageProviderProps) => {
+const ImageProvider = ({
+  children,
+  loader,
+  widths,
+  quality,
+}: ImageProviderProps) => {
   const parent = React.use(ImageContext);
 
   const value = React.useMemo<ImageDefaults>(
@@ -33,7 +44,7 @@ const ImageProvider = ({ children, loader, widths, quality }: ImageProviderProps
       quality: quality ?? parent.quality,
       widths: widths ?? parent.widths,
     }),
-    [loader, parent, quality, widths],
+    [loader, parent, quality, widths]
   );
 
   return <ImageContext value={value}>{children}</ImageContext>;
@@ -52,7 +63,14 @@ interface ImageRootState extends Record<string, unknown> {
 
 type ImageRootProps = Omit<
   useRender.ComponentProps<"img", ImageRootState>,
-  "decoding" | "fetchPriority" | "height" | "loading" | "sizes" | "src" | "srcSet" | "width"
+  | "decoding"
+  | "fetchPriority"
+  | "height"
+  | "loading"
+  | "sizes"
+  | "src"
+  | "srcSet"
+  | "width"
 > &
   ImageOptions & {
     /** Describes the image, or `""` when it is decorative. Required so the choice is made. */
@@ -92,7 +110,7 @@ const initialLoad = (sourceKey: string, isFirstLoad: boolean): LoadState => ({
 const failedLoad = (
   state: LoadState,
   image: HTMLImageElement,
-  fallbackSrc: string | undefined,
+  fallbackSrc: string | undefined
 ): LoadState => {
   if (state.status === "error") {
     return state;
@@ -133,7 +151,7 @@ const useClientRender = () =>
   React.useSyncExternalStore(
     subscribeNever,
     () => true,
-    () => false,
+    () => false
   );
 
 /**
@@ -144,7 +162,7 @@ const useClientRender = () =>
 const useImageLoad = (
   key: string,
   fallbackSrc: string | undefined,
-  onStatusChange: ((status: ImageStatus) => void) | undefined,
+  onStatusChange: ((status: ImageStatus) => void) | undefined
 ) => {
   const [state, setState] = React.useState(() => initialLoad(key, true));
   let current = state;
@@ -161,7 +179,10 @@ const useImageLoad = (
     latest.current = current;
   });
 
-  const update = (forKey: string, transition: (previous: LoadState) => LoadState) => {
+  const update = (
+    forKey: string,
+    transition: (previous: LoadState) => LoadState
+  ) => {
     const previous = latest.current;
 
     if (previous.key !== forKey) {
@@ -186,7 +207,11 @@ const useImageLoad = (
    * Settles a finished image. One that fired `load` counts as loaded even if decoding rejects;
    * one found `complete` without pixels is broken unless it decodes, as an SVG without a size does.
    */
-  const settle = async (forKey: string, image: HTMLImageElement, fired: boolean) => {
+  const settle = async (
+    forKey: string,
+    image: HTMLImageElement,
+    fired: boolean
+  ) => {
     const decoded = await decodes(image);
 
     update(forKey, (previous) => {
@@ -217,7 +242,7 @@ const resolveShown = (
   load: LoadState,
   attributes: ImageAttributes,
   fallbackSrc: string | undefined,
-  reserved: Partial<Box>,
+  reserved: Partial<Box>
 ): Shown => {
   if (load.status === "error") {
     const width = reserved.width ?? load.box?.width ?? 1;
@@ -295,7 +320,13 @@ const ImageRoot = ({
   });
 
   const key = `${attributes.src}\n${attributes.srcSet ?? ""}`;
-  const { current, fail, settle } = useImageLoad(key, fallbackSrc, onStatusChange);
+
+  const { current, fail, settle } = useImageLoad(
+    key,
+    fallbackSrc,
+    onStatusChange
+  );
+
   const imageRef = React.useRef<HTMLImageElement>(null);
 
   const isClientRender = useClientRender();
@@ -305,11 +336,13 @@ const ImageRoot = ({
   // Hydration runs effects after the browser may have finished the image, so its load or error
   // event can be gone. `complete` says it settled, and `currentSrc` tells a finished request from
   // a lazy image that has not been requested yet.
-  const checkComplete = React.useEffectEvent((image: HTMLImageElement, forKey: string) => {
-    if (image.complete && image.currentSrc !== "") {
-      void settle(forKey, image, image.naturalWidth > 0);
+  const checkComplete = React.useEffectEvent(
+    (image: HTMLImageElement, forKey: string) => {
+      if (image.complete && image.currentSrc !== "") {
+        void settle(forKey, image, image.naturalWidth > 0);
+      }
     }
-  });
+  );
 
   React.useLayoutEffect(() => {
     if (imageRef.current !== null) {
@@ -328,10 +361,16 @@ const ImageRoot = ({
     });
   }
 
-  const shown = resolveShown(current, attributes, fallbackSrc, { height, width });
+  const shown = resolveShown(current, attributes, fallbackSrc, {
+    height,
+    width,
+  });
 
   const renderState: ImageRootState = {
-    reveal: mountedOnClient && attributes.placeholderStyle === undefined && current.firstLoad,
+    reveal:
+      mountedOnClient &&
+      attributes.placeholderStyle === undefined &&
+      current.firstLoad,
     status: current.status,
   };
 
@@ -371,4 +410,9 @@ const ImageRoot = ({
 
 export { ImageProvider, ImageRoot };
 
-export type { ImageDefaults, ImageProviderProps, ImageRootProps, ImageRootState };
+export type {
+  ImageDefaults,
+  ImageProviderProps,
+  ImageRootProps,
+  ImageRootState,
+};

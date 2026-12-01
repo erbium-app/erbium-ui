@@ -1,17 +1,23 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import nodePath from "node:path";
-import { createRunnableDevEnvironment, isRunnableDevEnvironment, resolveConfig } from "vite-plus";
+
+import {
+  createRunnableDevEnvironment,
+  isRunnableDevEnvironment,
+  resolveConfig,
+} from "vite-plus";
 import type {
   EnvironmentModuleNode,
   Plugin,
   RunnableDevEnvironment,
   ViteDevServer,
 } from "vite-plus";
-import type { DocPage } from "./src/content/types";
-import type * as ContentPages from "./src/build/content/pages";
+
 import type * as Resources from "./src/build/agent/resources";
-import type * as OgPages from "./src/build/seo/og-pages";
+import type * as ContentPages from "./src/build/content/pages";
 import type * as OgImage from "./src/build/seo/og-image";
+import type * as OgPages from "./src/build/seo/og-pages";
+import type { DocPage } from "./src/content/types";
 
 interface Options {
   root: string;
@@ -39,7 +45,11 @@ const lazyImport = (prefix: string, path: string) =>
   `${JSON.stringify(path)}: () => import(${JSON.stringify(prefix + path)})`;
 
 /** Compile content and native image dependencies on Node, never in the Worker. */
-export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options): Plugin => {
+export const staticContentPlugin = ({
+  root,
+  pagePaths,
+  toolingPlugins,
+}: Options): Plugin => {
   let devServer: ViteDevServer | undefined;
   let buildEnvironment: Promise<RunnableDevEnvironment> | null = null;
 
@@ -67,10 +77,13 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
           resolve: { tsconfigPaths: true },
           root,
         },
-        "serve",
+        "serve"
       );
 
-      const content = createRunnableDevEnvironment(environmentName, config, { hot: false });
+      const content = createRunnableDevEnvironment(environmentName, config, {
+        hot: false,
+      });
+
       await content.init();
 
       return content;
@@ -94,10 +107,15 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
   // A changed source gives the page builder a new module instance, which drops
   // every page compiled from the old one.
-  let compiled: { module: typeof ContentPages; pages: Map<string, Promise<DocPage>> } | null = null;
+  let compiled: {
+    module: typeof ContentPages;
+    pages: Map<string, Promise<DocPage>>;
+  } | null = null;
 
   const page = async (path: string) => {
-    const module = await load<typeof ContentPages>("/src/build/content/pages.ts");
+    const module = await load<typeof ContentPages>(
+      "/src/build/content/pages.ts"
+    );
 
     if (compiled?.module !== module) {
       compiled = { module, pages: new Map() };
@@ -122,7 +140,9 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
   };
 
   const resources = async () => {
-    const module = await load<typeof Resources>("/src/build/agent/resources.ts");
+    const module = await load<typeof Resources>(
+      "/src/build/agent/resources.ts"
+    );
 
     return module.artifacts;
   };
@@ -143,14 +163,17 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
       "../../packages/showcase/src",
       variant.name,
       "variants",
-      `${variant.slug}.tsx`,
+      `${variant.slug}.tsx`
     );
 
   const virtualIds = new Set([virtualId, examplesId, preloadsId]);
   const virtualPrefixes = [pagePrefix, examplesPrefix];
 
   const image = async (path: string) => {
-    const { ogPages } = await load<typeof OgPages>("/src/build/seo/og-pages.ts");
+    const { ogPages } = await load<typeof OgPages>(
+      "/src/build/seo/og-pages.ts"
+    );
+
     const entry = ogPages.find((candidate) => candidate.imagePath === path);
 
     if (!entry) {
@@ -185,7 +208,10 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
       }
 
       if (this.environment.name === "client") {
-        const output = nodePath.resolve(root, this.environment.config.build.outDir);
+        const output = nodePath.resolve(
+          root,
+          this.environment.config.build.outDir
+        );
 
         const write = async (path: string, body: string | Uint8Array) => {
           const target = nodePath.resolve(output, `.${path}`);
@@ -197,10 +223,12 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
         await Promise.all(
           artifacts.map(async (artifact) => {
             await write(artifact.path, artifact.body);
-          }),
+          })
         );
 
-        const { ogPages } = await load<typeof OgPages>("/src/build/seo/og-pages.ts");
+        const { ogPages } = await load<typeof OgPages>(
+          "/src/build/seo/og-pages.ts"
+        );
 
         // Image paths hash their content, so unchanged cards are reused from the cache.
         // A small pool overlaps Satori layout with Sharp encoding and bounds image memory.
@@ -237,11 +265,13 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
         await Promise.all(Array.from({ length: 4 }, renderImages));
 
         const preview =
-          this.environment.config.define?.["import.meta.env.VITE_DOCS_PREVIEW"] === '"true"';
+          this.environment.config.define?.[
+            "import.meta.env.VITE_DOCS_PREVIEW"
+          ] === '"true"';
 
         await write(
           "/_headers",
-          `${preview ? "/*\n  X-Robots-Tag: noindex\n\n" : ""}/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`,
+          `${preview ? "/*\n  X-Robots-Tag: noindex\n\n" : ""}/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`
         );
       }
 
@@ -258,7 +288,12 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
       // instead of on first render, where the reload leaves SSR with two copies of React.
       const examples = {
         optimizeDeps: {
-          entries: [nodePath.resolve(root, "../../packages/showcase/src/*/variants/*.tsx")],
+          entries: [
+            nodePath.resolve(
+              root,
+              "../../packages/showcase/src/*/variants/*.tsx"
+            ),
+          ],
         },
       };
 
@@ -288,15 +323,18 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
             try {
               return JSON.stringify(await page(path)) !== json;
             } catch (error) {
-              vite.config.logger.error(`Failed to recompile ${path}: ${String(error)}`, {
-                error: error instanceof Error ? error : undefined,
-                timestamp: true,
-              });
+              vite.config.logger.error(
+                `Failed to recompile ${path}: ${String(error)}`,
+                {
+                  error: error instanceof Error ? error : undefined,
+                  timestamp: true,
+                }
+              );
 
               // Reloading shows the error through the page load that fails.
               return true;
             }
-          }),
+          })
         );
 
         if (changes.includes(true)) {
@@ -342,7 +380,8 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
         };
 
         for (const source of [file, ...globOwners]) {
-          for (const module of content.moduleGraph.getModulesByFile(source) ?? []) {
+          for (const module of content.moduleGraph.getModulesByFile(source) ??
+            []) {
             visit(module);
           }
         }
@@ -356,7 +395,9 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
         for (const module of stale) {
           const evaluated =
-            module.id === null ? undefined : evaluatedModules.getModuleById(module.id);
+            module.id === null
+              ? undefined
+              : evaluatedModules.getModuleById(module.id);
 
           if (evaluated) {
             evaluatedModules.invalidateModule(evaluated);
@@ -380,7 +421,10 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
       // A new Markdown file has no importer edge until the eager globs are expanded again.
       const invalidateMarkdownGlobs = (file: string) => {
-        if (file.startsWith(`${contentDirectory}${nodePath.sep}`) && file.endsWith(".md")) {
+        if (
+          file.startsWith(`${contentDirectory}${nodePath.sep}`) &&
+          file.endsWith(".md")
+        ) {
           invalidate(file, markdownGlobOwners);
         }
       };
@@ -432,7 +476,10 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
               return;
             }
 
-            response.setHeader("Content-Type", `${artifact.type}; charset=utf-8`);
+            response.setHeader(
+              "Content-Type",
+              `${artifact.type}; charset=utf-8`
+            );
             response.setHeader("X-Robots-Tag", "noindex");
             response.end(request.method === "HEAD" ? undefined : artifact.body);
           } catch (error) {
@@ -450,8 +497,8 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
       const chunks = new Map(
         Object.values(bundle).flatMap((output) =>
-          output.type === "chunk" ? [[output.fileName, output] as const] : [],
-        ),
+          output.type === "chunk" ? [[output.fileName, output] as const] : []
+        )
       );
 
       for (const chunk of chunks.values()) {
@@ -479,7 +526,7 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
         visit(chunk.fileName);
         examplePreloads[id.slice(examplesPrefix.length + 1)] = [...files].map(
-          (fileName) => `${this.environment.config.base}${fileName}`,
+          (fileName) => `${this.environment.config.base}${fileName}`
         );
       }
     },
@@ -494,7 +541,8 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
         if (id === `\0${preloadsId}`) {
           // Only the server build renders preload links; dev and the client have none.
           const preloads =
-            this.environment.config.command === "build" && this.environment.name !== "client"
+            this.environment.config.command === "build" &&
+            this.environment.name !== "client"
               ? examplePreloads
               : {};
 
@@ -510,7 +558,7 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
 
           const imports = variants.map(
             (variant, index) =>
-              `import example${index} from ${JSON.stringify(exampleFile(variant))};`,
+              `import example${index} from ${JSON.stringify(exampleFile(variant))};`
           );
 
           const entries = variants.map((variant, index) => {
@@ -550,7 +598,8 @@ export const staticContentPlugin = ({ root, pagePaths, toolingPlugins }: Options
       filter: { id: /^virtual:docs-(?:page|example)/u },
       handler(id) {
         const virtual =
-          virtualIds.has(id) || virtualPrefixes.some((prefix) => id.startsWith(prefix));
+          virtualIds.has(id) ||
+          virtualPrefixes.some((prefix) => id.startsWith(prefix));
 
         return virtual ? `\0${id}` : null;
       },

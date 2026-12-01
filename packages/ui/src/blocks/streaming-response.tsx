@@ -1,7 +1,3 @@
-import { createContext, lazy, Suspense, use, useLayoutEffect, useMemo, useRef } from "react";
-import type { ComponentProps, ReactNode } from "react";
-import type { ThemeOptions } from "@pierre/highlights";
-import type { MarkdownProps } from "@pierre/words/react";
 import {
   isRemoteUrl,
   isResponseBusy,
@@ -9,6 +5,19 @@ import {
   isResponseSettled,
 } from "@erbium-ui/react/streaming-response/core";
 import type { ResponseStatus } from "@erbium-ui/react/streaming-response/core";
+import type { ThemeOptions } from "@pierre/highlights";
+import type { MarkdownProps } from "@pierre/words/react";
+import {
+  createContext,
+  lazy,
+  Suspense,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import type { ComponentProps, ReactNode } from "react";
+
 import { Alert, AlertDescription } from "../components/alert";
 import { useIconSpriteHref } from "../components/icon";
 import { Marker, MarkerContent, MarkerIcon } from "../components/marker";
@@ -35,7 +44,10 @@ const copyAnnouncements = {
 };
 
 const ResponseSource = ({ children, className }: MarkdownProps) => (
-  <div data-slot="streaming-response-content" className={cn(className, "whitespace-pre-wrap")}>
+  <div
+    data-slot="streaming-response-content"
+    className={cn(className, "whitespace-pre-wrap")}
+  >
     {children}
   </div>
 );
@@ -51,7 +63,10 @@ const loadMarkdown = async () => {
     ]);
 
     // The same themes and color properties as `CodeBlock`.
-    const themes = { themes: { dark: dark.default, light: light.default } } satisfies ThemeOptions;
+    const themes = {
+      themes: { dark: dark.default, light: light.default },
+    } satisfies ThemeOptions;
+
     const code = createHighlightsPlugin({ ...themes, defaultColor: false });
 
     const ResponseMarkdown = ({
@@ -96,14 +111,18 @@ interface StreamingResponseState {
   error: ReactNode;
 }
 
-const StreamingResponseContext = createContext<StreamingResponseState | null>(null);
+const StreamingResponseContext = createContext<StreamingResponseState | null>(
+  null
+);
 
 /** The text, status and error of the surrounding `StreamingResponse`. */
 const useStreamingResponse = () => {
   const context = use(StreamingResponseContext);
 
   if (!context) {
-    throw new Error("Streaming response parts must be inside StreamingResponse.");
+    throw new Error(
+      "Streaming response parts must be inside StreamingResponse."
+    );
   }
 
   return context;
@@ -129,7 +148,10 @@ const StreamingResponse = ({
   className,
   ...props
 }: StreamingResponseProps) => {
-  const context = useMemo(() => ({ error, status, text }), [error, status, text]);
+  const context = useMemo(
+    () => ({ error, status, text }),
+    [error, status, text]
+  );
 
   return (
     <StreamingResponseContext value={context}>
@@ -174,7 +196,12 @@ const StreamingResponseContent = ({
 }: StreamingResponseContentProps) => {
   const { status, text } = useStreamingResponse();
   const spriteHref = useIconSpriteHref();
-  const hooks = useMemo(() => createResponseElementHooks(spriteHref), [spriteHref]);
+
+  const hooks = useMemo(
+    () => createResponseElementHooks(spriteHref),
+    [spriteHref]
+  );
+
   const clipboard = useCopyToClipboard();
   // A position rather than an element, which Pierre may replace.
   const copied = useRef<{ content: Element; index: number } | null>(null);
@@ -194,7 +221,10 @@ const StreamingResponseContent = ({
 
     const target = event.target instanceof Element ? event.target : null;
     const button = target?.closest("[data-response-copy]");
-    const source = button?.closest('[data-markdown="code-block"]')?.querySelector("pre code");
+
+    const source = button
+      ?.closest('[data-markdown="code-block"]')
+      ?.querySelector("pre code");
 
     if (event.defaultPrevented || !button || !source) {
       return;
@@ -204,7 +234,10 @@ const StreamingResponseContent = ({
     const buttons = responseCopyButtons(content);
 
     if (copied.current) {
-      showCopyStatus(responseCopyButtons(copied.current.content)[copied.current.index], "idle");
+      showCopyStatus(
+        responseCopyButtons(copied.current.content)[copied.current.index],
+        "idle"
+      );
     }
 
     copied.current = { content, index: buttons.indexOf(button) };
@@ -219,7 +252,11 @@ const StreamingResponseContent = ({
 
   return (
     <>
-      <Suspense fallback={<ResponseSource className={contentClassName}>{text}</ResponseSource>}>
+      <Suspense
+        fallback={
+          <ResponseSource className={contentClassName}>{text}</ResponseSource>
+        }
+      >
         <LazyMarkdown
           {...props}
           animated={animated}
@@ -235,7 +272,9 @@ const StreamingResponseContent = ({
         </LazyMarkdown>
       </Suspense>
       <output className="sr-only" aria-atomic="true">
-        <span key={clipboard.revision}>{copyAnnouncements[clipboard.status]}</span>
+        <span key={clipboard.revision}>
+          {copyAnnouncements[clipboard.status]}
+        </span>
       </output>
     </>
   );
@@ -253,7 +292,11 @@ const StreamingResponsePending = ({
   }
 
   return (
-    <Marker render={<output />} {...props} data-slot="streaming-response-pending">
+    <Marker
+      render={<output />}
+      {...props}
+      data-slot="streaming-response-pending"
+    >
       <MarkerIcon>
         <Spinner />
       </MarkerIcon>
@@ -275,13 +318,18 @@ const StreamingResponseError = ({
 
   return (
     <Alert {...props} variant="error" data-slot="streaming-response-error">
-      <AlertDescription>{children ?? error ?? "The response failed."}</AlertDescription>
+      <AlertDescription>
+        {children ?? error ?? "The response failed."}
+      </AlertDescription>
     </Alert>
   );
 };
 
 /** Controls for a finished response, such as copy and retry. Hidden while text can arrive. */
-const StreamingResponseActions = ({ className, ...props }: ComponentProps<"div">) => {
+const StreamingResponseActions = ({
+  className,
+  ...props
+}: ComponentProps<"div">) => {
   const { status } = useStreamingResponse();
 
   if (!isResponseSettled(status)) {
@@ -309,7 +357,11 @@ export {
 
 export { useTextStream } from "@erbium-ui/react/streaming-response";
 
-export type { StreamingResponseProps, StreamingResponseContentProps, StreamingResponseState };
+export type {
+  StreamingResponseProps,
+  StreamingResponseContentProps,
+  StreamingResponseState,
+};
 
 export type { ReactiveIslands as StreamingResponseIslands } from "@pierre/words/react";
 

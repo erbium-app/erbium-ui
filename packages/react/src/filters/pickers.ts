@@ -1,11 +1,15 @@
 import * as React from "react";
+
 import type { CascaderValueChangeDetails } from "../cascader/context";
 import type { CascaderNode } from "../cascader/tree";
 import { createRule, getFieldActions, isOptionType } from "./rules";
 import type { FilterField, FilterOption, Filters } from "./rules";
 
 /** What a field picker row stands for: a field, or one option of an option field. */
-interface FieldPickerData<TExtra extends object = object, TOptionExtra extends object = object> {
+interface FieldPickerData<
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+> {
   field: FilterField<TExtra, TOptionExtra>;
   /** The option the row chooses. Absent on a field row. */
   option?: FilterOption<TOptionExtra>;
@@ -51,11 +55,14 @@ const countOf = (field: FilterField, option: FilterOption) =>
 
 const toOptionNodes = <TData, TOptionExtra extends object>(
   options: readonly FilterOption<TOptionExtra>[],
-  toNode: (option: FilterOption<TOptionExtra>) => { value: string; data: TData },
+  toNode: (option: FilterOption<TOptionExtra>) => { value: string; data: TData }
 ): PickerNode<TData>[] =>
   options.map((option) => ({
     ...toNode(option),
-    children: option.children === undefined ? undefined : toOptionNodes(option.children, toNode),
+    children:
+      option.children === undefined
+        ? undefined
+        : toOptionNodes(option.children, toNode),
     disabled: option.disabled,
     keywords: option.keywords,
     label: option.label,
@@ -63,16 +70,21 @@ const toOptionNodes = <TData, TOptionExtra extends object>(
 
 /** The chosen option values of a field's rule. */
 const chosenValues = (field: FilterField) =>
-  (field.rule?.values ?? []).flatMap((value) => (value === null ? [] : [String(value)]));
+  (field.rule?.values ?? []).flatMap((value) =>
+    value === null ? [] : [String(value)]
+  );
 
 /**
  * Binds an add-filter picker to a cascader. Fields are the top level; an option field opens its
  * option tree, whose rows toggle options, and a text, number or date field is one row, checked
  * while it has a rule. Choosing such a field adds an empty rule and closes the picker.
  */
-const useFieldPicker = <TExtra extends object = object, TOptionExtra extends object = object>(
+const useFieldPicker = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
   filters: Filters<TExtra, TOptionExtra>,
-  { onFieldAdded }: FieldPickerOptions = {},
+  { onFieldAdded }: FieldPickerOptions = {}
 ) => {
   type Data = FieldPickerData<TExtra, TOptionExtra>;
 
@@ -98,18 +110,17 @@ const useFieldPicker = <TExtra extends object = object, TOptionExtra extends obj
     }
 
     return {
+      data,
       children: toOptionNodes(field.options, (option) => ({
-        data: { count: countOf(field, option), field, option },
+        data: { field, option, count: countOf(field, option) },
         value: pickerValue(field.id, option.value),
       })),
-      data,
       label: field.label,
       value: fieldValue,
     };
   });
 
   return {
-    items,
     onOpenChange: (next: boolean) => {
       setOpen(next);
     },
@@ -142,6 +153,7 @@ const useFieldPicker = <TExtra extends object = object, TOptionExtra extends obj
         field.setRule(undefined);
       }
     },
+    items,
     open,
     value,
   };
@@ -151,11 +163,17 @@ const useFieldPicker = <TExtra extends object = object, TOptionExtra extends obj
  * Binds an option field's options to a multiple cascader: the rule's values are the selection,
  * and unchecking the last option removes the rule.
  */
-const useOptionPicker = <TExtra extends object = object, TOptionExtra extends object = object>(
-  field: FilterField<TExtra, TOptionExtra>,
+const useOptionPicker = <
+  TExtra extends object = object,
+  TOptionExtra extends object = object,
+>(
+  field: FilterField<TExtra, TOptionExtra>
 ) => ({
   items: toOptionNodes(field.options, (option) => ({
-    data: { count: countOf(field, option), option } satisfies OptionPickerData<TOptionExtra>,
+    data: {
+      count: countOf(field, option),
+      option,
+    } satisfies OptionPickerData<TOptionExtra>,
     value: option.value,
   })),
   onValueChange: (values: string[]) => {
@@ -197,4 +215,9 @@ const useFilterEditorState = () => {
 
 export { useFieldPicker, useFilterEditorState, useOptionPicker };
 
-export type { FieldPickerData, FieldPickerOptions, OptionPickerData, PickerChangeDetails };
+export type {
+  FieldPickerData,
+  FieldPickerOptions,
+  OptionPickerData,
+  PickerChangeDetails,
+};

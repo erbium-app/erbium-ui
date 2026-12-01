@@ -1,8 +1,9 @@
-import * as React from "react";
 import { cell, defineChart } from "@tanstack/charts";
 import type { ChartValue } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
+import * as React from "react";
+
 import {
   Chart,
   ChartRoot,
@@ -13,18 +14,21 @@ import {
 } from "./chart";
 import type { ChartFrameProps } from "./chart";
 
-type HeatmapDatum<TX extends string, TY extends string, TValue extends string> = Record<
-  TX | TY,
-  ChartValue
-> &
-  Record<TValue, number | null>;
+type HeatmapDatum<
+  TX extends string,
+  TY extends string,
+  TValue extends string,
+> = Record<TX | TY, ChartValue> & Record<TValue, number | null>;
 
 type HeatmapChartProps<
   TX extends string,
   TY extends string,
   TValue extends string,
   TDatum extends HeatmapDatum<TX, TY, TValue>,
-> = Omit<ChartFrameProps, "hiddenSeries" | "defaultHiddenSeries" | "onHiddenSeriesChange"> & {
+> = Omit<
+  ChartFrameProps,
+  "hiddenSeries" | "defaultHiddenSeries" | "onHiddenSeriesChange"
+> & {
   /** One row per cell. */
   data: readonly TDatum[];
   /** The field for columns, such as `"hour"`. */
@@ -54,7 +58,7 @@ const levelOf = (amount: number, min: number, max: number) =>
     ? levelStrength.length - 1
     : Math.min(
         levelStrength.length - 1,
-        Math.floor(((amount - min) / (max - min)) * levelStrength.length),
+        Math.floor(((amount - min) / (max - min)) * levelStrength.length)
       );
 
 /** One cell, with its fields resolved from the caller's row. */
@@ -102,7 +106,11 @@ const HeatmapChart = <
     const amounts = filled.map((item) => item.amount);
     const min = Math.min(...amounts);
     const max = Math.max(...amounts);
-    const cells = filled.map((item) => ({ ...item, level: levelOf(item.amount, min, max) }));
+
+    const cells = filled.map((item) => ({
+      ...item,
+      level: levelOf(item.amount, min, max),
+    }));
 
     return defineChart({
       // An ordinal scale maps each strength level to its mixed color; a continuous
@@ -110,14 +118,22 @@ const HeatmapChart = <
       color: {
         scale: scaleOrdinal(
           levels,
-          levels.map((level) => levelFill(color, level)),
+          levels.map((level) => levelFill(color, level))
         ),
       },
       focus: "nearest",
-      marks: [cell(cells, { color: "level", inset: 1.5, radius: 3, x: "x", y: "y" })],
+      marks: [
+        cell(cells, { color: "level", inset: 1.5, radius: 3, x: "x", y: "y" }),
+      ],
       scales: {
-        x: { axis: { line: false, ticks: { line: false } }, scale: bandScale(columns) },
-        y: { axis: { line: false, ticks: { line: false } }, scale: bandScale(rows) },
+        x: {
+          axis: { line: false, ticks: { line: false } },
+          scale: bandScale(columns),
+        },
+        y: {
+          axis: { line: false, ticks: { line: false } },
+          scale: bandScale(rows),
+        },
       },
       theme: chartTheme,
       tooltip: tooltip

@@ -1,8 +1,8 @@
-import GithubSlugger from "github-slugger";
-import { parseMarkdown } from "@tanstack/markdown/parser";
-import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings";
-import { autolinksExtension } from "@tanstack/markdown/extensions/autolinks";
 import type { MarkdownDocument } from "@tanstack/markdown";
+import { autolinksExtension } from "@tanstack/markdown/extensions/autolinks";
+import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings";
+import { parseMarkdown } from "@tanstack/markdown/parser";
+import GithubSlugger from "github-slugger";
 
 export const compileMarkdown = (markdown: string) => {
   const slugger = new GithubSlugger();
@@ -14,6 +14,8 @@ export const compileMarkdown = (markdown: string) => {
 };
 
 export const headingsFor = (document: MarkdownDocument) =>
-  collectMarkdownHeadings(document)
-    .filter((heading) => heading.level === 2 || heading.level === 3)
-    .map((heading) => ({ depth: heading.level, id: heading.id, title: heading.text }));
+  collectMarkdownHeadings(document).flatMap((heading) =>
+    heading.level === 2 || heading.level === 3
+      ? [{ depth: heading.level, id: heading.id, title: heading.text }]
+      : []
+  );

@@ -1,9 +1,18 @@
-import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import { useRender } from "@base-ui/react/use-render";
 import { isMotionValue } from "motion/react";
 import type { MotionValue } from "motion/react";
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ComponentProps } from "react";
+
 import { useAutoplayProgress } from "../hooks/use-autoplay-progress";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
@@ -29,10 +38,13 @@ type StepIndicatorContextValue = StepIndicatorState & {
   select: (index: number) => void;
 };
 
-const StepIndicatorContext = createContext<StepIndicatorContextValue | null>(null);
+const StepIndicatorContext = createContext<StepIndicatorContextValue | null>(
+  null
+);
 
 /** Base UI's prop types do not admit data-* keys in object literals. */
-const dataAttributes = (attributes: Record<string, string | undefined>) => attributes;
+const dataAttributes = (attributes: Record<string, string | undefined>) =>
+  attributes;
 
 const useStepIndicator = () => {
   const context = use(StepIndicatorContext);
@@ -68,7 +80,7 @@ type StepIndicatorItemProps = Omit<ComponentProps<"button">, "children"> & {
 const derivedStatus = (
   index: number,
   value: number,
-  variant: StepIndicatorVariant,
+  variant: StepIndicatorVariant
 ): StepIndicatorStatus => {
   if (index < value && variant === "steps") {
     return "complete";
@@ -82,7 +94,11 @@ const derivedStatus = (
  * (`current` stretches into a pill, `complete` and `skipped` fill) and `data-invalid`. The
  * stepper's dots draw the same mark.
  */
-const StepIndicatorDot = ({ orientation }: { orientation: StepIndicatorOrientation }) => {
+const StepIndicatorDot = ({
+  orientation,
+}: {
+  orientation: StepIndicatorOrientation;
+}) => {
   const horizontal = orientation === "horizontal";
 
   return (
@@ -96,7 +112,7 @@ const StepIndicatorDot = ({ orientation }: { orientation: StepIndicatorOrientati
           ? "h-1.5 w-1.5 transition-all group-data-[status=current]/step:w-6"
           : "h-1.5 w-1.5 transition-all group-data-[status=current]/step:h-6",
         "group-data-[status=complete]/step:bg-foreground/50 group-data-[status=skipped]/step:bg-foreground/30",
-        "group-data-invalid/step:bg-error/30 group-data-invalid/step:group-data-[status=complete]/step:bg-error",
+        "group-data-invalid/step:bg-error/30 group-data-invalid/step:group-data-[status=complete]/step:bg-error"
       )}
     >
       <span
@@ -112,7 +128,7 @@ const StepIndicatorDot = ({ orientation }: { orientation: StepIndicatorOrientati
           // shows; at 1 the fill covers the pill.
           horizontal
             ? "translate-x-[calc(var(--step-direction)*(var(--step-progress)-1)*(100%-0.375rem))]"
-            : "translate-y-[calc((var(--step-progress)-1)*(100%-0.375rem))]",
+            : "translate-y-[calc((var(--step-progress)-1)*(100%-0.375rem))]"
         )}
       />
     </span>
@@ -130,7 +146,9 @@ const StepIndicatorItem = ({
   onClick,
   ...props
 }: StepIndicatorItemProps) => {
-  const { value, variant, interactive, orientation, select } = useStepIndicator();
+  const { value, variant, interactive, orientation, select } =
+    useStepIndicator();
+
   const status = statusProp ?? derivedStatus(index, value, variant);
   const state: StepIndicatorItemState = { disabled, index, invalid, status };
 
@@ -158,7 +176,7 @@ const StepIndicatorItem = ({
       interactive
         ? "cursor-pointer hover:bg-foreground/10 data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
         : "cursor-default",
-      className,
+      className
     ),
   };
 
@@ -181,7 +199,11 @@ const StepIndicatorItem = ({
   });
 
   return (
-    <li data-slot="step-indicator-item" data-orientation={orientation} className="flex">
+    <li
+      data-slot="step-indicator-item"
+      data-orientation={orientation}
+      className="flex"
+    >
       {control}
     </li>
   );
@@ -231,7 +253,7 @@ const clampProgress = (progress: number) => Math.min(Math.max(progress, 0), 1);
 
 // motion's own guard narrows to whichever MotionValue class its copy declares.
 const isProgressSource = (
-  progress: StepIndicatorProps["progress"],
+  progress: StepIndicatorProps["progress"]
 ): progress is MotionValue<number> => isMotionValue(progress);
 
 const autoplaySettings = (autoplay: StepIndicatorProps["autoplay"]) => {
@@ -280,7 +302,9 @@ const useStepIndicatorProgress = ({
     playing: usesClock,
   });
 
-  const source: MotionValue<number> | null = followed ?? (usesClock ? clock : null);
+  const source: MotionValue<number> | null =
+    followed ?? (usesClock ? clock : null);
+
   const rootRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -340,10 +364,17 @@ const StepIndicator = ({
 
       onValueChange?.(index);
     },
-    [valueProp, onValueChange],
+    [valueProp, onValueChange]
   );
 
-  const state: StepIndicatorState = { count, interactive, orientation, value, variant };
+  const state: StepIndicatorState = {
+    count,
+    interactive,
+    orientation,
+    value,
+    variant,
+  };
+
   const stepCount = count ?? 0;
 
   const { live, progressStyle, rootRef } = useStepIndicatorProgress({
@@ -372,12 +403,14 @@ const StepIndicator = ({
           )),
         className: cn(
           "m-0 flex w-fit list-none p-0 [--step-direction:1] rtl:[--step-direction:-1]",
-          orientation === "horizontal" ? "flex-row items-center" : "flex-col items-center",
-          className,
+          orientation === "horizontal"
+            ? "flex-row items-center"
+            : "flex-col items-center",
+          className
         ),
         style: progressStyle,
       },
-      props,
+      props
     ),
     ref: ref ? [rootRef, ref] : rootRef,
     render,
@@ -386,7 +419,7 @@ const StepIndicator = ({
 
   const context = useMemo(
     () => ({ count, interactive, orientation, select, value, variant }),
-    [count, interactive, orientation, select, value, variant],
+    [count, interactive, orientation, select, value, variant]
   );
 
   return <StepIndicatorContext value={context}>{element}</StepIndicatorContext>;

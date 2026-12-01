@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
+import { Link } from "@erbium/ui/components/link";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,8 +10,7 @@ import {
   trimPathRight,
   useMatches,
 } from "@tanstack/react-router";
-import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
-import { Link } from "@erbium/ui/components/link";
+import { useMemo } from "react";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
@@ -48,9 +48,9 @@ const RouteBreadcrumb = () => {
   return (
     <Breadcrumb
       items={[...labels].map(([to, label]) => ({
-        id: to,
         label,
         to,
+        id: to,
         activeOptions: { exact: true },
       }))}
       currentPage={currentPage}
@@ -81,7 +81,11 @@ const projectsRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   projectsRoute.addChildren([
-    createRoute({ component: ProjectsIndex, getParentRoute: () => projectsRoute, path: "/" }),
+    createRoute({
+      component: ProjectsIndex,
+      getParentRoute: () => projectsRoute,
+      path: "/",
+    }),
     createRoute({
       getParentRoute: () => projectsRoute,
       path: "settings",
@@ -95,10 +99,12 @@ export default function BreadcrumbLinkExample() {
     () =>
       createRouter({
         defaultPreload: "intent",
-        history: createMemoryHistory({ initialEntries: ["/projects/settings"] }),
+        history: createMemoryHistory({
+          initialEntries: ["/projects/settings"],
+        }),
         routeTree,
       }),
-    [],
+    []
   );
 
   return <RouterProvider router={router} />;

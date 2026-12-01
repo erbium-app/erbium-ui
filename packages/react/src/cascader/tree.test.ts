@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import {
   countSelectedBelow,
   createCascaderIndex,
@@ -20,7 +21,11 @@ const tree: CascaderNode[] = [
         label: "Germany",
         value: "germany",
       },
-      { children: [{ label: "Paris", value: "paris" }], label: "France", value: "france" },
+      {
+        children: [{ label: "Paris", value: "paris" }],
+        label: "France",
+        value: "france",
+      },
     ],
     label: "Europe",
     value: "europe",
@@ -29,7 +34,10 @@ const tree: CascaderNode[] = [
 ];
 
 const index = createCascaderIndex(tree);
-const contains = (text: string, query: string) => text.toLowerCase().includes(query.toLowerCase());
+
+const contains = (text: string, query: string) =>
+  text.toLowerCase().includes(query.toLowerCase());
+
 const match = createMatch(contains);
 
 describe(createCascaderIndex, () => {
@@ -57,7 +65,9 @@ describe(getLevelRows, () => {
   it("lists the level's nodes without a query", () => {
     const rows = getLevelRows(tree, "", match);
 
-    expect(rows.map((row) => [row.node.value, row.kind, row.trail.length])).toStrictEqual([
+    expect(
+      rows.map((row) => [row.node.value, row.kind, row.trail.length])
+    ).toStrictEqual([
       ["europe", "branch", 0],
       ["antarctica", "leaf", 0],
     ]);
@@ -68,15 +78,16 @@ describe(getLevelRows, () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0]?.node.value).toBe("munich");
-    expect(rows[0]?.trail.map((node) => node.value)).toStrictEqual(["europe", "germany"]);
+    expect(rows[0]?.trail.map((node) => node.value)).toStrictEqual([
+      "europe",
+      "germany",
+    ]);
   });
 
   it("matches branches as well as leaves", () => {
-    expect(getLevelRows(tree, "an", match).map((row) => row.node.value)).toStrictEqual([
-      "germany",
-      "france",
-      "antarctica",
-    ]);
+    expect(
+      getLevelRows(tree, "an", match).map((row) => row.node.value)
+    ).toStrictEqual(["germany", "france", "antarctica"]);
   });
 });
 
@@ -84,7 +95,11 @@ describe("selection helpers", () => {
   it("counts selected leaves below each branch", () => {
     const counts = countSelectedBelow(index, ["berlin", "munich", "paris"]);
 
-    expect(Object.fromEntries(counts)).toStrictEqual({ europe: 3, france: 1, germany: 2 });
+    expect(Object.fromEntries(counts)).toStrictEqual({
+      europe: 3,
+      france: 1,
+      germany: 2,
+    });
   });
 
   it("finds the level that holds a value and the path that opens a branch", () => {

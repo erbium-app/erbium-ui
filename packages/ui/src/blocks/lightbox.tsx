@@ -1,7 +1,3 @@
-import { createContext, use, useRef } from "react";
-import type { ComponentProps } from "react";
-import { useLightboxContext } from "@ramka/react";
-import * as LightboxPrimitive from "@ramka/react/lightbox";
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -10,10 +6,14 @@ import {
   ZoomOutIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useLightboxContext } from "@ramka/react";
+import * as LightboxPrimitive from "@ramka/react/lightbox";
+import { createContext, use, useRef } from "react";
+import type { ComponentProps } from "react";
 
-import { cn } from "../lib/utils";
 import { Button } from "../components/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip";
+import { cn } from "../lib/utils";
 import { StepIndicator, StepIndicatorItem } from "./step-indicator";
 
 /*!
@@ -63,15 +63,15 @@ const LightboxTrigger = ({
     className={cn(
       props.render === undefined &&
         "cursor-zoom-in outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring has-[>:is(img,picture):only-child]:image-hairline",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const LightboxPortal = (props: ComponentProps<typeof LightboxPrimitive.Portal>) => (
-  <LightboxPrimitive.Portal data-slot="lightbox-portal" {...props} />
-);
+const LightboxPortal = (
+  props: ComponentProps<typeof LightboxPrimitive.Portal>
+) => <LightboxPrimitive.Portal data-slot="lightbox-portal" {...props} />;
 
 const LightboxBackdrop = ({
   className,
@@ -85,7 +85,7 @@ const LightboxBackdrop = ({
       "transition-opacity duration-(--lightbox-pull-snap-duration,var(--lightbox-vt-duration,360ms)) ease-(--lightbox-pull-snap-easing,cubic-bezier(0.16,1,0.3,1))",
       "[--lightbox-backdrop-opacity:calc(1-var(--lightbox-pull-progress,0)*0.6)] data-open:opacity-(--lightbox-backdrop-opacity) data-open:starting:opacity-0",
       "data-pulling:transition-none motion-reduce:transition-none",
-      className,
+      className
     )}
     {...props}
   />
@@ -108,7 +108,12 @@ const LightboxContent = ({
   container?: LightboxContainer;
 }) => {
   const backdropRef = useRef<HTMLDivElement>(null);
-  const backgroundPress = useRef<{ target: Element; x: number; y: number } | null>(null);
+
+  const backgroundPress = useRef<{
+    target: Element;
+    x: number;
+    y: number;
+  } | null>(null);
 
   return (
     <LightboxContainerContext value={container}>
@@ -125,7 +130,7 @@ const LightboxContent = ({
             "[--lb-inset-bottom:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
             "md:[--lb-inset-bottom:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
             "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:calc(8rem+var(--lb-safe-bottom))]",
-            className,
+            className
           )}
           onPointerDown={(event) => {
             onPointerDown?.(event);
@@ -138,7 +143,9 @@ const LightboxContent = ({
               target instanceof Element &&
               target.matches("[data-ramka-slides], [data-ramka-slide]");
 
-            backgroundPress.current = onBackground ? { target, x: clientX, y: clientY } : null;
+            backgroundPress.current = onBackground
+              ? { target, x: clientX, y: clientY }
+              : null;
           }}
           onClick={(event) => {
             onClick?.(event);
@@ -161,12 +168,15 @@ const LightboxContent = ({
 };
 
 // Keep empty layout boxes transparent to the dialog's native scrim handler.
-const LightboxStage = ({ className, ...props }: ComponentProps<typeof LightboxPrimitive.Stage>) => (
+const LightboxStage = ({
+  className,
+  ...props
+}: ComponentProps<typeof LightboxPrimitive.Stage>) => (
   <LightboxPrimitive.Stage
     data-slot="lightbox-stage"
     className={cn(
       "pointer-events-none [&>:not([data-ramka-slides],[data-ramka-item],[data-ramka-zoom])]:pointer-events-auto",
-      className,
+      className
     )}
     {...props}
   />
@@ -180,46 +190,64 @@ const LightboxSlides = ({
     data-slot="lightbox-slides"
     className={cn(
       "pointer-events-auto flex-1 scrollbar-none gap-4 md:gap-0 [&::-webkit-scrollbar]:hidden",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const LightboxSlide = ({ className, ...props }: ComponentProps<typeof LightboxPrimitive.Slide>) => (
+const LightboxSlide = ({
+  className,
+  ...props
+}: ComponentProps<typeof LightboxPrimitive.Slide>) => (
   <LightboxPrimitive.Slide
     data-slot="lightbox-slide"
     className={cn(
       "h-full min-w-full flex-[0_0_100%] px-(--lb-inset-x) pt-(--lb-inset-top) pb-(--lb-inset-bottom)",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const LightboxItem = ({ className, ...props }: ComponentProps<typeof LightboxPrimitive.Item>) => (
+const LightboxItem = ({
+  className,
+  ...props
+}: ComponentProps<typeof LightboxPrimitive.Item>) => (
   <LightboxPrimitive.Item
     data-slot="lightbox-item"
-    className={cn("pointer-events-none [&>:not([data-ramka-zoom])]:pointer-events-auto", className)}
+    className={cn(
+      "pointer-events-none [&>:not([data-ramka-zoom])]:pointer-events-auto",
+      className
+    )}
     {...props}
   />
 );
 
-const LightboxZoom = ({ className, ...props }: ComponentProps<typeof LightboxPrimitive.Zoom>) => (
+const LightboxZoom = ({
+  className,
+  ...props
+}: ComponentProps<typeof LightboxPrimitive.Zoom>) => (
   <LightboxPrimitive.Zoom
     data-slot="lightbox-zoom"
     // Ramka wraps the media in a full-size div for pan and zoom transforms.
-    className={cn("pointer-events-none cursor-zoom-in [&>div>*]:pointer-events-auto", className)}
+    className={cn(
+      "pointer-events-none cursor-zoom-in [&>div>*]:pointer-events-auto",
+      className
+    )}
     {...props}
   />
 );
 
-const LightboxMedia = ({ className, ...props }: ComponentProps<typeof LightboxPrimitive.Media>) => (
+const LightboxMedia = ({
+  className,
+  ...props
+}: ComponentProps<typeof LightboxPrimitive.Media>) => (
   <LightboxPrimitive.Media
     data-slot="lightbox-media"
     className={cn(
       "pointer-events-auto overflow-hidden md:image-hairline md:rounded-lg [&_img]:select-none",
-      className,
+      className
     )}
     {...props}
   />
@@ -240,7 +268,7 @@ const LightboxHeader = ({ className, ...props }: ComponentProps<"div">) => (
       "transition-opacity duration-200 motion-reduce:transition-none",
       hideWhilePulling,
       hideWhenTouchZoomed,
-      className,
+      className
     )}
     {...props}
   />
@@ -254,7 +282,7 @@ const LightboxFooter = ({ className, ...props }: ComponentProps<"div">) => (
       "transition-opacity duration-200 motion-reduce:transition-none",
       hideWhilePulling,
       "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
-      className,
+      className
     )}
     {...props}
   />
@@ -340,7 +368,7 @@ const LightboxPrevious = ({
       "absolute inset-s-4 top-1/2 z-10 -translate-y-1/2 max-md:hidden rtl:[&_svg]:rotate-180",
       hideWhilePulling,
       hideWhenTouchZoomed,
-      className,
+      className
     )}
     {...props}
   >
@@ -367,7 +395,7 @@ const LightboxNext = ({
       "absolute inset-e-4 top-1/2 z-10 -translate-y-1/2 max-md:hidden rtl:[&_svg]:rotate-180",
       hideWhilePulling,
       hideWhenTouchZoomed,
-      className,
+      className
     )}
     {...props}
   >
@@ -395,7 +423,11 @@ type LightboxStepIndicatorProps = Omit<
   labels?: string[];
 };
 
-const LightboxStepIndicator = ({ labels, className, ...props }: LightboxStepIndicatorProps) => {
+const LightboxStepIndicator = ({
+  labels,
+  className,
+  ...props
+}: LightboxStepIndicatorProps) => {
   const { activeIndex, itemCount, setActiveIndex } = useLightboxContext();
   const container = use(LightboxContainerContext);
 
@@ -438,13 +470,21 @@ const LightboxCaption = ({
 }: ComponentProps<typeof LightboxPrimitive.Caption>) => (
   <LightboxPrimitive.Caption
     data-slot="lightbox-caption"
-    className={cn("max-w-full truncate text-control-sm text-foreground select-text", className)}
+    className={cn(
+      "max-w-full truncate text-control-sm text-foreground select-text",
+      className
+    )}
     {...props}
   />
 );
 
-const LightboxThumbnailGroup = (props: ComponentProps<typeof LightboxPrimitive.ThumbnailGroup>) => (
-  <LightboxPrimitive.ThumbnailGroup data-slot="lightbox-thumbnail-group" {...props} />
+const LightboxThumbnailGroup = (
+  props: ComponentProps<typeof LightboxPrimitive.ThumbnailGroup>
+) => (
+  <LightboxPrimitive.ThumbnailGroup
+    data-slot="lightbox-thumbnail-group"
+    {...props}
+  />
 );
 
 const LightboxThumbnailStrip = ({
@@ -480,7 +520,7 @@ const LightboxThumbnail = ({
       "transition-button duration-150 focus-visible:border-ring motion-reduce:transition-none data-active:border-primary",
       "[--image-hairline-inset:calc(1px+(--spacing(0.5)))] [--image-hairline-radius:var(--radius-sm)] has-[>:is(img,picture):only-child]:image-hairline",
       "[&_img]:size-full [&_img]:rounded-sm [&_img]:object-cover",
-      className,
+      className
     )}
     {...props}
   />

@@ -2,6 +2,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vite-plus/test";
+
 import {
   encodeQRCode,
   getQRCodeEyeCentersPath,
@@ -38,7 +39,10 @@ const draw = (code: QRCodeData) => {
 };
 
 const scan = (markup: string) => {
-  const image = new Resvg(markup, { fitTo: { mode: "width", value: 512 } }).render();
+  const image = new Resvg(markup, {
+    fitTo: { mode: "width", value: 512 },
+  }).render();
+
   const pixels = new Uint8ClampedArray(image.pixels);
 
   return jsQR(pixels, image.width, image.height)?.data;
@@ -46,7 +50,9 @@ const scan = (markup: string) => {
 
 /** The values that do not read back as encoded. */
 const unreadable = (logoSize: number) =>
-  values.filter((value) => scan(draw(encodeQRCode({ logoSize, value }))) !== value);
+  values.filter(
+    (value) => scan(draw(encodeQRCode({ logoSize, value }))) !== value
+  );
 
 describe("QR code core", () => {
   it("encodes at level M, and at H to make room for a logo", () => {
@@ -59,11 +65,22 @@ describe("QR code core", () => {
       plain: plain.level,
       rows: plain.modules.length,
       sides: plain.size === plain.version * 4 + 17,
-    }).toStrictEqual({ branded: "H", cutout: null, plain: "M", rows: plain.size, sides: true });
+    }).toStrictEqual({
+      branded: "H",
+      cutout: null,
+      plain: "M",
+      rows: plain.size,
+      sides: true,
+    });
   });
 
   it("keeps an explicit level and version floor", () => {
-    const code = encodeQRCode({ level: "Q", logoSize: 0.2, minVersion: 6, value: url });
+    const code = encodeQRCode({
+      level: "Q",
+      logoSize: 0.2,
+      minVersion: 6,
+      value: url,
+    });
 
     expect([code.level, code.version]).toStrictEqual(["Q", 6]);
   });
@@ -74,7 +91,8 @@ describe("QR code core", () => {
 
     expect(cutout).not.toBeNull();
     expect({
-      centred: cutout?.x === (size - (cutout?.size ?? 0)) / 2 && cutout.y === cutout.x,
+      centred:
+        cutout?.x === (size - (cutout?.size ?? 0)) / 2 && cutout.y === cutout.x,
       odd: (cutout?.size ?? 0) % 2,
       within: (cutout?.size ?? size) <= size * QR_CODE_MAX_LOGO_SIZE,
     }).toStrictEqual({ centred: true, odd: 1, within: true });
@@ -99,7 +117,9 @@ describe("QR code core", () => {
   });
 
   it("rejects a value that no QR code can hold", () => {
-    expect(() => encodeQRCode({ value: "a".repeat(3000) })).toThrow(/too long/iu);
+    expect(() => encodeQRCode({ value: "a".repeat(3000) })).toThrow(
+      /too long/iu
+    );
   });
 
   it("scans back every value", () => {

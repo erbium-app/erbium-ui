@@ -1,6 +1,19 @@
-import type { ColumnFiltersState, PaginationState, SortingState } from "@tanstack/react-table";
-import { getColumnFilterFields, parseFilterSearch, toFilterSearch } from "./filter-search";
-import type { FilterSearchColumn, FilterSearchFields, SearchParams } from "./filter-search";
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/react-table";
+
+import {
+  getColumnFilterFields,
+  parseFilterSearch,
+  toFilterSearch,
+} from "./filter-search";
+import type {
+  FilterSearchColumn,
+  FilterSearchFields,
+  SearchParams,
+} from "./filter-search";
 
 /*
  * The URL form of a data table's query, so a sorted, filtered page of a table is a link:
@@ -63,11 +76,16 @@ interface Schema {
 
 const schemas = new WeakMap<readonly DataTableSearchColumn[], Schema>();
 
-const collectSortable = (columns: readonly DataTableSearchColumn[], ids: Set<string>) => {
+const collectSortable = (
+  columns: readonly DataTableSearchColumn[],
+  ids: Set<string>
+) => {
   for (const column of columns) {
     // TanStack makes an id from an accessor key, writing nested keys' dots as underscores.
     const id = column.id ?? column.accessorKey?.toString().replaceAll(".", "_");
-    const hasValue = column.accessorKey !== undefined || column.accessorFn !== undefined;
+
+    const hasValue =
+      column.accessorKey !== undefined || column.accessorFn !== undefined;
 
     if (id !== undefined && hasValue && column.enableSorting !== false) {
       ids.add(id);
@@ -98,7 +116,8 @@ const getSchema = (columns: readonly DataTableSearchColumn[]): Schema => {
   return schema;
 };
 
-const toText = (value: ParamValue) => (value === null || value === undefined ? "" : String(value));
+const toText = (value: ParamValue) =>
+  value === null || value === undefined ? "" : String(value);
 
 const toPositiveInteger = (value: ParamValue) => {
   const number = Number(value);
@@ -119,30 +138,44 @@ const encodeSorting = (sorting: SortingState) =>
   sorting.map(({ id, desc }) => (desc ? `${id}.desc` : id)).join(",");
 
 /** The table's own params, read without their prefix. */
-const unprefix = (search: SearchParams, prefix: string | undefined): SearchParams =>
+const unprefix = (
+  search: SearchParams,
+  prefix: string | undefined
+): SearchParams =>
   prefix === undefined
     ? search
     : Object.fromEntries(
         Object.entries(search).flatMap(([key, value]) =>
-          key.startsWith(`${prefix}.`) ? [[key.slice(prefix.length + 1), value]] : [],
-        ),
+          key.startsWith(`${prefix}.`)
+            ? [[key.slice(prefix.length + 1), value]]
+            : []
+        )
       );
 
-const withPrefix = <TValue>(params: Record<string, TValue>, prefix: string | undefined) =>
+const withPrefix = <TValue>(
+  params: Record<string, TValue>,
+  prefix: string | undefined
+) =>
   prefix === undefined
     ? params
-    : Object.fromEntries(Object.entries(params).map(([key, value]) => [`${prefix}.${key}`, value]));
+    : Object.fromEntries(
+        Object.entries(params).map(([key, value]) => [
+          `${prefix}.${key}`,
+          value,
+        ])
+      );
 
 const getDefaultPageSize = (config: DataTableSearchConfig) =>
   config.defaultPageSize ?? fallbackPageSize;
 
 const isPageSize = (size: number, config: DataTableSearchConfig) =>
-  size === getDefaultPageSize(config) || dataTablePageSizes.some((option) => option === size);
+  size === getDefaultPageSize(config) ||
+  dataTablePageSizes.some((option) => option === size);
 
 /** The query a search holds, with the table's defaults where the URL names none. */
 const parseDataTableSearch = (
   params: SearchParams,
-  config: DataTableSearchConfig,
+  config: DataTableSearchConfig
 ): DataTableQuery => {
   const { filterFields, sortable } = getSchema(config.columns);
   const search = unprefix(params, config.prefix);
@@ -154,9 +187,13 @@ const parseDataTableSearch = (
     globalFilter: toText(search.q),
     pagination: {
       pageIndex: (toPositiveInteger(search.page) ?? 1) - 1,
-      pageSize: size !== undefined && isPageSize(size, config) ? size : getDefaultPageSize(config),
+      pageSize:
+        size !== undefined && isPageSize(size, config)
+          ? size
+          : getDefaultPageSize(config),
     },
-    sorting: sorting.length > 0 ? sorting : (config.defaultSorting ?? noSorting),
+    sorting:
+      sorting.length > 0 ? sorting : (config.defaultSorting ?? noSorting),
   };
 };
 
@@ -165,7 +202,10 @@ const parseDataTableSearch = (
  * query holds the default. Merge it into the current search so other params are kept. An empty
  * sort goes back to the default sort.
  */
-const toDataTableSearch = (query: DataTableQuery, config: DataTableSearchConfig) => {
+const toDataTableSearch = (
+  query: DataTableQuery,
+  config: DataTableSearchConfig
+) => {
   const { filterFields } = getSchema(config.columns);
   const sort = encodeSorting(query.sorting);
   const { pageIndex, pageSize } = query.pagination;
@@ -177,11 +217,12 @@ const toDataTableSearch = (query: DataTableQuery, config: DataTableSearchConfig)
       q: query.globalFilter === "" ? undefined : query.globalFilter,
       size: pageSize === getDefaultPageSize(config) ? undefined : pageSize,
       sort:
-        sort === "" || sort === encodeSorting(config.defaultSorting ?? noSorting)
+        sort === "" ||
+        sort === encodeSorting(config.defaultSorting ?? noSorting)
           ? undefined
           : sort,
     },
-    config.prefix,
+    config.prefix
   );
 };
 
@@ -196,16 +237,29 @@ const toDataTableSearch = (query: DataTableQuery, config: DataTableSearchConfig)
 const validateDataTableSearch =
   (config: DataTableSearchConfig) =>
   (search: SearchParams): DataTableSearchParams => {
-    const params = toDataTableSearch(parseDataTableSearch(search, config), config);
+    const params = toDataTableSearch(
+      parseDataTableSearch(search, config),
+      config
+    );
 
     return Object.fromEntries(
       Object.entries({ ...search, ...params }).filter(
         (entry): entry is [string, string | number | boolean] =>
-          entry[1] !== undefined && entry[1] !== null,
-      ),
+          entry[1] !== undefined && entry[1] !== null
+      )
     );
   };
 
-export { dataTablePageSizes, parseDataTableSearch, toDataTableSearch, validateDataTableSearch };
+export {
+  dataTablePageSizes,
+  parseDataTableSearch,
+  toDataTableSearch,
+  validateDataTableSearch,
+};
 
-export type { DataTableQuery, DataTableSearchColumn, DataTableSearchConfig, DataTableSearchParams };
+export type {
+  DataTableQuery,
+  DataTableSearchColumn,
+  DataTableSearchConfig,
+  DataTableSearchParams,
+};

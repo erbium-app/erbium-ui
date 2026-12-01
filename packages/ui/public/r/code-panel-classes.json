@@ -9,7 +9,7 @@
       "path": "src/classes/code-panel.ts",
       "target": "@lib/classes/code-panel.ts",
       "type": "registry:lib",
-      "content": "const codePanelSurface =\n  \"min-w-0 w-full overflow-hidden rounded-xl surface-panel text-foreground\";\nconst codePanelHeader =\n  \"flex min-h-10 items-center justify-between gap-related px-3 py-1.5\";\n\nconst codePanelTitle =\n  \"inline-flex min-w-0 items-center gap-related text-metadata font-medium text-muted-foreground\";\n\nconst codePanelFocusRing =\n  \"outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\";\n\nexport {\n  codePanelFocusRing,\n  codePanelHeader,\n  codePanelSurface,\n  codePanelTitle,\n};\n"
+      "content": "const codePanelSurface =\n  \"min-w-0 w-full overflow-hidden rounded-xl surface-panel text-foreground\";\n\nconst codePanelHeader =\n  \"flex min-h-10 items-center justify-between gap-related px-3 py-1.5\";\n\nconst codePanelTitle =\n  \"inline-flex min-w-0 items-center gap-related text-metadata font-medium text-muted-foreground\";\n\nconst codePanelFocusRing =\n  \"outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring\";\n\nexport {\n  codePanelFocusRing,\n  codePanelHeader,\n  codePanelSurface,\n  codePanelTitle,\n};\n"
     }
   ]
 }

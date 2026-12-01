@@ -1,6 +1,7 @@
-import { publishRevisions } from "../../packages/cli/src/publish.ts";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+
+import { publishRevisions } from "../../packages/cli/src/publish.ts";
 
 /** @typedef {import("vite-plus").Plugin} Plugin */
 /** @typedef {import("vite-plus").Connect.NextFunction} NextFunction */
@@ -71,7 +72,7 @@ export const registryPlugin = () => ({
 
       const revisionFile =
         /^\/r\/erbium\/(?<file>(?:index|history)\.json|revisions\/[a-f0-9]{64}\.json)$/u.exec(
-          pathname,
+          pathname
         )?.groups?.file;
 
       if (revisionFile === undefined) {
@@ -80,11 +81,20 @@ export const registryPlugin = () => ({
         return;
       }
 
-      void serve(path.join(versions, revisionFile), revisionFile, false, response, next);
+      void serve(
+        path.join(versions, revisionFile),
+        revisionFile,
+        false,
+        response,
+        next
+      );
     });
     server.middlewares.use((request, response, next) => {
       const [pathname = ""] = request.url?.split("?") ?? [];
-      const prefix = Object.keys(registries).find((candidate) => pathname.startsWith(candidate));
+
+      const prefix = Object.keys(registries).find((candidate) =>
+        pathname.startsWith(candidate)
+      );
 
       if (prefix === undefined) {
         next();
@@ -101,7 +111,13 @@ export const registryPlugin = () => ({
         return;
       }
 
-      void serve(path.join(registries[prefix] ?? "", filename), filename, isFont, response, next);
+      void serve(
+        path.join(registries[prefix] ?? "", filename),
+        filename,
+        isFont,
+        response,
+        next
+      );
     });
   },
   name: "erbium-registry",

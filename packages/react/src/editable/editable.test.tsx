@@ -1,8 +1,9 @@
-import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
+
 import { Editable } from "./index";
 import type { EditableRootProps, EditableSubmitDetails } from "./index";
 
@@ -64,7 +65,9 @@ describe("Editable parts", () => {
 
   it("starts on click, selects the text, commits on Enter and returns focus", async () => {
     const user = userEvent.setup();
-    const onValueChange = vi.fn<(value: string, details: EditableSubmitDetails) => void>();
+
+    const onValueChange =
+      vi.fn<(value: string, details: EditableSubmitDetails) => void>();
 
     render(<Title defaultValue="Draft" onValueChange={onValueChange} />);
     await user.click(preview());
@@ -81,7 +84,10 @@ describe("Editable parts", () => {
 
     expect(onValueChange).toHaveBeenCalledOnce();
     const [value, details] = onValueChange.mock.calls[0] ?? [];
-    expect({ reason: details?.reason, value }).toStrictEqual({ reason: "enter", value: "Final" });
+    expect({ reason: details?.reason, value }).toStrictEqual({
+      reason: "enter",
+      value: "Final",
+    });
     expect(preview().textContent).toBe("Final");
     expect(document.activeElement).toBe(preview());
   });
@@ -107,7 +113,7 @@ describe("Editable parts", () => {
       <>
         <Title defaultValue="Draft" onSubmit={onSubmit} />
         <button type="button">Elsewhere</button>
-      </>,
+      </>
     );
     await user.click(preview());
     await user.keyboard("Blurred");
@@ -125,7 +131,7 @@ describe("Editable parts", () => {
       <>
         <Title defaultValue="Draft" submitMode="enter" />
         <button type="button">Elsewhere</button>
-      </>,
+      </>
     );
     await user.click(preview());
     await user.keyboard("Lost");
@@ -139,7 +145,11 @@ describe("Editable parts", () => {
 
     render(<Title defaultValue="Draft" />);
     await user.click(preview());
-    fireEvent.keyDown(input(), { isComposing: true, key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input(), {
+      isComposing: true,
+      key: "Enter",
+      keyCode: 229,
+    });
 
     expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
   });
@@ -155,7 +165,7 @@ describe("Editable parts", () => {
             details.cancel();
           }
         }}
-      />,
+      />
     );
     await user.click(preview());
     await user.keyboard("{Backspace}{Enter}");
@@ -166,7 +176,10 @@ describe("Editable parts", () => {
 
   it("activates on double click or focus per activationMode", async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<Title defaultValue="Draft" activationMode="dblclick" />);
+
+    const { unmount } = render(
+      <Title defaultValue="Draft" activationMode="dblclick" />
+    );
 
     await user.click(preview());
     expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
@@ -203,7 +216,7 @@ describe("Editable parts", () => {
         <Editable.Trigger>Edit</Editable.Trigger>
         <Editable.Submit>Save</Editable.Submit>
         <Editable.Cancel>Discard</Editable.Cancel>
-      </Editable.Root>,
+      </Editable.Root>
     );
 
     expect(screen.queryByText("Save")).toBeNull();
@@ -228,7 +241,7 @@ describe("Editable parts", () => {
       <Editable.Root defaultValue="One">
         <Editable.Preview />
         <Editable.Input aria-label="Notes" render={<textarea />} />
-      </Editable.Root>,
+      </Editable.Root>
     );
     await user.click(screen.getByRole("button", { name: "One" }));
     await user.keyboard("{End}{Enter}Two");
@@ -257,7 +270,7 @@ describe("Editable parts", () => {
     render(
       <form aria-label="Form">
         <Title defaultValue="Draft" name="title" />
-      </form>,
+      </form>
     );
     await user.click(preview());
     await user.keyboard("Sent");

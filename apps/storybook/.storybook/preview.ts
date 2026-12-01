@@ -1,11 +1,12 @@
 // @ts-expect-error Vite resolves CSS asset imports at runtime.
 import "../src/styles.css";
-import { createElement } from "react";
-import { withThemeByClassName } from "@storybook/addon-themes";
 import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
-import { IconSprite } from "@erbium/ui/components/icon-sprite";
 import { DrawerIndent } from "@erbium/ui/components/drawer";
+import { IconSprite } from "@erbium/ui/components/icon-sprite";
+import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/tanstack-react";
+import { createElement } from "react";
+
 import { ThemeAwareDocsContainer } from "./docs-container";
 
 const preview: Preview = {
@@ -29,14 +30,20 @@ const preview: Preview = {
           ? createElement(ShowcaseSurface, null, createElement(Story))
           : createElement(
               DrawerIndent,
-              { className: isCentered ? "flex items-center justify-center" : undefined },
-              createElement(ShowcaseSurface, null, createElement(Story)),
-            ),
+              {
+                className: isCentered
+                  ? "flex items-center justify-center"
+                  : undefined,
+              },
+              createElement(ShowcaseSurface, null, createElement(Story))
+            )
       );
     },
   ],
   parameters: {
-    controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
+    controls: {
+      matchers: { color: /(?:background|color)$/iu, date: /Date$/iu },
+    },
     docs: { container: ThemeAwareDocsContainer },
     options: {
       storySort: {
