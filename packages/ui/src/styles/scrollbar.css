@@ -15,10 +15,26 @@
 
 @layer base {
   * {
-    --scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
-    --scrollbar-thumb-hover: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
-    --scrollbar-thumb-active: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
-    --scrollbar-thumb-scrolling: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+    --scrollbar-thumb: color-mix(
+      in srgb,
+      var(--muted-foreground) 35%,
+      transparent
+    );
+    --scrollbar-thumb-hover: color-mix(
+      in srgb,
+      var(--muted-foreground) 55%,
+      transparent
+    );
+    --scrollbar-thumb-active: color-mix(
+      in srgb,
+      var(--muted-foreground) 70%,
+      transparent
+    );
+    --scrollbar-thumb-scrolling: color-mix(
+      in srgb,
+      var(--muted-foreground) 60%,
+      transparent
+    );
 
     scrollbar-color: var(--scrollbar-thumb) transparent;
     scrollbar-width: thin;

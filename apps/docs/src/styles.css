@@ -44,10 +44,14 @@ body {
    the sidebar and the viewport edges. */
 .docs-shell {
   --docs-frame-gap: 1.5rem;
-  --docs-sidebar-gutter: max(var(--docs-frame-gap), calc((100vw - var(--docs-max-width)) / 2));
+  --docs-sidebar-gutter: max(
+    var(--docs-frame-gap),
+    calc((100vw - var(--docs-max-width)) / 2)
+  );
   --sidebar-inset-gap: var(--docs-frame-gap);
   --sidebar-width: calc(
-    var(--docs-sidebar-gutter) + var(--docs-sidebar-width) + var(--docs-frame-gap)
+    var(--docs-sidebar-gutter) + var(--docs-sidebar-width) +
+      var(--docs-frame-gap)
   );
 }
 

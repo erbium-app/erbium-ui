@@ -29,7 +29,10 @@
  * rendered as a Field with its label nested deeper, keep their own alignment.
  */
 @custom-variant choice-row {
-  &:has(> [data-choice]):has(> [data-slot="field-label"], > [data-slot="field-content"]) {
+  &:has(> [data-choice]):has(
+      > [data-slot="field-label"],
+      > [data-slot="field-content"]
+    ) {
     @slot;
   }
 }
