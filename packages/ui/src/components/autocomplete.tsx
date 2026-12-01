@@ -1,16 +1,17 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
+import { cva } from "class-variance-authority";
+import type React from "react";
+
+import { searchInputClassName } from "../classes/menu-search";
+import { focusSearchInput } from "../lib/focus-search-input";
+import { cn } from "../lib/utils";
+import { Icon } from "./icon";
 import { Input } from "./input";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
-import { searchInputClassName } from "../classes/menu-search";
-import { cn } from "../lib/utils";
-import { cva } from "class-variance-authority";
-import { Icon } from "./icon";
-import { focusSearchInput } from "../lib/focus-search-input";
 
-import type React from "react";
-
-export const Autocomplete: typeof AutocompletePrimitive.Root = AutocompletePrimitive.Root;
+export const Autocomplete: typeof AutocompletePrimitive.Root =
+  AutocompletePrimitive.Root;
 
 /** Search within an inline surface; form fields use AutocompleteInput. */
 export const AutocompleteSearchInput = ({
@@ -62,7 +63,7 @@ const autocompleteActionVariants = cva(
         sm: "inset-e-0",
       },
     },
-  },
+  }
 );
 
 export const AutocompleteTrigger = ({
@@ -70,7 +71,11 @@ export const AutocompleteTrigger = ({
   children,
   ...props
 }: AutocompletePrimitive.Trigger.Props): React.ReactElement => (
-  <AutocompletePrimitive.Trigger className={className} data-slot="autocomplete-trigger" {...props}>
+  <AutocompletePrimitive.Trigger
+    className={className}
+    data-slot="autocomplete-trigger"
+    {...props}
+  >
     {children}
   </AutocompletePrimitive.Trigger>
 );
@@ -82,7 +87,7 @@ export const AutocompleteClear = ({
   <AutocompletePrimitive.Clear
     className={cn(
       "touch-target absolute inset-e-0.5 top-1/2 inline-flex size-control-sm shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-80 transition-[color,background-color,box-shadow,opacity] outline-none hover:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-control-icon",
-      className,
+      className
     )}
     data-slot="autocomplete-clear"
     {...props}
@@ -113,7 +118,9 @@ export const AutocompleteInput = ({
 }): React.ReactElement => {
   /* Numeric sizes set the native input width; the visual size stays default. */
   const visualSize = size === "sm" || size === "lg" ? size : "default";
-  const hasStartAddon = startAddon !== undefined && startAddon !== null && startAddon !== false;
+
+  const hasStartAddon =
+    startAddon !== undefined && startAddon !== null && startAddon !== false;
 
   return (
     <AutocompletePrimitive.InputGroup
@@ -125,7 +132,9 @@ export const AutocompleteInput = ({
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-y-0 inset-s-px z-10 flex items-center opacity-80 [&_svg]:-mx-0.5 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-control-icon",
-            visualSize === "sm" ? "ps-[calc(--spacing(2.5)-1px)]" : "ps-[calc(--spacing(3)-1px)]",
+            visualSize === "sm"
+              ? "ps-[calc(--spacing(2.5)-1px)]"
+              : "ps-[calc(--spacing(3)-1px)]"
           )}
           data-slot="autocomplete-start-addon"
         >
@@ -134,12 +143,18 @@ export const AutocompleteInput = ({
       )}
       <AutocompletePrimitive.Input
         className={cn(
-          hasStartAddon && (visualSize === "sm" ? "ps-7.5 sm:ps-7" : "ps-8.5 sm:ps-8"),
-          (showTrigger || showClear) && (visualSize === "sm" ? "pe-6.5" : "pe-7"),
-          className,
+          hasStartAddon &&
+            (visualSize === "sm" ? "ps-7.5 sm:ps-7" : "ps-8.5 sm:ps-8"),
+          (showTrigger || showClear) &&
+            (visualSize === "sm" ? "pe-6.5" : "pe-7"),
+          className
         )}
         data-slot="autocomplete-input"
-        render={<Input className={cn(autocompleteFieldVariants({ size: visualSize }))} />}
+        render={
+          <Input
+            className={cn(autocompleteFieldVariants({ size: visualSize }))}
+          />
+        }
         {...props}
       />
       {showTrigger && (
@@ -195,7 +210,7 @@ export const AutocompletePopup = ({
       <span
         className={cn(
           "relative flex max-h-full min-h-0 max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg surface-overlay transition-[scale,opacity]",
-          className,
+          className
         )}
       >
         <AutocompletePrimitive.Popup
@@ -218,7 +233,7 @@ export const AutocompleteItem = ({
   <AutocompletePrimitive.Item
     className={cn(
       "flex row-size cursor-default items-center rounded-md text-control-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-64",
-      className,
+      className
     )}
     data-slot="autocomplete-item"
     {...props}
@@ -255,7 +270,10 @@ export const AutocompleteGroupLabel = ({
   ...props
 }: AutocompletePrimitive.GroupLabel.Props): React.ReactElement => (
   <AutocompletePrimitive.GroupLabel
-    className={cn("px-2 py-1.5 text-control-sm text-muted-foreground", className)}
+    className={cn(
+      "px-2 py-1.5 text-control-sm text-muted-foreground",
+      className
+    )}
     data-slot="autocomplete-group-label"
     {...props}
   />
@@ -268,7 +286,7 @@ export const AutocompleteEmpty = ({
   <AutocompletePrimitive.Empty
     className={cn(
       "text-center text-caption text-muted-foreground not-empty:p-2 empty:p-0",
-      className,
+      className
     )}
     data-slot="autocomplete-empty"
     {...props}
@@ -279,10 +297,15 @@ export const AutocompleteRow = ({
   className,
   ...props
 }: AutocompletePrimitive.Row.Props): React.ReactElement => (
-  <AutocompletePrimitive.Row className={className} data-slot="autocomplete-row" {...props} />
+  <AutocompletePrimitive.Row
+    className={className}
+    data-slot="autocomplete-row"
+    {...props}
+  />
 );
 
-export const AutocompleteValue: typeof AutocompletePrimitive.Value = AutocompletePrimitive.Value;
+export const AutocompleteValue: typeof AutocompletePrimitive.Value =
+  AutocompletePrimitive.Value;
 
 export const AutocompleteList = ({
   className,
@@ -295,7 +318,10 @@ export const AutocompleteList = ({
     viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
   >
     <AutocompletePrimitive.List
-      className={cn("not-empty:scroll-py-1 not-empty:p-1 in-data-has-overflow-y:pe-3", className)}
+      className={cn(
+        "not-empty:scroll-py-1 not-empty:p-1 in-data-has-overflow-y:pe-3",
+        className
+      )}
       data-slot="autocomplete-list"
       {...props}
     />
@@ -307,7 +333,10 @@ export const AutocompleteStatus = ({
   ...props
 }: AutocompletePrimitive.Status.Props): React.ReactElement => (
   <AutocompletePrimitive.Status
-    className={cn("px-3 py-2 text-control-sm text-muted-foreground empty:m-0 empty:p-0", className)}
+    className={cn(
+      "px-3 py-2 text-control-sm text-muted-foreground empty:m-0 empty:p-0",
+      className
+    )}
     data-slot="autocomplete-status"
     {...props}
   />

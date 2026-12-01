@@ -1,20 +1,37 @@
-import * as React from "react";
 import type { useRender } from "@base-ui/react/use-render";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { Pagination as PaginationPrimitive } from "@erbium-ui/react/pagination";
-import type { PaginationOptions, PaginationTargetProps } from "@erbium-ui/react/pagination";
-import { usePredictedIntent } from "../hooks/use-predicted-intent";
+import type {
+  PaginationOptions,
+  PaginationTargetProps,
+} from "@erbium-ui/react/pagination";
+import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
+import * as React from "react";
+
 import { buttonVariants } from "../classes/button";
+import { usePredictedIntent } from "../hooks/use-predicted-intent";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { hasLinkTarget, linkFromTarget, linkTarget } from "./link";
-import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "./link";
+import type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+} from "./link";
 
 type PaginationSize = "default" | "icon" | "sm" | "icon-sm";
 
-const pageClassName = (size: PaginationSize, isActive = false, className?: string) =>
-  cn(buttonVariants({ size, variant: isActive ? "outline" : "ghost" }), "tabular-nums", className);
+const pageClassName = (
+  size: PaginationSize,
+  isActive = false,
+  className?: string
+) =>
+  cn(
+    buttonVariants({ size, variant: isActive ? "outline" : "ghost" }),
+    "tabular-nums",
+    className
+  );
 
 const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
   <PaginationPrimitive.Nav
@@ -24,7 +41,10 @@ const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
   />
 );
 
-const PaginationContent = ({ className, ...props }: React.ComponentProps<"ul">) => (
+const PaginationContent = ({
+  className,
+  ...props
+}: React.ComponentProps<"ul">) => (
   <PaginationPrimitive.List
     data-slot="pagination-content"
     className={cn("flex items-center gap-0.5", className)}
@@ -41,7 +61,10 @@ interface PaginationLinkOwnProps {
   size?: PaginationSize;
 }
 
-type PaginationLinkProps = ((useRender.ComponentProps<"a"> & NoTargetProps) | HrefTargetProps) &
+type PaginationLinkProps = (
+  | (useRender.ComponentProps<"a"> & NoTargetProps)
+  | HrefTargetProps
+) &
   PaginationLinkOwnProps;
 
 /**
@@ -58,7 +81,8 @@ function PaginationLink<
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & PaginationLinkOwnProps,
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
+    PaginationLinkOwnProps
 ): React.ReactElement;
 
 function PaginationLink({
@@ -66,7 +90,9 @@ function PaginationLink({
   isActive,
   size = "icon",
   ...props
-}: PaginationLinkProps | (AnyLinkTargetProps & PaginationLinkOwnProps & { render?: never })) {
+}:
+  | PaginationLinkProps
+  | (AnyLinkTargetProps & PaginationLinkOwnProps & { render?: never })) {
   const style = pageClassName(size, isActive, className);
 
   if (hasLinkTarget(props)) {
@@ -91,7 +117,9 @@ function PaginationLink({
     >
       {/* The link overload also accepts a Router children callback. */}
       {/* oxlint-disable-next-line anti-slop/no-runtime-typeof -- the Router children prop is a node or a render callback. */}
-      {typeof children === "function" ? children({ isActive: isActive === true }) : children}
+      {typeof children === "function"
+        ? children({ isActive: isActive === true })
+        : children}
     </PaginationPrimitive.Link>
   );
 }
@@ -116,10 +144,12 @@ const IntentButton = ({
     () => {
       onIntent?.();
     },
-    { enabled: onIntent !== undefined },
+    { enabled: onIntent !== undefined }
   );
 
-  return <button type="button" {...props} ref={useMergedRefs(ref, intentRef)} />;
+  return (
+    <button type="button" {...props} ref={useMergedRefs(ref, intentRef)} />
+  );
 };
 
 /** A standalone page button for pages kept in state. */
@@ -136,7 +166,10 @@ const PaginationButton = ({
     data-slot="pagination-button"
     className={pageClassName(size, isActive, className)}
     render={(buttonProps, { canPrefetch }) => (
-      <IntentButton {...buttonProps} onIntent={canPrefetch ? onIntent : undefined} />
+      <IntentButton
+        {...buttonProps}
+        onIntent={canPrefetch ? onIntent : undefined}
+      />
     )}
   />
 );
@@ -150,27 +183,48 @@ interface PaginationStepOwnProps {
   text?: string;
 }
 
-type PaginationStepProps = ((useRender.ComponentProps<"a"> & NoTargetProps) | HrefTargetProps) &
+type PaginationStepProps = (
+  | (useRender.ComponentProps<"a"> & NoTargetProps)
+  | HrefTargetProps
+) &
   PaginationStepOwnProps;
 
 type PaginationStepImplementationProps =
   | PaginationStepProps
   | (AnyLinkTargetProps & PaginationStepOwnProps & { render?: never });
 
-const StepLabel = ({ direction, text }: { direction: "previous" | "next"; text: string }) => (
+const StepLabel = ({
+  direction,
+  text,
+}: {
+  direction: "previous" | "next";
+  text: string;
+}) => (
   <>
     {direction === "previous" ? (
-      <Icon name="chevron-left" data-icon="inline-start" className="rtl:rotate-180" />
+      <Icon
+        name="chevron-left"
+        data-icon="inline-start"
+        className="rtl:rotate-180"
+      />
     ) : null}
     <span className="hidden sm:block">{text}</span>
     {direction === "next" ? (
-      <Icon name="chevron-right" data-icon="inline-end" className="rtl:rotate-180" />
+      <Icon
+        name="chevron-right"
+        data-icon="inline-end"
+        className="rtl:rotate-180"
+      />
     ) : null}
   </>
 );
 
 const stepClassName = (direction: "previous" | "next", className?: string) =>
-  pageClassName("default", false, cn(direction === "previous" ? "ps-1.5!" : "pe-1.5!", className));
+  pageClassName(
+    "default",
+    false,
+    cn(direction === "previous" ? "ps-1.5!" : "pe-1.5!", className)
+  );
 
 const PaginationStep = ({
   className,
@@ -181,7 +235,10 @@ const PaginationStep = ({
   href,
   text,
   ...props
-}: PaginationStepImplementationProps & { direction: "previous" | "next"; text: string }) => (
+}: PaginationStepImplementationProps & {
+  direction: "previous" | "next";
+  text: string;
+}) => (
   <PaginationPrimitive.Step
     {...props}
     direction={direction}
@@ -204,7 +261,8 @@ function PaginationPrevious<
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & PaginationStepOwnProps,
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
+    PaginationStepOwnProps
 ): React.ReactElement;
 
 function PaginationPrevious({
@@ -212,7 +270,14 @@ function PaginationPrevious({
   text = "Previous",
   ...props
 }: PaginationStepImplementationProps) {
-  return <PaginationStep direction="previous" className={className} text={text} {...props} />;
+  return (
+    <PaginationStep
+      direction="previous"
+      className={className}
+      text={text}
+      {...props}
+    />
+  );
 }
 
 /** The step to the next page. It takes the same link options as `PaginationLink`. */
@@ -225,19 +290,34 @@ function PaginationNext<
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & PaginationStepOwnProps,
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
+    PaginationStepOwnProps
 ): React.ReactElement;
 
-function PaginationNext({ className, text = "Next", ...props }: PaginationStepImplementationProps) {
-  return <PaginationStep direction="next" className={className} text={text} {...props} />;
+function PaginationNext({
+  className,
+  text = "Next",
+  ...props
+}: PaginationStepImplementationProps) {
+  return (
+    <PaginationStep
+      direction="next"
+      className={className}
+      text={text}
+      {...props}
+    />
+  );
 }
 
-const PaginationEllipsis = ({ className, ...props }: React.ComponentProps<"span">) => (
+const PaginationEllipsis = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <PaginationPrimitive.Ellipsis
     data-slot="pagination-ellipsis"
     className={cn(
       "flex size-control items-center justify-center [&_svg:not([class*='size-'])]:size-4",
-      className,
+      className
     )}
     {...props}
   >
@@ -292,23 +372,33 @@ const PaginationControls = ({
   ...props
 }: PaginationControlsProps) => {
   const renderTarget = (
-    direction?: "previous" | "next",
+    direction?: "previous" | "next"
   ): Exclude<PaginationTargetProps["render"], React.ReactElement | undefined> =>
     function renderPaginationTarget(targetProps, state) {
       const target = state.intentPage;
 
       const className =
-        direction === undefined ? pageClassName("icon", state.current) : stepClassName(direction);
+        direction === undefined
+          ? pageClassName("icon", state.current)
+          : stepClassName(direction);
 
       const children =
         direction === undefined ? (
           targetProps.children
         ) : (
-          <StepLabel direction={direction} text={direction === "previous" ? "Previous" : "Next"} />
+          <StepLabel
+            direction={direction}
+            text={direction === "previous" ? "Previous" : "Next"}
+          />
         );
 
       const slot = direction ?? state.mode;
-      const styledProps = { ...targetProps, className, "data-slot": `pagination-${slot}` };
+
+      const styledProps = {
+        ...targetProps,
+        className,
+        "data-slot": `pagination-${slot}`,
+      };
 
       if (state.mode === "button") {
         const onIntent =
@@ -329,7 +419,11 @@ const PaginationControls = ({
         return <a {...styledProps}>{children}</a>;
       }
 
-      return linkFromTarget({ ...styledProps, ...linkOptions(state.page), children });
+      return linkFromTarget({
+        ...styledProps,
+        ...linkOptions(state.page),
+        children,
+      });
     };
 
   return (
@@ -350,7 +444,10 @@ const PaginationControls = ({
               {item.type === "ellipsis" ? (
                 <PaginationEllipsis />
               ) : (
-                <PaginationPrimitive.Page page={item.page} render={renderTarget()} />
+                <PaginationPrimitive.Page
+                  page={item.page}
+                  render={renderTarget()}
+                />
               )}
             </PaginationItem>
           )}

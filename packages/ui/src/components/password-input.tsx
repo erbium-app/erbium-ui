@@ -1,9 +1,15 @@
-import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
+import * as React from "react";
+
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./input-group";
 import { StatefulIcon } from "./stateful-icon";
 
 /*
@@ -35,11 +41,15 @@ interface PasswordInputContextValue {
   inputRef: React.RefObject<HTMLInputElement | null>;
   setControlDisabled: (disabled: boolean) => void;
   setControlId: (id: string) => void;
-  setVisible: (visible: boolean, details: PasswordInputVisibilityChangeDetails) => void;
+  setVisible: (
+    visible: boolean,
+    details: PasswordInputVisibilityChangeDetails
+  ) => void;
   visible: boolean;
 }
 
-const PasswordInputContext = React.createContext<PasswordInputContextValue | null>(null);
+const PasswordInputContext =
+  React.createContext<PasswordInputContextValue | null>(null);
 
 const usePasswordInputContext = (part: string) => {
   const context = React.useContext(PasswordInputContext);
@@ -51,15 +61,24 @@ const usePasswordInputContext = (part: string) => {
   return context;
 };
 
-type Selection = Pick<HTMLInputElement, "selectionDirection" | "selectionEnd" | "selectionStart">;
+type Selection = Pick<
+  HTMLInputElement,
+  "selectionDirection" | "selectionEnd" | "selectionStart"
+>;
 
-type PasswordInputRootProps = Omit<React.ComponentProps<typeof InputGroup>, "onChange"> & {
+type PasswordInputRootProps = Omit<
+  React.ComponentProps<typeof InputGroup>,
+  "onChange"
+> & {
   /** Whether the password shows as text. Controls the visibility. */
   visible?: boolean;
   /** Initial visibility when uncontrolled. */
   defaultVisible?: boolean;
   /** Called before the visibility changes: on a toggle press, form submit or form reset. */
-  onVisibleChange?: (visible: boolean, details: PasswordInputVisibilityChangeDetails) => void;
+  onVisibleChange?: (
+    visible: boolean,
+    details: PasswordInputVisibilityChangeDetails
+  ) => void;
   /** Disables the input and the toggle. */
   disabled?: boolean;
 };
@@ -73,7 +92,9 @@ const PasswordInputRoot = ({
   className,
   ...props
 }: PasswordInputRootProps) => {
-  const [uncontrolledVisible, setUncontrolledVisible] = React.useState(defaultVisible);
+  const [uncontrolledVisible, setUncontrolledVisible] =
+    React.useState(defaultVisible);
+
   const visible = visibleProp ?? uncontrolledVisible;
   const [controlId, setControlId] = React.useState<string>();
   const [controlDisabled, setControlDisabled] = React.useState(false);
@@ -103,7 +124,7 @@ const PasswordInputRoot = ({
         setUncontrolledVisible(next);
       }
     },
-    [onVisibleChange, visible, visibleProp],
+    [onVisibleChange, visible, visibleProp]
   );
 
   // After a visibility change re-renders the input, restore the saved caret.
@@ -112,14 +133,22 @@ const PasswordInputRoot = ({
     const saved = selection.current;
     selection.current = null;
 
-    if (input === null || saved === null || input.ownerDocument.activeElement !== input) {
+    if (
+      input === null ||
+      saved === null ||
+      input.ownerDocument.activeElement !== input
+    ) {
       return;
     }
 
     const { selectionDirection, selectionEnd, selectionStart } = saved;
 
     if (selectionStart !== null && selectionEnd !== null) {
-      input.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined);
+      input.setSelectionRange(
+        selectionStart,
+        selectionEnd,
+        selectionDirection ?? undefined
+      );
     }
   });
 
@@ -134,7 +163,7 @@ const PasswordInputRoot = ({
       setVisible,
       visible,
     }),
-    [controlDisabled, controlId, disabled, setVisible, visible],
+    [controlDisabled, controlId, disabled, setVisible, visible]
   );
 
   return (
@@ -150,7 +179,10 @@ const PasswordInputRoot = ({
   );
 };
 
-type PasswordInputControlProps = Omit<React.ComponentProps<typeof InputGroupInput>, "type">;
+type PasswordInputControlProps = Omit<
+  React.ComponentProps<typeof InputGroupInput>,
+  "type"
+>;
 
 /**
  * The password `<input>`: `type="password"`, or `type="text"` while shown. It
@@ -168,7 +200,9 @@ const PasswordInputControl = ({
   ...props
 }: PasswordInputControlProps) => {
   const context = usePasswordInputContext("PasswordInputControl");
-  const { inputRef, setControlDisabled, setControlId, setVisible, visible } = context;
+
+  const { inputRef, setControlDisabled, setControlId, setVisible, visible } =
+    context;
 
   // Mirror the rendered input on the toggle: its id for `aria-controls`, and
   // its disabled state, which a disabled Field sets without a prop. The mirrored
@@ -280,7 +314,11 @@ const PasswordInputToggle = ({
         const input = inputRef.current;
 
         // `detail` is 0 for a keyboard press, which keeps focus on the toggle.
-        if (event.detail > 0 && input !== null && input.ownerDocument.activeElement !== input) {
+        if (
+          event.detail > 0 &&
+          input !== null &&
+          input.ownerDocument.activeElement !== input
+        ) {
           input.focus({ preventScroll: true });
         }
       }}
@@ -300,7 +338,10 @@ const PasswordInputToggle = ({
 };
 
 type PasswordInputProps = PasswordInputControlProps &
-  Pick<PasswordInputRootProps, "defaultVisible" | "loading" | "onVisibleChange" | "visible"> & {
+  Pick<
+    PasswordInputRootProps,
+    "defaultVisible" | "loading" | "onVisibleChange" | "visible"
+  > & {
     /** Class names for the InputGroup frame. `className` styles the input. */
     groupClassName?: string;
     /** Ref to the InputGroup frame, e.g. to animate the whole control. */

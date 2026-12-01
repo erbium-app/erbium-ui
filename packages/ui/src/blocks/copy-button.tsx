@@ -1,13 +1,17 @@
-import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { Icon } from "../components/icon";
+import { useRender } from "@base-ui/react/use-render";
 import { createContext, use, useEffect, useMemo, useRef } from "react";
 import type { ComponentProps } from "react";
+
 import { Button } from "../components/button";
+import { Icon } from "../components/icon";
 import { Spinner } from "../components/spinner";
 import { StatefulIcon } from "../components/stateful-icon";
 import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard";
-import type { CopyToClipboardOptions, CopyToClipboardValue } from "../hooks/use-copy-to-clipboard";
+import type {
+  CopyToClipboardOptions,
+  CopyToClipboardValue,
+} from "../hooks/use-copy-to-clipboard";
 
 interface CopyButtonState {
   copied: boolean;
@@ -47,7 +51,9 @@ const CopyButtonIcon = ({
   className,
   "data-icon": placement = "inline-start",
   ...props
-}: ComponentProps<"span"> & { "data-icon"?: "inline-start" | "inline-end" }) => {
+}: ComponentProps<"span"> & {
+  "data-icon"?: "inline-start" | "inline-end";
+}) => {
   const { pending, status } = useCopyButtonState();
 
   return (
@@ -106,13 +112,23 @@ const CopyButton = ({
   }, [value, reset]);
 
   const state = useMemo(
-    () => ({ copied: isCopied, pending: loading === true || isPending, revision, status }),
-    [isCopied, isPending, loading, revision, status],
+    () => ({
+      copied: isCopied,
+      pending: loading === true || isPending,
+      revision,
+      status,
+    }),
+    [isCopied, isPending, loading, revision, status]
   );
 
   const isDisabled = disabled === true || state.pending;
   const defaultSize = iconOnly ? "icon" : "default";
-  const announcement = { copied: successMessage, error: errorMessage, idle: "" }[status];
+
+  const announcement = {
+    copied: successMessage,
+    error: errorMessage,
+    idle: "",
+  }[status];
 
   const element = useRender({
     defaultTagName: "button",
@@ -129,7 +145,7 @@ const CopyButton = ({
           },
           type: "button",
         },
-        { ...props, disabled: isDisabled, onClick },
+        { ...props, disabled: isDisabled, onClick }
       ),
       "data-loading": state.pending ? "" : undefined,
       focusableWhenDisabled: focusableWhenDisabled === true || state.pending,
@@ -176,25 +192,38 @@ const CopyLabelState = ({
   );
 };
 
-const CopyButtonLabelIdle = ({ children = "Copy", ...props }: ComponentProps<"span">) => (
+const CopyButtonLabelIdle = ({
+  children = "Copy",
+  ...props
+}: ComponentProps<"span">) => (
   <CopyLabelState {...props} state="idle">
     {children}
   </CopyLabelState>
 );
 
-const CopyButtonLabelCopied = ({ children = "Copied", ...props }: ComponentProps<"span">) => (
+const CopyButtonLabelCopied = ({
+  children = "Copied",
+  ...props
+}: ComponentProps<"span">) => (
   <CopyLabelState {...props} state="copied">
     {children}
   </CopyLabelState>
 );
 
-const CopyButtonLabelError = ({ children = "Failed", ...props }: ComponentProps<"span">) => (
+const CopyButtonLabelError = ({
+  children = "Failed",
+  ...props
+}: ComponentProps<"span">) => (
   <CopyLabelState {...props} state="error">
     {children}
   </CopyLabelState>
 );
 
-const CopyButtonLabel = ({ children, className, ...props }: ComponentProps<"span">) => (
+const CopyButtonLabel = ({
+  children,
+  className,
+  ...props
+}: ComponentProps<"span">) => (
   <span
     {...props}
     data-slot="copy-button-label"
