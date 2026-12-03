@@ -5,7 +5,7 @@ export const tableStyles = {
   tableCaption: "mt-4 text-caption text-muted-foreground",
   tableCell:
     "px-related py-tight align-middle whitespace-nowrap has-[[role=checkbox]]:pe-0",
-  tableFooter: "carve-top bg-footer font-medium [&>tr]:last:bg-none",
+  tableFooter: "surface-footer font-medium [&>tr]:last:bg-none",
   tableHead:
     "h-row px-related text-start align-middle font-medium whitespace-nowrap text-foreground has-[[role=checkbox]]:pe-0",
   tableHeader: "[&_tr]:carve-bottom",
