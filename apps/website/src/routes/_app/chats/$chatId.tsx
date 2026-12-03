@@ -3,12 +3,12 @@ import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import * as Effect from "effect/Effect";
 import { useEffect, useEffectEvent, useState } from "react";
 
-import { getChat } from "@/chat/chats";
+import type { Chat as ChatSchema } from "@/chat/schema";
 import { agentTools } from "@/chat/tools";
 import type { AgentMessage } from "@/chat/tools";
-import type { ChatRecord } from "@/chat/types";
 import { Composer } from "@/components/composer";
 import {
   PromptOutline,
@@ -17,6 +17,7 @@ import {
 } from "@/components/prompt-outline";
 import { PromptTurn, ReplyTurn, Transcript } from "@/components/transcript";
 import type { TranscriptItem } from "@/components/transcript";
+import { callApi } from "@/http/client";
 
 const connection = fetchServerSentEvents("/api/chat");
 
@@ -45,7 +46,7 @@ const textOf = (message: AgentMessage) =>
     .flatMap((part) => (part.type === "text" ? [part.content] : []))
     .join("");
 
-const Chat = ({ chat }: { chat: ChatRecord }) => {
+const Chat = ({ chat }: { chat: typeof ChatSchema.Type }) => {
   const router = useRouter();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
@@ -153,7 +154,11 @@ export const Route = createFileRoute("/_app/chats/$chatId")({
   component: ChatPage,
   // Returning `crumb` names the route in the shell's breadcrumbs.
   loader: async ({ params }) => {
-    const chat = await getChat({ data: { id: params.chatId } });
+    const chat = await callApi((api) =>
+      api.chats
+        .find({ params: { id: params.chatId } })
+        .pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)))
+    );
 
     if (chat === null) {
       // oxlint-disable-next-line typescript/only-throw-error

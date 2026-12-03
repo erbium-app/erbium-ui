@@ -1,10 +1,14 @@
-import type { ChatRecord, ChatSummary } from "./types";
+import type { Chat, ChatSummary } from "./schema";
+
+type ChatRecord = typeof Chat.Type;
+
+type ChatListing = typeof ChatSummary.Type;
 
 /*
  * An in-memory list of chats for development: titles, activity and a new chat's first prompt.
  * Transcripts are saved by TanStack AI's persistence (`persistence.server.ts`). The list lives on
  * `globalThis`, so it survives hot reloads and is lost when the server restarts. Replace these
- * functions with a database; the server functions and the API route call nothing else.
+ * functions with a database; the HTTP API (`src/http`) calls nothing else.
  */
 
 declare global {
@@ -26,13 +30,13 @@ const titleFrom = (prompt: string) => {
     : line;
 };
 
-const summaryOf = ({ id, title, updatedAt }: ChatRecord): ChatSummary => ({
+const summaryOf = ({ id, title, updatedAt }: ChatRecord): ChatListing => ({
   id,
   title,
   updatedAt,
 });
 
-export const listChats = (): ChatSummary[] =>
+export const listChats = (): ChatListing[] =>
   [...chats.values()]
     .toSorted((a, b) => b.updatedAt - a.updatedAt)
     .map(summaryOf);
@@ -54,7 +58,6 @@ export const createChat = (prompt: string): ChatRecord => {
 };
 
 /** A run started: the chat moves to the top, and its first prompt is now in the transcript. */
-export const touchChat = (chat: ChatRecord) => {
-  chat.updatedAt = Date.now();
-  delete chat.pendingPrompt;
+export const touchChat = ({ id, title }: ChatRecord) => {
+  chats.set(id, { id, title, updatedAt: Date.now() });
 };

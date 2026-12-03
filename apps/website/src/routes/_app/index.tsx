@@ -1,11 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 
-import { startChat } from "@/chat/chats";
 import { Composer } from "@/components/composer";
+import { callApi } from "@/http/client";
 
 const NewChat = () => {
-  const start = useServerFn(startChat);
   const navigate = useNavigate();
 
   return (
@@ -14,7 +12,10 @@ const NewChat = () => {
       <Composer
         autoFocus
         onSubmit={async (prompt) => {
-          const { id } = await start({ data: { prompt } });
+          const { id } = await callApi((api) =>
+            api.chats.start({ payload: { prompt } })
+          );
+
           await navigate({ params: { chatId: id }, to: "/chats/$chatId" });
         }}
       />

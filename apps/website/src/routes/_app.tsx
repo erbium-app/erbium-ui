@@ -20,8 +20,8 @@ import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { getChats } from "@/chat/chats";
 import { ThemeToggle } from "@/components/theme";
+import { callApi } from "@/http/client";
 import {
   readSidebarPreferences,
   saveSidebarPreferences,
@@ -122,6 +122,6 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
   loader: async () => ({
     sidebar: readSidebarPreferences(),
-    chats: await getChats(),
+    chats: await callApi((api) => api.chats.list()),
   }),
 });

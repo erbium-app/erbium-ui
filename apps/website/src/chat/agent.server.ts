@@ -9,8 +9,8 @@ import { listFilesDefinition, readFileDefinition } from "./tools";
  * A stand-in agent, so the app runs end to end without a model or an API key. A scripted model
  * thinks, calls two tools and then answers in Markdown, streamed as a model would. The tools are
  * real Effect server tools: they read files through the `Workspace` service, which a Layer gives
- * them in the API route. To answer for real, replace `agentModel` with a provider adapter such as
- * `openaiText("…")`; the tools and the route stay as they are.
+ * them in the HTTP API (`src/http/website.ts`). To answer for real, replace `agentModel` with a
+ * provider adapter such as `openaiText("…")`; the tools and the API stay as they are.
  */
 
 /** The files the agent can see. */
@@ -37,9 +37,10 @@ const files = new Map([
 };`,
   ],
   [
-    "src/routes/api/chat.ts",
-    `const stream = AI.chat({ adapter, messages, threadId, tools })
-  .pipe(Stream.provide(WorkspaceLive));`,
+    "src/http/website.ts",
+    `const events = yield* Stream.toAsyncIterableEffect(
+  AI.chat({ adapter, messages, threadId, tools })
+);`,
   ],
 ]);
 
@@ -91,16 +92,17 @@ const draftReply = (prompt: string, turn: number) => `${
 3. **Answer** with the result, and what to check next.
 
 \`\`\`ts
-// src/routes/api/chat.ts
-const stream = AI.chat({ adapter, messages, threadId, tools })
-  .pipe(Stream.provide(WorkspaceLive));
+// src/http/website.ts
+const events = yield* Stream.toAsyncIterableEffect(
+  AI.chat({ adapter, messages, threadId, tools })
+);
 \`\`\`
 
 | Part | Where it lives |
 | :--- | :------------- |
 | Chats | \`src/chat/store.server.ts\` |
 | Agent | \`src/chat/agent.server.ts\` |
-| Stream | \`src/routes/api/chat.ts\` |
+| Server | \`src/http/website.ts\` |
 
 This reply comes from the development agent. Replace \`agentModel\` with a provider adapter to answer for real.
 `;
@@ -125,7 +127,7 @@ export const agentModel = () => {
         thinking: `The question is about "${prompt.split("\n", 1)[0] ?? ""}". Before answering, list the workspace and read the agent, so the plan points at real files.`,
         toolCalls: [
           { input: {}, name: "list_files" },
-          { input: { path: "src/routes/api/chat.ts" }, name: "read_file" },
+          { input: { path: "src/http/website.ts" }, name: "read_file" },
         ],
       };
     },
