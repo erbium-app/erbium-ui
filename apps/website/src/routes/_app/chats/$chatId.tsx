@@ -1,4 +1,6 @@
 import { useTextStream } from "@erbium/ui/blocks/streaming-response";
+import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
+import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -6,6 +8,11 @@ import { getChat } from "@/chat/chats";
 import type { ChatRequestBody } from "@/chat/schema";
 import type { Chat as ChatData } from "@/chat/types";
 import { Composer } from "@/components/composer";
+import {
+  PromptOutline,
+  promptTarget,
+  promptTitle,
+} from "@/components/prompt-outline";
 import { PromptTurn, ReplyTurn, Transcript } from "@/components/transcript";
 import type { TranscriptItem } from "@/components/transcript";
 
@@ -34,6 +41,7 @@ const openReply = async (request: ChatRequestBody, signal: AbortSignal) => {
 
 const Chat = ({ chat }: { chat: ChatData }) => {
   const router = useRouter();
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
   // A new chat arrives with its first prompt saved and unanswered.
   const unanswered = chat.messages.at(-1)?.role === "user";
@@ -87,16 +95,27 @@ const Chat = ({ chat }: { chat: ChatData }) => {
   const saved =
     showLive && busy ? chat.messages.slice(0, live.savedCount) : chat.messages;
 
-  const items: TranscriptItem[] = saved.map((message) => ({
-    anchor: message.role === "user",
-    content:
-      message.role === "user" ? (
-        <PromptTurn>{message.content}</PromptTurn>
-      ) : (
-        <ReplyTurn text={message.content} />
-      ),
-    id: message.id,
-  }));
+  // Each question in the transcript is an entry in its outline.
+  const questions: TableOfContentsEntry[] = saved.flatMap((message) =>
+    message.role === "user"
+      ? [{ id: promptTarget(message.id), title: promptTitle(message.content) }]
+      : []
+  );
+
+  const items: TranscriptItem[] = saved.map((message) =>
+    message.role === "user"
+      ? {
+          anchor: true,
+          content: <PromptTurn>{message.content}</PromptTurn>,
+          id: message.id,
+          targetId: promptTarget(message.id),
+        }
+      : {
+          anchor: false,
+          content: <ReplyTurn text={message.content} />,
+          id: message.id,
+        }
+  );
 
   // Until the saved chat catches up, the turn in flight shows from local state.
   if (showLive) {
@@ -105,6 +124,11 @@ const Chat = ({ chat }: { chat: ChatData }) => {
         anchor: true,
         content: <PromptTurn>{live.prompt}</PromptTurn>,
         id: "live-prompt",
+        targetId: promptTarget("live"),
+      });
+      questions.push({
+        id: promptTarget("live"),
+        title: promptTitle(live.prompt),
       });
     }
 
@@ -123,7 +147,15 @@ const Chat = ({ chat }: { chat: ChatData }) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Transcript items={items} />
+      <TableOfContentsRoot
+        contentRoot={viewport}
+        items={questions}
+        scrollRoot={viewport}
+      >
+        <Transcript items={items} viewportRef={setViewport}>
+          <PromptOutline />
+        </Transcript>
+      </TableOfContentsRoot>
       <div className="mx-auto w-full max-w-3xl px-6 pb-6">
         <Composer
           busy={busy}
@@ -151,6 +183,7 @@ export const Route = createFileRoute("/_app/chats/$chatId")({
     const chat = await getChat({ data: { id: params.chatId } });
 
     if (chat === null) {
+      // oxlint-disable-next-line typescript/only-throw-error
       throw notFound();
     }
 

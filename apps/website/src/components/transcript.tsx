@@ -10,7 +10,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 /** A prompt, on the reader's side of the transcript. */
 export const PromptTurn = ({ children }: { children: string }) => (
@@ -47,20 +47,37 @@ export interface TranscriptItem {
   /** Prompts anchor a new turn near the top of the viewport, with the reply growing below. */
   anchor: boolean;
   content: ReactNode;
+  /** The element id an outline jumps to. */
+  targetId?: string;
+}
+
+interface TranscriptProps {
+  items: readonly TranscriptItem[];
+  viewportRef?: Ref<HTMLDivElement>;
+  /** Overlays positioned over the transcript, such as an outline on its start edge. */
+  children?: ReactNode;
 }
 
 /**
  * The scrolling conversation. A saved chat opens at its last prompt, a new prompt starts near
  * the top, and a streaming reply never pulls a reader who has scrolled away.
  */
-export const Transcript = ({ items }: { items: readonly TranscriptItem[] }) => (
+export const Transcript = ({
+  items,
+  viewportRef,
+  children,
+}: TranscriptProps) => (
   <MessageScrollerProvider defaultScrollPosition="last-anchor">
-    <MessageScroller className="flex-1">
-      <MessageScrollerViewport>
+    <MessageScroller className="@container flex-1">
+      <MessageScrollerViewport ref={viewportRef} aria-label="Chat transcript">
         <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
           {items.map((item) => (
             <MessageScrollerItem
               key={item.id}
+              id={item.targetId}
+              className={
+                item.targetId === undefined ? undefined : "scroll-mt-6"
+              }
               messageId={item.id}
               scrollAnchor={item.anchor}
             >
@@ -69,6 +86,7 @@ export const Transcript = ({ items }: { items: readonly TranscriptItem[] }) => (
           ))}
         </MessageScrollerContent>
       </MessageScrollerViewport>
+      {children}
       <MessageScrollerButton />
     </MessageScroller>
   </MessageScrollerProvider>
