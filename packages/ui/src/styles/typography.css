@@ -32,6 +32,12 @@
   --text-control-sm: 0.75rem;
   --text-control-sm--line-height: calc(18 / 12);
   --text-control-sm--font-weight: 500;
+
+  /* Supporting text (timestamps, hints, tooltips) reuses the control-sm size
+     and leading at regular weight; it is a role, not another size step. */
+  --text-metadata: var(--text-control-sm);
+  --text-metadata--line-height: var(--text-control-sm--line-height);
+  --text-metadata--font-weight: 400;
 }
 
 @utility text-display {
@@ -68,6 +74,7 @@
     --text-caption--line-height: calc(24 / 14);
     --text-control--line-height: calc(22 / 14);
     --text-control-sm--line-height: calc(20 / 12);
+    --text-metadata--line-height: calc(20 / 12);
     --text-field--line-height: calc(28 / 16);
   }
 }
@@ -76,13 +83,6 @@
   :where(code, pre) {
     font-variant-ligatures: none;
   }
-}
-
-/* Supporting roles reuse the scale; they do not expose another size ladder. */
-@utility text-metadata {
-  font-size: var(--text-control-sm);
-  font-weight: 400;
-  line-height: var(--text-control-sm--line-height);
 }
 
 /* One code size and leading for every surface that shows source: code blocks

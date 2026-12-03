@@ -43,7 +43,7 @@ Found while preparing the tokens. Each item needs a decision before its Paper pa
 - [x] **Shadows outside surfaces.** The kbd hint and the navigation-menu indicator are `surface-overlay`. `erbium-controls/use-surface-elevation` rejects stock Tailwind shadows in `packages/ui`; named shadow tokens and variables stay.
 - [x] **Nested radii.** `rounded-inset-N` (and `-s-`, `-e-`) in `sizing.css` is `--radius-lg` minus the inset; input-group and number-field use it. `erbium-sizing/use-nested-radius` rejects hand-computed `calc()` radii.
 - [x] **Gap scale.** Six steps in `sizing.css`: joined 2px, tight 4px (was `control-gap`), related 8px, group 16px, section 24px, page 48px. Every gap and `space-*` in code was remapped, and `erbium-sizing/use-space` rejects anything else. Padding and margin still use raw steps; they are component geometry and stay out of the rule for now.
-- **Type scale gap.** `text-metadata` (12/18/400) is a utility outside the `@theme` scale.
+- [x] **Type scale gap.** `text-metadata` is a `@theme` role (`--text-metadata`, size and leading aliased to control-sm, weight 400), so it syncs with the other text tokens; the Arabic-script block sets its leading too.
 - **Tag foreground.** Only yellow has `--tag-yellow-foreground`; its alpha is `--tag-yellow-alpha` raw but `--tag-alpha-yellow` in the theme.
 - **Light elevation.** Panel, control, input, overlay, modal and top are all white in light mode; only shadows separate them.
 - **Disabled.** Surfaces flatten and components add `opacity-50`; non-surface rows use opacity alone. Document as one recipe.
