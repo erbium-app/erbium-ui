@@ -131,6 +131,13 @@ const ScrollBar = ({
   </ScrollAreaPrimitive.Scrollbar>
 );
 
+/*
+ * Base UI gives the content `min-width: fit-content` so it can scroll sideways. An area that
+ * scrolls only vertically keeps its content as wide as the viewport instead; otherwise a long
+ * row widens the content past the viewport, which clips it, and the row never truncates.
+ */
+const verticalContentStyle: React.CSSProperties = { minWidth: "100%" };
+
 const ScrollArea = ({
   className,
   children,
@@ -165,7 +172,10 @@ const ScrollArea = ({
           fade: fade === undefined || fade === false ? "none" : fade,
         })}
       >
-        <ScrollAreaContent className={contentClassName}>
+        <ScrollAreaContent
+          className={contentClassName}
+          style={orientation === "vertical" ? verticalContentStyle : undefined}
+        >
           {children}
         </ScrollAreaContent>
       </ScrollAreaViewport>
