@@ -6,11 +6,11 @@ import { SegmentedControl } from "@erbium/ui/components/segmented-control";
 
 import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/segmented-control-demo.tsx?raw";
-import FilterSource from "./examples/segmented-control-filter.tsx?raw";
 import FormSource from "./examples/segmented-control-form.tsx?raw";
+import ModeSource from "./examples/segmented-control-mode.tsx?raw";
 import NavigationSource from "./examples/segmented-control-navigation.tsx?raw";
-import FilterExample from "./variants/filter";
 import FormExample from "./variants/form";
+import ModeExample from "./variants/mode";
 import NavigationExample from "./variants/navigation";
 import OverviewExample from "./variants/overview";
 
@@ -43,14 +43,14 @@ export const Overview: Story = {
   render: OverviewExample,
 };
 
-export const Filter: Story = {
+export const Mode: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "filter") },
-      source: { code: FilterSource },
+      description: { story: variantDocumentation(name, "mode") },
+      source: { code: ModeSource },
     },
   },
-  render: FilterExample,
+  render: ModeExample,
 };
 
 export const Navigation: Story = {

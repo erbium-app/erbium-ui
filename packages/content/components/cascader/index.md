@@ -171,12 +171,12 @@ Compose the cascader inside `field.Field` with `field.FieldError`, as with Selec
 
 ## Other triggers
 
-`CascaderTrigger` is a select-style button by default. Pass `render` to use another element, such as a toolbar button or a filter chip. That element is then the whole trigger: the select styles, `size` and the chevron are left out. Dropdown Menu's trigger takes `render` the same way.
+`CascaderTrigger` is a select-style button by default. Pass `render` to use another element, such as a toolbar button. That element is then the whole trigger: the select styles, `size` and the chevron are left out. Dropdown Menu's trigger takes `render` the same way.
 
 ```tsx
 <CascaderTrigger render={<Button variant="outline" size="sm" />}>
-  <Icon name="list-filter" data-icon="inline-start" />
-  Filter
+  <Icon name="tag-01" data-icon="inline-start" />
+  Choose label
 </CascaderTrigger>
 ```
 

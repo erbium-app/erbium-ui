@@ -4716,13 +4716,11 @@
         "title": "Overview"
       },
       {
-        "exportName": "Filter",
-        "slug": "filter",
-        "source": "src/segmented-control/variants/filter.tsx",
-        "usage": [
-          "src/segmented-control/examples/segmented-control-filter.tsx"
-        ],
-        "title": "Filter"
+        "exportName": "Mode",
+        "slug": "mode",
+        "source": "src/segmented-control/variants/mode.tsx",
+        "usage": ["src/segmented-control/examples/segmented-control-mode.tsx"],
+        "title": "Mode"
       },
       {
         "exportName": "Navigation",

@@ -3,7 +3,7 @@ title: "Segmented Control"
 description: "Headless sliding indicator for segmented radio groups, toggle groups and links."
 ---
 
-The indicator of a segmented control. The segments come from Base UI: a [Radio Group](https://base-ui.com/react/components/radio) for a value, a [Toggle Group](https://base-ui.com/react/components/toggle-group) for a filter that can be cleared, or links for navigation. `SegmentedControl.Indicator` follows whichever segment is active.
+The indicator of a segmented control. The segments come from Base UI: a [Radio Group](https://base-ui.com/react/components/radio) for a value, a [Toggle Group](https://base-ui.com/react/components/toggle-group) for a mode that can be cleared, or links for navigation. `SegmentedControl.Indicator` follows whichever segment is active.
 
 Base UI's `Tabs.Indicator` does the same for tabs, but it reads the Tabs contexts, so it cannot follow other controls. Use Base UI Tabs directly when each segment shows a panel.
 

@@ -39,9 +39,11 @@ Put behavior props such as `value`, `defaultValue`, `onValueChange`, `name` and 
 | What the choice does | Render |
 | --- | --- |
 | Picks one value, such as in a form | Base UI `RadioGroup` with `Radio.Root` items |
-| Applies a filter or mode that can clear | Base UI `ToggleGroup` with `Toggle` items |
+| Selects a mode that can clear | Base UI `ToggleGroup` with `Toggle` items |
 | Moves to another route | `<nav>` with links, `aria-current="page"` on one |
 | Shows one of several panels | [Tabs](/docs/components/tabs), not a segmented control |
+
+Use [Filters](/docs/blocks/filters) to narrow a list or table.
 
 Tabs share this component's track, segments and indicator, so both look the same.
 

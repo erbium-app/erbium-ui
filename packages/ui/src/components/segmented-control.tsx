@@ -36,7 +36,7 @@ type SegmentedControlProps = useRender.ComponentProps<"div">;
 
 /**
  * Segments with a sliding indicator. The element passed to `render` decides the behavior: a
- * Base UI Radio Group for a value, a Toggle Group for a filter that can be cleared, or `<nav>`
+ * Base UI Radio Group for a value, a Toggle Group for a mode that can be cleared, or `<nav>`
  * for links. Use Tabs when each segment shows a panel.
  */
 const SegmentedControl = ({

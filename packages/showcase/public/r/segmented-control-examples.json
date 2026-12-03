@@ -4,7 +4,7 @@
   "name": "segmented-control-examples",
   "registryDependencies": [
     "@erbium-examples/segmented-control-overview",
-    "@erbium-examples/segmented-control-filter",
+    "@erbium-examples/segmented-control-mode",
     "@erbium-examples/segmented-control-navigation",
     "@erbium-examples/segmented-control-form"
   ],

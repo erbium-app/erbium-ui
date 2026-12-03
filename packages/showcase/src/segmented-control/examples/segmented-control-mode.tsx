@@ -5,19 +5,19 @@ import {
   SegmentedControlItem,
 } from "@erbium/ui/components/segmented-control";
 
-export default function SegmentedControlFilterExample() {
+export default function SegmentedControlModeExample() {
   return (
     <SegmentedControl
-      render={<ToggleGroup aria-label="Issue status" defaultValue={["open"]} />}
+      render={<ToggleGroup aria-label="Drawing mode" defaultValue={["draw"]} />}
     >
-      <SegmentedControlItem render={<Toggle value="open" />}>
-        Open
+      <SegmentedControlItem render={<Toggle value="draw" />}>
+        Draw
       </SegmentedControlItem>
-      <SegmentedControlItem render={<Toggle value="closed" />}>
-        Closed
+      <SegmentedControlItem render={<Toggle value="erase" />}>
+        Erase
       </SegmentedControlItem>
-      <SegmentedControlItem render={<Toggle value="draft" />}>
-        Draft
+      <SegmentedControlItem render={<Toggle value="select" />}>
+        Select
       </SegmentedControlItem>
     </SegmentedControl>
   );

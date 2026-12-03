@@ -5,7 +5,7 @@ export default { ...meta, title: "Components/Segmented Control" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const Filter = { ...showcases.Filter, name: "Filter" };
+export const Mode = { ...showcases.Mode, name: "Mode" };
 
 export const Navigation = { ...showcases.Navigation, name: "Navigation" };
 

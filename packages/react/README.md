@@ -231,7 +231,7 @@ import { RelativeTime } from "@erbium-ui/react/relative-time";
 
 ## Segmented Control
 
-A sliding indicator for segments whose behavior comes from Base UI: a Radio Group for a value, a Toggle Group for a filter that can be cleared, or links for navigation. Base UI's `Tabs.Indicator` only follows tabs, so this one follows the active direct child of any control: `data-checked`, `data-pressed` or `aria-current="page"`.
+A sliding indicator for segments whose behavior comes from Base UI: a Radio Group for a value, a Toggle Group for a mode that can be cleared, or links for navigation. Base UI's `Tabs.Indicator` only follows tabs, so this one follows the active direct child of any control: `data-checked`, `data-pressed` or `aria-current="page"`.
 
 ```tsx
 import { Radio } from "@base-ui/react/radio";

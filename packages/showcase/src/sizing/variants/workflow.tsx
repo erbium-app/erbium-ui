@@ -1,3 +1,4 @@
+import { FilterBar } from "@erbium/ui/blocks/filters";
 import { Button } from "@erbium/ui/components/button";
 import {
   Card,
@@ -14,7 +15,6 @@ import {
   DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Input } from "@erbium/ui/components/input";
 import {
   Table,
   TableHeader,
@@ -23,7 +23,22 @@ import {
   TableHead,
   TableCell,
 } from "@erbium/ui/components/table";
+import { useListFilters } from "@erbium/ui/hooks/use-filters";
+import type { ListFilterField } from "@erbium/ui/hooks/use-filters";
 import { useState } from "react";
+
+interface Project {
+  id: number;
+  name: string;
+}
+
+const fields = {
+  name: {
+    label: "Project name",
+    type: "text",
+    value: (project) => project.name,
+  },
+} satisfies Record<string, ListFilterField<Project>>;
 
 export default function WorkflowExample() {
   const [projects, setProjects] = useState([
@@ -31,7 +46,10 @@ export default function WorkflowExample() {
     { id: 1, name: "Documentation" },
   ]);
 
-  const [query, setQuery] = useState("");
+  const { filters, items: visibleProjects } = useListFilters({
+    fields,
+    items: projects,
+  });
 
   const form = useAppForm({
     defaultValues: { name: "" },
@@ -43,10 +61,6 @@ export default function WorkflowExample() {
       formApi.reset();
     },
   });
-
-  const visibleProjects = projects.filter(({ name }) =>
-    name.toLowerCase().includes(query.toLowerCase())
-  );
 
   return (
     <div className="p-panel">
@@ -60,15 +74,7 @@ export default function WorkflowExample() {
         </CardHeader>
         <CardContent className="grid gap-section">
           <div className="flex flex-wrap items-center gap-related">
-            <Input
-              aria-label="Filter projects"
-              placeholder="Filter projects"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.currentTarget.value);
-              }}
-              className="w-full sm:w-48"
-            />
+            <FilterBar filters={filters} />
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}>
                 Workspace actions
@@ -77,10 +83,12 @@ export default function WorkflowExample() {
                 <DropdownMenuList>
                   <DropdownMenuItem
                     onClick={() => {
-                      setQuery("");
+                      setProjects((current) =>
+                        current.toSorted((a, b) => a.name.localeCompare(b.name))
+                      );
                     }}
                   >
-                    Show all projects
+                    Sort projects by name
                   </DropdownMenuItem>
                   <DropdownMenuItem disabled>
                     Archive workspace
@@ -140,10 +148,10 @@ export default function WorkflowExample() {
                         <DropdownMenuList>
                           <DropdownMenuItem
                             onClick={() => {
-                              setQuery(name);
+                              form.setFieldValue("name", name);
                             }}
                           >
-                            Show this project
+                            Use name in new project
                           </DropdownMenuItem>
                           <DropdownMenuItem disabled>
                             Archive project

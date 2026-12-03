@@ -4328,11 +4328,9 @@
       "name": "button-group-text",
       "type": "registry:block",
       "title": "Button Group: Text",
-      "description": "Lead a group with a fixed label using `ButtonGroupText`, such as a URL prefix before an input or a field name before its value. The last row is sized like a filter chip.",
+      "description": "Use `ButtonGroupText` for a fixed label, such as a URL prefix beside an input. For editable filter rules, use [Filters](/docs/blocks/filters).",
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/button-group",
-        "@erbium/icon",
         "@erbium/input",
         "@erbium/styles"
       ],
@@ -21553,32 +21551,12 @@
       "name": "segmented-control-examples",
       "registryDependencies": [
         "@erbium-examples/segmented-control-overview",
-        "@erbium-examples/segmented-control-filter",
+        "@erbium-examples/segmented-control-mode",
         "@erbium-examples/segmented-control-navigation",
         "@erbium-examples/segmented-control-form"
       ],
       "title": "Segmented Control examples",
       "type": "registry:item"
-    },
-    {
-      "name": "segmented-control-filter",
-      "type": "registry:block",
-      "title": "Segmented Control: Filter",
-      "description": "A Base UI Toggle Group applies a filter or mode. Pressing the active segment again clears it.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
-      "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/segmented-control/examples/segmented-control-filter.tsx",
-          "target": "@components/showcase/segmented-control/examples/segmented-control-filter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/segmented-control/variants/filter.tsx",
-          "target": "@components/showcase/segmented-control/variants/filter.tsx",
-          "type": "registry:component"
-        }
-      ]
     },
     {
       "name": "segmented-control-form",
@@ -21599,6 +21577,26 @@
         {
           "path": "src/segmented-control/variants/form.tsx",
           "target": "@components/showcase/segmented-control/variants/form.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-mode",
+      "type": "registry:block",
+      "title": "Segmented Control: Mode",
+      "description": "A Base UI Toggle Group selects a drawing mode. Pressing the active segment again clears it.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
+      "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/segmented-control/examples/segmented-control-mode.tsx",
+          "target": "@components/showcase/segmented-control/examples/segmented-control-mode.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/segmented-control/variants/mode.tsx",
+          "target": "@components/showcase/segmented-control/variants/mode.tsx",
           "type": "registry:component"
         }
       ]
@@ -21671,13 +21669,13 @@
           "type": "registry:component"
         },
         {
-          "path": "src/segmented-control/examples/segmented-control-filter.tsx",
-          "target": "@components/showcase/segmented-control/examples/segmented-control-filter.tsx",
+          "path": "src/segmented-control/examples/segmented-control-form.tsx",
+          "target": "@components/showcase/segmented-control/examples/segmented-control-form.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/segmented-control/examples/segmented-control-form.tsx",
-          "target": "@components/showcase/segmented-control/examples/segmented-control-form.tsx",
+          "path": "src/segmented-control/examples/segmented-control-mode.tsx",
+          "target": "@components/showcase/segmented-control/examples/segmented-control-mode.tsx",
           "type": "registry:component"
         },
         {
@@ -21691,13 +21689,13 @@
           "type": "registry:file"
         },
         {
-          "path": "src/segmented-control/variants/filter.tsx",
-          "target": "@components/showcase/segmented-control/variants/filter.tsx",
+          "path": "src/segmented-control/variants/form.tsx",
+          "target": "@components/showcase/segmented-control/variants/form.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/segmented-control/variants/form.tsx",
-          "target": "@components/showcase/segmented-control/variants/form.tsx",
+          "path": "src/segmented-control/variants/mode.tsx",
+          "target": "@components/showcase/segmented-control/variants/mode.tsx",
           "type": "registry:component"
         },
         {
@@ -22745,6 +22743,7 @@
         "@erbium/csp-provider",
         "@erbium/dropdown-menu",
         "@erbium/field",
+        "@erbium/filters",
         "@erbium/form",
         "@erbium/input",
         "@erbium/select",
@@ -22754,6 +22753,7 @@
         "@erbium/tabs",
         "@erbium/toast",
         "@erbium/toggle",
+        "@erbium/use-filters",
         "@erbium/utils"
       ],
       "files": [
@@ -22793,10 +22793,11 @@
         "@erbium/button",
         "@erbium/card",
         "@erbium/dropdown-menu",
+        "@erbium/filters",
         "@erbium/form",
-        "@erbium/input",
         "@erbium/styles",
-        "@erbium/table"
+        "@erbium/table",
+        "@erbium/use-filters"
       ],
       "files": [
         {
