@@ -28,8 +28,10 @@
  *   hover / press        links, buttons, comboboxes, tabs, and choice controls
  *                        (the surface-interactive variant) get a tint overlay
  *                        on any surface; read-only ones do not
- *   engaged              aria-expanded, aria-pressed, data-state="on", and an
- *                        open popup tint a surface
+ *   engaged              aria-pressed, data-state="on", and an open popup
+ *                        (aria-expanded with aria-haspopup) tint a surface;
+ *                        a disclosure's aria-expanded alone, and a toggle
+ *                        whose StatefulIcon shows its state, do not
  *   focus                :focus-visible turns the rim the ring colour on every
  *                        surface except text entry, which shows its caret
  *   invalid              aria-invalid (on the element or its direct input)
