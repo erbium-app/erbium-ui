@@ -60,8 +60,10 @@ const sidebarContainerVariants = cva(
   {
     variants: {
       variant: {
+        // The inset gap already spaces the sidebar from the viewport and the surface, so its
+        // sections add no inline padding of their own and rows line up with the surface's edges.
         inset:
-          "p-(--sidebar-inset-gap) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]",
+          "p-(--sidebar-inset-gap) [--sidebar-section-inset:0px] group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]",
         sidebar:
           "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:*:data-[slot=sidebar-inner]:carve-end group-data-[side=right]:*:data-[slot=sidebar-inner]:carve-start",
       },
@@ -69,14 +71,20 @@ const sidebarContainerVariants = cva(
   }
 );
 
+/*
+ * Sections (header, groups, footer) pad their content from the sidebar's inline edges by
+ * `--sidebar-section-inset`: 12px where the sidebar meets the viewport, none inside an inset
+ * sidebar, whose gap already does. The fallback also serves the mobile sheet, which portals
+ * outside the provider.
+ */
 const sidebarStyles = {
   group:
-    "relative flex w-full min-w-0 flex-col px-3 py-2 group-data-[collapsible=icon]:px-2",
+    "relative flex w-full min-w-0 flex-col px-(--sidebar-section-inset,--spacing(3)) py-2 group-data-[collapsible=icon]:px-2",
   groupContent: "w-full text-control-sm",
   groupLabel:
     "flex min-h-6 shrink-0 items-center gap-tight rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-inset focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
   header:
-    "flex flex-col gap-related px-3 py-2 group-data-[collapsible=icon]:px-2",
+    "flex flex-col gap-related px-(--sidebar-section-inset,--spacing(3)) py-2 group-data-[collapsible=icon]:px-2",
   menu: "flex w-full min-w-0 flex-col gap-joined",
   menuItem: "group/menu-item relative",
 } as const;
