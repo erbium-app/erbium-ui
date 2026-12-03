@@ -18,9 +18,9 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "10.6.9",
-    "@storybook/addon-themes": "^10.6.9",
-    "@storybook/tanstack-react": "10.6.9",
+    "@storybook/addon-docs": "10.6.10",
+    "@storybook/addon-themes": "^10.6.10",
+    "@storybook/tanstack-react": "10.6.10",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-router": "catalog:storybook",
     "@tanstack/router-core": "1.171.29",
