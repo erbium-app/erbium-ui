@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   NumberField,
   NumberFieldGroup,
@@ -22,16 +23,16 @@ export const ControlledExample = () => {
       </NumberField>
       <div className="flex gap-related">
         {[-1000, 1000, 10_000].map((delta) => (
-          <button
+          <Button
             key={delta}
-            type="button"
-            className="rounded-md border px-2 py-1 text-metadata"
+            variant="outline"
+            size="xs"
             onClick={() => {
               setValue((current) => Math.max(0, (current ?? 0) + delta));
             }}
           >
             {delta > 0 ? `+${delta}` : delta}
-          </button>
+          </Button>
         ))}
       </div>
       <p className="text-metadata text-muted-foreground">

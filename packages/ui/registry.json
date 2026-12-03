@@ -448,7 +448,7 @@
       "title": "Chart",
       "description": "Erbium chart component.",
       "dependencies": ["@tanstack/charts", "d3-shape"],
-      "registryDependencies": ["@erbium/utils"],
+      "registryDependencies": ["@erbium/button", "@erbium/utils"],
       "files": [
         {
           "path": "src/charts/chart.tsx",

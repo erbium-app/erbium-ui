@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import type { useRender } from "@base-ui/react/use-render";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { Pagination as PaginationPrimitive } from "@erbium-ui/react/pagination";
@@ -134,12 +135,12 @@ type PaginationButtonProps = Omit<React.ComponentProps<"button">, "type"> & {
   onIntent?: () => void;
 };
 
-/** Supplies Erbium's preloading integration to a native button. */
+/** Supplies Erbium's preloading integration to a page button, already styled by the caller. */
 const IntentButton = ({
   onIntent,
   ref,
   ...props
-}: React.ComponentProps<"button"> & { onIntent?: () => void }) => {
+}: ButtonPrimitive.Props & { onIntent?: () => void }) => {
   const intentRef = usePredictedIntent(
     () => {
       onIntent?.();
@@ -147,9 +148,7 @@ const IntentButton = ({
     { enabled: onIntent !== undefined }
   );
 
-  return (
-    <button type="button" {...props} ref={useMergedRefs(ref, intentRef)} />
-  );
+  return <ButtonPrimitive {...props} ref={useMergedRefs(ref, intentRef)} />;
 };
 
 /** A standalone page button for pages kept in state. */

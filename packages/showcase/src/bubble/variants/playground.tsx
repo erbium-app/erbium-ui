@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import {
   BubbleContent,
   BubbleReactions,
@@ -15,7 +16,7 @@ interface PlaygroundProps {
 }
 
 const contentElements = {
-  button: <button type="button" aria-label="Reply" />,
+  button: <ButtonPrimitive aria-label="Reply" />,
   link: <a href="#overview" aria-label="View details" />,
 };
 

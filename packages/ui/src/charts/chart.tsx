@@ -18,6 +18,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
 import * as React from "react";
 
+import { Button } from "../components/button";
 import { cn } from "../lib/utils";
 
 /**
@@ -322,17 +323,18 @@ const ChartLegend = ({
         return (
           <li key={item.key}>
             {onToggleSeries ? (
-              <button
-                type="button"
+              <Button
+                variant="embedded"
+                size={null}
                 aria-pressed={!isHidden}
                 data-hidden={isHidden ? "" : undefined}
                 onClick={() => {
                   onToggleSeries(item.key);
                 }}
-                className="inline-flex items-center gap-tight rounded-lg border border-transparent px-1.5 py-0.5 text-foreground transition-colors duration-150 hover:bg-accent data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40 motion-reduce:transition-none"
+                className="gap-tight px-1.5 py-0.5 text-metadata text-foreground hover:bg-accent data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40"
               >
                 {content}
-              </button>
+              </Button>
             ) : (
               <span className="inline-flex items-center gap-tight px-1.5 py-0.5 text-foreground">
                 {content}

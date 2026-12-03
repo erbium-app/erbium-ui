@@ -4,10 +4,14 @@
   "type": "registry:block",
   "title": "Number Field: Controlled",
   "description": "",
-  "registryDependencies": ["@erbium/number-field", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/number-field",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import {\n  NumberField,\n  NumberFieldGroup,\n  NumberFieldInput,\n} from \"@/registry/erbium/ui/number-field\";\nimport { useState } from \"react\";\n\nexport const ControlledExample = () => {\n  const [value, setValue] = useState<number | null>(2500);\n\n  return (\n    <div className=\"flex w-56 flex-col gap-related\">\n      <NumberField\n        value={value}\n        onValueChange={setValue}\n        min={0}\n        largeStep={1000}\n      >\n        <NumberFieldGroup>\n          <NumberFieldInput aria-label=\"Budget\" className=\"text-end\" />\n        </NumberFieldGroup>\n      </NumberField>\n      <div className=\"flex gap-related\">\n        {[-1000, 1000, 10_000].map((delta) => (\n          <button\n            key={delta}\n            type=\"button\"\n            className=\"rounded-md border px-2 py-1 text-metadata\"\n            onClick={() => {\n              setValue((current) => Math.max(0, (current ?? 0) + delta));\n            }}\n          >\n            {delta > 0 ? `+${delta}` : delta}\n          </button>\n        ))}\n      </div>\n      <p className=\"text-metadata text-muted-foreground\">\n        Value: {value ?? \"—\"}\n      </p>\n    </div>\n  );\n};\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  NumberField,\n  NumberFieldGroup,\n  NumberFieldInput,\n} from \"@/registry/erbium/ui/number-field\";\nimport { useState } from \"react\";\n\nexport const ControlledExample = () => {\n  const [value, setValue] = useState<number | null>(2500);\n\n  return (\n    <div className=\"flex w-56 flex-col gap-related\">\n      <NumberField\n        value={value}\n        onValueChange={setValue}\n        min={0}\n        largeStep={1000}\n      >\n        <NumberFieldGroup>\n          <NumberFieldInput aria-label=\"Budget\" className=\"text-end\" />\n        </NumberFieldGroup>\n      </NumberField>\n      <div className=\"flex gap-related\">\n        {[-1000, 1000, 10_000].map((delta) => (\n          <Button\n            key={delta}\n            variant=\"outline\"\n            size=\"xs\"\n            onClick={() => {\n              setValue((current) => Math.max(0, (current ?? 0) + delta));\n            }}\n          >\n            {delta > 0 ? `+${delta}` : delta}\n          </Button>\n        ))}\n      </div>\n      <p className=\"text-metadata text-muted-foreground\">\n        Value: {value ?? \"—\"}\n      </p>\n    </div>\n  );\n};\n",
       "path": "src/number-field/helpers.tsx",
       "target": "@components/showcase/number-field/helpers.tsx",
       "type": "registry:component"

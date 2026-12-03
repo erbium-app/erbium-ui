@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import type { IconProps } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
@@ -25,31 +26,13 @@ export default function SurfacesRolesExample() {
               Search repositories and people…
             </span>
           </div>
-          <button
-            type="button"
-            className={`${control} border surface-control text-foreground`}
-          >
-            <Icon name="sparkles" className="size-3.5" />
+          <Button variant="outline" aria-pressed>
+            <Icon name="sparkles" data-icon="inline-start" />
             Selected
-          </button>
-          <button
-            type="button"
-            className={`${control} border surface-flat text-muted-foreground hover:text-foreground`}
-          >
-            Ghost
-          </button>
-          <button
-            type="button"
-            className={`${control} border surface-control text-muted-foreground hover:text-foreground`}
-          >
-            Outline
-          </button>
-          <button
-            type="button"
-            className={`${control} border surface-fill-primary text-primary-foreground`}
-          >
-            Primary
-          </button>
+          </Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button variant="outline">Outline</Button>
+          <Button>Primary</Button>
         </div>
 
         <div className="grid gap-group @md:grid-cols-2">

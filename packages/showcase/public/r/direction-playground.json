@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "Direction: Playground",
   "description": "",
-  "registryDependencies": ["@erbium/direction", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/direction",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\n\nexport const defaultProps = { direction: \"ltr\" } satisfies {\n  direction: \"ltr\" | \"rtl\";\n};\n\nexport default function DirectionPlaygroundExample(\n  args: { direction: \"ltr\" | \"rtl\" } = defaultProps\n) {\n  return (\n    <DirectionProvider direction={args.direction}>\n      <div dir={args.direction} className=\"w-72 rounded border p-4\">\n        Direction: {args.direction}\n        <div className=\"mt-2 flex gap-related\">\n          <button type=\"button\" className=\"rounded border p-2\">\n            First\n          </button>\n          <button type=\"button\" className=\"rounded border p-2\">\n            Second\n          </button>\n        </div>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { DirectionProvider } from \"@/registry/erbium/ui/direction\";\n\nexport const defaultProps = { direction: \"ltr\" } satisfies {\n  direction: \"ltr\" | \"rtl\";\n};\n\nexport default function DirectionPlaygroundExample(\n  args: { direction: \"ltr\" | \"rtl\" } = defaultProps\n) {\n  return (\n    <DirectionProvider direction={args.direction}>\n      <div dir={args.direction}>\n        Direction: {args.direction}\n        <div className=\"mt-2 flex gap-related\">\n          <Button variant=\"outline\">First</Button>\n          <Button variant=\"outline\">Second</Button>\n        </div>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
       "path": "src/direction/variants/playground.tsx",
       "target": "@components/showcase/direction/variants/playground.tsx",
       "type": "registry:component"

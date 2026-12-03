@@ -81,6 +81,15 @@ export default {
       rules: { "erbium-controls/use-slider": "error" },
     },
     {
+      // packages/react is headless and builds its own elements.
+      files: [
+        "packages/ui/src/**/*.tsx",
+        "packages/showcase/src/**/*.tsx",
+        "apps/*/src/**/*.tsx",
+      ],
+      rules: { "erbium-controls/use-button": "error" },
+    },
+    {
       // Components take theme decisions from tokens; showcases and apps may
       // still compose per theme.
       files: ["packages/ui/src/**/*.{ts,tsx}"],

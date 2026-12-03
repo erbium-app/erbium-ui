@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   Marker,
@@ -21,9 +22,8 @@ export default function MarkerLinkButtonExample() {
       <Marker
         aria-label="Choose option"
         render={
-          <button
+          <ButtonPrimitive
             aria-label="Choose option"
-            type="button"
             className="transition-colors hover:text-foreground"
             onClick={() => {
               toast.add({ title: "You clicked the revert button" });

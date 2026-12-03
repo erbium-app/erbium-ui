@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import {
   Bubble,
   BubbleContent,
@@ -16,9 +17,8 @@ export default function BubbleLinkButtonExample() {
           <BubbleContent
             aria-label="Choose option"
             render={
-              <button
+              <ButtonPrimitive
                 aria-label="Choose option"
-                type="button"
                 onClick={() => {
                   toast.add({ title: "You clicked forgot password" });
                 }}
@@ -32,9 +32,8 @@ export default function BubbleLinkButtonExample() {
           <BubbleContent
             aria-label="Choose option"
             render={
-              <button
+              <ButtonPrimitive
                 aria-label="Choose option"
-                type="button"
                 onClick={() => {
                   toast.add({ title: "You clicked help with subscription" });
                 }}
@@ -48,9 +47,8 @@ export default function BubbleLinkButtonExample() {
           <BubbleContent
             aria-label="Choose option"
             render={
-              <button
+              <ButtonPrimitive
                 aria-label="Choose option"
-                type="button"
                 onClick={() => {
                   toast.add({
                     title: "You clicked something else. Talk to a human.",

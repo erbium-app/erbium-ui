@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 
 export const defaultProps = { direction: "ltr" } satisfies {
@@ -9,15 +10,11 @@ export default function DirectionPlaygroundExample(
 ) {
   return (
     <DirectionProvider direction={args.direction}>
-      <div dir={args.direction} className="w-72 rounded border p-4">
+      <div dir={args.direction}>
         Direction: {args.direction}
         <div className="mt-2 flex gap-related">
-          <button type="button" className="rounded border p-2">
-            First
-          </button>
-          <button type="button" className="rounded border p-2">
-            Second
-          </button>
+          <Button variant="outline">First</Button>
+          <Button variant="outline">Second</Button>
         </div>
       </div>
     </DirectionProvider>

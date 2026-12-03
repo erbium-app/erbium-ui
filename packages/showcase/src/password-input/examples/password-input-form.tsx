@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import {
   Card,
   CardContent,
@@ -145,9 +146,10 @@ export default function PasswordInputFormExample() {
         )}
         <p className="mt-4 text-center text-caption text-muted-foreground">
           {signingIn ? "Don’t have an account?" : "Already have an account?"}{" "}
-          <button
-            type="button"
-            className="text-link hover:underline"
+          <Button
+            variant="link"
+            size={null}
+            className="text-caption"
             onClick={() => {
               setSigningIn(!signingIn);
               setVisible(false);
@@ -156,7 +158,7 @@ export default function PasswordInputFormExample() {
             }}
           >
             {signingIn ? "Create an account" : "Sign in"}
-          </button>
+          </Button>
         </p>
       </CardContent>
     </Card>

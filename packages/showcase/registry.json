@@ -3357,6 +3357,7 @@
       "type": "registry:block",
       "title": "Bubble: Links and Buttons",
       "description": "You can turn a bubble into a link or button by using the `render` prop on `BubbleContent`.\n\n```tsx\nimport { Bubble, BubbleContent } from \"@erbium/ui/components/bubble\";\n\nexport function BubbleLinkDemo() {\n  return (\n    <Bubble variant=\"muted\">\n      <BubbleContent render={<button />}>Click here</BubbleContent>\n    </Bubble>\n  );\n}\n```",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/styles",
@@ -3399,6 +3400,7 @@
       "type": "registry:component",
       "title": "Bubble: Playground",
       "description": "",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": ["@erbium/bubble", "@erbium/styles"],
       "files": [
         {
@@ -3462,6 +3464,7 @@
       "type": "registry:item",
       "title": "Bubble stories",
       "description": "All bubble variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -10521,7 +10524,11 @@
       "type": "registry:component",
       "title": "Direction: Playground",
       "description": "",
-      "registryDependencies": ["@erbium/direction", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/direction",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/direction/variants/playground.tsx",
@@ -15841,6 +15848,7 @@
       "type": "registry:block",
       "title": "Marker: Links and Buttons",
       "description": "Turn a marker into a link or button with the `render` prop on `Marker`.\n\n```tsx\nimport { Marker, MarkerContent } from \"@erbium/ui/components/marker\";\n\nexport function MarkerLinkDemo() {\n  return (\n    <Marker render={<a href=\"#\" />}>\n      <MarkerContent>View the pull request</MarkerContent>\n    </Marker>\n  );\n}\n```",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/marker",
@@ -15965,6 +15973,7 @@
       "type": "registry:item",
       "title": "Marker stories",
       "description": "All marker variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -17394,7 +17403,11 @@
       "type": "registry:block",
       "title": "Number Field: Controlled",
       "description": "",
-      "registryDependencies": ["@erbium/number-field", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/number-field",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/number-field/helpers.tsx",
@@ -17549,6 +17562,7 @@
       "description": "All number-field variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/direction",
         "@erbium/field",
@@ -18370,6 +18384,7 @@
       "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one visibility state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.",
       "dependencies": ["effect@4.2.0"],
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/card",
         "@erbium/field",
         "@erbium/form",
@@ -18484,6 +18499,7 @@
       "dependencies": ["effect@4.2.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/card",
         "@erbium/checkbox",
         "@erbium/csp-provider",
@@ -25139,7 +25155,12 @@
       "type": "registry:block",
       "title": "Surfaces: Roles",
       "description": "",
-      "registryDependencies": ["@erbium/icon", "@erbium/kbd", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/kbd",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/surfaces/helpers.tsx",

@@ -40,6 +40,28 @@ const useSlider = defineRule({
   },
 });
 
+const useButton = defineRule({
+  create: (context) => ({
+    JSXOpeningElement(node) {
+      if (node.name.type === "JSXIdentifier" && node.name.name === "button") {
+        context.report({
+          node,
+          message:
+            'Use Button from "@erbium/ui/components/button". Where another component owns the look (a whole Bubble or Marker, a styled page button), render Base UI\'s headless Button from "@base-ui/react/button".',
+        });
+      }
+    },
+  }),
+  meta: {
+    docs: {
+      description:
+        "Build buttons from the Erbium Button or Base UI's Button, never a raw <button>.",
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 const clipboardWriteMethods = new Set(["write", "writeText"]);
 
 /**
@@ -305,6 +327,7 @@ export default definePlugin({
   meta: { name: "erbium-controls" },
   rules: {
     "no-theme-variant": noThemeVariant,
+    "use-button": useButton,
     "use-copy-button": useCopyButton,
     "use-slider": useSlider,
     "use-surface-elevation": useSurfaceElevation,
