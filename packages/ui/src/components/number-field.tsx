@@ -240,11 +240,7 @@ const NumberFieldDecrement = ({
 }: NumberFieldPrimitive.Decrement.Props) => (
   <NumberFieldPrimitive.Decrement
     data-slot="number-field-decrement"
-    className={cn(
-      stepperClass,
-      "rounded-s-[calc(var(--radius-lg)-1px)]",
-      className
-    )}
+    className={cn(stepperClass, "rounded-s-inset-1", className)}
     {...props}
   >
     {children ?? <Icon name="minus-sign" aria-hidden />}
@@ -258,11 +254,7 @@ const NumberFieldIncrement = ({
 }: NumberFieldPrimitive.Increment.Props) => (
   <NumberFieldPrimitive.Increment
     data-slot="number-field-increment"
-    className={cn(
-      stepperClass,
-      "rounded-e-[calc(var(--radius-lg)-1px)]",
-      className
-    )}
+    className={cn(stepperClass, "rounded-e-inset-1", className)}
     {...props}
   >
     {children ?? <Icon name="plus-sign" aria-hidden />}

@@ -3,6 +3,9 @@ import type { CSSProperties } from "react";
 
 const anySurfaceColor = () => true;
 
+// Nested corner insets from sizing.css: rounded-inset-3.
+const insetRadius = (value: string) => /^inset-\d+$/u.test(value);
+
 // Gap steps from sizing.css.
 const spaceSteps = ["joined", "tight", "related", "group", "section", "page"];
 
@@ -53,7 +56,9 @@ export const cn = createCn({
       px: [{ px: ["panel", "related", "control-inset"] }],
       py: [{ py: ["panel", "related", "tight"] }],
       "ring-w": [{ ring: ["control"] }],
-      rounded: [{ rounded: ["avatar", "button-xs", "button-sm"] }],
+      rounded: [{ rounded: ["avatar", "button-xs", "button-sm", insetRadius] }],
+      "rounded-s": [{ "rounded-s": [insetRadius] }],
+      "rounded-e": [{ "rounded-e": [insetRadius] }],
       shadow: [{ shadow: ["sidebar-outline", "sidebar-outline-hover"] }],
       surface: [
         {

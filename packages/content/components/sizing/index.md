@@ -84,6 +84,8 @@ The system has twelve shared tokens:
 
 Every gap uses one of the six space steps through `gap-*`, `gap-x-*` or `gap-y-*` (`gap-related`, `gap-x-group`), or `gap-0`. Components with their own spacing variable use it directly, as Card does with `gap-(--card-spacing)`. Stacks use a flex or grid gap, never `space-x-*` or `space-y-*`. The lint rule `erbium-sizing/use-space` rejects numeric steps, arbitrary lengths and `space-*` in components, showcases, stories and the apps.
 
+A part nested inside a `rounded-lg` parent keeps its corner concentric with `rounded-inset-N`, where N is the px between them (padding plus border): the radius is `--radius-lg` minus N. `rounded-s-inset-N` and `rounded-e-inset-N` round only the side against the parent's edge, as Number Field's steppers do. `erbium-sizing/use-nested-radius` rejects radii computed by hand with `calc()`.
+
 Equal values do not imply the same meaning: group separation and panel inset have distinct responsibilities. Default controls and menu rows intentionally share one height decision. Icon dimensions, control padding, internal gaps, and responsive floors are fixed recipe details rather than additional customization knobs.
 
 ## Usage contract

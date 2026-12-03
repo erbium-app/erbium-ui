@@ -9,7 +9,7 @@ import { Spinner } from "./spinner";
 import { Textarea } from "./textarea";
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-related py-1.5 text-control-sm text-muted-foreground select-none [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-related py-1.5 text-control-sm text-muted-foreground select-none [&>kbd]:rounded-inset-5 [&>svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
       align: "inline-start",
@@ -106,10 +106,9 @@ const inputGroupButtonVariants = cva(
     variants: {
       size: {
         "icon-sm": "size-control-sm p-0 has-[>svg]:p-0",
-        "icon-xs":
-          "size-control-xs rounded-[calc(var(--radius)-3px)] p-0 has-[>svg]:p-0",
+        "icon-xs": "size-control-xs rounded-inset-3 p-0 has-[>svg]:p-0",
         sm: "",
-        xs: "min-h-control-xs gap-tight rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
+        xs: "min-h-control-xs gap-tight rounded-inset-3 px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
       },
     },
   }

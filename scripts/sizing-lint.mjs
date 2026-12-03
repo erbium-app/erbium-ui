@@ -806,11 +806,65 @@ const useSpace = defineRule({
   },
 });
 
+// Nested corners use rounded-inset-N (sizing.css), the parent radius minus the
+// inset. A hand-computed radius such as rounded-[calc(var(--radius)-3px)]
+// repeats that rule with a private number, so it is rejected; rounded-[inherit]
+// and component variables such as rounded-(--cell-radius) stay allowed.
+const computedRadius =
+  /(?:^|:)!?rounded(?:-[a-z]{1,2})?-\[[^\]]*calc\([^\]]*\]!?$/u;
+
+/**
+ * @param {string} classes - A space-separated class list.
+ * @returns {string[]} Radii computed by hand from the radius tokens.
+ */
+export const radiusViolations = (classes) =>
+  classes.split(whitespace).filter((token) => computedRadius.test(token));
+
+const useNestedRadius = defineRule({
+  create(context) {
+    /**
+     * @param {Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of radiusViolations(value)) {
+        context.report({ data: { token }, messageId: "useInset", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        const text = literalText(node);
+
+        if (text !== undefined) {
+          inspect(node, text);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    messages: {
+      useInset:
+        '"{{token}}" computes a nested radius by hand. Use rounded-inset-N (or rounded-s-inset-N, rounded-e-inset-N), where N is the px between this part and its rounded-lg parent.',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-sizing" },
   rules: {
     "use-component-geometry": useComponentGeometry,
     "use-geometry": useGeometry,
+    "use-nested-radius": useNestedRadius,
     "use-overlay-layout": useOverlayLayout,
     "use-space": useSpace,
   },
