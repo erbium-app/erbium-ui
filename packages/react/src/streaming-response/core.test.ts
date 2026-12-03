@@ -5,10 +5,10 @@ import { isRemoteUrl, isResponsePending } from "./core";
 
 describe(isResponsePending, () => {
   it("waits until there is something to read", () => {
-    expect(isResponsePending("pending", "")).toBeTruthy();
+    expect(isResponsePending("submitted", "")).toBeTruthy();
     expect(isResponsePending("streaming", " \n")).toBeTruthy();
     expect(isResponsePending("streaming", "Hi")).toBeFalsy();
-    expect(isResponsePending("complete", "")).toBeFalsy();
+    expect(isResponsePending("ready", "")).toBeFalsy();
   });
 });
 

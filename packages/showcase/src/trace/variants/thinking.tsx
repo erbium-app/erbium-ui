@@ -19,7 +19,7 @@ const thought =
 export default function TraceThinkingExample() {
   const { start, status, text } = useSimulatedReply();
   const [open, setOpen] = useState<boolean>();
-  const running = status === "pending" || status === "streaming";
+  const running = status === "submitted" || status === "streaming";
 
   const think = useCallback(() => {
     void start(thought, { interval: 40 });
@@ -30,7 +30,7 @@ export default function TraceThinkingExample() {
   }, [think]);
 
   const line = (
-    <TraceLine status={running ? "running" : undefined}>
+    <TraceLine status={running ? "streaming" : "complete"}>
       <TraceIcon>
         <Icon name="sparkles" />
       </TraceIcon>
@@ -52,7 +52,7 @@ export default function TraceThinkingExample() {
           </TraceCollapsible>
         )}
       </Trace>
-      {status === "complete" ? (
+      {status === "ready" && text !== "" ? (
         <>
           <p className="text-caption">
             Image optimization is the bottleneck. Key its cache on the lockfile

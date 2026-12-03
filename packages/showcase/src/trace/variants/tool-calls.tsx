@@ -34,7 +34,7 @@ const delays = [900, 900, 900] as const;
 const ToolRow = ({ call, running }: { call: ToolCall; running: boolean }) => {
   if (running) {
     return (
-      <TraceLine status="running">
+      <TraceLine status="input-complete">
         <TraceIcon>
           <Icon name="code" />
         </TraceIcon>
@@ -46,7 +46,7 @@ const ToolRow = ({ call, running }: { call: ToolCall; running: boolean }) => {
   return (
     <TraceCollapsible>
       <TraceCollapsibleTrigger>
-        <TraceLine status={call.failed === true ? "error" : undefined}>
+        <TraceLine status={call.failed === true ? "error" : "complete"}>
           <TraceIcon>
             <Icon name="code" />
           </TraceIcon>

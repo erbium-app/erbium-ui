@@ -31,7 +31,7 @@ Add random *jitter* when many clients can fail at once.
 
 export default function StreamingResponseExample() {
   const { start, status, stop, text } = useSimulatedReply();
-  const busy = status === "pending" || status === "streaming";
+  const busy = status === "submitted" || status === "streaming";
 
   const ask = useCallback(() => {
     void start(reply);

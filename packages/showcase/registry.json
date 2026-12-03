@@ -28416,7 +28416,7 @@
       "name": "trace-status",
       "type": "registry:component",
       "title": "Trace: Status",
-      "description": "Set `status` on `TraceLine`. A running title shimmers, a failed row takes the error color and a pending row is dimmed. Say the status in the title as well.",
+      "description": "Set `status` on `TraceLine`. A title at work shimmers, a failed row takes the error color and a row awaiting input is dimmed. Say the status in the title as well.",
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/spinner",

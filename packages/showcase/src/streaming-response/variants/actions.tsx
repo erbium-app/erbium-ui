@@ -31,7 +31,7 @@ export default function StreamingResponseActionsExample() {
       <StreamingResponsePending>Reading the docs…</StreamingResponsePending>
       <StreamingResponseContent />
       <StreamingResponseError />
-      {status === "pending" || status === "streaming" ? (
+      {status === "submitted" || status === "streaming" ? (
         <Button
           className="self-start"
           variant="outline"

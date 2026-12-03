@@ -62,7 +62,7 @@ const ThinkingStep = ({
   return (
     <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>
-        <TraceLine status={running ? "running" : undefined}>
+        <TraceLine status={running ? "streaming" : "complete"}>
           <TraceIcon>
             <Icon name="sparkles" />
           </TraceIcon>
@@ -161,11 +161,11 @@ const ToolStep = ({
   const running = live && !settled;
   const view = describeTool(call, running, failed);
 
-  let lineStatus: TraceStatus | undefined;
+  // The call's own state while the run is live. A stopped run leaves calls unfinished, so they
+  // settle with it.
+  let lineStatus: TraceStatus = running ? call.state : "complete";
 
-  if (running) {
-    lineStatus = "running";
-  } else if (failed) {
+  if (failed) {
     lineStatus = "error";
   }
 
@@ -251,14 +251,14 @@ const segmentsOf = (parts: readonly Part[]) => {
  */
 export const ReplyTurn = ({
   parts,
-  status = "complete",
+  status = "ready",
   error,
 }: {
   parts: readonly Part[];
   status?: ResponseStatus;
   error?: ReactNode;
 }) => {
-  const live = status === "pending" || status === "streaming";
+  const live = status === "submitted" || status === "streaming";
   const segments = segmentsOf(parts);
 
   const results = new Map(
@@ -280,7 +280,7 @@ export const ReplyTurn = ({
               <StreamingResponse
                 key={segment.key}
                 text={segment.content}
-                status={live && isLast ? "streaming" : "complete"}
+                status={isLast ? status : "ready"}
               />
             );
           }
@@ -307,7 +307,7 @@ export const ReplyTurn = ({
           );
         })}
         {segments.length === 0 && live ? (
-          <StreamingResponse status="pending" />
+          <StreamingResponse status={status} />
         ) : null}
         {status === "error" ? (
           <StreamingResponse status="error" error={error} />

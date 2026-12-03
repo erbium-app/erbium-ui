@@ -142,7 +142,7 @@ type StreamingResponseProps = ComponentProps<"div"> & {
  */
 const StreamingResponse = ({
   text = "",
-  status = "complete",
+  status = "ready",
   error,
   children,
   className,

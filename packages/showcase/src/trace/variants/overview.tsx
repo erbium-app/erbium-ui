@@ -49,7 +49,7 @@ const ThinkingRow = ({ running }: { running: boolean }) => {
   return (
     <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>
-        <TraceLine status={running ? "running" : undefined}>
+        <TraceLine status={running ? "streaming" : "complete"}>
           <TraceIcon>
             {running ? <Spinner /> : <Icon name="circle-check" />}
           </TraceIcon>
@@ -69,7 +69,7 @@ const CommandRow = ({
 }: (typeof commands)[number] & { running: boolean }) => {
   if (running) {
     return (
-      <TraceLine status="running">
+      <TraceLine status="input-complete">
         <TraceIcon>
           <Spinner />
         </TraceIcon>
@@ -124,7 +124,7 @@ export default function TraceOverviewExample() {
             {step >= sourcesStep ? (
               <TraceCollapsible>
                 <TraceCollapsibleTrigger>
-                  <TraceLine status={done ? undefined : "running"}>
+                  <TraceLine status={done ? "complete" : "streaming"}>
                     <TraceIcon>
                       {done ? <Icon name="globe" /> : <Spinner />}
                     </TraceIcon>

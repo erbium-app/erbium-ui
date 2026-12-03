@@ -53,7 +53,7 @@ const UserMessage = ({ id, children }: { id: string; children: string }) => (
 export default function MessageScrollerStreamingReplyExample() {
   const { start, status, stop, text } = useSimulatedReply();
   const [turn, setTurn] = useState(0);
-  const busy = status === "pending" || status === "streaming";
+  const busy = status === "submitted" || status === "streaming";
 
   const ask = () => {
     setTurn((current) => current + 1);

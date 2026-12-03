@@ -17,7 +17,7 @@ export default function TraceStepsExample() {
     <Trace className="max-w-sm">
       <TraceCollapsible defaultOpen>
         <TraceCollapsibleTrigger>
-          <TraceLine status="running">
+          <TraceLine status="streaming">
             <TraceTitle>Looking into the slow deploy</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -48,7 +48,7 @@ export default function TraceStepsExample() {
                 </TraceIcon>
               </TraceLine>
             </Link>
-            <TraceLine status="running">
+            <TraceLine status="streaming">
               <TraceIcon>
                 <Icon name="search-01" />
               </TraceIcon>

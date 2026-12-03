@@ -72,9 +72,9 @@ Trace
 | Part | Renders |
 | --- | --- |
 | `Trace` | A list of rows. |
-| `TraceLine` | One row, a `span`. `status` is `running`, `error` or `pending`. |
+| `TraceLine` | One row, a `span`. `status` is a TanStack AI part state; see Status. |
 | `TraceIcon` | A decorative icon slot. Before the title it names the action; after it, it is the indicator. |
-| `TraceTitle` | One sentence on one line. It truncates, and shimmers while the row is running. |
+| `TraceTitle` | One sentence on one line. It truncates, and shimmers while the row is at work. |
 | `TraceDescription` | Secondary text after the title, such as a count or a duration. It does not truncate. |
 | `TraceCollapsible` | A row that opens. Takes the props of [Collapsible](/docs/components/collapsible). |
 | `TraceCollapsibleTrigger` | The button that opens the row. It adds a chevron after the line. |
@@ -82,14 +82,17 @@ Trace
 
 ## Status
 
-Set `status` on `TraceLine` when a step is running, has failed or has not started.
+`status` takes TanStack AI's words, so a tool call's `state` passes straight through: `<TraceLine status={part.state}>`. Work without a state of its own, such as thinking, uses `streaming` and `complete`.
 
 | Status | Use for | Shows |
 | --- | --- | --- |
-| none | Work that is done: "Ran pnpm install". | Muted text |
-| `running` | Work in progress, in the present tense: "Running pnpm build". | A shimmer on the title |
+| `complete`, or none | Work that is done: "Ran pnpm install". | Muted text |
+| `input-streaming`, `input-complete`, `approval-responded`, `streaming` | Work in progress, in the present tense: "Running pnpm build". | A shimmer on the title |
 | `error` | Work that failed. Say so in the title: "Failed to run pnpm lint". | Error color, also on the trigger and chevron |
-| `pending` | Work that has not started, such as a plan step: "Run pnpm test". | Dimmed |
+| `awaiting-input` | Work that has not started, such as a plan step: "Run pnpm test". | Dimmed |
+| `approval-requested` | Work waiting on the reader. Put the approval in the row's content. | Muted text |
+
+When the reader stops a run, its calls keep the state they had. Pass `complete` for those, so nothing shimmers after the run ends.
 
 ## Open state
 
@@ -102,7 +105,7 @@ const [open, setOpen] = useState<boolean>();
 
 <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
   <TraceCollapsibleTrigger>
-    <TraceLine status={running ? "running" : undefined}>…</TraceLine>
+    <TraceLine status={running ? "streaming" : "complete"}>…</TraceLine>
   </TraceCollapsibleTrigger>
   <TraceCollapsibleContent>{text}</TraceCollapsibleContent>
 </TraceCollapsible>;

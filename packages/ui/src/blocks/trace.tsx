@@ -9,7 +9,27 @@ import { RotatingChevron } from "../components/stateful-icon";
 import { skeletonIgnore } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 
-type TraceStatus = "running" | "error" | "pending";
+/**
+ * The state of the work a row reports, in TanStack AI's words, so a part's `state` passes
+ * straight through: a tool call's `ToolCallState`, and `streaming` for work without one, such as
+ * thinking. A row with no input yet is dimmed, one at work shimmers, and one that failed is red.
+ */
+type TraceStatus =
+  | "awaiting-input"
+  | "input-streaming"
+  | "input-complete"
+  | "approval-requested"
+  | "approval-responded"
+  | "streaming"
+  | "complete"
+  | "error";
+
+const working = new Set<TraceStatus | undefined>([
+  "input-streaming",
+  "input-complete",
+  "approval-responded",
+  "streaming",
+]);
 
 /**
  * A list of rows. It also lays out any trigger or link that wraps a `TraceLine`, so a row reads
@@ -41,8 +61,9 @@ const TraceLine = ({
   <span
     data-slot="trace-line"
     data-status={status}
+    data-working={working.has(status) ? "" : undefined}
     className={cn(
-      "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-[status=error]:text-error data-[status=error]:in-[a:hover,button:hover]:text-error data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer motion-reduce:transition-none",
+      "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-working:*:data-[slot=trace-title]:shimmer data-[status=awaiting-input]:opacity-60 data-[status=error]:text-error data-[status=error]:in-[a:hover,button:hover]:text-error motion-reduce:transition-none",
       className
     )}
     {...props}

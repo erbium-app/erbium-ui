@@ -22,13 +22,13 @@ export default function TraceStatusExample() {
         </TraceIcon>
         <TraceTitle>Failed to run pnpm lint</TraceTitle>
       </TraceLine>
-      <TraceLine status="running">
+      <TraceLine status="input-complete">
         <TraceIcon>
           <Spinner />
         </TraceIcon>
         <TraceTitle>Running pnpm build</TraceTitle>
       </TraceLine>
-      <TraceLine status="pending">
+      <TraceLine status="awaiting-input">
         <TraceIcon>
           <Icon name="clock-01" />
         </TraceIcon>

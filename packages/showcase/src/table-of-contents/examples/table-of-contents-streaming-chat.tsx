@@ -45,7 +45,7 @@ export default function TableOfContentsStreamingChatExample() {
   const [response, setResponse] = useState<HTMLDivElement | null>(null);
   const { start, status, stop, text } = useSimulatedReply();
   const items = useTableOfContentsHeadings(response, responseId);
-  const busy = status === "pending" || status === "streaming";
+  const busy = status === "submitted" || status === "streaming";
 
   const streamReply = () => {
     viewport?.scrollTo({ behavior: "instant", top: 0 });

@@ -5,27 +5,27 @@
  */
 
 /**
- * Where a response is in its life.
+ * Where a response is in its life. The values are TanStack AI's chat status (`ChatClientState`),
+ * so `useChat`'s `status` passes straight through.
  *
- * - `idle`: nothing has been requested.
- * - `pending`: requested, and no text has arrived.
- * - `streaming`: text is arriving.
- * - `complete`: the text is final, whether the model finished or the reader stopped it.
- * - `error`: the stream failed. Text that arrived stays.
+ * - `ready`: nothing is in flight. The text, if any, is final, whether the model finished or the
+ *   reader stopped it.
+ * - `submitted`: requested, and nothing has arrived.
+ * - `streaming`: the reply is arriving.
+ * - `error`: the request failed. Text that arrived stays.
  */
-type ResponseStatus = "idle" | "pending" | "streaming" | "complete" | "error";
+type ResponseStatus = "ready" | "submitted" | "streaming" | "error";
 
 /** Whether more text can still arrive. */
 const isResponseBusy = (status: ResponseStatus) =>
-  status === "pending" || status === "streaming";
+  status === "submitted" || status === "streaming";
 
 /** Whether the response has finished, successfully or not. */
-const isResponseSettled = (status: ResponseStatus) =>
-  status === "complete" || status === "error";
+const isResponseSettled = (status: ResponseStatus) => !isResponseBusy(status);
 
 /** Whether to show a waiting state: a request is in flight and there is nothing to read yet. */
 const isResponsePending = (status: ResponseStatus, text: string) =>
-  status === "pending" || (status === "streaming" && text.trim() === "");
+  status === "submitted" || (status === "streaming" && text.trim() === "");
 
 // A host that cannot exist, so a URL that keeps it is relative to the page.
 const relativeHost = "relative.invalid";

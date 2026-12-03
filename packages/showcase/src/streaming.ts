@@ -58,7 +58,7 @@ interface SimulatedReply {
   status: ResponseStatus;
 }
 
-const idle: SimulatedReply = { status: "idle", text: "" };
+const ready: SimulatedReply = { status: "ready", text: "" };
 
 /** Streams `text`, passing the text so far to `onText`. Resolves with all the text received. */
 const play = async (
@@ -82,7 +82,7 @@ const play = async (
  * empty, `stop` keeps the text so far, and `reset` clears it.
  */
 const useSimulatedReply = () => {
-  const [reply, setReply] = useState(idle);
+  const [reply, setReply] = useState(ready);
   const current = useRef<AbortController | null>(null);
 
   const start = useCallback(
@@ -92,14 +92,14 @@ const useSimulatedReply = () => {
       const controller = new AbortController();
 
       current.current = controller;
-      setReply({ status: "pending", text: "" });
+      setReply({ status: "submitted", text: "" });
 
       const received = await play(text, options, controller.signal, (soFar) => {
         setReply({ status: "streaming", text: soFar });
       });
 
       if (current.current === controller && !controller.signal.aborted) {
-        setReply({ status: "complete", text: received });
+        setReply({ status: "ready", text: received });
       }
     },
     []
@@ -107,17 +107,13 @@ const useSimulatedReply = () => {
 
   const stop = useCallback(() => {
     current.current?.abort();
-    setReply((previous) =>
-      previous.status === "idle"
-        ? previous
-        : { ...previous, status: "complete" }
-    );
+    setReply((previous) => ({ ...previous, status: "ready" }));
   }, []);
 
   const reset = useCallback(() => {
     current.current?.abort();
     current.current = null;
-    setReply(idle);
+    setReply(ready);
   }, []);
 
   useEffect(

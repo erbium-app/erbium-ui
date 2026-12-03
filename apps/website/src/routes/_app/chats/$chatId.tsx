@@ -102,17 +102,12 @@ const Chat = ({ chat }: { chat: ChatData }) => {
     });
     questions.push({ id: promptTarget(prompt.id), title: promptTitle(text) });
 
-    let replyStatus: ResponseStatus = "complete";
-
-    if (last && busy) {
-      replyStatus = parts.length === 0 ? "pending" : "streaming";
-    } else if (last && status === "error") {
-      replyStatus = "error";
-    }
+    // The chat's status belongs to its last reply; earlier replies are done.
+    const replyStatus: ResponseStatus = last ? status : "ready";
 
     // The reply's row is keyed by its prompt, so the waiting row and the reply that replaces it
     // are one row, however many messages the agent's run adds.
-    if (parts.length > 0 || replyStatus !== "complete") {
+    if (parts.length > 0 || replyStatus !== "ready") {
       items.push({
         anchor: false,
         content: (

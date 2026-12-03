@@ -14,13 +14,7 @@ const text = reply?.parts
   .map((part) => (part.type === "text" ? part.content : ""))
   .join("");
 
-return (
-  <StreamingResponse
-    text={text}
-    status={status === "streaming" ? "streaming" : "complete"}
-    error={error?.message}
-  />
-);
+return <StreamingResponse text={text} status={status} error={error?.message} />;
 ```
 
 The Markdown is rendered by [Pierre's Words](https://diffs.com) (`@pierre/words`), which parses only the unfinished end of the response on each update, closes syntax that is still open, and highlights code while it arrives. Words is in beta; its API may still change. Code uses the same Vitesse light and dark colors as [Code Block](/docs/blocks/code-block).
@@ -46,17 +40,16 @@ Text wraps plainly, both while a reply streams and after it ends, so no line mov
 
 ## Status
 
-`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with a `status`. The statuses and their checks come from the [unstyled streaming response](/docs/react/streaming-response).
+`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with a `status`. The statuses are TanStack AI's chat status, so `useChat`'s `status` passes straight through. They and their checks come from the [unstyled streaming response](/docs/react/streaming-response).
 
-| `status`    | Meaning                            | Shows                    |
-| ----------- | ---------------------------------- | ------------------------ |
-| `idle`      | Nothing has been requested.        | Nothing                  |
-| `pending`   | Waiting for the first text.        | Waiting state            |
-| `streaming` | Text is arriving.                  | Markdown with a caret    |
-| `complete`  | The text is final, or was stopped. | Markdown and actions     |
-| `error`     | The stream failed.                 | Markdown, error, actions |
+| `status` | Meaning | Shows |
+| --- | --- | --- |
+| `submitted` | Waiting for the first text. | Waiting state |
+| `streaming` | Text is arriving. | Markdown with a caret, or the waiting state until there is text |
+| `ready` | Nothing is in flight. The text is final, or was stopped. | Markdown and actions |
+| `error` | The request failed. | Markdown, error, actions |
 
-`complete` is the default, so a saved message needs only `text`.
+`ready` is the default, so a saved message needs only `text`.
 
 ## Composition
 
@@ -79,7 +72,7 @@ Without children, `StreamingResponse` renders the waiting state, the content and
 | `StreamingResponsePending` | A marker while there is nothing to read yet. |
 | `StreamingResponseContent` | The Markdown. Takes the props of Words' `Markdown` component. |
 | `StreamingResponseError` | An alert with `error`, when `status` is `error`. |
-| `StreamingResponseActions` | Your controls, once the response is `complete` or in `error`. |
+| `StreamingResponseActions` | Your controls, once the response is `ready` or in `error`. |
 
 `useStreamingResponse()` returns `text`, `status` and `error` for your own parts.
 

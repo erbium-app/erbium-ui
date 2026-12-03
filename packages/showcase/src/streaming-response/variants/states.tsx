@@ -2,9 +2,9 @@ import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
 
 const states: { status: ResponseStatus; text: string; error?: string }[] = [
-  { status: "pending", text: "" },
+  { status: "submitted", text: "" },
   { status: "streaming", text: "Reading the **configuration" },
-  { status: "complete", text: "The configuration is valid." },
+  { status: "ready", text: "The configuration is valid." },
   {
     error: "The connection closed before the reply finished.",
     status: "error",
