@@ -26,7 +26,7 @@ import { TableOfContents as Toc } from "@erbium-ui/react/table-of-contents";
 </Toc.Root>;
 ```
 
-Supply unique, nonempty heading IDs in document order. Links render fragment URLs on the server. After hydration, the root tracks the last heading to pass the reading line, accounting for CSS scroll padding and heading scroll margin. At the end of a scrollable viewport, the last mounted heading becomes current. Pointer activation scrolls in 200 ms and yields to manual input. Keyboard activation and reduced motion use an instant jump.
+Supply unique, nonempty heading IDs in document order. Links render fragment URLs on the server. After hydration, the root tracks the last heading to pass the reading line, accounting for CSS scroll padding and heading scroll margin. At the end of a scrollable viewport, the last heading on screen becomes current. Only the reader's scrolling moves the root on or off the end, so content that grows under a still reader, such as a streaming reply, keeps the current heading. Pointer activation scrolls in 200 ms and yields to manual input. Keyboard activation and reduced motion use an instant jump.
 
 ## API
 
