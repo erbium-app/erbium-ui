@@ -758,14 +758,14 @@ const SidebarRail = ({
         finishDrag(event);
       }}
       className={cn(
-        "resize-glow absolute inset-y-0 z-20 hidden w-4 touch-none resize-glow-fade-ends transition-all duration-panel ease-ui-out outline-none [--resize-glow-default-spread:22rem] group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-[calc(50%-1px)] after:w-0.5 hover:[--resize-glow-opacity:0.4] focus-visible:[--resize-glow-active-opacity:1] focus-visible:after:bg-ring motion-reduce:transition-none sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
+        "resize-glow sidebar-resize-glow absolute inset-y-0 z-20 hidden w-4 touch-none transition-all duration-panel ease-ui-out outline-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:left-[calc(50%-1px)] after:w-px motion-reduce:transition-none sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-ew-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 hover:group-data-[collapsible=offcanvas]:bg-sidebar rtl:group-data-[collapsible=offcanvas]:translate-x-0",
-        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-4",
-        "group-data-[state=collapsed]:after:bg-ring group-data-[state=collapsed]:after:bg-none group-data-[state=collapsed]:after:mask-none group-data-[state=collapsed]:hover:[--resize-glow-opacity:0.35]",
-        "group-data-resizing/sidebar-wrapper:transition-none group-data-resizing/sidebar-wrapper:[--resize-glow-active-opacity:0.65]",
-        "[[data-variant=inset][data-state=expanded]_&]:[--resize-glow-inset:calc(var(--sidebar-inset-gap)+0.5rem)] [[data-variant=inset][data-state=expanded]_&]:after:inset-y-(--resize-glow-inset)",
+        "group-data-[state=collapsed]:after:w-0.5",
+        "group-data-[collapsible=offcanvas]:w-2.5 group-data-[collapsible=offcanvas]:translate-x-0 rtl:group-data-[collapsible=offcanvas]:translate-x-0",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2.5 [[data-side=left][data-collapsible=offcanvas]_&]:after:right-px [[data-side=left][data-collapsible=offcanvas]_&]:after:left-auto",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2.5 [[data-side=right][data-collapsible=offcanvas]_&]:after:left-px",
+        "group-data-resizing/sidebar-wrapper:transition-none",
         className
       )}
       {...props}

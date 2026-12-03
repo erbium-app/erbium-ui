@@ -66,7 +66,7 @@ const ResizableHandle = ({
       data-slot="resizable-handle"
       elementRef={ref}
       className={cn(
-        "resize-glow relative flex w-0.5 items-center justify-center after:absolute after:inset-0 focus-visible:outline-hidden focus-visible:[--surface-shadow-divider:var(--ring)] aria-[orientation=horizontal]:h-0.5 aria-[orientation=horizontal]:w-full data-[separator=active]:[--resize-glow-opacity:0.65] pointer-fine:data-[separator=hover]:[--resize-glow-opacity:0.4] [&[aria-orientation=horizontal]>div]:rotate-90",
+        "resize-glow relative flex w-0.5 items-center justify-center after:absolute after:inset-0 focus-visible:outline-hidden focus-visible:[--surface-shadow-divider:var(--ring)] aria-[orientation=horizontal]:h-0.5 aria-[orientation=horizontal]:w-full [&[aria-orientation=horizontal]>div]:rotate-90",
         className
       )}
       {...props}

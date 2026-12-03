@@ -123,72 +123,134 @@
 }
 
 /* Paint only the narrow separator. The hit area belongs to the resize control. */
-@utility resize-glow {
-  &::after {
-    --resize-glow-center: calc(
-      var(--resize-glow-position, 50%) - var(--resize-glow-inset, 0px)
-    );
-    --resize-glow-radius: var(
-      --resize-glow-spread,
-      var(--resize-glow-default-spread, 8rem)
-    );
-    --resize-glow-size: 100% var(--resize-glow-radius);
-    --resize-glow-origin: 50% var(--resize-glow-center);
-
-    background-image: radial-gradient(
-      ellipse var(--resize-glow-size) at var(--resize-glow-origin),
-      var(--color-ring),
-      color-mix(in oklab, var(--color-ring) 84%, transparent) 25%,
-      color-mix(in oklab, var(--color-ring) 50%, transparent) 50%,
-      color-mix(in oklab, var(--color-ring) 16%, transparent) 75%,
-      transparent
-    );
-    opacity: var(--resize-glow-active-opacity, var(--resize-glow-opacity, 0));
-    pointer-events: none;
-    transition: opacity var(--transition-duration-ui-fast) ease;
-  }
-
-  &[aria-orientation="horizontal"]::after {
-    --resize-glow-size: var(--resize-glow-radius) 100%;
-    --resize-glow-origin: var(--resize-glow-center) 50%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+@layer components {
+  .resize-glow {
     &::after {
-      --resize-glow-center: 50%;
-
-      transition: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    &:focus-visible {
-      outline: 1px solid Highlight;
-    }
-  }
-}
-
-/* Keep the ends soft even when the pointer is over the first or last pixel. */
-@utility resize-glow-fade-ends {
-  &::after {
-    --resize-glow-end-fade: min(3rem, 50%);
-    --resize-glow-origin: 50%
-      clamp(
-        var(--resize-glow-end-fade),
-        var(--resize-glow-center),
-        calc(100% - var(--resize-glow-end-fade))
+      --resize-glow-center: calc(
+        var(--resize-glow-position, 50%) - var(--resize-glow-inset, 0px)
       );
+      --resize-glow-radius: var(--resize-glow-spread, 8rem);
+      --resize-glow-size: 100% var(--resize-glow-radius);
+      --resize-glow-origin: 50% var(--resize-glow-center);
 
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      #0003 min(0.75rem, 12.5%),
-      #000c min(2.25rem, 37.5%),
-      black var(--resize-glow-end-fade),
-      black calc(100% - var(--resize-glow-end-fade)),
-      #000c calc(100% - min(2.25rem, 37.5%)),
-      #0003 calc(100% - min(0.75rem, 12.5%)),
-      transparent
-    );
+      background-image: radial-gradient(
+        ellipse var(--resize-glow-size) at var(--resize-glow-origin),
+        var(--color-ring),
+        color-mix(in oklab, var(--color-ring) 84%, transparent) 25%,
+        color-mix(in oklab, var(--color-ring) 50%, transparent) 50%,
+        color-mix(in oklab, var(--color-ring) 16%, transparent) 75%,
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-duration-ui-fast) ease;
+    }
+
+    &[aria-orientation="horizontal"]::after {
+      --resize-glow-size: var(--resize-glow-radius) 100%;
+      --resize-glow-origin: var(--resize-glow-center) 50%;
+    }
+
+    @media (pointer: fine) {
+      &[data-separator="hover"]::after {
+        opacity: 0.4;
+      }
+    }
+
+    &[data-separator="active"]::after {
+      opacity: 0.65;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        --resize-glow-center: 50%;
+
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 1px solid Highlight;
+      }
+    }
+  }
+
+  @keyframes reveal-collapsed-sidebar-rail {
+    from {
+      visibility: hidden;
+    }
+
+    to {
+      visibility: visible;
+    }
+  }
+
+  .sidebar-resize-glow {
+    &::after {
+      --resize-glow-radius: var(--resize-glow-spread, 22rem);
+
+      inset-block: 0;
+    }
+
+    :where([data-variant="inset"][data-state="expanded"]) &::after {
+      --resize-glow-inset: calc(var(--sidebar-inset-gap) + 0.5rem);
+
+      inset-block: var(--resize-glow-inset);
+    }
+
+    /* Keep the ends soft even when the pointer is over the first or last pixel. */
+    :where([data-slot="sidebar"][data-state="expanded"]) &::after {
+      --resize-glow-end-fade: min(3rem, 50%);
+      --resize-glow-origin: 50%
+        clamp(
+          var(--resize-glow-end-fade),
+          var(--resize-glow-center),
+          calc(100% - var(--resize-glow-end-fade))
+        );
+
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #0003 min(0.75rem, 12.5%),
+        #000c min(2.25rem, 37.5%),
+        black var(--resize-glow-end-fade),
+        black calc(100% - var(--resize-glow-end-fade)),
+        #000c calc(100% - min(2.25rem, 37.5%)),
+        #0003 calc(100% - min(0.75rem, 12.5%)),
+        transparent
+      );
+    }
+
+    [data-slot="sidebar"][data-state="collapsed"] &::after {
+      background: var(--color-ring);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* The collapsed line only belongs at the rail's destination. */
+      [data-slot="sidebar"][data-state="collapsed"] &::after {
+        animation: reveal-collapsed-sidebar-rail
+          var(--transition-duration-panel) step-end;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover::after {
+        opacity: 0.4;
+      }
+
+      :where([data-slot="sidebar"][data-state="collapsed"]) &:hover::after {
+        opacity: 0.35;
+      }
+    }
+
+    :where([data-sidebar-wrapper])[data-resizing] &::after {
+      opacity: 0.65;
+    }
+
+    &:focus-visible::after {
+      background-color: var(--color-ring);
+      opacity: 1;
+    }
   }
 }
