@@ -70,7 +70,6 @@ const fontUtilities = new Set([
   "font-medium",
   "font-semibold",
   "font-bold",
-  "font-selected",
 ]);
 
 /**

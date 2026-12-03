@@ -83,7 +83,7 @@ const sidebarStyles = {
 
 // Router links mark the current page with `aria-current="page"`.
 const sidebarRowStates =
-  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected";
+  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary";
 
 const sidebarRowLayout =
   "flex w-full min-w-0 items-center gap-tight overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden focus-inset [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";

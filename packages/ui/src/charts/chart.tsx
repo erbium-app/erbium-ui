@@ -381,13 +381,15 @@ const ChartTooltipBody = ({
           {title}
         </div>
       )}
-      <ul className="grid gap-joined">
+      {/* While a row is active, the others step back to muted, so the active row stands out
+          without a weight change that would widen it. */}
+      <ul className="grid gap-joined has-data-active:*:not-data-active:text-muted-foreground">
         {rows.map(({ active = false, color = "", label, value }) => (
           <li
             key={label}
             data-slot="chart-tooltip-row"
             data-active={active ? "" : undefined}
-            className="flex items-center gap-related data-active:font-selected"
+            className="flex items-center gap-related"
           >
             {color === "" ? null : <ChartSwatch color={color} />}
             <span className="flex-1">{label}</span>

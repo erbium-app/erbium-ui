@@ -78,7 +78,7 @@ const getBaseDepth = (items: readonly TableOfContentsEntry[]) => {
 };
 
 const rowClassName =
-  "block w-full min-w-0 truncate rounded-md px-2 py-1.5 focus-inset text-start text-control text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none data-active:font-selected data-active:text-foreground";
+  "block w-full min-w-0 truncate rounded-md px-2 py-1.5 focus-inset text-start text-control text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none data-active:text-foreground";
 
 const TableOfContentsLink = ({
   className,

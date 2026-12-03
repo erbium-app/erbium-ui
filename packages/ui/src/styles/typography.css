@@ -55,11 +55,6 @@
   text-wrap: balance;
 }
 
-/* Paint emphasis without changing weight, glyph advances, or truncation. */
-@utility font-selected {
-  -webkit-text-stroke: 0.025em currentcolor;
-}
-
 /* Body and caption carry no wrap style: an element that takes the role passes
    it to every descendant, so a message, label, or streamed reply would re-wrap
    lines already on screen. Paragraphs get pretty wrapping in base.css. */
