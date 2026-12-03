@@ -91,6 +91,10 @@ Put behavior (state, keys, value math) in `packages/react`. The `packages/ui` co
 - **Gradients:** fades to transparent use eased stops.
   - For backgrounds: `bg-linear-* from-* to-* gradient-ease-in-out`.
   - For masks and custom gradients, write the eased stops by hand.
+- **Chat:**
+  - Use `MessageScrollerViewport` for transcript scrolling, with the shared Message Scroller parts.
+  - Compose transcript rows with `Message` and `MessageContent`. Use `Bubble` for chat bubbles and `StreamingResponse` for streamed replies.
+  - When a transcript has a Table of Contents, pass its viewport as `scrollRoot` and scope heading discovery to the reply.
 - **Forms:**
   - `field.Field` (`form.tsx`) owns the rejected-submit shake, so never call `shake()` in fields or examples.
     - The shake moves the field's direct children other than label, description, error, content and hidden helpers. Keep the control a direct child.

@@ -2,7 +2,16 @@ import {
   StreamingResponse,
   useTextStream,
 } from "@erbium/ui/blocks/streaming-response";
+import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
+import { Message, MessageContent } from "@erbium/ui/components/message";
+import {
+  MessageScroller,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@erbium/ui/components/message-scroller";
 import {
   TableOfContentsRoot,
   useTableOfContentsHeadings,
@@ -64,20 +73,46 @@ export default function TableOfContentsStreamingChatExample() {
           </Button>
           <CompactContents title="In this reply" />
         </div>
-        <div
-          ref={setViewport}
-          className="flex h-80 min-w-0 scrollbar-gutter-stable flex-col gap-group overflow-y-auto overscroll-contain rounded-lg border p-panel"
+        <MessageScrollerProvider
+          autoScroll={false}
+          defaultScrollPosition="start"
         >
-          <p className="max-w-[85%] self-end rounded-xl bg-muted px-3 py-2 text-caption">
-            How should I plan my first night of stargazing?
-          </p>
-          <StreamingResponse
-            ref={setResponse}
-            status={status}
-            text={text}
-            error={error?.message}
-          />
-        </div>
+          <MessageScroller className="h-80 min-w-0 rounded-lg border">
+            <MessageScrollerViewport
+              ref={setViewport}
+              aria-label="Chat transcript"
+            >
+              <MessageScrollerContent
+                aria-busy={busy}
+                className="gap-group p-panel"
+              >
+                <MessageScrollerItem>
+                  <Message align="end">
+                    <MessageContent>
+                      <Bubble variant="muted">
+                        <BubbleContent>
+                          How should I plan my first night of stargazing?
+                        </BubbleContent>
+                      </Bubble>
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Message>
+                    <MessageContent>
+                      <StreamingResponse
+                        ref={setResponse}
+                        status={status}
+                        text={text}
+                        error={error?.message}
+                      />
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>
         <InlineContents className="hidden lg:block" title="In this reply" />
       </div>
     </TableOfContentsRoot>
