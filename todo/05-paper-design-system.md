@@ -1,50 +1,62 @@
 # 05 — Paper design kit
 
-Reviewed 2026-12-03. The Paper file `Erbium-UI` exists and is empty. The [research note](./05-paper-design-research.md) is a dated snapshot.
+Reviewed 2026-12-03. The code side is ready: the token audit, the choice controls, carved group seams and the native-element sweep ([21](./21-native-elements.md)) are committed. What remains is building the kit in Paper. The [research note](./05-paper-design-research.md) is a dated snapshot of Paper's capabilities; recheck anything it claims before relying on it.
 
-## Boundaries
+This file is a handoff: an agent should be able to work through the steps below in order without other context.
 
-React/Base UI remains the authority for behavior and accessibility. `packages/ui/src` owns implementation and tokens. Paper documents states and visuals for designers composing pages; it does not repeat the docs' usage examples or the stories.
+## Where things are
+
+- **Paper file:** `Erbium-UI`, id `01M8WZVFRKS8CKZSTBKBWN9KEQ`, one empty page (`Page 1`), no tokens and no artboards as of 2026-12-03.
+- **Paper MCP:** read `get_guide({ topic: "paper-mcp-instructions" })` once per session before any other Paper tool, and `get_font_family_info` before the first text. Tokens: `create_tokens`, `set_tokens`, `get_tokens`. Layers: `create_page`, `create_artboard`, `write_html` (inline styles only; classes and selectors are ignored), `update_styles`, `duplicate_nodes`, `rename_nodes`, `set_text_content`, `get_screenshot`. Call `finish_working_on_nodes` when done with a set of nodes. Never show node ids to the user.
+- **Token sources (`packages/ui/src/styles`):**
+  - `theme.css`: colour roles in `:root` (light) and `.dark`, exposed as `--color-*` in `@theme inline`; motion easings and durations in `@theme`. The tag palette's naming convention is the comment above it.
+  - `surfaces.css`: surface face, rim, highlight, shadow and divider tokens per theme (`:root` / `.dark`), and the surface roles (`surface-flat`, `-control`, `-field`, `-panel`, `-overlay`, `-modal`, `-footer`, `-frame`, `-framed`, `-well`, `-knob`, `-ghost-*`, `-fill-*`, `-tint-*`, `-tag-*`), carve utilities (`carve-rule`, `carve-top`, `-bottom`, `-start`, `-end`) and the button-group seam rules.
+  - `sizing.css`: control heights (desktop, and stepped up 0.25rem below 48rem), choice size, the six gap steps (`--space-joined` 2px to `--space-page` 48px), panel padding, radius utilities including `rounded-inset-*`.
+  - `typography.css`: text roles in `@theme static` (`display`, `title`, `subtitle`, `body`, `caption`, `control`, `control-sm`, `metadata`, `code-block`, `inline-code`, `field`, `editable`), each with size, line height and weight; an Arabic-script block overrides line heights.
+  - `fonts.css` and `assets/fonts`: Cal Sans 2.0 VF, Paper Mono, Vazirmatn.
+  - `brand/logo.css`: logo body and shadow colours per theme; the mark itself is in `components/logo-loader.tsx`.
+- **Rendered reference:** the docs site (`vp run docs`, port 3001, pages at `/docs/components/<name>`; theme via `localStorage.setItem('erbium-theme', 'light' | 'dark')`). Storybook's build is broken, so take rendered specimens from the docs. The foundations are documented in `packages/content/components/{colors,surfaces,typography,sizing}/index.md`.
 
 ## Decisions
 
 - **Themes without modes.** Paper tokens hold one value each. Theme tokens are named in matching pairs, `--color-light-<role>` and `--color-dark-<role>`, so a layer changes theme with one find-and-replace. Collapse the pairs when Paper ships modes.
-- **Specimens.** Copy the rendered component from Storybook, then clean the layers: names (`Button / outline / sm / disabled`), token bindings, no stray wrappers.
+- **Resolved values.** Paper takes plain values (`oklch(...)`, hex, px). Tokens built with `color-mix`, `calc` or `var()` are pushed as the browser's resolved value, or as a `var(--…)` alias when the source is a plain alias of another pushed token.
+- **No shadow tokens.** Paper has none, so surface elevation lives on the surface recipes page as exact `box-shadow` stacks per role, state and theme.
+- **Specimens.** Render the real component in the docs, read its computed styles, and write it into Paper as inline-styled HTML; then clean the layers: names (`Button / outline / sm / disabled`), token bindings, no stray wrappers. Paper shows appearance; behaviour stays in code.
 - **Sizes.** Desktop, tablet and mobile. Mobile steps every control height up by 4px (`sizing.css`); the canvas shows each breakpoint as its own artboard.
-- **Fonts.** Cal Sans 2.0 VF (400–700) is installed locally from `packages/ui/src/assets/fonts`; Google only serves Regular. Its `opsz` default is 14, which matches control and caption text. Paper Mono and Vazirmatn come from Google Fonts. Latin text names Cal Sans; Persian specimens name Vazirmatn, since Paper has no `unicode-range`.
+- **Fonts.** Cal Sans 2.0 VF (400–700) is installed locally from `packages/ui/src/assets/fonts`, and 500–700 render in Paper; Google only serves Regular. Its `opsz` default is 14, which matches control and caption text. Paper Mono and Vazirmatn come from Google Fonts. Latin text names Cal Sans; Persian specimens name Vazirmatn, since Paper has no `unicode-range`.
 - **Shell.** Follows the effect-directory frame: a centred column with a carved line 2rem outside each edge, carved horizontal rules with a dot on each crossing, and a header row with the Erbium logo and the breadcrumb. Each component page has a title, two or three lines of text, and light and dark columns where each row is one state.
+- **Boundaries.** React and Base UI own behaviour and accessibility; `packages/ui/src` owns implementation and tokens. Paper documents states and visuals for designers composing pages; it does not repeat the docs' usage examples or the stories. A design change found in Paper goes back to code first, then Paper is resynced.
 
-## Plan
+## Steps
 
-1. Infrastructure
-   - [x] Install Cal Sans VF; confirm 500–700 render in Paper.
-   - [ ] Token sync script: resolve every token per theme in a browser and push it with the Paper MCP.
-   - [ ] Surface recipes page: every surface role, state and theme, with exact shadow stacks (Paper has no shadow tokens).
-   - [ ] Logo SVG per theme.
-   - [ ] Page shell template, reviewed once, duplicated per page.
-   - [ ] `design/paper.json` mapping components to Paper pages.
-2. Foundations pages: colors, surfaces, typography, sizing.
-3. Pilot: Button, Input, Checkbox, Dialog. Review naming and method before scaling.
-4. Component families: actions, inputs, feedback, overlays, navigation, data and layout. Charts last. Skip non-visual items (csp-provider, direction, icon-sprite).
-5. Fold the audit below back into `packages/ui`, one commit per decision, then resync tokens.
-6. Blocks.
+Stop for the user's review where a step says so. Commit repository changes as you go (`CLAUDE.md` rules: lowercase conventional commits on `main`, a why body, no attribution, never `--no-verify`).
 
-## Audit
+1. **Token export script.**
+   - [ ] Write `scripts/paper-tokens.ts` (run with `vpx`). It opens the docs site in Playwright once per theme, resolves every token listed below with `getComputedStyle` on probe elements, and writes `design/paper-tokens.json`: an ordered array of `{ type, name, value, description }` entries in Paper's `create_tokens` shape. Normalise colours to `oklch()` (convert `color(srgb …)` and `rgb()` results). Keep descriptions short: the role, and where it is used.
+   - [ ] Coverage and names:
+     - Colour roles from `theme.css` and the surface tokens from `surfaces.css`: `--color-light-<role>` and `--color-dark-<role>`, neutrals first, then primary, secondary, accents, status, tags, sidebar, chart. Theme-independent colours (none expected) take a plain `--color-<role>`.
+     - Logo: `--color-light-logo-body`, `--color-light-logo-shadow` and the dark pair.
+     - Radius: the `--radius-*` scale.
+     - Spacing: the six gap steps (`--spacing-joined` … `--spacing-page`), panel paddings, control heights (`--spacing-control-xs` … `-lg`) and their mobile values (`--spacing-control-mobile-*`), choice size.
+     - Typography: `--font-family-sans` (Cal Sans), `--font-family-mono` (Paper Mono), `--font-family-arabic` (Vazirmatn); per text role `--font-size-<role>`, `--line-height-<role>`, `--font-weight-<role>`.
+     - Breakpoints: the Tailwind breakpoints in use (at least `md` 48rem).
+   - [ ] Add a `paper:tokens` script to the root `package.json` and commit the script and the generated JSON.
+2. **Push tokens to Paper.**
+   - [ ] Read the JSON and call `create_tokens` in batches of about 50, in file order. Check every entry returned `created`.
+   - [ ] On a resync, `get_tokens` first, then `set_tokens` for changed values and deletions, and `create_tokens` only for new names, so existing bindings survive.
+   - [ ] Verify with `get_tokens` that the count matches the JSON. **Stop for review** of names and values.
+3. **Pages.** Create Paper pages in this order: `Start here`, `Foundations / Colors`, `Foundations / Surfaces`, `Foundations / Typography`, `Foundations / Sizing`, then one page per component family (Actions, Inputs, Choice, Feedback, Overlays, Navigation, Data, Layout, Charts) and `Blocks`. Rename `Page 1` to `Start here`.
+4. **Logo.** Export the mark from `logo-loader.tsx` as SVG and place a light and a dark version on `Start here`, bound to the logo tokens.
+5. **Page shell template.** Build the shell (see Decisions) once on `Start here` as an artboard named `Template / Component page`, desktop width, both theme columns, bound to tokens throughout. **Stop for review**, then duplicate it for each page instead of rebuilding it.
+6. **Surface recipes.** On `Foundations / Surfaces`, one row per surface role and state (rest, hover, pressed, focus, invalid, disabled, selected where it applies), light and dark columns. Each swatch shows the face colour token and the exact `box-shadow` stack copied from the browser's computed style, written out as text beside it. Include the carve rule and a joined button group seam.
+7. **Foundations pages.** Colors (every colour token as a swatch with its name, grouped like `theme.css`), Typography (each text role in Cal Sans with size, line height and weight, plus one Vazirmatn sample), Sizing (control heights desktop and mobile, the gap scale, radii and nested radii).
+8. **`design/paper.json`.** Map each component and specimen to its Paper page and node (`paperUrl`, `paperNodeId`, `status`: planned, synced or reviewed), following the schema in the research note. Commit it.
+9. **Pilot.** Button, Input, Checkbox and Dialog, each with every variant, size and state in both themes, named by public API. Compare each against a docs screenshot. **Stop for review** of naming and method before scaling.
+10. **Component families.** Actions, inputs, choice, feedback, overlays, navigation, data and layout, then charts. Skip non-visual items (csp-provider, direction, icon-sprite). Update `design/paper.json` per family.
+11. **Blocks.**
+12. **Docs links.** Once mappings are reviewed, add "Open in Paper" links to component pages from `design/paper.json`. Show only verified links.
 
-Found while preparing the tokens. Each item needs a decision before its Paper page is drawn.
+## Keeping it in sync
 
-- [x] `--color-error-fill` duplicated `--color-fill-error`. Kept the `fill-*` namespace that `surface-fill-*` resolves; `bg-error-fill` is now `bg-fill-error`, like `bg-tag-red`.
-- **Same value, different role: keep.** `secondary`/`muted` (action face vs subdued background) and `sidebar-*` (independently themable, `sidebar-foreground` already differs) follow the shadcn contract.
-- [x] **Hover and selected vocabulary.** One ladder in `theme.css`: `accent` (hover, highlight), `accent-pressed` (press, open, expanded, on, current page), `accent-selected` (chosen rows and items). Surfaces tint with it; `muted-hover`, `muted-selected`, `surface-tint-*` and `sidebar-selected` are gone, and the sidebar mirrors the ladder with `sidebar-accent` and `sidebar-accent-pressed`.
-- [x] **Two footer treatments.** Table footers now use `surface-footer` like card, dialog, sheet, drawer and alert dialog: one recipe for footers attached to a container. Item and message footers are inset rounded strips and keep `bg-footer carve-top`.
-- [x] **Choice controls sit outside surfaces.** Checkbox, radio and both switches are raised: `surface-control` off, `surface-fill-selection` on, `surface-knob` thumbs. Focus, invalid, hover and press come from the surface; their `dark:`, `border-input` and scale classes are gone.
-- [x] **One invalid treatment.** Every control shows invalid as the surface's `error` rim in both themes, with no halo. Composites whose state lives on a child or field use `surface-invalid`; segmented control keeps an inset error outline. `--invalid` and `--invalid-halo` are gone. `erbium-controls/use-surface-invalid` rejects invalid border, ring and outline classes on a surface.
-- [x] **Theme decisions in components.** Control's value fill and the tooltip keycap use `value-fill`, `value-fill-hover` and `keycap-inverse`; empty and input-group lost dead overrides. `erbium-controls/no-theme-variant` rejects `dark:` in `packages/ui`; only code-block keeps it, for Shiki's per-token theme colours.
-- [x] **Shadows outside surfaces.** The kbd hint and the navigation-menu indicator are `surface-overlay`. `erbium-controls/use-surface-elevation` rejects stock Tailwind shadows in `packages/ui`; named shadow tokens and variables stay.
-- [x] **Nested radii.** `rounded-inset-N` (and `-s-`, `-e-`) in `sizing.css` is `--radius-lg` minus the inset; input-group and number-field use it. `erbium-sizing/use-nested-radius` rejects hand-computed `calc()` radii.
-- [x] **Gap scale.** Six steps in `sizing.css`: joined 2px, tight 4px (was `control-gap`), related 8px, group 16px, section 24px, page 48px. Every gap and `space-*` in code was remapped, and `erbium-sizing/use-space` rejects anything else. Padding and margin still use raw steps; they are component geometry and stay out of the rule for now.
-- [x] **Type scale gap.** `text-metadata` is a `@theme` role (`--text-metadata`, size and leading aliased to control-sm, weight 400), so it syncs with the other text tokens; the Arabic-script block sets its leading too.
-- [x] **Tag foreground.** Kept: yellow alone is too light for text and needs a stronger face. `--tag-yellow-alpha` (raw) and `--tag-alpha-yellow` (@theme namespace for `--value(--tag-alpha-*)`) follow the same raw/theme split as `--tag-yellow`/`--color-tag-yellow`. The convention is written above the palette in `theme.css`; Paper mirrors the raw names.
-- [x] **Light elevation.** Kept on purpose: in light mode the canvas is grey and every raised face is white, separated by rim and drop shadow, the way most light interfaces read. In dark mode each step lightens. The face tokens stay separate in Paper because they differ in dark; revisit only as a deliberate visual change.
-- [x] **Disabled.** One recipe, written in the surfaces doc under States: 50% opacity everywhere, and raised roles also flatten to their hairline. Autocomplete's 64% outliers now use 50%.
-- [x] **Focus.** Surfaces turn their rim `--ring` (`surfaces.css`), other elements take a 2px ring outline (`base.css`), clipped rows use `focus-inset`, and text entry keeps its caret. Invalid now lives in `surface-flat` after focus. Slider thumbs, OTP slots and video controls keep their halo; checkbox, radio and switch wait for the choice-control item.
+When tokens change in code, rerun `paper:tokens` and step 2's resync. When a component's look changes, mark its specimens `planned` in `design/paper.json` and redraw them.
