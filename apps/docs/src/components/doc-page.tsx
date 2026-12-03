@@ -13,6 +13,11 @@ import {
   TableOfContentsRoot,
 } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@erbium/ui/components/tooltip";
 import { Fragment } from "react";
 
 import { pages } from "@/content/catalog";
@@ -72,29 +77,44 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                   </h1>
                   <div className="flex shrink-0 gap-(--docs-tight-gap)">
                     {previousPage !== undefined && (
-                      <Button
-                        to={previousPage.href}
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={`Previous: ${previousPage.title}`}
-                        title={previousPage.title}
-                      >
-                        <Icon name="arrow-left-01" className="rtl:rotate-180" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              to={previousPage.href}
+                              size="icon-sm"
+                              variant="outline"
+                              aria-label={`Previous: ${previousPage.title}`}
+                            />
+                          }
+                        >
+                          <Icon
+                            name="arrow-left-01"
+                            className="rtl:rotate-180"
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent>{previousPage.title}</TooltipContent>
+                      </Tooltip>
                     )}
                     {nextPage !== undefined && (
-                      <Button
-                        to={nextPage.href}
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={`Next: ${nextPage.title}`}
-                        title={nextPage.title}
-                      >
-                        <Icon
-                          name="arrow-right-01"
-                          className="rtl:rotate-180"
-                        />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              to={nextPage.href}
+                              size="icon-sm"
+                              variant="outline"
+                              aria-label={`Next: ${nextPage.title}`}
+                            />
+                          }
+                        >
+                          <Icon
+                            name="arrow-right-01"
+                            className="rtl:rotate-180"
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent>{nextPage.title}</TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
                 </div>

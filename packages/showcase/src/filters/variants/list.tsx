@@ -13,6 +13,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import { ScrollArea } from "@erbium/ui/components/scroll-area";
 import { useListFilters } from "@erbium/ui/hooks/use-filters";
 import type { ListFilterField } from "@erbium/ui/hooks/use-filters";
 
@@ -87,21 +88,23 @@ export default function FiltersListExample() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <ItemGroup variant="panel" className="max-h-96 overflow-y-auto">
-          {items.map((task) => (
-            <Item key={task.id} size="sm">
-              <ItemContent>
-                <ItemTitle>{task.title}</ItemTitle>
-                <ItemDescription>
-                  {task.id} · {labelOf(statusOptions, task.status)} ·{" "}
-                  {task.assignee} · due {task.due}
-                </ItemDescription>
-              </ItemContent>
-              <Badge variant={priorityVariant[task.priority]}>
-                {labelOf(priorityOptions, task.priority)}
-              </Badge>
-            </Item>
-          ))}
+        <ItemGroup variant="panel">
+          <ScrollArea viewportClassName="max-h-96">
+            {items.map((task) => (
+              <Item key={task.id} size="sm">
+                <ItemContent>
+                  <ItemTitle>{task.title}</ItemTitle>
+                  <ItemDescription>
+                    {task.id} · {labelOf(statusOptions, task.status)} ·{" "}
+                    {task.assignee} · due {task.due}
+                  </ItemDescription>
+                </ItemContent>
+                <Badge variant={priorityVariant[task.priority]}>
+                  {labelOf(priorityOptions, task.priority)}
+                </Badge>
+              </Item>
+            ))}
+          </ScrollArea>
         </ItemGroup>
       )}
     </div>

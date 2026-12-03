@@ -1,3 +1,4 @@
+import { ScrollArea } from "@erbium/ui/components/scroll-area";
 import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
 import { useId, useState } from "react";
 
@@ -53,9 +54,10 @@ export default function TableOfContentsExample() {
     >
       <div className="flex w-full max-w-3xl items-start gap-group p-4">
         <CompactContents title="On this page" />
-        <div
-          ref={setViewport}
-          className="h-72 min-w-0 flex-1 overflow-auto rounded-lg border p-4"
+        <ScrollArea
+          className="h-72 min-w-0 flex-1 rounded-lg border"
+          viewportRender={<div ref={setViewport} />}
+          contentClassName="p-4"
         >
           {items.map(({ id, depth, title, text }) => (
             <section key={id} className="min-h-48 pb-6">
@@ -71,7 +73,7 @@ export default function TableOfContentsExample() {
               <p className="mt-2 text-muted-foreground">{text}</p>
             </section>
           ))}
-        </div>
+        </ScrollArea>
         <InlineContents
           className="hidden w-40 shrink-0 lg:block"
           title="On this page"

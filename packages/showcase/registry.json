@@ -12916,6 +12916,7 @@
         "@erbium/filter-rules",
         "@erbium/filters",
         "@erbium/item",
+        "@erbium/scroll-area",
         "@erbium/styles",
         "@erbium/use-filters"
       ],
@@ -12943,6 +12944,7 @@
         "@erbium/filter-rules",
         "@erbium/filters",
         "@erbium/item",
+        "@erbium/scroll-area",
         "@erbium/styles",
         "@erbium/use-filters"
       ],
@@ -13033,6 +13035,7 @@
         "@erbium/input-group",
         "@erbium/item",
         "@erbium/link",
+        "@erbium/scroll-area",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
