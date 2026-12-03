@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-thinking",
+  "type": "registry:block",
+  "title": "Trace: Reasoning",
+  "description": "The row is a `TraceLine` until the first text arrives, then a collapsible that is open while it streams. Pass `open ?? running` so the reader's click wins.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/streaming-response",
+    "@erbium/styles",
+    "@erbium/trace"
+  ],
+  "files": [
+    {
+      "content": "/*\n * A stand-in for a model's reply, so streaming examples run without a server. In an app, pass\n * `useTextStream` the response body or the text stream of your model SDK.\n */\n\ninterface SimulatedStreamOptions {\n  signal?: AbortSignal;\n  /** Characters per chunk. */\n  chunkSize?: number;\n  /** Milliseconds between chunks. */\n  interval?: number;\n  /** How long the \"model\" thinks before the first chunk. */\n  delay?: number;\n}\n\nconst wait = async (milliseconds: number) => {\n  // oxlint-disable-next-line promise/avoid-new -- a timer has no promise form in browsers.\n  await new Promise((resolve) => {\n    setTimeout(resolve, milliseconds);\n  });\n};\n\n/**\n * Streams `text` a few characters at a time until it ends or `signal` aborts.\n *\n * @yields {string} The next chunk of `text`.\n */\nconst simulateStream = async function* simulateStream(\n  text: string,\n  {\n    signal,\n    chunkSize = 6,\n    interval = 24,\n    delay = 600,\n  }: SimulatedStreamOptions = {}\n) {\n  await wait(delay);\n\n  for (let start = 0; start < text.length; start += chunkSize) {\n    if (signal?.aborted === true) {\n      return;\n    }\n\n    yield text.slice(start, start + chunkSize);\n    // Chunks arrive in order, one after another.\n    // oxlint-disable-next-line no-await-in-loop\n    await wait(interval);\n  }\n};\n\nexport { simulateStream };\n",
+      "path": "src/streaming.ts",
+      "target": "@components/showcase/streaming.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useTextStream } from \"@/registry/erbium/blocks/streaming-response\";\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/blocks/trace\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { useCallback, useEffect, useState } from \"react\";\n\nimport { simulateStream } from \"../../streaming\";\n\nconst thought =\n  \"The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because its cache key includes the commit hash.\";\n\nexport default function TraceThinkingExample() {\n  const { start, status, text } = useTextStream();\n  const [open, setOpen] = useState<boolean>();\n  const running = status === \"pending\" || status === \"streaming\";\n\n  const think = useCallback(() => {\n    void start((signal) => simulateStream(thought, { interval: 40, signal }));\n  }, [start]);\n\n  useEffect(() => {\n    think();\n  }, [think]);\n\n  const line = (\n    <TraceLine status={running ? \"running\" : undefined}>\n      <TraceIcon>\n        <Icon name=\"sparkles\" />\n      </TraceIcon>\n      <TraceTitle>{running ? \"Thinking\" : \"Thought\"}</TraceTitle>\n    </TraceLine>\n  );\n\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-group\">\n      <Trace>\n        {text.length === 0 ? (\n          line\n        ) : (\n          <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>\n            <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>\n            <TraceCollapsibleContent className=\"whitespace-pre-wrap\">\n              {text}\n            </TraceCollapsibleContent>\n          </TraceCollapsible>\n        )}\n      </Trace>\n      {status === \"complete\" ? (\n        <>\n          <p className=\"text-caption\">\n            Image optimization is the bottleneck. Key its cache on the lockfile\n            and the image directory instead of the commit hash.\n          </p>\n          <Button\n            className=\"self-start\"\n            variant=\"outline\"\n            size=\"sm\"\n            onClick={() => {\n              setOpen(undefined);\n              think();\n            }}\n          >\n            Replay\n          </Button>\n        </>\n      ) : null}\n    </div>\n  );\n}\n",
+      "path": "src/trace/variants/thinking.tsx",
+      "target": "@components/showcase/trace/variants/thinking.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

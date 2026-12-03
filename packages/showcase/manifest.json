@@ -6139,6 +6139,124 @@
     ]
   },
   {
+    "name": "trace",
+    "title": "Blocks/Trace",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/trace/variants/overview.tsx",
+        "usage": ["src/trace/variants/overview.tsx", "src/trace/run.ts"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Line",
+        "slug": "line",
+        "source": "src/trace/variants/line.tsx",
+        "usage": ["src/trace/variants/line.tsx"],
+        "title": "Trace Line"
+      },
+      {
+        "exportName": "Status",
+        "slug": "status",
+        "source": "src/trace/variants/status.tsx",
+        "usage": ["src/trace/variants/status.tsx"],
+        "title": "Status"
+      },
+      {
+        "exportName": "Description",
+        "slug": "description",
+        "source": "src/trace/variants/description.tsx",
+        "usage": ["src/trace/variants/description.tsx"],
+        "title": "Description"
+      },
+      {
+        "exportName": "Group",
+        "slug": "group",
+        "source": "src/trace/variants/group.tsx",
+        "usage": ["src/trace/variants/group.tsx"],
+        "title": "Group"
+      },
+      {
+        "exportName": "Collapsible",
+        "slug": "collapsible",
+        "source": "src/trace/variants/collapsible.tsx",
+        "usage": ["src/trace/variants/collapsible.tsx"],
+        "title": "Collapsible"
+      },
+      {
+        "exportName": "OpenState",
+        "slug": "open-state",
+        "source": "src/trace/variants/open-state.tsx",
+        "usage": ["src/trace/variants/open-state.tsx"],
+        "title": "Open State"
+      },
+      {
+        "exportName": "Link",
+        "slug": "link",
+        "source": "src/trace/variants/link.tsx",
+        "usage": ["src/trace/variants/link.tsx"],
+        "title": "Link"
+      },
+      {
+        "exportName": "Dialog",
+        "slug": "dialog",
+        "source": "src/trace/variants/dialog.tsx",
+        "usage": ["src/trace/variants/dialog.tsx"],
+        "title": "Dialog"
+      },
+      {
+        "exportName": "Sheet",
+        "slug": "sheet",
+        "source": "src/trace/variants/sheet.tsx",
+        "usage": ["src/trace/variants/sheet.tsx"],
+        "title": "Sheet"
+      },
+      {
+        "exportName": "Sources",
+        "slug": "sources",
+        "source": "src/trace/variants/sources.tsx",
+        "usage": ["src/trace/variants/sources.tsx"],
+        "title": "Sources"
+      },
+      {
+        "exportName": "Steps",
+        "slug": "steps",
+        "source": "src/trace/variants/steps.tsx",
+        "usage": ["src/trace/variants/steps.tsx"],
+        "title": "Chain of Thought"
+      },
+      {
+        "exportName": "Commit",
+        "slug": "commit",
+        "source": "src/trace/variants/commit.tsx",
+        "usage": ["src/trace/variants/commit.tsx"],
+        "title": "Commit"
+      },
+      {
+        "exportName": "Turn",
+        "slug": "turn",
+        "source": "src/trace/variants/turn.tsx",
+        "usage": ["src/trace/variants/turn.tsx"],
+        "title": "Whole Turn"
+      },
+      {
+        "exportName": "Thinking",
+        "slug": "thinking",
+        "source": "src/trace/variants/thinking.tsx",
+        "usage": ["src/trace/variants/thinking.tsx", "src/streaming.ts"],
+        "title": "Reasoning"
+      },
+      {
+        "exportName": "ToolCalls",
+        "slug": "tool-calls",
+        "source": "src/trace/variants/tool-calls.tsx",
+        "usage": ["src/trace/variants/tool-calls.tsx", "src/trace/run.ts"],
+        "title": "Tool Calls"
+      }
+    ]
+  },
+  {
     "name": "typography",
     "title": "Foundations/Typography",
     "variants": [

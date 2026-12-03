@@ -120,6 +120,7 @@
       "data-table",
       "filters",
       "streaming-response",
+      "trace",
       "video-player"
     ]
   },

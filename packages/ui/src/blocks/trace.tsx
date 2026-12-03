@@ -1,0 +1,164 @@
+import type { ComponentProps } from "react";
+
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../components/collapsible";
+import { RotatingChevron } from "../components/stateful-icon";
+import { skeletonIgnore } from "../lib/skeleton-hints";
+import { cn } from "../lib/utils";
+
+type TraceStatus = "running" | "error" | "pending";
+
+/**
+ * A list of rows. It also lays out any trigger or link that wraps a `TraceLine`, so a row reads
+ * the same whether it is text, a link or a button.
+ */
+const Trace = ({ className, ...props }: ComponentProps<"div">) => (
+  <div
+    data-slot="trace"
+    className={cn(
+      "flex w-full min-w-0 flex-col gap-related *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-sm *:has-[>[data-slot=trace-line]]:text-start",
+      className
+    )}
+    {...props}
+  />
+);
+
+/**
+ * One row: an icon and a title. It is a span, so it is neither a button nor a tab stop; wrap it in
+ * a trigger or a link to make it do something.
+ */
+const TraceLine = ({
+  className,
+  status,
+  ...props
+}: ComponentProps<"span"> & {
+  /** The state of the work the row reports. */
+  status?: TraceStatus;
+}) => (
+  <span
+    data-slot="trace-line"
+    data-status={status}
+    className={cn(
+      "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-[status=error]:text-error data-[status=error]:in-[a:hover,button:hover]:text-error data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer motion-reduce:transition-none",
+      className
+    )}
+    {...props}
+  />
+);
+
+/**
+ * A decorative icon slot, hidden from assistive tech. Before the title it names the action; after
+ * it, it is the indicator.
+ */
+const TraceIcon = ({ className, ...props }: ComponentProps<"span">) => (
+  <span
+    data-slot="trace-icon"
+    aria-hidden="true"
+    className={cn(
+      "flex size-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1",
+      className
+    )}
+    {...props}
+  />
+);
+
+/** One sentence on one line. It truncates, and shimmers while its row is running. */
+const TraceTitle = ({ className, ...props }: ComponentProps<"span">) => (
+  <span
+    data-slot="trace-title"
+    className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
+    {...props}
+  />
+);
+
+/** Secondary text after the title, such as a count or a duration. It does not truncate. */
+const TraceDescription = ({ className, ...props }: ComponentProps<"span">) => (
+  <span
+    data-slot="trace-description"
+    className={cn("shrink-0 text-metadata tabular-nums", className)}
+    {...props}
+  />
+);
+
+type TraceCollapsibleProps = Omit<ComponentProps<typeof Collapsible>, "open"> &
+  (
+    | { open?: undefined }
+    | {
+        open: boolean;
+        onOpenChange: NonNullable<
+          ComponentProps<typeof Collapsible>["onOpenChange"]
+        >;
+      }
+  );
+
+/** A row that expands. A controlled `open` needs `onOpenChange`, so the reader can still toggle it. */
+const TraceCollapsible = ({ className, ...props }: TraceCollapsibleProps) => (
+  <Collapsible
+    data-slot="trace-collapsible"
+    className={cn("flex w-full min-w-0 flex-col", className)}
+    {...props}
+  />
+);
+
+/** The button that opens and closes the row. Put a `TraceLine` inside; it adds the chevron. */
+const TraceCollapsibleTrigger = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof CollapsibleTrigger>) => (
+  <CollapsibleTrigger
+    data-slot="trace-collapsible-trigger"
+    className={cn(
+      "flex w-fit max-w-full min-w-0 items-center gap-tight rounded-sm text-start text-muted-foreground transition-colors duration-ui-fast hover:text-foreground has-data-[status=error]:text-error motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50",
+      className
+    )}
+    {...props}
+  >
+    {children}
+    <TraceIcon {...skeletonIgnore}>
+      <RotatingChevron />
+    </TraceIcon>
+  </CollapsibleTrigger>
+);
+
+/**
+ * The detail of a row that expands, set in from the row behind a carved rail under its icon.
+ * `keepMounted` keeps nested rows' open state while it is closed.
+ */
+const TraceCollapsibleContent = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof CollapsibleContent>) => (
+  <CollapsibleContent
+    data-slot="trace-collapsible-content"
+    className="min-w-0"
+    {...props}
+  >
+    <div
+      data-slot="trace-collapsible-content-inner"
+      className={cn(
+        "ms-1.75 mt-2 mb-1 min-w-0 carve-start ps-4 pe-1 text-caption wrap-break-word text-muted-foreground",
+        className
+      )}
+    >
+      {children}
+    </div>
+  </CollapsibleContent>
+);
+
+export {
+  Trace,
+  TraceLine,
+  TraceIcon,
+  TraceTitle,
+  TraceDescription,
+  TraceCollapsible,
+  TraceCollapsibleTrigger,
+  TraceCollapsibleContent,
+};
+
+export type { TraceCollapsibleProps, TraceStatus };

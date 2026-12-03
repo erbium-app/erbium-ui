@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-sources",
+  "type": "registry:component",
+  "title": "Trace: Sources",
+  "description": "A row that opens to a `Trace` of link rows.",
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/link",
+    "@erbium/styles",
+    "@erbium/trace"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/blocks/trace\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Link } from \"@/registry/erbium/ui/link\";\n\nconst sources = [\n  {\n    href: \"https://docs.astro.build/en/install-and-setup/\",\n    title: \"Install Astro\",\n  },\n  {\n    href: \"https://www.npmjs.com/package/create-astro\",\n    title: \"create-astro\",\n  },\n  {\n    href: \"https://pnpm.io/settings#minimumreleaseage\",\n    title: \"minimumReleaseAge\",\n  },\n];\n\nexport default function TraceSourcesExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceCollapsible defaultOpen>\n        <TraceCollapsibleTrigger>\n          <TraceLine>\n            <TraceIcon>\n              <Icon name=\"globe\" />\n            </TraceIcon>\n            <TraceTitle>Used {sources.length} sources</TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <Trace>\n            {sources.map((source) => (\n              <Link\n                key={source.href}\n                to={source.href}\n                target=\"_blank\"\n                rel=\"noreferrer\"\n              >\n                <TraceLine>\n                  <TraceIcon>\n                    <Icon name=\"globe\" />\n                  </TraceIcon>\n                  <TraceTitle>\n                    {source.title}\n                    <span className=\"sr-only\"> (opens in a new tab)</span>\n                  </TraceTitle>\n                  <TraceIcon>\n                    <Icon\n                      name=\"arrow-up-right-01\"\n                      className=\"rtl:-scale-x-100\"\n                    />\n                  </TraceIcon>\n                </TraceLine>\n              </Link>\n            ))}\n          </Trace>\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n    </Trace>\n  );\n}\n",
+      "path": "src/trace/variants/sources.tsx",
+      "target": "@components/showcase/trace/variants/sources.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

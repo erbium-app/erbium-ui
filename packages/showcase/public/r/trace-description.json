@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-description",
+  "type": "registry:component",
+  "title": "Trace: Description",
+  "description": "Put secondary text in a `TraceDescription` after the `TraceTitle`. The title truncates first; the description does not.",
+  "registryDependencies": ["@erbium/icon", "@erbium/styles", "@erbium/trace"],
+  "files": [
+    {
+      "content": "import {\n  Trace,\n  TraceDescription,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/blocks/trace\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function TraceDescriptionExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"pencil\" />\n        </TraceIcon>\n        <TraceTitle>\n          Edited components/settings/notification-preferences-form.tsx\n        </TraceTitle>\n        <TraceDescription className=\"font-mono\" dir=\"ltr\">\n          +48 −12\n        </TraceDescription>\n      </TraceLine>\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"code\" />\n        </TraceIcon>\n        <TraceTitle>Ran pnpm test</TraceTitle>\n        <TraceDescription>14s</TraceDescription>\n      </TraceLine>\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"search-01\" />\n        </TraceIcon>\n        <TraceTitle>Searched for useChat</TraceTitle>\n        <TraceDescription>8 results</TraceDescription>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
+      "path": "src/trace/variants/description.tsx",
+      "target": "@components/showcase/trace/variants/description.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

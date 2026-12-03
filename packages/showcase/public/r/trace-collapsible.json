@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-collapsible",
+  "type": "registry:component",
+  "title": "Trace: Collapsible",
+  "description": "Put the `TraceLine` inside `TraceCollapsibleTrigger` and the detail in `TraceCollapsibleContent`. A failed row colors its chevron too.",
+  "registryDependencies": [
+    "@erbium/code-block",
+    "@erbium/icon",
+    "@erbium/styles",
+    "@erbium/trace"
+  ],
+  "files": [
+    {
+      "content": "import { CodeBlock } from \"@/registry/erbium/blocks/code-block.jsx\";\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/blocks/trace\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nconst error = `$ pnpm dev\nError: listen EADDRINUSE: address already in use :::3000`;\n\nexport default function TraceCollapsibleExample() {\n  return (\n    <Trace className=\"max-w-md\">\n      <TraceCollapsible>\n        <TraceCollapsibleTrigger>\n          <TraceLine>\n            <TraceIcon>\n              <Icon name=\"code\" />\n            </TraceIcon>\n            <TraceTitle>Ran node --version</TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <CodeBlock code={\"$ node --version\\nv24.18.0\"} language=\"text\" wrap />\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n      <TraceCollapsible defaultOpen>\n        <TraceCollapsibleTrigger>\n          <TraceLine status=\"error\">\n            <TraceIcon>\n              <Icon name=\"code\" />\n            </TraceIcon>\n            <TraceTitle>Failed to run pnpm dev</TraceTitle>\n          </TraceLine>\n        </TraceCollapsibleTrigger>\n        <TraceCollapsibleContent>\n          <CodeBlock code={error} language=\"text\" wrap />\n        </TraceCollapsibleContent>\n      </TraceCollapsible>\n    </Trace>\n  );\n}\n",
+      "path": "src/trace/variants/collapsible.tsx",
+      "target": "@components/showcase/trace/variants/collapsible.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -2633,6 +2633,25 @@
       ]
     },
     {
+      "name": "trace",
+      "type": "registry:block",
+      "title": "Trace",
+      "description": "Erbium trace block.",
+      "registryDependencies": [
+        "@erbium/collapsible",
+        "@erbium/skeleton-hints",
+        "@erbium/stateful-icon",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/trace.tsx",
+          "target": "@components/blocks/trace.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "tree-theme",
       "type": "registry:lib",
       "title": "Tree Theme",

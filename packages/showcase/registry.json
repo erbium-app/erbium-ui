@@ -28167,6 +28167,492 @@
       ]
     },
     {
+      "name": "trace-collapsible",
+      "type": "registry:component",
+      "title": "Trace: Collapsible",
+      "description": "Put the `TraceLine` inside `TraceCollapsibleTrigger` and the detail in `TraceCollapsibleContent`. A failed row colors its chevron too.",
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/collapsible.tsx",
+          "target": "@components/showcase/trace/variants/collapsible.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-commit",
+      "type": "registry:component",
+      "title": "Trace: Commit",
+      "description": "Say what changed in each title, Added, Edited or Deleted, and put the line counts in the description. Each file opens its diff in a Sheet.",
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/icon",
+        "@erbium/sheet",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/commit.tsx",
+          "target": "@components/showcase/trace/variants/commit.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-description",
+      "type": "registry:component",
+      "title": "Trace: Description",
+      "description": "Put secondary text in a `TraceDescription` after the `TraceTitle`. The title truncates first; the description does not.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/description.tsx",
+          "target": "@components/showcase/trace/variants/description.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-dialog",
+      "type": "registry:component",
+      "title": "Trace: Dialog",
+      "description": "Wrap the `TraceLine` in `DialogTrigger`. The dialog owns its open state, Escape and focus return.",
+      "registryDependencies": [
+        "@erbium/dialog",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/dialog.tsx",
+          "target": "@components/showcase/trace/variants/dialog.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All trace examples.",
+      "name": "trace-examples",
+      "registryDependencies": [
+        "@erbium-examples/trace-overview",
+        "@erbium-examples/trace-line",
+        "@erbium-examples/trace-status",
+        "@erbium-examples/trace-description",
+        "@erbium-examples/trace-group",
+        "@erbium-examples/trace-collapsible",
+        "@erbium-examples/trace-open-state",
+        "@erbium-examples/trace-link",
+        "@erbium-examples/trace-dialog",
+        "@erbium-examples/trace-sheet",
+        "@erbium-examples/trace-sources",
+        "@erbium-examples/trace-steps",
+        "@erbium-examples/trace-commit",
+        "@erbium-examples/trace-turn",
+        "@erbium-examples/trace-thinking",
+        "@erbium-examples/trace-tool-calls"
+      ],
+      "title": "Trace examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "trace-group",
+      "type": "registry:component",
+      "title": "Trace: Group",
+      "description": "Put rows that sit together in one `Trace`. It also lays out any trigger or link that wraps a `TraceLine`.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/group.tsx",
+          "target": "@components/showcase/trace/variants/group.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-line",
+      "type": "registry:component",
+      "title": "Trace: Trace Line",
+      "description": "A `TraceLine` on its own reads as plain text. It is not a button or a tab stop.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/line.tsx",
+          "target": "@components/showcase/trace/variants/line.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-link",
+      "type": "registry:component",
+      "title": "Trace: Link",
+      "description": "Wrap the `TraceLine` in an anchor. For a new tab, end the row with an arrow and add \"(opens in a new tab)\" to the title with `sr-only`.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/link.tsx",
+          "target": "@components/showcase/trace/variants/link.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-open-state",
+      "type": "registry:component",
+      "title": "Trace: Open State",
+      "description": "Use `defaultOpen` to start open, or `open` with `onOpenChange` to control a row from elsewhere.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/code-block",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/open-state.tsx",
+          "target": "@components/showcase/trace/variants/open-state.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-overview",
+      "type": "registry:block",
+      "title": "Trace: Overview",
+      "description": "Each step is a row while it runs and a row that opens once it ends. The thinking row opens while it streams and closes when it is done, unless the reader toggled it.",
+      "registryDependencies": [
+        "@erbium/bubble",
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/message",
+        "@erbium/spinner",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/overview.tsx",
+          "target": "@components/showcase/trace/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-sheet",
+      "type": "registry:component",
+      "title": "Trace: Sheet",
+      "description": "The same shape as the dialog. Drawer and Popover triggers work the same way.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/sheet",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/sheet.tsx",
+          "target": "@components/showcase/trace/variants/sheet.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-sources",
+      "type": "registry:component",
+      "title": "Trace: Sources",
+      "description": "A row that opens to a `Trace` of link rows.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/sources.tsx",
+          "target": "@components/showcase/trace/variants/sources.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-status",
+      "type": "registry:component",
+      "title": "Trace: Status",
+      "description": "Set `status` on `TraceLine`. A running title shimmers, a failed row takes the error color and a pending row is dimmed. Say the status in the title as well.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/spinner",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/status.tsx",
+          "target": "@components/showcase/trace/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-steps",
+      "type": "registry:component",
+      "title": "Trace: Chain of Thought",
+      "description": "A row with step rows inside. Set the summary's status and title from its steps, and pass `keepMounted` so nested rows keep their open state.",
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/steps.tsx",
+          "target": "@components/showcase/trace/variants/steps.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-stories",
+      "type": "registry:item",
+      "title": "Trace stories",
+      "description": "All trace variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/bubble",
+        "@erbium/button",
+        "@erbium/code-block",
+        "@erbium/csp-provider",
+        "@erbium/dialog",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/message",
+        "@erbium/sheet",
+        "@erbium/skeleton",
+        "@erbium/spinner",
+        "@erbium/stateful-icon",
+        "@erbium/streaming-response",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/trace",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/streaming.ts",
+          "target": "@components/showcase/streaming.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/trace.stories.tsx",
+          "target": "@components/showcase/trace/trace.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/trace/variants/collapsible.tsx",
+          "target": "@components/showcase/trace/variants/collapsible.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/commit.tsx",
+          "target": "@components/showcase/trace/variants/commit.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/description.tsx",
+          "target": "@components/showcase/trace/variants/description.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/dialog.tsx",
+          "target": "@components/showcase/trace/variants/dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/group.tsx",
+          "target": "@components/showcase/trace/variants/group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/line.tsx",
+          "target": "@components/showcase/trace/variants/line.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/link.tsx",
+          "target": "@components/showcase/trace/variants/link.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/open-state.tsx",
+          "target": "@components/showcase/trace/variants/open-state.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/overview.tsx",
+          "target": "@components/showcase/trace/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/sheet.tsx",
+          "target": "@components/showcase/trace/variants/sheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/sources.tsx",
+          "target": "@components/showcase/trace/variants/sources.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/status.tsx",
+          "target": "@components/showcase/trace/variants/status.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/steps.tsx",
+          "target": "@components/showcase/trace/variants/steps.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/thinking.tsx",
+          "target": "@components/showcase/trace/variants/thinking.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/tool-calls.tsx",
+          "target": "@components/showcase/trace/variants/tool-calls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/turn.tsx",
+          "target": "@components/showcase/trace/variants/turn.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-thinking",
+      "type": "registry:block",
+      "title": "Trace: Reasoning",
+      "description": "The row is a `TraceLine` until the first text arrives, then a collapsible that is open while it streams. Pass `open ?? running` so the reader's click wins.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/streaming-response",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/streaming.ts",
+          "target": "@components/showcase/streaming.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/thinking.tsx",
+          "target": "@components/showcase/trace/variants/thinking.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-tool-calls",
+      "type": "registry:block",
+      "title": "Trace: Tool Calls",
+      "description": "A running call is a plain row. Once it has a result, it becomes a row that opens to its output, or to its error when it failed.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/code-block",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/variants/tool-calls.tsx",
+          "target": "@components/showcase/trace/variants/tool-calls.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trace-turn",
+      "type": "registry:component",
+      "title": "Trace: Whole Turn",
+      "description": "Three levels: the turn, a summary, and the rows. Text between steps sits between two `Trace` lists.",
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/trace/variants/turn.tsx",
+          "target": "@components/showcase/trace/variants/turn.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "typography-code",
       "type": "registry:component",
       "title": "Typography: Code",

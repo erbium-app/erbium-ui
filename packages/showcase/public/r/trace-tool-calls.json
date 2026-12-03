@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-tool-calls",
+  "type": "registry:block",
+  "title": "Trace: Tool Calls",
+  "description": "A running call is a plain row. Once it has a result, it becomes a row that opens to its output, or to its error when it failed.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/code-block",
+    "@erbium/icon",
+    "@erbium/styles",
+    "@erbium/trace"
+  ],
+  "files": [
+    {
+      "content": "import { useCallback, useEffect, useState } from \"react\";\n\n/*\n * A stand-in for an agent run, so trace examples play without a server. Each delay is how long\n * one step takes before the next starts. In an app the steps come from your agent's events.\n */\nconst useScriptedRun = (delays: readonly number[]) => {\n  // Each replay is a new run, so rows remount and drop the open state the reader gave them.\n  const [run, setRun] = useState(0);\n  const [step, setStep] = useState(0);\n  const done = step >= delays.length;\n\n  useEffect(() => {\n    // After the last step this sets the same value, which React skips.\n    const timer = setTimeout(() => {\n      setStep((current) => Math.min(current + 1, delays.length));\n    }, delays[step] ?? 0);\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [delays, step]);\n\n  const replay = useCallback(() => {\n    setStep(0);\n    setRun((current) => current + 1);\n  }, []);\n\n  return { done, replay, run, step };\n};\n\nexport { useScriptedRun };\n",
+      "path": "src/trace/run.ts",
+      "target": "@components/showcase/trace/run.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { CodeBlock } from \"@/registry/erbium/blocks/code-block.jsx\";\nimport {\n  Trace,\n  TraceCollapsible,\n  TraceCollapsibleContent,\n  TraceCollapsibleTrigger,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/blocks/trace\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { useScriptedRun } from \"../run\";\n\ninterface ToolCall {\n  command: string;\n  output: string;\n  failed?: boolean;\n}\n\nconst calls: ToolCall[] = [\n  { command: \"node --version\", output: \"v24.18.0\" },\n  { command: \"npm --version\", output: \"11.6.2\" },\n  {\n    command: \"pnpm --version\",\n    failed: true,\n    output: \"command not found: pnpm\",\n  },\n];\n\nconst delays = [900, 900, 900] as const;\n\nconst ToolRow = ({ call, running }: { call: ToolCall; running: boolean }) => {\n  if (running) {\n    return (\n      <TraceLine status=\"running\">\n        <TraceIcon>\n          <Icon name=\"code\" />\n        </TraceIcon>\n        <TraceTitle>Running {call.command}</TraceTitle>\n      </TraceLine>\n    );\n  }\n\n  return (\n    <TraceCollapsible>\n      <TraceCollapsibleTrigger>\n        <TraceLine status={call.failed === true ? \"error\" : undefined}>\n          <TraceIcon>\n            <Icon name=\"code\" />\n          </TraceIcon>\n          <TraceTitle>\n            {call.failed === true ? \"Failed to run\" : \"Ran\"} {call.command}\n          </TraceTitle>\n        </TraceLine>\n      </TraceCollapsibleTrigger>\n      <TraceCollapsibleContent>\n        <CodeBlock code={call.output} language=\"text\" wrap />\n      </TraceCollapsibleContent>\n    </TraceCollapsible>\n  );\n};\n\nexport default function TraceToolCallsExample() {\n  const { done, replay, run, step } = useScriptedRun(delays);\n\n  return (\n    <div key={run} className=\"flex w-full max-w-sm flex-col gap-group\">\n      <Trace>\n        {calls.slice(0, step + 1).map((call, index) => (\n          <ToolRow key={call.command} call={call} running={index === step} />\n        ))}\n      </Trace>\n      {done ? (\n        <>\n          <p className=\"text-caption\">\n            Node 24 and npm 11 are installed. pnpm is not.\n          </p>\n          <Button\n            className=\"self-start\"\n            variant=\"outline\"\n            size=\"sm\"\n            onClick={replay}\n          >\n            Replay\n          </Button>\n        </>\n      ) : null}\n    </div>\n  );\n}\n",
+      "path": "src/trace/variants/tool-calls.tsx",
+      "target": "@components/showcase/trace/variants/tool-calls.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
