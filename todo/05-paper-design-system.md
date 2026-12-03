@@ -33,15 +33,16 @@ This file is a handoff: an agent should be able to work through the steps below 
 Stop for the user's review where a step says so. Commit repository changes as you go (`CLAUDE.md` rules: lowercase conventional commits on `main`, a why body, no attribution, never `--no-verify`).
 
 1. **Token export script.**
-   - [ ] Write `scripts/paper-tokens.ts` (run with `vpx`). It opens the docs site in Playwright once per theme, resolves every token listed below with `getComputedStyle` on probe elements, and writes `design/paper-tokens.json`: an ordered array of `{ type, name, value, description }` entries in Paper's `create_tokens` shape. Normalise colours to `oklch()` (convert `color(srgb …)` and `rgb()` results). Keep descriptions short: the role, and where it is used.
-   - [ ] Coverage and names:
+   - [x] Write `scripts/paper-tokens.ts` (run with `vpx`). It opens the docs site in Playwright once per theme, resolves every token listed below with `getComputedStyle` on probe elements, and writes `design/paper-tokens.json`: an ordered array of `{ type, name, value, description }` entries in Paper's `create_tokens` shape. Normalise colours to `oklch()` (convert `color(srgb …)` and `rgb()` results). Keep descriptions short: the role, and where it is used.
+   - [x] Coverage and names:
      - Colour roles from `theme.css` and the surface tokens from `surfaces.css`: `--color-light-<role>` and `--color-dark-<role>`, neutrals first, then primary, secondary, accents, status, tags, sidebar, chart. Theme-independent colours (none expected) take a plain `--color-<role>`.
      - Logo: `--color-light-logo-body`, `--color-light-logo-shadow` and the dark pair.
      - Radius: the `--radius-*` scale.
      - Spacing: the six gap steps (`--spacing-joined` … `--spacing-page`), panel paddings, control heights (`--spacing-control-xs` … `-lg`) and their mobile values (`--spacing-control-mobile-*`), choice size.
      - Typography: `--font-family-sans` (Cal Sans), `--font-family-mono` (Paper Mono), `--font-family-arabic` (Vazirmatn); per text role `--font-size-<role>`, `--line-height-<role>`, `--font-weight-<role>`.
      - Breakpoints: the Tailwind breakpoints in use (at least `md` 48rem).
-   - [ ] Add a `paper:tokens` script to the root `package.json` and commit the script and the generated JSON.
+   - [x] Add a `paper:tokens` script to the root `package.json` and commit the script and the generated JSON.
+   - Regenerate with `vp run docs` running in another terminal. Install the browser once with `vp exec playwright install chromium --only-shell`, then run `vp run paper:tokens`. To use an installed Google Chrome, run `PAPER_CHROMIUM_CHANNEL=chrome vp run paper:tokens`.
 2. **Push tokens to Paper.**
    - [ ] Read the JSON and call `create_tokens` in batches of about 50, in file order. Check every entry returned `created`.
    - [ ] On a resync, `get_tokens` first, then `set_tokens` for changed values and deletions, and `create_tokens` only for new names, so existing bindings survive.

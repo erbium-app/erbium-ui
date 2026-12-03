@@ -1,0 +1,1628 @@
+[
+  {
+    "type": "color",
+    "name": "--color-light-footer",
+    "value": "oklch(95.514% 0 none / 0.5)",
+    "description": "footer in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-footer",
+    "value": "oklch(25.6153% 0 none / 0.5)",
+    "description": "footer in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-background",
+    "value": "oklch(97.6139% 0 none)",
+    "description": "Page canvas in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-background",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Page canvas in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Main text and icons in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Main text and icons in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-card",
+    "value": "oklch(100% 0 none)",
+    "description": "Card background in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-card",
+    "value": "oklch(20.9036% 0 none)",
+    "description": "Card background in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-card-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Text and icons for card in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-card-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for card in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-popover",
+    "value": "oklch(100% 0 none)",
+    "description": "Popover background in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-popover",
+    "value": "oklch(25.1965% 0 none)",
+    "description": "Popover background in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-popover-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Text and icons for popover in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-popover-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for popover in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-muted",
+    "value": "oklch(95.514% 0 none)",
+    "description": "Subdued backgrounds in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-muted",
+    "value": "oklch(25.6153% 0 none)",
+    "description": "Subdued backgrounds in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-muted-foreground",
+    "value": "oklch(55.1367% 0.0189939 250.976)",
+    "description": "Text and icons for muted in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-muted-foreground",
+    "value": "oklch(69.2077% 0.0149055 248.044)",
+    "description": "Text and icons for muted in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-border",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.08)",
+    "description": "Standard component border in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-border",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.08)",
+    "description": "Standard component border in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-input",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.12)",
+    "description": "Input border in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-input",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.12)",
+    "description": "Input border in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-overlay-base",
+    "value": "oklch(0% 0 none)",
+    "description": "overlay base in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-overlay-base",
+    "value": "oklch(0% 0 none)",
+    "description": "overlay base in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-cursor-shadow",
+    "value": "oklch(0% 0 none / 0.53)",
+    "description": "cursor shadow in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-cursor-shadow",
+    "value": "oklch(0% 0 none / 0.53)",
+    "description": "cursor shadow in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-overlay-backdrop",
+    "value": "oklch(0% 0 none / 0.2)",
+    "description": "Scrim behind modal overlays in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-overlay-backdrop",
+    "value": "oklch(0% 0 none / 0.2)",
+    "description": "Scrim behind modal overlays in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-image-hairline",
+    "value": "oklch(0% 0 none / 0.1)",
+    "description": "image hairline in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-image-hairline",
+    "value": "oklch(100% 0 none / 0.12)",
+    "description": "image hairline in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-code",
+    "value": "oklch(97.6139% 0 none)",
+    "description": "code in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-code",
+    "value": "oklch(20.9036% 0 none)",
+    "description": "code in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-code-foreground",
+    "value": "oklch(48.5301% 0.0175776 251.313)",
+    "description": "Text and icons for code in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-code-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for code in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-code-highlight",
+    "value": "oklch(84.9115% 0.109115 92.8882 / 0.267)",
+    "description": "code highlight in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-code-highlight",
+    "value": "oklch(84.9115% 0.109115 92.8882 / 0.133)",
+    "description": "code highlight in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-skeleton",
+    "value": "oklch(0% 0 0 / 0.05)",
+    "description": "skeleton in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-skeleton",
+    "value": "oklch(100% 0 0 / 0.06)",
+    "description": "skeleton in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-skeleton-highlight",
+    "value": "oklch(100% 0 0 / 0.7)",
+    "description": "skeleton highlight in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-skeleton-highlight",
+    "value": "oklch(100% 0 0 / 0.06)",
+    "description": "skeleton highlight in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-surface-light-source",
+    "value": "oklch(100% 0 none)",
+    "description": "surface light source"
+  },
+  {
+    "type": "color",
+    "name": "--color-surface-dark-source",
+    "value": "oklch(0% 0 none)",
+    "description": "surface dark source"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-footer-mix",
+    "value": "oklch(0% 0 none)",
+    "description": "surface footer mix in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-footer-mix",
+    "value": "oklch(100% 0 none)",
+    "description": "surface footer mix in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-canvas",
+    "value": "oklch(97.6139% 0 none)",
+    "description": "surface canvas in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-canvas",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "surface canvas in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-panel",
+    "value": "oklch(100% 0 none)",
+    "description": "surface panel in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-panel",
+    "value": "oklch(20.9036% 0 none)",
+    "description": "surface panel in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-control",
+    "value": "oklch(100% 0 none)",
+    "description": "surface control in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-control",
+    "value": "oklch(23.5031% 0 none)",
+    "description": "surface control in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-input",
+    "value": "oklch(100% 0 none)",
+    "description": "surface input in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-input",
+    "value": "oklch(25.87643% 0.000013 203.3938)",
+    "description": "surface input in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-overlay",
+    "value": "oklch(100% 0 none)",
+    "description": "surface overlay in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-overlay",
+    "value": "oklch(25.1965% 0 none)",
+    "description": "surface overlay in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-modal",
+    "value": "oklch(100% 0 none)",
+    "description": "surface modal in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-modal",
+    "value": "oklch(26.8618% 0 none)",
+    "description": "surface modal in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-top",
+    "value": "oklch(100% 0 none)",
+    "description": "surface top in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-top",
+    "value": "oklch(28.908% 0 none)",
+    "description": "surface top in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-well",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.05)",
+    "description": "surface well in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-well",
+    "value": "oklch(0% 0 none / 0.25)",
+    "description": "surface well in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-edge",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.1)",
+    "description": "surface edge in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-edge",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.03)",
+    "description": "surface edge in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-edge-well",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.08)",
+    "description": "surface edge well in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-edge-well",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.04)",
+    "description": "surface edge well in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-highlight",
+    "value": "oklch(0% 0 none / 0)",
+    "description": "surface highlight in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-highlight",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.06)",
+    "description": "surface highlight in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-highlight-strong",
+    "value": "oklch(0% 0 none / 0)",
+    "description": "surface highlight strong in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-highlight-strong",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.09)",
+    "description": "surface highlight strong in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-highlight-divider",
+    "value": "oklch(100.0005% 0.0000489 205.0328 / 0.1)",
+    "description": "surface highlight divider in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-highlight-divider",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.06)",
+    "description": "surface highlight divider in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-shadow",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.06)",
+    "description": "surface shadow in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-shadow",
+    "value": "oklch(0% 0 none / 0.3)",
+    "description": "surface shadow in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-shadow-strong",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.1)",
+    "description": "surface shadow strong in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-shadow-strong",
+    "value": "oklch(0% 0 none / 0.5)",
+    "description": "surface shadow strong in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-shadow-inset",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.1)",
+    "description": "surface shadow inset in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-shadow-inset",
+    "value": "oklch(0% 0 none / 0.35)",
+    "description": "surface shadow inset in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-surface-shadow-divider",
+    "value": "oklch(34.54146% 0.0102863 114.7151 / 0.08)",
+    "description": "surface shadow divider in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-surface-shadow-divider",
+    "value": "oklch(0% 0 none / 0.3)",
+    "description": "surface shadow divider in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-cursor-fill",
+    "value": "oklch(0% 0 none)",
+    "description": "cursor fill"
+  },
+  {
+    "type": "color",
+    "name": "--color-cursor-stroke",
+    "value": "oklch(100% 0 none)",
+    "description": "cursor stroke"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-logo-body",
+    "value": "oklch(43.8605% 0 none)",
+    "description": "Erbium brand mark in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-logo-body",
+    "value": "oklch(98.5104% 0 none)",
+    "description": "Erbium brand mark in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-logo-shadow",
+    "value": "oklch(0% 0 none)",
+    "description": "Shadow behind the Erbium brand mark in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-logo-shadow",
+    "value": "oklch(71.1815% 0.0129 286.066)",
+    "description": "Shadow behind the Erbium brand mark in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-primary",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Primary action fill in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-primary",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Primary action fill in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-primary-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for primary in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-primary-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for primary in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-link",
+    "value": "oklch(50.1521% 0.188345 294.988)",
+    "description": "link in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-link",
+    "value": "oklch(72.6737% 0.136653 299.149)",
+    "description": "link in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-selection",
+    "value": "oklch(50.1521% 0.188345 294.988)",
+    "description": "selection in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-selection",
+    "value": "oklch(72.6737% 0.136653 299.149)",
+    "description": "selection in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-selection-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for selection in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-selection-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for selection in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-secondary",
+    "value": "oklch(95.514% 0 none)",
+    "description": "Secondary action fill in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-secondary",
+    "value": "oklch(25.6153% 0 none)",
+    "description": "Secondary action fill in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-secondary-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Text and icons for secondary in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-secondary-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for secondary in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-focus-halo-strong",
+    "value": "oklch(50.1521% 0.1883452 294.9883 / 0.5)",
+    "description": "focus halo strong in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-focus-halo-strong",
+    "value": "oklch(72.6737% 0.1366528 299.1494 / 0.5)",
+    "description": "focus halo strong in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-value-fill",
+    "value": "oklch(34.5413% 0.0102853 114.6186 / 0.08)",
+    "description": "value fill in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-value-fill",
+    "value": "oklch(87.8747% 0.0180987 92.70094 / 0.12)",
+    "description": "value fill in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-value-fill-hover",
+    "value": "oklch(34.5413% 0.0102853 114.6186 / 0.12)",
+    "description": "value fill hover in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-value-fill-hover",
+    "value": "oklch(87.8747% 0.0180987 92.70094 / 0.16)",
+    "description": "value fill hover in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-keycap-inverse",
+    "value": "oklch(97.6139% 0 none / 0.2)",
+    "description": "keycap inverse in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-keycap-inverse",
+    "value": "oklch(18.2204% 0 none / 0.1)",
+    "description": "keycap inverse in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-accent",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.06)",
+    "description": "Hover fill for interactive rows in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-accent",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.07)",
+    "description": "Hover fill for interactive rows in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-accent-pressed",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.1)",
+    "description": "accent pressed in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-accent-pressed",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.11)",
+    "description": "accent pressed in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-accent-selected",
+    "value": "oklch(50.15325% 0.1883484 294.9807 / 0.1)",
+    "description": "accent selected in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-accent-selected",
+    "value": "oklch(72.67459% 0.1366538 299.1341 / 0.1)",
+    "description": "accent selected in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-accent-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Text and icons for accent in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-accent-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for accent in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-ring",
+    "value": "oklch(50.1521% 0.188345 294.988)",
+    "description": "Keyboard focus outline in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-ring",
+    "value": "oklch(72.6737% 0.136653 299.149)",
+    "description": "Keyboard focus outline in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-error-interactive",
+    "value": "oklch(56.1563% 0.1074797 21.06232 / 0.1)",
+    "description": "error interactive in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-error-interactive",
+    "value": "oklch(65.8749% 0.1069395 20.34689 / 0.2)",
+    "description": "error interactive in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-error",
+    "value": "oklch(56.1563% 0.107479 21.0624)",
+    "description": "error in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-error",
+    "value": "oklch(65.8749% 0.10694 20.3468)",
+    "description": "error in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-error-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for error in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-error-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for error in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-error-soft",
+    "value": "oklch(95.3016% 0.0174285 13.0998)",
+    "description": "error soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-error-soft",
+    "value": "oklch(27.8879% 0.040511 12.5513)",
+    "description": "error soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-error-soft-foreground",
+    "value": "oklch(48.416% 0.100581 21.4907)",
+    "description": "Text and icons for error soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-error-soft-foreground",
+    "value": "oklch(77.7027% 0.105844 13.9)",
+    "description": "Text and icons for error soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-success",
+    "value": "oklch(50.1647% 0.101501 159.823)",
+    "description": "success in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-success",
+    "value": "oklch(60.8567% 0.0853567 164.04)",
+    "description": "success in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-success-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for success in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-success-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for success in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-success-soft",
+    "value": "oklch(95.4238% 0.0140908 162.471)",
+    "description": "success soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-success-soft",
+    "value": "oklch(30.1152% 0.0307531 160.844)",
+    "description": "success soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-success-soft-foreground",
+    "value": "oklch(44.5171% 0.0917588 159.101)",
+    "description": "Text and icons for success soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-success-soft-foreground",
+    "value": "oklch(73.457% 0.0682675 161.947)",
+    "description": "Text and icons for success soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-warning",
+    "value": "oklch(55.5468% 0.113991 53.0775)",
+    "description": "warning in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-warning",
+    "value": "oklch(72.5977% 0.0935786 55.8446)",
+    "description": "warning in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-warning-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for warning in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-warning-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for warning in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-warning-soft",
+    "value": "oklch(95.879% 0.0249053 89.212)",
+    "description": "warning soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-warning-soft",
+    "value": "oklch(31.5891% 0.0275459 75.7969)",
+    "description": "warning soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-warning-soft-foreground",
+    "value": "oklch(48.5938% 0.0966787 58.7146)",
+    "description": "Text and icons for warning soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-warning-soft-foreground",
+    "value": "oklch(80.655% 0.0837872 76.3242)",
+    "description": "Text and icons for warning soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-info",
+    "value": "oklch(51.0909% 0.11184 248.477)",
+    "description": "info in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-info",
+    "value": "oklch(64.8835% 0.0835508 246.022)",
+    "description": "info in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-info-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for info in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-info-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for info in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-info-soft",
+    "value": "oklch(95.4143% 0.0127301 244.255)",
+    "description": "info soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-info-soft",
+    "value": "oklch(29.4039% 0.0289993 244.877)",
+    "description": "info soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-info-soft-foreground",
+    "value": "oklch(45.8079% 0.0960307 247.629)",
+    "description": "Text and icons for info soft in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-info-soft-foreground",
+    "value": "oklch(75.3437% 0.0618976 244.139)",
+    "description": "Text and icons for info soft in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-fill-error",
+    "value": "oklch(54% 0.107479 21.0624)",
+    "description": "fill error in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-fill-error",
+    "value": "oklch(54% 0.10694 20.3468)",
+    "description": "fill error in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-gray",
+    "value": "oklch(53.8237% 0 none)",
+    "description": "tag gray in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-gray",
+    "value": "oklch(81.0931% 0 none)",
+    "description": "tag gray in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-red",
+    "value": "oklch(56.1563% 0.107479 21.0624)",
+    "description": "tag red in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-red",
+    "value": "oklch(65.8749% 0.10694 20.3468)",
+    "description": "tag red in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-orange",
+    "value": "oklch(55.5468% 0.113991 53.0775)",
+    "description": "tag orange in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-orange",
+    "value": "oklch(72.5977% 0.0935786 55.8446)",
+    "description": "tag orange in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-yellow",
+    "value": "oklch(72.1158% 0.128062 95.9272)",
+    "description": "tag yellow in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-yellow",
+    "value": "oklch(84.9115% 0.109115 92.8882)",
+    "description": "tag yellow in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-yellow-foreground",
+    "value": "oklch(49.5278% 0.0908388 89.9431)",
+    "description": "Text and icons for tag yellow in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-yellow-foreground",
+    "value": "oklch(84.9115% 0.109115 92.8882)",
+    "description": "Text and icons for tag yellow in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-green",
+    "value": "oklch(50.1647% 0.101501 159.823)",
+    "description": "tag green in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-green",
+    "value": "oklch(60.8567% 0.0853567 164.04)",
+    "description": "tag green in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-cyan",
+    "value": "oklch(61.2026% 0.0947975 209.854)",
+    "description": "tag cyan in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-cyan",
+    "value": "oklch(67.9479% 0.0826494 173.815)",
+    "description": "tag cyan in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-blue",
+    "value": "oklch(51.0909% 0.11184 248.477)",
+    "description": "tag blue in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-blue",
+    "value": "oklch(64.8835% 0.0835508 246.022)",
+    "description": "tag blue in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-purple",
+    "value": "oklch(45.4038% 0.145059 294.828)",
+    "description": "tag purple in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-purple",
+    "value": "oklch(70.9149% 0.114838 303.293)",
+    "description": "tag purple in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-tag-magenta",
+    "value": "oklch(50.3154% 0.145392 357.161)",
+    "description": "tag magenta in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-tag-magenta",
+    "value": "oklch(68.3558% 0.136248 354.063)",
+    "description": "tag magenta in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar",
+    "value": "oklch(97.6139% 0 none)",
+    "description": "sidebar in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "sidebar in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-foreground",
+    "value": "oklch(42.4064% 0.0129711 112.732)",
+    "description": "Text and icons for sidebar in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-foreground",
+    "value": "oklch(78.8546% 0.022824 92.5546)",
+    "description": "Text and icons for sidebar in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-primary",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "sidebar primary in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-primary",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "sidebar primary in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-primary-foreground",
+    "value": "oklch(100% 0 none)",
+    "description": "Text and icons for sidebar primary in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-primary-foreground",
+    "value": "oklch(18.2204% 0 none)",
+    "description": "Text and icons for sidebar primary in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-accent",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.06)",
+    "description": "sidebar accent in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-accent",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.07)",
+    "description": "sidebar accent in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-accent-pressed",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.1)",
+    "description": "sidebar accent pressed in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-accent-pressed",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.11)",
+    "description": "sidebar accent pressed in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-accent-foreground",
+    "value": "oklch(34.5413% 0.0102853 114.619)",
+    "description": "Text and icons for sidebar accent in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-accent-foreground",
+    "value": "oklch(87.8747% 0.0180987 92.7009)",
+    "description": "Text and icons for sidebar accent in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-border",
+    "value": "oklch(34.5413% 0.0102853 114.619 / 0.08)",
+    "description": "sidebar border in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-border",
+    "value": "oklch(89.4097% 0.0097005 93.5787 / 0.08)",
+    "description": "sidebar border in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-sidebar-ring",
+    "value": "oklch(50.1521% 0.188345 294.988)",
+    "description": "sidebar ring in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-sidebar-ring",
+    "value": "oklch(72.6737% 0.136653 299.149)",
+    "description": "sidebar ring in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-1",
+    "value": "oklch(50.1647% 0.101501 159.823)",
+    "description": "chart 1 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-1",
+    "value": "oklch(60.8567% 0.0853567 164.04)",
+    "description": "chart 1 in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-2",
+    "value": "oklch(51.0909% 0.11184 248.477)",
+    "description": "chart 2 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-2",
+    "value": "oklch(64.8835% 0.0835508 246.022)",
+    "description": "chart 2 in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-3",
+    "value": "oklch(61.2026% 0.0947975 209.854)",
+    "description": "chart 3 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-3",
+    "value": "oklch(69.3211% 0.076984 207.642)",
+    "description": "chart 3 in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-4",
+    "value": "oklch(55.5468% 0.113991 53.0775)",
+    "description": "chart 4 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-4",
+    "value": "oklch(72.5977% 0.0935786 55.8446)",
+    "description": "chart 4 in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-5",
+    "value": "oklch(50.3154% 0.145392 357.161)",
+    "description": "chart 5 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-5",
+    "value": "oklch(68.3558% 0.136248 354.063)",
+    "description": "chart 5 in the dark theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-light-chart-6",
+    "value": "oklch(72.1158% 0.128062 95.9272)",
+    "description": "chart 6 in the light theme"
+  },
+  {
+    "type": "color",
+    "name": "--color-dark-chart-6",
+    "value": "oklch(84.9115% 0.109115 92.8882)",
+    "description": "chart 6 in the dark theme"
+  },
+  {
+    "type": "breakpoint",
+    "name": "--breakpoint-sm",
+    "value": "640px",
+    "description": "sm minimum viewport width"
+  },
+  {
+    "type": "breakpoint",
+    "name": "--breakpoint-md",
+    "value": "768px",
+    "description": "md minimum viewport width"
+  },
+  {
+    "type": "breakpoint",
+    "name": "--breakpoint-lg",
+    "value": "1024px",
+    "description": "lg minimum viewport width"
+  },
+  {
+    "type": "breakpoint",
+    "name": "--breakpoint-xl",
+    "value": "1280px",
+    "description": "xl minimum viewport width"
+  },
+  {
+    "type": "breakpoint",
+    "name": "--breakpoint-2xl",
+    "value": "1536px",
+    "description": "2xl minimum viewport width"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-xs",
+    "value": "2px",
+    "description": "xs corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-sm",
+    "value": "6px",
+    "description": "sm corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-md",
+    "value": "8px",
+    "description": "md corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-lg",
+    "value": "10px",
+    "description": "lg corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-xl",
+    "value": "14px",
+    "description": "xl corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-2xl",
+    "value": "18px",
+    "description": "2xl corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-3xl",
+    "value": "22px",
+    "description": "3xl corner radius"
+  },
+  {
+    "type": "radius",
+    "name": "--radius-4xl",
+    "value": "26px",
+    "description": "4xl corner radius"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-joined",
+    "value": "2px",
+    "description": "Gap between parts of one control"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-tight",
+    "value": "4px",
+    "description": "Gap between an icon and label or a title and description"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-related",
+    "value": "8px",
+    "description": "Gap between items in one cluster"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-group",
+    "value": "16px",
+    "description": "Gap between groups"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-section",
+    "value": "24px",
+    "description": "Gap between sections"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-page",
+    "value": "48px",
+    "description": "Gap between page regions"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-choice-size",
+    "value": "14px",
+    "description": "Checkbox and radio control size"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-panel-padding",
+    "value": "16px",
+    "description": "panel padding for panel contents"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-panel-padding-compact",
+    "value": "12px",
+    "description": "panel padding compact for panel contents"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-xs",
+    "value": "20px",
+    "description": "xs control height on desktop"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-sm",
+    "value": "24px",
+    "description": "sm control height on desktop"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-default",
+    "value": "28px",
+    "description": "default control height on desktop"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-lg",
+    "value": "32px",
+    "description": "lg control height on desktop"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-mobile-xs",
+    "value": "24px",
+    "description": "xs control height on mobile"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-mobile-sm",
+    "value": "28px",
+    "description": "sm control height on mobile"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-mobile-default",
+    "value": "32px",
+    "description": "default control height on mobile"
+  },
+  {
+    "type": "spacing",
+    "name": "--spacing-control-mobile-lg",
+    "value": "36px",
+    "description": "lg control height on mobile"
+  },
+  {
+    "type": "fontFamily",
+    "name": "--font-family-sans",
+    "value": "Cal Sans",
+    "description": "Cal Sans for Latin interface text"
+  },
+  {
+    "type": "fontFamily",
+    "name": "--font-family-mono",
+    "value": "Paper Mono",
+    "description": "Paper Mono for code and monospaced text"
+  },
+  {
+    "type": "fontFamily",
+    "name": "--font-family-arabic",
+    "value": "Vazirmatn",
+    "description": "Vazirmatn for Arabic-script interface text"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-display",
+    "value": "32px",
+    "description": "Page hero headings"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-display",
+    "value": "40px",
+    "description": "Page hero headings"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-display",
+    "value": 700,
+    "description": "Page hero headings"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-title",
+    "value": "24px",
+    "description": "Page and dialog titles"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-title",
+    "value": "32px",
+    "description": "Page and dialog titles"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-title",
+    "value": 600,
+    "description": "Page and dialog titles"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-subtitle",
+    "value": "18px",
+    "description": "Section headings"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-subtitle",
+    "value": "26px",
+    "description": "Section headings"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-subtitle",
+    "value": 600,
+    "description": "Section headings"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-body",
+    "value": "16px",
+    "description": "Reading and interface text"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-body",
+    "value": "26px",
+    "description": "Reading and interface text"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-body",
+    "value": 400,
+    "description": "Reading and interface text"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-caption",
+    "value": "14px",
+    "description": "Captions and descriptions"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-caption",
+    "value": "22px",
+    "description": "Captions and descriptions"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-caption",
+    "value": 400,
+    "description": "Captions and descriptions"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-control",
+    "value": "14px",
+    "description": "Control labels"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-control",
+    "value": "20px",
+    "description": "Control labels"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-control",
+    "value": 500,
+    "description": "Control labels"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-control-sm",
+    "value": "12px",
+    "description": "Compact control labels"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-control-sm",
+    "value": "18px",
+    "description": "Compact control labels"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-control-sm",
+    "value": 500,
+    "description": "Compact control labels"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-metadata",
+    "value": "12px",
+    "description": "Timestamps and hints"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-metadata",
+    "value": "18px",
+    "description": "Timestamps and hints"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-metadata",
+    "value": 400,
+    "description": "Timestamps and hints"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-code-block",
+    "value": "14px",
+    "description": "Code blocks and file views"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-code-block",
+    "value": "22px",
+    "description": "Code blocks and file views"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-code-block",
+    "value": 400,
+    "description": "Code blocks and file views"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-inline-code",
+    "value": "14px",
+    "description": "Code within body text"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-inline-code",
+    "value": "22.75px",
+    "description": "Code within body text"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-inline-code",
+    "value": 400,
+    "description": "Code within body text"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-field",
+    "value": "14px",
+    "description": "Editable form fields"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-field",
+    "value": "20px",
+    "description": "Editable form fields"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-field",
+    "value": 400,
+    "description": "Editable form fields"
+  },
+  {
+    "type": "fontSize",
+    "name": "--font-size-editable",
+    "value": "16px",
+    "description": "In-place editors that inherit their preview typography"
+  },
+  {
+    "type": "lineHeight",
+    "name": "--line-height-editable",
+    "value": "26px",
+    "description": "In-place editors that inherit their preview typography"
+  },
+  {
+    "type": "fontWeight",
+    "name": "--font-weight-editable",
+    "value": 400,
+    "description": "In-place editors that inherit their preview typography"
+  }
+]
