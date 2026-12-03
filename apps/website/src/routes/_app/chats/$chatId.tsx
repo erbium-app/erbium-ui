@@ -2,13 +2,13 @@ import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
 import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
-import type { UIMessage } from "@tanstack/ai-react";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { getChat } from "@/chat/chats";
-import { parseTranscript } from "@/chat/transcript";
-import type { Chat as ChatData } from "@/chat/types";
+import { agentTools } from "@/chat/tools";
+import type { AgentMessage } from "@/chat/tools";
+import type { ChatRecord } from "@/chat/types";
 import { Composer } from "@/components/composer";
 import {
   PromptOutline,
@@ -22,11 +22,11 @@ const connection = fetchServerSentEvents("/api/chat");
 
 /** A prompt and the agent's messages that answer it. */
 interface Turn {
-  prompt: UIMessage;
-  replies: UIMessage[];
+  prompt: AgentMessage;
+  replies: AgentMessage[];
 }
 
-const turnsOf = (messages: readonly UIMessage[]) => {
+const turnsOf = (messages: readonly AgentMessage[]) => {
   const turns: Turn[] = [];
 
   for (const message of messages) {
@@ -40,29 +40,25 @@ const turnsOf = (messages: readonly UIMessage[]) => {
   return turns;
 };
 
-const textOf = (message: UIMessage) =>
+const textOf = (message: AgentMessage) =>
   message.parts
     .flatMap((part) => (part.type === "text" ? [part.content] : []))
     .join("");
 
-const Chat = ({ chat }: { chat: ChatData }) => {
+const Chat = ({ chat }: { chat: ChatRecord }) => {
   const router = useRouter();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
-  // `useChat` reads these once, when it creates its client for the thread.
-  const initialMessages = useMemo(
-    () => parseTranscript(chat.transcript),
-    [chat.transcript]
-  );
-
+  // The server keeps the transcript: `useChat` loads the thread from `/api/chat` as it mounts.
   // The server saves the run; reloading the chat afterwards moves it up the sidebar.
   const { messages, sendMessage, status, stop, error } = useChat({
     connection,
-    initialMessages,
     onFinish: () => {
       void router.invalidate();
     },
+    persistence: true,
     threadId: chat.id,
+    tools: agentTools,
   });
 
   const busy = status === "submitted" || status === "streaming";

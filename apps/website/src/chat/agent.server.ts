@@ -1,8 +1,9 @@
-import { toolDefinition } from "@tanstack/ai";
 import type { ModelMessage } from "@tanstack/ai";
 import * as AI from "@tanstack/ai-effect";
 import { fakeText } from "@tanstack/ai/testing";
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer } from "effect";
+
+import { listFilesDefinition, readFileDefinition } from "./tools";
 
 /*
  * A stand-in agent, so the app runs end to end without a model or an API key. A scripted model
@@ -52,22 +53,6 @@ export const WorkspaceLive = Layer.succeed(Workspace, {
       ? Effect.fail(new Error(`No file at ${path}.`))
       : Effect.succeed(content);
   },
-});
-
-const listFilesDefinition = toolDefinition({
-  description: "List the files in the workspace.",
-  inputSchema: AI.toolSchema(Schema.Struct({})),
-  name: "list_files",
-  outputSchema: AI.toolSchema(
-    Schema.Struct({ paths: Schema.Array(Schema.String) })
-  ),
-});
-
-const readFileDefinition = toolDefinition({
-  description: "Read a file in the workspace.",
-  inputSchema: AI.toolSchema(Schema.Struct({ path: Schema.String })),
-  name: "read_file",
-  outputSchema: AI.toolSchema(Schema.Struct({ content: Schema.String })),
 });
 
 export const listFiles = AI.serverTool(listFilesDefinition, () =>

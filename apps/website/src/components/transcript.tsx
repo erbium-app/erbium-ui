@@ -23,12 +23,14 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
-import type { UIMessage } from "@tanstack/ai-react";
 import { Schema } from "effect";
 import { useState } from "react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
-type Part = UIMessage["parts"][number];
+import { ReadFileInput } from "@/chat/tools";
+import type { AgentMessage } from "@/chat/tools";
+
+type Part = AgentMessage["parts"][number];
 
 type ThinkingPart = Extract<Part, { type: "thinking" }>;
 
@@ -76,13 +78,6 @@ const ThinkingStep = ({
   );
 };
 
-const isPathInput = Schema.is(Schema.Struct({ path: Schema.String }));
-const isFileOutput = Schema.is(Schema.Struct({ content: Schema.String }));
-
-const isListOutput = Schema.is(
-  Schema.Struct({ paths: Schema.Array(Schema.String) })
-);
-
 interface ToolView {
   icon: ComponentProps<typeof Icon>["name"];
   title: string;
@@ -90,21 +85,24 @@ interface ToolView {
   output?: ReactNode;
 }
 
-/** A tool call as `describeTool` reads it. The agent's tools are not typed on the client. */
-interface ToolCall {
-  name: string;
-  input?: unknown;
-  output?: unknown;
-}
+/*
+ * TanStack AI 1.11 types a tool call's output from its definition but not its input:
+ * `InferToolInput` reads `AI.toolSchema`'s result as plain JSON Schema. Read the input with the
+ * definition's own schema until it does.
+ */
+const isReadFileInput = Schema.is(ReadFileInput);
 
 /** How a call to one of the agent's tools reads in the transcript. */
 const describeTool = (
-  { name, input, output }: ToolCall,
+  call: ToolCallPart,
   running: boolean,
   failed: boolean
 ): ToolView => {
-  if (name === "list_files") {
-    const paths = isListOutput(output) ? output.paths : undefined;
+  // A call holds its tool's output once it completes; a failed call holds the error instead.
+  const done = call.state === "complete";
+
+  if (call.name === "list_files") {
+    const paths = done ? call.output?.paths : undefined;
 
     return {
       description:
@@ -118,32 +116,23 @@ const describeTool = (
     };
   }
 
-  if (name === "read_file") {
-    const path = isPathInput(input) ? input.path : "a file";
-    let title = `Read ${path}`;
+  const path = isReadFileInput(call.input) ? call.input.path : "a file";
+  const content = done ? call.output?.content : undefined;
+  let title = `Read ${path}`;
 
-    if (running) {
-      title = `Reading ${path}`;
-    } else if (failed) {
-      title = `Couldn't read ${path}`;
-    }
-
-    return {
-      icon: "file-search",
-      output: isFileOutput(output) ? (
-        <CodeBlock code={output.content} language="ts" />
-      ) : undefined,
-      title,
-    };
+  if (running) {
+    title = `Reading ${path}`;
+  } else if (failed) {
+    title = `Couldn't read ${path}`;
   }
 
   return {
-    icon: "code",
+    icon: "file-search",
     output:
-      output === undefined ? undefined : (
-        <CodeBlock code={JSON.stringify(output, null, 2)} language="json" />
+      content === undefined ? undefined : (
+        <CodeBlock code={content} language="ts" />
       ),
-    title: running ? `Running ${name}` : `Ran ${name}`,
+    title,
   };
 };
 
@@ -156,21 +145,15 @@ const ToolStep = ({
   result?: ToolResultPart;
   live: boolean;
 }) => {
-  const failed = call.state === "error" || result?.state === "error";
-  const settled = failed || call.state === "complete" || result !== undefined;
-  const running = live && !settled;
+  const failed = call.state === "error";
+  const running = live && !failed && call.state !== "complete";
   const view = describeTool(call, running, failed);
 
-  // The call's own state while the run is live. A stopped run leaves calls unfinished, so they
-  // settle with it.
-  let lineStatus: TraceStatus = running ? call.state : "complete";
-
-  if (failed) {
-    lineStatus = "error";
-  }
+  // A stopped run leaves its unfinished calls in their last state, so they settle with it.
+  const status: TraceStatus = live || failed ? call.state : "complete";
 
   const line = (
-    <TraceLine status={lineStatus}>
+    <TraceLine status={status}>
       <TraceIcon>
         <Icon name={view.icon} />
       </TraceIcon>
@@ -181,6 +164,7 @@ const ToolStep = ({
     </TraceLine>
   );
 
+  // The result part carries a failed call's error as text.
   const detail = failed ? result?.error : view.output;
 
   if (detail === undefined) {

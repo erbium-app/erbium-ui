@@ -10,8 +10,3 @@ export interface ChatRecord extends ChatSummary {
   /** The first prompt, until the chat page sends it. */
   pendingPrompt?: string;
 }
-
-export interface Chat extends ChatRecord {
-  /** The saved transcript as JSON; `parseTranscript` reads its messages. */
-  transcript: string;
-}
