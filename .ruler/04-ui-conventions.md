@@ -1,0 +1,7 @@
+# UI conventions
+
+- **Styles**. Inherit font smoothing from `html`. Use `subpixel-antialiased` for light surfaces in dark shells and body text above weight 300 on dark surfaces. Ease transparent fades with `gradient-ease-in-out` for backgrounds or manual stops for masks and custom gradients.
+- **Chat**. Scroll transcripts with `MessageScrollerViewport`. Use `Message` and `MessageContent` for rows, `Bubble` for bubbles, and `StreamingResponse` for replies that stream. For a table of contents, pass the viewport as `scrollRoot` and scope headings to the reply.
+- **Forms**. Wrap unbound controls in `field.Field` with `field.FieldError`. Keep controls as direct children so the field handles rejected-submit shaking. Use `shakeOn` for layout exceptions. For questionnaires, declare `required` in `items`, let `QuestionnaireForm` handle validation and shake, and render one `QuestionnaireStepIndicator` outside the items.
+- **Choices**. Mark controls with `data-choice`. Use horizontal `Field` or `FieldItem` and let `choice-row` align labels. Controls taller or shorter than `--choice-size` set and use `--choice-height`.
+- **Loading**. Render known content at its final size and enhance it in place. For unknown content, use `Skeleton` with sample data when available, or `SkeletonSuspense`. Size fetched-table columns and supply a full sample page. Use Skeleton's own empty and error states and `lib/skeleton-hints.ts` for primitive hints. Keep Skullet imports and attributes inside `skeleton.tsx`. Showcase examples use `useSimulatedFetch` without reload buttons.

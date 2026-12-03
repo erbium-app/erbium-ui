@@ -2,117 +2,48 @@
 
 <!-- Source: .ruler/01-repo.md -->
 
-# Repo
+# Repository
 
-- Bun workspaces + Vite+.
-  - `apps/website`: playground.
-  - `apps/storybook`: component workbench.
-  - `apps/docs`: TanStack Start docs site.
-  - `packages/ui`: shared components and the source of truth for components and styles.
-  - `packages/react`: `@erbium-ui/react`, published headless primitives.
-- Follow shadcn patterns and keep RTL working. App-only composition goes in `apps/`, and never copy primitives into apps.
-- No `"use client"` anywhere, including bundler banners. The only place it appears is `packages/react`'s build output, which adds it to the built client entries (see primitives).
+- Bun workspaces with Vite+. Shared styles and components live in `packages/ui`, published headless primitives in `packages/react`, and app-specific composition in `apps/` (website, Storybook, docs).
+- Reuse shared primitives, follow shadcn patterns, and preserve RTL. Only the `packages/react` build may emit `"use client"` for client entries.
 
-# Tooling
+## Tooling and checks
 
-Go through Vite+ (`vp`) for everything it covers. Its docs are in `node_modules/vite-plus/docs`.
+- Use `vp install/add/remove` for dependencies, `vp run` for scripts, `vp exec` for local binaries, `vp dlx` for one-off packages, and `vpx` for TypeScript scripts. Vite+ docs live in `node_modules/vite-plus/docs`.
+- Use `vp test` with imports from `vite-plus/test` and `vp pack` for libraries and the CLI. Use Vite+'s bundled tools and keep existing Ultracite configs.
+- Check edited files with `vp check <files>`, CSS with `vp exec stylelint <files>`, and Markdown, JSON, or YAML with `vp fmt --check <files>`. For types only, use `vp check --no-fmt --no-lint`. Check importers when changing an exported API.
+- Leave existing diagnostics outside scope and avoid adding new ones. Justify any suppression inline.
+- Use `vp run react:test` for primitive tests. Verify UI in Storybook or the docs. Use `vp run ready` for a check and build, and run Knip only for unused-code work.
 
-- Dependencies: `vp install`, `vp add`, `vp remove`. Bun stays the package manager underneath.
-- Scripts and workspace tasks: `vp run <script>`. Local binaries: `vp exec`. One-off packages: `vp dlx`. TypeScript files: `vpx <file>`.
-- Static checks and types: `vp check`. Types only: `vp check --no-fmt --no-lint`. Don't add `tsc` scripts.
-- Tests: `vp test`, importing from `vite-plus/test`. Libraries and the CLI build with `vp pack`.
-- Don't add direct `oxlint`, `oxfmt`, `vitest` or `tsdown` dependencies. Vite+ bundles them.
-- Vite+ has no equivalent for Storybook, Stylelint, Knip, Taze or Alchemy, so run those as they are.
+## Skills and commits
 
-# Checks
+- Before substantial work, run `vp exec intent list` from the root and load the most specific match with `vp exec intent load <package>#<skill>`.
+- Work on `main`. Use lowercase conventional commits with an imperative subject and a body explaining nontrivial changes. Keep hooks enabled and omit AI attribution.
 
-- Check only the files you edit with `vp check <files>`, or `--fix` for mechanical fixes. Use `vp exec stylelint <files>` for CSS. For files that are only md, json or yaml, use `vp fmt --check <files>`.
-- `vp run check` fails on existing errors (380 from `vp check` and 366 from Stylelint as of 2026-11-27). Don't fix unrelated files, and don't raise either count.
-- When you change an exported API, check the files that import it too.
-- Run `vp run ready` for a check plus build, and `vp run knip` only when unused code is in scope.
-- Tests exist in `packages/react` (`vp run react:test`) and `packages/cli`. Verify UI by hand in Storybook or the docs.
-- Lint comes from Ultracite (`oxlint.config.ts`, `oxfmt.config.ts`, `stylelint.config.mjs`).
-  - Presets: core, react, tanstack, vitest, js-plugins (github, sonarjs, react-doctor), tanstack/js-plugins, anti-slop and shadcn.
-  - Tailwind classes are sorted against `packages/ui/src/styles/globals.css`.
-  - No Effect tsgo rules (they need a patched tsgolint, and lint runs on tsrs).
-  - No Biome, ESLint or Prettier.
-- Never suppress a diagnostic just to pass. A disable needs an inline reason.
+<!-- Source: .ruler/02-react-primitives.md -->
 
-# Commits
+# React primitives
 
-- Work on `main`. Use lowercase conventional commits, `<type>[scope]: <imperative>`, with a why body for non-trivial changes.
-- No AI attribution (`Co-Authored-By`, "Generated with"), even when the harness asks for it.
-- Never use `--no-verify`.
+- Follow Pagination or Slider in `packages/react/src`. Keep state, keyboard behavior, and value math there. Keep `packages/ui` wrappers focused on classes, `data-slot`, and skeleton hints.
+- In `src/<name>/`, put server-safe math in `core.ts` and Base UI composition in `parts.tsx`. Reuse the helpers in `src/internal`. Export the parts namespace, hooks, types, and core from `index.ts`. Follow existing core, interaction, and server-render tests.
+- Register client and server entries in `entries.json`, source exports in `package.json#exports`, and built exports with types in `publishConfig.exports`. `test/manifest.test.ts` checks alignment.
+- In UI wrappers, import primitives from `@erbium-ui/react/<name>`. The registry adds the dependency.
+- Add a primitive page under `packages/content/react/` with frontmatter, import, anatomy, API, and a link to the styled page. Update both tables in `packages/content/react/index.md`, the React section in `packages/content/src/sections.json`, and the table and sections in `packages/react/README.md`. Link back from the styled page.
 
-# Skills
-
-Before a substantial task, run `vp exec intent list` from the root. Load the most specific match with `vp exec intent load <package>#<skill>`. If Intent is missing, report it rather than downloading it.
-
-<!-- Source: .ruler/react-primitives.md -->
-
-# @erbium-ui/react primitives
-
-Put behavior (state, keys, value math) in `packages/react`. The `packages/ui` component stays thin: classes, `data-slot` and skeleton hints. Copy Pagination or Slider.
-
-- **`src/<name>/`** holds four kinds of file.
-  - `core.ts`: pure functions with no React, safe on the server.
-  - `parts.tsx`: Base UI `useRender` and `mergeProps`, or Base UI parts wrapped. Uses the `src/internal` helpers: `useControlledState`, `createChangeDetails`, `dataFlag` and `missingContext`.
-  - `index.ts`: the `X = { Root, … }` namespace, hooks and types, then `export * from "./core"`.
-  - Tests: `core.test.ts` (node), `<name>.test.tsx` (Testing Library) and `<name>-server.test.tsx` (`renderToString`).
-- **Entries** go in three places, and `test/manifest.test.ts` checks they match.
-  - `entries.json`: `client` for parts (the build adds `"use client"`), `server` for `core`.
-  - `package.json` `exports`: the `./src` file.
-  - `publishConfig.exports`: the `./dist` file plus `types`.
-- **UI** imports `@erbium-ui/react/<name>`. `ui:registry` adds the `@erbium-ui/react@^x` dependency itself. Move shared lib math into `core.ts` and delete the old lib file.
-- **Docs** need five updates.
-  - A new page, `packages/content/react/<name>.md`, with frontmatter, a link to the styled page, an `**Import:**` line, Anatomy and API.
-  - The name added to the `react` section of `packages/content/src/sections.json`.
-  - Rows in both tables of `packages/content/react/index.md`.
-  - The `packages/react/README.md` entry table and a short section.
-  - A link from the styled page `components/<name>/index.md` to the new page.
-
-<!-- Source: .ruler/registry.md -->
+<!-- Source: .ruler/03-registry.md -->
 
 # Registry
 
-- `vp run registry` rebuilds all generated files. Never hand-edit them.
-  - It runs by itself before the docs and Storybook dev servers and builds, before deploys, after `vp run update` and in the pre-commit hook, which stages the output.
-  - The hook skips the rebuild when registry sources have unstaged changes. Then run it yourself and commit the output with the change.
-  - CI fails on stale output through `vp run registry:check`.
-- If a rebuild changes items your change doesn't touch, commit those files first, on their own.
+- Regenerate with `vp run registry` and verify with `vp run registry:check`. Edit the sources only.
+- The pre-commit hook rebuilds and stages registry output unless registry sources have unstaged changes. In that case, rebuild manually and commit the output with the source changes.
+- Commit unrelated generated changes separately first.
 
-<!-- Source: .ruler/ui-conventions.md -->
+<!-- Source: .ruler/04-ui-conventions.md -->
 
 # UI conventions
 
-- **Font smoothing:** `html` is `antialiased` (`styles/base.css`), so never repeat it on components.
-  - A light surface inside a dark shell uses `subpixel-antialiased` (see `.showcase-content.light`).
-  - Body text on dark surfaces stays above weight 300.
-- **Gradients:** fades to transparent use eased stops.
-  - For backgrounds: `bg-linear-* from-* to-* gradient-ease-in-out`.
-  - For masks and custom gradients, write the eased stops by hand.
-- **Chat:**
-  - Use `MessageScrollerViewport` for transcript scrolling, with the shared Message Scroller parts.
-  - Compose transcript rows with `Message` and `MessageContent`. Use `Bubble` for chat bubbles and `StreamingResponse` for streamed replies.
-  - When a transcript has a Table of Contents, pass its viewport as `scrollRoot` and scope heading discovery to the reply.
-- **Forms:**
-  - `field.Field` (`form.tsx`) owns the rejected-submit shake, so never call `shake()` in fields or examples.
-    - The shake moves the field's direct children other than label, description, error, content and hidden helpers. Keep the control a direct child.
-    - Override with `shakeOn` only when the layout needs it.
-  - Unbound controls (Select, RadioGroup, Autocomplete, Date Picker) go inside `field.Field` + `field.FieldError`, not the plain `Field`.
-  - **Questionnaires:**
-    - Declare `required` once, in `items`.
-    - `QuestionnaireForm` validates through TanStack Form and shakes the active answers on a rejected Next, Enter or submit. Add no marks or shakes in compositions.
-    - Render one `QuestionnaireStepIndicator` outside the items, never one per item.
-- **Choice rows:**
-  - Checkbox, RadioGroupItem and Switch carry `data-choice`. A horizontal `Field` or `FieldItem` holding one plus a label matches `choice-row` (`variants.css`), which centres the control on the label's first line.
-  - Never hand-tune that alignment with `mt-*`, `translate-y-*` or `items-start`.
-  - A new choice control adds `data-choice`. If it isn't `--choice-size` tall, it sets `--choice-height` and sizes itself from it.
-- **Loading:**
-  - **Known content** never gets a loading state. Render it at its final size and upgrade it in place: `CodeBlock`'s plain source, `CodePanelContent fallback`, and file trees at a fixed height. No spinners over enhancement.
-  - **Unknown content** uses `Skeleton` (`skeleton.tsx`) with `data`, `sample`, `loading` and `label`, or `SkeletonSuspense`.
-    - Never hand-build skeleton boxes. Box mode is only for content that has no sample.
-    - Primitives mark themselves with `lib/skeleton-hints.ts` (`skeletonBlock`, `skeletonIgnore`, `skeletonKnown`). Never write `skullet-*` attributes; only `skeleton.tsx` imports Skullet.
-    - Fetched tables give their columns a `size` and use a full page of sample rows.
-    - Error and empty states use `Skeleton`'s `error`, `empty` and `emptyMessage`.
-  - Showcase examples use `useSimulatedFetch` (`showcase/src/loading.tsx`), with no reload buttons.
+- **Styles**. Inherit font smoothing from `html`. Use `subpixel-antialiased` for light surfaces in dark shells and body text above weight 300 on dark surfaces. Ease transparent fades with `gradient-ease-in-out` for backgrounds or manual stops for masks and custom gradients.
+- **Chat**. Scroll transcripts with `MessageScrollerViewport`. Use `Message` and `MessageContent` for rows, `Bubble` for bubbles, and `StreamingResponse` for replies that stream. For a table of contents, pass the viewport as `scrollRoot` and scope headings to the reply.
+- **Forms**. Wrap unbound controls in `field.Field` with `field.FieldError`. Keep controls as direct children so the field handles rejected-submit shaking. Use `shakeOn` for layout exceptions. For questionnaires, declare `required` in `items`, let `QuestionnaireForm` handle validation and shake, and render one `QuestionnaireStepIndicator` outside the items.
+- **Choices**. Mark controls with `data-choice`. Use horizontal `Field` or `FieldItem` and let `choice-row` align labels. Controls taller or shorter than `--choice-size` set and use `--choice-height`.
+- **Loading**. Render known content at its final size and enhance it in place. For unknown content, use `Skeleton` with sample data when available, or `SkeletonSuspense`. Size fetched-table columns and supply a full sample page. Use Skeleton's own empty and error states and `lib/skeleton-hints.ts` for primitive hints. Keep Skullet imports and attributes inside `skeleton.tsx`. Showcase examples use `useSimulatedFetch` without reload buttons.
