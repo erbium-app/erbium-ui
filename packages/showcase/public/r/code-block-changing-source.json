@@ -6,12 +6,13 @@
   "description": "Edit source and verify that copy feedback follows the current text.",
   "registryDependencies": [
     "@erbium/code-block",
+    "@erbium/field",
     "@erbium/styles",
     "@erbium/textarea"
   ],
   "files": [
     {
-      "content": "import { CodeBlock } from \"@/registry/erbium/blocks/code-block.jsx\";\nimport { Textarea } from \"@/registry/erbium/ui/textarea.jsx\";\nimport { useState } from \"react\";\n\nexport default function CodeBlockChangingSourceExample() {\n  const [code, setCode] = useState('const greeting = \"Hello, Erbium.\";\\n');\n\n  return (\n    <div className=\"grid w-full max-w-xl gap-group\">\n      <label className=\"grid gap-related text-caption\">\n        Source\n        <Textarea\n          value={code}\n          onChange={(event) => {\n            setCode(event.target.value);\n          }}\n          className=\"font-mono\"\n        />\n      </label>\n      <CodeBlock code={code} language=\"ts\" title=\"Live source\" />\n      <p className=\"text-metadata text-muted-foreground\">\n        Copy, then edit the source. Feedback resets and the next copy uses the\n        new text.\n      </p>\n    </div>\n  );\n}\n",
+      "content": "import { CodeBlock } from \"@/registry/erbium/blocks/code-block.jsx\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Textarea } from \"@/registry/erbium/ui/textarea.jsx\";\nimport { useState } from \"react\";\n\nexport default function CodeBlockChangingSourceExample() {\n  const [code, setCode] = useState('const greeting = \"Hello, Erbium.\";\\n');\n\n  return (\n    <div className=\"grid w-full max-w-xl gap-group\">\n      <Field>\n        <FieldLabel>Source</FieldLabel>\n        <Textarea\n          value={code}\n          onChange={(event) => {\n            setCode(event.target.value);\n          }}\n          className=\"font-mono\"\n        />\n      </Field>\n      <CodeBlock code={code} language=\"ts\" title=\"Live source\" />\n      <p className=\"text-metadata text-muted-foreground\">\n        Copy, then edit the source. Feedback resets and the next copy uses the\n        new text.\n      </p>\n    </div>\n  );\n}\n",
       "path": "src/code-block/variants/changing-source.tsx",
       "target": "@components/showcase/code-block/variants/changing-source.tsx",
       "type": "registry:component"

@@ -6899,6 +6899,7 @@
       "description": "Edit source and verify that copy feedback follows the current text.",
       "registryDependencies": [
         "@erbium/code-block",
+        "@erbium/field",
         "@erbium/styles",
         "@erbium/textarea"
       ],
@@ -7103,6 +7104,7 @@
         "@erbium/code-block",
         "@erbium/copy-button",
         "@erbium/csp-provider",
+        "@erbium/field",
         "@erbium/icon",
         "@erbium/icon-sprite",
         "@erbium/skeleton",
