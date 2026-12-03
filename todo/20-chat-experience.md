@@ -26,8 +26,8 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
 | Transcript outline | Website composition (`PromptOutline`) on Table of Contents, with carved ticks; not shared yet |
-| Reasoning and tool steps (Trace) | Missing |
-| Rendering a list of message parts | Missing; `useTextStream` handles text only |
+| Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it |
+| Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
 | Composer | Website composition on `Form` and `InputGroup`; not shared yet |
 | Question, permission and queue docks | Missing as compositions |
 
@@ -241,7 +241,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 
 | Layer | Primitive | Covers |
 | --- | --- | --- |
-| `@erbium-ui/react/message-parts` (core) | A fold from AG-UI events to ordered parts, `isPartVisible`, `groupSteps`, `toolStatus` | Text, reasoning and tool calls rebuilt from their start, content and end events; one tool status union; groups consecutive calls; reasoning is live until its end event |
+| `@erbium-ui/react/message-parts` (core) | Helpers over TanStack AI `UIMessage` parts: `turnsOf`, `segmentsOf`, `isPartVisible`, `toolStatus` | Groups messages into turns and consecutive thinking and tool calls into one trace; one tool status from a call's `state` and its result. TanStack AI folds the events, so Erbium does not |
 | `@erbium-ui/react/transcript` (core) | `projectTurns`, `turnStatus`, outline entries from turns | Stable turn identity while a reply streams; feeds the outline and previous and next commands |
 | `@erbium-ui/react/message-scroller` | Follow state, anchoring, settle, disclosure and selection hold, restore | Plan section 1; Elavie's five modes |
 | `@erbium-ui/react/trace` | Open state per step: open while running, the reader's choice after a toggle, keyed by step ID | Survives remounts; one rule for tools and reasoning |
@@ -258,7 +258,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
 | Block | `composer-docks` | Question, permission and queue docks stacked over the composer |
 
-Order: the AG-UI fold first, since everything renders its parts. Then Trace with the scroller's disclosure hold, because opening a step at the bottom is the first place that defect shows. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
+Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace with the scroller's disclosure hold, because opening a step at the bottom is the first place that defect shows. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
 
 ## Plan
 
@@ -317,7 +317,8 @@ In order. The application owns messages, transport, persistence and permissions 
 
 - **Where the scroller lives:** [19](./19-erbium-ui-react.md) does not list it. Rebuilding it in `@erbium-ui/react` is recommended over patching or waiting for upstream, and adds a real-browser test environment.
 - **Default reading position:** anchor each new turn near the top (shadcn), follow the bottom (OpenCode), or anchor first and follow the end once reasoning or tool work starts (t3code, `shouldReleaseTimelineAnchorForToolActivity`). Support the first two; choose the showcase default.
-- **Part shape:** decided 2026-12-03: AG-UI (<https://docs.ag-ui.com>). The transport streams AG-UI events; the core folds them into parts. Run, step, state and custom events feed turn status, Trace steps and docks. The AI SDK table above stays only as a reference for tool states.
+- **Part shape:** decided 2026-12-03: TanStack AI with its Effect integration (`/Volumes/AlirezaDev/Codes/agents/ai`, `@tanstack/ai-effect`). The server runs `AI.chat`, an Effect `Stream` whose tools are Effects given services by a Layer, and `withPersistence` saves the thread. The client reads it with `useChat`, whose `UIMessage` parts (`text`, `thinking`, `tool-call`, `tool-result` and more) are what Erbium renders. The wire is AG-UI events, but TanStack AI owns the fold, so Erbium does not consume AG-UI directly. Tool states follow TanStack AI's `ToolCallState` (`awaiting-input`, `input-streaming`, `input-complete`, `approval-requested`, `approval-responded`, `complete`, `error`); the AI SDK table above is reference only.
+- **Website:** runs on this stack since 2026-12-03, with a scripted `fakeText` model and two Effect server tools, so it needs no API key. `useTextStream` stays for plain text streams.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.
 
 ## Not planned

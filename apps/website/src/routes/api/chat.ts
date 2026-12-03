@@ -1,101 +1,63 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Option, Schema } from "effect";
-
-import { replyTo } from "@/chat/agent.server";
-import { ChatRequest, replyIdFor } from "@/chat/schema";
 import {
-  appendMessage,
-  beginReply,
-  cancelReply,
-  endReply,
-  findChat,
-} from "@/chat/store.server";
+  chatParamsFromRequest,
+  toServerSentEventsResponse,
+} from "@tanstack/ai";
+import * as AI from "@tanstack/ai-effect";
+import { withPersistence } from "@tanstack/ai-persistence";
+import { createFileRoute } from "@tanstack/react-router";
+import { Stream } from "effect";
 
-const decodeChatRequest = Schema.decodeUnknownOption(ChatRequest);
+import {
+  agentModel,
+  listFiles,
+  readFile,
+  WorkspaceLive,
+} from "@/chat/agent.server";
+import { persistence } from "@/chat/persistence.server";
+import { findChat, touchChat } from "@/chat/store.server";
 
 /*
- * Streams the agent's reply as plain UTF-8 text, which `useTextStream` reads from
- * `response.body`. A request with a prompt adds it to the chat first; one without answers the
- * chat's last prompt, as a new chat does on its first load. The reply is saved as it streams, so
- * a reply the reader stopped is already saved when the page reloads the chat. A new request
- * cancels the chat's reply still in flight.
+ * Runs the agent on a chat and streams the run to `useChat` as Server-Sent Events. `AI.chat`
+ * returns an Effect stream: the model's tools are Effects, and `Stream.provide` gives them the
+ * workspace. `withPersistence` saves the transcript as the run starts, as the reply streams and
+ * when the run finishes. Closing the request stops
+ * the stream, which aborts the model request.
  */
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const decoded = decodeChatRequest(
-          await request.json().catch(() => null)
-        );
+        const params = await chatParamsFromRequest(request).catch(() => null);
 
-        if (Option.isNone(decoded)) {
-          return new Response(
-            "Expected { chatId, prompt?: { id, content } }.",
-            { status: 400 }
-          );
+        if (params === null) {
+          return new Response("Expected a TanStack AI chat request.", {
+            status: 400,
+          });
         }
 
-        const body = decoded.value;
-        const chat = findChat(body.chatId);
+        const chat = findChat(params.threadId);
 
         if (chat === undefined) {
           return new Response("Chat not found.", { status: 404 });
         }
 
-        cancelReply(chat);
+        touchChat(chat);
 
-        if (body.prompt !== undefined) {
-          const { content, id } = body.prompt;
+        const stream = AI.chat({
+          adapter: agentModel(),
+          messages: params.messages,
+          // Snapshots keep a reply's text as it streams, so one the reader stops is still saved.
+          middleware: [
+            withPersistence(persistence, { snapshotStreaming: true }),
+          ],
+          runId: params.runId,
+          threadId: params.threadId,
+          tools: [listFiles, readFile],
+          // Answers to a paused run's approvals, so it carries on.
+          resume: params.resume,
+        }).pipe(Stream.provide(WorkspaceLive));
 
-          if (chat.messages.some((message) => message.id === id)) {
-            return new Response("The chat already has this prompt.", {
-              status: 409,
-            });
-          }
-
-          appendMessage(chat, "user", content.trim(), id);
-        }
-
-        const prompt = chat.messages.at(-1);
-
-        if (prompt?.role !== "user") {
-          return new Response("The chat has no prompt to answer.", {
-            status: 409,
-          });
-        }
-
-        const encoder = new TextEncoder();
-        const history = [...chat.messages];
-        const reply = beginReply(chat, replyIdFor(prompt.id));
-
-        const signal = AbortSignal.any([
-          request.signal,
-          reply.controller.signal,
-        ]);
-
-        const stream = new ReadableStream<Uint8Array>({
-          async start(controller) {
-            try {
-              for await (const chunk of replyTo(history, signal)) {
-                reply.message.content += chunk;
-                controller.enqueue(encoder.encode(chunk));
-              }
-
-              controller.close();
-            } catch (error) {
-              controller.error(error);
-            } finally {
-              endReply(chat, reply);
-            }
-          },
-        });
-
-        return new Response(stream, {
-          headers: {
-            "Cache-Control": "no-store",
-            "Content-Type": "text/plain; charset=utf-8",
-          },
-        });
+        return toServerSentEventsResponse(Stream.toAsyncIterable(stream));
       },
     },
   },

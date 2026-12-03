@@ -1,12 +1,13 @@
-import { useTextStream } from "@erbium/ui/blocks/streaming-response";
+import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
 import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
+import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
+import type { UIMessage } from "@tanstack/ai-react";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
 import { getChat } from "@/chat/chats";
-import { replyIdFor } from "@/chat/schema";
-import type { ChatRequestBody } from "@/chat/schema";
+import { parseTranscript } from "@/chat/transcript";
 import type { Chat as ChatData } from "@/chat/types";
 import { Composer } from "@/components/composer";
 import {
@@ -17,146 +18,113 @@ import {
 import { PromptTurn, ReplyTurn, Transcript } from "@/components/transcript";
 import type { TranscriptItem } from "@/components/transcript";
 
-/**
- * The turn in flight: its prompt, if it added one, the id its reply is saved under, and how many
- * messages were saved before it. The live copy renders under the saved messages' ids, so when the
- * saved turn replaces it, the transcript keeps the same rows instead of mounting new ones.
- */
-interface LiveTurn {
-  prompt?: { content: string; id: string };
-  replyId: string;
-  savedCount: number;
+const connection = fetchServerSentEvents("/api/chat");
+
+/** A prompt and the agent's messages that answer it. */
+interface Turn {
+  prompt: UIMessage;
+  replies: UIMessage[];
 }
 
-const openReply = async (request: ChatRequestBody, signal: AbortSignal) => {
-  const response = await fetch("/api/chat", {
-    body: JSON.stringify(request),
-    headers: { "Content-Type": "application/json" },
-    method: "POST",
-    signal,
-  });
+const turnsOf = (messages: readonly UIMessage[]) => {
+  const turns: Turn[] = [];
 
-  if (!response.ok || response.body === null) {
-    throw new Error(
-      (await response.text()) || "The agent could not reply. Try again."
-    );
+  for (const message of messages) {
+    if (message.role === "user") {
+      turns.push({ prompt: message, replies: [] });
+    } else if (message.role === "assistant") {
+      turns.at(-1)?.replies.push(message);
+    }
   }
 
-  return response.body;
+  return turns;
 };
+
+const textOf = (message: UIMessage) =>
+  message.parts
+    .flatMap((part) => (part.type === "text" ? [part.content] : []))
+    .join("");
 
 const Chat = ({ chat }: { chat: ChatData }) => {
   const router = useRouter();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
-  // A new chat arrives with its first prompt saved and unanswered.
-  const lastMessage = chat.messages.at(-1);
-  const unanswered = lastMessage?.role === "user";
-
-  const [live, setLive] = useState<LiveTurn | null>(() =>
-    lastMessage?.role === "user"
-      ? {
-          replyId: replyIdFor(lastMessage.id),
-          savedCount: chat.messages.length,
-        }
-      : null
+  // `useChat` reads these once, when it creates its client for the thread.
+  const initialMessages = useMemo(
+    () => parseTranscript(chat.transcript),
+    [chat.transcript]
   );
 
-  // The server saved the turn, stopped or not. Reloading the chat retires the live copy: it
-  // shows only until the saved turn arrives, so no frame goes without either.
-  const reply = useTextStream({
+  // The server saves the run; reloading the chat afterwards moves it up the sidebar.
+  const { messages, sendMessage, status, stop, error } = useChat({
+    connection,
+    initialMessages,
     onFinish: () => {
       void router.invalidate();
     },
+    threadId: chat.id,
   });
 
-  const busy = reply.status === "pending" || reply.status === "streaming";
+  const busy = status === "submitted" || status === "streaming";
 
-  const stream = async (prompt?: LiveTurn["prompt"]) => {
-    await reply.start(
-      async (signal) => await openReply({ chatId: chat.id, prompt }, signal)
-    );
-  };
-
-  const send = (content: string) => {
-    const prompt = { content, id: crypto.randomUUID() };
-
-    setLive({
-      prompt,
-      replyId: replyIdFor(prompt.id),
-      savedCount: chat.messages.length,
-    });
-    void stream(prompt);
-  };
-
-  const answerFirstPrompt = useEffectEvent(() => {
-    void stream();
-  });
-
-  // `useTextStream` aborts the request when the page unmounts or a new reply starts, so the
-  // effect cannot leak a request or answer twice.
-  useEffect(() => {
-    if (unanswered) {
-      answerFirstPrompt();
+  // A new chat arrives with its first prompt unsent. The send waits a task, so it reaches the
+  // client `useChat` keeps: a remount detaches the client and would cancel a run started first.
+  const sendFirstPrompt = useEffectEvent(() => {
+    if (chat.pendingPrompt !== undefined) {
+      void sendMessage(chat.pendingPrompt);
     }
-  }, [unanswered]);
+  });
 
-  // The server saves the reply as it streams. While it streams, the live copy shows it, so a
-  // reload of the chat in the meantime shows only the messages saved before the turn.
-  const showLive =
-    live !== null && (busy || chat.messages.length === live.savedCount);
+  useEffect(() => {
+    const timer = setTimeout(sendFirstPrompt, 0);
 
-  const saved =
-    showLive && busy ? chat.messages.slice(0, live.savedCount) : chat.messages;
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
+  const turns = turnsOf(messages);
+  const items: TranscriptItem[] = [];
 
   // Each question in the transcript is an entry in its outline.
-  const questions: TableOfContentsEntry[] = saved.flatMap((message) =>
-    message.role === "user"
-      ? [{ id: promptTarget(message.id), title: promptTitle(message.content) }]
-      : []
-  );
+  const questions: TableOfContentsEntry[] = [];
 
-  const items: TranscriptItem[] = saved.map((message) =>
-    message.role === "user"
-      ? {
-          anchor: true,
-          content: <PromptTurn>{message.content}</PromptTurn>,
-          id: message.id,
-          targetId: promptTarget(message.id),
-        }
-      : {
-          anchor: false,
-          content: <ReplyTurn text={message.content} />,
-          id: message.id,
-        }
-  );
-
-  // Until the saved chat catches up, the turn in flight shows from local state.
-  if (showLive) {
-    if (live?.prompt !== undefined) {
-      items.push({
-        anchor: true,
-        content: <PromptTurn>{live.prompt.content}</PromptTurn>,
-        id: live.prompt.id,
-        targetId: promptTarget(live.prompt.id),
-      });
-      questions.push({
-        id: promptTarget(live.prompt.id),
-        title: promptTitle(live.prompt.content),
-      });
-    }
+  for (const [index, { prompt, replies }] of turns.entries()) {
+    const last = index === turns.length - 1;
+    const text = textOf(prompt);
+    const parts = replies.flatMap((reply) => reply.parts);
 
     items.push({
-      anchor: false,
-      content: (
-        <ReplyTurn
-          text={reply.text}
-          status={reply.status}
-          error={reply.error?.message}
-        />
-      ),
-      id: live.replyId,
+      anchor: true,
+      content: <PromptTurn>{text}</PromptTurn>,
+      id: prompt.id,
+      targetId: promptTarget(prompt.id),
     });
+    questions.push({ id: promptTarget(prompt.id), title: promptTitle(text) });
+
+    let replyStatus: ResponseStatus = "complete";
+
+    if (last && busy) {
+      replyStatus = parts.length === 0 ? "pending" : "streaming";
+    } else if (last && status === "error") {
+      replyStatus = "error";
+    }
+
+    // The reply's row is keyed by its prompt, so the waiting row and the reply that replaces it
+    // are one row, however many messages the agent's run adds.
+    if (parts.length > 0 || replyStatus !== "complete") {
+      items.push({
+        anchor: false,
+        content: (
+          <ReplyTurn
+            parts={parts}
+            status={replyStatus}
+            error={error?.message}
+          />
+        ),
+        id: `${prompt.id}-reply`,
+      });
+    }
   }
 
   return (
@@ -173,10 +141,10 @@ const Chat = ({ chat }: { chat: ChatData }) => {
       <div className="mx-auto w-full max-w-3xl px-6 pb-6">
         <Composer
           busy={busy}
-          onStop={() => {
-            reply.stop();
+          onStop={stop}
+          onSubmit={(prompt) => {
+            void sendMessage(prompt);
           }}
-          onSubmit={send}
         />
       </div>
     </div>
@@ -186,7 +154,7 @@ const Chat = ({ chat }: { chat: ChatData }) => {
 const ChatPage = () => {
   const { chat } = Route.useLoaderData();
 
-  // A new chat starts from empty local state.
+  // Each chat has its own `useChat`.
   return <Chat key={chat.id} chat={chat} />;
 };
 

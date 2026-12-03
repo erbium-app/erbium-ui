@@ -1,9 +1,3 @@
-export interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-}
-
 export interface ChatSummary {
   id: string;
   title: string;
@@ -11,6 +5,13 @@ export interface ChatSummary {
   updatedAt: number;
 }
 
-export interface Chat extends ChatSummary {
-  messages: ChatMessage[];
+/** A chat as the store keeps it. Its transcript lives in the AI persistence store. */
+export interface ChatRecord extends ChatSummary {
+  /** The first prompt, until the chat page sends it. */
+  pendingPrompt?: string;
+}
+
+export interface Chat extends ChatRecord {
+  /** The saved transcript as JSON; `parseTranscript` reads its messages. */
+  transcript: string;
 }

@@ -12,6 +12,10 @@
   "dependencies": {
     "@erbium/icons": "workspace:*",
     "@erbium/ui": "workspace:*",
+    "@tanstack/ai": "1.11.0",
+    "@tanstack/ai-effect": "0.1.2",
+    "@tanstack/ai-persistence": "1.2.0",
+    "@tanstack/ai-react": "1.3.0",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "1.170.0",
     "effect": "4.2.0",
