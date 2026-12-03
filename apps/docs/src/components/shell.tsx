@@ -11,6 +11,7 @@ import {
   AppShellTrigger,
 } from "@erbium/ui/blocks/app-shell";
 import { Button } from "@erbium/ui/components/button";
+import { CardDescription, CardTitle } from "@erbium/ui/components/card";
 import {
   Command,
   CommandDialog,
@@ -22,12 +23,22 @@ import {
   CommandCollection,
   CommandItem,
 } from "@erbium/ui/components/command";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@erbium/ui/components/hover-card";
 import { Icon } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
-import { useSidebar } from "@erbium/ui/components/sidebar";
+import {
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@erbium/ui/components/sidebar";
 import { ThemeIcon } from "@erbium/ui/components/stateful-icon";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { useTheme } from "@erbium/ui/hooks/use-theme";
@@ -39,6 +50,8 @@ import { releases } from "virtual:docs-catalog";
 
 import { navigationGroups } from "@/content/catalog";
 import { releaseDay, wasRecentlyUpdated } from "@/content/release-date";
+
+import { SidebarShowcase } from "./sidebar-showcase";
 
 // Navigations that resolve faster than this never move the logo.
 const navigationIndicatorDelay = 150;
@@ -88,6 +101,65 @@ const RecentlyUpdated = () => (
   </>
 );
 
+// Every page is a leaf, and the home page's path prefixes all the others.
+const exactPageMatch = { exact: true };
+
+const DocumentationNavLink = ({
+  page,
+  recentlyUpdated,
+}: {
+  page: (typeof navigationGroups)[number]["items"][number];
+  recentlyUpdated: boolean;
+}) => {
+  const { isMobile } = useSidebar();
+
+  const hasPreview =
+    !isMobile && "kind" in page && page.description.trim() !== "";
+
+  const badge = recentlyUpdated ? <RecentlyUpdated /> : undefined;
+
+  if (!hasPreview) {
+    return (
+      <AppShellNavLink
+        to={page.href}
+        activeOptions={exactPageMatch}
+        label={page.title}
+        badge={badge}
+      />
+    );
+  }
+
+  return (
+    <SidebarMenuItem>
+      <HoverCard>
+        <SidebarMenuButton
+          className="data-[popup-open]:bg-sidebar-accent data-[popup-open]:text-sidebar-accent-foreground"
+          render={
+            <HoverCardTrigger
+              render={<Link to={page.href} activeOptions={exactPageMatch} />}
+            />
+          }
+        >
+          <span>{page.title}</span>
+        </SidebarMenuButton>
+        <HoverCardContent
+          side="inline-end"
+          align="start"
+          sideOffset={8}
+          className="grid w-72 max-w-(--available-width) gap-related overflow-hidden motion-reduce:animate-none"
+        >
+          {page.hasShowcase && <SidebarShowcase path={page.href} />}
+          <div className="grid gap-tight">
+            <CardTitle>{page.title}</CardTitle>
+            <CardDescription>{page.description}</CardDescription>
+          </div>
+        </HoverCardContent>
+      </HoverCard>
+      {badge && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
+    </SidebarMenuItem>
+  );
+};
+
 const Navigation = () => {
   const today = useSyncExternalStore(
     subscribeReleaseDay,
@@ -100,18 +172,13 @@ const Navigation = () => {
       {navigationGroups.map((group) => (
         <AppShellNavSection key={group.title} label={group.title}>
           {group.items.map((page) => (
-            <AppShellNavLink
+            <DocumentationNavLink
               key={page.href}
-              to={page.href}
-              // Every page is a leaf, and the home page's path prefixes all the others.
-              activeOptions={{ exact: true }}
-              label={page.title}
-              badge={
+              page={page}
+              recentlyUpdated={
                 releases.changed[page.href]?.some((day) =>
                   wasRecentlyUpdated(day, today)
-                ) === true ? (
-                  <RecentlyUpdated />
-                ) : undefined
+                ) === true
               }
             />
           ))}

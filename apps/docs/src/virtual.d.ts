@@ -40,6 +40,7 @@ declare module "virtual:docs-catalog" {
   export const changelogMarkdown: string;
 
   export const components: (CatalogPage & {
+    hasShowcase: boolean;
     name: string;
     kind: DocumentationKind;
     /** The page's Markdown file under packages/content, without its extension. */

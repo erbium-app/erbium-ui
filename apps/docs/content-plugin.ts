@@ -10,6 +10,7 @@ import {
 import matter from "gray-matter";
 import type { Plugin } from "vite-plus";
 
+import showcaseManifest from "../../packages/showcase/manifest.json" with { type: "json" };
 import registry from "../../packages/ui/registry.json" with { type: "json" };
 import { changelogDirectory, readChangelog } from "./changelog";
 import { releaseDay } from "./src/content/release-date";
@@ -55,6 +56,11 @@ export const docsCatalog = () => ({
               .find((item) => item.name === name)
               ?.files?.map(({ path }) => ({ path })) ?? []),
       href: `/docs/${kindPaths[section.kind]}/${name}`,
+      hasShowcase:
+        section.kind !== "primitive" &&
+        showcaseManifest.some(
+          (entry) => entry.name === name && entry.variants.length > 0
+        ),
       kind: section.kind,
       name,
       section: section.title,
