@@ -192,9 +192,64 @@ const useSurfaceInvalid = defineRule({
   },
 });
 
+// Theme decisions live in theme.css and surfaces.css, where :root and .dark
+// set each token once. A component that reaches for dark: is choosing a colour
+// or opacity per theme by hand; give that choice a token instead.
+const darkVariant = /(?:^|:)dark:/u;
+
+/**
+ * @param {string} classes - A space-separated class list.
+ * @returns {string[]} The classes that apply only in the dark theme.
+ */
+export const themeVariantViolations = (classes) =>
+  classes
+    .split(/\s+/u)
+    .filter((token) => token !== "" && darkVariant.test(token));
+
+const noThemeVariant = defineRule({
+  create(context) {
+    /**
+     * @param {import("vite-plus/lint/plugins").ESTree.Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of themeVariantViolations(value)) {
+        context.report({ data: { token }, messageId: "useToken", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        if (node.value === String(node.value)) {
+          inspect(node, node.value);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    docs: {
+      description: "Keep per-theme colours and opacities in theme tokens.",
+    },
+    messages: {
+      useToken:
+        '"{{token}}" makes a theme decision inside a component. Add or reuse a token in theme.css (set in :root and .dark) and use it without dark:.',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-controls" },
   rules: {
+    "no-theme-variant": noThemeVariant,
     "use-copy-button": useCopyButton,
     "use-slider": useSlider,
     "use-surface-invalid": useSurfaceInvalid,

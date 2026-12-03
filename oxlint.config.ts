@@ -81,6 +81,12 @@ export default {
       rules: { "erbium-controls/use-slider": "error" },
     },
     {
+      // Components take theme decisions from tokens; showcases and apps may
+      // still compose per theme.
+      files: ["packages/ui/src/**/*.{ts,tsx}"],
+      rules: { "erbium-controls/no-theme-variant": "error" },
+    },
+    {
       // The one home of the copy icon and of the clipboard write.
       files: [
         "packages/ui/src/blocks/copy-button.tsx",

@@ -3,6 +3,9 @@
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
   --error-interactive: color-mix(in oklab, var(--error) 10%, transparent);
+  --value-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --value-fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --keycap-inverse: color-mix(in oklab, var(--background) 20%, transparent);
 
   /* Solid error faces retain the Vitesse hue, capped for contrast with white text. */
   --error-fill: oklch(from var(--error) min(l, 0.54) c h);
@@ -114,6 +117,9 @@
   --color-footer: var(--footer);
   --color-focus-halo-strong: var(--focus-halo-strong);
   --color-error-interactive: var(--error-interactive);
+  --color-value-fill: var(--value-fill);
+  --color-value-fill-hover: var(--value-fill-hover);
+  --color-keycap-inverse: var(--keycap-inverse);
   --font-heading: var(--font-sans);
   --font-sans: "Vazirmatn", "Cal Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
@@ -207,6 +213,9 @@
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
   --error-interactive: color-mix(in oklab, var(--error) 20%, transparent);
+  --value-fill: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --value-fill-hover: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --keycap-inverse: color-mix(in oklab, var(--background) 10%, transparent);
 
   color-scheme: dark;
 

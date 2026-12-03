@@ -536,7 +536,7 @@ const NumberSurface = ({ ref, value }: NumberSurfaceProps) => (
     <div className="absolute -inset-px overflow-hidden rounded-[inherit]">
       <div
         data-slot="control-number-fill"
-        className="absolute inset-0 origin-left scale-x-(--control-number-position) bg-foreground/8 transition-[background-color,scale] duration-300 ease-ui-out group-hover/number:bg-foreground/12 group-data-scrubbing/number:duration-0 motion-reduce:transition-none rtl:origin-right dark:bg-foreground/12 dark:group-hover/number:bg-foreground/16"
+        className="absolute inset-0 origin-left scale-x-(--control-number-position) bg-value-fill transition-[background-color,scale] duration-300 ease-ui-out group-hover/number:bg-value-fill-hover group-data-scrubbing/number:duration-0 motion-reduce:transition-none rtl:origin-right"
       />
       <SliderPrimitive.Marks>
         {(mark) => (

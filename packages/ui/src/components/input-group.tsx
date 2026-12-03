@@ -155,7 +155,7 @@ const InputGroupInput = ({
     data-slot="input-group-control"
     className={cn(
       // -my-px lets the control overlap the group's border, so the group is as tall as an Input.
-      "-my-px flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent",
+      "-my-px flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100",
       className
     )}
     {...props}
@@ -169,7 +169,7 @@ const InputGroupTextarea = ({
   <Textarea
     data-slot="input-group-control"
     className={cn(
-      "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent",
+      "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100",
       className
     )}
     {...props}
