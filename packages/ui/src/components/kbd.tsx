@@ -122,7 +122,7 @@ const KbdHint = ({
             >
               <Badge
                 variant="outline"
-                className="font-sans shadow-sm"
+                className="surface-overlay font-sans"
                 render={<kbd dir="ltr" />}
               >
                 {formatForDisplay(hotkey, { useSymbols })}

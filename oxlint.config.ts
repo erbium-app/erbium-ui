@@ -84,7 +84,10 @@ export default {
       // Components take theme decisions from tokens; showcases and apps may
       // still compose per theme.
       files: ["packages/ui/src/**/*.{ts,tsx}"],
-      rules: { "erbium-controls/no-theme-variant": "error" },
+      rules: {
+        "erbium-controls/no-theme-variant": "error",
+        "erbium-controls/use-surface-elevation": "error",
+      },
     },
     {
       // The one home of the copy icon and of the clipboard write.

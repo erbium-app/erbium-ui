@@ -246,12 +246,68 @@ const noThemeVariant = defineRule({
   },
 });
 
+// Elevation comes from a surface role (surfaces.css), which paints the rim,
+// catchlight and drop shadows together. Tailwind's stock shadow scale replaces
+// that whole box-shadow, so it erases the rim and lifts by a different light.
+// Named shadow tokens (shadow-sidebar-outline), component variables
+// (shadow-(--surface-elevation)) and shadow-none stay allowed.
+const stockShadow =
+  /(?:^|:)!?(?:inset-)?(?:drop-)?shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl))?!?$/u;
+
+/**
+ * @param {string} classes - A space-separated class list.
+ * @returns {string[]} Stock Tailwind shadows that bypass the surface roles.
+ */
+export const stockShadowViolations = (classes) =>
+  classes
+    .split(/\s+/u)
+    .filter((token) => token !== "" && stockShadow.test(token));
+
+const useSurfaceElevation = defineRule({
+  create(context) {
+    /**
+     * @param {import("vite-plus/lint/plugins").ESTree.Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of stockShadowViolations(value)) {
+        context.report({ data: { token }, messageId: "useSurface", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        if (node.value === String(node.value)) {
+          inspect(node, node.value);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    docs: { description: "Take elevation from a surface role." },
+    messages: {
+      useSurface:
+        '"{{token}}" is a stock Tailwind shadow, which replaces a surface\'s rim and catchlight. Give the element the surface role for its level instead (surface-control, surface-overlay, surface-modal, ...).',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-controls" },
   rules: {
     "no-theme-variant": noThemeVariant,
     "use-copy-button": useCopyButton,
     "use-slider": useSlider,
+    "use-surface-elevation": useSurfaceElevation,
     "use-surface-invalid": useSurfaceInvalid,
   },
 });
