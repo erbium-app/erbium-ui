@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "resize-glow",
+  "type": "registry:lib",
+  "title": "Resize Glow",
+  "description": "Erbium resize glow lib.",
+  "files": [
+    {
+      "path": "src/lib/resize-glow.ts",
+      "target": "@lib/resize-glow.ts",
+      "type": "registry:lib",
+      "content": "/** Update only the coordinate along the separator, without rendering its React tree. */\nexport const updateResizeGlow = (element: HTMLElement, event: PointerEvent) => {\n  const rect = element.getBoundingClientRect();\n  const horizontal = element.getAttribute(\"aria-orientation\") === \"horizontal\";\n\n  const position = horizontal\n    ? event.clientX - rect.left\n    : event.clientY - rect.top;\n\n  element.style.setProperty(\"--resize-glow-position\", `${position}px`);\n};\n"
+    }
+  ]
+}

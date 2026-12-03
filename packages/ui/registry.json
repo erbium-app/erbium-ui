@@ -1894,13 +1894,26 @@
       "type": "registry:ui",
       "title": "Resizable",
       "description": "Erbium resizable component.",
-      "dependencies": ["react-resizable-panels"],
-      "registryDependencies": ["@erbium/utils"],
+      "dependencies": ["@base-ui/utils", "react-resizable-panels"],
+      "registryDependencies": ["@erbium/resize-glow", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/resizable.tsx",
           "target": "@ui/resizable.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resize-glow",
+      "type": "registry:lib",
+      "title": "Resize Glow",
+      "description": "Erbium resize glow lib.",
+      "files": [
+        {
+          "path": "src/lib/resize-glow.ts",
+          "target": "@lib/resize-glow.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -2054,6 +2067,7 @@
         "@erbium/input",
         "@erbium/kbd",
         "@erbium/link",
+        "@erbium/resize-glow",
         "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/sheet",

@@ -7,11 +7,12 @@ import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { useIsMobile } from "../hooks/use-is-mobile";
+import { updateResizeGlow } from "../lib/resize-glow";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
-import { KbdHint } from "./kbd";
+import { Kbd, KbdHint } from "./kbd";
 import { linkTarget } from "./link";
 import type {
   AnyLinkTargetProps,
@@ -447,10 +448,11 @@ const SidebarTrigger = ({
   const { toggleSidebar, isMobile, open, openMobile } = useSidebar();
   const isOpen = isMobile ? openMobile : open;
   const formatForAria = useFormatForAria();
+  const tooltipId = React.useId();
 
-  // The provider registers the shortcut, so the trigger only announces and reveals it.
-  return (
+  const trigger = (
     <Button
+      aria-describedby={tooltipId}
       aria-expanded={isOpen}
       aria-keyshortcuts={formatForAria(SIDEBAR_KEYBOARD_SHORTCUT)}
       data-slot="sidebar-trigger"
@@ -467,6 +469,21 @@ const SidebarTrigger = ({
       {children ?? <span className="sr-only">Toggle Sidebar</span>}
       <KbdHint hotkey={SIDEBAR_KEYBOARD_SHORTCUT} container={hotkeyContainer} />
     </Button>
+  );
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={trigger} />
+      <TooltipContent
+        id={tooltipId}
+        role="tooltip"
+        side="bottom"
+        container={hotkeyContainer}
+      >
+        {isOpen ? "Collapse sidebar" : "Expand sidebar"}
+        <Kbd hotkey={SIDEBAR_KEYBOARD_SHORTCUT} useSymbols={false} />
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
@@ -507,6 +524,7 @@ const railSide = (rail: HTMLElement): 1 | -1 =>
  */
 const SidebarRail = ({
   className,
+  title,
   onClick,
   onKeyDown,
   onPointerDown,
@@ -522,6 +540,7 @@ const SidebarRail = ({
   const drag = React.useRef<RailDrag | null>(null);
   const suppressClick = React.useRef(false);
   const railRef = React.useRef<HTMLDivElement>(null);
+  const tooltipId = React.useId();
   const [measuredWidth, setMeasuredWidth] = React.useState<number>();
 
   // Assistive technology hears the width before the first resize too, when only CSS sets it.
@@ -575,10 +594,7 @@ const SidebarRail = ({
     setWidth(clampWidth(currentWidth + delta * direction, minWidth, maxWidth));
   };
 
-  return (
-    // The title is a hover hint for the pointer gestures; keyboard users get the
-    // splitter's role, value text and arrow keys.
-    // oxlint-disable-next-line github/a11y-no-title-attribute
+  const rail = (
     <div
       ref={railRef}
       // A focusable window splitter: `hr` is a non-interactive thematic break and cannot take
@@ -587,13 +603,13 @@ const SidebarRail = ({
       role="separator"
       aria-orientation="vertical"
       aria-label="Resize sidebar"
+      aria-describedby={tooltipId}
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
       aria-valuenow={open ? currentWidth : 0}
       aria-valuetext={open ? `${currentWidth} pixels` : "Collapsed"}
       tabIndex={0}
       data-slot="sidebar-rail"
-      title="Drag to resize, click to toggle"
       onClick={(event) => {
         onClick?.(event);
 
@@ -668,6 +684,7 @@ const SidebarRail = ({
         const startWidth = open ? container.getBoundingClientRect().width : 0;
 
         suppressClick.current = false;
+        updateResizeGlow(event.currentTarget, event.nativeEvent);
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = {
           direction: railSide(event.currentTarget),
@@ -682,6 +699,10 @@ const SidebarRail = ({
       }}
       onPointerMove={(event) => {
         onPointerMove?.(event);
+
+        if (event.isPrimary) {
+          updateResizeGlow(event.currentTarget, event.nativeEvent);
+        }
 
         const active = drag.current;
 
@@ -737,17 +758,47 @@ const SidebarRail = ({
         finishDrag(event);
       }}
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all duration-panel ease-ui-out outline-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:inset-s-1/2 after:w-0.5 hover:after:bg-sidebar-border focus-visible:after:bg-ring motion-reduce:transition-none sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
+        "resize-glow absolute inset-y-0 z-20 hidden w-4 touch-none resize-glow-fade-ends transition-all duration-panel ease-ui-out outline-none [--resize-glow-default-spread:22rem] group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-[calc(50%-1px)] after:w-0.5 hover:[--resize-glow-opacity:0.4] focus-visible:[--resize-glow-active-opacity:1] focus-visible:after:bg-ring motion-reduce:transition-none sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-ew-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:inset-s-full hover:group-data-[collapsible=offcanvas]:bg-sidebar rtl:group-data-[collapsible=offcanvas]:translate-x-0",
-        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
-        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
-        "group-data-resizing/sidebar-wrapper:transition-none group-data-resizing/sidebar-wrapper:after:bg-ring",
+        "group-data-[collapsible=offcanvas]:translate-x-0 hover:group-data-[collapsible=offcanvas]:bg-sidebar rtl:group-data-[collapsible=offcanvas]:translate-x-0",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-4",
+        "group-data-[state=collapsed]:after:bg-ring group-data-[state=collapsed]:after:bg-none group-data-[state=collapsed]:after:mask-none group-data-[state=collapsed]:hover:[--resize-glow-opacity:0.35]",
+        "group-data-resizing/sidebar-wrapper:transition-none group-data-resizing/sidebar-wrapper:[--resize-glow-active-opacity:0.65]",
+        "[[data-variant=inset][data-state=expanded]_&]:[--resize-glow-inset:calc(var(--sidebar-inset-gap)+0.5rem)] [[data-variant=inset][data-state=expanded]_&]:after:inset-y-(--resize-glow-inset)",
         className
       )}
       {...props}
     />
+  );
+
+  return (
+    <Tooltip
+      disableHoverablePopup
+      trackCursorAxis="y"
+      onOpenChange={(next, details) => {
+        if (next && drag.current) {
+          details.cancel();
+        }
+      }}
+    >
+      <TooltipTrigger delay={450} render={rail} />
+      <TooltipContent
+        id={tooltipId}
+        role="tooltip"
+        side="inline-end"
+        sideOffset={6}
+        className="flex-col items-start"
+      >
+        {title === undefined && <span>Drag to resize</span>}
+        <div className="flex items-center justify-between gap-related self-stretch">
+          <span className={title === undefined ? "opacity-75" : undefined}>
+            {title ?? (open ? "Click to collapse" : "Click to expand")}
+          </span>
+          <Kbd hotkey={SIDEBAR_KEYBOARD_SHORTCUT} useSymbols={false} />
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
