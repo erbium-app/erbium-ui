@@ -1,34 +1,43 @@
 import {
   chatParamsFromRequestBody,
-  toServerSentEventsStream,
+  memoryStream,
+  resumeServerSentEventsResponse,
+  toServerSentEventsResponse,
 } from "@tanstack/ai";
+import type { StreamChunk } from "@tanstack/ai";
 import * as AI from "@tanstack/ai-effect";
 import { reconstructChat, withPersistence } from "@tanstack/ai-persistence";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as HttpApiError from "effect/http-api/HttpApiError";
-import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServer from "effect/http/HttpServer";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
-import {
-  agentModel,
-  listFiles,
-  readFile,
-  WorkspaceLive,
-} from "@/chat/agent.server";
+import { agentModel, listFiles, readFile } from "@/chat/agent.server";
 import { persistence } from "@/chat/persistence.server";
+import { cancelRun, endRun, startRun } from "@/chat/runs.server";
 import {
   createChat,
   findChat,
   listChats,
   touchChat,
 } from "@/chat/store.server";
+import { titleChat } from "@/chat/titles.server";
+import { WorkspaceLive } from "@/chat/workspace.server";
 
 import { WebsiteApi } from "./api";
+
+// Only a request that already reached a handler converts, so a failure here is a defect.
+const toWeb = (request: HttpServerRequest.HttpServerRequest) =>
+  Effect.orDie(HttpServerRequest.toWeb(request));
+
+// What a reconnect hands the encoder: the log answers it, so the model never runs.
+const emptyRun: AsyncIterable<StreamChunk> = Stream.toAsyncIterable(
+  Stream.empty
+);
 
 const chatById = (id: string) =>
   Effect.suspend(() => {
@@ -43,53 +52,87 @@ const chats = HttpApiBuilder.group(WebsiteApi, "chats", (handlers) =>
   handlers
     .handle("list", () => Effect.sync(listChats))
     .handle("start", ({ payload }) =>
-      Effect.sync(() => ({ id: createChat(payload.prompt.trim()).id }))
+      Effect.gen(function* start() {
+        const chat = createChat(payload.prompt.trim());
+
+        // The chat opens at once under its first line; the summary renames it when it arrives.
+        yield* Effect.forkDetach(titleChat(chat.id, payload.prompt));
+
+        return { id: chat.id };
+      })
     )
     .handle("find", ({ params }) => chatById(params.id))
 );
 
 /*
- * Runs the agent on a chat and streams the run to `useChat`. `AI.chat` is an Effect stream whose
- * tools need the `Workspace`, which the API provides to each request. TanStack AI encodes the
- * events, so the stream goes through its SSE encoder. A reader who stops closes the response,
- * which interrupts the stream and aborts the model request. `withPersistence` saves the
- * transcript as the run starts, as the reply streams and when it finishes.
+ * Runs the agent on a chat and streams the run to `useChat`. `AI.chat` is an Effect stream; its
+ * tools read a `Workspace` that opens with the run and closes when the run ends. TanStack AI
+ * encodes the events and records them in a log (`memoryStream`, one process), so a reader who
+ * reloads or loses the connection rejoins the run where they left it. The run outlives its
+ * request: only Stop ends it early, through `cancel`. `withPersistence` saves the transcript as
+ * the run starts, as the reply streams and when it finishes.
  */
 const run = Effect.fn("run")(function* run(
-  params: Awaited<ReturnType<typeof chatParamsFromRequestBody>>
+  params: Awaited<ReturnType<typeof chatParamsFromRequestBody>>,
+  request: HttpServerRequest.HttpServerRequest
 ) {
-  touchChat(yield* chatById(params.threadId));
+  const chat = yield* chatById(params.threadId);
+  const durability = memoryStream(yield* toWeb(request));
+
+  // A reconnect sends the same request again, and replays the log instead of running the model.
+  if (durability.resumeFrom() !== null) {
+    return HttpServerResponse.fromWeb(
+      toServerSentEventsResponse(emptyRun, {
+        durability: { adapter: durability },
+      })
+    );
+  }
+
+  touchChat(chat);
+
+  const abortController = yield* startRun(params.runId);
 
   const events = yield* Stream.toAsyncIterableEffect(
     AI.chat({
       adapter: agentModel(),
       messages: params.messages,
-      // Snapshots keep a reply's text as it streams, so one the reader stops is still saved.
-      middleware: [withPersistence(persistence, { snapshotStreaming: true })],
+      // No streaming snapshots: a reload rejoins the run from its log, which would repeat them.
+      middleware: [withPersistence(persistence)],
       // Answers to a paused run's approvals, so it carries on.
       resume: params.resume,
       runId: params.runId,
       threadId: params.threadId,
       tools: [listFiles, readFile],
-    })
+    }).pipe(
+      Stream.provide(WorkspaceLive),
+      Stream.ensuring(endRun(params.runId))
+    )
   );
 
-  return Stream.fromReadableStream({
-    evaluate: () => toServerSentEventsStream(events),
-    onError: (error) => error,
-  });
+  return HttpServerResponse.fromWeb(
+    toServerSentEventsResponse(events, {
+      abortController,
+      durability: { adapter: durability },
+    })
+  );
 });
 
 /*
  * Where `useChat({ persistence: true })` loads a chat: the saved transcript, any run still going
- * and any approval it waits on. Only chats in the store load; check the owner here once chats
- * belong to someone.
+ * and any approval it waits on. A request with an offset reads a run's log instead, from where the
+ * reader left it. Only chats in the store load; check the owner here once chats belong to someone.
  */
 const load = Effect.fn("load")(function* load(
   request: HttpServerRequest.HttpServerRequest
 ) {
-  // Only a request that already reached this handler converts, so a failure here is a defect.
-  const web = yield* Effect.orDie(HttpServerRequest.toWeb(request));
+  const web = yield* toWeb(request);
+  const durability = memoryStream(web);
+
+  if (durability.resumeFrom() !== null) {
+    return HttpServerResponse.fromWeb(
+      resumeServerSentEventsResponse({ adapter: durability })
+    );
+  }
 
   const response = yield* Effect.promise(
     async () =>
@@ -103,19 +146,18 @@ const load = Effect.fn("load")(function* load(
 
 const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
   handlers
-    .handle("run", ({ payload }) =>
+    .handle("run", ({ payload, request }) =>
       // TanStack AI reads the AG-UI `RunAgentInput` that `useChat` sends; anything else is a 400.
       Effect.tryPromise({
         catch: () => new HttpApiError.BadRequest(),
         try: async () => await chatParamsFromRequestBody(payload),
-      }).pipe(Effect.flatMap(run))
+      }).pipe(Effect.flatMap((params) => run(params, request)))
     )
     .handleRaw("load", ({ request }) => load(request))
+    .handle("cancel", ({ payload }) => cancelRun(payload.runId))
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(
   Layer.provide([chats, agent]),
-  // The agent's tools read files through the `Workspace` while they handle a request.
-  HttpRouter.provideRequest(WorkspaceLive),
   Layer.provide(HttpServer.layerServices)
 );

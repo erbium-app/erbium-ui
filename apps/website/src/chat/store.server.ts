@@ -61,3 +61,12 @@ export const createChat = (prompt: string): ChatRecord => {
 export const touchChat = ({ id, title }: ChatRecord) => {
   chats.set(id, { id, title, updatedAt: Date.now() });
 };
+
+/** Gives a chat a better title, keeping its place in the list. */
+export const renameChat = (id: string, title: string) => {
+  const chat = chats.get(id);
+
+  if (chat !== undefined) {
+    chats.set(id, { ...chat, title });
+  }
+};

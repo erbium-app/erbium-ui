@@ -19,7 +19,10 @@ import { PromptTurn, ReplyTurn, Transcript } from "@/components/transcript";
 import type { TranscriptItem } from "@/components/transcript";
 import { callApi } from "@/http/client";
 
-const connection = fetchServerSentEvents("/api/chat");
+// A run outlives its request, so a reload rejoins it. Stop also ends it on the server.
+const connection = fetchServerSentEvents("/api/chat", {
+  cancelUrl: "/api/chat/cancel",
+});
 
 /** A prompt and the agent's messages that answer it. */
 interface Turn {

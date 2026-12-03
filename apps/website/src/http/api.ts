@@ -25,7 +25,8 @@ const chats = HttpApiGroup.make("chats").add(
 
 /*
  * The endpoints `useChat` talks to. TanStack AI owns their wire format, so their bodies are its
- * own: an AG-UI `RunAgentInput` in, Server-Sent Events out, and the saved thread as JSON.
+ * own: an AG-UI `RunAgentInput` in, Server-Sent Events out (recorded, so a
+ * reader can rejoin), and the saved thread as JSON.
  */
 const agent = HttpApiGroup.make("agent").add(
   HttpApiEndpoint.post("run", "/api/chat", {
@@ -35,9 +36,19 @@ const agent = HttpApiGroup.make("agent").add(
       contentType: "text/event-stream",
     }),
   }),
+  // A chat's saved thread by `threadId`, or a replay of a run's log by `runId` and `offset`.
   HttpApiEndpoint.get("load", "/api/chat", {
-    query: { threadId: Schema.String },
+    query: {
+      offset: Schema.optional(Schema.String),
+      runId: Schema.optional(Schema.String),
+      threadId: Schema.optional(Schema.String),
+    },
     success: Schema.Unknown,
+  }),
+  // What `stop()` sends: it ends a run, which otherwise outlives its request.
+  HttpApiEndpoint.post("cancel", "/api/chat/cancel", {
+    payload: Schema.Struct({ runId: Schema.String, threadId: Schema.String }),
+    success: HttpApiSchema.NoContent,
   })
 );
 
