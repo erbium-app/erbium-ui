@@ -17,6 +17,7 @@ interface PlaygroundProps {
 
 const contentElements = {
   button: <ButtonPrimitive aria-label="Reply" />,
+  // oxlint-disable-next-line erbium-controls/use-component -- passed to BubbleContent's render prop
   link: <a href="#overview" aria-label="View details" />,
 };
 

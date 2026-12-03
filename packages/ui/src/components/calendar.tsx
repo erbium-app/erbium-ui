@@ -154,6 +154,7 @@ const CalendarDropdown = ({
 
   return (
     <>
+      {/* oxlint-disable-next-line erbium-controls/use-component -- DayPicker's dropdown handlers read a native select's change event; the visible control is Select */}
       <select
         ref={nativeRef}
         hidden

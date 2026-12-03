@@ -40,22 +40,148 @@ const useSlider = defineRule({
   },
 });
 
-const useButton = defineRule({
-  create: (context) => ({
-    JSXOpeningElement(node) {
-      if (node.name.type === "JSXIdentifier" && node.name.name === "button") {
-        context.report({
-          node,
-          message:
-            'Use Button from "@erbium/ui/components/button". Where another component owns the look (a whole Bubble or Marker, a styled page button), render Base UI\'s headless Button from "@base-ui/react/button".',
-        });
-      }
+// Native elements that an Erbium component replaces. `scope` says where the raw tag is
+// flagged:
+// - "owner": everywhere except the component files in `owners`, which build it.
+// - "primitives": outside packages/ui's components and blocks, which build these.
+// - "apps": in the showcase and the apps, unless the element is a `render` prop's value.
+/** @typedef {{ scope: "apps" | "owner" | "primitives", use: string, owners?: string[] }} NativeElement */
+
+/** @type {Map<string, NativeElement>} */
+const nativeElements = new Map(
+  Object.entries({
+    a: {
+      scope: "apps",
+      use: 'Link from "@erbium/ui/components/link" (`to`, or `to="." hash="…"` for an anchor on the page), or Button with `to` or `href` when it looks like a button. An anchor passed to another component\'s `render` prop is fine.',
     },
-  }),
+    button: {
+      owners: [],
+      scope: "owner",
+      use: 'Button from "@erbium/ui/components/button". Where another component owns the look (a whole Bubble or Marker, a styled page button), render Base UI\'s headless Button from "@base-ui/react/button".',
+    },
+    fieldset: {
+      scope: "primitives",
+      use: 'FieldSet and FieldLegend from "@erbium/ui/components/field".',
+    },
+    form: {
+      owners: ["packages/ui/src/components/form.tsx"],
+      scope: "owner",
+      use: 'Form from "@erbium/ui/components/form", which submits through TanStack Form and owns validation and the rejected-submit shake.',
+    },
+    input: {
+      scope: "primitives",
+      use: "Input, InputGroup, NumberField, PasswordInput, Checkbox, RadioGroup, Switch or Slider from @erbium/ui/components.",
+    },
+    kbd: {
+      scope: "primitives",
+      use: 'Kbd from "@erbium/ui/components/kbd".',
+    },
+    label: {
+      owners: ["packages/ui/src/components/field.tsx"],
+      scope: "owner",
+      use: 'Field and FieldLabel from "@erbium/ui/components/field".',
+    },
+    legend: {
+      scope: "primitives",
+      use: 'FieldSet and FieldLegend from "@erbium/ui/components/field".',
+    },
+    pre: {
+      scope: "primitives",
+      use: 'CodeBlock from "@erbium/ui/blocks/code-block".',
+    },
+    select: {
+      owners: ["packages/ui/src/components/select.tsx"],
+      scope: "owner",
+      use: 'Select from "@erbium/ui/components/select".',
+    },
+    table: {
+      scope: "primitives",
+      use: 'Table from "@erbium/ui/components/table", or DataTable for data.',
+    },
+    textarea: {
+      scope: "primitives",
+      use: 'Textarea from "@erbium/ui/components/textarea".',
+    },
+  })
+);
+
+const primitiveFiles = /(?:^|\/)packages\/ui\/src\/(?:components|blocks)\//u;
+
+const appFiles = /(?:^|\/)(?:packages\/showcase|apps\/[^/]+)\/src\//u;
+
+/**
+ * Whether a JSX element is the value of a `render` prop, where another component owns its look.
+ * @param {import("vite-plus/lint/plugins").ESTree.Node} node - A JSX opening element.
+ * @returns {boolean} True for `render={<a />}`, also as a branch of a ternary or `&&`.
+ */
+const isRenderValue = (node) => {
+  let container = node.parent?.parent;
+
+  while (
+    container?.type === "ConditionalExpression" ||
+    container?.type === "LogicalExpression"
+  ) {
+    container = container.parent;
+  }
+
+  const attribute = container?.parent;
+
+  return (
+    container?.type === "JSXExpressionContainer" &&
+    attribute?.type === "JSXAttribute" &&
+    attribute.name.type === "JSXIdentifier" &&
+    attribute.name.name === "render"
+  );
+};
+
+/**
+ * @param {NativeElement} element - The native tag's entry.
+ * @param {string} filename - The linted file, with forward slashes.
+ * @param {import("vite-plus/lint/plugins").ESTree.Node} node - Its opening element.
+ * @returns {boolean} True when the raw tag is not allowed here.
+ */
+const flagsNative = (element, filename, node) => {
+  if (element.scope === "owner") {
+    return !(element.owners ?? []).some((owner) => filename.endsWith(owner));
+  }
+
+  if (element.scope === "primitives") {
+    return !primitiveFiles.test(filename);
+  }
+
+  return appFiles.test(filename) && !isRenderValue(node);
+};
+
+const useComponent = defineRule({
+  create(context) {
+    const filename = context.filename.replaceAll("\\", "/");
+
+    return {
+      JSXOpeningElement(node) {
+        if (node.name.type !== "JSXIdentifier") {
+          return;
+        }
+
+        const tag = node.name.name;
+        const element = nativeElements.get(tag);
+
+        if (element !== undefined && flagsNative(element, filename, node)) {
+          context.report({
+            data: { tag, use: element.use },
+            messageId: "useComponent",
+            node,
+          });
+        }
+      },
+    };
+  },
   meta: {
     docs: {
       description:
-        "Build buttons from the Erbium Button or Base UI's Button, never a raw <button>.",
+        "Build controls, links, forms and code from Erbium components, never the raw element.",
+    },
+    messages: {
+      useComponent: "Replace the raw <{{tag}}> with {{use}}",
     },
     schema: [],
     type: "problem",
@@ -327,7 +453,7 @@ export default definePlugin({
   meta: { name: "erbium-controls" },
   rules: {
     "no-theme-variant": noThemeVariant,
-    "use-button": useButton,
+    "use-component": useComponent,
     "use-copy-button": useCopyButton,
     "use-slider": useSlider,
     "use-surface-elevation": useSurfaceElevation,

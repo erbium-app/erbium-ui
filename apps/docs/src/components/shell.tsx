@@ -281,6 +281,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
+      {/* oxlint-disable-next-line erbium-controls/use-component -- the skip link must work before the router hydrates */}
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

@@ -13,6 +13,7 @@ export default function UseCopyToClipboardExample() {
   const { copyToClipboard, reset, revision, status } = useCopyToClipboard();
 
   return (
+    // oxlint-disable-next-line erbium-controls/use-component -- Enter-to-copy needs only a submit handler; there are no fields to validate
     <form
       className="grid w-80 max-w-full gap-related"
       onSubmit={(event) => {

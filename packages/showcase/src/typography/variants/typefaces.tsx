@@ -41,6 +41,7 @@ export default function TypefacesExample() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-group">
+          {/* oxlint-disable-next-line erbium-controls/use-component -- specimen of the mono typeface in a plain pre */}
           <pre className="overflow-x-auto text-code-block" dir="ltr">
             <code>
               {

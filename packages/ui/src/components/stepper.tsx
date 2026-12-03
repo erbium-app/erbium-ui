@@ -448,6 +448,7 @@ const StepperForm = ({
 
   return (
     <FormGroupSubmitContext value={submit}>
+      {/* oxlint-disable-next-line erbium-controls/use-component -- a step submits its TanStack FormGroup, not the whole form, so it cannot use Form */}
       <form
         data-slot="stepper-form"
         className={cn("flex flex-col gap-group", className)}

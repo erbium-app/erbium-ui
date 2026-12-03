@@ -43,6 +43,7 @@ export default function ReadingExample() {
               className="typeset-scroll"
               aria-label="Workspace role comparison"
             >
+              {/* oxlint-disable-next-line erbium-controls/use-component -- specimen of prose styles on plain HTML */}
               <table>
                 <caption>Access by workspace role</caption>
                 <thead>
