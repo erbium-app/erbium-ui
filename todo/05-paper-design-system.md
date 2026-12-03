@@ -44,9 +44,10 @@ Stop for the user's review where a step says so. Commit repository changes as yo
    - [x] Add a `paper:tokens` script to the root `package.json` and commit the script and the generated JSON.
    - Regenerate with `vp run docs` running in another terminal. Install the browser once with `vp exec playwright install chromium --only-shell`, then run `vp run paper:tokens`. To use an installed Google Chrome, run `PAPER_CHROMIUM_CHANNEL=chrome vp run paper:tokens`.
 2. **Push tokens to Paper.**
-   - [ ] Read the JSON and call `create_tokens` in batches of about 50, in file order. Check every entry returned `created`.
-   - [ ] On a resync, `get_tokens` first, then `set_tokens` for changed values and deletions, and `create_tokens` only for new names, so existing bindings survive.
-   - [ ] Verify with `get_tokens` that the count matches the JSON. **Stop for review** of names and values.
+   - [x] Read the JSON and call `create_tokens` in batches of about 50, in file order. Check every entry returned `created`.
+   - On a resync, `get_tokens` first, then `set_tokens` for changed values and deletions, and `create_tokens` only for new names, so existing bindings survive.
+   - [x] Verify with `get_tokens` that the count matches the JSON. Paper returned all 271 names, types and descriptions. Its readback rounds OKLCH values, quotes font families and returns font weights as strings.
+   - **Stop for review** of names and values before creating pages.
 3. **Pages.** Create Paper pages in this order: `Start here`, `Foundations / Colors`, `Foundations / Surfaces`, `Foundations / Typography`, `Foundations / Sizing`, then one page per component family (Actions, Inputs, Choice, Feedback, Overlays, Navigation, Data, Layout, Charts) and `Blocks`. Rename `Page 1` to `Start here`.
 4. **Logo.** Export the mark from `logo-loader.tsx` as SVG and place a light and a dark version on `Start here`, bound to the logo tokens.
 5. **Page shell template.** Build the shell (see Decisions) once on `Start here` as an artboard named `Template / Component page`, desktop width, both theme columns, bound to tokens throughout. **Stop for review**, then duplicate it for each page instead of rebuilding it.
