@@ -231,7 +231,7 @@ const NumberFieldGroup = ({
 );
 
 const stepperClass =
-  "relative flex shrink-0 cursor-pointer items-center justify-center px-2 text-muted-foreground transition-colors duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:bg-foreground/5 hover:text-foreground focus-visible:bg-foreground/5 data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
+  "relative flex shrink-0 cursor-pointer items-center justify-center px-2 text-muted-foreground transition-colors duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:bg-accent hover:text-foreground focus-visible:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
 
 const NumberFieldDecrement = ({
   className,

@@ -57,9 +57,9 @@
  *   --surface-highlight[-strong] neutral catchlights (transparent in light)
  *   --surface-shadow[-strong]    drop shadow colours
  *   --surface-shadow-inset       recess colour
- *   --surface-tint-{state}       neutral hover and pressed overlays
- *   --surface-tint-selected      selection overlay for selected rows
  *   --surface-tag-alpha          translucent tag strength
+ * State tints come from theme.css's interaction ladder: --accent (hover),
+ * --accent-pressed (press and engaged) and --accent-selected (selected rows).
  *   --surface-seam-line          single-line seam between joined segments
  *
  * Element tokens are registered as non-inheriting properties, so a nested
@@ -74,8 +74,9 @@
  *   --surface-recess       inset shadow layer (zero; kept so the seven-layer
  *                          shadow stays interpolable)
  *   --surface-tint         state overlay painted over the face
- *   --surface-hover-tint   the tint hover paints (default --surface-tint-hover)
- *   --surface-press-tint   the tint press and engaged paint
+ *   --surface-hover-tint   the tint hover paints (default --accent)
+ *   --surface-press-tint   the tint press and engaged paint (default
+ *                          --accent-pressed)
  *
  * Every surface paints the same seven shadow layers in the same order, so
  * box-shadow transitions between states interpolate. The catchlight is
@@ -115,13 +116,6 @@
     var(--foreground) 8%,
     transparent
   );
-  --surface-tint-hover: oklch(34.541285% 0.01028535 114.61857deg / 4%);
-  --surface-tint-pressed: oklch(34.541285% 0.01028535 114.61857deg / 7%);
-  --surface-tint-selected: color-mix(
-    in srgb,
-    var(--selection) 10%,
-    transparent
-  );
   --surface-tag-alpha: 10%;
 
   /* Fixed on long rules so wide separators do not lose their ends. */
@@ -154,13 +148,6 @@
   --surface-shadow-strong: oklch(0% 0 none / 50%);
   --surface-shadow-inset: oklch(0% 0 none / 35%);
   --surface-shadow-divider: var(--surface-shadow);
-  --surface-tint-hover: oklch(89.409654% 0.00970052 93.578683deg / 2.5%);
-  --surface-tint-pressed: oklch(89.409654% 0.00970052 93.578683deg / 5%);
-  --surface-tint-selected: color-mix(
-    in srgb,
-    var(--selection) 10%,
-    transparent
-  );
   --surface-tag-alpha: 15%;
 }
 
@@ -281,8 +268,8 @@
   @apply shadow-(--surface-elevation);
 
   :where(&) {
-    --surface-hover-tint: var(--surface-tint-hover);
-    --surface-press-tint: var(--surface-tint-pressed);
+    --surface-hover-tint: var(--accent);
+    --surface-press-tint: var(--accent-pressed);
   }
 
   @media (hover: hover) {

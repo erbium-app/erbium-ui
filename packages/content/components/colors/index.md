@@ -32,11 +32,24 @@ Erbium adds tokens for a few more interface roles:
 - **Categories:** `tag-*` colors distinguish labels without implying a status.
 - **Code and loading:** `code`, `code-foreground`, and `code-highlight` style code blocks; `skeleton` and `skeleton-highlight` style loading placeholders.
 - **Overlays and cursors:** Dedicated colors style backdrops and cursor rendering.
-- **Surfaces:** `surface-*` colors define layered backgrounds, edges, highlights, shadows, and hover or pressed states.
+- **Interaction:** `accent`, `accent-pressed`, and `accent-selected` paint hover, press, and selection on every surface.
+- **Surfaces:** `surface-*` colors define layered backgrounds, edges, highlights, and shadows.
 
 ## Using the tokens
 
 Use `bg-selection text-selection-foreground`, or `var(--selection)` in CSS, when styling components. Copy the CSS blocks below when editing your theme. Each OKLCH value uses its own color as a background, with contrasting text, without changing the copied code. Pair solid and soft backgrounds with their corresponding foregrounds. The blocks come directly from the shared theme files, preserving aliases and color mixes where they express a relationship.
+
+## Interaction states
+
+Three translucent tints mark interaction on any surface, in both themes. Surfaces apply them through their tint overlay, which keeps the face color; flat rows and items use them as backgrounds.
+
+| State | Token | Use |
+| --- | --- | --- |
+| Hover and highlight | `accent` | Pointer hover, and the keyboard or pointer highlight in menus, lists, and options |
+| Pressed and engaged | `accent-pressed` | `:active`, and persistent engagement: an open trigger, an expanded row, a pressed toggle, the current page |
+| Selected | `accent-selected` | Chosen items: selected table rows, list items, tree items, and checked field cards |
+
+An engaged or current element keeps `accent-pressed` while hovered. Checked choice controls use the solid `selection` color instead, and destructive items use `error-interactive`.
 
 ## Shared translucent roles
 
@@ -45,8 +58,6 @@ Repeated opacity treatments have dedicated tokens. Their color mixes live in `th
 | Role | Token | Current treatment |
 | --- | --- | --- |
 | Footer background | `footer` | Muted at 50% |
-| Neutral hover background | `muted-hover` | Muted at 50% |
-| Active navigation background | `muted-selected` | Muted at 50% |
 | Focus halo | `focus-halo` | Ring at 40% |
 | Strong focus halo and default outline | `focus-halo-strong` | Ring at 50% |
 | Invalid control halo | `invalid-halo` | Error at 20% in light, 40% in dark |

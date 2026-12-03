@@ -87,7 +87,7 @@ const StepperTrigger = ({
     className={cn(
       "touch-target flex min-w-0 items-center gap-related rounded-lg p-1 text-start outline-none",
       "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-      "not-aria-disabled:not-aria-[current=step]:hover:bg-muted",
+      "not-aria-disabled:not-aria-[current=step]:hover:bg-accent",
       "aria-disabled:cursor-not-allowed aria-[current=step]:cursor-default",
       className
     )}
@@ -307,7 +307,7 @@ const StepperDots = ({
             className={cn(
               "group/step relative flex items-center justify-center rounded-full p-1.5 outline-none",
               "focus-visible:ring-2 focus-visible:ring-ring",
-              "not-aria-disabled:not-aria-[current=step]:cursor-pointer not-aria-disabled:not-aria-[current=step]:hover:bg-foreground/10",
+              "not-aria-disabled:not-aria-[current=step]:cursor-pointer not-aria-disabled:not-aria-[current=step]:hover:bg-accent",
               "aria-disabled:cursor-not-allowed aria-[current=step]:cursor-default"
             )}
           >

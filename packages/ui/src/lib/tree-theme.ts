@@ -20,7 +20,7 @@ const treeThemeCSS = `
   --trees-border-color-override: var(--surface-edge);
   --trees-focus-ring-color-override: var(--ring);
   --trees-selected-fg-override: var(--sidebar-accent-foreground);
-  --trees-selected-bg-override: var(--sidebar-accent);
+  --trees-selected-bg-override: var(--accent-selected);
   --trees-selected-focused-border-color-override: var(--ring);
   --trees-search-fg-override: var(--sidebar-foreground);
   --trees-search-bg-override: var(--surface-input);

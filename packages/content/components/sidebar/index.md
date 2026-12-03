@@ -441,8 +441,9 @@ The sidebar uses its own CSS variables, defined for light and dark themes in `@e
 | `--sidebar-foreground`         | Default text and icon color.                |
 | `--sidebar-primary`            | Emphasized content you add, such as a logo. |
 | `--sidebar-primary-foreground` | Text on `--sidebar-primary`.                |
-| `--sidebar-accent`             | Hover and active menu item background.      |
-| `--sidebar-accent-foreground`  | Text on `--sidebar-accent`.                 |
+| `--sidebar-accent`             | Hover menu item background.                 |
+| `--sidebar-accent-pressed`     | Pressed, open, and current page background. |
+| `--sidebar-accent-foreground`  | Text on the accent backgrounds.             |
 | `--sidebar-border`             | Borders and separators.                     |
 | `--sidebar-ring`               | Focus ring.                                 |
 

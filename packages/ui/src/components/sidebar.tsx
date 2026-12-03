@@ -83,7 +83,7 @@ const sidebarStyles = {
 
 // Router links mark the current page with `aria-current="page"`.
 const sidebarRowStates =
-  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent aria-[current=page]:bg-sidebar-selected aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset";
+  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset";
 
 const sidebarRowLayout =
   "flex w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
@@ -92,7 +92,7 @@ const sidebarMenuButtonVariants = cva(
   [
     sidebarRowLayout,
     sidebarRowStates,
-    "peer/menu-button group/menu-button transition-sidebar-size group-has-data-[slot=sidebar-menu-action]/menu-item:pe-8 group-has-data-[slot=sidebar-menu-badge]/menu-item:pe-10 group-has-data-[slot=sidebar-menu-action]/menu-item:group-has-data-[slot=sidebar-menu-badge]/menu-item:pe-16 group-data-[collapsible=icon]:size-control! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg~span:last-child]:sr-only",
+    "peer/menu-button group/menu-button transition-sidebar-size group-has-data-[slot=sidebar-menu-action]/menu-item:pe-8 group-has-data-[slot=sidebar-menu-badge]/menu-item:pe-10 group-has-data-[slot=sidebar-menu-action]/menu-item:group-has-data-[slot=sidebar-menu-badge]/menu-item:pe-16 group-data-[collapsible=icon]:size-control! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:bg-sidebar-accent-pressed data-open:text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg~span:last-child]:sr-only",
   ],
   {
     defaultVariants: {

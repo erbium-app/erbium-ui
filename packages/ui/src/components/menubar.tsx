@@ -56,7 +56,7 @@ const MenubarTrigger = ({
   <DropdownMenuTrigger
     data-slot="menubar-trigger"
     className={cn(
-      "flex segmented-size items-center rounded-sm px-control-inset py-0 text-control-sm outline-hidden select-none hover:bg-muted aria-expanded:bg-muted",
+      "flex segmented-size items-center rounded-sm px-control-inset py-0 text-control-sm outline-hidden select-none hover:bg-accent aria-expanded:bg-accent-pressed",
       className
     )}
     {...props}

@@ -90,7 +90,7 @@ const NavigationMenuItem = ({
 );
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger touch-target inline-flex control-size w-max items-center justify-center rounded-lg text-control-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted-selected data-popup-open:hover:bg-muted data-open:bg-muted-selected data-open:hover:bg-muted data-open:focus:bg-muted data-disabled:pointer-events-none data-disabled:opacity-50"
+  "group/navigation-menu-trigger touch-target inline-flex control-size w-max items-center justify-center rounded-lg text-control-sm transition-all outline-none hover:bg-accent focus:bg-accent focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-accent-pressed data-open:bg-accent-pressed data-disabled:pointer-events-none data-disabled:opacity-50"
 );
 
 const NavigationMenuTrigger = ({
@@ -156,7 +156,7 @@ function NavigationMenuLink({
   | NavigationMenuLinkProps
   | (AnyLinkTargetProps & NavigationMenuLinkOwnProps & { render?: never })) {
   const linkClassName =
-    "flex items-center gap-related rounded-lg p-2 text-control transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md [[data-active],[aria-current=page]]:bg-muted-selected [[data-active],[aria-current=page]]:hover:bg-muted [[data-active],[aria-current=page]]:focus:bg-muted [&_svg:not([class*='size-'])]:size-4";
+    "flex items-center gap-related rounded-lg p-2 text-control transition-all outline-none hover:bg-accent focus:bg-accent focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md [[data-active],[aria-current=page]]:bg-accent-pressed [&_svg:not([class*='size-'])]:size-4";
 
   // A destination renders `Link`, which takes the link options; the menu keeps its behaviour.
   if (hasLinkTarget(props)) {

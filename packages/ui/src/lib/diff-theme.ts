@@ -36,7 +36,7 @@ const diffThemeCSS = `
   --diffs-bg-context-override: var(--surface-panel);
   --diffs-bg-context-gutter-override: var(--surface-panel);
   --diffs-bg-buffer-override: var(--surface-panel);
-  --diffs-bg-hover-override: var(--muted-hover);
+  --diffs-bg-hover-override: var(--accent);
   --diffs-bg-separator-override: var(--surface-control);
   /* Tints that read on a light panel disappear on a dark one, so dark mixes more. */
   --diffs-bg-addition-override: light-dark(
@@ -82,10 +82,10 @@ pre { font-variant-ligatures: none; }
   box-shadow: ${controlShadow};
 }
 [data-expand-button]:hover {
-  background-color: color-mix(in oklab, var(--surface-tint-hover), var(--surface-control));
+  background-color: color-mix(in oklab, var(--accent), var(--surface-control));
 }
 [data-expand-button]:active {
-  background-color: color-mix(in oklab, var(--surface-tint-pressed), var(--surface-control));
+  background-color: color-mix(in oklab, var(--accent-pressed), var(--surface-control));
 }
 [data-expand-button]:focus-visible {
   outline: 2px solid var(--ring);

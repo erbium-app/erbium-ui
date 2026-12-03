@@ -174,7 +174,7 @@ const StepIndicatorItem = ({
       "group/step relative flex items-center justify-center rounded-full p-1.5 outline-none",
       "focus-visible:ring-2 focus-visible:ring-ring",
       interactive
-        ? "cursor-pointer hover:bg-foreground/10 data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
+        ? "cursor-pointer hover:bg-accent data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
         : "cursor-default",
       className
     ),
