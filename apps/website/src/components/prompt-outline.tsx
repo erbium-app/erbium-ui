@@ -4,6 +4,7 @@ import {
   TableOfContentsItem,
   TableOfContentsLink,
   TableOfContentsList,
+  TableOfContentsTick,
   useTableOfContents,
 } from "@erbium/ui/components/table-of-contents";
 import {
@@ -58,7 +59,7 @@ export const PromptOutline = () => {
                       />
                     }
                   >
-                    <span className="h-0.5 w-full origin-left scale-x-50 rounded-full bg-current opacity-50 transition duration-150 ease-out group-hover/tick:opacity-100 group-data-active/tick:scale-x-100 group-data-active/tick:opacity-100 motion-reduce:transition-none rtl:origin-right" />
+                    <TableOfContentsTick className="origin-left scale-x-50 opacity-60 transition duration-150 ease-out group-hover/tick:opacity-100 group-data-active/tick:scale-x-100 group-data-active/tick:opacity-100 motion-reduce:transition-none rtl:origin-right" />
                     <span className="sr-only">{title}</span>
                   </TooltipTrigger>
                   <TooltipContent side="inline-end" sideOffset={8}>

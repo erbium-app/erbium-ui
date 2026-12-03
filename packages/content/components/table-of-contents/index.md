@@ -50,6 +50,8 @@ function ArticleContents() {
 
 Place `TableOfContentsRail` inside a `PopoverTrigger` to show ticks for the current outline. The rail is decorative, so label the trigger. Put the same navigation parts in `PopoverContent` or in a drawer, and choose the breakpoint and placement in your layout. Both views read the same `items` and `activeId` through `useTableOfContents`.
 
+To mark each entry with its own line, render `TableOfContentsTick` inside a link or trigger. The tick is carved like a separator, and its lit edge takes the link's text colour, so it brightens on hover and when its entry is active.
+
 When an overlay needs to close before a heading jump, pass `deferNavigation` to each link. Close the overlay in that callback and invoke the supplied navigation function after the overlay finishes closing and releases its scroll lock. The Overview and Streaming Chat examples include this wiring.
 
 ## Custom links and destinations

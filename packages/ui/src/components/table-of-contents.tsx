@@ -102,6 +102,19 @@ const TableOfContentsTrigger = ({
   />
 );
 
+/** A carved line that marks one entry, in the text colour of the link around it. */
+const TableOfContentsTick = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
+  <span
+    aria-hidden="true"
+    data-slot="table-of-contents-tick"
+    className={cn("block h-0.5 w-full shrink-0 carve-tick", className)}
+    {...props}
+  />
+);
+
 const TableOfContentsRail = ({
   className,
   ...props
@@ -135,11 +148,10 @@ const TableOfContentsRail = ({
         const nested = (depth ?? base) > base;
 
         return (
-          <span
+          <TableOfContentsTick
             key={id}
-            data-slot="table-of-contents-tick"
             data-current={id === activeId ? "" : undefined}
-            className="h-0.5 w-full shrink-0 origin-left rounded-full bg-current transition-[opacity,scale] duration-150 ease-out motion-reduce:transition-none rtl:origin-right"
+            className="origin-left transition-[opacity,scale] duration-150 ease-out motion-reduce:transition-none rtl:origin-right"
             style={{
               opacity: 0.25 + emphasis * 0.65,
               scale: `${(nested ? 0.28 : 0.38) + emphasis * 0.6} 1`,
@@ -160,6 +172,7 @@ export {
   TableOfContentsList,
   TableOfContentsRail,
   TableOfContentsRoot,
+  TableOfContentsTick,
   TableOfContentsTitle,
   TableOfContentsTrigger,
 };

@@ -633,6 +633,17 @@
   }
 }
 
+/* A short carved mark, such as an outline tick: the rule's shadow edge over a lip lit in the
+   current text colour, so it reads as carved like a separator but brighter, and follows the
+   state colour of the link it marks. */
+@utility carve-tick {
+  background-image: linear-gradient(
+    to bottom,
+    var(--surface-shadow-divider) 0 1px,
+    currentcolor 1px 2px
+  );
+}
+
 /*
  * Separator ends. A rule either runs solid into the edges of the surface it
  * divides (full) or fades out before them (inset). --separator-fade is the
