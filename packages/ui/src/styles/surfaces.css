@@ -633,13 +633,14 @@
   }
 }
 
-/* A short carved mark, such as an outline tick: the rule's shadow edge over a lip lit in the
+/* A short carved mark, such as an outline tick: a strong shadow edge over a lip lit in the
    current text colour, so it reads as carved like a separator but brighter, and follows the
-   state colour of the link it marks. */
+   state colour of the link it marks. The edge is darker than a rule's so a mark this short
+   still shows its groove. */
 @utility carve-tick {
   background-image: linear-gradient(
     to bottom,
-    var(--surface-shadow-divider) 0 1px,
+    var(--surface-shadow-strong) 0 1px,
     currentcolor 1px 2px
   );
 }
