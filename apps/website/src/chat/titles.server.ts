@@ -81,6 +81,9 @@ const titleModel = (): SummarizeAdapter<"erbium-dev-titles", object> => ({
 // A title arrives quickly or not at all: the chat keeps its first line instead.
 const titleTimeout = "5 seconds";
 
+// The chat keeps the title it has, and the server log says why.
+const keepTitle = (cause: unknown) => Effect.logWarning("Untitled chat", cause);
+
 /**
  * Names a chat after its first prompt. A failed or slow summary leaves the title as it is, since
  * the chat already reads by the prompt's first line.
@@ -101,5 +104,5 @@ export const titleChat = (id: string, prompt: string) =>
             renameChat(id, summary);
           })
     ),
-    Effect.catch((error) => Effect.logWarning("Untitled chat", error))
+    Effect.catch(keepTitle)
   );
