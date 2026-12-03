@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "choice-classes",
+  "type": "registry:lib",
+  "title": "Choice Classes",
+  "description": "Erbium choice classes lib.",
+  "files": [
+    {
+      "path": "src/classes/choice.ts",
+      "target": "@lib/classes/choice.ts",
+      "type": "registry:lib",
+      "content": "/**\n * Choice controls (checkbox, radio, switch) are raised controls: off is the outline button's\n * surface-control, on is the selection fill. Hover, press, focus, and invalid come from the\n * surface, so these recipes carry no focus, invalid, or dark: classes of their own.\n *\n * Inside a focused field card the card draws focus, so the control keeps its resting rim:\n * the control edge, or the fill's own rim once checked.\n */\nexport const choiceInFocusedCardClassName =\n  \"group-has-focus-visible/field-card:not-aria-invalid:[--surface-rim:var(--surface-edge)] group-has-focus-visible/field-card:not-aria-invalid:data-checked:[--surface-rim:color-mix(in_srgb,var(--surface-face)_88%,var(--surface-dark-source))] group-has-focus-visible/field-card:not-aria-invalid:data-indeterminate:[--surface-rim:color-mix(in_srgb,var(--surface-face)_88%,var(--surface-dark-source))]\";\n"
+    }
+  ]
+}

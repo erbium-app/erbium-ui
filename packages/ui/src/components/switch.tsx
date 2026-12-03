@@ -1,6 +1,7 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type * as React from "react";
 
+import { choiceInFocusedCardClassName } from "../classes/choice";
 import { switchGeometryClassName } from "../classes/switch";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
@@ -33,8 +34,9 @@ const Switch = ({
     data-choice=""
     data-size={size}
     className={cn(
-      "peer group/switch @container relative inline-flex shrink-0 items-center rounded-full border border-transparent px-px transition-all outline-none group-has-focus-visible/field-card:not-aria-invalid:border-transparent group-has-focus-visible/field-card:not-aria-invalid:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring not-data-disabled:not-data-readonly:active:[--switch-thumb-stretch:1.2] aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo aria-invalid:focus-visible:border-error motion-reduce:transition-none dark:aria-invalid:border-invalid dark:aria-invalid:focus-visible:border-invalid data-checked:bg-selection data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      "peer group/switch @container relative inline-flex shrink-0 items-center rounded-full border surface-control px-px transition-button outline-none after:absolute after:-inset-x-3 after:-inset-y-2 not-data-disabled:not-data-readonly:active:[--switch-thumb-stretch:1.2] motion-reduce:transition-none data-checked:surface-fill-selection data-disabled:cursor-not-allowed data-disabled:opacity-50",
       switchGeometryClassName,
+      choiceInFocusedCardClassName,
       className
     )}
     {...props}
@@ -67,7 +69,7 @@ const Switch = ({
           center while pressed; 100cqw is the track's inner width. */}
     <SwitchPrimitive.Thumb
       data-slot="switch-thumb"
-      className="pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full bg-background ring-0 transition-[translate,width,background-color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)] dark:data-checked:bg-selection-foreground dark:data-unchecked:bg-foreground"
+      className="pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full surface-knob transition-[translate,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)]"
     >
       {hasIcon(thumbIcon) ? (
         <span

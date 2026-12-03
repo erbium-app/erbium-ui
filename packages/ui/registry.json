@@ -483,10 +483,24 @@
       "type": "registry:lib",
       "title": "Checkbox Classes",
       "description": "Erbium checkbox classes lib.",
+      "registryDependencies": ["@erbium/choice-classes"],
       "files": [
         {
           "path": "src/classes/checkbox.ts",
           "target": "@lib/classes/checkbox.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "choice-classes",
+      "type": "registry:lib",
+      "title": "Choice Classes",
+      "description": "Erbium choice classes lib.",
+      "files": [
+        {
+          "path": "src/classes/choice.ts",
+          "target": "@lib/classes/choice.ts",
           "type": "registry:lib"
         }
       ]
@@ -1851,6 +1865,7 @@
       "type": "registry:lib",
       "title": "Radio Group Classes",
       "description": "Erbium radio group classes lib.",
+      "registryDependencies": ["@erbium/choice-classes"],
       "files": [
         {
           "path": "src/classes/radio-group.ts",
@@ -2385,6 +2400,7 @@
       "description": "Erbium switch component.",
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
+        "@erbium/choice-classes",
         "@erbium/skeleton-hints",
         "@erbium/switch-classes",
         "@erbium/utils"

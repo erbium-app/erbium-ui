@@ -8,7 +8,8 @@
  * perimeter, the catchlight, the drop shadows, and every interaction state:
  *
  *   surface-panel          cards, frames, table containers, alerts
- *   surface-control        buttons, triggers, toggles, keycaps, indicators
+ *   surface-control        buttons, triggers, toggles, keycaps, indicators,
+ *                          and choice controls (checkbox, radio, switch track)
  *   surface-field          inputs, textareas, OTP slots, input groups
  *   surface-overlay        popovers, menus, select popups, toasts
  *   surface-modal          dialogs, sheets, drawers
@@ -24,9 +25,9 @@
  *                          (ghost-error buttons and badges)
  *
  * States come from the element, never from extra classes:
- *   hover / press        links, buttons, comboboxes, and tabs (the
- *                        surface-interactive variant) get a tint overlay on
- *                        any surface
+ *   hover / press        links, buttons, comboboxes, tabs, and choice controls
+ *                        (the surface-interactive variant) get a tint overlay
+ *                        on any surface; read-only ones do not
  *   engaged              aria-expanded, aria-pressed, data-state="on", and an
  *                        open popup tint a surface
  *   focus                :focus-visible turns the rim the ring colour on every
@@ -232,18 +233,22 @@
 }
 
 /* Elements that react to pointer hover and press. Composite-widget items
-   (menuitem, option, treeitem) are highlighted by their widget and checked
-   inputs (switch, checkbox, radio) by their checked state, so neither is here. */
+   (menuitem, option, treeitem) are highlighted by their widget, so they are
+   not here. Choice controls (checkbox, radio, switch) are raised controls like
+   toggles: the tint layers over their checked fill. Read-only ones stay still. */
 @custom-variant surface-interactive {
   &:where(
-    :any-link,
-    button,
-    summary,
-    [role="button"],
-    [role="combobox"],
-    [role="tab"],
-    input:is([type="button"], [type="submit"], [type="reset"])
-  ) {
+      :any-link,
+      button,
+      summary,
+      [role="button"],
+      [role="combobox"],
+      [role="tab"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="switch"],
+      input:is([type="button"], [type="submit"], [type="reset"])
+    ):where(:not([aria-readonly="true"], [data-readonly])) {
     @slot;
   }
 }

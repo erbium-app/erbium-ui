@@ -1,5 +1,8 @@
-export const radioClassName =
-  "group/radio-group-item peer relative flex aspect-square size-choice shrink-0 rounded-full border border-input transition-[border-color,box-shadow,scale] duration-150 ease-out outline-none group-has-disabled/field:opacity-50 group-has-focus-visible/field-card:not-aria-invalid:ring-0 group-has-focus-visible/field-card:not-data-checked:not-aria-invalid:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring not-data-disabled:not-data-readonly:active:scale-90 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo aria-invalid:focus-visible:border-error aria-invalid:data-checked:border-error motion-reduce:transition-none dark:bg-input/30 dark:aria-invalid:border-invalid dark:aria-invalid:focus-visible:border-invalid dark:aria-invalid:data-checked:border-invalid data-checked:border-selection group-has-focus-visible/field-card:data-checked:not-aria-invalid:border-selection";
+import { choiceInFocusedCardClassName } from "./choice";
 
-/** The radio's dot, centred in `radioClassName`. */
-export const radioDotClassName = "size-2 rounded-full bg-selection";
+/** A raised control like the checkbox (see `checkboxClassName`); on, it fills with the selection colour. */
+export const radioClassName = `group/radio-group-item peer relative flex aspect-square size-choice shrink-0 rounded-full border surface-control transition-button duration-150 ease-out outline-none group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:surface-fill-selection motion-reduce:transition-none ${choiceInFocusedCardClassName}`;
+
+/** The radio's dot, centred in `radioClassName` on the selection fill. */
+export const radioDotClassName =
+  "size-1.5 rounded-full bg-selection-foreground";
