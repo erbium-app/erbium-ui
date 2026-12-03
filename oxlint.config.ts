@@ -176,7 +176,10 @@ export default {
       // expected to `throw notFound()` / `throw redirect()`. The rule only
       // understands Error subclasses, so it rejects every route loader that
       // guards a missing record or performs a redirect.
-      files: ["apps/docs/src/routes/**/*.{ts,tsx}"],
+      files: [
+        "apps/docs/src/routes/**/*.{ts,tsx}",
+        "apps/website/src/routes/**/*.{ts,tsx}",
+      ],
       rules: { "typescript/only-throw-error": "off" },
     },
   ],

@@ -13,7 +13,6 @@
     },
     "apps/*": {},
   },
-  "ignore": ["apps/website/src/counter.ts"],
   "ignoreDependencies": [
     // Referenced by Ultracite's Stylelint preset for its .scss/.less
     // overrides; this repo has neither, so they stay uninstalled.

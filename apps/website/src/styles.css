@@ -1,0 +1,13 @@
+@import "@erbium/ui/globals.css";
+@import "@erbium/ui/brand/logo.css";
+
+@source "./";
+
+html {
+  font-optical-sizing: auto;
+}
+
+body {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
