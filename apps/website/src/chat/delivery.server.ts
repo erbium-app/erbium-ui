@@ -1,14 +1,21 @@
 import type { StreamDurability } from "@tanstack/ai";
 import { durableStream } from "@tanstack/ai-durable-stream";
-import type { DurableStreamOffset } from "@tanstack/ai-durable-stream";
+import type {
+  DurableStreamOffset,
+  DurableStreamOptions,
+} from "@tanstack/ai-durable-stream";
 import { Config, Context, Effect, Layer, Option } from "effect";
 
 /*
  * Where a run's events are logged as it streams, so a reader who reloads or loses the connection
- * rejoins it: a Durable Streams backend, through `@tanstack/ai-durable-stream`. Set
- * `DURABLE_STREAMS_URL` to a backend shared by every server process (Electric Cloud, the Caddy
- * server, or the Cloudflare one). Without it, development starts Electric's reference server in
- * memory, in this process.
+ * rejoins it: a Durable Streams backend, through `@tanstack/ai-durable-stream`. Every server
+ * process must reach the same backend.
+ *
+ * - `DURABLE_STREAMS_URL` names a backend by URL: Electric Cloud, the Caddy server or the
+ *   Cloudflare Worker.
+ * - On Cloudflare Workers, provide `deliveryLayer({ fetch })` with the backend's service binding
+ *   instead; see `docs/cloudflare-durable-streams.md`.
+ * - In development, without either, Electric's reference server runs in memory in this process.
  */
 
 /** The durability adapter for one chat request. */
@@ -45,22 +52,39 @@ const localServer = Effect.promise(async () => {
   return await globalThis.erbiumStreams;
 });
 
-export const DeliveryLive = Layer.effect(
-  Delivery,
+// Each run's log is one stream under this prefix.
+const streamPrefix = "erbium-chat-runs";
+
+/** Delivery to a given backend: a `server` URL, or a `fetch` such as a service binding's. */
+export const deliveryLayer = (
+  backend: Pick<DurableStreamOptions, "fetch" | "headers" | "server">
+) =>
+  Layer.succeed(Delivery, {
+    adapter: (request) => durableStream(request, { ...backend, streamPrefix }),
+  });
+
+/** Delivery to `DURABLE_STREAMS_URL`, or to the in-process server in development. */
+export const DeliveryLive = Layer.unwrap(
   Effect.gen(function* delivery() {
     const configured = yield* Config.option(
       Config.String("DURABLE_STREAMS_URL")
     );
 
-    const server = Option.isSome(configured)
-      ? configured.value
-      : yield* localServer;
+    if (Option.isSome(configured)) {
+      return deliveryLayer({ server: configured.value });
+    }
+
+    // A build never starts the reference server: it needs Node, and keeps its logs in memory.
+    if (!import.meta.env.DEV) {
+      return yield* Effect.die(
+        new Error("Set DURABLE_STREAMS_URL, or provide deliveryLayer().")
+      );
+    }
+
+    const server = yield* localServer;
 
     yield* Effect.logInfo("Run delivery", { server });
 
-    return {
-      adapter: (request: Request) =>
-        durableStream(request, { server, streamPrefix: "erbium-chat-runs" }),
-    };
+    return deliveryLayer({ server });
   })
 );

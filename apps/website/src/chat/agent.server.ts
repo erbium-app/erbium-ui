@@ -1,6 +1,6 @@
 import type { ModelMessage } from "@tanstack/ai";
 import * as AI from "@tanstack/ai-effect";
-import { fakeText } from "@tanstack/ai/testing";
+import { FakeTextAdapter } from "@tanstack/ai/testing";
 import { Effect } from "effect";
 
 import { listFilesDefinition, readFileDefinition } from "./tools";
@@ -69,8 +69,31 @@ This reply comes from the development agent. Replace \`agentModel\` with a provi
  * The scripted model for one run: it thinks and looks around the workspace, then answers the
  * conversation's last prompt once the tool results come back.
  */
+/*
+ * The scripted model, with a fixed id for each step that calls tools. A provider names the message
+ * a tool call belongs to; without one, every reader makes up its own id, and a reader who rejoins a
+ * run keeps the step twice: once from the saved chat and once from the log.
+ */
+class AgentModel extends FakeTextAdapter<"erbium-dev-agent"> {
+  override async *chatStream(
+    options: Parameters<FakeTextAdapter<"erbium-dev-agent">["chatStream"]>[0]
+  ) {
+    const step = `${options.runId ?? "run"}-step-${this.state.callCount}`;
+
+    for await (const chunk of super.chatStream(options)) {
+      yield chunk.type === "TOOL_CALL_START" &&
+      chunk.parentMessageId === undefined
+        ? { ...chunk, parentMessageId: step }
+        : chunk;
+    }
+  }
+}
+
 export const agentModel = () => {
-  const model = fakeText({ model: "erbium-dev-agent", tokensPerSecond: 75 });
+  const model = new AgentModel("erbium-dev-agent", {
+    model: "erbium-dev-agent",
+    tokensPerSecond: 75,
+  });
 
   model.setResponses([
     ({ request }) => {
