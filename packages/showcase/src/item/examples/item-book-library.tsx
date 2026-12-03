@@ -37,7 +37,7 @@ const books = [
   {
     author: "Ursula K. Le Guin",
     badgeVariant: "secondary",
-    cover: "bg-error-fill text-error-foreground",
+    cover: "bg-fill-error text-error-foreground",
     id: "the-dispossessed",
     monogram: "TD",
     status: "To read",

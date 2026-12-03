@@ -162,7 +162,6 @@
   --color-border: var(--border);
   --color-error-foreground: var(--error-foreground);
   --color-error: var(--error);
-  --color-error-fill: var(--error-fill);
   --color-fill-error: var(--error-fill);
   --color-success-foreground: var(--success-foreground);
   --color-success: var(--success);
