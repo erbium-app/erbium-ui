@@ -5,16 +5,10 @@ import { Icon } from "@erbium/ui/components/icon";
 export default function ButtonGroupSizeExample() {
   return (
     <div className="flex flex-col items-start gap-section">
-      <ButtonGroup>
-        <Button variant="outline" size="sm">
-          Small
-        </Button>
-        <Button variant="outline" size="sm">
-          Button
-        </Button>
-        <Button variant="outline" size="sm">
-          Group
-        </Button>
+      <ButtonGroup size="sm">
+        <Button variant="outline">Small</Button>
+        <Button variant="outline">Button</Button>
+        <Button variant="outline">Group</Button>
         <Button variant="outline" size="icon-sm">
           <Icon name="plus" />
         </Button>
@@ -27,16 +21,10 @@ export default function ButtonGroupSizeExample() {
           <Icon name="plus" />
         </Button>
       </ButtonGroup>
-      <ButtonGroup>
-        <Button variant="outline" size="lg">
-          Large
-        </Button>
-        <Button variant="outline" size="lg">
-          Button
-        </Button>
-        <Button variant="outline" size="lg">
-          Group
-        </Button>
+      <ButtonGroup size="lg">
+        <Button variant="outline">Large</Button>
+        <Button variant="outline">Button</Button>
+        <Button variant="outline">Group</Button>
         <Button variant="outline" size="icon-lg">
           <Icon name="plus" />
         </Button>

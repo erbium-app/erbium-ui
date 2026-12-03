@@ -26,6 +26,8 @@ import {
 </ToggleGroup>
 ```
 
+Items inherit the group’s `size` and use `default` when neither specifies one. Set `size` on an item to override the group, for example `size="icon-sm"` for a square icon beside text items in a `size="sm"` group. Text items use the button sizes `xs`, `sm`, `default`, and `lg`. For square icon items, use `icon-xs`, `icon-sm`, `icon`, or `icon-lg` and give each item an accessible label.
+
 ## Composition
 
 Use the following composition to build a `ToggleGroup`:

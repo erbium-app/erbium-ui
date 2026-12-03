@@ -5,11 +5,15 @@ description: "Groups related buttons in a single row."
 
 ## Usage
 
+Set `size` on `ButtonGroup` to size its buttons. Nested groups inherit that size, and an explicit button or nested group size takes precedence.
+
 Group related buttons with consistent styling.
 
 **Import:** `@erbium/ui/components/button-group`
 
 ## Usage
+
+Set `size` on `ButtonGroup` to size its buttons. Nested groups inherit that size, and an explicit button or nested group size takes precedence.
 
 ```tsx
 import {

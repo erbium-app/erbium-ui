@@ -2,7 +2,10 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import { useContext } from "react";
 
+import { ButtonGroupSizeContext } from "../lib/button-group-size";
+import type { ButtonGroupSize } from "../lib/button-group-size";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
@@ -28,16 +31,25 @@ const buttonGroupVariants = cva(
 const ButtonGroup = ({
   className,
   orientation = "horizontal",
+  size,
   ...props
 }: React.ComponentProps<"fieldset"> &
-  VariantProps<typeof buttonGroupVariants>) => (
-  <fieldset
-    data-slot="button-group"
-    data-orientation={orientation}
-    className={cn(buttonGroupVariants({ orientation }), className)}
-    {...props}
-  />
-);
+  VariantProps<typeof buttonGroupVariants> & { size?: ButtonGroupSize }) => {
+  const inheritedSize = useContext(ButtonGroupSizeContext);
+  const resolvedSize = size ?? inheritedSize;
+
+  return (
+    <ButtonGroupSizeContext.Provider value={resolvedSize}>
+      <fieldset
+        data-slot="button-group"
+        data-size={resolvedSize}
+        data-orientation={orientation}
+        className={cn(buttonGroupVariants({ orientation }), className)}
+        {...props}
+      />
+    </ButtonGroupSizeContext.Provider>
+  );
+};
 
 const ButtonGroupText = ({
   className,

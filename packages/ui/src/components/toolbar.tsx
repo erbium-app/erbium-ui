@@ -1,5 +1,6 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import type { VariantProps } from "class-variance-authority";
+import { createContext, useContext } from "react";
 
 import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
@@ -7,60 +8,90 @@ import { Separator } from "./separator";
 
 type ToolbarActionProps = VariantProps<typeof buttonVariants>;
 
-const Toolbar = ({ className, ...props }: ToolbarPrimitive.Root.Props) => (
-  <ToolbarPrimitive.Root
-    data-slot="toolbar"
-    className={cn(
-      "flex w-fit items-center gap-tight rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
-      className
-    )}
-    {...props}
-  />
+type ToolbarSizeProps = Pick<ToolbarActionProps, "size">;
+
+const ToolbarSizeContext = createContext<ToolbarActionProps["size"]>("sm");
+
+const Toolbar = ({
+  className,
+  size = "sm",
+  ...props
+}: ToolbarPrimitive.Root.Props & ToolbarSizeProps) => (
+  <ToolbarSizeContext.Provider value={size}>
+    <ToolbarPrimitive.Root
+      data-slot="toolbar"
+      data-size={size}
+      className={cn(
+        "flex w-fit items-center gap-tight rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
+        className
+      )}
+      {...props}
+    />
+  </ToolbarSizeContext.Provider>
 );
 
 const ToolbarGroup = ({
   className,
+  size,
   ...props
-}: ToolbarPrimitive.Group.Props) => (
-  <ToolbarPrimitive.Group
-    data-slot="toolbar-group"
-    className={cn(
-      "flex items-center gap-joined data-vertical:flex-col data-vertical:items-stretch",
-      className
-    )}
-    {...props}
-  />
-);
+}: ToolbarPrimitive.Group.Props & ToolbarSizeProps) => {
+  const inheritedSize = useContext(ToolbarSizeContext);
+  const resolvedSize = size ?? inheritedSize;
+
+  return (
+    <ToolbarSizeContext.Provider value={resolvedSize}>
+      <ToolbarPrimitive.Group
+        data-slot="toolbar-group"
+        data-size={resolvedSize}
+        className={cn(
+          "flex items-center gap-joined data-vertical:flex-col data-vertical:items-stretch",
+          className
+        )}
+        {...props}
+      />
+    </ToolbarSizeContext.Provider>
+  );
+};
 
 const ToolbarButton = ({
   className,
   variant = "ghost",
-  size = "sm",
+  size: itemSize,
   ...props
-}: ToolbarPrimitive.Button.Props & ToolbarActionProps) => (
-  <ToolbarPrimitive.Button
-    data-slot="toolbar-button"
-    data-variant={variant}
-    data-size={size}
-    className={cn(buttonVariants({ size, variant }), className)}
-    {...props}
-  />
-);
+}: ToolbarPrimitive.Button.Props & ToolbarActionProps) => {
+  const inheritedSize = useContext(ToolbarSizeContext);
+  const size = itemSize === undefined ? inheritedSize : itemSize;
+
+  return (
+    <ToolbarPrimitive.Button
+      data-slot="toolbar-button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ size, variant }), className)}
+      {...props}
+    />
+  );
+};
 
 const ToolbarLink = ({
   className,
   variant = "ghost",
-  size = "sm",
+  size: itemSize,
   ...props
-}: ToolbarPrimitive.Link.Props & ToolbarActionProps) => (
-  <ToolbarPrimitive.Link
-    data-slot="toolbar-link"
-    data-variant={variant}
-    data-size={size}
-    className={cn(buttonVariants({ size, variant }), className)}
-    {...props}
-  />
-);
+}: ToolbarPrimitive.Link.Props & ToolbarActionProps) => {
+  const inheritedSize = useContext(ToolbarSizeContext);
+  const size = itemSize === undefined ? inheritedSize : itemSize;
+
+  return (
+    <ToolbarPrimitive.Link
+      data-slot="toolbar-link"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ size, variant }), className)}
+      {...props}
+    />
+  );
+};
 
 const ToolbarInput = ({
   className,

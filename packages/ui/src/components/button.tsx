@@ -7,6 +7,7 @@ import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { buttonVariants } from "../classes/button";
+import { ButtonGroupSizeContext } from "../lib/button-group-size";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import { Kbd, KbdHint } from "./kbd";
@@ -97,27 +98,32 @@ const ButtonLink = ({
   hotkey,
   hotkeyContainer,
   variant = "default",
-  size = "default",
+  size: itemSize,
   children,
   ...target
-}: ButtonLinkProps) => (
-  <TargetLink
-    data-slot="button"
-    data-size={size}
-    data-variant={variant}
-    className={cn(
-      buttonVariants({ size, variant }),
-      hotkey !== undefined && hotkeyClassName,
-      className
-    )}
-    {...target}
-  >
-    {children}
-    {hotkey !== undefined && (
-      <KbdHint hotkey={hotkey} container={hotkeyContainer} />
-    )}
-  </TargetLink>
-);
+}: ButtonLinkProps) => {
+  const inheritedSize = React.useContext(ButtonGroupSizeContext);
+  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
+
+  return (
+    <TargetLink
+      data-slot="button"
+      data-size={size}
+      data-variant={variant}
+      className={cn(
+        buttonVariants({ size, variant }),
+        hotkey !== undefined && hotkeyClassName,
+        className
+      )}
+      {...target}
+    >
+      {children}
+      {hotkey !== undefined && (
+        <KbdHint hotkey={hotkey} container={hotkeyContainer} />
+      )}
+    </TargetLink>
+  );
+};
 
 const HotkeyButtonLink = ({
   "aria-keyshortcuts": ariaKeyShortcuts,
@@ -150,10 +156,12 @@ const ButtonElement = ({
   hotkeyContainer,
   loading = false,
   variant = "default",
-  size = "default",
+  size: itemSize,
   "aria-busy": ariaBusy,
   ...props
 }: ButtonProps) => {
+  const inheritedSize = React.useContext(ButtonGroupSizeContext);
+  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
   const iconOnly = size?.startsWith("icon") ?? false;
   const spinnerSize = size === null ? "default" : spinnerSizes[size];
 

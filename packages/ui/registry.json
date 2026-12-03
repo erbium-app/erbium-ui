@@ -281,6 +281,7 @@
       ],
       "registryDependencies": [
         "@erbium/button-classes",
+        "@erbium/button-group-size",
         "@erbium/kbd",
         "@erbium/link",
         "@erbium/skeleton-hints",
@@ -315,12 +316,31 @@
       "title": "Button Group",
       "description": "Erbium button group component.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@erbium/separator", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button-group-size",
+        "@erbium/separator",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/button-group.tsx",
           "target": "@ui/button-group.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-group-size",
+      "type": "registry:lib",
+      "title": "Button Group Size",
+      "description": "Erbium button group size lib.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@erbium/button-classes"],
+      "files": [
+        {
+          "path": "src/lib/button-group-size.ts",
+          "target": "@lib/button-group-size.ts",
+          "type": "registry:lib"
         }
       ]
     },

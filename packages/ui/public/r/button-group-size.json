@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group-size",
+  "type": "registry:lib",
+  "title": "Button Group Size",
+  "description": "Erbium button group size lib.",
+  "dependencies": ["class-variance-authority"],
+  "registryDependencies": ["@erbium/button-classes"],
+  "files": [
+    {
+      "path": "src/lib/button-group-size.ts",
+      "target": "@lib/button-group-size.ts",
+      "type": "registry:lib",
+      "content": "import type { VariantProps } from \"class-variance-authority\";\nimport { createContext } from \"react\";\n\nimport type { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\n\ntype ButtonGroupSize = VariantProps<typeof buttonVariants>[\"size\"];\n\nconst ButtonGroupSizeContext = createContext<ButtonGroupSize>(undefined);\n\nexport { ButtonGroupSizeContext };\n\nexport type { ButtonGroupSize };\n"
+    }
+  ]
+}

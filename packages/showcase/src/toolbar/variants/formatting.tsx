@@ -9,23 +9,20 @@ import {
 
 export default function ToolbarFormattingExample() {
   return (
-    <Toolbar aria-label="Text formatting">
+    <Toolbar size="icon-sm" aria-label="Text formatting">
       <ToolbarGroup aria-label="Text style">
-        <ToolbarButton render={<Toggle aria-label="Bold" />} size="icon-sm">
+        <ToolbarButton render={<Toggle aria-label="Bold" />}>
           <Icon name="bold" />
         </ToolbarButton>
-        <ToolbarButton render={<Toggle aria-label="Italic" />} size="icon-sm">
+        <ToolbarButton render={<Toggle aria-label="Italic" />}>
           <Icon name="italic" />
         </ToolbarButton>
-        <ToolbarButton
-          render={<Toggle aria-label="Underline" />}
-          size="icon-sm"
-        >
+        <ToolbarButton render={<Toggle aria-label="Underline" />}>
           <Icon name="underline" />
         </ToolbarButton>
       </ToolbarGroup>
       <ToolbarSeparator />
-      <ToolbarButton aria-label="Insert link" size="icon-sm">
+      <ToolbarButton aria-label="Insert link">
         <Icon name="link-01" />
       </ToolbarButton>
     </Toolbar>
