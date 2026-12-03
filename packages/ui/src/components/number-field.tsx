@@ -223,7 +223,7 @@ const NumberFieldGroup = ({
   <NumberFieldPrimitive.Group
     data-slot="number-field-group"
     className={cn(
-      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg border surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       className
     )}
     {...props}
@@ -231,7 +231,7 @@ const NumberFieldGroup = ({
 );
 
 const stepperClass =
-  "relative flex shrink-0 cursor-pointer items-center justify-center px-2 text-muted-foreground transition-colors duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:bg-accent hover:text-foreground focus-visible:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
+  "relative flex shrink-0 cursor-pointer items-center justify-center surface-flat px-2 text-muted-foreground transition-button duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
 
 const NumberFieldDecrement = ({
   className,
@@ -240,7 +240,7 @@ const NumberFieldDecrement = ({
 }: NumberFieldPrimitive.Decrement.Props) => (
   <NumberFieldPrimitive.Decrement
     data-slot="number-field-decrement"
-    className={cn(stepperClass, "rounded-s-inset-1", className)}
+    className={cn(stepperClass, "rounded-s-lg", className)}
     {...props}
   >
     {children ?? <Icon name="minus-sign" aria-hidden />}
@@ -254,7 +254,7 @@ const NumberFieldIncrement = ({
 }: NumberFieldPrimitive.Increment.Props) => (
   <NumberFieldPrimitive.Increment
     data-slot="number-field-increment"
-    className={cn(stepperClass, "rounded-e-inset-1", className)}
+    className={cn(stepperClass, "rounded-e-lg", className)}
     {...props}
   >
     {children ?? <Icon name="plus-sign" aria-hidden />}

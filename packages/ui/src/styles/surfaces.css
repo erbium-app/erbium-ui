@@ -63,7 +63,6 @@
  *   --surface-tag-alpha          translucent tag strength
  * State tints come from theme.css's interaction ladder: --accent (hover),
  * --accent-pressed (press and engaged) and --accent-selected (selected rows).
- *   --surface-seam-line          single-line seam between joined segments
  *
  * Element tokens are registered as non-inheriting properties, so a nested
  * surface never picks up its parent's face or state. Override one on an
@@ -109,7 +108,6 @@
     var(--surface-panel) 10%,
     transparent
   );
-  --surface-seam-line: var(--surface-shadow-divider);
   --surface-catchlight-lift: 0%;
   --surface-shadow: oklch(34.541285% 0.01028535 114.61857deg / 6%);
   --surface-shadow-strong: oklch(34.541285% 0.01028535 114.61857deg / 10%);
@@ -145,7 +143,6 @@
   --surface-highlight: oklch(89.409654% 0.00970052 93.578683deg / 6%);
   --surface-highlight-strong: oklch(89.409654% 0.00970052 93.578683deg / 9%);
   --surface-highlight-divider: var(--surface-highlight);
-  --surface-seam-line: var(--surface-highlight-divider);
   --surface-catchlight-lift: 100%;
   --surface-shadow: oklch(0% 0 none / 30%);
   --surface-shadow-strong: oklch(0% 0 none / 50%);
@@ -206,14 +203,6 @@
   syntax: "*";
 }
 
-@property --surface-seam {
-  inherits: false;
-  initial-value:
-    0 0 0 0 transparent,
-    0 0 0 0 transparent;
-  syntax: "*";
-}
-
 @property --surface-tint {
   inherits: false;
   initial-value: transparent;
@@ -265,7 +254,7 @@
   --surface-elevation:
     0 -1px 0 0 var(--surface-catchlight), 0 0 0 1px var(--surface-rim),
     0 0 0 1px var(--surface-backing), var(--surface-drop),
-    inset var(--surface-recess), var(--surface-seam);
+    inset var(--surface-recess);
 
   border-color: transparent;
   background-color: var(--surface-face);
@@ -628,6 +617,20 @@
   }
 }
 
+@utility carve-end {
+  --separator-direction: to right;
+
+  @apply carve-rule;
+
+  background-position: right;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+
+  &:dir(rtl) {
+    background-position: left;
+  }
+}
+
 /*
  * Separator ends. A rule either runs solid into the edges of the surface it
  * divides (full) or fades out before them (inset). --separator-fade is the
@@ -714,12 +717,18 @@
 }
 
 /* Every control in a group is a segment of one surface: the group owns the
-   frame, and each segment keeps only its face, tint, and recess. Nested
-   groups frame their own segments. Each segment after the first carries its
-   seam as an inset --surface-seam shadow, so it works on <input> too. Explicit
-   separators own their group's seams. Seams are one line, not the carved
-   two-tone rule: a hovered or pressed segment changes its face, and the dark
-   half of a carve would show as a strip between that face and the line. */
+   frame and the face, and each segment keeps only its tint. Fields in a group
+   take the control face too, so a group reads as one piece. Nested groups
+   frame their own segments. A Number Field's group frames its steppers and
+   value the same way; inside a Button Group it dissolves into the outer frame.
+
+   Segments meet at a seam: the separator's carve in a 2px strip of its own.
+   A segment after a join gets a 2px start border, the carve is painted in
+   that border, and the segment's face and tint stop at its padding box, so no
+   hover or press ever covers the seam on either side. An explicit separator is
+   the carved Separator itself, on the same group face; with one in a group,
+   only the separators divide it. Borders and backgrounds work on <input> and
+   plain text alike, so every kind of segment joins the same way. */
 @layer utilities {
   :is(
     [data-slot="button-group"],
@@ -732,11 +741,113 @@
   ) {
     @apply rounded-lg surface-control;
 
-    &
-      > [data-slot]:not(
-        [data-slot="button-group"],
-        [data-slot="button-group-separator"]
-      ) {
+    --surface-input: var(--surface-control);
+  }
+
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"],
+      [data-slot="number-field-group"]
+    )
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ) {
+    --surface-rim: transparent;
+    --surface-catchlight: transparent;
+    --surface-backing: transparent;
+    --surface-drop:
+      0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+
+    border-width: 0;
+    margin: 0;
+
+    /* The group hides each segment's rim, so focus brings it back. */
+    &:focus-visible:not(input, textarea) {
+      --surface-rim: var(--ring);
+    }
+
+    &[aria-invalid="true"],
+    &:has([aria-invalid="true"]) {
+      outline: 1px solid var(--error);
+    }
+  }
+
+  /* The seam strip: the start border carries the carve, and the face and tint
+     are clipped to the padding box beside it. */
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
+    ):not(:has(> [data-slot="button-group-separator"]))
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+    ~ [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ),
+  [data-slot="number-field-group"] > [data-slot] ~ [data-slot] {
+    background-clip: border-box, padding-box;
+    background-image:
+      linear-gradient(
+        to right,
+        var(--surface-shadow-divider) 0 1px,
+        var(--surface-highlight-divider) 1px 2px
+      ),
+      linear-gradient(var(--surface-tint), var(--surface-tint));
+    background-origin: border-box, padding-box;
+    background-position:
+      left,
+      0 0;
+    background-repeat: no-repeat;
+    background-size:
+      2px 100%,
+      100% 100%;
+    border-inline-start: 2px solid transparent;
+
+    &:dir(rtl) {
+      background-position:
+        right,
+        0 0;
+    }
+  }
+
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
+    )[data-orientation="vertical"]:not(
+      :has(> [data-slot="button-group-separator"])
+    )
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+    ~ [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ) {
+    background-image:
+      linear-gradient(
+        var(--surface-shadow-divider) 0 1px,
+        var(--surface-highlight-divider) 1px 2px
+      ),
+      linear-gradient(var(--surface-tint), var(--surface-tint));
+    background-position:
+      top,
+      0 0;
+    background-size:
+      100% 2px,
+      100% 100%;
+    border-block-start: 2px solid transparent;
+    border-inline-start-width: 0;
+  }
+
+  /* A Number Field inside a Button Group: its frame becomes the segment. */
+  [data-slot="button-group"] > [data-slot="number-field"] {
+    border-radius: var(--radius-lg);
+
+    & > [data-slot="number-field-group"] {
       --surface-rim: transparent;
       --surface-catchlight: transparent;
       --surface-backing: transparent;
@@ -744,65 +855,16 @@
         0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
 
       border-width: 0;
-      margin-block-start: 0;
-      margin-inline-start: 0;
+      border-radius: inherit;
 
-      &[aria-invalid="true"],
-      &:has([aria-invalid="true"]) {
-        outline: 1px solid var(--error);
+      & > [data-slot="number-field-decrement"] {
+        border-end-start-radius: inherit;
+        border-start-start-radius: inherit;
       }
 
-      /* Text carries no surface of its own, so it paints the seam directly. */
-      &[data-slot="button-group-text"] {
-        box-shadow: var(--surface-seam);
-      }
-    }
-
-    &:not(:has(> [data-slot="button-group-separator"]))
-      > [data-slot]:not(
-        [data-slot="button-group"],
-        [data-slot="button-group-separator"]
-      )
-      ~ [data-slot]:not(
-        [data-slot="button-group"],
-        [data-slot="button-group-separator"]
-      ) {
-      --surface-seam:
-        inset 1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-
-      &:dir(rtl) {
-        --surface-seam:
-          inset -1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-      }
-    }
-
-    &[data-orientation="vertical"]:not(
-        :has(> [data-slot="button-group-separator"])
-      )
-      > [data-slot]:not(
-        [data-slot="button-group"],
-        [data-slot="button-group-separator"]
-      )
-      ~ [data-slot]:not(
-        [data-slot="button-group"],
-        [data-slot="button-group-separator"]
-      ) {
-      --surface-seam:
-        inset 0 1px 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-    }
-
-    & > [data-slot="button-group-separator"] {
-      background-image: linear-gradient(
-        var(--surface-seam-line),
-        var(--surface-seam-line)
-      );
-
-      &[data-orientation="vertical"] {
-        width: 1px;
-      }
-
-      &[data-orientation="horizontal"] {
-        height: 1px;
+      & > [data-slot="number-field-increment"] {
+        border-end-end-radius: inherit;
+        border-start-end-radius: inherit;
       }
     }
   }

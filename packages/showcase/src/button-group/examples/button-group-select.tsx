@@ -55,7 +55,7 @@ export default function ButtonGroupSelectExample() {
           className="w-36"
           format={{ maximumFractionDigits: 2, minimumFractionDigits: 2 }}
         >
-          <NumberFieldGroup className="rounded-s-none">
+          <NumberFieldGroup>
             <NumberFieldInput aria-label="Amount" placeholder="10.00" />
           </NumberFieldGroup>
         </NumberField>

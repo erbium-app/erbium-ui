@@ -63,7 +63,7 @@ const sidebarContainerVariants = cva(
         inset:
           "p-(--sidebar-inset-gap) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]",
         sidebar:
-          "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=right]:border-s",
+          "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:*:data-[slot=sidebar-inner]:carve-end group-data-[side=right]:*:data-[slot=sidebar-inner]:carve-start",
       },
     },
   }

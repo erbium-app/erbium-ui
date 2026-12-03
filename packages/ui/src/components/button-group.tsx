@@ -62,7 +62,7 @@ const ButtonGroupText = ({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex items-center gap-related rounded-lg border bg-muted px-control-inset text-control-sm [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-control-icon",
+          "flex items-center gap-related rounded-lg border px-control-inset text-control-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-control-icon",
           className
         ),
       },
@@ -83,7 +83,7 @@ const ButtonGroupSeparator = ({
     orientation={orientation}
     variant="full"
     className={cn(
-      "relative self-stretch data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
+      "relative self-stretch data-horizontal:w-auto data-vertical:h-auto",
       className
     )}
     {...props}
