@@ -1,99 +1,254 @@
 # Durable chat runs on Cloudflare
 
-The website's agent runs are durable. A reader who reloads, loses the connection or opens a second tab rejoins a run while it streams, and Stop ends a run from any tab. This guide lists what the main application needs so that this still holds on Cloudflare Workers.
+The website's agent runs are durable. A reader who reloads, loses the connection or opens a second tab rejoins a run while it streams, and Stop ends a run from any tab. This guide covers:
 
-## How a run works today
+1. What TanStack AI provides for durable runs, and what it leaves to the application.
+2. How the website uses it today, and what was learned getting there.
+3. Which Durable Streams server to run on Cloudflare, since TanStack AI ships none.
+4. Every step for the full integration on Cloudflare Workers, with a checklist.
 
-| Concern | Where | Development backing |
+## In short
+
+- TanStack AI provides the whole durable-run pipeline: a run log, rejoin, persistence, and Stop. It does **not** provide a Durable Streams server, the storage behind persistence on Cloudflare, or a reaper for runs whose process died.
+- `@tanstack/ai-durable-stream` speaks the open Durable Streams protocol, so any conforming server works. The website already logs runs through it.
+- On Cloudflare, mount `@durable-streams/server-cloudflare` in the website's own Worker and hand its handler to `deliveryLayer({ fetch })`. Streamsy is the alternative if Effect-native Durable Object storage is also wanted.
+- Drive each run from a Durable Object per chat. Move the transcript, run records and chat list to Durable Object or D1 storage. Add an alarm that ends dead runs.
+
+## What TanStack AI provides
+
+### The pieces
+
+| Package | Piece | What it does | Website |
+| :-- | :-- | :-- | :-- |
+| `@tanstack/ai` | `chat` | Runs the model and tools, and streams AG-UI events | Via `AI.chat` |
+| `@tanstack/ai` | `chatParamsFromRequestBody` | Reads the `RunAgentInput` that `useChat` posts: messages, `threadId`, `runId`, `resume` | Yes |
+| `@tanstack/ai` | `toServerSentEventsResponse(stream, { durability })` | Appends each batch of events to the run log before it sends them. The run keeps writing after the reader leaves | Yes |
+| `@tanstack/ai` | `resumeServerSentEventsResponse({ adapter })` | Replays a run's log from an offset, without running the model | Yes |
+| `@tanstack/ai` | `memoryStream(request)` | A run log in process memory, for one process. Replaced by `durableStream` | No longer |
+| `@tanstack/ai` | `RUN_CANCEL_REASON` | The abort reason that marks an abort as Stop, not a disconnect | Yes |
+| `@tanstack/ai` | `requestRunCancel`, `wasCancelRequested` | Record Stop on the run record, and read it back, so a process that isn't driving the run can stop it | Yes |
+| `@tanstack/ai-durable-stream` | `durableStream(request, options)` | The run log in a Durable Streams server. Options: `server`, `fetch`, `headers`, `streamPrefix`; `batch` goes on `durability` | Yes |
+| `@tanstack/ai-persistence` | `withPersistence(persistence)` | Saves the transcript, the run record and pending approvals as a run starts, streams and ends | Yes |
+| `@tanstack/ai-persistence` | `reconstructChat(persistence, request, { authorize })` | Answers `useChat`'s load: the saved transcript, any run still going and any approval it waits on | Yes |
+| `@tanstack/ai-persistence` | `memoryPersistence()` | Stores in process memory: `messages`, `runs`, `interrupts`, `activities` and more | Yes, for now |
+| `@tanstack/ai-persistence` | `testkit` conformance suite | Checks a custom persistence adapter against the contract | For step 4 |
+| `@tanstack/ai-client`, `-react` | `useChat({ persistence: true })`, `fetchServerSentEvents(url, { cancelUrl })` | Loads a chat, rejoins a live run (`joinRun`), reconnects with `Last-Event-ID`, and posts Stop to `cancelUrl` | Yes |
+| `@tanstack/ai-effect` | `AI.chat`, `AI.serverTool`, `AI.summarize` | The same calls as Effect streams and effects, with tools that use Effect services | Yes |
+| `@tanstack/ai-sandbox-cloudflare` | `SandboxCoordinator`, `ChatSandboxCoordinator` | A Durable Object that runs `chat()` for a sandboxed agent. See [TanStack's own Durable Object](#tanstacks-own-durable-object) | No |
+
+### How a durable run flows
+
+1. `useChat` posts to `POST /api/chat` with a new `runId` in the body and the `X-Run-Id` header.
+2. The server runs `chat()` and returns `toServerSentEventsResponse` with a `durableStream` adapter. Each event batch is appended to the stream `streams/<prefix>/<runId>` first, then sent with its offset as the SSE `id:`.
+3. The reader leaves (reload, dropped connection, closed tab). Only the response ends; the run keeps writing to the log.
+4. A reload loads the chat (`GET /api/chat?threadId=…`). `reconstructChat` reports the active run, and `useChat` joins it with `GET /api/chat?runId=…&offset=-1`, which replays the log and then follows it live. A dropped connection reposts with `Last-Event-ID` instead, and the server replays from that offset.
+5. Stop posts `{ runId, threadId }` to the cancel URL. The server records the cancel and aborts the run with `RUN_CANCEL_REASON`, which `withPersistence` saves as a stop, not a failure.
+
+### What TanStack AI leaves to the application
+
+| Gap | Why | Where this guide covers it |
 | :-- | :-- | :-- |
-| Run log (delivery) | `src/chat/delivery.server.ts` | Electric's reference server, in process |
+| A Durable Streams server | `@tanstack/ai-durable-stream` is a client. TanStack's docs point to the Durable Streams project's backends | [Choose a server](#choose-a-durable-streams-server) |
+| Keeping a run alive | The runtime decides how long work may outlive a request | [Step 3](#3-drive-each-run-from-a-durable-object) |
+| Persistence storage | Only `memoryPersistence` ships. Other storage is an adapter you write | [Step 4](#4-move-state-to-shared-storage) |
+| Ending runs that died | "This belongs to the durability service or the deployment" (TanStack's resumable-streams docs) | [Step 6](#6-end-runs-whose-process-died) |
+| Ids for tool steps | A provider must name the message a tool call belongs to | [Step 7](#7-models) |
+| Who may read or stop a chat | `reconstructChat` takes `authorize`. The rest is the application's | [Step 8](#8-authorization) |
+
+## Where the website stands
+
+| Concern | File | Today |
+| :-- | :-- | :-- |
+| HTTP | `src/http/api.ts`, `website.ts` | Effect `HttpApi`, served by `HttpRouter.toWebHandler` in `src/server.ts` |
+| Run log | `src/chat/delivery.server.ts` | `durableStream` through the `Delivery` service |
+| Run log server (dev) | `src/chat/delivery.server.ts` | `@durable-streams/server` in memory on port 4437, or `DURABLE_STREAMS_URL` |
 | Transcript, run record | `src/chat/persistence.server.ts` | `memoryPersistence()` on `globalThis` |
 | Chat list | `src/chat/store.server.ts` | A `Map` on `globalThis` |
-| Stop | `src/chat/runs.server.ts` | Run record plus an in-process abort |
-| Chat title | `src/chat/titles.server.ts` | A forked fiber after `POST /api/chats` |
-| HTTP | `src/http/website.ts` | Effect `HttpApi`, served by `src/server.ts` |
+| Stop | `src/chat/runs.server.ts` | Run record (`requestRunCancel`), plus an in-process abort and a 1 s record check |
+| Run lifetime | `src/http/website.ts` | `Stream.toAsyncIterableEffect` gives the run its own scope, so it outlives the request |
+| Per-run services | `src/chat/workspace.server.ts` | `WorkspaceLive`, opened and closed with each run |
+| Chat title | `src/chat/titles.server.ts` | `AI.summarize` in a detached fiber after `POST /api/chats` |
+| Model | `src/chat/agent.server.ts` | Scripted `AgentModel` that names its tool steps |
 
-A run is an `AI.chat` stream. `toServerSentEventsResponse` appends each batch of events to the run's log in Durable Streams before it sends them, and keeps writing after the reader leaves. `GET /api/chat?runId=…&offset=…` replays the log. `withPersistence` saves the transcript and the run record. Stop calls `requestRunCancel`, which marks the run record, and aborts the run if it runs in the same process. The process that drives a run reads its record every second, so a Stop that reached another process still ends it.
+`Delivery` picks the run log's server once, when the API layer is built:
 
-Everything held in memory has to move to shared storage on Workers: isolates don't share memory, and one can be evicted between requests.
+- `DURABLE_STREAMS_URL` set: that server.
+- Not set, in development: Electric's reference server, started in this process.
+- Not set, in a build: the layer fails with "Set DURABLE_STREAMS_URL, or provide deliveryLayer()". The reference server needs Node, so builds never include it.
+- `deliveryLayer({ server | fetch | headers })` gives any other backend, such as a Worker's in-process streams handler.
 
-## 1. Deploy the Durable Streams backend
+### What was verified
 
-[Durable Streams](https://durablestreams.com) ships a Workers backend that keeps each stream in a Durable Object. It speaks the protocol `@tanstack/ai-durable-stream` uses, so no other adapter is needed.
+In Chrome, against the in-process reference server and against Streamsy's memory server, with no code changes between them:
 
-- Deploy it as its own Worker.
-- Bind it to the website's Worker as a service binding named `DURABLE_STREAMS`. Calls then stay on Cloudflare's network, and the binding authorizes them, so no token is needed.
+- A reload mid-reply rejoins the run, and the reply finishes in place.
+- A second tab opened mid-run joins it live, and both tabs end with the same transcript.
+- Stop ends the run on the server. After a reload nothing is still working.
+- Each turn saves one step (thinking and three tool calls) and one reply, with no duplicates.
+- Each run's workspace opens and closes once, and the summarized title replaces the first line.
+
+Not verified: a Stop that reaches a process other than the driving one (there is one dev process), and anything on workerd or a deployed Worker.
+
+### What we learned
+
+- **`durableStream` requires a run id.** It reads `X-Run-Id` or `?runId`, and throws without one. `memoryStream` didn't. A saved-chat load names no run, so `GET /api/chat` builds the adapter only when the query has `runId`.
+- **A tool step needs a fixed message id.** Without `parentMessageId` on `TOOL_CALL_START`, the server and every browser make up their own id for the step. A reader who rejoined then kept the step twice, once from the saved chat and once from the replay, and its next request saved both. `AgentModel` now names each tool step `<runId>-step-<n>`.
+- **Don't save streaming snapshots.** `withPersistence`'s `snapshotStreaming` saves partial replies, which a rejoin replays a second time. The cost: a stopped reply's partial text isn't saved, though its prompt is.
+- **A disconnect is not a Stop.** A reload and a Stop close the same connection, so Stop must arrive separately, at the cancel URL. Record it on the run record (any process reads it) and abort locally (the fast path).
+- **The server must return `Stream-Next-Offset`** on create, append and close. The adapter fails with `DurableStreamError` rather than guess.
+- **`durableStream` has no `upsert`.** Its offsets embed a cursor that the server assigns. Nothing in the website needs `upsert`.
+- **The log is not the chat.** It answers "what did this run stream?", for one run. The transcript belongs to persistence.
+
+## Choose a Durable Streams server
+
+### TanStack's own Durable Object
+
+`@tanstack/ai-sandbox-cloudflare` exports `ChatSandboxCoordinator` (from `./agent`), a Durable Object that runs `chat()`, keeps its own run log, serves a WebSocket tail with a resume cursor, and arms a watchdog alarm. It is not a Durable Streams server, and doesn't fit this website:
+
+- It is built around a Cloudflare Sandbox container where the agent executes.
+- Its log and WebSocket tail are its own, so `durableStream`, the SSE rejoin and `GET /api/chat?runId=…` don't work with it.
+- Its source notes it is "not runtime-verified in this repo".
+
+Its design is still the model for steps 3 and 6: a Durable Object drives the run, keeps itself alive with `ctx.waitUntil` until the run ends, and an alarm watches for a run that stalls.
+
+### Servers that speak the protocol
+
+| Server | From | Version | What it gives |
+| :-- | :-- | :-- | :-- |
+| `@durable-streams/server-cloudflare` | The Durable Streams project (Electric) | 0.1.1, August 2026 | A library mounted in your Worker. One Durable Object per stream, SQLite, alarms for expiry. Passes the full conformance suite (326 tests) |
+| Streamsy (`@streamsy/cloudflare`) | One maintainer | 0.17.0 | Effect 4.2 hosts: a Worker router and Durable Objects with SQLite, plus projections, views and an alarm scheduler (`Wakeups`) |
+| `@durable-streams-cloudflare/core` | Community | 0.8.0, February 2026 | A Worker per stream server with R2 for older segments, and a deploy CLI |
+
+### Recommendation
+
+Use `@durable-streams/server-cloudflare`, mounted in the website's own Worker. It comes from the protocol's owners, does only what the run log needs, and its `chat-cloudflare` example runs a TanStack Start app and the server in one Worker, which is this website's shape.
+
+Choose Streamsy instead if its other parts are wanted too: Effect-native Durable Object storage for the transcript and chat list (step 4) and `Wakeups` for the reaper (step 6). Its API matches the website's Effect code. It is a younger, single-maintainer dependency.
+
+Either way the website talks only the protocol, through `deliveryLayer`, so changing servers is a wiring change, not a code change.
+
+Not a fit: the `chat-cloudflare` example's own transport, `@durable-streams/tanstack-ai-transport` (posts return 202 and the browser reads the stream through a proxy). The website keeps TanStack's resumable streams, which `useChat` uses directly. Take the example's Worker setup, not its transport.
+
+## The full integration
+
+### 1. Run the website as a Worker
+
+- Build with the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) so `vp dev` runs the Worker in workerd, with local Durable Objects.
+- Keep `src/server.ts` as the Worker entry. Its default export is already a `fetch` handler, and `HttpRouter.toWebHandler` runs on Workers. Keep the handler in module scope so every request in an isolate reuses it.
+- Enable `nodejs_compat`. Effect's `Config` reads `process.env`, which Workers fill from vars and secrets on recent compatibility dates. Otherwise give the layers a `ConfigProvider` built from `env`.
+
+### 2. Mount the Durable Streams server in the same Worker
+
+```ts
+// src/server.ts
+export { StreamObject } from "@durable-streams/server-cloudflare";
+```
+
+```ts
+import { createStreamsHandler } from "@durable-streams/server-cloudflare";
+// src/chat/streams.server.ts
+import { env } from "cloudflare:workers";
+
+// Only the website's own server calls it, so it needs no auth and no CORS.
+const streams = createStreamsHandler({ auth: () => undefined, cors: false });
+
+/** Sends a stream request to the Durable Objects in this Worker, without a network hop. */
+export const streamsFetch: typeof fetch = async (input, init) =>
+  await streams(new Request(input, init), env);
+```
 
 ```jsonc
-// wrangler.jsonc (website)
+// wrangler.jsonc
 {
-  "services": [{ "binding": "DURABLE_STREAMS", "service": "durable-streams" }],
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    // The server requires the name STREAMS.
+    "bindings": [{ "name": "STREAMS", "class_name": "StreamObject" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StreamObject"] }],
 }
 ```
 
-If the backend lives elsewhere, set `DURABLE_STREAMS_URL` to its URL instead, and pass credentials with `headers` in `deliveryLayer`.
-
-## 2. Provide delivery from the binding
-
-`DeliveryLive` reads `DURABLE_STREAMS_URL`. In a build without it, it stops with an error, because the development server needs Node. On Workers, provide `Delivery` from the binding when the request's `env` is known:
+Then provide `Delivery` from it instead of `DeliveryLive`:
 
 ```ts
 import { deliveryLayer } from "@/chat/delivery.server";
+import { streamsFetch } from "@/chat/streams.server";
 
-const delivery = (env: Env) =>
-  deliveryLayer({
-    fetch: env.DURABLE_STREAMS.fetch.bind(env.DURABLE_STREAMS),
-  });
+const delivery = deliveryLayer({ fetch: streamsFetch });
 ```
 
-`websiteApi` currently provides `DeliveryLive` itself. Build the API layer from `env` once per isolate, for example `makeWebsiteApi(env)`, and keep `HttpRouter.toWebHandler`'s handler in module scope so every request in the isolate reuses it.
+- Don't route `/streams/*` to the handler from the public Worker. The raw protocol lets a caller create, append to, read and delete any stream. Readers already replay through `GET /api/chat?runId=…`, which the website authorizes.
+- A Worker can't fetch its own hostname, so call the handler in process as above rather than through `DURABLE_STREAMS_URL`.
+- With Streamsy instead: export a `StreamsyObject` with `Http.routes` under `/streams`, use its `router` with `Placement.byStream()`, and pass `fetch` the same way.
+- For a backend in another Worker, bind it as a service (`"services": [{ "binding": "DURABLE_STREAMS", "service": "…" }]`) and pass `env.DURABLE_STREAMS.fetch.bind(…)`.
 
-Effect's `Config` reads `process.env`. Either enable `nodejs_compat` with a compatibility date that fills `process.env` from bindings, or give the layer a `ConfigProvider` built from `env`.
+`websiteApi` provides `DeliveryLive` today. Give `src/http/website.ts` a way to take the delivery layer, for example by exporting the API layer without `Delivery` and providing it in `src/server.ts`, so development keeps `DeliveryLive` and the Worker uses `streamsFetch`.
 
-## 3. Drive each run from a Durable Object
+### 3. Drive each run from a Durable Object
 
-A Worker's request can end when its response ends. A durable run must outlive its reader, and `ctx.waitUntil` gives it only about 30 seconds more. Drive runs from a Durable Object instead:
+A Worker's work can end with its request. `ctx.waitUntil` (or `waitUntil` from `cloudflare:workers`) keeps it going only about 30 seconds after the response ends. An agent run must outlive its readers for minutes. The `chat-cloudflare` example relies on `waitUntil`, which suits short replies only.
 
 - Add a `ChatRuns` Durable Object, one per chat: `env.CHAT_RUNS.idFromName(threadId)`.
-- Forward `POST /api/chat` and `POST /api/chat/cancel` to that object. It runs the code that `run` and `cancelRun` hold today, and returns the Server-Sent Events response. The object stays alive while the run writes to the log.
-- Since every request for a chat reaches the same object, the in-process abort in `runs.server.ts` always finds the run, and so does an early Stop. Keep `requestRunCancel` for the run record, but the one-second record check can go.
-- Replays (`GET /api/chat?runId=…`) and saved-chat loads don't need the object. Any isolate can serve them from Durable Streams and from storage.
+- Forward `POST /api/chat` and `POST /api/chat/cancel` to it. It runs what `run` and `cancelRun` do today, and returns the SSE response. Register the run's completion with `this.ctx.waitUntil`, as TanStack's `SandboxCoordinator` does, so the object stays alive until the run ends.
+- Every request for a chat now reaches the same object, so the in-process abort always finds the run, an early Stop included. Keep `requestRunCancel` for the record, and drop the one-second record check.
+- `GET /api/chat` (saved chat and replay) doesn't need the object. Any isolate can serve it from storage and from the stream server.
+- The object provides `WorkspaceLive` per run, as `Stream.provide` does today.
 
-## 4. Move state to shared storage
+### 4. Move state to shared storage
 
 | In memory today | On Cloudflare |
 | :-- | :-- |
-| `memoryPersistence()` (messages, runs, interrupts) | A persistence adapter over D1, or the `ChatRuns` object's SQLite storage |
-| `store.server.ts` chat map | A D1 table, read by `GET /api/chats` |
+| `memoryPersistence()`: `messages`, `runs`, `interrupts` | A persistence adapter over the `ChatRuns` object's SQLite, or D1 |
+| `store.server.ts` chat map | A D1 table, or a chat-index object |
 | `runs.server.ts` maps | Fields of the `ChatRuns` object |
+| Run log | The Durable Streams server. Store chunks nowhere else |
 
-- **Persistence:** write the adapter against TanStack AI's persistence contract ("Build your own adapter"). `@tanstack/ai-persistence`'s conformance test kit checks it. The stores the website uses are `messages`, `runs` and `interrupts`. `reconstructChat` and `withPersistence` take the adapter unchanged.
-- **Chat list:** a `chats` table with `id`, `title` and `updatedAt`. `listChats`, `findChat`, `createChat`, `touchChat` and `renameChat` become Effects over D1.
-- **Run log:** Durable Streams keeps it. Don't store chunks anywhere else. The log answers "what did this run stream?", and persistence answers "what was said?".
+- **Persistence adapter:** implement the stores that `withPersistence` and `reconstructChat` use: `messages`, `runs` (`createOrResume`, `update`, `get`, `findActiveRun`) and `interrupts`. Check it with `@tanstack/ai-persistence`'s conformance test kit. With the `ChatRuns` object's SQLite, a chat's state lives next to the run that changes it. D1 suits queries across chats.
+- **Chat list:** a `chats` table with `id`, `title` and `updatedAt`. `listChats`, `findChat`, `createChat`, `touchChat` and `renameChat` become Effects over it.
+- **Run record reads:** `reconstructChat` reads `findActiveRun` on every load, so it must see writes from the object at once. Durable Object storage does; with D1, keep reads on the primary.
 
-## 5. Background work
+### 5. Background work
 
-`POST /api/chats` titles a chat in a fiber that outlives the request (`Effect.forkDetach`). On Workers, run it with `ctx.waitUntil(Effect.runPromise(titleChat(id, prompt)))`, or in the `ChatRuns` object. Its 5-second timeout already fits inside `waitUntil`.
+`POST /api/chats` titles a chat in a detached fiber. On Workers, run it with `ctx.waitUntil(Effect.runPromise(titleChat(id, prompt)))`, or in the `ChatRuns` object. Its 5-second timeout fits inside `waitUntil`.
 
-## 6. Process death
+### 6. End runs whose process died
 
-A Durable Object can be evicted or restarted mid-run, and a dead producer can't close its log. Without a reaper, a reader who rejoins waits for events that never come. Use the object's alarm:
+A Durable Object can be evicted or restarted mid-run, and a dead producer can't close its log. Without a reaper, a reader who rejoins waits for events that never come, and the chat shows a run that never ends.
 
-1. When a run starts, set an alarm a little past the longest run, and renew it while the run writes.
-2. When the alarm fires and the run record is still `running`, mark it `aborted` and close the run's log, so readers see the run end.
-3. Clear the alarm when the run ends.
+1. When a run starts, set an alarm (with Streamsy, a `Wakeup`) a little past the longest expected run, and push it back while the run writes.
+2. When it fires and the run record is still `running`, mark the run `aborted` and close its stream, so readers see the run end.
+3. Clear it when the run ends.
 
-## 7. Models
+With Streamsy's objects, don't call `setAlarm` yourself; its scheduler owns the alarm.
 
-Replace `agentModel` and `titleModel` with provider adapters. Real providers name the message a tool call belongs to (`parentMessageId`), which keeps steps from repeating when a reader rejoins. The scripted `AgentModel` adds that name itself, so it is the reference for any adapter that doesn't.
+### 7. Models
+
+Replace `agentModel` and `titleModel` with provider adapters, for example `@tanstack/ai-cloudflare` for Workers AI and AI Gateway, or `@tanstack/ai-anthropic`. Check that the adapter sets `parentMessageId` on tool calls (Anthropic and Gemini do). If it doesn't, wrap it as `AgentModel` does, or rejoined steps repeat.
+
+### 8. Authorization
+
+- `reconstructChat`'s `authorize` checks only that the chat exists. Check its owner once chats belong to users.
+- Check the owner of `runId` and `threadId` on `GET /api/chat?runId=…` and on cancel too, since a run id alone replays a log.
+- Keep the stream server internal (step 2). If it must be public, set `AUTH_TOKEN` or pass an `auth` hook to `createStreamsHandler`.
 
 ## Checklist
 
-- [ ] Durable Streams Worker deployed and bound as `DURABLE_STREAMS`.
-- [ ] `Delivery` provided from the binding, not `DeliveryLive`'s development server.
+- [ ] Website builds and runs as a Worker with the Cloudflare Vite plugin and `nodejs_compat`.
+- [ ] `StreamObject` exported, bound as `STREAMS`, with its SQLite migration.
+- [ ] `Delivery` provided from `deliveryLayer({ fetch: streamsFetch })`; `/streams/*` not public.
 - [ ] `ChatRuns` Durable Object drives runs and receives Stop, keyed by `threadId`.
-- [ ] Persistence adapter over D1 or Durable Object storage, passing the conformance kit.
-- [ ] Chat list in D1.
-- [ ] Titles run under `ctx.waitUntil` or in the object.
+- [ ] Persistence adapter for `messages`, `runs` and `interrupts`, passing the conformance kit.
+- [ ] Chat list in D1 or an index object.
+- [ ] Titles run under `waitUntil` or in the object.
 - [ ] Alarm reaper ends runs whose producer died.
-- [ ] Reload mid-run, second tab and Stop verified against the deployed Worker.
+- [ ] Provider adapters set `parentMessageId` on tool calls.
+- [ ] Owner checks on load, replay and cancel.
+- [ ] On the deployed Worker: reload mid-run, second tab, Stop from another tab, and a run that outlives every reader.
+
+## References
+
+- TanStack AI: Resumable Streams overview and advanced docs (`durableStream` options, Cloudflare, process death), Persistence ("Build your own adapter").
+- `@tanstack/ai-durable-stream` README.
+- `@durable-streams/server-cloudflare` README, and `examples/chat-cloudflare` in `github.com/durable-streams/durable-streams`.
+- Streamsy: [streamsy.dev](https://streamsy.dev), "Run on Cloudflare" and "Schedule work with alarms".
