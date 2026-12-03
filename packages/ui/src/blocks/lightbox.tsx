@@ -62,7 +62,7 @@ const LightboxTrigger = ({
     {...(props.render === undefined && { "data-slot": "lightbox-trigger" })}
     className={cn(
       props.render === undefined &&
-        "cursor-zoom-in outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring has-[>:is(img,picture):only-child]:image-hairline",
+        "cursor-zoom-in has-[>:is(img,picture):only-child]:image-hairline",
       className
     )}
     {...props}
@@ -517,7 +517,7 @@ const LightboxThumbnail = ({
     data-slot="lightbox-thumbnail"
     className={cn(
       "inline-flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-lg border surface-flat border-transparent p-0.5 outline-none",
-      "transition-button duration-150 focus-visible:border-ring motion-reduce:transition-none data-active:border-primary",
+      "transition-button duration-150 motion-reduce:transition-none data-active:border-primary",
       "[--image-hairline-inset:calc(1px+(--spacing(0.5)))] [--image-hairline-radius:var(--radius-sm)] has-[>:is(img,picture):only-child]:image-hairline",
       "[&_img]:size-full [&_img]:rounded-sm [&_img]:object-cover",
       className

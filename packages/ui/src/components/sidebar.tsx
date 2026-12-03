@@ -74,7 +74,7 @@ const sidebarStyles = {
     "relative flex w-full min-w-0 flex-col px-3 py-2 group-data-[collapsible=icon]:px-2",
   groupContent: "w-full text-control-sm",
   groupLabel:
-    "flex min-h-6 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
+    "flex min-h-6 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-inset focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
   header:
     "flex flex-col gap-related px-3 py-2 group-data-[collapsible=icon]:px-2",
   menu: "flex w-full min-w-0 flex-col gap-px",
@@ -83,10 +83,10 @@ const sidebarStyles = {
 
 // Router links mark the current page with `aria-current="page"`.
 const sidebarRowStates =
-  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset";
+  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected";
 
 const sidebarRowLayout =
-  "flex w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
+  "flex w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden focus-inset [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
 
 const sidebarMenuButtonVariants = cva(
   [
@@ -855,7 +855,7 @@ const SidebarGroupAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute inset-e-4 top-2.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute inset-e-4 top-2.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden focus-inset transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
       },
@@ -998,7 +998,7 @@ const SidebarMenuAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute inset-e-1 top-1/2 flex aspect-square w-5 -translate-y-1/2 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute inset-e-1 top-1/2 flex aspect-square w-5 -translate-y-1/2 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-hidden focus-inset transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground md:after:hidden [&>svg]:size-3.5 [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-aria-[current=page]/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
           className

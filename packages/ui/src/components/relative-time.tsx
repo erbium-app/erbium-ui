@@ -26,7 +26,7 @@ const zoneDateFormat: Intl.DateTimeFormatOptions = {
 const titleDateFormat: Intl.DateTimeFormatOptions = { dateStyle: "full" };
 
 const triggerClassName =
-  "cursor-default rounded-xs text-start underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring";
+  "cursor-default rounded-xs text-start underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 hover:decoration-current";
 
 const defaultZones = ["UTC"];
 

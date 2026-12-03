@@ -19,7 +19,7 @@ const segmentedTrackClass =
  * is stretched, as in a vertical field, and keep their content width in a track that fits them.
  */
 const segmentedItemClass =
-  "relative z-10 inline-flex segmented-size flex-1 cursor-pointer items-center justify-center gap-control-gap rounded-md border border-transparent bg-transparent px-control-inset py-0 text-control-sm whitespace-nowrap text-muted-foreground transition-colors select-none duration-150 hover:text-foreground focus-visible:border-ring has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon";
+  "relative z-10 inline-flex segmented-size flex-1 cursor-pointer items-center justify-center gap-control-gap rounded-md border border-transparent bg-transparent px-control-inset py-0 text-control-sm whitespace-nowrap text-muted-foreground transition-colors select-none duration-150 hover:text-foreground has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon";
 
 /**
  * The raised pill under the active segment. Its position comes from list-relative variables, so

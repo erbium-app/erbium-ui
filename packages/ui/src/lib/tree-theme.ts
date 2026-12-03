@@ -51,7 +51,7 @@ const treeThemeCSS = `
 [data-file-tree-search-input]::placeholder { color: var(--muted-foreground); }
 [data-file-tree-search-input]:focus-visible,
 [data-file-tree-search-input][data-file-tree-search-input-fake-focus="true"] {
-  outline: 2px solid var(--focus-halo-strong);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 @media (width < 48rem), (pointer: coarse) {

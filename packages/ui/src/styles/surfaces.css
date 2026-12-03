@@ -29,13 +29,15 @@
  *                        any surface
  *   engaged              aria-expanded, aria-pressed, data-state="on", and an
  *                        open popup tint a surface
+ *   focus                :focus-visible turns the rim the ring colour on every
+ *                        surface except text entry, which shows its caret
  *   invalid              aria-invalid (on the element or its direct input)
  *                        turns a control or field perimeter error
  *   disabled             :disabled, data-disabled, aria-disabled, or a
  *                        disabled direct input flatten a control to its
  *                        hairline; a selected control keeps its tint
- * surface-flat owns the tint states. surface-control owns the invalid and
- * disabled states, and surface-field and surface-fill-* build on it, so
+ * surface-flat owns the tint, focus and invalid states. surface-control owns the
+ * disabled state, and surface-field and surface-fill-* build on it, so
  * disabled beats press and engaged in every raised role.
  *
  * Coloured faces derive their perimeter and catchlight from the face colour,
@@ -297,6 +299,28 @@
       --surface-tint: var(--surface-press-tint);
     }
   }
+
+  /* Keyboard focus turns the rim the ring colour, so it follows the shape of
+     every role. Text entry shows focus through its caret instead. Forced
+     colours drop box shadows, so a system outline stands in there. */
+  &:where(:focus-visible):where(:not(input, textarea)) {
+    --surface-rim: var(--ring);
+
+    outline: none;
+
+    @media (forced-colors: active) {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+  }
+
+  /* Invalid follows focus, so a focused invalid surface keeps its error rim. */
+  &:where(
+    [aria-invalid="true"],
+    :has(> :is(input, textarea)[aria-invalid="true"])
+  ) {
+    --surface-rim: var(--error);
+  }
 }
 
 /* A flat surface whose hover, press, and engaged states paint one colour:
@@ -363,13 +387,6 @@
     --surface-drop:
       0 1px 1px -0.5px var(--surface-shadow-strong),
       0 2px 4px -1px var(--surface-shadow), 0 0 0 0 transparent;
-  }
-
-  &:where(
-    [aria-invalid="true"],
-    :has(> :is(input, textarea)[aria-invalid="true"])
-  ) {
-    --surface-rim: var(--error);
   }
 
   &:where(

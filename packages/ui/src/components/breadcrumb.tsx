@@ -170,7 +170,7 @@ const destinationLink = ({
 }: BreadcrumbDestination) => linkFromTarget(target);
 
 const overflowTriggerClassName =
-  "inline-flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent-pressed focus-visible:outline-2 focus-visible:outline-ring";
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent-pressed";
 
 const OverflowMenu = ({
   items,

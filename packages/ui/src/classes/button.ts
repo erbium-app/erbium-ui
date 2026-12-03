@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 /* Each variant names one surface; hover, press, engaged, invalid, and
    disabled states come from the surface itself. */
 const buttonVariants = cva(
-  "group/button touch-target inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-control whitespace-nowrap transition-button duration-150 outline-none select-none [--button-shortcut-inset:0.125rem] focus-visible:border-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo *:data-[slot=spinner]:order-first motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 data-loading:data-disabled:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button touch-target inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-control whitespace-nowrap transition-button duration-150 outline-none select-none [--button-shortcut-inset:0.125rem] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo *:data-[slot=spinner]:order-first motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 data-loading:data-disabled:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
       size: "default",
@@ -26,27 +26,22 @@ const buttonVariants = cva(
       },
       variant: {
         default: "surface-fill-primary text-primary-foreground",
-        error:
-          "surface-fill-error text-error-foreground focus-visible:border-error-focus",
+        error: "surface-fill-error text-error-foreground",
         embedded:
-          "border-0 bg-transparent text-muted-foreground shadow-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring active:text-foreground",
+          "border-0 bg-transparent text-muted-foreground shadow-none focus-inset hover:text-foreground active:text-foreground",
         ghost: "surface-flat hover:text-foreground engaged:text-foreground",
-        "ghost-error":
-          "surface-ghost-error-soft text-error-soft-foreground focus-visible:border-error-focus",
-        "ghost-info":
-          "surface-ghost-info-soft text-info-soft-foreground focus-visible:border-info-focus",
+        "ghost-error": "surface-ghost-error-soft text-error-soft-foreground",
+        "ghost-info": "surface-ghost-info-soft text-info-soft-foreground",
         "ghost-success":
-          "surface-ghost-success-soft text-success-soft-foreground focus-visible:border-success-focus",
+          "surface-ghost-success-soft text-success-soft-foreground",
         "ghost-warning":
-          "surface-ghost-warning-soft text-warning-soft-foreground focus-visible:border-warning-focus",
-        info: "surface-fill-info text-info-foreground focus-visible:border-info-focus",
+          "surface-ghost-warning-soft text-warning-soft-foreground",
+        info: "surface-fill-info text-info-foreground",
         link: "text-link underline-offset-4 hover:underline",
         outline: "surface-control text-foreground",
         secondary: "surface-flat bg-secondary text-secondary-foreground",
-        success:
-          "surface-fill-success text-success-foreground focus-visible:border-success-focus",
-        warning:
-          "surface-fill-warning text-warning-foreground focus-visible:border-warning-focus",
+        success: "surface-fill-success text-success-foreground",
+        warning: "surface-fill-warning text-warning-foreground",
       },
     },
   }

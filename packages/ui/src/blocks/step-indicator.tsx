@@ -171,8 +171,7 @@ const StepIndicatorItem = ({
     }),
     children: <StepIndicatorDot orientation={orientation} />,
     className: cn(
-      "group/step relative flex items-center justify-center rounded-full p-1.5 outline-none",
-      "focus-visible:ring-2 focus-visible:ring-ring",
+      "group/step relative flex items-center justify-center rounded-full p-1.5",
       interactive
         ? "cursor-pointer hover:bg-accent data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
         : "cursor-default",

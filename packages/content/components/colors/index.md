@@ -51,6 +51,8 @@ Three translucent tints mark interaction on any surface, in both themes. Surface
 
 An engaged or current element keeps `accent-pressed` while hovered. Checked choice controls use the solid `selection` color instead, and destructive items use `error-interactive`.
 
+Keyboard focus uses `ring`. Surfaces turn their rim the ring color; other elements take a 2px ring outline, drawn inside with `focus-inset` for rows in lists and scroll areas that clip it. Text entry shows its caret instead. Slider thumbs and OTP slots keep their `focus-halo-strong` halo.
+
 ## Shared translucent roles
 
 Repeated opacity treatments have dedicated tokens. Their color mixes live in `theme.css`, so components consume the role without choosing an opacity. The mixes preserve the previous Tailwind opacity values in both themes.
@@ -58,13 +60,11 @@ Repeated opacity treatments have dedicated tokens. Their color mixes live in `th
 | Role | Token | Current treatment |
 | --- | --- | --- |
 | Footer background | `footer` | Muted at 50% |
-| Focus halo | `focus-halo` | Ring at 40% |
-| Strong focus halo and default outline | `focus-halo-strong` | Ring at 50% |
+| Focus halo for slider thumbs and OTP slots | `focus-halo-strong` | Ring at 50% |
 | Invalid control halo | `invalid-halo` | Error at 20% in light, 40% in dark |
 | Invalid control border | `invalid` | Error at 100% in light, 50% in dark |
 | Destructive menu interaction | `error-interactive` | Error at 10% in light, 20% in dark |
-| Status button focus border | `error-focus`, `success-focus`, `warning-focus`, `info-focus` | Corresponding status at 40% |
 
-Use `bg-footer`, `focus-visible:ring-focus-halo`, or `aria-invalid:ring-invalid-halo` for these roles. Sidebar footers retain their own background treatment.
+Use `bg-footer`, or `aria-invalid:ring-invalid-halo` for these roles. Sidebar footers retain their own background treatment.
 
 Opacity modifiers remain appropriate for component-specific treatments: scrollbar thumb states, cursor trails, tooltip keycaps, attachment feedback, and slider selection. Repeated input opacity values span different roles (checkbox faces, popup search fields, chat bubbles, and questionnaire fields); they remain local rather than sharing a token solely because their numeric value matches. Text attenuation and isolated demonstration backgrounds also remain local.

@@ -2,7 +2,14 @@
 
 @layer base {
   * {
-    @apply border-border outline-focus-halo-strong;
+    @apply border-border;
+  }
+
+  /* Keyboard focus on elements without a surface. Surfaces draw it on their
+     rim (surfaces.css), and text entry shows its caret. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   *::selection {
@@ -76,5 +83,14 @@
      in with the `subpixel-antialiased` utility. */
   html {
     @apply font-sans antialiased;
+  }
+}
+
+/* Focus drawn inside the element, for rows in lists and scroll areas that
+   clip an outline drawn outside. */
+@utility focus-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
   }
 }

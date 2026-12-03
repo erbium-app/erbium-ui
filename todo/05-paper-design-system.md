@@ -46,4 +46,4 @@ Found while preparing the tokens. Each item needs a decision before its Paper pa
 - **Tag foreground.** Only yellow has `--tag-yellow-foreground`; its alpha is `--tag-yellow-alpha` raw but `--tag-alpha-yellow` in the theme.
 - **Light elevation.** Panel, control, input, overlay, modal and top are all white in light mode; only shadows separate them.
 - **Disabled.** Surfaces flatten and components add `opacity-50`; non-surface rows use opacity alone. Document as one recipe.
-- **Focus.** Rings (31) and outlines (12) both mark keyboard focus.
+- [x] **Focus.** Surfaces turn their rim `--ring` (`surfaces.css`), other elements take a 2px ring outline (`base.css`), clipped rows use `focus-inset`, and text entry keeps its caret. Invalid now lives in `surface-flat` after focus. Slider thumbs, OTP slots and video controls keep their halo; checkbox, radio and switch wait for the choice-control item.

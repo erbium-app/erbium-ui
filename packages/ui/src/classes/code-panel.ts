@@ -7,8 +7,7 @@ const codePanelHeader =
 const codePanelTitle =
   "inline-flex min-w-0 items-center gap-related text-metadata font-medium text-muted-foreground";
 
-const codePanelFocusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const codePanelFocusRing = "outline-none focus-inset";
 
 export {
   codePanelFocusRing,
