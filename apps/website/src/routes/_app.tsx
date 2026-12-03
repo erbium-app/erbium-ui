@@ -92,7 +92,6 @@ const AppLayout = () => {
   return (
     <AppShell
       storageKey={sidebar === undefined ? "erbium-app-shell" : null}
-      className="[--sidebar-width:var(--agenta-legacy-sidebar-width,16rem)]"
       initialSidebarState={sidebar}
       onSidebarStateChange={saveSidebarPreferences}
     >

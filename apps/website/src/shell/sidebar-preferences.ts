@@ -38,21 +38,3 @@ export const saveSidebarPreferences = ({ open, width }: SidebarPreferences) => {
   // oxlint-disable-next-line unicorn/no-document-cookie -- persist synchronously so an immediate reload includes the new preference.
   document.cookie = `${cookieName}=${value}; Path=/; Max-Age=${cookieMaxAge}; SameSite=Lax`;
 };
-
-// Older visits stored these preferences locally. Apply the legacy width before paint and
-// migrate the preference to the cookie used on subsequent server renders.
-export const migrateSidebarPreferencesScript = `{
-  try {
-    if (!${sidebarCookiePattern}.test(document.cookie)) {
-      const saved = JSON.parse(localStorage.getItem("${cookieName}") ?? "null");
-      if (typeof saved?.open === "boolean") {
-        const width = Number.isFinite(saved.width) && saved.width > 0 ? saved.width : "";
-        if (width !== "") {
-          document.documentElement.style.setProperty("--agenta-legacy-sidebar-width", width + "px");
-        }
-        const state = saved.open ? "open" : "closed";
-        document.cookie = "${cookieName}=" + state + ":" + width + "; Path=/; Max-Age=${cookieMaxAge}; SameSite=Lax";
-      }
-    }
-  } catch {}
-}`;

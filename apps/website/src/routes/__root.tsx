@@ -11,8 +11,6 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 
-import { migrateSidebarPreferencesScript } from "@/shell/sidebar-preferences";
-
 import stylesheet from "@/styles.css?url";
 
 const themeScript = createThemeScript("erbium-app-theme");
@@ -24,7 +22,6 @@ const Root = () => (
     </head>
     <body className="font-sans">
       <ScriptOnce>{themeScript}</ScriptOnce>
-      <ScriptOnce>{migrateSidebarPreferencesScript}</ScriptOnce>
       <IconSpriteProvider href={spriteUrl}>
         <SkeletonProvider>
           <Outlet />
