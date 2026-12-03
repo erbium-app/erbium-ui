@@ -1,6 +1,5 @@
 import {
   chatParamsFromRequestBody,
-  memoryStream,
   resumeServerSentEventsResponse,
   toServerSentEventsResponse,
 } from "@tanstack/ai";
@@ -17,6 +16,8 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
 import { agentModel, listFiles, readFile } from "@/chat/agent.server";
+import { Delivery, DeliveryLive } from "@/chat/delivery.server";
+import type { Durable } from "@/chat/delivery.server";
 import { persistence } from "@/chat/persistence.server";
 import { cancelRun, endRun, startRun } from "@/chat/runs.server";
 import {
@@ -67,17 +68,18 @@ const chats = HttpApiBuilder.group(WebsiteApi, "chats", (handlers) =>
 /*
  * Runs the agent on a chat and streams the run to `useChat`. `AI.chat` is an Effect stream; its
  * tools read a `Workspace` that opens with the run and closes when the run ends. TanStack AI
- * encodes the events and records them in a log (`memoryStream`, one process), so a reader who
- * reloads or loses the connection rejoins the run where they left it. The run outlives its
+ * encodes the events and logs them to Durable Streams (`Delivery`), so a reader who reloads or
+ * loses the connection rejoins the run where they left it. The run outlives its
  * request: only Stop ends it early, through `cancel`. `withPersistence` saves the transcript as
  * the run starts, as the reply streams and when it finishes.
  */
 const run = Effect.fn("run")(function* run(
   params: Awaited<ReturnType<typeof chatParamsFromRequestBody>>,
-  request: HttpServerRequest.HttpServerRequest
+  request: HttpServerRequest.HttpServerRequest,
+  durable: Durable
 ) {
   const chat = yield* chatById(params.threadId);
-  const durability = memoryStream(yield* toWeb(request));
+  const durability = durable(yield* toWeb(request));
 
   // A reconnect sends the same request again, and replays the log instead of running the model.
   if (durability.resumeFrom() !== null) {
@@ -123,12 +125,17 @@ const run = Effect.fn("run")(function* run(
  * reader left it. Only chats in the store load; check the owner here once chats belong to someone.
  */
 const load = Effect.fn("load")(function* load(
-  request: HttpServerRequest.HttpServerRequest
+  request: HttpServerRequest.HttpServerRequest,
+  durable: Durable
 ) {
   const web = yield* toWeb(request);
-  const durability = memoryStream(web);
 
-  if (durability.resumeFrom() !== null) {
+  // A log belongs to a run: a request that names none loads the chat instead.
+  const durability = new URL(web.url).searchParams.has("runId")
+    ? durable(web)
+    : undefined;
+
+  if (durability !== undefined && durability.resumeFrom() !== null) {
     return HttpServerResponse.fromWeb(
       resumeServerSentEventsResponse({ adapter: durability })
     );
@@ -145,19 +152,23 @@ const load = Effect.fn("load")(function* load(
 });
 
 const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
-  handlers
-    .handle("run", ({ payload, request }) =>
-      // TanStack AI reads the AG-UI `RunAgentInput` that `useChat` sends; anything else is a 400.
-      Effect.tryPromise({
-        catch: () => new HttpApiError.BadRequest(),
-        try: async () => await chatParamsFromRequestBody(payload),
-      }).pipe(Effect.flatMap((params) => run(params, request)))
-    )
-    .handleRaw("load", ({ request }) => load(request))
-    .handle("cancel", ({ payload }) => cancelRun(payload.runId))
+  Effect.gen(function* agentHandlers() {
+    const { adapter } = yield* Delivery;
+
+    return handlers
+      .handle("run", ({ payload, request }) =>
+        // TanStack AI reads the AG-UI `RunAgentInput` that `useChat` sends; anything else is a 400.
+        Effect.tryPromise({
+          catch: () => new HttpApiError.BadRequest(),
+          try: async () => await chatParamsFromRequestBody(payload),
+        }).pipe(Effect.flatMap((params) => run(params, request, adapter)))
+      )
+      .handleRaw("load", ({ request }) => load(request, adapter))
+      .handle("cancel", ({ payload }) => cancelRun(payload.runId));
+  })
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(
   Layer.provide([chats, agent]),
-  Layer.provide(HttpServer.layerServices)
+  Layer.provide([DeliveryLive, HttpServer.layerServices])
 );
