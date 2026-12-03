@@ -1,6 +1,9 @@
+import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
+import { useCallback, useEffect, useRef, useState } from "react";
+
 /*
- * A stand-in for a model's reply, so streaming examples run without a server. In an app, pass
- * `useTextStream` the response body or the text stream of your model SDK.
+ * A stand-in for a model's reply, so streaming examples run without a server. In an app, the
+ * text and status come from its AI client, such as TanStack AI's `useChat`.
  */
 
 interface SimulatedStreamOptions {
@@ -48,4 +51,83 @@ const simulateStream = async function* simulateStream(
   }
 };
 
-export { simulateStream };
+type SimulatedReplyOptions = Omit<SimulatedStreamOptions, "signal">;
+
+interface SimulatedReply {
+  text: string;
+  status: ResponseStatus;
+}
+
+const idle: SimulatedReply = { status: "idle", text: "" };
+
+/** Streams `text`, passing the text so far to `onText`. Resolves with all the text received. */
+const play = async (
+  text: string,
+  options: SimulatedReplyOptions,
+  signal: AbortSignal,
+  onText: (soFar: string) => void
+) => {
+  let received = "";
+
+  for await (const chunk of simulateStream(text, { ...options, signal })) {
+    received += chunk;
+    onText(received);
+  }
+
+  return received;
+};
+
+/**
+ * The text and status of a pretend reply, for `StreamingResponse`. `start` streams a reply from
+ * empty, `stop` keeps the text so far, and `reset` clears it.
+ */
+const useSimulatedReply = () => {
+  const [reply, setReply] = useState(idle);
+  const current = useRef<AbortController | null>(null);
+
+  const start = useCallback(
+    async (text: string, options: SimulatedReplyOptions = {}) => {
+      current.current?.abort();
+
+      const controller = new AbortController();
+
+      current.current = controller;
+      setReply({ status: "pending", text: "" });
+
+      const received = await play(text, options, controller.signal, (soFar) => {
+        setReply({ status: "streaming", text: soFar });
+      });
+
+      if (current.current === controller && !controller.signal.aborted) {
+        setReply({ status: "complete", text: received });
+      }
+    },
+    []
+  );
+
+  const stop = useCallback(() => {
+    current.current?.abort();
+    setReply((previous) =>
+      previous.status === "idle"
+        ? previous
+        : { ...previous, status: "complete" }
+    );
+  }, []);
+
+  const reset = useCallback(() => {
+    current.current?.abort();
+    current.current = null;
+    setReply(idle);
+  }, []);
+
+  useEffect(
+    () => () => {
+      current.current?.abort();
+    },
+    []
+  );
+
+  return { ...reply, reset, start, stop };
+};
+
+export { useSimulatedReply };

@@ -355,8 +355,6 @@ export {
   preloadStreamingResponse,
 };
 
-export { useTextStream } from "@erbium-ui/react/streaming-response";
-
 export type {
   StreamingResponseProps,
   StreamingResponseContentProps,

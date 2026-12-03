@@ -22,7 +22,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | --- | --- |
 | Message, Bubble, Marker, Attachment | Shipped |
 | Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
-| Streaming Markdown | Shipped: `StreamingResponse` and `useTextStream` |
+| Streaming Markdown | Shipped: `StreamingResponse`, fed by the app's AI client (`useChat`). `useTextStream` was removed 2026-12-03 |
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
 | Transcript outline | Website composition (`PromptOutline`) on Table of Contents, with carved ticks; not shared yet |
@@ -114,7 +114,7 @@ Files: `session-ui/src/components/message-part.tsx`, `basic-tool.tsx`, `part-def
 - Open state is controlled and keyed by part ID, so it survives virtualization.
 - Failed calls use an error card. Retries show the message, a countdown and the attempt number. Session errors unwrap provider JSON.
 - The last text part carries copy, agent, model, duration and "interrupted".
-- Text arriving in bursts over 512 characters is revealed in steps every 24ms, breaking at punctuation. `useTextStream` publishes once a frame but does not pace bursts.
+- Text arriving in bursts over 512 characters is revealed in steps every 24ms, breaking at punctuation. Nothing in Erbium paces bursts; `StreamingResponse` shows the text it is given.
 - Streaming Markdown is split into settled and live blocks. `StreamingResponse` already covers this through Pierre.
 
 ### Composer region
@@ -292,7 +292,7 @@ In order. The application owns messages, transport, persistence and permissions 
 - [ ] Group consecutive steps; hide empty parts.
 - [ ] Add thinking, retry, interrupted and error states to the Message compositions.
 - [ ] Show actions and metadata once a reply finishes, and a changed-file summary using [11](./11-files-and-session-ui.md).
-- [ ] Decide whether `useTextStream` should pace large bursts.
+- [ ] Decide whether `StreamingResponse` should pace large bursts.
 
 ### 4. Composer
 
@@ -318,7 +318,7 @@ In order. The application owns messages, transport, persistence and permissions 
 - **Where the scroller lives:** [19](./19-erbium-ui-react.md) does not list it. Rebuilding it in `@erbium-ui/react` is recommended over patching or waiting for upstream, and adds a real-browser test environment.
 - **Default reading position:** anchor each new turn near the top (shadcn), follow the bottom (OpenCode), or anchor first and follow the end once reasoning or tool work starts (t3code, `shouldReleaseTimelineAnchorForToolActivity`). Support the first two; choose the showcase default.
 - **Part shape:** decided 2026-12-03: TanStack AI with its Effect integration (`/Volumes/AlirezaDev/Codes/agents/ai`, `@tanstack/ai-effect`). The server runs `AI.chat`, an Effect `Stream` whose tools are Effects given services by a Layer, and `withPersistence` saves the thread. The client reads it with `useChat`, whose `UIMessage` parts (`text`, `thinking`, `tool-call`, `tool-result` and more) are what Erbium renders. The wire is AG-UI events, but TanStack AI owns the fold, so Erbium does not consume AG-UI directly. Tool states follow TanStack AI's `ToolCallState` (`awaiting-input`, `input-streaming`, `input-complete`, `approval-requested`, `approval-responded`, `complete`, `error`); the AI SDK table above is reference only.
-- **Website:** runs on this stack since 2026-12-03, with a scripted `fakeText` model and two Effect server tools, so it needs no API key. `useTextStream` stays for plain text streams.
+- **Website:** runs on this stack since 2026-12-03, with a scripted `fakeText` model and two Effect server tools, so it needs no API key.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.
 
 ## Not planned

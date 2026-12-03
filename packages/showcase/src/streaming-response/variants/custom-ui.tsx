@@ -1,7 +1,6 @@
 import {
   StreamingResponse,
   StreamingResponseContent,
-  useTextStream,
 } from "@erbium/ui/blocks/streaming-response";
 import type { StreamingResponseIslands } from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
@@ -14,7 +13,7 @@ import {
 } from "@erbium/ui/components/card";
 import { useCallback, useEffect } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 
 // Island data is model output, so each field is checked before it is shown.
 const isText = (value: unknown): value is string =>
@@ -51,10 +50,10 @@ Nothing ships until you confirm it.
 `;
 
 export default function StreamingResponseCustomUiExample() {
-  const { start, status, text } = useTextStream();
+  const { start, status, text } = useSimulatedReply();
 
   const ask = useCallback(() => {
-    void start((signal) => simulateStream(reply, { signal }));
+    void start(reply);
   }, [start]);
 
   useEffect(() => {

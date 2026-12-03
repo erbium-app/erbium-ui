@@ -33,7 +33,7 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/slider/core` | Scales, steps and marks | Server or client |
 | `@erbium-ui/react/stepper` | `Stepper` parts, hooks, TanStack Form adapter | Client |
 | `@erbium-ui/react/stepper/core` | The flow's pure state machine | Server or client |
-| `@erbium-ui/react/streaming-response` | `useTextStream` and the core | Client |
+| `@erbium-ui/react/streaming-response` | The response status and its checks | Client |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
 | `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
@@ -302,21 +302,12 @@ import { Stepper } from "@erbium-ui/react/stepper";
 
 ## Streaming Response
 
-`useTextStream` collects a model's streamed reply into the `text` and `status` your view renders. `start` takes a `ReadableStream` or an async iterable of text or bytes, or a function that opens one with an abort signal. Rendering the Markdown is up to you.
+The status of a reply that streams in, and the checks a view renders it with: `ResponseStatus`, `isResponseBusy`, `isResponseSettled`, `isResponsePending` and `isRemoteUrl`. Reading the stream is your AI client's job, such as TanStack AI's `useChat`.
 
 ```tsx
-import { useTextStream } from "@erbium-ui/react/streaming-response";
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 
-const { text, status, start, stop } = useTextStream();
-
-await start(async (signal) => {
-  const response = await fetch("/api/chat", { signal });
-
-  if (!response.ok || !response.body)
-    throw new Error("The model did not respond.");
-
-  return response.body;
-});
+const busy = isResponseBusy(status);
 ```
 
 ## Video Player

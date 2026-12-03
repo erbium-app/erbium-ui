@@ -17010,7 +17010,7 @@
       "name": "message-scroller-streaming-reply",
       "type": "registry:block",
       "title": "Message Scroller: Streaming Reply",
-      "description": "Follow a reply as it streams in. Each reply is a [Streaming Response](/docs/blocks/streaming-response), and `useTextStream` reads it.",
+      "description": "Follow a reply as it streams in. Each reply is a [Streaming Response](/docs/blocks/streaming-response). The example plays a scripted reply; in an app, the text and status come from your AI client.",
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/button",

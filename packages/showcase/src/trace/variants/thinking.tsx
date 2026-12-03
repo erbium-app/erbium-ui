@@ -1,4 +1,3 @@
-import { useTextStream } from "@erbium/ui/blocks/streaming-response";
 import {
   Trace,
   TraceCollapsible,
@@ -12,18 +11,18 @@ import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { useCallback, useEffect, useState } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 
 const thought =
   "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because its cache key includes the commit hash.";
 
 export default function TraceThinkingExample() {
-  const { start, status, text } = useTextStream();
+  const { start, status, text } = useSimulatedReply();
   const [open, setOpen] = useState<boolean>();
   const running = status === "pending" || status === "streaming";
 
   const think = useCallback(() => {
-    void start((signal) => simulateStream(thought, { interval: 40, signal }));
+    void start(thought, { interval: 40 });
   }, [start]);
 
   useEffect(() => {

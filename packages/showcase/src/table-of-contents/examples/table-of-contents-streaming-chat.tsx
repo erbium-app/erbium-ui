@@ -1,7 +1,4 @@
-import {
-  StreamingResponse,
-  useTextStream,
-} from "@erbium/ui/blocks/streaming-response";
+import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -18,7 +15,7 @@ import {
 } from "@erbium/ui/components/table-of-contents";
 import { useId, useState } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 import { CompactContents, InlineContents } from "../contents";
 
 const reply = `## Start with the faintest light
@@ -46,14 +43,14 @@ export default function TableOfContentsStreamingChatExample() {
   const responseId = useId();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [response, setResponse] = useState<HTMLDivElement | null>(null);
-  const { error, start, status, stop, text } = useTextStream();
+  const { start, status, stop, text } = useSimulatedReply();
   const items = useTableOfContentsHeadings(response, responseId);
   const busy = status === "pending" || status === "streaming";
 
   const streamReply = () => {
     viewport?.scrollTo({ behavior: "instant", top: 0 });
 
-    void start((signal) => simulateStream(reply, { signal }));
+    void start(reply);
   };
 
   return (
@@ -104,7 +101,6 @@ export default function TableOfContentsStreamingChatExample() {
                         ref={setResponse}
                         status={status}
                         text={text}
-                        error={error?.message}
                       />
                     </MessageContent>
                   </Message>

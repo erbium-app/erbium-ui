@@ -1,11 +1,8 @@
-import {
-  StreamingResponse,
-  useTextStream,
-} from "@erbium/ui/blocks/streaming-response";
+import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
 import { useCallback, useEffect } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 
 const reply = `## Retry with backoff
 
@@ -33,11 +30,11 @@ Add random *jitter* when many clients can fail at once.
 `;
 
 export default function StreamingResponseExample() {
-  const { error, start, status, stop, text } = useTextStream();
+  const { start, status, stop, text } = useSimulatedReply();
   const busy = status === "pending" || status === "streaming";
 
   const ask = useCallback(() => {
-    void start((signal) => simulateStream(reply, { signal }));
+    void start(reply);
   }, [start]);
 
   useEffect(() => {
@@ -54,7 +51,7 @@ export default function StreamingResponseExample() {
       >
         {busy ? "Stop" : "Replay"}
       </Button>
-      <StreamingResponse text={text} status={status} error={error?.message} />
+      <StreamingResponse text={text} status={status} />
     </div>
   );
 }

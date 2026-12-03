@@ -1,7 +1,4 @@
-import {
-  StreamingResponse,
-  useTextStream,
-} from "@erbium/ui/blocks/streaming-response";
+import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -15,7 +12,7 @@ import {
 } from "@erbium/ui/components/message-scroller";
 import { useState } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 
 const question = "How should I name the new endpoints?";
 
@@ -54,13 +51,13 @@ const UserMessage = ({ id, children }: { id: string; children: string }) => (
 );
 
 export default function MessageScrollerStreamingReplyExample() {
-  const { error, start, status, stop, text } = useTextStream();
+  const { start, status, stop, text } = useSimulatedReply();
   const [turn, setTurn] = useState(0);
   const busy = status === "pending" || status === "streaming";
 
   const ask = () => {
     setTurn((current) => current + 1);
-    void start((signal) => simulateStream(reply, { signal }));
+    void start(reply);
   };
 
   return (
@@ -91,11 +88,7 @@ export default function MessageScrollerStreamingReplyExample() {
                     key={`reply-${turn}`}
                     messageId={`reply-${turn}`}
                   >
-                    <StreamingResponse
-                      text={text}
-                      status={status}
-                      error={error?.message}
-                    />
+                    <StreamingResponse text={text} status={status} />
                   </MessageScrollerItem>
                 </>
               )}

@@ -5,22 +5,21 @@ import {
   StreamingResponseContent,
   StreamingResponseError,
   StreamingResponsePending,
-  useTextStream,
 } from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { useCallback, useEffect } from "react";
 
-import { simulateStream } from "../../streaming";
+import { useSimulatedReply } from "../../streaming";
 
 const reply = `A **stop** keeps the text that has arrived and finishes the response, so its
 actions appear. Retry reads a new stream from the start.`;
 
 export default function StreamingResponseActionsExample() {
-  const { error, start, status, stop, text } = useTextStream();
+  const { start, status, stop, text } = useSimulatedReply();
 
   const ask = useCallback(() => {
-    void start((signal) => simulateStream(reply, { interval: 80, signal }));
+    void start(reply, { interval: 80 });
   }, [start]);
 
   useEffect(() => {
@@ -28,12 +27,7 @@ export default function StreamingResponseActionsExample() {
   }, [ask]);
 
   return (
-    <StreamingResponse
-      className="max-w-md"
-      text={text}
-      status={status}
-      error={error?.message}
-    >
+    <StreamingResponse className="max-w-md" text={text} status={status}>
       <StreamingResponsePending>Reading the docs…</StreamingResponsePending>
       <StreamingResponseContent />
       <StreamingResponseError />

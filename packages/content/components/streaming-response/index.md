@@ -5,27 +5,22 @@ description: "A model's reply as it streams in: Markdown, highlighted code, wait
 
 ## Usage
 
-Import from `@erbium/ui/blocks/streaming-response`. `useTextStream` reads the stream, and `StreamingResponse` shows it.
+Import from `@erbium/ui/blocks/streaming-response`. Your AI client reads the stream, and `StreamingResponse` shows it. With TanStack AI's `useChat`:
 
 ```tsx
-const { text, status, error, start, stop } = useTextStream();
+const { messages, status, error } = useChat({ connection, threadId });
+const reply = messages.at(-1);
+const text = reply?.parts
+  .map((part) => (part.type === "text" ? part.content : ""))
+  .join("");
 
-const ask = (prompt: string) =>
-  start(async (signal) => {
-    const response = await fetch("/api/chat", {
-      body: prompt,
-      method: "POST",
-      signal,
-    });
-
-    if (!response.ok || !response.body) {
-      throw new Error("The model did not respond.");
-    }
-
-    return response.body;
-  });
-
-return <StreamingResponse text={text} status={status} error={error?.message} />;
+return (
+  <StreamingResponse
+    text={text}
+    status={status === "streaming" ? "streaming" : "complete"}
+    error={error?.message}
+  />
+);
 ```
 
 The Markdown is rendered by [Pierre's Words](https://diffs.com) (`@pierre/words`), which parses only the unfinished end of the response on each update, closes syntax that is still open, and highlights code while it arrives. Words is in beta; its API may still change. Code uses the same Vitesse light and dark colors as [Code Block](/docs/blocks/code-block).
@@ -49,11 +44,9 @@ Headings, lists, quotes, links and inline code follow [Typography](/docs/foundat
 
 Text wraps plainly, both while a reply streams and after it ends, so no line moves when it finishes. Pretty or balanced wrapping would re-flow lines at that point.
 
-## Reading a stream
+## Status
 
-`useTextStream` comes from the [unstyled streaming response](/docs/react/streaming-response). `start` takes a `ReadableStream` or an async iterable of text or UTF-8 bytes, such as `response.body` or a model SDK's text stream, or a function that opens one. Pass the function's `signal` to the request, so `stop` cancels it too. Text updates at most once a frame, however fast it arrives.
-
-You do not need the hook. Any source of text works: pass all of the text received so far as `text`, with a `status`.
+`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with a `status`. The statuses and their checks come from the [unstyled streaming response](/docs/react/streaming-response).
 
 | `status`    | Meaning                            | Shows                    |
 | ----------- | ---------------------------------- | ------------------------ |
