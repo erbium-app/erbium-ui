@@ -5856,6 +5856,26 @@
     ]
   },
   {
+    "name": "theme-change",
+    "title": "Foundations/Theme Change",
+    "variants": [
+      {
+        "exportName": "Presets",
+        "slug": "presets",
+        "source": "src/theme-change/variants/presets.tsx",
+        "usage": ["src/theme-change/variants/presets.tsx"],
+        "title": "Animation presets"
+      },
+      {
+        "exportName": "CustomKeyframes",
+        "slug": "custom-keyframes",
+        "source": "src/theme-change/variants/custom-keyframes.tsx",
+        "usage": ["src/theme-change/variants/custom-keyframes.tsx"],
+        "title": "Custom keyframes"
+      }
+    ]
+  },
+  {
     "name": "toast",
     "title": "Components/Toast",
     "variants": [

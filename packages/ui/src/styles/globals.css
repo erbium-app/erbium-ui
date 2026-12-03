@@ -65,3 +65,25 @@ html[data-theme-changing] *::after {
   --transition-property-field: color, box-shadow;
   --transition-property-button: color, background-color, box-shadow;
 }
+
+/* Match the bootstrapped palette while the theme icon is waiting for hydration. */
+.dark [data-theme-icon-pending] > [data-state="light"] {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.dark [data-theme-icon-pending] > [data-state="dark"] {
+  opacity: 1;
+  scale: 1;
+}
+
+:root:active-view-transition-type(erbium-theme)::view-transition {
+  pointer-events: none;
+}
+
+:root:active-view-transition-type(erbium-theme)::view-transition-group(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-old(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

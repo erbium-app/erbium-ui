@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-change-custom-keyframes",
+  "type": "registry:component",
+  "title": "Theme Change: Custom keyframes",
+  "description": "Pass your own keyframes as `animation`. This example combines `clipPath` and opacity, with a custom easing curve and a 280 ms duration.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/styles",
+    "@erbium/use-theme"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useTheme } from \"@/registry/erbium/hooks/use-theme\";\n\nexport default function CustomThemeKeyframesExample() {\n  const { resolvedTheme, setTheme } = useTheme();\n\n  return (\n    <Button\n      disabled={resolvedTheme === null}\n      onClick={() => {\n        void setTheme(resolvedTheme === \"dark\" ? \"light\" : \"dark\", {\n          animation: [\n            { clipPath: \"inset(48% 0)\", opacity: 0 },\n            { clipPath: \"inset(0% 0)\", opacity: 1 },\n          ],\n          duration: 280,\n          easing: \"cubic-bezier(0.77, 0, 0.175, 1)\",\n        });\n      }}\n      variant=\"outline\"\n    >\n      Reveal from the center\n    </Button>\n  );\n}\n",
+      "path": "src/theme-change/variants/custom-keyframes.tsx",
+      "target": "@components/showcase/theme-change/variants/custom-keyframes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

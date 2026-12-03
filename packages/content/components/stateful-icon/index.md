@@ -9,6 +9,7 @@ Import from `@erbium/ui/components/stateful-icon`.
 | --- | --- |
 | `StatefulIcon` | Swapping the content of one slot, such as copy and check or play and pause. |
 | `RotatingChevron` | The open state of a disclosure trigger or submenu. |
+| `ThemeIcon` | The current light or dark palette in a theme control. |
 | `CheckboxStateIcon` | The check and mixed marks of a checkbox surface. |
 
 ## StatefulIcon
@@ -27,6 +28,10 @@ Pass the current `state` and the content for every state. Changing `state` cross
 The icon is decorative, so name the control around it. It accepts the other `span` props, such as `data-icon` for button spacing.
 
 Theme changes suppress transitions while the palette swaps. Add `data-theme-motion` to an icon that should still animate, such as a theme toggle's.
+
+## ThemeIcon
+
+Pass `dark={true}` for the moon, `dark={false}` for the sun, or `dark={null}` while the palette is unknown during hydration. The icon uses the bootstrapped palette on the first paint and crossfades through `StatefulIcon` after hydration. See [Theme Change](/docs/foundations/theme-change) for the controls and transition options.
 
 ## RotatingChevron
 

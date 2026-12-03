@@ -2809,6 +2809,20 @@
       ]
     },
     {
+      "name": "use-theme",
+      "type": "registry:hook",
+      "title": "Use Theme",
+      "description": "Erbium use theme hook.",
+      "registryDependencies": ["@erbium/change-theme"],
+      "files": [
+        {
+          "path": "src/hooks/use-theme.ts",
+          "target": "@hooks/use-theme.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "Utils",

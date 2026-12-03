@@ -26735,6 +26735,93 @@
       ]
     },
     {
+      "name": "theme-change-custom-keyframes",
+      "type": "registry:component",
+      "title": "Theme Change: Custom keyframes",
+      "description": "Pass your own keyframes as `animation`. This example combines `clipPath` and opacity, with a custom easing curve and a 280 ms duration.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/styles",
+        "@erbium/use-theme"
+      ],
+      "files": [
+        {
+          "path": "src/theme-change/variants/custom-keyframes.tsx",
+          "target": "@components/showcase/theme-change/variants/custom-keyframes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All theme-change examples.",
+      "name": "theme-change-examples",
+      "registryDependencies": [
+        "@erbium-examples/theme-change-presets",
+        "@erbium-examples/theme-change-custom-keyframes"
+      ],
+      "title": "Theme Change examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "theme-change-presets",
+      "type": "registry:component",
+      "title": "Theme Change: Animation presets",
+      "description": "Each preset switches to the opposite palette. Turn on Fast preview to compare a 240 ms transition with the default 900 ms duration. The circle can start at the pressed button or the center of the viewport.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/field",
+        "@erbium/styles",
+        "@erbium/use-theme"
+      ],
+      "files": [
+        {
+          "path": "src/theme-change/variants/presets.tsx",
+          "target": "@components/showcase/theme-change/variants/presets.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "theme-change-stories",
+      "type": "registry:item",
+      "title": "Theme Change stories",
+      "description": "All theme-change variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/change-theme",
+        "@erbium/csp-provider",
+        "@erbium/field",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-theme",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/theme-change/theme-change.stories.tsx",
+          "target": "@components/showcase/theme-change/theme-change.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/theme-change/variants/custom-keyframes.tsx",
+          "target": "@components/showcase/theme-change/variants/custom-keyframes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/theme-change/variants/presets.tsx",
+          "target": "@components/showcase/theme-change/variants/presets.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "toast-action",
       "type": "registry:component",
       "title": "Toast: Action",

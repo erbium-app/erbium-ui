@@ -114,6 +114,20 @@ const CheckboxStateIcon = ({ className }: { className?: string }) => (
   </span>
 );
 
-export { CheckboxStateIcon, RotatingChevron, StatefulIcon };
+const themeIcons = {
+  light: <Icon name="sun-03" />,
+  dark: <Icon name="moon-02" />,
+};
+
+const ThemeIcon = ({ dark }: { dark: boolean | null }) => (
+  <StatefulIcon
+    state={dark === true ? "dark" : "light"}
+    icons={themeIcons}
+    data-theme-motion=""
+    data-theme-icon-pending={dark === null ? "" : undefined}
+  />
+);
+
+export { CheckboxStateIcon, RotatingChevron, StatefulIcon, ThemeIcon };
 
 export type { RotatingChevronProps, StatefulIconProps };

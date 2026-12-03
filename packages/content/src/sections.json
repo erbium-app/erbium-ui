@@ -3,7 +3,7 @@
     "title": "Foundations",
     "slug": "foundations",
     "kind": "foundation",
-    "names": ["colors", "surfaces", "typography", "sizing"]
+    "names": ["colors", "theme-change", "surfaces", "typography", "sizing"]
   },
   {
     "title": "Components",

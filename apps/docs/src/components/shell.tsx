@@ -28,7 +28,9 @@ import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
 import { useSidebar } from "@erbium/ui/components/sidebar";
+import { ThemeIcon } from "@erbium/ui/components/stateful-icon";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
+import { useTheme } from "@erbium/ui/hooks/use-theme";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -37,9 +39,6 @@ import { releases } from "virtual:docs-catalog";
 
 import { navigationGroups } from "@/content/catalog";
 import { releaseDay, wasRecentlyUpdated } from "@/content/release-date";
-
-import { useTheme, toggleTheme } from "./theme";
-import { ThemeIcon } from "./theme-icon";
 
 // Navigations that resolve faster than this never move the logo.
 const navigationIndicatorDelay = 150;
@@ -123,17 +122,23 @@ const Navigation = () => {
 };
 
 const ThemeToggle = () => {
-  const dark = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === null ? null : resolvedTheme === "dark";
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={toggleTheme}
-      aria-label={dark ? "Use light theme" : "Use dark theme"}
-      aria-pressed={dark}
+      onClick={(event) => {
+        void setTheme(dark === true ? "light" : "dark", {
+          animation: "circle",
+          origin: event.currentTarget,
+        });
+      }}
+      aria-label={dark === true ? "Use light theme" : "Use dark theme"}
+      aria-pressed={dark ?? false}
     >
-      <ThemeIcon />
+      <ThemeIcon dark={dark} />
     </Button>
   );
 };

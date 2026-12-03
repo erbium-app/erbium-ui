@@ -68,3 +68,7 @@ Repeated opacity treatments have dedicated tokens. Their color mixes live in `th
 Use `bg-footer` for the footer role. Components never pick a colour per theme with `dark:`; `erbium-controls/no-theme-variant` rejects it in `packages/ui`, so a per-theme choice becomes a token here. Invalid controls take no token: their surface turns its rim `error` in both themes, and a surface whose invalid state lives on a child or its field adds `surface-invalid`. Sidebar footers retain their own background treatment.
 
 Opacity modifiers remain appropriate for component-specific treatments: scrollbar thumb states, cursor trails, tooltip keycaps, attachment feedback, and slider selection. Repeated input opacity values span different roles (checkbox faces, popup search fields, chat bubbles, and questionnaire fields); they remain local rather than sharing a token solely because their numeric value matches. Text attenuation and isolated demonstration backgrounds also remain local.
+
+## Switching palettes
+
+Use the [Theme Change](/docs/foundations/theme-change) API to apply and animate the light and dark palettes.

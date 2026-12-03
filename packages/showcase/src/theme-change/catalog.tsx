@@ -1,0 +1,43 @@
+import {
+  componentDocumentation,
+  variantDocumentation,
+} from "@erbium/content/markdown";
+
+import type { Meta, StoryObj } from "../types";
+import CustomKeyframesExample from "./variants/custom-keyframes";
+import CustomKeyframesSource from "./variants/custom-keyframes.tsx?raw";
+import PresetsExample from "./variants/presets";
+import PresetsSource from "./variants/presets.tsx?raw";
+
+// oxlint-disable sonarjs/no-duplicate-string -- registry generation reads the literal documentation keys.
+const meta = {
+  parameters: {
+    docs: {
+      description: { component: componentDocumentation("theme-change") },
+    },
+  },
+} satisfies Meta;
+
+export default meta;
+
+export const Presets: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("theme-change", "presets") },
+      source: { code: PresetsSource },
+    },
+  },
+  render: PresetsExample,
+};
+
+export const CustomKeyframes: StoryObj = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation("theme-change", "custom-keyframes"),
+      },
+      source: { code: CustomKeyframesSource },
+    },
+  },
+  render: CustomKeyframesExample,
+};

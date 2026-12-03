@@ -1,6 +1,7 @@
 import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
+import { themeScript } from "@erbium/ui/hooks/use-theme";
 import {
   createRootRoute,
   HeadContent,
@@ -25,7 +26,7 @@ const Root = () => (
       <HeadContent />
     </head>
     <body className="font-sans">
-      <ScriptOnce>{`try { const theme = localStorage.getItem('erbium-theme'); document.documentElement.classList.toggle('dark', theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)); } catch {}`}</ScriptOnce>
+      <ScriptOnce>{themeScript}</ScriptOnce>
       <IconSpriteProvider href={spriteUrl}>
         <SkeletonProvider>
           <Shell>

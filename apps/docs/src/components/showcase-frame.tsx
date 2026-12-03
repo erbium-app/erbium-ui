@@ -7,11 +7,13 @@ import {
   AlertDescription,
 } from "@erbium/ui/components/alert";
 import { Icon } from "@erbium/ui/components/icon";
+import { ThemeIcon } from "@erbium/ui/components/stateful-icon";
 import {
   Toolbar,
   ToolbarButton,
   ToolbarSeparator,
 } from "@erbium/ui/components/toolbar";
+import { useTheme } from "@erbium/ui/hooks/use-theme";
 import { changeTheme } from "@erbium/ui/lib/change-theme";
 import { cn } from "@erbium/ui/lib/utils";
 import { CatchBoundary } from "@tanstack/react-router";
@@ -32,8 +34,6 @@ import { flushSync } from "react-dom";
 import type { DocPage } from "@/content/types";
 
 import { examplesRequest } from "./preview-resources";
-import { useTheme } from "./theme";
-import { ThemeIcon } from "./theme-icon";
 
 type Args = NonNullable<ShowcaseStory["args"]>;
 
@@ -205,7 +205,8 @@ const ShowcaseFrame = ({
   ref?: Ref<HTMLDivElement>;
 }) => {
   const [{ args, appearance, mount }, update] = useShowcaseState(variant);
-  const siteDark = useTheme();
+  const { resolvedTheme } = useTheme();
+  const siteDark = resolvedTheme === null ? null : resolvedTheme === "dark";
   const dark = appearance === undefined ? siteDark : appearance === "dark";
 
   return (
@@ -245,7 +246,7 @@ const ShowcaseFrame = ({
           <ToolbarButton
             size="icon-sm"
             aria-label={
-              dark
+              dark === true
                 ? "Use light theme for this showcase"
                 : "Use dark theme for this showcase"
             }
@@ -253,12 +254,12 @@ const ShowcaseFrame = ({
               changeThemeNow(() => {
                 update((state) => ({
                   ...state,
-                  appearance: dark ? "light" : "dark",
+                  appearance: dark === true ? "light" : "dark",
                 }));
               });
             }}
           >
-            <ThemeIcon />
+            <ThemeIcon dark={dark} />
           </ToolbarButton>
           {actions !== undefined && (
             <>

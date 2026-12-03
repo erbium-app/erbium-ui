@@ -18,3 +18,128 @@ export const changeTheme = (update: () => void) => {
     });
   }
 };
+
+type ThemeReveal = "circle" | "wipe";
+
+type ThemeAnimation = ThemeReveal | "fade" | "none";
+
+interface ThemeTransitionOptions {
+  /** Custom keyframes animate the new root snapshot over the old one. */
+  animation?: ThemeAnimation | Keyframe[];
+  /** A circle starts at this element's center, or the viewport center by default. */
+  origin?: Element;
+  duration?: number;
+  easing?: string;
+}
+
+let activeThemeTransition: ViewTransition | null = null;
+
+const canAnimateTheme = () =>
+  document.startViewTransition !== undefined &&
+  CSS.supports("selector(:active-view-transition-type(erbium-theme))") &&
+  !document.documentElement.matches(":active-view-transition") &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Apply a synchronous palette update inside a document view transition when available. */
+const animateThemeChange = async (
+  update: () => void,
+  {
+    animation = "fade",
+    origin,
+    duration = 900,
+    easing = "cubic-bezier(0.23, 1, 0.32, 1)",
+  }: ThemeTransitionOptions = {}
+) => {
+  const interrupted = activeThemeTransition;
+  activeThemeTransition = null;
+  interrupted?.skipTransition();
+
+  if (interrupted !== null || animation === "none" || !canAnimateTheme()) {
+    changeTheme(update);
+
+    return;
+  }
+
+  const root = document.documentElement;
+  const bounds = origin?.getBoundingClientRect();
+  const width = root.clientWidth;
+  const height = root.clientHeight;
+
+  const x = Math.max(
+    0,
+    Math.min(
+      width,
+      bounds === undefined ? width / 2 : bounds.x + bounds.width / 2
+    )
+  );
+
+  const y = Math.max(
+    0,
+    Math.min(
+      height,
+      bounds === undefined ? height / 2 : bounds.y + bounds.height / 2
+    )
+  );
+
+  const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+
+  const keyframes = Array.isArray(animation)
+    ? animation
+    : {
+        fade: [{ opacity: 0 }, { opacity: 1 }],
+        circle: [
+          { clipPath: `circle(0px at ${x}px ${y}px)` },
+          { clipPath: `circle(${radius}px at ${x}px ${y}px)` },
+        ],
+        wipe: [
+          {
+            clipPath:
+              getComputedStyle(root).direction === "rtl"
+                ? "inset(0 0 0 100%)"
+                : "inset(0 100% 0 0)",
+          },
+          { clipPath: "inset(0)" },
+        ],
+      }[animation];
+
+  const transition = document.startViewTransition({
+    types: ["erbium-theme"],
+    update: () => {
+      // Skipping a transition still runs its callback. A newer request owns the palette.
+      if (activeThemeTransition === transition) {
+        changeTheme(update);
+      }
+    },
+  });
+
+  activeThemeTransition = transition;
+
+  const playAnimation = async () => {
+    try {
+      await transition.ready;
+      root.animate(keyframes, {
+        duration,
+        easing,
+        pseudoElement: "::view-transition-new(root)",
+      });
+    } catch {
+      transition.skipTransition();
+    }
+  };
+
+  try {
+    await Promise.all([
+      transition.finished,
+      transition.updateCallbackDone,
+      playAnimation(),
+    ]);
+  } finally {
+    if (activeThemeTransition === transition) {
+      activeThemeTransition = null;
+    }
+  }
+};
+
+export { animateThemeChange };
+
+export type { ThemeTransitionOptions };

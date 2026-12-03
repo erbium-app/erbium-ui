@@ -1,6 +1,7 @@
 import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
+import { createThemeScript } from "@erbium/ui/hooks/use-theme";
 import {
   createRootRoute,
   HeadContent,
@@ -10,9 +11,9 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 
-import { themeScript } from "@/components/theme";
-
 import stylesheet from "@/styles.css?url";
+
+const themeScript = createThemeScript("erbium-app-theme");
 
 const Root = () => (
   <html className="antialiased" lang="en" suppressHydrationWarning>
