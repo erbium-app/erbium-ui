@@ -39,7 +39,7 @@ export const PromptOutline = () => {
   return (
     <TableOfContents
       aria-label="Questions in this chat"
-      className="pointer-events-none absolute inset-y-0 start-2 hidden items-center @4xl:flex"
+      className="pointer-events-none absolute inset-y-0 inset-s-2 hidden items-center @4xl:flex"
     >
       <ScrollArea
         className="pointer-events-auto"
