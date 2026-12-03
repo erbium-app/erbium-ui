@@ -12,6 +12,7 @@ import {
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
+import { Link } from "@erbium/ui/components/link";
 
 export default function EmptyInputGroupExample() {
   return (
@@ -34,7 +35,10 @@ export default function EmptyInputGroupExample() {
           </InputGroupAddon>
         </InputGroup>
         <EmptyDescription>
-          Need help? <a href="#overview">Contact support</a>
+          Need help?{" "}
+          <Link to="." hash="overview">
+            Contact support
+          </Link>
         </EmptyDescription>
       </EmptyContent>
     </Empty>

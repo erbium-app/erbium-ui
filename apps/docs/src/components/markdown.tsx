@@ -27,29 +27,45 @@ import type { ComponentProps, ReactNode } from "react";
 import { PackageCommand } from "./package-command";
 import { PromptBlock } from "./prompt-block";
 
-const MarkdownLink = ({ href, children, ...props }: ComponentProps<"a">) => {
-  const internal =
-    href?.startsWith("/") === true && !/\.(?:md|json|txt|xml)$/u.test(href);
-
-  if (internal) {
+const MarkdownLink = ({
+  href = "",
+  children,
+  ...props
+}: ComponentProps<"a">) => {
+  // A heading on this page.
+  if (href.startsWith("#")) {
     return (
-      <Link {...props} to={href}>
+      <Link {...props} to="." hash={href.slice(1)}>
         {children}
       </Link>
     );
   }
 
-  const external = href?.startsWith("https:") === true;
+  // A site path. Raw files (llms.txt, index.md, JSON) are served outside the router, so the
+  // browser loads them as documents.
+  if (href.startsWith("/")) {
+    return (
+      <Link
+        {...props}
+        to={href}
+        reloadDocument={/\.(?:md|json|txt|xml)$/u.test(href)}
+      >
+        {children}
+      </Link>
+    );
+  }
+
+  const external = href.startsWith("https:");
 
   return (
-    <a
+    <Link
       {...props}
-      href={href}
+      to={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
     >
       {children}
-    </a>
+    </Link>
   );
 };
 

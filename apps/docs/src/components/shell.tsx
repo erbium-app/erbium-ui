@@ -10,7 +10,6 @@ import {
   AppShellSurface,
   AppShellTrigger,
 } from "@erbium/ui/blocks/app-shell";
-import { buttonVariants } from "@erbium/ui/classes/button";
 import { Button } from "@erbium/ui/components/button";
 import {
   Command,
@@ -142,15 +141,16 @@ const ThemeToggle = () => {
 const SidebarActions = () => (
   <AppShellSidebarFooter className="flex-row items-center justify-between">
     <div className="flex items-center gap-related">
-      <a
+      <Button
         href="https://github.com/erbium-app/erbium-ui"
         target="_blank"
         rel="noopener noreferrer"
-        className={buttonVariants({ size: "icon", variant: "ghost" })}
+        size="icon"
+        variant="ghost"
         aria-label="Erbium UI on GitHub"
       >
         <Icon name="github" />
-      </a>
+      </Button>
       {releases.version !== null && (
         <Link
           to="/docs/$"

@@ -7,6 +7,7 @@ import {
   FieldSeparator,
   FieldSet,
 } from "@erbium/ui/components/field";
+import { Link } from "@erbium/ui/components/link";
 
 export default function FieldGroupExample() {
   return (
@@ -32,7 +33,9 @@ export default function FieldGroupExample() {
           <FieldLabel>Tasks</FieldLabel>
           <FieldDescription>
             Get notified when tasks you&apos;ve created have updates.{" "}
-            <a href="#overview">Manage tasks</a>
+            <Link to="." hash="overview">
+              Manage tasks
+            </Link>
           </FieldDescription>
           <FieldGroup data-slot="checkbox-group">
             <Field orientation="horizontal">

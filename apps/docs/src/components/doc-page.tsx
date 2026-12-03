@@ -103,17 +103,15 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                 </p>
                 <div className="mt-(--docs-page-action-gap) flex flex-wrap gap-related">
                   {page.sourceUrl !== undefined && page.sourceUrl !== "" && (
-                    <a
+                    <Button
                       href={page.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={buttonVariants({
-                        size: "xs",
-                        variant: "outline",
-                      })}
+                      size="xs"
+                      variant="outline"
                     >
                       View source <Icon name="arrow-up-right-01" />
-                    </a>
+                    </Button>
                   )}
                   <CopyPageButton key={page.path} path={page.path} />
                 </div>
@@ -188,15 +186,15 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                   <p className="mt-3 text-body">{page.reference.description}</p>
                   <div className="docs-toolbar">
                     {page.reference.links.map((link) => (
-                      <a
+                      <Link
                         key={link.href}
-                        href={link.href}
+                        to={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-caption"
                       >
                         {link.title} ↗
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 </section>

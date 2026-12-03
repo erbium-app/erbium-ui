@@ -11721,6 +11721,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -11746,6 +11747,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -11840,6 +11842,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
+        "@erbium/link",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -12026,6 +12029,7 @@
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -12072,6 +12076,7 @@
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -12119,6 +12124,7 @@
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -12341,6 +12347,7 @@
         "@erbium/field",
         "@erbium/form",
         "@erbium/input",
+        "@erbium/link",
         "@erbium/password-input",
         "@erbium/radio-group",
         "@erbium/select",
@@ -15680,7 +15687,11 @@
       "type": "registry:component",
       "title": "Logo Loader: Replay",
       "description": "Hover the brand to replay the rise, as the documentation header does.",
-      "registryDependencies": ["@erbium/logo-loader", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/link",
+        "@erbium/logo-loader",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/logo-loader/variants/replay.tsx",
@@ -15721,6 +15732,7 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
+        "@erbium/link",
         "@erbium/logo-loader",
         "@erbium/skeleton",
         "@erbium/styles",
