@@ -124,7 +124,7 @@ export const AutocompleteInput = ({
 
   return (
     <AutocompletePrimitive.InputGroup
-      className="relative w-full text-foreground not-has-[>*.w-full]:w-fit has-disabled:opacity-64"
+      className="relative w-full text-foreground not-has-[>*.w-full]:w-fit has-disabled:opacity-50"
       data-slot="autocomplete-input-group"
     >
       {hasStartAddon && (
@@ -232,7 +232,7 @@ export const AutocompleteItem = ({
 }: AutocompletePrimitive.Item.Props): React.ReactElement => (
   <AutocompletePrimitive.Item
     className={cn(
-      "flex row-size cursor-default items-center rounded-md text-control-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-64",
+      "flex row-size cursor-default items-center rounded-md text-control-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
       className
     )}
     data-slot="autocomplete-item"
