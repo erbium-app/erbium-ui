@@ -83,7 +83,7 @@ const InputGroup = ({
     aria-busy={loading || ariaBusy}
     data-loading={loading ? "" : undefined}
     className={cn(
-      "group/input-group relative m-0 flex min-h-control w-full min-w-0 items-center gap-tight rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:border-error has-[[data-slot][aria-invalid=true]]:ring-(length:--control-ring-width) has-[[data-slot][aria-invalid=true]]:ring-invalid-halo has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+      "group/input-group relative m-0 flex min-h-control w-full min-w-0 items-center gap-tight rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:surface-invalid has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
       className
     )}
     {...props}
@@ -155,7 +155,7 @@ const InputGroupInput = ({
     data-slot="input-group-control"
     className={cn(
       // -my-px lets the control overlap the group's border, so the group is as tall as an Input.
-      "-my-px flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+      "-my-px flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent",
       className
     )}
     {...props}
@@ -169,7 +169,7 @@ const InputGroupTextarea = ({
   <Textarea
     data-slot="input-group-control"
     className={cn(
-      "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+      "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:disabled:bg-transparent",
       className
     )}
     {...props}

@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { buttonSizes } from "./button";
 
 const toggleVariants = cva(
-  "group/toggle touch-target inline-flex items-center justify-center rounded-lg border border-transparent text-control whitespace-nowrap transition-button duration-150 outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo aria-invalid:aria-pressed:border-error aria-invalid:data-[state=on]:border-error motion-reduce:transition-none dark:aria-invalid:border-invalid dark:aria-invalid:aria-pressed:border-invalid dark:aria-invalid:data-[state=on]:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 engaged:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle touch-target inline-flex items-center justify-center rounded-lg border border-transparent text-control whitespace-nowrap transition-button duration-150 outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 engaged:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
       size: "default",

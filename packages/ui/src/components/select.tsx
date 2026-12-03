@@ -39,7 +39,7 @@ const SelectTrigger = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-tight motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-tight motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
       className
     )}
     {...props}

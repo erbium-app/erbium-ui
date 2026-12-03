@@ -328,6 +328,14 @@
   }
 }
 
+/* The error rim for a surface whose invalid state lives elsewhere: a child
+   control (combobox, number field, input group), the field around it
+   (cascader, field card), or a data attribute (OTP slot). Use it with the
+   variant that detects that state, e.g. has-aria-invalid:surface-invalid. */
+@utility surface-invalid {
+  --surface-rim: var(--error);
+}
+
 /* A flat surface whose hover, press, and engaged states paint one colour:
    surface-ghost-error-soft. Press deepens the colour toward the text. */
 @utility surface-ghost-* {

@@ -59,7 +59,7 @@ const OTPFieldInput = ({
         ))
       }
       className={cn(
-        "relative size-control min-w-0 rounded-lg border surface-field text-center text-field transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-(length:--control-ring-width) focus-visible:ring-focus-halo-strong data-invalid:border-error focus-visible:data-invalid:ring-0 data-[status=error]:border-error data-[status=loading]:text-transparent data-[status=success]:border-success data-[status=success]:text-success-soft-foreground motion-safe:data-[status=loading]:animate-pulse motion-reduce:transition-none dark:data-invalid:border-invalid dark:data-[status=error]:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "relative size-control min-w-0 rounded-lg border surface-field text-center text-field transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-(length:--control-ring-width) focus-visible:ring-focus-halo-strong data-invalid:surface-invalid data-[status=error]:surface-invalid data-[status=loading]:text-transparent data-[status=success]:border-success data-[status=success]:text-success-soft-foreground motion-safe:data-[status=loading]:animate-pulse motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}

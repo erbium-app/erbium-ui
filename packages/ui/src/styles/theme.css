@@ -2,8 +2,6 @@
   /* Shared roles keep opacity decisions in the theme. */
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
-  --invalid-halo: color-mix(in oklab, var(--error) 20%, transparent);
-  --invalid: var(--error);
   --error-interactive: color-mix(in oklab, var(--error) 10%, transparent);
 
   /* Solid error faces retain the Vitesse hue, capped for contrast with white text. */
@@ -115,8 +113,6 @@
 @theme inline {
   --color-footer: var(--footer);
   --color-focus-halo-strong: var(--focus-halo-strong);
-  --color-invalid-halo: var(--invalid-halo);
-  --color-invalid: var(--invalid);
   --color-error-interactive: var(--error-interactive);
   --font-heading: var(--font-sans);
   --font-sans: "Vazirmatn", "Cal Sans", ui-sans-serif, system-ui, sans-serif;
@@ -210,8 +206,6 @@
   /* Shared roles keep opacity decisions in the theme. */
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
-  --invalid-halo: color-mix(in oklab, var(--error) 40%, transparent);
-  --invalid: color-mix(in oklab, var(--error) 50%, transparent);
   --error-interactive: color-mix(in oklab, var(--error) 20%, transparent);
 
   color-scheme: dark;

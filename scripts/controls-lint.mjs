@@ -1,5 +1,7 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
+import { classContext } from "./typography-lint.mjs";
+
 const useSlider = defineRule({
   create: (context) => ({
     JSXOpeningElement(node) {
@@ -117,7 +119,84 @@ const useCopyButton = defineRule({
   },
 });
 
+// A surface draws invalid as its error rim in both themes (surfaces.css), so a
+// class list with a surface role never adds its own invalid border, ring, or
+// outline. A surface whose invalid state lives on a child, its field, or a data
+// attribute adds that variant to `surface-invalid` instead.
+const surfaceRole = /(?:^|:)surface-(?!invalid\b)[\w-]+$/u;
+
+const invalidPaint =
+  /^(?<variants>(?:[^:\s]+:)*)!?(?:border|ring|outline)(?:-[^:\s]+)?!?$/u;
+
+const negatedInvalid = /(?:^|:)not-[^:]*invalid[^:]*:/u;
+
+/**
+ * @param {string} classes - A space-separated class list.
+ * @returns {string[]} Invalid-state paint that duplicates a surface's error rim.
+ */
+export const surfaceInvalidViolations = (classes) => {
+  const tokens = classes.split(/\s+/u).filter(Boolean);
+
+  if (!tokens.some((token) => surfaceRole.test(token))) {
+    return [];
+  }
+
+  return tokens.filter((token) => {
+    const variants = invalidPaint.exec(token)?.groups?.variants;
+
+    return (
+      variants !== undefined &&
+      variants.includes("invalid") &&
+      !negatedInvalid.test(variants)
+    );
+  });
+};
+
+const useSurfaceInvalid = defineRule({
+  create(context) {
+    /**
+     * @param {import("vite-plus/lint/plugins").ESTree.Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of surfaceInvalidViolations(value)) {
+        context.report({ data: { token }, messageId: "useRim", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        if (node.value === String(node.value)) {
+          inspect(node, node.value);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    docs: {
+      description: "Leave a surface's invalid state to its error rim.",
+    },
+    messages: {
+      useRim:
+        '"{{token}}" repeats the invalid state a surface already draws as its error rim. Drop it; when the invalid flag sits on a child, the field, or a data attribute, use that variant with surface-invalid (has-aria-invalid:surface-invalid).',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-controls" },
-  rules: { "use-copy-button": useCopyButton, "use-slider": useSlider },
+  rules: {
+    "use-copy-button": useCopyButton,
+    "use-slider": useSlider,
+    "use-surface-invalid": useSurfaceInvalid,
+  },
 });

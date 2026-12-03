@@ -61,10 +61,8 @@ Repeated opacity treatments have dedicated tokens. Their color mixes live in `th
 | --- | --- | --- |
 | Footer background | `footer` | Muted at 50% |
 | Focus halo for slider thumbs and OTP slots | `focus-halo-strong` | Ring at 50% |
-| Invalid control halo | `invalid-halo` | Error at 20% in light, 40% in dark |
-| Invalid control border | `invalid` | Error at 100% in light, 50% in dark |
 | Destructive menu interaction | `error-interactive` | Error at 10% in light, 20% in dark |
 
-Use `bg-footer`, or `aria-invalid:ring-invalid-halo` for these roles. Sidebar footers retain their own background treatment.
+Use `bg-footer` for the footer role. Invalid controls take no token: their surface turns its rim `error` in both themes, and a surface whose invalid state lives on a child or its field adds `surface-invalid`. Sidebar footers retain their own background treatment.
 
 Opacity modifiers remain appropriate for component-specific treatments: scrollbar thumb states, cursor trails, tooltip keycaps, attachment feedback, and slider selection. Repeated input opacity values span different roles (checkbox faces, popup search fields, chat bubbles, and questionnaire fields); they remain local rather than sharing a token solely because their numeric value matches. Text attenuation and isolated demonstration backgrounds also remain local.

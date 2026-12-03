@@ -223,7 +223,7 @@ const NumberFieldGroup = ({
   <NumberFieldPrimitive.Group
     data-slot="number-field-group"
     className={cn(
-      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg border surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:border-error has-aria-invalid:ring-(length:--control-ring-width) has-aria-invalid:ring-invalid-halo motion-reduce:transition-none dark:has-aria-invalid:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg border surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       className
     )}
     {...props}

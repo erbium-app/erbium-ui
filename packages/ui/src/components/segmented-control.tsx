@@ -66,9 +66,9 @@ const SegmentedControl = ({
           // Until the indicator measures (server render, no JavaScript), the active segment
           // paints the pill itself.
           "[&:has(>[data-slot=segmented-control-indicator][hidden])>:is([data-checked],[data-pressed],[aria-current=page])]:surface-control [&:has(>[data-slot=segmented-control-indicator][hidden])>:is([data-checked],[data-pressed],[aria-current=page])]:border-border",
-          // A radio group in an invalid field: the same rim and halo as an invalid input, drawn
+          // A radio group in an invalid field: the error hairline of an invalid input, drawn
           // inside the track so it keeps its size.
-          "data-invalid:ring-(length:--control-ring-width) data-invalid:ring-invalid-halo data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-error dark:data-invalid:outline-invalid",
+          "data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-error",
           className
         ),
         ...dataAttributes({ "data-slot": "segmented-control" }),
