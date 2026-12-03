@@ -1,7 +1,7 @@
 # Ruler Configuration File
 # See https://okigu.com/ruler for documentation.
 
-default_agents = ["claude", "codex", "cursor", "warp"]
+default_agents = ["codex", "cursor"]
 
 [skills]
 enabled = false

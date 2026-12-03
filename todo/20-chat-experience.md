@@ -1,6 +1,6 @@
 # 20 — Chat experience: scrolling and rendering
 
-Reviewed 2026-11-27. The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
+Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
 
 ## References
 
@@ -13,6 +13,8 @@ Reviewed 2026-11-27. The goal is an agent chat whose transcript scrolls and rend
 | <https://ui.shadcn.com/docs/ai-elements/base/chat> | read 2026-11-27 | Composition, plus the Message Scroller, Tool and Reasoning pages |
 | `.../Codes/Chat/t3code` (MIT) | `2292cca56a`, `apps/web` | A larger agent client: work log, scroll follow, composer states |
 | `.../Codes/Chat/pierre` | see [11](./11-files-and-session-ui.md) | Markdown, code, diff and file rendering |
+| `.../Codes/Fullstack/elavie` | `8c6101488`, `apps/generate/web`, `packages/ui/{web,composer}` | Our earlier agent client: turn projection, part registry, tool cards, steering queue |
+| `apps/website` | `4d9611b7` | Erbium's own chat: transcript, outline, live turn handed to the saved one |
 
 ## Where Erbium stands
 
@@ -22,10 +24,11 @@ Reviewed 2026-11-27. The goal is an agent chat whose transcript scrolls and rend
 | Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
 | Streaming Markdown | Shipped: `StreamingResponse` and `useTextStream` |
 | Code, diff and file blocks | Shipped |
-| Message Scroller | Shipped on `@shadcn/react` 0.3.1, with the defects below |
+| Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
+| Transcript outline | Website composition (`PromptOutline`) on Table of Contents, with carved ticks; not shared yet |
 | Reasoning and tool steps (Trace) | Missing |
 | Rendering a list of message parts | Missing; `useTextStream` handles text only |
-| Composer | Missing; `InputGroup` is the starting point |
+| Composer | Website composition on `Form` and `InputGroup`; not shared yet |
 | Question, permission and queue docks | Missing as compositions |
 
 ## Message Scroller defects
@@ -186,6 +189,35 @@ Also keep these rules:
 - The Markdown renderer, code highlighter and file icons: `StreamingResponse` and the existing blocks cover them.
 - Base UI wrappers in `components/ui`: Erbium has its own.
 
+## Elavie: what we built before
+
+Read from source on 2026-12-03; the app was not run. Elavie's chat is built on its own durable transport (Xenonite) and a fork of AI Elements in `packages/ui/web/src/blocks/ai-elements` (about 9,500 lines). The session feature in `apps/generate/web/src/features/sessions` is about 9,200 lines more. What recurs there, and in the website, is what Erbium should own.
+
+| Elavie piece | Where | Verdict |
+| --- | --- | --- |
+| Turn projection: messages into user-led turns, each reused while its revision is unchanged, plus navigation items | `transcript/projection.ts` | Keep as pure core. The website builds the same list by hand for its outline |
+| Transcript viewport with five modes: initializing, restoring, following end, anchoring a new turn, reading history; `onInitialLayoutStable`; restore per session | `ai-elements/transcript` | Keep the modes as the follow state of the scroller rebuild. Drop its `content-visibility` on settled turns, the bug we removed |
+| Minimap rail on turns | `TranscriptMinimap` on `TocRail` | Already rebuilt as the website's `PromptOutline`. Built twice, so share it |
+| Part classification, call and result joined by ID, `isPartVisible`, raw fallback | `rendering/core/part.ts` | Keep as core. Pass renderers as props, not through the module-level `registerPartRenderer` |
+| Tool view: one state union for streaming input, running, approval, done, failed and denied | `rendering/core/tool.ts` | Keep the union; it matches the AI SDK table below |
+| Tool titles, a one-line subtitle from `command`, `path`, `query`…, inputs hidden when the subtitle says it all | `rendering/core/tool-metadata.ts` | Keep the idea as renderer options; the names belong to the app |
+| Disclosure that opens while a call runs and yields once the reader toggles it | `ToolPart`, `ReasoningPart` | Keep as one rule shared by every step |
+| Tool, ToolGroup with counts, ToolErrorCard, Reasoning, ChainOfThought, Task, Plan, ResearchProgress | `ai-elements` | Five overlapping shapes for one idea. Build one Trace instead |
+| Approval card | `ToolApprovalCard` | Keep. Its warning colours are ad hoc; use tokens |
+| Turn activity: connecting, waiting, thinking, streaming, settling, complete, error; "Responded in 4.2s" | `turn-activity.tsx` | Keep the statuses and the elapsed label. Skip the seven Matrix loaders |
+| Message actions (retry, edit, copy, download) shown once a reply finishes; branch navigator "2 / 3" | `message-actions.tsx`, `session-branch-navigator.tsx` | Keep |
+| Follow-up suggestions | `follow-ups.tsx` | Keep |
+| Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Keep the model, later; see Composer docks |
+| Optimistic message replaced by its durable ID, kept mounted by an index key | `session-transcript.tsx` | Replace with client IDs, as the website does: the prompt and reply IDs are made before sending, so no row remounts |
+| Lifecycle machine (xstate) with tags such as `retainPrompt` and `hideFollowUps` | `session-lifecycle-machine.ts` | App concern. The status union is enough for the UI |
+| Tiptap composer, mentions, stash, voice, prompt enhancing, border beam | `@erbium/composer` | Later or skip; start with a text area |
+
+Lessons from the website chat:
+
+- Streaming broke three things that are each a primitive's job: rows skipping rendering, the outline's end rule, and a blank frame when the saved turn replaced the live one. Fixed in `c48bf2be` and `b05d163c`.
+- A row needed both a message ID and an element ID for the outline. A shared transcript should give each turn its target from its ID.
+- The live turn shows until the saved chat includes it, keyed by IDs the client made. Document this as the way to hand off a live turn.
+
 ## Ideas from the other references
 
 - **shadcn Trace:** one list of steps for reasoning and tools. A running, failed or denied call is a line; a call awaiting approval is an item with Approve and Deny. Reasoning is open while it runs, unless the reader chose otherwise (`open ?? running`). Duration comes from server metadata.
@@ -203,6 +235,31 @@ Also keep these rules:
 
 A tool the user answers in the interface stays `input-available` after the stream stops. Show it as waiting, not failed.
 
+## Primitives to build
+
+By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/react`, thin styled parts in `packages/ui/src/components`, one-file compositions in `blocks`.
+
+| Layer | Primitive | Covers |
+| --- | --- | --- |
+| `@erbium-ui/react/message-parts` (core) | A fold from AG-UI events to ordered parts, `isPartVisible`, `groupSteps`, `toolStatus` | Text, reasoning and tool calls rebuilt from their start, content and end events; one tool status union; groups consecutive calls; reasoning is live until its end event |
+| `@erbium-ui/react/transcript` (core) | `projectTurns`, `turnStatus`, outline entries from turns | Stable turn identity while a reply streams; feeds the outline and previous and next commands |
+| `@erbium-ui/react/message-scroller` | Follow state, anchoring, settle, disclosure and selection hold, restore | Plan section 1; Elavie's five modes |
+| `@erbium-ui/react/trace` | Open state per step: open while running, the reader's choice after a toggle, keyed by step ID | Survives remounts; one rule for tools and reasoning |
+| `@erbium-ui/react/elapsed` | One shared timer writing text without re-rendering | Running steps and "Responded in" labels |
+| `@erbium-ui/react/composer` | Enter and IME handling, prompt history, stop as pending, confirmed or timed out, holding a request while the reader types | Plan section 4 |
+| Block | `trace`, ported from shadcn's Base UI Trace onto Erbium parts (`RotatingChevron`, Collapsible, Shimmer) | Tools, reasoning, tasks and plans; docs and showcases follow shadcn's |
+| Component | `TraceOutput` | Bounded pane that follows its end; loading, empty, error and truncated states; holds code, diff or file blocks |
+| Component | `Approval` | Request text, provider choices (allow once, allow always, deny), answered and can't-reply states |
+| Component | `TurnStatus` | The status union with an elapsed label, announced politely |
+| Component | `MessageActions`, `MessageAction` | Icon buttons with tooltips, shown once a reply finishes; the branch navigator composes them |
+| Component | `Composer` parts | Promote the website composer: text area, attachments, submit that becomes stop |
+| Component | `FollowUps` | Suggestions after a reply; a click fills or sends the prompt |
+| Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
+| Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
+| Block | `composer-docks` | Question, permission and queue docks stacked over the composer |
+
+Order: the AG-UI fold first, since everything renders its parts. Then Trace with the scroller's disclosure hold, because opening a step at the bottom is the first place that defect shows. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
+
 ## Plan
 
 In order. The application owns messages, transport, persistence and permissions throughout.
@@ -210,7 +267,6 @@ In order. The application owns messages, transport, persistence and permissions 
 ### 1. Scroller
 
 - [ ] Turn the measured scenarios into real-browser tests that fail today.
-- [ ] Remove `content-visibility` from `MessageScrollerItem` after measuring a long transcript with and without it, and update the performance section of the Message Scroller docs.
 - [ ] Until the primitive is fixed, keep "load earlier" outside the viewport, as the Load Earlier History example does, and stop suggesting it as a row in the Message Scroller docs.
 - [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller`, following [19](./19-erbium-ui-react.md), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
   - release following only on vertical movement away from the end, ignoring nested scrollers until their edge;
@@ -261,7 +317,7 @@ In order. The application owns messages, transport, persistence and permissions 
 
 - **Where the scroller lives:** [19](./19-erbium-ui-react.md) does not list it. Rebuilding it in `@erbium-ui/react` is recommended over patching or waiting for upstream, and adds a real-browser test environment.
 - **Default reading position:** anchor each new turn near the top (shadcn), follow the bottom (OpenCode), or anchor first and follow the end once reasoning or tool work starts (t3code, `shouldReleaseTimelineAnchorForToolActivity`). Support the first two; choose the showcase default.
-- **Part shape:** accept the AI SDK's message parts, or a smaller Erbium shape with an adapter.
+- **Part shape:** decided 2026-12-03: AG-UI (<https://docs.ag-ui.com>). The transport streams AG-UI events; the core folds them into parts. Run, step, state and custom events feed turn status, Trace steps and docks. The AI SDK table above stays only as a reference for tool states.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.
 
 ## Not planned
