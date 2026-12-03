@@ -3,4 +3,4 @@ title: "Form"
 story: Form
 ---
 
-Bind a choice to a form with `field.SegmentedField`. It starts at `""`, so no plan is chosen until the user picks one. Submitting without a choice outlines the track, shakes it and reports the error below it.
+Bind a choice to a form with `field.SegmentedField`. The form starts with an empty plan value, so the field selects Starter and stores it in the form. You can continue with Starter or choose another plan.

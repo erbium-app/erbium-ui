@@ -538,8 +538,8 @@ type SegmentedFieldProps = LabelledFieldProps &
 /**
  * A labelled `SegmentedControl` for a string field: one value from a few options shown side by
  * side. It is a Base UI Radio Group, so the field's label names it, it submits under the field's
- * name, and arrow keys move between segments. Start the field at `""` for no segment selected
- * until the user picks one. A rejected submit shakes the track.
+ * name, and arrow keys move between segments. An unmatched value falls back to the first
+ * enabled option, or the first option when all are disabled. A rejected submit shakes the track.
  */
 const SegmentedField = ({
   className,
@@ -552,6 +552,21 @@ const SegmentedField = ({
   ...props
 }: SegmentedFieldProps) => {
   const field = useFieldContext<string>();
+  const fieldValue = useSelector(field.store, (state) => state.value);
+
+  const fallback = options.some((option) => option.value === fieldValue)
+    ? undefined
+    : (options.find((option) => option.disabled !== true) ?? options[0]);
+
+  React.useLayoutEffect(() => {
+    if (fallback && field.state.value === fieldValue) {
+      field.setValue(fallback.value, {
+        dontRunListeners: true,
+        dontUpdateMeta: true,
+        dontValidate: true,
+      });
+    }
+  }, [fallback, field, fieldValue]);
 
   return (
     <FormField
@@ -567,7 +582,7 @@ const SegmentedField = ({
       <SegmentedControl
         render={
           <RadioGroupPrimitive<string>
-            value={field.state.value}
+            value={fallback?.value ?? fieldValue ?? ""}
             onValueChange={(value) => {
               field.handleChange(value);
             }}

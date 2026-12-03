@@ -51,6 +51,8 @@ Tabs share this component's track, segments and indicator, so both look the same
 
 Inside `form.AppField`, use `field.SegmentedField` for a string value. It renders the label, the segments as a Base UI Radio Group, the description and the error. Pass the segments as `options`, each with a `value`, a `label` and an optional `disabled`.
 
+A form value that matches an option stays selected. When the value matches no option, the field selects and stores the first enabled option. If every option is disabled, it selects the first option. An empty options list has no selection.
+
 ```tsx
 <form.AppField
   name="plan"
