@@ -14,7 +14,7 @@ export default function RelativeTimeThresholdExample() {
 
   return (
     <RelativeTimeProvider locale="en" threshold={week}>
-      <ul className="flex flex-col gap-1 text-caption">
+      <ul className="flex flex-col gap-tight text-caption">
         {dates.map((date) => (
           <li key={date}>
             <RelativeTime date={date} />

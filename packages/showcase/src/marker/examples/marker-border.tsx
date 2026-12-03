@@ -7,7 +7,7 @@ import {
 
 export default function MarkerBorderExample() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-group py-12">
       <Marker variant="border">
         <MarkerIcon>
           <Icon name="git-branch" />

@@ -6,7 +6,7 @@ export default function StepIndicatorProgressExample() {
   const [progress, setProgress] = useState(0.4);
 
   return (
-    <div className="flex w-64 flex-col items-center gap-4">
+    <div className="flex w-64 flex-col items-center gap-group">
       <StepIndicator
         count={4}
         value={1}

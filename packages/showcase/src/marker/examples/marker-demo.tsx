@@ -2,7 +2,7 @@ import { Marker, MarkerContent } from "@erbium/ui/components/marker";
 
 export default function MarkerExample() {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-related">
       <Marker>
         <MarkerContent>New</MarkerContent>
       </Marker>

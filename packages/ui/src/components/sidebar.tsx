@@ -74,10 +74,10 @@ const sidebarStyles = {
     "relative flex w-full min-w-0 flex-col px-3 py-2 group-data-[collapsible=icon]:px-2",
   groupContent: "w-full text-control-sm",
   groupLabel:
-    "flex min-h-6 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-inset focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
+    "flex min-h-6 shrink-0 items-center gap-tight rounded-md px-2.5 text-control-sm text-muted-foreground outline-hidden focus-inset focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]:-mt-6 group-data-[collapsible=icon]:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0",
   header:
     "flex flex-col gap-related px-3 py-2 group-data-[collapsible=icon]:px-2",
-  menu: "flex w-full min-w-0 flex-col gap-px",
+  menu: "flex w-full min-w-0 flex-col gap-joined",
   menuItem: "group/menu-item relative",
 } as const;
 
@@ -86,7 +86,7 @@ const sidebarRowStates =
   "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed aria-[current=page]:bg-sidebar-accent-pressed aria-[current=page]:text-sidebar-primary aria-[current=page]:font-selected";
 
 const sidebarRowLayout =
-  "flex w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden focus-inset [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
+  "flex w-full min-w-0 items-center gap-tight overflow-hidden rounded-md px-2.5 text-start font-normal text-sidebar-foreground outline-hidden focus-inset [&>span:last-child]:truncate [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
 
 const sidebarMenuButtonVariants = cva(
   [
@@ -1049,7 +1049,7 @@ const SidebarMenuSkeleton = ({
     <div
       data-slot="sidebar-menu-skeleton"
       className={cn(
-        "flex min-h-control items-center gap-1.5 rounded-md px-2.5",
+        "flex min-h-control items-center gap-tight rounded-md px-2.5",
         className
       )}
       {...props}
@@ -1070,7 +1070,7 @@ const SidebarMenuSub = ({
   <ul
     data-slot="sidebar-menu-sub"
     className={cn(
-      "mt-px flex min-w-0 flex-col gap-px ps-4 group-data-[collapsible=icon]:hidden",
+      "mt-px flex min-w-0 flex-col gap-joined ps-4 group-data-[collapsible=icon]:hidden",
       className
     )}
     {...props}

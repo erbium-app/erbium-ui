@@ -83,7 +83,7 @@ const InputGroup = ({
     aria-busy={loading || ariaBusy}
     data-loading={loading ? "" : undefined}
     className={cn(
-      "group/input-group relative m-0 flex min-h-control w-full min-w-0 items-center gap-control-gap rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:border-error has-[[data-slot][aria-invalid=true]]:ring-(length:--control-ring-width) has-[[data-slot][aria-invalid=true]]:ring-invalid-halo has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+      "group/input-group relative m-0 flex min-h-control w-full min-w-0 items-center gap-tight rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:border-error has-[[data-slot][aria-invalid=true]]:ring-(length:--control-ring-width) has-[[data-slot][aria-invalid=true]]:ring-invalid-halo has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
       className
     )}
     {...props}
@@ -98,7 +98,7 @@ const InputGroup = ({
 );
 
 const inputGroupButtonVariants = cva(
-  "flex control-embedded items-center gap-control-gap text-control-sm shadow-none",
+  "flex control-embedded items-center gap-tight text-control-sm shadow-none",
   {
     defaultVariants: {
       size: "xs",
@@ -109,7 +109,7 @@ const inputGroupButtonVariants = cva(
         "icon-xs":
           "size-control-xs rounded-[calc(var(--radius)-3px)] p-0 has-[>svg]:p-0",
         sm: "",
-        xs: "min-h-control-xs gap-1 rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
+        xs: "min-h-control-xs gap-tight rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
       },
     },
   }

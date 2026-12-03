@@ -16,7 +16,7 @@ export default function StepIndicatorTabsExample() {
   const [index, setIndex] = useState(0);
 
   return (
-    <div className="flex w-80 flex-col items-center gap-4">
+    <div className="flex w-80 flex-col items-center gap-group">
       <Tabs
         value={tabs[index]}
         onValueChange={(value) => {

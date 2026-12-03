@@ -75,7 +75,7 @@ export default function MessageScrollerStreamingReplyExample() {
         </Button>
         <MessageScroller className="h-96 rounded-lg border">
           <MessageScrollerViewport>
-            <MessageScrollerContent aria-busy={busy} className="gap-4 p-4">
+            <MessageScrollerContent aria-busy={busy} className="gap-group p-4">
               <UserMessage id="greeting">
                 Can you help me design an API?
               </UserMessage>

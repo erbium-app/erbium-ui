@@ -73,10 +73,10 @@ export default function ItemBookLibraryExample() {
 
   return (
     <section
-      className="w-[min(42rem,90vw)] space-y-4"
+      className="flex w-[min(42rem,90vw)] flex-col gap-group"
       aria-label="Book library"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-related">
         <div>
           <h2 className="text-subtitle">My library</h2>
           <p className="text-caption text-muted-foreground">

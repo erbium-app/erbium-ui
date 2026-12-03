@@ -8,7 +8,7 @@ export default function DiffViewChangingSourceExample() {
   const [reversed, setReversed] = useState(false);
 
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-group">
       <Button
         className="w-fit"
         size="sm"

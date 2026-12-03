@@ -101,7 +101,7 @@ const CheckboxGroup = ({
   return (
     <CheckboxGroupPrimitive
       data-slot="checkbox-group"
-      className={cn("flex flex-col gap-3", className)}
+      className={cn("flex flex-col gap-related", className)}
       {...mergeProps(dragSelect, props)}
     />
   );

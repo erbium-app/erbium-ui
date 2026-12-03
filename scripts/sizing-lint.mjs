@@ -731,11 +731,87 @@ const useOverlayLayout = defineRule({
   },
 });
 
+// The gap scale lives in sizing.css. A gap names a step, 0, or a CSS variable
+// owned by the component (`gap-(--card-spacing)`); space-x and space-y become
+// flex or grid gaps, since margins between children ignore wrapping and RTL.
+const spaceUtility =
+  /(?:^|:)!?(?<utility>gap(?:-[xy])?|space-[xy])-(?<value>[^:\s]+?)!?$/u;
+
+const spaceSteps = new Set([
+  "0",
+  "joined",
+  "tight",
+  "related",
+  "group",
+  "section",
+  "page",
+]);
+
+const variableValue = /^(?:\(--[\w-]+\)|\[(?:inherit|[^\]]*var\(--[^\]]*)\])$/u;
+
+/**
+ * @param {string} classes - A space-separated class list.
+ * @returns {string[]} The gap and space utilities that bypass the gap scale.
+ */
+export const spaceViolations = (classes) =>
+  classes.split(whitespace).filter((token) => {
+    const groups = spaceUtility.exec(token)?.groups;
+
+    if (groups === undefined) {
+      return false;
+    }
+
+    return (
+      groups.utility.startsWith("space-") ||
+      !(spaceSteps.has(groups.value) || variableValue.test(groups.value))
+    );
+  });
+
+const useSpace = defineRule({
+  create(context) {
+    /**
+     * @param {Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of spaceViolations(value)) {
+        context.report({ data: { token }, messageId: "useStep", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        const text = literalText(node);
+
+        if (text !== undefined) {
+          inspect(node, text);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    messages: {
+      useStep:
+        '"{{token}}" is off the gap scale. Use gap, gap-x or gap-y with joined (2px), tight (4px), related (8px), group (16px), section (24px), page (48px) or 0, or a component variable such as gap-(--card-spacing). Replace space-x and space-y with a flex or grid gap.',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-sizing" },
   rules: {
     "use-component-geometry": useComponentGeometry,
     "use-geometry": useGeometry,
     "use-overlay-layout": useOverlayLayout,
+    "use-space": useSpace,
   },
 });

@@ -46,7 +46,7 @@ export default function InputGroupButtonExample() {
             />
             <PopoverContent
               align="start"
-              className="flex flex-col gap-1 rounded-xl text-caption"
+              className="flex flex-col gap-tight rounded-xl text-caption"
             >
               <p className="font-medium">Your connection is not secure.</p>
               <p>

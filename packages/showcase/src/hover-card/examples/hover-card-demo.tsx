@@ -24,7 +24,7 @@ export default function HoverCardExample() {
             />
             <AvatarFallback>EU</AvatarFallback>
           </Avatar>
-          <div className="space-y-1">
+          <div className="flex flex-col gap-tight">
             <h4 className="text-subtitle">@erbium</h4>
             <p className="text-caption">
               Accessible components for building your next interface.

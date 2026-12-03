@@ -140,7 +140,7 @@ const Section = ({
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-group">
       {/* Known before any request answers, so it renders at once, outside the skeleton. */}
-      <div className="flex flex-col gap-0.5 px-4">
+      <div className="flex flex-col gap-joined px-4">
         <h3 id={headingId} className="text-subtitle">
           {title}
         </h3>

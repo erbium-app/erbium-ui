@@ -40,7 +40,7 @@ const Meter = ({
 }: MeterPrimitive.Root.Props) => (
   <MeterPrimitive.Root
     data-slot="meter"
-    className={cn("flex w-full flex-wrap gap-3", className)}
+    className={cn("flex w-full flex-wrap gap-related", className)}
     {...props}
   >
     {children ?? (

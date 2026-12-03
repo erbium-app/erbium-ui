@@ -60,7 +60,7 @@ export default function ItemGroupExample() {
                   </AvatarFallback>
                 </Avatar>
               </ItemMedia>
-              <ItemContent className="gap-1">
+              <ItemContent className="gap-tight">
                 <ItemTitle>{person.username}</ItemTitle>
                 <ItemDescription>{person.email}</ItemDescription>
               </ItemContent>

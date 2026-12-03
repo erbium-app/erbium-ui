@@ -282,7 +282,7 @@ const ComboboxChips = ({
   <ComboboxPrimitive.Chips
     data-slot="combobox-chips"
     className={cn(
-      "flex min-h-control flex-wrap items-center gap-1 rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:border-error has-aria-invalid:ring-(length:--control-ring-width) has-aria-invalid:ring-invalid-halo has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none dark:has-aria-invalid:border-invalid",
+      "flex min-h-control flex-wrap items-center gap-tight rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:border-error has-aria-invalid:ring-(length:--control-ring-width) has-aria-invalid:ring-invalid-halo has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none dark:has-aria-invalid:border-invalid",
       className
     )}
     {...props}
@@ -300,7 +300,7 @@ const ComboboxChip = ({
   <ComboboxPrimitive.Chip
     data-slot="combobox-chip"
     className={cn(
-      "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-control-sm whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0",
+      "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-tight rounded-sm bg-muted px-1.5 text-control-sm whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0",
       className
     )}
     {...props}

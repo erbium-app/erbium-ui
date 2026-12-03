@@ -7,7 +7,7 @@ import {
 export default function AlertExample() {
   return (
     <section className="w-full max-w-2xl">
-      <div className="grid gap-3 p-5">
+      <div className="grid gap-group p-5">
         <Alert>
           <AlertTitle>Workspace connected</AlertTitle>
           <AlertDescription>

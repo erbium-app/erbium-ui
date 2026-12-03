@@ -120,7 +120,7 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
       <div
         data-slot="dialog-header"
         className={cn(
-          "flex shrink-0 flex-col gap-1 px-panel pt-4 pb-2",
+          "flex shrink-0 flex-col gap-tight px-panel pt-4 pb-2",
           className
         )}
         {...props}

@@ -25,7 +25,7 @@ export default function CarouselAutoplayExample() {
       </CarouselSlides>
       <CarouselPrevious />
       <CarouselNext />
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-4 flex items-center justify-center gap-related">
         <CarouselAutoplay delay={2000} />
         <CarouselIndicator className="mx-0 mt-0" />
       </div>

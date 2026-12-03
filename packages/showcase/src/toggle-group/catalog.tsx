@@ -47,7 +47,19 @@ export const Playground: StoryObj<typeof ToggleGroup> = {
   argTypes: {
     multiple: { control: "boolean" },
     orientation: { control: "select", options: ["horizontal", "vertical"] },
-    size: { control: "select", options: ["default", "sm", "lg"] },
+    size: {
+      control: "select",
+      options: [
+        "xs",
+        "sm",
+        "default",
+        "lg",
+        "icon-xs",
+        "icon-sm",
+        "icon",
+        "icon-lg",
+      ],
+    },
     spacing: { control: { max: 8, min: 0, step: 1, type: "range" } },
     variant: { control: "select", options: ["default", "outline"] },
   },

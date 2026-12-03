@@ -73,7 +73,7 @@ export default function SurfacesRolesExample() {
               className="flex h-56 flex-col rounded-xl border surface-panel p-5"
             >
               <span className="font-medium">{label}</span>
-              <div className="grid flex-1 place-content-center justify-items-center gap-3">
+              <div className="grid flex-1 place-content-center justify-items-center gap-group">
                 <span className="grid size-8 place-content-center rounded-lg border surface-control">
                   <Icon
                     name={icon}

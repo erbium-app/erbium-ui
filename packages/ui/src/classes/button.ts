@@ -1,5 +1,20 @@
 import { cva } from "class-variance-authority";
 
+const buttonSizes = {
+  default:
+    "control-size text-control-sm [&_svg:not([class*='size-'])]:size-control-icon",
+  icon: "size-control [&_svg:not([class*='size-'])]:size-control-icon",
+  "icon-lg":
+    "size-control-lg [&_svg:not([class*='size-'])]:size-control-icon-lg",
+  "icon-sm":
+    "size-control-sm rounded-button-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
+  "icon-xs":
+    "size-control-xs rounded-button-xs [&_svg:not([class*='size-'])]:size-control-icon-sm",
+  lg: "control-size-lg text-control [&_svg:not([class*='size-'])]:size-control-icon-lg",
+  sm: "control-size-sm rounded-button-sm text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
+  xs: "control-size-xs rounded-button-xs text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
+};
+
 /* Each variant names one surface; hover, press, engaged, invalid, and
    disabled states come from the surface itself. */
 const buttonVariants = cva(
@@ -10,20 +25,7 @@ const buttonVariants = cva(
       variant: "default",
     },
     variants: {
-      size: {
-        default:
-          "control-size text-control-sm [&_svg:not([class*='size-'])]:size-control-icon",
-        icon: "size-control [&_svg:not([class*='size-'])]:size-control-icon",
-        "icon-lg":
-          "size-control-lg [&_svg:not([class*='size-'])]:size-control-icon-lg",
-        "icon-sm":
-          "size-control-sm rounded-button-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
-        "icon-xs":
-          "size-control-xs rounded-button-xs [&_svg:not([class*='size-'])]:size-control-icon-sm",
-        lg: "control-size-lg text-control [&_svg:not([class*='size-'])]:size-control-icon-lg",
-        sm: "control-size-sm rounded-button-sm text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
-        xs: "control-size-xs rounded-button-xs text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
-      },
+      size: buttonSizes,
       variant: {
         default: "surface-fill-primary text-primary-foreground",
         error: "surface-fill-error text-error-foreground",
@@ -47,4 +49,4 @@ const buttonVariants = cva(
   }
 );
 
-export { buttonVariants };
+export { buttonSizes, buttonVariants };

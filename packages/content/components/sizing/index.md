@@ -65,19 +65,24 @@ Use logical inline spacing for RTL. Preserve alignment between labels, fields, c
 
 ## Shared decisions
 
-The system has nine shared tokens:
+The system has twelve shared tokens:
 
-| Token                       | Value | Meaning                        |
-| --------------------------- | ----- | ------------------------------ |
-| `--control-height-embedded` | 20px  | Embedded actions               |
-| `--control-height-small`    | 24px  | Small controls                 |
-| `--control-height`          | 28px  | Default controls and menu rows |
-| `--control-height-large`    | 32px  | Large controls                 |
-| `--space-related`           | 8px   | Related items                  |
-| `--space-group`             | 16px  | Separate groups                |
-| `--space-section`           | 24px  | Separate sections              |
-| `--panel-padding`           | 16px  | Default panel inset            |
-| `--panel-padding-compact`   | 12px  | Compact panel inset            |
+| Token | Value | Meaning |
+| --- | --- | --- |
+| `--control-height-embedded` | 20px | Embedded actions |
+| `--control-height-small` | 24px | Small controls |
+| `--control-height` | 28px | Default controls and menu rows |
+| `--control-height-large` | 32px | Large controls |
+| `--space-joined` | 2px | Parts of one control |
+| `--space-tight` | 4px | Icon beside text, title over description |
+| `--space-related` | 8px | Related items |
+| `--space-group` | 16px | Separate groups |
+| `--space-section` | 24px | Separate sections |
+| `--space-page` | 48px | Stacked demos and page regions |
+| `--panel-padding` | 16px | Default panel inset |
+| `--panel-padding-compact` | 12px | Compact panel inset |
+
+Every gap uses one of the six space steps through `gap-*`, `gap-x-*` or `gap-y-*` (`gap-related`, `gap-x-group`), or `gap-0`. Components with their own spacing variable use it directly, as Card does with `gap-(--card-spacing)`. Stacks use a flex or grid gap, never `space-x-*` or `space-y-*`. The lint rule `erbium-sizing/use-space` rejects numeric steps, arbitrary lengths and `space-*` in components, showcases, stories and the apps.
 
 Equal values do not imply the same meaning: group separation and panel inset have distinct responsibilities. Default controls and menu rows intentionally share one height decision. Icon dimensions, control padding, internal gaps, and responsive floors are fixed recipe details rather than additional customization knobs.
 

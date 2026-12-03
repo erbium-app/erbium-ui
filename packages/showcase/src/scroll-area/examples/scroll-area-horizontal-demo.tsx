@@ -26,7 +26,7 @@ export const ScrollAreaHorizontalDemo = () => (
     orientation="horizontal"
     className="w-96 rounded-xl border surface-panel whitespace-nowrap"
   >
-    <div className="flex w-max space-x-4 p-4">
+    <div className="flex w-max gap-group p-4">
       {works.map((artwork) => (
         <figure key={artwork.artist} className="shrink-0">
           <div className="image-hairline overflow-hidden rounded-md">

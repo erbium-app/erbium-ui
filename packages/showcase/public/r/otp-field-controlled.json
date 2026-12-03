@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/otp-field", "@erbium/styles"],
   "files": [
     {
-      "content": "import { OTPField } from \"@/registry/erbium/ui/otp-field\";\nimport * as React from \"react\";\n\nexport default function OTPFieldControlledExample() {\n  const [value, setValue] = React.useState(\"\");\n\n  return (\n    <div className=\"space-y-2\">\n      <OTPField\n        aria-label=\"One-time password\"\n        length={6}\n        value={value}\n        onValueChange={setValue}\n      />\n      <div className=\"text-center text-caption\">\n        {value === \"\" ? (\n          <>Enter your one-time password.</>\n        ) : (\n          <>You entered: {value}</>\n        )}\n      </div>\n    </div>\n  );\n}\n",
+      "content": "import { OTPField } from \"@/registry/erbium/ui/otp-field\";\nimport * as React from \"react\";\n\nexport default function OTPFieldControlledExample() {\n  const [value, setValue] = React.useState(\"\");\n\n  return (\n    <div className=\"flex flex-col gap-related\">\n      <OTPField\n        aria-label=\"One-time password\"\n        length={6}\n        value={value}\n        onValueChange={setValue}\n      />\n      <div className=\"text-center text-caption\">\n        {value === \"\" ? (\n          <>Enter your one-time password.</>\n        ) : (\n          <>You entered: {value}</>\n        )}\n      </div>\n    </div>\n  );\n}\n",
       "path": "src/otp-field/examples/otp-field-controlled.tsx",
       "target": "@components/showcase/otp-field/examples/otp-field-controlled.tsx",
       "type": "registry:component"

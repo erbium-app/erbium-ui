@@ -24,7 +24,7 @@ const ChapterList = () => {
   const seek = useVideoPlayer((state) => state.seek);
 
   return (
-    <ol className="flex flex-col gap-1">
+    <ol className="flex flex-col gap-tight">
       {chapters.map((chapter) => (
         <li key={chapter.startTime}>
           <Button

@@ -224,7 +224,7 @@ const RelativeTimeZoneList = ({
   <dl
     data-slot="relative-time-zone-list"
     className={cn(
-      "grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1",
+      "grid grid-cols-[auto_auto] items-baseline gap-x-group gap-y-tight",
       className
     )}
     {...props}

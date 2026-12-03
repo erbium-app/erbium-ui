@@ -35,7 +35,7 @@ To pick a date from a field, use [Date Picker](/docs/components/date-picker), wh
 `classNames` adds to the defaults instead of replacing them:
 
 ```tsx
-<Calendar classNames={{ day_button: "flex-col gap-0.5" }} />
+<Calendar classNames={{ day_button: "flex-col gap-joined" }} />
 ```
 
 Day cells follow the control height and grow to a 2.75rem touch target on coarse pointers. Keep that sizing so the calendar lines up with inputs, selects, and buttons; do not override the cell size per calendar.

@@ -41,7 +41,7 @@ Found while preparing the tokens. Each item needs a decision before its Paper pa
 - **Theme decisions in components.** `dark:` overrides in checkbox, radio, control, empty, input-group and code-block.
 - **Shadows outside surfaces.** `shadow-md` in navigation-menu, `shadow-sm` in kbd.
 - **Nested radii.** input-group `calc(var(--radius) - 5px)` and `- 3px`, number-field `calc(var(--radius-lg) - 1px)`. No inner-radius rule.
-- **Spacing scale gaps.** Tokens exist at 8, 16 and 24px. Raw `gap-1` (24, while `gap-control-gap` exists), `gap-1.5` (15), `gap-3` (10) have no token; `gap-2` (7) and `gap-4` (1) duplicate `gap-related` and `gap-group`.
+- [x] **Gap scale.** Six steps in `sizing.css`: joined 2px, tight 4px (was `control-gap`), related 8px, group 16px, section 24px, page 48px. Every gap and `space-*` in code was remapped, and `erbium-sizing/use-space` rejects anything else. Padding and margin still use raw steps; they are component geometry and stay out of the rule for now.
 - **Type scale gap.** `text-metadata` (12/18/400) is a utility outside the `@theme` scale.
 - **Tag foreground.** Only yellow has `--tag-yellow-foreground`; its alpha is `--tag-yellow-alpha` raw but `--tag-alpha-yellow` in the theme.
 - **Light elevation.** Panel, control, input, overlay, modal and top are all white in light mode; only shadows separate them.

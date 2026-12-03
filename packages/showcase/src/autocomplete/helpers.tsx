@@ -302,7 +302,7 @@ export const FormAutocomplete = () => {
   const form = useAppForm({ defaultValues: { fruit: "" } });
 
   return (
-    <Form form={form} className="flex w-64 flex-col gap-3">
+    <Form form={form} className="flex w-64 flex-col gap-group">
       <form.AppField
         name="fruit"
         validators={{

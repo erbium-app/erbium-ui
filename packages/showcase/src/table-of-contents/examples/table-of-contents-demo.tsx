@@ -51,7 +51,7 @@ export default function TableOfContentsExample() {
       items={items}
       scrollRoot={viewport}
     >
-      <div className="flex w-full max-w-3xl items-start gap-4 p-4">
+      <div className="flex w-full max-w-3xl items-start gap-group p-4">
         <CompactContents title="On this page" />
         <div
           ref={setViewport}

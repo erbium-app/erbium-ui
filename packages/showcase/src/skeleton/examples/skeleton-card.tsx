@@ -16,7 +16,7 @@ import type { Article } from "../fixtures";
 const ArticleCard = ({ article: value }: { article: Article }) => (
   <Card className="w-full max-w-sm">
     <CardHeader>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-tight">
         {value.tags.map((tag) => (
           <Badge key={tag} variant="secondary">
             {tag}

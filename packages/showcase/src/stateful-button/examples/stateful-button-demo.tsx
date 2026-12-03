@@ -32,7 +32,7 @@ export const AsyncStatefulButton = ({
 };
 
 const StatefulButtonDemo = () => (
-  <div className="flex flex-wrap items-center gap-3">
+  <div className="flex flex-wrap items-center gap-related">
     <AsyncStatefulButton successLabel="Saved">Save</AsyncStatefulButton>
     <AsyncStatefulButton successLabel="Updated" variant="outline">
       Update

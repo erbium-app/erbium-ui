@@ -75,7 +75,7 @@ const OpeningPositionScroller = () => (
               <Message align={isUserMessage ? "end" : "start"}>
                 <MessageContent>
                   <Bubble variant={isUserMessage ? "muted" : "ghost"}>
-                    <BubbleContent className="space-y-2">
+                    <BubbleContent className="flex flex-col gap-related">
                       {message.text
                         .split(/\n\s*\n/u)
                         .map((paragraph) => paragraph.trim())
@@ -104,7 +104,7 @@ export default function MessageScrollerOpeningPositionExample() {
   return (
     <div className="relative flex h-full flex-col gap-group">
       <Card className="mx-auto h-140 w-full max-w-sm shrink-0 grow">
-        <CardHeader className="gap-1">
+        <CardHeader className="gap-tight">
           <CardTitle>Opening Position</CardTitle>
           <CardDescription>
             Choose where a saved transcript opens.

@@ -189,7 +189,7 @@ const LightboxSlides = ({
   <LightboxPrimitive.Slides
     data-slot="lightbox-slides"
     className={cn(
-      "pointer-events-auto flex-1 scrollbar-none gap-4 md:gap-0 [&::-webkit-scrollbar]:hidden",
+      "pointer-events-auto flex-1 scrollbar-none gap-group md:gap-0 [&::-webkit-scrollbar]:hidden",
       className
     )}
     {...props}
@@ -264,7 +264,7 @@ const LightboxHeader = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="lightbox-header"
     className={cn(
-      "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-(--lb-inset-top) items-center justify-end gap-2 px-3 pt-(--lb-safe-top) *:pointer-events-auto",
+      "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-(--lb-inset-top) items-center justify-end gap-related px-3 pt-(--lb-safe-top) *:pointer-events-auto",
       "transition-opacity duration-200 motion-reduce:transition-none",
       hideWhilePulling,
       hideWhenTouchZoomed,
@@ -278,7 +278,7 @@ const LightboxFooter = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="lightbox-footer"
     className={cn(
-      "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-(--lb-inset-bottom) flex-col items-center justify-center gap-2 px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
+      "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-(--lb-inset-bottom) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
       "transition-opacity duration-200 motion-reduce:transition-none",
       hideWhilePulling,
       "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
@@ -504,7 +504,7 @@ const LightboxThumbnailStripTrack = ({
 }: ComponentProps<typeof LightboxPrimitive.ThumbnailStripTrack>) => (
   <LightboxPrimitive.ThumbnailStripTrack
     data-slot="lightbox-thumbnail-strip-track"
-    className={cn("flex w-max items-center gap-2", className)}
+    className={cn("flex w-max items-center gap-related", className)}
     {...props}
   />
 );

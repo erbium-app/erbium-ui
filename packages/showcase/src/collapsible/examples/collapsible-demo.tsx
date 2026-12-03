@@ -35,7 +35,7 @@ export default function CollapsibleExample() {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <Separator />
-          <div className="space-y-1 px-3 pt-2 pb-3">
+          <div className="flex flex-col gap-tight px-3 pt-2 pb-3">
             {files.map((file) => (
               <div
                 key={file}

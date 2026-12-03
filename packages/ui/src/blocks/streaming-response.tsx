@@ -340,7 +340,7 @@ const StreamingResponseActions = ({
     <div
       {...props}
       data-slot="streaming-response-actions"
-      className={cn("flex items-center gap-1", className)}
+      className={cn("flex items-center gap-tight", className)}
     />
   );
 };

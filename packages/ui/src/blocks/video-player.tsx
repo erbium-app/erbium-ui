@@ -228,7 +228,7 @@ const VideoPlayerPreviewCard = ({
       >
         <VideoPlayerPrimitive.Slider.Thumbnail.Image />
       </VideoPlayerPrimitive.Slider.Thumbnail.Root>
-      <CardContent className="flex items-baseline gap-2">
+      <CardContent className="flex items-baseline gap-related">
         <VideoPlayerPrimitive.TimeSlider.ChapterTitle
           dir="auto"
           render={<CardTitle />}
@@ -331,7 +331,7 @@ const VideoPlayerControlBar = ({
   <div
     data-slot="video-player-control-bar"
     dir="ltr"
-    className={cn("flex min-w-0 items-center gap-1", className)}
+    className={cn("flex min-w-0 items-center gap-tight", className)}
     {...props}
   />
 );
@@ -649,7 +649,7 @@ const VideoPlayerTime = ({ className }: { className?: string }) => (
   <VideoPlayerPrimitive.Time.Group
     data-slot="video-player-time"
     className={cn(
-      "flex items-center gap-1 px-1 text-metadata tabular-nums",
+      "flex items-center gap-tight px-1 text-metadata tabular-nums",
       className
     )}
   >

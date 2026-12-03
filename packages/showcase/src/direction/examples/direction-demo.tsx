@@ -3,7 +3,7 @@ import { DirectionProvider } from "@erbium/ui/components/direction";
 
 export default function DirectionExample() {
   return (
-    <div className="flex gap-8">
+    <div className="flex gap-section">
       <DirectionProvider direction="ltr">
         <Button>Left to right</Button>
       </DirectionProvider>

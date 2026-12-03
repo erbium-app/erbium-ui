@@ -13,7 +13,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import {\n  RelativeTime,\n  RelativeTimeProvider,\n} from \"@/registry/erbium/ui/relative-time\";\n\nimport { DAY, HOUR, useDemoClock } from \"../examples/use-demo-clock\";\n\n/** Seven days, in seconds. */\nconst week = 7 * 24 * 60 * 60;\n\nexport default function RelativeTimeThresholdExample() {\n  const now = useDemoClock();\n  const dates = [now - 2 * HOUR, now - 6 * DAY, now - 30 * DAY, now + 90 * DAY];\n\n  return (\n    <RelativeTimeProvider locale=\"en\" threshold={week}>\n      <ul className=\"flex flex-col gap-1 text-caption\">\n        {dates.map((date) => (\n          <li key={date}>\n            <RelativeTime date={date} />\n          </li>\n        ))}\n      </ul>\n    </RelativeTimeProvider>\n  );\n}\n",
+      "content": "import {\n  RelativeTime,\n  RelativeTimeProvider,\n} from \"@/registry/erbium/ui/relative-time\";\n\nimport { DAY, HOUR, useDemoClock } from \"../examples/use-demo-clock\";\n\n/** Seven days, in seconds. */\nconst week = 7 * 24 * 60 * 60;\n\nexport default function RelativeTimeThresholdExample() {\n  const now = useDemoClock();\n  const dates = [now - 2 * HOUR, now - 6 * DAY, now - 30 * DAY, now + 90 * DAY];\n\n  return (\n    <RelativeTimeProvider locale=\"en\" threshold={week}>\n      <ul className=\"flex flex-col gap-tight text-caption\">\n        {dates.map((date) => (\n          <li key={date}>\n            <RelativeTime date={date} />\n          </li>\n        ))}\n      </ul>\n    </RelativeTimeProvider>\n  );\n}\n",
       "path": "src/relative-time/variants/threshold.tsx",
       "target": "@components/showcase/relative-time/variants/threshold.tsx",
       "type": "registry:component"

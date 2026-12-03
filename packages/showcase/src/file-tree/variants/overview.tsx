@@ -13,7 +13,7 @@ export default function FileTreeExample() {
   });
 
   return (
-    <div className="grid w-80 gap-3">
+    <div className="grid w-80 gap-group">
       <FileTree model={model} aria-label="Workspace files" />
       <p className="text-caption text-muted-foreground" aria-live="polite">
         {selected.length ? selected.join(", ") : "Select a file or directory."}

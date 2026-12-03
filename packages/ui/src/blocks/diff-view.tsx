@@ -170,7 +170,7 @@ const DiffViewStats = ({
       {...props}
       data-slot="diff-view-stats"
       className={cn(
-        "inline-flex items-center gap-2 text-metadata tabular-nums",
+        "inline-flex items-center gap-related text-metadata tabular-nums",
         className
       )}
     >

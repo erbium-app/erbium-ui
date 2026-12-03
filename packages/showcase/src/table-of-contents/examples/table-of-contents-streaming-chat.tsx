@@ -54,7 +54,7 @@ export default function TableOfContentsStreamingChatExample() {
       scrollRoot={viewport}
     >
       <div className="mx-auto grid w-full max-w-4xl min-w-0 grid-cols-1 items-start gap-related p-panel lg:grid-cols-[minmax(0,1fr)_10rem]">
-        <div className="col-span-full flex min-h-11 flex-wrap items-center gap-2">
+        <div className="col-span-full flex min-h-11 flex-wrap items-center gap-related">
           <Button
             size="sm"
             variant="outline"

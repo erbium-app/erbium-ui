@@ -23,7 +23,7 @@ export default function BubbleCollapsibleExample() {
   const preview = `${text.slice(0, previewLength)}...`;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-section py-12">
       <Bubble variant="muted">
         <BubbleContent>How can I help you today?</BubbleContent>
       </Bubble>

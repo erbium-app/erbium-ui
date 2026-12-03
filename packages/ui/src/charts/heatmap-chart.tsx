@@ -175,7 +175,7 @@ const HeatmapChart = <
         <div
           aria-hidden
           data-slot="chart-scale"
-          className="flex items-center gap-1.5 text-metadata text-muted-foreground"
+          className="flex items-center gap-tight text-metadata text-muted-foreground"
         >
           Less
           {levelStrength.map((strength, level) => (

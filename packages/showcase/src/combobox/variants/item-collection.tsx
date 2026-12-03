@@ -51,7 +51,7 @@ export default function ItemCollectionExample() {
           <ComboboxList>
             {(project: (typeof projects)[number]) => (
               <ComboboxItem key={project.id} value={project.id}>
-                <span className="grid gap-1">
+                <span className="grid gap-tight">
                   <span>{project.name}</span>
                   <span className="text-caption text-muted-foreground">
                     {project.description}

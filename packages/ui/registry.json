@@ -2538,6 +2538,7 @@
       "title": "Toggle Classes",
       "description": "Erbium toggle classes lib.",
       "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@erbium/button-classes"],
       "files": [
         {
           "path": "src/classes/toggle.ts",

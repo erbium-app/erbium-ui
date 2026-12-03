@@ -34,7 +34,7 @@ export default function RelativeTimeLanguagesExample() {
           <section
             lang={locale}
             dir={getTextDirection(locale)}
-            className="flex flex-col gap-1"
+            className="flex flex-col gap-tight"
           >
             <h3 className="text-control">{name}</h3>
             {dates.map((date) => (

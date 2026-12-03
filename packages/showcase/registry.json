@@ -27143,7 +27143,11 @@
       "type": "registry:component",
       "title": "Toggle Group: Playground",
       "description": "",
-      "registryDependencies": ["@erbium/styles", "@erbium/toggle-group"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/toggle-group"
+      ],
       "files": [
         {
           "path": "src/toggle-group/variants/playground.tsx",

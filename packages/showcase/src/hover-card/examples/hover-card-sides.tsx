@@ -20,7 +20,7 @@ export default function HoverCardSidesExample() {
             {side}
           </HoverCardTrigger>
           <HoverCardContent side={side}>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-tight">
               <h4 className="text-subtitle">Hover Card</h4>
               <p>This hover card appears on the {side} side of the trigger.</p>
             </div>

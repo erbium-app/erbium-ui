@@ -5,7 +5,7 @@ import { SurfaceStage, control } from "../helpers";
 export default function SurfacesNestingExample() {
   return (
     <SurfaceStage>
-      <div className="grid w-full max-w-3xl items-start gap-8 @xl:grid-cols-2">
+      <div className="grid w-full max-w-3xl items-start gap-section @xl:grid-cols-2">
         <div className="grid gap-related">
           <span className={`${control} w-fit border surface-control`}>
             Workspace <Icon name="chevron-down" className="size-3.5" />

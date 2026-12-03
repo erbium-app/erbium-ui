@@ -4,10 +4,14 @@
   "type": "registry:component",
   "title": "Toggle Group: Playground",
   "description": "",
-  "registryDependencies": ["@erbium/styles", "@erbium/toggle-group"],
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/styles",
+    "@erbium/toggle-group"
+  ],
   "files": [
     {
-      "content": "import {\n  ToggleGroup,\n  ToggleGroupItem,\n} from \"@/registry/erbium/ui/toggle-group\";\nimport type * as React from \"react\";\n\nexport const defaultProps = {\n  multiple: false,\n  orientation: \"horizontal\",\n  size: \"default\",\n  spacing: 2,\n  variant: \"default\",\n} satisfies React.ComponentProps<typeof ToggleGroup>;\n\nexport default function ToggleGroupPlaygroundExample(\n  args: React.ComponentProps<typeof ToggleGroup> = defaultProps\n) {\n  return (\n    <ToggleGroup {...args}>\n      <ToggleGroupItem value=\"one\">One</ToggleGroupItem>\n      <ToggleGroupItem value=\"two\">Two</ToggleGroupItem>\n      <ToggleGroupItem value=\"three\">Three</ToggleGroupItem>\n    </ToggleGroup>\n  );\n}\n",
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  ToggleGroup,\n  ToggleGroupItem,\n} from \"@/registry/erbium/ui/toggle-group\";\nimport type * as React from \"react\";\n\nexport const defaultProps = {\n  multiple: false,\n  orientation: \"horizontal\",\n  size: \"default\",\n  spacing: 2,\n  variant: \"default\",\n} satisfies React.ComponentProps<typeof ToggleGroup>;\n\nexport default function ToggleGroupPlaygroundExample(\n  args: React.ComponentProps<typeof ToggleGroup> = defaultProps\n) {\n  const iconOnly = args.size?.startsWith(\"icon\") ?? false;\n\n  return (\n    <ToggleGroup {...args}>\n      <ToggleGroupItem value=\"one\" aria-label={iconOnly ? \"Bold\" : undefined}>\n        {iconOnly ? <Icon name=\"bold\" /> : \"One\"}\n      </ToggleGroupItem>\n      <ToggleGroupItem value=\"two\" aria-label={iconOnly ? \"Italic\" : undefined}>\n        {iconOnly ? <Icon name=\"italic\" /> : \"Two\"}\n      </ToggleGroupItem>\n      <ToggleGroupItem\n        value=\"three\"\n        aria-label={iconOnly ? \"Underline\" : undefined}\n      >\n        {iconOnly ? <Icon name=\"underline\" /> : \"Three\"}\n      </ToggleGroupItem>\n    </ToggleGroup>\n  );\n}\n",
       "path": "src/toggle-group/variants/playground.tsx",
       "target": "@components/showcase/toggle-group/variants/playground.tsx",
       "type": "registry:component"

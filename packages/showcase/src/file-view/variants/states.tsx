@@ -8,7 +8,7 @@ export default function FileViewStatesExample() {
   const [empty, setEmpty] = useState(false);
 
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-group">
       <Button
         variant="outline"
         size="sm"

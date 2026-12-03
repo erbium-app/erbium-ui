@@ -121,7 +121,7 @@ export default function CarouselLightboxExample() {
           <LightboxStepIndicator
             labels={photos.map((photo) => photo.caption)}
           />
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-related justify-self-end">
             <LightboxClose />
           </div>
         </LightboxHeader>

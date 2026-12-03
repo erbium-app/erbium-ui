@@ -1,7 +1,7 @@
 import { Marker, MarkerContent } from "@erbium/ui/components/marker";
 
 export const MarkerVariantsDemo = () => (
-  <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+  <div className="flex w-full max-w-sm flex-col gap-section py-12">
     <Marker>
       <MarkerContent>A default marker for inline notes.</MarkerContent>
     </Marker>

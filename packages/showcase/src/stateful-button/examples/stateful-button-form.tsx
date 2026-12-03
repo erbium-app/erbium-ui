@@ -24,7 +24,7 @@ export default function StatefulButtonFormExample() {
   });
 
   return (
-    <Form form={form} className="w-80 space-y-4">
+    <Form form={form} className="flex w-80 flex-col gap-group">
       <form.AppField name="email">
         {(field) => (
           <field.TextField

@@ -30,7 +30,7 @@ export const ProfileCard = ({ profile: value }: { profile: Profile }) => (
           <AvatarImage src={value.avatar} alt="" />
           <AvatarFallback>{initials(value.name)}</AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-joined">
           <CardTitle>{value.name}</CardTitle>
           <CardDescription>
             {value.role} · {value.handle}

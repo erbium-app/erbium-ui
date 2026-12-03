@@ -12,13 +12,13 @@ export default function StepIndicatorAutoplayExample() {
   const [paused, setPaused] = useState(false);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-group">
       <Card className="size-40">
         <CardContent className="flex min-h-0 flex-1 items-center justify-center">
           <span className="text-title font-semibold">{folders[index]}</span>
         </CardContent>
       </Card>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-related">
         <Button
           variant="outline"
           size="icon-sm"

@@ -11,7 +11,7 @@ const Toolbar = ({ className, ...props }: ToolbarPrimitive.Root.Props) => (
   <ToolbarPrimitive.Root
     data-slot="toolbar"
     className={cn(
-      "flex w-fit items-center gap-1 rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
+      "flex w-fit items-center gap-tight rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
       className
     )}
     {...props}
@@ -25,7 +25,7 @@ const ToolbarGroup = ({
   <ToolbarPrimitive.Group
     data-slot="toolbar-group"
     className={cn(
-      "flex items-center gap-0.5 data-vertical:flex-col data-vertical:items-stretch",
+      "flex items-center gap-joined data-vertical:flex-col data-vertical:items-stretch",
       className
     )}
     {...props}

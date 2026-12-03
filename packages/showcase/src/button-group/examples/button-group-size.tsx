@@ -4,7 +4,7 @@ import { Icon } from "@erbium/ui/components/icon";
 
 export default function ButtonGroupSizeExample() {
   return (
-    <div className="flex flex-col items-start gap-8">
+    <div className="flex flex-col items-start gap-section">
       <ButtonGroup>
         <Button variant="outline" size="sm">
           Small

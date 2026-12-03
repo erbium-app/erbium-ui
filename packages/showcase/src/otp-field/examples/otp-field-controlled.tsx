@@ -5,7 +5,7 @@ export default function OTPFieldControlledExample() {
   const [value, setValue] = React.useState("");
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-related">
       <OTPField
         aria-label="One-time password"
         length={6}

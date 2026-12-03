@@ -18,7 +18,7 @@ export default function StatefulButtonDirectionsExample() {
               <p className="mb-3 text-caption font-medium">
                 {isRtl ? "RTL" : "LTR"}
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-related">
                 <AsyncStatefulButton successLabel={successLabel}>
                   {label}
                 </AsyncStatefulButton>

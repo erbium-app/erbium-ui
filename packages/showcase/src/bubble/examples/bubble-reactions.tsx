@@ -8,7 +8,7 @@ import { toast } from "@erbium/ui/components/toast";
 
 export default function BubbleReactionsExample() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-page py-12">
       <Bubble variant="muted" align="end">
         <BubbleContent>
           I don&apos;t need tests, I know my code works.

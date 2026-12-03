@@ -24,7 +24,7 @@ export default function DiffViewCompositionExample() {
       options={{ diffStyle: unified ? "unified" : "split" }}
     >
       <DiffViewHeader>
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-related">
           <DiffViewTitle />
           <DiffViewStats />
         </div>

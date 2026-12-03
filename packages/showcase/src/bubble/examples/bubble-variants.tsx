@@ -6,7 +6,7 @@ import {
 
 export default function BubbleVariantsExample() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-page py-12">
       <Bubble>
         <BubbleContent>This is the default primary bubble.</BubbleContent>
       </Bubble>

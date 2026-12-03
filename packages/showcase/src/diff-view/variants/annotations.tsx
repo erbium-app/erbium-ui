@@ -23,8 +23,8 @@ export default function DiffViewAnnotationsExample() {
   const [selection, setSelection] = useState<SelectedLineRange | null>(null);
 
   return (
-    <div className="grid w-full gap-4">
-      <div className="flex items-center justify-between gap-3">
+    <div className="grid w-full gap-group">
+      <div className="flex items-center justify-between gap-related">
         <p className="text-caption text-muted-foreground" aria-live="polite">
           {selection
             ? `Selected ${selection.side ?? "additions"}: ${selection.start}–${selection.end}`
@@ -48,7 +48,7 @@ export default function DiffViewAnnotationsExample() {
         options={{ enableLineSelection: true, onLineSelected: setSelection }}
         lineAnnotations={annotations}
         renderAnnotation={({ metadata }) => (
-          <div className="m-2 grid gap-0.5 rounded-lg border surface-panel px-2.5 py-2 font-sans text-foreground">
+          <div className="m-2 grid gap-joined rounded-lg border surface-panel px-2.5 py-2 font-sans text-foreground">
             <p className="text-control">{metadata.author}</p>
             <p className="text-caption text-muted-foreground">
               {metadata.message}

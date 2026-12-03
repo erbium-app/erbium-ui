@@ -96,14 +96,14 @@ const ShowcaseGallery = ({
             <LightboxNext aria-label="Next showcase" />
           </>
         )}
-        <LightboxFooter className="flex-row gap-2 px-2 md:px-4">
+        <LightboxFooter className="flex-row gap-related px-2 md:px-4">
           {variants.length > 1 && (
             <LightboxPrevious
               aria-label="Previous showcase"
               className="static size-11 shrink-0 translate-y-0 max-md:inline-flex md:hidden"
             />
           )}
-          <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-related">
             <LightboxCaption className="min-w-0" />
           </div>
           {variants.length > 1 && (

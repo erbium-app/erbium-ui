@@ -4,7 +4,7 @@ export default function SeparatorMarginSizingExample() {
   return (
     <div className="grid gap-section">
       {(["ltr", "rtl"] as const).map((direction) => (
-        <div key={direction} dir={direction} className="grid gap-3">
+        <div key={direction} dir={direction} className="grid gap-group">
           {(
             [
               "block",

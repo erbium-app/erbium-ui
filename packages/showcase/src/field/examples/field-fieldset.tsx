@@ -10,7 +10,7 @@ import { Input } from "@erbium/ui/components/input";
 
 export default function FieldFieldsetExample() {
   return (
-    <div className="w-full max-w-md space-y-6">
+    <div className="flex w-full max-w-md flex-col gap-section">
       <FieldSet>
         <FieldLegend>Address Information</FieldLegend>
         <FieldDescription>

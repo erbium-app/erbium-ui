@@ -304,7 +304,7 @@ const ChartLegend = ({
     <ul
       data-slot="chart-legend"
       className={cn(
-        "flex flex-wrap items-center gap-x-1 gap-y-0.5 text-metadata",
+        "flex flex-wrap items-center gap-x-tight gap-y-joined text-metadata",
         className
       )}
       {...props}
@@ -329,12 +329,12 @@ const ChartLegend = ({
                 onClick={() => {
                   onToggleSeries(item.key);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-1.5 py-0.5 text-foreground transition-colors duration-150 hover:bg-accent data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40 motion-reduce:transition-none"
+                className="inline-flex items-center gap-tight rounded-lg border border-transparent px-1.5 py-0.5 text-foreground transition-colors duration-150 hover:bg-accent data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40 motion-reduce:transition-none"
               >
                 {content}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-foreground">
+              <span className="inline-flex items-center gap-tight px-1.5 py-0.5 text-foreground">
                 {content}
               </span>
             )}
@@ -372,20 +372,20 @@ const ChartTooltipBody = ({
   return (
     <div
       data-slot="chart-tooltip"
-      className={cn(tooltipSurface, "grid min-w-32 gap-1")}
+      className={cn(tooltipSurface, "grid min-w-32 gap-tight")}
     >
       {title === "" ? null : (
         <div data-slot="chart-tooltip-title" className="text-muted-foreground">
           {title}
         </div>
       )}
-      <ul className="grid gap-0.5">
+      <ul className="grid gap-joined">
         {rows.map(({ active = false, color = "", label, value }) => (
           <li
             key={label}
             data-slot="chart-tooltip-row"
             data-active={active ? "" : undefined}
-            className="flex items-center gap-2 data-active:font-selected"
+            className="flex items-center gap-related data-active:font-selected"
           >
             {color === "" ? null : <ChartSwatch color={color} />}
             <span className="flex-1">{label}</span>
@@ -471,7 +471,7 @@ const ChartRoot = ({
 }: ChartRootProps) => (
   <div
     data-slot="chart"
-    className={cn("flex min-w-0 flex-col gap-3", className)}
+    className={cn("flex min-w-0 flex-col gap-group", className)}
     {...props}
   >
     {legend}

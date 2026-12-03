@@ -33,7 +33,7 @@ export default function DatePickerPresetsExample() {
       >
         <DatePickerInput id="date-picker-presets" />
         <DatePickerContent className="flex-row gap-group max-sm:flex-col-reverse">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-joined">
             {presets.map((preset) => (
               <Button
                 key={preset.days}

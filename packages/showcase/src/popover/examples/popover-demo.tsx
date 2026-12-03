@@ -15,7 +15,7 @@ export default function PopoverExample() {
       />
       <PopoverContent className="w-80">
         <div className="grid gap-group">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-related">
             <h4 className="text-subtitle">Dimensions</h4>
             <p className="text-caption text-muted-foreground">
               Set the dimensions for the layer.

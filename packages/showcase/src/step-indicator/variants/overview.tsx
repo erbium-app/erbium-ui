@@ -12,7 +12,7 @@ export default function StepIndicatorExample() {
   const [tip, setTip] = useState(0);
 
   return (
-    <div className="flex w-72 flex-col items-center gap-4">
+    <div className="flex w-72 flex-col items-center gap-group">
       <p className="min-h-12 text-center text-control text-pretty">
         {tips[tip]}
       </p>

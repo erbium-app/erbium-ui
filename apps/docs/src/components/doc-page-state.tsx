@@ -9,7 +9,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 export const DocPageError = ({ error, reset }: ErrorComponentProps) => (
   <article id="main-content" tabIndex={-1} className="docs-page outline-none">
     <div className="docs-page-body">
-      <div className="docs-page-inner flex flex-col items-start gap-4">
+      <div className="docs-page-inner flex flex-col items-start gap-group">
         <Alert variant="error">
           <AlertTitle>This page could not load.</AlertTitle>
           <AlertDescription>

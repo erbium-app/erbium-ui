@@ -7,7 +7,7 @@ import {
 
 export default function AvatarExample() {
   return (
-    <div className="flex flex-row flex-wrap items-center gap-12">
+    <div className="flex flex-row flex-wrap items-center gap-page">
       <Avatar>
         <AvatarImage
           src="https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop"

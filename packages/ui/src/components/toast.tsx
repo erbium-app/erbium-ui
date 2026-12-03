@@ -165,7 +165,7 @@ const ToastContent = ({
   <ToastPrimitive.Content
     data-slot="toast-content"
     className={cn(
-      "flex items-center gap-3 overflow-hidden p-panel transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+      "flex items-center gap-related overflow-hidden p-panel transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
       className
     )}
     {...props}
@@ -335,7 +335,7 @@ const ToasterItem = ({
             {icon}
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-tight">
           <ToastTitle />
           <ToastDescription />
         </div>

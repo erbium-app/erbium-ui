@@ -13,7 +13,7 @@ export default function DiffViewHighlightingExample() {
     useState<DiffViewOptions["lineDiffType"]>("word-alt");
 
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-group">
       <ToggleGroup
         aria-label="Inline change highlighting"
         value={[highlight ?? "word-alt"]}

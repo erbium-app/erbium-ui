@@ -6,15 +6,15 @@ import {
 
 export default function ToggleGroupExample() {
   return (
-    <ToggleGroup variant="outline">
+    <ToggleGroup size="icon" variant="outline">
       <ToggleGroupItem value="bold" aria-label="Toggle bold">
-        <Icon name="bold" className="h-4 w-4" />
+        <Icon name="bold" />
       </ToggleGroupItem>
       <ToggleGroupItem value="italic" aria-label="Toggle italic">
-        <Icon name="italic" className="h-4 w-4" />
+        <Icon name="italic" />
       </ToggleGroupItem>
       <ToggleGroupItem value="strikethrough" aria-label="Toggle strikethrough">
-        <Icon name="underline" className="h-4 w-4" />
+        <Icon name="underline" />
       </ToggleGroupItem>
     </ToggleGroup>
   );

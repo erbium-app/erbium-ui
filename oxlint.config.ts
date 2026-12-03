@@ -117,6 +117,7 @@ export default {
       rules: {
         "erbium-sizing/use-component-geometry": "error",
         "erbium-sizing/use-overlay-layout": "error",
+        "erbium-sizing/use-space": "error",
         "erbium-typography/use-roles": "error",
         "shadcn/no-inline-styles": [
           "error",

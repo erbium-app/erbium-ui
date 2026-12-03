@@ -29,7 +29,7 @@ export default function BreadcrumbDropdownExample() {
         </BreadcrumbSeparator>
         <BreadcrumbItem>
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-1">
+            <DropdownMenuTrigger className="flex items-center gap-tight">
               Components
               <RotatingChevron className="size-3.5" />
             </DropdownMenuTrigger>

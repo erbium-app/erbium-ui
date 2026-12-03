@@ -10,7 +10,7 @@ import { SurfaceStage } from "../helpers";
 export default function SurfacesControlStatesExample() {
   return (
     <SurfaceStage>
-      <div className="grid gap-8">
+      <div className="grid gap-section">
         {(["ltr", "rtl"] as const).map((direction) => (
           <section
             key={direction}

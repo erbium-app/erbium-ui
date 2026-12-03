@@ -10,8 +10,8 @@ const steps = [
 // can style it; these use Tailwind's attribute variants.
 export default function StepperHeadlessExample() {
   return (
-    <Stepper.Root steps={steps} className="flex flex-col gap-4">
-      <Stepper.List aria-label="Plain steps" className="flex gap-2">
+    <Stepper.Root steps={steps} className="flex flex-col gap-group">
+      <Stepper.List aria-label="Plain steps" className="flex gap-related">
         {steps.map((step) => (
           <Stepper.Item key={step.id} value={step.id}>
             <Stepper.Trigger className="rounded-full border border-dashed px-3 py-1 aria-disabled:opacity-40 data-[status=complete]:border-solid data-[status=complete]:bg-foreground data-[status=complete]:text-background data-[status=current]:border-solid">
@@ -25,7 +25,7 @@ export default function StepperHeadlessExample() {
           Panel {step.title}
         </Stepper.Panel>
       ))}
-      <div className="flex gap-2">
+      <div className="flex gap-related">
         <Stepper.Previous className="rounded-md border px-3 py-1 aria-disabled:opacity-40">
           Back
         </Stepper.Previous>

@@ -36,7 +36,7 @@ const BreadcrumbDemoPage = () => {
   return (
     <div className="flex min-w-0 flex-col gap-related">
       <Breadcrumb items={items} currentPage={currentPage} />
-      <div className="flex flex-wrap items-center justify-between gap-2 text-caption">
+      <div className="flex flex-wrap items-center justify-between gap-related text-caption">
         <span aria-live="polite">Current page: {currentPage}</span>
         {path !== settings && (
           <Link to={settings} className="underline">
@@ -79,7 +79,7 @@ export default function BreadcrumbEllipsisExample() {
 
   return (
     <div className="flex w-lg max-w-full flex-col gap-section">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-related">
         <span id={widthId} className="text-caption">
           Breadcrumb width: {width} px
         </span>

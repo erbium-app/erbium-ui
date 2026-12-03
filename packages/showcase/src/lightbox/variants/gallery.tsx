@@ -42,7 +42,7 @@ const photos = [
 export default function GalleryExample() {
   return (
     <Lightbox>
-      <div className="grid w-full max-w-md grid-cols-3 gap-3">
+      <div className="grid w-full max-w-md grid-cols-3 gap-group">
         {photos.map((photo) => (
           <LightboxTrigger
             aria-label={`Open ${photo.caption}`}
@@ -98,7 +98,7 @@ export default function GalleryExample() {
           <LightboxStepIndicator
             labels={photos.map((photo) => photo.caption)}
           />
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-related justify-self-end">
             <LightboxZoomOut />
             <LightboxZoomIn />
             <LightboxClose />

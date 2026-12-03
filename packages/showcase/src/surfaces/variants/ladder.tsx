@@ -3,11 +3,11 @@ import { SurfaceStage, ladder } from "../helpers";
 export default function SurfacesLadderExample() {
   return (
     <SurfaceStage>
-      <div className="flex w-full max-w-2xl flex-wrap justify-center gap-x-4 gap-y-8">
+      <div className="flex w-full max-w-2xl flex-wrap justify-center gap-x-group gap-y-section">
         {ladder.map(([name, classes, use]) => (
           <div
             key={name}
-            className="grid w-32 content-start justify-items-center gap-3"
+            className="grid w-32 content-start justify-items-center gap-group"
           >
             <div className={`size-24 rounded-xl ${classes}`} />
             <div className="text-center">

@@ -149,7 +149,7 @@ const QRCode = ({
     data-slot="qr-code"
     data-tone={tone}
     className={cn(
-      "group/qr-code flex w-fit max-w-full flex-col items-center gap-3",
+      "group/qr-code flex w-fit max-w-full flex-col items-center gap-related",
       className
     )}
     {...props}

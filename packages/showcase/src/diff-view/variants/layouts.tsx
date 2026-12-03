@@ -13,8 +13,8 @@ export default function DiffViewLayoutsExample() {
   const [wrap, setWrap] = useState(false);
 
   return (
-    <div className="grid w-full gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="grid w-full gap-group">
+      <div className="flex flex-wrap items-center gap-related">
         <ToggleGroup
           aria-label="Diff layout"
           value={[layout]}

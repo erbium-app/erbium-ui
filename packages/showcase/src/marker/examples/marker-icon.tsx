@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui/components/marker";
 
 export const MarkerIconDemo = () => (
-  <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+  <div className="flex w-full max-w-sm flex-col gap-page py-12">
     <Marker>
       <MarkerIcon>
         <Icon name="git-branch" />

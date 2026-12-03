@@ -43,7 +43,7 @@ const TableOfContentsList = ({
 }: TableOfContentsListProps) => (
   <Toc.List
     data-slot="table-of-contents-list"
-    className={cn("flex min-w-0 list-none flex-col gap-0.5", className)}
+    className={cn("flex min-w-0 list-none flex-col gap-joined", className)}
     {...props}
   />
 );
@@ -121,7 +121,10 @@ const TableOfContentsRail = ({
       {...props}
       data-slot="table-of-contents-rail"
       aria-hidden="true"
-      className={cn("flex w-full flex-col items-start gap-1.5 py-1", className)}
+      className={cn(
+        "flex w-full flex-col items-start gap-related py-1",
+        className
+      )}
     >
       {items.slice(start, start + tickCount).map(({ depth, id }, index) => {
         const emphasis =

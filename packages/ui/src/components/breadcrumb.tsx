@@ -39,7 +39,7 @@ const BreadcrumbList = ({
   <ol
     data-slot="breadcrumb-list"
     className={cn(
-      "flex flex-wrap items-center gap-1.5 text-caption wrap-break-word text-muted-foreground",
+      "flex flex-wrap items-center gap-tight text-caption wrap-break-word text-muted-foreground",
       className
     )}
     {...props}
@@ -52,7 +52,7 @@ const BreadcrumbItem = ({
 }: React.ComponentProps<"li">) => (
   <li
     data-slot="breadcrumb-item"
-    className={cn("inline-flex items-center gap-1", className)}
+    className={cn("inline-flex items-center gap-tight", className)}
     {...props}
   />
 );

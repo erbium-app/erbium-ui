@@ -8,7 +8,7 @@ import { toast } from "@erbium/ui/components/toast";
 
 export default function MarkerLinkButtonExample() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-section py-12">
       <Marker
         aria-label="Choose option"
         render={<a aria-label="View details" href="#links-and-buttons" />}

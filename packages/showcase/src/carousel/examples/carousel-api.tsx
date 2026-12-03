@@ -17,7 +17,7 @@ export default function CarouselApiExample() {
   const [value, setValue] = React.useState(0);
 
   return (
-    <div className="mx-auto flex max-w-xs flex-col items-center gap-4">
+    <div className="mx-auto flex max-w-xs flex-col items-center gap-group">
       <Carousel
         aria-label="Workflow"
         value={value}
@@ -40,7 +40,7 @@ export default function CarouselApiExample() {
         <CarouselIndicator />
         <CarouselCounter className="mt-2 block text-center" />
       </Carousel>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-related">
         {slides.map((slide, index) => (
           <Button
             key={slide}

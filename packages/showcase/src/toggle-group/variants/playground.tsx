@@ -1,3 +1,4 @@
+import { Icon } from "@erbium/ui/components/icon";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -15,11 +16,22 @@ export const defaultProps = {
 export default function ToggleGroupPlaygroundExample(
   args: React.ComponentProps<typeof ToggleGroup> = defaultProps
 ) {
+  const iconOnly = args.size?.startsWith("icon") ?? false;
+
   return (
     <ToggleGroup {...args}>
-      <ToggleGroupItem value="one">One</ToggleGroupItem>
-      <ToggleGroupItem value="two">Two</ToggleGroupItem>
-      <ToggleGroupItem value="three">Three</ToggleGroupItem>
+      <ToggleGroupItem value="one" aria-label={iconOnly ? "Bold" : undefined}>
+        {iconOnly ? <Icon name="bold" /> : "One"}
+      </ToggleGroupItem>
+      <ToggleGroupItem value="two" aria-label={iconOnly ? "Italic" : undefined}>
+        {iconOnly ? <Icon name="italic" /> : "Two"}
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="three"
+        aria-label={iconOnly ? "Underline" : undefined}
+      >
+        {iconOnly ? <Icon name="underline" /> : "Three"}
+      </ToggleGroupItem>
     </ToggleGroup>
   );
 }

@@ -18,7 +18,7 @@ export default function MarkerShimmerExample() {
       aria-label="Shimmer in an agent conversation"
       className="w-full max-w-lg min-w-0 rounded-xl border bg-background p-4 sm:p-6"
     >
-      <MessageGroup className="gap-6">
+      <MessageGroup className="gap-section">
         <Message align="end">
           <MessageContent>
             <Bubble variant="muted">

@@ -3,6 +3,9 @@ import type { CSSProperties } from "react";
 
 const anySurfaceColor = () => true;
 
+// Gap steps from sizing.css.
+const spaceSteps = ["joined", "tight", "related", "group", "section", "page"];
+
 /**
  * Surface roles are registered as one class group so `cn` keeps only the last
  * role: `cn("surface-control", "surface-fill-primary")` yields the fill.
@@ -37,7 +40,10 @@ export const cn = createCn({
       // Motion tokens from theme.css, so a later `duration-*` or `ease-*` replaces an earlier one.
       duration: [{ duration: ["ui-fast", "ui", "ui-slow", "panel", "drawer"] }],
       ease: [{ ease: ["ui-out", "ui-move", "ui-drawer"] }],
-      gap: [{ gap: ["related", "group", "section", "control-gap"] }],
+      // The gap scale from sizing.css, so a later step replaces an earlier one.
+      gap: [{ gap: spaceSteps }],
+      "gap-x": [{ "gap-x": spaceSteps }],
+      "gap-y": [{ "gap-y": spaceSteps }],
       // Minimum heights from sizing.css, so a later `min-h-*` replaces them.
       "min-h": [
         { "min-h": ["control-xs", "control-sm", "control", "control-lg"] },
@@ -45,7 +51,7 @@ export const cn = createCn({
       ],
       p: [{ p: ["panel", "panel-sm"] }],
       px: [{ px: ["panel", "related", "control-inset"] }],
-      py: [{ py: ["panel", "related", "control-gap"] }],
+      py: [{ py: ["panel", "related", "tight"] }],
       "ring-w": [{ ring: ["control"] }],
       rounded: [{ rounded: ["avatar", "button-xs", "button-sm"] }],
       shadow: [{ shadow: ["sidebar-outline", "sidebar-outline-hover"] }],

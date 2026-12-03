@@ -45,7 +45,7 @@ const FieldSet = ({
       render={<FieldsetPrimitive.Root />}
       data-slot="field-set"
       className={cn(
-        "flex flex-col gap-group has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
+        "flex flex-col gap-group has-[>[data-slot=checkbox-group]]:gap-related has-[>[data-slot=radio-group]]:gap-related",
         className
       )}
       {...props}
@@ -165,7 +165,7 @@ const FieldContent = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="field-content"
     className={cn(
-      "group/field-content flex flex-1 flex-col gap-0.5",
+      "group/field-content flex flex-1 flex-col gap-joined",
       className
     )}
     {...props}
@@ -290,7 +290,7 @@ const FieldError = ({
   if (errors) {
     content =
       shown.length > 1 ? (
-        <ul className="ms-4 flex list-disc flex-col gap-1">
+        <ul className="ms-4 flex list-disc flex-col gap-tight">
           {shown.map((message) => (
             <li key={message}>{message}</li>
           ))}

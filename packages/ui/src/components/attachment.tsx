@@ -26,8 +26,8 @@ const attachmentVariants = cva(
       size: {
         default:
           "gap-related text-caption [--attachment-px:--spacing(2)] [--attachment-py:--spacing(2)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2.5)]",
-        sm: "gap-2.5 text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
-        xs: "gap-1.5 rounded-lg text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
+        sm: "gap-related text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
+        xs: "gap-tight rounded-lg text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
       },
     },
   }
@@ -137,7 +137,7 @@ const AttachmentActions = ({
   <div
     data-slot="attachment-actions"
     className={cn(
-      "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-1",
+      "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-tight",
       className
     )}
     {...props}
@@ -236,7 +236,7 @@ const AttachmentGroup = ({
         {...props}
       />
     }
-    contentClassName="flex min-w-full gap-3 py-1 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
+    contentClassName="flex min-w-full gap-related py-1 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
   >
     {children}
   </ScrollArea>

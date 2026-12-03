@@ -85,7 +85,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
   <SliderPrimitive.Root
     className={cn(
       "w-full data-vertical:h-full data-vertical:w-auto",
-      "has-data-[slot=slider-mark-labels]:flex has-data-[slot=slider-mark-labels]:data-horizontal:flex-col has-data-[slot=slider-mark-labels]:data-horizontal:gap-1 has-data-[slot=slider-mark-labels]:data-vertical:gap-2",
+      "has-data-[slot=slider-mark-labels]:flex has-data-[slot=slider-mark-labels]:data-horizontal:flex-col has-data-[slot=slider-mark-labels]:data-horizontal:gap-tight has-data-[slot=slider-mark-labels]:data-vertical:gap-related",
       className
     )}
     data-slot="slider"

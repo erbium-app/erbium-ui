@@ -23,14 +23,14 @@ export default function RelativeTimeWordingExample() {
   const dates = [now - 3 * DAY - 4 * HOUR, now, now + 65 * DAY];
 
   return (
-    <div className="flex flex-wrap justify-center gap-12 text-caption">
-      <div className="flex flex-col gap-1">
+    <div className="flex flex-wrap justify-center gap-page text-caption">
+      <div className="flex flex-col gap-tight">
         {dates.map((date) => (
           <RelativeTime key={date} date={date} locale="en" labels={english} />
         ))}
       </div>
       {/* Two units need labels outside English; without them the time uses one unit. */}
-      <div dir="rtl" className="flex flex-col gap-1">
+      <div dir="rtl" className="flex flex-col gap-tight">
         {dates.map((date) => (
           <RelativeTime
             key={date}

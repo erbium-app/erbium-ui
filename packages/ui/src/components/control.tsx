@@ -67,7 +67,7 @@ interface Option {
 const Group = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="control-group"
-    className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}
+    className={cn("flex w-full min-w-0 flex-col gap-related", className)}
     {...props}
   />
 );
@@ -855,7 +855,7 @@ const Select = ({
         <SelectPrimitive.Item
           key={option.value}
           value={option.value}
-          className="flex cursor-default items-center justify-between gap-3 rounded-md px-2.5 py-1.5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+          className="flex cursor-default items-center justify-between gap-related rounded-md px-2.5 py-1.5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
         >
           <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
           <SelectPrimitive.ItemIndicator>

@@ -72,7 +72,7 @@ export default function ItemDropdownExample() {
                       </AvatarFallback>
                     </Avatar>
                   </ItemMedia>
-                  <ItemContent className="gap-0.5">
+                  <ItemContent className="gap-joined">
                     <ItemTitle>{person.username}</ItemTitle>
                     <ItemDescription>{person.email}</ItemDescription>
                   </ItemContent>

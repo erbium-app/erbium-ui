@@ -48,7 +48,7 @@ export default function OTPFieldFormExample() {
               <field.Field required>
                 <FieldLabel>Verification code</FieldLabel>
                 <field.OTPField
-                  className="gap-1 *:data-[slot=otp-field-group]:gap-1"
+                  className="gap-tight *:data-[slot=otp-field-group]:gap-tight"
                   length={6}
                   groups={[3, 3]}
                   verifiedValue={
@@ -78,7 +78,7 @@ export default function OTPFieldFormExample() {
               ) : null
             }
           </form.Subscribe>
-          <p className="flex flex-wrap items-center justify-center gap-1 text-caption text-muted-foreground">
+          <p className="flex flex-wrap items-center justify-center gap-tight text-caption text-muted-foreground">
             Didn’t receive a code?
             <Button
               type="button"

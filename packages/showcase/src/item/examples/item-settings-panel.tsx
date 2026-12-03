@@ -79,7 +79,7 @@ const ItemGroupSection = ({
 );
 
 const ItemSettingsPanel = () => (
-  <div className="w-full max-w-2xl space-y-12">
+  <div className="flex w-full max-w-2xl flex-col gap-page">
     <ItemGroup variant="panel">
       {preferenceSelects.map((preference, index) => (
         <Fragment key={preference.title}>
@@ -153,7 +153,10 @@ const ItemSettingsPanel = () => (
       </Item>
     </ItemGroup>
 
-    <section className="space-y-4" aria-labelledby="interface-heading">
+    <section
+      className="flex flex-col gap-group"
+      aria-labelledby="interface-heading"
+    >
       <h2 id="interface-heading" className="px-4 text-subtitle">
         Interface and theme
       </h2>

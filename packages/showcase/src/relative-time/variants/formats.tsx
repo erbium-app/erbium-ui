@@ -19,7 +19,7 @@ export default function RelativeTimeFormatsExample() {
 
   return (
     <RelativeTimeProvider locale="en">
-      <dl className="grid grid-cols-[auto_auto_auto] gap-x-8 gap-y-2 text-caption">
+      <dl className="grid grid-cols-[auto_auto_auto] gap-x-section gap-y-related text-caption">
         {formats.map(({ label, props }) => (
           <div key={label} className="contents">
             <dt className="text-muted-foreground">{label}</dt>

@@ -69,9 +69,9 @@ const CalendarDayButton = ({
 const calendarClassNames = {
   button_next: navButtonClassName,
   button_previous: navButtonClassName,
-  caption_label: "flex h-full items-center gap-1 font-medium select-none",
+  caption_label: "flex h-full items-center gap-tight font-medium select-none",
   day: "p-0 py-px text-center",
-  dropdowns: "flex items-center justify-center gap-1.5",
+  dropdowns: "flex items-center justify-center gap-tight",
   hidden: "invisible",
   month: "flex w-full flex-col gap-related",
   month_caption:
@@ -187,7 +187,7 @@ const CalendarDropdown = ({
         <SelectTrigger
           size="sm"
           aria-label={ariaLabel}
-          className="gap-1 font-medium"
+          className="gap-tight font-medium"
         >
           <SelectValue />
         </SelectTrigger>

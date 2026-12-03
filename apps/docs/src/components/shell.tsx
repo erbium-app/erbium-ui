@@ -291,7 +291,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
         className="docs-shell"
       >
         <AppShellSidebar className="docs-sidebar">
-          <AppShellSidebarHeader className="gap-3 pt-3">
+          <AppShellSidebarHeader className="gap-related pt-3">
             <Brand />
             <SearchTrigger onOpenSearch={openSearch} />
           </AppShellSidebarHeader>

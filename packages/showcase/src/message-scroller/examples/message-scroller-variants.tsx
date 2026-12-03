@@ -26,7 +26,7 @@ const initialMessages = Array.from({ length: 12 }, (_, index) => ({
 const Transcript = ({ messages }: { messages: typeof initialMessages }) => (
   <MessageScroller className="h-72 w-96 rounded-lg border">
     <MessageScrollerViewport>
-      <MessageScrollerContent className="gap-3 p-4">
+      <MessageScrollerContent className="gap-related p-4">
         {messages.map((message) => (
           <MessageScrollerItem
             key={message.id}
@@ -110,7 +110,7 @@ export const Anchoring = () => {
 
   return (
     <MessageScrollerProvider>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-group">
         <Button
           size="sm"
           onClick={() => {
@@ -143,7 +143,7 @@ export const LoadHistory = () => {
 
   return (
     <MessageScrollerProvider>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-group">
         <Button
           size="sm"
           onClick={() => {
@@ -170,7 +170,7 @@ export const Animation = () => {
 
   return (
     <MessageScrollerProvider>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-group">
         <Button
           size="sm"
           variant="outline"
@@ -190,7 +190,7 @@ export const Animation = () => {
 
 export const CommandControls = () => (
   <MessageScrollerProvider>
-    <div className="space-y-3">
+    <div className="flex flex-col gap-group">
       <Commands />
       <Transcript messages={initialMessages} />
     </div>
@@ -199,7 +199,7 @@ export const CommandControls = () => (
 
 export const VisibilityState = () => (
   <MessageScrollerProvider>
-    <div className="space-y-3">
+    <div className="flex flex-col gap-group">
       <Visibility />
       <Transcript messages={initialMessages} />
     </div>
@@ -208,7 +208,7 @@ export const VisibilityState = () => (
 
 export const ScrollableState = () => (
   <MessageScrollerProvider>
-    <div className="space-y-3">
+    <div className="flex flex-col gap-group">
       <Scrollable />
       <Transcript messages={initialMessages} />
     </div>

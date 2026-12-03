@@ -13,7 +13,7 @@ import { Message, MessageContent } from "@erbium/ui/components/message";
 
 export default function MessageAttachmentExample() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-section py-12">
       <Message align="end">
         <MessageContent>
           <Attachment orientation="vertical">

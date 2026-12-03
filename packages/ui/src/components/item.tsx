@@ -16,7 +16,7 @@ const itemGroupVariants = cva(
     variants: {
       variant: {
         default:
-          "gap-group has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-related has-[>[data-slot=item-separator]]:gap-0",
+          "gap-group has-data-[size=sm]:gap-related has-data-[size=xs]:gap-related has-[>[data-slot=item-separator]]:gap-0",
         panel:
           "gap-0 overflow-hidden rounded-xl surface-panel text-card-foreground",
       },
@@ -131,7 +131,7 @@ const ItemContent = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="item-content"
     className={cn(
-      "flex min-w-0 flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+      "flex min-w-0 flex-1 flex-col gap-tight group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
       className
     )}
     {...props}

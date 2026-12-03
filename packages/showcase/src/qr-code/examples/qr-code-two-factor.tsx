@@ -28,7 +28,7 @@ export default function QRCodeTwoFactorExample() {
         <QRCode value={link}>
           <QRCodeImage aria-label="Scan to add Erbium to your authenticator app" />
         </QRCode>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-tight">
           <code
             dir="ltr"
             className="font-mono text-caption text-muted-foreground"

@@ -4,7 +4,7 @@ import { surfaceSamples } from "../helpers";
 
 export default function SeparatorOnSurfacesExample() {
   return (
-    <div className="grid w-160 max-w-[calc(100vw-2rem)] grid-cols-2 gap-3 p-4 sm:grid-cols-3">
+    <div className="grid w-160 max-w-[calc(100vw-2rem)] grid-cols-2 gap-group p-4 sm:grid-cols-3">
       {surfaceSamples.map(([name, surface]) => (
         <div
           key={name}

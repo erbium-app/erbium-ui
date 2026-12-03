@@ -752,7 +752,7 @@ const QuestionnaireChoice = ({
     />
     <QuestionnairePrimitive.ChoiceLabel
       data-slot="questionnaire-choice-label"
-      className="flex min-w-0 flex-1 flex-col gap-0.5 text-control"
+      className="flex min-w-0 flex-1 flex-col gap-joined text-control"
     >
       {children}
     </QuestionnairePrimitive.ChoiceLabel>

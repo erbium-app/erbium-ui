@@ -15,7 +15,7 @@ export default function HoverCardExample() {
       >
         Hover Here
       </HoverCardTrigger>
-      <HoverCardContent className="flex w-64 flex-col gap-0.5">
+      <HoverCardContent className="flex w-64 flex-col gap-joined">
         <div className="font-semibold">@erbium</div>
         <div>Accessible components for building your next interface.</div>
         <div className="mt-1 text-metadata text-muted-foreground">

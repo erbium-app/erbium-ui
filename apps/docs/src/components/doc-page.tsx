@@ -149,12 +149,12 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                     <div className="@container my-6">
                       <ul
                         aria-label={`${item.title} swatches`}
-                        className="grid gap-x-6 gap-y-2 @min-[44rem]:grid-cols-2"
+                        className="grid gap-x-section gap-y-related @min-[44rem]:grid-cols-2"
                       >
                         {item.colors.map((color) => (
                           <li
                             key={color}
-                            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
+                            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-group"
                           >
                             <span
                               className="image-hairline size-8 rounded-md"
@@ -211,7 +211,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
               ) : (
                 <Link
                   to={previousPage.href}
-                  className={`${buttonVariants({ variant: "outline" })} h-auto min-w-0 flex-col items-start gap-1 px-4 py-(--docs-pagination-block) text-control whitespace-normal`}
+                  className={`${buttonVariants({ variant: "outline" })} h-auto min-w-0 flex-col items-start gap-tight px-4 py-(--docs-pagination-block) text-control whitespace-normal`}
                 >
                   <span className="flex items-center gap-related text-metadata text-muted-foreground">
                     <Icon name="arrow-left-01" className="rtl:rotate-180" />
@@ -223,7 +223,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
               {nextPage !== undefined && (
                 <Link
                   to={nextPage.href}
-                  className={`${buttonVariants({ variant: "outline" })} h-auto min-w-0 flex-col items-end gap-1 px-4 py-(--docs-pagination-block) text-end text-control whitespace-normal`}
+                  className={`${buttonVariants({ variant: "outline" })} h-auto min-w-0 flex-col items-end gap-tight px-4 py-(--docs-pagination-block) text-end text-control whitespace-normal`}
                 >
                   <span className="flex items-center gap-related text-metadata text-muted-foreground">
                     Next

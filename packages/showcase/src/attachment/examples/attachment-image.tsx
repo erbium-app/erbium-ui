@@ -116,7 +116,7 @@ export default function AttachmentImageExample() {
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
           <div />
           <LightboxStepIndicator labels={images.map((image) => image.name)} />
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-related justify-self-end">
             <LightboxZoomOut />
             <LightboxZoomIn />
             <LightboxClose />
