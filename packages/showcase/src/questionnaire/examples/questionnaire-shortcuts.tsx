@@ -9,6 +9,13 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@erbium/ui/components/select";
 import { toast } from "@erbium/ui/components/toast";
 import * as React from "react";
 
@@ -21,6 +28,12 @@ const items = [
     required: true,
   },
 ] as const;
+
+const shortcutStyles = [
+  { label: "No shortcuts", value: "none" },
+  { label: "Letters", value: "letters" },
+  { label: "Numbers", value: "numbers" },
+];
 
 type ShortcutMode = React.ComponentProps<typeof Questionnaire>["shortcuts"];
 
@@ -40,21 +53,30 @@ export default function QuestionnaireShortcutsExample() {
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col">
-      <select
-        aria-label="Shortcut style"
-        className="absolute inset-e-0 top-0"
+      <Select
+        items={shortcutStyles}
         value={shortcuts ?? "none"}
-        onChange={(event) => {
-          const { value } = event.target;
+        onValueChange={(value) => {
           setShortcuts(
             value === "letters" || value === "numbers" ? value : undefined
           );
         }}
       >
-        <option value="none">No shortcuts</option>
-        <option value="letters">Letters</option>
-        <option value="numbers">Numbers</option>
-      </select>
+        <SelectTrigger
+          size="sm"
+          aria-label="Shortcut style"
+          className="absolute inset-e-0 top-0"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {shortcutStyles.map((style) => (
+            <SelectItem key={style.value} value={style.value}>
+              {style.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Questionnaire
         className="mt-auto"

@@ -19934,6 +19934,7 @@
       "description": "Assign a letter or number key to each answer with `shortcuts`.",
       "registryDependencies": [
         "@erbium/questionnaire",
+        "@erbium/select",
         "@erbium/styles",
         "@erbium/toast"
       ],
@@ -19997,6 +19998,7 @@
         "@erbium/csp-provider",
         "@erbium/dialog",
         "@erbium/questionnaire",
+        "@erbium/select",
         "@erbium/skeleton",
         "@erbium/stateful-button",
         "@erbium/styles",
