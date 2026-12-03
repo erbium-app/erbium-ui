@@ -145,7 +145,7 @@ const AuthCard = ({
             }
           </google.Subscribe>
         </Form>
-        <Separator>Or continue with email</Separator>
+        <Separator>Or</Separator>
         <Form form={form}>
           <FieldGroup>
             {registering && (

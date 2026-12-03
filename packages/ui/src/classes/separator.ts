@@ -7,7 +7,7 @@ const separatorVariants = cva(
       labeled: {
         false:
           "data-horizontal:h-0.5 data-vertical:w-0.5 data-vertical:self-stretch",
-        true: "flex items-center gap-related data-vertical:h-full data-vertical:flex-col",
+        true: "flex items-center gap-related text-muted-foreground data-vertical:h-full data-vertical:flex-col",
       },
     },
   }
