@@ -5,6 +5,7 @@ import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { getChat } from "@/chat/chats";
+import { replyIdFor } from "@/chat/schema";
 import type { ChatRequestBody } from "@/chat/schema";
 import type { Chat as ChatData } from "@/chat/types";
 import { Composer } from "@/components/composer";
@@ -16,9 +17,14 @@ import {
 import { PromptTurn, ReplyTurn, Transcript } from "@/components/transcript";
 import type { TranscriptItem } from "@/components/transcript";
 
-/** The turn in flight: its prompt, if it added one, and how many messages were saved before it. */
+/**
+ * The turn in flight: its prompt, if it added one, the id its reply is saved under, and how many
+ * messages were saved before it. The live copy renders under the saved messages' ids, so when the
+ * saved turn replaces it, the transcript keeps the same rows instead of mounting new ones.
+ */
 interface LiveTurn {
-  prompt?: string;
+  prompt?: { content: string; id: string };
+  replyId: string;
   savedCount: number;
 }
 
@@ -44,34 +50,42 @@ const Chat = ({ chat }: { chat: ChatData }) => {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 
   // A new chat arrives with its first prompt saved and unanswered.
-  const unanswered = chat.messages.at(-1)?.role === "user";
+  const lastMessage = chat.messages.at(-1);
+  const unanswered = lastMessage?.role === "user";
 
   const [live, setLive] = useState<LiveTurn | null>(() =>
-    unanswered ? { savedCount: chat.messages.length } : null
+    lastMessage?.role === "user"
+      ? {
+          replyId: replyIdFor(lastMessage.id),
+          savedCount: chat.messages.length,
+        }
+      : null
   );
 
-  // The server saved the turn, stopped or not; reload it, then drop the live copy.
-  const settle = async () => {
-    await router.invalidate();
-    setLive(null);
-  };
-
+  // The server saved the turn, stopped or not. Reloading the chat retires the live copy: it
+  // shows only until the saved turn arrives, so no frame goes without either.
   const reply = useTextStream({
     onFinish: () => {
-      void settle();
+      void router.invalidate();
     },
   });
 
   const busy = reply.status === "pending" || reply.status === "streaming";
 
-  const stream = async (prompt?: string) => {
+  const stream = async (prompt?: LiveTurn["prompt"]) => {
     await reply.start(
       async (signal) => await openReply({ chatId: chat.id, prompt }, signal)
     );
   };
 
-  const send = (prompt: string) => {
-    setLive({ prompt, savedCount: chat.messages.length });
+  const send = (content: string) => {
+    const prompt = { content, id: crypto.randomUUID() };
+
+    setLive({
+      prompt,
+      replyId: replyIdFor(prompt.id),
+      savedCount: chat.messages.length,
+    });
     void stream(prompt);
   };
 
@@ -122,13 +136,13 @@ const Chat = ({ chat }: { chat: ChatData }) => {
     if (live?.prompt !== undefined) {
       items.push({
         anchor: true,
-        content: <PromptTurn>{live.prompt}</PromptTurn>,
-        id: "live-prompt",
-        targetId: promptTarget("live"),
+        content: <PromptTurn>{live.prompt.content}</PromptTurn>,
+        id: live.prompt.id,
+        targetId: promptTarget(live.prompt.id),
       });
       questions.push({
-        id: promptTarget("live"),
-        title: promptTitle(live.prompt),
+        id: promptTarget(live.prompt.id),
+        title: promptTitle(live.prompt.content),
       });
     }
 
@@ -141,7 +155,7 @@ const Chat = ({ chat }: { chat: ChatData }) => {
           error={reply.error?.message}
         />
       ),
-      id: "live-reply",
+      id: live.replyId,
     });
   }
 

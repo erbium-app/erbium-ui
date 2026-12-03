@@ -66,9 +66,10 @@ export const createChat = (prompt: string): Chat => {
 export const appendMessage = (
   chat: Chat,
   role: ChatMessage["role"],
-  content: string
+  content: string,
+  id: string = crypto.randomUUID()
 ): ChatMessage => {
-  const message: ChatMessage = { id: crypto.randomUUID(), content, role };
+  const message: ChatMessage = { id, content, role };
 
   chat.messages.push(message);
   chat.updatedAt = Date.now();
@@ -97,12 +98,12 @@ export const cancelReply = (chat: Chat) => {
 };
 
 /** Saves an empty reply for the agent to write into, cancelling any reply still in flight. */
-export const beginReply = (chat: Chat): Reply => {
+export const beginReply = (chat: Chat, id: string): Reply => {
   cancelReply(chat);
 
   const reply: Reply = {
     controller: new AbortController(),
-    message: appendMessage(chat, "assistant", ""),
+    message: appendMessage(chat, "assistant", "", id),
   };
 
   replies.set(chat.id, reply);

@@ -14,6 +14,8 @@ export const getScrollGeometry = (
   const padding = length(getComputedStyle(viewport).scrollPaddingTop, height);
 
   return {
+    /** From the reading line to the bottom of the viewport. */
+    extent: height - padding,
     max: Math.max(0, viewport.scrollHeight - height),
     position: viewport.scrollTop,
     readingLine:

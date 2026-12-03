@@ -105,7 +105,9 @@ The header is optional. Leave it out when pages carry their own titles, as a doc
 
 ## Sidebar modes
 
-`sidebar="resizable"` (the default) collapses the sidebar offcanvas and resizes it from its edge. Drag the edge to resize between 224 and 352 pixels; drag past half the minimum to collapse it. The open state and width are kept in `localStorage` under `storageKey` (`"app-shell"`); pass `null` to keep nothing.
+`sidebar="resizable"` (the default) collapses the sidebar offcanvas and resizes it from its edge. Drag the edge to resize between 224 and 352 pixels; drag past half the minimum to collapse it. The open state and width are kept in `localStorage` under `storageKey` (`"app-shell"`). Pass `storageKey={null}` when the shell should skip browser storage.
+
+For server-rendered layouts, pass saved preferences as `initialSidebarState` so the shell renders at the saved width on the first paint. Use `onSidebarStateChange` to persist changes in a cookie or another store the server can read.
 
 `sidebar="fixed"` keeps the sidebar open on desktop with no rail and no desktop trigger, for documentation sites. Both modes use a drawer on mobile, and the drawer closes when a navigation lands on a new path.
 

@@ -22,6 +22,10 @@ import { useRef } from "react";
 
 import { getChats } from "@/chat/chats";
 import { ThemeToggle } from "@/components/theme";
+import {
+  readSidebarPreferences,
+  saveSidebarPreferences,
+} from "@/shell/sidebar-preferences";
 
 // Navigations that resolve faster than this never move the logo.
 const navigationIndicatorDelay = 150;
@@ -49,7 +53,7 @@ const Brand = () => {
 };
 
 const Navigation = () => {
-  const chats = Route.useLoaderData();
+  const { chats } = Route.useLoaderData();
 
   return (
     <AppShellNav label="Chats">
@@ -82,30 +86,42 @@ const Navigation = () => {
  * shows the route trail. Only the content region scrolls, so pages such as a chat can pin their
  * own composer to the bottom.
  */
-const AppLayout = () => (
-  <AppShell storageKey="erbium-app-shell">
-    <AppShellSidebar>
-      <AppShellSidebarHeader className="pt-3">
-        <Brand />
-      </AppShellSidebarHeader>
-      <Navigation />
-      <AppShellSidebarFooter className="flex-row items-center justify-end">
-        <ThemeToggle />
-      </AppShellSidebarFooter>
-    </AppShellSidebar>
-    <AppShellSurface>
-      <AppShellHeader>
-        <AppShellBreadcrumbs />
-        <AppShellActions />
-      </AppShellHeader>
-      <AppShellContent className="flex flex-col">
-        <Outlet />
-      </AppShellContent>
-    </AppShellSurface>
-  </AppShell>
-);
+const AppLayout = () => {
+  const { sidebar } = Route.useLoaderData();
+
+  return (
+    <AppShell
+      storageKey={sidebar === undefined ? "erbium-app-shell" : null}
+      className="[--sidebar-width:var(--agenta-legacy-sidebar-width,16rem)]"
+      initialSidebarState={sidebar}
+      onSidebarStateChange={saveSidebarPreferences}
+    >
+      <AppShellSidebar>
+        <AppShellSidebarHeader className="pt-3">
+          <Brand />
+        </AppShellSidebarHeader>
+        <Navigation />
+        <AppShellSidebarFooter className="flex-row items-center justify-end">
+          <ThemeToggle />
+        </AppShellSidebarFooter>
+      </AppShellSidebar>
+      <AppShellSurface>
+        <AppShellHeader>
+          <AppShellBreadcrumbs />
+          <AppShellActions />
+        </AppShellHeader>
+        <AppShellContent className="flex flex-col">
+          <Outlet />
+        </AppShellContent>
+      </AppShellSurface>
+    </AppShell>
+  );
+};
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
-  loader: async () => await getChats(),
+  loader: async () => ({
+    sidebar: readSidebarPreferences(),
+    chats: await getChats(),
+  }),
 });

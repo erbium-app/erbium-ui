@@ -31,6 +31,7 @@ import {
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
+const SIDEBAR_DRAG_WIDTH_PROPERTY = "--sidebar-drag-width";
 const SIDEBAR_KEYBOARD_SHORTCUT = "Mod+B";
 
 // Resize bounds in pixels. Dragging the rail below half the minimum collapses the sidebar.
@@ -43,7 +44,7 @@ const SIDEBAR_RESIZE_STEP = 16;
 const SIDEBAR_DRAG_THRESHOLD = 4;
 
 const sidebarGapVariants = cva(
-  "relative w-(--sidebar-width) bg-transparent transition-[width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180 motion-reduce:transition-none",
+  "relative w-(--sidebar-rendered-width) bg-transparent transition-[width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180 motion-reduce:transition-none",
   {
     variants: {
       variant: {
@@ -56,7 +57,7 @@ const sidebarGapVariants = cva(
 );
 
 const sidebarContainerVariants = cva(
-  "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) motion-reduce:transition-none md:flex",
+  "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-rendered-width) transition-[left,right,width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-rendered-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-rendered-width) motion-reduce:transition-none md:flex",
   {
     variants: {
       variant: {
@@ -261,7 +262,9 @@ const SidebarProvider = ({
     ]
   );
 
-  const widthStyle: CSSVariableStyle = { "--sidebar-width": `${width}px` };
+  const widthStyle: CSSVariableStyle = {
+    "--sidebar-width": `${width}px`,
+  };
 
   const wrapperStyle =
     width === undefined ? style : { ...style, ...widthStyle };
@@ -273,11 +276,12 @@ const SidebarProvider = ({
         // Override a width with a class, e.g. `[--sidebar-width:20rem]`; `cn` keeps the last one.
         // `--sidebar-inset-gap` spaces an inset sidebar and its surface from the viewport edges.
         className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-inset-gap:--spacing(2)] [--sidebar-width-icon:3rem] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
+          "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-inset-gap:--spacing(2)] [--sidebar-width-icon:3rem] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
           className
         )}
         style={wrapperStyle}
         {...props}
+        data-sidebar-wrapper=""
       >
         {children}
       </div>
@@ -357,7 +361,7 @@ const Sidebar = ({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      className="group peer hidden text-sidebar-foreground [--sidebar-rendered-width:var(--sidebar-drag-width,var(--sidebar-width))] md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
@@ -374,6 +378,7 @@ const Sidebar = ({
         data-side={side}
         className={cn(sidebarContainerVariants({ className, variant }))}
         {...props}
+        data-sidebar-container=""
       >
         <div
           data-slot="sidebar-inner"
@@ -480,10 +485,16 @@ interface RailDrag {
   width: number;
 }
 
+// Slot names can be overridden by compositions such as AppShell.
 const railElements = (rail: HTMLElement) => ({
-  container: rail.closest<HTMLElement>('[data-slot="sidebar-container"]'),
-  wrapper: rail.closest<HTMLElement>('[data-slot="sidebar-wrapper"]'),
+  container: rail.closest<HTMLElement>("[data-sidebar-container]"),
+  wrapper: rail.closest<HTMLElement>("[data-sidebar-wrapper]"),
 });
+
+const clearRailPreview = (wrapper: HTMLElement) => {
+  delete wrapper.dataset.resizing;
+  wrapper.style.removeProperty(SIDEBAR_DRAG_WIDTH_PROPERTY);
+};
 
 const railSide = (rail: HTMLElement): 1 | -1 =>
   railElements(rail).container?.dataset.side === "right" ? -1 : 1;
@@ -502,6 +513,7 @@ const SidebarRail = ({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
+  onLostPointerCapture,
   ...props
 }: React.ComponentProps<"div">) => {
   const { open, setOpen, toggleSidebar, width, setWidth, minWidth, maxWidth } =
@@ -520,6 +532,14 @@ const SidebarRail = ({
     if (container) {
       setMeasuredWidth(Math.round(container.getBoundingClientRect().width));
     }
+
+    return () => {
+      if (drag.current?.moved === true) {
+        clearRailPreview(drag.current.wrapper);
+      }
+
+      drag.current = null;
+    };
   }, []);
 
   const currentWidth = width ?? measuredWidth ?? minWidth;
@@ -532,11 +552,10 @@ const SidebarRail = ({
     }
 
     drag.current = null;
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    delete active.wrapper.dataset.resizing;
 
     if (active.moved) {
       suppressClick.current = true;
+      clearRailPreview(active.wrapper);
 
       if (active.open) {
         setWidth(active.width);
@@ -636,7 +655,7 @@ const SidebarRail = ({
       onPointerDown={(event) => {
         onPointerDown?.(event);
 
-        if (event.defaultPrevented || event.button !== 0) {
+        if (event.defaultPrevented || event.button !== 0 || drag.current) {
           return;
         }
 
@@ -648,6 +667,7 @@ const SidebarRail = ({
 
         const startWidth = open ? container.getBoundingClientRect().width : 0;
 
+        suppressClick.current = false;
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = {
           direction: railSide(event.currentTarget),
@@ -700,7 +720,7 @@ const SidebarRail = ({
         // every sidebar consumer on each pointer move. The provider's state follows on release.
         active.width = clampWidth(next, minWidth, maxWidth);
         active.wrapper.style.setProperty(
-          "--sidebar-width",
+          SIDEBAR_DRAG_WIDTH_PROPERTY,
           `${active.width}px`
         );
       }}
@@ -712,14 +732,18 @@ const SidebarRail = ({
         onPointerCancel?.(event);
         finishDrag(event);
       }}
+      onLostPointerCapture={(event) => {
+        onLostPointerCapture?.(event);
+        finishDrag(event);
+      }}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all duration-panel ease-ui-out outline-none group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:inset-s-1/2 after:w-0.5 hover:after:bg-sidebar-border focus-visible:after:bg-ring motion-reduce:transition-none sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-ew-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:inset-s-full hover:group-data-[collapsible=offcanvas]:bg-sidebar rtl:group-data-[collapsible=offcanvas]:translate-x-0",
-        "[[data-side=left][data-collapsible=offcanvas]_&]:-inset-e-2",
-        "[[data-side=right][data-collapsible=offcanvas]_&]:-inset-s-2",
-        "group-data-resizing/sidebar-wrapper:after:bg-ring",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        "group-data-resizing/sidebar-wrapper:transition-none group-data-resizing/sidebar-wrapper:after:bg-ring",
         className
       )}
       {...props}

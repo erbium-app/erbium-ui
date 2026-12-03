@@ -89,6 +89,14 @@ interface SidebarState {
 
 const defaultSidebarState: SidebarState = { open: true };
 
+// Use the same defaults as the server during hydration, then read the browser's preferences.
+const subscribeToHydration = () => () => {
+  // The snapshot changes only when React switches from the server to the client.
+};
+
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 const isSidebarState = (value: unknown): value is SidebarState => {
   if (!isObject(value) || !("open" in value)) {
     return false;
@@ -157,6 +165,9 @@ type AppShellProps = Omit<
   scroll?: AppShellScrollMode;
   /** Where a resizable sidebar remembers its open state and width. `null` remembers nothing. */
   storageKey?: string | null;
+  /** Initial preferences available to both the server and client. */
+  initialSidebarState?: SidebarState;
+  onSidebarStateChange?: (state: SidebarState) => void;
   /** Where toasts portal, such as a fullscreen element. Defaults to the body. */
   toastContainer?: React.ComponentProps<typeof Toaster>["container"];
 };
@@ -171,17 +182,34 @@ const AppShell = ({
   sidebar = "resizable",
   scroll = "content",
   storageKey = "app-shell",
+  initialSidebarState,
+  onSidebarStateChange,
   className,
   children,
   toastContainer,
   ...props
 }: AppShellProps) => {
-  const [state, setState] = React.useState(() =>
-    storageKey === null ? defaultSidebarState : readSidebarState(storageKey)
+  const [override, setOverride] = React.useState<SidebarState>();
+
+  const hydrated = React.useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot
   );
 
+  const savedState = React.useMemo(
+    () =>
+      hydrated && storageKey !== null
+        ? readSidebarState(storageKey)
+        : defaultSidebarState,
+    [hydrated, storageKey]
+  );
+
+  const state = override ?? initialSidebarState ?? savedState;
+
   const update = (next: SidebarState) => {
-    setState(next);
+    setOverride(next);
+    onSidebarStateChange?.(next);
 
     if (storageKey !== null) {
       writeSidebarState(storageKey, next);

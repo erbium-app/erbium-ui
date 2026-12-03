@@ -182,6 +182,7 @@ describe("TableOfContents", () => {
 
     expect(getActiveHeading(headings)).toBe("second");
     expect(getActiveHeading(headings, true)).toBe("last");
+    expect(getActiveHeading(headings, true, 60)).toBe("second");
     expect(getActiveHeading([])).toBeNull();
   });
 

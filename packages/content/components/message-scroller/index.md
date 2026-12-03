@@ -496,13 +496,15 @@ work as the browser can avoid.
 
 Scroll position, anchoring, and follow-output are tracked imperatively and mirrored onto the root and viewport through `data-*` attributes, so scrolling and streaming do not rerender transcript rows.
 
-The styled `MessageScrollerItem` also ships with `content-visibility: auto` and
+Rows render in full and stay in the DOM for selection, copy, find-in-page, SSR,
 
-`contain-intrinsic-size`. Rows stay in the DOM for selection, copy,
+and assistive tech. The styled `MessageScrollerItem` does not use
 
-find-in-page, SSR, and assistive tech, but the browser can skip rendering work
+`content-visibility: auto`: the scroller measures rows as they mount to anchor a
 
-for rows far outside the viewport.
+new turn, and a skipped row reports its placeholder size until the browser
+
+renders it, which scrolls the transcript to the wrong place for a frame.
 
 Visibility tracking is pay-for-what-you-use. A jump menu or active
 

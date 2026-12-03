@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
 
 import { replyTo } from "@/chat/agent.server";
-import { ChatRequest } from "@/chat/schema";
+import { ChatRequest, replyIdFor } from "@/chat/schema";
 import {
   appendMessage,
   beginReply,
@@ -29,7 +29,10 @@ export const Route = createFileRoute("/api/chat")({
         );
 
         if (Option.isNone(decoded)) {
-          return new Response("Expected { chatId, prompt? }.", { status: 400 });
+          return new Response(
+            "Expected { chatId, prompt?: { id, content } }.",
+            { status: 400 }
+          );
         }
 
         const body = decoded.value;
@@ -42,10 +45,20 @@ export const Route = createFileRoute("/api/chat")({
         cancelReply(chat);
 
         if (body.prompt !== undefined) {
-          appendMessage(chat, "user", body.prompt.trim());
+          const { content, id } = body.prompt;
+
+          if (chat.messages.some((message) => message.id === id)) {
+            return new Response("The chat already has this prompt.", {
+              status: 409,
+            });
+          }
+
+          appendMessage(chat, "user", content.trim(), id);
         }
 
-        if (chat.messages.at(-1)?.role !== "user") {
+        const prompt = chat.messages.at(-1);
+
+        if (prompt?.role !== "user") {
           return new Response("The chat has no prompt to answer.", {
             status: 409,
           });
@@ -53,7 +66,7 @@ export const Route = createFileRoute("/api/chat")({
 
         const encoder = new TextEncoder();
         const history = [...chat.messages];
-        const reply = beginReply(chat);
+        const reply = beginReply(chat, replyIdFor(prompt.id));
 
         const signal = AbortSignal.any([
           request.signal,

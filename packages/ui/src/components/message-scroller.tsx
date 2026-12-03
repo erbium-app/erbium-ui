@@ -48,6 +48,11 @@ const MessageScrollerContent = ({
   />
 );
 
+/*
+ * Rows don't skip rendering with `content-visibility: auto`. The scroller measures a row as it
+ * mounts to anchor a new turn, and a skipped row reports its placeholder size until the browser
+ * renders it, so every new turn landed in the wrong place for a frame.
+ */
 const MessageScrollerItem = ({
   className,
   scrollAnchor = false,
@@ -56,10 +61,7 @@ const MessageScrollerItem = ({
   <MessageScrollerPrimitive.Item
     data-slot="message-scroller-item"
     scrollAnchor={scrollAnchor}
-    className={cn(
-      "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
-      className
-    )}
+    className={cn("min-w-0 shrink-0", className)}
     {...props}
   />
 );
