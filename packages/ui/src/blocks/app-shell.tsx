@@ -201,8 +201,8 @@ const AppShell = ({
   );
 };
 
-/* A thin bar along the header's bottom edge while a navigation resolves. The fade-in waits a
-   moment, so navigations that resolve quickly never show it. */
+/* The header's bottom edge lights up while a navigation resolves, with the same glow as the
+   sidebar's resize edge: a soft highlight sweeping along the line, never a recoloured border. */
 const AppShellPendingBar = () => {
   const pending = useRouterPending();
 
@@ -210,7 +210,7 @@ const AppShellPendingBar = () => {
     <div
       aria-hidden="true"
       data-pending={pending ? "" : undefined}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-primary opacity-0 transition-opacity duration-300 data-pending:animate-pulse data-pending:opacity-100 data-pending:delay-150"
+      className="pending-glow absolute inset-x-0 bottom-px h-px"
     />
   );
 };

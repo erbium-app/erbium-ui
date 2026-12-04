@@ -155,6 +155,19 @@
   }
 }
 
+/*
+ * Thin lines that light up: a resize separator under the pointer and the app shell's
+ * navigation line share one glow, a 1px ring-coloured line brightest at its centre and fading
+ * out towards its ends.
+ */
+:root {
+  --line-glow-stops:
+    var(--color-ring),
+    color-mix(in oklab, var(--color-ring) 84%, transparent) 25%,
+    color-mix(in oklab, var(--color-ring) 50%, transparent) 50%,
+    color-mix(in oklab, var(--color-ring) 16%, transparent) 75%, transparent;
+}
+
 /* Paint only the narrow separator. The hit area belongs to the resize control. */
 @layer components {
   .resize-glow {
@@ -168,11 +181,7 @@
 
       background-image: radial-gradient(
         ellipse var(--resize-glow-size) at var(--resize-glow-origin),
-        var(--color-ring),
-        color-mix(in oklab, var(--color-ring) 84%, transparent) 25%,
-        color-mix(in oklab, var(--color-ring) 50%, transparent) 50%,
-        color-mix(in oklab, var(--color-ring) 16%, transparent) 75%,
-        transparent
+        var(--line-glow-stops)
       );
       opacity: 0;
       pointer-events: none;
@@ -206,6 +215,66 @@
       &:focus-visible {
         outline: 1px solid Highlight;
       }
+    }
+  }
+
+  /*
+   * A navigation in progress: the separator's glow sweeps along the line, at the strength a
+   * separator has while dragged. It fades in after a moment, so quick navigations never show
+   * it. Reduced motion holds the glow still at the centre.
+   */
+  .pending-glow {
+    --pending-glow-radius: 16rem;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    &::after {
+      position: absolute;
+      background-image: radial-gradient(
+        ellipse var(--pending-glow-radius) 100% at 50% 50%,
+        var(--line-glow-stops)
+      );
+      background-repeat: no-repeat;
+      background-size: var(--pending-glow-radius) 100%;
+      content: "";
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--transition-duration-ui-fast) ease;
+    }
+
+    &[data-pending]::after {
+      animation: pending-glow-sweep 1.4s var(--ease-ui-move, ease-in-out)
+        infinite;
+      opacity: 0.65;
+      transition-delay: 150ms;
+    }
+
+    &:where([dir="rtl"], [dir="rtl"] *)::after {
+      animation-direction: reverse;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-pending]::after {
+        animation: none;
+        background-position: 50% 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      &[data-pending]::after {
+        background: Highlight;
+      }
+    }
+  }
+
+  @keyframes pending-glow-sweep {
+    from {
+      background-position: calc(-1 * var(--pending-glow-radius)) 0;
+    }
+
+    to {
+      background-position: calc(100% + var(--pending-glow-radius)) 0;
     }
   }
 
