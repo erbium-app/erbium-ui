@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-demo",
+  "type": "registry:component",
+  "title": "truncate demo",
+  "description": "Erbium truncate demo example.",
+  "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+  "files": [
+    {
+      "content": "import { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateDemoExample() {\n  return (\n    <div className=\"w-56 max-w-full min-w-24 resize-x overflow-hidden border-e border-dashed pe-2\">\n      <Truncate>Quarterly planning notes for the design team</Truncate>\n    </div>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-demo.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, and Video Player."
+description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, Truncate, and Video Player."
 ---
 
 `@erbium-ui/react` provides the state, interactions, and accessibility behind twelve Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
@@ -23,6 +23,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Read a streamed reply | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response) |
 | Walk through a multi-step flow | [Unstyled Stepper](/docs/react/stepper) | [Styled Stepper](/docs/components/stepper) |
 | Navigate within a document | [Unstyled Table of Contents](/docs/react/table-of-contents) | [Styled Table of Contents](/docs/components/table-of-contents) |
+| Cut off text that runs out of room | [Unstyled Truncate](/docs/react/truncate) | [Styled Truncate](/docs/components/truncate) |
 | Play a video | [Unstyled Video Player](/docs/react/video-player) | [Styled Video Player](/docs/blocks/video-player) |
 
 ## Installation
@@ -60,10 +61,12 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
 | `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
+| `@erbium-ui/react/truncate/core` | Overflow checks and middle splits | Server or client |
 | `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
 | `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
-Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `carousel/core`, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `slider/core`, `stepper/core`, and `streaming-response/core` can also run in loaders, route validation, and API handlers.
+Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `carousel/core`, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `slider/core`, `stepper/core`, `streaming-response/core`, and `truncate/core` can also run in loaders, route validation, and API handlers.
 
 ## Conventions
 

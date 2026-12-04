@@ -28653,6 +28653,240 @@
       ]
     },
     {
+      "name": "truncate-demo",
+      "type": "registry:component",
+      "title": "truncate demo",
+      "description": "Erbium truncate demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-demo.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All truncate examples.",
+      "name": "truncate-examples",
+      "registryDependencies": [
+        "@erbium-examples/truncate-overview",
+        "@erbium-examples/truncate-fade",
+        "@erbium-examples/truncate-lines",
+        "@erbium-examples/truncate-middle",
+        "@erbium-examples/truncate-tooltip",
+        "@erbium-examples/truncate-rtl"
+      ],
+      "title": "Truncate examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "truncate-fade",
+      "type": "registry:block",
+      "title": "Truncate: Fade",
+      "description": "Rows fade out at their end instead. Short labels fit and keep their last letters.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-fade.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-fade.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/fade.tsx",
+          "target": "@components/showcase/truncate/variants/fade.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-lines",
+      "type": "registry:block",
+      "title": "Truncate: Lines",
+      "description": "A preview clamped to two lines, with an ellipsis or with the last line fading out.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-lines.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-lines.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/lines.tsx",
+          "target": "@components/showcase/truncate/variants/lines.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-middle",
+      "type": "registry:block",
+      "title": "Truncate: Middle",
+      "description": "File names keep their extension and the characters before it, and lose their middle.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-middle.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-middle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/middle.tsx",
+          "target": "@components/showcase/truncate/variants/middle.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-overview",
+      "type": "registry:block",
+      "title": "Truncate: Overview",
+      "description": "One line ends in an ellipsis when it runs out of room. Drag the edge to resize it.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-demo.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/overview.tsx",
+          "target": "@components/showcase/truncate/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-rtl",
+      "type": "registry:block",
+      "title": "Truncate: Right to left",
+      "description": "A Persian interface: the ellipsis and the fade sit at the inline end, on the left.",
+      "registryDependencies": [
+        "@erbium/direction",
+        "@erbium/styles",
+        "@erbium/truncate"
+      ],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-rtl.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/rtl.tsx",
+          "target": "@components/showcase/truncate/variants/rtl.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-stories",
+      "type": "registry:item",
+      "title": "Truncate stories",
+      "description": "All truncate variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/direction",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/truncate",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-demo.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-fade.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-fade.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-lines.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-lines.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-middle.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-middle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-rtl.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/examples/truncate-tooltip.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/truncate.stories.tsx",
+          "target": "@components/showcase/truncate/truncate.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/truncate/variants/fade.tsx",
+          "target": "@components/showcase/truncate/variants/fade.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/lines.tsx",
+          "target": "@components/showcase/truncate/variants/lines.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/middle.tsx",
+          "target": "@components/showcase/truncate/variants/middle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/overview.tsx",
+          "target": "@components/showcase/truncate/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/rtl.tsx",
+          "target": "@components/showcase/truncate/variants/rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/tooltip.tsx",
+          "target": "@components/showcase/truncate/variants/tooltip.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "truncate-tooltip",
+      "type": "registry:block",
+      "title": "Truncate: Tooltip",
+      "description": "Hover a cut-off label to read it whole. Labels that fit show no tooltip.",
+      "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+      "files": [
+        {
+          "path": "src/truncate/examples/truncate-tooltip.tsx",
+          "target": "@components/showcase/truncate/examples/truncate-tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/truncate/variants/tooltip.tsx",
+          "target": "@components/showcase/truncate/variants/tooltip.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "typography-code",
       "type": "registry:component",
       "title": "Typography: Code",

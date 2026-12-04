@@ -6257,6 +6257,54 @@
     ]
   },
   {
+    "name": "truncate",
+    "title": "Components/Truncate",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/truncate/variants/overview.tsx",
+        "usage": ["src/truncate/examples/truncate-demo.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Fade",
+        "slug": "fade",
+        "source": "src/truncate/variants/fade.tsx",
+        "usage": ["src/truncate/examples/truncate-fade.tsx"],
+        "title": "Fade"
+      },
+      {
+        "exportName": "Lines",
+        "slug": "lines",
+        "source": "src/truncate/variants/lines.tsx",
+        "usage": ["src/truncate/examples/truncate-lines.tsx"],
+        "title": "Lines"
+      },
+      {
+        "exportName": "Middle",
+        "slug": "middle",
+        "source": "src/truncate/variants/middle.tsx",
+        "usage": ["src/truncate/examples/truncate-middle.tsx"],
+        "title": "Middle"
+      },
+      {
+        "exportName": "Tooltip",
+        "slug": "tooltip",
+        "source": "src/truncate/variants/tooltip.tsx",
+        "usage": ["src/truncate/examples/truncate-tooltip.tsx"],
+        "title": "Tooltip"
+      },
+      {
+        "exportName": "RightToLeft",
+        "slug": "rtl",
+        "source": "src/truncate/variants/rtl.tsx",
+        "usage": ["src/truncate/examples/truncate-rtl.tsx"],
+        "title": "Right to left"
+      }
+    ]
+  },
+  {
     "name": "typography",
     "title": "Foundations/Typography",
     "variants": [

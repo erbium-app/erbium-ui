@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-rtl",
+  "type": "registry:block",
+  "title": "Truncate: Right to left",
+  "description": "A Persian interface: the ellipsis and the fade sit at the inline end, on the left.",
+  "registryDependencies": [
+    "@erbium/direction",
+    "@erbium/styles",
+    "@erbium/truncate"
+  ],
+  "files": [
+    {
+      "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Truncate, TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateRtlExample() {\n  return (\n    <DirectionProvider direction=\"rtl\">\n      <div\n        dir=\"rtl\"\n        lang=\"fa\"\n        className=\"flex w-48 flex-col gap-tight text-control\"\n      >\n        <Truncate>یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی</Truncate>\n        <Truncate variant=\"fade\">\n          یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی\n        </Truncate>\n        <TruncateMiddle text=\"گزارش-سالانه-نهایی-بازبینی‌شده.pdf\" />\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-rtl.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-rtl.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateRtlExample from \"../examples/truncate-rtl\";\n\nconst Example = () => <TruncateRtlExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/rtl.tsx",
+      "target": "@components/showcase/truncate/variants/rtl.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

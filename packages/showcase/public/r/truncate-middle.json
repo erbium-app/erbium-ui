@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-middle",
+  "type": "registry:block",
+  "title": "Truncate: Middle",
+  "description": "File names keep their extension and the characters before it, and lose their middle.",
+  "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+  "files": [
+    {
+      "content": "import { TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nconst files = [\n  \"quarterly-report-final.pdf\",\n  \"customer-interview-recording-march.mp4\",\n  \"brand-guidelines-2026-revised-version.fig\",\n];\n\nexport default function TruncateMiddleExample() {\n  return (\n    <ul className=\"flex w-52 flex-col gap-tight text-control\">\n      {files.map((file) => (\n        <li key={file} className=\"flex min-w-0\">\n          <TruncateMiddle text={file} />\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-middle.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-middle.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateMiddleExample from \"../examples/truncate-middle\";\n\nconst Example = () => <TruncateMiddleExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/middle.tsx",
+      "target": "@components/showcase/truncate/variants/middle.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-stories",
+  "type": "registry:item",
+  "title": "Truncate stories",
+  "description": "All truncate variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/direction",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/truncate",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateDemoExample() {\n  return (\n    <div className=\"w-56 max-w-full min-w-24 resize-x overflow-hidden border-e border-dashed pe-2\">\n      <Truncate>Quarterly planning notes for the design team</Truncate>\n    </div>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-demo.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nconst projects = [\n  \"Inbox\",\n  \"Quarterly planning notes for the design team\",\n  \"Customer interviews\",\n  \"Launch checklist and release notes for version two\",\n];\n\nexport default function TruncateFadeExample() {\n  return (\n    <ul className=\"flex w-48 flex-col gap-tight text-control\">\n      {projects.map((project) => (\n        <li key={project} className=\"flex min-w-0\">\n          <Truncate variant=\"fade\">{project}</Truncate>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-fade.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-fade.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nconst summary =\n  \"The new onboarding flow shortens sign-up to three steps, keeps the workspace name from the invite, and asks for a role only when the team has more than one.\";\n\nexport default function TruncateLinesExample() {\n  return (\n    <div className=\"flex w-72 flex-col gap-group\">\n      <Truncate lines={2}>{summary}</Truncate>\n      <Truncate lines={2} variant=\"fade\">\n        {summary}\n      </Truncate>\n    </div>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-lines.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-lines.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nconst files = [\n  \"quarterly-report-final.pdf\",\n  \"customer-interview-recording-march.mp4\",\n  \"brand-guidelines-2026-revised-version.fig\",\n];\n\nexport default function TruncateMiddleExample() {\n  return (\n    <ul className=\"flex w-52 flex-col gap-tight text-control\">\n      {files.map((file) => (\n        <li key={file} className=\"flex min-w-0\">\n          <TruncateMiddle text={file} />\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-middle.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-middle.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Truncate, TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateRtlExample() {\n  return (\n    <DirectionProvider direction=\"rtl\">\n      <div\n        dir=\"rtl\"\n        lang=\"fa\"\n        className=\"flex w-48 flex-col gap-tight text-control\"\n      >\n        <Truncate>یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی</Truncate>\n        <Truncate variant=\"fade\">\n          یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی\n        </Truncate>\n        <TruncateMiddle text=\"گزارش-سالانه-نهایی-بازبینی‌شده.pdf\" />\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-rtl.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-rtl.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Truncate, TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateTooltipExample() {\n  return (\n    <div className=\"flex w-48 flex-col gap-tight text-control\">\n      <Truncate tooltip>Inbox</Truncate>\n      <Truncate tooltip>Quarterly planning notes for the design team</Truncate>\n      <TruncateMiddle text=\"customer-interview-recording-march.mp4\" tooltip />\n    </div>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-tooltip.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-tooltip.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\n\n\n\n\nimport FadeExample from \"./variants/fade\";\nimport LinesExample from \"./variants/lines\";\nimport MiddleExample from \"./variants/middle\";\nimport OverviewExample from \"./variants/overview\";\nimport RightToLeftExample from \"./variants/rtl\";\nimport TooltipExample from \"./variants/tooltip\";\n\nconst meta = {\n  component: Truncate,\n  parameters: {\n    docs: {\n      description: {\n        component: \"Long labels, titles and file names end in an ellipsis or fade out when they run out of room. CSS does the cutting, so the server's HTML is already the final text. The [unstyled Truncate](/docs/react/truncate) in `@erbium-ui/react` reports whether anything was cut, so the fade and the tooltip show only for text that is.\\n\\n**Import:** `@/registry/erbium/ui/truncate`\\n\\n## Usage\\n\\n```tsx\\nimport { Truncate, TruncateMiddle } from \\\"@/registry/erbium/ui/truncate\\\";\\n```\\n\\n```tsx\\n<Truncate>{project.name}</Truncate>\\n<Truncate variant=\\\"fade\\\">{project.name}</Truncate>\\n<Truncate lines={2}>{summary}</Truncate>\\n<TruncateMiddle text={file.name} />\\n```\\n\\nTruncate needs a bounded width: a flex child, or a block in a container of known width. It renders a block `<span>`. Pass `render` for another element, such as a heading.\\n\\n## Choose the look\\n\\n| Text | Use |\\n| --- | --- |\\n| A title or a label in running layout | `Truncate`, the ellipsis |\\n| A row with trailing controls, such as a sidebar row with a menu | `Truncate variant=\\\"fade\\\"` |\\n| A preview of a longer text | `Truncate lines={2}` |\\n| A file name or an identifier, whose end tells it apart | `TruncateMiddle` |\\n\\nThe fade eases out over the last `2rem` of the line, at the inline end in either direction. Set `--truncate-fade-size` to change its length. It applies only while the text is cut off, so short labels keep their last letters.\\n\\n## Tooltip\\n\\n`tooltip` shows the whole text in a tooltip while it is cut off, and nothing while it fits. Pass tooltip content props, such as `{ side: \\\"inline-end\\\" }`, to place it. The text is in the page either way, so screen readers read it in full without the tooltip.\\n\\n## API\\n\\n### Truncate\\n\\n| Prop                | Type                              | Default      |\\n| ------------------- | --------------------------------- | ------------ |\\n| `variant`           | `\\\"ellipsis\\\" \\\\| \\\"fade\\\"`            | `\\\"ellipsis\\\"` |\\n| `lines`             | `number`                          | `1`          |\\n| `tooltip`           | `boolean \\\\| TooltipContent props` |              |\\n| `onTruncatedChange` | `(truncated: boolean) => void`    |              |\\n\\n### TruncateMiddle\\n\\n| Prop | Type | Default |\\n| --- | --- | --- |\\n| `text` | `string` |  |\\n| `end` | `number` | The extension and 5 characters, or 8 characters |\\n| `variant` | `\\\"ellipsis\\\" \\\\| \\\"fade\\\"` | `\\\"ellipsis\\\"` |\\n| `tooltip` | `boolean \\\\| TooltipContent props` |  |\\n| `onTruncatedChange` | `(truncated: boolean) => void` |  |\\n\\nThe end keeps a set number of characters, so it never moves as the width changes.\\n\\nBoth set `data-truncated` while the text is cut off, and `data-variant`.\",\n      },\n    },\n    layout: \"centered\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof Truncate>;\n\nexport default { ...meta, title: \"Components/Truncate\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"One line ends in an ellipsis when it runs out of room. Drag the edge to resize it.\" },\n      source: { code: \"import { Truncate } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nexport default function TruncateDemoExample() {\\n  return (\\n    <div className=\\\"w-56 max-w-full min-w-24 resize-x overflow-hidden border-e border-dashed pe-2\\\">\\n      <Truncate>Quarterly planning notes for the design team</Truncate>\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n\nexport const Fade: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Rows fade out at their end instead. Short labels fit and keep their last letters.\" },\n      source: { code: \"import { Truncate } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nconst projects = [\\n  \\\"Inbox\\\",\\n  \\\"Quarterly planning notes for the design team\\\",\\n  \\\"Customer interviews\\\",\\n  \\\"Launch checklist and release notes for version two\\\",\\n];\\n\\nexport default function TruncateFadeExample() {\\n  return (\\n    <ul className=\\\"flex w-48 flex-col gap-tight text-control\\\">\\n      {projects.map((project) => (\\n        <li key={project} className=\\\"flex min-w-0\\\">\\n          <Truncate variant=\\\"fade\\\">{project}</Truncate>\\n        </li>\\n      ))}\\n    </ul>\\n  );\\n}\\n\" },\n    },\n  },\n  render: FadeExample,\n};\n\nexport const Lines: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"A preview clamped to two lines, with an ellipsis or with the last line fading out.\" },\n      source: { code: \"import { Truncate } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nconst summary =\\n  \\\"The new onboarding flow shortens sign-up to three steps, keeps the workspace name from the invite, and asks for a role only when the team has more than one.\\\";\\n\\nexport default function TruncateLinesExample() {\\n  return (\\n    <div className=\\\"flex w-72 flex-col gap-group\\\">\\n      <Truncate lines={2}>{summary}</Truncate>\\n      <Truncate lines={2} variant=\\\"fade\\\">\\n        {summary}\\n      </Truncate>\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: LinesExample,\n};\n\nexport const Middle: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"File names keep their extension and the characters before it, and lose their middle.\" },\n      source: { code: \"import { TruncateMiddle } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nconst files = [\\n  \\\"quarterly-report-final.pdf\\\",\\n  \\\"customer-interview-recording-march.mp4\\\",\\n  \\\"brand-guidelines-2026-revised-version.fig\\\",\\n];\\n\\nexport default function TruncateMiddleExample() {\\n  return (\\n    <ul className=\\\"flex w-52 flex-col gap-tight text-control\\\">\\n      {files.map((file) => (\\n        <li key={file} className=\\\"flex min-w-0\\\">\\n          <TruncateMiddle text={file} />\\n        </li>\\n      ))}\\n    </ul>\\n  );\\n}\\n\" },\n    },\n  },\n  render: MiddleExample,\n};\n\nexport const Tooltip: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Hover a cut-off label to read it whole. Labels that fit show no tooltip.\" },\n      source: { code: \"import { Truncate, TruncateMiddle } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nexport default function TruncateTooltipExample() {\\n  return (\\n    <div className=\\\"flex w-48 flex-col gap-tight text-control\\\">\\n      <Truncate tooltip>Inbox</Truncate>\\n      <Truncate tooltip>Quarterly planning notes for the design team</Truncate>\\n      <TruncateMiddle text=\\\"customer-interview-recording-march.mp4\\\" tooltip />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: TooltipExample,\n};\n\nexport const RightToLeft: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"A Persian interface: the ellipsis and the fade sit at the inline end, on the left.\" },\n      source: { code: \"import { DirectionProvider } from \\\"@/registry/erbium/ui/direction\\\";\\nimport { Truncate, TruncateMiddle } from \\\"@/registry/erbium/ui/truncate\\\";\\n\\nexport default function TruncateRtlExample() {\\n  return (\\n    <DirectionProvider direction=\\\"rtl\\\">\\n      <div\\n        dir=\\\"rtl\\\"\\n        lang=\\\"fa\\\"\\n        className=\\\"flex w-48 flex-col gap-tight text-control\\\"\\n      >\\n        <Truncate>یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی</Truncate>\\n        <Truncate variant=\\\"fade\\\">\\n          یادداشت‌های برنامه‌ریزی فصلی برای تیم طراحی\\n        </Truncate>\\n        <TruncateMiddle text=\\\"گزارش-سالانه-نهایی-بازبینی‌شده.pdf\\\" />\\n      </div>\\n    </DirectionProvider>\\n  );\\n}\\n\" },\n    },\n  },\n  render: RightToLeftExample,\n};\n",
+      "path": "src/truncate/truncate.stories.tsx",
+      "target": "@components/showcase/truncate/truncate.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import TruncateFadeExample from \"../examples/truncate-fade\";\n\nconst Example = () => <TruncateFadeExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/fade.tsx",
+      "target": "@components/showcase/truncate/variants/fade.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateLinesExample from \"../examples/truncate-lines\";\n\nconst Example = () => <TruncateLinesExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/lines.tsx",
+      "target": "@components/showcase/truncate/variants/lines.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateMiddleExample from \"../examples/truncate-middle\";\n\nconst Example = () => <TruncateMiddleExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/middle.tsx",
+      "target": "@components/showcase/truncate/variants/middle.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateDemoExample from \"../examples/truncate-demo\";\n\nconst Example = () => <TruncateDemoExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/overview.tsx",
+      "target": "@components/showcase/truncate/variants/overview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateRtlExample from \"../examples/truncate-rtl\";\n\nconst Example = () => <TruncateRtlExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/rtl.tsx",
+      "target": "@components/showcase/truncate/variants/rtl.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateTooltipExample from \"../examples/truncate-tooltip\";\n\nconst Example = () => <TruncateTooltipExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/tooltip.tsx",
+      "target": "@components/showcase/truncate/variants/tooltip.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

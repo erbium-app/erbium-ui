@@ -95,6 +95,7 @@
         "@erbium/drawer",
         "@erbium/sidebar",
         "@erbium/toast",
+        "@erbium/truncate",
         "@erbium/use-router-pending",
         "@erbium/utils"
       ],
@@ -2682,6 +2683,21 @@
           "path": "src/lib/tree-theme.ts",
           "target": "@lib/tree-theme.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "truncate",
+      "type": "registry:ui",
+      "title": "Truncate",
+      "description": "Erbium truncate component.",
+      "dependencies": ["@erbium-ui/react@^0.1.0"],
+      "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/truncate.tsx",
+          "target": "@ui/truncate.tsx",
+          "type": "registry:ui"
         }
       ]
     },

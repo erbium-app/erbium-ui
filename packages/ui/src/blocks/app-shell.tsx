@@ -29,6 +29,7 @@ import {
 } from "../components/sidebar";
 import type { SidebarMenuButtonProps } from "../components/sidebar";
 import { Toaster } from "../components/toast";
+import { Truncate } from "../components/truncate";
 import { useRouterPending } from "../hooks/use-router-pending";
 import { cn } from "../lib/utils";
 
@@ -445,7 +446,9 @@ function AppShellNavLink({
     <SidebarMenuItem data-slot="app-shell-nav-link">
       <SidebarMenuButton {...linkProps} className={className}>
         {icon}
-        <span>{label}</span>
+        <Truncate variant="fade" tooltip={{ side: "inline-end" }}>
+          {label}
+        </Truncate>
       </SidebarMenuButton>
       {badge !== undefined && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
     </SidebarMenuItem>
@@ -466,7 +469,9 @@ const AppShellNavAction = ({
   <SidebarMenuItem data-slot="app-shell-nav-action">
     <SidebarMenuButton type="button" {...props}>
       {icon}
-      <span>{label}</span>
+      <Truncate variant="fade" tooltip={{ side: "inline-end" }}>
+        {label}
+      </Truncate>
     </SidebarMenuButton>
     {badge !== undefined && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
   </SidebarMenuItem>
@@ -642,13 +647,16 @@ const AppShellTitle = ({
   }
 
   return (
-    <h1
+    <Truncate
       data-slot="app-shell-title"
-      className={cn("min-w-0 flex-1 truncate text-control", className)}
+      // oxlint-disable-next-line jsx-a11y/heading-has-content -- `Truncate` renders the heading with `current.label` as its children.
+      render={<h1 />}
+      tooltip={{ side: "bottom" }}
+      className={cn("flex-1 text-control", className)}
       {...props}
     >
       {current.label}
-    </h1>
+    </Truncate>
   );
 };
 

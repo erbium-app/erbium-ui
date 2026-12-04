@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-fade",
+  "type": "registry:block",
+  "title": "Truncate: Fade",
+  "description": "Rows fade out at their end instead. Short labels fit and keep their last letters.",
+  "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+  "files": [
+    {
+      "content": "import { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nconst projects = [\n  \"Inbox\",\n  \"Quarterly planning notes for the design team\",\n  \"Customer interviews\",\n  \"Launch checklist and release notes for version two\",\n];\n\nexport default function TruncateFadeExample() {\n  return (\n    <ul className=\"flex w-48 flex-col gap-tight text-control\">\n      {projects.map((project) => (\n        <li key={project} className=\"flex min-w-0\">\n          <Truncate variant=\"fade\">{project}</Truncate>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-fade.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-fade.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateFadeExample from \"../examples/truncate-fade\";\n\nconst Example = () => <TruncateFadeExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/fade.tsx",
+      "target": "@components/showcase/truncate/variants/fade.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

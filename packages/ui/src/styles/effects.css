@@ -14,6 +14,39 @@
   );
 }
 
+/*
+ * Truncated text that fades out at its inline end instead of ending in an ellipsis. The stops
+ * ease the fade like the thumbnail strip. `--truncate-fade-size` sets its length.
+ */
+@utility truncate-fade {
+  --truncate-fade-direction: to right;
+  --truncate-fade-mask: linear-gradient(
+    var(--truncate-fade-direction),
+    black calc(100% - var(--truncate-fade-size, 2rem)),
+    #000c calc(100% - var(--truncate-fade-size, 2rem) * 0.75),
+    #0003 calc(100% - var(--truncate-fade-size, 2rem) * 0.25),
+    transparent
+  );
+
+  mask-image: var(--truncate-fade-mask);
+
+  &:dir(rtl) {
+    --truncate-fade-direction: to left;
+  }
+}
+
+/* Clamped lines: every line shows in full but the last, which fades like `truncate-fade`. */
+@utility truncate-fade-lines {
+  @apply truncate-fade;
+
+  mask-image: linear-gradient(black, black), var(--truncate-fade-mask);
+  mask-position: top, bottom;
+  mask-repeat: no-repeat;
+  mask-size:
+    100% calc(100% - 1lh),
+    100% 1lh;
+}
+
 /* The hand-written easing keeps the shade dark farther up behind the controls. */
 @utility video-player-scrim {
   background-image: linear-gradient(

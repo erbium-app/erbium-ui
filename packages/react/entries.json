@@ -12,6 +12,7 @@
     "stepper/index",
     "streaming-response/index",
     "table-of-contents/index",
+    "truncate/index",
     "video-player/index",
     "video-player/hls"
   ],
@@ -25,7 +26,8 @@
     "slider/core",
     "stepper/core",
     "streaming-response/core",
-    "table-of-contents/core"
+    "table-of-contents/core",
+    "truncate/core"
   ],
   "facades": {
     "filters/index": "filters/client"

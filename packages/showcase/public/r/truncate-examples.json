@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All truncate examples.",
+  "name": "truncate-examples",
+  "registryDependencies": [
+    "@erbium-examples/truncate-overview",
+    "@erbium-examples/truncate-fade",
+    "@erbium-examples/truncate-lines",
+    "@erbium-examples/truncate-middle",
+    "@erbium-examples/truncate-tooltip",
+    "@erbium-examples/truncate-rtl"
+  ],
+  "title": "Truncate examples",
+  "type": "registry:item"
+}

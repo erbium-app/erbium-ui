@@ -86,7 +86,8 @@
       "toggle",
       "toggle-group",
       "toolbar",
-      "tooltip"
+      "tooltip",
+      "truncate"
     ]
   },
   {
@@ -165,6 +166,7 @@
       "stepper",
       "streaming-response",
       "table-of-contents",
+      "truncate",
       "video-player"
     ]
   }

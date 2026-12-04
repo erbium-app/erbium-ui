@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "truncate-tooltip",
+  "type": "registry:block",
+  "title": "Truncate: Tooltip",
+  "description": "Hover a cut-off label to read it whole. Labels that fit show no tooltip.",
+  "registryDependencies": ["@erbium/styles", "@erbium/truncate"],
+  "files": [
+    {
+      "content": "import { Truncate, TruncateMiddle } from \"@/registry/erbium/ui/truncate\";\n\nexport default function TruncateTooltipExample() {\n  return (\n    <div className=\"flex w-48 flex-col gap-tight text-control\">\n      <Truncate tooltip>Inbox</Truncate>\n      <Truncate tooltip>Quarterly planning notes for the design team</Truncate>\n      <TruncateMiddle text=\"customer-interview-recording-march.mp4\" tooltip />\n    </div>\n  );\n}\n",
+      "path": "src/truncate/examples/truncate-tooltip.tsx",
+      "target": "@components/showcase/truncate/examples/truncate-tooltip.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import TruncateTooltipExample from \"../examples/truncate-tooltip\";\n\nconst Example = () => <TruncateTooltipExample />;\n\nexport default Example;\n",
+      "path": "src/truncate/variants/tooltip.tsx",
+      "target": "@components/showcase/truncate/variants/tooltip.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

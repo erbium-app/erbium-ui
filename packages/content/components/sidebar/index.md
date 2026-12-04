@@ -328,6 +328,8 @@ The `SidebarMenu` component is used for building a menu within a `SidebarGroup`.
 </SidebarMenu>
 ```
 
+A label in a `<span>` ends in an ellipsis when the sidebar is too narrow. To fade it out instead, as App Shell's rows do, render it as [`<Truncate variant="fade">`](/docs/components/truncate). Add `tooltip` to show the whole label while it is cut off.
+
 ## SidebarMenuButton
 
 The `SidebarMenuButton` component is used to render a menu button within a `SidebarMenuItem`.

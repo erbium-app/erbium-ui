@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -37,6 +37,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
 | `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
+| `@erbium-ui/react/truncate/core` | Overflow checks and middle splits | Server or client |
 | `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
 | `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
@@ -309,6 +311,28 @@ import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 
 const busy = isResponseBusy(status);
 ```
+
+## Truncate
+
+Text that CSS cuts off, with an ellipsis, a line clamp or a mask. `Truncate.Root` renders the whole text and sets `data-truncated` while CSS hides some of it, so a fade or a tooltip shows only then. It measures after every render, and one shared ResizeObserver measures every instance again when its box resizes or a web font loads.
+
+```tsx
+import { Truncate } from "@erbium-ui/react/truncate";
+
+<Truncate.Root className="label">{project.name}</Truncate.Root>;
+```
+
+```css
+.label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+```
+
+`splitMiddle` from the core splits a file name for a middle ellipsis: truncate the start and keep the end, such as `final.pdf`, whole.
 
 ## Video Player
 
