@@ -12,12 +12,7 @@ import { Button } from "../components/button";
 import { Checkbox } from "../components/checkbox";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../components/dropdown-menu";
 import {
@@ -34,6 +29,13 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "../components/input-group";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+} from "../components/menu";
 import { Pagination, PaginationControls } from "../components/pagination";
 import {
   Select,
@@ -318,10 +320,10 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
         View
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" container={container}>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Columns</DropdownMenuLabel>
+        <MenuGroup>
+          <MenuLabel>Columns</MenuLabel>
           {columns.map((column) => (
-            <DropdownMenuCheckboxItem
+            <MenuCheckboxItem
               key={column.id}
               checked={column.getIsVisible()}
               onCheckedChange={(checked) => {
@@ -329,9 +331,9 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
               }}
             >
               {columnLabel(column)}
-            </DropdownMenuCheckboxItem>
+            </MenuCheckboxItem>
           ))}
-        </DropdownMenuGroup>
+        </MenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -376,45 +378,45 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
         container={container}
       >
         {canSort ? (
-          <DropdownMenuGroup>
-            <DropdownMenuItem
+          <MenuGroup>
+            <MenuItem
               onClick={() => {
                 column.toggleSorting(false);
               }}
             >
               <Icon name="arrow-up-01" aria-hidden="true" />
               Sort ascending
-            </DropdownMenuItem>
-            <DropdownMenuItem
+            </MenuItem>
+            <MenuItem
               onClick={() => {
                 column.toggleSorting(true);
               }}
             >
               <Icon name="arrow-down-01" aria-hidden="true" />
               Sort descending
-            </DropdownMenuItem>
+            </MenuItem>
             {sorted === false ? null : (
-              <DropdownMenuItem
+              <MenuItem
                 onClick={() => {
                   column.clearSorting();
                 }}
               >
                 <Icon name="x" aria-hidden="true" />
                 Clear sort
-              </DropdownMenuItem>
+              </MenuItem>
             )}
-          </DropdownMenuGroup>
+          </MenuGroup>
         ) : null}
-        {canSort && canHide ? <DropdownMenuSeparator /> : null}
+        {canSort && canHide ? <MenuSeparator /> : null}
         {canHide ? (
-          <DropdownMenuItem
+          <MenuItem
             onClick={() => {
               column.toggleVisibility(false);
             }}
           >
             <Icon name="eye-off" aria-hidden="true" />
             Hide column
-          </DropdownMenuItem>
+          </MenuItem>
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>

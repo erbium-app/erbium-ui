@@ -3,4 +3,4 @@ title: "Checkboxes"
 story: Checkboxes
 ---
 
-Use `DropdownMenuCheckboxItem` for toggles.
+Use `MenuCheckboxItem` for toggles.

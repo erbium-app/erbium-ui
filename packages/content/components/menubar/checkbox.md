@@ -3,4 +3,4 @@ title: "Checkbox"
 story: Checkbox
 ---
 
-Use `MenubarCheckboxItem` for toggleable options.
+Use `MenuCheckboxItem` for toggleable options.

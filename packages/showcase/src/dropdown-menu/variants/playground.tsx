@@ -3,9 +3,8 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import type { ComponentProps } from "react";
 
 interface PlaygroundProps {
@@ -32,10 +31,10 @@ export default function DropdownMenuPlaygroundExample(
         render={<Button variant="outline">Open menu</Button>}
       />
       <DropdownMenuContent side={args.side} align={args.align}>
-        <DropdownMenuList>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
-        </DropdownMenuList>
+        <MenuList>
+          <MenuItem>Profile</MenuItem>
+          <MenuItem>Settings</MenuItem>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

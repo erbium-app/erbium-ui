@@ -1,14 +1,16 @@
 import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
-  MenubarCheckboxItem,
   MenubarContent,
-  MenubarGroup,
-  MenubarItem,
   MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
   MenubarTrigger,
-  MenubarList,
 } from "@erbium/ui/components/menubar";
 
 export default function MenubarCheckboxExample() {
@@ -17,35 +19,31 @@ export default function MenubarCheckboxExample() {
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent className="w-64">
-          <MenubarList>
-            <MenubarGroup>
-              <MenubarCheckboxItem>
-                Always Show Bookmarks Bar
-              </MenubarCheckboxItem>
-              <MenubarCheckboxItem checked>
-                Always Show Full URLs
-              </MenubarCheckboxItem>
-            </MenubarGroup>
-            <MenubarSeparator />
-            <MenubarItem inset>
-              Reload <MenubarShortcut hotkey="Mod+R" />
-            </MenubarItem>
-            <MenubarItem disabled inset>
-              Force Reload <MenubarShortcut hotkey="Mod+Shift+R" />
-            </MenubarItem>
-          </MenubarList>
+          <MenuList>
+            <MenuGroup>
+              <MenuCheckboxItem>Always Show Bookmarks Bar</MenuCheckboxItem>
+              <MenuCheckboxItem checked>Always Show Full URLs</MenuCheckboxItem>
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuItem>
+              Reload <MenuShortcut hotkey="Mod+R" />
+            </MenuItem>
+            <MenuItem disabled>
+              Force Reload <MenuShortcut hotkey="Mod+Shift+R" />
+            </MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
         <MenubarTrigger>Format</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarGroup>
-              <MenubarCheckboxItem checked>Strikethrough</MenubarCheckboxItem>
-              <MenubarCheckboxItem>Code</MenubarCheckboxItem>
-              <MenubarCheckboxItem>Superscript</MenubarCheckboxItem>
-            </MenubarGroup>
-          </MenubarList>
+          <MenuList>
+            <MenuGroup>
+              <MenuCheckboxItem checked>Strikethrough</MenuCheckboxItem>
+              <MenuCheckboxItem>Code</MenuCheckboxItem>
+              <MenuCheckboxItem>Superscript</MenuCheckboxItem>
+            </MenuGroup>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

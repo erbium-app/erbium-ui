@@ -2,14 +2,16 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuGroup,
+  MenuLabel,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function DropdownMenuRadioGroupExample() {
@@ -19,17 +21,17 @@ export default function DropdownMenuRadioGroupExample() {
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline">Open</Button>} />
       <DropdownMenuContent className="w-56">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
-            <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuList>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>Panel Position</MenuLabel>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuRadioGroup value={position} onValueChange={setPosition}>
+            <MenuRadioItem value="top">Top</MenuRadioItem>
+            <MenuRadioItem value="bottom">Bottom</MenuRadioItem>
+            <MenuRadioItem value="right">Right</MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

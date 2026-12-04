@@ -1,13 +1,15 @@
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuShortcutsExample() {
   return (
@@ -21,33 +23,33 @@ export default function ContextMenuShortcutsExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuItem>
               Back
-              <ContextMenuShortcut hotkey="Mod+[" />
-            </ContextMenuItem>
-            <ContextMenuItem disabled>
+              <MenuShortcut hotkey="Mod+[" />
+            </MenuItem>
+            <MenuItem disabled>
               Forward
-              <ContextMenuShortcut hotkey="Mod+]" />
-            </ContextMenuItem>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+]" />
+            </MenuItem>
+            <MenuItem>
               Reload
-              <ContextMenuShortcut hotkey="Mod+R" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+R" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem>
               Save
-              <ContextMenuShortcut hotkey="Mod+S" />
-            </ContextMenuItem>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+            <MenuItem>
               Save As...
-              <ContextMenuShortcut hotkey="Mod+Shift+S" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+              <MenuShortcut hotkey="Mod+Shift+S" />
+            </MenuItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

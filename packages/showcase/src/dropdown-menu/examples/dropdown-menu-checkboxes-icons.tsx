@@ -1,14 +1,16 @@
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuLabel,
+  MenuList,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function DropdownMenuCheckboxesIconsExample() {
@@ -24,10 +26,10 @@ export default function DropdownMenuCheckboxesIconsExample() {
         Notifications
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-48">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Notification Preferences</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>Notification Preferences</MenuLabel>
+            <MenuCheckboxItem
               checked={notifications.email}
               onCheckedChange={(checked) => {
                 setNotifications({ ...notifications, email: checked });
@@ -35,8 +37,8 @@ export default function DropdownMenuCheckboxesIconsExample() {
             >
               <Icon name="mail-01" />
               Email notifications
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
+            </MenuCheckboxItem>
+            <MenuCheckboxItem
               checked={notifications.sms}
               onCheckedChange={(checked) => {
                 setNotifications({ ...notifications, sms: checked });
@@ -44,8 +46,8 @@ export default function DropdownMenuCheckboxesIconsExample() {
             >
               <Icon name="message-square" />
               SMS notifications
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
+            </MenuCheckboxItem>
+            <MenuCheckboxItem
               checked={notifications.push}
               onCheckedChange={(checked) => {
                 setNotifications({ ...notifications, push: checked });
@@ -53,9 +55,9 @@ export default function DropdownMenuCheckboxesIconsExample() {
             >
               <Icon name="bell" />
               Push notifications
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuList>
+            </MenuCheckboxItem>
+          </MenuGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

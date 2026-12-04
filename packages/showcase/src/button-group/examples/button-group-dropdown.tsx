@@ -4,13 +4,15 @@ import { ButtonGroup } from "@erbium/ui/components/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function ButtonGroupDropdownExample() {
@@ -26,44 +28,41 @@ export default function ButtonGroupDropdownExample() {
           }
         />
         <DropdownMenuContent align="end" className="[--radius:1rem]">
-          <DropdownMenuList>
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>
                 <Icon name="volume-off" />
                 Mute Conversation
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              </MenuItem>
+              <MenuItem>
                 <Icon name="check" />
                 Mark as Read
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              </MenuItem>
+              <MenuItem>
                 <Icon name="alert-01" />
                 Report Conversation
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              </MenuItem>
+              <MenuItem>
                 <Icon name="user-round-x" />
                 Block User
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              </MenuItem>
+              <MenuItem>
                 <Icon name="share-01" />
                 Share Conversation
-              </DropdownMenuItem>
-              <CopyButton
-                value="Conversation with Alex"
-                render={<DropdownMenuItem />}
-              >
+              </MenuItem>
+              <CopyButton value="Conversation with Alex" render={<MenuItem />}>
                 <CopyButtonIcon />
                 <span>Copy Conversation</span>
               </CopyButton>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem variant="error">
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuGroup>
+              <MenuItem variant="error">
                 <Icon name="trash" />
                 Delete Conversation
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuList>
+              </MenuItem>
+            </MenuGroup>
+          </MenuList>
         </DropdownMenuContent>
       </DropdownMenu>
     </ButtonGroup>

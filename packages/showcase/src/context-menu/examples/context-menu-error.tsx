@@ -1,13 +1,15 @@
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuErrorExample() {
   return (
@@ -21,25 +23,25 @@ export default function ContextMenuErrorExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuItem>
               <Icon name="pencil" />
               Edit
-            </ContextMenuItem>
-            <ContextMenuItem>
+            </MenuItem>
+            <MenuItem>
               <Icon name="share-01" />
               Share
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem variant="error">
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem variant="error">
               <Icon name="trash" />
               Delete
-            </ContextMenuItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+            </MenuItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

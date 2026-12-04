@@ -7,7 +7,7 @@ Use a dropdown menu for actions on a project, file, or workspace. Use Combobox f
 
 ## Structure
 
-`DropdownMenuContent` owns the overlay surface and positioning. Put actions inside `DropdownMenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
+`DropdownMenuContent` owns the overlay surface and positioning. The rows, groups, submenus, and search inside it come from `@erbium/ui/components/menu` and are shared by the dropdown menu, context menu, and menubar. Put actions inside `MenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
 
 For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus with enough actions to benefit from filtering; it is not added automatically to every popup.
 
@@ -19,11 +19,13 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuSearch,
-  DropdownMenuEmpty,
-  DropdownMenuList,
-  DropdownMenuItem,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuEmpty,
+  MenuItem,
+  MenuList,
+  MenuSearch,
+} from "@erbium/ui/components/menu";
 ```
 
 ```tsx
@@ -32,16 +34,16 @@ import {
     Project actions
   </DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuSearch aria-label="Search project actions" />
-    <DropdownMenuEmpty>No project actions found.</DropdownMenuEmpty>
-    <DropdownMenuList>
-      <DropdownMenuItem label="Rename project" onClick={renameProject}>
+    <MenuSearch aria-label="Search project actions" />
+    <MenuEmpty>No project actions found.</MenuEmpty>
+    <MenuList>
+      <MenuItem label="Rename project" onClick={renameProject}>
         Rename project
-      </DropdownMenuItem>
-      <DropdownMenuItem label="Duplicate project" onClick={duplicateProject}>
+      </MenuItem>
+      <MenuItem label="Duplicate project" onClick={duplicateProject}>
         Duplicate project
-      </DropdownMenuItem>
-    </DropdownMenuList>
+      </MenuItem>
+    </MenuList>
   </DropdownMenuContent>
 </DropdownMenu>
 ```

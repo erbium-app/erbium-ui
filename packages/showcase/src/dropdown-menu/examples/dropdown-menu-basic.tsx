@@ -2,13 +2,15 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 
 export default function DropdownMenuBasicExample() {
   return (
@@ -17,18 +19,18 @@ export default function DropdownMenuBasicExample() {
         Open
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Billing</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>GitHub</DropdownMenuItem>
-          <DropdownMenuItem>Support</DropdownMenuItem>
-          <DropdownMenuItem disabled>API</DropdownMenuItem>
-        </DropdownMenuList>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>My Account</MenuLabel>
+            <MenuItem>Profile</MenuItem>
+            <MenuItem>Billing</MenuItem>
+            <MenuItem>Settings</MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem>GitHub</MenuItem>
+          <MenuItem>Support</MenuItem>
+          <MenuItem disabled>API</MenuItem>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

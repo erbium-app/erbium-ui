@@ -2,12 +2,10 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import { MenuItem, MenuList, MenuSeparator } from "@erbium/ui/components/menu";
 import {
   Table,
   TableBody,
@@ -65,12 +63,12 @@ const columns = columnHelper.columns([
           <span className="sr-only">Open menu for {row.original.name}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuList>
-            <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuItem>Duplicate</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="error">Delete</DropdownMenuItem>
-          </DropdownMenuList>
+          <MenuList>
+            <MenuItem>Edit</MenuItem>
+            <MenuItem>Duplicate</MenuItem>
+            <MenuSeparator />
+            <MenuItem variant="error">Delete</MenuItem>
+          </MenuList>
         </DropdownMenuContent>
       </DropdownMenu>
     ),

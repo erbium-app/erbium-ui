@@ -9,12 +9,10 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import { MenuGroup, MenuItem, MenuList } from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function BreadcrumbDropdownExample() {
@@ -34,13 +32,13 @@ export default function BreadcrumbDropdownExample() {
               <RotatingChevron className="size-3.5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuList>
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>Documentation</DropdownMenuItem>
-                  <DropdownMenuItem>Themes</DropdownMenuItem>
-                  <DropdownMenuItem>GitHub</DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuList>
+              <MenuList>
+                <MenuGroup>
+                  <MenuItem>Documentation</MenuItem>
+                  <MenuItem>Themes</MenuItem>
+                  <MenuItem>GitHub</MenuItem>
+                </MenuGroup>
+              </MenuList>
             </DropdownMenuContent>
           </DropdownMenu>
         </BreadcrumbItem>

@@ -4,17 +4,19 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuSearch,
-  DropdownMenuList,
-  DropdownMenuEmpty,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuCheckboxItem,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuCheckboxItem,
+  MenuEmpty,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSearch,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
 import { useState } from "react";
 
 export default function SearchableExample() {
@@ -27,14 +29,14 @@ export default function SearchableExample() {
           Project actions
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-72">
-          <DropdownMenuSearch aria-label="Search project actions" />
-          <DropdownMenuEmpty>No project actions found.</DropdownMenuEmpty>
-          <DropdownMenuList>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Project</DropdownMenuLabel>
+          <MenuSearch aria-label="Search project actions" />
+          <MenuEmpty>No project actions found.</MenuEmpty>
+          <MenuList>
+            <MenuGroup>
+              <MenuLabel>Project</MenuLabel>
               {["Open project", "Rename project", "Duplicate project"].map(
                 (label) => (
-                  <DropdownMenuItem
+                  <MenuItem
                     key={label}
                     label={label}
                     onClick={() => {
@@ -42,32 +44,32 @@ export default function SearchableExample() {
                     }}
                   >
                     {label}
-                  </DropdownMenuItem>
+                  </MenuItem>
                 )
               )}
               <CopyButton
                 value="https://erbium.app/projects/erbium"
-                render={<DropdownMenuItem label="Copy project link" />}
+                render={<MenuItem label="Copy project link" />}
                 onClick={() => {
                   setAction("Copy project link");
                 }}
               >
                 Copy project link
               </CopyButton>
-            </DropdownMenuGroup>
-            <DropdownMenuSub searchable>
-              <DropdownMenuSubTrigger label="Move to folder">
+            </MenuGroup>
+            <MenuSub searchable>
+              <MenuSubTrigger label="Move to folder">
                 Move to folder
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-64">
-                <DropdownMenuSearch
+              </MenuSubTrigger>
+              <MenuSubContent className="w-64">
+                <MenuSearch
                   aria-label="Search folders"
                   placeholder="Search folders…"
                 />
-                <DropdownMenuEmpty>No folders found.</DropdownMenuEmpty>
-                <DropdownMenuList>
+                <MenuEmpty>No folders found.</MenuEmpty>
+                <MenuList>
                   {["Design", "Engineering", "Research"].map((folder) => (
-                    <DropdownMenuItem
+                    <MenuItem
                       key={folder}
                       label={folder}
                       onClick={() => {
@@ -75,26 +77,23 @@ export default function SearchableExample() {
                       }}
                     >
                       {folder}
-                    </DropdownMenuItem>
+                    </MenuItem>
                   ))}
-                </DropdownMenuList>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuCheckboxItem
-              label="Keep available offline"
-              defaultChecked
-            >
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+            <MenuCheckboxItem label="Keep available offline" defaultChecked>
               Keep available offline
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Export</DropdownMenuLabel>
+            </MenuCheckboxItem>
+            <MenuGroup>
+              <MenuLabel>Export</MenuLabel>
               {[
                 "Export PDF",
                 "Export Markdown",
                 "Export CSV",
                 "Download archive",
               ].map((label) => (
-                <DropdownMenuItem
+                <MenuItem
                   key={label}
                   label={label}
                   onClick={() => {
@@ -102,10 +101,10 @@ export default function SearchableExample() {
                   }}
                 >
                   {label}
-                </DropdownMenuItem>
+                </MenuItem>
               ))}
-            </DropdownMenuGroup>
-          </DropdownMenuList>
+            </MenuGroup>
+          </MenuList>
         </DropdownMenuContent>
       </DropdownMenu>
       <output className="text-caption text-muted-foreground">{action}</output>

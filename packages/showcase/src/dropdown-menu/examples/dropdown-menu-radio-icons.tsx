@@ -2,14 +2,16 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuLabel,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function DropdownMenuRadioIconsExample() {
@@ -21,28 +23,28 @@ export default function DropdownMenuRadioIconsExample() {
         Payment Method
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>Select Payment Method</MenuLabel>
+            <MenuRadioGroup
               value={paymentMethod}
               onValueChange={setPaymentMethod}
             >
-              <DropdownMenuRadioItem value="card">
+              <MenuRadioItem value="card">
                 <Icon name="credit-card" />
                 Credit Card
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="paypal">
+              </MenuRadioItem>
+              <MenuRadioItem value="paypal">
                 <Icon name="wallet-01" />
                 PayPal
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="bank">
+              </MenuRadioItem>
+              <MenuRadioItem value="bank">
                 <Icon name="building-02" />
                 Bank Transfer
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-        </DropdownMenuList>
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

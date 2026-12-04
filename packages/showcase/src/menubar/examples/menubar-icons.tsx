@@ -1,14 +1,16 @@
 import { Icon } from "@erbium/ui/components/icon";
 import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
   MenubarContent,
-  MenubarGroup,
-  MenubarItem,
   MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
   MenubarTrigger,
-  MenubarList,
 } from "@erbium/ui/components/menubar";
 
 export default function MenubarIconsExample() {
@@ -17,43 +19,43 @@ export default function MenubarIconsExample() {
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarItem>
+          <MenuList>
+            <MenuItem>
               <Icon name="file-01" />
-              New File <MenubarShortcut hotkey="Mod+N" />
-            </MenubarItem>
-            <MenubarItem>
+              New File <MenuShortcut hotkey="Mod+N" />
+            </MenuItem>
+            <MenuItem>
               <Icon name="folder-01" />
               Open Folder
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem>
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem>
               <Icon name="save" />
-              Save <MenubarShortcut hotkey="Mod+S" />
-            </MenubarItem>
-          </MenubarList>
+              Save <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
         <MenubarTrigger>More</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarGroup>
-              <MenubarItem>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>
                 <Icon name="settings-01" />
                 Settings
-              </MenubarItem>
-              <MenubarItem>
+              </MenuItem>
+              <MenuItem>
                 <Icon name="help-circle" />
                 Help
-              </MenubarItem>
-              <MenubarSeparator />
-              <MenubarItem variant="error">
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem variant="error">
                 <Icon name="trash" />
                 Delete
-              </MenubarItem>
-            </MenubarGroup>
-          </MenubarList>
+              </MenuItem>
+            </MenuGroup>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

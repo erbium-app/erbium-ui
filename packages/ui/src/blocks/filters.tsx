@@ -28,11 +28,11 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../components/dropdown-menu";
 import { Icon } from "../components/icon";
 import { Input } from "../components/input";
+import { MenuRadioItem } from "../components/menu";
 import {
   NumberField,
   NumberFieldGroup,
@@ -286,9 +286,9 @@ const FilterOperatorMenu = ({
         <FiltersPrimitive.Field field={field}>
           <FiltersPrimitive.Operator>
             {choices.items.map(({ label, operator }) => (
-              <DropdownMenuRadioItem key={operator} value={operator}>
+              <MenuRadioItem key={operator} value={operator}>
                 {label}
-              </DropdownMenuRadioItem>
+              </MenuRadioItem>
             ))}
           </FiltersPrimitive.Operator>
         </FiltersPrimitive.Field>

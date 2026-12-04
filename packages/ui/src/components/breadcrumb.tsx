@@ -8,7 +8,6 @@ import { cn } from "../lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuList,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { Icon } from "./icon";
@@ -19,6 +18,7 @@ import type {
   LinkTargetProps,
   NoTargetProps,
 } from "./link";
+import { MenuList } from "./menu";
 
 const BreadcrumbNav = ({
   className,
@@ -190,7 +190,7 @@ const OverflowMenu = ({
         <BreadcrumbEllipsis />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" container={container}>
-        <DropdownMenuList>
+        <MenuList>
           {items.map((item) => (
             <Menu.LinkItem
               key={destinationKey(item)}
@@ -201,7 +201,7 @@ const OverflowMenu = ({
               {item.label}
             </Menu.LinkItem>
           ))}
-        </DropdownMenuList>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   </BreadcrumbItem>

@@ -2,75 +2,74 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
 
 export default function DropdownMenuExample() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline">Open</Button>} />
       <DropdownMenuContent className="w-56" align="start">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>My Account</MenuLabel>
+            <MenuItem>
               Profile
-              <DropdownMenuShortcut hotkey="Mod+Shift+P" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+Shift+P" />
+            </MenuItem>
+            <MenuItem>
               Billing
-              <DropdownMenuShortcut hotkey="Mod+B" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+B" />
+            </MenuItem>
+            <MenuItem>
               Settings
-              <DropdownMenuShortcut hotkey="Mod+S" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+            <MenuItem>
               Keyboard shortcuts
-              <DropdownMenuShortcut hotkey="Mod+K" />
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem>Team</DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuList>
-                    <DropdownMenuItem>Email</DropdownMenuItem>
-                    <DropdownMenuItem>Message</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>More...</DropdownMenuItem>
-                  </DropdownMenuList>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
-            </DropdownMenuSub>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+K" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem>Team</MenuItem>
+            <MenuSub>
+              <MenuSubTrigger>Invite users</MenuSubTrigger>
+              <MenuSubContent>
+                <MenuList>
+                  <MenuItem>Email</MenuItem>
+                  <MenuItem>Message</MenuItem>
+                  <MenuSeparator />
+                  <MenuItem>More...</MenuItem>
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+            <MenuItem>
               New Team
-              <DropdownMenuShortcut hotkey="Mod+T" />
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>GitHub</DropdownMenuItem>
-          <DropdownMenuItem>Support</DropdownMenuItem>
-          <DropdownMenuItem disabled>API</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+T" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem>GitHub</MenuItem>
+          <MenuItem>Support</MenuItem>
+          <MenuItem disabled>API</MenuItem>
+          <MenuSeparator />
+          <MenuItem>
             Log out
-            <DropdownMenuShortcut hotkey="Mod+Shift+Q" />
-          </DropdownMenuItem>
-        </DropdownMenuList>
+            <MenuShortcut hotkey="Mod+Shift+Q" />
+          </MenuItem>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

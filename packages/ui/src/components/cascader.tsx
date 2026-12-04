@@ -18,13 +18,13 @@ import {
   menuListClassName,
   menuPopupClassName,
   menuPositionerClassName,
-} from "../classes/dropdown-menu";
+} from "../classes/menu";
 import { searchInputClassName } from "../classes/menu-search";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
-import { MenuScroll } from "./menu-search";
+import { MenuScroll } from "./menu";
 import { Separator } from "./separator";
 import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
 

@@ -1,11 +1,13 @@
 import {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuList,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuCheckboxesExample() {
   return (
@@ -19,17 +21,17 @@ export default function ContextMenuCheckboxesExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuCheckboxItem defaultChecked>
+        <MenuList>
+          <MenuGroup>
+            <MenuCheckboxItem defaultChecked>
               Show Bookmarks Bar
-            </ContextMenuCheckboxItem>
-            <ContextMenuCheckboxItem>Show Full URLs</ContextMenuCheckboxItem>
-            <ContextMenuCheckboxItem defaultChecked>
+            </MenuCheckboxItem>
+            <MenuCheckboxItem>Show Full URLs</MenuCheckboxItem>
+            <MenuCheckboxItem defaultChecked>
               Show Developer Tools
-            </ContextMenuCheckboxItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+            </MenuCheckboxItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

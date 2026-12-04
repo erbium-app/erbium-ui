@@ -1,20 +1,22 @@
 import {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuExample() {
   return (
@@ -23,49 +25,45 @@ export default function ContextMenuExample() {
         Right click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
-        <ContextMenuList>
-          <ContextMenuItem inset>
+        <MenuList>
+          <MenuItem>
             Back
-            <ContextMenuShortcut hotkey="Mod+[" />
-          </ContextMenuItem>
-          <ContextMenuItem inset disabled>
+            <MenuShortcut hotkey="Mod+[" />
+          </MenuItem>
+          <MenuItem disabled>
             Forward
-            <ContextMenuShortcut hotkey="Mod+]" />
-          </ContextMenuItem>
-          <ContextMenuItem inset>
+            <MenuShortcut hotkey="Mod+]" />
+          </MenuItem>
+          <MenuItem>
             Reload
-            <ContextMenuShortcut hotkey="Mod+R" />
-          </ContextMenuItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger inset>More Tools</ContextMenuSubTrigger>
-            <ContextMenuSubContent className="w-44">
-              <ContextMenuList>
-                <ContextMenuItem>Save Page...</ContextMenuItem>
-                <ContextMenuItem>Create Shortcut...</ContextMenuItem>
-                <ContextMenuItem>Name Window...</ContextMenuItem>
-                <ContextMenuSeparator />
-                <ContextMenuItem>Developer Tools</ContextMenuItem>
-                <ContextMenuSeparator />
-                <ContextMenuItem variant="error">Delete</ContextMenuItem>
-              </ContextMenuList>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuCheckboxItem checked>
-              Show Bookmarks
-            </ContextMenuCheckboxItem>
-            <ContextMenuCheckboxItem>Show Full URLs</ContextMenuCheckboxItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuRadioGroup value="pedro">
-            <ContextMenuLabel inset>People</ContextMenuLabel>
-            <ContextMenuRadioItem value="pedro">
-              Pedro Duarte
-            </ContextMenuRadioItem>
-            <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
-          </ContextMenuRadioGroup>
-        </ContextMenuList>
+            <MenuShortcut hotkey="Mod+R" />
+          </MenuItem>
+          <MenuSub>
+            <MenuSubTrigger>More Tools</MenuSubTrigger>
+            <MenuSubContent className="w-44">
+              <MenuList>
+                <MenuItem>Save Page...</MenuItem>
+                <MenuItem>Create Shortcut...</MenuItem>
+                <MenuItem>Name Window...</MenuItem>
+                <MenuSeparator />
+                <MenuItem>Developer Tools</MenuItem>
+                <MenuSeparator />
+                <MenuItem variant="error">Delete</MenuItem>
+              </MenuList>
+            </MenuSubContent>
+          </MenuSub>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuCheckboxItem checked>Show Bookmarks</MenuCheckboxItem>
+            <MenuCheckboxItem>Show Full URLs</MenuCheckboxItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuRadioGroup value="pedro">
+            <MenuLabel>People</MenuLabel>
+            <MenuRadioItem value="pedro">Pedro Duarte</MenuRadioItem>
+            <MenuRadioItem value="colm">Colm Tuite</MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

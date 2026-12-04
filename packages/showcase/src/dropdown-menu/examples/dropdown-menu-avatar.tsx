@@ -7,13 +7,15 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 
 export default function DropdownMenuAvatarExample() {
   return (
@@ -32,27 +34,27 @@ export default function DropdownMenuAvatarExample() {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuItem>
               <Icon name="badge-check" />
               Account
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+            </MenuItem>
+            <MenuItem>
               <Icon name="credit-card" />
               Billing
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+            </MenuItem>
+            <MenuItem>
               <Icon name="bell" />
               Notifications
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem>
             <Icon name="log-out" />
             Sign Out
-          </DropdownMenuItem>
-        </DropdownMenuList>
+          </MenuItem>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

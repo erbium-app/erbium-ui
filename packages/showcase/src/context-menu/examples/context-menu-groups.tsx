@@ -2,14 +2,16 @@ import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuGroupsExample() {
   return (
@@ -23,58 +25,58 @@ export default function ContextMenuGroupsExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuLabel>File</ContextMenuLabel>
-            <ContextMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>File</MenuLabel>
+            <MenuItem>
               New File
-              <ContextMenuShortcut hotkey="Mod+N" />
-            </ContextMenuItem>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+N" />
+            </MenuItem>
+            <MenuItem>
               Open File
-              <ContextMenuShortcut hotkey="Mod+O" />
-            </ContextMenuItem>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+O" />
+            </MenuItem>
+            <MenuItem>
               Save
-              <ContextMenuShortcut hotkey="Mod+S" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuLabel>Edit</ContextMenuLabel>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLabel>Edit</MenuLabel>
+            <MenuItem>
               Undo
-              <ContextMenuShortcut hotkey="Mod+Z" />
-            </ContextMenuItem>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+Z" />
+            </MenuItem>
+            <MenuItem>
               Redo
-              <ContextMenuShortcut hotkey="Mod+Shift+Z" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem>
+              <MenuShortcut hotkey="Mod+Shift+Z" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem>
               Cut
-              <ContextMenuShortcut hotkey="Mod+X" />
-            </ContextMenuItem>
-            <CopyButton value="Erbium UI" render={<ContextMenuItem />}>
+              <MenuShortcut hotkey="Mod+X" />
+            </MenuItem>
+            <CopyButton value="Erbium UI" render={<MenuItem />}>
               <CopyButtonIcon />
               <span>Copy</span>
-              <ContextMenuShortcut hotkey="Mod+C" />
+              <MenuShortcut hotkey="Mod+C" />
             </CopyButton>
-            <ContextMenuItem>
+            <MenuItem>
               Paste
-              <ContextMenuShortcut hotkey="Mod+V" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem variant="error">
+              <MenuShortcut hotkey="Mod+V" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem variant="error">
               Delete
-              <ContextMenuShortcut hotkey="Backspace" />
-            </ContextMenuItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+              <MenuShortcut hotkey="Backspace" />
+            </MenuItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

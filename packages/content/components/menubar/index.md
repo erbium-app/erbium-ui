@@ -7,7 +7,7 @@ Use a menubar for application-level actions. Use Combobox for choosing a value a
 
 ## Structure
 
-`MenubarContent` owns the overlay surface and positioning. Put actions inside `MenubarList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
+`MenubarContent` owns the overlay surface and positioning. The rows, groups, submenus, and search inside it come from `@erbium/ui/components/menu` and are shared by the dropdown menu, context menu, and menubar. Put actions inside `MenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
 
 For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus with enough actions to benefit from filtering; it is not added automatically to every popup.
 
@@ -15,14 +15,16 @@ For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus 
 
 ```tsx
 import {
+  MenuEmpty,
+  MenuItem,
+  MenuList,
+  MenuSearch,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
   MenubarMenu,
   MenubarTrigger,
   MenubarContent,
-  MenubarSearch,
-  MenubarEmpty,
-  MenubarList,
-  MenubarItem,
 } from "@erbium/ui/components/menubar";
 ```
 
@@ -31,16 +33,16 @@ import {
   <MenubarMenu searchable>
     <MenubarTrigger>Project actions</MenubarTrigger>
     <MenubarContent>
-      <MenubarSearch aria-label="Search project actions" />
-      <MenubarEmpty>No project actions found.</MenubarEmpty>
-      <MenubarList>
-        <MenubarItem label="Rename project" onClick={renameProject}>
+      <MenuSearch aria-label="Search project actions" />
+      <MenuEmpty>No project actions found.</MenuEmpty>
+      <MenuList>
+        <MenuItem label="Rename project" onClick={renameProject}>
           Rename project
-        </MenubarItem>
-        <MenubarItem label="Duplicate project" onClick={duplicateProject}>
+        </MenuItem>
+        <MenuItem label="Duplicate project" onClick={duplicateProject}>
           Duplicate project
-        </MenubarItem>
-      </MenubarList>
+        </MenuItem>
+      </MenuList>
     </MenubarContent>
   </MenubarMenu>
 </Menubar>

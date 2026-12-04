@@ -7,12 +7,14 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 
 export default function AvatarDropdownExample() {
   return (
@@ -31,17 +33,17 @@ export default function AvatarDropdownExample() {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-32">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Billing</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem variant="error">Log out</DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuList>
+        <MenuList>
+          <MenuGroup>
+            <MenuItem>Profile</MenuItem>
+            <MenuItem>Billing</MenuItem>
+            <MenuItem>Settings</MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem variant="error">Log out</MenuItem>
+          </MenuGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

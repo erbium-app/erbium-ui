@@ -3,4 +3,4 @@ title: "Radio"
 story: Radio
 ---
 
-Use `ContextMenuRadioItem` for exclusive choices.
+Use `MenuRadioItem` for exclusive choices.

@@ -3,18 +3,20 @@ import { ButtonGroup } from "@erbium/ui/components/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function ButtonGroupExample() {
@@ -42,64 +44,55 @@ export default function ButtonGroupExample() {
             }
           />
           <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuList>
-              <DropdownMenuGroup>
-                <DropdownMenuItem>
+            <MenuList>
+              <MenuGroup>
+                <MenuItem>
                   <Icon name="mail-check" />
                   Mark as Read
-                </DropdownMenuItem>
-                <DropdownMenuItem>
+                </MenuItem>
+                <MenuItem>
                   <Icon name="archive" />
                   Archive
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem>
+                </MenuItem>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuItem>
                   <Icon name="clock-01" />
                   Snooze
-                </DropdownMenuItem>
-                <DropdownMenuItem>
+                </MenuItem>
+                <MenuItem>
                   <Icon name="calendar-plus" />
                   Add to Calendar
-                </DropdownMenuItem>
-                <DropdownMenuItem>
+                </MenuItem>
+                <MenuItem>
                   <Icon name="list-filter" />
                   Add to List
-                </DropdownMenuItem>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                </MenuItem>
+                <MenuSub>
+                  <MenuSubTrigger>
                     <Icon name="tag-01" />
                     Label As...
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuList>
-                      <DropdownMenuRadioGroup
-                        value={label}
-                        onValueChange={setLabel}
-                      >
-                        <DropdownMenuRadioItem value="personal">
-                          Personal
-                        </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="work">
-                          Work
-                        </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="other">
-                          Other
-                        </DropdownMenuRadioItem>
-                      </DropdownMenuRadioGroup>
-                    </DropdownMenuList>
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem variant="error">
+                  </MenuSubTrigger>
+                  <MenuSubContent>
+                    <MenuList>
+                      <MenuRadioGroup value={label} onValueChange={setLabel}>
+                        <MenuRadioItem value="personal">Personal</MenuRadioItem>
+                        <MenuRadioItem value="work">Work</MenuRadioItem>
+                        <MenuRadioItem value="other">Other</MenuRadioItem>
+                      </MenuRadioGroup>
+                    </MenuList>
+                  </MenuSubContent>
+                </MenuSub>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuItem variant="error">
                   <Icon name="delete-02" />
                   Trash
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuList>
+                </MenuItem>
+              </MenuGroup>
+            </MenuList>
           </DropdownMenuContent>
         </DropdownMenu>
       </ButtonGroup>

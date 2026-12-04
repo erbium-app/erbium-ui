@@ -1,10 +1,9 @@
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import {
   Menubar,
   MenubarMenu,
   MenubarTrigger,
   MenubarContent,
-  MenubarItem,
-  MenubarList,
 } from "@erbium/ui/components/menubar";
 
 export const defaultProps = {
@@ -32,10 +31,10 @@ export default function MenubarPlaygroundExample(
       <MenubarMenu>
         <MenubarTrigger disabled={args.disabled}>File</MenubarTrigger>
         <MenubarContent align={args.align}>
-          <MenubarList>
-            <MenubarItem variant={args.itemVariant}>New</MenubarItem>
-            <MenubarItem>Open</MenubarItem>
-          </MenubarList>
+          <MenuList>
+            <MenuItem variant={args.itemVariant}>New</MenuItem>
+            <MenuItem>Open</MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

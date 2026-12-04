@@ -1,15 +1,17 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import {
+  MenuEmpty,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSearch,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
   MenubarMenu,
   MenubarTrigger,
   MenubarContent,
-  MenubarSearch,
-  MenubarList,
-  MenubarEmpty,
-  MenubarGroup,
-  MenubarLabel,
-  MenubarItem,
 } from "@erbium/ui/components/menubar";
 import { useState } from "react";
 
@@ -22,14 +24,14 @@ export default function SearchableExample() {
         <MenubarMenu searchable>
           <MenubarTrigger>Project</MenubarTrigger>
           <MenubarContent className="w-72">
-            <MenubarSearch aria-label="Search project actions" />
-            <MenubarEmpty>No project actions found.</MenubarEmpty>
-            <MenubarList>
-              <MenubarGroup>
-                <MenubarLabel>Project</MenubarLabel>
+            <MenuSearch aria-label="Search project actions" />
+            <MenuEmpty>No project actions found.</MenuEmpty>
+            <MenuList>
+              <MenuGroup>
+                <MenuLabel>Project</MenuLabel>
                 {["Open project", "Rename project", "Duplicate project"].map(
                   (label) => (
-                    <MenubarItem
+                    <MenuItem
                       key={label}
                       label={label}
                       onClick={() => {
@@ -37,29 +39,29 @@ export default function SearchableExample() {
                       }}
                     >
                       {label}
-                    </MenubarItem>
+                    </MenuItem>
                   )
                 )}
                 <CopyButton
                   value="https://erbium.app/projects/erbium"
-                  render={<MenubarItem label="Copy project link" />}
+                  render={<MenuItem label="Copy project link" />}
                   onClick={() => {
                     setAction("Copy project link");
                   }}
                 >
                   Copy project link
                 </CopyButton>
-              </MenubarGroup>
+              </MenuGroup>
 
-              <MenubarGroup>
-                <MenubarLabel>Export</MenubarLabel>
+              <MenuGroup>
+                <MenuLabel>Export</MenuLabel>
                 {[
                   "Export PDF",
                   "Export Markdown",
                   "Export CSV",
                   "Download archive",
                 ].map((label) => (
-                  <MenubarItem
+                  <MenuItem
                     key={label}
                     label={label}
                     onClick={() => {
@@ -67,10 +69,10 @@ export default function SearchableExample() {
                     }}
                   >
                     {label}
-                  </MenubarItem>
+                  </MenuItem>
                 ))}
-              </MenubarGroup>
-            </MenubarList>
+              </MenuGroup>
+            </MenuList>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>

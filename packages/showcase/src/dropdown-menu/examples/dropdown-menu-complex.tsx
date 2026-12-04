@@ -1,23 +1,24 @@
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function DropdownMenuComplexExample() {
@@ -35,85 +36,81 @@ export default function DropdownMenuComplexExample() {
         Complex Menu
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-44">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>File</DropdownMenuLabel>
-            <DropdownMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>File</MenuLabel>
+            <MenuItem>
               <Icon name="file-01" />
               New File
-              <DropdownMenuShortcut hotkey="Mod+N" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+N" />
+            </MenuItem>
+            <MenuItem>
               <Icon name="folder-01" />
               New Folder
-              <DropdownMenuShortcut hotkey="Mod+Shift+N" />
-            </DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
+              <MenuShortcut hotkey="Mod+Shift+N" />
+            </MenuItem>
+            <MenuSub>
+              <MenuSubTrigger>
                 <Icon name="folder-open" />
                 Open Recent
-              </DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuList>
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>Recent Projects</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Icon name="file-code" />
-                        Project Alpha
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Icon name="file-code" />
-                        Project Beta
-                      </DropdownMenuItem>
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <Icon name="more-horizontal" />
-                          More Projects
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuList>
-                              <DropdownMenuItem>
-                                <Icon name="file-code" />
-                                Project Gamma
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Icon name="file-code" />
-                                Project Delta
-                              </DropdownMenuItem>
-                            </DropdownMenuList>
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem>
-                        <Icon name="folder-search" />
-                        Browse...
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuList>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
+              </MenuSubTrigger>
+              <MenuSubContent>
+                <MenuList>
+                  <MenuGroup>
+                    <MenuLabel>Recent Projects</MenuLabel>
+                    <MenuItem>
+                      <Icon name="file-code" />
+                      Project Alpha
+                    </MenuItem>
+                    <MenuItem>
+                      <Icon name="file-code" />
+                      Project Beta
+                    </MenuItem>
+                    <MenuSub>
+                      <MenuSubTrigger>
+                        <Icon name="more-horizontal" />
+                        More Projects
+                      </MenuSubTrigger>
+                      <MenuSubContent>
+                        <MenuList>
+                          <MenuItem>
+                            <Icon name="file-code" />
+                            Project Gamma
+                          </MenuItem>
+                          <MenuItem>
+                            <Icon name="file-code" />
+                            Project Delta
+                          </MenuItem>
+                        </MenuList>
+                      </MenuSubContent>
+                    </MenuSub>
+                  </MenuGroup>
+                  <MenuSeparator />
+                  <MenuGroup>
+                    <MenuItem>
+                      <Icon name="folder-search" />
+                      Browse...
+                    </MenuItem>
+                  </MenuGroup>
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+            <MenuSeparator />
+            <MenuItem>
               <Icon name="save" />
               Save
-              <DropdownMenuShortcut hotkey="Mod+S" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+            <MenuItem>
               <Icon name="download-01" />
               Export
-              <DropdownMenuShortcut hotkey="Mod+Shift+E" />
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>View</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
+              <MenuShortcut hotkey="Mod+Shift+E" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLabel>View</MenuLabel>
+            <MenuCheckboxItem
               checked={notifications.email}
               onCheckedChange={(checked) => {
                 setNotifications({ ...notifications, email: checked });
@@ -121,8 +118,8 @@ export default function DropdownMenuComplexExample() {
             >
               <Icon name="eye" />
               Show Sidebar
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
+            </MenuCheckboxItem>
+            <MenuCheckboxItem
               checked={notifications.sms}
               onCheckedChange={(checked) => {
                 setNotifications({ ...notifications, sms: checked });
@@ -130,126 +127,120 @@ export default function DropdownMenuComplexExample() {
             >
               <Icon name="layout-01" />
               Show Status Bar
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Theme</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              <DropdownMenuRadioItem value="light">
+            </MenuCheckboxItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLabel>Theme</MenuLabel>
+            <MenuRadioGroup value={theme} onValueChange={setTheme}>
+              <MenuRadioItem value="light">
                 <Icon name="sun-03" />
                 Light
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">
+              </MenuRadioItem>
+              <MenuRadioItem value="dark">
                 <Icon name="moon-02" />
                 Dark
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Account</DropdownMenuLabel>
-            <DropdownMenuItem>
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLabel>Account</MenuLabel>
+            <MenuItem>
               <Icon name="user" />
               Profile
-              <DropdownMenuShortcut hotkey="Mod+Shift+P" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+Shift+P" />
+            </MenuItem>
+            <MenuItem>
               <Icon name="credit-card" />
               Billing
-            </DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
+            </MenuItem>
+            <MenuSub>
+              <MenuSubTrigger>
                 <Icon name="settings-01" />
                 Settings
-              </DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuList>
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>Preferences</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Icon name="keyboard" />
-                        Keyboard Shortcuts
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Icon name="languages" />
-                        Language
-                      </DropdownMenuItem>
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <Icon name="bell" />
-                          Notifications
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            <DropdownMenuList>
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>
-                                  Notification Types
-                                </DropdownMenuLabel>
-                                <DropdownMenuCheckboxItem
-                                  checked={notifications.push}
-                                  onCheckedChange={(checked) => {
-                                    setNotifications({
-                                      ...notifications,
-                                      push: checked,
-                                    });
-                                  }}
-                                >
-                                  <Icon name="bell" />
-                                  Push Notifications
-                                </DropdownMenuCheckboxItem>
-                                <DropdownMenuCheckboxItem
-                                  checked={notifications.email}
-                                  onCheckedChange={(checked) => {
-                                    setNotifications({
-                                      ...notifications,
-                                      email: checked,
-                                    });
-                                  }}
-                                >
-                                  <Icon name="mail-01" />
-                                  Email Notifications
-                                </DropdownMenuCheckboxItem>
-                              </DropdownMenuGroup>
-                            </DropdownMenuList>
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                      </DropdownMenuSub>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem>
-                        <Icon name="shield-01" />
-                        Privacy & Security
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuList>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
-            </DropdownMenuSub>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem>
+              </MenuSubTrigger>
+              <MenuSubContent>
+                <MenuList>
+                  <MenuGroup>
+                    <MenuLabel>Preferences</MenuLabel>
+                    <MenuItem>
+                      <Icon name="keyboard" />
+                      Keyboard Shortcuts
+                    </MenuItem>
+                    <MenuItem>
+                      <Icon name="languages" />
+                      Language
+                    </MenuItem>
+                    <MenuSub>
+                      <MenuSubTrigger>
+                        <Icon name="bell" />
+                        Notifications
+                      </MenuSubTrigger>
+                      <MenuSubContent>
+                        <MenuList>
+                          <MenuGroup>
+                            <MenuLabel>Notification Types</MenuLabel>
+                            <MenuCheckboxItem
+                              checked={notifications.push}
+                              onCheckedChange={(checked) => {
+                                setNotifications({
+                                  ...notifications,
+                                  push: checked,
+                                });
+                              }}
+                            >
+                              <Icon name="bell" />
+                              Push Notifications
+                            </MenuCheckboxItem>
+                            <MenuCheckboxItem
+                              checked={notifications.email}
+                              onCheckedChange={(checked) => {
+                                setNotifications({
+                                  ...notifications,
+                                  email: checked,
+                                });
+                              }}
+                            >
+                              <Icon name="mail-01" />
+                              Email Notifications
+                            </MenuCheckboxItem>
+                          </MenuGroup>
+                        </MenuList>
+                      </MenuSubContent>
+                    </MenuSub>
+                  </MenuGroup>
+                  <MenuSeparator />
+                  <MenuGroup>
+                    <MenuItem>
+                      <Icon name="shield-01" />
+                      Privacy & Security
+                    </MenuItem>
+                  </MenuGroup>
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem>
               <Icon name="help-circle" />
               Help & Support
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+            </MenuItem>
+            <MenuItem>
               <Icon name="file-text" />
               Documentation
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem variant="error">
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem variant="error">
               <Icon name="log-out" />
               Sign Out
-              <DropdownMenuShortcut hotkey="Mod+Shift+Q" />
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuList>
+              <MenuShortcut hotkey="Mod+Shift+Q" />
+            </MenuItem>
+          </MenuGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

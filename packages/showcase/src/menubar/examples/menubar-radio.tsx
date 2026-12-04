@@ -1,14 +1,16 @@
 import { Icon } from "@erbium/ui/components/icon";
 import {
+  MenuItem,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
   MenubarContent,
-  MenubarItem,
   MenubarMenu,
-  MenubarRadioGroup,
-  MenubarRadioItem,
-  MenubarSeparator,
   MenubarTrigger,
-  MenubarList,
 } from "@erbium/ui/components/menubar";
 import * as React from "react";
 
@@ -21,33 +23,33 @@ export default function MenubarRadioExample() {
       <MenubarMenu>
         <MenubarTrigger>Profiles</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarRadioGroup value={user} onValueChange={setUser}>
-              <MenubarRadioItem value="andy">Andy</MenubarRadioItem>
-              <MenubarRadioItem value="benoit">Benoit</MenubarRadioItem>
-              <MenubarRadioItem value="luis">Luis</MenubarRadioItem>
-            </MenubarRadioGroup>
-            <MenubarSeparator />
-            <MenubarItem inset>Edit...</MenubarItem>
-            <MenubarItem inset>Add Profile...</MenubarItem>
-          </MenubarList>
+          <MenuList>
+            <MenuRadioGroup value={user} onValueChange={setUser}>
+              <MenuRadioItem value="andy">Andy</MenuRadioItem>
+              <MenuRadioItem value="benoit">Benoit</MenuRadioItem>
+              <MenuRadioItem value="luis">Luis</MenuRadioItem>
+            </MenuRadioGroup>
+            <MenuSeparator />
+            <MenuItem>Edit...</MenuItem>
+            <MenuItem>Add Profile...</MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
         <MenubarTrigger>Theme</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarRadioGroup value={theme} onValueChange={setTheme}>
-              <MenubarRadioItem value="light">
+          <MenuList>
+            <MenuRadioGroup value={theme} onValueChange={setTheme}>
+              <MenuRadioItem value="light">
                 <Icon name="sun-03" />
                 Light
-              </MenubarRadioItem>
-              <MenubarRadioItem value="dark">
+              </MenuRadioItem>
+              <MenuRadioItem value="dark">
                 <Icon name="moon-02" />
                 Dark
-              </MenubarRadioItem>
-            </MenubarRadioGroup>
-          </MenubarList>
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

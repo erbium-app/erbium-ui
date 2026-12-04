@@ -1,11 +1,9 @@
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import { MenuGroup, MenuItem, MenuList } from "@erbium/ui/components/menu";
 
 export default function ContextMenuSidesExample() {
   return (
@@ -20,13 +18,13 @@ export default function ContextMenuSidesExample() {
           </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="top">
-          <ContextMenuList>
-            <ContextMenuGroup>
-              <ContextMenuItem>Back</ContextMenuItem>
-              <ContextMenuItem>Forward</ContextMenuItem>
-              <ContextMenuItem>Reload</ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuList>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>Back</MenuItem>
+              <MenuItem>Forward</MenuItem>
+              <MenuItem>Reload</MenuItem>
+            </MenuGroup>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
@@ -39,13 +37,13 @@ export default function ContextMenuSidesExample() {
           </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="right">
-          <ContextMenuList>
-            <ContextMenuGroup>
-              <ContextMenuItem>Back</ContextMenuItem>
-              <ContextMenuItem>Forward</ContextMenuItem>
-              <ContextMenuItem>Reload</ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuList>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>Back</MenuItem>
+              <MenuItem>Forward</MenuItem>
+              <MenuItem>Reload</MenuItem>
+            </MenuGroup>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
@@ -58,13 +56,13 @@ export default function ContextMenuSidesExample() {
           </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="bottom">
-          <ContextMenuList>
-            <ContextMenuGroup>
-              <ContextMenuItem>Back</ContextMenuItem>
-              <ContextMenuItem>Forward</ContextMenuItem>
-              <ContextMenuItem>Reload</ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuList>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>Back</MenuItem>
+              <MenuItem>Forward</MenuItem>
+              <MenuItem>Reload</MenuItem>
+            </MenuGroup>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
@@ -77,13 +75,13 @@ export default function ContextMenuSidesExample() {
           </span>
         </ContextMenuTrigger>
         <ContextMenuContent side="left">
-          <ContextMenuList>
-            <ContextMenuGroup>
-              <ContextMenuItem>Back</ContextMenuItem>
-              <ContextMenuItem>Forward</ContextMenuItem>
-              <ContextMenuItem>Reload</ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuList>
+          <MenuList>
+            <MenuGroup>
+              <MenuItem>Back</MenuItem>
+              <MenuItem>Forward</MenuItem>
+              <MenuItem>Reload</MenuItem>
+            </MenuGroup>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
     </div>

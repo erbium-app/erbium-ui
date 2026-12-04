@@ -235,11 +235,11 @@ Use the `SidebarHeader` component to add a sticky header to the sidebar.
             <ChevronDown className="ml-auto" />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuList>
-              <DropdownMenuItem>
+            <MenuList>
+              <MenuItem>
                 <span>Erbium</span>
-              </DropdownMenuItem>
-            </DropdownMenuList>
+              </MenuItem>
+            </MenuList>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

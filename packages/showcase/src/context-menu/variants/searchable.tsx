@@ -3,13 +3,15 @@ import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
-  ContextMenuSearch,
-  ContextMenuList,
-  ContextMenuEmpty,
-  ContextMenuGroup,
-  ContextMenuLabel,
-  ContextMenuItem,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuEmpty,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSearch,
+} from "@erbium/ui/components/menu";
 import { useState } from "react";
 
 export default function SearchableExample() {
@@ -22,14 +24,14 @@ export default function SearchableExample() {
           Right-click for project actions
         </ContextMenuTrigger>
         <ContextMenuContent className="w-72">
-          <ContextMenuSearch aria-label="Search project actions" />
-          <ContextMenuEmpty>No project actions found.</ContextMenuEmpty>
-          <ContextMenuList>
-            <ContextMenuGroup>
-              <ContextMenuLabel>Project</ContextMenuLabel>
+          <MenuSearch aria-label="Search project actions" />
+          <MenuEmpty>No project actions found.</MenuEmpty>
+          <MenuList>
+            <MenuGroup>
+              <MenuLabel>Project</MenuLabel>
               {["Open project", "Rename project", "Duplicate project"].map(
                 (label) => (
-                  <ContextMenuItem
+                  <MenuItem
                     key={label}
                     label={label}
                     onClick={() => {
@@ -37,29 +39,29 @@ export default function SearchableExample() {
                     }}
                   >
                     {label}
-                  </ContextMenuItem>
+                  </MenuItem>
                 )
               )}
               <CopyButton
                 value="https://erbium.app/projects/erbium"
-                render={<ContextMenuItem label="Copy project link" />}
+                render={<MenuItem label="Copy project link" />}
                 onClick={() => {
                   setAction("Copy project link");
                 }}
               >
                 Copy project link
               </CopyButton>
-            </ContextMenuGroup>
+            </MenuGroup>
 
-            <ContextMenuGroup>
-              <ContextMenuLabel>Export</ContextMenuLabel>
+            <MenuGroup>
+              <MenuLabel>Export</MenuLabel>
               {[
                 "Export PDF",
                 "Export Markdown",
                 "Export CSV",
                 "Download archive",
               ].map((label) => (
-                <ContextMenuItem
+                <MenuItem
                   key={label}
                   label={label}
                   onClick={() => {
@@ -67,10 +69,10 @@ export default function SearchableExample() {
                   }}
                 >
                   {label}
-                </ContextMenuItem>
+                </MenuItem>
               ))}
-            </ContextMenuGroup>
-          </ContextMenuList>
+            </MenuGroup>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
       <output className="text-caption text-muted-foreground">{action}</output>

@@ -3,9 +3,8 @@ import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import type { ComponentProps } from "react";
 
 interface PlaygroundProps {
@@ -30,13 +29,13 @@ export default function ContextMenuPlaygroundExample(
         Right click here
       </ContextMenuTrigger>
       <ContextMenuContent side={args.side} align={args.align}>
-        <ContextMenuList>
-          <CopyButton value="Erbium UI" render={<ContextMenuItem />}>
+        <MenuList>
+          <CopyButton value="Erbium UI" render={<MenuItem />}>
             <CopyButtonIcon />
             <span>Copy</span>
           </CopyButton>
-          <ContextMenuItem>Paste</ContextMenuItem>
-        </ContextMenuList>
+          <MenuItem>Paste</MenuItem>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

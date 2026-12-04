@@ -1,16 +1,18 @@
 import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import {
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+} from "@erbium/ui/components/menu";
+import {
   Menubar,
   MenubarContent,
-  MenubarItem,
   MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarSub,
-  MenubarSubContent,
-  MenubarSubTrigger,
   MenubarTrigger,
-  MenubarList,
 } from "@erbium/ui/components/menubar";
 
 export default function MenubarSubmenuExample() {
@@ -19,53 +21,53 @@ export default function MenubarSubmenuExample() {
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarSub>
-              <MenubarSubTrigger>Share</MenubarSubTrigger>
-              <MenubarSubContent>
-                <MenubarList>
-                  <MenubarItem>Email link</MenubarItem>
-                  <MenubarItem>Messages</MenubarItem>
-                  <MenubarItem>Notes</MenubarItem>
-                </MenubarList>
-              </MenubarSubContent>
-            </MenubarSub>
-            <MenubarSeparator />
-            <MenubarItem>
-              Print... <MenubarShortcut hotkey="Mod+P" />
-            </MenubarItem>
-          </MenubarList>
+          <MenuList>
+            <MenuSub>
+              <MenuSubTrigger>Share</MenuSubTrigger>
+              <MenuSubContent>
+                <MenuList>
+                  <MenuItem>Email link</MenuItem>
+                  <MenuItem>Messages</MenuItem>
+                  <MenuItem>Notes</MenuItem>
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+            <MenuSeparator />
+            <MenuItem>
+              Print... <MenuShortcut hotkey="Mod+P" />
+            </MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
         <MenubarTrigger>Edit</MenubarTrigger>
         <MenubarContent>
-          <MenubarList>
-            <MenubarItem>
-              Undo <MenubarShortcut hotkey="Mod+Z" />
-            </MenubarItem>
-            <MenubarItem>
-              Redo <MenubarShortcut hotkey="Mod+Shift+Z" />
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarSub>
-              <MenubarSubTrigger>Find</MenubarSubTrigger>
-              <MenubarSubContent>
-                <MenubarList>
-                  <MenubarItem>Find...</MenubarItem>
-                  <MenubarItem>Find Next</MenubarItem>
-                  <MenubarItem>Find Previous</MenubarItem>
-                </MenubarList>
-              </MenubarSubContent>
-            </MenubarSub>
-            <MenubarSeparator />
-            <MenubarItem>Cut</MenubarItem>
-            <CopyButton value="Erbium UI" render={<MenubarItem />}>
+          <MenuList>
+            <MenuItem>
+              Undo <MenuShortcut hotkey="Mod+Z" />
+            </MenuItem>
+            <MenuItem>
+              Redo <MenuShortcut hotkey="Mod+Shift+Z" />
+            </MenuItem>
+            <MenuSeparator />
+            <MenuSub>
+              <MenuSubTrigger>Find</MenuSubTrigger>
+              <MenuSubContent>
+                <MenuList>
+                  <MenuItem>Find...</MenuItem>
+                  <MenuItem>Find Next</MenuItem>
+                  <MenuItem>Find Previous</MenuItem>
+                </MenuList>
+              </MenuSubContent>
+            </MenuSub>
+            <MenuSeparator />
+            <MenuItem>Cut</MenuItem>
+            <CopyButton value="Erbium UI" render={<MenuItem />}>
               <CopyButtonIcon />
               <span>Copy</span>
             </CopyButton>
-            <MenubarItem>Paste</MenubarItem>
-          </MenubarList>
+            <MenuItem>Paste</MenuItem>
+          </MenuList>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

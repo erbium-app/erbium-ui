@@ -243,6 +243,7 @@
         "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/menu",
         "@erbium/utils"
       ],
       "files": [
@@ -413,9 +414,9 @@
       "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.1.0"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/dropdown-menu-classes",
         "@erbium/icon",
-        "@erbium/menu-search",
+        "@erbium/menu",
+        "@erbium/menu-classes",
         "@erbium/menu-search-classes",
         "@erbium/separator",
         "@erbium/skeleton-hints",
@@ -668,14 +669,7 @@
       "title": "Context Menu",
       "description": "Erbium context menu component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/kbd",
-        "@erbium/menu-search",
-        "@erbium/separator",
-        "@erbium/stateful-icon",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/menu", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/context-menu.tsx",
@@ -771,6 +765,7 @@
         "@erbium/filters",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/menu",
         "@erbium/pagination",
         "@erbium/select",
         "@erbium/separator",
@@ -983,33 +978,12 @@
       "title": "Dropdown Menu",
       "description": "Erbium dropdown menu component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": [
-        "@erbium/dropdown-menu-classes",
-        "@erbium/icon",
-        "@erbium/kbd",
-        "@erbium/menu-search",
-        "@erbium/separator",
-        "@erbium/stateful-icon",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/menu", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/dropdown-menu.tsx",
           "target": "@ui/dropdown-menu.tsx",
           "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-classes",
-      "type": "registry:lib",
-      "title": "Dropdown Menu Classes",
-      "description": "Erbium dropdown menu classes lib.",
-      "files": [
-        {
-          "path": "src/classes/dropdown-menu.ts",
-          "target": "@lib/classes/dropdown-menu.ts",
-          "type": "registry:lib"
         }
       ]
     },
@@ -1182,6 +1156,7 @@
         "@erbium/filter-rules",
         "@erbium/icon",
         "@erbium/input",
+        "@erbium/menu",
         "@erbium/number-field",
         "@erbium/popover",
         "@erbium/separator",
@@ -1508,26 +1483,41 @@
       ]
     },
     {
-      "name": "menu-search",
+      "name": "menu",
       "type": "registry:ui",
-      "title": "Menu Search",
-      "description": "Erbium menu search component.",
+      "title": "Menu",
+      "description": "Erbium menu component.",
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/dropdown-menu-classes",
         "@erbium/focus-search-input",
         "@erbium/icon",
+        "@erbium/kbd",
+        "@erbium/menu-classes",
         "@erbium/menu-search-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
+        "@erbium/stateful-icon",
         "@erbium/utils"
       ],
       "files": [
         {
-          "path": "src/components/menu-search.tsx",
-          "target": "@ui/menu-search.tsx",
+          "path": "src/components/menu.tsx",
+          "target": "@ui/menu.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu-classes",
+      "type": "registry:lib",
+      "title": "Menu Classes",
+      "description": "Erbium menu classes lib.",
+      "files": [
+        {
+          "path": "src/classes/menu.ts",
+          "target": "@lib/classes/menu.ts",
+          "type": "registry:lib"
         }
       ]
     },

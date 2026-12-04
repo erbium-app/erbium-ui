@@ -1,11 +1,9 @@
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
+import { MenuGroup, MenuItem, MenuList } from "@erbium/ui/components/menu";
 
 export default function ContextMenuBasicExample() {
   return (
@@ -19,13 +17,13 @@ export default function ContextMenuBasicExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuItem>Back</ContextMenuItem>
-            <ContextMenuItem disabled>Forward</ContextMenuItem>
-            <ContextMenuItem>Reload</ContextMenuItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+        <MenuList>
+          <MenuGroup>
+            <MenuItem>Back</MenuItem>
+            <MenuItem disabled>Forward</MenuItem>
+            <MenuItem>Reload</MenuItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

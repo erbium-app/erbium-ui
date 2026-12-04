@@ -2,9 +2,7 @@ import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
 import {
@@ -13,6 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function InputGroupDropdownExample() {
@@ -34,17 +33,17 @@ export default function InputGroupDropdownExample() {
               }
             />
             <DropdownMenuContent align="end">
-              <DropdownMenuList>
-                <DropdownMenuItem>Settings</DropdownMenuItem>
+              <MenuList>
+                <MenuItem>Settings</MenuItem>
                 <CopyButton
                   value="/projects/erbium/script.js"
-                  render={<DropdownMenuItem />}
+                  render={<MenuItem />}
                 >
                   <CopyButtonIcon />
                   <span>Copy path</span>
                 </CopyButton>
-                <DropdownMenuItem>Open location</DropdownMenuItem>
-              </DropdownMenuList>
+                <MenuItem>Open location</MenuItem>
+              </MenuList>
             </DropdownMenuContent>
           </DropdownMenu>
         </InputGroupAddon>
@@ -61,11 +60,11 @@ export default function InputGroupDropdownExample() {
               }
             />
             <DropdownMenuContent align="end" className="[--radius:0.95rem]">
-              <DropdownMenuList>
-                <DropdownMenuItem>Documentation</DropdownMenuItem>
-                <DropdownMenuItem>Blog Posts</DropdownMenuItem>
-                <DropdownMenuItem>Changelog</DropdownMenuItem>
-              </DropdownMenuList>
+              <MenuList>
+                <MenuItem>Documentation</MenuItem>
+                <MenuItem>Blog Posts</MenuItem>
+                <MenuItem>Changelog</MenuItem>
+              </MenuList>
             </DropdownMenuContent>
           </DropdownMenu>
         </InputGroupAddon>

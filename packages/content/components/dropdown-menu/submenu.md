@@ -3,4 +3,4 @@ title: "Submenu"
 story: Submenu
 ---
 
-Use `DropdownMenuSub` to nest secondary actions.
+Use `MenuSub` to nest secondary actions.

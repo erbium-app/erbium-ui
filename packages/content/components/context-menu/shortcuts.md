@@ -3,4 +3,4 @@ title: "Shortcuts"
 story: Shortcuts
 ---
 
-Add `ContextMenuShortcut` to show keyboard hints.
+Add `MenuShortcut` to show keyboard hints.

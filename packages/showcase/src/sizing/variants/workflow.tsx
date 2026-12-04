@@ -11,10 +11,9 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import {
   Table,
   TableHeader,
@@ -80,8 +79,8 @@ export default function WorkflowExample() {
                 Workspace actions
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuList>
-                  <DropdownMenuItem
+                <MenuList>
+                  <MenuItem
                     onClick={() => {
                       setProjects((current) =>
                         current.toSorted((a, b) => a.name.localeCompare(b.name))
@@ -89,11 +88,9 @@ export default function WorkflowExample() {
                     }}
                   >
                     Sort projects by name
-                  </DropdownMenuItem>
-                  <DropdownMenuItem disabled>
-                    Archive workspace
-                  </DropdownMenuItem>
-                </DropdownMenuList>
+                  </MenuItem>
+                  <MenuItem disabled>Archive workspace</MenuItem>
+                </MenuList>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -145,18 +142,16 @@ export default function WorkflowExample() {
                         Actions
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
-                        <DropdownMenuList>
-                          <DropdownMenuItem
+                        <MenuList>
+                          <MenuItem
                             onClick={() => {
                               form.setFieldValue("name", name);
                             }}
                           >
                             Use name in new project
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled>
-                            Archive project
-                          </DropdownMenuItem>
-                        </DropdownMenuList>
+                          </MenuItem>
+                          <MenuItem disabled>Archive project</MenuItem>
+                        </MenuList>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

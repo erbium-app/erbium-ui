@@ -2,14 +2,16 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuList,
+  MenuSeparator,
+  MenuShortcut,
+} from "@erbium/ui/components/menu";
 
 export default function DropdownMenuShortcutsExample() {
   return (
@@ -18,28 +20,28 @@ export default function DropdownMenuShortcutsExample() {
         Open
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuItem>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>My Account</MenuLabel>
+            <MenuItem>
               Profile
-              <DropdownMenuShortcut hotkey="Mod+Shift+P" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+Shift+P" />
+            </MenuItem>
+            <MenuItem>
               Billing
-              <DropdownMenuShortcut hotkey="Mod+B" />
-            </DropdownMenuItem>
-            <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+B" />
+            </MenuItem>
+            <MenuItem>
               Settings
-              <DropdownMenuShortcut hotkey="Mod+S" />
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
+              <MenuShortcut hotkey="Mod+S" />
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem>
             Log out
-            <DropdownMenuShortcut hotkey="Mod+Shift+Q" />
-          </DropdownMenuItem>
-        </DropdownMenuList>
+            <MenuShortcut hotkey="Mod+Shift+Q" />
+          </MenuItem>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

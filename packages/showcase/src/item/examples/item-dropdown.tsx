@@ -7,9 +7,7 @@ import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
 import {
   Item,
@@ -18,6 +16,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 const people = [
@@ -53,9 +52,9 @@ export default function ItemDropdownExample() {
           }
         />
         <DropdownMenuContent className="w-72 [--radius:0.65rem]" align="end">
-          <DropdownMenuList>
+          <MenuList>
             {people.map((person) => (
-              <DropdownMenuItem key={person.username} className="p-0">
+              <MenuItem key={person.username} className="p-0">
                 <Item size="sm" className="w-full p-2">
                   <ItemMedia>
                     <Avatar>
@@ -77,9 +76,9 @@ export default function ItemDropdownExample() {
                     <ItemDescription>{person.email}</ItemDescription>
                   </ItemContent>
                 </Item>
-              </DropdownMenuItem>
+              </MenuItem>
             ))}
-          </DropdownMenuList>
+          </MenuList>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

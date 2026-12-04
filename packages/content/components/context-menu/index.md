@@ -7,7 +7,7 @@ Use a context menu for actions on a specific object. Use Combobox for choosing a
 
 ## Structure
 
-`ContextMenuContent` owns the overlay surface and positioning. Put actions inside `ContextMenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
+`ContextMenuContent` owns the overlay surface and positioning. The rows, groups, submenus, and search inside it come from `@erbium/ui/components/menu` and are shared by the dropdown menu, context menu, and menubar. Put actions inside `MenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
 
 For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus with enough actions to benefit from filtering; it is not added automatically to every popup.
 
@@ -18,27 +18,29 @@ import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
-  ContextMenuSearch,
-  ContextMenuEmpty,
-  ContextMenuList,
-  ContextMenuItem,
 } from "@erbium/ui/components/context-menu";
+import {
+  MenuEmpty,
+  MenuItem,
+  MenuList,
+  MenuSearch,
+} from "@erbium/ui/components/menu";
 ```
 
 ```tsx
 <ContextMenu searchable>
   <ContextMenuTrigger>Project actions</ContextMenuTrigger>
   <ContextMenuContent>
-    <ContextMenuSearch aria-label="Search project actions" />
-    <ContextMenuEmpty>No project actions found.</ContextMenuEmpty>
-    <ContextMenuList>
-      <ContextMenuItem label="Rename project" onClick={renameProject}>
+    <MenuSearch aria-label="Search project actions" />
+    <MenuEmpty>No project actions found.</MenuEmpty>
+    <MenuList>
+      <MenuItem label="Rename project" onClick={renameProject}>
         Rename project
-      </ContextMenuItem>
-      <ContextMenuItem label="Duplicate project" onClick={duplicateProject}>
+      </MenuItem>
+      <MenuItem label="Duplicate project" onClick={duplicateProject}>
         Duplicate project
-      </ContextMenuItem>
-    </ContextMenuList>
+      </MenuItem>
+    </MenuList>
   </ContextMenuContent>
 </ContextMenu>
 ```

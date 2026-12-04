@@ -3,4 +3,4 @@ title: "Radio"
 story: Radio
 ---
 
-Use `MenubarRadioGroup` and `MenubarRadioItem` for single-select options.
+Use `MenuRadioGroup` and `MenuRadioItem` for single-select options.

@@ -1,13 +1,15 @@
 import { Button } from "@erbium/ui/components/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
-  DropdownMenuList,
 } from "@erbium/ui/components/dropdown-menu";
+import {
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuLabel,
+  MenuList,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function DropdownMenuCheckboxesExample() {
@@ -21,30 +23,30 @@ export default function DropdownMenuCheckboxesExample() {
         Open
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-40">
-        <DropdownMenuList>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>Appearance</MenuLabel>
+            <MenuCheckboxItem
               checked={showStatusBar ?? false}
               onCheckedChange={setShowStatusBar}
             >
               Status Bar
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
+            </MenuCheckboxItem>
+            <MenuCheckboxItem
               checked={showActivityBar}
               onCheckedChange={setShowActivityBar}
               disabled
             >
               Activity Bar
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
+            </MenuCheckboxItem>
+            <MenuCheckboxItem
               checked={showPanel}
               onCheckedChange={setShowPanel}
             >
               Panel
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuList>
+            </MenuCheckboxItem>
+          </MenuGroup>
+        </MenuList>
       </DropdownMenuContent>
     </DropdownMenu>
   );

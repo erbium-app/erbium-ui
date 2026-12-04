@@ -2252,6 +2252,7 @@
         "@erbium/avatar",
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -2439,6 +2440,7 @@
         "@erbium/csp-provider",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -3009,6 +3011,7 @@
         "@erbium/breadcrumb",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/stateful-icon",
         "@erbium/styles"
       ],
@@ -3172,6 +3175,7 @@
         "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/slider",
         "@erbium/stateful-icon",
@@ -3656,6 +3660,7 @@
         "@erbium/button-group",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -3814,6 +3819,7 @@
         "@erbium/button-group",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -3835,6 +3841,7 @@
         "@erbium/copy-button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/stateful-icon",
         "@erbium/styles"
       ],
@@ -3857,6 +3864,7 @@
         "@erbium/copy-button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/stateful-icon",
         "@erbium/styles"
       ],
@@ -4003,6 +4011,7 @@
         "@erbium/button-group",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -4177,6 +4186,7 @@
         "@erbium/icon",
         "@erbium/input",
         "@erbium/input-group",
+        "@erbium/menu",
         "@erbium/number-field",
         "@erbium/popover",
         "@erbium/select",
@@ -4641,6 +4651,7 @@
         "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/kbd",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -8219,7 +8230,11 @@
       "type": "registry:block",
       "title": "Context Menu: Basic",
       "description": "A simple context menu with a few actions.",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-basic.tsx",
@@ -8237,8 +8252,12 @@
       "name": "context-menu-checkboxes",
       "type": "registry:block",
       "title": "Context Menu: Checkboxes",
-      "description": "Use `ContextMenuCheckboxItem` for toggles.",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "description": "Use `MenuCheckboxItem` for toggles.",
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-checkboxes.tsx",
@@ -8257,7 +8276,11 @@
       "type": "registry:component",
       "title": "context menu demo",
       "description": "Erbium context menu demo example.",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-demo.tsx",
@@ -8274,6 +8297,7 @@
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8292,6 +8316,7 @@
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8335,6 +8360,7 @@
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8359,6 +8385,7 @@
         "@erbium/context-menu",
         "@erbium/copy-button",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8379,7 +8406,11 @@
       "type": "registry:block",
       "title": "Context Menu: Overview",
       "description": "",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-demo.tsx",
@@ -8401,6 +8432,7 @@
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8415,10 +8447,11 @@
       "name": "context-menu-radio",
       "type": "registry:block",
       "title": "Context Menu: Radio",
-      "description": "Use `ContextMenuRadioItem` for exclusive choices.",
+      "description": "Use `MenuRadioItem` for exclusive choices.",
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8442,6 +8475,7 @@
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -8456,8 +8490,12 @@
       "name": "context-menu-shortcuts",
       "type": "registry:block",
       "title": "Context Menu: Shortcuts",
-      "description": "Add `ContextMenuShortcut` to show keyboard hints.",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "description": "Add `MenuShortcut` to show keyboard hints.",
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-shortcuts.tsx",
@@ -8476,7 +8514,11 @@
       "type": "registry:block",
       "title": "Context Menu: Sides",
       "description": "Control submenu placement with side and align props.",
-      "registryDependencies": ["@erbium/context-menu", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/context-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/context-menu/examples/context-menu-sides.tsx",
@@ -8501,6 +8543,7 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -8633,10 +8676,11 @@
       "name": "context-menu-submenu",
       "type": "registry:block",
       "title": "Context Menu: Submenu",
-      "description": "Use `ContextMenuSub` to nest secondary actions.",
+      "description": "Use `MenuSub` to nest secondary actions.",
       "registryDependencies": [
         "@erbium/context-menu",
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -10990,6 +11034,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11013,6 +11058,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11032,10 +11078,11 @@
       "name": "dropdown-menu-checkboxes",
       "type": "registry:block",
       "title": "Dropdown Menu: Checkboxes",
-      "description": "Use `DropdownMenuCheckboxItem` for toggles.",
+      "description": "Use `MenuCheckboxItem` for toggles.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11060,6 +11107,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11084,6 +11132,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11107,6 +11156,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11126,6 +11176,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11145,6 +11196,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11191,6 +11243,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11214,6 +11267,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11237,6 +11291,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11251,10 +11306,11 @@
       "name": "dropdown-menu-radio-group",
       "type": "registry:block",
       "title": "Dropdown Menu: Radio Group",
-      "description": "Use `DropdownMenuRadioGroup` for exclusive choices.",
+      "description": "Use `MenuRadioGroup` for exclusive choices.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11279,6 +11335,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11303,6 +11360,7 @@
         "@erbium/button",
         "@erbium/copy-button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11317,10 +11375,11 @@
       "name": "dropdown-menu-shortcuts",
       "type": "registry:block",
       "title": "Dropdown Menu: Shortcuts",
-      "description": "Add `DropdownMenuShortcut` to show keyboard hints.",
+      "description": "Add `MenuShortcut` to show keyboard hints.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -11349,6 +11408,7 @@
         "@erbium/csp-provider",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -11501,10 +11561,11 @@
       "name": "dropdown-menu-submenu",
       "type": "registry:block",
       "title": "Dropdown Menu: Submenu",
-      "description": "Use `DropdownMenuSub` to nest secondary actions.",
+      "description": "Use `MenuSub` to nest secondary actions.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dropdown-menu",
+        "@erbium/menu",
         "@erbium/styles"
       ],
       "files": [
@@ -13914,6 +13975,7 @@
         "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/menu",
         "@erbium/stateful-icon",
         "@erbium/styles"
       ],
@@ -14098,6 +14160,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
+        "@erbium/menu",
         "@erbium/popover",
         "@erbium/separator",
         "@erbium/skeleton",
@@ -14709,6 +14772,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/item",
+        "@erbium/menu",
         "@erbium/stateful-icon",
         "@erbium/styles"
       ],
@@ -14993,6 +15057,7 @@
         "@erbium/item",
         "@erbium/kbd",
         "@erbium/link",
+        "@erbium/menu",
         "@erbium/select",
         "@erbium/skeleton",
         "@erbium/stateful-icon",
@@ -16125,8 +16190,12 @@
       "name": "menubar-checkbox",
       "type": "registry:block",
       "title": "Menubar: Checkbox",
-      "description": "Use `MenubarCheckboxItem` for toggleable options.",
-      "registryDependencies": ["@erbium/menubar", "@erbium/styles"],
+      "description": "Use `MenuCheckboxItem` for toggleable options.",
+      "registryDependencies": [
+        "@erbium/menu",
+        "@erbium/menubar",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/menubar/examples/menubar-checkbox.tsx",
@@ -16147,6 +16216,7 @@
       "description": "Erbium menubar demo example.",
       "registryDependencies": [
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16180,6 +16250,7 @@
       "description": "Erbium menubar icons example.",
       "registryDependencies": [
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16198,6 +16269,7 @@
       "description": "",
       "registryDependencies": [
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16219,7 +16291,11 @@
       "type": "registry:component",
       "title": "Menubar: Playground",
       "description": "",
-      "registryDependencies": ["@erbium/menubar", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/menu",
+        "@erbium/menubar",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/menubar/variants/playground.tsx",
@@ -16232,9 +16308,10 @@
       "name": "menubar-radio",
       "type": "registry:block",
       "title": "Menubar: Radio",
-      "description": "Use `MenubarRadioGroup` and `MenubarRadioItem` for single-select options.",
+      "description": "Use `MenuRadioGroup` and `MenuRadioItem` for single-select options.",
       "registryDependencies": [
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16258,6 +16335,7 @@
       "description": "Type to filter, use arrow keys to highlight an action, and press Enter to activate it. Escape closes the menu and returns focus to its trigger; opening again starts with an empty query. Clear search restores the full list. Empty groups disappear with their items. The flush search header stays above the scrolling list and uses the same typography, responsive height, and separator as Command.",
       "registryDependencies": [
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16279,6 +16357,7 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -16362,9 +16441,10 @@
       "name": "menubar-submenu",
       "type": "registry:block",
       "title": "Menubar: Submenu",
-      "description": "Use `MenubarSub`, `MenubarSubTrigger`, and `MenubarSubContent` for nested menus.",
+      "description": "Use `MenuSub`, `MenuSubTrigger`, and `MenuSubContent` for nested menus.",
       "registryDependencies": [
         "@erbium/copy-button",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -16388,6 +16468,7 @@
       "description": "Add icons to menu items to make actions easier to scan.",
       "registryDependencies": [
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -22781,6 +22862,7 @@
         "@erbium/filters",
         "@erbium/form",
         "@erbium/input",
+        "@erbium/menu",
         "@erbium/select",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -22830,6 +22912,7 @@
         "@erbium/dropdown-menu",
         "@erbium/filters",
         "@erbium/form",
+        "@erbium/menu",
         "@erbium/styles",
         "@erbium/table",
         "@erbium/use-filters"
@@ -24310,6 +24393,7 @@
         "@erbium/context-menu",
         "@erbium/dropdown-menu",
         "@erbium/field",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/styles"
       ],
@@ -24398,6 +24482,7 @@
         "@erbium/csp-provider",
         "@erbium/dropdown-menu",
         "@erbium/field",
+        "@erbium/menu",
         "@erbium/menubar",
         "@erbium/skeleton",
         "@erbium/stateful-icon",
@@ -25734,6 +25819,7 @@
         "@erbium/button",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/styles",
         "@erbium/table",
         "@erbium/utils"
@@ -26094,6 +26180,7 @@
         "@erbium/csp-provider",
         "@erbium/dropdown-menu",
         "@erbium/icon",
+        "@erbium/menu",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/table",

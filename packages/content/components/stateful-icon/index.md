@@ -43,6 +43,6 @@ The chevron turns while its trigger has `aria-expanded="true"`. Accordion, Colla
 
 ## Checkbox state
 
-Checkbox, DropdownMenuCheckboxItem, ContextMenuCheckboxItem, and MenubarCheckboxItem share `CheckboxStateIcon`. Checking draws the mark with the same timing everywhere; indeterminate fields show the mixed-selection mark. Reduced-motion preferences show the final state immediately. Consumers of these components get the animation automatically.
+Checkbox, MenuCheckboxItem, MenuCheckboxItem, and MenuCheckboxItem share `CheckboxStateIcon`. Checking draws the mark with the same timing everywhere; indeterminate fields show the mixed-selection mark. Reduced-motion preferences show the final state immediately. Consumers of these components get the animation automatically.
 
 When implementing another checkbox surface, keep its primitive indicator mounted and give it `group/check-indicator`. Place CheckboxStateIcon inside it so the primitive's `data-checked` and `data-indeterminate` attributes drive the animation. The icon is decorative; the checkbox primitive owns its accessible state. Do not replace the primitive with a clickable icon or add a second checked-state context.

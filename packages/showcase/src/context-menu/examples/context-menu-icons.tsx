@@ -2,13 +2,15 @@ import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 
 export default function ContextMenuIconsExample() {
   return (
@@ -22,29 +24,29 @@ export default function ContextMenuIconsExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <CopyButton value="Erbium UI" render={<ContextMenuItem />}>
+        <MenuList>
+          <MenuGroup>
+            <CopyButton value="Erbium UI" render={<MenuItem />}>
               <CopyButtonIcon />
               <span>Copy</span>
             </CopyButton>
-            <ContextMenuItem>
+            <MenuItem>
               <Icon name="scissors" />
               Cut
-            </ContextMenuItem>
-            <ContextMenuItem>
+            </MenuItem>
+            <MenuItem>
               <Icon name="clipboard-paste" />
               Paste
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem variant="error">
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuItem variant="error">
               <Icon name="trash" />
               Delete
-            </ContextMenuItem>
-          </ContextMenuGroup>
-        </ContextMenuList>
+            </MenuItem>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );

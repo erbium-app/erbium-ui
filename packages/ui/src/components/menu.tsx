@@ -1,0 +1,405 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import * as React from "react";
+
+import {
+  menuChoiceIndicatorClassName,
+  menuChoiceItemClassName,
+  menuEmptyClassName,
+  menuItemClassName,
+  menuLabelClassName,
+  menuListClassName,
+  menuPopupClassName,
+  menuPositionerClassName,
+  menuSubTriggerClassName,
+} from "../classes/menu";
+import { searchInputClassName } from "../classes/menu-search";
+import { focusSearchInput } from "../lib/focus-search-input";
+import { cn } from "../lib/utils";
+import { Button } from "./button";
+import { Icon } from "./icon";
+import { Kbd } from "./kbd";
+import { ScrollArea } from "./scroll-area";
+import { Separator } from "./separator";
+import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
+
+/*
+ * The contents of every menu. Dropdown menus, context menus and the menubar are all Base UI menus,
+ * so their items, groups, submenus and search are the same parts; each of those components adds
+ * only its own root, trigger and popup.
+ */
+
+const MenuSearchContext = React.createContext<(() => void) | null>(null);
+
+/**
+ * Base UI's `Menu.FilterProvider`, holding the query so the search clear can empty it. Base UI's
+ * clear also focuses the field, which raises the on-screen keyboard after a tap; with a mouse, the
+ * popup already keeps focus in the field.
+ */
+const MenuSearchProvider = ({ children }: { children: React.ReactNode }) => {
+  const [query, setQuery] = React.useState("");
+
+  const clear = React.useCallback(() => {
+    setQuery("");
+  }, []);
+
+  return (
+    <MenuSearchContext value={clear}>
+      <MenuPrimitive.FilterProvider
+        autoHighlight
+        value={query}
+        onValueChange={setQuery}
+      >
+        {children}
+      </MenuPrimitive.FilterProvider>
+    </MenuSearchContext>
+  );
+};
+
+const MenuSearchClear = () => {
+  const clear = React.use(MenuSearchContext);
+
+  return (
+    <MenuPrimitive.Clear
+      aria-label="Clear search"
+      render={<Button variant="ghost" size="icon-xs" />}
+      onClick={(event) => {
+        if (clear !== null) {
+          event.preventBaseUIHandler();
+          clear();
+        }
+      }}
+    >
+      <Icon name="x" aria-hidden="true" />
+    </MenuPrimitive.Clear>
+  );
+};
+
+/** Fixed flush header. Menu owns filtering, focus, and keyboard navigation. */
+const MenuSearch = ({
+  className,
+  placeholder = "Search actions…",
+  ...props
+}: MenuPrimitive.Input.Props) => (
+  <div data-slot="menu-search" className="shrink-0">
+    <div
+      className="flex search-input-row items-center"
+      onPointerDown={(event) => {
+        focusSearchInput(event.currentTarget, event);
+      }}
+    >
+      <Icon
+        name="search-01"
+        aria-hidden="true"
+        className="size-control-icon shrink-0 text-muted-foreground"
+      />
+      <MenuPrimitive.Input
+        data-slot="menu-search-input"
+        aria-label="Search actions"
+        placeholder={placeholder}
+        className={cn(searchInputClassName, className)}
+        {...props}
+      />
+      <MenuSearchClear />
+    </div>
+    <Separator variant="full" />
+  </div>
+);
+
+/**
+ * The scrolling frame of a menu list. Only the list scrolls; search and other popup siblings stay
+ * fixed. Wrap a Menu-based list part in it.
+ */
+const MenuScroll = ({ children }: { children: React.ReactNode }) => (
+  <ScrollArea
+    className="flex max-h-72 min-h-0 flex-col overflow-hidden overscroll-contain"
+    fade="vertical"
+    scrollbar="thin"
+    viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
+  >
+    {children}
+  </ScrollArea>
+);
+
+/**
+ * The scrolling frame of a whole menu popup, so long menus use the shared scrollbar. A searchable
+ * menu passes its children through: its `MenuList` scrolls on its own below the fixed search.
+ */
+const MenuPopupScroll = ({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactNode => {
+  if (React.use(MenuSearchContext) !== null) {
+    return children;
+  }
+
+  return (
+    <ScrollArea
+      className="flex min-h-0 flex-col overflow-hidden"
+      fade="vertical"
+      scrollbar="thin"
+      viewportClassName="min-h-0 flex-1 overflow-x-hidden! overscroll-contain scroll-py-1"
+      contentClassName="p-1"
+    >
+      {children}
+    </ScrollArea>
+  );
+};
+
+/** Ends a searchable menu's scope, so a plain submenu inside it scrolls as a whole. */
+const MenuSearchBoundary = ({ children }: { children: React.ReactNode }) => (
+  <MenuSearchContext value={null}>{children}</MenuSearchContext>
+);
+
+const MenuList = ({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.List.Props) => (
+  <MenuScroll>
+    <MenuPrimitive.List
+      data-slot="menu-list"
+      className={cn(menuListClassName, className)}
+      {...props}
+    >
+      {children}
+    </MenuPrimitive.List>
+  </MenuScroll>
+);
+
+const MenuEmpty = ({
+  className,
+  children = "No actions found.",
+  ...props
+}: MenuPrimitive.Empty.Props) => (
+  <MenuPrimitive.Empty
+    data-slot="menu-empty"
+    className={cn(menuEmptyClassName, className)}
+    {...props}
+  >
+    {children}
+  </MenuPrimitive.Empty>
+);
+
+type MenuPopupProps = MenuPrimitive.Popup.Props &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  > &
+  Pick<MenuPrimitive.Portal.Props, "container">;
+
+/**
+ * The portalled, positioned surface of a menu. The dropdown menu, context menu and menubar render
+ * their content with it, and so does a submenu.
+ */
+const MenuPopup = ({
+  align,
+  alignOffset,
+  side,
+  sideOffset,
+  container,
+  className,
+  children,
+  ...props
+}: MenuPopupProps) => (
+  <MenuPrimitive.Portal container={container}>
+    <MenuPrimitive.Positioner
+      className={menuPositionerClassName}
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+    >
+      <MenuPrimitive.Popup
+        className={cn(menuPopupClassName, className)}
+        {...props}
+      >
+        <MenuPopupScroll>{children}</MenuPopupScroll>
+      </MenuPrimitive.Popup>
+    </MenuPrimitive.Positioner>
+  </MenuPrimitive.Portal>
+);
+
+const MenuGroup = (props: MenuPrimitive.Group.Props) => (
+  <MenuPrimitive.Group data-slot="menu-group" data-filter-section {...props} />
+);
+
+const MenuLabel = ({ className, ...props }: MenuPrimitive.GroupLabel.Props) => (
+  <MenuPrimitive.GroupLabel
+    data-slot="menu-label"
+    className={cn(menuLabelClassName, className)}
+    {...props}
+  />
+);
+
+const MenuItem = ({
+  className,
+  variant = "default",
+  ...props
+}: MenuPrimitive.Item.Props & { variant?: "default" | "error" }) => (
+  <MenuPrimitive.Item
+    data-slot="menu-item"
+    data-variant={variant}
+    className={cn(menuItemClassName, className)}
+    {...props}
+  />
+);
+
+/** A row that navigates. Pass the link as `render` to keep the router's link behavior. */
+const MenuLinkItem = ({
+  className,
+  ...props
+}: MenuPrimitive.LinkItem.Props) => (
+  <MenuPrimitive.LinkItem
+    data-slot="menu-link-item"
+    className={cn(menuItemClassName, className)}
+    {...props}
+  />
+);
+
+const MenuCheckboxItem = ({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.CheckboxItem.Props) => (
+  <MenuPrimitive.CheckboxItem
+    data-slot="menu-checkbox-item"
+    className={cn(menuChoiceItemClassName, className)}
+    {...props}
+  >
+    <span className={menuChoiceIndicatorClassName}>
+      <MenuPrimitive.CheckboxItemIndicator
+        keepMounted
+        className="group/check-indicator inline-grid"
+      >
+        <CheckboxStateIcon className="size-control-icon" />
+      </MenuPrimitive.CheckboxItemIndicator>
+    </span>
+    {children}
+  </MenuPrimitive.CheckboxItem>
+);
+
+const MenuRadioGroup = (props: MenuPrimitive.RadioGroup.Props) => (
+  <MenuPrimitive.RadioGroup
+    data-slot="menu-radio-group"
+    data-filter-section
+    {...props}
+  />
+);
+
+const MenuRadioItem = ({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.RadioItem.Props) => (
+  <MenuPrimitive.RadioItem
+    data-slot="menu-radio-item"
+    className={cn(menuChoiceItemClassName, className)}
+    {...props}
+  >
+    <span className={menuChoiceIndicatorClassName}>
+      <MenuPrimitive.RadioItemIndicator>
+        <Icon name="check" />
+      </MenuPrimitive.RadioItemIndicator>
+    </span>
+    {children}
+  </MenuPrimitive.RadioItem>
+);
+
+const MenuSeparator = ({
+  className,
+  ...props
+}: MenuPrimitive.Separator.Props) => (
+  <MenuPrimitive.Separator
+    data-slot="menu-separator"
+    className={cn("-mx-1 my-1", className)}
+    render={<Separator />}
+    {...props}
+  />
+);
+
+const MenuShortcut = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Kbd>) => (
+  <Kbd
+    data-slot="menu-shortcut"
+    className={cn(
+      "ms-auto group-hover/menu-item:text-accent-foreground group-focus/menu-item:text-accent-foreground",
+      className
+    )}
+    {...props}
+  />
+);
+
+const MenuSub = ({
+  searchable = false,
+  ...props
+}: MenuPrimitive.SubmenuRoot.Props & {
+  /** Filter the submenu's actions with a search field. */
+  searchable?: boolean;
+}) => {
+  const menu = <MenuPrimitive.SubmenuRoot data-slot="menu-sub" {...props} />;
+
+  return searchable ? (
+    <MenuSearchProvider>{menu}</MenuSearchProvider>
+  ) : (
+    <MenuSearchBoundary>{menu}</MenuSearchBoundary>
+  );
+};
+
+const MenuSubTrigger = ({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.SubmenuTrigger.Props) => (
+  <MenuPrimitive.SubmenuTrigger
+    data-slot="menu-sub-trigger"
+    className={cn(menuSubTriggerClassName, className)}
+    {...props}
+  >
+    {children}
+    <RotatingChevron direction="inline-end" className="ms-auto" />
+  </MenuPrimitive.SubmenuTrigger>
+);
+
+// A submenu opens beside its trigger, its first row level with the trigger.
+const MenuSubContent = ({
+  align = "start",
+  alignOffset = -5,
+  side = "inline-end",
+  sideOffset = 0,
+  ...props
+}: MenuPopupProps) => (
+  <MenuPopup
+    data-slot="menu-sub-content"
+    align={align}
+    alignOffset={alignOffset}
+    side={side}
+    sideOffset={sideOffset}
+    {...props}
+  />
+);
+
+export {
+  MenuCheckboxItem,
+  MenuEmpty,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuLinkItem,
+  MenuList,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuScroll,
+  MenuSearch,
+  MenuSearchProvider,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+};
+
+export type { MenuPopupProps };

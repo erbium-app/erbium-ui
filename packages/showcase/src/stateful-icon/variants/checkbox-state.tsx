@@ -4,24 +4,19 @@ import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
-  ContextMenuList,
-  ContextMenuCheckboxItem,
 } from "@erbium/ui/components/context-menu";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuList,
-  DropdownMenuCheckboxItem,
 } from "@erbium/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
+import { MenuCheckboxItem, MenuList } from "@erbium/ui/components/menu";
 import {
   Menubar,
   MenubarMenu,
   MenubarTrigger,
   MenubarContent,
-  MenubarList,
-  MenubarCheckboxItem,
 } from "@erbium/ui/components/menubar";
 import { useState } from "react";
 
@@ -43,28 +38,22 @@ export default function CheckboxStateExample() {
           View options
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuList>
-            <DropdownMenuCheckboxItem
-              checked={checked}
-              onCheckedChange={setChecked}
-            >
+          <MenuList>
+            <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
               Show details
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuList>
+            </MenuCheckboxItem>
+          </MenuList>
         </DropdownMenuContent>
       </DropdownMenu>
       <Menubar>
         <MenubarMenu>
           <MenubarTrigger>View</MenubarTrigger>
           <MenubarContent>
-            <MenubarList>
-              <MenubarCheckboxItem
-                checked={checked}
-                onCheckedChange={setChecked}
-              >
+            <MenuList>
+              <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
                 Show details
-              </MenubarCheckboxItem>
-            </MenubarList>
+              </MenuCheckboxItem>
+            </MenuList>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
@@ -73,14 +62,11 @@ export default function CheckboxStateExample() {
           Right-click for view options
         </ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuList>
-            <ContextMenuCheckboxItem
-              checked={checked}
-              onCheckedChange={setChecked}
-            >
+          <MenuList>
+            <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
               Show details
-            </ContextMenuCheckboxItem>
-          </ContextMenuList>
+            </MenuCheckboxItem>
+          </MenuList>
         </ContextMenuContent>
       </ContextMenu>
     </div>

@@ -1,15 +1,17 @@
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
-  ContextMenuList,
 } from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import {
+  MenuGroup,
+  MenuLabel,
+  MenuList,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from "@erbium/ui/components/menu";
 import * as React from "react";
 
 export default function ContextMenuRadioExample() {
@@ -27,33 +29,29 @@ export default function ContextMenuRadioExample() {
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuList>
-          <ContextMenuGroup>
-            <ContextMenuLabel>People</ContextMenuLabel>
-            <ContextMenuRadioGroup value={user} onValueChange={setUser}>
-              <ContextMenuRadioItem value="pedro">
-                Pedro Duarte
-              </ContextMenuRadioItem>
-              <ContextMenuRadioItem value="colm">
-                Colm Tuite
-              </ContextMenuRadioItem>
-            </ContextMenuRadioGroup>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuLabel>Theme</ContextMenuLabel>
-            <ContextMenuRadioGroup value={theme} onValueChange={setTheme}>
-              <ContextMenuRadioItem value="light">
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>People</MenuLabel>
+            <MenuRadioGroup value={user} onValueChange={setUser}>
+              <MenuRadioItem value="pedro">Pedro Duarte</MenuRadioItem>
+              <MenuRadioItem value="colm">Colm Tuite</MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuLabel>Theme</MenuLabel>
+            <MenuRadioGroup value={theme} onValueChange={setTheme}>
+              <MenuRadioItem value="light">
                 <Icon name="sun-03" />
                 Light
-              </ContextMenuRadioItem>
-              <ContextMenuRadioItem value="dark">
+              </MenuRadioItem>
+              <MenuRadioItem value="dark">
                 <Icon name="moon-02" />
                 Dark
-              </ContextMenuRadioItem>
-            </ContextMenuRadioGroup>
-          </ContextMenuGroup>
-        </ContextMenuList>
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuGroup>
+        </MenuList>
       </ContextMenuContent>
     </ContextMenu>
   );
