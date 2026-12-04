@@ -1,6 +1,3 @@
-import { createRequire } from "node:module";
-import path from "node:path";
-
 import { defineConfig } from "vite-plus";
 
 import entries from "./entries.json" with { type: "json" };
@@ -13,21 +10,11 @@ import entries from "./entries.json" with { type: "json" };
 
 const source = (entry: string) => `src/${entry}.ts`;
 
-// Declaration files come from tsrs, the compiler Vite+ type checks with. tsdown cannot find it
-// by itself, so its path is passed explicitly.
-const vitePlus = createRequire(import.meta.url).resolve(
-  "vite-plus/package.json"
-);
-
-const tsrs = path.join(
-  path.dirname(createRequire(vitePlus).resolve("tsrs/package.json")),
-  "bin/tsrs"
-);
-
 export default defineConfig({
   pack: {
     clean: true,
-    dts: { generator: "tsgo", tsgo: { path: tsrs } },
+    // Declaration files come from tsrs, the compiler Vite+ type checks with.
+    dts: { generator: "tsrs" },
     entry: Object.fromEntries(
       [
         ...entries.client,
