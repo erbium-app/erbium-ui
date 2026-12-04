@@ -12,7 +12,11 @@ import {
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { Kbd } from "./kbd";
-import { MenuSearchProvider } from "./menu-search";
+import {
+  MenuPopupScroll,
+  MenuSearchBoundary,
+  MenuSearchProvider,
+} from "./menu-search";
 import { Separator } from "./separator";
 import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
 
@@ -71,7 +75,7 @@ const DropdownMenuContent = ({
         className={cn(menuPopupClassName, className)}
         {...props}
       >
-        {children}
+        <MenuPopupScroll>{children}</MenuPopupScroll>
       </MenuPrimitive.Popup>
     </MenuPrimitive.Positioner>
   </MenuPrimitive.Portal>
@@ -129,7 +133,11 @@ const DropdownMenuSub = ({
     <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
   );
 
-  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
+  return searchable ? (
+    <MenuSearchProvider>{menu}</MenuSearchProvider>
+  ) : (
+    <MenuSearchBoundary>{menu}</MenuSearchBoundary>
+  );
 };
 
 const DropdownMenuSubTrigger = ({

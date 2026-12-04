@@ -10,9 +10,10 @@ import {
 import type { ComponentProps } from "react";
 
 import { codeBlockActionsClassName } from "../classes/code-block";
-import { codePanelFocusRing, codePanelSurface } from "../classes/code-panel";
+import { codePanelSurface } from "../classes/code-panel";
 import { DirectionProvider } from "../components/direction";
 import { Icon } from "../components/icon";
+import { ScrollArea } from "../components/scroll-area";
 import { TabsList, TabsTrigger } from "../components/tabs";
 import { codeLanguageIcon } from "../lib/code-language-icon";
 import { cn } from "../lib/utils";
@@ -297,23 +298,25 @@ const CodeBlockTabs = ({
   const { items, sharedIcon } = useCodeBlock();
 
   return (
-    <TabsList
-      {...props}
-      aria-label={label}
-      className={cn("h-7 max-w-full min-w-0 overflow-x-auto", className)}
+    <ScrollArea
+      className="max-w-full min-w-0"
+      orientation="horizontal"
+      fade="horizontal"
     >
-      {children ??
-        items.map((item) => (
-          <CodeBlockTab
-            key={item.value}
-            value={item.value}
-            disabled={item.disabled}
-          >
-            {sharedIcon ? null : <CodeBlockIcon value={item.value} />}
-            {item.label}
-          </CodeBlockTab>
-        ))}
-    </TabsList>
+      <TabsList {...props} aria-label={label} className={cn("h-7", className)}>
+        {children ??
+          items.map((item) => (
+            <CodeBlockTab
+              key={item.value}
+              value={item.value}
+              disabled={item.disabled}
+            >
+              {sharedIcon ? null : <CodeBlockIcon value={item.value} />}
+              {item.label}
+            </CodeBlockTab>
+          ))}
+      </TabsList>
+    </ScrollArea>
   );
 };
 
@@ -431,34 +434,42 @@ const CodeBlockContent = ({
   });
 
   return (
-    <pre
-      // Long code scrolls inside a fixed height; keyboard users need a tab stop to scroll it
-      // (WCAG 2.1.1, axe scrollable-region-focusable). The rule only knows interactive roles.
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      {...props}
-      data-slot="code-block-content"
-      data-language={language}
-      dir="ltr"
-      style={style}
-      className={cn(
-        "m-0 max-h-120 overflow-auto text-code-block tab-2",
-        codePanelFocusRing,
-        surface === "command" ? "px-3 py-3" : "p-panel",
-        // Rows pad themselves so highlighted lines reach both edges.
-        "px-0",
-        className
-      )}
+    <ScrollArea
+      className="min-w-0"
+      orientation="both"
+      fade={false}
+      viewportClassName="max-h-120"
+      viewportRender={
+        // Long code scrolls inside a fixed height; keyboard users need a tab stop to scroll it
+        // (WCAG 2.1.1, axe scrollable-region-focusable). The rule only knows interactive roles.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        <div tabIndex={0} dir="ltr" />
+      }
     >
-      <code>
-        <CodePanelLines
-          lines={lines}
-          wrap={wrap}
-          limit={lines.length}
-          codeClassName={codeInset}
-        />
-      </code>
-    </pre>
+      <pre
+        {...props}
+        data-slot="code-block-content"
+        data-language={language}
+        dir="ltr"
+        style={style}
+        className={cn(
+          "m-0 text-code-block tab-2",
+          surface === "command" ? "px-3 py-3" : "p-panel",
+          // Rows pad themselves so highlighted lines reach both edges.
+          "px-0",
+          className
+        )}
+      >
+        <code>
+          <CodePanelLines
+            lines={lines}
+            wrap={wrap}
+            limit={lines.length}
+            codeClassName={codeInset}
+          />
+        </code>
+      </pre>
+    </ScrollArea>
   );
 };
 

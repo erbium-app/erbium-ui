@@ -23,7 +23,10 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   orientation?: ScrollAreaOrientation;
   /** Controls the visual size of the custom scrollbar. */
   scrollbar?: ScrollBarSize | "none";
-  /** Controls when the custom scrollbar is visible. */
+  /**
+   * Controls when the custom scrollbar is visible. Defaults to `scroll`, which matches overlay
+   * scrollbars: the bar shows while the area scrolls or the pointer rests on it, then fades out.
+   */
   scrollbarVisibility?: ScrollBarVisibility;
   viewportClassName?: string;
   viewportRole?: React.AriaRole;
@@ -100,7 +103,7 @@ const ScrollBar = ({
   className,
   orientation = "vertical",
   size = "thin",
-  visibility = "always",
+  visibility = "scroll",
   thumbClassName,
   ...props
 }: ScrollAreaPrimitive.Scrollbar.Props & {
@@ -116,7 +119,7 @@ const ScrollBar = ({
     orientation={orientation}
     className={cn(
       "flex touch-none transition-opacity duration-200 select-none data-[orientation=horizontal]:h-scrollbar-track data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-scrollbar-track",
-      "data-[visibility=hover]:opacity-0 data-[visibility=hover]:data-hovering:opacity-100 data-[visibility=scroll]:opacity-0 data-[visibility=scroll]:data-scrolling:opacity-100",
+      "data-[visibility=hover]:opacity-0 data-[visibility=hover]:data-hovering:opacity-100 data-[visibility=scroll]:opacity-0 data-[visibility=scroll]:hover:opacity-100 data-[visibility=scroll]:data-scrolling:opacity-100",
       "data-[size=default]:data-[orientation=horizontal]:h-scrollbar-track-default data-[size=default]:data-[orientation=vertical]:w-scrollbar-track-default",
       className
     )}
@@ -144,7 +147,7 @@ const ScrollArea = ({
   fade = "vertical",
   orientation = "vertical",
   scrollbar = "thin",
-  scrollbarVisibility = "always",
+  scrollbarVisibility = "scroll",
   viewportClassName,
   viewportRole,
   viewportRender,

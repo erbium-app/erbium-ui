@@ -93,6 +93,7 @@
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/drawer",
+        "@erbium/scroll-area",
         "@erbium/sidebar",
         "@erbium/toast",
         "@erbium/use-router-pending",
@@ -519,6 +520,7 @@
         "@erbium/copy-button",
         "@erbium/direction",
         "@erbium/icon",
+        "@erbium/scroll-area",
         "@erbium/tabs",
         "@erbium/utils"
       ],
@@ -567,6 +569,7 @@
         "@erbium/copy-button",
         "@erbium/direction",
         "@erbium/empty",
+        "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/skeleton",
         "@erbium/utils"
@@ -2446,7 +2449,11 @@
       "title": "Table",
       "description": "Erbium table component.",
       "dependencies": ["@tanstack/react-table"],
-      "registryDependencies": ["@erbium/table-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/scroll-area",
+        "@erbium/table-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/table.tsx",

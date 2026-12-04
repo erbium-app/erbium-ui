@@ -4,7 +4,7 @@ import type * as React from "react";
 export const defaultProps = {
   fade: "vertical",
   scrollbar: "thin",
-  scrollbarVisibility: "always",
+  scrollbarVisibility: "scroll",
 } satisfies React.ComponentProps<typeof ScrollArea>;
 
 export default function ScrollAreaPlaygroundExample(

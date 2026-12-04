@@ -4,7 +4,11 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { Kbd } from "./kbd";
-import { MenuSearchProvider } from "./menu-search";
+import {
+  MenuPopupScroll,
+  MenuSearchBoundary,
+  MenuSearchProvider,
+} from "./menu-search";
 import { Separator } from "./separator";
 import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
 
@@ -68,7 +72,7 @@ const ContextMenuContent = ({
         )}
         {...props}
       >
-        {children}
+        <MenuPopupScroll>{children}</MenuPopupScroll>
       </ContextMenuPrimitive.Popup>
     </ContextMenuPrimitive.Positioner>
   </ContextMenuPrimitive.Portal>
@@ -132,7 +136,11 @@ const ContextMenuSub = ({
     <ContextMenuPrimitive.SubmenuRoot data-slot="context-menu-sub" {...props} />
   );
 
-  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
+  return searchable ? (
+    <MenuSearchProvider>{menu}</MenuSearchProvider>
+  ) : (
+    <MenuSearchBoundary>{menu}</MenuSearchBoundary>
+  );
 };
 
 const ContextMenuSubTrigger = ({

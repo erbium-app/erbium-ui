@@ -105,6 +105,37 @@ const MenuScroll = ({ children }: { children: React.ReactNode }) => (
   </ScrollArea>
 );
 
+/**
+ * The scrolling frame of a whole menu popup, so long menus use the shared scrollbar. A searchable
+ * menu passes its children through: its `MenuList` scrolls on its own below the fixed search.
+ */
+const MenuPopupScroll = ({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactNode => {
+  if (React.use(MenuSearchContext) !== null) {
+    return children;
+  }
+
+  return (
+    <ScrollArea
+      className="flex min-h-0 flex-col overflow-hidden"
+      fade="vertical"
+      scrollbar="thin"
+      viewportClassName="min-h-0 flex-1 overflow-x-hidden! overscroll-contain scroll-py-1"
+      contentClassName="p-1"
+    >
+      {children}
+    </ScrollArea>
+  );
+};
+
+/** Ends a searchable menu's scope, so a plain submenu inside it scrolls as a whole. */
+const MenuSearchBoundary = ({ children }: { children: React.ReactNode }) => (
+  <MenuSearchContext value={null}>{children}</MenuSearchContext>
+);
+
 const MenuList = ({
   className,
   children,
@@ -135,4 +166,12 @@ const MenuEmpty = ({
   </MenuPrimitive.Empty>
 );
 
-export { MenuSearch, MenuSearchProvider, MenuList, MenuEmpty, MenuScroll };
+export {
+  MenuEmpty,
+  MenuList,
+  MenuPopupScroll,
+  MenuScroll,
+  MenuSearch,
+  MenuSearchBoundary,
+  MenuSearchProvider,
+};

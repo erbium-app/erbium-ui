@@ -2,26 +2,39 @@ import * as React from "react";
 
 import { tableStyles } from "../classes/table";
 import { cn } from "../lib/utils";
+import { ScrollArea } from "./scroll-area";
 
+/**
+ * A table that scrolls sideways inside the shared scroll area. `containerProps.className` styles
+ * the outer frame (margins, sizing); the other `containerProps` land on the scrolling viewport,
+ * which is the element to label and make focusable.
+ */
 const Table = ({
   className,
   containerProps,
   ...props
 }: React.ComponentProps<"table"> & {
   containerProps?: React.ComponentProps<"div">;
-}) => (
-  <div
-    {...containerProps}
-    data-slot="table-container"
-    className={cn("relative w-full overflow-x-auto", containerProps?.className)}
-  >
-    <table
-      data-slot="table"
-      className={cn(tableStyles.table, className)}
-      {...props}
-    />
-  </div>
-);
+}) => {
+  const { className: containerClassName, ...viewportProps } =
+    containerProps ?? {};
+
+  return (
+    <ScrollArea
+      data-slot="table-container"
+      className={cn("w-full", containerClassName)}
+      orientation="horizontal"
+      fade="horizontal"
+      viewportRender={<div data-slot="table-viewport" {...viewportProps} />}
+    >
+      <table
+        data-slot="table"
+        className={cn(tableStyles.table, className)}
+        {...props}
+      />
+    </ScrollArea>
+  );
+};
 
 const TableHeader = ({
   className,

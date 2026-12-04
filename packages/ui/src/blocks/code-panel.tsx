@@ -1,7 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import {
-  codePanelFocusRing,
   codePanelHeader,
   codePanelSurface,
   codePanelTitle,
@@ -13,6 +12,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../components/empty";
+import { ScrollArea } from "../components/scroll-area";
 import { Separator } from "../components/separator";
 import { Skeleton } from "../components/skeleton";
 import { cn } from "../lib/utils";
@@ -291,19 +291,23 @@ const CodePanelContent = ({
   }
 
   return (
-    <section
-      aria-busy={loading === true ? true : undefined}
-      data-slot="code-panel-content"
-      {...props}
-      dir="ltr"
-      className={cn(
-        "max-h-120 min-w-0 overflow-auto bg-surface-panel",
-        codePanelFocusRing,
-        className
-      )}
+    <ScrollArea
+      className="min-w-0 bg-surface-panel"
+      orientation="both"
+      fade={false}
+      viewportClassName="max-h-120"
+      viewportRender={
+        <section
+          aria-busy={loading === true ? true : undefined}
+          data-slot="code-panel-content"
+          {...props}
+          dir="ltr"
+          className={className}
+        />
+      }
     >
       {body}
-    </section>
+    </ScrollArea>
   );
 };
 
