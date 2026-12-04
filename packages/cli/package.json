@@ -41,9 +41,9 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
-    "@effect/platform-node": "4.2.0",
-    "effect": "4.2.0",
-    "get-tsconfig": "5.0.0-beta.6"
+    "@effect/platform-node": "catalog:",
+    "effect": "catalog:",
+    "get-tsconfig": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",
