@@ -93,7 +93,6 @@
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/drawer",
-        "@erbium/scroll-area",
         "@erbium/sidebar",
         "@erbium/toast",
         "@erbium/use-router-pending",

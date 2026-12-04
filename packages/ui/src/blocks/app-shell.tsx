@@ -10,7 +10,6 @@ import * as React from "react";
 import { Breadcrumb } from "../components/breadcrumb";
 import type { BreadcrumbDestination } from "../components/breadcrumb";
 import { DrawerIndent, DrawerProvider } from "../components/drawer";
-import { ScrollArea } from "../components/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -694,47 +693,32 @@ const AppShellActions = ({
  * new page at the top. In a page-scrolling shell the window scrolls and Router handles it
  * without either. The region is `aria-busy` while a navigation resolves, since the previous
  * page stays on screen until the next one is ready.
+ *
+ * The pane scrolls natively, standing in for the document's scroller. Pages lay out against it as
+ * a fixed-height flex column: a full-height view, such as a chat with its composer, sets
+ * `min-h-0 flex-1` and scrolls itself, while other pages overflow the pane. `ScrollArea` would
+ * wrap them in a content box that grows with its children, so a full-height view would grow too.
  */
 const AppShellContent = ({
   className,
-  children,
   ...props
 }: React.ComponentProps<"div">) => {
   const { scroll } = React.use(AppShellContext);
   const pending = useRouterPending();
+  const scrolls = scroll === "content";
 
-  if (scroll === "page") {
-    return (
-      <div
-        data-slot="app-shell-content"
-        aria-busy={pending || undefined}
-        className={cn("relative flex-1", className)}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
-
-  /* The viewport is the scroll container Router restores, so it carries the slot and id;
-     `className` lays out the page inside it, which fills at least the visible height. */
   return (
-    <ScrollArea
-      className="min-h-0 flex-1"
-      fade={false}
-      viewportClassName="overscroll-contain"
-      viewportRender={
-        <div
-          data-slot="app-shell-content"
-          data-scroll-restoration-id="app-shell-content"
-          aria-busy={pending || undefined}
-          {...props}
-        />
-      }
-      contentClassName={cn("relative min-h-full", className)}
-    >
-      {children}
-    </ScrollArea>
+    <div
+      data-slot="app-shell-content"
+      data-scroll-restoration-id={scrolls ? "app-shell-content" : undefined}
+      aria-busy={pending || undefined}
+      className={cn(
+        "relative flex-1",
+        scrolls && "min-h-0 overflow-y-auto overscroll-contain",
+        className
+      )}
+      {...props}
+    />
   );
 };
 
