@@ -3,6 +3,8 @@ import meta, * as showcases from "@erbium/showcase/theme-change";
 
 export default { ...meta, title: "Foundations/Theme Change" };
 
+export const Toggle = { ...showcases.Toggle, name: "Theme Toggle" };
+
 export const Presets = { ...showcases.Presets, name: "Animation presets" };
 
 export const CustomKeyframes = {

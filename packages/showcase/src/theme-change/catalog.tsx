@@ -8,6 +8,8 @@ import CustomKeyframesExample from "./variants/custom-keyframes";
 import CustomKeyframesSource from "./variants/custom-keyframes.tsx?raw";
 import PresetsExample from "./variants/presets";
 import PresetsSource from "./variants/presets.tsx?raw";
+import ToggleExample from "./variants/toggle";
+import ToggleSource from "./variants/toggle.tsx?raw";
 
 // oxlint-disable sonarjs/no-duplicate-string -- registry generation reads the literal documentation keys.
 const meta = {
@@ -19,6 +21,16 @@ const meta = {
 } satisfies Meta;
 
 export default meta;
+
+export const Toggle: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("theme-change", "toggle") },
+      source: { code: ToggleSource },
+    },
+  },
+  render: ToggleExample,
+};
 
 export const Presets: StoryObj = {
   parameters: {

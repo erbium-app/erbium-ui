@@ -5858,6 +5858,13 @@
     "title": "Foundations/Theme Change",
     "variants": [
       {
+        "exportName": "Toggle",
+        "slug": "toggle",
+        "source": "src/theme-change/variants/toggle.tsx",
+        "usage": ["src/theme-change/variants/toggle.tsx"],
+        "title": "Theme Toggle"
+      },
+      {
         "exportName": "Presets",
         "slug": "presets",
         "source": "src/theme-change/variants/presets.tsx",

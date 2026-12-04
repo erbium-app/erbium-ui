@@ -5,9 +5,27 @@ description: "Switch between light, dark, and system appearance with customizabl
 
 The examples change the appearance of this docs page and save the selected preference. Choose System to return to your device preference.
 
-## Setup in TanStack Start
+## Theme Toggle
 
-Use `useTheme` from `@erbium/ui/hooks/use-theme` with your own button, menu, or settings form. The hook exposes the selected `theme` (`"light"`, `"dark"`, or `"system"`), the effective `resolvedTheme`, and `setTheme`. It applies the document's `.dark` class and saves the choice under `erbium-theme` in local storage. Both theme values are `null` during server rendering and the initial hydration render, so controls can use stable initial markup.
+Install the ready-to-use block in a project with the [Erbium styles and icon sprite](/docs/installation) set up.
+
+```sh
+bunx shadcn add @erbium/theme-toggle
+```
+
+With the default component alias, import the installed block into your app shell.
+
+```tsx
+import { ThemeToggle } from "@/components/blocks/theme-toggle";
+
+export function HeaderActions() {
+  return <ThemeToggle />;
+}
+```
+
+In this workspace, import it from `@erbium/ui/blocks/theme-toggle`. The button switches between light and dark with a circular reveal centered on the button for both pointer and keyboard activation. It saves the selected preference and uses the animated [Theme Icon](/docs/components/stateful-icon). Pass `transition` to configure the animation, duration, or easing. Use `aria-label` to localize the toggle's accessible name.
+
+## Setup in TanStack Start
 
 In TanStack Start, add the shared script near the beginning of the root route's document body, before the routed content. Keep `suppressHydrationWarning` on `<html>` because the script applies the palette before React hydrates. The application stylesheet should import `@erbium/ui/globals.css`.
 
@@ -36,31 +54,9 @@ function RootDocument() {
 }
 ```
 
-A control can request a reveal from the center of the activating button. Use [Stateful Icon](/docs/components/stateful-icon) for a changing glyph.
+## Custom controls
 
-```tsx
-import { Button } from "@erbium/ui/components/button";
-import { useTheme } from "@erbium/ui/hooks/use-theme";
-
-function DarkThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
-
-  return (
-    <Button
-      aria-pressed={dark}
-      onClick={(event) => {
-        void setTheme(dark ? "light" : "dark", {
-          animation: "circle",
-          origin: event.currentTarget,
-        });
-      }}
-    >
-      Dark theme
-    </Button>
-  );
-}
-```
+Use `useTheme` from `@erbium/ui/hooks/use-theme` with your own button, menu, or settings form. The hook exposes the selected `theme` (`"light"`, `"dark"`, or `"system"`), the effective `resolvedTheme`, and `setTheme`. It applies the document's `.dark` class and saves the choice under `erbium-theme` in local storage. Both theme values are `null` during server rendering and the initial hydration render, so controls can use stable initial markup.
 
 The presets are `fade`, `circle`, `wipe` (which follows the document direction), and `none`. The default transition takes 900 ms. Pass a `Keyframe[]` as `animation` to animate the new root snapshot with your own opacity or clip path, and use `duration` and `easing` to tune it. The palette applies immediately when reduced motion is enabled, the browser lacks typed view transitions, or a router view transition is already active. A preference change that resolves to the current palette also applies immediately.
 

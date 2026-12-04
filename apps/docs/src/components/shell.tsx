@@ -10,6 +10,7 @@ import {
   AppShellSurface,
   AppShellTrigger,
 } from "@erbium/ui/blocks/app-shell";
+import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
 import { Button } from "@erbium/ui/components/button";
 import { CardDescription, CardTitle } from "@erbium/ui/components/card";
 import {
@@ -39,9 +40,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@erbium/ui/components/sidebar";
-import { ThemeIcon } from "@erbium/ui/components/stateful-icon";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
-import { useTheme } from "@erbium/ui/hooks/use-theme";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -185,28 +184,6 @@ const Navigation = () => {
         </AppShellNavSection>
       ))}
     </AppShellNav>
-  );
-};
-
-const ThemeToggle = () => {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === null ? null : resolvedTheme === "dark";
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={(event) => {
-        void setTheme(dark === true ? "light" : "dark", {
-          animation: "circle",
-          origin: event.currentTarget,
-        });
-      }}
-      aria-label={dark === true ? "Use light theme" : "Use dark theme"}
-      aria-pressed={dark ?? false}
-    >
-      <ThemeIcon dark={dark} />
-    </Button>
   );
 };
 

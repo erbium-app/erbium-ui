@@ -2677,6 +2677,26 @@
       ]
     },
     {
+      "name": "theme-toggle",
+      "type": "registry:block",
+      "title": "Theme Toggle",
+      "description": "Erbium theme toggle block.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/change-theme",
+        "@erbium/stateful-icon",
+        "@erbium/use-theme"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/theme-toggle.tsx",
+          "target": "@components/blocks/theme-toggle.tsx",
+          "type": "registry:block",
+          "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { ThemeIcon } from \"@/registry/erbium/ui/stateful-icon.jsx\";\nimport { useTheme } from \"@/registry/erbium/hooks/use-theme\";\nimport type { ThemeTransitionOptions } from \"@/registry/erbium/lib/change-theme\";\n\ninterface ThemeToggleProps {\n  \"aria-label\"?: string;\n  className?: string;\n  disabled?: boolean;\n  transition?: Omit<ThemeTransitionOptions, \"origin\">;\n}\n\n/** Toggle the document palette with a circular reveal centered on the button. */\nconst ThemeToggle = ({\n  \"aria-label\": label = \"Dark theme\",\n  className,\n  disabled,\n  transition,\n}: ThemeToggleProps) => {\n  const { resolvedTheme, setTheme } = useTheme();\n  const dark = resolvedTheme === null ? null : resolvedTheme === \"dark\";\n\n  return (\n    <Button\n      aria-label={label}\n      aria-pressed={dark ?? false}\n      className={className}\n      data-slot=\"theme-toggle\"\n      disabled={disabled}\n      onClick={(event) => {\n        void setTheme(dark === true ? \"light\" : \"dark\", {\n          ...transition,\n          animation: transition?.animation ?? \"circle\",\n          origin: event.currentTarget,\n        });\n      }}\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <ThemeIcon dark={dark} />\n    </Button>\n  );\n};\n\nexport { ThemeToggle };\n\nexport type { ThemeToggleProps };\n"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",

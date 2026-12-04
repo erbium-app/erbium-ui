@@ -26805,6 +26805,7 @@
       "description": "All theme-change examples.",
       "name": "theme-change-examples",
       "registryDependencies": [
+        "@erbium-examples/theme-change-toggle",
         "@erbium-examples/theme-change-presets",
         "@erbium-examples/theme-change-custom-keyframes"
       ],
@@ -26843,6 +26844,7 @@
         "@erbium/field",
         "@erbium/skeleton",
         "@erbium/styles",
+        "@erbium/theme-toggle",
         "@erbium/toast",
         "@erbium/use-theme",
         "@erbium/utils"
@@ -26866,6 +26868,25 @@
         {
           "path": "src/theme-change/variants/presets.tsx",
           "target": "@components/showcase/theme-change/variants/presets.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/theme-change/variants/toggle.tsx",
+          "target": "@components/showcase/theme-change/variants/toggle.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "theme-change-toggle",
+      "type": "registry:component",
+      "title": "Theme Change: Theme Toggle",
+      "description": "Activate the button with a click, Enter, or Space. The reveal starts at the button's center and the selected theme is saved.",
+      "registryDependencies": ["@erbium/styles", "@erbium/theme-toggle"],
+      "files": [
+        {
+          "path": "src/theme-change/variants/toggle.tsx",
+          "target": "@components/showcase/theme-change/variants/toggle.tsx",
           "type": "registry:component"
         }
       ]

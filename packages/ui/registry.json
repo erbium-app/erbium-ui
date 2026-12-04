@@ -2521,6 +2521,25 @@
       ]
     },
     {
+      "name": "theme-toggle",
+      "type": "registry:block",
+      "title": "Theme Toggle",
+      "description": "Erbium theme toggle block.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/change-theme",
+        "@erbium/stateful-icon",
+        "@erbium/use-theme"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/theme-toggle.tsx",
+          "target": "@components/blocks/theme-toggle.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",

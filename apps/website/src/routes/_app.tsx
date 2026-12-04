@@ -12,6 +12,7 @@ import {
   AppShellSidebarHeader,
   AppShellSurface,
 } from "@erbium/ui/blocks/app-shell";
+import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
@@ -20,7 +21,6 @@ import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { ThemeToggle } from "@/components/theme";
 import { callApi } from "@/http/client";
 import {
   readSidebarPreferences,

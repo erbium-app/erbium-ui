@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-change-toggle",
+  "type": "registry:component",
+  "title": "Theme Change: Theme Toggle",
+  "description": "Activate the button with a click, Enter, or Space. The reveal starts at the button's center and the selected theme is saved.",
+  "registryDependencies": ["@erbium/styles", "@erbium/theme-toggle"],
+  "files": [
+    {
+      "content": "import { ThemeToggle } from \"@/registry/erbium/blocks/theme-toggle\";\n\nexport default function ThemeToggleExample() {\n  return <ThemeToggle />;\n}\n",
+      "path": "src/theme-change/variants/toggle.tsx",
+      "target": "@components/showcase/theme-change/variants/toggle.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
