@@ -30,6 +30,7 @@ import { Input } from "../components/input";
 import {
   Menu,
   MenuContent,
+  MenuList,
   MenuRadioItem,
   MenuTrigger,
 } from "../components/menu";
@@ -283,15 +284,17 @@ const FilterOperatorMenu = ({
         {choices.label}
       </MenuTrigger>
       <MenuContent align="start" container={container}>
-        <FiltersPrimitive.Field field={field}>
-          <FiltersPrimitive.Operator>
-            {choices.items.map(({ label, operator }) => (
-              <MenuRadioItem key={operator} value={operator}>
-                {label}
-              </MenuRadioItem>
-            ))}
-          </FiltersPrimitive.Operator>
-        </FiltersPrimitive.Field>
+        <MenuList>
+          <FiltersPrimitive.Field field={field}>
+            <FiltersPrimitive.Operator>
+              {choices.items.map(({ label, operator }) => (
+                <MenuRadioItem key={operator} value={operator}>
+                  {label}
+                </MenuRadioItem>
+              ))}
+            </FiltersPrimitive.Operator>
+          </FiltersPrimitive.Field>
+        </MenuList>
       </MenuContent>
     </Menu>
   );

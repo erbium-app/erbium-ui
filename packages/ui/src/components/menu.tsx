@@ -108,6 +108,9 @@ const MenuSearch = ({
 /**
  * The scrolling frame of a menu list. Only the list scrolls; search and other popup siblings stay
  * fixed. Wrap a Menu-based list part in it.
+ *
+ * The list is the only part that pads a menu: its 4px inset keeps rows off the popup's rounded
+ * edge, and a separator's negative margin cancels it so lines run edge to edge.
  */
 const MenuScroll = ({ children }: { children: React.ReactNode }) => (
   <ScrollArea
@@ -118,37 +121,6 @@ const MenuScroll = ({ children }: { children: React.ReactNode }) => (
   >
     {children}
   </ScrollArea>
-);
-
-/**
- * The scrolling frame of a whole menu popup, so long menus use the shared scrollbar. A searchable
- * menu passes its children through: its `MenuList` scrolls on its own below the fixed search.
- */
-const MenuPopupScroll = ({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactNode => {
-  if (React.use(MenuSearchContext) !== null) {
-    return children;
-  }
-
-  return (
-    <ScrollArea
-      className="flex min-h-0 flex-col overflow-hidden"
-      fade="vertical"
-      scrollbar="thin"
-      viewportClassName="min-h-0 flex-1 overflow-x-hidden! overscroll-contain scroll-py-1"
-      contentClassName="p-1"
-    >
-      {children}
-    </ScrollArea>
-  );
-};
-
-/** Ends a searchable menu's scope, so a plain submenu inside it scrolls as a whole. */
-const MenuSearchBoundary = ({ children }: { children: React.ReactNode }) => (
-  <MenuSearchContext value={null}>{children}</MenuSearchContext>
 );
 
 const MenuList = ({
@@ -214,7 +186,7 @@ const MenuPopup = ({
         className={cn(menuPopupClassName, className)}
         {...props}
       >
-        <MenuPopupScroll>{children}</MenuPopupScroll>
+        {children}
       </MenuPrimitive.Popup>
     </MenuPrimitive.Positioner>
   </MenuPrimitive.Portal>
@@ -376,11 +348,7 @@ const MenuSub = ({
 }) => {
   const menu = <MenuPrimitive.SubmenuRoot data-slot="menu-sub" {...props} />;
 
-  return searchable ? (
-    <MenuSearchProvider>{menu}</MenuSearchProvider>
-  ) : (
-    <MenuSearchBoundary>{menu}</MenuSearchBoundary>
-  );
+  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
 };
 
 const MenuSubTrigger = ({

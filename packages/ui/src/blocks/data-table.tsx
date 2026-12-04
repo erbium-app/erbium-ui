@@ -31,6 +31,7 @@ import {
   MenuGroup,
   MenuItem,
   MenuLabel,
+  MenuList,
   MenuSeparator,
   MenuTrigger,
 } from "../components/menu";
@@ -316,20 +317,22 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
         View
       </MenuTrigger>
       <MenuContent align="end" container={container}>
-        <MenuGroup>
-          <MenuLabel>Columns</MenuLabel>
-          {columns.map((column) => (
-            <MenuCheckboxItem
-              key={column.id}
-              checked={column.getIsVisible()}
-              onCheckedChange={(checked) => {
-                column.toggleVisibility(checked);
-              }}
-            >
-              {columnLabel(column)}
-            </MenuCheckboxItem>
-          ))}
-        </MenuGroup>
+        <MenuList>
+          <MenuGroup>
+            <MenuLabel>Columns</MenuLabel>
+            {columns.map((column) => (
+              <MenuCheckboxItem
+                key={column.id}
+                checked={column.getIsVisible()}
+                onCheckedChange={(checked) => {
+                  column.toggleVisibility(checked);
+                }}
+              >
+                {columnLabel(column)}
+              </MenuCheckboxItem>
+            ))}
+          </MenuGroup>
+        </MenuList>
       </MenuContent>
     </Menu>
   );
