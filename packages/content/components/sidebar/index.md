@@ -255,7 +255,9 @@ While a drag is in progress the root carries `data-resizing`, which turns off th
 
 Opening and closing slides the panel over `duration-panel` (300ms) on `ease-ui-out`, `cubic-bezier(0.23, 1, 0.32, 1)`, which starts fast and settles without a linear tail. With the `inset` variant the page surface moves its leading margin on the same curve, so it lands with the panel instead of snapping at the end. The mobile sheet uses `ease-ui-drawer`. Views slide on the same curve.
 
-Rows added to or removed from a `SidebarList` after it mounts animate. A new row fades in where it lands, a removed row fades out where it was, and the rows after it slide into place over `duration-ui-slow` (240ms) on `ease-ui-out`. The list's height eases with them, so the sections below follow instead of jumping. If a removal shortens a scrolled list, the scroll position eases with it. All of it turns off under `prefers-reduced-motion`.
+Rows added to or removed from a `SidebarList` after it mounts animate. The rows after the change slide into place over `duration-ui-slow` (240ms) on `ease-ui-move`, and the list's height eases on the same curve, so the sections below follow instead of jumping. A new row fades in on `ease-ui-out` once its neighbours have made room, and rows added together arrive one after another. A removed row fades out where it was over `duration-ui-fast` (120ms). If a removal shortens a scrolled list, the scroll position eases with it. A change made from the keyboard lands at once.
+
+Under `prefers-reduced-motion` nothing moves: the panel and views switch at once, and added rows only fade in.
 
 ## Theming
 

@@ -10,9 +10,11 @@
  *   and out instead, for chips and attachments.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
- * the element mounts animate, so a page never animates in as it loads. Nothing animates under
- * reduced motion, in a hidden tab or inside a region marked `aria-busy`, where a skeleton owns the
- * reveal. An element nested in another animated one animates itself; the outer one leaves it be.
+ * the element mounts animate, so a page never animates in as it loads. Children added together
+ * enter one after another. A change a key made lands at once, since keys repeat all day. Under
+ * reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
+ * or inside a region marked `aria-busy`, where a skeleton owns the reveal. An element nested in
+ * another animated one animates itself; the outer one leaves it be.
  *
  * Positions are kept relative to the element, so scrolling or layout moving it as a whole never
  * makes them stale and nothing needs polling. A removed child is put back where it was, out of
@@ -47,9 +49,12 @@ type Child = HTMLElement | SVGElement;
 /* ------------------------------------------------------------------------------------------ */
 
 interface Motion {
-  ease: string;
   exit: number;
   move: number;
+  /** Entering and leaving: starts fast, so the change answers at once. */
+  out: string;
+  /** Moving on screen: accelerates and settles, like anything with mass. */
+  travel: string;
 }
 
 let motion: Motion | undefined;
@@ -66,30 +71,55 @@ const milliseconds = (value: string, fallback: number) => {
 };
 
 // The tokens from theme.css; the fallbacks repeat them for a page that does not emit them. Moves
-// and sizes share a duration, so a child never slides past the edge of a box still easing.
+// and sizes share a duration and curve, so a child never slides past the edge of a box still
+// easing. Leaving is faster than entering: the system answers, nobody waits on it.
 const readMotion = () => {
   if (!motion) {
     const style = getComputedStyle(document.documentElement);
-    const token = (name: string) => style.getPropertyValue(name);
+    const token = (name: string) => style.getPropertyValue(name).trim();
 
     motion = {
-      ease: token("--ease-ui-out").trim() || "cubic-bezier(0.23, 1, 0.32, 1)",
       exit: milliseconds(token("--transition-duration-ui-fast"), 120),
       move: milliseconds(token("--transition-duration-ui-slow"), 240),
+      out: token("--ease-ui-out") || "cubic-bezier(0.23, 1, 0.32, 1)",
+      travel: token("--ease-ui-move") || "cubic-bezier(0.77, 0, 0.175, 1)",
     };
   }
 
   return motion;
 };
 
-// How small an entering or leaving child gets, and how much of the move an entering one waits,
-// so the children it lands among have mostly made room before it shows.
-const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.8" };
-const enterHold = 0.25;
+// How small an entering or leaving child gets: never from nothing, so it reads as the same thing
+// arriving. And how much of the move an entering one waits, so the children it lands among have
+// mostly made room before it shows.
+const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.9" };
+const enterHold = 0.4;
+
+// Children added together enter one after another, each a little sooner after the last, and all
+// within 150ms: 0, 30, 54, 73, 88ms and on.
+const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
+
+const isReduced = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// What the person did last, so a change a key made lands at once. A key repeated all day, such
+// as Enter adding a chip or Backspace removing one, should never wait on an animation.
+let lastInput = { at: Number.NEGATIVE_INFINITY, keyboard: false };
+
+const noteInput = (keyboard: boolean) => () => {
+  lastInput = { at: performance.now(), keyboard };
+};
+
+const listenForInput = () => {
+  document.addEventListener("keydown", noteInput(true), { capture: true });
+  document.addEventListener("pointerdown", noteInput(false), { capture: true });
+};
+
+const isFromKeyboard = () =>
+  lastInput.keyboard && performance.now() - lastInput.at < 150;
 
 const isStill = (element: Element) =>
   document.visibilityState === "hidden" ||
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   element.closest("[aria-busy='true']") !== null;
 
 /* ------------------------------------------------------------------------------------------ */
@@ -150,6 +180,7 @@ const listen = () => {
   }
 
   listening = true;
+  listenForInput();
   // oxlint-disable-next-line github/prefer-observers -- no observer reports scroll positions; one capturing listener records them for every scroller.
   document.addEventListener(
     "scroll",
@@ -350,8 +381,19 @@ class Layout {
       return;
     }
 
-    if (!this.measured || isStill(this.element)) {
+    const instant =
+      isStill(this.element) ||
+      (this.items === undefined ? isReduced() : isFromKeyboard());
+
+    if (!this.measured || instant) {
       this.finishAll();
+
+      return;
+    }
+
+    // Under reduced motion nothing moves; added children still fade in, so the change is seen.
+    if (this.items !== undefined && isReduced()) {
+      this.fadeIn(own);
 
       return;
     }
@@ -383,6 +425,24 @@ class Layout {
     this.moveChildren(before, next, drawn.offsets, this.items);
     this.places = next;
     this.size = to;
+  }
+
+  fadeIn(records: MutationRecord[]) {
+    this.finishAll();
+
+    const { exit, out } = readMotion();
+
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (isChild(node) && node.parentNode === this.element) {
+          this.resizes.observe(node);
+          node.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: exit,
+            easing: out,
+          });
+        }
+      }
+    }
   }
 
   finishAll() {
@@ -438,7 +498,7 @@ class Layout {
   }
 
   resize(from: Size, to: Size) {
-    const { ease, move } = readMotion();
+    const { move, travel } = readMotion();
     const by = { x: from.width - to.width, y: from.height - to.height };
 
     if (!differs(by.x, 0) && !differs(by.y, 0)) {
@@ -446,7 +506,7 @@ class Layout {
     }
 
     const { element } = this;
-    const timing = { duration: move, easing: ease };
+    const timing = { duration: move, easing: travel };
 
     // The element takes its new size at once, so nothing inside it is squeezed or stretched. A
     // margin past its own holds its old size for what is around it, then lets go.
@@ -541,11 +601,16 @@ class Layout {
     offsets: Map<Element, Point>,
     kind: Enter
   ) {
+    let entered = 0;
+
     for (const [child, place] of next) {
       const start = before.get(child);
 
       if (!start) {
-        this.enter(child, place, kind);
+        if (this.enter(child, place, kind, staggerOf(entered))) {
+          entered += 1;
+        }
+
         continue;
       }
 
@@ -566,16 +631,16 @@ class Layout {
     }
   }
 
-  enter(child: Element, place: Place, kind: Enter) {
+  enter(child: Element, place: Place, kind: Enter, stagger: number) {
     if (
       place.width === 0 ||
       place.height === 0 ||
       !isOnScreen(this.onScreen(place))
     ) {
-      return;
+      return false;
     }
 
-    const { ease, move } = readMotion();
+    const { move, out } = readMotion();
     const scale = enterScale[kind];
     const hold = move * enterHold;
 
@@ -584,21 +649,28 @@ class Layout {
         { opacity: 0, scale },
         { opacity: 1, scale: "1" },
       ],
-      { delay: hold, duration: move - hold, easing: ease, fill: "backwards" }
+      {
+        delay: hold + stagger,
+        duration: move - hold,
+        easing: out,
+        fill: "backwards",
+      }
     );
 
     this.entering.set(child, animation);
     this.track(animation, () => {
       this.entering.delete(child);
     });
+
+    return true;
   }
 
   slide(child: Element, by: Point) {
-    const { ease, move } = readMotion();
+    const { move, travel } = readMotion();
 
     const animation = child.animate(
       [{ translate: `${by.x}px ${by.y}px` }, { translate: "0px 0px" }],
-      { composite: "add", duration: move, easing: ease }
+      { composite: "add", duration: move, easing: travel }
     );
 
     this.moving.set(child, animation);
@@ -654,14 +726,14 @@ class Layout {
     child.style.left = `${target.x - at.left}px`;
     child.style.top = `${target.y - at.top}px`;
 
-    const { ease, exit } = readMotion();
+    const { exit, out } = readMotion();
 
     const animation = child.animate(
       [
         { opacity, scale: "1" },
         { opacity: 0, scale: enterScale[kind] },
       ],
-      { duration: exit, easing: ease, fill: "forwards" }
+      { duration: exit, easing: out, fill: "forwards" }
     );
 
     this.exits.add(animation);
