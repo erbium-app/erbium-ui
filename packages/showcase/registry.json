@@ -1309,9 +1309,10 @@
       "name": "attachment-group",
       "type": "registry:block",
       "title": "Attachment: Group",
-      "description": "Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollable, snapping row with an edge fade. In a mixed group, only the image attachments open the lightbox. Number their triggers among the images alone, so each `index` matches its slide.",
+      "description": "Wrap attachments in `AttachmentGroup` to lay them out in a horizontally scrollable, snapping row with an edge fade. Attachments scale in as they are added and out as they are removed, and the rest slide into place. In a mixed group, only the image attachments open the lightbox. Number their triggers among the images alone, so each `index` matches its slide.",
       "registryDependencies": [
         "@erbium/attachment",
+        "@erbium/button",
         "@erbium/icon",
         "@erbium/lightbox",
         "@erbium/styles"
@@ -1444,6 +1445,7 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/attachment",
+        "@erbium/button",
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/dialog",
@@ -7719,7 +7721,7 @@
       "name": "combobox-multiple",
       "type": "registry:block",
       "title": "Combobox: Multiple Selection",
-      "description": "Use `multiple` with chips for multi-select behavior.\n\n```tsx\nimport {\n  Combobox,\n  ComboboxChip,\n  ComboboxChips,\n  ComboboxChipsInput,\n  ComboboxContent,\n  ComboboxEmpty,\n  ComboboxInput,\n  ComboboxItem,\n  ComboboxList,\n  ComboboxValue,\n} from \"@erbium/ui/components/combobox\";\nimport * as React from \"react\";\n\nconst frameworks = [\"TanStack Start\", \"SvelteKit\", \"Nuxt.js\", \"Remix\", \"Astro\"];\n\nexport function ExampleComboboxMultiple() {\n  const [value, setValue] = React.useState<string[]>([]);\n\n  return (\n    <Combobox\n      items={frameworks}\n      multiple\n      value={value}\n      onValueChange={setValue}\n    >\n      <ComboboxChips>\n        <ComboboxValue>\n          {value.map((item) => (\n            <ComboboxChip key={item}>{item}</ComboboxChip>\n          ))}\n        </ComboboxValue>\n        <ComboboxChipsInput placeholder=\"Add framework\" />\n      </ComboboxChips>\n      <ComboboxContent>\n        <ComboboxEmpty>No items found.</ComboboxEmpty>\n        <ComboboxList>\n          {(item) => (\n            <ComboboxItem key={item} value={item}>\n              {item}\n            </ComboboxItem>\n          )}\n        </ComboboxList>\n      </ComboboxContent>\n    </Combobox>\n  );\n}\n```\n\nA combobox with multiple selection using `multiple` and `ComboboxChips`.",
+      "description": "Use `multiple` with chips for multi-select behavior. Chips scale in as values are picked and out as they are removed, and the chips after them slide into place.\n\n```tsx\nimport {\n  Combobox,\n  ComboboxChip,\n  ComboboxChips,\n  ComboboxChipsInput,\n  ComboboxContent,\n  ComboboxEmpty,\n  ComboboxInput,\n  ComboboxItem,\n  ComboboxList,\n  ComboboxValue,\n} from \"@erbium/ui/components/combobox\";\nimport * as React from \"react\";\n\nconst frameworks = [\"TanStack Start\", \"SvelteKit\", \"Nuxt.js\", \"Remix\", \"Astro\"];\n\nexport function ExampleComboboxMultiple() {\n  const [value, setValue] = React.useState<string[]>([]);\n\n  return (\n    <Combobox\n      items={frameworks}\n      multiple\n      value={value}\n      onValueChange={setValue}\n    >\n      <ComboboxChips>\n        <ComboboxValue>\n          {value.map((item) => (\n            <ComboboxChip key={item}>{item}</ComboboxChip>\n          ))}\n        </ComboboxValue>\n        <ComboboxChipsInput placeholder=\"Add framework\" />\n      </ComboboxChips>\n      <ComboboxContent>\n        <ComboboxEmpty>No items found.</ComboboxEmpty>\n        <ComboboxList>\n          {(item) => (\n            <ComboboxItem key={item} value={item}>\n              {item}\n            </ComboboxItem>\n          )}\n        </ComboboxList>\n      </ComboboxContent>\n    </Combobox>\n  );\n}\n```\n\nA combobox with multiple selection using `multiple` and `ComboboxChips`.",
       "registryDependencies": ["@erbium/combobox", "@erbium/styles"],
       "files": [
         {
@@ -14254,7 +14256,7 @@
       "name": "item-group",
       "type": "registry:block",
       "title": "Item: Group",
-      "description": "Use `ItemGroup` to group related items together.",
+      "description": "Use `ItemGroup` to group related items together. Items added or removed after the group mounts fade in and out while the others slide into place, and the group's height eases with them.",
       "registryDependencies": [
         "@erbium/avatar",
         "@erbium/button",

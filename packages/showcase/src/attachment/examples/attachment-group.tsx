@@ -25,8 +25,10 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@erbium/ui/components/attachment";
+import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import type { IconProps } from "@erbium/ui/components/icon";
+import { useRef, useState } from "react";
 
 interface FileItem {
   kind: "file";
@@ -73,15 +75,25 @@ const items: (FileItem | ImageItem)[] = [
   },
 ];
 
-// The lightbox holds only the images.
-const images = items.filter((item): item is ImageItem => item.kind === "image");
-
 export default function AttachmentGroupExample() {
+  const [attached, setAttached] = useState(items);
+  const added = useRef(0);
+
+  // The lightbox holds only the images.
+  const images = attached.filter(
+    (item): item is ImageItem => item.kind === "image"
+  );
+
+  const remove = (name: string) => {
+    setAttached(attached.filter((item) => item.name !== name));
+  };
+
   return (
     <Lightbox>
-      <div className="mx-auto w-full max-w-sm py-12">
+      <div className="mx-auto grid w-full max-w-sm justify-items-start gap-related py-12">
+        {/* Attachments scale in as they are added and out as they are removed. */}
         <AttachmentGroup className="w-full">
-          {items.map((item) => (
+          {attached.map((item) => (
             <Attachment key={item.name} className="w-64">
               {item.kind === "file" ? (
                 <AttachmentMedia>
@@ -111,10 +123,34 @@ export default function AttachmentGroupExample() {
                 <AttachmentTitle>{item.name}</AttachmentTitle>
                 <AttachmentDescription>{item.meta}</AttachmentDescription>
               </AttachmentContent>
-              <AttachmentRemove aria-label={`Remove ${item.name}`} />
+              <AttachmentRemove
+                aria-label={`Remove ${item.name}`}
+                onClick={() => {
+                  remove(item.name);
+                }}
+              />
             </Attachment>
           ))}
         </AttachmentGroup>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            added.current += 1;
+            setAttached([
+              {
+                icon: "file-text",
+                kind: "file",
+                meta: "TXT · 2 KB",
+                name: `notes-${added.current}.txt`,
+              },
+              ...attached,
+            ]);
+          }}
+        >
+          <Icon name="plus" />
+          Attach file
+        </Button>
       </div>
 
       <LightboxContent aria-label="Attached images">

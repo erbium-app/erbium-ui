@@ -1,3 +1,4 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   Filters as FiltersPrimitive,
   getFilterEditor,
@@ -42,6 +43,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
 import { Separator } from "../components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
+import { animateLayout } from "../lib/animate-layout";
 import type { FilterField, Filters } from "../lib/filter-rules";
 import { cn } from "../lib/utils";
 
@@ -423,12 +425,16 @@ interface FilterBarProps
   children?: React.ReactNode;
 }
 
+// Chips and the clear action scale in and out as filters are added and removed.
+const animateFilters = animateLayout({ items: "pop" });
+
 /** Chip mode: an add-filter menu, a chip for each active filter, and a clear action. */
 const FilterBar = ({
   filters,
   className,
   children,
   container,
+  ref,
   ...props
 }: FilterBarProps) => {
   const { getEditorProps, onFieldAdded: handleFieldAdded } =
@@ -436,6 +442,7 @@ const FilterBar = ({
 
   return (
     <div
+      ref={useMergedRefs(ref, animateFilters)}
       data-slot="filter-bar"
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-related",
@@ -579,6 +586,7 @@ const FilterFacets = ({
   children,
   container,
   size = "sm",
+  ref,
   ...props
 }: FilterFacetsProps) => {
   const shown =
@@ -590,6 +598,7 @@ const FilterFacets = ({
 
   return (
     <div
+      ref={useMergedRefs(ref, animateFilters)}
       data-slot="filter-facets"
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-related",

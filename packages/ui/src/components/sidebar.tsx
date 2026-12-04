@@ -1,6 +1,7 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
@@ -8,6 +9,7 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 
 import { useIsMobile } from "../hooks/use-is-mobile";
+import { animateItems } from "../lib/animate-layout";
 import { updateResizeGlow } from "../lib/resize-glow";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
@@ -1178,9 +1180,14 @@ const SidebarSectionContent = ({
   />
 );
 
-/** A list of rows. */
-const SidebarList = ({ className, ...props }: React.ComponentProps<"ul">) => (
+/** A list of rows. Rows added or removed after it mounts animate in and out. */
+const SidebarList = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"ul">) => (
   <ul
+    ref={useMergedRefs(ref, animateItems)}
     data-slot="sidebar-list"
     className={cn("flex w-full min-w-0 flex-col gap-joined", className)}
     {...props}

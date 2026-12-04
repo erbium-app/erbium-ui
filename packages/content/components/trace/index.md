@@ -13,7 +13,7 @@ With the default aliases, import the installed parts from `@/components/blocks/t
 
 ## Usage
 
-`Trace` is a list of lines. Each line has an icon, a title, and an optional description and status. A line can expand to show more detail, link to a page, or open a dialog or sheet. Every line has the same shape, so reasoning, tool calls, sources and plans built from it look and behave the same.
+`Trace` is a list of lines. Each line has an icon, a title, and an optional description and status. A line can expand to show more detail, link to a page, or open a dialog or sheet. Every line has the same shape, so reasoning, tool calls, sources and plans built from it look and behave the same. Lines added as the work goes on fade in, and the list grows smoothly with them.
 
 Use `Trace` for the steps an agent takes, such as calling a tool, running a subagent or editing a file. Use [Streaming Response](/docs/blocks/streaming-response) for its reply, and [Marker](/docs/components/marker) for notes and dividers between turns.
 

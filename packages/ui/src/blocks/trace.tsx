@@ -1,3 +1,4 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import type { ComponentProps } from "react";
 
 import {
@@ -6,6 +7,7 @@ import {
   CollapsibleTrigger,
 } from "../components/collapsible";
 import { RotatingChevron } from "../components/stateful-icon";
+import { animateItems } from "../lib/animate-layout";
 import { skeletonIgnore } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 
@@ -33,10 +35,11 @@ const working = new Set<TraceStatus | undefined>([
 
 /**
  * A list of rows. It also lays out any trigger or link that wraps a `TraceLine`, so a row reads
- * the same whether it is text, a link or a button.
+ * the same whether it is text, a link or a button. Rows added as work goes on animate in.
  */
-const Trace = ({ className, ...props }: ComponentProps<"div">) => (
+const Trace = ({ className, ref, ...props }: ComponentProps<"div">) => (
   <div
+    ref={useMergedRefs(ref, animateItems)}
     data-slot="trace"
     className={cn(
       "flex w-full min-w-0 flex-col gap-related *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-sm *:has-[>[data-slot=trace-line]]:text-start",

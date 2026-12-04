@@ -26,7 +26,7 @@ import { checkboxClassName } from "../classes/checkbox";
 import { choiceCardClassName } from "../classes/field";
 import { inputClassName } from "../classes/input";
 import { radioClassName, radioDotClassName } from "../classes/radio-group";
-import { animateHeight } from "../lib/animate-height";
+import { animateHeight } from "../lib/animate-layout";
 import { shake } from "../lib/shake";
 import { cn } from "../lib/utils";
 import type { Button } from "./button";

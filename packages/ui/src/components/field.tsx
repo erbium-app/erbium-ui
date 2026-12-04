@@ -6,7 +6,7 @@ import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext, useMemo, useState } from "react";
 
 import { choiceCardClassName } from "../classes/field";
-import { animateHeight } from "../lib/animate-height";
+import { animateHeight } from "../lib/animate-layout";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 

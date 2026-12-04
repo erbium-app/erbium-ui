@@ -72,14 +72,14 @@
       ]
     },
     {
-      "name": "animate-height",
+      "name": "animate-layout",
       "type": "registry:lib",
-      "title": "Animate Height",
-      "description": "Erbium animate height lib.",
+      "title": "Animate Layout",
+      "description": "Erbium animate layout lib.",
       "files": [
         {
-          "path": "src/lib/animate-height.ts",
-          "target": "@lib/animate-height.ts",
+          "path": "src/lib/animate-layout.ts",
+          "target": "@lib/animate-layout.ts",
           "type": "registry:lib"
         }
       ]
@@ -143,6 +143,7 @@
       "description": "Erbium attachment component.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/icon",
         "@erbium/scroll-area",
@@ -615,8 +616,9 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Erbium combobox component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/focus-search-input",
         "@erbium/icon",
@@ -1011,7 +1013,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@erbium/animate-height",
+        "@erbium/animate-layout",
         "@erbium/field-classes",
         "@erbium/separator",
         "@erbium/utils"
@@ -1127,8 +1129,13 @@
       "type": "registry:block",
       "title": "Filters",
       "description": "Erbium filters block.",
-      "dependencies": ["@erbium-ui/react@^0.1.0", "@erbium/icons"],
+      "dependencies": [
+        "@base-ui/utils",
+        "@erbium-ui/react@^0.1.0",
+        "@erbium/icons"
+      ],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/badge",
         "@erbium/button",
         "@erbium/button-classes",
@@ -1323,8 +1330,16 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "Erbium item component.",
-      "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@erbium/separator", "@erbium/utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "@erbium/animate-layout",
+        "@erbium/separator",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/item.tsx",
@@ -1778,7 +1793,7 @@
         "@tanstack/react-form"
       ],
       "registryDependencies": [
-        "@erbium/animate-height",
+        "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/button-classes",
         "@erbium/checkbox-classes",
@@ -2034,11 +2049,13 @@
       "description": "Erbium sidebar component.",
       "dependencies": [
         "@base-ui/react",
+        "@base-ui/utils",
         "@tanstack/react-hotkeys",
         "@tanstack/react-router",
         "class-variance-authority"
       ],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/collapsible",
         "@erbium/context-menu",
@@ -2653,7 +2670,9 @@
       "type": "registry:block",
       "title": "Trace",
       "description": "Erbium trace block.",
+      "dependencies": ["@base-ui/utils"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/collapsible",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",

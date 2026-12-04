@@ -32,6 +32,7 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   viewportRole?: React.AriaRole;
   viewportRender?: ScrollAreaPrimitive.Viewport.Props["render"];
   contentClassName?: string;
+  contentRef?: React.Ref<HTMLDivElement>;
   scrollbarClassName?: string;
   thumbClassName?: string;
 };
@@ -152,6 +153,7 @@ const ScrollArea = ({
   viewportRole,
   viewportRender,
   contentClassName,
+  contentRef,
   scrollbarClassName,
   thumbClassName,
   ...props
@@ -176,6 +178,7 @@ const ScrollArea = ({
         })}
       >
         <ScrollAreaContent
+          ref={contentRef}
           className={contentClassName}
           style={orientation === "vertical" ? verticalContentStyle : undefined}
         >

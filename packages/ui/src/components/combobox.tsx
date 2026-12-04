@@ -1,7 +1,9 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
 import { searchInputClassName } from "../classes/menu-search";
+import { animateLayout } from "../lib/animate-layout";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
@@ -274,12 +276,17 @@ const ComboboxSeparator = ({
   />
 );
 
+// Chips scale in and out as values are picked and removed.
+const animateChips = animateLayout({ items: "pop" });
+
 const ComboboxChips = ({
   className,
+  ref,
   ...props
 }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
   ComboboxPrimitive.Chips.Props) => (
   <ComboboxPrimitive.Chips
+    ref={useMergedRefs(ref, animateChips)}
     data-slot="combobox-chips"
     className={cn(
       "flex min-h-control flex-wrap items-center gap-tight rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",

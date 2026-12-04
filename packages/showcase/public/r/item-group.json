@@ -3,7 +3,7 @@
   "name": "item-group",
   "type": "registry:block",
   "title": "Item: Group",
-  "description": "Use `ItemGroup` to group related items together.",
+  "description": "Use `ItemGroup` to group related items together. Items added or removed after the group mounts fade in and out while the others slide into place, and the group's height eases with them.",
   "registryDependencies": [
     "@erbium/avatar",
     "@erbium/button",

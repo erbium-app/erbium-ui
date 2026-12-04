@@ -191,6 +191,7 @@ export default function SidebarExample({
   defaultOpen = true,
 }: SidebarExampleProps) {
   const [current, setCurrent] = useState("Home");
+  const [projectList, setProjectList] = useState<Page[]>(projects);
 
   const rowProps = (label: string) => ({
     active: current === label,
@@ -234,12 +235,24 @@ export default function SidebarExample({
           </SidebarSection>
           <SidebarSection>
             <SidebarSectionTrigger>Projects</SidebarSectionTrigger>
-            <SidebarSectionAction aria-label="New project">
+            {/* Rows animate in and out as projects are added and deleted. */}
+            <SidebarSectionAction
+              aria-label="New project"
+              onClick={() => {
+                setProjectList([
+                  ...projectList,
+                  {
+                    icon: "folder-01",
+                    label: `Untitled project ${projectList.length + 1}`,
+                  },
+                ]);
+              }}
+            >
               <Icon name="plus" />
             </SidebarSectionAction>
             <SidebarSectionContent>
               <SidebarList>
-                {projects.map((project) => (
+                {projectList.map((project) => (
                   <SidebarItem key={project.label} value={project.label}>
                     <SidebarItemButton {...rowProps(project.label)}>
                       <Icon name={project.icon} />
@@ -257,7 +270,16 @@ export default function SidebarExample({
                           Share project
                         </MenuItem>
                         <MenuSeparator />
-                        <MenuItem variant="error">
+                        <MenuItem
+                          variant="error"
+                          onClick={() => {
+                            setProjectList(
+                              projectList.filter(
+                                ({ label }) => label !== project.label
+                              )
+                            );
+                          }}
+                        >
                           <Icon name="trash" />
                           Delete project
                         </MenuItem>

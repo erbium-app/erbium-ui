@@ -3,7 +3,7 @@ title: "Multiple Selection"
 story: Multiple
 ---
 
-Use `multiple` with chips for multi-select behavior.
+Use `multiple` with chips for multi-select behavior. Chips scale in as values are picked and out as they are removed, and the chips after them slide into place.
 
 ```tsx
 import {
