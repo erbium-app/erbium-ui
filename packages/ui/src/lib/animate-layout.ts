@@ -92,8 +92,8 @@ const readMotion = () => {
 // How small an entering or leaving child gets: never from nothing, so it reads as the same thing
 // arriving. And how much of the move an entering one waits, so the children it lands among have
 // mostly made room before it shows.
-const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.9" };
-const enterHold = 0.4;
+const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.95" };
+const enterHold = 0.5;
 
 // Children added together enter one after another, each a little sooner after the last, and all
 // within 150ms: 0, 30, 54, 73, 88ms and on.
@@ -254,6 +254,8 @@ class Layout {
   readonly exits = new Set<Animation>();
   readonly resizes: ResizeObserver;
   readonly mutations: MutationObserver;
+  // A scroller whose snapping is paused while children move, and its own value to put back.
+  snapping: { scroller: HTMLElement; value: string } | null = null;
 
   constructor(element: HTMLElement, items: Enter | undefined) {
     this.element = element;
@@ -289,6 +291,7 @@ class Layout {
     watched.delete(this.element);
     this.resizes.disconnect();
     this.mutations.disconnect();
+    this.resumeSnapping();
 
     for (const animation of [
       ...this.resizing,
@@ -343,15 +346,18 @@ class Layout {
 
   // Remembers where everything settled, so the next change knows where it started. Runs only
   // while nothing moves: an animation draws things away from where layout put them.
+  isBusy() {
+    return (
+      this.resizing.length > 0 || this.moving.size > 0 || this.entering.size > 0
+    );
+  }
+
   settle() {
-    if (
-      this.resizing.length > 0 ||
-      this.moving.size > 0 ||
-      this.entering.size > 0
-    ) {
+    if (this.isBusy()) {
       return;
     }
 
+    this.resumeSnapping();
     this.measured = true;
     this.size = sizeOf(this.element);
 
@@ -363,6 +369,31 @@ class Layout {
 
     if (scroller) {
       remember(scroller);
+    }
+  }
+
+  // A snapping scroller snaps again after every layout change, to whichever child it was snapped
+  // to, even one that is leaving, and would scroll the list out from under the animation. It
+  // waits until everything has settled, and nothing is ever between snap points then.
+  pauseSnapping() {
+    const scroller = scrollerOf(this.element);
+
+    if (
+      this.snapping ||
+      !(scroller instanceof HTMLElement) ||
+      getComputedStyle(scroller).scrollSnapType === "none"
+    ) {
+      return;
+    }
+
+    this.snapping = { scroller, value: scroller.style.scrollSnapType };
+    scroller.style.scrollSnapType = "none";
+  }
+
+  resumeSnapping() {
+    if (this.snapping) {
+      this.snapping.scroller.style.scrollSnapType = this.snapping.value;
+      this.snapping = null;
     }
   }
 
@@ -398,6 +429,10 @@ class Layout {
       return;
     }
 
+    if (this.items !== undefined) {
+      this.pauseSnapping();
+    }
+
     const drawn = this.interrupt();
     const from = drawn.size;
     const to = sizeOf(this.element);
@@ -425,6 +460,10 @@ class Layout {
     this.moveChildren(before, next, drawn.offsets, this.items);
     this.places = next;
     this.size = to;
+
+    if (!this.isBusy()) {
+      this.resumeSnapping();
+    }
   }
 
   fadeIn(records: MutationRecord[]) {
@@ -527,10 +566,12 @@ class Layout {
     });
 
     // What it grew by shows as the margin lets go. The other edges stay unclipped, for focus
-    // rings, halos and shadows.
+    // rings, halos and shadows. A list is not clipped: its new children stay hidden until there is
+    // room, and the rest slide on the curve the space around them eases on, so a clip would only
+    // cut through them.
     const grew = { x: Math.max(0, -by.x), y: Math.max(0, -by.y) };
 
-    if (grew.x > 0 || grew.y > 0) {
+    if (this.items === undefined && (grew.x > 0 || grew.y > 0)) {
       const rtl = getComputedStyle(element).direction === "rtl";
 
       const edges = (y: number, x: number) => {
@@ -705,6 +746,7 @@ class Layout {
       left: "0px",
       margin: "0px",
       pointerEvents: "none",
+      scrollSnapAlign: "none",
       position: "absolute",
       top: "0px",
       width: `${place.width}px`,

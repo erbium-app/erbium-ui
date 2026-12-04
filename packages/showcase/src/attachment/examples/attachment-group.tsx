@@ -90,7 +90,7 @@ export default function AttachmentGroupExample() {
 
   return (
     <Lightbox>
-      <div className="mx-auto grid w-full max-w-sm justify-items-start gap-related py-12">
+      <div className="mx-auto grid w-full max-w-sm gap-related py-12">
         {/* Attachments scale in as they are added and out as they are removed. */}
         <AttachmentGroup className="w-full">
           {attached.map((item) => (
@@ -133,6 +133,7 @@ export default function AttachmentGroupExample() {
           ))}
         </AttachmentGroup>
         <Button
+          className="justify-self-start"
           variant="outline"
           size="sm"
           onClick={() => {
