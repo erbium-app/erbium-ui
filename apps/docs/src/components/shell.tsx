@@ -61,7 +61,7 @@ const Brand = () => {
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-related px-2 text-body font-semibold text-foreground"
+      className="inline-flex items-center gap-related text-body font-semibold text-foreground"
       aria-label="Erbium UI home"
       onPointerEnter={() => logo.current?.replay()}
     >
@@ -334,7 +334,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
           collapsible="none"
           className="docs-sidebar"
         >
-          <SidebarHeader className="gap-related pt-3">
+          <SidebarHeader>
             <Brand />
             <SearchTrigger onOpenSearch={openSearch} />
           </SidebarHeader>
@@ -344,7 +344,7 @@ export const Shell = ({ children }: { children: ReactNode }) => {
         <SidebarInset>
           {/* No header: pages carry their own title. On mobile, where the sidebar is a
               drawer, a bar keeps the brand and the drawer's trigger. */}
-          <div className="flex shrink-0 items-center justify-between px-2 pt-2 md:hidden">
+          <div className="flex h-(--sidebar-header-height) shrink-0 items-center justify-between px-2 pt-(--sidebar-inset-gap) md:hidden">
             <Brand />
             <SidebarTrigger size="icon" />
           </div>

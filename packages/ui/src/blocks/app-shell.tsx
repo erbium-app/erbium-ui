@@ -176,7 +176,8 @@ const AppShell = ({
           update({ ...state, width });
         }}
         className={cn(
-          "[--app-shell-header-height:--spacing(12)]",
+          // The header is as tall as the band the sidebar centres its own header in, so they align.
+          "[--app-shell-header-height:var(--sidebar-header-height)]",
           scroll === "content" && "h-svh min-h-0 overflow-hidden",
           className
         )}
@@ -232,13 +233,13 @@ const AppShellHeader = ({
     <header
       data-slot="app-shell-header"
       className={cn(
-        "relative flex h-(--app-shell-header-height) shrink-0 items-center gap-related carve-bottom px-3",
+        "relative flex h-(--app-shell-header-height) shrink-0 items-center gap-related carve-bottom px-2",
         scroll === "page" && "sticky top-0 z-10 bg-surface-panel",
         className
       )}
       {...props}
     >
-      <SidebarTrigger className="-ms-1" />
+      <SidebarTrigger />
       {children}
       <AppShellPendingBar />
     </header>

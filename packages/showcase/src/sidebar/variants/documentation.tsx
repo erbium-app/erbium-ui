@@ -57,7 +57,7 @@ export default function SidebarDocumentationExample() {
   return (
     <SidebarRoot className="relative h-full min-h-120 overflow-hidden rounded-lg border contain-layout">
       <SidebarPanel collapsible="none" className="absolute h-full">
-        <SidebarHeader className="pt-3">
+        <SidebarHeader>
           <SidebarList>
             <SidebarItem>
               <Menu>
@@ -122,7 +122,7 @@ export default function SidebarDocumentationExample() {
         </SidebarNav>
       </SidebarPanel>
       <SidebarInset>
-        <header className="flex h-12 shrink-0 items-center gap-related border-b px-3">
+        <header className="flex h-(--sidebar-header-height) shrink-0 items-center gap-related border-b px-2">
           <SidebarTrigger />
           <span className="text-control">{page}</span>
         </header>

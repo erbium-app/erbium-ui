@@ -283,7 +283,9 @@ Collapsing only narrows the panel, which clips its content: rows keep their padd
 </span>
 ```
 
-The icon panel's width, `--sidebar-width-icon`, is one control plus the section padding on both sides.
+Every dimension follows from one column, as wide as a large control (32px), the size of a brand mark or an avatar. Rows inset their content by `--sidebar-item-inset` to centre a 14px icon in that column. The panel pads its content by `--space-related` in both variants, so the icon panel, `--sidebar-width-icon`, is the column plus that padding on both sides (48px).
+
+The header at the top of the panel centres its first row in a band `--sidebar-header-height` tall, the column plus `--space-tight` above and below (40px) and the height of the app shell's header, so the brand lines up with the page's header in both the `sidebar` and `inset` variants. Give a page header of your own `h-(--sidebar-header-height)` and `px-2` to line up with it: the padding centres a small icon button such as `SidebarTrigger` in the band. Place a 32px brand mark at the header's edge, without padding, so it centres over the rows' icons and fills the icon panel when collapsed.
 
 ## Direction
 

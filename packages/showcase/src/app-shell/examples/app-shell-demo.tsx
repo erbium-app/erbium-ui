@@ -80,9 +80,10 @@ const Page = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-col gap-group p-6">{children}</div>
 );
 
-// The brand as the apps show it: the mark at its own size beside the name.
+// The brand as the apps show it: the mark at its own size beside the name, centred over the
+// rows' icons.
 const Brand = () => (
-  <span className="inline-flex items-center gap-related px-2 text-subtitle font-semibold text-foreground">
+  <span className="inline-flex items-center gap-related text-subtitle font-semibold text-foreground">
     <LogoLoader />
     Erbium
   </span>
@@ -167,7 +168,7 @@ const Navigation = ({ collapsible }: { collapsible: SidebarCollapsible }) => {
 
   return (
     <SidebarPanel variant="inset" collapsible={collapsible} className="h-full">
-      <SidebarHeader className="pt-3">
+      <SidebarHeader>
         <Brand />
       </SidebarHeader>
       <SidebarViews value={view}>

@@ -101,7 +101,7 @@ export default function SidebarViewsExample() {
         </SidebarViews>
       </SidebarPanel>
       <SidebarInset>
-        <header className="flex h-12 shrink-0 items-center gap-related border-b px-3">
+        <header className="flex h-(--sidebar-header-height) shrink-0 items-center gap-related border-b px-2">
           <SidebarTrigger />
           <span className="text-control">{page}</span>
         </header>

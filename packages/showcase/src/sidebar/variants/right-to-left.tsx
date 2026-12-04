@@ -42,7 +42,7 @@ export default function SidebarRightToLeftExample() {
       <div dir="rtl" className="h-full">
         <SidebarRoot className="relative h-full min-h-120 overflow-hidden rounded-lg border contain-layout">
           <SidebarPanel side="right" className="absolute h-full">
-            <SidebarHeader className="pt-3">
+            <SidebarHeader>
               <span className="inline-flex items-center gap-related text-subtitle font-semibold whitespace-nowrap text-foreground">
                 <LogoLoader />
                 اربیوم
@@ -83,7 +83,7 @@ export default function SidebarRightToLeftExample() {
             </SidebarNav>
           </SidebarPanel>
           <SidebarInset>
-            <header className="flex h-12 shrink-0 items-center gap-related border-b px-3">
+            <header className="flex h-(--sidebar-header-height) shrink-0 items-center gap-related border-b px-2">
               <span className="text-control">{current}</span>
             </header>
           </SidebarInset>

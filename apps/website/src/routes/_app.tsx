@@ -48,7 +48,7 @@ const Brand = () => {
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-related px-2 text-subtitle font-semibold text-foreground"
+      className="inline-flex items-center gap-related text-subtitle font-semibold text-foreground"
       aria-label="Erbium home"
       onPointerEnter={() => logo.current?.replay()}
     >
@@ -144,7 +144,7 @@ const AppLayout = () => {
       onSidebarStateChange={saveSidebarPreferences}
     >
       <SidebarPanel variant="inset">
-        <SidebarHeader className="pt-3">
+        <SidebarHeader>
           <Brand />
         </SidebarHeader>
         <Navigation />

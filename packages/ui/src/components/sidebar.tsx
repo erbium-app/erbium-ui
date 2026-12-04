@@ -284,7 +284,7 @@ const SidebarRoot = ({
           // Override a width with a class, e.g. `[--sidebar-width:20rem]`; `cn` keeps the last
           // one. `--sidebar-inset-gap` spaces an inset panel and the page from the viewport.
           className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-inset-gap:--spacing(2)] [--sidebar-width-icon:--spacing(14)] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
+            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-header-height:calc(var(--control-height-large)+2*var(--space-tight))] [--sidebar-inset-gap:var(--space-related)] [--sidebar-item-inset:calc((var(--control-height-large)-0.875rem)/2)] [--sidebar-width-icon:calc(var(--control-height-large)+2*var(--space-related))] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
             className
           )}
           style={width === undefined ? style : { ...style, ...widthStyle }}
@@ -315,7 +315,7 @@ const sidebarGapVariants = cva(
     variants: {
       variant: {
         inset:
-          "group-data-[collapsible=icon]/sidebar:w-[calc(--spacing(8)+2*var(--sidebar-inset-gap))]",
+          "group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
           "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon)",
       },
@@ -331,7 +331,7 @@ const sidebarContainerVariants = cva(
         // The inset gap already spaces the panel from the viewport and the page, so its
         // sections add no inline padding of their own and rows line up with the page's edges.
         inset:
-          "p-(--sidebar-inset-gap) [--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(--spacing(8)+2*var(--sidebar-inset-gap))]",
+          "p-(--sidebar-inset-gap) [--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
           "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon) group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-end group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-start group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-start group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-end",
       },
@@ -386,7 +386,12 @@ const SidebarPanel = ({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div className="flex min-h-0 w-full flex-1 flex-col">{children}</div>
+          <div
+            data-slot="sidebar-inner"
+            className="flex min-h-0 w-full flex-1 flex-col"
+          >
+            {children}
+          </div>
         </SheetPanel>
       </Sheet>
     );
@@ -895,12 +900,21 @@ const SidebarInset = ({
  * panel, whose gap already does. The fallback serves a dialog or a page without a panel too.
  *
  * Nothing changes layout when the panel collapses to icons: the panel only narrows and clips.
- * Rows keep their padding, which centres a 14px icon in a 2rem square, and the icon panel is
- * that square plus the section padding on both sides. So icons stay where they are while the
+ * Rows keep their padding, `--sidebar-item-inset`, which centres a 14px icon in a column one
+ * large control wide, the size of a brand mark or an avatar. The icon panel is that column
+ * plus the panel's padding, `--space-related`, on both sides; the header band is the column
+ * plus `--space-tight` above and below. So icons stay where they are while the
  * width animates, and labels slide under the panel's edge.
  */
-const sidebarSectionPadding = "px-(--sidebar-section-inset,--spacing(3))";
+const sidebarSectionPadding =
+  "px-(--sidebar-section-inset,var(--space-related))";
 
+/*
+ * The header at the top of the panel centres its first row in a band `--sidebar-header-height`
+ * tall, the height of the page's header beside it, so the brand and the page's title share a
+ * line. An inset panel and its page start below the same gap, so the band lines up in both
+ * variants. Headers further down, such as a view's back row, keep plain padding.
+ */
 const SidebarHeader = ({
   className,
   ...props
@@ -908,7 +922,7 @@ const SidebarHeader = ({
   <div
     data-slot="sidebar-header"
     className={cn(
-      "flex flex-col gap-related py-2",
+      "grid gap-related py-2 [[data-slot=sidebar-inner]>&:first-child]:grid-rows-[minmax(var(--sidebar-header-height),auto)] [[data-slot=sidebar-inner]>&:first-child]:items-center [[data-slot=sidebar-inner]>&:first-child]:pt-0",
       sidebarSectionPadding,
       className
     )}
@@ -1091,7 +1105,7 @@ const SidebarSection = ({
 
 // A section's action floats at the end of its label, so the label leaves room for it.
 const sidebarSectionLabelClassName =
-  "group-has-data-[slot=sidebar-section-action]/sidebar-section:pe-8 flex min-h-6 w-full shrink-0 items-center gap-tight rounded-md px-2.25 text-start text-control-sm whitespace-nowrap text-muted-foreground outline-hidden focus-inset transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:-mt-6 group-data-[collapsible=icon]/sidebar:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0";
+  "group-has-data-[slot=sidebar-section-action]/sidebar-section:pe-8 flex min-h-6 w-full shrink-0 items-center gap-tight rounded-md px-(--sidebar-item-inset) text-start text-control-sm whitespace-nowrap text-muted-foreground outline-hidden focus-inset transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:-mt-6 group-data-[collapsible=icon]/sidebar:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0";
 
 const SidebarSectionLabel = ({
   className,
@@ -1141,7 +1155,7 @@ const SidebarSectionAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,--spacing(3))+--spacing(1))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+--spacing(1))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
         type: "button",
@@ -1410,7 +1424,7 @@ const SidebarItem = ({
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
 const sidebarPrimaryClassName =
-  "flex min-h-control min-w-8 flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] px-2.25 py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
+  "flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] px-(--sidebar-item-inset) py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -1813,7 +1827,7 @@ const SidebarView = ({
 };
 
 const sidebarBackClassName =
-  "flex min-h-control w-full min-w-0 items-center gap-tight rounded-md px-2.25 text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0";
+  "flex min-h-control w-full min-w-0 items-center gap-tight rounded-md px-(--sidebar-item-inset) text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 type SidebarBackButtonProps = useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> &
