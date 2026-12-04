@@ -3,6 +3,7 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import type * as React from "react";
 
+import { buttonVariants } from "../classes/button";
 import { cn } from "../lib/utils";
 import { hasLinkTarget, linkFromTarget } from "./link";
 import type {
@@ -47,12 +48,15 @@ const NavigationMenu = ({
   className,
   children,
   container,
+  orientation = "horizontal",
   ...props
 }: NavigationMenuPrimitive.Root.Props &
   Pick<NavigationMenuPrimitive.Positioner.Props, "align"> &
   Pick<NavigationMenuPrimitive.Portal.Props, "container">) => (
   <NavigationMenuPrimitive.Root
     data-slot="navigation-menu"
+    data-orientation={orientation}
+    orientation={orientation}
     className={cn(
       "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
       className
@@ -71,7 +75,7 @@ const NavigationMenuList = ({
   <NavigationMenuPrimitive.List
     data-slot="navigation-menu-list"
     className={cn(
-      "group flex flex-1 list-none items-center justify-center gap-0",
+      "flex flex-1 list-none items-center justify-center gap-tight group-data-vertical/navigation-menu:flex-col group-data-vertical/navigation-menu:items-start",
       className
     )}
     {...props}
@@ -89,8 +93,17 @@ const NavigationMenuItem = ({
   />
 );
 
-const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger touch-target inline-flex control-size w-max items-center justify-center rounded-lg text-control-sm transition-all hover:bg-accent focus:bg-accent disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-accent-pressed data-open:bg-accent-pressed data-disabled:pointer-events-none data-disabled:opacity-50"
+const navigationMenuControlClassName = buttonVariants({ variant: "ghost" });
+
+const navigationMenuTriggerStyle = cva([
+  navigationMenuControlClassName,
+  "group/navigation-menu-trigger data-open:[--surface-tint:var(--accent-pressed)]",
+]);
+
+const navigationMenuLinkClassName = cn(
+  navigationMenuControlClassName,
+  "aria-[current=page]:[--surface-tint:var(--accent-selected)] data-active:[--surface-tint:var(--accent-selected)]",
+  "in-data-[slot=navigation-menu-content]:flex in-data-[slot=navigation-menu-content]:row-size in-data-[slot=navigation-menu-content]:justify-start in-data-[slot=navigation-menu-content]:rounded-md in-data-[slot=navigation-menu-content]:focus-visible:outline-2 in-data-[slot=navigation-menu-content]:focus-visible:-outline-offset-2 in-data-[slot=navigation-menu-content]:focus-visible:outline-ring"
 );
 
 const NavigationMenuTrigger = ({
@@ -103,7 +116,8 @@ const NavigationMenuTrigger = ({
     className={cn(navigationMenuTriggerStyle(), "group/disclosure", className)}
     {...props}
   >
-    {children} <RotatingChevron className="relative top-px ms-1 size-3" />
+    {children}
+    <RotatingChevron className="size-control-icon-sm" />
   </NavigationMenuPrimitive.Trigger>
 );
 
@@ -114,7 +128,7 @@ const NavigationMenuContent = ({
   <NavigationMenuPrimitive.Content
     data-slot="navigation-menu-content"
     className={cn(
-      "h-full w-auto p-1 transition-[opacity,transform,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-lg group-data-[viewport=false]/navigation-menu:border group-data-[viewport=false]/navigation-menu:surface-overlay group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:data-[activation-direction=left]:translate-x-[50%] data-starting-style:data-[activation-direction=left]:translate-x-[-50%] data-ending-style:data-[activation-direction=right]:translate-x-[-50%] data-starting-style:data-[activation-direction=right]:translate-x-[50%] data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none rtl:data-ending-style:data-[activation-direction=left]:translate-x-[-50%] rtl:data-starting-style:data-[activation-direction=left]:translate-x-[50%] rtl:data-ending-style:data-[activation-direction=right]:translate-x-[50%] rtl:data-starting-style:data-[activation-direction=right]:translate-x-[-50%] group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
+      "h-full w-auto p-1 transition-[opacity,transform,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-lg group-data-[viewport=false]/navigation-menu:border group-data-[viewport=false]/navigation-menu:surface-overlay group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:data-[activation-direction=left]:translate-x-[50%] data-starting-style:data-[activation-direction=left]:translate-x-[-50%] data-ending-style:data-[activation-direction=right]:translate-x-[-50%] data-starting-style:data-[activation-direction=right]:translate-x-[50%] data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out rtl:data-ending-style:data-[activation-direction=left]:translate-x-[-50%] rtl:data-starting-style:data-[activation-direction=left]:translate-x-[50%] rtl:data-ending-style:data-[activation-direction=right]:translate-x-[50%] rtl:data-starting-style:data-[activation-direction=right]:translate-x-[-50%] group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
       className
     )}
     {...props}
@@ -155,9 +169,6 @@ function NavigationMenuLink({
 }:
   | NavigationMenuLinkProps
   | (AnyLinkTargetProps & NavigationMenuLinkOwnProps & { render?: never })) {
-  const linkClassName =
-    "flex items-center gap-related rounded-lg p-2 text-control transition-all hover:bg-accent focus:bg-accent in-data-[slot=navigation-menu-content]:rounded-md [[data-active],[aria-current=page]]:bg-accent-pressed [&_svg:not([class*='size-'])]:size-4";
-
   // A destination renders `Link`, which takes the link options; the menu keeps its behaviour.
   if (hasLinkTarget(props)) {
     const { className, ...target } = props;
@@ -167,7 +178,7 @@ function NavigationMenuLink({
         data-slot="navigation-menu-link"
         active={active}
         closeOnClick={closeOnClick}
-        className={cn(linkClassName, className)}
+        className={cn(navigationMenuLinkClassName, className)}
         render={linkFromTarget(target)}
       />
     );
@@ -180,7 +191,7 @@ function NavigationMenuLink({
       data-slot="navigation-menu-link"
       active={active}
       closeOnClick={closeOnClick}
-      className={cn(linkClassName, className)}
+      className={cn(navigationMenuLinkClassName, className)}
       {...rest}
     />
   );

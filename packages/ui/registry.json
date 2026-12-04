@@ -1604,6 +1604,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
+        "@erbium/button-classes",
         "@erbium/link",
         "@erbium/stateful-icon",
         "@erbium/utils"
