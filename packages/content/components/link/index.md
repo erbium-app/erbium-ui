@@ -51,7 +51,9 @@ Prediction turns itself off on slow connections and when the browser asks to sav
 Navigation components take Router's link options themselves and render `Link` inside, so they preload the same way. `to` (with `params`, `search`, `hash`, and `activeOptions`) names a route, typed against your route tree; `href` takes a fully built or external URL.
 
 ```tsx
-<SidebarMenuButton to="/inbox">Inbox</SidebarMenuButton>
+<SidebarItemLink to="/inbox">
+  <SidebarItemLabel>Inbox</SidebarItemLabel>
+</SidebarItemLink>
 
 <BreadcrumbLink to="/projects">Projects</BreadcrumbLink>
 

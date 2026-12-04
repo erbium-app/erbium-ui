@@ -16,7 +16,7 @@ const whitespace = /\s+/u;
 const importantPrefix = /^!/u;
 
 const controlSelector =
-  /(?:docs-search-trigger|docs-nav-link|data-slot=['"]?(?:button|input|textarea|select-trigger|sidebar-menu-button|toggle|input-group))/u;
+  /(?:docs-search-trigger|docs-nav-link|data-slot=['"]?(?:button|input|textarea|select-trigger|sidebar-item-link|sidebar-item-button|toggle|input-group))/u;
 
 const controlElementSelector =
   /(?:_|>|\s)(?:button|input|select|textarea)(?:\]|_|:|\s|$)/u;
@@ -281,7 +281,8 @@ const overridesGeometry = (token, file) =>
 const sizedControls = new Set([
   "Button",
   "StatefulButton",
-  "SidebarMenuButton",
+  "SidebarItemLink",
+  "SidebarItemButton",
   "Input",
   "Textarea",
   "SelectTrigger",
@@ -469,7 +470,7 @@ const scrolling = new Set([
   "DrawerContent",
   "SheetContent",
   "ScrollArea",
-  "SidebarContent",
+  "SidebarNav",
   "MessageScrollerViewport",
   "CommandList",
   "ComboboxList",
@@ -493,6 +494,9 @@ const portals = new Set([
   "MenuSubContent",
   "ContextMenuContent",
   "MenubarContent",
+  // A sidebar row's menus render their content in a popup beside the row.
+  "SidebarItemMenu",
+  "SidebarItemContextMenu",
   "ComboboxContent",
   "AutocompletePopup",
   "SelectContent",

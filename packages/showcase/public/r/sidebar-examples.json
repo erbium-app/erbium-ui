@@ -4,7 +4,16 @@
   "name": "sidebar-examples",
   "registryDependencies": [
     "@erbium-examples/sidebar-playground",
-    "@erbium-examples/sidebar-overview"
+    "@erbium-examples/sidebar-overview",
+    "@erbium-examples/sidebar-settings-dialog",
+    "@erbium-examples/sidebar-views",
+    "@erbium-examples/sidebar-row-menus",
+    "@erbium-examples/sidebar-sections",
+    "@erbium-examples/sidebar-icon-collapse",
+    "@erbium-examples/sidebar-inset",
+    "@erbium-examples/sidebar-right-to-left",
+    "@erbium-examples/sidebar-documentation",
+    "@erbium-examples/sidebar-table-of-contents"
   ],
   "title": "Sidebar examples",
   "type": "registry:item"

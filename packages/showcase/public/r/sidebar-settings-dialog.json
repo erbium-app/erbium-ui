@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-settings-dialog",
+  "type": "registry:component",
+  "title": "Sidebar: Settings dialog",
+  "description": "`SidebarNav`, `SidebarSection`, `SidebarList` and `SidebarItem` need no `SidebarRoot`, so a settings dialog lists its panes with the same rows as the app. `SidebarItemButton` with `active` marks the open pane as the current row.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/dialog",
+    "@erbium/icon",
+    "@erbium/sidebar",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Dialog,\n  DialogDescription,\n  DialogPanel,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/registry/erbium/ui/dialog.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport type { IconProps } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  SidebarItem,\n  SidebarItemButton,\n  SidebarItemLabel,\n  SidebarList,\n  SidebarNav,\n  SidebarSection,\n  SidebarSectionLabel,\n} from \"@/registry/erbium/ui/sidebar\";\nimport { useState } from \"react\";\n\nconst groups = [\n  {\n    label: \"Account\",\n    panes: [\n      { icon: \"user\", label: \"Profile\" },\n      { icon: \"bell\", label: \"Notifications\" },\n    ],\n  },\n  {\n    label: \"Workspace\",\n    panes: [\n      { icon: \"settings-01\", label: \"General\" },\n      { icon: \"building-02\", label: \"Members\" },\n    ],\n  },\n] satisfies {\n  label: string;\n  panes: { icon: IconProps[\"name\"]; label: string }[];\n}[];\n\n/*\n * The sidebar's navigation parts work without a panel: here they list a settings dialog's\n * panes, and the open pane is the current row.\n */\nexport default function SidebarSettingsDialogExample() {\n  const [pane, setPane] = useState(\"Profile\");\n\n  return (\n    <Dialog>\n      <DialogTrigger\n        render={<Button variant=\"outline\">Open settings</Button>}\n      />\n      <DialogPanel className=\"flex h-112 flex-row gap-0 p-0 sm:max-w-2xl\">\n        <div className=\"flex w-52 shrink-0 flex-col bg-sidebar carve-end\">\n          <SidebarNav label=\"Settings\" className=\"py-2\">\n            {groups.map((group) => (\n              <SidebarSection key={group.label}>\n                <SidebarSectionLabel>{group.label}</SidebarSectionLabel>\n                <SidebarList>\n                  {group.panes.map((item) => (\n                    <SidebarItem key={item.label} value={item.label}>\n                      <SidebarItemButton\n                        active={pane === item.label}\n                        onClick={() => {\n                          setPane(item.label);\n                        }}\n                      >\n                        <Icon name={item.icon} />\n                        <SidebarItemLabel>{item.label}</SidebarItemLabel>\n                      </SidebarItemButton>\n                    </SidebarItem>\n                  ))}\n                </SidebarList>\n              </SidebarSection>\n            ))}\n          </SidebarNav>\n        </div>\n        <div className=\"flex min-w-0 flex-1 flex-col gap-tight p-6\">\n          <DialogTitle>{pane}</DialogTitle>\n          <DialogDescription>\n            Settings for {pane.toLowerCase()} appear here.\n          </DialogDescription>\n        </div>\n      </DialogPanel>\n    </Dialog>\n  );\n}\n",
+      "path": "src/sidebar/variants/settings-dialog.tsx",
+      "target": "@components/showcase/sidebar/variants/settings-dialog.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

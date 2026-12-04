@@ -905,6 +905,9 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
@@ -926,6 +929,9 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
@@ -962,6 +968,9 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
@@ -990,6 +999,9 @@
         "@erbium/csp-provider",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -12112,7 +12124,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/file-tree",
-        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
@@ -12168,7 +12179,6 @@
         "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/file-tree",
-        "@erbium/sidebar",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -22652,8 +22662,12 @@
       "title": "sidebar demo",
       "description": "Erbium sidebar demo example.",
       "registryDependencies": [
+        "@erbium/avatar",
         "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
         "@erbium/sidebar",
+        "@erbium/stateful-icon",
         "@erbium/styles"
       ],
       "files": [
@@ -22665,23 +22679,111 @@
       ]
     },
     {
+      "name": "sidebar-documentation",
+      "type": "registry:component",
+      "title": "Sidebar: Documentation",
+      "description": "A documentation site's sidebar. The header holds a row whose main control opens a menu, `SidebarItemButton` with `render={<MenuTrigger />}` and `size=\"lg\"`, and a search field that filters the sections. With `collapsible=\"none\"` the panel stays open on desktop and is a sheet on mobile, so the trigger shows only on small screens.",
+      "registryDependencies": [
+        "@erbium/input",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
+        "@erbium/stateful-icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/documentation.tsx",
+          "target": "@components/showcase/sidebar/variants/documentation.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All sidebar examples.",
       "name": "sidebar-examples",
       "registryDependencies": [
         "@erbium-examples/sidebar-playground",
-        "@erbium-examples/sidebar-overview"
+        "@erbium-examples/sidebar-overview",
+        "@erbium-examples/sidebar-settings-dialog",
+        "@erbium-examples/sidebar-views",
+        "@erbium-examples/sidebar-row-menus",
+        "@erbium-examples/sidebar-sections",
+        "@erbium-examples/sidebar-icon-collapse",
+        "@erbium-examples/sidebar-inset",
+        "@erbium-examples/sidebar-right-to-left",
+        "@erbium-examples/sidebar-documentation",
+        "@erbium-examples/sidebar-table-of-contents"
       ],
       "title": "Sidebar examples",
       "type": "registry:item"
     },
     {
+      "name": "sidebar-icon-collapse",
+      "type": "registry:block",
+      "title": "Sidebar: Icon collapse",
+      "description": "With `collapsible=\"icon\"`, a collapsed panel keeps only the rows' icons and the brand's mark. Hover or focus an icon to read its label in a tooltip. Badges, trailing controls and section labels hide until the panel expands. Press Mod+B, click the rail or drag it to expand.",
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
+        "@erbium/stateful-icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/examples/sidebar-demo.tsx",
+          "target": "@components/showcase/sidebar/examples/sidebar-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/icon-collapse.tsx",
+          "target": "@components/showcase/sidebar/variants/icon-collapse.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-inset",
+      "type": "registry:block",
+      "title": "Sidebar: Inset",
+      "description": "`variant=\"inset\"` sets the sidebar on the page canvas and raises `SidebarInset` above it as a panel. When the sidebar collapses offcanvas, the surface eases out to the edges and drops its corners.",
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
+        "@erbium/stateful-icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/examples/sidebar-demo.tsx",
+          "target": "@components/showcase/sidebar/examples/sidebar-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/inset.tsx",
+          "target": "@components/showcase/sidebar/variants/inset.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "sidebar-overview",
       "type": "registry:block",
       "title": "Sidebar: Overview",
-      "description": "",
+      "description": "A team switcher and a user menu, each a row whose main control opens a menu with `size=\"lg\"` for the mark or avatar. **Platform** is a labelled section with a badge; **Projects** collapses, has a section action, and gives each project a ⋯ menu that right-click opens too. Support and Feedback sit in the footer. Press Mod+B, click the rail or drag it to collapse the panel to its icons.",
       "registryDependencies": [
+        "@erbium/avatar",
         "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
         "@erbium/sidebar",
+        "@erbium/stateful-icon",
         "@erbium/styles"
       ],
       "files": [
@@ -22703,8 +22805,12 @@
       "title": "Sidebar: Playground",
       "description": "",
       "registryDependencies": [
+        "@erbium/avatar",
         "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
         "@erbium/sidebar",
+        "@erbium/stateful-icon",
         "@erbium/styles"
       ],
       "files": [
@@ -22721,16 +22827,102 @@
       ]
     },
     {
+      "name": "sidebar-right-to-left",
+      "type": "registry:component",
+      "title": "Sidebar: Right to left",
+      "description": "Inside `DirectionProvider` with `dir=\"rtl\"`, rows, the fade at the end of a label and the trailing controls follow the direction, and `side=\"right\"` places the panel at the start of a right-to-left page. Name the ⋯ button in the page's language with `label` on `SidebarItemMenu`.",
+      "registryDependencies": [
+        "@erbium/direction",
+        "@erbium/icon",
+        "@erbium/logo-loader",
+        "@erbium/menu",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/right-to-left.tsx",
+          "target": "@components/showcase/sidebar/variants/right-to-left.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-row-menus",
+      "type": "registry:component",
+      "title": "Sidebar: Row menus",
+      "description": "Each row composes its own trailing parts. Where the pointer hovers, they float over the end of the label and show while the row is hovered, holds keyboard focus or has a menu open; on touch screens they stay in the row.\n\n- **Quarterly report** has a `SidebarItemAction` that stars it, and a `SidebarItemMenu` whose actions open from ⋯ and from a right-click or long-press.\n- **Design review** has a searchable menu: type to filter its actions.\n- **Release notes** shows different actions on right-click, from `SidebarItemContextMenu`, than behind ⋯. Its long label fades where it is cut off and shows in full in a tooltip.\n- **Archive** has only a context menu, so the row shows no ⋯.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/row-menus.tsx",
+          "target": "@components/showcase/sidebar/variants/row-menus.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-sections",
+      "type": "registry:component",
+      "title": "Sidebar: Sections",
+      "description": "`SidebarSectionLabel` names a section. `SidebarSectionTrigger` in its place makes the section collapse; **Archived** starts collapsed with `defaultOpen={false}`. **Your teams** has a `SidebarSectionAction` that shows while the pointer is anywhere over the section, and always on touch screens. Rows with a count carry a `SidebarItemBadge`.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/sections.tsx",
+          "target": "@components/showcase/sidebar/variants/sections.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-settings-dialog",
+      "type": "registry:component",
+      "title": "Sidebar: Settings dialog",
+      "description": "`SidebarNav`, `SidebarSection`, `SidebarList` and `SidebarItem` need no `SidebarRoot`, so a settings dialog lists its panes with the same rows as the app. `SidebarItemButton` with `active` marks the open pane as the current row.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dialog",
+        "@erbium/icon",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/settings-dialog.tsx",
+          "target": "@components/showcase/sidebar/variants/settings-dialog.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "sidebar-stories",
       "type": "registry:item",
       "title": "Sidebar stories",
       "description": "All sidebar variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/button",
         "@erbium/csp-provider",
+        "@erbium/dialog",
+        "@erbium/direction",
         "@erbium/icon",
+        "@erbium/input",
+        "@erbium/logo-loader",
+        "@erbium/menu",
         "@erbium/sidebar",
         "@erbium/skeleton",
+        "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/utils"
@@ -22752,6 +22944,21 @@
           "type": "registry:file"
         },
         {
+          "path": "src/sidebar/variants/documentation.tsx",
+          "target": "@components/showcase/sidebar/variants/documentation.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/icon-collapse.tsx",
+          "target": "@components/showcase/sidebar/variants/icon-collapse.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/inset.tsx",
+          "target": "@components/showcase/sidebar/variants/inset.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/sidebar/variants/overview.tsx",
           "target": "@components/showcase/sidebar/variants/overview.tsx",
           "type": "registry:component"
@@ -22759,6 +22966,68 @@
         {
           "path": "src/sidebar/variants/playground.tsx",
           "target": "@components/showcase/sidebar/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/right-to-left.tsx",
+          "target": "@components/showcase/sidebar/variants/right-to-left.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/row-menus.tsx",
+          "target": "@components/showcase/sidebar/variants/row-menus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/sections.tsx",
+          "target": "@components/showcase/sidebar/variants/sections.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/settings-dialog.tsx",
+          "target": "@components/showcase/sidebar/variants/settings-dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/table-of-contents.tsx",
+          "target": "@components/showcase/sidebar/variants/table-of-contents.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sidebar/variants/views.tsx",
+          "target": "@components/showcase/sidebar/variants/views.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-table-of-contents",
+      "type": "registry:component",
+      "title": "Sidebar: Table of contents",
+      "description": "`side=\"right\"` places the panel on the physical right in either direction; the page keeps its place beside it wherever the panel appears in the markup. The trigger sits at the end of the page's header.",
+      "registryDependencies": ["@erbium/sidebar", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/sidebar/variants/table-of-contents.tsx",
+          "target": "@components/showcase/sidebar/variants/table-of-contents.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-views",
+      "type": "registry:component",
+      "title": "Sidebar: Views",
+      "description": "`SidebarViews` shows the `SidebarView` whose `value` matches its own. A view later in the order slides in from the inline end and an earlier one from the start, without motion when reduced motion is set. Hidden views stay mounted, so they keep their scroll position and open sections.\n\nIn an app, derive `value` from the route and give `SidebarBack` a `to`, so the settings pages show the settings view and the back row returns to the app.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/sidebar/variants/views.tsx",
+          "target": "@components/showcase/sidebar/variants/views.tsx",
           "type": "registry:component"
         }
       ]

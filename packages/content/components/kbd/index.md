@@ -24,9 +24,9 @@ Displays a platform-aware shortcut. Pass the stored binding to `hotkey`; TanStac
 </Button>
 ```
 
-For any other action, register the behavior with `useHotkey` from `@tanstack/react-hotkeys` in the component that owns it, and display the same binding with `Kbd`. Components that ship shortcuts register them the same way: `SidebarProvider` toggles with `Mod+B`, and command palettes register `Mod+K` with `useHotkey`.
+For any other action, register the behavior with `useHotkey` from `@tanstack/react-hotkeys` in the component that owns it, and display the same binding with `Kbd`. Components that ship shortcuts register them the same way: `SidebarRoot` toggles with `Mod+B`, and command palettes register `Mod+K` with `useHotkey`.
 
-A shortcut repeats while its keys are held. Pass `requireReset: true` for one that toggles something, as `SidebarProvider` does, so it runs once per press.
+A shortcut repeats while its keys are held. Pass `requireReset: true` for one that toggles something, as `SidebarRoot` does, so it runs once per press.
 
 A disabled button leaves its key to the browser, so a disabled `Mod+S` opens the browser's save dialog.
 

@@ -4939,6 +4939,75 @@
         "source": "src/sidebar/variants/overview.tsx",
         "usage": ["src/sidebar/examples/sidebar-demo.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "SettingsDialog",
+        "slug": "settings-dialog",
+        "source": "src/sidebar/variants/settings-dialog.tsx",
+        "usage": ["src/sidebar/variants/settings-dialog.tsx"],
+        "title": "Settings dialog"
+      },
+      {
+        "exportName": "Views",
+        "slug": "views",
+        "source": "src/sidebar/variants/views.tsx",
+        "usage": ["src/sidebar/variants/views.tsx"],
+        "title": "Views"
+      },
+      {
+        "exportName": "RowMenus",
+        "slug": "row-menus",
+        "source": "src/sidebar/variants/row-menus.tsx",
+        "usage": ["src/sidebar/variants/row-menus.tsx"],
+        "title": "Row menus"
+      },
+      {
+        "exportName": "Sections",
+        "slug": "sections",
+        "source": "src/sidebar/variants/sections.tsx",
+        "usage": ["src/sidebar/variants/sections.tsx"],
+        "title": "Sections"
+      },
+      {
+        "exportName": "IconCollapse",
+        "slug": "icon-collapse",
+        "source": "src/sidebar/variants/icon-collapse.tsx",
+        "usage": [
+          "src/sidebar/variants/icon-collapse.tsx",
+          "src/sidebar/examples/sidebar-demo.tsx"
+        ],
+        "title": "Icon collapse"
+      },
+      {
+        "exportName": "Inset",
+        "slug": "inset",
+        "source": "src/sidebar/variants/inset.tsx",
+        "usage": [
+          "src/sidebar/variants/inset.tsx",
+          "src/sidebar/examples/sidebar-demo.tsx"
+        ],
+        "title": "Inset"
+      },
+      {
+        "exportName": "RightToLeft",
+        "slug": "right-to-left",
+        "source": "src/sidebar/variants/right-to-left.tsx",
+        "usage": ["src/sidebar/variants/right-to-left.tsx"],
+        "title": "Right to left"
+      },
+      {
+        "exportName": "Documentation",
+        "slug": "documentation",
+        "source": "src/sidebar/variants/documentation.tsx",
+        "usage": ["src/sidebar/variants/documentation.tsx"],
+        "title": "Documentation"
+      },
+      {
+        "exportName": "TableOfContents",
+        "slug": "table-of-contents",
+        "source": "src/sidebar/variants/table-of-contents.tsx",
+        "usage": ["src/sidebar/variants/table-of-contents.tsx"],
+        "title": "Table of contents"
       }
     ]
   },

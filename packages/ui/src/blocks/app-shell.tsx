@@ -1,33 +1,11 @@
-import { useMatches, useRouter } from "@tanstack/react-router";
-import type {
-  AnyRouteMatch,
-  AnyRouter,
-  LinkComponentProps,
-  RegisteredRouter,
-} from "@tanstack/react-router";
+import { useMatches } from "@tanstack/react-router";
+import type { AnyRouteMatch } from "@tanstack/react-router";
 import * as React from "react";
 
 import { Breadcrumb } from "../components/breadcrumb";
 import type { BreadcrumbDestination } from "../components/breadcrumb";
 import { DrawerIndent, DrawerProvider } from "../components/drawer";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarRail,
-  SidebarTrigger,
-  useSidebar,
-} from "../components/sidebar";
-import type { SidebarMenuButtonProps } from "../components/sidebar";
+import { SidebarRoot, SidebarTrigger } from "../components/sidebar";
 import { Toaster } from "../components/toast";
 import { Truncate } from "../components/truncate";
 import { useRouterPending } from "../hooks/use-router-pending";
@@ -56,13 +34,6 @@ const crumbOf = (match: AnyRouteMatch) =>
   hasCrumb(match.loaderData) ? match.loaderData.crumb : match.staticData.crumb;
 
 /**
- * `resizable`: the sidebar collapses offcanvas and resizes from its edge; open state and width
- * are remembered. `fixed`: the sidebar is always open on desktop and cannot be resized, as on
- * a documentation site. Both use a drawer on mobile.
- */
-type AppShellSidebarMode = "resizable" | "fixed";
-
-/**
  * What scrolls. `content`: the shell fills the viewport and only `AppShellContent` scrolls, so
  * the header stays in place, as in an application. `page`: the document scrolls and the surface
  * grows with its content beside the fixed sidebar, as on a documentation site. The browser then
@@ -71,13 +42,7 @@ type AppShellSidebarMode = "resizable" | "fixed";
  */
 type AppShellScrollMode = "content" | "page";
 
-const AppShellContext = React.createContext<{
-  sidebar: AppShellSidebarMode;
-  scroll: AppShellScrollMode;
-}>({
-  sidebar: "resizable",
-  scroll: "content",
-});
+const AppShellContext = React.createContext<AppShellScrollMode>("content");
 
 // True inside an AppShell, so a nested shell (a preview inside a documentation page) leaves the
 // indent and the toaster to the outer one.
@@ -131,30 +96,8 @@ const writeSidebarState = (storageKey: string, state: SidebarState) => {
   }
 };
 
-const keepOpen = () => {
-  // A fixed sidebar ignores requests to collapse; the mobile drawer has its own state.
-};
-
-/* Closes the mobile drawer once a navigation lands on a new path, so links need no handler. */
-const CloseDrawerOnNavigation = () => {
-  const router = useRouter();
-  const { setOpenMobile } = useSidebar();
-
-  React.useEffect(
-    () =>
-      router.subscribe("onResolved", (event) => {
-        if (event.pathChanged) {
-          setOpenMobile(false);
-        }
-      }),
-    [router, setOpenMobile]
-  );
-
-  return null;
-};
-
 type AppShellProps = Omit<
-  React.ComponentProps<typeof SidebarProvider>,
+  React.ComponentProps<typeof SidebarRoot>,
   | "defaultOpen"
   | "open"
   | "onOpenChange"
@@ -162,9 +105,8 @@ type AppShellProps = Omit<
   | "width"
   | "onWidthChange"
 > & {
-  sidebar?: AppShellSidebarMode;
   scroll?: AppShellScrollMode;
-  /** Where a resizable sidebar remembers its open state and width. `null` remembers nothing. */
+  /** Where the sidebar remembers its open state and width. `null` remembers nothing. */
   storageKey?: string | null;
   /** Initial preferences available to both the server and client. */
   initialSidebarState?: SidebarState;
@@ -174,13 +116,14 @@ type AppShellProps = Omit<
 };
 
 /**
- * The persistent frame of an application: sidebar, header, and a content surface. Render it
- * once in a layout route around `<Outlet />`, so navigating replaces only the content. It also
- * mounts the app-wide parts an app needs once: a `DrawerProvider` with a `DrawerIndent` around
- * the frame, so open drawers inset the page, and a `Toaster` for `toast.add`.
+ * The persistent frame of an application. Render it once in a layout route, with a
+ * `SidebarPanel` beside a `SidebarInset` that holds the header and an `AppShellContent` around
+ * `<Outlet />`, so navigating replaces only the content. It is a `SidebarRoot` that remembers
+ * the sidebar's open state and width. It also mounts the app-wide parts an app needs once: a
+ * `DrawerProvider` with a `DrawerIndent` around the frame, so open drawers inset the page, and
+ * a `Toaster` for `toast.add`.
  */
 const AppShell = ({
-  sidebar = "resizable",
   scroll = "content",
   storageKey = "app-shell",
   initialSidebarState,
@@ -217,25 +160,18 @@ const AppShell = ({
     }
   };
 
-  const context = React.useMemo(() => ({ sidebar, scroll }), [sidebar, scroll]);
-  const fixed = sidebar === "fixed";
   const nested = React.use(AppShellFrameContext);
 
   const frame = (
-    <AppShellContext value={context}>
-      <SidebarProvider
+    <AppShellContext value={scroll}>
+      <SidebarRoot
         data-slot="app-shell"
-        data-sidebar-mode={sidebar}
         data-scroll={scroll}
-        open={fixed || state.open}
-        onOpenChange={
-          fixed
-            ? keepOpen
-            : (open) => {
-                update({ ...state, open });
-              }
-        }
-        width={fixed ? undefined : state.width}
+        open={state.open}
+        onOpenChange={(open) => {
+          update({ ...state, open });
+        }}
+        width={state.width}
         onWidthChange={(width) => {
           update({ ...state, width });
         }}
@@ -246,9 +182,8 @@ const AppShell = ({
         )}
         {...props}
       >
-        <CloseDrawerOnNavigation />
         {children}
-      </SidebarProvider>
+      </SidebarRoot>
     </AppShellContext>
   );
 
@@ -266,235 +201,6 @@ const AppShell = ({
   );
 };
 
-const AppShellSidebar = ({
-  className,
-  children,
-  ...props
-}: Omit<React.ComponentProps<typeof Sidebar>, "variant" | "collapsible">) => {
-  const { sidebar } = React.use(AppShellContext);
-
-  return (
-    <Sidebar
-      data-slot="app-shell-sidebar"
-      variant="inset"
-      collapsible="offcanvas"
-      // While the drawer indent contains the fixed sidebar, it stays at the top of the screen.
-      className={cn("top-(--drawer-indent-top,0px)", className)}
-      {...props}
-    >
-      {children}
-      {sidebar === "resizable" && <SidebarRail />}
-    </Sidebar>
-  );
-};
-
-const AppShellSidebarHeader = (
-  props: React.ComponentProps<typeof SidebarHeader>
-) => <SidebarHeader data-slot="app-shell-sidebar-header" {...props} />;
-
-const AppShellSidebarFooter = (
-  props: React.ComponentProps<typeof SidebarFooter>
-) => <SidebarFooter data-slot="app-shell-sidebar-footer" {...props} />;
-
-/*
- * Scrolls the sidebar's own viewport by the least amount that shows the row, like
- * `scrollIntoView({ block: "nearest" })`. That method also scrolls every scrolling ancestor,
- * so a shell rendered inside a page, such as a preview on a documentation page, would scroll
- * the page to its sidebar on mount and after each of its navigations.
- */
-const revealRow = (row: HTMLElement) => {
-  const viewport = row.closest<HTMLElement>('[data-slot="sidebar-content"]');
-
-  if (!viewport) {
-    return;
-  }
-
-  const rowRect = row.getBoundingClientRect();
-  const viewportRect = viewport.getBoundingClientRect();
-
-  if (rowRect.top < viewportRect.top) {
-    viewport.scrollTop += rowRect.top - viewportRect.top;
-  } else if (rowRect.bottom > viewportRect.bottom) {
-    viewport.scrollTop += Math.min(
-      rowRect.bottom - viewportRect.bottom,
-      rowRect.top - viewportRect.top
-    );
-  }
-};
-
-/*
- * Scrolls the current page's row into view when the shell mounts and after each navigation,
- * so a long navigation never hides where the reader is. Router links mark that row with
- * `aria-current="page"`; the frame waits for the links to render the new location.
- */
-const useRevealCurrentRow = (nav: React.RefObject<HTMLElement | null>) => {
-  const router = useRouter();
-
-  React.useEffect(() => {
-    let frame = 0;
-
-    const reveal = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const row = nav.current?.querySelector<HTMLElement>(
-          '[aria-current="page"]'
-        );
-
-        if (row) {
-          revealRow(row);
-        }
-      });
-    };
-
-    reveal();
-    const unsubscribe = router.subscribe("onResolved", reveal);
-
-    return () => {
-      unsubscribe();
-      cancelAnimationFrame(frame);
-    };
-  }, [nav, router]);
-};
-
-/**
- * The scrolling navigation landmark between the sidebar's header and footer. It keeps the
- * current page's row in view.
- */
-const AppShellNav = ({
-  label,
-  className,
-  children,
-  ...props
-}: Omit<React.ComponentProps<"nav">, "ref"> & { label: string }) => {
-  const nav = React.useRef<HTMLElement>(null);
-  useRevealCurrentRow(nav);
-
-  return (
-    <SidebarContent>
-      <nav
-        ref={nav}
-        data-slot="app-shell-nav"
-        aria-label={label}
-        className={cn("flex flex-col", className)}
-        {...props}
-      >
-        {children}
-      </nav>
-    </SidebarContent>
-  );
-};
-
-/** A labelled group of navigation rows. */
-const AppShellNavSection = ({
-  label,
-  className,
-  children,
-  ...props
-}: Omit<React.ComponentProps<"div">, "role"> & { label?: string }) => {
-  const labelId = React.useId();
-
-  return (
-    <SidebarGroup
-      data-slot="app-shell-nav-section"
-      role={label === undefined ? undefined : "group"}
-      aria-labelledby={label === undefined ? undefined : labelId}
-      className={className}
-      {...props}
-    >
-      {label !== undefined && (
-        <SidebarGroupLabel id={labelId}>{label}</SidebarGroupLabel>
-      )}
-      <SidebarMenu>{children}</SidebarMenu>
-    </SidebarGroup>
-  );
-};
-
-interface AppShellNavRowProps {
-  label: string;
-  icon?: React.ReactNode;
-  /** Passive metadata such as a count. Not interactive. */
-  badge?: React.ReactNode;
-}
-
-/**
- * A navigation row. Takes Router's link options (`to`, `params`, `search`, `activeOptions`),
- * so destinations stay typed, preload ahead of the click, and mark themselves active.
- */
-function AppShellNavLink<
-  TRouter extends AnyRouter = RegisteredRouter,
-  const TFrom extends string = string,
-  const TTo extends string | undefined = undefined,
-  const TMaskFrom extends string = TFrom,
-  const TMaskTo extends string = "",
->(
-  // An intersection rather than `Omit`, which would resolve Router's conditional types early
-  // and stop `to` inferring from the value, so destinations built from data would not type.
-  props: LinkComponentProps<"a", TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
-    AppShellNavRowProps & { children?: never }
-): React.ReactElement;
-
-// The implementation accepts the options of any link; the overload restores the generics.
-function AppShellNavLink({
-  label,
-  icon,
-  badge,
-  className,
-  ...linkProps
-}: Omit<LinkComponentProps<"a", RegisteredRouter, string, string>, "children"> &
-  AppShellNavRowProps) {
-  return (
-    <SidebarMenuItem data-slot="app-shell-nav-link">
-      <SidebarMenuButton {...linkProps} className={className}>
-        {icon}
-        <Truncate variant="fade" tooltip={{ side: "inline-end" }}>
-          {label}
-        </Truncate>
-      </SidebarMenuButton>
-      {badge !== undefined && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
-    </SidebarMenuItem>
-  );
-}
-
-/** A row that runs an action instead of navigating, such as creating a project. */
-const AppShellNavAction = ({
-  label,
-  icon,
-  badge,
-  ...props
-}: Omit<
-  Extract<SidebarMenuButtonProps, { href?: never }>,
-  "children" | "render"
-> &
-  AppShellNavRowProps) => (
-  <SidebarMenuItem data-slot="app-shell-nav-action">
-    <SidebarMenuButton type="button" {...props}>
-      {icon}
-      <Truncate variant="fade" tooltip={{ side: "inline-end" }}>
-        {label}
-      </Truncate>
-    </SidebarMenuButton>
-    {badge !== undefined && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
-  </SidebarMenuItem>
-);
-
-/**
- * The raised surface beside the sidebar that holds the header and the routed content. On
- * desktop it is a `surface-panel` above the sidebar's canvas; on mobile, where the sidebar is
- * a drawer, it fills the screen with the same panel face, so content reads on one colour.
- * `overflow-clip` rounds its content without making it a scroll container, so sticky content
- * inside a page-scrolling shell sticks to the viewport.
- */
-const AppShellSurface = ({
-  className,
-  ...props
-}: React.ComponentProps<typeof SidebarInset>) => (
-  <SidebarInset
-    data-slot="app-shell-surface"
-    className={cn("min-h-0 min-w-0 overflow-clip bg-surface-panel", className)}
-    {...props}
-  />
-);
-
 /* A thin bar along the header's bottom edge while a navigation resolves. The fade-in waits a
    moment, so navigations that resolve quickly never show it. */
 const AppShellPendingBar = () => {
@@ -510,29 +216,9 @@ const AppShellPendingBar = () => {
 };
 
 /**
- * The sidebar toggle. A fixed sidebar never collapses on desktop, so its trigger shows only
- * on mobile, where it opens the drawer. `AppShellHeader` renders one; a shell without a header
- * places this wherever its mobile layout needs it.
- */
-const AppShellTrigger = ({
-  className,
-  ...props
-}: React.ComponentProps<typeof SidebarTrigger>) => {
-  const { sidebar } = React.use(AppShellContext);
-
-  return (
-    <SidebarTrigger
-      data-slot="app-shell-trigger"
-      className={cn(sidebar === "fixed" && "md:hidden", className)}
-      {...props}
-    />
-  );
-};
-
-/**
  * The optional header at the top of the surface. It holds the sidebar trigger and the
  * navigation progress bar; compose a breadcrumb trail or a title, and the actions, inside it.
- * Leave it out for a surface that is all content, and render `AppShellTrigger` instead. When
+ * Leave it out for a surface that is all content, and place a `SidebarTrigger` instead. When
  * the page scrolls, the header sticks to the top of the viewport.
  */
 const AppShellHeader = ({
@@ -540,7 +226,7 @@ const AppShellHeader = ({
   children,
   ...props
 }: React.ComponentProps<"header">) => {
-  const { scroll } = React.use(AppShellContext);
+  const scroll = React.use(AppShellContext);
 
   return (
     <header
@@ -552,7 +238,7 @@ const AppShellHeader = ({
       )}
       {...props}
     >
-      <AppShellTrigger className="-ms-1" />
+      <SidebarTrigger className="-ms-1" />
       {children}
       <AppShellPendingBar />
     </header>
@@ -711,7 +397,7 @@ const AppShellContent = ({
   className,
   ...props
 }: React.ComponentProps<"div">) => {
-  const { scroll } = React.use(AppShellContext);
+  const scroll = React.use(AppShellContext);
   const pending = useRouterPending();
   const scrolls = scroll === "content";
 
@@ -736,17 +422,8 @@ export {
   AppShellBreadcrumbs,
   AppShellContent,
   AppShellHeader,
-  AppShellNav,
-  AppShellNavAction,
-  AppShellNavLink,
-  AppShellNavSection,
-  AppShellSidebar,
-  AppShellSidebarFooter,
-  AppShellSidebarHeader,
-  AppShellSurface,
   AppShellTitle,
-  AppShellTrigger,
   useAppShellCrumbs,
 };
 
-export type { AppShellProps, AppShellScrollMode, AppShellSidebarMode };
+export type { AppShellProps, AppShellScrollMode };

@@ -1,15 +1,4 @@
-import {
-  AppShell,
-  AppShellContent,
-  AppShellNav,
-  AppShellNavLink,
-  AppShellNavSection,
-  AppShellSidebar,
-  AppShellSidebarFooter,
-  AppShellSidebarHeader,
-  AppShellSurface,
-  AppShellTrigger,
-} from "@erbium/ui/blocks/app-shell";
+import { AppShell, AppShellContent } from "@erbium/ui/blocks/app-shell";
 import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
 import { Button } from "@erbium/ui/components/button";
 import { CardDescription, CardTitle } from "@erbium/ui/components/card";
@@ -35,9 +24,19 @@ import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
 import {
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarItem,
+  SidebarItemBadge,
+  SidebarItemLabel,
+  SidebarItemLink,
+  SidebarList,
+  SidebarNav,
+  SidebarPanel,
+  SidebarSection,
+  SidebarSectionLabel,
+  SidebarTrigger,
   useSidebar,
 } from "@erbium/ui/components/sidebar";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
@@ -115,47 +114,39 @@ const DocumentationNavLink = ({
   const hasPreview =
     !isMobile && "kind" in page && page.description.trim() !== "";
 
-  const badge = recentlyUpdated ? <RecentlyUpdated /> : undefined;
-
-  if (!hasPreview) {
-    return (
-      <AppShellNavLink
-        to={page.href}
-        activeOptions={exactPageMatch}
-        label={page.title}
-        badge={badge}
-      />
-    );
-  }
+  const link = (
+    <SidebarItemLink to={page.href} activeOptions={exactPageMatch}>
+      <SidebarItemLabel>{page.title}</SidebarItemLabel>
+    </SidebarItemLink>
+  );
 
   return (
-    <SidebarMenuItem>
-      <HoverCard>
-        <SidebarMenuButton
-          className="data-[popup-open]:bg-sidebar-accent data-[popup-open]:text-sidebar-accent-foreground"
-          render={
-            <HoverCardTrigger
-              render={<Link to={page.href} activeOptions={exactPageMatch} />}
-            />
-          }
-        >
-          <span>{page.title}</span>
-        </SidebarMenuButton>
-        <HoverCardContent
-          side="inline-end"
-          align="start"
-          sideOffset={8}
-          className="grid w-72 max-w-(--available-width) gap-related overflow-hidden motion-reduce:animate-none"
-        >
-          {page.hasShowcase && <SidebarShowcase path={page.href} />}
-          <div className="grid gap-tight">
-            <CardTitle>{page.title}</CardTitle>
-            <CardDescription>{page.description}</CardDescription>
-          </div>
-        </HoverCardContent>
-      </HoverCard>
-      {badge && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
-    </SidebarMenuItem>
+    <SidebarItem>
+      {hasPreview ? (
+        <HoverCard>
+          <HoverCardTrigger render={link} />
+          <HoverCardContent
+            side="inline-end"
+            align="start"
+            sideOffset={8}
+            className="grid w-72 max-w-(--available-width) gap-related overflow-hidden motion-reduce:animate-none"
+          >
+            {page.hasShowcase && <SidebarShowcase path={page.href} />}
+            <div className="grid gap-tight">
+              <CardTitle>{page.title}</CardTitle>
+              <CardDescription>{page.description}</CardDescription>
+            </div>
+          </HoverCardContent>
+        </HoverCard>
+      ) : (
+        link
+      )}
+      {recentlyUpdated && (
+        <SidebarItemBadge>
+          <RecentlyUpdated />
+        </SidebarItemBadge>
+      )}
+    </SidebarItem>
   );
 };
 
@@ -167,28 +158,31 @@ const Navigation = () => {
   );
 
   return (
-    <AppShellNav label="Documentation">
+    <SidebarNav label="Documentation">
       {navigationGroups.map((group) => (
-        <AppShellNavSection key={group.title} label={group.title}>
-          {group.items.map((page) => (
-            <DocumentationNavLink
-              key={page.href}
-              page={page}
-              recentlyUpdated={
-                releases.changed[page.href]?.some((day) =>
-                  wasRecentlyUpdated(day, today)
-                ) === true
-              }
-            />
-          ))}
-        </AppShellNavSection>
+        <SidebarSection key={group.title}>
+          <SidebarSectionLabel>{group.title}</SidebarSectionLabel>
+          <SidebarList>
+            {group.items.map((page) => (
+              <DocumentationNavLink
+                key={page.href}
+                page={page}
+                recentlyUpdated={
+                  releases.changed[page.href]?.some((day) =>
+                    wasRecentlyUpdated(day, today)
+                  ) === true
+                }
+              />
+            ))}
+          </SidebarList>
+        </SidebarSection>
       ))}
-    </AppShellNav>
+    </SidebarNav>
   );
 };
 
 const SidebarActions = () => (
-  <AppShellSidebarFooter className="flex-row items-center justify-between">
+  <SidebarFooter className="flex-row items-center justify-between">
     <div className="flex items-center gap-related">
       <Button
         href="https://github.com/erbium-app/erbium-ui"
@@ -212,7 +206,7 @@ const SidebarActions = () => (
       )}
     </div>
     <ThemeToggle />
-  </AppShellSidebarFooter>
+  </SidebarFooter>
 );
 
 // Inside the shell, so opening search from the mobile drawer also closes the drawer.
@@ -310,7 +304,7 @@ const Search = ({
 };
 
 /*
- * The documentation site's frame: the app shell with a fixed sidebar, so the navigation
+ * The documentation site's frame: the app shell with a sidebar that never collapses, so the navigation
  * neither collapses nor resizes on desktop and becomes a drawer on mobile. Pages render inside
  * the shell's scrolling content region, under a header that carries the breadcrumb trail.
  */
@@ -334,31 +328,30 @@ export const Shell = ({ children }: { children: ReactNode }) => {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <AppShell
-        sidebar="fixed"
-        scroll="page"
-        storageKey={null}
-        className="docs-shell"
-      >
-        <AppShellSidebar className="docs-sidebar">
-          <AppShellSidebarHeader className="gap-related pt-3">
+      <AppShell scroll="page" storageKey={null} className="docs-shell">
+        <SidebarPanel
+          variant="inset"
+          collapsible="none"
+          className="docs-sidebar"
+        >
+          <SidebarHeader className="gap-related pt-3">
             <Brand />
             <SearchTrigger onOpenSearch={openSearch} />
-          </AppShellSidebarHeader>
+          </SidebarHeader>
           <Navigation />
           <SidebarActions />
-        </AppShellSidebar>
-        <AppShellSurface>
+        </SidebarPanel>
+        <SidebarInset>
           {/* No header: pages carry their own title. On mobile, where the sidebar is a
               drawer, a bar keeps the brand and the drawer's trigger. */}
           <div className="flex shrink-0 items-center justify-between px-2 pt-2 md:hidden">
             <Brand />
-            <AppShellTrigger size="icon" />
+            <SidebarTrigger size="icon" />
           </div>
           <AppShellContent className="flex flex-col">
             {children}
           </AppShellContent>
-        </AppShellSurface>
+        </SidebarInset>
       </AppShell>
       <Search open={searchOpen} onOpenChange={setSearchOpen} />
     </>

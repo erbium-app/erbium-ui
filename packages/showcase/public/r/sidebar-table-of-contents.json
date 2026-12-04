@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-table-of-contents",
+  "type": "registry:component",
+  "title": "Sidebar: Table of contents",
+  "description": "`side=\"right\"` places the panel on the physical right in either direction; the page keeps its place beside it wherever the panel appears in the markup. The trigger sits at the end of the page's header.",
+  "registryDependencies": ["@erbium/sidebar", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  SidebarInset,\n  SidebarItem,\n  SidebarItemButton,\n  SidebarItemLabel,\n  SidebarList,\n  SidebarNav,\n  SidebarPanel,\n  SidebarRoot,\n  SidebarSection,\n  SidebarSectionLabel,\n  SidebarTrigger,\n} from \"@/registry/erbium/ui/sidebar\";\nimport { useState } from \"react\";\n\nconst headings = [\n  \"Introduction\",\n  \"Installation\",\n  \"Configuring the theme\",\n  \"Composing a sidebar\",\n  \"Accessibility\",\n  \"Frequently asked questions\",\n];\n\n/*\n * A table of contents on the right of an article. The panel sits on the right in either\n * direction, and its trigger sits at the end of the header.\n */\nexport default function SidebarTableOfContentsExample() {\n  const [section, setSection] = useState(\"Introduction\");\n\n  return (\n    <SidebarRoot className=\"relative h-full min-h-120 overflow-hidden rounded-lg border contain-layout\">\n      <SidebarInset>\n        <header className=\"flex h-12 shrink-0 items-center gap-related border-b px-3\">\n          <span className=\"flex-1 text-control\">{section}</span>\n          <SidebarTrigger />\n        </header>\n        <div className=\"p-6 text-body text-muted-foreground\">\n          The article&apos;s sections are listed on the right.\n        </div>\n      </SidebarInset>\n      <SidebarPanel side=\"right\" className=\"absolute h-full\">\n        <SidebarNav label=\"On this page\" className=\"pt-2\">\n          <SidebarSection>\n            <SidebarSectionLabel>On this page</SidebarSectionLabel>\n            <SidebarList>\n              {headings.map((heading) => (\n                <SidebarItem key={heading} value={heading}>\n                  <SidebarItemButton\n                    active={section === heading}\n                    onClick={() => {\n                      setSection(heading);\n                    }}\n                  >\n                    <SidebarItemLabel>{heading}</SidebarItemLabel>\n                  </SidebarItemButton>\n                </SidebarItem>\n              ))}\n            </SidebarList>\n          </SidebarSection>\n        </SidebarNav>\n      </SidebarPanel>\n    </SidebarRoot>\n  );\n}\n",
+      "path": "src/sidebar/variants/table-of-contents.tsx",
+      "target": "@components/showcase/sidebar/variants/table-of-contents.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

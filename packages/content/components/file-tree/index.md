@@ -41,7 +41,7 @@ Search uses `model.openSearch`, `setSearch`, and search-match navigation. Enable
 </FileTree>
 ```
 
-The default is a content-only tree, bounded to a 20rem viewport. Supplying children replaces that layout. Header, title, and actions follow the sidebar’s compact navigation styling. Place the tree inside `SidebarGroupContent` to compose it with other navigation. Give the content enough height for virtualization; customize its height through `FileTreeContent`. `renderContextMenu` and `preloadedData` forward Pierre’s React composition and SSR contracts. Supply accessible names and keyboard behavior for custom menu controls. Pass a tree label on `FileTreeContent` when customizing the inner tree.
+The default is a content-only tree, bounded to a 20rem viewport. Supplying children replaces that layout. Header, title, and actions follow the sidebar’s compact navigation styling. Place the tree inside a `SidebarSection` to compose it with other navigation. Give the content enough height for virtualization; customize its height through `FileTreeContent`. `renderContextMenu` and `preloadedData` forward Pierre’s React composition and SSR contracts. Supply accessible names and keyboard behavior for custom menu controls. Pass a tree label on `FileTreeContent` when customizing the inner tree.
 
 ## Design ownership
 

@@ -1,477 +1,294 @@
 ---
 title: "Sidebar"
-description: "Navigation and controls beside the main content."
+description: "Navigation beside the main content: a collapsible, resizable panel, rows with menus, and views."
 ---
 
 ## Usage
 
-Compose, theme, and customize a sidebar for your application.
-
 **Import:** `@erbium/ui/components/sidebar`
 
-## Usage
+The sidebar has three layers, and each works without the one above it:
+
+- **Frame**: `SidebarRoot`, `SidebarPanel`, `SidebarInset`, `SidebarRail` and `SidebarTrigger` place a collapsible, resizable panel beside the page, and a sheet on mobile.
+- **Navigation**: `SidebarNav`, `SidebarSection`, `SidebarList` and `SidebarItem` lay out rows. They need no frame, so a settings dialog or a settings page lists its panes with the same rows.
+- **Views**: `SidebarViews`, `SidebarView` and `SidebarBack` swap the panel's navigation, such as the app's pages for its settings, with a row back.
 
 ```tsx
-import { SidebarProvider, SidebarTrigger } from "@erbium/ui/components/sidebar";
-
-import { AppSidebar } from "@/components/app-sidebar";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import {
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarItem,
+  SidebarItemLabel,
+  SidebarItemLink,
+  SidebarItemMenu,
+  SidebarList,
+  SidebarNav,
+  SidebarPanel,
+  SidebarRail,
+  SidebarRoot,
+  SidebarSection,
+  SidebarSectionContent,
+  SidebarSectionTrigger,
+  SidebarTrigger,
+} from "@erbium/ui/components/sidebar";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <main>
+    <SidebarRoot>
+      <SidebarPanel>
+        <SidebarHeader>{/* brand */}</SidebarHeader>
+        <SidebarNav label="Main">
+          <SidebarSection>
+            <SidebarSectionTrigger>Projects</SidebarSectionTrigger>
+            <SidebarSectionContent>
+              <SidebarList>
+                {projects.map((project) => (
+                  <SidebarItem key={project.id} value={project.id}>
+                    <SidebarItemLink
+                      to="/projects/$projectId"
+                      params={{ projectId: project.id }}
+                    >
+                      <SidebarItemLabel>{project.name}</SidebarItemLabel>
+                    </SidebarItemLink>
+                    <SidebarItemMenu>
+                      <MenuList>
+                        <MenuItem onClick={() => rename(project)}>
+                          Rename
+                        </MenuItem>
+                        <MenuItem variant="error">Delete</MenuItem>
+                      </MenuList>
+                    </SidebarItemMenu>
+                  </SidebarItem>
+                ))}
+              </SidebarList>
+            </SidebarSectionContent>
+          </SidebarSection>
+        </SidebarNav>
+        <SidebarFooter>{/* account menu */}</SidebarFooter>
+        <SidebarRail />
+      </SidebarPanel>
+      <SidebarInset>
         <SidebarTrigger />
         {children}
-      </main>
-    </SidebarProvider>
+      </SidebarInset>
+    </SidebarRoot>
   );
 }
 ```
 
-```tsx
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-} from "@erbium/ui/components/sidebar";
-
-export function AppSidebar() {
-  return (
-    <Sidebar>
-      <SidebarHeader />
-      <SidebarContent>
-        <SidebarGroup />
-        <SidebarGroup />
-      </SidebarContent>
-      <SidebarFooter />
-    </Sidebar>
-  );
-}
-```
-
-## Links
-
-`SidebarMenuButton` and `SidebarMenuSubButton` take TanStack Router's link options. With `to` a row is a router link: `to`, `params`, `search`, `hash`, and `activeOptions` type against your routes, the route preloads before the click, and Router marks the current page with `aria-current="page"`, which applies the active styling. `href` takes a fully built or external URL. Without either, the row is a button.
-
-```tsx
-import { SidebarMenuButton } from "@erbium/ui/components/sidebar";
-
-<SidebarMenuButton to="/projects/$projectId" params={{ projectId }}>
-  Project
-</SidebarMenuButton>
-<SidebarMenuButton href="https://github.com/erbium">GitHub</SidebarMenuButton>
-<SidebarMenuButton onClick={createProject}>New project</SidebarMenuButton>
-```
+In an app built on TanStack Router, [App Shell](/docs/blocks/app-shell) is a `SidebarRoot` that also remembers the sidebar's state and reads the header from the routes.
 
 ## Composition
 
-Use the following composition to build a `Sidebar` layout:
-
 ```text
-SidebarProvider
-├── Sidebar
+SidebarRoot                    open state, width, Mod+B
+├── SidebarPanel               side, variant, collapsible; a sheet on mobile
 │   ├── SidebarHeader
-│   ├── SidebarContent
-│   │   ├── SidebarGroup
-│   │   │   ├── SidebarGroupLabel
-│   │   │   ├── SidebarGroupAction
-│   │   │   ├── SidebarGroupContent
-│   │   │   └── SidebarMenu
-│   │   │       ├── SidebarMenuItem
-│   │   │       │   ├── SidebarMenuButton
-│   │   │       │   ├── SidebarMenuAction
-│   │   │       │   └── SidebarMenuBadge
-│   │   │       └── SidebarMenuItem
-│   │   │           ├── SidebarMenuButton
-│   │   │           └── SidebarMenuSub
-│   │   │               ├── SidebarMenuSubItem
-│   │   │               └── SidebarMenuSubItem
-│   │   └── SidebarGroup
-│   │       └── SidebarMenu
-│   │           ├── SidebarMenuItem
-│   │           └── SidebarMenuItem
+│   ├── SidebarNav             scrolling <nav> landmark
+│   │   └── SidebarSection     a named group; collapsible with a trigger
+│   │       ├── SidebarSectionLabel | SidebarSectionTrigger
+│   │       ├── SidebarSectionAction
+│   │       └── SidebarSectionContent
+│   │           └── SidebarList
+│   │               └── SidebarItem
+│   │                   ├── SidebarItemLink | SidebarItemButton
+│   │                   │   ├── icon
+│   │                   │   └── SidebarItemLabel
+│   │                   ├── SidebarItemBadge
+│   │                   ├── SidebarItemAction
+│   │                   ├── SidebarItemMenu         ⋯ and right-click
+│   │                   └── SidebarItemContextMenu  right-click only
 │   ├── SidebarFooter
 │   └── SidebarRail
-├── SidebarInset
+├── SidebarInset               the page beside the panel
 └── SidebarTrigger
 ```
 
-## Structure
+`SidebarViews` holds `SidebarView`s inside the panel, each with its own header, nav and footer.
 
-- **SidebarProvider** — Handles collapsible state and provides sidebar context to child components.
+## Rows
 
-- **Sidebar** — The main collapsible sidebar panel.
+A row is a `SidebarItem` holding one main control and optional trailing parts.
 
-- **SidebarHeader** — Sticky at the top; use for branding, titles, or workspace switchers.
+- `SidebarItemLink` takes TanStack Router's link options: `to`, `params`, `search`, `hash` and `activeOptions` type against your routes, the route preloads before the click, and Router marks the current page with `aria-current="page"`. `href` takes a fully built or external URL.
+- `SidebarItemButton` runs an action or selects a pane. `active` marks it as the current row.
+- `SidebarItemLabel` fades out where it runs out of room and shows the whole label in a tooltip.
+- `SidebarItemBadge` shows passive metadata, such as a count.
 
-- **SidebarFooter** — Sticky at the bottom; use for user menus, settings, or actions.
+The main control's hit area covers the whole row, so a press anywhere on the row activates it, and the row shows the focus ring. Its trailing controls sit above it.
 
-- **SidebarContent** — Scrollable region between the header and footer.
+`size="lg"` leads a row with a 32px mark, such as a team's logo or an avatar, over two lines of text. An even inset surrounds the mark, easing away in a collapsed icon panel, where the mark fills the row's square. A `RotatingChevron` at the end turns while the menu is open.
 
-- **SidebarGroup** — Groups related navigation with optional label, action, and content areas.
+A row's main control can open a menu, as a team switcher or a user menu does. A row with a context menu is that menu's trigger, so put such menus in rows that have none:
 
-- **SidebarMenu** / **SidebarMenuItem** — Menu structure for links, badges, actions, and nested submenus.
+```tsx
+<SidebarItem>
+  <Menu>
+    <SidebarItemButton render={<MenuTrigger />} size="lg">
+      <LogoLoader />
+      <span className="grid min-w-0 flex-1">
+        <SidebarItemLabel>Erbium</SidebarItemLabel>
+        <span className="truncate text-metadata text-muted-foreground">
+          Enterprise
+        </span>
+      </span>
+      <RotatingChevron />
+    </SidebarItemButton>
+    <MenuContent align="start">{/* teams */}</MenuContent>
+  </Menu>
+</SidebarItem>
+```
 
-- **SidebarRail** — Resize handle for adjusting sidebar width when applicable.
+Compose other behavior around the main control with `render`, as a hover card does:
 
-- **SidebarInset** — Wraps main content when using the `inset` variant.
+```tsx
+<SidebarItem>
+  <HoverCard>
+    <HoverCardTrigger
+      render={
+        <SidebarItemLink to={page.href}>
+          <SidebarItemLabel>{page.title}</SidebarItemLabel>
+        </SidebarItemLink>
+      }
+    />
+    <HoverCardContent side="inline-end">{/* preview */}</HoverCardContent>
+  </HoverCard>
+</SidebarItem>
+```
 
-- **SidebarTrigger** — Control that toggles the sidebar open or collapsed.
+## Row actions and menus
 
-## SidebarProvider
+`SidebarItemAction` is a single button, such as "Pin"; name it with `aria-label`. `SidebarItemMenu` is the row's "More actions" button. Its content, written as inside `MenuContent`, opens from the ⋯ button and from a right-click or long-press on the row. Screen readers hear the button as "More actions" followed by the row's label.
 
-The `SidebarProvider` component is used to provide the sidebar context to the `Sidebar` component. You should always wrap your application in a `SidebarProvider` component.
+Where the pointer hovers, these controls float over the end of the label and show while the row is hovered, holds keyboard focus or has a menu open. The label fades under them and a badge steps aside, so the row never reflows. On touch screens they stay in the row and always show. A collapsed icon panel hides them.
+
+Each menu's content can differ. `SidebarItemContextMenu` gives the right-click menu its own content, or with `disabled` leaves right-click to the browser. A row with neither keeps the browser's own context menu. Both take `searchable`, which filters the actions with `MenuSearch`:
+
+```tsx
+<SidebarItemMenu searchable>
+  <MenuSearch />
+  <MenuEmpty />
+  <MenuList>{/* many actions */}</MenuList>
+</SidebarItemMenu>
+<SidebarItemContextMenu>
+  <MenuList>
+    <MenuItem>Open in new tab</MenuItem>
+  </MenuList>
+</SidebarItemContextMenu>
+```
+
+`value` on `SidebarItem` identifies the row among its siblings, such as a record's id.
+
+## Sections
+
+`SidebarSection` groups rows under a `SidebarSectionLabel`, which names the group. Put a `SidebarSectionTrigger` in its place to make the section collapse; it is open by default, and takes `open`, `defaultOpen` and `onOpenChange`. Wrap the rows in `SidebarSectionContent` so they collapse with it. `SidebarSectionAction` adds a button at the end of the label, such as "New project", shown on hover.
+
+## Views
+
+`SidebarViews` shows the `SidebarView` whose `value` matches its own. A full settings page derives the value from the route, so the app's sidebar shows the settings rows while a settings page is open, and `SidebarBack` leads back:
+
+```tsx
+const view = useLocation({
+  select: (location) =>
+    location.pathname.startsWith("/settings") ? "settings" : "app",
+});
+
+<SidebarViews value={view}>
+  <SidebarView value="app">
+    <SidebarNav label="Main">{/* … */}</SidebarNav>
+  </SidebarView>
+  <SidebarView value="settings">
+    <SidebarHeader>
+      <SidebarBack to="/">Back to app</SidebarBack>
+    </SidebarHeader>
+    <SidebarNav label="Settings">{/* … */}</SidebarNav>
+  </SidebarView>
+</SidebarViews>;
+```
+
+A view later in the order slides in from the inline end and an earlier one from the start. Hidden views stay mounted, so they keep their scroll position and section state. Without `to` or `href`, `SidebarBack` is a button.
+
+## SidebarRoot
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `defaultOpen` | `boolean` | Default open state of the sidebar. |
-| `open` | `boolean` | Open state of the sidebar (controlled). |
-| `onOpenChange` | `(open: boolean) => void` | Sets open state of the sidebar (controlled). |
-| `defaultWidth` | `number` | Initial width in pixels. Unset, the width comes from `--sidebar-width`. |
-| `width` | `number` | Width in pixels (controlled). `undefined` falls back to `--sidebar-width`. |
-| `onWidthChange` | `(width: number \| undefined) => void` | Called when the rail resizes the sidebar (controlled). |
-| `minWidth` | `number` | Smallest width the rail resizes to. Defaults to 224. |
-| `maxWidth` | `number` | Largest width the rail resizes to. Defaults to 352. |
+| `defaultOpen` | `boolean` | Initial open state. Defaults to `true`. |
+| `open` | `boolean` | Controlled open state. |
+| `onOpenChange` | `(open: boolean) => void` | Called when the open state changes. |
+| `defaultWidth` | `number` | Initial width in pixels. Unset uses `--sidebar-width`. |
+| `width` | `number` | Controlled width in pixels. |
+| `onWidthChange` | `(width: number \| undefined) => void` | Called when a resize ends. |
+| `minWidth` / `maxWidth` | `number` | Resize bounds. Default 224 and 352. |
 
-Pass `open` and `onOpenChange` to control the sidebar:
+`Mod+B` toggles the sidebar. Under TanStack Router, the mobile sheet closes when a navigation lands on a new path.
 
-```tsx
-const [open, setOpen] = React.useState(false);
+## SidebarPanel
 
-<SidebarProvider open={open} onOpenChange={setOpen}>
-  <Sidebar />
-</SidebarProvider>;
-```
-
-`SidebarProvider` sets `--sidebar-width` (16rem) and `--sidebar-width-icon` (3rem) as classes. Override either one with a class on the provider; `cn` keeps the last value. The mobile sheet uses 18rem.
-
-To toggle the sidebar, `SidebarProvider` registers the `Mod+B` shortcut through TanStack Hotkeys — `Cmd+B` on macOS and `Ctrl+B` on Windows and Linux.
-
-```tsx
-<SidebarProvider className="[--sidebar-width:20rem]">
-  <Sidebar />
-</SidebarProvider>
-```
-
-```tsx
-const SIDEBAR_KEYBOARD_SHORTCUT = "Mod+B";
-```
-
-The provider wires the shortcut up with `useHotkey` from `@tanstack/react-hotkeys`, so the binding adapts to the platform and cleans itself up on unmount. It toggles once per press, even while the keys are held. `SidebarTrigger` announces it with `aria-keyshortcuts` and shows a hint badge while the user holds the modifier. The shortcut pauses while a modal dialog or sheet is open.
-
-## Sidebar
-
-The main `Sidebar` component used to render a collapsible sidebar.
-
-| Property | Type | Description |
+| Name | Type | Description |
 | --- | --- | --- |
-| `side` | `left` or `right` | The side of the sidebar. |
-| `variant` | `sidebar` or `inset` | The variant of the sidebar. |
-| `collapsible` | `offcanvas`, `icon`, or `none` | Collapsible state of the sidebar. |
-| Prop | Description |
-| ----------- | ------------------------------------------------------------ |
-| `offcanvas` | A collapsible sidebar that slides in from the left or right. |
-| `icon` | A sidebar that collapses to icons. |
-| `none` | A non-collapsible sidebar. |
+| `side` | `"left" \| "right"` | The physical side the panel sits on, in either direction. The page keeps its place beside it wherever the panel appears in the markup. |
+| `variant` | `"sidebar" \| "inset"` | `inset` sets the page on a raised surface beside the panel. |
+| `collapsible` | `"offcanvas" \| "icon" \| "none"` | How it collapses on desktop. `none` keeps it open, with no rail and a trigger only on mobile. |
+| `container` | `HTMLElement` | Where the mobile sheet portals. |
 
-**Note:** If you use the `inset` variant, remember to wrap your main content
-
-in a `SidebarInset` component.
-
-```tsx
-<SidebarProvider>
-  <Sidebar variant="inset" />
-  <SidebarInset>
-    <main>{children}</main>
-  </SidebarInset>
-</SidebarProvider>
-```
+In `icon` mode a collapsed panel shows only the rows' icons, and each row names itself in a tooltip.
 
 ## useSidebar
 
-The `useSidebar` hook is used to control the sidebar.
-
-| Property | Type | Description |
-| --- | --- | --- |
-| `state` | `expanded` or `collapsed` | The current state of the sidebar. |
-| `open` | `boolean` | Whether the sidebar is open. |
-| `setOpen` | `(open: boolean) => void` | Sets the open state of the sidebar. |
-| `openMobile` | `boolean` | Whether the sidebar is open on mobile. |
-| `setOpenMobile` | `(open: boolean) => void` | Sets the open state of the sidebar on mobile. |
-| `isMobile` | `boolean` | Whether the sidebar is on mobile. |
-| `toggleSidebar` | `() => void` | Toggles the sidebar. Desktop and mobile. |
+Reads the frame's state inside a `SidebarRoot`: `state`, `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `toggleSidebar`, `width`, `setWidth`, and the panel's `side`, `variant` and `collapsible`.
 
 ```tsx
-import { useSidebar } from "@erbium/ui/components/sidebar";
-
-export function AppSidebar() {
-  const {
-    state,
-    open,
-    setOpen,
-    openMobile,
-    setOpenMobile,
-    isMobile,
-    toggleSidebar,
-  } = useSidebar();
-}
+const { toggleSidebar } = useSidebar();
 ```
-
-## SidebarHeader
-
-Use the `SidebarHeader` component to add a sticky header to the sidebar.
-
-```tsx
-<Sidebar>
-  <SidebarHeader>
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <Menu>
-          <MenuTrigger render={<SidebarMenuButton />}>
-            Select Workspace
-            <ChevronDown className="ml-auto" />
-          </MenuTrigger>
-          <MenuContent>
-            <MenuList>
-              <MenuItem>
-                <span>Erbium</span>
-              </MenuItem>
-            </MenuList>
-          </MenuContent>
-        </Menu>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  </SidebarHeader>
-</Sidebar>
-```
-
-## SidebarFooter
-
-Use the `SidebarFooter` component to add a sticky footer to the sidebar.
-
-```tsx
-<Sidebar>
-  <SidebarFooter>
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton>
-          <User2 /> Username
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  </SidebarFooter>
-</Sidebar>
-```
-
-## SidebarContent
-
-The `SidebarContent` component is used to wrap the content of the sidebar. This is where you add your `SidebarGroup` components. It is scrollable.
-
-```tsx
-<Sidebar>
-  <SidebarContent>
-    <SidebarGroup />
-    <SidebarGroup />
-  </SidebarContent>
-</Sidebar>
-```
-
-## SidebarGroup
-
-Use the `SidebarGroup` component to create a section within the sidebar.
-
-A `SidebarGroup` has a `SidebarGroupLabel`, a `SidebarGroupContent` and an optional `SidebarGroupAction`.
-
-To make a `SidebarGroup` collapsible, wrap it in a `Collapsible`.
-
-```tsx
-<SidebarGroup>
-  <SidebarGroupLabel>Application</SidebarGroupLabel>
-  <SidebarGroupAction>
-    <Plus /> <span className="sr-only">Add Project</span>
-  </SidebarGroupAction>
-  <SidebarGroupContent></SidebarGroupContent>
-</SidebarGroup>
-```
-
-```tsx
-<Collapsible defaultOpen className="group group/collapsible">
-  <SidebarGroup>
-    <SidebarGroupLabel render={<CollapsibleTrigger />}>
-      Help
-      <ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-    </SidebarGroupLabel>
-    <CollapsibleContent>
-      <SidebarGroupContent />
-    </CollapsibleContent>
-  </SidebarGroup>
-</Collapsible>
-```
-
-## SidebarMenu
-
-The `SidebarMenu` component is used for building a menu within a `SidebarGroup`.
-
-```tsx
-<SidebarMenu>
-  {projects.map((project) => (
-    <SidebarMenuItem key={project.name}>
-      <SidebarMenuButton to={project.to}>
-        <project.icon />
-        <span>{project.name}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  ))}
-</SidebarMenu>
-```
-
-A label in a `<span>` ends in an ellipsis when the sidebar is too narrow. To fade it out instead, as App Shell's rows do, render it as [`<Truncate variant="fade">`](/docs/components/truncate). Add `tooltip` to show the whole label while it is cut off.
-
-## SidebarMenuButton
-
-The `SidebarMenuButton` component is used to render a menu button within a `SidebarMenuItem`.
-
-It renders a button, or a router link when given `to` or `href` (see [Links](#links)). A row with `aria-current="page"` shows as active, which Router sets on the current page's link.
-
-```tsx
-<SidebarMenuButton to="/">Home</SidebarMenuButton>
-```
-
-## SidebarMenuAction
-
-The `SidebarMenuAction` component is used to render a menu action within a `SidebarMenuItem`.
-
-```tsx
-<SidebarMenuItem>
-  <SidebarMenuButton to="/">
-    <Home />
-    <span>Home</span>
-  </SidebarMenuButton>
-  <SidebarMenuAction>
-    <Plus /> <span className="sr-only">Add Project</span>
-  </SidebarMenuAction>
-</SidebarMenuItem>
-```
-
-## SidebarMenuSub
-
-The `SidebarMenuSub` component is used to render a submenu within a `SidebarMenu`.
-
-```tsx
-<SidebarMenuItem>
-  <SidebarMenuButton />
-  <SidebarMenuSub>
-    <SidebarMenuSubItem>
-      <SidebarMenuSubButton />
-    </SidebarMenuSubItem>
-  </SidebarMenuSub>
-</SidebarMenuItem>
-```
-
-## SidebarMenuBadge
-
-The `SidebarMenuBadge` component is used to render a badge within a `SidebarMenuItem`.
-
-```tsx
-<SidebarMenuItem>
-  <SidebarMenuButton />
-  <SidebarMenuBadge>24</SidebarMenuBadge>
-</SidebarMenuItem>
-```
-
-## SidebarMenuSkeleton
-
-The `SidebarMenuSkeleton` component is used to render a skeleton for a `SidebarMenu`.
-
-```tsx
-<SidebarMenu>
-  {Array.from({ length: 5 }).map((_, index) => (
-    <SidebarMenuItem key={index}>
-      <SidebarMenuSkeleton />
-    </SidebarMenuItem>
-  ))}
-</SidebarMenu>
-```
-
-## SidebarTrigger
-
-Use the `SidebarTrigger` component to render a button that toggles the sidebar.
-
-```tsx
-import { useSidebar } from "@erbium/ui/components/sidebar";
-
-export function CustomTrigger() {
-  const { toggleSidebar } = useSidebar();
-
-  return <button onClick={toggleSidebar}>Toggle Sidebar</button>;
-}
-```
-
-## Motion
-
-Opening and closing slides the sidebar over `duration-panel` (300ms) on `ease-ui-out`, `cubic-bezier(0.23, 1, 0.32, 1)`, which starts fast and settles without a linear tail. With the `inset` variant the content surface moves its leading margin on the same curve, so it lands with the sidebar instead of snapping at the end. The mobile drawer uses `ease-ui-drawer`. All of it turns off under `prefers-reduced-motion`.
 
 ## SidebarRail
 
-`SidebarRail` is the sidebar's edge. Drag it to resize the sidebar between `minWidth` and `maxWidth`; dragging past half the minimum collapses it, and dragging a collapsed sidebar's edge opens it again. A click toggles the sidebar.
+`SidebarRail` is the panel's edge. Drag it to resize the panel between `minWidth` and `maxWidth`; dragging past half the minimum collapses it, and dragging a collapsed panel's edge opens it again. A click toggles the panel.
 
-The rail is a focusable window splitter: the arrow keys resize it (Shift moves further), Home and End jump to the bounds, and Enter toggles the sidebar. Leave the rail out for a sidebar that should not resize.
+The rail is a focusable window splitter: the arrow keys resize it (Shift moves further), Home and End jump to the bounds, and Enter toggles the panel. Leave the rail out for a panel that should not resize.
 
-While a drag is in progress the provider's wrapper carries `data-resizing`, which turns off the width transitions. The new width reaches `onWidthChange` when the pointer is released.
+While a drag is in progress the root carries `data-resizing`, which turns off the width transitions. The new width reaches `onWidthChange` when the pointer is released.
 
-```tsx
-<Sidebar>
-  <SidebarHeader />
-  <SidebarContent>
-    <SidebarGroup />
-  </SidebarContent>
-  <SidebarFooter />
-  <SidebarRail />
-</Sidebar>
-```
+## Motion
+
+Opening and closing slides the panel over `duration-panel` (300ms) on `ease-ui-out`, `cubic-bezier(0.23, 1, 0.32, 1)`, which starts fast and settles without a linear tail. With the `inset` variant the page surface moves its leading margin on the same curve, so it lands with the panel instead of snapping at the end. The mobile sheet uses `ease-ui-drawer`. Views slide on the same curve. All of it turns off under `prefers-reduced-motion`.
 
 ## Theming
 
 The sidebar uses its own CSS variables, defined for light and dark themes in `@erbium/ui/globals.css`. Override them to theme the sidebar separately from the rest of the app.
 
-| Variable                       | Use                                         |
-| ------------------------------ | ------------------------------------------- |
-| `--sidebar`                    | Sidebar background.                         |
-| `--sidebar-foreground`         | Default text and icon color.                |
-| `--sidebar-primary`            | Emphasized content you add, such as a logo. |
-| `--sidebar-primary-foreground` | Text on `--sidebar-primary`.                |
-| `--sidebar-accent`             | Hover menu item background.                 |
-| `--sidebar-accent-pressed`     | Pressed, open, and current page background. |
-| `--sidebar-accent-foreground`  | Text on the accent backgrounds.             |
-| `--sidebar-border`             | Borders and separators.                     |
-| `--sidebar-ring`               | Focus ring.                                 |
+| Variable                       | Use                                   |
+| ------------------------------ | ------------------------------------- |
+| `--sidebar`                    | Sidebar background.                   |
+| `--sidebar-foreground`         | Default text and icon color.          |
+| `--sidebar-primary`            | Text of the current row.              |
+| `--sidebar-primary-foreground` | Text on `--sidebar-primary`.          |
+| `--sidebar-accent`             | Hovered row and open menu background. |
+| `--sidebar-accent-pressed`     | Pressed and current row background.   |
+| `--sidebar-accent-foreground`  | Text on the accent backgrounds.       |
+| `--sidebar-border`             | Borders and separators.               |
+| `--sidebar-ring`               | Focus ring.                           |
 
 ## Styling
 
-Here are some tips for styling the sidebar based on different states.
+The panel is the `group/sidebar`, so style content for a collapsed icon panel with `group-data-[collapsible=icon]/sidebar:`.
+
+Collapsing only narrows the panel, which clips its content: rows keep their padding, so icons stay in place while the width animates. Keep your own header and footer content to the same rule. Start it at the rows' icons, keep text on one line, and fade what should not show rather than removing it from the layout:
 
 ```tsx
-<Sidebar collapsible="icon">
-  <SidebarContent>
-    <SidebarGroup className="group-data-[collapsible=icon]:hidden" />
-  </SidebarContent>
-</Sidebar>
+<span className="whitespace-nowrap transition-opacity group-data-[collapsible=icon]/sidebar:opacity-0">
+  ada@erbium.app
+</span>
 ```
 
-```tsx
-<SidebarMenuItem>
-  <SidebarMenuButton />
-  <SidebarMenuAction className="peer-data-[active=true]/menu-button:opacity-100" />
-</SidebarMenuItem>
-```
+The icon panel's width, `--sidebar-width-icon`, is one control plus the section padding on both sides.
 
 ## Direction
 
-Use `DirectionProvider` and the matching HTML `dir` attribute for RTL layouts. Set `side="right"` to position the sidebar on the right.
+Use `DirectionProvider` and the matching HTML `dir` attribute for RTL layouts. Rows, trailing controls, fades and the back chevron follow the direction. Set `side="right"` to place the panel on the right.
 
 ## Portal container
 
-On small screens the sidebar is a sheet that portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `Sidebar`, and as `hotkeyContainer` on `SidebarTrigger` for its shortcut hint.
+On small screens the panel is a sheet that portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` on `SidebarPanel`, and as `hotkeyContainer` on `SidebarTrigger` for its shortcut hint.

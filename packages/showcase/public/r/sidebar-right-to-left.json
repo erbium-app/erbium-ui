@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-right-to-left",
+  "type": "registry:component",
+  "title": "Sidebar: Right to left",
+  "description": "Inside `DirectionProvider` with `dir=\"rtl\"`, rows, the fade at the end of a label and the trailing controls follow the direction, and `side=\"right\"` places the panel at the start of a right-to-left page. Name the ⋯ button in the page's language with `label` on `SidebarItemMenu`.",
+  "registryDependencies": [
+    "@erbium/direction",
+    "@erbium/icon",
+    "@erbium/logo-loader",
+    "@erbium/menu",
+    "@erbium/sidebar",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { LogoLoader } from \"@/registry/erbium/ui/logo-loader\";\nimport { MenuItem, MenuList } from \"@/registry/erbium/ui/menu.jsx\";\nimport {\n  SidebarHeader,\n  SidebarInset,\n  SidebarItem,\n  SidebarItemBadge,\n  SidebarItemButton,\n  SidebarItemLabel,\n  SidebarItemMenu,\n  SidebarList,\n  SidebarNav,\n  SidebarPanel,\n  SidebarRoot,\n  SidebarSection,\n  SidebarSectionContent,\n  SidebarSectionTrigger,\n} from \"@/registry/erbium/ui/sidebar\";\nimport { useState } from \"react\";\n\nconst projects = [\"طراحی\", \"فروش و بازاریابی\", \"سفر و هزینه‌های گردهمایی پاییز\"];\n\n/*\n * A right-to-left sidebar on the right. Rows, the fade at the end of a label and the trailing\n * controls follow the direction. Mod+B toggles it.\n */\nexport default function SidebarRightToLeftExample() {\n  const [current, setCurrent] = useState(\"صندوق ورودی\");\n\n  // The current row, and a press that makes a row current.\n  const rowProps = (label: string) => ({\n    active: current === label,\n    onClick: () => {\n      setCurrent(label);\n    },\n  });\n\n  return (\n    <DirectionProvider direction=\"rtl\">\n      <div dir=\"rtl\" className=\"h-full\">\n        <SidebarRoot className=\"relative h-full min-h-120 overflow-hidden rounded-lg border contain-layout\">\n          <SidebarPanel side=\"right\" className=\"absolute h-full\">\n            <SidebarHeader className=\"pt-3\">\n              <span className=\"inline-flex items-center gap-related text-subtitle font-semibold whitespace-nowrap text-foreground\">\n                <LogoLoader />\n                اربیوم\n              </span>\n            </SidebarHeader>\n            <SidebarNav label=\"اصلی\">\n              <SidebarSection>\n                <SidebarList>\n                  <SidebarItem>\n                    <SidebarItemButton {...rowProps(\"صندوق ورودی\")}>\n                      <Icon name=\"inbox\" />\n                      <SidebarItemLabel>صندوق ورودی</SidebarItemLabel>\n                    </SidebarItemButton>\n                    <SidebarItemBadge>۴</SidebarItemBadge>\n                  </SidebarItem>\n                </SidebarList>\n              </SidebarSection>\n              <SidebarSection>\n                <SidebarSectionTrigger>پروژه‌ها</SidebarSectionTrigger>\n                <SidebarSectionContent>\n                  <SidebarList>\n                    {projects.map((project) => (\n                      <SidebarItem key={project} value={project}>\n                        <SidebarItemButton {...rowProps(project)}>\n                          <SidebarItemLabel>{project}</SidebarItemLabel>\n                        </SidebarItemButton>\n                        <SidebarItemMenu label=\"کارهای بیشتر\">\n                          <MenuList>\n                            <MenuItem>تغییر نام</MenuItem>\n                            <MenuItem variant=\"error\">حذف</MenuItem>\n                          </MenuList>\n                        </SidebarItemMenu>\n                      </SidebarItem>\n                    ))}\n                  </SidebarList>\n                </SidebarSectionContent>\n              </SidebarSection>\n            </SidebarNav>\n          </SidebarPanel>\n          <SidebarInset>\n            <header className=\"flex h-12 shrink-0 items-center gap-related border-b px-3\">\n              <span className=\"text-control\">{current}</span>\n            </header>\n          </SidebarInset>\n        </SidebarRoot>\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "path": "src/sidebar/variants/right-to-left.tsx",
+      "target": "@components/showcase/sidebar/variants/right-to-left.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -6,3 +6,33 @@ export default { ...meta, title: "Components/Sidebar" };
 export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
+
+export const SettingsDialog = {
+  ...showcases.SettingsDialog,
+  name: "Settings dialog",
+};
+
+export const Views = { ...showcases.Views, name: "Views" };
+
+export const RowMenus = { ...showcases.RowMenus, name: "Row menus" };
+
+export const Sections = { ...showcases.Sections, name: "Sections" };
+
+export const IconCollapse = {
+  ...showcases.IconCollapse,
+  name: "Icon collapse",
+};
+
+export const Inset = { ...showcases.Inset, name: "Inset" };
+
+export const RightToLeft = { ...showcases.RightToLeft, name: "Right to left" };
+
+export const Documentation = {
+  ...showcases.Documentation,
+  name: "Documentation",
+};
+
+export const TableOfContents = {
+  ...showcases.TableOfContents,
+  name: "Table of contents",
+};

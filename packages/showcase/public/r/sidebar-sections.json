@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-sections",
+  "type": "registry:component",
+  "title": "Sidebar: Sections",
+  "description": "`SidebarSectionLabel` names a section. `SidebarSectionTrigger` in its place makes the section collapse; **Archived** starts collapsed with `defaultOpen={false}`. **Your teams** has a `SidebarSectionAction` that shows while the pointer is anywhere over the section, and always on touch screens. Rows with a count carry a `SidebarItemBadge`.",
+  "registryDependencies": ["@erbium/icon", "@erbium/sidebar", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  SidebarItem,\n  SidebarItemBadge,\n  SidebarItemButton,\n  SidebarItemLabel,\n  SidebarList,\n  SidebarNav,\n  SidebarSection,\n  SidebarSectionAction,\n  SidebarSectionContent,\n  SidebarSectionLabel,\n  SidebarSectionTrigger,\n} from \"@/registry/erbium/ui/sidebar\";\nimport { useState } from \"react\";\n\nconst teams = [\"Design\", \"Engineering\", \"Marketing\"];\nconst archived = [\"Spring launch\", \"Offsite 2025\"];\n\n/*\n * A labelled section, a collapsible one with an action that shows while the section is\n * hovered, and one that starts collapsed.\n */\nexport default function SidebarSectionsExample() {\n  const [current, setCurrent] = useState(\"Inbox\");\n\n  const row = (label: string, badge?: number) => (\n    <SidebarItem key={label} value={label}>\n      <SidebarItemButton\n        active={current === label}\n        onClick={() => {\n          setCurrent(label);\n        }}\n      >\n        <SidebarItemLabel>{label}</SidebarItemLabel>\n      </SidebarItemButton>\n      {badge !== undefined && <SidebarItemBadge>{badge}</SidebarItemBadge>}\n    </SidebarItem>\n  );\n\n  return (\n    <div className=\"flex w-64 flex-col rounded-lg border bg-sidebar py-2 text-sidebar-foreground\">\n      <SidebarNav label=\"Workspace\">\n        <SidebarSection>\n          <SidebarSectionLabel>Personal</SidebarSectionLabel>\n          <SidebarList>\n            {row(\"Inbox\", 12)}\n            {row(\"Drafts\")}\n          </SidebarList>\n        </SidebarSection>\n        <SidebarSection>\n          <SidebarSectionTrigger>Your teams</SidebarSectionTrigger>\n          <SidebarSectionAction aria-label=\"New team\">\n            <Icon name=\"plus\" />\n          </SidebarSectionAction>\n          <SidebarSectionContent>\n            <SidebarList>{teams.map((team) => row(team))}</SidebarList>\n          </SidebarSectionContent>\n        </SidebarSection>\n        <SidebarSection defaultOpen={false}>\n          <SidebarSectionTrigger>Archived</SidebarSectionTrigger>\n          <SidebarSectionContent>\n            <SidebarList>{archived.map((item) => row(item))}</SidebarList>\n          </SidebarSectionContent>\n        </SidebarSection>\n      </SidebarNav>\n    </div>\n  );\n}\n",
+      "path": "src/sidebar/variants/sections.tsx",
+      "target": "@components/showcase/sidebar/variants/sections.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

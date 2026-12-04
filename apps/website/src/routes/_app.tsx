@@ -4,19 +4,30 @@ import {
   AppShellBreadcrumbs,
   AppShellContent,
   AppShellHeader,
-  AppShellNav,
-  AppShellNavLink,
-  AppShellNavSection,
-  AppShellSidebar,
-  AppShellSidebarFooter,
-  AppShellSidebarHeader,
-  AppShellSurface,
 } from "@erbium/ui/blocks/app-shell";
+import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
+import { MenuItem, MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
+import {
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarItem,
+  SidebarItemLabel,
+  SidebarItemLink,
+  SidebarItemMenu,
+  SidebarList,
+  SidebarNav,
+  SidebarPanel,
+  SidebarRail,
+  SidebarSection,
+  SidebarSectionContent,
+  SidebarSectionTrigger,
+} from "@erbium/ui/components/sidebar";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
@@ -52,32 +63,69 @@ const Brand = () => {
   );
 };
 
+// The absolute address, read on click: the page's origin is unknown while rendering on the
+// server, and CopyButton reads a value computed late through a function returning a promise.
+// oxlint-disable-next-line eslint/require-await -- the address is ready at once; only the signature is async.
+const copyLink = (href: string) => async () =>
+  new URL(href, location.href).href;
+
+interface ChatRowProps {
+  chat: { id: string; title: string };
+}
+
+/* A chat in the list. Its ⋯ menu and its context menu offer the same actions. */
+const ChatRow = ({ chat }: ChatRowProps) => {
+  const href = `/chats/${chat.id}`;
+
+  return (
+    <SidebarItem value={chat.id}>
+      <SidebarItemLink to="/chats/$chatId" params={{ chatId: chat.id }}>
+        <SidebarItemLabel>{chat.title}</SidebarItemLabel>
+      </SidebarItemLink>
+      <SidebarItemMenu>
+        <MenuList>
+          <MenuLinkItem href={href} target="_blank" rel="noreferrer">
+            <Icon name="external-link" aria-hidden="true" />
+            Open in new tab
+          </MenuLinkItem>
+          <CopyButton value={copyLink(href)} render={<MenuItem />}>
+            <CopyButtonIcon />
+            Copy link
+          </CopyButton>
+        </MenuList>
+      </SidebarItemMenu>
+    </SidebarItem>
+  );
+};
+
 const Navigation = () => {
   const { chats } = Route.useLoaderData();
 
   return (
-    <AppShellNav label="Chats">
-      <AppShellNavSection>
-        <AppShellNavLink
-          to="/"
-          activeOptions={{ exact: true }}
-          icon={<Icon name="plus" />}
-          label="New chat"
-        />
-      </AppShellNavSection>
+    <SidebarNav label="Chats">
+      <SidebarSection>
+        <SidebarList>
+          <SidebarItem>
+            <SidebarItemLink to="/" activeOptions={{ exact: true }}>
+              <Icon name="plus" />
+              <SidebarItemLabel>New chat</SidebarItemLabel>
+            </SidebarItemLink>
+          </SidebarItem>
+        </SidebarList>
+      </SidebarSection>
       {chats.length > 0 && (
-        <AppShellNavSection label="Recent">
-          {chats.map((chat) => (
-            <AppShellNavLink
-              key={chat.id}
-              to="/chats/$chatId"
-              params={{ chatId: chat.id }}
-              label={chat.title}
-            />
-          ))}
-        </AppShellNavSection>
+        <SidebarSection>
+          <SidebarSectionTrigger>Recent</SidebarSectionTrigger>
+          <SidebarSectionContent>
+            <SidebarList>
+              {chats.map((chat) => (
+                <ChatRow key={chat.id} chat={chat} />
+              ))}
+            </SidebarList>
+          </SidebarSectionContent>
+        </SidebarSection>
       )}
-    </AppShellNav>
+    </SidebarNav>
   );
 };
 
@@ -95,16 +143,17 @@ const AppLayout = () => {
       initialSidebarState={sidebar}
       onSidebarStateChange={saveSidebarPreferences}
     >
-      <AppShellSidebar>
-        <AppShellSidebarHeader className="pt-3">
+      <SidebarPanel variant="inset">
+        <SidebarHeader className="pt-3">
           <Brand />
-        </AppShellSidebarHeader>
+        </SidebarHeader>
         <Navigation />
-        <AppShellSidebarFooter className="flex-row items-center justify-end">
+        <SidebarFooter className="flex-row items-center justify-end">
           <ThemeToggle />
-        </AppShellSidebarFooter>
-      </AppShellSidebar>
-      <AppShellSurface>
+        </SidebarFooter>
+        <SidebarRail />
+      </SidebarPanel>
+      <SidebarInset>
         <AppShellHeader>
           <AppShellBreadcrumbs />
           <AppShellActions />
@@ -112,7 +161,7 @@ const AppLayout = () => {
         <AppShellContent className="flex flex-col">
           <Outlet />
         </AppShellContent>
-      </AppShellSurface>
+      </SidebarInset>
     </AppShell>
   );
 };
