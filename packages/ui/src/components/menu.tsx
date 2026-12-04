@@ -23,9 +23,9 @@ import { Separator } from "./separator";
 import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
 
 /*
- * The contents of every menu. Dropdown menus, context menus and the menubar are all Base UI menus,
- * so their items, groups, submenus and search are the same parts; each of those components adds
- * only its own root, trigger and popup.
+ * A menu of actions opened from a button, and the parts inside every menu. The context menu and
+ * the menubar are Base UI menus too, so they reuse these rows, groups, submenus and search and
+ * add only their own root, trigger and content.
  */
 
 const MenuSearchContext = React.createContext<(() => void) | null>(null);
@@ -189,7 +189,7 @@ type MenuPopupProps = MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Portal.Props, "container">;
 
 /**
- * The portalled, positioned surface of a menu. The dropdown menu, context menu and menubar render
+ * The portalled, positioned surface of a menu. The menu, context menu and menubar render
  * their content with it, and so does a submenu.
  */
 const MenuPopup = ({
@@ -218,6 +218,41 @@ const MenuPopup = ({
       </MenuPrimitive.Popup>
     </MenuPrimitive.Positioner>
   </MenuPrimitive.Portal>
+);
+
+const Menu = ({
+  searchable = false,
+  ...props
+}: MenuPrimitive.Root.Props & {
+  /** Filter the actions with a search field. */
+  searchable?: boolean;
+}) => {
+  const menu = <MenuPrimitive.Root data-slot="menu" {...props} />;
+
+  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
+};
+
+const MenuTrigger = ({ className, ...props }: MenuPrimitive.Trigger.Props) => (
+  <MenuPrimitive.Trigger
+    data-slot="menu-trigger"
+    className={cn("group/disclosure", className)}
+    {...props}
+  />
+);
+
+const MenuContent = ({
+  align = "center",
+  side = "bottom",
+  sideOffset = 4,
+  ...props
+}: MenuPopupProps) => (
+  <MenuPopup
+    data-slot="menu-content"
+    align={align}
+    side={side}
+    sideOffset={sideOffset}
+    {...props}
+  />
 );
 
 const MenuGroup = (props: MenuPrimitive.Group.Props) => (
@@ -382,7 +417,9 @@ const MenuSubContent = ({
 );
 
 export {
+  Menu,
   MenuCheckboxItem,
+  MenuContent,
   MenuEmpty,
   MenuGroup,
   MenuItem,
@@ -400,6 +437,7 @@ export {
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
+  MenuTrigger,
 };
 
 export type { MenuPopupProps };

@@ -5,18 +5,19 @@ import {
 } from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
-import {
   Item,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
 } from "@erbium/ui/components/item";
-import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuList,
+  MenuTrigger,
+} from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 const people = [
@@ -43,15 +44,15 @@ const people = [
 export default function ItemDropdownExample() {
   return (
     <div className="flex min-h-64 w-full max-w-md flex-col items-center gap-section">
-      <DropdownMenu>
-        <DropdownMenuTrigger
+      <Menu>
+        <MenuTrigger
           render={
             <Button variant="outline" size="sm" className="w-fit">
               Select <RotatingChevron />
             </Button>
           }
         />
-        <DropdownMenuContent className="w-72 [--radius:0.65rem]" align="end">
+        <MenuContent className="w-72 [--radius:0.65rem]" align="end">
           <MenuList>
             {people.map((person) => (
               <MenuItem key={person.username} className="p-0">
@@ -79,8 +80,8 @@ export default function ItemDropdownExample() {
               </MenuItem>
             ))}
           </MenuList>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </MenuContent>
+      </Menu>
     </div>
   );
 }

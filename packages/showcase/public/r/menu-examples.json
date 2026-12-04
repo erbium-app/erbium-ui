@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All menu examples.",
+  "name": "menu-examples",
+  "registryDependencies": [
+    "@erbium-examples/menu-playground",
+    "@erbium-examples/menu-overview",
+    "@erbium-examples/menu-radio-group",
+    "@erbium-examples/menu-basic",
+    "@erbium-examples/menu-submenu",
+    "@erbium-examples/menu-shortcuts",
+    "@erbium-examples/menu-icons",
+    "@erbium-examples/menu-checkboxes",
+    "@erbium-examples/menu-checkboxes-icons",
+    "@erbium-examples/menu-radio-icons",
+    "@erbium-examples/menu-error-variant",
+    "@erbium-examples/menu-avatar",
+    "@erbium-examples/menu-complex",
+    "@erbium-examples/menu-searchable"
+  ],
+  "title": "Menu examples",
+  "type": "registry:item"
+}

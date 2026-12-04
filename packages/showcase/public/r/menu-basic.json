@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-basic",
+  "type": "registry:block",
+  "title": "Menu: Basic",
+  "description": "A basic menu with labels and separators.",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuLabel,\n  MenuList,\n  MenuSeparator,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nexport default function MenuBasicExample() {\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>Open</MenuTrigger>\n      <MenuContent>\n        <MenuList>\n          <MenuGroup>\n            <MenuLabel>My Account</MenuLabel>\n            <MenuItem>Profile</MenuItem>\n            <MenuItem>Billing</MenuItem>\n            <MenuItem>Settings</MenuItem>\n          </MenuGroup>\n          <MenuSeparator />\n          <MenuItem>GitHub</MenuItem>\n          <MenuItem>Support</MenuItem>\n          <MenuItem disabled>API</MenuItem>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-basic.tsx",
+      "target": "@components/showcase/menu/examples/menu-basic.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MenuBasicExample from \"../examples/menu-basic\";\n\nconst Example = () => <MenuBasicExample />;\n\nexport default Example;\n",
+      "path": "src/menu/variants/basic.tsx",
+      "target": "@components/showcase/menu/variants/basic.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

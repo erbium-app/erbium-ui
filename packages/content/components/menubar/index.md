@@ -7,7 +7,7 @@ Use a menubar for application-level actions. Use Combobox for choosing a value a
 
 ## Structure
 
-`MenubarContent` owns the overlay surface and positioning. The rows, groups, submenus, and search inside it come from `@erbium/ui/components/menu` and are shared by the dropdown menu, context menu, and menubar. Put actions inside `MenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
+`MenubarContent` owns the overlay surface and positioning. The rows, groups, submenus, and search inside it come from `@erbium/ui/components/menu` and are shared by every menu, context menu, and menubar. Put actions inside `MenuList`, which owns scrolling, item padding, and keyboard navigation. This structure is required for both plain and searchable menus. A submenu has its own Content and List.
 
 For a short menu, omit `searchable`, Search, and Empty. Search belongs in menus with enough actions to benefit from filtering; it is not added automatically to every popup.
 

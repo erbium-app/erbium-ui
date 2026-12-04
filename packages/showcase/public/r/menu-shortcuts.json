@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-shortcuts",
+  "type": "registry:block",
+  "title": "Menu: Shortcuts",
+  "description": "Add `MenuShortcut` to show keyboard hints.",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuLabel,\n  MenuList,\n  MenuSeparator,\n  MenuShortcut,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nexport default function MenuShortcutsExample() {\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>Open</MenuTrigger>\n      <MenuContent>\n        <MenuList>\n          <MenuGroup>\n            <MenuLabel>My Account</MenuLabel>\n            <MenuItem>\n              Profile\n              <MenuShortcut hotkey=\"Mod+Shift+P\" />\n            </MenuItem>\n            <MenuItem>\n              Billing\n              <MenuShortcut hotkey=\"Mod+B\" />\n            </MenuItem>\n            <MenuItem>\n              Settings\n              <MenuShortcut hotkey=\"Mod+S\" />\n            </MenuItem>\n          </MenuGroup>\n          <MenuSeparator />\n          <MenuItem>\n            Log out\n            <MenuShortcut hotkey=\"Mod+Shift+Q\" />\n          </MenuItem>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-shortcuts.tsx",
+      "target": "@components/showcase/menu/examples/menu-shortcuts.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MenuShortcutsExample from \"../examples/menu-shortcuts\";\n\nconst Example = () => <MenuShortcutsExample />;\n\nexport default Example;\n",
+      "path": "src/menu/variants/shortcuts.tsx",
+      "target": "@components/showcase/menu/variants/shortcuts.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

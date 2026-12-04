@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-radio-icons",
+  "type": "registry:block",
+  "title": "Menu: Radio Icons",
+  "description": "Show radio options with icons.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/menu",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuLabel,\n  MenuList,\n  MenuRadioGroup,\n  MenuRadioItem,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport * as React from \"react\";\n\nexport default function MenuRadioIconsExample() {\n  const [paymentMethod, setPaymentMethod] = React.useState(\"card\");\n\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>\n        Payment Method\n      </MenuTrigger>\n      <MenuContent className=\"min-w-56\">\n        <MenuList>\n          <MenuGroup>\n            <MenuLabel>Select Payment Method</MenuLabel>\n            <MenuRadioGroup\n              value={paymentMethod}\n              onValueChange={setPaymentMethod}\n            >\n              <MenuRadioItem value=\"card\">\n                <Icon name=\"credit-card\" />\n                Credit Card\n              </MenuRadioItem>\n              <MenuRadioItem value=\"paypal\">\n                <Icon name=\"wallet-01\" />\n                PayPal\n              </MenuRadioItem>\n              <MenuRadioItem value=\"bank\">\n                <Icon name=\"building-02\" />\n                Bank Transfer\n              </MenuRadioItem>\n            </MenuRadioGroup>\n          </MenuGroup>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-radio-icons.tsx",
+      "target": "@components/showcase/menu/examples/menu-radio-icons.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MenuRadioIconsExample from \"../examples/menu-radio-icons\";\n\nconst Example = () => <MenuRadioIconsExample />;\n\nexport default Example;\n",
+      "path": "src/menu/variants/radio-icons.tsx",
+      "target": "@components/showcase/menu/variants/radio-icons.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

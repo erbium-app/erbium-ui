@@ -5,21 +5,19 @@ import {
 } from "@erbium/ui/components/avatar";
 import { Button } from "@erbium/ui/components/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
-import {
+  Menu,
+  MenuContent,
   MenuGroup,
   MenuItem,
   MenuList,
   MenuSeparator,
+  MenuTrigger,
 } from "@erbium/ui/components/menu";
 
 export default function AvatarDropdownExample() {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         render={
           <Button variant="ghost" size="icon-lg" className="rounded-avatar" />
         }
@@ -31,8 +29,8 @@ export default function AvatarDropdownExample() {
           />
           <AvatarFallback>JD</AvatarFallback>
         </Avatar>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-32">
+      </MenuTrigger>
+      <MenuContent className="w-32">
         <MenuList>
           <MenuGroup>
             <MenuItem>Profile</MenuItem>
@@ -44,7 +42,7 @@ export default function AvatarDropdownExample() {
             <MenuItem variant="error">Log out</MenuItem>
           </MenuGroup>
         </MenuList>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   );
 }

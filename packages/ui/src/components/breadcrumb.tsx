@@ -1,15 +1,9 @@
-import { Menu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import * as React from "react";
 
 import { cn } from "../lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "./dropdown-menu";
 import { Icon } from "./icon";
 import { linkFromTarget, linkTarget } from "./link";
 import type {
@@ -18,7 +12,7 @@ import type {
   LinkTargetProps,
   NoTargetProps,
 } from "./link";
-import { MenuList } from "./menu";
+import { Menu, MenuContent, MenuLinkItem, MenuList, MenuTrigger } from "./menu";
 
 const BreadcrumbNav = ({
   className,
@@ -179,31 +173,29 @@ const OverflowMenu = ({
 }: {
   items: readonly BreadcrumbDestination[];
   label?: string;
-  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
+  container?: React.ComponentProps<typeof MenuContent>["container"];
 }) => (
   <BreadcrumbItem className="shrink-0">
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
-        aria-label={label}
-        className={overflowTriggerClassName}
-      >
+    <Menu modal={false}>
+      <MenuTrigger aria-label={label} className={overflowTriggerClassName}>
         <BreadcrumbEllipsis />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" container={container}>
+      </MenuTrigger>
+      <MenuContent align="start" container={container}>
         <MenuList>
           {items.map((item) => (
-            <Menu.LinkItem
+            <MenuLinkItem
               key={destinationKey(item)}
               render={destinationLink(item)}
-              className="flex row-size items-center rounded-md text-control-sm wrap-anywhere whitespace-normal outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+              // Crumbs can be long, so they wrap instead of truncating.
+              className="wrap-anywhere whitespace-normal"
               closeOnClick
             >
               {item.label}
-            </Menu.LinkItem>
+            </MenuLinkItem>
           ))}
         </MenuList>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   </BreadcrumbItem>
 );
 
@@ -267,7 +259,7 @@ type BreadcrumbTrailProps = Omit<
   /** Accessible name of the overflow menu button. */
   overflowLabel?: string;
   /** Where the overflow menu portals. Defaults to the body. */
-  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
+  container?: React.ComponentProps<typeof MenuContent>["container"];
 };
 
 const BreadcrumbTrail = ({

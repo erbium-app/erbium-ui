@@ -25,14 +25,14 @@ import {
   CascaderSearch,
   CascaderTrigger,
 } from "../components/cascader";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "../components/dropdown-menu";
 import { Icon } from "../components/icon";
 import { Input } from "../components/input";
-import { MenuRadioItem } from "../components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuRadioItem,
+  MenuTrigger,
+} from "../components/menu";
 import {
   NumberField,
   NumberFieldGroup,
@@ -270,8 +270,8 @@ const FilterOperatorMenu = ({
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         render={
           <Button
             variant="outline"
@@ -281,8 +281,8 @@ const FilterOperatorMenu = ({
         }
       >
         {choices.label}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" container={container}>
+      </MenuTrigger>
+      <MenuContent align="start" container={container}>
         <FiltersPrimitive.Field field={field}>
           <FiltersPrimitive.Operator>
             {choices.items.map(({ label, operator }) => (
@@ -292,8 +292,8 @@ const FilterOperatorMenu = ({
             ))}
           </FiltersPrimitive.Operator>
         </FiltersPrimitive.Field>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   );
 };
 

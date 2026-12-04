@@ -1030,11 +1030,11 @@
         "title": "Input Group"
       },
       {
-        "exportName": "DropdownMenu",
-        "slug": "dropdown-menu",
-        "source": "src/button-group/variants/dropdown-menu.tsx",
+        "exportName": "Menu",
+        "slug": "menu",
+        "source": "src/button-group/variants/menu.tsx",
         "usage": ["src/button-group/examples/button-group-dropdown.tsx"],
-        "title": "Dropdown Menu"
+        "title": "Menu"
       },
       {
         "exportName": "Select",
@@ -2421,112 +2421,6 @@
     ]
   },
   {
-    "name": "dropdown-menu",
-    "title": "Components/Dropdown Menu",
-    "variants": [
-      {
-        "exportName": "Playground",
-        "slug": "playground",
-        "source": "src/dropdown-menu/variants/playground.tsx",
-        "usage": ["src/dropdown-menu/variants/playground.tsx"],
-        "title": "Playground"
-      },
-      {
-        "exportName": "Overview",
-        "slug": "overview",
-        "source": "src/dropdown-menu/variants/overview.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-demo.tsx"],
-        "title": "Overview"
-      },
-      {
-        "exportName": "RadioGroup",
-        "slug": "radio-group",
-        "source": "src/dropdown-menu/variants/radio-group.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-radio-group.tsx"],
-        "title": "Radio Group"
-      },
-      {
-        "exportName": "Basic",
-        "slug": "basic",
-        "source": "src/dropdown-menu/variants/basic.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-basic.tsx"],
-        "title": "Basic"
-      },
-      {
-        "exportName": "Submenu",
-        "slug": "submenu",
-        "source": "src/dropdown-menu/variants/submenu.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-submenu.tsx"],
-        "title": "Submenu"
-      },
-      {
-        "exportName": "Shortcuts",
-        "slug": "shortcuts",
-        "source": "src/dropdown-menu/variants/shortcuts.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-shortcuts.tsx"],
-        "title": "Shortcuts"
-      },
-      {
-        "exportName": "Icons",
-        "slug": "icons",
-        "source": "src/dropdown-menu/variants/icons.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-icons.tsx"],
-        "title": "Icons"
-      },
-      {
-        "exportName": "Checkboxes",
-        "slug": "checkboxes",
-        "source": "src/dropdown-menu/variants/checkboxes.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-checkboxes.tsx"],
-        "title": "Checkboxes"
-      },
-      {
-        "exportName": "CheckboxesIcons",
-        "slug": "checkboxes-icons",
-        "source": "src/dropdown-menu/variants/checkboxes-icons.tsx",
-        "usage": [
-          "src/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx"
-        ],
-        "title": "Checkboxes Icons"
-      },
-      {
-        "exportName": "RadioIcons",
-        "slug": "radio-icons",
-        "source": "src/dropdown-menu/variants/radio-icons.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-radio-icons.tsx"],
-        "title": "Radio Icons"
-      },
-      {
-        "exportName": "ErrorVariant",
-        "slug": "error-variant",
-        "source": "src/dropdown-menu/variants/error-variant.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-error.tsx"],
-        "title": "Error"
-      },
-      {
-        "exportName": "Avatar",
-        "slug": "avatar",
-        "source": "src/dropdown-menu/variants/avatar.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-avatar.tsx"],
-        "title": "Avatar"
-      },
-      {
-        "exportName": "Complex",
-        "slug": "complex",
-        "source": "src/dropdown-menu/variants/complex.tsx",
-        "usage": ["src/dropdown-menu/examples/dropdown-menu-complex.tsx"],
-        "title": "Complex"
-      },
-      {
-        "exportName": "Searchable",
-        "slug": "searchable",
-        "source": "src/dropdown-menu/variants/searchable.tsx",
-        "usage": ["src/dropdown-menu/variants/searchable.tsx"],
-        "title": "Searchable"
-      }
-    ]
-  },
-  {
     "name": "editable",
     "title": "Components/Editable",
     "variants": [
@@ -3480,6 +3374,110 @@
         "source": "src/marker/variants/link-button.tsx",
         "usage": ["src/marker/examples/marker-link-button.tsx"],
         "title": "Links and Buttons"
+      }
+    ]
+  },
+  {
+    "name": "menu",
+    "title": "Components/Menu",
+    "variants": [
+      {
+        "exportName": "Playground",
+        "slug": "playground",
+        "source": "src/menu/variants/playground.tsx",
+        "usage": ["src/menu/variants/playground.tsx"],
+        "title": "Playground"
+      },
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/menu/variants/overview.tsx",
+        "usage": ["src/menu/examples/menu-demo.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "RadioGroup",
+        "slug": "radio-group",
+        "source": "src/menu/variants/radio-group.tsx",
+        "usage": ["src/menu/examples/menu-radio-group.tsx"],
+        "title": "Radio Group"
+      },
+      {
+        "exportName": "Basic",
+        "slug": "basic",
+        "source": "src/menu/variants/basic.tsx",
+        "usage": ["src/menu/examples/menu-basic.tsx"],
+        "title": "Basic"
+      },
+      {
+        "exportName": "Submenu",
+        "slug": "submenu",
+        "source": "src/menu/variants/submenu.tsx",
+        "usage": ["src/menu/examples/menu-submenu.tsx"],
+        "title": "Submenu"
+      },
+      {
+        "exportName": "Shortcuts",
+        "slug": "shortcuts",
+        "source": "src/menu/variants/shortcuts.tsx",
+        "usage": ["src/menu/examples/menu-shortcuts.tsx"],
+        "title": "Shortcuts"
+      },
+      {
+        "exportName": "Icons",
+        "slug": "icons",
+        "source": "src/menu/variants/icons.tsx",
+        "usage": ["src/menu/examples/menu-icons.tsx"],
+        "title": "Icons"
+      },
+      {
+        "exportName": "Checkboxes",
+        "slug": "checkboxes",
+        "source": "src/menu/variants/checkboxes.tsx",
+        "usage": ["src/menu/examples/menu-checkboxes.tsx"],
+        "title": "Checkboxes"
+      },
+      {
+        "exportName": "CheckboxesIcons",
+        "slug": "checkboxes-icons",
+        "source": "src/menu/variants/checkboxes-icons.tsx",
+        "usage": ["src/menu/examples/menu-checkboxes-icons.tsx"],
+        "title": "Checkboxes Icons"
+      },
+      {
+        "exportName": "RadioIcons",
+        "slug": "radio-icons",
+        "source": "src/menu/variants/radio-icons.tsx",
+        "usage": ["src/menu/examples/menu-radio-icons.tsx"],
+        "title": "Radio Icons"
+      },
+      {
+        "exportName": "ErrorVariant",
+        "slug": "error-variant",
+        "source": "src/menu/variants/error-variant.tsx",
+        "usage": ["src/menu/examples/menu-error.tsx"],
+        "title": "Error"
+      },
+      {
+        "exportName": "Avatar",
+        "slug": "avatar",
+        "source": "src/menu/variants/avatar.tsx",
+        "usage": ["src/menu/examples/menu-avatar.tsx"],
+        "title": "Avatar"
+      },
+      {
+        "exportName": "Complex",
+        "slug": "complex",
+        "source": "src/menu/variants/complex.tsx",
+        "usage": ["src/menu/examples/menu-complex.tsx"],
+        "title": "Complex"
+      },
+      {
+        "exportName": "Searchable",
+        "slug": "searchable",
+        "source": "src/menu/variants/searchable.tsx",
+        "usage": ["src/menu/variants/searchable.tsx"],
+        "title": "Searchable"
       }
     ]
   },

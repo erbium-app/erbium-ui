@@ -2247,11 +2247,10 @@
       "name": "avatar-dropdown",
       "type": "registry:block",
       "title": "Avatar: Dropdown",
-      "description": "You can use the `Avatar` component as a trigger for a dropdown menu.",
+      "description": "You can use the `Avatar` component as a trigger for a menu.",
       "registryDependencies": [
         "@erbium/avatar",
         "@erbium/button",
-        "@erbium/dropdown-menu",
         "@erbium/menu",
         "@erbium/styles"
       ],
@@ -2438,7 +2437,6 @@
         "@erbium/avatar",
         "@erbium/button",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/skeleton",
@@ -3006,10 +3004,9 @@
       "name": "breadcrumb-dropdown",
       "type": "registry:block",
       "title": "Breadcrumb: Dropdown",
-      "description": "You can compose `<BreadcrumbItem />` with a `<DropdownMenu />` to create a dropdown in the breadcrumb.",
+      "description": "You can compose `<BreadcrumbItem />` with a `<Menu />` to create a dropdown in the breadcrumb.",
       "registryDependencies": [
         "@erbium/breadcrumb",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/stateful-icon",
@@ -3172,7 +3169,6 @@
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/link",
         "@erbium/menu",
@@ -3658,7 +3654,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/styles"
@@ -3817,7 +3812,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/styles"
@@ -3839,7 +3833,6 @@
         "@erbium/button",
         "@erbium/button-group",
         "@erbium/copy-button",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/stateful-icon",
@@ -3849,34 +3842,6 @@
         {
           "path": "src/button-group/examples/button-group-dropdown.tsx",
           "target": "@components/showcase/button-group/examples/button-group-dropdown.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "button-group-dropdown-menu",
-      "type": "registry:block",
-      "title": "Button Group: Dropdown Menu",
-      "description": "Create a split button group with a `DropdownMenu` component.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/button-group",
-        "@erbium/copy-button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/stateful-icon",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/button-group/examples/button-group-dropdown.tsx",
-          "target": "@components/showcase/button-group/examples/button-group-dropdown.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/button-group/variants/dropdown-menu.tsx",
-          "target": "@components/showcase/button-group/variants/dropdown-menu.tsx",
           "type": "registry:component"
         }
       ]
@@ -3893,7 +3858,7 @@
         "@erbium-examples/button-group-separator",
         "@erbium-examples/button-group-input",
         "@erbium-examples/button-group-input-group",
-        "@erbium-examples/button-group-dropdown-menu",
+        "@erbium-examples/button-group-menu",
         "@erbium-examples/button-group-select",
         "@erbium-examples/button-group-popover",
         "@erbium-examples/button-group-split",
@@ -3954,6 +3919,33 @@
       ]
     },
     {
+      "name": "button-group-menu",
+      "type": "registry:block",
+      "title": "Button Group: Menu",
+      "description": "Create a split button group with a `Menu` component.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/button-group",
+        "@erbium/copy-button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/stateful-icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/button-group/examples/button-group-dropdown.tsx",
+          "target": "@components/showcase/button-group/examples/button-group-dropdown.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button-group/variants/menu.tsx",
+          "target": "@components/showcase/button-group/variants/menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "button-group-nested",
       "type": "registry:block",
       "title": "Button Group: Nested",
@@ -4009,7 +4001,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/styles"
@@ -4182,7 +4173,6 @@
         "@erbium/button-group",
         "@erbium/copy-button",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/input",
         "@erbium/input-group",
@@ -4266,11 +4256,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/button-group/variants/dropdown-menu.tsx",
-          "target": "@components/showcase/button-group/variants/dropdown-menu.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/button-group/variants/input-group.tsx",
           "target": "@components/showcase/button-group/variants/input-group.tsx",
           "type": "registry:component"
@@ -4278,6 +4263,11 @@
         {
           "path": "src/button-group/variants/input.tsx",
           "target": "@components/showcase/button-group/variants/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button-group/variants/menu.tsx",
+          "target": "@components/showcase/button-group/variants/menu.tsx",
           "type": "registry:component"
         },
         {
@@ -4648,7 +4638,6 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/direction",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/kbd",
         "@erbium/menu",
@@ -11025,563 +11014,6 @@
       ]
     },
     {
-      "name": "dropdown-menu-avatar",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Avatar",
-      "description": "An account switcher dropdown triggered by an avatar.",
-      "registryDependencies": [
-        "@erbium/avatar",
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-avatar.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/avatar.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/avatar.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-basic",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Basic",
-      "description": "A basic dropdown menu with labels and separators.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-basic.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-basic.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/basic.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/basic.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-checkboxes",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Checkboxes",
-      "description": "Use `MenuCheckboxItem` for toggles.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-checkboxes.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-checkboxes.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/checkboxes.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/checkboxes.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-checkboxes-icons",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Checkboxes Icons",
-      "description": "Add icons to checkbox items.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/checkboxes-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/checkboxes-icons.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-complex",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Complex",
-      "description": "A richer example combining groups, icons, and submenus.\n\nTheme is a direct Light or Dark choice in the main menu. Keep this binary preference visible rather than placing it in a submenu or adding a System option. The sun and moon match the shared theme toggle.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-complex.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-complex.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/complex.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/complex.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-demo",
-      "type": "registry:component",
-      "title": "dropdown menu demo",
-      "description": "Erbium dropdown menu demo example.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-error",
-      "type": "registry:component",
-      "title": "dropdown menu error",
-      "description": "Erbium dropdown menu error example.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-error-variant",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Error",
-      "description": "Use `variant=\"error\"` for irreversible actions.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/error-variant.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/error-variant.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "description": "All dropdown-menu examples.",
-      "name": "dropdown-menu-examples",
-      "registryDependencies": [
-        "@erbium-examples/dropdown-menu-playground",
-        "@erbium-examples/dropdown-menu-overview",
-        "@erbium-examples/dropdown-menu-radio-group",
-        "@erbium-examples/dropdown-menu-basic",
-        "@erbium-examples/dropdown-menu-submenu",
-        "@erbium-examples/dropdown-menu-shortcuts",
-        "@erbium-examples/dropdown-menu-icons",
-        "@erbium-examples/dropdown-menu-checkboxes",
-        "@erbium-examples/dropdown-menu-checkboxes-icons",
-        "@erbium-examples/dropdown-menu-radio-icons",
-        "@erbium-examples/dropdown-menu-error-variant",
-        "@erbium-examples/dropdown-menu-avatar",
-        "@erbium-examples/dropdown-menu-complex",
-        "@erbium-examples/dropdown-menu-searchable"
-      ],
-      "title": "Dropdown Menu examples",
-      "type": "registry:item"
-    },
-    {
-      "name": "dropdown-menu-icons",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Icons",
-      "description": "Combine icons with labels for quick scanning.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/icons.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-overview",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Overview",
-      "description": "",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/overview.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/overview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-playground",
-      "type": "registry:component",
-      "title": "Dropdown Menu: Playground",
-      "description": "",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/variants/playground.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/playground.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-radio-group",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Radio Group",
-      "description": "Use `MenuRadioGroup` for exclusive choices.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-radio-group.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-radio-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/radio-group.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/radio-group.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-radio-icons",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Radio Icons",
-      "description": "Show radio options with icons.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-radio-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-radio-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/radio-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/radio-icons.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-searchable",
-      "type": "registry:component",
-      "title": "Dropdown Menu: Searchable",
-      "description": "Type to filter, use arrow keys to highlight an action, and press Enter to activate it. Escape closes the menu and returns focus to its trigger; opening again starts with an empty query. Clear search restores the full list. On a phone, tapping clear leaves the on-screen keyboard as it was; only a tap on the field opens it. Empty groups disappear with their items. The flush search header stays above the scrolling list and uses the same typography, responsive height, and separator as Command.\n\nThe folder submenu has an independent query. Search for “Move”, open it, and filter folders without changing the parent search. Checkbox actions keep their usual selection behavior.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/copy-button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/variants/searchable.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/searchable.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-shortcuts",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Shortcuts",
-      "description": "Add `MenuShortcut` to show keyboard hints.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-shortcuts.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-shortcuts.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/shortcuts.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/shortcuts.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-stories",
-      "type": "registry:item",
-      "title": "Dropdown Menu stories",
-      "description": "All dropdown-menu variants as portable React CSF stories.",
-      "devDependencies": ["@storybook/react@^10.6.1"],
-      "registryDependencies": [
-        "@erbium/avatar",
-        "@erbium/button",
-        "@erbium/copy-button",
-        "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
-        "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/skeleton",
-        "@erbium/styles",
-        "@erbium/toast",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/dropdown-menu.stories.tsx",
-          "target": "@components/showcase/dropdown-menu/dropdown-menu.stories.tsx",
-          "type": "registry:file"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-avatar.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-basic.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-basic.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-checkboxes-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-checkboxes.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-checkboxes.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-complex.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-complex.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-demo.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-error.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-radio-group.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-radio-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-radio-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-radio-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-shortcuts.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-shortcuts.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-submenu.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-submenu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/avatar.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/avatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/basic.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/basic.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/checkboxes-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/checkboxes-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/checkboxes.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/checkboxes.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/complex.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/complex.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/error-variant.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/error-variant.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/overview.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/overview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/playground.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/playground.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/radio-group.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/radio-group.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/radio-icons.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/radio-icons.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/searchable.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/searchable.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/shortcuts.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/shortcuts.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/submenu.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/submenu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "dropdown-menu-submenu",
-      "type": "registry:block",
-      "title": "Dropdown Menu: Submenu",
-      "description": "Use `MenuSub` to nest secondary actions.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/dropdown-menu",
-        "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/dropdown-menu/examples/dropdown-menu-submenu.tsx",
-          "target": "@components/showcase/dropdown-menu/examples/dropdown-menu-submenu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/dropdown-menu/variants/submenu.tsx",
-          "target": "@components/showcase/dropdown-menu/variants/submenu.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "editable-demo",
       "type": "registry:component",
       "title": "editable demo",
@@ -13972,7 +13404,6 @@
       "description": "Add a dropdown action inside an input group.",
       "registryDependencies": [
         "@erbium/copy-button",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/menu",
@@ -14155,7 +13586,6 @@
       "registryDependencies": [
         "@erbium/copy-button",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/field",
         "@erbium/icon",
         "@erbium/input-group",
@@ -14770,7 +14200,6 @@
       "registryDependencies": [
         "@erbium/avatar",
         "@erbium/button",
-        "@erbium/dropdown-menu",
         "@erbium/item",
         "@erbium/menu",
         "@erbium/stateful-icon",
@@ -15051,7 +14480,6 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/field",
         "@erbium/icon",
         "@erbium/item",
@@ -16182,6 +15610,546 @@
         {
           "path": "src/marker/variants/variants.tsx",
           "target": "@components/showcase/marker/variants/variants.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-avatar",
+      "type": "registry:block",
+      "title": "Menu: Avatar",
+      "description": "An account switcher dropdown triggered by an avatar.",
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-avatar.tsx",
+          "target": "@components/showcase/menu/examples/menu-avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/avatar.tsx",
+          "target": "@components/showcase/menu/variants/avatar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-basic",
+      "type": "registry:block",
+      "title": "Menu: Basic",
+      "description": "A basic menu with labels and separators.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-basic.tsx",
+          "target": "@components/showcase/menu/examples/menu-basic.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/basic.tsx",
+          "target": "@components/showcase/menu/variants/basic.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-checkboxes",
+      "type": "registry:block",
+      "title": "Menu: Checkboxes",
+      "description": "Use `MenuCheckboxItem` for toggles.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-checkboxes.tsx",
+          "target": "@components/showcase/menu/examples/menu-checkboxes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/checkboxes.tsx",
+          "target": "@components/showcase/menu/variants/checkboxes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-checkboxes-icons",
+      "type": "registry:block",
+      "title": "Menu: Checkboxes Icons",
+      "description": "Add icons to checkbox items.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-checkboxes-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-checkboxes-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/checkboxes-icons.tsx",
+          "target": "@components/showcase/menu/variants/checkboxes-icons.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-complex",
+      "type": "registry:block",
+      "title": "Menu: Complex",
+      "description": "A richer example combining groups, icons, and submenus.\n\nTheme is a direct Light or Dark choice in the main menu. Keep this binary preference visible rather than placing it in a submenu or adding a System option. The sun and moon match the shared theme toggle.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-complex.tsx",
+          "target": "@components/showcase/menu/examples/menu-complex.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/complex.tsx",
+          "target": "@components/showcase/menu/variants/complex.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-demo",
+      "type": "registry:component",
+      "title": "menu demo",
+      "description": "Erbium menu demo example.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-demo.tsx",
+          "target": "@components/showcase/menu/examples/menu-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-error",
+      "type": "registry:component",
+      "title": "menu error",
+      "description": "Erbium menu error example.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-error.tsx",
+          "target": "@components/showcase/menu/examples/menu-error.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-error-variant",
+      "type": "registry:block",
+      "title": "Menu: Error",
+      "description": "Use `variant=\"error\"` for irreversible actions.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-error.tsx",
+          "target": "@components/showcase/menu/examples/menu-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/error-variant.tsx",
+          "target": "@components/showcase/menu/variants/error-variant.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All menu examples.",
+      "name": "menu-examples",
+      "registryDependencies": [
+        "@erbium-examples/menu-playground",
+        "@erbium-examples/menu-overview",
+        "@erbium-examples/menu-radio-group",
+        "@erbium-examples/menu-basic",
+        "@erbium-examples/menu-submenu",
+        "@erbium-examples/menu-shortcuts",
+        "@erbium-examples/menu-icons",
+        "@erbium-examples/menu-checkboxes",
+        "@erbium-examples/menu-checkboxes-icons",
+        "@erbium-examples/menu-radio-icons",
+        "@erbium-examples/menu-error-variant",
+        "@erbium-examples/menu-avatar",
+        "@erbium-examples/menu-complex",
+        "@erbium-examples/menu-searchable"
+      ],
+      "title": "Menu examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "menu-icons",
+      "type": "registry:block",
+      "title": "Menu: Icons",
+      "description": "Combine icons with labels for quick scanning.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/icons.tsx",
+          "target": "@components/showcase/menu/variants/icons.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-overview",
+      "type": "registry:block",
+      "title": "Menu: Overview",
+      "description": "",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-demo.tsx",
+          "target": "@components/showcase/menu/examples/menu-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/overview.tsx",
+          "target": "@components/showcase/menu/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-playground",
+      "type": "registry:component",
+      "title": "Menu: Playground",
+      "description": "",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/variants/playground.tsx",
+          "target": "@components/showcase/menu/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-radio-group",
+      "type": "registry:block",
+      "title": "Menu: Radio Group",
+      "description": "Use `MenuRadioGroup` for exclusive choices.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-radio-group.tsx",
+          "target": "@components/showcase/menu/examples/menu-radio-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/radio-group.tsx",
+          "target": "@components/showcase/menu/variants/radio-group.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-radio-icons",
+      "type": "registry:block",
+      "title": "Menu: Radio Icons",
+      "description": "Show radio options with icons.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-radio-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-radio-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/radio-icons.tsx",
+          "target": "@components/showcase/menu/variants/radio-icons.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-searchable",
+      "type": "registry:component",
+      "title": "Menu: Searchable",
+      "description": "Type to filter, use arrow keys to highlight an action, and press Enter to activate it. Escape closes the menu and returns focus to its trigger; opening again starts with an empty query. Clear search restores the full list. On a phone, tapping clear leaves the on-screen keyboard as it was; only a tap on the field opens it. Empty groups disappear with their items. The flush search header stays above the scrolling list and uses the same typography, responsive height, and separator as Command.\n\nThe folder submenu has an independent query. Search for “Move”, open it, and filter folders without changing the parent search. Checkbox actions keep their usual selection behavior.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/copy-button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/variants/searchable.tsx",
+          "target": "@components/showcase/menu/variants/searchable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-shortcuts",
+      "type": "registry:block",
+      "title": "Menu: Shortcuts",
+      "description": "Add `MenuShortcut` to show keyboard hints.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-shortcuts.tsx",
+          "target": "@components/showcase/menu/examples/menu-shortcuts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/shortcuts.tsx",
+          "target": "@components/showcase/menu/variants/shortcuts.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-stories",
+      "type": "registry:item",
+      "title": "Menu stories",
+      "description": "All menu variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/button",
+        "@erbium/copy-button",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-avatar.tsx",
+          "target": "@components/showcase/menu/examples/menu-avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-basic.tsx",
+          "target": "@components/showcase/menu/examples/menu-basic.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-checkboxes-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-checkboxes-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-checkboxes.tsx",
+          "target": "@components/showcase/menu/examples/menu-checkboxes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-complex.tsx",
+          "target": "@components/showcase/menu/examples/menu-complex.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-demo.tsx",
+          "target": "@components/showcase/menu/examples/menu-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-error.tsx",
+          "target": "@components/showcase/menu/examples/menu-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-radio-group.tsx",
+          "target": "@components/showcase/menu/examples/menu-radio-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-radio-icons.tsx",
+          "target": "@components/showcase/menu/examples/menu-radio-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-shortcuts.tsx",
+          "target": "@components/showcase/menu/examples/menu-shortcuts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/examples/menu-submenu.tsx",
+          "target": "@components/showcase/menu/examples/menu-submenu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/menu.stories.tsx",
+          "target": "@components/showcase/menu/menu.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/menu/variants/avatar.tsx",
+          "target": "@components/showcase/menu/variants/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/basic.tsx",
+          "target": "@components/showcase/menu/variants/basic.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/checkboxes-icons.tsx",
+          "target": "@components/showcase/menu/variants/checkboxes-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/checkboxes.tsx",
+          "target": "@components/showcase/menu/variants/checkboxes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/complex.tsx",
+          "target": "@components/showcase/menu/variants/complex.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/error-variant.tsx",
+          "target": "@components/showcase/menu/variants/error-variant.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/icons.tsx",
+          "target": "@components/showcase/menu/variants/icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/overview.tsx",
+          "target": "@components/showcase/menu/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/playground.tsx",
+          "target": "@components/showcase/menu/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/radio-group.tsx",
+          "target": "@components/showcase/menu/variants/radio-group.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/radio-icons.tsx",
+          "target": "@components/showcase/menu/variants/radio-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/searchable.tsx",
+          "target": "@components/showcase/menu/variants/searchable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/shortcuts.tsx",
+          "target": "@components/showcase/menu/variants/shortcuts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/submenu.tsx",
+          "target": "@components/showcase/menu/variants/submenu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "menu-submenu",
+      "type": "registry:block",
+      "title": "Menu: Submenu",
+      "description": "Use `MenuSub` to nest secondary actions.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/menu/examples/menu-submenu.tsx",
+          "target": "@components/showcase/menu/examples/menu-submenu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/menu/variants/submenu.tsx",
+          "target": "@components/showcase/menu/variants/submenu.tsx",
           "type": "registry:component"
         }
       ]
@@ -22857,7 +22825,6 @@
         "@erbium/button",
         "@erbium/card",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/field",
         "@erbium/filters",
         "@erbium/form",
@@ -22909,7 +22876,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
-        "@erbium/dropdown-menu",
         "@erbium/filters",
         "@erbium/form",
         "@erbium/menu",
@@ -24391,7 +24357,6 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/context-menu",
-        "@erbium/dropdown-menu",
         "@erbium/field",
         "@erbium/menu",
         "@erbium/menubar",
@@ -24480,7 +24445,6 @@
         "@erbium/context-menu",
         "@erbium/copy-button",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/field",
         "@erbium/menu",
         "@erbium/menubar",
@@ -25813,11 +25777,10 @@
       "name": "table-actions",
       "type": "registry:block",
       "title": "Table: Actions",
-      "description": "A display column (`columnHelper.display`) renders a `<DropdownMenu />` of actions for each row.",
+      "description": "A display column (`columnHelper.display`) renders a `<Menu />` of actions for each row.",
       "dependencies": ["@tanstack/react-table@9.3.1"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/styles",
@@ -26178,7 +26141,6 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/csp-provider",
-        "@erbium/dropdown-menu",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/skeleton",

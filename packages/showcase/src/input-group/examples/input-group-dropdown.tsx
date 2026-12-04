@@ -1,9 +1,4 @@
 import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroup,
@@ -11,7 +6,13 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@erbium/ui/components/input-group";
-import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuList,
+  MenuTrigger,
+} from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function InputGroupDropdownExample() {
@@ -20,8 +21,8 @@ export default function InputGroupDropdownExample() {
       <InputGroup>
         <InputGroupInput placeholder="Enter file name" />
         <InputGroupAddon align="inline-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <Menu>
+            <MenuTrigger
               render={
                 <InputGroupButton
                   variant="ghost"
@@ -32,7 +33,7 @@ export default function InputGroupDropdownExample() {
                 </InputGroupButton>
               }
             />
-            <DropdownMenuContent align="end">
+            <MenuContent align="end">
               <MenuList>
                 <MenuItem>Settings</MenuItem>
                 <CopyButton
@@ -44,29 +45,29 @@ export default function InputGroupDropdownExample() {
                 </CopyButton>
                 <MenuItem>Open location</MenuItem>
               </MenuList>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </MenuContent>
+          </Menu>
         </InputGroupAddon>
       </InputGroup>
       <InputGroup className="[--radius:1rem]">
         <InputGroupInput placeholder="Enter search query" />
         <InputGroupAddon align="inline-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <Menu>
+            <MenuTrigger
               render={
                 <InputGroupButton variant="ghost" className="text-metadata">
                   Search In... <RotatingChevron className="size-3" />
                 </InputGroupButton>
               }
             />
-            <DropdownMenuContent align="end" className="[--radius:0.95rem]">
+            <MenuContent align="end" className="[--radius:0.95rem]">
               <MenuList>
                 <MenuItem>Documentation</MenuItem>
                 <MenuItem>Blog Posts</MenuItem>
                 <MenuItem>Changelog</MenuItem>
               </MenuList>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </MenuContent>
+          </Menu>
         </InputGroupAddon>
       </InputGroup>
     </div>

@@ -11,11 +11,6 @@ import * as React from "react";
 import { Button } from "../components/button";
 import { Checkbox } from "../components/checkbox";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "../components/dropdown-menu";
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -30,11 +25,14 @@ import {
   InputGroupInput,
 } from "../components/input-group";
 import {
+  Menu,
   MenuCheckboxItem,
+  MenuContent,
   MenuGroup,
   MenuItem,
   MenuLabel,
   MenuSeparator,
+  MenuTrigger,
 } from "../components/menu";
 import { Pagination, PaginationControls } from "../components/pagination";
 import {
@@ -111,9 +109,7 @@ interface DataTableProps<
   container?: PortalContainer;
 }
 
-type PortalContainer = React.ComponentProps<
-  typeof DropdownMenuContent
->["container"];
+type PortalContainer = React.ComponentProps<typeof MenuContent>["container"];
 
 /** The table's `container`, for the parts that open menus. */
 const ContainerContext = React.createContext<PortalContainer>(undefined);
@@ -306,8 +302,8 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
     .filter((column) => column.accessorFn !== undefined && column.getCanHide());
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         render={
           <Button
             variant="outline"
@@ -318,8 +314,8 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
       >
         <Icon name="settings-01" aria-hidden="true" data-icon="inline-start" />
         View
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" container={container}>
+      </MenuTrigger>
+      <MenuContent align="end" container={container}>
         <MenuGroup>
           <MenuLabel>Columns</MenuLabel>
           {columns.map((column) => (
@@ -334,8 +330,8 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
             </MenuCheckboxItem>
           ))}
         </MenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   );
 };
 
@@ -358,8 +354,8 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         render={
           <Button variant="ghost" size="xs" className="-mx-2 font-medium" />
         }
@@ -372,8 +368,8 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
             data-icon="inline-end"
           />
         )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
+      </MenuTrigger>
+      <MenuContent
         align={column.columnDef.meta?.align === "end" ? "end" : "start"}
         container={container}
       >
@@ -418,8 +414,8 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
             Hide column
           </MenuItem>
         ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   );
 };
 

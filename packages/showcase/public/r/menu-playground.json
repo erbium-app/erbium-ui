@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-playground",
+  "type": "registry:component",
+  "title": "Menu: Playground",
+  "description": "",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuItem,\n  MenuList,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport type { ComponentProps } from \"react\";\n\ninterface PlaygroundProps {\n  side: Exclude<\n    NonNullable<ComponentProps<typeof MenuContent>[\"side\"]>,\n    \"inline-start\" | \"inline-end\"\n  >;\n  align: \"start\" | \"center\" | \"end\";\n  defaultOpen: boolean;\n}\n\nexport const defaultProps = {\n  align: \"start\",\n  defaultOpen: false,\n  side: \"bottom\",\n} satisfies PlaygroundProps;\n\nexport default function MenuPlaygroundExample(\n  args: PlaygroundProps = defaultProps\n) {\n  return (\n    <Menu key={String(args.defaultOpen)} defaultOpen={args.defaultOpen}>\n      <MenuTrigger render={<Button variant=\"outline\">Open menu</Button>} />\n      <MenuContent side={args.side} align={args.align}>\n        <MenuList>\n          <MenuItem>Profile</MenuItem>\n          <MenuItem>Settings</MenuItem>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/variants/playground.tsx",
+      "target": "@components/showcase/menu/variants/playground.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

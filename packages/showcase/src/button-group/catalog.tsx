@@ -6,7 +6,7 @@ import { ButtonGroup } from "@erbium/ui/components/button-group";
 
 import type { Meta, StoryObj } from "../types";
 import OverviewSource from "./examples/button-group-demo.tsx?raw";
-import DropdownMenuSource from "./examples/button-group-dropdown.tsx?raw";
+import MenuSource from "./examples/button-group-dropdown.tsx?raw";
 import InputGroupSource from "./examples/button-group-input-group.tsx?raw";
 import InputSource from "./examples/button-group-input.tsx?raw";
 import NestedSource from "./examples/button-group-nested.tsx?raw";
@@ -17,9 +17,9 @@ import SeparatorSource from "./examples/button-group-separator.tsx?raw";
 import SizeSource from "./examples/button-group-size.tsx?raw";
 import SplitSource from "./examples/button-group-split.tsx?raw";
 import TextSource from "./examples/button-group-text.tsx?raw";
-import DropdownMenuExample from "./variants/dropdown-menu";
 import InputExample from "./variants/input";
 import InputGroupExample from "./variants/input-group";
+import MenuExample from "./variants/menu";
 import NestedExample from "./variants/nested";
 import OrientationExample from "./variants/orientation";
 import OverviewExample from "./variants/overview";
@@ -146,16 +146,16 @@ export const InputGroup: Story = {
   render: InputGroupExample,
 };
 
-export const DropdownMenu: Story = {
+export const Menu: Story = {
   parameters: {
     docs: {
       description: {
-        story: variantDocumentation(componentName, "dropdown-menu"),
+        story: variantDocumentation(componentName, "menu"),
       },
-      source: { code: DropdownMenuSource },
+      source: { code: MenuSource },
     },
   },
-  render: DropdownMenuExample,
+  render: MenuExample,
 };
 
 export const Select: Story = {

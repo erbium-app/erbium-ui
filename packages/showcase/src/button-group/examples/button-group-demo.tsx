@@ -1,12 +1,9 @@
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
 import {
+  Menu,
+  MenuContent,
   MenuGroup,
   MenuItem,
   MenuList,
@@ -16,6 +13,7 @@ import {
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
+  MenuTrigger,
 } from "@erbium/ui/components/menu";
 import * as React from "react";
 
@@ -35,15 +33,15 @@ export default function ButtonGroupExample() {
       </ButtonGroup>
       <ButtonGroup>
         <Button variant="outline">Snooze</Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger
+        <Menu>
+          <MenuTrigger
             render={
               <Button variant="outline" size="icon" aria-label="More Options">
                 <Icon name="more-horizontal" />
               </Button>
             }
           />
-          <DropdownMenuContent align="end" className="w-52">
+          <MenuContent align="end" className="w-52">
             <MenuList>
               <MenuGroup>
                 <MenuItem>
@@ -93,8 +91,8 @@ export default function ButtonGroupExample() {
                 </MenuItem>
               </MenuGroup>
             </MenuList>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </MenuContent>
+        </Menu>
       </ButtonGroup>
     </ButtonGroup>
   );

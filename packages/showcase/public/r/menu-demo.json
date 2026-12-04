@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-demo",
+  "type": "registry:component",
+  "title": "menu demo",
+  "description": "Erbium menu demo example.",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuLabel,\n  MenuList,\n  MenuSeparator,\n  MenuShortcut,\n  MenuSub,\n  MenuSubContent,\n  MenuSubTrigger,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nexport default function MenuExample() {\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\">Open</Button>} />\n      <MenuContent className=\"w-56\" align=\"start\">\n        <MenuList>\n          <MenuGroup>\n            <MenuLabel>My Account</MenuLabel>\n            <MenuItem>\n              Profile\n              <MenuShortcut hotkey=\"Mod+Shift+P\" />\n            </MenuItem>\n            <MenuItem>\n              Billing\n              <MenuShortcut hotkey=\"Mod+B\" />\n            </MenuItem>\n            <MenuItem>\n              Settings\n              <MenuShortcut hotkey=\"Mod+S\" />\n            </MenuItem>\n            <MenuItem>\n              Keyboard shortcuts\n              <MenuShortcut hotkey=\"Mod+K\" />\n            </MenuItem>\n          </MenuGroup>\n          <MenuSeparator />\n          <MenuGroup>\n            <MenuItem>Team</MenuItem>\n            <MenuSub>\n              <MenuSubTrigger>Invite users</MenuSubTrigger>\n              <MenuSubContent>\n                <MenuList>\n                  <MenuItem>Email</MenuItem>\n                  <MenuItem>Message</MenuItem>\n                  <MenuSeparator />\n                  <MenuItem>More...</MenuItem>\n                </MenuList>\n              </MenuSubContent>\n            </MenuSub>\n            <MenuItem>\n              New Team\n              <MenuShortcut hotkey=\"Mod+T\" />\n            </MenuItem>\n          </MenuGroup>\n          <MenuSeparator />\n          <MenuItem>GitHub</MenuItem>\n          <MenuItem>Support</MenuItem>\n          <MenuItem disabled>API</MenuItem>\n          <MenuSeparator />\n          <MenuItem>\n            Log out\n            <MenuShortcut hotkey=\"Mod+Shift+Q\" />\n          </MenuItem>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-demo.tsx",
+      "target": "@components/showcase/menu/examples/menu-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

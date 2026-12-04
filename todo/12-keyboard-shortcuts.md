@@ -29,7 +29,7 @@ Use `useHeldKeys` to set `data-pressed` on `Kbd` keycaps while their keys are he
 
 ### Menu and command item shortcuts
 
-`DropdownMenuShortcut`, `ContextMenuShortcut`, `MenubarShortcut` and `CommandShortcut` only label a binding. Decide whether menu items take a `hotkey` that fires while the menu is open (Base UI stops the keys it handles, so test arrow keys, typeahead and `Escape`), and whether a page-level shortcut for the same action should be labelled from the item.
+`MenuShortcut`, `ContextMenuShortcut`, `MenubarShortcut` and `CommandShortcut` only label a binding. Decide whether menu items take a `hotkey` that fires while the menu is open (Base UI stops the keys it handles, so test arrow keys, typeahead and `Escape`), and whether a page-level shortcut for the same action should be labelled from the item.
 
 ### Caps Lock warning in Password Input
 

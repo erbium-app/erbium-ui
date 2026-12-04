@@ -1,0 +1,9 @@
+import ExampleMenuRadioGroup from "../examples/menu-radio-group";
+
+const Example = () => (
+  <div className="w-full max-w-2xl min-w-72 p-4">
+    <ExampleMenuRadioGroup />
+  </div>
+);
+
+export default Example;

@@ -229,19 +229,19 @@ Use the `SidebarHeader` component to add a sticky header to the sidebar.
   <SidebarHeader>
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton />}>
+        <Menu>
+          <MenuTrigger render={<SidebarMenuButton />}>
             Select Workspace
             <ChevronDown className="ml-auto" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
+          </MenuTrigger>
+          <MenuContent>
             <MenuList>
               <MenuItem>
                 <span>Erbium</span>
               </MenuItem>
             </MenuList>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </MenuContent>
+        </Menu>
       </SidebarMenuItem>
     </SidebarMenu>
   </SidebarHeader>

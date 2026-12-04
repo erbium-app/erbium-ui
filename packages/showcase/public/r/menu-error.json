@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-error",
+  "type": "registry:component",
+  "title": "menu error",
+  "description": "Erbium menu error example.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/menu",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuList,\n  MenuSeparator,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nexport default function MenuErrorExample() {\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>Actions</MenuTrigger>\n      <MenuContent>\n        <MenuList>\n          <MenuGroup>\n            <MenuItem>\n              <Icon name=\"pencil\" />\n              Edit\n            </MenuItem>\n            <MenuItem>\n              <Icon name=\"share-01\" />\n              Share\n            </MenuItem>\n          </MenuGroup>\n          <MenuSeparator />\n          <MenuGroup>\n            <MenuItem variant=\"error\">\n              <Icon name=\"trash\" />\n              Delete\n            </MenuItem>\n          </MenuGroup>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-error.tsx",
+      "target": "@components/showcase/menu/examples/menu-error.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

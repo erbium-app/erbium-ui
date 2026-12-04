@@ -103,7 +103,7 @@ Pass `name` to submit the selection with a native form: each selected value beco
 
 ## Search
 
-Add `searchable` to `Cascader`, then place `CascaderSearch` and `CascaderEmpty` in `CascaderContent`. This mirrors `searchable` on Dropdown Menu, which uses the same search header.
+Add `searchable` to `Cascader`, then place `CascaderSearch` and `CascaderEmpty` in `CascaderContent`. This mirrors `searchable` on Menu, which uses the same search header.
 
 The search of a level finds options at any depth below it, not only on the level itself. Each result shows the path that leads to it under its label. Picking a leaf result selects it; picking a result with children opens its level. The query clears whenever the level changes.
 
@@ -171,7 +171,7 @@ Compose the cascader inside `field.Field` with `field.FieldError`, as with Selec
 
 ## Other triggers
 
-`CascaderTrigger` is a select-style button by default. Pass `render` to use another element, such as a toolbar button. That element is then the whole trigger: the select styles, `size` and the chevron are left out. Dropdown Menu's trigger takes `render` the same way.
+`CascaderTrigger` is a select-style button by default. Pass `render` to use another element, such as a toolbar button. That element is then the whole trigger: the select styles, `size` and the chevron are left out. Menu's trigger takes `render` the same way.
 
 ```tsx
 <CascaderTrigger render={<Button variant="outline" size="sm" />}>
@@ -182,9 +182,9 @@ Compose the cascader inside `field.Field` with `field.FieldError`, as with Selec
 
 The [Filters](/docs/blocks/filters) block uses this for its add-filter menu and option chips.
 
-## Compared with Dropdown Menu
+## Compared with Menu
 
-Use Dropdown Menu for actions, and keep its submenus for the rare action menu that needs them. Use Cascader to choose values from a tree: it owns the selection, keeps every level in one popup, shows the selection in the trigger and searches across levels. Nested choices built from submenus should move to Cascader.
+Use Menu for actions, and keep its submenus for the rare action menu that needs them. Use Cascader to choose values from a tree: it owns the selection, keeps every level in one popup, shows the selection in the trigger and searches across levels. Nested choices built from submenus should move to Cascader.
 
 ## Portal container
 

@@ -7,13 +7,14 @@ import {
   CardDescription,
   CardContent,
 } from "@erbium/ui/components/card";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-} from "@erbium/ui/components/dropdown-menu";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuList,
+  MenuTrigger,
+} from "@erbium/ui/components/menu";
 import {
   Table,
   TableHeader,
@@ -74,11 +75,11 @@ export default function WorkflowExample() {
         <CardContent className="grid gap-section">
           <div className="flex flex-wrap items-center gap-related">
             <FilterBar filters={filters} />
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <Menu>
+              <MenuTrigger render={<Button variant="outline" />}>
                 Workspace actions
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              </MenuTrigger>
+              <MenuContent>
                 <MenuList>
                   <MenuItem
                     onClick={() => {
@@ -91,8 +92,8 @@ export default function WorkflowExample() {
                   </MenuItem>
                   <MenuItem disabled>Archive workspace</MenuItem>
                 </MenuList>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </MenuContent>
+            </Menu>
           </div>
           <Form form={form} className="grid gap-related">
             <form.AppField
@@ -130,8 +131,8 @@ export default function WorkflowExample() {
                 <TableRow key={id}>
                   <TableCell className="whitespace-normal">{name}</TableCell>
                   <TableCell className="text-end">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
+                    <Menu>
+                      <MenuTrigger
                         render={
                           <Button
                             variant="ghost"
@@ -140,8 +141,8 @@ export default function WorkflowExample() {
                         }
                       >
                         Actions
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
+                      </MenuTrigger>
+                      <MenuContent>
                         <MenuList>
                           <MenuItem
                             onClick={() => {
@@ -152,8 +153,8 @@ export default function WorkflowExample() {
                           </MenuItem>
                           <MenuItem disabled>Archive project</MenuItem>
                         </MenuList>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                      </MenuContent>
+                    </Menu>
                   </TableCell>
                 </TableRow>
               ))}

@@ -997,12 +997,10 @@ const useAutoplayHold = (
     };
 
     const handleFocusOut = (event: FocusEvent) => {
-      if (
-        !(
-          event.relatedTarget instanceof Node &&
-          root.contains(event.relatedTarget)
-        )
-      ) {
+      if (!(
+        event.relatedTarget instanceof Node &&
+        root.contains(event.relatedTarget)
+      )) {
         focused = false;
         update();
       }

@@ -1,11 +1,13 @@
 import { Button } from "@erbium/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
-import { MenuItem, MenuList, MenuSeparator } from "@erbium/ui/components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuList,
+  MenuSeparator,
+  MenuTrigger,
+} from "@erbium/ui/components/menu";
 import {
   Table,
   TableBody,
@@ -57,20 +59,20 @@ const columns = columnHelper.columns([
   // Display columns have no accessor; they render UI for each row.
   columnHelper.display({
     cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
+      <Menu>
+        <MenuTrigger render={<Button variant="ghost" size="icon" />}>
           <Icon name="more-horizontal" />
           <span className="sr-only">Open menu for {row.original.name}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        </MenuTrigger>
+        <MenuContent align="end">
           <MenuList>
             <MenuItem>Edit</MenuItem>
             <MenuItem>Duplicate</MenuItem>
             <MenuSeparator />
             <MenuItem variant="error">Delete</MenuItem>
           </MenuList>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </MenuContent>
+      </Menu>
     ),
     header: "Actions",
     id: "actions",

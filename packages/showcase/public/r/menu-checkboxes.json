@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-checkboxes",
+  "type": "registry:block",
+  "title": "Menu: Checkboxes",
+  "description": "Use `MenuCheckboxItem` for toggles.",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuCheckboxItem,\n  MenuContent,\n  MenuGroup,\n  MenuLabel,\n  MenuList,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport * as React from \"react\";\n\nexport default function MenuCheckboxesExample() {\n  const [showStatusBar, setShowStatusBar] = React.useState(true);\n  const [showActivityBar, setShowActivityBar] = React.useState(false);\n  const [showPanel, setShowPanel] = React.useState(false);\n\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>Open</MenuTrigger>\n      <MenuContent className=\"w-40\">\n        <MenuList>\n          <MenuGroup>\n            <MenuLabel>Appearance</MenuLabel>\n            <MenuCheckboxItem\n              checked={showStatusBar ?? false}\n              onCheckedChange={setShowStatusBar}\n            >\n              Status Bar\n            </MenuCheckboxItem>\n            <MenuCheckboxItem\n              checked={showActivityBar}\n              onCheckedChange={setShowActivityBar}\n              disabled\n            >\n              Activity Bar\n            </MenuCheckboxItem>\n            <MenuCheckboxItem\n              checked={showPanel}\n              onCheckedChange={setShowPanel}\n            >\n              Panel\n            </MenuCheckboxItem>\n          </MenuGroup>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-checkboxes.tsx",
+      "target": "@components/showcase/menu/examples/menu-checkboxes.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MenuCheckboxesExample from \"../examples/menu-checkboxes\";\n\nconst Example = () => <MenuCheckboxesExample />;\n\nexport default Example;\n",
+      "path": "src/menu/variants/checkboxes.tsx",
+      "target": "@components/showcase/menu/variants/checkboxes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

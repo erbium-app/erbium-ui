@@ -3,10 +3,9 @@
   "name": "breadcrumb-dropdown",
   "type": "registry:block",
   "title": "Breadcrumb: Dropdown",
-  "description": "You can compose `<BreadcrumbItem />` with a `<DropdownMenu />` to create a dropdown in the breadcrumb.",
+  "description": "You can compose `<BreadcrumbItem />` with a `<Menu />` to create a dropdown in the breadcrumb.",
   "registryDependencies": [
     "@erbium/breadcrumb",
-    "@erbium/dropdown-menu",
     "@erbium/icon",
     "@erbium/menu",
     "@erbium/stateful-icon",
@@ -14,7 +13,7 @@
   ],
   "files": [
     {
-      "content": "import {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/registry/erbium/ui/breadcrumb\";\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuTrigger,\n} from \"@/registry/erbium/ui/dropdown-menu\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { MenuGroup, MenuItem, MenuList } from \"@/registry/erbium/ui/menu.jsx\";\nimport { RotatingChevron } from \"@/registry/erbium/ui/stateful-icon.jsx\";\n\nexport default function BreadcrumbDropdownExample() {\n  return (\n    <Breadcrumb>\n      <BreadcrumbList>\n        <BreadcrumbItem>\n          <BreadcrumbLink href=\"/\">Home</BreadcrumbLink>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator>\n          <Icon name=\"dot\" />\n        </BreadcrumbSeparator>\n        <BreadcrumbItem>\n          <DropdownMenu>\n            <DropdownMenuTrigger className=\"flex items-center gap-tight\">\n              Components\n              <RotatingChevron className=\"size-3.5\" />\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"start\">\n              <MenuList>\n                <MenuGroup>\n                  <MenuItem>Documentation</MenuItem>\n                  <MenuItem>Themes</MenuItem>\n                  <MenuItem>GitHub</MenuItem>\n                </MenuGroup>\n              </MenuList>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator>\n          <Icon name=\"dot\" />\n        </BreadcrumbSeparator>\n        <BreadcrumbItem>\n          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>\n        </BreadcrumbItem>\n      </BreadcrumbList>\n    </Breadcrumb>\n  );\n}\n",
+      "content": "import {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/registry/erbium/ui/breadcrumb\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuList,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport { RotatingChevron } from \"@/registry/erbium/ui/stateful-icon.jsx\";\n\nexport default function BreadcrumbDropdownExample() {\n  return (\n    <Breadcrumb>\n      <BreadcrumbList>\n        <BreadcrumbItem>\n          <BreadcrumbLink href=\"/\">Home</BreadcrumbLink>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator>\n          <Icon name=\"dot\" />\n        </BreadcrumbSeparator>\n        <BreadcrumbItem>\n          <Menu>\n            <MenuTrigger className=\"flex items-center gap-tight\">\n              Components\n              <RotatingChevron className=\"size-3.5\" />\n            </MenuTrigger>\n            <MenuContent align=\"start\">\n              <MenuList>\n                <MenuGroup>\n                  <MenuItem>Documentation</MenuItem>\n                  <MenuItem>Themes</MenuItem>\n                  <MenuItem>GitHub</MenuItem>\n                </MenuGroup>\n              </MenuList>\n            </MenuContent>\n          </Menu>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator>\n          <Icon name=\"dot\" />\n        </BreadcrumbSeparator>\n        <BreadcrumbItem>\n          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>\n        </BreadcrumbItem>\n      </BreadcrumbList>\n    </Breadcrumb>\n  );\n}\n",
       "path": "src/breadcrumb/examples/breadcrumb-dropdown.tsx",
       "target": "@components/showcase/breadcrumb/examples/breadcrumb-dropdown.tsx",
       "type": "registry:component"

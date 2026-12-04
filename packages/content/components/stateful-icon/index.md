@@ -35,7 +35,7 @@ Pass `dark={true}` for the moon, `dark={false}` for the sun, or `dark={null}` wh
 
 ## RotatingChevron
 
-The chevron turns while its trigger has `aria-expanded="true"`. Accordion, Collapsible, Select, Combobox, Cascader, NavigationMenu, DropdownMenu and Popover triggers work as they are, as do submenu triggers. Add `group/disclosure` to a custom trigger.
+The chevron turns while its trigger has `aria-expanded="true"`. Accordion, Collapsible, Select, Combobox, Cascader, NavigationMenu, Menu and Popover triggers work as they are, as do submenu triggers. Add `group/disclosure` to a custom trigger.
 
 | Prop | Values | Closed direction |
 | --- | --- | --- |

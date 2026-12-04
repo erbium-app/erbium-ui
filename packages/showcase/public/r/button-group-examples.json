@@ -11,7 +11,7 @@
     "@erbium-examples/button-group-separator",
     "@erbium-examples/button-group-input",
     "@erbium-examples/button-group-input-group",
-    "@erbium-examples/button-group-dropdown-menu",
+    "@erbium-examples/button-group-menu",
     "@erbium-examples/button-group-select",
     "@erbium-examples/button-group-popover",
     "@erbium-examples/button-group-split",

@@ -1,17 +1,15 @@
 import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@erbium/ui/components/dropdown-menu";
 import { Icon } from "@erbium/ui/components/icon";
 import {
+  Menu,
+  MenuContent,
   MenuGroup,
   MenuItem,
   MenuList,
   MenuSeparator,
+  MenuTrigger,
 } from "@erbium/ui/components/menu";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
@@ -19,15 +17,15 @@ export default function ButtonGroupDropdownExample() {
   return (
     <ButtonGroup>
       <Button variant="outline">Follow</Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger
+      <Menu>
+        <MenuTrigger
           render={
             <Button variant="outline">
               <RotatingChevron />
             </Button>
           }
         />
-        <DropdownMenuContent align="end" className="[--radius:1rem]">
+        <MenuContent align="end" className="[--radius:1rem]">
           <MenuList>
             <MenuGroup>
               <MenuItem>
@@ -63,8 +61,8 @@ export default function ButtonGroupDropdownExample() {
               </MenuItem>
             </MenuGroup>
           </MenuList>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </MenuContent>
+      </Menu>
     </ButtonGroup>
   );
 }

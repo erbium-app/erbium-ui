@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menu-submenu",
+  "type": "registry:block",
+  "title": "Menu: Submenu",
+  "description": "Use `MenuSub` to nest secondary actions.",
+  "registryDependencies": ["@erbium/button", "@erbium/menu", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuList,\n  MenuSeparator,\n  MenuShortcut,\n  MenuSub,\n  MenuSubContent,\n  MenuSubTrigger,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nexport default function MenuSubmenuExample() {\n  return (\n    <Menu>\n      <MenuTrigger render={<Button variant=\"outline\" />}>Open</MenuTrigger>\n      <MenuContent>\n        <MenuList>\n          <MenuGroup>\n            <MenuItem>Team</MenuItem>\n            <MenuSub>\n              <MenuSubTrigger>Invite users</MenuSubTrigger>\n              <MenuSubContent>\n                <MenuList>\n                  <MenuItem>Email</MenuItem>\n                  <MenuItem>Message</MenuItem>\n                  <MenuSub>\n                    <MenuSubTrigger>More options</MenuSubTrigger>\n                    <MenuSubContent>\n                      <MenuList>\n                        <MenuItem>Calendly</MenuItem>\n                        <MenuItem>Slack</MenuItem>\n                        <MenuSeparator />\n                        <MenuItem>Webhook</MenuItem>\n                      </MenuList>\n                    </MenuSubContent>\n                  </MenuSub>\n                  <MenuSeparator />\n                  <MenuItem>Advanced...</MenuItem>\n                </MenuList>\n              </MenuSubContent>\n            </MenuSub>\n            <MenuItem>\n              New Team\n              <MenuShortcut hotkey=\"Mod+T\" />\n            </MenuItem>\n          </MenuGroup>\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n}\n",
+      "path": "src/menu/examples/menu-submenu.tsx",
+      "target": "@components/showcase/menu/examples/menu-submenu.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MenuSubmenuExample from \"../examples/menu-submenu\";\n\nconst Example = () => <MenuSubmenuExample />;\n\nexport default Example;\n",
+      "path": "src/menu/variants/submenu.tsx",
+      "target": "@components/showcase/menu/variants/submenu.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
