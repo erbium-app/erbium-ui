@@ -47,12 +47,12 @@ const TextMorph = ({
   duration,
   ease,
   locale,
-  numbers,
   onAnimationCancel,
   onAnimationComplete,
   onAnimationStart,
+  plugins,
   respectReducedMotion,
-  scale,
+  willChange,
   ...props
 }: TextMorphProps) => {
   const { ref, update } = useTextMorph({
@@ -62,12 +62,12 @@ const TextMorph = ({
     duration,
     ease,
     locale,
-    numbers,
     onAnimationCancel,
     onAnimationComplete,
     onAnimationStart,
+    plugins,
     respectReducedMotion,
-    scale,
+    willChange,
   });
 
   const cursorRef = React.useRef(cursorIndex);
