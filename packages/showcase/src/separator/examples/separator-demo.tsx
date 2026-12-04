@@ -4,7 +4,7 @@ export default function SeparatorExample() {
   return (
     <div>
       <div className="flex flex-col gap-tight">
-        <h4 className="text-subtitle">Radix Primitives</h4>
+        <h4 className="text-subtitle">Base UI</h4>
         <p className="text-caption text-muted-foreground">
           An open-source UI component library.
         </p>
