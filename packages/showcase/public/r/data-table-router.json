@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Data Table: URL state",
   "description": "The search, filters, sort and page live in the URL through TanStack Router, so every view of the table is a link. Change anything and the address updates; open a saved view and the table rebuilds from the link. The example runs its own router in memory, so the address is shown above the table.",
-  "dependencies": ["@tanstack/react-router@^1.170.46"],
+  "dependencies": ["@tanstack/react-router@^1.171.0"],
   "registryDependencies": [
     "@erbium/badge",
     "@erbium/button",

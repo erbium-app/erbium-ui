@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "breadcrumb link",
   "description": "Erbium breadcrumb link example.",
-  "dependencies": ["@tanstack/react-router@^1.170.46"],
+  "dependencies": ["@tanstack/react-router@^1.171.0"],
   "registryDependencies": [
     "@erbium/breadcrumb",
     "@erbium/link",

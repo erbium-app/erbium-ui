@@ -7,8 +7,8 @@
   "dependencies": [
     "@erbium-ui/react@^0.1.0",
     "@erbium/icons",
-    "@tanstack/react-hotkeys@^0.29.9",
-    "@videojs/react@~10.7.0"
+    "@tanstack/react-hotkeys@^0.33.0",
+    "@videojs/react@~10.8.0"
   ],
   "registryDependencies": [
     "@erbium/button",

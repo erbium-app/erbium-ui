@@ -988,7 +988,7 @@
       "type": "registry:component",
       "title": "app shell demo",
       "description": "Erbium app shell demo example.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/app-shell",
         "@erbium/button",
@@ -1013,7 +1013,7 @@
       "type": "registry:block",
       "title": "App Shell: Documentation",
       "description": "",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/app-shell",
         "@erbium/button",
@@ -1054,7 +1054,7 @@
       "type": "registry:block",
       "title": "App Shell: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/app-shell",
         "@erbium/button",
@@ -1085,7 +1085,7 @@
       "type": "registry:item",
       "title": "App Shell stories",
       "description": "All app-shell variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/app-shell",
@@ -3340,7 +3340,7 @@
       "type": "registry:block",
       "title": "Breadcrumb: Collapsed",
       "description": "Adjust the width to see the trail collapse. The ellipsis appears only when there are hidden parent pages. Select a page from the menu to navigate, or press Escape to return focus to the button.\n\nThe breadcrumb responds to its own container, so resizing a drawer or panel can change the visible trail without resizing the window. The first link stays visible whenever it fits beside the ellipsis and current page. With more room, the links closest to the current page come back first.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/link",
@@ -3382,7 +3382,7 @@
       "type": "registry:component",
       "title": "breadcrumb link",
       "description": "Erbium breadcrumb link example.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/link",
@@ -3402,7 +3402,7 @@
       "type": "registry:block",
       "title": "Breadcrumb: TanStack Router",
       "description": "Derive the breadcrumb from TanStack Router’s [active route matches](https://tanstack.com/router/latest/docs/api/router/useMatchesHook). Define each title once with [`staticData`](https://tanstack.com/router/latest/docs/guide/static-route-data) on the route. The shared layout builds the trail from the matched route hierarchy, including the resolved path parameters.\n\n```tsx\n// routes/projects.tsx\nimport { createFileRoute, Outlet } from \"@tanstack/react-router\";\n\nexport const Route = createFileRoute(\"/projects\")({\n  component: Outlet,\n  staticData: { breadcrumb: \"Projects\" },\n});\n```\n\nSet `staticData: { breadcrumb: \"Settings\" }` on the nested settings route. Render `RouteBreadcrumb` in the shared layout alongside its `Outlet`:\n\n```tsx\nimport { Breadcrumb } from \"@erbium/ui/components/breadcrumb\";\nimport { trimPathRight, useMatches } from \"@tanstack/react-router\";\n\ndeclare module \"@tanstack/react-router\" {\n  interface StaticDataRouteOption {\n    breadcrumb?: string;\n  }\n}\n\nexport const RouteBreadcrumb = () => {\n  const matches = useMatches();\n  const labels = new Map<string, string>();\n\n  for (const match of matches) {\n    const label = match.staticData.breadcrumb;\n    if (label !== undefined) {\n      labels.set(trimPathRight(match.pathname), label);\n    }\n  }\n\n  const leaf = matches.at(-1);\n  if (!leaf) {\n    return null;\n  }\n\n  const currentPath = trimPathRight(leaf.pathname);\n  const currentPage = labels.get(currentPath);\n  if (currentPage === undefined) {\n    return null;\n  }\n\n  labels.delete(currentPath);\n  return (\n    <Breadcrumb\n      items={[...labels].map(([to, label]) => ({\n        id: to,\n        label,\n        to,\n        activeOptions: { exact: true },\n      }))}\n      currentPage={currentPage}\n    />\n  );\n};\n```\n\nLeave metadata off routes that should not add a crumb, such as pathless layouts. If a layout and its index share a URL, the deeper labeled match wins. The example skips pages with no label for the current URL. For a title that depends on fetched data, such as a project name, read that route’s loader data in the same adapter. If an ancestor requires search parameters, pass the search values required by that route to its link.\n\nThe preview uses in-memory routing. Select **Projects** to go up one level and **Open settings** to return. The same links work in the overflow menu when the trail collapses.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/breadcrumb",
         "@erbium/link",
@@ -3483,7 +3483,7 @@
       "type": "registry:item",
       "title": "Breadcrumb stories",
       "description": "All breadcrumb variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/breadcrumb",
@@ -6004,7 +6004,7 @@
       "type": "registry:block",
       "title": "card demo",
       "description": "Erbium card demo example.",
-      "dependencies": ["@tanstack/react-router@^1.170.46", "effect@4.2.0"],
+      "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.0"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -6080,7 +6080,7 @@
       "type": "registry:block",
       "title": "Card: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-router@^1.170.46", "effect@4.2.0"],
+      "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.0"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -6151,7 +6151,7 @@
       "type": "registry:item",
       "title": "Card stories",
       "description": "All card variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46", "effect@4.2.0"],
+      "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/card",
@@ -8912,7 +8912,7 @@
       "type": "registry:block",
       "title": "Command: Basic",
       "description": "A simple command menu in a dialog.",
-      "dependencies": ["@tanstack/react-hotkeys@^0.29.9"],
+      "dependencies": ["@tanstack/react-hotkeys@^0.33.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/command",
@@ -9090,7 +9090,7 @@
       "type": "registry:item",
       "title": "Command stories",
       "description": "All command variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-hotkeys@^0.29.9"],
+      "dependencies": ["@tanstack/react-hotkeys@^0.33.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -10538,7 +10538,7 @@
       "type": "registry:block",
       "title": "Data Table: URL state",
       "description": "The search, filters, sort and page live in the URL through TanStack Router, so every view of the table is a link. Change anything and the address updates; open a saved view and the table rebuilds from the link. The example runs its own router in memory, so the address is shown above the table.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/button",
@@ -10612,7 +10612,7 @@
       "type": "registry:item",
       "title": "Data Table stories",
       "description": "All data-table variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -13863,7 +13863,7 @@
       "type": "registry:block",
       "title": "Filters: URL state",
       "description": "The rules live in the URL through TanStack Router, so every filtered view is a link. Change a filter and the address updates; open a saved view and the table rebuilds its chips from the link. The example runs its own router in memory, so the address is shown above the table.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/data-table",
@@ -13894,7 +13894,7 @@
       "type": "registry:item",
       "title": "Filters stories",
       "description": "All filters variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -16708,7 +16708,7 @@
       "type": "registry:component",
       "title": "link demo",
       "description": "Erbium link demo example.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-classes",
@@ -16738,7 +16738,7 @@
       "type": "registry:block",
       "title": "Link: Overview",
       "description": "Each page in this example takes 900 ms to load. Move toward a page link and click it: the page reports whether it was ready before the click or how long you waited. Reset, turn prediction off, and try again to compare with Router's hover preloading alone.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-classes",
@@ -16767,7 +16767,7 @@
       "type": "registry:item",
       "title": "Link stories",
       "description": "All link variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -19244,7 +19244,7 @@
       "type": "registry:component",
       "title": "Navigation Menu: Link Component",
       "description": "`NavigationMenuLink` takes TanStack Router's link options. `to` names a route, typed against your routes, and the destination preloads before activation; `href` takes a fully built or external URL. The menu still manages focus and keyboard navigation, and applies its active styles when the router marks a link with `aria-current=\"page\"`.\n\n```tsx\nimport {\n  NavigationMenuItem,\n  NavigationMenuLink,\n} from \"@erbium/ui/components/navigation-menu\";\n\nexport function NavigationMenuDemo() {\n  return (\n    <NavigationMenuItem>\n      <NavigationMenuLink to=\"/docs\">Documentation</NavigationMenuLink>\n    </NavigationMenuItem>\n  );\n}\n```",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": ["@erbium/navigation-menu", "@erbium/styles"],
       "files": [
         {
@@ -19296,7 +19296,7 @@
       "type": "registry:item",
       "title": "Navigation Menu stories",
       "description": "All navigation-menu variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -20134,7 +20134,7 @@
       "type": "registry:block",
       "title": "Pagination: Router",
       "description": "Pages kept in the URL. `linkOptions` returns Router's link options for each page, and every control renders a link that starts loading its page when the pointer heads for it. Each page takes 900 ms to load. Move toward a page number and click it, then turn preloading off and compare.",
-      "dependencies": ["@tanstack/react-router@^1.170.46"],
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/pagination",
@@ -20183,7 +20183,7 @@
       "title": "Pagination stories",
       "description": "All pagination variants as portable React CSF stories.",
       "dependencies": [
-        "@tanstack/react-router@^1.170.46",
+        "@tanstack/react-router@^1.171.0",
         "@tanstack/react-table@9.3.1"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],

@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Breadcrumb: Collapsed",
   "description": "Adjust the width to see the trail collapse. The ellipsis appears only when there are hidden parent pages. Select a page from the menu to navigate, or press Escape to return focus to the button.\n\nThe breadcrumb responds to its own container, so resizing a drawer or panel can change the visible trail without resizing the window. The first link stays visible whenever it fits beside the ellipsis and current page. With more room, the links closest to the current page come back first.",
-  "dependencies": ["@tanstack/react-router@^1.170.46"],
+  "dependencies": ["@tanstack/react-router@^1.171.0"],
   "registryDependencies": [
     "@erbium/breadcrumb",
     "@erbium/link",

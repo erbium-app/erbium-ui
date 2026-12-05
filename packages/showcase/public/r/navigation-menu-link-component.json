@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Navigation Menu: Link Component",
   "description": "`NavigationMenuLink` takes TanStack Router's link options. `to` names a route, typed against your routes, and the destination preloads before activation; `href` takes a fully built or external URL. The menu still manages focus and keyboard navigation, and applies its active styles when the router marks a link with `aria-current=\"page\"`.\n\n```tsx\nimport {\n  NavigationMenuItem,\n  NavigationMenuLink,\n} from \"@erbium/ui/components/navigation-menu\";\n\nexport function NavigationMenuDemo() {\n  return (\n    <NavigationMenuItem>\n      <NavigationMenuLink to=\"/docs\">Documentation</NavigationMenuLink>\n    </NavigationMenuItem>\n  );\n}\n```",
-  "dependencies": ["@tanstack/react-router@^1.170.46"],
+  "dependencies": ["@tanstack/react-router@^1.171.0"],
   "registryDependencies": ["@erbium/navigation-menu", "@erbium/styles"],
   "files": [
     {
