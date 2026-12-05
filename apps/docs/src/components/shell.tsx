@@ -13,11 +13,6 @@ import {
   CommandCollection,
   CommandItem,
 } from "@erbium/ui/components/command";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@erbium/ui/components/hover-card";
 import { Icon } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Link } from "@erbium/ui/components/link";
@@ -31,6 +26,7 @@ import {
   SidebarItemBadge,
   SidebarItemLabel,
   SidebarItemLink,
+  SidebarItemPreview,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -109,37 +105,21 @@ const DocumentationNavLink = ({
   page: (typeof navigationGroups)[number]["items"][number];
   recentlyUpdated: boolean;
 }) => {
-  const { isMobile } = useSidebar();
-
-  const hasPreview =
-    !isMobile && "kind" in page && page.description.trim() !== "";
-
-  const link = (
-    <SidebarItemLink to={page.href} activeOptions={exactPageMatch}>
-      <SidebarItemLabel>{page.title}</SidebarItemLabel>
-    </SidebarItemLink>
-  );
+  const hasPreview = "kind" in page && page.description.trim() !== "";
 
   return (
     <SidebarItem>
-      {hasPreview ? (
-        <HoverCard>
-          <HoverCardTrigger render={link} />
-          <HoverCardContent
-            side="inline-end"
-            align="start"
-            sideOffset={8}
-            className="grid w-72 max-w-(--available-width) gap-related overflow-hidden motion-reduce:animate-none"
-          >
-            {page.hasShowcase && <SidebarShowcase path={page.href} />}
-            <div className="grid gap-tight">
-              <CardTitle>{page.title}</CardTitle>
-              <CardDescription>{page.description}</CardDescription>
-            </div>
-          </HoverCardContent>
-        </HoverCard>
-      ) : (
-        link
+      <SidebarItemLink to={page.href} activeOptions={exactPageMatch}>
+        <SidebarItemLabel>{page.title}</SidebarItemLabel>
+      </SidebarItemLink>
+      {hasPreview && (
+        <SidebarItemPreview className="grid w-72 gap-related overflow-hidden motion-reduce:animate-none">
+          {page.hasShowcase && <SidebarShowcase path={page.href} />}
+          <div className="grid gap-tight">
+            <CardTitle>{page.title}</CardTitle>
+            <CardDescription>{page.description}</CardDescription>
+          </div>
+        </SidebarItemPreview>
       )}
       {recentlyUpdated && (
         <SidebarItemBadge>
