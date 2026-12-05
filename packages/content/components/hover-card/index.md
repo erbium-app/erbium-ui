@@ -13,6 +13,7 @@ Use a visual preview to show sighted users the content behind a link.
 
 ```tsx
 import {
+  createHoverCardHandle,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -38,6 +39,24 @@ HoverCard
 ├── HoverCardTrigger
 └── HoverCardContent
 ```
+
+## Shared cards
+
+Several triggers can share one card, as the rows of a [sidebar](/docs/components/sidebar) do. Give the card and each trigger the same handle from `createHoverCardHandle()`, and each trigger a `payload`. The card's children can be a function of the payload of the trigger that opened it. Once the card shows, moving to another trigger moves it there at once. While the pointer rests on the active trigger or heads into the card, the other triggers stop taking it, as a submenu's siblings do, so crossing one on the way into the card keeps the card where it is. Once the pointer turns away from the card, they take it again. Pressing inside the card keeps it open, since the card takes focus. The handle also opens and closes the card.
+
+```tsx
+const preview = createHoverCardHandle<{ title: string }>()
+
+<HoverCardTrigger handle={preview} payload={{ title: "Docs" }} render={<a href="/docs" />}>
+  Docs
+</HoverCardTrigger>
+
+<HoverCard handle={preview}>
+  {({ payload }) => <HoverCardContent>{payload?.title}</HoverCardContent>}
+</HoverCard>
+```
+
+`anchor` on `HoverCardContent` places the card against another element, or against a rectangle you compute, instead of the trigger.
 
 ## Interaction ownership
 

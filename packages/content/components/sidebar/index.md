@@ -99,7 +99,8 @@ SidebarRoot                    open state, width, Mod+B
 │   │                   ├── SidebarItemBadge
 │   │                   ├── SidebarItemAction
 │   │                   ├── SidebarItemMenu         ⋯ and right-click
-│   │                   └── SidebarItemContextMenu  right-click only
+│   │                   ├── SidebarItemContextMenu  right-click only
+│   │                   └── SidebarItemPreview      a card beside the panel
 │   ├── SidebarFooter
 │   └── SidebarRail
 ├── SidebarInset               the page beside the panel
@@ -141,22 +142,32 @@ A row's main control can open a menu, as a team switcher or a user menu does. A 
 </SidebarItem>
 ```
 
-Compose other behavior around the main control with `render`, as a hover card does:
+## Previews
+
+`SidebarItemPreview` shows a preview of the row's destination in a [hover card](/docs/components/hover-card) beside the panel, such as a page's summary or a chat's transcript. It opens while the pointer rests on the row or the row holds keyboard focus, and renders nothing in place. `className` sizes the card:
 
 ```tsx
 <SidebarItem>
-  <HoverCard>
-    <HoverCardTrigger
-      render={
-        <SidebarItemLink to={page.href}>
-          <SidebarItemLabel>{page.title}</SidebarItemLabel>
-        </SidebarItemLink>
-      }
-    />
-    <HoverCardContent side="inline-end">{/* preview */}</HoverCardContent>
-  </HoverCard>
+  <SidebarItemLink to="/chats/$chatId" params={{ chatId: chat.id }}>
+    <SidebarItemLabel>{chat.title}</SidebarItemLabel>
+  </SidebarItemLink>
+  <SidebarItemPreview className="w-80">
+    <ChatPreview chat={chat} />
+  </SidebarItemPreview>
+  <SidebarItemMenu>{/* actions */}</SidebarItemMenu>
 </SidebarItem>
 ```
+
+A nav's rows share one card. Once it shows, moving to another row moves the card there at once, without waiting again. Moving diagonally into the card across other rows keeps it on its row. The card sits past the panel's edge, level with the row, so it covers neither the row's controls nor the scrollbar. Its content mounts only while it shows, so a preview that fetches loads as it opens.
+
+The card gives way to everything else in the sidebar:
+
+- It closes as soon as the nav scrolls, and opens again only once the nav is still, so it never follows a row out of view. Scrolling inside the card keeps it open.
+- A row's ⋯ menu or context menu closes it, and it stays closed while either is open.
+- Collapsing or expanding the panel and switching views close it.
+- It replaces the label's tooltips, the full name of a cut-off label and the name in a collapsed icon panel, since the card names the row too.
+
+Keep the content supplementary and available at the destination. Screen readers and touch screens never reach the card, and the mobile sheet shows none. Rows need a `SidebarNav` to show previews.
 
 ## Row actions and menus
 
@@ -243,6 +254,13 @@ In `icon` mode a collapsed panel shows only the rows' icons, and each row names 
 | --- | --- | --- |
 | `label` | `string` | Names the navigation landmark, such as "Main" or "Settings". |
 | `scrollRestorationId` | `string` | Names the nav's scroller for Router's scroll restoration. Unset, Router finds it by its place in the page. |
+
+## SidebarItemPreview
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `children` | `ReactNode` | The card's content. It mounts only while the card shows. |
+| `className` | `string` | Classes for the card, such as its width. |
 
 ## useSidebar
 

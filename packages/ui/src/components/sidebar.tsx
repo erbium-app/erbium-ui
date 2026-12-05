@@ -24,6 +24,13 @@ import {
   ContextMenuContent,
   ContextMenuTrigger,
 } from "./context-menu";
+import {
+  createHoverCardHandle,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "./hover-card";
+import type { HoverCardHandle } from "./hover-card";
 import { Icon } from "./icon";
 import { Kbd, KbdHint } from "./kbd";
 import { linkTarget, TargetLink } from "./link";
@@ -63,6 +70,9 @@ import type { TruncateProps } from "./truncate";
  * - Views (`SidebarViews`, `SidebarView`, `SidebarBack`) swap the panel's navigation, such as
  *   the app's pages for its settings, with a row that leads back.
  */
+
+/* Whether the view around a nav shows; outside `SidebarViews`, every nav does. */
+const SidebarViewActiveContext = React.createContext(true);
 
 const SIDEBAR_DRAG_WIDTH_PROPERTY = "--sidebar-drag-width";
 const SIDEBAR_KEYBOARD_SHORTCUT = "Mod+B";
@@ -1034,10 +1044,98 @@ interface SidebarNavProps extends Omit<
   scrollRestorationId?: string;
 }
 
+/*
+ * The rows of a nav share one preview card, so moving from row to row moves the open card
+ * instead of closing one and opening the next after another delay. Each row with a
+ * `SidebarItemPreview` is one of its triggers; its payload is the row's store, so the card reads
+ * the latest content without re-rendering the row.
+ */
+
+interface SidebarItemPreviewPayload {
+  store: SidebarItemStore;
+  row: React.RefObject<HTMLLIElement | null>;
+}
+
+type SidebarPreviewHandle = HoverCardHandle<SidebarItemPreviewPayload>;
+
+// The nav's card, or `null` where rows show no previews: outside a nav and in the mobile sheet.
+const SidebarPreviewContext = React.createContext<SidebarPreviewHandle | null>(
+  null
+);
+
+// A preview opens only once the nav has been still this long, so scrolling past rows never opens one.
+const PREVIEW_SCROLL_SETTLE = 150;
+
+const PANEL_SELECTOR = '[data-slot="sidebar-inner"]';
+
+/*
+ * The card sits past the panel's edge, level with the row, so it covers neither the row's
+ * trailing controls nor the nav's scrollbar, in either panel variant and in a collapsed icon
+ * panel. A nav without a panel, such as one in a settings dialog, uses its scroller's edge.
+ */
+const previewAnchor = (row: HTMLElement) => ({
+  contextElement: row,
+  getBoundingClientRect: () => {
+    const rowRect = row.getBoundingClientRect();
+
+    const edge = (
+      row.closest(PANEL_SELECTOR) ??
+      row.closest(NAV_VIEWPORT_SELECTOR) ??
+      row
+    ).getBoundingClientRect();
+
+    return new DOMRect(edge.x, rowRect.y, edge.width, rowRect.height);
+  },
+});
+
+/** Whether a row's ⋯ menu or context menu is open: either takes precedence over its preview. */
+const isRowMenuOpen = (trigger: Element | undefined) => {
+  const row = trigger?.closest<HTMLElement>('[data-slot="sidebar-item"]');
+
+  return (
+    row !== null &&
+    row !== undefined &&
+    (row.dataset.popupOpen !== undefined ||
+      row.querySelector("[data-sidebar-float][data-popup-open]") !== null)
+  );
+};
+
+/*
+ * Closes the card as soon as the nav scrolls, by wheel, scrollbar or a row revealed after a
+ * navigation, rather than letting it follow its row out of view. Scrolling inside the card fires
+ * on the card's own scroller and keeps it open.
+ */
+const useClosePreviewOnScroll = (
+  nav: React.RefObject<HTMLElement | null>,
+  handle: SidebarPreviewHandle,
+  lastScroll: React.RefObject<number>
+) => {
+  React.useEffect(() => {
+    const listening = new AbortController();
+
+    const close = () => {
+      lastScroll.current = performance.now();
+
+      if (handle.isOpen) {
+        handle.close();
+      }
+    };
+
+    // oxlint-disable-next-line github/prefer-observers -- no observer reports that a scroller moved; the card must close on its first scroll.
+    nav.current
+      ?.closest<HTMLElement>(NAV_VIEWPORT_SELECTOR)
+      ?.addEventListener("scroll", close, { signal: listening.signal });
+
+    return () => {
+      listening.abort();
+    };
+  }, [handle, lastScroll, nav]);
+};
+
 /**
  * The scrolling navigation landmark between the header and the footer. It keeps the current
  * page's row in view, and its rows share one tooltip delay, so moving down the icons of a
- * collapsed panel shows each label at once.
+ * collapsed panel shows each label at once. Its rows also share one preview card.
  */
 const SidebarNav = ({
   label,
@@ -1047,7 +1145,28 @@ const SidebarNav = ({
   ...props
 }: SidebarNavProps) => {
   const nav = React.useRef<HTMLElement>(null);
+  const lastScroll = React.useRef(Number.NEGATIVE_INFINITY);
+  const frame = React.use(SidebarContext);
+  const viewActive = React.use(SidebarViewActiveContext);
+
+  const preview = React.useMemo(
+    () => createHoverCardHandle<SidebarItemPreviewPayload>(),
+    []
+  );
+
   useRevealCurrentRow(nav);
+  useClosePreviewOnScroll(nav, preview, lastScroll);
+
+  // Collapsing or expanding the panel and switching views move the rows from under the card.
+  const layout = `${frame?.state}:${viewActive}`;
+  const previousLayout = React.useRef(layout);
+
+  React.useEffect(() => {
+    if (previousLayout.current !== layout) {
+      previousLayout.current = layout;
+      preview.close();
+    }
+  }, [layout, preview]);
 
   return (
     <ScrollArea
@@ -1065,15 +1184,36 @@ const SidebarNav = ({
       scrollRestorationId={scrollRestorationId}
     >
       <TooltipProvider>
-        <nav
-          ref={nav}
-          data-slot="sidebar-nav"
-          aria-label={label}
-          className={cn("flex flex-col", className)}
-          {...props}
+        {/* The mobile sheet fills the screen, leaving a preview nowhere to show. */}
+        <SidebarPreviewContext
+          value={frame?.isMobile === true ? null : preview}
         >
-          {children}
-        </nav>
+          <nav
+            ref={nav}
+            data-slot="sidebar-nav"
+            aria-label={label}
+            className={cn("flex flex-col", className)}
+            {...props}
+          >
+            {children}
+          </nav>
+        </SidebarPreviewContext>
+        <HoverCard
+          handle={preview}
+          onOpenChange={(open, details) => {
+            if (
+              open &&
+              (performance.now() - lastScroll.current < PREVIEW_SCROLL_SETTLE ||
+                isRowMenuOpen(details.trigger))
+            ) {
+              details.cancel();
+            }
+          }}
+        >
+          {({ payload }) =>
+            payload === undefined ? null : <ItemPreviewCard {...payload} />
+          }
+        </HoverCard>
       </TooltipProvider>
     </ScrollArea>
   );
@@ -1214,7 +1354,8 @@ const SidebarList = ({
  * treats a menu root inside a context menu's trigger as that context menu's own, so the ⋯
  * menu cannot render inside the row; the row renders both menus beside its item, and the menu
  * parts hand their content up through a small store. Only the popups subscribe to content, so
- * a part publishing on every render re-renders the popups, never the row.
+ * a part publishing on every render re-renders the popups, never the row. A preview hands its
+ * content up the same way, to the nav's shared card.
  */
 
 interface SidebarItemMenuSlot {
@@ -1223,10 +1364,16 @@ interface SidebarItemMenuSlot {
   disabled: boolean;
 }
 
+interface SidebarItemPreviewSlot {
+  children: React.ReactNode;
+  className: string | undefined;
+}
+
 interface SidebarItemSlots {
   label?: React.ReactNode;
   menu?: SidebarItemMenuSlot;
   contextMenu?: SidebarItemMenuSlot;
+  preview?: SidebarItemPreviewSlot;
 }
 
 const createItemStore = () => {
@@ -1265,6 +1412,9 @@ interface SidebarItemContextValue {
   store: SidebarItemStore;
   menuHandle: MenuPrimitive.Handle<unknown>;
   labelId: string;
+  /** The nav's preview card while the row has a preview to show in it, otherwise `null`. */
+  preview: SidebarPreviewHandle | null;
+  previewPayload: SidebarItemPreviewPayload;
 }
 
 const SidebarItemContext = React.createContext<SidebarItemContextValue | null>(
@@ -1309,6 +1459,11 @@ const usePublishSlot = <Key extends keyof SidebarItemSlots>(
 };
 
 const selectLabel = (slots: SidebarItemSlots): React.ReactNode => slots.label;
+const selectPreview = (slots: SidebarItemSlots) => slots.preview;
+
+const selectHasPreview = (slots: SidebarItemSlots) =>
+  slots.preview !== undefined;
+
 const selectMenu = (slots: SidebarItemSlots) => slots.menu;
 
 // The context menu shows its own content, or else the ⋯ menu's.
@@ -1347,6 +1502,31 @@ const ItemLabelText = (): React.ReactNode => {
   return useItemSlots(store, selectLabel);
 };
 
+/* The nav's card while it shows this row's preview. */
+const ItemPreviewCard = ({ store, row }: SidebarItemPreviewPayload) => {
+  const preview = useItemSlots(store, selectPreview);
+
+  const anchor = React.useCallback(
+    () => (row.current ? previewAnchor(row.current) : null),
+    [row]
+  );
+
+  return (
+    <HoverCardContent
+      anchor={anchor}
+      side="inline-end"
+      align="start"
+      sideOffset={8}
+      className={cn(
+        "max-h-(--available-height) max-w-(--available-width)",
+        preview?.className
+      )}
+    >
+      {preview?.children}
+    </HoverCardContent>
+  );
+};
+
 /*
  * The row's surface. It takes the hover, current-page and open-menu fills, and shows the focus
  * ring while its main control has keyboard focus, so the ring spans the trailing controls too.
@@ -1378,28 +1558,44 @@ const SidebarItem = ({
   value,
   className,
   children,
+  ref,
   ...props
 }: SidebarItemProps) => {
   const store = React.useMemo(() => createItemStore(), []);
   const menuHandle = React.useMemo(() => MenuPrimitive.createHandle(), []);
   const labelId = React.useId();
+  const row = React.useRef<HTMLLIElement>(null);
+  const rowRef = useMergedRefs(ref, row);
+  const navPreview = React.use(SidebarPreviewContext);
   const menu = useItemSlots(store, selectMenuMode);
   const published = useItemSlots(store, selectHasMenus);
   const publishedContextMenu = useItemSlots(store, selectContextMenuMode);
+  const publishedPreview = useItemSlots(store, selectHasPreview);
 
-  // Menu parts among the row's own children decide from the first render, on the server too;
-  // parts nested deeper take over once they mount.
-  const contextMenu = published
-    ? publishedContextMenu
-    : contextMenuModeOf(children);
+  // Parts among the row's own children decide from the first render, on the server too; parts
+  // nested deeper take over once they mount.
+  const declared = partsOf(children);
+  const contextMenu = published ? publishedContextMenu : declared.contextMenu;
+
+  const preview = publishedPreview || declared.preview ? navPreview : null;
+
+  const previewPayload = React.useMemo(() => ({ row, store }), [store]);
 
   const context = React.useMemo(
-    () => ({ labelId, menuHandle, store }),
-    [labelId, menuHandle, store]
+    () => ({ labelId, menuHandle, preview, previewPayload, store }),
+    [labelId, menuHandle, preview, previewPayload, store]
   );
+
+  // A menu opening over the row takes the preview's place.
+  const closePreview = (open: boolean) => {
+    if (open) {
+      preview?.close();
+    }
+  };
 
   const rowProps = {
     ...props,
+    ref: rowRef,
     className: cn(sidebarItemClassName, className),
     "data-slot": "sidebar-item",
     "data-value": value,
@@ -1412,7 +1608,10 @@ const SidebarItem = ({
       {contextMenu === "off" ? (
         <li {...rowProps}>{children}</li>
       ) : (
-        <ContextMenu searchable={contextMenu === "searchable"}>
+        <ContextMenu
+          searchable={contextMenu === "searchable"}
+          onOpenChange={closePreview}
+        >
           <ContextMenuTrigger render={<li {...rowProps} />}>
             {children}
           </ContextMenuTrigger>
@@ -1422,7 +1621,11 @@ const SidebarItem = ({
         </ContextMenu>
       )}
       {menu !== "off" && (
-        <Menu handle={menuHandle} searchable={menu === "searchable"}>
+        <Menu
+          handle={menuHandle}
+          searchable={menu === "searchable"}
+          onOpenChange={closePreview}
+        >
           <MenuContent align="start" side="bottom">
             <ItemMenuContent select={selectMenu} />
           </MenuContent>
@@ -1443,13 +1646,28 @@ const sidebarPrimaryClassName =
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
 
-/* A collapsed icon panel hides the labels, so the main control names itself in a tooltip. */
+/*
+ * A collapsed icon panel hides the labels, so the main control names itself in a tooltip. A row
+ * with a preview opens the nav's card instead, which names the row too.
+ */
 const ItemTooltip = ({ trigger }: { trigger: React.ReactElement }) => {
   const iconOnly = useIconOnly();
+  const { preview, previewPayload } = useSidebarItem("SidebarItem");
+
+  const control =
+    preview === null ? (
+      trigger
+    ) : (
+      <HoverCardTrigger
+        handle={preview}
+        payload={previewPayload}
+        render={trigger}
+      />
+    );
 
   return (
-    <Tooltip disabled={!iconOnly}>
-      <TooltipTrigger render={trigger} />
+    <Tooltip disabled={!iconOnly || preview !== null}>
+      <TooltipTrigger render={control} />
       <TooltipContent side="inline-end">
         <ItemLabelText />
       </TooltipContent>
@@ -1564,22 +1782,22 @@ const SidebarItemButton = ({
 };
 
 /**
- * The row's name. It fades out where it runs out of room and shows in full in a tooltip, and
- * it names the row's menu and the collapsed panel's tooltip.
+ * The row's name. It fades out where it runs out of room and shows in full in a tooltip, unless
+ * the row has a preview, and it names the row's menu and the collapsed panel's tooltip.
  */
 const SidebarItemLabel = ({
   className,
   children,
   ...props
 }: Omit<TruncateProps, "id" | "variant" | "tooltip" | "lines">) => {
-  const { store, labelId } = useSidebarItem("SidebarItemLabel");
+  const { store, labelId, preview } = useSidebarItem("SidebarItemLabel");
   usePublishSlot(store, "label", children);
 
   return (
     <Truncate
       id={labelId}
       variant="fade"
-      tooltip={{ side: "inline-end" }}
+      tooltip={preview === null ? { side: "inline-end" } : false}
       // The row's own fade may widen `--truncate-fade-size`; the label keeps its own length.
       className={cn("flex-1 [--truncate-fade-size:--spacing(8)]", className)}
       {...props}
@@ -1709,6 +1927,30 @@ const SidebarItemContextMenu = ({
   return null;
 };
 
+interface SidebarItemPreviewProps {
+  /** The card's content, such as a summary of the row's destination. */
+  children: React.ReactNode;
+  /** Classes for the card, such as its width. */
+  className?: string;
+}
+
+/**
+ * A preview of the row's destination in a card beside the panel, shown while the pointer rests
+ * on the row or the row holds keyboard focus. It renders nothing in place. The nav's rows share
+ * one card, which closes as the nav scrolls or a row's menu opens, and the card takes the place
+ * of the label's tooltips. Keep its content supplementary: screen readers and touch screens
+ * never reach it, and the mobile sheet shows none.
+ */
+const SidebarItemPreview = ({
+  children,
+  className,
+}: SidebarItemPreviewProps) => {
+  const { store } = useSidebarItem("SidebarItemPreview");
+  usePublishSlot(store, "preview", { children, className });
+
+  return null;
+};
+
 interface MenuPartProps {
   children?: React.ReactNode;
   searchable?: boolean;
@@ -1721,10 +1963,11 @@ const slotOf = ({ searchable, disabled }: MenuPartProps) => ({
   searchable: searchable === true,
 });
 
-/** The context menu that the row's own menu parts ask for, read before they mount. */
-const contextMenuModeOf = (children: React.ReactNode) => {
+/** The context menu and preview that the row's own parts ask for, read before they mount. */
+const partsOf = (children: React.ReactNode) => {
   let menu: SidebarItemMenuSlot | undefined;
   let contextMenu: SidebarItemMenuSlot | undefined;
+  let preview = false;
 
   const visit = (nodes: React.ReactNode) => {
     // Reads which parts a row holds; the parts still publish their own content once mounted.
@@ -1740,13 +1983,15 @@ const contextMenuModeOf = (children: React.ReactNode) => {
         menu = slotOf(child.props);
       } else if (child.type === SidebarItemContextMenu) {
         contextMenu = slotOf(child.props);
+      } else if (child.type === SidebarItemPreview) {
+        preview = true;
       }
     }
   };
 
   visit(children);
 
-  return menuMode(contextMenu ?? menu);
+  return { contextMenu: menuMode(contextMenu ?? menu), preview };
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -1824,19 +2069,21 @@ const SidebarView = ({
   const active = React.use(SidebarViewsContext) === value;
 
   return (
-    <div
-      data-slot="sidebar-view"
-      data-value={value}
-      hidden={!active}
-      inert={!active}
-      className={cn(
-        "flex min-h-0 flex-1 flex-col duration-panel ease-ui-out motion-reduce:animate-none",
-        "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:fade-in-0 [[data-direction=forward]>&]:slide-in-from-end-6",
-        "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:fade-in-0 [[data-direction=back]>&]:slide-in-from-start-6",
-        className
-      )}
-      {...props}
-    />
+    <SidebarViewActiveContext value={active}>
+      <div
+        data-slot="sidebar-view"
+        data-value={value}
+        hidden={!active}
+        inert={!active}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col duration-panel ease-ui-out motion-reduce:animate-none",
+          "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:fade-in-0 [[data-direction=forward]>&]:slide-in-from-end-6",
+          "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:fade-in-0 [[data-direction=back]>&]:slide-in-from-start-6",
+          className
+        )}
+        {...props}
+      />
+    </SidebarViewActiveContext>
   );
 };
 
@@ -1919,6 +2166,7 @@ export {
   SidebarItemLabel,
   SidebarItemLink,
   SidebarItemMenu,
+  SidebarItemPreview,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -1942,6 +2190,7 @@ export type {
   SidebarItemContextMenuProps,
   SidebarItemLinkProps,
   SidebarItemMenuProps,
+  SidebarItemPreviewProps,
   SidebarItemProps,
   SidebarNavProps,
   SidebarPanelProps,
