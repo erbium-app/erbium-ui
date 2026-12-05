@@ -98,41 +98,50 @@ const ChatRow = ({ chat }: ChatRowProps) => {
   );
 };
 
-const Navigation = () => {
+/* The sidebar: the brand, the chat list, the theme toggle, and the rail that resizes it. */
+const Sidebar = () => {
   const { chats } = Route.useLoaderData();
 
   return (
-    <SidebarNav label="Chats">
-      <SidebarSection>
-        <SidebarList>
-          <SidebarItem>
-            <SidebarItemLink to="/" activeOptions={{ exact: true }}>
-              <Icon name="plus" />
-              <SidebarItemLabel>New chat</SidebarItemLabel>
-            </SidebarItemLink>
-          </SidebarItem>
-        </SidebarList>
-      </SidebarSection>
-      {chats.length > 0 && (
+    <SidebarPanel variant="inset">
+      <SidebarHeader>
+        <Brand />
+      </SidebarHeader>
+      <SidebarNav label="Chats">
         <SidebarSection>
-          <SidebarSectionTrigger>Recent</SidebarSectionTrigger>
-          <SidebarSectionContent>
-            <SidebarList>
-              {chats.map((chat) => (
-                <ChatRow key={chat.id} chat={chat} />
-              ))}
-            </SidebarList>
-          </SidebarSectionContent>
+          <SidebarList>
+            <SidebarItem>
+              <SidebarItemLink to="/" activeOptions={{ exact: true }}>
+                <Icon name="plus" />
+                <SidebarItemLabel>New chat</SidebarItemLabel>
+              </SidebarItemLink>
+            </SidebarItem>
+          </SidebarList>
         </SidebarSection>
-      )}
-    </SidebarNav>
+        {chats.length > 0 && (
+          <SidebarSection>
+            <SidebarSectionTrigger>Recent</SidebarSectionTrigger>
+            <SidebarSectionContent>
+              <SidebarList>
+                {chats.map((chat) => (
+                  <ChatRow key={chat.id} chat={chat} />
+                ))}
+              </SidebarList>
+            </SidebarSectionContent>
+          </SidebarSection>
+        )}
+      </SidebarNav>
+      <SidebarFooter className="flex-row items-center justify-end">
+        <ThemeToggle />
+      </SidebarFooter>
+      <SidebarRail />
+    </SidebarPanel>
   );
 };
 
 /*
- * The application frame: a resizable sidebar with the chat list, and a surface whose header
- * shows the route trail. Only the content region scrolls, so pages such as a chat can pin their
- * own composer to the bottom.
+ * The application frame: the sidebar, and a surface whose header shows the route trail. Only
+ * the content region scrolls, so pages such as a chat can pin their own composer to the bottom.
  */
 const AppLayout = () => {
   const { sidebar } = Route.useLoaderData();
@@ -143,16 +152,7 @@ const AppLayout = () => {
       initialSidebarState={sidebar}
       onSidebarStateChange={saveSidebarPreferences}
     >
-      <SidebarPanel variant="inset">
-        <SidebarHeader>
-          <Brand />
-        </SidebarHeader>
-        <Navigation />
-        <SidebarFooter className="flex-row items-center justify-end">
-          <ThemeToggle />
-        </SidebarFooter>
-        <SidebarRail />
-      </SidebarPanel>
+      <Sidebar />
       <SidebarInset>
         <AppShellHeader>
           <AppShellBreadcrumbs />
