@@ -28,6 +28,12 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
    * scrollbars: the bar shows while the area scrolls or the pointer rests on it, then fades out.
    */
   scrollbarVisibility?: ScrollBarVisibility;
+  /**
+   * Names the viewport, the element that scrolls, for Router's scroll restoration. Router
+   * otherwise finds it by its place in the page, which shifts as layouts change and can match
+   * another page's scroller.
+   */
+  scrollRestorationId?: string;
   viewportClassName?: string;
   viewportRole?: React.AriaRole;
   viewportRender?: ScrollAreaPrimitive.Viewport.Props["render"];
@@ -149,6 +155,7 @@ const ScrollArea = ({
   orientation = "vertical",
   scrollbar = "thin",
   scrollbarVisibility = "scroll",
+  scrollRestorationId,
   viewportClassName,
   viewportRole,
   viewportRender,
@@ -170,6 +177,7 @@ const ScrollArea = ({
     >
       <ScrollAreaViewport
         data-slot="scroll-area-viewport"
+        data-scroll-restoration-id={scrollRestorationId}
         role={viewportRole}
         render={viewportRender}
         className={scrollAreaViewportVariants({

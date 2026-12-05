@@ -210,6 +210,8 @@ const view = useLocation({
 
 A view later in the order slides in from the inline end and an earlier one from the start. Hidden views stay mounted, so they keep their scroll position and section state. Without `to` or `href`, `SidebarBack` is a button.
 
+Under TanStack Router with `scrollRestoration`, Router restores each nav's scroll position per history entry. It finds a nav by its place in the page unless `scrollRestorationId` names it. Name a nav when the layout around it changes between pages, and give each nav its own id, since views keep every nav mounted.
+
 ## SidebarRoot
 
 | Name | Type | Description |
@@ -234,6 +236,13 @@ A view later in the order slides in from the inline end and an earlier one from 
 | `container` | `HTMLElement` | Where the mobile sheet portals. |
 
 In `icon` mode a collapsed panel shows only the rows' icons, and each row names itself in a tooltip.
+
+## SidebarNav
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `label` | `string` | Names the navigation landmark, such as "Main" or "Settings". |
+| `scrollRestorationId` | `string` | Names the nav's scroller for Router's scroll restoration. Unset, Router finds it by its place in the page. |
 
 ## useSidebar
 

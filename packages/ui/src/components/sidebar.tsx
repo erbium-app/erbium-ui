@@ -1027,6 +1027,11 @@ interface SidebarNavProps extends Omit<
 > {
   /** Names the navigation landmark, such as "Main" or "Settings". */
   label: string;
+  /**
+   * Names the nav's scroller for Router's scroll restoration, which otherwise finds it by its
+   * place in the page. Give each nav its own, since views keep every nav mounted.
+   */
+  scrollRestorationId?: string;
 }
 
 /**
@@ -1036,6 +1041,7 @@ interface SidebarNavProps extends Omit<
  */
 const SidebarNav = ({
   label,
+  scrollRestorationId,
   className,
   children,
   ...props
@@ -1056,6 +1062,7 @@ const SidebarNav = ({
       contentClassName="flex flex-col gap-0"
       fade="vertical"
       scrollbar="thin"
+      scrollRestorationId={scrollRestorationId}
     >
       <TooltipProvider>
         <nav

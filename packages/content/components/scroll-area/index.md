@@ -29,3 +29,11 @@ Use the following composition to build a `ScrollArea`:
 ScrollArea
 └── ScrollBar
 ```
+
+## Scroll restoration
+
+Under TanStack Router with `scrollRestoration`, Router restores the viewport's scroll position per history entry. It finds the viewport by its place in the page, which shifts when the layout changes and can match another page's scroller. Pass `scrollRestorationId` to name it instead:
+
+```tsx
+<ScrollArea scrollRestorationId="release-notes">{/* … */}</ScrollArea>
+```

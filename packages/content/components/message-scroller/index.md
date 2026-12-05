@@ -482,6 +482,26 @@ import { useMessageScrollerScrollable } from "@erbium/ui/components/message-scro
 const { start, end } = useMessageScrollerScrollable();
 ```
 
+## Scroll restoration
+
+Under TanStack Router with `scrollRestoration`, pass `scrollRestorationId` to `MessageScrollerProvider` so a reader who comes back through history or a reload finds the conversation where they left it. Give each conversation its own id:
+
+```tsx
+<MessageScrollerProvider
+  defaultScrollPosition="last-anchor"
+  scrollRestorationId={`transcript-${threadId}`}
+>
+  <MessageScroller>{/* transcript */}</MessageScroller>
+</MessageScrollerProvider>
+```
+
+Router restores scroll as the page renders, before a conversation's messages load, so the scroller restores the place itself:
+
+- It opens at the start instead of `defaultScrollPosition`, so it never re-anchors over the place.
+- It holds the place while the messages render and grow, as Markdown formats, code highlights and replies stream.
+- It lets go as soon as the reader scrolls, presses a key or clicks.
+- The server can't know the place, so it applies after hydration. A first visit opens at `defaultScrollPosition` as usual.
+
 ## Performance
 
 `MessageScroller` is benchmarked against large transcripts with markdown and
