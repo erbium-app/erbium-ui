@@ -46,6 +46,25 @@
     appearance: none;
   }
 
+  /* Browsers paint an autofilled field in their own colours, over whatever surface holds it.
+     Every field here keeps its surface instead: the text stays the foreground, and the fill
+     fades in so slowly it never shows. The transition is important because a field's own
+     transition utility, in a later layer, would otherwise let the fill fade in. */
+  :is(input, textarea, select):autofill {
+    caret-color: var(--foreground);
+    -webkit-text-fill-color: var(--foreground);
+    transition:
+      color 150ms,
+      box-shadow 150ms,
+      background-color 999999s ease-in-out !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(input, textarea, select):autofill {
+      transition: background-color 999999s ease-in-out !important;
+    }
+  }
+
   body {
     @apply bg-background text-body text-foreground;
   }
