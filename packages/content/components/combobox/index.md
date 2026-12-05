@@ -48,6 +48,8 @@ A single-line input and a flat list (see [Basic](#basic)).
 
 Multi-select with `multiple`, chips, and a chips input (see [Multiple](#multiple)).
 
+Typed tags with `multiple` chips and [`useTagCreation`](/docs/react/tag-creation) (see [Tags](#tags)).
+
 Nested items per group using `ComboboxCollection` inside each `ComboboxGroup`, with a separator between groups (see [Groups](#groups)).
 
 ```text

@@ -35,6 +35,16 @@ import PlaygroundExample, {
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 import PopupExample from "./variants/popup";
+import TagDelimitersExample from "./variants/tag-delimiters";
+import TagDelimitersSource from "./variants/tag-delimiters.tsx?raw";
+import TagDuplicatesExample from "./variants/tag-duplicates";
+import TagDuplicatesSource from "./variants/tag-duplicates.tsx?raw";
+import TagSuggestionsExample from "./variants/tag-suggestions";
+import TagSuggestionsSource from "./variants/tag-suggestions.tsx?raw";
+import TagValidationExample from "./variants/tag-validation";
+import TagValidationSource from "./variants/tag-validation.tsx?raw";
+import TagsExample from "./variants/tags";
+import TagsSource from "./variants/tags.tsx?raw";
 
 const meta = {
   component: Combobox,
@@ -106,6 +116,64 @@ export const Multiple: Story = {
     },
   },
   render: MultipleExample,
+};
+
+export const Tags: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("combobox", "tags") },
+      source: { code: TagsSource },
+    },
+  },
+  render: TagsExample,
+};
+
+export const TagDelimiters: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation("combobox", "tag-delimiters"),
+      },
+      source: { code: TagDelimitersSource },
+    },
+  },
+  render: TagDelimitersExample,
+};
+
+export const TagValidation: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation("combobox", "tag-validation"),
+      },
+      source: { code: TagValidationSource },
+    },
+  },
+  render: TagValidationExample,
+};
+
+export const TagSuggestions: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation("combobox", "tag-suggestions"),
+      },
+      source: { code: TagSuggestionsSource },
+    },
+  },
+  render: TagSuggestionsExample,
+};
+
+export const TagDuplicates: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation("combobox", "tag-duplicates"),
+      },
+      source: { code: TagDuplicatesSource },
+    },
+  },
+  render: TagDuplicatesExample,
 };
 
 export const Groups: Story = {

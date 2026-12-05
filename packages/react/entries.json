@@ -12,6 +12,7 @@
     "stepper/index",
     "streaming-response/index",
     "table-of-contents/index",
+    "tag-creation/index",
     "truncate/index",
     "video-player/index",
     "video-player/hls"
@@ -27,6 +28,7 @@
     "stepper/core",
     "streaming-response/core",
     "table-of-contents/core",
+    "tag-creation/core",
     "truncate/core"
   ],
   "facades": {

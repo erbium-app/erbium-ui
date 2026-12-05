@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -37,6 +37,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
 | `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/tag-creation` | `useTagCreation` and the core | Client |
+| `@erbium-ui/react/tag-creation/core` | Splitting and checking typed tags | Server or client |
 | `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
 | `@erbium-ui/react/truncate/core` | Overflow checks and middle splits | Server or client |
 | `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
@@ -310,6 +312,25 @@ The status of a reply that streams in, and the checks a view renders it with: `R
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 
 const busy = isResponseBusy(status);
+```
+
+## Tag Creation
+
+Tags typed into a multiple Base UI combobox. `useTagCreation` returns props for the combobox root and its input: a delimiter or Enter turns the typed text into a tag, a pasted list adds one tag per item, and each candidate is normalized and checked for duplicates, `max` and `validate` first. Enter picks a highlighted suggestion instead. The combobox keeps the chips, their keyboard, suggestions and the form value; `announcement` holds what changed for a polite live region.
+
+```tsx
+import { useTagCreation } from "@erbium-ui/react/tag-creation";
+
+const tags = useTagCreation({ delimiters: [",", " "], max: 5 });
+
+<Combobox.Root multiple {...tags.rootProps}>
+  <Combobox.Chips>
+    {tags.value.map((tag) => (
+      <Combobox.Chip key={tag}>{tag}</Combobox.Chip>
+    ))}
+    <Combobox.Input aria-label="Tags" {...tags.inputProps} />
+  </Combobox.Chips>
+</Combobox.Root>;
 ```
 
 ## Truncate

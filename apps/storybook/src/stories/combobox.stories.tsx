@@ -11,6 +11,28 @@ export const Basic = { ...showcases.Basic, name: "Basic" };
 
 export const Multiple = { ...showcases.Multiple, name: "Multiple Selection" };
 
+export const Tags = { ...showcases.Tags, name: "Tags" };
+
+export const TagDelimiters = {
+  ...showcases.TagDelimiters,
+  name: "Tag delimiters",
+};
+
+export const TagValidation = {
+  ...showcases.TagValidation,
+  name: "Tag validation",
+};
+
+export const TagSuggestions = {
+  ...showcases.TagSuggestions,
+  name: "Tag suggestions",
+};
+
+export const TagDuplicates = {
+  ...showcases.TagDuplicates,
+  name: "Tag duplicates",
+};
+
 export const Groups = { ...showcases.Groups, name: "Groups" };
 
 export const Invalid = { ...showcases.Invalid, name: "Invalid" };

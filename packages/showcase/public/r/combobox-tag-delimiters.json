@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combobox-tag-delimiters",
+  "type": "registry:component",
+  "title": "Combobox: Tag delimiters",
+  "description": "`delimiters` lists what ends a tag as it is typed. Here a space, a comma, or a semicolon finishes a topic, and a pasted list splits on them and on line breaks and tabs, so a column copied from a spreadsheet becomes one tag per cell.\n\n`normalize` turns each candidate into its tag before it is checked. This one drops a leading `#` and lowercases, so `#React` and `react` are the same topic and the second is refused as a duplicate.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/combobox",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { useTagCreation } from \"@erbium-ui/react/tag-creation\";\nimport {\n  Combobox,\n  ComboboxChip,\n  ComboboxChips,\n  ComboboxChipsInput,\n} from \"@/registry/erbium/ui/combobox\";\nimport {\n  Field,\n  FieldDescription,\n  FieldLabel,\n} from \"@/registry/erbium/ui/field.jsx\";\n\n// Topics are lowercase words without a leading #, so \"#React\" and \"react\" are one tag.\nconst toTopic = (text: string) => text.trim().replace(/^#+/u, \"\").toLowerCase();\n\nexport default function TagDelimitersExample() {\n  const tags = useTagCreation({\n    delimiters: [\",\", \";\", \" \"],\n    normalize: toTopic,\n  });\n\n  return (\n    <Field className=\"w-full max-w-xs\">\n      <FieldLabel>Topics</FieldLabel>\n      <Combobox multiple {...tags.rootProps}>\n        <ComboboxChips>\n          {tags.value.map((tag) => (\n            <ComboboxChip key={tag}>#{tag}</ComboboxChip>\n          ))}\n          <ComboboxChipsInput placeholder=\"#design\" {...tags.inputProps} />\n        </ComboboxChips>\n      </Combobox>\n      <FieldDescription>\n        A space, comma, or semicolon adds a topic. Paste a list to add several.\n      </FieldDescription>\n      <output aria-live=\"polite\" className=\"sr-only\">\n        {tags.announcement}\n      </output>\n    </Field>\n  );\n}\n",
+      "path": "src/combobox/variants/tag-delimiters.tsx",
+      "target": "@components/showcase/combobox/variants/tag-delimiters.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, Truncate, and Video Player."
+description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
 ---
 
-`@erbium-ui/react` provides the state, interactions, and accessibility behind twelve Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
+`@erbium-ui/react` provides the state, interactions, and accessibility behind fifteen Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
 
 Install styled Erbium components through the [Erbium registry](/docs/installation) for ready-to-use layouts and styles you can customize in your project. Registry items that use these primitives install `@erbium-ui/react` as a dependency.
 
@@ -23,6 +23,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Read a streamed reply | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response) |
 | Walk through a multi-step flow | [Unstyled Stepper](/docs/react/stepper) | [Styled Stepper](/docs/components/stepper) |
 | Navigate within a document | [Unstyled Table of Contents](/docs/react/table-of-contents) | [Styled Table of Contents](/docs/components/table-of-contents) |
+| Type tags into a multiple combobox | [Unstyled Tag Creation](/docs/react/tag-creation) | [Styled Combobox tags](/docs/components/combobox#tags) |
 | Cut off text that runs out of room | [Unstyled Truncate](/docs/react/truncate) | [Styled Truncate](/docs/components/truncate) |
 | Play a video | [Unstyled Video Player](/docs/react/video-player) | [Styled Video Player](/docs/blocks/video-player) |
 
@@ -61,6 +62,8 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
 | `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/tag-creation` | `useTagCreation` and the core | Client |
+| `@erbium-ui/react/tag-creation/core` | Splitting and checking typed tags | Server or client |
 | `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
 | `@erbium-ui/react/truncate/core` | Overflow checks and middle splits | Server or client |
 | `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |

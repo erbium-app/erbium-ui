@@ -1630,6 +1630,41 @@
         "title": "Multiple Selection"
       },
       {
+        "exportName": "Tags",
+        "slug": "tags",
+        "source": "src/combobox/variants/tags.tsx",
+        "usage": ["src/combobox/variants/tags.tsx"],
+        "title": "Tags"
+      },
+      {
+        "exportName": "TagDelimiters",
+        "slug": "tag-delimiters",
+        "source": "src/combobox/variants/tag-delimiters.tsx",
+        "usage": ["src/combobox/variants/tag-delimiters.tsx"],
+        "title": "Tag delimiters"
+      },
+      {
+        "exportName": "TagValidation",
+        "slug": "tag-validation",
+        "source": "src/combobox/variants/tag-validation.tsx",
+        "usage": ["src/combobox/variants/tag-validation.tsx"],
+        "title": "Tag validation"
+      },
+      {
+        "exportName": "TagSuggestions",
+        "slug": "tag-suggestions",
+        "source": "src/combobox/variants/tag-suggestions.tsx",
+        "usage": ["src/combobox/variants/tag-suggestions.tsx"],
+        "title": "Tag suggestions"
+      },
+      {
+        "exportName": "TagDuplicates",
+        "slug": "tag-duplicates",
+        "source": "src/combobox/variants/tag-duplicates.tsx",
+        "usage": ["src/combobox/variants/tag-duplicates.tsx"],
+        "title": "Tag duplicates"
+      },
+      {
         "exportName": "Groups",
         "slug": "groups",
         "source": "src/combobox/variants/groups.tsx",

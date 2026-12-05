@@ -71,6 +71,8 @@
     "./streaming-response/core": "./src/streaming-response/core.ts",
     "./table-of-contents": "./src/table-of-contents/index.ts",
     "./table-of-contents/core": "./src/table-of-contents/core.ts",
+    "./tag-creation": "./src/tag-creation/index.ts",
+    "./tag-creation/core": "./src/tag-creation/core.ts",
     "./truncate": "./src/truncate/index.ts",
     "./truncate/core": "./src/truncate/core.ts",
     "./video-player": "./src/video-player/index.ts",
@@ -170,6 +172,14 @@
       "./table-of-contents/core": {
         "types": "./dist/table-of-contents/core.d.ts",
         "default": "./dist/table-of-contents/core.js"
+      },
+      "./tag-creation": {
+        "types": "./dist/tag-creation/index.d.ts",
+        "default": "./dist/tag-creation/index.js"
+      },
+      "./tag-creation/core": {
+        "types": "./dist/tag-creation/core.d.ts",
+        "default": "./dist/tag-creation/core.js"
       },
       "./truncate": {
         "types": "./dist/truncate/index.d.ts",

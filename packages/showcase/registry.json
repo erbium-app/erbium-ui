@@ -7623,6 +7623,11 @@
         "@erbium-examples/combobox-overview",
         "@erbium-examples/combobox-basic",
         "@erbium-examples/combobox-multiple",
+        "@erbium-examples/combobox-tags",
+        "@erbium-examples/combobox-tag-delimiters",
+        "@erbium-examples/combobox-tag-validation",
+        "@erbium-examples/combobox-tag-suggestions",
+        "@erbium-examples/combobox-tag-duplicates",
         "@erbium-examples/combobox-groups",
         "@erbium-examples/combobox-invalid",
         "@erbium-examples/combobox-disabled",
@@ -7801,14 +7806,17 @@
       "type": "registry:item",
       "title": "Combobox stories",
       "description": "All combobox variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/combobox",
         "@erbium/csp-provider",
+        "@erbium/field",
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/item",
+        "@erbium/shake",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/styles",
@@ -7947,8 +7955,129 @@
           "type": "registry:component"
         },
         {
+          "path": "src/combobox/variants/tag-delimiters.tsx",
+          "target": "@components/showcase/combobox/variants/tag-delimiters.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/combobox/variants/tag-duplicates.tsx",
+          "target": "@components/showcase/combobox/variants/tag-duplicates.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/combobox/variants/tag-suggestions.tsx",
+          "target": "@components/showcase/combobox/variants/tag-suggestions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/combobox/variants/tag-validation.tsx",
+          "target": "@components/showcase/combobox/variants/tag-validation.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/combobox/variants/tags.tsx",
+          "target": "@components/showcase/combobox/variants/tags.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "combobox-tag-delimiters",
+      "type": "registry:component",
+      "title": "Combobox: Tag delimiters",
+      "description": "`delimiters` lists what ends a tag as it is typed. Here a space, a comma, or a semicolon finishes a topic, and a pasted list splits on them and on line breaks and tabs, so a column copied from a spreadsheet becomes one tag per cell.\n\n`normalize` turns each candidate into its tag before it is checked. This one drops a leading `#` and lowercases, so `#React` and `react` are the same topic and the second is refused as a duplicate.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/combobox",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/combobox/variants/tag-delimiters.tsx",
+          "target": "@components/showcase/combobox/variants/tag-delimiters.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "combobox-tag-duplicates",
+      "type": "registry:component",
+      "title": "Combobox: Tag duplicates",
+      "description": "`allowDuplicates` keeps a tag that is already there, for ordered lists such as pipeline steps. Key repeated chips by their occurrence rather than their index, so removing one keeps the others in place.\n\n`blurBehavior=\"commit\"` adds the unfinished text when focus leaves the field. The default, `keep`, leaves it in the input, and `discard` clears it.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/combobox",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/combobox/variants/tag-duplicates.tsx",
+          "target": "@components/showcase/combobox/variants/tag-duplicates.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "combobox-tag-suggestions",
+      "type": "registry:component",
+      "title": "Combobox: Tag suggestions",
+      "description": "Give the combobox `items` and popup parts to suggest existing labels. With `autoHighlight`, Enter picks the first match; when nothing matches, Enter adds the typed text as a new label, and `ComboboxEmpty` says so.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/combobox",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/combobox/variants/tag-suggestions.tsx",
+          "target": "@components/showcase/combobox/variants/tag-suggestions.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "combobox-tag-validation",
+      "type": "registry:component",
+      "title": "Combobox: Tag validation",
+      "description": "`validate` accepts or refuses each normalized tag, and `max` caps the count. A refused address stays in the input so it can be fixed, `onReject` shakes the field, and the live region says why. The placeholder hides once the invites are full, and the description counts them.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/combobox",
+        "@erbium/field",
+        "@erbium/shake",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/combobox/variants/tag-validation.tsx",
+          "target": "@components/showcase/combobox/variants/tag-validation.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "combobox-tags",
+      "type": "registry:component",
+      "title": "Combobox: Tags",
+      "description": "Pair a multiple combobox with [`useTagCreation`](/docs/react/tag-creation) to type tags instead of picking them. Spread `rootProps` on `Combobox` and `inputProps` on `ComboboxChipsInput`. Enter or a comma turns the typed text into a chip, and pasting a comma or line-separated list adds one chip per item. The combobox keeps the chips: arrow keys move between them, and Backspace in an empty input removes the last one.\n\nRender `tags.announcement` in a polite live region, so screen readers hear what was added, removed, or refused.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/combobox",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/combobox/variants/tags.tsx",
+          "target": "@components/showcase/combobox/variants/tags.tsx",
           "type": "registry:component"
         }
       ]
