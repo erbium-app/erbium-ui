@@ -484,11 +484,15 @@ const CascaderLevel = (
   );
 };
 
-/** The open level's label, as Base UI's `Menu.GroupLabel`. Renders nothing at the top level. */
+/**
+ * The open level's label, as Base UI's `Menu.GroupLabel`. Renders nothing at the top level, or
+ * when a search leaves the level without rows, so it never labels an empty list.
+ */
 const CascaderLevelLabel = ({ children, ...props }: Menu.GroupLabel.Props) => {
   const { state } = useCascaderContext("Cascader.LevelLabel");
+  const rows = useLevelRows("Cascader.LevelLabel");
 
-  if (state.levelNode === null) {
+  if (state.levelNode === null || rows.length === 0) {
     return null;
   }
 
@@ -508,10 +512,9 @@ interface CascaderRowsProps<TNode extends CascaderNode = CascaderNode> {
  * The rows of the open level, or its search matches at any depth below it. Renders no element of
  * its own.
  */
-const CascaderRows = <TNode extends CascaderNode>({
-  children,
-}: CascaderRowsProps<TNode>) => {
-  const { items, match, state } = useCascaderContext("Cascader.Rows");
+/** The rows on screen: the open level's nodes, or its search matches at any depth below it. */
+const useLevelRows = (part: string) => {
+  const { items, match, state } = useCascaderContext(part);
   const query = React.useDeferredValue(state.query.trim());
 
   const nodes = React.useMemo(
@@ -519,10 +522,16 @@ const CascaderRows = <TNode extends CascaderNode>({
     [items, state.levelNode]
   );
 
-  const rows = React.useMemo(
+  return React.useMemo(
     () => getLevelRows(nodes, query, match),
     [match, nodes, query]
   );
+};
+
+const CascaderRows = <TNode extends CascaderNode>({
+  children,
+}: CascaderRowsProps<TNode>) => {
+  const rows = useLevelRows("Cascader.Rows");
 
   // SAFETY: Rows contain the original nodes provided to the root.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -882,6 +891,7 @@ export {
   CascaderSearchGroup,
   CascaderTrigger,
   CascaderValue,
+  useLevelRows,
 };
 
 export type {

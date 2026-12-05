@@ -498,6 +498,25 @@ describe("Cascader search", () => {
     expect(item("Berlin")).toBeDefined();
   });
 
+  it("hides the level label when the search finds nothing", async () => {
+    const user = userEvent.setup();
+
+    render(<Fixture searchable />);
+    await openMenu(user);
+    await user.click(item("Europe"));
+    expect(screen.getByText("Europe", { selector: "[id]" })).toBeDefined();
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search Europe" }),
+      "zzz"
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("No results")).toBeDefined();
+    });
+    expect(screen.queryByText("Europe")).toBeNull();
+  });
+
   it("throws a named error for a search part outside a searchable root", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
