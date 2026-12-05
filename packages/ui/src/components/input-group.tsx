@@ -1,10 +1,11 @@
+import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { inputControlClassName } from "../classes/input";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { Input } from "./input";
 import { Spinner } from "./spinner";
 import { Textarea } from "./textarea";
 
@@ -146,15 +147,21 @@ const InputGroupText = ({
   />
 );
 
+/**
+ * The group owns the surface, so the control paints none: a control with an interactive role,
+ * such as a combobox input, would otherwise tint only its own box on hover. The group takes those
+ * states from the control instead.
+ */
 const InputGroupInput = ({
   className,
   ...props
 }: React.ComponentProps<"input">) => (
-  <Input
+  <InputPrimitive
     data-slot="input-group-control"
     className={cn(
+      inputControlClassName,
       // -my-px lets the control overlap the group's border, so the group is as tall as an Input.
-      "-my-px flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100",
+      "-my-px flex-1",
       className
     )}
     {...props}

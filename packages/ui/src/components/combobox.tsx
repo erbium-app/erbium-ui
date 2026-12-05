@@ -60,6 +60,12 @@ const ComboboxClear = ({
   </ComboboxPrimitive.Clear>
 );
 
+/**
+ * A combobox field. Base UI's input group makes the whole group the press target: a press
+ * anywhere outside its buttons focuses the input and opens the popup, and the group carries the
+ * open, disabled, and read-only state. The group is the one surface, so it shows hover, press,
+ * and open as a whole; the chevron is part of it, not a button of its own.
+ */
 const ComboboxInput = ({
   className,
   children,
@@ -71,26 +77,25 @@ const ComboboxInput = ({
   showTrigger?: boolean;
   showClear?: boolean;
 }) => (
-  <InputGroup className={cn("w-auto", className)}>
+  <ComboboxPrimitive.InputGroup
+    render={<InputGroup />}
+    className={cn("w-auto", className)}
+  >
     <ComboboxPrimitive.Input
       render={<InputGroupInput disabled={disabled} />}
       {...props}
     />
     <InputGroupAddon align="inline-end">
       {showTrigger && (
-        <InputGroupButton
-          size="icon-xs"
-          variant="ghost"
-          render={<ComboboxTrigger />}
-          data-slot="input-group-button"
-          className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+        <ComboboxTrigger
+          className="flex size-control-xs items-center justify-center outline-none group-has-data-[slot=combobox-clear]/input-group:hidden"
           disabled={disabled}
         />
       )}
       {showClear && <ComboboxClear disabled={disabled} />}
     </InputGroupAddon>
     {children}
-  </InputGroup>
+  </ComboboxPrimitive.InputGroup>
 );
 
 const ComboboxSearchInput = ({

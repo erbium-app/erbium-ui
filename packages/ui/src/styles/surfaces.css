@@ -25,7 +25,8 @@
  *                          (ghost-error buttons and badges)
  *
  * States come from the element, never from extra classes:
- *   hover / press        links, buttons, comboboxes, tabs, and choice controls
+ *   hover / press        links, buttons, comboboxes (and the fields that hold
+ *                        them), tabs, and choice controls
  *                        (the surface-interactive variant) get a tint overlay
  *                        on any surface; read-only ones do not
  *   engaged              aria-pressed, data-state="on", and an open popup
@@ -226,7 +227,10 @@
 /* Elements that react to pointer hover and press. Composite-widget items
    (menuitem, option, treeitem) are highlighted by their widget, so they are
    not here. Choice controls (checkbox, radio, switch) are raised controls like
-   toggles: the tint layers over their checked fill. Read-only ones stay still. */
+   toggles: the tint layers over their checked fill. Read-only ones stay still.
+   A surface that holds a combobox as a direct child (an input group, a chips
+   field) is the combobox's press target, so it reacts as one; the embedded
+   input paints no surface of its own. */
 @custom-variant surface-interactive {
   &:where(
       :any-link,
@@ -238,8 +242,15 @@
       [role="checkbox"],
       [role="radio"],
       [role="switch"],
-      input:is([type="button"], [type="submit"], [type="reset"])
-    ):where(:not([aria-readonly="true"], [data-readonly])) {
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      :has(> [role="combobox"])
+    ):where(
+      :not(
+        [aria-readonly="true"],
+        [data-readonly],
+        :has(> [role="combobox"]:is([aria-readonly="true"], [readonly]))
+      )
+    ) {
     @slot;
   }
 }
@@ -276,7 +287,8 @@
           :not(
             :disabled,
             [data-disabled]:not([data-disabled="false"]),
-            [aria-disabled="true"]
+            [aria-disabled="true"],
+            :has(> :is(input, textarea):disabled)
           )
         ) {
         --surface-tint: var(--surface-hover-tint);

@@ -1309,10 +1309,10 @@
       "type": "registry:ui",
       "title": "Input Group",
       "description": "Erbium input group component.",
-      "dependencies": ["class-variance-authority"],
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/input",
+        "@erbium/input-classes",
         "@erbium/spinner",
         "@erbium/textarea",
         "@erbium/utils"
