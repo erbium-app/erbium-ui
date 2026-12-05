@@ -286,6 +286,21 @@ const MenuCheckboxItem = ({
   </MenuPrimitive.CheckboxItem>
 );
 
+/*
+ * Upgrade note (Base UI after 1.9.0): the next release makes `Menu.RadioGroup` generic over its value
+ * (mui/base-ui#6103), so `value` and `onValueChange` share one inferred type instead of `any`.
+ * When the catalog's `@base-ui/react` moves past 1.9.0, make this wrapper generic too and pass
+ * the type through, then delete this comment:
+ *
+ *   const MenuRadioGroup = <Value,>(props: MenuPrimitive.RadioGroup.Props<Value>) => (
+ *     <MenuPrimitive.RadioGroup<Value> data-slot="menu-radio-group" data-filter-section {...props} />
+ *   );
+ *
+ * Callers may then need their `onValueChange` parameter typed to match `value`; for a value that
+ * can be cleared, that is `Value | null`, as the cascader's level group in
+ * `packages/react/src/cascader/parts.tsx` needed. Run `vp check --no-fmt --no-lint` to find them.
+ * The `base-ui-next` branch already has this change (commit 09fbe08e).
+ */
 const MenuRadioGroup = (props: MenuPrimitive.RadioGroup.Props) => (
   <MenuPrimitive.RadioGroup
     data-slot="menu-radio-group"
