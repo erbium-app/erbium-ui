@@ -18,12 +18,15 @@ export default function TagSuggestionsExample() {
   const anchor = useComboboxAnchor();
   const tags = useTagCreation({ defaultValue: ["Design"] });
   const draft = tags.inputValue.trim();
+  // Chosen labels leave the list, so typing one again is refused as a duplicate instead of
+  // picking, and so removing, its suggestion.
+  const suggestions = labels.filter((label) => !tags.value.includes(label));
 
   return (
     <Field className="w-full max-w-xs">
       <FieldLabel>Labels</FieldLabel>
-      <Combobox multiple autoHighlight items={labels} {...tags.rootProps}>
-        <ComboboxChips ref={anchor}>
+      <Combobox multiple autoHighlight items={suggestions} {...tags.rootProps}>
+        <ComboboxChips ref={anchor} rejected={tags.rejected}>
           {tags.value.map((tag) => (
             <ComboboxChip key={tag}>{tag}</ComboboxChip>
           ))}

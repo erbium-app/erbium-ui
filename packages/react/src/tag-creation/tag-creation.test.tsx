@@ -41,6 +41,11 @@ const Tags = ({ items, ...options }: TagsProps) => {
         </Combobox.Portal>
       )}
       <output>{tags.announcement}</output>
+      <ul aria-label="Refused">
+        {tags.rejected.map((rejection) => (
+          <li key={rejection.tag}>{rejection.reason}</li>
+        ))}
+      </ul>
     </Combobox.Root>
   );
 };
@@ -49,6 +54,8 @@ const input = () => screen.getByLabelText<HTMLInputElement>("Tags");
 
 const chips = () =>
   screen.queryAllByTestId("chip").map((chip) => chip.textContent);
+
+const refused = () => screen.getByLabelText("Refused").textContent;
 
 const paste = (text: string) => {
   fireEvent.paste(input(), {
@@ -92,6 +99,24 @@ describe("useTagCreation in a combobox", () => {
     expect(screen.getByRole("status").textContent).toBe(
       "Added b, c. a is already added. Limit of 3 reached, remove a tag to add more"
     );
+  });
+
+  it("keeps an invalid pasted item in the input to fix", () => {
+    render(<Tags validate={(tag) => tag.includes("@")} />);
+    paste("a@x.io\nnoor\nb@x.io");
+
+    expect(chips()).toStrictEqual(["a@x.io", "b@x.io"]);
+    expect(input().value).toBe("noor");
+  });
+
+  it("holds the last action's refusals until an action refuses none", async () => {
+    const user = userEvent.setup();
+    render(<Tags defaultValue={["react"]} />);
+    await user.type(input(), "react,");
+    expect(refused()).toBe("duplicate");
+
+    await user.type(input(), "vue,");
+    expect(refused()).toBe("");
   });
 
   it("leaves a single pasted value to the input", () => {

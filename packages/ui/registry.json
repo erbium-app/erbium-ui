@@ -616,7 +616,11 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Erbium combobox component.",
-      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/button",
@@ -626,6 +630,7 @@
         "@erbium/menu-search-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
+        "@erbium/shake",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",
         "@erbium/truncate",

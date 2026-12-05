@@ -1,9 +1,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { searchInputClassName } from "../classes/menu-search";
 import { focusSearchInput } from "../lib/focus-search-input";
+import { useShake } from "../lib/shake";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
 import type { badgeVariants } from "./badge";
@@ -287,23 +289,44 @@ const ComboboxSeparator = ({
  * The field that holds the chips and their input. It wraps onto new rows as chips are added,
  * up to `--combobox-chips-rows` rows (3 by default), then scrolls, so every chip stays in view
  * and reachable with the arrow keys. Set the variable to change the cap:
- * `[--combobox-chips-rows:5]`. Its inset centres one row of chips, each as tall as an embedded
+ * `[--combobox-chips-rows:5]`. Pass `rejected` to shake the field when typed text is refused.
+ * Its inset centres one row of chips, each as tall as an embedded
  * control, in the control height, less the border, so a single row matches a plain combobox
  * input.
  */
+interface ComboboxChipsProps extends ComboboxPrimitive.Chips.Props {
+  /**
+   * What the field last refused, such as `useTagCreation`'s `rejected`. The field shakes each
+   * time this becomes a new, non-empty list.
+   */
+  rejected?: readonly unknown[] | undefined;
+}
+
 const ComboboxChips = ({
   className,
+  ref,
+  rejected,
   ...props
-}: ComboboxPrimitive.Chips.Props) => (
-  <ComboboxPrimitive.Chips
-    data-slot="combobox-chips"
-    className={cn(
-      "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
-      className
-    )}
-    {...props}
-  />
-);
+}: ComboboxChipsProps) => {
+  const field = React.useRef<HTMLDivElement | null>(null);
+
+  useShake(
+    rejected !== undefined && rejected.length > 0 && rejected,
+    () => field.current
+  );
+
+  return (
+    <ComboboxPrimitive.Chips
+      data-slot="combobox-chips"
+      ref={useMergedRefs(field, ref)}
+      className={cn(
+        "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 
 type ComboboxChipVariant = NonNullable<
   VariantProps<typeof badgeVariants>["variant"]

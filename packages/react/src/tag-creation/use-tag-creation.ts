@@ -7,12 +7,9 @@ import type { ChangeDetails } from "../internal/change-details";
 import { useControlledState } from "../internal/use-controlled-state";
 import {
   addTags,
-  hasDelimiter,
-  isFull,
-  isListPaste,
-  resolveDelimiters,
-  splitDraft,
-  splitPaste,
+  DEFAULT_DELIMITERS,
+  PASTE_SEPARATORS,
+  splitTags,
 } from "./core";
 import type { TagCreateReason, TagRejection, TagRules } from "./core";
 
@@ -56,6 +53,8 @@ interface UseTagCreationOptions extends TagRules {
   /** The unfinished text when uncontrolled. */
   defaultInputValue?: string | undefined;
   onInputValueChange?: ((inputValue: string) => void) | undefined;
+  /** Characters or strings that end a tag as it is typed. Defaults to a comma. */
+  delimiters?: readonly string[] | undefined;
   /** Called with the candidates an action rejected, such as a duplicate or one past `max`. */
   onReject?: ((rejections: TagRejection[]) => void) | undefined;
   /**
@@ -63,15 +62,8 @@ interface UseTagCreationOptions extends TagRules {
    * into a tag, `discard` clears it. Defaults to `keep`, since focus may move to a picker.
    */
   blurBehavior?: TagBlurBehavior | undefined;
-  /** The text a tag is read as. Defaults to the tag itself. */
-  itemToStringLabel?: ((tag: string) => string) | undefined;
   /** Words the live region reads for an action. Defaults to English sentences. */
-  getAnnouncement?:
-    | ((
-        announcement: TagAnnouncement,
-        label: (tag: string) => string
-      ) => string)
-    | undefined;
+  getAnnouncement?: ((announcement: TagAnnouncement) => string) | undefined;
 }
 
 /** Props for `Combobox.Root`, with `multiple`. */
@@ -106,18 +98,18 @@ interface UseTagCreationReturn {
   full: boolean;
   /** The last action in words, for a polite live region. Empty until something happens. */
   announcement: string;
-  /** Turns the unfinished text into a tag. Returns whether it was added. */
-  commit: (source?: TagCreateReason, event?: Event) => boolean;
+  /**
+   * The candidates the last action refused, as a new list each time; empty after an action that
+   * refused none. Show why, or replay error feedback when it changes.
+   */
+  rejected: TagRejection[];
   rootProps: TagRootProps;
   inputProps: TagInputProps;
 }
 
 const noTags: readonly string[] = [];
 
-const identity = (tag: string) => tag;
-
-const list = (tags: readonly string[], label: (tag: string) => string) =>
-  tags.map(label).join(", ");
+const noRejections: TagRejection[] = [];
 
 const rejectionTexts: Record<
   TagRejection["reason"],
@@ -128,29 +120,32 @@ const rejectionTexts: Record<
   max: (_tag, max) => `Limit of ${max} reached, remove a tag to add more`,
 };
 
-const defaultAnnouncement = (
-  { added, count, max, rejected, removed }: TagAnnouncement,
-  label: (tag: string) => string
-) => {
+const defaultAnnouncement = ({
+  added,
+  count,
+  max,
+  rejected,
+  removed,
+}: TagAnnouncement) => {
   const sentences: string[] = [];
 
   if (added.length > 0) {
-    sentences.push(`Added ${list(added, label)}`);
+    sentences.push(`Added ${added.join(", ")}`);
   }
 
   if (removed.length > 0) {
-    sentences.push(`Removed ${list(removed, label)}`);
+    sentences.push(`Removed ${removed.join(", ")}`);
   }
 
-  for (const rejection of rejected) {
-    sentences.push(rejectionTexts[rejection.reason](label(rejection.tag), max));
+  for (const { reason, tag } of rejected) {
+    sentences.push(rejectionTexts[reason](tag, max));
   }
 
   if (
     added.length > 0 &&
     max !== undefined &&
     count >= max &&
-    !rejected.some((rejection) => rejection.reason === "max")
+    !rejected.some(({ reason }) => reason === "max")
   ) {
     sentences.push(`Limit of ${max} reached`);
   }
@@ -158,13 +153,7 @@ const defaultAnnouncement = (
   return [...new Set(sentences)].join(". ");
 };
 
-/**
- * The rejected text that stays in the input, so it can be fixed or added once there is room. A
- * duplicate is already a tag, so its text clears.
- */
-const fixable = (rejected: readonly TagRejection[]) =>
-  rejected.find((rejection) => rejection.reason !== "duplicate");
-
+/** The tags in `from` that `tags` does not hold, counting repeats. */
 const without = (from: readonly string[], tags: readonly string[]) => {
   const rest = [...tags];
 
@@ -194,10 +183,9 @@ const useTagCreation = ({
   blurBehavior = "keep",
   defaultInputValue = "",
   defaultValue = noTags,
-  delimiters: delimitersProp,
+  delimiters = DEFAULT_DELIMITERS,
   getAnnouncement = defaultAnnouncement,
   inputValue: inputValueProp,
-  itemToStringLabel = identity,
   max,
   normalize,
   onInputValueChange,
@@ -217,144 +205,149 @@ const useTagCreation = ({
   );
 
   const [announcement, setAnnouncement] = React.useState("");
+  const [rejected, setRejected] = React.useState(noRejections);
 
-  const rules: TagRules = {
-    delimiters: delimitersProp,
-    allowDuplicates,
-    max,
-    normalize,
-    validate,
-  };
-
-  const delimiters = resolveDelimiters(rules);
-
-  const changeDraft = (next: string) => {
+  const changeInput = (next: string) => {
     setInputValue(next);
     onInputValueChange?.(next);
   };
 
   const announce = (action: Omit<TagAnnouncement, "max">) => {
-    const message = getAnnouncement({ ...action, max }, itemToStringLabel);
+    const message = getAnnouncement({ ...action, max });
 
     if (message !== "") {
       // A live region reads a message again only when it changes, so a repeat alternates a
       // trailing no-break space, which is not read.
       setAnnouncement((previous) =>
-        previous === message ? `${message} ` : message
+        previous === message ? `${message} ` : message
       );
     }
   };
 
-  /** Adds candidates, reports what was rejected, and returns what was rejected. */
-  const create = (
-    candidates: readonly string[],
-    source: TagCreateReason,
-    event: Event | undefined
+  /** Applies a change the user may cancel, then announces it. */
+  const change = (
+    next: string[],
+    added: string[],
+    removed: string[],
+    refused: TagRejection[],
+    details: TagChangeDetails
   ) => {
-    const result = addTags(value, candidates, source, rules);
-    let { added } = result;
+    setRejected(refused.length > 0 ? refused : noRejections);
 
-    if (added.length > 0) {
-      const details = createChangeDetails(source, event, {
-        added,
-        removed: [],
-      });
-
-      onValueChange?.(result.value, details);
+    if (added.length > 0 || removed.length > 0) {
+      onValueChange?.(next, details);
 
       if (details.isCanceled) {
-        added = [];
-      } else {
-        setValue(result.value);
+        announce({
+          added: [],
+          count: value.length,
+          removed: [],
+          rejected: refused,
+        });
+
+        return false;
       }
+
+      setValue(next);
     }
+
+    announce({ count: next.length, rejected: refused, added, removed });
+
+    return true;
+  };
+
+  /**
+   * Turns candidates into tags and leaves `draft` in the input. Rejected text a user can fix,
+   * invalid or past `max`, goes back in front of the draft; a duplicate is already a tag, so its
+   * text clears.
+   */
+  const create = (
+    candidates: readonly string[],
+    draft: string,
+    source: TagCreateReason,
+    event: Event
+  ) => {
+    const result = addTags(value, candidates, source, {
+      allowDuplicates,
+      max,
+      normalize,
+      validate,
+    });
 
     if (result.rejected.length > 0) {
       onReject?.(result.rejected);
     }
 
-    announce({
-      added,
-      count: value.length + added.length,
-      rejected: result.rejected,
-      removed: [],
-    });
+    change(
+      result.value,
+      result.added,
+      [],
+      result.rejected,
+      createChangeDetails(source, event, { added: result.added, removed: [] })
+    );
 
-    return { added, rejected: result.rejected };
-  };
+    const kept = result.rejected.find(({ reason }) => reason !== "duplicate");
 
-  const commit = (source: TagCreateReason = "enter", event?: Event) => {
-    if (inputValue.trim() === "") {
-      return false;
-    }
-
-    const { added, rejected } = create([inputValue], source, event);
-
-    if (fixable(rejected) === undefined) {
-      changeDraft("");
-    }
-
-    return added.length > 0;
+    changeInput(`${kept?.text ?? ""}${draft}`);
   };
 
   const rootProps: TagRootProps = {
     inputValue,
     onInputValueChange: (next, details) => {
-      if (
-        details.reason !== "input-change" ||
-        !hasDelimiter(next, delimiters)
-      ) {
-        changeDraft(next);
+      const pieces =
+        details.reason === "input-change"
+          ? splitTags(next, delimiters)
+          : [next];
 
-        return;
+      // A typed delimiter finishes every tag before it; the text after it is still being typed.
+      if (pieces.length > 1) {
+        create(
+          pieces.slice(0, -1),
+          pieces.at(-1) ?? "",
+          "delimiter",
+          details.event
+        );
+      } else {
+        changeInput(next);
       }
-
-      // A typed delimiter finishes every tag before it.
-      const { candidates, draft } = splitDraft(next, delimiters);
-      const { rejected } = create(candidates, "delimiter", details.event);
-      const kept = fixable(rejected);
-
-      changeDraft(kept === undefined ? draft : `${kept.text}${draft}`);
     },
     onValueChange: (next, details) => {
       const added = without(next, value);
       const removed = without(value, next);
 
-      const change = createChangeDetails(details.reason, details.event, {
+      const accepted = change(
+        next,
         added,
         removed,
-      });
+        [],
+        createChangeDetails(details.reason, details.event, { added, removed })
+      );
 
-      onValueChange?.(next, change);
-
-      if (change.isCanceled) {
+      if (!accepted) {
         details.cancel();
-
-        return;
       }
-
-      setValue(next);
-      announce({ count: next.length, rejected: [], added, removed });
     },
     value: [...value],
   };
 
   const inputProps: TagInputProps = {
     onBlur: (event) => {
+      if (inputValue === "") {
+        return;
+      }
+
       if (blurBehavior === "commit") {
-        commit("blur", event.nativeEvent);
-      } else if (blurBehavior === "discard" && inputValue !== "") {
-        changeDraft("");
+        create([inputValue], "", "blur", event.nativeEvent);
+      } else if (blurBehavior === "discard") {
+        changeInput("");
       }
     },
     onKeyDown: (event) => {
-      const input = event.currentTarget;
-
       if (
         event.key !== "Enter" ||
         event.nativeEvent.isComposing ||
         // The combobox picks the highlighted suggestion.
-        input.hasAttribute("aria-activedescendant") ||
+        event.currentTarget.hasAttribute("aria-activedescendant") ||
         inputValue.trim() === ""
       ) {
         return;
@@ -364,12 +357,14 @@ const useTagCreation = ({
       // input, which would drop text a rejection leaves there to fix.
       event.preventDefault();
       event.preventBaseUIHandler();
-      commit("enter", event.nativeEvent);
+      create([inputValue], "", "enter", event.nativeEvent);
     },
     onPaste: (event) => {
       const text = event.clipboardData.getData("text/plain");
+      const separators = [...delimiters, ...PASTE_SEPARATORS];
 
-      if (!isListPaste(text, delimiters)) {
+      // A single value pastes as text.
+      if (splitTags(text, separators).length < 2) {
         return;
       }
 
@@ -380,19 +375,18 @@ const useTagCreation = ({
       const end = input.selectionEnd ?? start;
       const pasted = `${inputValue.slice(0, start)}${text}${inputValue.slice(end)}`;
 
-      create(splitPaste(pasted, delimiters), "paste", event.nativeEvent);
-      changeDraft("");
+      create(splitTags(pasted, separators), "", "paste", event.nativeEvent);
     },
   };
 
   return {
-    full: isFull(value, max),
-    value: [...value],
     announcement,
-    commit,
     inputProps,
+    rejected,
     inputValue,
     rootProps,
+    full: max !== undefined && value.length >= max,
+    value: [...value],
   };
 };
 

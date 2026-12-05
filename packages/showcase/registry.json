@@ -7816,7 +7816,6 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/item",
-        "@erbium/shake",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/styles",
@@ -8028,7 +8027,7 @@
       "name": "combobox-tag-suggestions",
       "type": "registry:component",
       "title": "Combobox: Tag suggestions",
-      "description": "Give the combobox `items` and popup parts to suggest existing labels. With `autoHighlight`, Enter picks the first match; when nothing matches, Enter adds the typed text as a new label, and `ComboboxEmpty` says so.",
+      "description": "Give the combobox `items` and popup parts to suggest existing labels. With `autoHighlight`, Enter picks the first match; when nothing matches, Enter adds the typed text as a new label, and `ComboboxEmpty` says so.\n\nLeave chosen tags out of `items`. A multiple combobox deselects a chosen item that is picked again, so a typed duplicate that matched its own suggestion would remove the tag. Without it in the list, the duplicate is refused and the field shakes.",
       "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/combobox",
@@ -8047,12 +8046,11 @@
       "name": "combobox-tag-validation",
       "type": "registry:component",
       "title": "Combobox: Tag validation",
-      "description": "`validate` accepts or refuses each normalized tag, and `max` caps the count. A refused address stays in the input so it can be fixed, `onReject` shakes the field, and the live region says why. The placeholder hides once the invites are full, and the description counts them.",
+      "description": "`validate` accepts or refuses each normalized tag, and `max` caps the count. A refused address stays in the input so it can be fixed, the field shakes, and the live region says why. Pass `onReject` to react to a refusal as well. The placeholder hides once the invites are full, and the description counts them.",
       "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
-        "@erbium/shake",
         "@erbium/styles"
       ],
       "files": [
@@ -8067,7 +8065,7 @@
       "name": "combobox-tags",
       "type": "registry:component",
       "title": "Combobox: Tags",
-      "description": "Pair a multiple combobox with [`useTagCreation`](/docs/react/tag-creation) to type tags instead of picking them. Spread `rootProps` on `Combobox` and `inputProps` on `ComboboxChipsInput`. Enter or a comma turns the typed text into a chip, and pasting a comma or line-separated list adds one chip per item. The combobox keeps the chips: arrow keys move between them, and Backspace in an empty input removes the last one.\n\nRender `tags.announcement` in a polite live region, so screen readers hear what was added, removed, or refused.",
+      "description": "Pair a multiple combobox with [`useTagCreation`](/docs/react/tag-creation) to type tags instead of picking them. Spread `rootProps` on `Combobox` and `inputProps` on `ComboboxChipsInput`, and pass `rejected` to `ComboboxChips` so the field shakes whenever a tag is refused, such as a duplicate, one past `max`, or one `validate` rejects. Enter or a comma turns the typed text into a chip, and pasting a comma or line-separated list adds one chip per item. The combobox keeps the chips: arrow keys move between them, and Backspace in an empty input removes the last one.\n\nRender `tags.announcement` in a polite live region, so screen readers hear what was added, removed, or refused.",
       "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/combobox",

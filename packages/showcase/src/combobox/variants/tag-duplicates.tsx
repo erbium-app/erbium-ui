@@ -35,7 +35,7 @@ export default function TagDuplicatesExample() {
     <Field className="w-full max-w-xs">
       <FieldLabel>Pipeline steps</FieldLabel>
       <Combobox multiple {...tags.rootProps}>
-        <ComboboxChips>
+        <ComboboxChips rejected={tags.rejected}>
           {keyed(tags.value).map(({ key, step }) => (
             <ComboboxChip key={key}>{step}</ComboboxChip>
           ))}

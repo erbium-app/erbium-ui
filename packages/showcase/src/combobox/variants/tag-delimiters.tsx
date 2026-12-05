@@ -24,7 +24,7 @@ export default function TagDelimitersExample() {
     <Field className="w-full max-w-xs">
       <FieldLabel>Topics</FieldLabel>
       <Combobox multiple {...tags.rootProps}>
-        <ComboboxChips>
+        <ComboboxChips rejected={tags.rejected}>
           {tags.value.map((tag) => (
             <ComboboxChip key={tag}>#{tag}</ComboboxChip>
           ))}

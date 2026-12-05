@@ -5,7 +5,7 @@ description: "Headless tag creation for a multiple combobox: delimiters, pasted 
 
 `useTagCreation` turns text typed into a multiple Base UI combobox into tags. A delimiter or Enter finishes a tag, a pasted list adds one tag per item, and every candidate is normalized and checked before it is added. The combobox keeps everything else: the chips, their keyboard, removal, suggestions, the form value, and Field integration.
 
-Use [styled Combobox tags](/docs/components/combobox#tags) for Erbium's chips field.
+Use [styled Combobox tags](/docs/components/combobox#tags) for Erbium's chips field, where `ComboboxChips` shakes on every refusal given `rejected`.
 
 **Import:** `@erbium-ui/react/tag-creation`
 
@@ -55,26 +55,32 @@ Add `items` and the combobox popup parts for suggestions. Enter picks the highli
 | `validate` | `(tag: string, value: readonly string[]) => boolean` | Accepts or refuses a normalized tag. |
 | `onReject` | `(rejections: TagRejection[]) => void` | Called with the candidates an action rejected. |
 | `blurBehavior` | `"keep" \| "commit" \| "discard"` | What happens to unfinished text on blur. Defaults to `keep`, since focus may move to a picker. |
-| `itemToStringLabel` | `(tag: string) => string` | The text a tag is read as. |
-| `getAnnouncement` | `(announcement, label) => string` | The words the live region reads, for another language. |
+| `getAnnouncement` | `(announcement: TagAnnouncement) => string` | The words the live region reads, for another language. |
 
-It returns `value`, `inputValue`, `full` (the tags reached `max`), `announcement`, `commit(source?)` to add the unfinished text from your own control, `rootProps`, and `inputProps`.
+It returns `value`, `inputValue`, `full` (the tags reached `max`), `announcement`, `rejected` (the candidates the last action refused, a new list each time and empty after an action that refused none), `rootProps`, and `inputProps`.
 
 `details.reason` is `enter`, `delimiter`, `paste` or `blur` for created tags, and the combobox's own reason, such as `chip-remove-press` or `item-press`, for its changes.
 
-A rejection is `{ text, tag, reason, source }`, where `reason` is `duplicate`, `max` or `invalid`. Empty candidates, such as a trailing comma or a blank line, are skipped without a rejection. On Enter or a typed delimiter, invalid text and text past `max` stay in the input so they can be fixed or added once there is room. A duplicate is already a tag, so its text clears.
+A rejection is `{ text, tag, reason, source }`, where `reason` is `duplicate`, `max` or `invalid`. Empty candidates, such as a trailing comma or a blank line, are skipped without a rejection. Invalid text and text past `max` stay in the input so they can be fixed or added once there is room. A duplicate is already a tag, so its text clears.
 
 ## Core
 
 `@erbium-ui/react/tag-creation/core` runs without React or a document.
 
-- `splitDraft(text, delimiters)` returns `{ candidates, draft }`: the finished pieces before the last delimiter, and the text after it.
-- `splitPaste(text, delimiters)` splits pasted text on the delimiters, line breaks and tabs. `isListPaste` says whether it holds more than one piece.
+- `splitTags(text, separators)` splits text at any of the separators and keeps empty pieces, so the last piece is the text after the last separator. Typed text splits on the delimiters; pasted text also on `PASTE_SEPARATORS`, the line breaks and tabs.
 - `addTags(value, candidates, source, rules)` checks candidates in order against the tags before them and returns `{ value, added, rejected }`.
 
 ```ts
-import { addTags, splitPaste } from "@erbium-ui/react/tag-creation/core";
+import {
+  addTags,
+  PASTE_SEPARATORS,
+  splitTags,
+} from "@erbium-ui/react/tag-creation/core";
 
-addTags(["react"], splitPaste("react, vue\nsvelte"), "paste");
+addTags(
+  ["react"],
+  splitTags("react, vue\nsvelte", [",", ...PASTE_SEPARATORS]),
+  "paste"
+);
 // { value: ["react", "vue", "svelte"], added: ["vue", "svelte"], rejected: [duplicate react] }
 ```

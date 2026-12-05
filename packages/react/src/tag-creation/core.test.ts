@@ -1,61 +1,45 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { addTags, isListPaste, splitDraft, splitPaste } from "./core";
+import { addTags, PASTE_SEPARATORS, splitTags } from "./core";
 
 const lowercase = (text: string) => text.trim().toLowerCase();
 
-describe(splitDraft, () => {
-  it("keeps typed text without a delimiter as the draft", () => {
-    expect(splitDraft("react")).toStrictEqual({
-      candidates: [],
-      draft: "react",
-    });
+describe(splitTags, () => {
+  it("keeps text without a separator whole", () => {
+    expect(splitTags("react", [","])).toStrictEqual(["react"]);
   });
 
-  it("finishes every piece before the last delimiter", () => {
-    expect(splitDraft("react,vue,sv")).toStrictEqual({
-      candidates: ["react", "vue"],
-      draft: "sv",
-    });
+  it("keeps the text after the last separator as the last piece", () => {
+    expect(splitTags("react,vue,sv", [","])).toStrictEqual([
+      "react",
+      "vue",
+      "sv",
+    ]);
+    expect(splitTags("react,", [","])).toStrictEqual(["react", ""]);
   });
 
-  it("splits on any of several delimiters, including words", () => {
-    expect(splitDraft("a;b and c ", [";", " and ", " "])).toStrictEqual({
-      candidates: ["a", "b", "c"],
-      draft: "",
-    });
-  });
-
-  it("escapes delimiters that mean something in a pattern", () => {
-    expect(splitDraft("a|b.c", ["|", "."]).candidates).toStrictEqual([
+  it("splits on any of several separators, including words", () => {
+    expect(splitTags("a;b and c ", [";", " and ", " "])).toStrictEqual([
       "a",
       "b",
-    ]);
-  });
-});
-
-describe(splitPaste, () => {
-  it("splits on the delimiters, line breaks and tabs", () => {
-    expect(splitPaste("a, b\r\nc\td\ne")).toStrictEqual([
-      "a",
-      " b",
       "c",
-      "d",
-      "e",
+      "",
     ]);
   });
-});
 
-describe(isListPaste, () => {
-  it("is false for a single value, which pastes as text", () => {
-    expect(isListPaste("design system")).toBeFalsy();
+  it("escapes separators that mean something in a pattern", () => {
+    expect(splitTags("a|b.c", ["|", "."])).toStrictEqual(["a", "b", "c"]);
   });
 
-  it("is true for a list", () => {
-    expect(isListPaste("a, b")).toBeTruthy();
-    expect(isListPaste("a\nb")).toBeTruthy();
-    expect(isListPaste("a b", [" "])).toBeTruthy();
+  it("treats a Windows line break as one separator", () => {
+    expect(splitTags("a, b\r\nc\td", [",", ...PASTE_SEPARATORS])).toStrictEqual(
+      ["a", " b", "c", "d"]
+    );
+  });
+
+  it("ignores empty separators", () => {
+    expect(splitTags("a,b", [""])).toStrictEqual(["a,b"]);
   });
 });
 

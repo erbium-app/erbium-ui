@@ -18,7 +18,7 @@ export default function TagsExample() {
     <Field className="w-full max-w-xs">
       <FieldLabel>Environments</FieldLabel>
       <Combobox multiple {...tags.rootProps}>
-        <ComboboxChips>
+        <ComboboxChips rejected={tags.rejected}>
           {tags.value.map((tag) => (
             <ComboboxChip key={tag}>{tag}</ComboboxChip>
           ))}
