@@ -339,10 +339,11 @@ interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
 }
 
 /**
- * One picked value, drawn as a Badge. A long label is cut with an ellipsis at the chip's width
- * cap, 12rem or the field's width, and shows whole in a tooltip while cut. Change the cap with a
- * `max-w-*` class. It drops the Badge's transparent border, so it is exactly as tall as its
- * remove button and a row of chips keeps the field at the control height.
+ * One picked value, drawn as a Badge. A long label fades out at the chip's width cap, 12rem or
+ * the field's width, just before the remove button, as a sidebar row's label fades before its
+ * actions, and shows whole in a tooltip while cut. Change the cap with a `max-w-*` class. It
+ * drops the Badge's transparent border, so it is exactly as tall as its remove button and a row
+ * of chips keeps the field at the control height.
  */
 const ComboboxChip = ({
   className,
@@ -360,7 +361,9 @@ const ComboboxChip = ({
     )}
     {...props}
   >
-    <Truncate tooltip>{children}</Truncate>
+    <Truncate variant="fade" tooltip>
+      {children}
+    </Truncate>
     {showRemove && (
       <ComboboxPrimitive.ChipRemove
         render={<Button variant="ghost" size="icon-xs" />}
