@@ -20,16 +20,15 @@ const files = new Map([
   [
     "src/chat/store.server.ts",
     `export const createChat = (prompt) => {
-  const chat = { id: crypto.randomUUID(), pendingPrompt: prompt };
+  const chat = { id: crypto.randomUUID(), title: titleFrom(prompt) };
   chats.set(chat.id, chat);
   return chat;
 };`,
   ],
   [
-    "src/http/website.ts",
-    `const events = yield* Stream.toAsyncIterableEffect(
-  AI.chat({ adapter, messages, threadId, tools })
-);`,
+    "src/chat/runs.server.ts",
+    `export const startRun = (input) =>
+  AI.chat({ adapter, messages, threadId, tools });`,
   ],
 ]);
 

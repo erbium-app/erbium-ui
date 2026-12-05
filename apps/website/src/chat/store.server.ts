@@ -1,11 +1,9 @@
-import type { Chat, ChatSummary } from "./schema";
+import type { Chat } from "./schema";
 
 type ChatRecord = typeof Chat.Type;
 
-type ChatListing = typeof ChatSummary.Type;
-
 /*
- * An in-memory list of chats for development: titles, activity and a new chat's first prompt.
+ * An in-memory list of chats for development: their titles and when each was last active.
  * Transcripts are saved by TanStack AI's persistence (`persistence.server.ts`). The list lives on
  * `globalThis`, so it survives hot reloads and is lost when the server restarts. Replace these
  * functions with a database; the HTTP API (`src/http`) calls nothing else.
@@ -30,24 +28,15 @@ const titleFrom = (prompt: string) => {
     : line;
 };
 
-const summaryOf = ({ id, title, updatedAt }: ChatRecord): ChatListing => ({
-  id,
-  title,
-  updatedAt,
-});
-
-export const listChats = (): ChatListing[] =>
-  [...chats.values()]
-    .toSorted((a, b) => b.updatedAt - a.updatedAt)
-    .map(summaryOf);
+export const listChats = (): ChatRecord[] =>
+  [...chats.values()].toSorted((a, b) => b.updatedAt - a.updatedAt);
 
 export const findChat = (id: string) => chats.get(id);
 
-/** Starts a chat whose first prompt the chat page sends once it opens. */
+/** Starts a chat titled by its first prompt's first line. */
 export const createChat = (prompt: string): ChatRecord => {
   const chat: ChatRecord = {
     id: crypto.randomUUID(),
-    pendingPrompt: prompt,
     title: titleFrom(prompt),
     updatedAt: Date.now(),
   };
@@ -57,9 +46,9 @@ export const createChat = (prompt: string): ChatRecord => {
   return chat;
 };
 
-/** A run started: the chat moves to the top, and its first prompt is now in the transcript. */
-export const touchChat = ({ id, title }: ChatRecord) => {
-  chats.set(id, { id, title, updatedAt: Date.now() });
+/** A run started: the chat moves to the top of the list. */
+export const touchChat = (chat: ChatRecord) => {
+  chats.set(chat.id, { ...chat, updatedAt: Date.now() });
 };
 
 /** Gives a chat a better title, keeping its place in the list. */

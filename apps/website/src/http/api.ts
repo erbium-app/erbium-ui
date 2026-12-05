@@ -5,12 +5,12 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as Schema from "effect/Schema";
 
-import { Chat, ChatSummary, NewChat } from "@/chat/schema";
+import { Chat, NewChat } from "@/chat/schema";
 
 /** The chat list the sidebar shows and the new-chat form adds to. */
 const chats = HttpApiGroup.make("chats").add(
   HttpApiEndpoint.get("list", "/api/chats", {
-    success: Schema.Array(ChatSummary),
+    success: Schema.Array(Chat),
   }),
   HttpApiEndpoint.post("start", "/api/chats", {
     payload: NewChat,
@@ -25,8 +25,7 @@ const chats = HttpApiGroup.make("chats").add(
 
 /*
  * The endpoints `useChat` talks to. TanStack AI owns their wire format, so their bodies are its
- * own: an AG-UI `RunAgentInput` in, Server-Sent Events out (recorded, so a
- * reader can rejoin), and the saved thread as JSON.
+ * own: an AG-UI `RunAgentInput` in, the run's Server-Sent Events out, and the saved thread as JSON.
  */
 const agent = HttpApiGroup.make("agent").add(
   HttpApiEndpoint.post("run", "/api/chat", {
@@ -45,7 +44,7 @@ const agent = HttpApiGroup.make("agent").add(
     },
     success: Schema.Unknown,
   }),
-  // What `stop()` sends: it ends a run, which otherwise outlives its request.
+  // What `stop()` sends. Nothing else ends a run early: a reload or a dropped connection doesn't.
   HttpApiEndpoint.post("cancel", "/api/chat/cancel", {
     payload: Schema.Struct({ runId: Schema.String, threadId: Schema.String }),
     success: HttpApiSchema.NoContent,

@@ -1,16 +1,20 @@
 # Durable chat runs on Cloudflare
 
-The website's agent runs are durable. A reader who reloads, loses the connection or opens a second tab rejoins a run while it streams, and Stop ends a run from any tab. This guide covers:
+This guide is the plan for the standalone chat agent project on Cloudflare Workers. There, a reader who reloads, loses the connection or opens a second tab rejoins a run while it streams, and Stop ends a run from any process.
+
+The website itself runs in one process, as TanStack AI's `persistent-chat` example does: runs start on the server (`src/chat/runs.server.ts`), log to `memoryStream` and stop through a map of live runs. The Durable Streams setup this guide starts from, with `src/chat/delivery.server.ts` and the cross-process Stop, is in commit `c9e2f31c`.
+
+This guide covers:
 
 1. What TanStack AI provides for durable runs, and what it leaves to the application.
-2. How the website uses it today, and what was learned getting there.
+2. How the website used it, and what was learned getting there.
 3. Which Durable Streams server to run on Cloudflare, since TanStack AI ships none.
 4. Every step for the full integration on Cloudflare Workers, with a checklist.
 
 ## In short
 
 - TanStack AI provides the whole durable-run pipeline: a run log, rejoin, persistence, and Stop. It does **not** provide a Durable Streams server, the storage behind persistence on Cloudflare, or a reaper for runs whose process died.
-- `@tanstack/ai-durable-stream` speaks the open Durable Streams protocol, so any conforming server works. The website already logs runs through it.
+- `@tanstack/ai-durable-stream` speaks the open Durable Streams protocol, so any conforming server works. The website logged runs through it until it went back to one process.
 - On Cloudflare, mount `@durable-streams/server-cloudflare` in the website's own Worker and hand its handler to `deliveryLayer({ fetch })`. Streamsy is the alternative if Effect-native Durable Object storage is also wanted.
 - Drive each run from a Durable Object per chat. Move the transcript, run records and chat list to Durable Object or D1 storage. Add an alarm that ends dead runs.
 
@@ -55,7 +59,9 @@ The website's agent runs are durable. A reader who reloads, loses the connection
 | Ids for tool steps | A provider must name the message a tool call belongs to | [Step 7](#7-models) |
 | Who may read or stop a chat | `reconstructChat` takes `authorize`. The rest is the application's | [Step 8](#8-authorization) |
 
-## Where the website stands
+## Where the website stood
+
+As of commit `c9e2f31c`, before the website went back to one process:
 
 | Concern | File | Today |
 | :-- | :-- | :-- |

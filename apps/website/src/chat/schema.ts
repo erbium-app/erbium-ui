@@ -9,16 +9,10 @@ export const Prompt = Schema.String.check(
 
 export const NewChat = Schema.Struct({ prompt: Prompt });
 
-export const ChatSummary = Schema.Struct({
+/** A chat as the store keeps it. Its transcript lives in TanStack AI's persistence store. */
+export const Chat = Schema.Struct({
   id: Schema.String,
   title: Schema.String,
   /** Milliseconds since the epoch. */
   updatedAt: Schema.Number,
-});
-
-/** A chat as the store keeps it. Its transcript lives in TanStack AI's persistence store. */
-export const Chat = Schema.Struct({
-  ...ChatSummary.fields,
-  /** The first prompt, until the chat page sends it. */
-  pendingPrompt: Schema.optional(Schema.String),
 });

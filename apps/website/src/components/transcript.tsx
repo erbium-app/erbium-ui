@@ -23,12 +23,19 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
+import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
+import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { Schema } from "effect";
-import { useState } from "react";
-import type { ComponentProps, ReactNode, Ref } from "react";
+import { Fragment, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { ReadFileInput } from "@/chat/tools";
 import type { AgentMessage } from "@/chat/tools";
+import {
+  PromptOutline,
+  promptTarget,
+  promptTitle,
+} from "@/components/prompt-outline";
 
 type Part = AgentMessage["parts"][number];
 
@@ -39,7 +46,7 @@ type ToolCallPart = Extract<Part, { type: "tool-call" }>;
 type ToolResultPart = Extract<Part, { type: "tool-result" }>;
 
 /** A prompt, on the reader's side of the transcript. */
-export const PromptTurn = ({ children }: { children: string }) => (
+const PromptTurn = ({ children }: { children: string }) => (
   <Message align="end">
     <MessageContent>
       <Bubble variant="muted">
@@ -233,7 +240,7 @@ const segmentsOf = (parts: readonly Part[]) => {
  * The agent's reply: its thinking and tool calls as a trace, and its answer as Markdown, in the
  * order they arrived. A step shows as running only while the reply is.
  */
-export const ReplyTurn = ({
+const ReplyTurn = ({
   parts,
   status = "ready",
   error,
@@ -301,52 +308,106 @@ export const ReplyTurn = ({
   );
 };
 
-export interface TranscriptItem {
-  id: string;
-  /** Prompts anchor a new turn near the top of the viewport, with the reply growing below. */
-  anchor: boolean;
-  content: ReactNode;
-  /** The element id an outline jumps to. */
-  targetId?: string;
+/** A prompt and the agent's messages that answer it: one run can add several. */
+interface Turn {
+  prompt: AgentMessage;
+  replies: AgentMessage[];
 }
 
+const turnsOf = (messages: readonly AgentMessage[]) => {
+  const turns: Turn[] = [];
+
+  for (const message of messages) {
+    if (message.role === "user") {
+      turns.push({ prompt: message, replies: [] });
+    } else if (message.role === "assistant") {
+      turns.at(-1)?.replies.push(message);
+    }
+  }
+
+  return turns;
+};
+
+const textOf = (message: AgentMessage) =>
+  message.parts
+    .flatMap((part) => (part.type === "text" ? [part.content] : []))
+    .join("");
+
 interface TranscriptProps {
-  items: readonly TranscriptItem[];
-  viewportRef?: Ref<HTMLDivElement>;
-  /** Overlays positioned over the transcript, such as an outline on its start edge. */
-  children?: ReactNode;
+  /** The chat's messages, as `useChat` gives them. */
+  messages: readonly AgentMessage[];
+  /** The chat's status, as `useChat` gives it. It belongs to the last reply. */
+  status: ResponseStatus;
+  error?: ReactNode;
 }
 
 /**
- * The scrolling conversation. A saved chat opens at its last prompt, a new prompt starts near
- * the top, and a streaming reply never pulls a reader who has scrolled away.
+ * The scrolling conversation: each prompt and its reply, with an outline of the questions on its
+ * start edge. A saved chat opens at its last prompt, a new prompt starts near the top, and a
+ * streaming reply never pulls a reader who has scrolled away.
  */
-export const Transcript = ({
-  items,
-  viewportRef,
-  children,
-}: TranscriptProps) => (
-  <MessageScrollerProvider defaultScrollPosition="last-anchor">
-    <MessageScroller className="@container flex-1">
-      <MessageScrollerViewport ref={viewportRef} aria-label="Chat transcript">
-        <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
-          {items.map((item) => (
-            <MessageScrollerItem
-              key={item.id}
-              id={item.targetId}
-              className={
-                item.targetId === undefined ? undefined : "scroll-mt-6"
-              }
-              messageId={item.id}
-              scrollAnchor={item.anchor}
-            >
-              {item.content}
-            </MessageScrollerItem>
-          ))}
-        </MessageScrollerContent>
-      </MessageScrollerViewport>
-      {children}
-      <MessageScrollerButton />
-    </MessageScroller>
-  </MessageScrollerProvider>
-);
+export const Transcript = ({ messages, status, error }: TranscriptProps) => {
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const turns = turnsOf(messages);
+
+  const questions: TableOfContentsEntry[] = turns.map(({ prompt }) => ({
+    id: promptTarget(prompt.id),
+    title: promptTitle(textOf(prompt)),
+  }));
+
+  return (
+    <TableOfContentsRoot
+      contentRoot={viewport}
+      items={questions}
+      scrollRoot={viewport}
+    >
+      <MessageScrollerProvider defaultScrollPosition="last-anchor">
+        <MessageScroller className="@container flex-1">
+          <MessageScrollerViewport
+            ref={setViewport}
+            aria-label="Chat transcript"
+          >
+            <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
+              {turns.map(({ prompt, replies }, index) => {
+                const parts = replies.flatMap((reply) => reply.parts);
+
+                // Earlier replies are done.
+                const replyStatus =
+                  index === turns.length - 1 ? status : "ready";
+
+                return (
+                  <Fragment key={prompt.id}>
+                    {/* Prompts anchor a new turn near the top, with the reply growing below. */}
+                    <MessageScrollerItem
+                      id={promptTarget(prompt.id)}
+                      className="scroll-mt-6"
+                      messageId={prompt.id}
+                      scrollAnchor
+                    >
+                      <PromptTurn>{textOf(prompt)}</PromptTurn>
+                    </MessageScrollerItem>
+                    {/*
+                     * Keyed by its prompt, so the waiting row and the reply that replaces it are
+                     * one row, however many messages the run adds.
+                     */}
+                    {parts.length > 0 || replyStatus !== "ready" ? (
+                      <MessageScrollerItem messageId={`${prompt.id}-reply`}>
+                        <ReplyTurn
+                          parts={parts}
+                          status={replyStatus}
+                          error={error}
+                        />
+                      </MessageScrollerItem>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <PromptOutline />
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+    </TableOfContentsRoot>
+  );
+};

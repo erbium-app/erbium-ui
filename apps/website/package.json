@@ -13,7 +13,6 @@
     "@erbium/icons": "workspace:*",
     "@erbium/ui": "workspace:*",
     "@tanstack/ai": "catalog:",
-    "@tanstack/ai-durable-stream": "catalog:",
     "@tanstack/ai-effect": "catalog:",
     "@tanstack/ai-persistence": "catalog:",
     "@tanstack/ai-react": "catalog:",
@@ -24,7 +23,6 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@durable-streams/server": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
