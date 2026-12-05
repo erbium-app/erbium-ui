@@ -2,6 +2,7 @@ import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { themeScript } from "@erbium/ui/hooks/use-theme";
+import { detectPlatform, HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
   createRootRoute,
   HeadContent,
@@ -10,6 +11,8 @@ import {
   ScriptOnce,
   Link,
 } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 
 import { Shell } from "@/components/shell";
 
@@ -20,34 +23,55 @@ const analyticsToken = import.meta.env.PROD
   ? import.meta.env.VITE_CLOUDFLARE_ANALYTICS_TOKEN
   : undefined;
 
-const Root = () => (
-  <html className="antialiased" lang="en" suppressHydrationWarning>
-    <head>
-      <HeadContent />
-    </head>
-    <body className="font-sans">
-      <ScriptOnce>{themeScript}</ScriptOnce>
-      <IconSpriteProvider href={spriteUrl}>
-        <SkeletonProvider>
-          <Shell>
-            <Outlet />
-          </Shell>
-        </SkeletonProvider>
-      </IconSpriteProvider>
-      <Scripts />
-      {analyticsToken === undefined || analyticsToken === "" ? null : (
-        <script
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: analyticsToken })}
-        />
-      )}
-    </body>
-  </html>
-);
+// A live request labels hotkeys for the visitor's platform. Prerendered pages are shared and
+// carry no user agent, so they leave it unset: the library renders Linux labels, then the
+// client re-renders with the detected platform after hydration.
+const readHotkeysPlatform = createIsomorphicFn()
+  .server(() => {
+    const userAgent = getRequestHeader("user-agent");
+
+    return userAgent === undefined || userAgent === ""
+      ? null
+      : detectPlatform(userAgent);
+  })
+  .client(() => null);
+
+const Root = () => {
+  const { platform } = Route.useLoaderData();
+
+  return (
+    <html className="antialiased" lang="en" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body className="font-sans">
+        <ScriptOnce>{themeScript}</ScriptOnce>
+        <HotkeysProvider defaultOptions={{ platform: platform ?? undefined }}>
+          <IconSpriteProvider href={spriteUrl}>
+            <SkeletonProvider>
+              <Shell>
+                <Outlet />
+              </Shell>
+            </SkeletonProvider>
+          </IconSpriteProvider>
+        </HotkeysProvider>
+        <Scripts />
+        {analyticsToken === undefined || analyticsToken === "" ? null : (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+          />
+        )}
+      </body>
+    </html>
+  );
+};
 
 export const Route = createRootRoute({
   component: Root,
+  // The server's answer reaches the client with the page, so hydration uses the same platform.
+  loader: () => ({ platform: readHotkeysPlatform() }),
   head: () => ({
     links: [
       { href: stylesheet, rel: "stylesheet" },
