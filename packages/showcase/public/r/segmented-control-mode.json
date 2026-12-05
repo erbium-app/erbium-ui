@@ -4,7 +4,9 @@
   "type": "registry:block",
   "title": "Segmented Control: Mode",
   "description": "A Base UI Toggle Group selects a drawing mode. Pressing the active segment again clears it.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": [
+    "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+  ],
   "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
   "files": [
     {

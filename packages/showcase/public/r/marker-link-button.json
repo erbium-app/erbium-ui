@@ -4,7 +4,9 @@
   "type": "registry:block",
   "title": "Marker: Links and Buttons",
   "description": "Turn a marker into a link or button with the `render` prop on `Marker`.\n\n```tsx\nimport { Marker, MarkerContent } from \"@erbium/ui/components/marker\";\n\nexport function MarkerLinkDemo() {\n  return (\n    <Marker render={<a href=\"#\" />}>\n      <MarkerContent>View the pull request</MarkerContent>\n    </Marker>\n  );\n}\n```",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": [
+    "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+  ],
   "registryDependencies": [
     "@erbium/icon",
     "@erbium/marker",

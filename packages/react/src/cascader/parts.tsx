@@ -472,8 +472,8 @@ const CascaderLevel = (
     <Menu.RadioGroup
       data-level-depth={depth}
       value={state.selected[0] ?? null}
-      onValueChange={(value: string, details) => {
-        const entry = index.get(value);
+      onValueChange={(value: string | null, details) => {
+        const entry = value === null ? undefined : index.get(value);
 
         if (entry !== undefined) {
           actions.select(entry.node, details.event);

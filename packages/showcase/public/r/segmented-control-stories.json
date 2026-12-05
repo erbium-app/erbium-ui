@@ -4,7 +4,9 @@
   "type": "registry:item",
   "title": "Segmented Control stories",
   "description": "All segmented-control variants as portable React CSF stories.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": [
+    "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+  ],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/code-block",

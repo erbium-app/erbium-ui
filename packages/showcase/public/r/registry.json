@@ -3698,7 +3698,9 @@
       "type": "registry:block",
       "title": "Bubble: Links and Buttons",
       "description": "You can turn a bubble into a link or button by using the `render` prop on `BubbleContent`.\n\n```tsx\nimport { Bubble, BubbleContent } from \"@erbium/ui/components/bubble\";\n\nexport function BubbleLinkDemo() {\n  return (\n    <Bubble variant=\"muted\">\n      <BubbleContent render={<button />}>Click here</BubbleContent>\n    </Bubble>\n  );\n}\n```",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/styles",
@@ -3745,7 +3747,9 @@
       "type": "registry:component",
       "title": "Bubble: Playground",
       "description": "",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": ["@erbium/bubble", "@erbium/styles"],
       "files": [
         {
@@ -3814,7 +3818,9 @@
       "type": "registry:item",
       "title": "Bubble stories",
       "description": "All bubble variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -16891,7 +16897,9 @@
       "type": "registry:block",
       "title": "Marker: Links and Buttons",
       "description": "Turn a marker into a link or button with the `render` prop on `Marker`.\n\n```tsx\nimport { Marker, MarkerContent } from \"@erbium/ui/components/marker\";\n\nexport function MarkerLinkDemo() {\n  return (\n    <Marker render={<a href=\"#\" />}>\n      <MarkerContent>View the pull request</MarkerContent>\n    </Marker>\n  );\n}\n```",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/marker",
@@ -17027,7 +17035,9 @@
       "type": "registry:item",
       "title": "Marker stories",
       "description": "All marker variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -23798,7 +23808,9 @@
       "type": "registry:component",
       "title": "segmented control demo",
       "description": "Erbium segmented control demo example.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23851,7 +23863,9 @@
       "type": "registry:block",
       "title": "Segmented Control: Mode",
       "description": "A Base UI Toggle Group selects a drawing mode. Pressing the active segment again clears it.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23894,7 +23908,9 @@
       "type": "registry:block",
       "title": "Segmented Control: Overview",
       "description": "A Base UI Radio Group picks one value. It always keeps a value, and it submits under `name` inside a form.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23916,7 +23932,9 @@
       "type": "registry:item",
       "title": "Segmented Control stories",
       "description": "All segmented-control variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/code-block",
@@ -32796,7 +32814,9 @@
       "type": "registry:block",
       "title": "Video Player: Changing videos",
       "description": "Give the same player a new source.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "registryDependencies": [
         "@erbium/segmented-control",
         "@erbium/styles",
@@ -32976,7 +32996,9 @@
       "type": "registry:item",
       "title": "Video Player stories",
       "description": "All video-player variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": [
+        "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

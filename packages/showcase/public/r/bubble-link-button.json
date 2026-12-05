@@ -4,7 +4,9 @@
   "type": "registry:block",
   "title": "Bubble: Links and Buttons",
   "description": "You can turn a bubble into a link or button by using the `render` prop on `BubbleContent`.\n\n```tsx\nimport { Bubble, BubbleContent } from \"@erbium/ui/components/bubble\";\n\nexport function BubbleLinkDemo() {\n  return (\n    <Bubble variant=\"muted\">\n      <BubbleContent render={<button />}>Click here</BubbleContent>\n    </Bubble>\n  );\n}\n```",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": [
+    "@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@c89b31306bca4e6fd1dd6d48366294bf43b68225"
+  ],
   "registryDependencies": ["@erbium/bubble", "@erbium/styles", "@erbium/toast"],
   "files": [
     {
