@@ -1,12 +1,13 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { searchInputClassName } from "../classes/menu-search";
-import { animateLayout } from "../lib/animate-layout";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { skeletonBlock } from "../lib/skeleton-hints";
 import { cn } from "../lib/utils";
+import type { badgeVariants } from "./badge";
+import { Badge } from "./badge";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import {
@@ -18,6 +19,7 @@ import {
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
+import { Truncate } from "./truncate";
 
 const Combobox = ComboboxPrimitive.Root;
 
@@ -281,47 +283,62 @@ const ComboboxSeparator = ({
   />
 );
 
-// Chips scale in and out as values are picked and removed.
-const animateChips = animateLayout({ items: "pop" });
-
+/**
+ * The field that holds the chips and their input. It wraps onto new rows as chips are added,
+ * up to `--combobox-chips-rows` rows (3 by default), then scrolls, so every chip stays in view
+ * and reachable with the arrow keys. Set the variable to change the cap:
+ * `[--combobox-chips-rows:5]`.
+ */
 const ComboboxChips = ({
   className,
-  ref,
   ...props
-}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
-  ComboboxPrimitive.Chips.Props) => (
+}: ComboboxPrimitive.Chips.Props) => (
   <ComboboxPrimitive.Chips
-    ref={useMergedRefs(ref, animateChips)}
     data-slot="combobox-chips"
     className={cn(
-      "flex min-h-control flex-wrap items-center gap-tight rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
+      "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+--spacing(2))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
       className
     )}
     {...props}
   />
 );
 
+type ComboboxChipVariant = NonNullable<
+  VariantProps<typeof badgeVariants>["variant"]
+>;
+
+interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
+  /** The Badge look. Tag colours, such as `tag-blue`, tell tag families apart. */
+  variant?: ComboboxChipVariant | undefined;
+  showRemove?: boolean | undefined;
+}
+
+/**
+ * One picked value, drawn as a Badge. A long label is cut with an ellipsis at the chip's width
+ * cap, 12rem or the field's width, and shows whole in a tooltip while cut. Change the cap with a
+ * `max-w-*` class.
+ */
 const ComboboxChip = ({
   className,
   children,
+  variant = "tag-gray",
   showRemove = true,
   ...props
-}: ComboboxPrimitive.Chip.Props & {
-  showRemove?: boolean;
-}) => (
+}: ComboboxChipProps) => (
   <ComboboxPrimitive.Chip
     data-slot="combobox-chip"
+    render={<Badge variant={variant} />}
     className={cn(
-      "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-tight rounded-sm bg-muted px-1.5 text-control-sm whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0",
+      "max-w-[min(100%,--spacing(48))] min-w-0 shrink has-data-[slot=combobox-chip-remove]:pe-0 aria-disabled:opacity-50",
       className
     )}
     {...props}
   >
-    {children}
+    <Truncate tooltip>{children}</Truncate>
     {showRemove && (
       <ComboboxPrimitive.ChipRemove
         render={<Button variant="ghost" size="icon-xs" />}
-        className="-ms-1 opacity-50 hover:opacity-100"
+        className="-ms-0.5 rounded-full opacity-60 hover:opacity-100"
         data-slot="combobox-chip-remove"
       >
         <Icon name="x" className="pointer-events-none" />
@@ -336,7 +353,13 @@ const ComboboxChipsInput = ({
 }: ComboboxPrimitive.Input.Props) => (
   <ComboboxPrimitive.Input
     data-slot="combobox-chip-input"
-    className={cn("min-w-16 flex-1 outline-none", className)}
+    // Sized to its placeholder or text, so it wraps to the next row instead of cutting the
+    // placeholder off, then grows to fill the row. Without field-sizing it keeps the browser's
+    // default width.
+    className={cn(
+      "field-sizing-content max-w-full min-w-16 grow basis-auto outline-none",
+      className
+    )}
     {...props}
   />
 );

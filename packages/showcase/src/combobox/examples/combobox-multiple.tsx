@@ -16,6 +16,7 @@ const frameworks = [
   "TanStack Start",
   "SvelteKit",
   "Nuxt.js",
+  "React Router in framework mode",
   "Remix",
   "Astro",
 ] as const;
@@ -28,7 +29,7 @@ export default function ComboboxMultipleExample() {
       multiple
       autoHighlight
       items={frameworks}
-      defaultValue={[frameworks[0]]}
+      defaultValue={[frameworks[0], frameworks[3]]}
     >
       <ComboboxChips ref={anchor} className="w-full max-w-xs">
         <ComboboxValue>
