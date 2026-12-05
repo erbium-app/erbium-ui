@@ -334,6 +334,8 @@ const textOf = (message: AgentMessage) =>
     .join("");
 
 interface TranscriptProps {
+  /** The chat's id, which keeps the reader's place in it apart from other chats'. */
+  threadId: string;
   /** The chat's messages, as `useChat` gives them. */
   messages: readonly AgentMessage[];
   /** The chat's status, as `useChat` gives it. It belongs to the last reply. */
@@ -343,10 +345,16 @@ interface TranscriptProps {
 
 /**
  * The scrolling conversation: each prompt and its reply, with an outline of the questions on its
- * start edge. A saved chat opens at its last prompt, a new prompt starts near the top, and a
- * streaming reply never pulls a reader who has scrolled away.
+ * start edge. A chat opens at its last prompt, or where the reader left it when they come back.
+ * A new prompt starts near the top, and a streaming reply never pulls a reader who has scrolled
+ * away.
  */
-export const Transcript = ({ messages, status, error }: TranscriptProps) => {
+export const Transcript = ({
+  threadId,
+  messages,
+  status,
+  error,
+}: TranscriptProps) => {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const turns = turnsOf(messages);
 
@@ -361,7 +369,10 @@ export const Transcript = ({ messages, status, error }: TranscriptProps) => {
       items={questions}
       scrollRoot={viewport}
     >
-      <MessageScrollerProvider defaultScrollPosition="last-anchor">
+      <MessageScrollerProvider
+        defaultScrollPosition="last-anchor"
+        scrollRestorationId={`transcript-${threadId}`}
+      >
         <MessageScroller className="@container flex-1">
           <MessageScrollerViewport
             ref={setViewport}
