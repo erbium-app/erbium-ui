@@ -287,7 +287,9 @@ const ComboboxSeparator = ({
  * The field that holds the chips and their input. It wraps onto new rows as chips are added,
  * up to `--combobox-chips-rows` rows (3 by default), then scrolls, so every chip stays in view
  * and reachable with the arrow keys. Set the variable to change the cap:
- * `[--combobox-chips-rows:5]`.
+ * `[--combobox-chips-rows:5]`. Its inset centres one row of chips, each as tall as an embedded
+ * control, in the control height, less the border, so a single row matches a plain combobox
+ * input.
  */
 const ComboboxChips = ({
   className,
@@ -296,7 +298,7 @@ const ComboboxChips = ({
   <ComboboxPrimitive.Chips
     data-slot="combobox-chips"
     className={cn(
-      "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+--spacing(2))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-1 text-control transition-button duration-150 has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
+      "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
       className
     )}
     {...props}
@@ -316,7 +318,8 @@ interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
 /**
  * One picked value, drawn as a Badge. A long label is cut with an ellipsis at the chip's width
  * cap, 12rem or the field's width, and shows whole in a tooltip while cut. Change the cap with a
- * `max-w-*` class.
+ * `max-w-*` class. It drops the Badge's transparent border, so it is exactly as tall as its
+ * remove button and a row of chips keeps the field at the control height.
  */
 const ComboboxChip = ({
   className,
@@ -329,7 +332,7 @@ const ComboboxChip = ({
     data-slot="combobox-chip"
     render={<Badge variant={variant} />}
     className={cn(
-      "max-w-[min(100%,--spacing(48))] min-w-0 shrink has-data-[slot=combobox-chip-remove]:pe-0 aria-disabled:opacity-50",
+      "max-w-[min(100%,--spacing(48))] min-w-0 shrink border-0 has-data-[slot=combobox-chip-remove]:pe-0 aria-disabled:opacity-50",
       className
     )}
     {...props}
