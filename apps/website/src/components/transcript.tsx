@@ -333,6 +333,62 @@ const textOf = (message: AgentMessage) =>
     .flatMap((part) => (part.type === "text" ? [part.content] : []))
     .join("");
 
+interface TranscriptTurnsProps {
+  /** The chat's messages, as `useChat` gives them. */
+  messages: readonly AgentMessage[];
+  /** The chat's status, as `useChat` gives it. It belongs to the last reply. */
+  status: ResponseStatus;
+  error?: ReactNode;
+  /**
+   * Gives each prompt the id the outline links to. Turn it off where the chat may also be open
+   * on the page, such as in a preview, so no id repeats.
+   */
+  targets?: boolean;
+}
+
+/**
+ * Each prompt and its reply as rows of a `MessageScrollerContent`. Prompts are scroll anchors, so
+ * a new turn starts near the top of the viewport.
+ */
+export const TranscriptTurns = ({
+  messages,
+  status,
+  error,
+  targets = true,
+}: TranscriptTurnsProps) => {
+  const turns = turnsOf(messages);
+
+  return turns.map(({ prompt, replies }, index) => {
+    const parts = replies.flatMap((reply) => reply.parts);
+
+    // Earlier replies are done.
+    const replyStatus = index === turns.length - 1 ? status : "ready";
+
+    return (
+      <Fragment key={prompt.id}>
+        {/* Prompts anchor a new turn near the top, with the reply growing below. */}
+        <MessageScrollerItem
+          id={targets ? promptTarget(prompt.id) : undefined}
+          className="scroll-mt-6"
+          messageId={prompt.id}
+          scrollAnchor
+        >
+          <PromptTurn>{textOf(prompt)}</PromptTurn>
+        </MessageScrollerItem>
+        {/*
+         * Keyed by its prompt, so the waiting row and the reply that replaces it are
+         * one row, however many messages the run adds.
+         */}
+        {parts.length > 0 || replyStatus !== "ready" ? (
+          <MessageScrollerItem messageId={`${prompt.id}-reply`}>
+            <ReplyTurn parts={parts} status={replyStatus} error={error} />
+          </MessageScrollerItem>
+        ) : null}
+      </Fragment>
+    );
+  });
+};
+
 interface TranscriptProps {
   /** The chat's id, which keeps the reader's place in it apart from other chats'. */
   threadId: string;
@@ -379,40 +435,11 @@ export const Transcript = ({
             aria-label="Chat transcript"
           >
             <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
-              {turns.map(({ prompt, replies }, index) => {
-                const parts = replies.flatMap((reply) => reply.parts);
-
-                // Earlier replies are done.
-                const replyStatus =
-                  index === turns.length - 1 ? status : "ready";
-
-                return (
-                  <Fragment key={prompt.id}>
-                    {/* Prompts anchor a new turn near the top, with the reply growing below. */}
-                    <MessageScrollerItem
-                      id={promptTarget(prompt.id)}
-                      className="scroll-mt-6"
-                      messageId={prompt.id}
-                      scrollAnchor
-                    >
-                      <PromptTurn>{textOf(prompt)}</PromptTurn>
-                    </MessageScrollerItem>
-                    {/*
-                     * Keyed by its prompt, so the waiting row and the reply that replaces it are
-                     * one row, however many messages the run adds.
-                     */}
-                    {parts.length > 0 || replyStatus !== "ready" ? (
-                      <MessageScrollerItem messageId={`${prompt.id}-reply`}>
-                        <ReplyTurn
-                          parts={parts}
-                          status={replyStatus}
-                          error={error}
-                        />
-                      </MessageScrollerItem>
-                    ) : null}
-                  </Fragment>
-                );
-              })}
+              <TranscriptTurns
+                messages={messages}
+                status={status}
+                error={error}
+              />
             </MessageScrollerContent>
           </MessageScrollerViewport>
           <PromptOutline />

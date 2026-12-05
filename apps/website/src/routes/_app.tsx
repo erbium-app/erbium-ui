@@ -20,6 +20,7 @@ import {
   SidebarItemLabel,
   SidebarItemLink,
   SidebarItemMenu,
+  SidebarItemPreview,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -32,6 +33,7 @@ import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
 
+import { ChatPreview } from "@/components/chat-preview";
 import { callApi } from "@/http/client";
 import {
   readSidebarPreferences,
@@ -70,10 +72,13 @@ const copyLink = (href: string) => async () =>
   new URL(href, location.href).href;
 
 interface ChatRowProps {
-  chat: { id: string; title: string };
+  chat: { id: string; title: string; updatedAt: number };
 }
 
-/* A chat in the list. Its ⋯ menu and its context menu offer the same actions. */
+/*
+ * A chat in the list. Resting on it previews the whole chat beside the sidebar. Its ⋯ menu and
+ * its context menu offer the same actions.
+ */
 const ChatRow = ({ chat }: ChatRowProps) => {
   const href = `/chats/${chat.id}`;
 
@@ -82,6 +87,9 @@ const ChatRow = ({ chat }: ChatRowProps) => {
       <SidebarItemLink to="/chats/$chatId" params={{ chatId: chat.id }}>
         <SidebarItemLabel>{chat.title}</SidebarItemLabel>
       </SidebarItemLink>
+      <SidebarItemPreview className="flex h-96 w-80 flex-col overflow-hidden p-0">
+        <ChatPreview chat={chat} />
+      </SidebarItemPreview>
       <SidebarItemMenu>
         <MenuList>
           <MenuLinkItem href={href} target="_blank" rel="noreferrer">
