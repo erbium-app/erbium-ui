@@ -11,7 +11,7 @@ import type { AnyFieldMeta, AnyFormApi } from "@tanstack/react-form";
 import { Option, Schema, SchemaTransformation } from "effect";
 import * as React from "react";
 
-import { shake } from "../lib/shake";
+import { useShake } from "../lib/shake";
 import { Checkbox } from "./checkbox";
 import {
   Field as FieldRoot,
@@ -168,25 +168,14 @@ const useShakeOnRejectedSubmit = (
     (state) => state.isSubmitting
   );
 
-  const attempts = formAttempts + group.attempts;
   const submitting = formSubmitting || group.submitting;
-  const shaken = React.useRef(attempts);
 
-  React.useEffect(() => {
-    if (submitting || attempts === shaken.current) {
-      return;
-    }
-
-    shaken.current = attempts;
-
-    const root = rootRef.current;
-
-    if (root && field.state.meta.errors.length > 0) {
-      for (const target of shakeTargets(root, shakeOn)) {
-        shake(target);
-      }
-    }
-  }, [attempts, field, rootRef, shakeOn, submitting]);
+  // The count of finished submits: none while one runs, so a submit shakes once it settles.
+  useShake(submitting ? undefined : formAttempts + group.attempts, () =>
+    rootRef.current && field.state.meta.errors.length > 0
+      ? shakeTargets(rootRef.current, shakeOn)
+      : null
+  );
 };
 
 type FieldProps = Omit<

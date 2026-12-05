@@ -27,7 +27,7 @@ import { choiceCardClassName } from "../classes/field";
 import { inputClassName } from "../classes/input";
 import { radioClassName, radioDotClassName } from "../classes/radio-group";
 import { animateHeight } from "../lib/animate-layout";
-import { shake } from "../lib/shake";
+import { useShake } from "../lib/shake";
 import { cn } from "../lib/utils";
 import type { Button } from "./button";
 import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
@@ -85,22 +85,11 @@ const ANSWER =
 const activeItem = (root: Element) =>
   root.querySelector(`${ITEM}:not([hidden])`);
 
-// One rejection can be reported twice (the flow's mark and a field's own errors).
-const lastShake = new WeakMap<Element, number>();
-
 /**
- * Shakes what answers an item, as `FormField` shakes a field's control: its choices or its input,
- * or the item when it has neither.
+ * What answers an item, as `FormField` shakes a field's control: its choices or its input, or the
+ * item when it has neither.
  */
-const shakeAnswers = (item: Element) => {
-  const now = performance.now();
-
-  if (now - (lastShake.get(item) ?? Number.NEGATIVE_INFINITY) < 300) {
-    return;
-  }
-
-  lastShake.set(item, now);
-
+const answersOf = (item: Element) => {
   const answers = [...item.querySelectorAll(ANSWERS)].filter(
     (answer) => answer.closest(ITEM) === item
   );
@@ -110,17 +99,14 @@ const shakeAnswers = (item: Element) => {
       !answers.some((other) => other !== answer && other.contains(answer))
   );
 
-  for (const target of outermost.length > 0 ? outermost : [item]) {
-    shake(target);
-  }
+  return outermost.length > 0 ? outermost : [item];
 };
-
-/** Each rejection marks the step with a new issues list, so a list shakes only once. */
-const shakenIssues = new WeakSet<object>();
 
 /**
  * Shakes the shown item's answers whenever the flow rejects it: a refused Next, Enter, Submit or
- * step dot, or a submit that failed and returned to it, on every attempt like a rejected submit.
+ * step dot, or a submit that failed and returned to it. Each rejection marks the step with a new
+ * issues list. One rejection can be reported twice, by the flow's mark and a field's own errors,
+ * and the second lands while the first shake plays, so it shakes once.
  */
 const useShakeOnRejection = (
   rootRef: React.RefObject<HTMLFormElement | null>
@@ -129,22 +115,11 @@ const useShakeOnRejection = (
     (view) => view.state.issues[view.state.current]
   );
 
-  React.useEffect(() => {
-    if (issues === undefined || shakenIssues.has(issues)) {
-      return;
-    }
+  useShake(issues, () => {
+    const item = rootRef.current ? activeItem(rootRef.current) : null;
 
-    shakenIssues.add(issues);
-
-    // Once the mark has rendered, so the item shows its error as it shakes.
-    requestAnimationFrame(() => {
-      const item = rootRef.current ? activeItem(rootRef.current) : null;
-
-      if (item) {
-        shakeAnswers(item);
-      }
-    });
-  }, [issues, rootRef]);
+    return item ? answersOf(item) : null;
+  });
 };
 
 /** Next from the last item finishes. A sent questionnaire stays open, so answers can change. */

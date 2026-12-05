@@ -1,7 +1,7 @@
 import { OTPField as OTPFieldPrimitive } from "@base-ui/react/otp-field";
 import * as React from "react";
 
-import { shake } from "../lib/shake";
+import { useShake } from "../lib/shake";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
@@ -188,11 +188,7 @@ const OTPField = ({
 
   const status = otpFieldStatus(value, length, validation, verifiedValue);
 
-  React.useEffect(() => {
-    if (status === "error") {
-      shake(rootRef.current);
-    }
-  }, [status]);
+  useShake(status === "error", () => rootRef.current);
 
   return (
     <OTPFieldStatusContext value={status}>

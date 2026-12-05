@@ -1,15 +1,17 @@
+import * as React from "react";
+
 const activeShakes = new WeakMap<Element, Animation>();
 
-/** Replays the error shake without changing the element's validation state. */
+/**
+ * Plays the error shake on an element without changing its validation state. It respects reduced
+ * motion and mirrors in RTL. A call while the element is still shaking lets that shake finish, so
+ * feedback that fires twice for one mistake reads as one shake.
+ */
 const shake = (element: Element | null) => {
-  if (!element) {
-    return;
-  }
-
-  activeShakes.get(element)?.cancel();
-
   if (
+    !element ||
     !("animate" in element) ||
+    activeShakes.get(element)?.playState === "running" ||
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   ) {
     return;
@@ -33,4 +35,53 @@ const shake = (element: Element | null) => {
   );
 };
 
-export { shake };
+type ShakeTarget = Element | readonly Element[] | null | undefined;
+
+/**
+ * What a shake follows: a count, a status, or a fresh list, even an empty one, such as a refusal
+ * that names no issue. `undefined`, `null`, and `false` mean none.
+ */
+type ShakeSignal = number | boolean | readonly unknown[] | null | undefined;
+
+/**
+ * Shakes what `target` returns each time `signal` changes to a value other than `undefined`,
+ * `null`, or `false`: a submit count, an error status, a fresh list of issues or rejected items. The value at mount never shakes, so a remount replays nothing, and a signal that
+ * returns to none shakes again only on its next value. `target` runs a frame after the change,
+ * once the error it shakes for has rendered.
+ */
+const useShake = (signal: ShakeSignal, target: () => ShakeTarget) => {
+  const previous = React.useRef(signal);
+
+  const play = React.useEffectEvent(() => {
+    const targets = target();
+
+    for (const element of targets instanceof Element
+      ? [targets]
+      : (targets ?? [])) {
+      shake(element);
+    }
+  });
+
+  React.useEffect(() => {
+    const last = previous.current;
+    previous.current = signal;
+
+    const changed =
+      !Object.is(last, signal) &&
+      signal !== undefined &&
+      signal !== null &&
+      signal !== false;
+
+    const frame = changed ? requestAnimationFrame(play) : undefined;
+
+    return () => {
+      if (frame !== undefined) {
+        cancelAnimationFrame(frame);
+      }
+    };
+  }, [signal]);
+};
+
+export { shake, useShake };
+
+export type { ShakeSignal, ShakeTarget };
