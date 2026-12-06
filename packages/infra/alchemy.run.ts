@@ -38,6 +38,7 @@ export default Alchemy.Stack(
         assets,
         compatibility,
         name,
+        workersDev: { enabled: true, previewsEnabled: false },
         env: {
           VITE_CLOUDFLARE_ANALYTICS_TOKEN: analytics.siteToken,
           VITE_DOCS_PREVIEW: "true",
@@ -58,6 +59,7 @@ export default Alchemy.Stack(
             invocationLogs: true,
             persist: true,
           },
+          redactQueryString: true,
           traces: { enabled: true, headSamplingRate: 1, persist: true },
         },
         rootDir: path.resolve(import.meta.dirname, "../../apps/docs"),
@@ -87,6 +89,7 @@ export default Alchemy.Stack(
       assets,
       compatibility,
       domain: "ui.erbium.app",
+      workersDev: false,
       env: { VITE_CLOUDFLARE_ANALYTICS_TOKEN: analytics.siteToken },
       // Docs also reads content and registry sources from disk, outside the module graph.
       memo: {
@@ -105,6 +108,7 @@ export default Alchemy.Stack(
           invocationLogs: true,
           persist: true,
         },
+        redactQueryString: true,
         traces: { enabled: true, headSamplingRate: 1, persist: true },
       },
       rootDir: path.resolve(import.meta.dirname, "../../apps/docs"),
