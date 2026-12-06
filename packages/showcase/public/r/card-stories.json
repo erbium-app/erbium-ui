@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Card stories",
   "description": "All card variants as portable React CSF stories.",
-  "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.0"],
+  "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.1"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/card",

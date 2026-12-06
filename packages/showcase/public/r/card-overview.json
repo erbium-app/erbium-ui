@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Card: Overview",
   "description": "",
-  "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.0"],
+  "dependencies": ["@tanstack/react-router@^1.171.0", "effect@4.2.1"],
   "registryDependencies": [
     "@erbium/card",
     "@erbium/field",

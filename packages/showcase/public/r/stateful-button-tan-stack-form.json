@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Stateful Button: Tan Stack Form",
   "description": "",
-  "dependencies": ["effect@4.2.0"],
+  "dependencies": ["effect@4.2.1"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {
