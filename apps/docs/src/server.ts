@@ -4,6 +4,7 @@ import * as Layer from "effect/Layer";
 
 import { pages } from "./http/pages";
 import { isScannerPath } from "./http/scanner-paths";
+import { withSecurityHeaders } from "./http/security-headers";
 import { siteApi } from "./http/site";
 
 // Effect routes the request, and TanStack Start is the fallback route.
@@ -14,9 +15,9 @@ const { handler } = HttpRouter.toWebHandler(Layer.mergeAll(siteApi, pages), {
 export default createServerEntry({
   fetch: async (request) => {
     if (isScannerPath(new URL(request.url).pathname)) {
-      return new Response(null, { status: 404 });
+      return withSecurityHeaders(new Response(null, { status: 404 }));
     }
 
-    return await handler(request);
+    return withSecurityHeaders(await handler(request));
   },
 });

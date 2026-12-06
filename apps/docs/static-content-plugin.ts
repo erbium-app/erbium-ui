@@ -18,6 +18,7 @@ import type * as ContentPages from "./src/build/content/pages";
 import type * as OgImage from "./src/build/seo/og-image";
 import type * as OgPages from "./src/build/seo/og-pages";
 import type { DocPage } from "./src/content/types";
+import { securityHeaders } from "./src/http/security-headers";
 
 interface Options {
   root: string;
@@ -269,9 +270,16 @@ export const staticContentPlugin = ({
             "import.meta.env.VITE_DOCS_PREVIEW"
           ] === '"true"';
 
+        const globalHeaders = Object.entries(securityHeaders)
+          .map(
+            ([name, value]) => `  ${name}: ${value}
+`
+          )
+          .join("");
+
         await write(
           "/_headers",
-          `${preview ? "/*\n  X-Robots-Tag: noindex\n\n" : ""}/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`
+          `/*\n${globalHeaders}${preview ? "  X-Robots-Tag: noindex\n" : ""}\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`
         );
       }
 
