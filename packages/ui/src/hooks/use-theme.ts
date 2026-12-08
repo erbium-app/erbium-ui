@@ -97,10 +97,44 @@ const subscribe = (listener: () => void) => {
       }
     };
 
+    const onStorageChange = (event: StorageEvent) => {
+      if (event.key !== storageKey && event.key !== null) {
+        return;
+      }
+
+      let value: string | null;
+
+      try {
+        if (event.storageArea !== localStorage) {
+          return;
+        }
+
+        value = localStorage.getItem(storageKey);
+      } catch {
+        return;
+      }
+
+      const theme = value === "light" || value === "dark" ? value : "system";
+
+      if (theme !== readPreference()) {
+        void animateThemeChange(
+          () => {
+            applyTheme(
+              theme,
+              theme === "dark" || (theme === "system" && media.matches)
+            );
+          },
+          { animation: "none" }
+        );
+      }
+    };
+
     media.addEventListener("change", onSystemChange);
+    window.addEventListener("storage", onStorageChange);
     onSystemChange();
     stopListening = () => {
       media.removeEventListener("change", onSystemChange);
+      window.removeEventListener("storage", onStorageChange);
     };
   }
 

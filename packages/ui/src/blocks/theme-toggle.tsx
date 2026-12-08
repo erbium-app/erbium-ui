@@ -26,7 +26,7 @@ const ThemeToggle = ({
       aria-pressed={dark ?? false}
       className={className}
       data-slot="theme-toggle"
-      disabled={disabled}
+      disabled={disabled === true || resolvedTheme === null}
       onClick={(event) => {
         void setTheme(dark === true ? "light" : "dark", {
           ...transition,

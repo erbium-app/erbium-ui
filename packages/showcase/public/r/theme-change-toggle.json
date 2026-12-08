@@ -3,7 +3,7 @@
   "name": "theme-change-toggle",
   "type": "registry:component",
   "title": "Theme Change: Theme Toggle",
-  "description": "Activate the button with a click, Enter, or Space. The reveal starts at the button's center and the selected theme is saved.",
+  "description": "Activate the button with a click, Enter, or Space. The reveal starts at the button's center and the selected theme is saved.\n\nThe page follows your device's color scheme until you choose Light or Dark. Your choice is shared across open tabs.",
   "registryDependencies": ["@erbium/styles", "@erbium/theme-toggle"],
   "files": [
     {
