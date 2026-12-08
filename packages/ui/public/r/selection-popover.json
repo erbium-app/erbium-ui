@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "selection-popover",
+  "type": "registry:ui",
+  "title": "Selection Popover",
+  "description": "Erbium selection popover component.",
+  "dependencies": ["@erbium-ui/react@^0.2.0"],
+  "registryDependencies": [
+    "@erbium/popover-classes",
+    "@erbium/toolbar",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/components/selection-popover.tsx",
+      "target": "@ui/selection-popover.tsx",
+      "type": "registry:ui",
+      "content": "import {\n  SelectionPopover as SelectionPopoverPrimitive,\n  useSelectionPopover,\n} from \"@erbium-ui/react/selection-popover\";\nimport type {\n  SelectionPopoverPopupProps,\n  SelectionPopoverPositionerProps,\n  SelectionPopoverRootProps,\n  SelectionPopoverViewProps,\n} from \"@erbium-ui/react/selection-popover\";\nimport type { ComponentProps } from \"react\";\n\nimport {\n  popoverMotionClassName,\n  popoverPopupClassName,\n  popoverPositionerClassName,\n} from \"@/registry/erbium/lib/classes/popover.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { Toolbar } from \"@/registry/erbium/ui/toolbar\";\n\ntype PlacementProps = Pick<\n  SelectionPopoverPositionerProps,\n  \"align\" | \"alignOffset\" | \"anchor\" | \"side\" | \"sideOffset\"\n>;\n\n/** Follows a selection and shows one of its views beside it. Pass a source, such as `useDomSelectionSource`. */\nconst SelectionPopover = (props: SelectionPopoverRootProps) => (\n  <SelectionPopoverPrimitive.Root {...props} />\n);\n\ntype SelectionPopoverToolbarProps = ComponentProps<typeof Toolbar> &\n  PlacementProps &\n  Partial<Pick<SelectionPopoverViewProps, \"value\">>;\n\n/** A toolbar above the selection. It keeps the selection and the content's focus while pressed. */\nconst SelectionPopoverToolbar = ({\n  value = \"toolbar\",\n  align = \"center\",\n  alignOffset,\n  anchor,\n  side = \"top\",\n  sideOffset = 8,\n  className,\n  ...props\n}: SelectionPopoverToolbarProps) => (\n  <SelectionPopoverPrimitive.View value={value}>\n    <SelectionPopoverPrimitive.Portal>\n      <SelectionPopoverPrimitive.Positioner\n        align={align}\n        alignOffset={alignOffset}\n        anchor={anchor}\n        className={popoverPositionerClassName}\n        side={side}\n        sideOffset={sideOffset}\n      >\n        <SelectionPopoverPrimitive.Popup\n          data-slot=\"selection-popover-toolbar\"\n          data-not-typeset=\"\"\n          className={popoverMotionClassName}\n        >\n          <Toolbar className={cn(\"surface-overlay\", className)} {...props} />\n        </SelectionPopoverPrimitive.Popup>\n      </SelectionPopoverPrimitive.Positioner>\n    </SelectionPopoverPrimitive.Portal>\n  </SelectionPopoverPrimitive.View>\n);\n\ntype SelectionPopoverPanelProps = SelectionPopoverPopupProps &\n  PlacementProps &\n  Pick<SelectionPopoverViewProps, \"value\">;\n\n/**\n * A panel below the selection's block, as wide as the block. It takes focus and holds the\n * selection; Escape returns to the toolbar.\n */\nconst SelectionPopoverPanel = ({\n  value,\n  align = \"start\",\n  alignOffset,\n  anchor,\n  side = \"bottom\",\n  sideOffset = 8,\n  className,\n  ...props\n}: SelectionPopoverPanelProps) => {\n  const { anchors } = useSelectionPopover();\n\n  return (\n    <SelectionPopoverPrimitive.View value={value}>\n      <SelectionPopoverPrimitive.Portal>\n        <SelectionPopoverPrimitive.Positioner\n          align={align}\n          alignOffset={alignOffset}\n          anchor={anchor ?? anchors?.block}\n          className={popoverPositionerClassName}\n          side={side}\n          sideOffset={sideOffset}\n        >\n          <SelectionPopoverPrimitive.Popup\n            data-slot=\"selection-popover-panel\"\n            data-not-typeset=\"\"\n            className={cn(\n              popoverPopupClassName,\n              \"w-(--anchor-width) max-w-(--available-width)\",\n              className\n            )}\n            {...props}\n          />\n        </SelectionPopoverPrimitive.Positioner>\n      </SelectionPopoverPrimitive.Portal>\n    </SelectionPopoverPrimitive.View>\n  );\n};\n\nexport { SelectionPopover, SelectionPopoverPanel, SelectionPopoverToolbar };\n"
+    }
+  ]
+}

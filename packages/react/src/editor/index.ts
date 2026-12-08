@@ -7,7 +7,6 @@ import {
   EditorBlockMenuRoot,
   EditorBlockMenuTrigger,
 } from "./block-menu/parts";
-import { EditorBubbleMenuRoot } from "./bubble-menu/parts";
 import {
   EditorLinkForm,
   EditorLinkInput,
@@ -19,6 +18,7 @@ import {
   EditorLinkTrigger,
 } from "./link/parts";
 import { EditorRoot, EditorRootContent } from "./parts";
+import { EditorSelectionPopoverRoot } from "./selection-popover/parts";
 import {
   EditorSlashMenuItem,
   EditorSlashMenuList,
@@ -41,9 +41,12 @@ const EditorToolbar = {
   Separator: Toolbar.Separator,
 };
 
-/** A floating toolbar at the selection. Fill it with `EditorToolbar` parts. */
-const EditorBubbleMenu = {
-  Root: EditorBubbleMenuRoot,
+/**
+ * A selection popover that follows the editor's selection. `Root` binds the editor's source; compose
+ * its views with `SelectionPopover` from `@erbium-ui/react/selection-popover`.
+ */
+const EditorSelectionPopover = {
+  Root: EditorSelectionPopoverRoot,
 };
 
 /** A link form for the selection or the link around a caret. */
@@ -84,11 +87,13 @@ const EditorBlockMenu = {
 export {
   Editor,
   EditorBlockMenu,
-  EditorBubbleMenu,
   EditorLink,
+  EditorSelectionPopover,
   EditorSlashMenu,
   EditorToolbar,
 };
+
+export { useEditorSelectionSource } from "./selection-popover/source";
 
 export { useEditorInstance } from "./context";
 
@@ -108,7 +113,7 @@ export type {
   EditorValueChangeDetails,
 } from "./parts";
 
-export type { EditorBubbleMenuRootProps } from "./bubble-menu/parts";
+export type { EditorSelectionPopoverRootProps } from "./selection-popover/parts";
 
 export type { EditorToolbarButtonProps } from "./toolbar/parts";
 

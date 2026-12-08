@@ -2522,19 +2522,6 @@
     ]
   },
   {
-    "name": "editor-bubble-menu",
-    "title": "Editor/Bubble Menu",
-    "variants": [
-      {
-        "exportName": "Overview",
-        "slug": "overview",
-        "source": "src/editor-bubble-menu/variants/overview.tsx",
-        "usage": ["src/editor-bubble-menu/variants/overview.tsx"],
-        "title": "Overview"
-      }
-    ]
-  },
-  {
     "name": "editor-link",
     "title": "Editor/Link",
     "variants": [
@@ -2551,6 +2538,19 @@
         "source": "src/editor-link/variants/static-toolbar.tsx",
         "usage": ["src/editor-link/variants/static-toolbar.tsx"],
         "title": "Static Toolbar"
+      }
+    ]
+  },
+  {
+    "name": "editor-selection-popover",
+    "title": "Editor/Selection Popover",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-selection-popover/variants/overview.tsx",
+        "usage": ["src/editor-selection-popover/variants/overview.tsx"],
+        "title": "Overview"
       }
     ]
   },
@@ -4938,6 +4938,19 @@
         "source": "src/select/variants/readonly-selection.tsx",
         "usage": ["src/select/variants/readonly-selection.tsx"],
         "title": "Readonly selection"
+      }
+    ]
+  },
+  {
+    "name": "selection-popover",
+    "title": "Components/Selection Popover",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/selection-popover/variants/overview.tsx",
+        "usage": ["src/selection-popover/variants/overview.tsx"],
+        "title": "Overview"
       }
     ]
   },

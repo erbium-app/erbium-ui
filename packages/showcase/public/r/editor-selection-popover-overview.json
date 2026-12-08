@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-selection-popover-overview",
+  "type": "registry:component",
+  "title": "Selection Popover: Overview",
+  "description": "Select a word to show the toolbar. It hides again when the selection collapses.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/editor",
+    "@erbium/editor-selection-popover",
+    "@erbium/icon",
+    "@erbium/selection-popover",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { editorCommands } from \"@erbium-ui/react/editor\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { SelectionPopoverToolbar } from \"@/registry/erbium/ui/selection-popover\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n  EditorToolbarButton,\n} from \"@/registry/erbium/components/editor/editor\";\nimport { EditorSelectionPopover } from \"@/registry/erbium/components/editor/editor-selection-popover\";\n\nconst extensions = createEditorExtensions();\n\nexport default function EditorSelectionPopoverExample() {\n  return (\n    <Editor\n      className=\"w-full max-w-md rounded-lg border border-border\"\n      defaultValue=\"<p>Select any of these words to format them.</p>\"\n      extensions={extensions}\n      label=\"Notes\"\n    >\n      <EditorContent className=\"[&_.tiptap]:min-h-24 [&_.tiptap]:p-3\" />\n      <EditorSelectionPopover>\n        <SelectionPopoverToolbar aria-label=\"Text formatting\">\n          <EditorToolbarButton command={editorCommands.bold} aria-label=\"Bold\">\n            <Icon name=\"bold\" />\n          </EditorToolbarButton>\n          <EditorToolbarButton\n            command={editorCommands.italic}\n            aria-label=\"Italic\"\n          >\n            <Icon name=\"italic\" />\n          </EditorToolbarButton>\n          <EditorToolbarButton\n            command={editorCommands.underline}\n            aria-label=\"Underline\"\n          >\n            <Icon name=\"underline\" />\n          </EditorToolbarButton>\n          <EditorToolbarButton\n            command={editorCommands.code}\n            aria-label=\"Inline code\"\n          >\n            <Icon name=\"code\" />\n          </EditorToolbarButton>\n        </SelectionPopoverToolbar>\n      </EditorSelectionPopover>\n    </Editor>\n  );\n}\n",
+      "path": "src/editor-selection-popover/variants/overview.tsx",
+      "target": "@components/showcase/editor-selection-popover/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

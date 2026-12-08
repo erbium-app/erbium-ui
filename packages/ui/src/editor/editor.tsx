@@ -32,7 +32,7 @@ const EditorContent = ({ className, ...props }: EditorContentProps) => (
   />
 );
 
-/** Runs an editor command. Place it in a `Toolbar` or `EditorBubbleMenu`. Pressed while the command is active. */
+/** Runs an editor command. Place it in a `Toolbar` or a `SelectionPopoverToolbar`. Pressed while the command is active. */
 const EditorToolbarButton = ({
   className,
   ...props

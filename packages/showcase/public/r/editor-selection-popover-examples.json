@@ -1,0 +1,10 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-selection-popover examples.",
+  "name": "editor-selection-popover-examples",
+  "registryDependencies": [
+    "@erbium-examples/editor-selection-popover-overview"
+  ],
+  "title": "Selection Popover examples",
+  "type": "registry:item"
+}

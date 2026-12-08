@@ -12,7 +12,7 @@ The editor is split into one registry file per feature. Each file styles the mat
 | Page | Parts | Role |
 | --- | --- | --- |
 | Editor | `Editor`, `EditorContent`, `EditorToolbarButton`, `createEditorExtensions` | The root, the editing surface, and a toolbar button that runs editor commands. Every other part goes inside `Editor`. |
-| [Bubble Menu](/docs/editor/editor-bubble-menu) | `EditorBubbleMenu` | A toolbar that floats at the text selection. |
+| [Selection Popover](/docs/editor/editor-selection-popover) | `EditorSelectionPopover` | A toolbar that floats at the text selection, and panels that hold it. |
 | [Link](/docs/editor/editor-link) | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | A toolbar button and form for adding, editing, and removing links. |
 | [Slash Menu](/docs/editor/editor-slash-menu) | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by typing `/`. |
 | [Block Menu](/docs/editor/editor-block-menu) | `EditorBlockMenuHandle`, `EditorBlockMenu`, `EditorBlockMenuTrigger`, `EditorBlockMenuItem` | The drag grip beside each block and its action menu. |
@@ -66,7 +66,7 @@ To control the Tiptap instance yourself, create it with `useEditor` and pass it 
 
 ## Read-only
 
-`readOnly` turns off editing and keeps the document's styles. Links open on click, to-do checkboxes are read-only, and toolbar commands, the bubble menu, and the slash and block menus are disabled. The root has `data-readonly`.
+`readOnly` turns off editing and keeps the document's styles. Links open on click, to-do checkboxes are read-only, and toolbar commands, the selection popover, and the slash and block menus are disabled. The root has `data-readonly`.
 
 ## Toolbar
 

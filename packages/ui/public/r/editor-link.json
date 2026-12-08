@@ -7,10 +7,8 @@
   "dependencies": [
     "@erbium-ui/react@^0.2.0",
     "@tiptap/core@~3.35.2",
-    "@tiptap/extension-bubble-menu@~3.35.2",
     "@tiptap/extension-drag-handle-react@~3.35.2",
     "@tiptap/extension-drag-handle@~3.35.2",
-    "@tiptap/extension-floating-menu@~3.35.2",
     "@tiptap/pm@~3.35.2",
     "@tiptap/react@~3.35.2",
     "@tiptap/suggestion@~3.35.2"

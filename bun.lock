@@ -159,7 +159,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "embla-carousel": "catalog:",
         "uqr": "catalog:",
@@ -174,10 +174,8 @@
         "@testing-library/react": "catalog:",
         "@testing-library/user-event": "catalog:",
         "@tiptap/core": "catalog:",
-        "@tiptap/extension-bubble-menu": "catalog:",
         "@tiptap/extension-drag-handle": "catalog:",
         "@tiptap/extension-drag-handle-react": "catalog:",
-        "@tiptap/extension-floating-menu": "catalog:",
         "@tiptap/extension-highlight": "catalog:",
         "@tiptap/extension-list": "catalog:",
         "@tiptap/pm": "catalog:",
@@ -198,10 +196,8 @@
         "@base-ui/react": "^1.9.0",
         "@tanstack/react-hotkeys": "^0.33.0",
         "@tiptap/core": "~3.35.2",
-        "@tiptap/extension-bubble-menu": "~3.35.2",
         "@tiptap/extension-drag-handle": "~3.35.2",
         "@tiptap/extension-drag-handle-react": "~3.35.2",
-        "@tiptap/extension-floating-menu": "~3.35.2",
         "@tiptap/extension-highlight": "~3.35.2",
         "@tiptap/extension-list": "~3.35.2",
         "@tiptap/pm": "~3.35.2",
@@ -216,10 +212,8 @@
       "optionalPeers": [
         "@tanstack/react-hotkeys",
         "@tiptap/core",
-        "@tiptap/extension-bubble-menu",
         "@tiptap/extension-drag-handle",
         "@tiptap/extension-drag-handle-react",
-        "@tiptap/extension-floating-menu",
         "@tiptap/extension-highlight",
         "@tiptap/extension-list",
         "@tiptap/pm",
@@ -367,10 +361,8 @@
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
     "@tiptap/core": "3.35.2",
-    "@tiptap/extension-bubble-menu": "3.35.2",
     "@tiptap/extension-drag-handle": "3.35.2",
     "@tiptap/extension-drag-handle-react": "3.35.2",
-    "@tiptap/extension-floating-menu": "3.35.2",
     "@tiptap/extension-highlight": "3.35.2",
     "@tiptap/extension-list": "3.35.2",
     "@tiptap/pm": "3.35.2",
@@ -1433,19 +1425,19 @@
 
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.74.0", "", { "dependencies": { "@typescript-eslint/types": "8.74.0", "eslint-visitor-keys": "^5.0.0" } }, "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g=="],
 
-    "@typescript/typescript-darwin-arm64": ["@typescript/typescript-darwin-arm64@7.2.0-dev.20261207.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-gIDs1XHkH5VIiNa7/zrHaZyWkfHJv6G3Ri7/RaFPhTRxIvSiOQZ9xjBcFyl0XbiBPKCYcAUD4SeqD4Ozkn+n0g=="],
+    "@typescript/typescript-darwin-arm64": ["@typescript/typescript-darwin-arm64@7.2.0-dev.20261208.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-9wDZjUErjXst/XjTddjen5CGqRYJRacukv6VwIfTnZenRKBns1SV6660pRbXh+rjDJO0+pYFZJ/KnJ10I74U7w=="],
 
-    "@typescript/typescript-darwin-x64": ["@typescript/typescript-darwin-x64@7.2.0-dev.20261207.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-27oEWh3hva1uK35cebh0K+XpdxoGOvAyDA6d4iau/YtFDN8hCeTNZ0F9fHcX5oSNE5NCb/WM4XDjiGAtp3MiBw=="],
+    "@typescript/typescript-darwin-x64": ["@typescript/typescript-darwin-x64@7.2.0-dev.20261208.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-940Or9Z/xCks9GIZulvhpUf60iszSaxLli5NrMhQOng9EavYL1z5E0V/2enJIHaSi7jigy4/HTCYQ54w0BC+NQ=="],
 
-    "@typescript/typescript-linux-arm": ["@typescript/typescript-linux-arm@7.2.0-dev.20261207.1", "", { "os": "linux", "cpu": "arm" }, "sha512-2MfrPPC5fnRZUjH7YWMcNt5HCKdyc7wq6nhU+zSkOxCp4peYy7btlCl20qMKk1GCbii+kYtUNndBL13XdHCraQ=="],
+    "@typescript/typescript-linux-arm": ["@typescript/typescript-linux-arm@7.2.0-dev.20261208.1", "", { "os": "linux", "cpu": "arm" }, "sha512-4Au63vO/pQ+F+5hLcEzQeePQixrP7ZHEmIaDtpMEhWaVXkkHTspZ0NY3ocYCoDZRG2WmcIeaCKw1OMwAI5eTGA=="],
 
-    "@typescript/typescript-linux-arm64": ["@typescript/typescript-linux-arm64@7.2.0-dev.20261207.1", "", { "os": "linux", "cpu": "arm64" }, "sha512-X8s+9eI3LcTLL2fdMgmSOODw7ULctQqX3TySXOt9j3hAXkCoWULy4Qi9Vpvq/A6kIcYGFNaQcgI7XYKC9ca/2A=="],
+    "@typescript/typescript-linux-arm64": ["@typescript/typescript-linux-arm64@7.2.0-dev.20261208.1", "", { "os": "linux", "cpu": "arm64" }, "sha512-pea1QixwyfQ8tkMNCNQOfiuonqi1g9Z9Aqn0ILue9S/N384ohmvVGbxRXTrC8I0ESkHOszUFkllK3fe6JyaZ1g=="],
 
-    "@typescript/typescript-linux-x64": ["@typescript/typescript-linux-x64@7.2.0-dev.20261207.1", "", { "os": "linux", "cpu": "x64" }, "sha512-6SInyRkWcXUydjYoFHlNrwr0A0x1cnO+3I49t9KwfP4tjEbrKmJah5r3on8nxYgdM8bXyMrPINYgvPlhDGuHrg=="],
+    "@typescript/typescript-linux-x64": ["@typescript/typescript-linux-x64@7.2.0-dev.20261208.1", "", { "os": "linux", "cpu": "x64" }, "sha512-3FkxpHbCKGbhMVKm17eUawWbNz01MuzKcu3Of1uejQnmJKRGxTfv/tQVbGgb9RbMbYD+zhths0FUj3UlY5kx7Q=="],
 
-    "@typescript/typescript-win32-arm64": ["@typescript/typescript-win32-arm64@7.2.0-dev.20261207.1", "", { "os": "win32", "cpu": "arm64" }, "sha512-dZFWYhNnur3ih8j/QClG/Knq4P69RjIWet04AgZc3Fo55n5bKmnDL7E5O/oE5JP5sdJMzhfA1y0xelwGOwWtyg=="],
+    "@typescript/typescript-win32-arm64": ["@typescript/typescript-win32-arm64@7.2.0-dev.20261208.1", "", { "os": "win32", "cpu": "arm64" }, "sha512-Y6gJ2UpcXVu8+vFDR9MPE7RgkEgqYeCpD2Q3yTdvqY2jhCV7yVOexXp8KvbGjcJ8uYbKQYTXA3O31l9Ad7MlRg=="],
 
-    "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.2.0-dev.20261207.1", "", { "os": "win32", "cpu": "x64" }, "sha512-mZaAddHqisn6Ev2PxMo+izEmxyxXpv+wB3HQyQYjADstP+7syvudtpTHXeFWbo6UAAB+pD77YDmgz9ntd3tXhQ=="],
+    "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.2.0-dev.20261208.1", "", { "os": "win32", "cpu": "x64" }, "sha512-pj+iYne81cBDEqh/pwjxk55eQW0pnTc/dgv4uUkLx+pgYIf6mSy7C+AaEMjDKbvC0h7ruOq/5NMvX5pCn92g0A=="],
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
@@ -2751,7 +2743,7 @@
 
     "typed-array-length": ["typed-array-length@1.0.8", "", { "dependencies": { "call-bind": "^1.0.9", "for-each": "^0.3.5", "gopd": "^1.2.0", "is-typed-array": "^1.1.15", "possible-typed-array-names": "^1.1.0", "reflect.getprototypeof": "^1.0.10" } }, "sha512-phPGCwqr2+Qo0fwniCE8e4pKnGu/yFb5nD5Y8bf0EEeiI5GklnACYA9GFy/DrAeRrKHXvHn+1SUsOWgJp6RO+g=="],
 
-    "typescript": ["typescript@7.2.0-dev.20261207.1", "", { "optionalDependencies": { "@typescript/typescript-darwin-arm64": "7.2.0-dev.20261207.1", "@typescript/typescript-darwin-x64": "7.2.0-dev.20261207.1", "@typescript/typescript-linux-arm": "7.2.0-dev.20261207.1", "@typescript/typescript-linux-arm64": "7.2.0-dev.20261207.1", "@typescript/typescript-linux-x64": "7.2.0-dev.20261207.1", "@typescript/typescript-win32-arm64": "7.2.0-dev.20261207.1", "@typescript/typescript-win32-x64": "7.2.0-dev.20261207.1" }, "bin": { "tsc": "bin/tsc.js" } }, "sha512-7/2pdWXP6GCkV7WZDHPYZ3ofn/6BDFwiE/Hge1906iI8TMiZiV33ZFHhyxBB5+w0RjzR9NDPFt6M50Mn0Hx2jg=="],
+    "typescript": ["typescript@7.2.0-dev.20261208.1", "", { "optionalDependencies": { "@typescript/typescript-darwin-arm64": "7.2.0-dev.20261208.1", "@typescript/typescript-darwin-x64": "7.2.0-dev.20261208.1", "@typescript/typescript-linux-arm": "7.2.0-dev.20261208.1", "@typescript/typescript-linux-arm64": "7.2.0-dev.20261208.1", "@typescript/typescript-linux-x64": "7.2.0-dev.20261208.1", "@typescript/typescript-win32-arm64": "7.2.0-dev.20261208.1", "@typescript/typescript-win32-x64": "7.2.0-dev.20261208.1" }, "bin": { "tsc": "bin/tsc.js" } }, "sha512-lq5Dci1KxNKq0g4QarqWy2BUQJXN6MXvsrbw2NJXikiPSsMW59RZ+U3PmTKsfsAYUKMawBiUhWSbjf8bJZF9rg=="],
 
     "ufo": ["ufo@1.6.4", "", {}, "sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA=="],
 

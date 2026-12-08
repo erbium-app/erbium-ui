@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-selection-popover",
+  "type": "registry:component",
+  "title": "Editor Selection Popover",
+  "description": "Erbium editor selection popover component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.2.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor-selection-popover.tsx",
+      "target": "@editor/editor-selection-popover.tsx",
+      "type": "registry:component",
+      "content": "import { EditorSelectionPopover as EditorSelectionPopoverPrimitive } from \"@erbium-ui/react/editor\";\nimport type { EditorSelectionPopoverRootProps } from \"@erbium-ui/react/editor\";\n\n/**\n * A selection popover that follows the editor's selection. Fill it with `SelectionPopoverToolbar`\n * and `SelectionPopoverPanel`.\n */\nconst EditorSelectionPopover = (props: EditorSelectionPopoverRootProps) => (\n  <EditorSelectionPopoverPrimitive.Root {...props} />\n);\n\nexport { EditorSelectionPopover };\n"
+    }
+  ]
+}

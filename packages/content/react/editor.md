@@ -15,38 +15,49 @@ Each component has its own namespace with Base UI's part names, such as `Root`, 
 import {
   Editor,
   EditorBlockMenu,
-  EditorBubbleMenu,
   EditorLink,
+  EditorSelectionPopover,
   EditorSlashMenu,
   EditorToolbar,
   editorCommands,
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
+import { SelectionPopover } from "@erbium-ui/react/selection-popover";
 
 const extensions = createBlockEditorExtensions();
 
 <Editor.Root extensions={extensions} label="Document">
   <Editor.Content />
 
-  <EditorBubbleMenu.Root aria-label="Text formatting">
-    <EditorToolbar.Button command={editorCommands.bold}>
-      Bold
-    </EditorToolbar.Button>
-    <EditorLink.Root>
-      <EditorLink.Trigger>Link</EditorLink.Trigger>
-      <EditorLink.Portal>
-        <EditorLink.Positioner>
-          <EditorLink.Popup>
-            <EditorLink.Form>
-              <EditorLink.Input aria-label="URL" />
-              <button type="submit">Apply</button>
-              <EditorLink.Remove>Remove</EditorLink.Remove>
-            </EditorLink.Form>
-          </EditorLink.Popup>
-        </EditorLink.Positioner>
-      </EditorLink.Portal>
-    </EditorLink.Root>
-  </EditorBubbleMenu.Root>
+  <EditorSelectionPopover.Root>
+    <SelectionPopover.View value="toolbar">
+      <SelectionPopover.Portal>
+        <SelectionPopover.Positioner side="top" sideOffset={8}>
+          <SelectionPopover.Popup>
+            <EditorToolbar.Root aria-label="Text formatting">
+              <EditorToolbar.Button command={editorCommands.bold}>
+                Bold
+              </EditorToolbar.Button>
+              <EditorLink.Root>
+                <EditorLink.Trigger>Link</EditorLink.Trigger>
+                <EditorLink.Portal>
+                  <EditorLink.Positioner>
+                    <EditorLink.Popup>
+                      <EditorLink.Form>
+                        <EditorLink.Input aria-label="URL" />
+                        <button type="submit">Apply</button>
+                        <EditorLink.Remove>Remove</EditorLink.Remove>
+                      </EditorLink.Form>
+                    </EditorLink.Popup>
+                  </EditorLink.Positioner>
+                </EditorLink.Portal>
+              </EditorLink.Root>
+            </EditorToolbar.Root>
+          </SelectionPopover.Popup>
+        </SelectionPopover.Positioner>
+      </SelectionPopover.Portal>
+    </SelectionPopover.View>
+  </EditorSelectionPopover.Root>
 
   <EditorSlashMenu.Root items={items}>
     <EditorSlashMenu.Popup>
@@ -104,13 +115,13 @@ const clearFormatting: EditorCommand = {
 
 Outside a part, `canRunEditorCommand(editor, command)` checks a command and `runEditorCommand(editor, command)` runs it in one undoable change.
 
-### EditorToolbar and EditorBubbleMenu
+### EditorToolbar and EditorSelectionPopover
 
 | Part | Purpose |
 | --- | --- |
 | `EditorToolbar.Root`, `.Group`, `.Separator` | Base UI Toolbar parts for a static toolbar. |
 | `EditorToolbar.Button` | A Base UI toolbar button that runs its `command`. Disabled while the command cannot run, and pressed while it is active, with `aria-pressed` and `data-pressed`. A pointer press returns focus to the text; a keyboard press keeps it in the toolbar. |
-| `EditorBubbleMenu.Root` | A Base UI toolbar at the text selection, or at a caret inside a link, positioned by Tiptap’s BubbleMenu. |
+| `EditorSelectionPopover.Root` | A [Selection Popover](/docs/react/selection-popover) root bound to the editor’s selection: text with content outside code blocks, a selected node, or a caret inside a link. A selection opens once the pointer is released in the focused editor. A view other than the default marks the held text with `data-selection-held`. Compose its views with the `SelectionPopover` parts. `useEditorSelectionSource(editor)` returns the same source for a root of your own. |
 
 ### EditorLink
 
@@ -118,7 +129,7 @@ Outside a part, `canRunEditorCommand(editor, command)` checks a command and `run
 | --- | --- |
 | `EditorLink.Root` | A Base UI popover for the selected text, or the whole link around a caret. Opening captures the target, maps it across document changes, and closes when its text is removed. Apply, Remove, and Escape return focus to the text. |
 | `EditorLink.Trigger` | Toolbar button that opens the form. Enabled for a text selection or a caret in a link, and pressed inside a link. |
-| `EditorLink.Portal` | Inside `EditorBubbleMenu.Root` it portals into the menu, so the menu stays open while the form has focus. |
+| `EditorLink.Portal` | Inside a selection popover it portals into the popover’s popup, so the popover keeps its selection while the form has focus. |
 | `EditorLink.Positioner` | Places the popup below the trigger, aligned to its start. |
 | `EditorLink.Popup` | Holds the form. Focus starts in the URL field. |
 | `EditorLink.Form` | Applies the URL on submit in one undoable change. A bare host such as `erbium.dev` gets `https://`. An unsupported URL keeps the form open and sets `data-invalid`. |

@@ -1,6 +1,6 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
+description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Selection Popover, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
 ---
 
 `@erbium-ui/react` provides the state, interactions, and accessibility behind Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
@@ -20,6 +20,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Show a link as a scannable code | [Unstyled QR Code](/docs/react/qr-code) | [Styled QR Code](/docs/components/qr-code) |
 | Say how long ago something happened | [Unstyled Relative Time](/docs/react/relative-time) | [Styled Relative Time](/docs/components/relative-time) |
 | Pick one of a few options side by side | [Unstyled Segmented Control](/docs/react/segmented-control) | [Styled Segmented Control](/docs/components/segmented-control) |
+| Act on selected text | [Unstyled Selection Popover](/docs/react/selection-popover) | [Styled Selection Popover](/docs/components/selection-popover) |
 | Pick a value on a track | [Unstyled Slider](/docs/react/slider) | [Styled Slider](/docs/components/slider) |
 | Read a streamed reply | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response) |
 | Walk through a multi-step flow | [Unstyled Stepper](/docs/react/stepper) | [Styled Stepper](/docs/components/stepper) |
@@ -57,6 +58,8 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/relative-time/core` | Relative and exact time wording | Server or client |
 | `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` and the core | Client |
 | `@erbium-ui/react/segmented-control/core` | Indicator measuring math | Server or client |
+| `@erbium-ui/react/selection-popover` | `SelectionPopover` parts, the DOM selection source, and the core | Client |
+| `@erbium-ui/react/selection-popover/core` | Selection rectangles and anchors | Server or client |
 | `@erbium-ui/react/slider` | `Slider` parts, `useSlider`, and the core | Client |
 | `@erbium-ui/react/slider/core` | Scales, steps, and marks | Server or client |
 | `@erbium-ui/react/stepper` | `Stepper` parts, hooks, and form adapter | Client |
@@ -72,7 +75,7 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
 | `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
-Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `carousel/core`, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `slider/core`, `stepper/core`, `streaming-response/core`, and `truncate/core` can also run in loaders, route validation, and API handlers.
+Compose interactive parts and hooks in a client component when using React Server Components. The Filters utilities, `carousel/core`, `pagination/core`, `qr-code/core`, `relative-time/core`, `segmented-control/core`, `selection-popover/core`, `slider/core`, `stepper/core`, `streaming-response/core`, and `truncate/core` can also run in loaders, route validation, and API handlers.
 
 ## Conventions
 

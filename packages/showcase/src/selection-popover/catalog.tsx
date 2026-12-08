@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from "../types";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 
-const componentName = "editor-bubble-menu";
+const componentName = "selection-popover";
 
 const meta = {
   parameters: {

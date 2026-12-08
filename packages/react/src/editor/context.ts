@@ -15,8 +15,4 @@ const useEditorInstance = (): Editor | null => {
     : editor;
 };
 
-// Where popups inside a floating editor surface portal, such as the open bubble menu's element,
-// so the surface stays open while they hold focus.
-const EditorPortalContainerContext = createContext<HTMLElement | null>(null);
-
-export { EditorPortalContainerContext, EditorContext, useEditorInstance };
+export { EditorContext, useEditorInstance };

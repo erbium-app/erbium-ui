@@ -11382,68 +11382,6 @@
       ]
     },
     {
-      "description": "All editor-bubble-menu examples.",
-      "name": "editor-bubble-menu-examples",
-      "registryDependencies": ["@erbium-examples/editor-bubble-menu-overview"],
-      "title": "Bubble Menu examples",
-      "type": "registry:item"
-    },
-    {
-      "name": "editor-bubble-menu-overview",
-      "type": "registry:component",
-      "title": "Bubble Menu: Overview",
-      "description": "Select a word to show the menu. It hides again when the selection collapses.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
-      "registryDependencies": [
-        "@erbium/editor",
-        "@erbium/editor-bubble-menu",
-        "@erbium/icon",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/editor-bubble-menu/variants/overview.tsx",
-          "target": "@components/showcase/editor-bubble-menu/variants/overview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-bubble-menu-stories",
-      "type": "registry:item",
-      "title": "Bubble Menu stories",
-      "description": "All editor-bubble-menu variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
-      "devDependencies": ["@storybook/react@^10.6.1"],
-      "registryDependencies": [
-        "@erbium/csp-provider",
-        "@erbium/editor",
-        "@erbium/editor-bubble-menu",
-        "@erbium/icon",
-        "@erbium/skeleton",
-        "@erbium/styles",
-        "@erbium/toast",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/editor-bubble-menu/editor-bubble-menu.stories.tsx",
-          "target": "@components/showcase/editor-bubble-menu/editor-bubble-menu.stories.tsx",
-          "type": "registry:file"
-        },
-        {
-          "path": "src/editor-bubble-menu/variants/overview.tsx",
-          "target": "@components/showcase/editor-bubble-menu/variants/overview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "description": "All editor examples.",
       "name": "editor-examples",
       "registryDependencies": [
@@ -11472,9 +11410,10 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
-        "@erbium/editor-bubble-menu",
         "@erbium/editor-link",
+        "@erbium/editor-selection-popover",
         "@erbium/icon",
+        "@erbium/selection-popover",
         "@erbium/styles"
       ],
       "files": [
@@ -11516,9 +11455,10 @@
         "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/editor",
-        "@erbium/editor-bubble-menu",
         "@erbium/editor-link",
+        "@erbium/editor-selection-popover",
         "@erbium/icon",
+        "@erbium/selection-popover",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -11578,6 +11518,72 @@
         {
           "path": "src/editor/variants/read-only.tsx",
           "target": "@components/showcase/editor/variants/read-only.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All editor-selection-popover examples.",
+      "name": "editor-selection-popover-examples",
+      "registryDependencies": [
+        "@erbium-examples/editor-selection-popover-overview"
+      ],
+      "title": "Selection Popover examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-selection-popover-overview",
+      "type": "registry:component",
+      "title": "Selection Popover: Overview",
+      "description": "Select a word to show the toolbar. It hides again when the selection collapses.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-selection-popover",
+        "@erbium/icon",
+        "@erbium/selection-popover",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-selection-popover/variants/overview.tsx",
+          "target": "@components/showcase/editor-selection-popover/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-selection-popover-stories",
+      "type": "registry:item",
+      "title": "Selection Popover stories",
+      "description": "All editor-selection-popover variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-selection-popover",
+        "@erbium/icon",
+        "@erbium/selection-popover",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor-selection-popover/editor-selection-popover.stories.tsx",
+          "target": "@components/showcase/editor-selection-popover/editor-selection-popover.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor-selection-popover/variants/overview.tsx",
+          "target": "@components/showcase/editor-selection-popover/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]
@@ -22699,6 +22705,70 @@
         {
           "path": "src/select/variants/scrollable.tsx",
           "target": "@components/showcase/select/variants/scrollable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All selection-popover examples.",
+      "name": "selection-popover-examples",
+      "registryDependencies": ["@erbium-examples/selection-popover-overview"],
+      "title": "Selection Popover examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "selection-popover-overview",
+      "type": "registry:component",
+      "title": "Selection Popover: Overview",
+      "description": "Select a few words in the reply. Press Ask to open the panel below the reply; the selection stays highlighted while you type, and Escape returns to the toolbar.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/input",
+        "@erbium/selection-popover",
+        "@erbium/styles",
+        "@erbium/toolbar"
+      ],
+      "files": [
+        {
+          "path": "src/selection-popover/variants/overview.tsx",
+          "target": "@components/showcase/selection-popover/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "selection-popover-stories",
+      "type": "registry:item",
+      "title": "Selection Popover stories",
+      "description": "All selection-popover variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/input",
+        "@erbium/selection-popover",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/toolbar",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/selection-popover/selection-popover.stories.tsx",
+          "target": "@components/showcase/selection-popover/selection-popover.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/selection-popover/variants/overview.tsx",
+          "target": "@components/showcase/selection-popover/variants/overview.tsx",
           "type": "registry:component"
         }
       ]

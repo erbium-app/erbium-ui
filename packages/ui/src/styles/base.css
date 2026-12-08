@@ -18,6 +18,12 @@
     text-shadow: none;
   }
 
+  /* A selection a selection popover's panel holds while focus is in the panel. */
+  ::highlight(selection-popover) {
+    background-color: var(--color-selection);
+    color: var(--color-selection-foreground);
+  }
+
   @supports (corner-shape: squircle) {
     * {
       corner-shape: squircle;

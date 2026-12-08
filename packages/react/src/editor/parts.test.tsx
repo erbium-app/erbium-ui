@@ -8,12 +8,7 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  Editor,
-  EditorBubbleMenu,
-  EditorToolbar,
-  editorCommands,
-} from "./index";
+import { Editor, EditorToolbar, editorCommands } from "./index";
 import type { EditorRootProps } from "./index";
 import { createBlockEditorExtensions } from "./presets/block";
 
@@ -71,56 +66,6 @@ describe("Editor parts", () => {
       expect(root?.className).toBe("locked");
     });
     expect(root instanceof HTMLElement && root.dataset.readonly).toBe("");
-  });
-
-  it("shows a tabbable formatting toolbar for a text selection and hides it when the selection collapses", async () => {
-    const editor = new TiptapEditor({
-      content: "<p>First block</p>",
-      extensions,
-    });
-
-    try {
-      render(
-        <Editor.Root editor={editor}>
-          <Editor.Content />
-          <EditorBubbleMenu.Root aria-label="Text formatting">
-            <EditorToolbar.Button command={editorCommands.bold}>
-              Bold
-            </EditorToolbar.Button>
-          </EditorBubbleMenu.Root>
-        </Editor.Root>
-      );
-
-      vi.spyOn(editor.view, "coordsAtPos").mockReturnValue({
-        bottom: 20,
-        left: 10,
-        right: 90,
-        top: 0,
-      });
-
-      expect(screen.queryByRole("toolbar")).toBeNull();
-
-      act(() => {
-        editor.view.dom.focus();
-        editor.commands.setTextSelection({ from: 1, to: 6 });
-      });
-
-      expect(
-        screen.getByRole("toolbar", { name: "Text formatting" })
-      ).toHaveProperty("textContent", "Bold");
-
-      await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Bold" }).tabIndex).toBe(0);
-      });
-
-      act(() => {
-        editor.commands.setTextSelection(1);
-      });
-
-      expect(screen.queryByRole("toolbar")).toBeNull();
-    } finally {
-      editor.destroy();
-    }
   });
 
   it.each([

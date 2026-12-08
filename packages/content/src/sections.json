@@ -67,6 +67,7 @@
       "scroll-area",
       "segmented-control",
       "select",
+      "selection-popover",
       "separator",
       "sheet",
       "sidebar",
@@ -111,7 +112,7 @@
     "kind": "editor",
     "names": [
       "editor",
-      "editor-bubble-menu",
+      "editor-selection-popover",
       "editor-link",
       "editor-slash-menu",
       "editor-block-menu"
@@ -176,6 +177,7 @@
       "qr-code",
       "relative-time",
       "segmented-control",
+      "selection-popover",
       "slider",
       "stepper",
       "streaming-response",

@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Button } from "../components/button";
 import { Icon } from "../components/icon";
 import { Menu, MenuContent, MenuTrigger } from "../components/menu";
+import { SelectionPopoverToolbar } from "../components/selection-popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import {
   createEditorExtensions,
@@ -22,7 +23,6 @@ import {
   EditorBlockMenuItem,
   EditorBlockMenuTrigger,
 } from "../editor/editor-block-menu";
-import { EditorBubbleMenu } from "../editor/editor-bubble-menu";
 import {
   EditorLink,
   EditorLinkForm,
@@ -31,6 +31,7 @@ import {
   EditorLinkRemove,
   EditorLinkTrigger,
 } from "../editor/editor-link";
+import { EditorSelectionPopover } from "../editor/editor-selection-popover";
 import {
   EditorSlashMenu,
   EditorSlashMenuItem,
@@ -158,32 +159,34 @@ const LabeledControl = ({
 );
 
 const FormattingToolbar = () => (
-  <EditorBubbleMenu aria-label="Text formatting">
-    {formattingCommands.map(({ command, label, glyph }) => (
-      <LabeledControl key={label} label={label}>
-        <EditorToolbarButton aria-label={label} command={command}>
-          {glyph}
-        </EditorToolbarButton>
-      </LabeledControl>
-    ))}
-    <EditorLink>
-      <LabeledControl label="Link">
-        <EditorLinkTrigger aria-label="Link" />
-      </LabeledControl>
-      <EditorLinkPopup>
-        <EditorLinkForm>
-          <EditorLinkInput
-            aria-label="Link URL"
-            placeholder="Paste or type a link"
-          />
-          <Button size="sm" type="submit">
-            Apply
-          </Button>
-          <EditorLinkRemove aria-label="Remove link" />
-        </EditorLinkForm>
-      </EditorLinkPopup>
-    </EditorLink>
-  </EditorBubbleMenu>
+  <EditorSelectionPopover>
+    <SelectionPopoverToolbar aria-label="Text formatting">
+      {formattingCommands.map(({ command, label, glyph }) => (
+        <LabeledControl key={label} label={label}>
+          <EditorToolbarButton aria-label={label} command={command}>
+            {glyph}
+          </EditorToolbarButton>
+        </LabeledControl>
+      ))}
+      <EditorLink>
+        <LabeledControl label="Link">
+          <EditorLinkTrigger aria-label="Link" />
+        </LabeledControl>
+        <EditorLinkPopup>
+          <EditorLinkForm>
+            <EditorLinkInput
+              aria-label="Link URL"
+              placeholder="Paste or type a link"
+            />
+            <Button size="sm" type="submit">
+              Apply
+            </Button>
+            <EditorLinkRemove aria-label="Remove link" />
+          </EditorLinkForm>
+        </EditorLinkPopup>
+      </EditorLink>
+    </SelectionPopoverToolbar>
+  </EditorSelectionPopover>
 );
 
 type BlockEditorProps = Omit<

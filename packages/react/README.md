@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -31,6 +31,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/relative-time/core` | Relative and exact time wording | Server or client |
 | `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` and the core | Client |
 | `@erbium-ui/react/segmented-control/core` | Measuring math for the indicator | Server or client |
+| `@erbium-ui/react/selection-popover` | `SelectionPopover` parts, the DOM selection source, and the core | Client |
+| `@erbium-ui/react/selection-popover/core` | Selection rectangles and anchors | Server or client |
 | `@erbium-ui/react/slider` | `Slider` parts, `useSlider`, and the core | Client |
 | `@erbium-ui/react/slider/core` | Scales, steps and marks | Server or client |
 | `@erbium-ui/react/stepper` | `Stepper` parts, hooks, TanStack Form adapter | Client |
@@ -50,7 +52,7 @@ Client entries start with `"use client"`, so React Server Components frameworks 
 
 ## Editor
 
-Compose a Tiptap editing surface with `Editor`, `EditorToolbar`, `EditorBubbleMenu`, `EditorLink`, `EditorSlashMenu`, and `EditorBlockMenu`, each named with Base UI's parts. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, and the Bubble Menu, Floating Menu, and Drag Handle extensions (including the React Drag Handle) for the editor entry. Install Starter Kit, List, and Highlight for the block preset.
+Compose a Tiptap editing surface with `Editor`, `EditorToolbar`, `EditorSelectionPopover`, `EditorLink`, `EditorSlashMenu`, and `EditorBlockMenu`, each named with Base UI's parts. `EditorSelectionPopover.Root` follows the editor's selection with the [Selection Popover](#selection-popover) parts. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, and the Drag Handle extensions (including the React Drag Handle) for the editor entry. Install Starter Kit, List, and Highlight for the block preset.
 
 See the [Editor docs](https://ui.erbium.app/docs/react/editor) for usage.
 
@@ -264,6 +266,41 @@ export const BillingPeriod = () => (
 ```
 
 The indicator sets `--active-segment-left`, `--active-segment-top`, `--active-segment-width` and `--active-segment-height`, measured inside the control, and stays `hidden` until a segment is active. Position it absolutely in the control and transition `translate`, `width` and `height`.
+
+## Selection Popover
+
+Popovers beside a selection, one view at a time. The default view, such as a toolbar, opens once the pointer is released and follows the selection. Other views, such as a prompt panel, take focus and hold the selection: it stays highlighted while focus is in them, and Escape returns to the toolbar with the selection restored. Each view is a Base UI popover, so it tracks its anchor through scrolling and layout changes.
+
+```tsx
+import {
+  SelectionPopover,
+  useDomSelectionSource,
+} from "@erbium-ui/react/selection-popover";
+
+export const Transcript = ({ children }: { children: ReactNode }) => {
+  const container = useRef<HTMLDivElement>(null);
+  const source = useDomSelectionSource(container);
+
+  return (
+    <>
+      <div ref={container}>{children}</div>
+      <SelectionPopover.Root source={source}>
+        <SelectionPopover.View value="toolbar">
+          <SelectionPopover.Portal>
+            <SelectionPopover.Positioner side="top" sideOffset={8}>
+              <SelectionPopover.Popup className="toolbar">
+                <button type="button">Quote</button>
+              </SelectionPopover.Popup>
+            </SelectionPopover.Positioner>
+          </SelectionPopover.Portal>
+        </SelectionPopover.View>
+      </SelectionPopover.Root>
+    </>
+  );
+};
+```
+
+Open other views with `useSelectionPopover().setView(name)`, and anchor them to `anchors.block` for panels as wide as the selected block. Style a held selection with `::highlight(selection-popover)`. In a Tiptap editor, use `EditorSelectionPopover.Root` from the editor entry.
 
 ## Slider
 

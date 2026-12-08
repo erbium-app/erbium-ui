@@ -24,7 +24,8 @@ import type {
 import { dataFlag, missingContext } from "../../internal/dom";
 import { resolveStateProp } from "../../internal/resolve";
 import type { StateProp } from "../../internal/resolve";
-import { EditorPortalContainerContext, useEditorInstance } from "../context";
+import { useSelectionPopoverPopupElement } from "../../selection-popover/parts";
+import { useEditorInstance } from "../context";
 import { isEditorEditable } from "../core";
 import {
   applyLink,
@@ -236,17 +237,14 @@ const EditorLinkTrigger = ({
 type EditorLinkPortalProps = Popover.Portal.Props;
 
 /**
- * Portals the popup. Inside `EditorBubbleMenu.Root` it defaults to the menu's element, so the
- * menu stays open while the form has focus.
+ * Portals the popup. Inside a selection popover it defaults to the popover's popup, so the
+ * popover keeps its selection while the form has focus.
  */
 const EditorLinkPortal = ({ container, ...props }: EditorLinkPortalProps) => {
-  const bubbleMenu = use(EditorPortalContainerContext);
+  const popup = useSelectionPopoverPopupElement();
 
   return (
-    <Popover.Portal
-      container={container ?? bubbleMenu ?? undefined}
-      {...props}
-    />
+    <Popover.Portal container={container ?? popup ?? undefined} {...props} />
   );
 };
 

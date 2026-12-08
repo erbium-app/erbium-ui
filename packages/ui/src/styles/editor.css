@@ -1,8 +1,8 @@
 /*
  * The Tiptap document inside `EditorContent`. `.typeset` styles the prose; these rules set a
  * document's rhythm and style what only an editor has: the editable surface, task items drawn
- * with a checkbox, the drop cursor, and node selections. Floating controls that Tiptap mounts
- * beside the document opt out of the prose with `data-not-typeset`.
+ * with a checkbox, the drop cursor, node selections, and a selection held by a panel. Floating
+ * controls rendered beside the document opt out of the prose with `data-not-typeset`.
  */
 
 @layer components {
@@ -56,6 +56,12 @@
     /* Where a dragged block lands. */
     & :where(.editor-dropcursor) {
       background-color: var(--color-ring);
+    }
+
+    /* The selection a selection popover's panel holds while focus is in the panel. */
+    & :where([data-selection-held]) {
+      background-color: var(--color-selection);
+      color: var(--color-selection-foreground);
     }
 
     /* A dropped node can have a logical selection with no painted highlight. */

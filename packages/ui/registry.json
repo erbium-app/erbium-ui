@@ -240,10 +240,8 @@
       "dependencies": [
         "@erbium-ui/react@^0.2.0",
         "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -252,11 +250,12 @@
         "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-block-menu",
-        "@erbium/editor-bubble-menu",
         "@erbium/editor-link",
+        "@erbium/editor-selection-popover",
         "@erbium/editor-slash-menu",
         "@erbium/icon",
         "@erbium/menu",
+        "@erbium/selection-popover",
         "@erbium/tooltip",
         "@erbium/utils"
       ],
@@ -1034,10 +1033,8 @@
       "dependencies": [
         "@erbium-ui/react@^0.2.0",
         "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
         "@tiptap/extension-list@~3.35.2",
         "@tiptap/pm@~3.35.2",
@@ -1066,10 +1063,8 @@
       "dependencies": [
         "@erbium-ui/react@^0.2.0",
         "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1084,31 +1079,6 @@
         {
           "path": "src/editor/editor-block-menu.tsx",
           "target": "@editor/editor-block-menu.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-bubble-menu",
-      "type": "registry:component",
-      "title": "Editor Bubble Menu",
-      "description": "Erbium editor bubble menu component.",
-      "dependencies": [
-        "@erbium-ui/react@^0.2.0",
-        "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
-        "@tiptap/extension-drag-handle-react@~3.35.2",
-        "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
-        "@tiptap/pm@~3.35.2",
-        "@tiptap/react@~3.35.2",
-        "@tiptap/suggestion@~3.35.2"
-      ],
-      "registryDependencies": ["@erbium/utils"],
-      "files": [
-        {
-          "path": "src/editor/editor-bubble-menu.tsx",
-          "target": "@editor/editor-bubble-menu.tsx",
           "type": "registry:component"
         }
       ]
@@ -1135,10 +1105,8 @@
       "dependencies": [
         "@erbium-ui/react@^0.2.0",
         "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1160,6 +1128,28 @@
       ]
     },
     {
+      "name": "editor-selection-popover",
+      "type": "registry:component",
+      "title": "Editor Selection Popover",
+      "description": "Erbium editor selection popover component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.2.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-selection-popover.tsx",
+          "target": "@editor/editor-selection-popover.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "editor-slash-menu",
       "type": "registry:component",
       "title": "Editor Slash Menu",
@@ -1167,10 +1157,8 @@
       "dependencies": [
         "@erbium-ui/react@^0.2.0",
         "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -2185,6 +2173,25 @@
         {
           "path": "src/components/select.tsx",
           "target": "@ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "selection-popover",
+      "type": "registry:ui",
+      "title": "Selection Popover",
+      "description": "Erbium selection popover component.",
+      "dependencies": ["@erbium-ui/react@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/popover-classes",
+        "@erbium/toolbar",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/selection-popover.tsx",
+          "target": "@ui/selection-popover.tsx",
           "type": "registry:ui"
         }
       ]
