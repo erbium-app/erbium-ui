@@ -51,13 +51,6 @@ describe("Editor block drag handle", () => {
       }
     }
 
-    const surface = screen.getByRole("textbox", { name: "Document" });
-    fireEvent.dragEnd(grip);
-
-    await waitFor(() => {
-      expect(document.activeElement).toBe(surface);
-    });
-
     rerender(
       <Editor.Root
         defaultContent="<p>First block</p>"

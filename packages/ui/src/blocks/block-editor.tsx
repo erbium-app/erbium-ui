@@ -14,6 +14,10 @@ import { cn } from "../lib/utils";
 
 const extensions = createBlockEditorExtensions();
 
+// A dropped node can have a logical selection with no painted highlight.
+const hiddenSelectionClassName =
+  "[&_.ProseMirror-hideselection_*::selection]:bg-transparent [&_.ProseMirror-hideselection_*::selection]:text-foreground";
+
 const slashItems = [
   { action: "paragraph", label: "Text", keywords: ["paragraph"] },
   { action: "heading1", label: "Heading 1", keywords: ["h1", "title"] },
@@ -97,7 +101,10 @@ const BlockEditor = ({
       </Editor.BlockDragHandle>
     )}
     <Editor.Content
-      className="relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2"
+      className={cn(
+        "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
+        hiddenSelectionClassName
+      )}
       data-slot="editor-content"
     />
     {!readOnly && (
