@@ -9,7 +9,7 @@ import {
 import type { ReactNodeViewProps } from "@tiptap/react";
 import type { ComponentType } from "react";
 
-import { taskItemSchema } from "../../schema/block";
+import { blockTaskItem } from "../../schema/block";
 
 type EditorTaskCheckboxProps = Checkbox.Root.Props;
 
@@ -98,7 +98,7 @@ const TaskItemView = ({
  * JSON and HTML stay the same as Tiptap's TaskItem.
  */
 const createTaskItem = (checkbox: EditorTaskCheckbox = UnstyledTaskCheckbox) =>
-  taskItemSchema.extend({
+  blockTaskItem.extend({
     addNodeView() {
       const { options } = this;
 

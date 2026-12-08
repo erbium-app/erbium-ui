@@ -1,8 +1,10 @@
 import type { Extensions } from "@tiptap/core";
+import { Highlight } from "@tiptap/extension-highlight";
+import { TaskList } from "@tiptap/extension-list";
 
 import { createTaskItem } from "../features/task-list/view";
 import type { EditorTaskCheckbox } from "../features/task-list/view";
-import { blockExtensions, blockSchema, taskItemSchema } from "../schema/block";
+import { blockStarterKit } from "../schema/block";
 
 interface BlockEditorPresetOptions {
   extensions?: Extensions;
@@ -10,18 +12,18 @@ interface BlockEditorPresetOptions {
   taskCheckbox?: EditorTaskCheckbox;
 }
 
-/** Native text, list, quote, code, and divider blocks with undo/redo. */
+/** The block schema with undo/redo, a drop cursor, and task items drawn with a checkbox. */
 const createBlockEditorExtensions = ({
   extensions = [],
   taskCheckbox,
 }: BlockEditorPresetOptions = {}): Extensions => [
-  blockSchema.configure({
+  blockStarterKit.configure({
     dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
     undoRedo: {},
   }),
-  ...blockExtensions.map((extension) =>
-    extension === taskItemSchema ? createTaskItem(taskCheckbox) : extension
-  ),
+  TaskList,
+  createTaskItem(taskCheckbox),
+  Highlight,
   ...extensions,
 ];
 

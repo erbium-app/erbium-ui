@@ -2,7 +2,9 @@ import { Highlight } from "@tiptap/extension-highlight";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { StarterKit } from "@tiptap/starter-kit";
 
-const blockSchema = StarterKit.configure({
+// The block document's shape. Editing behavior, such as history and the drop cursor, is added by
+// the preset, so this list stays usable where no editor view exists.
+const blockStarterKit = StarterKit.configure({
   dropcursor: false,
   hardBreak: false,
   heading: { levels: [1, 2, 3] },
@@ -12,8 +14,8 @@ const blockSchema = StarterKit.configure({
   undoRedo: false,
 });
 
-const taskItemSchema = TaskItem.configure({ nested: true });
+const blockTaskItem = TaskItem.configure({ nested: true });
 
-const blockExtensions = [TaskList, taskItemSchema, Highlight];
+const blockSchema = [blockStarterKit, TaskList, blockTaskItem, Highlight];
 
-export { blockExtensions, blockSchema, taskItemSchema };
+export { blockSchema, blockStarterKit, blockTaskItem };
