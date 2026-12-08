@@ -103,3 +103,9 @@ Automated integration covers selection formatting, slash keyboard and pointer ac
 2. **Formatting.** Exercise the Base UI toolbar with an editor-owned Bold command. Verify that updating the document, selecting text, or switching to read-only updates the relevant controls.
 3. **Block insertion.** Implement native Tiptap Suggestion with paragraph and heading actions. Verify the input, focus, and positioning contract before choosing any Base UI popup integration.
 4. **Integration.** Cover editor teardown, selection and undo, independent instances, and registry install. Run the initial recipe in Storybook or docs before deciding which features enter the first release.
+
+## Block action slice
+
+The headless `Editor.BlockAction` uses the selection to resolve a single top-level text block. Duplicate, Delete, Move up, and Move down validate schema constraints and each apply one transaction. The styled editor exposes the actions in a keyboard-accessible Base UI menu. Native hover targeting and dragging can reuse the transaction logic when an explicit target enters the API.
+
+The Notion-style reference checks neighboring siblings for movement and treats duplication as a single edit. Erbium swaps siblings in one replacement, preserving the selection inside the moved block. [Move reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/move-node-button/use-move-node.ts) · [Duplicate reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/duplicate-button/use-duplicate.ts)

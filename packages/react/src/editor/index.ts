@@ -1,5 +1,6 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
+import { EditorBlockAction } from "./features/block-actions/parts";
 import { EditorSlashMenu } from "./features/slash-menu/parts";
 import {
   EditorCommand,
@@ -9,6 +10,7 @@ import {
 } from "./parts";
 
 const Editor = {
+  BlockAction: EditorBlockAction,
   Command: EditorCommand,
   Content: EditorSurface,
   Root: EditorRoot,
@@ -34,3 +36,7 @@ export type {
   EditorSlashItem,
   EditorSlashMenuProps,
 } from "./features/slash-menu/parts";
+
+export type { EditorBlockAction } from "./features/block-actions/actions";
+
+export type { EditorBlockActionProps } from "./features/block-actions/parts";

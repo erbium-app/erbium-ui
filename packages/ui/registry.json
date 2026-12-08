@@ -247,7 +247,13 @@
         "@tiptap/starter-kit@~3.30.3",
         "@tiptap/suggestion@~3.30.3"
       ],
-      "registryDependencies": ["@erbium/button-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/button-classes",
+        "@erbium/menu",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/blocks/block-editor.tsx",

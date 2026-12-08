@@ -1,8 +1,15 @@
 import { Editor } from "@erbium-ui/react/editor";
-import type { EditorRootProps, EditorSlashItem } from "@erbium-ui/react/editor";
+import type {
+  EditorBlockAction,
+  EditorRootProps,
+  EditorSlashItem,
+} from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 
 import { buttonVariants } from "../classes/button";
+import { menuItemClassName } from "../classes/menu";
+import { Button } from "../components/button";
+import { Menu, MenuContent, MenuTrigger } from "../components/menu";
 import { cn } from "../lib/utils";
 
 const extensions = createBlockEditorExtensions();
@@ -13,6 +20,33 @@ const slashItems = [
   { action: "heading2", label: "Heading 2", keywords: ["h2"] },
   { action: "heading3", label: "Heading 3", keywords: ["h3"] },
 ] satisfies EditorSlashItem[];
+
+const blockActions = [
+  { action: "duplicate", label: "Duplicate" },
+  { action: "moveUp", label: "Move up" },
+  { action: "moveDown", label: "Move down" },
+  { action: "delete", label: "Delete" },
+] satisfies { action: EditorBlockAction; label: string }[];
+
+const BlockActionsMenu = () => (
+  <Menu>
+    <MenuTrigger render={<Button size="sm" variant="ghost" />}>
+      Block actions
+    </MenuTrigger>
+    <MenuContent align="end">
+      {blockActions.map(({ action, label }) => (
+        <Editor.BlockAction
+          action={action}
+          className={menuItemClassName}
+          data-slot="menu-item"
+          key={action}
+        >
+          {label}
+        </Editor.BlockAction>
+      ))}
+    </MenuContent>
+  </Menu>
+);
 
 type BlockEditorProps = Omit<
   Extract<EditorRootProps, { extensions: unknown }>,
@@ -31,6 +65,11 @@ const BlockEditor = ({
     extensions={extensions}
     readOnly={readOnly}
   >
+    {!readOnly && (
+      <div className="flex justify-end border-b border-border p-1">
+        <BlockActionsMenu />
+      </div>
+    )}
     {!readOnly && (
       <Editor.SelectionToolbar
         aria-label="Text formatting"
