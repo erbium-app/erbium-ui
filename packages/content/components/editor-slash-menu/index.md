@@ -70,4 +70,4 @@ Each item has a `command` from `editorCommands`, a `label`, and optional `keywor
 | `EditorSlashMenu` | `items`, `children`. |
 | `EditorSlashMenuPopup` | Div props and `render`. Rendered at the slash while the menu is open. |
 | `EditorSlashMenuList` | Div props, `render`, and a children function of `(item, index)`. |
-| `EditorSlashMenuItem` | `value`, button props, `render`, and a `className` that can be a function of `{ highlighted }`. |
+| `EditorSlashMenuItem` | `value` and an optional `index`, button props, `render`, and a `className` that can be a function of `{ highlighted }`. |

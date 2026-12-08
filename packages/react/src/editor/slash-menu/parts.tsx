@@ -84,8 +84,8 @@ interface EditorSlashMenuListProps extends Omit<
   children?: (item: EditorSlashItem, index: number) => ReactNode;
 }
 
-const renderItem = (item: EditorSlashItem) => (
-  <EditorSlashMenuItem key={item.label} value={item} />
+const renderItem = (item: EditorSlashItem, index: number) => (
+  <EditorSlashMenuItem index={index} key={item.label} value={item} />
 );
 
 /** The listbox of matching items. The editor's text field controls it. */
@@ -121,6 +121,11 @@ interface EditorSlashMenuItemProps extends Omit<
 > {
   /** The item this option inserts. Defaults its label as the content. */
   value: EditorSlashItem;
+  /**
+   * The option's position in the list, from the List's children function. Without it the option
+   * finds `value` in the list by reference.
+   */
+  index?: number;
   className?: StateProp<string | undefined, EditorSlashMenuItemState>;
 }
 
@@ -131,6 +136,7 @@ const scrollToOption = (option: HTMLButtonElement | null) => {
 /** An option. The highlighted option has `aria-selected` and `data-highlighted`. */
 const EditorSlashMenuItem = ({
   value,
+  index: indexProp,
   className,
   children,
   render,
@@ -139,7 +145,7 @@ const EditorSlashMenuItem = ({
   ...props
 }: EditorSlashMenuItemProps) => {
   const { id, popup } = useSlashMenuContext("EditorSlashMenu.Item");
-  const index = popup?.items.indexOf(value) ?? -1;
+  const index = indexProp ?? popup?.items.indexOf(value) ?? -1;
   const highlighted = index !== -1 && popup?.active === index;
   const state: EditorSlashMenuItemState = { highlighted };
 

@@ -187,6 +187,44 @@ describe("Editor slash insertion", () => {
     }
   });
 
+  it("chooses an option by its index when its value is a copy", async () => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert block">
+                {(item, index) => (
+                  <EditorSlashMenu.Item
+                    index={index}
+                    key={item.label}
+                    value={{ ...item }}
+                  />
+                )}
+              </EditorSlashMenu.List>
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
+        </Editor.Root>
+      );
+
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.insertContent("/h2");
+      });
+
+      fireEvent.click(await screen.findByRole("option", { name: "Heading 2" }));
+
+      expect(editor.getHTML()).toBe("<h2></h2>");
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("keeps an open menu when it re-renders with new item arrays", async () => {
     const editor = new TiptapEditor({
       extensions: createBlockEditorExtensions(),

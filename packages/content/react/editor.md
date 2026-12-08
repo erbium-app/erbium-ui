@@ -132,7 +132,7 @@ Outside a part, `canRunEditorCommand(editor, command)` checks a command and `run
 | `EditorSlashMenu.Root` | Opens on `/` through Tiptap Suggestion. Items provide a `command`, a `label`, and optional `keywords`, and items whose command cannot run are left out. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
 | `EditorSlashMenu.Popup` | Rendered at the slash while the menu is open. |
 | `EditorSlashMenu.List` | The listbox. Its children function receives each matching item and its index. |
-| `EditorSlashMenu.Item` | An option for `value`, showing its label by default. The highlighted option has `aria-selected` and `data-highlighted`. |
+| `EditorSlashMenu.Item` | An option for `value`, showing its label by default. Pass `index` from the List's children function when `value` is not the item object itself. The highlighted option has `aria-selected` and `data-highlighted`. |
 
 ### EditorBlockMenu
 
