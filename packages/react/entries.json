@@ -4,6 +4,7 @@
     "cascader/index",
     "editable/index",
     "editor/index",
+    "editor/presets/block",
     "image/index",
     "pagination/index",
     "qr-code/index",
@@ -20,7 +21,6 @@
   ],
   "server": [
     "carousel/core",
-    "editor/presets/block",
     "image/core",
     "pagination/core",
     "qr-code/core",

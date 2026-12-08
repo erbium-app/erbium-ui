@@ -167,7 +167,14 @@ const optionalPeersByEntry = new Map([
   ],
   [
     "@erbium-ui/react/editor/presets/block",
-    ["@tiptap/core", "@tiptap/pm", "@tiptap/starter-kit"],
+    [
+      "@tiptap/core",
+      "@tiptap/extension-highlight",
+      "@tiptap/extension-list",
+      "@tiptap/pm",
+      "@tiptap/react",
+      "@tiptap/starter-kit",
+    ],
   ],
   [
     "@erbium-ui/react/video-player",
