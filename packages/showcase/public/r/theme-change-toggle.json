@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/styles", "@erbium/theme-toggle"],
   "files": [
     {
-      "content": "import { ThemeToggle } from \"@/registry/erbium/blocks/theme-toggle\";\n\nexport default function ThemeToggleExample() {\n  return <ThemeToggle />;\n}\n",
+      "content": "import { ThemeToggle } from \"@/registry/erbium/components/blocks/theme-toggle\";\n\nexport default function ThemeToggleExample() {\n  return <ThemeToggle />;\n}\n",
       "path": "src/theme-change/variants/toggle.tsx",
       "target": "@components/showcase/theme-change/variants/toggle.tsx",
       "type": "registry:component"

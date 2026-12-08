@@ -9,7 +9,7 @@ description: "Rows for the steps an agent takes: reasoning, tool calls, sources,
 bunx shadcn@latest add @erbium/trace
 ```
 
-With the default aliases, import the installed parts from `@/components/blocks/trace`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/trace`.
+With the default aliases, import the installed parts from `@/blocks/trace`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/trace`.
 
 ## Usage
 

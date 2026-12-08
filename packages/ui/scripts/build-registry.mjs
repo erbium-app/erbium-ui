@@ -213,12 +213,12 @@ const typeByDirectory = {
 /** @type {Record<string, string>} */
 const targetByDirectory = {
   classes: "@lib/classes",
-  editor: "@components/editor",
+  editor: "@editor",
 };
 
 /** @type {Record<string, string>} */
 const targetByType = {
-  "registry:block": "@components/blocks",
+  "registry:block": "@blocks",
   "registry:component": "@components/charts",
   "registry:hook": "@hooks",
   "registry:ui": "@ui",
@@ -625,15 +625,23 @@ const publicFile = async (file) => {
     // counterpart. TypeScript resolves it to the .ts source and JS installs emit .js.
     const basename = path.posix.basename(local);
     const classSource = path.join(sourceRoot, "classes", `${basename}.ts`);
+    // Shadcn uses the components alias to locate separately targeted files.
+    const separateDirectory = /^(?:blocks|editor)\//u.test(local);
     let target = local;
 
     if (local.startsWith("classes/")) {
       target = `lib/${local}.js`;
-    } else if (internal.endsWith(".tsx") && itemBySource.has(classSource)) {
+    } else if (
+      !separateDirectory &&
+      internal.endsWith(".tsx") &&
+      itemBySource.has(classSource)
+    ) {
       target = `${local}.jsx`;
     }
 
-    const canonical = `@/registry/erbium/${target === "lib/utils" ? "lib/erbium-utils" : target.replace(componentsDirectory, "ui/")}`;
+    const canonical = separateDirectory
+      ? `@/registry/erbium/components/${target}`
+      : `@/registry/erbium/${target === "lib/utils" ? "lib/erbium-utils" : target.replace(componentsDirectory, "ui/")}`;
 
     content = content
       .replaceAll(`"${specifier}"`, `"${canonical}"`)

@@ -152,18 +152,18 @@ const uiImport = (directory, name) => {
   const folder = directory === "components" ? "ui" : directory;
   const file = name === "utils" && directory === "lib" ? "erbium-utils" : name;
 
+  const separateDirectory = directory === "blocks" || directory === "editor";
   let target = `${folder}/${file}`;
 
   if (directory === "classes") {
     target = `lib/classes/${file}.js`;
-  } else if (
-    ["components", "blocks"].includes(directory) &&
-    uiNames.has(`${name}-classes`)
-  ) {
+  } else if (directory === "components" && uiNames.has(`${name}-classes`)) {
     target += ".jsx";
   }
 
-  return `@/registry/erbium/${target}`;
+  return separateDirectory
+    ? `@/registry/erbium/components/${target}`
+    : `@/registry/erbium/${target}`;
 };
 
 /**

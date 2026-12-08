@@ -9,7 +9,7 @@ description: "A fullscreen image viewer with thumbnail transitions, zoom, and sw
 bunx shadcn@latest add @erbium/lightbox
 ```
 
-With the default aliases, import the installed parts from `@/components/blocks/lightbox`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/lightbox`.
+With the default aliases, import the installed parts from `@/blocks/lightbox`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/lightbox`.
 
 ## Composition
 

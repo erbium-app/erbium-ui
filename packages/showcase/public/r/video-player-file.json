@@ -13,7 +13,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/blocks/video-player\";\n\nimport { clipVideo } from \"../examples/sources\";\n\nexport default function VideoPlayerFileExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
+      "content": "import {\n  VideoPlayer,\n  VideoPlayerContainer,\n  VideoPlayerDefaultLayout,\n  VideoPlayerVideo,\n} from \"@/registry/erbium/components/blocks/video-player\";\n\nimport { clipVideo } from \"../examples/sources\";\n\nexport default function VideoPlayerFileExample() {\n  return (\n    <VideoPlayer title={clipVideo.title}>\n      <VideoPlayerContainer className=\"max-w-2xl\">\n        <VideoPlayerVideo src={clipVideo.src} poster={clipVideo.poster} />\n        <VideoPlayerDefaultLayout />\n      </VideoPlayerContainer>\n    </VideoPlayer>\n  );\n}\n",
       "path": "src/video-player/variants/file.tsx",
       "target": "@components/showcase/video-player/variants/file.tsx",
       "type": "registry:component"

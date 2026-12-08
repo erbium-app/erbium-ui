@@ -16,7 +16,7 @@ bunx shadcn add @erbium/theme-toggle
 With the default component alias, import the installed block into your app shell.
 
 ```tsx
-import { ThemeToggle } from "@/components/blocks/theme-toggle";
+import { ThemeToggle } from "@/blocks/theme-toggle";
 
 export function HeaderActions() {
   return <ThemeToggle />;

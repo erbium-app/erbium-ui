@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/code-block", "@erbium/styles"],
   "files": [
     {
-      "content": "import { CodeBlock } from \"@/registry/erbium/blocks/code-block.jsx\";\n\nexport default function CodeExample() {\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-group\">\n      <CodeBlock\n        surface=\"command\"\n        language=\"shell\"\n        code=\"bunx shadcn@latest add @erbium/button\"\n      />\n      <CodeBlock\n        title=\"button.tsx\"\n        language=\"tsx\"\n        code=\"<Button>Continue</Button>\"\n      />\n    </div>\n  );\n}\n",
+      "content": "import { CodeBlock } from \"@/registry/erbium/components/blocks/code-block\";\n\nexport default function CodeExample() {\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-group\">\n      <CodeBlock\n        surface=\"command\"\n        language=\"shell\"\n        code=\"bunx shadcn@latest add @erbium/button\"\n      />\n      <CodeBlock\n        title=\"button.tsx\"\n        language=\"tsx\"\n        code=\"<Button>Continue</Button>\"\n      />\n    </div>\n  );\n}\n",
       "path": "src/typography/variants/code.tsx",
       "target": "@components/showcase/typography/variants/code.tsx",
       "type": "registry:component"

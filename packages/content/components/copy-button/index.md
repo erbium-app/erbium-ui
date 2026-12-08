@@ -11,7 +11,7 @@ Import from `@erbium/ui/blocks/copy-button`. The default is a ghost icon button 
 <CopyButton value={command} aria-label="Copy installation command" />
 ```
 
-The registry installs the block in your components/blocks directory with the shared clipboard hook and controller, Button, and StatefulIcon dependencies.
+The registry installs the block in your blocks directory with the shared clipboard hook and controller, Button, and StatefulIcon dependencies.
 
 ## Labels with defaults
 

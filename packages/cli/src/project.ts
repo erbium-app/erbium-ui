@@ -36,10 +36,11 @@ const configSchema = Schema.Struct({
   tsx: Schema.optionalKey(Schema.Boolean),
 });
 
-const aliasTarget = /^@(?<alias>ui|components|hooks|lib)\/(?<suffix>.+)$/u;
+const aliasTarget =
+  /^@(?<alias>ui|components|hooks|lib|blocks|editor)\/(?<suffix>.+)$/u;
 
 const canonicalImport =
-  /(?<quote>["'])@\/registry\/erbium\/(?<group>ui|components|hooks|lib|blocks|charts)\/(?<name>[^"'\n]+)\k<quote>/gu;
+  /(?<quote>["'])@\/registry\/erbium\/(?<group>ui|components\/(?:blocks|editor)|components|hooks|lib|blocks|charts|editor)\/(?<name>[^"'\n]+)\k<quote>/gu;
 
 // Shadcn emits TypeScript starting at the first token, omitting initial trivia.
 const leadingTrivia = /^(?:#![^\r\n]*)?(?:\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)*/u;
@@ -175,15 +176,24 @@ export const projectConfig = async (root: string) => {
     ui: config.aliases.ui ?? `${components}/ui`,
     hooks: config.aliases.hooks ?? `${prefix}/hooks`,
     lib: config.aliases.lib ?? `${prefix}/lib`,
-    blocks: `${components}/blocks`,
+    blocks: config.aliases.blocks ?? `${prefix}/blocks`,
     charts: `${components}/charts`,
+    editor: config.aliases.editor ?? `${prefix}/editor`,
   };
 
   return { aliases, tsconfig: getTsconfig(root) };
 };
 
 const aliasName = Schema.decodeUnknownSync(
-  Schema.Literals(["ui", "components", "hooks", "lib", "blocks", "charts"])
+  Schema.Literals([
+    "ui",
+    "components",
+    "hooks",
+    "lib",
+    "blocks",
+    "charts",
+    "editor",
+  ])
 );
 
 const importAlias = (config: ProjectConfig, group: string): string =>
@@ -249,7 +259,15 @@ export const planFiles = (
                   ? name
                   : name.replace(/\.jsx?$/u, "");
 
-                return `${quote}${importAlias(config, group)}/${module}${quote}`;
+                // Older revisions use the bare block and editor groups for nested paths.
+                const directory = group.replace("components/", "");
+
+                const alias =
+                  group === "blocks" || group === "editor"
+                    ? `${config.aliases.components}/${group}`
+                    : importAlias(config, directory);
+
+                return `${quote}${alias}/${module}${quote}`;
               }
             )
         : file.content;

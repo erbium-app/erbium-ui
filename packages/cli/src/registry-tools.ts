@@ -56,9 +56,12 @@ const validateImports = (
 
       if (specifier.startsWith(canonicalPrefix)) {
         const name = specifier.slice(canonicalPrefix.length);
-        target = /^(?:blocks|charts)\//u.test(name)
-          ? `@components/${name}`
-          : `@${name}`;
+
+        const directory = /^(?:blocks|charts|editor)\//u.test(name)
+          ? `components/${name}`
+          : name.replace(/^components\/(?=blocks\/|editor\/)/u, "");
+
+        target = `@${directory}`;
       } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
         // Different shadcn aliases can point to unrelated directories.
         target = path.posix.join(path.posix.dirname(file.target), specifier);
@@ -89,7 +92,9 @@ const validateSnapshots = (items: readonly Snapshot[]) => {
     for (const { target } of item.files ?? []) {
       if (
         targets.has(target) ||
-        !/^(?:@(?:ui|components|hooks|lib)|~)\/.+/u.test(target) ||
+        !/^(?:@(?:ui|components|hooks|lib|blocks|editor)|~)\/.+/u.test(
+          target
+        ) ||
         /(?:^|\/)\.\.?(?:\/|$)|\\|\/\//u.test(target)
       ) {
         throw new Error(`Invalid or duplicate target ${target} in ${id}.`);
@@ -371,18 +376,25 @@ export const buildRegistry = async ({
     })
   );
 
-  await Promise.all([
-    rm(await safePath(output, "storybook"), { recursive: true, force: true }),
-    rm(await safePath(output, "usage.json"), { force: true }),
-    rm(await safePath(output, "verify.json"), { force: true }),
+  const obsoleteOutputs = [
+    { file: "storybook", recursive: true },
+    { file: "usage.json", recursive: false },
+    { file: "verify.json", recursive: false },
     ...(noSite
       ? [
-          rm(await safePath(output, "index.html"), { force: true }),
-          rm(await safePath(output, "llms.txt"), { force: true }),
-          rm(await safePath(output, "items"), { recursive: true, force: true }),
+          { file: "index.html", recursive: false },
+          { file: "llms.txt", recursive: false },
+          { file: "items", recursive: true },
         ]
       : []),
-  ]);
+  ];
+
+  await Promise.all(
+    obsoleteOutputs.map(
+      async ({ file, recursive }) =>
+        await rm(await safePath(output, file), { recursive, force: true })
+    )
+  );
 
   if (!noSite) {
     await Promise.all([

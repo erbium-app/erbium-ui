@@ -141,6 +141,60 @@ describe("erbium CLI installs", () => {
     );
   });
 
+  it.for([
+    { group: "blocks", alias: null, directory: "blocks" },
+    { group: "blocks", alias: "@app/patterns", directory: "patterns" },
+    { group: "editor", alias: null, directory: "editor" },
+    { group: "editor", alias: "@app/rich-text", directory: "rich-text" },
+  ])(
+    "installs $group under $directory",
+    async ({ group, alias, directory }, { onTestFinished }) => {
+      const { project, release, from, read, run } =
+        await workspace(onTestFinished);
+
+      if (alias !== null) {
+        await writeFile(
+          path.join(project, "components.json"),
+          JSON.stringify({
+            aliases: { components: "@app/components", [group]: alias },
+          })
+        );
+      }
+
+      await release(
+        {
+          name: "block",
+          files: [[`@${group}/block.tsx`, "export const Block = 1;\n"]],
+        },
+        {
+          name: "consumer",
+          needs: ["block"],
+          files: [
+            [
+              "@ui/consumer.tsx",
+              `export { Block } from "@/registry/erbium/components/${group}/block";\n`,
+            ],
+          ],
+        }
+      );
+
+      from("add", "consumer");
+
+      assert.equal(
+        await read(`src/${directory}/block.tsx`),
+        "export const Block = 1;\n"
+      );
+      assert.equal(
+        await read("src/components/ui/consumer.tsx"),
+        `export { Block } from "@app/${directory}/block";\n`
+      );
+      assert.match(
+        run("check", "--only", "config,provenance,imports"),
+        /imports: passed/u
+      );
+    }
+  );
+
   it("adopts a shadcn install that kept the extensions", async ({
     onTestFinished,
   }) => {

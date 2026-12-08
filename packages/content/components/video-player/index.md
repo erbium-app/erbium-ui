@@ -9,7 +9,7 @@ description: "A video player block with chapters, preview thumbnails, captions, 
 bunx shadcn@latest add @erbium/video-player
 ```
 
-Video Player is a block: one file that composes the player from Erbium's components. With the default aliases, import its parts from `@/components/blocks/video-player`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/video-player`.
+Video Player is a block: one file that composes the player from Erbium's components. With the default aliases, import its parts from `@/blocks/video-player`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/video-player`.
 
 ## Usage
 

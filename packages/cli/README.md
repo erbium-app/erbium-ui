@@ -28,6 +28,8 @@ Use `add --skip-install` or `update --skip-install` if you manage package depend
 
 Managed installs drop the `.js` and `.jsx` extensions registry source uses to tell a class module from the component with the same name, because package `exports` patterns cannot resolve them.
 
+Blocks and editor components install beside components. With `aliases.components` set to `@/components`, the managed CLI installs them under `@/blocks` and `@/editor`. Set `aliases.blocks` or `aliases.editor` in `components.json` to use a different TypeScript alias for managed installs.
+
 Use `adopt` with items already installed by shadcn. Their source must match a published revision. Use `history <item>` and `adopt <item> --at <commit>` for an older release. Managed installs use the TypeScript path aliases and explicit targets used by Erbium's two registries. Use shadcn for other registries and framework-specific shadcn transforms.
 
 Commit the installed source and `.erbium/lock.json` and `.erbium/bases/`. The lock tracks item revisions, file owners, and exact upstream file hashes. The baseline files make the exact installed bytes available offline. If a baseline file is missing, Erbium checks the working file and local Git history. Upstream diffs and merges can also reconstruct the baseline from a verified registry snapshot. Changes in unrelated project code are outside the scope of `check`.

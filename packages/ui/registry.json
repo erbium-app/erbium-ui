@@ -100,7 +100,7 @@
       "files": [
         {
           "path": "src/blocks/app-shell.tsx",
-          "target": "@components/blocks/app-shell.tsx",
+          "target": "@blocks/app-shell.tsx",
           "type": "registry:block"
         }
       ]
@@ -263,7 +263,7 @@
       "files": [
         {
           "path": "src/blocks/block-editor.tsx",
-          "target": "@components/blocks/block-editor.tsx",
+          "target": "@blocks/block-editor.tsx",
           "type": "registry:block"
         }
       ]
@@ -562,7 +562,7 @@
       "files": [
         {
           "path": "src/blocks/code-block.tsx",
-          "target": "@components/blocks/code-block.tsx",
+          "target": "@blocks/code-block.tsx",
           "type": "registry:block"
         }
       ]
@@ -612,7 +612,7 @@
       "files": [
         {
           "path": "src/blocks/code-panel.tsx",
-          "target": "@components/blocks/code-panel.tsx",
+          "target": "@blocks/code-panel.tsx",
           "type": "registry:block"
         }
       ]
@@ -758,7 +758,7 @@
       "files": [
         {
           "path": "src/blocks/copy-button.tsx",
-          "target": "@components/blocks/copy-button.tsx",
+          "target": "@blocks/copy-button.tsx",
           "type": "registry:block"
         }
       ]
@@ -818,7 +818,7 @@
       "files": [
         {
           "path": "src/blocks/data-table.tsx",
-          "target": "@components/blocks/data-table.tsx",
+          "target": "@blocks/data-table.tsx",
           "type": "registry:block"
         }
       ]
@@ -971,7 +971,7 @@
       "files": [
         {
           "path": "src/blocks/diff-view.tsx",
-          "target": "@components/blocks/diff-view.tsx",
+          "target": "@blocks/diff-view.tsx",
           "type": "registry:block"
         }
       ]
@@ -1053,7 +1053,7 @@
       "files": [
         {
           "path": "src/editor/editor.tsx",
-          "target": "@components/editor/editor.tsx",
+          "target": "@editor/editor.tsx",
           "type": "registry:component"
         }
       ]
@@ -1083,7 +1083,7 @@
       "files": [
         {
           "path": "src/editor/editor-block-menu.tsx",
-          "target": "@components/editor/editor-block-menu.tsx",
+          "target": "@editor/editor-block-menu.tsx",
           "type": "registry:component"
         }
       ]
@@ -1108,7 +1108,7 @@
       "files": [
         {
           "path": "src/editor/editor-bubble-menu.tsx",
-          "target": "@components/editor/editor-bubble-menu.tsx",
+          "target": "@editor/editor-bubble-menu.tsx",
           "type": "registry:component"
         }
       ]
@@ -1139,7 +1139,7 @@
       "files": [
         {
           "path": "src/editor/editor-link.tsx",
-          "target": "@components/editor/editor-link.tsx",
+          "target": "@editor/editor-link.tsx",
           "type": "registry:component"
         }
       ]
@@ -1164,7 +1164,7 @@
       "files": [
         {
           "path": "src/editor/editor-slash-menu.tsx",
-          "target": "@components/editor/editor-slash-menu.tsx",
+          "target": "@editor/editor-slash-menu.tsx",
           "type": "registry:component"
         }
       ]
@@ -1250,7 +1250,7 @@
       "files": [
         {
           "path": "src/blocks/file-tree.tsx",
-          "target": "@components/blocks/file-tree.tsx",
+          "target": "@blocks/file-tree.tsx",
           "type": "registry:block"
         }
       ]
@@ -1273,7 +1273,7 @@
       "files": [
         {
           "path": "src/blocks/file-view.tsx",
-          "target": "@components/blocks/file-view.tsx",
+          "target": "@blocks/file-view.tsx",
           "type": "registry:block"
         }
       ]
@@ -1337,7 +1337,7 @@
       "files": [
         {
           "path": "src/blocks/filters.tsx",
-          "target": "@components/blocks/filters.tsx",
+          "target": "@blocks/filters.tsx",
           "type": "registry:block"
         }
       ]
@@ -1582,7 +1582,7 @@
       "files": [
         {
           "path": "src/blocks/lightbox.tsx",
-          "target": "@components/blocks/lightbox.tsx",
+          "target": "@blocks/lightbox.tsx",
           "type": "registry:block"
         }
       ]
@@ -2390,7 +2390,7 @@
       "files": [
         {
           "path": "src/blocks/step-indicator.tsx",
-          "target": "@components/blocks/step-indicator.tsx",
+          "target": "@blocks/step-indicator.tsx",
           "type": "registry:block"
         }
       ]
@@ -2439,7 +2439,7 @@
       "files": [
         {
           "path": "src/blocks/streaming-response.tsx",
-          "target": "@components/blocks/streaming-response.tsx",
+          "target": "@blocks/streaming-response.tsx",
           "type": "registry:block"
         }
       ]
@@ -2743,7 +2743,7 @@
       "files": [
         {
           "path": "src/blocks/theme-toggle.tsx",
-          "target": "@components/blocks/theme-toggle.tsx",
+          "target": "@blocks/theme-toggle.tsx",
           "type": "registry:block"
         }
       ]
@@ -2869,7 +2869,7 @@
       "files": [
         {
           "path": "src/blocks/trace.tsx",
-          "target": "@components/blocks/trace.tsx",
+          "target": "@blocks/trace.tsx",
           "type": "registry:block"
         }
       ]
@@ -3119,7 +3119,7 @@
       "files": [
         {
           "path": "src/blocks/video-player.tsx",
-          "target": "@components/blocks/video-player.tsx",
+          "target": "@blocks/video-player.tsx",
           "type": "registry:block"
         }
       ]
