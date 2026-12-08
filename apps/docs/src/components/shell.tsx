@@ -287,7 +287,7 @@ export const Shell = ({ children }: { children: ReactNode }) => (
           <SidebarInset>
             {/* No header: pages carry their own title. On mobile, where the sidebar is a
               drawer, a bar keeps the brand and the drawer's trigger. */}
-            <div className="flex h-(--sidebar-header-height) shrink-0 items-center justify-between px-2 pt-(--sidebar-inset-gap) md:hidden">
+            <div className="flex h-(--sidebar-header-height) shrink-0 items-center justify-between px-(--docs-page-padding-inline) md:hidden">
               <Brand />
               <SidebarTrigger size="icon" />
             </div>

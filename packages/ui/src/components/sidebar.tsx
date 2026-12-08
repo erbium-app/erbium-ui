@@ -190,6 +190,14 @@ interface SidebarRootProps extends React.ComponentProps<"div"> {
   maxWidth?: number;
 }
 
+// The mobile sheet portals outside SidebarRoot and needs the same sizing defaults.
+const sidebarHeaderSizing =
+  "[--sidebar-header-height:calc(var(--control-height-large)+2*var(--space-tight))]";
+
+// Navigation parts can also render outside a sidebar, such as in a settings dialog.
+const sidebarItemPadding =
+  "px-(--sidebar-item-inset,calc((var(--control-height-large)-0.875rem)/2))";
+
 /**
  * The frame around a sidebar panel and the page beside it. It holds the open state and width,
  * toggles with Mod+B, and closes the mobile sheet after each navigation.
@@ -295,7 +303,8 @@ const SidebarRoot = ({
           // Override a width with a class, e.g. `[--sidebar-width:20rem]`; `cn` keeps the last
           // one. `--sidebar-inset-gap` spaces an inset panel and the page from the viewport.
           className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-header-height:calc(var(--control-height-large)+2*var(--space-tight))] [--sidebar-inset-gap:var(--space-related)] [--sidebar-item-inset:calc((var(--control-height-large)-0.875rem)/2)] [--sidebar-width-icon:calc(var(--control-height-large)+2*var(--space-related))] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
+            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-inset-gap:var(--space-related)] [--sidebar-width-icon:calc(var(--control-height-large)+2*var(--space-related))] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
+            sidebarHeaderSizing,
             className
           )}
           style={width === undefined ? style : { ...style, ...widthStyle }}
@@ -400,7 +409,11 @@ const SidebarPanel = ({
           dir={dir}
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-width:18rem] [&>button]:hidden"
+          className={cn(
+            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-section-inset:var(--panel-padding)] [--sidebar-width:18rem]",
+            sidebarHeaderSizing
+          )}
+          showCloseButton={false}
           side={side}
         >
           <SidebarSheetHotkey
@@ -922,8 +935,9 @@ const SidebarInset = ({
 
 /*
  * Header, sections and footer pad their content from the panel's inline edges by
- * `--sidebar-section-inset`: 12px where the panel meets the viewport, none inside an inset
- * panel, whose gap already does. The fallback serves a dialog or a page without a panel too.
+ * `--sidebar-section-inset`: the sheet uses the standard panel padding, and the inset desktop panel
+ * uses zero because its outer gap already provides spacing. Other compositions use
+ * the related spacing token.
  *
  * Nothing changes layout when the panel collapses to icons: the panel only narrows and clips.
  * Rows keep their padding, `--sidebar-item-inset`, which centres a 14px icon in a column one
@@ -1267,8 +1281,7 @@ const SidebarSection = ({
 };
 
 // A section's action floats at the end of its label, so the label leaves room for it.
-const sidebarSectionLabelClassName =
-  "group-has-data-[slot=sidebar-section-action]/sidebar-section:pe-8 flex min-h-6 w-full shrink-0 items-center gap-tight rounded-md px-(--sidebar-item-inset) text-start text-control-sm whitespace-nowrap text-muted-foreground outline-hidden focus-inset transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:-mt-6 group-data-[collapsible=icon]/sidebar:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0";
+const sidebarSectionLabelClassName = `group-has-data-[slot=sidebar-section-action]/sidebar-section:pe-8 flex min-h-6 w-full shrink-0 items-center gap-tight rounded-md ${sidebarItemPadding} text-start text-control-sm whitespace-nowrap text-muted-foreground outline-hidden focus-inset transition-[margin,opacity] duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:-mt-6 group-data-[collapsible=icon]/sidebar:opacity-0 [&>svg]:size-3 [&>svg]:shrink-0`;
 
 const SidebarSectionLabel = ({
   className,
@@ -1654,8 +1667,7 @@ const SidebarItem = ({
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
-const sidebarPrimaryClassName =
-  "flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] px-(--sidebar-item-inset) py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5";
+const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -2101,8 +2113,7 @@ const SidebarView = ({
   );
 };
 
-const sidebarBackClassName =
-  "flex min-h-control w-full min-w-0 items-center gap-tight rounded-md px-(--sidebar-item-inset) text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0";
+const sidebarBackClassName = `flex min-h-control w-full min-w-0 items-center gap-tight rounded-md ${sidebarItemPadding} text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0`;
 
 type SidebarBackButtonProps = useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> &
