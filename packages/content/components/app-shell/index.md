@@ -5,7 +5,7 @@ description: "The persistent application frame around a sidebar: remembered side
 
 ## Usage
 
-Render the shell once, in a layout route, around `<Outlet />`. The shell is a thin frame: it remembers the sidebar's state, mounts the app-wide parts and reads the header from the routes. The sidebar itself is composed from [Sidebar](/docs/components/sidebar) parts, so the same rows work in a settings dialog or a settings page.
+Render the shell once, in a layout route, around `<Outlet />`. The shell is a thin frame: it can remember the sidebar's state and reads the header from the routes. The drawer indent and the toaster are app-wide, so they go in the root route around it. The sidebar itself is composed from [Sidebar](/docs/components/sidebar) parts, so the same rows work in a settings dialog or a settings page.
 
 ```tsx
 import {
@@ -67,8 +67,7 @@ export const Route = createFileRoute("/_app")({
 ## Anatomy
 
 ```text
-AppShell                      a SidebarRoot that remembers open state and width;
-│                             mounts DrawerProvider, DrawerIndent, Toaster
+AppShell                      a SidebarRoot that can remember open state and width
 ├── SidebarPanel              from Sidebar: rows, sections, views
 └── SidebarInset              from Sidebar: the raised surface
     ├── AppShellHeader        optional: sidebar trigger, progress bar
@@ -79,12 +78,22 @@ AppShell                      a SidebarRoot that remembers open state and width;
 
 ## App-wide parts
 
-The shell mounts the parts an app needs once, so a layout route needs nothing else around it:
+The shell is one layout among the app's routes, so it does not mount what every page needs. Mount these once in the root route, where pages outside the shell, such as a sign-in or Not found page, get them too:
 
-- `DrawerProvider` and `DrawerIndent` from [Drawer](/docs/components/drawer). The indent wraps the whole frame, so any drawer opened inside the shell scales the page back behind it. The fixed desktop sidebar follows the indent's `--drawer-indent-top` offset, so it stays in view when the page has scrolled.
-- `Toaster` from [Toast](/docs/components/toast), for notifications created with `toast.add`.
+```tsx
+// routes/__root.tsx
+<DrawerProvider>
+  <DrawerIndent>
+    <Outlet />
+  </DrawerIndent>
+  <Toaster />
+</DrawerProvider>
+```
 
-Do not mount these again inside the shell. A shell rendered inside another shell, such as a preview on a documentation page, leaves them to the outer one.
+- `DrawerProvider` and `DrawerIndent` from [Drawer](/docs/components/drawer). The indent wraps the shell, so any drawer opened inside it scales the page back behind it. The fixed desktop sidebar follows the indent's `--drawer-indent-top` offset, so it stays in view when the page has scrolled.
+- `Toaster` from [Toast](/docs/components/toast), for notifications created with `toast.add`. It follows an element into fullscreen, where the browser hides everything else.
+
+Mount the toaster inside the providers its icons need, such as `IconSpriteProvider`.
 
 ## Without a header
 
@@ -104,9 +113,27 @@ The header is optional. Leave it out when pages carry their own titles, as a doc
 
 ## Sidebar state
 
-The shell keeps the sidebar's open state and width in `localStorage` under `storageKey` (`"app-shell"`). Pass `storageKey={null}` when the shell should skip browser storage.
+Without a `sidebar` prop, the sidebar starts open at its default width and forgets changes, which suits previews and sites whose panel never collapses.
 
-For server-rendered layouts, pass saved preferences as `initialSidebarState` so the shell renders at the saved width on the first paint. Use `onSidebarStateChange` to persist changes in a cookie or another store the server can read.
+To remember the sidebar, read its saved state with `readAppShellSidebar` in the layout route's loader and pass it as `sidebar`. The shell starts from that state and saves each change to the `app-shell-sidebar` cookie. A cookie reaches the server, so a server-rendered app paints the saved width on the first frame. Give `readAppShellSidebar` the request's `Cookie` header on the server and `document.cookie` in the browser:
+
+```tsx
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+
+const readSidebar = createIsomorphicFn()
+  .server(() => readAppShellSidebar(getRequestHeader("cookie") ?? ""))
+  .client(() => readAppShellSidebar(document.cookie));
+
+export const Route = createFileRoute("/_app")({
+  loader: () => ({ sidebar: readSidebar() }),
+  component: () => (
+    <AppShell sidebar={Route.useLoaderData().sidebar}>{/* … */}</AppShell>
+  ),
+});
+```
+
+An app without server rendering calls `readAppShellSidebar(document.cookie)` directly.
 
 How the sidebar collapses is the panel's choice: `<SidebarPanel collapsible="none">` keeps it open on desktop, with no rail and no desktop trigger, for documentation sites. Every panel is a sheet on mobile, and the sheet closes when a navigation lands on a new path.
 
@@ -127,7 +154,16 @@ The header reads the active route matches, so pages do not build their own heade
 
   A layout and its index route share a path, so the deeper one names it.
 
-- **Breadcrumbs or a title**: `AppShellBreadcrumbs` shows the trail, with ancestors linking back and overflow folding into a menu. `AppShellTitle` shows only the current crumb as the page heading. Choose one for the header.
+- **Breadcrumbs or a title**: `AppShellBreadcrumbs` shows the trail, with ancestors linking back and overflow folding into a menu. `AppShellTitle` shows only the current crumb as the page heading. Compose one of them with the actions inside the header:
+
+  ```tsx
+  <AppShellHeader>
+    <AppShellTitle />
+    <AppShellActions>
+      <AccountMenu />
+    </AppShellActions>
+  </AppShellHeader>
+  ```
 
 - **Actions**: a route sets `staticData: { actions: ProjectActions }`, and `AppShellActions` renders the deepest route's actions. Children of `AppShellActions` render on every route. Actions are components outside the page, so state they share with the page belongs in search params or a query, not in page state.
 
@@ -157,7 +193,3 @@ When only the content scrolls (the default), `AppShellContent` carries `data-scr
 With `scroll="content"` the shell fills the viewport (`h-svh`) and the surface fills the remaining height, so the header stays in place and only the content scrolls. The header is `--app-shell-header-height` tall, which follows the sidebar's `--sidebar-header-height` (40px), so the brand in the panel's header and the page's header share a line.
 
 The sidebar sits on the page canvas (`bg-sidebar`) and the surface is a `surface-panel`: the panel face, perimeter, and drop shadow raise it above the canvas in both themes. On mobile the surface fills the screen with the same panel face. `--sidebar-inset-gap` (default `--spacing(2)`) sets the space around the sidebar and between the surface and the viewport; set it on `AppShell` for a roomier frame.
-
-## Portal container
-
-The shell's toasts portal to the document body, which is hidden while another element is fullscreen. Pass that element as `toastContainer` while it is fullscreen.

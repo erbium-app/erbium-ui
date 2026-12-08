@@ -4,9 +4,7 @@ import * as React from "react";
 
 import { Breadcrumb } from "../components/breadcrumb";
 import type { BreadcrumbDestination } from "../components/breadcrumb";
-import { DrawerIndent, DrawerProvider } from "../components/drawer";
 import { SidebarRoot, SidebarTrigger } from "../components/sidebar";
-import { Toaster } from "../components/toast";
 import { Truncate } from "../components/truncate";
 import { useRouterPending } from "../hooks/use-router-pending";
 import { cn } from "../lib/utils";
@@ -44,56 +42,36 @@ type AppShellScrollMode = "content" | "page";
 
 const AppShellContext = React.createContext<AppShellScrollMode>("content");
 
-// True inside an AppShell, so a nested shell (a preview inside a documentation page) leaves the
-// indent and the toaster to the outer one.
-const AppShellFrameContext = React.createContext(false);
-
-interface SidebarState {
+interface AppShellSidebar {
   open: boolean;
+  /** Width in pixels; unset uses `--sidebar-width`. */
   width?: number;
 }
 
-const defaultSidebarState: SidebarState = { open: true };
+const sidebarCookieName = "app-shell-sidebar";
+const sidebarCookieMaxAge = 60 * 60 * 24 * 365;
+const sidebarCookiePattern = /(?:^|;\s*)app-shell-sidebar=(?<value>[^;]*)/u;
 
-// Use the same defaults as the server during hydration, then read the browser's preferences.
-const subscribeToHydration = () => () => {
-  // The snapshot changes only when React switches from the server to the client.
+/**
+ * The sidebar state an earlier visit saved, read from a `Cookie` header or `document.cookie`.
+ * Call it in the layout route's loader, so the server renders the saved width on the first paint.
+ */
+const readAppShellSidebar = (cookies: string): AppShellSidebar => {
+  const [state, rawWidth] =
+    sidebarCookiePattern.exec(cookies)?.groups?.value?.split(":") ?? [];
+
+  const width = Number(rawWidth);
+
+  return {
+    open: state !== "closed",
+    width: Number.isFinite(width) && width > 0 ? width : undefined,
+  };
 };
 
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-const isSidebarState = (value: unknown): value is SidebarState => {
-  if (!isObject(value) || !("open" in value)) {
-    return false;
-  }
-
-  const hasValidWidth = "width" in value ? Number.isFinite(value.width) : true;
-
-  return typeof value.open === "boolean" && hasValidWidth;
-};
-
-// Storage can be unavailable (private windows, blocked site data) or hold an older format; the
-// shell then starts from its defaults.
-const readSidebarState = (storageKey: string): SidebarState => {
-  try {
-    const stored: unknown = JSON.parse(
-      localStorage.getItem(storageKey) ?? "null"
-    );
-
-    return isSidebarState(stored) ? stored : defaultSidebarState;
-  } catch {
-    // Unreadable or malformed storage is an expected condition, not a fault.
-    return defaultSidebarState;
-  }
-};
-
-const writeSidebarState = (storageKey: string, state: SidebarState) => {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-  } catch {
-    // Without writable storage the state lasts for this visit only, which is the fallback.
-  }
+const saveAppShellSidebar = ({ open, width }: AppShellSidebar) => {
+  const value = `${open ? "open" : "closed"}:${width ?? ""}`;
+  // oxlint-disable-next-line unicorn/no-document-cookie -- persist synchronously so an immediate reload includes the new state.
+  document.cookie = `${sidebarCookieName}=${value}; Path=/; Max-Age=${sidebarCookieMaxAge}; SameSite=Lax`;
 };
 
 type AppShellProps = Omit<
@@ -106,63 +84,39 @@ type AppShellProps = Omit<
   | "onWidthChange"
 > & {
   scroll?: AppShellScrollMode;
-  /** Where the sidebar remembers its open state and width. `null` remembers nothing. */
-  storageKey?: string | null;
-  /** Initial preferences available to both the server and client. */
-  initialSidebarState?: SidebarState;
-  onSidebarStateChange?: (state: SidebarState) => void;
-  /** Where toasts portal, such as a fullscreen element. Defaults to the body. */
-  toastContainer?: React.ComponentProps<typeof Toaster>["container"];
+  /**
+   * The saved sidebar state from `readAppShellSidebar`. The shell starts from it and saves each
+   * change back to its cookie. Without it, the sidebar starts open and remembers nothing.
+   */
+  sidebar?: AppShellSidebar;
 };
 
 /**
  * The persistent frame of an application. Render it once in a layout route, with a
  * `SidebarPanel` beside a `SidebarInset` that holds the header and an `AppShellContent` around
- * `<Outlet />`, so navigating replaces only the content. It is a `SidebarRoot` that remembers
- * the sidebar's open state and width. It also mounts the app-wide parts an app needs once: a
- * `DrawerProvider` with a `DrawerIndent` around the frame, so open drawers inset the page, and
- * a `Toaster` for `toast.add`.
+ * `<Outlet />`, so navigating replaces only the content. It is a `SidebarRoot` that can remember
+ * the sidebar's open state and width. App-wide parts, the drawer indent and the toaster, belong
+ * in the root route around it, so pages outside the shell have them too.
  */
 const AppShell = ({
   scroll = "content",
-  storageKey = "app-shell",
-  initialSidebarState,
-  onSidebarStateChange,
+  sidebar,
   className,
-  children,
-  toastContainer,
   ...props
 }: AppShellProps) => {
-  const [override, setOverride] = React.useState<SidebarState>();
-
-  const hydrated = React.useSyncExternalStore(
-    subscribeToHydration,
-    getClientSnapshot,
-    getServerSnapshot
+  const [state, setState] = React.useState<AppShellSidebar>(
+    sidebar ?? { open: true }
   );
 
-  const savedState = React.useMemo(
-    () =>
-      hydrated && storageKey !== null
-        ? readSidebarState(storageKey)
-        : defaultSidebarState,
-    [hydrated, storageKey]
-  );
+  const update = (next: AppShellSidebar) => {
+    setState(next);
 
-  const state = override ?? initialSidebarState ?? savedState;
-
-  const update = (next: SidebarState) => {
-    setOverride(next);
-    onSidebarStateChange?.(next);
-
-    if (storageKey !== null) {
-      writeSidebarState(storageKey, next);
+    if (sidebar !== undefined) {
+      saveAppShellSidebar(next);
     }
   };
 
-  const nested = React.use(AppShellFrameContext);
-
-  const frame = (
+  return (
     <AppShellContext value={scroll}>
       <SidebarRoot
         data-slot="app-shell"
@@ -182,23 +136,8 @@ const AppShell = ({
           className
         )}
         {...props}
-      >
-        {children}
-      </SidebarRoot>
+      />
     </AppShellContext>
-  );
-
-  if (nested) {
-    return frame;
-  }
-
-  return (
-    <AppShellFrameContext value={true}>
-      <DrawerProvider>
-        <DrawerIndent>{frame}</DrawerIndent>
-        <Toaster container={toastContainer} />
-      </DrawerProvider>
-    </AppShellFrameContext>
   );
 };
 
@@ -424,7 +363,8 @@ export {
   AppShellContent,
   AppShellHeader,
   AppShellTitle,
+  readAppShellSidebar,
   useAppShellCrumbs,
 };
 
-export type { AppShellProps, AppShellScrollMode };
+export type { AppShellProps, AppShellScrollMode, AppShellSidebar };

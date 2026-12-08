@@ -49,7 +49,7 @@ Install the providers required by your interface:
 bunx shadcn@latest add @erbium/direction @erbium/drawer @erbium/toast
 ```
 
-Mount `DrawerProvider` once around the app, and wrap the page content that should inset when a drawer opens in `DrawerIndent`. Mount one `Toaster` for notifications created with `toast.add`. An app built on the [App Shell](/docs/blocks/app-shell) block skips this step: the shell mounts all three.
+Mount `DrawerProvider` once around the app, and wrap the page content that should inset when a drawer opens in `DrawerIndent`. Mount one `Toaster` for notifications created with `toast.add`. In an app built on the [App Shell](/docs/blocks/app-shell) block, mount them in the root route around the shell's layout.
 
 ```tsx
 import { Button } from "@/components/ui/button";

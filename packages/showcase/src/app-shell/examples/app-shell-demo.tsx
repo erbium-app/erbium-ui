@@ -204,7 +204,7 @@ const Shell = (): React.ReactElement => {
   return (
     // The frame fills its container, at least 36rem tall. In an app, the shell fills the viewport.
     <div className="relative flex h-full min-h-144 w-full flex-col overflow-hidden rounded-lg border contain-layout">
-      <AppShell storageKey={null} className="h-auto min-h-0 flex-1">
+      <AppShell className="h-auto min-h-0 flex-1">
         <Navigation collapsible={collapsible} />
         <SidebarInset>
           <AppShellHeader>

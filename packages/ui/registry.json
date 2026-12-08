@@ -92,9 +92,7 @@
       "dependencies": ["@tanstack/react-router"],
       "registryDependencies": [
         "@erbium/breadcrumb",
-        "@erbium/drawer",
         "@erbium/sidebar",
-        "@erbium/toast",
         "@erbium/truncate",
         "@erbium/use-router-pending",
         "@erbium/utils"

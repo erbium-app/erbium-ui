@@ -13,6 +13,7 @@ import {
   CommandCollection,
   CommandItem,
 } from "@erbium/ui/components/command";
+import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 import { Icon } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Link } from "@erbium/ui/components/link";
@@ -35,6 +36,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@erbium/ui/components/sidebar";
+import { Toaster } from "@erbium/ui/components/toast";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
@@ -285,8 +287,9 @@ const Search = ({
 
 /*
  * The documentation site's frame: the app shell with a sidebar that never collapses, so the navigation
- * neither collapses nor resizes on desktop and becomes a drawer on mobile. Pages render inside
- * the shell's scrolling content region, under a header that carries the breadcrumb trail.
+ * neither collapses nor resizes on desktop and becomes a drawer on mobile. The document scrolls
+ * and pages carry their own titles. The root route renders every page, Not found included,
+ * inside this frame, so it also mounts the app-wide drawer indent and toaster.
  */
 export const Shell = ({ children }: { children: ReactNode }) => {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -303,37 +306,40 @@ export const Shell = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <>
+    <DrawerProvider>
       {/* oxlint-disable-next-line erbium-controls/use-component -- the skip link must work before the router hydrates */}
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <AppShell scroll="page" storageKey={null} className="docs-shell">
-        <SidebarPanel
-          variant="inset"
-          collapsible="none"
-          className="docs-sidebar"
-        >
-          <SidebarHeader>
-            <Brand />
-            <SearchTrigger onOpenSearch={openSearch} />
-          </SidebarHeader>
-          <Navigation />
-          <SidebarActions />
-        </SidebarPanel>
-        <SidebarInset>
-          {/* No header: pages carry their own title. On mobile, where the sidebar is a
+      <DrawerIndent>
+        <AppShell scroll="page" className="docs-shell">
+          <SidebarPanel
+            variant="inset"
+            collapsible="none"
+            className="docs-sidebar"
+          >
+            <SidebarHeader>
+              <Brand />
+              <SearchTrigger onOpenSearch={openSearch} />
+            </SidebarHeader>
+            <Navigation />
+            <SidebarActions />
+          </SidebarPanel>
+          <SidebarInset>
+            {/* No header: pages carry their own title. On mobile, where the sidebar is a
               drawer, a bar keeps the brand and the drawer's trigger. */}
-          <div className="flex h-(--sidebar-header-height) shrink-0 items-center justify-between px-2 pt-(--sidebar-inset-gap) md:hidden">
-            <Brand />
-            <SidebarTrigger size="icon" />
-          </div>
-          <AppShellContent className="flex flex-col">
-            {children}
-          </AppShellContent>
-        </SidebarInset>
-      </AppShell>
+            <div className="flex h-(--sidebar-header-height) shrink-0 items-center justify-between px-2 pt-(--sidebar-inset-gap) md:hidden">
+              <Brand />
+              <SidebarTrigger size="icon" />
+            </div>
+            <AppShellContent className="flex flex-col">
+              {children}
+            </AppShellContent>
+          </SidebarInset>
+        </AppShell>
+      </DrawerIndent>
       <Search open={searchOpen} onOpenChange={setSearchOpen} />
-    </>
+      <Toaster />
+    </DrawerProvider>
   );
 };

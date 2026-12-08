@@ -70,7 +70,7 @@ import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 </DrawerProvider>;
 ```
 
-Mount both once, around the app. [App Shell](/docs/blocks/app-shell) already mounts them. A nested `DrawerProvider` joins the outer one, so drawers inside it still drive the app's indent.
+Mount both once, around the app. With [App Shell](/docs/blocks/app-shell), mount them in the root route so the indent wraps the shell. A nested `DrawerProvider` joins the outer one, so drawers inside it still drive the app's indent.
 
 While a drawer is open the indent's transform makes it the containing block for fixed descendants. Keep fixed chrome outside it, or offset it with `top-(--drawer-indent-top,0px)`: the scroll offset of the page, which the indent holds until the page is back at rest.
 

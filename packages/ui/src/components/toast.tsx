@@ -384,17 +384,48 @@ const ToasterStack = () => {
   );
 };
 
+const subscribeToFullscreen = (notify: () => void) => {
+  document.addEventListener("fullscreenchange", notify);
+
+  return () => {
+    document.removeEventListener("fullscreenchange", notify);
+  };
+};
+
+// `undefined`, not `null`, when nothing is fullscreen: Base UI's portal treats a `null`
+// container as one still resolving and renders nothing, while `undefined` falls back to the body.
+const getFullscreenElement = () =>
+  document.fullscreenElement instanceof HTMLElement
+    ? document.fullscreenElement
+    : undefined;
+
+// The server cannot know about fullscreen.
+// oxlint-disable-next-line unicorn/no-useless-undefined -- the snapshot must be `undefined`, not `null`; see above.
+const getServerFullscreenElement = () => undefined;
+
+/**
+ * Mount once per app. Toasts portal to the body, or into the fullscreen element while one is
+ * open, since the browser hides everything outside it. `container` overrides both.
+ */
 const Toaster = ({
   container,
-}: Pick<ToastPrimitive.Portal.Props, "container">) => (
-  <ToastProvider toastManager={toastManager} limit={Number.POSITIVE_INFINITY}>
-    <ToastPortal container={container}>
-      <ToastViewport>
-        <ToasterStack />
-      </ToastViewport>
-    </ToastPortal>
-  </ToastProvider>
-);
+}: Pick<ToastPrimitive.Portal.Props, "container">) => {
+  const fullscreenElement = React.useSyncExternalStore(
+    subscribeToFullscreen,
+    getFullscreenElement,
+    getServerFullscreenElement
+  );
+
+  return (
+    <ToastProvider toastManager={toastManager} limit={Number.POSITIVE_INFINITY}>
+      <ToastPortal container={container ?? fullscreenElement}>
+        <ToastViewport>
+          <ToasterStack />
+        </ToastViewport>
+      </ToastPortal>
+    </ToastProvider>
+  );
+};
 
 export {
   Toaster,

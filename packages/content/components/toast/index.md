@@ -60,4 +60,4 @@ For toast options, use Base UI’s `timeout` and `actionProps` names instead of 
 
 ## Portal container
 
-`Toaster` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` while it is fullscreen. Change the prop on your one `Toaster` instead of mounting a second, which would show each toast twice.
+`Toaster` portals to the document body. While an element is fullscreen, the browser hides everything outside it, so the toaster moves into the fullscreen element and moves back when it exits. Pass `container` only to place toasts somewhere else, and change the prop on your one `Toaster` instead of mounting a second, which would show each toast twice.
