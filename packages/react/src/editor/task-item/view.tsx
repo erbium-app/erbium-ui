@@ -9,7 +9,7 @@ import {
 import type { ReactNodeViewProps } from "@tiptap/react";
 import type { ComponentType } from "react";
 
-import { blockTaskItem } from "../../schema/block";
+import { blockTaskItem } from "../schema/block";
 
 type EditorTaskCheckboxProps = Checkbox.Root.Props;
 

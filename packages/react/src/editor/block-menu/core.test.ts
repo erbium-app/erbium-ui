@@ -1,9 +1,9 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createBlockEditorExtensions } from "../../presets/block";
-import { canApplyBlockAction, createBlockActionTransaction } from "./actions";
-import type { EditorBlockAction } from "./actions";
+import { createBlockEditorExtensions } from "../presets/block";
+import { canApplyBlockAction, createBlockActionTransaction } from "./core";
+import type { EditorBlockAction } from "./core";
 
 const createEditor = (content: string) =>
   new Editor({ content, extensions: createBlockEditorExtensions() });

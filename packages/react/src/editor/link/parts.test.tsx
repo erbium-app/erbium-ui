@@ -9,9 +9,9 @@ import { Editor as TiptapEditor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor, EditorLink, EditorToolbar } from "../../index";
-import { createBlockEditorExtensions } from "../../presets/block";
-import { normalizeLinkHref } from "./actions";
+import { Editor, EditorLink, EditorToolbar } from "../index";
+import { createBlockEditorExtensions } from "../presets/block";
+import { normalizeLinkHref } from "./core";
 
 const extensions = createBlockEditorExtensions();
 

@@ -21,18 +21,18 @@ import type {
   SubmitEvent,
 } from "react";
 
-import { dataFlag, missingContext } from "../../../internal/dom";
-import { resolveStateProp } from "../../../internal/resolve";
-import type { StateProp } from "../../../internal/resolve";
-import { EditorBubbleMenuContext, useEditorInstance } from "../../context";
+import { dataFlag, missingContext } from "../../internal/dom";
+import { resolveStateProp } from "../../internal/resolve";
+import type { StateProp } from "../../internal/resolve";
+import { EditorPortalContainerContext, useEditorInstance } from "../context";
 import {
   applyLink,
   canEditLink,
   getLinkTarget,
   mapLinkTarget,
   removeLink,
-} from "./actions";
-import type { LinkTarget } from "./actions";
+} from "./core";
+import type { LinkTarget } from "./core";
 
 // The open form. Parts read state and call actions; only Editor.Link knows how they work.
 interface EditorLinkContextValue {
@@ -241,7 +241,7 @@ type EditorLinkPortalProps = Popover.Portal.Props;
  * menu stays open while the form has focus.
  */
 const EditorLinkPortal = ({ container, ...props }: EditorLinkPortalProps) => {
-  const bubbleMenu = use(EditorBubbleMenuContext);
+  const bubbleMenu = use(EditorPortalContainerContext);
 
   return (
     <Popover.Portal

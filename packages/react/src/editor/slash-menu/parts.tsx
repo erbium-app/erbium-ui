@@ -11,12 +11,12 @@ import {
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { missingContext } from "../../../internal/dom";
-import { resolveStateProp } from "../../../internal/resolve";
-import type { StateProp } from "../../../internal/resolve";
-import { useEditorInstance } from "../../context";
-import { registerSlashMenu } from "./extension";
-import type { EditorSlashItem, SlashPopup } from "./extension";
+import { missingContext } from "../../internal/dom";
+import { resolveStateProp } from "../../internal/resolve";
+import type { StateProp } from "../../internal/resolve";
+import { useEditorInstance } from "../context";
+import { registerSlashMenu } from "./plugin";
+import type { EditorSlashItem, SlashPopup } from "./plugin";
 
 interface SlashMenuContextValue {
   id: string;
@@ -191,4 +191,4 @@ export type {
   EditorSlashMenuRootProps,
 };
 
-export type { EditorSlashItem } from "./extension";
+export type { EditorSlashItem } from "./plugin";

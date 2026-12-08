@@ -2,11 +2,14 @@ import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { DragHandle } from "@tiptap/extension-drag-handle-react";
 import { NodeSelection } from "@tiptap/pm/state";
+import { useEditorState } from "@tiptap/react";
 import { createContext, use, useRef } from "react";
 import type { ComponentProps, RefObject } from "react";
 
-import { missingContext } from "../../../internal/dom";
-import { useEditorInstance } from "../../context";
+import { missingContext } from "../../internal/dom";
+import { useEditorInstance } from "../context";
+import { canApplyBlockAction, createBlockActionTransaction } from "./core";
+import type { EditorBlockAction } from "./core";
 
 type NativeDragHandleProps = ComponentProps<typeof DragHandle>;
 
@@ -194,10 +197,66 @@ const EditorBlockMenuTrigger = ({
   />
 );
 
-export { EditorBlockMenuHandle, EditorBlockMenuRoot, EditorBlockMenuTrigger };
+/** A Base UI menu item that acts on the targeted top-level block. */
+interface EditorBlockMenuItemProps extends Menu.Item.Props {
+  action: EditorBlockAction;
+}
+
+const EditorBlockMenuItem = ({
+  action,
+  disabled,
+  onClick,
+  ...props
+}: EditorBlockMenuItemProps) => {
+  const editor = useEditorInstance();
+
+  const available = useEditorState({
+    editor,
+    selector: ({ editor: current }) =>
+      current?.isEditable === true &&
+      !current.isDestroyed &&
+      canApplyBlockAction(current.state, action),
+  });
+
+  const blocked = disabled === true || available !== true;
+
+  return (
+    <Menu.Item
+      {...props}
+      disabled={blocked}
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (
+          event.defaultPrevented ||
+          blocked ||
+          editor?.isEditable !== true ||
+          editor.isDestroyed
+        ) {
+          return;
+        }
+
+        const transaction = createBlockActionTransaction(editor.state, action);
+
+        if (transaction) {
+          editor.view.dispatch(transaction);
+          editor.commands.focus();
+        }
+      }}
+    />
+  );
+};
+
+export {
+  EditorBlockMenuHandle,
+  EditorBlockMenuItem,
+  EditorBlockMenuRoot,
+  EditorBlockMenuTrigger,
+};
 
 export type {
   EditorBlockMenuHandleProps,
+  EditorBlockMenuItemProps,
   EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
 };

@@ -1,11 +1,12 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
-import { EditorBlockMenuItem } from "./features/block-actions/parts";
 import {
   EditorBlockMenuHandle,
+  EditorBlockMenuItem,
   EditorBlockMenuRoot,
   EditorBlockMenuTrigger,
-} from "./features/block-drag/parts";
+} from "./block-menu/parts";
+import { EditorBubbleMenuRoot } from "./bubble-menu/parts";
 import {
   EditorLinkForm,
   EditorLinkInput,
@@ -15,18 +16,15 @@ import {
   EditorLinkRemove,
   EditorLinkRoot,
   EditorLinkTrigger,
-} from "./features/link/parts";
+} from "./link/parts";
+import { EditorRoot, EditorRootContent } from "./parts";
 import {
   EditorSlashMenuItem,
   EditorSlashMenuList,
   EditorSlashMenuPopup,
   EditorSlashMenuRoot,
-} from "./features/slash-menu/parts";
-import {
-  EditorBubbleMenuRoot,
-  EditorToolbarCommand,
-} from "./features/toolbar/parts";
-import { EditorRoot, EditorRootContent } from "./parts";
+} from "./slash-menu/parts";
+import { EditorToolbarCommand } from "./toolbar/parts";
 
 /** The editor instance and its editing surface. */
 const Editor = {
@@ -93,11 +91,12 @@ export type {
   EditorValueChangeDetails,
 } from "./parts";
 
+export type { EditorBubbleMenuRootProps } from "./bubble-menu/parts";
+
 export type {
-  EditorBubbleMenuRootProps,
   EditorToolbarCommandAction,
   EditorToolbarCommandProps,
-} from "./features/toolbar/parts";
+} from "./toolbar/parts";
 
 export type {
   EditorLinkFormProps,
@@ -109,9 +108,9 @@ export type {
   EditorLinkRemoveProps,
   EditorLinkRootProps,
   EditorLinkTriggerProps,
-} from "./features/link/parts";
+} from "./link/parts";
 
-export type { EditorSlashAction } from "./features/slash-menu/actions";
+export type { EditorSlashAction } from "./slash-menu/actions";
 
 export type {
   EditorSlashItem,
@@ -120,14 +119,13 @@ export type {
   EditorSlashMenuListProps,
   EditorSlashMenuPopupProps,
   EditorSlashMenuRootProps,
-} from "./features/slash-menu/parts";
+} from "./slash-menu/parts";
 
-export type { EditorBlockAction } from "./features/block-actions/actions";
-
-export type { EditorBlockMenuItemProps } from "./features/block-actions/parts";
+export type { EditorBlockAction } from "./block-menu/core";
 
 export type {
   EditorBlockMenuHandleProps,
+  EditorBlockMenuItemProps,
   EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
-} from "./features/block-drag/parts";
+} from "./block-menu/parts";

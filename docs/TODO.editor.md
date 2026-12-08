@@ -28,14 +28,14 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 #### 1. Link editing
 
 - [x] **Deliverable.** Add a Link control to the floating toolbar. Open a Base UI popover with a URL field, Apply, and Remove when editing an existing link. Enable the control for a text selection or a caret inside a link.
-- **React.** Enable StarterKit Link in `schema/block.ts`, with editing clicks kept in the editor. Put validation, selection capture and resolution, and commands in `features/link/`. Use the native link commands. Expand the mark range when editing or removing an existing link from a caret. Keep the saved selection valid while the input has focus. Map it across document changes or dismiss the form if its target is gone. Expose a composed control through `editor/index.ts`.
+- **React.** Enable StarterKit Link in `schema/block.ts`, with editing clicks kept in the editor. Put validation, selection capture and resolution, and commands in `link/`. Use the native link commands. Expand the mark range when editing or removing an existing link from a caret. Keep the saved selection valid while the input has focus. Map it across document changes or dismiss the form if its target is gone. Expose a composed control through `editor/index.ts`.
 - **Registry.** Style the trigger and form in the Block Editor recipe. Let Base UI own the popover and focus within it. Keep the selection toolbar available while its portalled link form is open. Return focus to the editor on Apply, Remove, and Escape.
 - **Done when.** A selected phrase can be linked, an existing URL is prefilled and editable, and removing the link leaves its text in place. Enter applies, Escape cancels, unsupported URLs keep the form open, and read-only or external editors without Link cannot apply a change. One undo reverses a successful edit. [Simple Editor link hook](/Volumes/AlirezaDev/Codes/Playground/tiptap/simple-editor/components/tiptap-ui/link-popover/use-link-popover.ts) · [Tiptap Link](https://tiptap.dev/docs/editor/extensions/marks/link)
 
 #### 2. Empty-document guidance and gutter insertion
 
 - [ ] **Deliverable.** Show an empty-document hint and provide a gutter add button beside the top-level block grip. At an empty block, open insertion there. At a populated block, insert an empty paragraph immediately after it and open insertion there.
-- **React.** Configure the public Placeholder extension through the block preset and keep placeholder text out of persisted JSON. Put the gutter action beside the block target logic in `features/block-drag/` and reuse `features/slash-menu/` for the menu. Check that the selected boundary accepts a paragraph. If the trigger uses a temporary slash, track its range, replace it on selection, and remove it on cancellation. Escape after typing a slash directly should preserve the typed text.
+- **React.** Configure the public Placeholder extension through the block preset and keep placeholder text out of persisted JSON. Put the gutter action beside the block target logic in `block-menu/` and reuse `slash-menu/` for the menu. Check that the selected boundary accepts a paragraph. If the trigger uses a temporary slash, track its range, replace it on selection, and remove it on cancellation. Escape after typing a slash directly should preserve the typed text.
 - **Registry.** Draw the hint from the placeholder decoration and compose the add button beside the grip. Add a keyboard-accessible entry for the same action through the selection-based menu.
 - **Done when.** The hint disappears while typing and is absent in read-only. Adding after a heading or list preserves that whole block. Keyboard, pointer, Escape, outside click, undo, and reordering after dismissing the menu work in a scrolling editor. [Notion-like slash trigger](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/slash-command-trigger-button/use-slash-command-trigger.ts)
 
@@ -49,7 +49,7 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 #### 4. Turn into
 
 - [ ] **Deliverable.** Add a **Turn into** submenu to both block-action menus for compatible paragraphs, headings, quotes, and supported list types. Start with a single targeted top-level block.
-- **React.** Extend `features/block-actions/` to resolve the target using the same top-level contract as Move and Duplicate. Share native block commands with slash insertion where the transformation semantics match. Keep slash-range deletion in the slash feature. Disable the current type and conversions that would lose content or violate the schema. Let native commands handle structured list conversion where supported.
+- **React.** Extend `block-menu/core.ts` to resolve the target using the same top-level contract as Move and Duplicate. Share native block commands with slash insertion where the transformation semantics match. Keep slash-range deletion in the slash feature. Disable the current type and conversions that would lose content or violate the schema. Let native commands handle structured list conversion where supported.
 - **Registry.** Use the existing Base UI menu and submenu parts with labels and selected state.
 - **Done when.** Conversion affects the hovered block from the grip and the selected block from the keyboard menu. Text, compatible marks, and list items survive supported conversions. Unavailable transformations leave the document intact, and one undo restores the previous block. [Notion-like drag context menu](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/drag-context-menu/drag-context-menu.tsx)
 
@@ -77,14 +77,14 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 #### 8. Nested reordering
 
 - [ ] **Deliverable.** Support moving items within bulleted, numbered, and task lists through Tiptap's native nested drag handling. Keep the current top-level drag and keyboard actions available.
-- **React.** Check the installed React Drag Handle's `nested` options in `features/block-drag/`. Restrict targeting to supported item containers and keep the native drop transaction. Keep nested item targets distinct from top-level block-action targets. Use the same target contract for a keyboard move path if adding nested move actions.
+- **React.** Check the installed React Drag Handle's `nested` options in `block-menu/`. Restrict targeting to supported item containers and keep the native drop transaction. Keep nested item targets distinct from top-level block-action targets. Use the same target contract for a keyboard move path if adding nested move actions.
 - **Registry.** Position the nested grip at the logical leading edge and make the target and drop position clear. Keep grips out of task checkbox hit areas.
 - **Done when.** Reorder an item while preserving its descendants and task completion state, undo it, and reject drops that the schema cannot accept. Verify pointer drops, top-level sorting, selection visibility after dropping, and right-to-left layout in Storybook. [Tiptap React Drag Handle](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react)
 
 ### Completion checklist for each brief
 
 1. Use public, free Tiptap packages only. Check the installed package and exact version before adopting an API from an example. Keep command logic, capability checks, and document positions in the React package. Keep styling, icons, labels, and composition in the registry. Use the existing editor instance context and add feature-local state where the interaction needs it.
-2. Start in `packages/react/src/editor/schema/block.ts`, `presets/block.ts`, or the existing `features/` directory as appropriate. Wire new controls through `packages/ui/src/blocks/block-editor.tsx` and exercise them in `packages/showcase/src/block-editor/variants/overview.tsx`. Use the existing editor entry for shared parts and props.
+2. Start in `packages/react/src/editor/schema/block.ts`, `presets/block.ts`, or the namespace directory the control belongs to. Wire new controls through `packages/ui/src/blocks/block-editor.tsx` and exercise them in `packages/showcase/src/block-editor/variants/overview.tsx`. Use the existing editor entry for shared parts and props.
 3. For each new Tiptap dependency, align the root catalog, React development and optional peer declarations, and the Block Editor registry dependency list with the workspace Tiptap release. Run `vp install` and regenerate output with `vp run registry`. If a public subpath is necessary, update the source exports, publish exports, and entry manifest together.
 4. Verify managed and external editors. An external instance without the relevant extension must stay usable, with the control disabled or omitted. Exercise read-only state, teardown, selection and focus, and undo when they apply. Preserve existing Tiptap JSON.
 5. Update [the headless API docs](../packages/content/react/editor.md) and [the styled block docs](../packages/content/components/block-editor/index.md) when the public behavior changes. Run targeted `vp check`, `vp run react:test`, and `vp run react:build`. Run `vp run registry:check` after staging generated changes and verify the feature in Storybook. Mark the brief done only after its acceptance checks pass, and commit each independent slice.
@@ -94,28 +94,29 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 ```text
 packages/react/src/editor/
   index.ts                     # Editor namespace, hooks, and public types
-  parts.tsx                    # Root, Content, Toolbar, Command
+  parts.tsx                    # Root and Content
   context.ts                   # Shared editor instance
   schema/
     block.ts                   # Shared block schema configuration
     nodes/                     # Custom nodes and marks as needed
   presets/
     block.ts                   # Block schema plus editing behavior
-  features/
-    slash-menu/
-      extension.ts             # Native suggestion configuration
-      actions.ts               # Resolve and execute block insertion
-      parts.tsx                # Unstyled popup and option interaction
-    block-actions/
-      actions.ts               # Resolve and operate on the top-level block
-      parts.tsx                # Unstyled action menu items
-    block-drag/
-      parts.tsx                # Native handle and Base UI block menu
-    link/
-      actions.ts               # Capture, map, apply, and remove the target link
-      parts.tsx                # Base UI popover, trigger, form, input, and remove
-    task-list/
-      view.tsx                 # React node view with a Base UI checkbox
+  toolbar/
+    parts.tsx                  # Toolbar command buttons
+  bubble-menu/
+    parts.tsx                  # Floating toolbar at the selection
+  slash-menu/
+    plugin.ts                  # Native suggestion plugin registered by the root part
+    actions.ts                 # Resolve and execute block insertion
+    parts.tsx                  # Unstyled popup and option interaction
+  block-menu/
+    core.ts                    # Resolve and operate on the top-level block
+    parts.tsx                  # Native handle, Base UI block menu, and action items
+  link/
+    core.ts                    # Capture, map, apply, and remove the target link
+    parts.tsx                  # Base UI popover, trigger, form, input, and remove
+  task-item/
+    view.tsx                   # React node view with a Base UI checkbox
 
 packages/ui/src/
   editor/                      # Styled parts, one registry item per file
