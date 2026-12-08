@@ -269,6 +269,7 @@ const ShowcaseFrame = ({
           )}
         </Toolbar>
         <div
+          data-showcase-fill={fill ? "" : undefined}
           className={cn(
             fill &&
               "min-h-0 flex-1 overflow-auto overscroll-contain *:data-[slot=component-preview]:min-h-full"

@@ -9,6 +9,7 @@ const meta = {
     docs: {
       description: { component: componentDocumentation("block-editor") },
     },
+    layout: "fullscreen",
   },
 } satisfies Meta;
 

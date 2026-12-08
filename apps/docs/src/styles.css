@@ -188,3 +188,15 @@ body {
 .docs-page-inner > header + .demo-section {
   margin-block-start: 1rem;
 }
+
+/* Full-area examples own their scroll so editing does not resize the preview. */
+[data-slot="component-preview"]:has(> [data-preview-fill]) {
+  max-width: none;
+  height: 75dvh;
+  padding: 0;
+}
+
+[data-showcase-fill]
+  > [data-slot="component-preview"]:has(> [data-preview-fill]) {
+  height: 100%;
+}
