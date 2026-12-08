@@ -8,8 +8,13 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor, EditorBubbleMenu, EditorToolbar } from "./index";
-import type { EditorRootProps, EditorToolbarCommandAction } from "./index";
+import {
+  Editor,
+  EditorBubbleMenu,
+  EditorToolbar,
+  editorCommands,
+} from "./index";
+import type { EditorRootProps } from "./index";
 import { createBlockEditorExtensions } from "./presets/block";
 
 const extensions = createBlockEditorExtensions();
@@ -79,9 +84,9 @@ describe("Editor parts", () => {
         <Editor.Root editor={editor}>
           <Editor.Content />
           <EditorBubbleMenu.Root aria-label="Text formatting">
-            <EditorToolbar.Command action="toggleBold">
+            <EditorToolbar.Button command={editorCommands.bold}>
               Bold
-            </EditorToolbar.Command>
+            </EditorToolbar.Button>
           </EditorBubbleMenu.Root>
         </Editor.Root>
       );
@@ -119,12 +124,12 @@ describe("Editor parts", () => {
   });
 
   it.each([
-    ["toggleItalic", "em"],
-    ["toggleUnderline", "u"],
-    ["toggleStrike", "s"],
-    ["toggleCode", "code"],
-    ["toggleHighlight", "mark"],
-  ] satisfies [EditorToolbarCommandAction, string][])(
+    ["italic", "em"],
+    ["underline", "u"],
+    ["strike", "s"],
+    ["code", "code"],
+    ["highlight", "mark"],
+  ] satisfies [keyof typeof editorCommands, string][])(
     "updates the mark and pressed state for %s",
     (action, tag) => {
       const editor = new TiptapEditor({
@@ -137,9 +142,9 @@ describe("Editor parts", () => {
           <Editor.Root editor={editor}>
             <Editor.Content />
             <EditorToolbar.Root>
-              <EditorToolbar.Command action={action}>
+              <EditorToolbar.Button command={editorCommands[action]}>
                 Format
-              </EditorToolbar.Command>
+              </EditorToolbar.Button>
             </EditorToolbar.Root>
           </Editor.Root>
         );

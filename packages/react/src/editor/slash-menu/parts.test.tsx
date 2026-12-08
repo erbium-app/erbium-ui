@@ -8,20 +8,28 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Editor, EditorSlashMenu } from "../index";
+import { Editor, EditorSlashMenu, editorCommands } from "../index";
 import { createBlockEditorExtensions } from "../presets/block";
 import type { EditorSlashItem } from "./parts";
 
 const items = [
-  { action: "paragraph", label: "Text" },
-  { action: "heading1", label: "Heading 1" },
-  { action: "heading2", label: "Heading 2", keywords: ["h2"] },
-  { action: "bulletList", label: "Bulleted list" },
-  { action: "orderedList", label: "Numbered list" },
-  { action: "taskList", label: "To-do list", keywords: ["checklist"] },
-  { action: "blockquote", label: "Quote" },
-  { action: "codeBlock", label: "Code block" },
-  { action: "horizontalRule", label: "Divider", keywords: ["horizontal rule"] },
+  { command: editorCommands.paragraph, label: "Text" },
+  { command: editorCommands.heading1, label: "Heading 1" },
+  { command: editorCommands.heading2, label: "Heading 2", keywords: ["h2"] },
+  { command: editorCommands.bulletList, label: "Bulleted list" },
+  { command: editorCommands.orderedList, label: "Numbered list" },
+  {
+    command: editorCommands.taskList,
+    label: "To-do list",
+    keywords: ["checklist"],
+  },
+  { command: editorCommands.blockquote, label: "Quote" },
+  { command: editorCommands.codeBlock, label: "Code block" },
+  {
+    command: editorCommands.horizontalRule,
+    label: "Divider",
+    keywords: ["horizontal rule"],
+  },
 ] satisfies EditorSlashItem[];
 
 // A new item array on every render.
@@ -242,7 +250,7 @@ describe("Editor slash insertion", () => {
             <EditorSlashMenu.Popup>
               <EditorSlashMenu.List aria-label="Second menu">
                 {(item) => (
-                  <EditorSlashMenu.Item key={item.action} value={item}>
+                  <EditorSlashMenu.Item key={item.label} value={item}>
                     <span>{item.label} block</span>
                   </EditorSlashMenu.Item>
                 )}

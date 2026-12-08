@@ -85,7 +85,7 @@ interface EditorSlashMenuListProps extends Omit<
 }
 
 const renderItem = (item: EditorSlashItem) => (
-  <EditorSlashMenuItem key={item.action} value={item} />
+  <EditorSlashMenuItem key={item.label} value={item} />
 );
 
 /** The listbox of matching items. The editor's text field controls it. */

@@ -4,6 +4,8 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { EditorState } from "@tiptap/pm/state";
 import type { Mapping } from "@tiptap/pm/transform";
 
+import { isEditorEditable } from "../core";
+
 /** The text a link form edits, captured when the form opens. */
 interface LinkTarget {
   from: number;
@@ -95,9 +97,8 @@ const getLinkTarget = (state: EditorState): LinkTarget | null => {
 };
 
 /** Whether the selection can receive or edit a link. */
-const canEditLink = (editor: Editor) =>
-  editor.isEditable &&
-  !editor.isDestroyed &&
+const canEditLink = (editor: Editor | null) =>
+  isEditorEditable(editor) &&
   getLinkTarget(editor.state) !== null &&
   editor.can().setMark("link");
 
@@ -130,7 +131,7 @@ const restoreSelection = (target: LinkTarget) => ({
 const applyLink = (editor: Editor, target: LinkTarget, input: string) => {
   const href = normalizeLinkHref(input);
 
-  if (href === null || !editor.isEditable || editor.isDestroyed) {
+  if (href === null || !isEditorEditable(editor)) {
     return false;
   }
 
@@ -145,8 +146,7 @@ const applyLink = (editor: Editor, target: LinkTarget, input: string) => {
 
 /** Removes links from the target and keeps its text. */
 const removeLink = (editor: Editor, target: LinkTarget) =>
-  editor.isEditable &&
-  !editor.isDestroyed &&
+  isEditorEditable(editor) &&
   editor
     .chain()
     .focus()

@@ -5,7 +5,7 @@ import {
 import type {
   EditorContentProps,
   EditorRootProps,
-  EditorToolbarCommandProps,
+  EditorToolbarButtonProps,
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 import type { BlockEditorPresetOptions } from "@erbium-ui/react/editor/presets/block";
@@ -81,19 +81,19 @@ const EditorToolbarSeparator = ({
   />
 );
 
-/** An icon button for a toolbar control, pressed while its mark is active. */
+/** An icon button for a toolbar control, pressed while its command is active. */
 const editorToolbarButtonClassName = cn(
   buttonVariants({ size: "icon-sm", variant: "ghost" }),
   "data-pressed:bg-accent data-pressed:text-accent-foreground"
 );
 
-/** Toggles a mark. Pressed while the mark is active. */
-const EditorToolbarCommand = ({
+/** Runs an editor command. Pressed while the command is active. */
+const EditorToolbarButton = ({
   className,
   ...props
-}: EditorToolbarCommandProps) => (
-  <EditorToolbarPrimitive.Command
-    data-slot="editor-toolbar-command"
+}: EditorToolbarButtonProps) => (
+  <EditorToolbarPrimitive.Button
+    data-slot="editor-toolbar-button"
     className={cn(editorToolbarButtonClassName, className)}
     {...props}
   />
@@ -104,8 +104,8 @@ export {
   Editor,
   EditorContent,
   EditorToolbar,
+  EditorToolbarButton,
   editorToolbarButtonClassName,
-  EditorToolbarCommand,
   EditorToolbarGroup,
   EditorToolbarSeparator,
 };

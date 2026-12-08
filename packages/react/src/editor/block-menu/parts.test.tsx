@@ -1,8 +1,7 @@
-import { Menu } from "@base-ui/react/menu";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor, EditorBlockMenu } from "../index";
+import { Editor, EditorBlockMenu, editorCommands } from "../index";
 import { createBlockEditorExtensions } from "../presets/block";
 
 const extensions = createBlockEditorExtensions();
@@ -86,15 +85,15 @@ describe("Editor block drag handle", () => {
         <EditorBlockMenu.Handle>
           <EditorBlockMenu.Root>
             <EditorBlockMenu.Trigger>Block options</EditorBlockMenu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner>
-                <Menu.Popup>
-                  <EditorBlockMenu.Item action="duplicate">
+            <EditorBlockMenu.Portal>
+              <EditorBlockMenu.Positioner>
+                <EditorBlockMenu.Popup>
+                  <EditorBlockMenu.Item command={editorCommands.duplicateBlock}>
                     Duplicate
                   </EditorBlockMenu.Item>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
+                </EditorBlockMenu.Popup>
+              </EditorBlockMenu.Positioner>
+            </EditorBlockMenu.Portal>
           </EditorBlockMenu.Root>
         </EditorBlockMenu.Handle>
       </Editor.Root>

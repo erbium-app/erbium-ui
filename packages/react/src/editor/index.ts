@@ -1,3 +1,4 @@
+import { Menu } from "@base-ui/react/menu";
 import { Toolbar } from "@base-ui/react/toolbar";
 
 import {
@@ -24,7 +25,7 @@ import {
   EditorSlashMenuPopup,
   EditorSlashMenuRoot,
 } from "./slash-menu/parts";
-import { EditorToolbarCommand } from "./toolbar/parts";
+import { EditorToolbarButton } from "./toolbar/parts";
 
 /** The editor instance and its editing surface. */
 const Editor = {
@@ -32,9 +33,9 @@ const Editor = {
   Root: EditorRoot,
 };
 
-/** A static Base UI toolbar with mark commands. */
+/** A static Base UI toolbar whose buttons run editor commands. */
 const EditorToolbar = {
-  Command: EditorToolbarCommand,
+  Button: EditorToolbarButton,
   Group: Toolbar.Group,
   Root: Toolbar.Root,
   Separator: Toolbar.Separator,
@@ -65,10 +66,17 @@ const EditorSlashMenu = {
   Root: EditorSlashMenuRoot,
 };
 
-/** The drag handle beside each top-level block and its action menu. */
+/**
+ * The drag handle beside each top-level block and its menu: `Handle` follows the hovered block,
+ * `Root` selects it when the menu opens, and `Item` runs a command on it. `Portal`, `Positioner`,
+ * and `Popup` are Base UI's menu parts.
+ */
 const EditorBlockMenu = {
   Handle: EditorBlockMenuHandle,
   Item: EditorBlockMenuItem,
+  Popup: Menu.Popup,
+  Portal: Menu.Portal,
+  Positioner: Menu.Positioner,
   Root: EditorBlockMenuRoot,
   Trigger: EditorBlockMenuTrigger,
 };
@@ -84,6 +92,15 @@ export {
 
 export { useEditorInstance } from "./context";
 
+export {
+  canRunEditorCommand,
+  editorCommands,
+  isEditorEditable,
+  runEditorCommand,
+} from "./core";
+
+export type { EditorCommand } from "./core";
+
 export type {
   EditorContentProps,
   EditorRootProps,
@@ -93,10 +110,7 @@ export type {
 
 export type { EditorBubbleMenuRootProps } from "./bubble-menu/parts";
 
-export type {
-  EditorToolbarCommandAction,
-  EditorToolbarCommandProps,
-} from "./toolbar/parts";
+export type { EditorToolbarButtonProps } from "./toolbar/parts";
 
 export type {
   EditorLinkFormProps,
@@ -110,8 +124,6 @@ export type {
   EditorLinkTriggerProps,
 } from "./link/parts";
 
-export type { EditorSlashAction } from "./slash-menu/actions";
-
 export type {
   EditorSlashItem,
   EditorSlashMenuItemProps,
@@ -120,8 +132,6 @@ export type {
   EditorSlashMenuPopupProps,
   EditorSlashMenuRootProps,
 } from "./slash-menu/parts";
-
-export type { EditorBlockAction } from "./block-menu/core";
 
 export type {
   EditorBlockMenuHandleProps,

@@ -11306,6 +11306,7 @@
       "type": "registry:component",
       "title": "Block Menu: Overview",
       "description": "Hover a block to show its grip. Drag the grip to move the block, or click it to duplicate, move, or delete the block.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -11325,6 +11326,7 @@
       "type": "registry:component",
       "title": "Block Menu: Searchable",
       "description": "Click a grip, then type to filter the actions. Arrow keys move the highlight and Enter applies the action to the block. Closing the menu clears the query.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -11344,6 +11346,7 @@
       "type": "registry:item",
       "title": "Block Menu stories",
       "description": "All editor-block-menu variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -11390,6 +11393,7 @@
       "type": "registry:component",
       "title": "Bubble Menu: Overview",
       "description": "Select a word to show the menu. It hides again when the selection collapses.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-bubble-menu",
@@ -11409,6 +11413,7 @@
       "type": "registry:item",
       "title": "Bubble Menu stories",
       "description": "All editor-bubble-menu variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -11463,6 +11468,7 @@
       "type": "registry:component",
       "title": "Link: Overview",
       "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
@@ -11503,6 +11509,7 @@
       "type": "registry:item",
       "title": "Link stories",
       "description": "All editor-link variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -11544,6 +11551,7 @@
       "type": "registry:component",
       "title": "Editor: Overview",
       "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/icon",
@@ -11665,6 +11673,7 @@
       "type": "registry:item",
       "title": "Editor stories",
       "description": "All editor variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",

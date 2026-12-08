@@ -1,9 +1,10 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbarCommand,
+  EditorToolbarButton,
 } from "@erbium/ui/editor/editor";
 import { EditorBubbleMenu } from "@erbium/ui/editor/editor-bubble-menu";
 
@@ -19,18 +20,27 @@ export default function EditorBubbleMenuExample() {
     >
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />
       <EditorBubbleMenu aria-label="Text formatting">
-        <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+        <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
           <Icon name="bold" />
-        </EditorToolbarCommand>
-        <EditorToolbarCommand action="toggleItalic" aria-label="Italic">
+        </EditorToolbarButton>
+        <EditorToolbarButton
+          command={editorCommands.italic}
+          aria-label="Italic"
+        >
           <Icon name="italic" />
-        </EditorToolbarCommand>
-        <EditorToolbarCommand action="toggleUnderline" aria-label="Underline">
+        </EditorToolbarButton>
+        <EditorToolbarButton
+          command={editorCommands.underline}
+          aria-label="Underline"
+        >
           <Icon name="underline" />
-        </EditorToolbarCommand>
-        <EditorToolbarCommand action="toggleCode" aria-label="Inline code">
+        </EditorToolbarButton>
+        <EditorToolbarButton
+          command={editorCommands.code}
+          aria-label="Inline code"
+        >
           <Icon name="code" />
-        </EditorToolbarCommand>
+        </EditorToolbarButton>
       </EditorBubbleMenu>
     </Editor>
   );

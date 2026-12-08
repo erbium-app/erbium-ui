@@ -1,10 +1,11 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
   EditorToolbar,
-  EditorToolbarCommand,
+  EditorToolbarButton,
   EditorToolbarGroup,
   EditorToolbarSeparator,
 } from "@erbium/ui/editor/editor";
@@ -24,20 +25,29 @@ export default function EditorExample() {
         className="border-b border-border p-1"
       >
         <EditorToolbarGroup aria-label="Text style">
-          <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+          <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
             <Icon name="bold" />
-          </EditorToolbarCommand>
-          <EditorToolbarCommand action="toggleItalic" aria-label="Italic">
+          </EditorToolbarButton>
+          <EditorToolbarButton
+            command={editorCommands.italic}
+            aria-label="Italic"
+          >
             <Icon name="italic" />
-          </EditorToolbarCommand>
-          <EditorToolbarCommand action="toggleUnderline" aria-label="Underline">
+          </EditorToolbarButton>
+          <EditorToolbarButton
+            command={editorCommands.underline}
+            aria-label="Underline"
+          >
             <Icon name="underline" />
-          </EditorToolbarCommand>
+          </EditorToolbarButton>
         </EditorToolbarGroup>
         <EditorToolbarSeparator />
-        <EditorToolbarCommand action="toggleCode" aria-label="Inline code">
+        <EditorToolbarButton
+          command={editorCommands.code}
+          aria-label="Inline code"
+        >
           <Icon name="code" />
-        </EditorToolbarCommand>
+        </EditorToolbarButton>
       </EditorToolbar>
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />
     </Editor>

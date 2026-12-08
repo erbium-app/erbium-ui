@@ -8,6 +8,7 @@ Use a slash menu to insert blocks without leaving the keyboard. Type `/` at the 
 ## Usage
 
 ```tsx
+import { editorCommands } from "@erbium-ui/react/editor";
 import type { EditorSlashItem } from "@erbium-ui/react/editor";
 import {
   EditorSlashMenu,
@@ -17,14 +18,22 @@ import {
 } from "@erbium/ui/editor/editor-slash-menu";
 
 const items = [
-  { action: "heading1", label: "Heading 1", keywords: ["h1", "title"] },
-  { action: "bulletList", label: "Bulleted list", keywords: ["ul"] },
+  {
+    command: editorCommands.heading1,
+    label: "Heading 1",
+    keywords: ["h1", "title"],
+  },
+  {
+    command: editorCommands.bulletList,
+    label: "Bulleted list",
+    keywords: ["ul"],
+  },
 ] satisfies EditorSlashItem[];
 
 <EditorSlashMenu items={items}>
   <EditorSlashMenuPopup>
     <EditorSlashMenuList aria-label="Insert block">
-      {(item) => <EditorSlashMenuItem key={item.action} value={item} />}
+      {(item) => <EditorSlashMenuItem key={item.label} value={item} />}
     </EditorSlashMenuList>
   </EditorSlashMenuPopup>
 </EditorSlashMenu>;
@@ -34,7 +43,7 @@ Place `EditorSlashMenu` inside `Editor`. Define `items` once, outside the compon
 
 ## Items
 
-Each item has an `action`, a `label`, and optional `keywords`. The query matches the label or any keyword, so `/h1`, `/title`, and `/heading` all find Heading 1 when its keywords include `h1` and `title`. Items the editor cannot insert at the caret are left out; for example, a heading inside a to-do item.
+Each item has a `command` from `editorCommands`, a `label`, and optional `keywords`. The query matches the label or any keyword, so `/h1`, `/title`, and `/heading` all find Heading 1 when its keywords include `h1` and `title`. Items whose command cannot run at the caret are left out; for example, a heading inside a to-do item.
 
 | Action | Inserts |
 | --- | --- |

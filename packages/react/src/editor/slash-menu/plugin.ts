@@ -3,11 +3,12 @@ import { PluginKey } from "@tiptap/pm/state";
 import { Suggestion } from "@tiptap/suggestion";
 import type { SuggestionProps } from "@tiptap/suggestion";
 
-import { canInsertBlock, insertBlock } from "./actions";
-import type { EditorSlashAction } from "./actions";
+import { canRunEditorCommand, runEditorCommand } from "../core";
+import type { EditorCommand } from "../core";
 
 interface EditorSlashItem {
-  action: EditorSlashAction;
+  /** The command that turns the current block into this one, such as `editorCommands.heading1`. */
+  command: EditorCommand;
   label: string;
   keywords?: readonly string[];
 }
@@ -101,10 +102,15 @@ const registerSlashMenu = (
     items: ({ query }) =>
       getItems().filter(
         (item) =>
-          matchesItem(item, query) && canInsertBlock(editor, item.action)
+          matchesItem(item, query) && canRunEditorCommand(editor, item.command)
       ),
+    // Removes the typed trigger and query in the same change as the insertion.
     command: ({ range, props: item }) => {
-      insertBlock(editor, range, item.action);
+      runEditorCommand(
+        editor,
+        item.command,
+        editor.chain().focus().deleteRange(range)
+      );
     },
     render: () => ({
       onStart: (next) => {

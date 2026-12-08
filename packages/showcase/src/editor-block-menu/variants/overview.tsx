@@ -1,3 +1,4 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import { MenuContent, MenuSeparator } from "@erbium/ui/components/menu";
 import {
   createEditorExtensions,
@@ -25,15 +26,19 @@ export default function EditorBlockMenuExample() {
         <EditorBlockMenu>
           <EditorBlockMenuTrigger aria-label="Block actions" />
           <MenuContent align="start" side="inline-start">
-            <EditorBlockMenuItem action="duplicate">
+            <EditorBlockMenuItem command={editorCommands.duplicateBlock}>
               Duplicate
             </EditorBlockMenuItem>
-            <EditorBlockMenuItem action="moveUp">Move up</EditorBlockMenuItem>
-            <EditorBlockMenuItem action="moveDown">
+            <EditorBlockMenuItem command={editorCommands.moveBlockUp}>
+              Move up
+            </EditorBlockMenuItem>
+            <EditorBlockMenuItem command={editorCommands.moveBlockDown}>
               Move down
             </EditorBlockMenuItem>
             <MenuSeparator />
-            <EditorBlockMenuItem action="delete">Delete</EditorBlockMenuItem>
+            <EditorBlockMenuItem command={editorCommands.deleteBlock}>
+              Delete
+            </EditorBlockMenuItem>
           </MenuContent>
         </EditorBlockMenu>
       </EditorBlockMenuHandle>

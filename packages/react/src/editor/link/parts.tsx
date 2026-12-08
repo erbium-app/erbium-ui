@@ -25,6 +25,7 @@ import { dataFlag, missingContext } from "../../internal/dom";
 import { resolveStateProp } from "../../internal/resolve";
 import type { StateProp } from "../../internal/resolve";
 import { EditorPortalContainerContext, useEditorInstance } from "../context";
+import { isEditorEditable } from "../core";
 import {
   applyLink,
   canEditLink,
@@ -105,8 +106,7 @@ const EditorLinkRoot = ({
 
   const editable = useEditorState({
     editor,
-    selector: ({ editor: current }) =>
-      current?.isEditable === true && !current.isDestroyed,
+    selector: ({ editor: current }) => isEditorEditable(current),
   });
 
   const open = target !== null && editable === true;
@@ -181,8 +181,7 @@ const EditorLinkRoot = ({
         if (
           (details.reason === "escape-key" ||
             details.reason === "trigger-press") &&
-          editor.isEditable &&
-          !editor.isDestroyed
+          isEditorEditable(editor)
         ) {
           editor.commands.focus();
         }
@@ -208,7 +207,7 @@ const EditorLinkTrigger = ({
     editor,
     selector: ({ editor: current }) => ({
       active: current?.isActive("link") ?? false,
-      enabled: current !== null && canEditLink(current),
+      enabled: canEditLink(current),
     }),
   });
 

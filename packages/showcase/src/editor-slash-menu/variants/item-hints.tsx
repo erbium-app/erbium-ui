@@ -1,3 +1,4 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import type { EditorSlashItem } from "@erbium-ui/react/editor";
 import { Kbd } from "@erbium/ui/components/kbd";
 import {
@@ -15,17 +16,42 @@ import {
 const extensions = createEditorExtensions();
 
 const items = [
-  { action: "heading1", label: "Heading 1", keywords: ["h1"], hint: "#" },
-  { action: "heading2", label: "Heading 2", keywords: ["h2"], hint: "##" },
-  { action: "bulletList", label: "Bulleted list", keywords: ["ul"], hint: "-" },
   {
-    action: "orderedList",
+    command: editorCommands.heading1,
+    label: "Heading 1",
+    keywords: ["h1"],
+    hint: "#",
+  },
+  {
+    command: editorCommands.heading2,
+    label: "Heading 2",
+    keywords: ["h2"],
+    hint: "##",
+  },
+  {
+    command: editorCommands.bulletList,
+    label: "Bulleted list",
+    keywords: ["ul"],
+    hint: "-",
+  },
+  {
+    command: editorCommands.orderedList,
     label: "Numbered list",
     keywords: ["ol"],
     hint: "1.",
   },
-  { action: "blockquote", label: "Quote", keywords: ["blockquote"], hint: ">" },
-  { action: "codeBlock", label: "Code block", keywords: ["code"], hint: "```" },
+  {
+    command: editorCommands.blockquote,
+    label: "Quote",
+    keywords: ["blockquote"],
+    hint: ">",
+  },
+  {
+    command: editorCommands.codeBlock,
+    label: "Code block",
+    keywords: ["code"],
+    hint: "```",
+  },
 ] satisfies (EditorSlashItem & { hint: string })[];
 
 export default function EditorSlashMenuItemHintsExample() {
@@ -41,10 +67,10 @@ export default function EditorSlashMenuItemHintsExample() {
         <EditorSlashMenuPopup>
           <EditorSlashMenuList aria-label="Insert block">
             {(item) => (
-              <EditorSlashMenuItem key={item.action} value={item}>
+              <EditorSlashMenuItem key={item.label} value={item}>
                 {item.label}
                 <Kbd className="ms-auto">
-                  {items.find(({ action }) => action === item.action)?.hint}
+                  {items.find(({ label }) => label === item.label)?.hint}
                 </Kbd>
               </EditorSlashMenuItem>
             )}

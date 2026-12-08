@@ -1,11 +1,11 @@
 import { Fragment } from "@tiptap/pm/model";
 import type { Node } from "@tiptap/pm/model";
 import { NodeSelection, Selection, TextSelection } from "@tiptap/pm/state";
-import type { EditorState } from "@tiptap/pm/state";
+import type { Transaction } from "@tiptap/pm/state";
 
 type EditorBlockAction = "duplicate" | "delete" | "moveUp" | "moveDown";
 
-const getBlock = ({ doc, selection }: EditorState) => {
+const getBlock = ({ doc, selection }: Transaction) => {
   const { $from, $to } = selection;
 
   const index = $from.index(0);
@@ -21,15 +21,15 @@ const getBlock = ({ doc, selection }: EditorState) => {
   return { index, node: doc.child(index), pos: $from.before(1) };
 };
 
-const getChange = (state: EditorState, action: EditorBlockAction) => {
-  const block = getBlock(state);
+const getChange = (tr: Transaction, action: EditorBlockAction) => {
+  const block = getBlock(tr);
 
   if (!block) {
     return null;
   }
 
   const { index, node, pos } = block;
-  const { doc } = state;
+  const { doc } = tr;
   const end = pos + node.nodeSize;
 
   switch (action) {
@@ -95,53 +95,52 @@ const swapBlocks = (
   target: direction === "up" ? from : from + second.nodeSize,
 });
 
-const getValidChange = (state: EditorState, action: EditorBlockAction) => {
-  const change = getChange(state, action);
-
-  return change &&
-    state.doc.canReplace(change.startIndex, change.endIndex, change.replacement)
-    ? change
-    : null;
-};
-
-const canApplyBlockAction = (state: EditorState, action: EditorBlockAction) =>
-  getValidChange(state, action) !== null;
-
-const createBlockActionTransaction = (
-  state: EditorState,
-  action: EditorBlockAction
+/**
+ * Applies a block action to the transaction's top-level block, keeping the selection on the
+ * moved or copied block. Without `dispatch` it only reports whether the action applies.
+ */
+const applyBlockAction = (
+  tr: Transaction,
+  action: EditorBlockAction,
+  dispatch: boolean
 ) => {
-  const change = getValidChange(state, action);
+  const change = getChange(tr, action);
 
-  if (!change) {
-    return null;
+  if (
+    !change ||
+    !tr.doc.canReplace(change.startIndex, change.endIndex, change.replacement)
+  ) {
+    return false;
+  }
+
+  if (!dispatch) {
+    return true;
   }
 
   const { from, to, replacement, target } = change;
-  const transaction = state.tr.replaceWith(from, to, replacement);
-  const { selection } = state;
+  const { selection } = tr;
+  tr.replaceWith(from, to, replacement);
 
   if (action === "delete") {
-    transaction.setSelection(Selection.near(transaction.doc.resolve(target)));
+    tr.setSelection(Selection.near(tr.doc.resolve(target)));
   } else {
     const source =
       selection.$from.depth === 0 ? selection.from : selection.$from.before(1);
 
     const anchor = target + selection.anchor - source;
     const head = target + selection.head - source;
-    transaction.setSelection(
+    tr.setSelection(
       selection instanceof NodeSelection
-        ? NodeSelection.create(transaction.doc, anchor)
-        : TextSelection.between(
-            transaction.doc.resolve(anchor),
-            transaction.doc.resolve(head)
-          )
+        ? NodeSelection.create(tr.doc, anchor)
+        : TextSelection.between(tr.doc.resolve(anchor), tr.doc.resolve(head))
     );
   }
 
-  return transaction.scrollIntoView();
+  tr.scrollIntoView();
+
+  return true;
 };
 
-export { canApplyBlockAction, createBlockActionTransaction };
+export { applyBlockAction };
 
 export type { EditorBlockAction };

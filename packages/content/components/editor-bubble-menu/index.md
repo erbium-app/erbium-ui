@@ -8,25 +8,26 @@ Use a bubble menu to keep formatting out of the way until text is selected. Use 
 ## Usage
 
 ```tsx
+import { editorCommands } from "@erbium-ui/react/editor";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbarCommand,
+  EditorToolbarButton,
 } from "@erbium/ui/editor/editor";
 import { EditorBubbleMenu } from "@erbium/ui/editor/editor-bubble-menu";
 
 <Editor extensions={extensions} label="Notes">
   <EditorContent />
   <EditorBubbleMenu aria-label="Text formatting">
-    <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+    <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
       <Icon name="bold" />
-    </EditorToolbarCommand>
+    </EditorToolbarButton>
   </EditorBubbleMenu>
 </Editor>;
 ```
 
-Place `EditorBubbleMenu` anywhere inside `Editor`. Fill it with the same parts as a static toolbar: `EditorToolbarCommand`, `EditorToolbarGroup`, `EditorToolbarSeparator`, and the [link](/docs/editor/editor-link) trigger.
+Place `EditorBubbleMenu` anywhere inside `Editor`. Fill it with the same parts as a static toolbar: `EditorToolbarButton`, `EditorToolbarGroup`, `EditorToolbarSeparator`, and the [link](/docs/editor/editor-link) trigger.
 
 ## Behavior
 

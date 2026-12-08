@@ -1,21 +1,28 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
+import { canRunEditorCommand, editorCommands, runEditorCommand } from "../core";
+import type { EditorCommand } from "../core";
 import { createBlockEditorExtensions } from "../presets/block";
-import { canApplyBlockAction, createBlockActionTransaction } from "./core";
 import type { EditorBlockAction } from "./core";
 
 const createEditor = (content: string) =>
   new Editor({ content, extensions: createBlockEditorExtensions() });
 
-const apply = (editor: Editor, action: EditorBlockAction) => {
-  const transaction = createBlockActionTransaction(editor.state, action);
+const commands = {
+  duplicate: editorCommands.duplicateBlock,
+  delete: editorCommands.deleteBlock,
+  moveUp: editorCommands.moveBlockUp,
+  moveDown: editorCommands.moveBlockDown,
+} satisfies Record<EditorBlockAction, EditorCommand>;
 
-  if (!transaction) {
+const canApply = (editor: Editor, action: EditorBlockAction) =>
+  canRunEditorCommand(editor, commands[action]);
+
+const apply = (editor: Editor, action: EditorBlockAction) => {
+  if (!runEditorCommand(editor, commands[action], editor.chain())) {
     throw new Error(`Action is unavailable: ${action}`);
   }
-
-  editor.view.dispatch(transaction);
 };
 
 describe("block actions", () => {
@@ -51,7 +58,7 @@ describe("block actions", () => {
         anchor: 2,
         head: 5,
       });
-      expect(canApplyBlockAction(editor.state, "moveUp")).toBeFalsy();
+      expect(canApply(editor, "moveUp")).toBeFalsy();
 
       apply(editor, "moveDown");
 
@@ -70,10 +77,10 @@ describe("block actions", () => {
     const editor = createEditor("<p>First</p><h2>Second</h2>");
 
     try {
-      expect(canApplyBlockAction(editor.state, "delete")).toBeTruthy();
+      expect(canApply(editor, "delete")).toBeTruthy();
       apply(editor, "delete");
       expect(editor.getHTML()).toBe("<h2>Second</h2>");
-      expect(canApplyBlockAction(editor.state, "moveDown")).toBeFalsy();
+      expect(canApply(editor, "moveDown")).toBeFalsy();
 
       apply(editor, "delete");
 
@@ -123,10 +130,10 @@ describe("block actions", () => {
     try {
       editor.commands.setTextSelection({ from: 1, to: 9 });
 
-      expect(canApplyBlockAction(editor.state, "delete")).toBeFalsy();
+      expect(canApply(editor, "delete")).toBeFalsy();
       expect(
-        createBlockActionTransaction(editor.state, "duplicate")
-      ).toBeNull();
+        runEditorCommand(editor, commands.duplicate, editor.chain())
+      ).toBeFalsy();
       expect(editor.getHTML()).toBe("<p>First</p><p>Second</p>");
     } finally {
       editor.destroy();

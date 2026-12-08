@@ -1,6 +1,6 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import type {
-  EditorBlockAction as BlockAction,
-  EditorToolbarCommandAction,
+  EditorCommand,
   EditorRootProps,
   EditorSlashItem,
 } from "@erbium-ui/react/editor";
@@ -14,7 +14,7 @@ import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbarCommand,
+  EditorToolbarButton,
 } from "../editor/editor";
 import {
   EditorBlockMenu,
@@ -42,52 +42,64 @@ import { cn } from "../lib/utils";
 const extensions = createEditorExtensions();
 
 const slashItems = [
-  { action: "paragraph", label: "Text", keywords: ["paragraph"] },
-  { action: "heading1", label: "Heading 1", keywords: ["h1", "title"] },
-  { action: "heading2", label: "Heading 2", keywords: ["h2"] },
-  { action: "heading3", label: "Heading 3", keywords: ["h3"] },
+  { command: editorCommands.paragraph, label: "Text", keywords: ["paragraph"] },
   {
-    action: "bulletList",
+    command: editorCommands.heading1,
+    label: "Heading 1",
+    keywords: ["h1", "title"],
+  },
+  { command: editorCommands.heading2, label: "Heading 2", keywords: ["h2"] },
+  { command: editorCommands.heading3, label: "Heading 3", keywords: ["h3"] },
+  {
+    command: editorCommands.bulletList,
     label: "Bulleted list",
     keywords: ["bullet list", "unordered", "ul"],
   },
   {
-    action: "orderedList",
+    command: editorCommands.orderedList,
     label: "Numbered list",
     keywords: ["ordered list", "ol"],
   },
   {
-    action: "taskList",
+    command: editorCommands.taskList,
     label: "To-do list",
     keywords: ["checklist", "task list", "checkbox", "todo"],
   },
   {
-    action: "blockquote",
+    command: editorCommands.blockquote,
     label: "Quote",
     keywords: ["blockquote", "citation"],
   },
   {
-    action: "codeBlock",
+    command: editorCommands.codeBlock,
     label: "Code block",
     keywords: ["snippet", "preformatted"],
   },
   {
-    action: "horizontalRule",
+    command: editorCommands.horizontalRule,
     label: "Divider",
     keywords: ["horizontal rule", "separator", "hr"],
   },
 ] satisfies EditorSlashItem[];
 
 const formattingCommands = [
-  { action: "toggleBold", label: "Bold", glyph: <Icon name="bold" /> },
-  { action: "toggleItalic", label: "Italic", glyph: <Icon name="italic" /> },
   {
-    action: "toggleUnderline",
+    command: editorCommands.bold,
+    label: "Bold",
+    glyph: <Icon name="bold" />,
+  },
+  {
+    command: editorCommands.italic,
+    label: "Italic",
+    glyph: <Icon name="italic" />,
+  },
+  {
+    command: editorCommands.underline,
     label: "Underline",
     glyph: <Icon name="underline" />,
   },
   {
-    action: "toggleStrike",
+    command: editorCommands.strike,
     label: "Strikethrough",
     glyph: (
       <span aria-hidden="true" className="line-through">
@@ -95,9 +107,13 @@ const formattingCommands = [
       </span>
     ),
   },
-  { action: "toggleCode", label: "Inline code", glyph: <Icon name="code" /> },
   {
-    action: "toggleHighlight",
+    command: editorCommands.code,
+    label: "Inline code",
+    glyph: <Icon name="code" />,
+  },
+  {
+    command: editorCommands.highlight,
     label: "Highlight",
     glyph: (
       <span
@@ -109,21 +125,21 @@ const formattingCommands = [
     ),
   },
 ] satisfies {
-  action: EditorToolbarCommandAction;
+  command: EditorCommand;
   label: string;
   glyph: ReactNode;
 }[];
 
 const blockActions = [
-  { action: "duplicate", label: "Duplicate" },
-  { action: "moveUp", label: "Move up" },
-  { action: "moveDown", label: "Move down" },
-  { action: "delete", label: "Delete" },
-] satisfies { action: BlockAction; label: string }[];
+  { command: editorCommands.duplicateBlock, label: "Duplicate" },
+  { command: editorCommands.moveBlockUp, label: "Move up" },
+  { command: editorCommands.moveBlockDown, label: "Move down" },
+  { command: editorCommands.deleteBlock, label: "Delete" },
+] satisfies { command: EditorCommand; label: string }[];
 
 const BlockActionItems = () =>
-  blockActions.map(({ action, label }) => (
-    <EditorBlockMenuItem action={action} key={action}>
+  blockActions.map(({ command, label }) => (
+    <EditorBlockMenuItem command={command} key={label}>
       {label}
     </EditorBlockMenuItem>
   ));
@@ -143,11 +159,11 @@ const LabeledControl = ({
 
 const FormattingToolbar = () => (
   <EditorBubbleMenu aria-label="Text formatting">
-    {formattingCommands.map(({ action, label, glyph }) => (
-      <LabeledControl key={action} label={label}>
-        <EditorToolbarCommand action={action} aria-label={label}>
+    {formattingCommands.map(({ command, label, glyph }) => (
+      <LabeledControl key={label} label={label}>
+        <EditorToolbarButton aria-label={label} command={command}>
           {glyph}
-        </EditorToolbarCommand>
+        </EditorToolbarButton>
       </LabeledControl>
     ))}
     <EditorLink>
@@ -215,7 +231,7 @@ const BlockEditor = ({
       <EditorSlashMenu items={slashItems}>
         <EditorSlashMenuPopup>
           <EditorSlashMenuList aria-label="Insert block">
-            {(item) => <EditorSlashMenuItem key={item.action} value={item} />}
+            {(item) => <EditorSlashMenuItem key={item.label} value={item} />}
           </EditorSlashMenuList>
         </EditorSlashMenuPopup>
       </EditorSlashMenu>

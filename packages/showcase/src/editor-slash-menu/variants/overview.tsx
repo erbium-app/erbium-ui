@@ -1,3 +1,4 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import type { EditorSlashItem } from "@erbium-ui/react/editor";
 import {
   createEditorExtensions,
@@ -14,12 +15,28 @@ import {
 const extensions = createEditorExtensions();
 
 const items = [
-  { action: "paragraph", label: "Text", keywords: ["paragraph"] },
-  { action: "heading1", label: "Heading 1", keywords: ["h1", "title"] },
-  { action: "heading2", label: "Heading 2", keywords: ["h2"] },
-  { action: "bulletList", label: "Bulleted list", keywords: ["ul"] },
-  { action: "taskList", label: "To-do list", keywords: ["todo", "task"] },
-  { action: "blockquote", label: "Quote", keywords: ["blockquote"] },
+  { command: editorCommands.paragraph, label: "Text", keywords: ["paragraph"] },
+  {
+    command: editorCommands.heading1,
+    label: "Heading 1",
+    keywords: ["h1", "title"],
+  },
+  { command: editorCommands.heading2, label: "Heading 2", keywords: ["h2"] },
+  {
+    command: editorCommands.bulletList,
+    label: "Bulleted list",
+    keywords: ["ul"],
+  },
+  {
+    command: editorCommands.taskList,
+    label: "To-do list",
+    keywords: ["todo", "task"],
+  },
+  {
+    command: editorCommands.blockquote,
+    label: "Quote",
+    keywords: ["blockquote"],
+  },
 ] satisfies EditorSlashItem[];
 
 export default function EditorSlashMenuExample() {
@@ -34,7 +51,7 @@ export default function EditorSlashMenuExample() {
       <EditorSlashMenu items={items}>
         <EditorSlashMenuPopup>
           <EditorSlashMenuList aria-label="Insert block">
-            {(item) => <EditorSlashMenuItem key={item.action} value={item} />}
+            {(item) => <EditorSlashMenuItem key={item.label} value={item} />}
           </EditorSlashMenuList>
         </EditorSlashMenuPopup>
       </EditorSlashMenu>

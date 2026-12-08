@@ -8,6 +8,7 @@ Use a block menu to reorder blocks by dragging and to duplicate, move, or delete
 ## Usage
 
 ```tsx
+import { editorCommands } from "@erbium-ui/react/editor";
 import { MenuContent } from "@erbium/ui/components/menu";
 import {
   EditorBlockMenu,
@@ -20,8 +21,12 @@ import {
   <EditorBlockMenu>
     <EditorBlockMenuTrigger aria-label="Block actions" />
     <MenuContent align="start" side="inline-start">
-      <EditorBlockMenuItem action="duplicate">Duplicate</EditorBlockMenuItem>
-      <EditorBlockMenuItem action="delete">Delete</EditorBlockMenuItem>
+      <EditorBlockMenuItem command={editorCommands.duplicateBlock}>
+        Duplicate
+      </EditorBlockMenuItem>
+      <EditorBlockMenuItem command={editorCommands.deleteBlock}>
+        Delete
+      </EditorBlockMenuItem>
     </MenuContent>
   </EditorBlockMenu>
 </EditorBlockMenuHandle>;
@@ -40,8 +45,12 @@ Pass `searchable` to filter the actions as you type, the same way as a searchabl
     <MenuSearch aria-label="Search block actions" />
     <MenuEmpty />
     <MenuList>
-      <EditorBlockMenuItem action="duplicate">Duplicate</EditorBlockMenuItem>
-      <EditorBlockMenuItem action="delete">Delete</EditorBlockMenuItem>
+      <EditorBlockMenuItem command={editorCommands.duplicateBlock}>
+        Duplicate
+      </EditorBlockMenuItem>
+      <EditorBlockMenuItem command={editorCommands.deleteBlock}>
+        Delete
+      </EditorBlockMenuItem>
     </MenuList>
   </MenuContent>
 </EditorBlockMenu>
@@ -75,4 +84,4 @@ Each action is one undoable change. Actions apply to top-level blocks, so a list
 | `EditorBlockMenuHandle` | `className`, `children`. Tiptap's drag handle, positioned beside the hovered block. |
 | `EditorBlockMenu` | `searchable`, plus Base UI `Menu.Root` props except `modal`. |
 | `EditorBlockMenuTrigger` | Base UI `Menu.Trigger` props. Defaults to a six-dot grip. |
-| `EditorBlockMenuItem` | `action`, plus Base UI `Menu.Item` props such as `label` for filtering. |
+| `EditorBlockMenuItem` | `command`, such as `editorCommands.duplicateBlock`, plus Base UI `Menu.Item` props such as `label` for filtering. |

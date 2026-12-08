@@ -47,7 +47,7 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/cascader` | `Cascader` parts | Client |
 | `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
 | `@erbium-ui/react/editable` | `Editable` parts | Client |
-| `@erbium-ui/react/editor` | Editor parts and instance hook | Client |
+| `@erbium-ui/react/editor` | Editor parts, commands, and instance hook | Client |
 | `@erbium-ui/react/editor/presets/block` | Block editor extension preset | Server or client |
 | `@erbium-ui/react/pagination` | `Pagination` parts and layout hooks | Client |
 | `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |

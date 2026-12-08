@@ -19,6 +19,7 @@ import {
   EditorLink,
   EditorSlashMenu,
   EditorToolbar,
+  editorCommands,
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 
@@ -28,7 +29,9 @@ const extensions = createBlockEditorExtensions();
   <Editor.Content />
 
   <EditorBubbleMenu.Root aria-label="Text formatting">
-    <EditorToolbar.Command action="toggleBold">Bold</EditorToolbar.Command>
+    <EditorToolbar.Button command={editorCommands.bold}>
+      Bold
+    </EditorToolbar.Button>
     <EditorLink.Root>
       <EditorLink.Trigger>Link</EditorLink.Trigger>
       <EditorLink.Portal>
@@ -48,7 +51,7 @@ const extensions = createBlockEditorExtensions();
   <EditorSlashMenu.Root items={items}>
     <EditorSlashMenu.Popup>
       <EditorSlashMenu.List aria-label="Insert block">
-        {(item) => <EditorSlashMenu.Item key={item.action} value={item} />}
+        {(item) => <EditorSlashMenu.Item key={item.label} value={item} />}
       </EditorSlashMenu.List>
     </EditorSlashMenu.Popup>
   </EditorSlashMenu.Root>
@@ -56,7 +59,15 @@ const extensions = createBlockEditorExtensions();
   <EditorBlockMenu.Handle>
     <EditorBlockMenu.Root>
       <EditorBlockMenu.Trigger aria-label="Block actions" />
-      {/* Base UI Menu.Portal, Positioner, and Popup with EditorBlockMenu.Item parts */}
+      <EditorBlockMenu.Portal>
+        <EditorBlockMenu.Positioner>
+          <EditorBlockMenu.Popup>
+            <EditorBlockMenu.Item command={editorCommands.duplicateBlock}>
+              Duplicate
+            </EditorBlockMenu.Item>
+          </EditorBlockMenu.Popup>
+        </EditorBlockMenu.Positioner>
+      </EditorBlockMenu.Portal>
     </EditorBlockMenu.Root>
   </EditorBlockMenu.Handle>
 </Editor.Root>;
@@ -71,12 +82,34 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultValue` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. `onValueChange(value, eventDetails)` receives the document as Tiptap JSON and the transaction behind it. Renders a `div` with `data-readonly`, and accepts `render` and a `className` function of `{ readOnly }`. |
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
 
+### Commands
+
+Toolbar buttons, block menu items, and slash menu items run an `EditorCommand`. `editorCommands` holds the commands the block preset supports:
+
+| Group | Commands |
+| --- | --- |
+| Marks | `bold`, `italic`, `underline`, `strike`, `code`, `highlight` |
+| Blocks | `paragraph`, `heading1`, `heading2`, `heading3`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule` |
+| Block actions | `duplicateBlock`, `deleteBlock`, `moveBlockUp`, `moveBlockDown` |
+
+A command's `apply(chain, editor)` adds its change to a Tiptap chain, and its optional `isActive(editor)` drives pressed state. Parts run `apply` on `editor.can().chain()` to decide whether the command is available, so one function both checks and applies it. A command whose extension is missing, or that cannot apply at the selection, leaves its control disabled. Write your own command for anything else:
+
+```tsx
+import type { EditorCommand } from "@erbium-ui/react/editor";
+
+const clearFormatting: EditorCommand = {
+  apply: (chain) => chain.unsetAllMarks().clearNodes(),
+};
+```
+
+Outside a part, `canRunEditorCommand(editor, command)` checks a command and `runEditorCommand(editor, command)` runs it in one undoable change.
+
 ### EditorToolbar and EditorBubbleMenu
 
 | Part | Purpose |
 | --- | --- |
 | `EditorToolbar.Root`, `.Group`, `.Separator` | Base UI Toolbar parts for a static toolbar. |
-| `EditorToolbar.Command` | A toolbar button that runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Pressed while the mark is active, with `aria-pressed` and `data-pressed`. |
+| `EditorToolbar.Button` | A Base UI toolbar button that runs its `command`. Disabled while the command cannot run, and pressed while it is active, with `aria-pressed` and `data-pressed`. A pointer press returns focus to the text; a keyboard press keeps it in the toolbar. |
 | `EditorBubbleMenu.Root` | A Base UI toolbar at the text selection, or at a caret inside a link, positioned by Tiptap’s BubbleMenu. |
 
 ### EditorLink
@@ -96,7 +129,7 @@ const extensions = createBlockEditorExtensions();
 
 | Part | Purpose |
 | --- | --- |
-| `EditorSlashMenu.Root` | Opens on `/` through Tiptap Suggestion. Items provide a block action, label, and optional keywords, and blocks the editor cannot insert are left out. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
+| `EditorSlashMenu.Root` | Opens on `/` through Tiptap Suggestion. Items provide a `command`, a `label`, and optional `keywords`, and items whose command cannot run are left out. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
 | `EditorSlashMenu.Popup` | Rendered at the slash while the menu is open. |
 | `EditorSlashMenu.List` | The listbox. Its children function receives each matching item and its index. |
 | `EditorSlashMenu.Item` | An option for `value`, showing its label by default. The highlighted option has `aria-selected` and `data-highlighted`. |
@@ -108,7 +141,8 @@ const extensions = createBlockEditorExtensions();
 | `EditorBlockMenu.Handle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block, centered on its first line. Drag it to reorder blocks. |
 | `EditorBlockMenu.Root` | Base UI menu root inside the handle. Opening selects the hovered block and holds the handle in place until the menu closes. Wrap it in `Menu.FilterProvider` and add `Menu.Input` and `Menu.List` to filter the actions. |
 | `EditorBlockMenu.Trigger` | The grip. A click opens the menu, and the same press can start a native drag. |
-| `EditorBlockMenu.Item` | Base UI menu item that duplicates, deletes, or moves the targeted top-level block. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. Outside a handle, it targets the block containing the selection. |
+| `EditorBlockMenu.Portal`, `.Positioner`, `.Popup` | Base UI Menu parts for the menu's popup. |
+| `EditorBlockMenu.Item` | Base UI menu item that runs its `command` on the targeted top-level block, such as `editorCommands.duplicateBlock`. Disabled while the command cannot run. Outside a handle, it targets the block containing the selection. |
 
 The block preset enables Tiptap Link with clicks kept in the editor. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 

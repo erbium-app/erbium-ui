@@ -1,75 +1,57 @@
 import { Toolbar } from "@base-ui/react/toolbar";
-import { useEditorState } from "@tiptap/react";
 
-import { useEditorInstance } from "../context";
+import { dataFlag } from "../../internal/dom";
+import { runEditorCommand } from "../core";
+import type { EditorCommand } from "../core";
+import { useEditorCommand } from "../use-editor-command";
 
-const commandMarks = {
-  toggleBold: "bold",
-  toggleItalic: "italic",
-  toggleUnderline: "underline",
-  toggleStrike: "strike",
-  toggleCode: "code",
-  toggleHighlight: "highlight",
-} as const;
-
-type EditorToolbarCommandAction = keyof typeof commandMarks;
-
-interface EditorToolbarCommandProps extends Toolbar.Button.Props {
-  action: EditorToolbarCommandAction;
+interface EditorToolbarButtonProps extends Toolbar.Button.Props {
+  /** The command the button runs, such as `editorCommands.bold`. */
+  command: EditorCommand;
 }
 
-/** A toolbar button that toggles a mark. Pressed while the mark is active. */
-const EditorToolbarCommand = ({
-  action,
+/**
+ * A Base UI toolbar button that runs a command. Disabled while the command cannot run, and
+ * pressed while it is active when the command reports that.
+ */
+const EditorToolbarButton = ({
+  command,
   disabled,
   onClick,
   onMouseDown,
   ...props
-}: EditorToolbarCommandProps) => {
-  const editor = useEditorInstance();
-
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: current }) => {
-      const editable =
-        current !== null && current.isEditable && !current.isDestroyed;
-
-      return {
-        active: current?.isActive(commandMarks[action]) ?? false,
-        enabled: editable && (current.can()[action]?.() ?? false),
-      };
-    },
-  });
-
-  const blocked = disabled === true || state?.enabled !== true;
+}: EditorToolbarButtonProps) => {
+  const { editor, active, enabled } = useEditorCommand(command);
+  const blocked = disabled === true || !enabled;
 
   return (
     <Toolbar.Button
       {...props}
-      aria-pressed={state?.active === true}
-      data-pressed={state?.active === true ? "" : undefined}
+      aria-pressed={command.isActive ? active : undefined}
+      data-pressed={dataFlag(active)}
       disabled={blocked}
       onClick={(event) => {
         onClick?.(event);
 
-        if (
-          !event.defaultPrevented &&
-          !blocked &&
-          editor?.isEditable === true &&
-          !editor.isDestroyed
-        ) {
-          const button = event.currentTarget;
-
-          if (button.ownerDocument.activeElement === button) {
-            editor.commands[action]?.();
-          } else {
-            editor.chain().focus()[action]?.().run();
-          }
+        if (event.defaultPrevented || blocked || editor === null) {
+          return;
         }
+
+        const button = event.currentTarget;
+
+        // A keyboard press keeps focus in the toolbar; a pointer press returns to the text.
+        runEditorCommand(
+          editor,
+          command,
+          button.ownerDocument.activeElement === button
+            ? editor.chain()
+            : undefined
+        );
       }}
       onMouseDown={(event) => {
         onMouseDown?.(event);
 
+        // Keep the text selection while the pointer presses the button.
         if (event.button === 0 && !blocked) {
           event.preventDefault();
         }
@@ -79,6 +61,6 @@ const EditorToolbarCommand = ({
   );
 };
 
-export { EditorToolbarCommand };
+export { EditorToolbarButton };
 
-export type { EditorToolbarCommandAction, EditorToolbarCommandProps };
+export type { EditorToolbarButtonProps };

@@ -11,7 +11,7 @@ The editor is split into one registry file per feature. Each file styles the mat
 
 | Page | Parts | Role |
 | --- | --- | --- |
-| Editor | `Editor`, `EditorContent`, `EditorToolbar`, `EditorToolbarGroup`, `EditorToolbarSeparator`, `EditorToolbarCommand`, `createEditorExtensions` | The root, the editing surface, and a static toolbar. Every other part goes inside `Editor`. |
+| Editor | `Editor`, `EditorContent`, `EditorToolbar`, `EditorToolbarGroup`, `EditorToolbarSeparator`, `EditorToolbarButton`, `createEditorExtensions` | The root, the editing surface, and a static toolbar. Every other part goes inside `Editor`. |
 | [Bubble Menu](/docs/editor/editor-bubble-menu) | `EditorBubbleMenu` | A toolbar that floats at the text selection. |
 | [Link](/docs/editor/editor-link) | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | A toolbar button and form for adding, editing, and removing links. |
 | [Slash Menu](/docs/editor/editor-slash-menu) | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by typing `/`. |
@@ -20,21 +20,22 @@ The editor is split into one registry file per feature. Each file styles the mat
 ## Usage
 
 ```tsx
+import { editorCommands } from "@erbium-ui/react/editor";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
   EditorToolbar,
-  EditorToolbarCommand,
+  EditorToolbarButton,
 } from "@erbium/ui/editor/editor";
 
 const extensions = createEditorExtensions();
 
 <Editor extensions={extensions} label="Notes">
   <EditorToolbar aria-label="Text formatting">
-    <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+    <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
       <Icon name="bold" />
-    </EditorToolbarCommand>
+    </EditorToolbarButton>
   </EditorToolbar>
   <EditorContent />
 </Editor>;
@@ -69,7 +70,7 @@ To control the Tiptap instance yourself, create it with `useEditor` and pass it 
 
 `EditorToolbar` is a Base UI toolbar. Arrow keys move between its controls, and Tab leaves it. Group related controls with `EditorToolbarGroup` and divide groups with `EditorToolbarSeparator`.
 
-`EditorToolbarCommand` toggles a mark on the selection: `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight`. It is pressed while the mark is active and disabled when the editor cannot apply it. Give each icon button an `aria-label`. The [Link](/docs/editor/editor-link) trigger also works in this toolbar.
+`EditorToolbarButton` runs a command from `editorCommands`, such as `editorCommands.bold`, or [one of your own](/docs/react/editor#commands). It is pressed while the command is active and disabled when the editor cannot run it. Give each icon button an `aria-label`. The [Link](/docs/editor/editor-link) trigger also works in this toolbar.
 
 ## API
 
@@ -80,4 +81,4 @@ To control the Tiptap instance yourself, create it with `useEditor` and pass it 
 | `EditorToolbar` | Base UI `Toolbar.Root` props, such as `aria-label` and `orientation`. |
 | `EditorToolbarGroup` | Base UI `Toolbar.Group` props. |
 | `EditorToolbarSeparator` | Base UI `Toolbar.Separator` props. |
-| `EditorToolbarCommand` | `action`, plus Base UI `Toolbar.Button` props. |
+| `EditorToolbarButton` | `command`, plus Base UI `Toolbar.Button` props. |

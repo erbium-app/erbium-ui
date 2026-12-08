@@ -21,7 +21,7 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/cascader` | `Cascader` parts | Client |
 | `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
 | `@erbium-ui/react/editable` | `Editable` parts | Client |
-| `@erbium-ui/react/editor` | Editor parts and instance hook | Client |
+| `@erbium-ui/react/editor` | Editor parts, commands, and instance hook | Client |
 | `@erbium-ui/react/editor/presets/block` | Block editor extension preset | Client |
 | `@erbium-ui/react/pagination` | `Pagination` parts, `usePagination`, and the core | Client |
 | `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |

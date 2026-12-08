@@ -1,10 +1,11 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbarCommand,
+  EditorToolbarButton,
 } from "@erbium/ui/editor/editor";
 import { EditorBubbleMenu } from "@erbium/ui/editor/editor-bubble-menu";
 import {
@@ -28,9 +29,9 @@ export default function EditorLinkExample() {
     >
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />
       <EditorBubbleMenu aria-label="Text formatting">
-        <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+        <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
           <Icon name="bold" />
-        </EditorToolbarCommand>
+        </EditorToolbarButton>
         <EditorLink>
           <EditorLinkTrigger aria-label="Link" />
           <EditorLinkPopup>

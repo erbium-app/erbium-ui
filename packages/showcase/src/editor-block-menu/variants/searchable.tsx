@@ -1,3 +1,4 @@
+import { editorCommands } from "@erbium-ui/react/editor";
 import {
   MenuContent,
   MenuEmpty,
@@ -33,14 +34,18 @@ export default function EditorBlockMenuSearchableExample() {
             <MenuSearch aria-label="Search block actions" />
             <MenuEmpty />
             <MenuList>
-              <EditorBlockMenuItem action="duplicate">
+              <EditorBlockMenuItem command={editorCommands.duplicateBlock}>
                 Duplicate
               </EditorBlockMenuItem>
-              <EditorBlockMenuItem action="moveUp">Move up</EditorBlockMenuItem>
-              <EditorBlockMenuItem action="moveDown">
+              <EditorBlockMenuItem command={editorCommands.moveBlockUp}>
+                Move up
+              </EditorBlockMenuItem>
+              <EditorBlockMenuItem command={editorCommands.moveBlockDown}>
                 Move down
               </EditorBlockMenuItem>
-              <EditorBlockMenuItem action="delete">Delete</EditorBlockMenuItem>
+              <EditorBlockMenuItem command={editorCommands.deleteBlock}>
+                Delete
+              </EditorBlockMenuItem>
             </MenuList>
           </MenuContent>
         </EditorBlockMenu>
