@@ -2,7 +2,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import type { Content, Editor, Extensions, JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
 import { EditorContext, useEditorInstance } from "./context";
@@ -104,24 +104,47 @@ const EditorSurface = (props: EditorContentProps) => {
 
 type EditorSelectionToolbarProps = Toolbar.Root.Props;
 
-const selectionToolbarOptions = { placement: "top", offset: 8 } as const;
-
 const EditorSelectionToolbar = (props: EditorSelectionToolbarProps) => {
   const editor = useEditorInstance();
+  const menu = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  const options = useMemo(
+    () => ({
+      placement: "top" as const,
+      offset: 8,
+      onShow: () => {
+        if (menu.current) {
+          menu.current.tabIndex = -1;
+        }
+
+        setVisible(true);
+      },
+      onHide: () => {
+        setVisible(false);
+      },
+    }),
+    []
+  );
 
   return editor && !editor.isDestroyed ? (
-    <BubbleMenu
-      editor={editor}
-      options={selectionToolbarOptions}
-      updateDelay={0}
-    >
-      <Toolbar.Root {...props} />
+    <BubbleMenu editor={editor} options={options} ref={menu} updateDelay={0}>
+      {/* Base UI registers toolbar items only once their DOM is connected. */}
+      {visible && <Toolbar.Root {...props} />}
     </BubbleMenu>
   ) : null;
 };
 
+const commandMarks = {
+  toggleBold: "bold",
+  toggleItalic: "italic",
+  toggleUnderline: "underline",
+  toggleStrike: "strike",
+  toggleCode: "code",
+} as const;
+
 interface EditorCommandProps extends Toolbar.Button.Props {
-  action: "toggleBold";
+  action: keyof typeof commandMarks;
 }
 
 const EditorCommand = ({
@@ -140,7 +163,7 @@ const EditorCommand = ({
         current !== null && current.isEditable && !current.isDestroyed;
 
       return {
-        active: current?.isActive("bold") ?? false,
+        active: current?.isActive(commandMarks[action]) ?? false,
         enabled: editable && (current.can()[action]?.() ?? false),
       };
     },
@@ -163,7 +186,13 @@ const EditorCommand = ({
           editor?.isEditable === true &&
           !editor.isDestroyed
         ) {
-          editor.chain().focus()[action]().run();
+          const button = event.currentTarget;
+
+          if (button.ownerDocument.activeElement === button) {
+            editor.commands[action]?.();
+          } else {
+            editor.chain().focus()[action]?.().run();
+          }
         }
       }}
       onMouseDown={(event) => {

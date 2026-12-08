@@ -252,8 +252,10 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-classes",
+        "@erbium/icon",
         "@erbium/menu",
         "@erbium/menu-classes",
+        "@erbium/tooltip",
         "@erbium/utils"
       ],
       "files": [

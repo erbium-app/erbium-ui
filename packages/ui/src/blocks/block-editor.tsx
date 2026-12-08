@@ -1,15 +1,19 @@
 import { Editor } from "@erbium-ui/react/editor";
 import type {
   EditorBlockAction,
+  EditorCommandProps,
   EditorRootProps,
   EditorSlashItem,
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
+import type { ReactNode } from "react";
 
 import { buttonVariants } from "../classes/button";
 import { menuItemClassName } from "../classes/menu";
 import { Button } from "../components/button";
+import { Icon } from "../components/icon";
 import { Menu, MenuContent, MenuTrigger } from "../components/menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import { cn } from "../lib/utils";
 
 const extensions = createBlockEditorExtensions();
@@ -49,6 +53,30 @@ const slashItems = [
     keywords: ["horizontal rule", "separator", "hr"],
   },
 ] satisfies EditorSlashItem[];
+
+const formattingCommands = [
+  { action: "toggleBold", label: "Bold", glyph: <Icon name="bold" /> },
+  { action: "toggleItalic", label: "Italic", glyph: <Icon name="italic" /> },
+  {
+    action: "toggleUnderline",
+    label: "Underline",
+    glyph: <Icon name="underline" />,
+  },
+  {
+    action: "toggleStrike",
+    label: "Strikethrough",
+    glyph: (
+      <span aria-hidden="true" className="line-through">
+        S
+      </span>
+    ),
+  },
+  { action: "toggleCode", label: "Inline code", glyph: <Icon name="code" /> },
+] satisfies {
+  action: EditorCommandProps["action"];
+  label: string;
+  glyph: ReactNode;
+}[];
 
 const blockActions = [
   { action: "duplicate", label: "Duplicate" },
@@ -108,15 +136,25 @@ const BlockEditor = ({
         className="relative z-50 flex w-fit items-center gap-tight rounded-lg surface-overlay p-0.5 text-foreground"
         data-slot="editor-toolbar"
       >
-        <Editor.Command
-          action="toggleBold"
-          className={cn(
-            buttonVariants({ size: "sm", variant: "ghost" }),
-            "data-active:bg-accent"
-          )}
-        >
-          Bold
-        </Editor.Command>
+        {formattingCommands.map(({ action, label, glyph }) => (
+          <Tooltip key={action}>
+            <TooltipTrigger
+              render={
+                <Editor.Command
+                  action={action}
+                  aria-label={label}
+                  className={cn(
+                    buttonVariants({ size: "icon-sm", variant: "ghost" }),
+                    "data-active:bg-accent data-active:text-accent-foreground"
+                  )}
+                >
+                  {glyph}
+                </Editor.Command>
+              }
+            />
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        ))}
       </Editor.SelectionToolbar>
     )}
     {!readOnly && (
@@ -144,6 +182,7 @@ const BlockEditor = ({
       className={cn(
         "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
         "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3 [&_.tiptap_ul]:list-disc",
+        "[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1",
         hiddenSelectionClassName
       )}
       data-slot="editor-content"

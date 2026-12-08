@@ -31,7 +31,7 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
 | `Editor.Toolbar` | Groups formatting controls and manages keyboard navigation through Base UI. |
 | `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection using Tiptap’s BubbleMenu. |
-| `Editor.Command` | Runs `toggleBold` when available. Exposes active state with `aria-pressed` and `data-active`. |
+| `Editor.Command` | Runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, or `toggleCode` when available. Exposes active state with `aria-pressed` and `data-active`. |
 | `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide a block action, label, and optional search keywords. The menu supports multi-word queries and filters out commands unavailable in the current editor. Use Arrow keys to move, Enter to insert, or Escape to dismiss. |
 | `Editor.BlockAction` | Base UI menu item that duplicates, deletes, or moves the top-level block containing the selection. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. |
 | `Editor.BlockDragHandle` | Lets pointer users reorder top-level blocks with Tiptap’s native drag handle. Pass the grip as children. |

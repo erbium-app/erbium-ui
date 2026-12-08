@@ -1,9 +1,16 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { JSONContent } from "@tiptap/core";
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Editor } from "./index";
+import type { EditorCommandProps } from "./index";
 import { createBlockEditorExtensions } from "./presets/block";
 
 const extensions = createBlockEditorExtensions();
@@ -42,7 +49,7 @@ describe("Editor parts", () => {
     expect(surface.textContent).toBe("First block");
   });
 
-  it("shows the formatting toolbar for a text selection and hides it when the selection collapses", () => {
+  it("shows a tabbable formatting toolbar for a text selection and hides it when the selection collapses", async () => {
     const editor = new TiptapEditor({
       content: "<p>First block</p>",
       extensions,
@@ -76,6 +83,10 @@ describe("Editor parts", () => {
         screen.getByRole("toolbar", { name: "Text formatting" })
       ).toHaveProperty("textContent", "Bold");
 
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Bold" }).tabIndex).toBe(0);
+      });
+
       act(() => {
         editor.commands.setTextSelection(1);
       });
@@ -85,6 +96,58 @@ describe("Editor parts", () => {
       editor.destroy();
     }
   });
+
+  it.each([
+    ["toggleItalic", "em"],
+    ["toggleUnderline", "u"],
+    ["toggleStrike", "s"],
+    ["toggleCode", "code"],
+  ] satisfies [EditorCommandProps["action"], string][])(
+    "updates the mark and pressed state for %s",
+    (action, tag) => {
+      const editor = new TiptapEditor({
+        content: "<p>Example text</p>",
+        extensions,
+      });
+
+      try {
+        render(
+          <Editor.Root editor={editor}>
+            <Editor.Content />
+            <Editor.Toolbar>
+              <Editor.Command action={action}>Format</Editor.Command>
+            </Editor.Toolbar>
+          </Editor.Root>
+        );
+
+        act(() => {
+          editor.commands.setTextSelection({ from: 1, to: 8 });
+        });
+
+        const button = screen.getByRole("button", {
+          name: "Format",
+          pressed: false,
+        });
+
+        act(() => {
+          button.focus();
+        });
+
+        fireEvent.click(button);
+
+        expect(editor.getHTML()).toBe(`<p><${tag}>Example</${tag}> text</p>`);
+        expect(button.getAttribute("aria-pressed")).toBe("true");
+        expect(document.activeElement).toBe(button);
+
+        fireEvent.click(button);
+
+        expect(editor.getHTML()).toBe("<p>Example text</p>");
+        expect(button.getAttribute("aria-pressed")).toBe("false");
+      } finally {
+        editor.destroy();
+      }
+    }
+  );
 
   it("reports changes from an external editor and leaves its lifecycle with the owner", () => {
     const editor = new TiptapEditor({ extensions });
