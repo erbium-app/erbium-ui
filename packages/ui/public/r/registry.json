@@ -254,15 +254,15 @@
       "description": "Erbium block editor block.",
       "dependencies": [
         "@erbium-ui/react@^0.1.0",
-        "@tiptap/core@~3.30.3",
-        "@tiptap/extension-bubble-menu@~3.30.3",
-        "@tiptap/extension-drag-handle-react@~3.30.3",
-        "@tiptap/extension-drag-handle@~3.30.3",
-        "@tiptap/extension-floating-menu@~3.30.3",
-        "@tiptap/pm@~3.30.3",
-        "@tiptap/react@~3.30.3",
-        "@tiptap/starter-kit@~3.30.3",
-        "@tiptap/suggestion@~3.30.3"
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
       ],
       "registryDependencies": [
         "@erbium/button",
