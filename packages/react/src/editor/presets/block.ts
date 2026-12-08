@@ -1,6 +1,6 @@
 import type { Extensions } from "@tiptap/core";
 
-import { blockSchema } from "../schema/block";
+import { blockExtensions, blockSchema } from "../schema/block";
 
 interface BlockEditorPresetOptions {
   extensions?: Extensions;
@@ -14,6 +14,7 @@ const createBlockEditorExtensions = ({
     dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
     undoRedo: {},
   }),
+  ...blockExtensions,
   ...extensions,
 ];
 

@@ -102,6 +102,7 @@ describe("Editor parts", () => {
     ["toggleUnderline", "u"],
     ["toggleStrike", "s"],
     ["toggleCode", "code"],
+    ["toggleHighlight", "mark"],
   ] satisfies [EditorCommandProps["action"], string][])(
     "updates the mark and pressed state for %s",
     (action, tag) => {

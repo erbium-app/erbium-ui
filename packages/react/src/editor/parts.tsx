@@ -141,6 +141,7 @@ const commandMarks = {
   toggleUnderline: "underline",
   toggleStrike: "strike",
   toggleCode: "code",
+  toggleHighlight: "highlight",
 } as const;
 
 interface EditorCommandProps extends Toolbar.Button.Props {

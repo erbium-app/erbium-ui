@@ -1,3 +1,5 @@
+import { Highlight } from "@tiptap/extension-highlight";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { StarterKit } from "@tiptap/starter-kit";
 
 const blockSchema = StarterKit.configure({
@@ -9,4 +11,10 @@ const blockSchema = StarterKit.configure({
   undoRedo: false,
 });
 
-export { blockSchema };
+const blockExtensions = [
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  Highlight,
+];
+
+export { blockExtensions, blockSchema };

@@ -18,6 +18,7 @@ const items = [
   { action: "heading2", label: "Heading 2", keywords: ["h2"] },
   { action: "bulletList", label: "Bulleted list" },
   { action: "orderedList", label: "Numbered list" },
+  { action: "taskList", label: "To-do list", keywords: ["checklist"] },
   { action: "blockquote", label: "Quote" },
   { action: "codeBlock", label: "Code block" },
   { action: "horizontalRule", label: "Divider", keywords: ["horizontal rule"] },
@@ -112,6 +113,7 @@ describe("Editor slash insertion", () => {
   it.each([
     ["/bulleted list", "bulletList"],
     ["/numbered list", "orderedList"],
+    ["/checklist", "taskList"],
     ["/quote", "blockquote"],
     ["/code block", "codeBlock"],
     ["/horizontal rule", "horizontalRule"],

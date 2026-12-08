@@ -178,6 +178,8 @@
         "@tiptap/extension-drag-handle": "catalog:",
         "@tiptap/extension-drag-handle-react": "catalog:",
         "@tiptap/extension-floating-menu": "catalog:",
+        "@tiptap/extension-highlight": "catalog:",
+        "@tiptap/extension-list": "catalog:",
         "@tiptap/pm": "catalog:",
         "@tiptap/react": "catalog:",
         "@tiptap/starter-kit": "catalog:",
@@ -200,6 +202,8 @@
         "@tiptap/extension-drag-handle": "~3.35.2",
         "@tiptap/extension-drag-handle-react": "~3.35.2",
         "@tiptap/extension-floating-menu": "~3.35.2",
+        "@tiptap/extension-highlight": "~3.35.2",
+        "@tiptap/extension-list": "~3.35.2",
         "@tiptap/pm": "~3.35.2",
         "@tiptap/react": "~3.35.2",
         "@tiptap/starter-kit": "~3.35.2",
@@ -216,6 +220,8 @@
         "@tiptap/extension-drag-handle",
         "@tiptap/extension-drag-handle-react",
         "@tiptap/extension-floating-menu",
+        "@tiptap/extension-highlight",
+        "@tiptap/extension-list",
         "@tiptap/pm",
         "@tiptap/react",
         "@tiptap/starter-kit",
@@ -365,6 +371,8 @@
     "@tiptap/extension-drag-handle": "3.35.2",
     "@tiptap/extension-drag-handle-react": "3.35.2",
     "@tiptap/extension-floating-menu": "3.35.2",
+    "@tiptap/extension-highlight": "3.35.2",
+    "@tiptap/extension-list": "3.35.2",
     "@tiptap/pm": "3.35.2",
     "@tiptap/react": "3.35.2",
     "@tiptap/starter-kit": "3.35.2",
@@ -1302,6 +1310,8 @@
     "@tiptap/extension-hard-break": ["@tiptap/extension-hard-break@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2" } }, "sha512-73LTy2KobM9sMRESmjX98y8roCmNhLtQ6K7wc9Hr6vIsUx3eiUY8IN2KvCuiuDbIMHVzsvlyI8ikwOX12arcbA=="],
 
     "@tiptap/extension-heading": ["@tiptap/extension-heading@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2" } }, "sha512-8d1vlvYWFb70bEI0udMKUYMpo3HDoJhXLHgYXUCrfGSdP6IJWJGYHf6VCgSZR5qwFOks4BD8qQ2U7m9qoCNiUg=="],
+
+    "@tiptap/extension-highlight": ["@tiptap/extension-highlight@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2" } }, "sha512-fPm8QU3My8cDnOkNuBcvW7OLEBncRlwpka/Lu/vI6cszGSmoYIYpEBarVgdTBUtSIGW68Jx7L45erv+5gcrv7g=="],
 
     "@tiptap/extension-horizontal-rule": ["@tiptap/extension-horizontal-rule@3.35.2", "", { "peerDependencies": { "@tiptap/core": "3.35.2", "@tiptap/pm": "3.35.2" } }, "sha512-/MdHcSstsVQssg5PMm+DowEoak/fFx5+H6SJag8QBIvdpoXj1qo4lfaA0dXBtKanxkPrUwij+HVSzRSQXwxxeQ=="],
 

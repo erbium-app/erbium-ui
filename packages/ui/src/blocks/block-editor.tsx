@@ -38,6 +38,11 @@ const slashItems = [
     keywords: ["ordered list", "ol"],
   },
   {
+    action: "taskList",
+    label: "To-do list",
+    keywords: ["checklist", "task list", "checkbox", "todo"],
+  },
+  {
     action: "blockquote",
     label: "Quote",
     keywords: ["blockquote", "citation"],
@@ -72,6 +77,18 @@ const formattingCommands = [
     ),
   },
   { action: "toggleCode", label: "Inline code", glyph: <Icon name="code" /> },
+  {
+    action: "toggleHighlight",
+    label: "Highlight",
+    glyph: (
+      <span
+        aria-hidden="true"
+        className="rounded-xs bg-warning-soft px-1 text-warning-soft-foreground"
+      >
+        A
+      </span>
+    ),
+  },
 ] satisfies {
   action: EditorCommandProps["action"];
   label: string;
@@ -183,6 +200,8 @@ const BlockEditor = ({
         "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
         "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3 [&_.tiptap_ul]:list-disc",
         "[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1",
+        "[&_.tiptap_mark]:rounded-xs [&_.tiptap_mark]:bg-warning-soft [&_.tiptap_mark]:text-warning-soft-foreground",
+        "[&_.tiptap_li[data-type=taskItem]]:flex [&_.tiptap_li[data-type=taskItem]]:items-start [&_.tiptap_li[data-type=taskItem]]:gap-related [&_.tiptap_li[data-type=taskItem]_input]:size-4 [&_.tiptap_li[data-type=taskItem]_input]:accent-current [&_.tiptap_li[data-type=taskItem]>div]:min-w-0 [&_.tiptap_li[data-type=taskItem]>div]:flex-1 [&_.tiptap_ul[data-type=taskList]]:list-none [&_.tiptap_ul[data-type=taskList]]:ps-0",
         hiddenSelectionClassName
       )}
       data-slot="editor-content"

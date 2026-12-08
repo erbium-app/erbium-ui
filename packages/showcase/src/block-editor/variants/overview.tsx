@@ -10,7 +10,10 @@ const document = `
   <pre><code>vp run react:test</code></pre>
   <hr>
   <h2>Release</h2>
-  <p>Write the release notes and share the preview.</p>
+  <ul data-type="taskList">
+    <li data-type="taskItem" data-checked="true"><p>Write the release notes.</p></li>
+    <li data-type="taskItem" data-checked="false"><p>Share the preview.</p></li>
+  </ul>
 `;
 
 export default function BlockEditorExample() {

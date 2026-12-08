@@ -9,6 +9,26 @@
 - Use native Tiptap JSON with an explicit block schema, following the document shape of the Tiptap examples. First-release scope and the stable-ID contract are open.
 - For other packages, copy the dependency direction and export rule. Start with one public React entry and colocate behavior and parts. Introduce server-safe or feature subpaths when callers need them. The editor's schema and preset directories are specific to editors.
 
+## Free feature checklist
+
+This pass follows the Simple Editor and Notion-like examples for native extensions and keeps the styled controls in the Erbium registry. The examples share nested task items and Tiptap Highlight. The current toolbar uses one theme-aware highlight color. Keep this checklist to public, free extensions and local editor behavior. [Simple Editor](/Volumes/AlirezaDev/Codes/Playground/tiptap/simple-editor/components/tiptap-templates/simple/simple-editor.tsx) · [Notion-like Editor](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-templates/notion-like/notion-like-editor.tsx)
+
+### Implemented
+
+- [x] Paragraphs, headings, quotes, code blocks, dividers, and bulleted, numbered, and nested task lists.
+- [x] Slash insertion with aliases, phrase search, pointer and keyboard selection, and Escape dismissal. Find the task list with `/checklist`.
+- [x] Selection toolbar with bold, italic, underline, strikethrough, inline code, and highlight. Local undo and redo are available through keyboard shortcuts.
+- [x] Top-level block dragging, plus duplicate, delete, move up, and move down through the grip menu and selection-based menu.
+
+### Remaining
+
+- [ ] **Link editing.** Use StarterKit Link and a Base UI form for adding, editing, and removing links. Preserve selection and restore editor focus when the form closes. Reference the Simple Editor link popover.
+- [ ] **Empty-document guidance and gutter insertion.** Use Tiptap Placeholder for an empty document. Connect a gutter add button to the existing Suggestion menu. Reference the Notion-like placeholder and slash trigger.
+- [ ] **Block conversion and history buttons.** Add a Turn into menu for compatible text and list blocks and expose the existing undo and redo commands in persistent controls. Reference the Notion-like drag context menu and Simple Editor history controls.
+- [ ] **More formatting.** Add paragraph and heading alignment, highlight colors, text colors, and subscript and superscript. Use public text-alignment and mark extensions as in the two templates. Evaluate Typography input rules separately because they change what typing inserts.
+- [ ] **Tables and images.** Use the public Table and Image extensions. Cover insertion and row and column actions for tables. Start images with URL insertion and alt text. Define an application upload adapter before adding picker, paste, or drop uploads.
+- [ ] **Nested reordering.** Evaluate native nested drag targeting for list and task items. Verify nested drops, undo, focus, and right-to-left positioning alongside the existing top-level controls.
+
 ## Directory and export plan
 
 ```text
@@ -106,6 +126,6 @@ Automated integration covers selection formatting, slash keyboard and pointer ac
 
 ## Block action slice
 
-The headless `Editor.BlockAction` uses the selection to resolve a single top-level text block. Duplicate, Delete, Move up, and Move down validate schema constraints and each apply one transaction. The styled editor exposes the actions in a keyboard-accessible Base UI menu. The pointer grip uses Tiptap’s native React Drag Handle for hover targeting and reordering. The block preset enables a drop cursor, and the registry provides the grip, gutter, and drop-indicator styling. The selection-based menu remains available for keyboard moves.
+The headless `Editor.BlockAction` uses the selection to resolve a single top-level block. Duplicate, Delete, Move up, and Move down validate schema constraints and each apply one transaction. The styled editor exposes the actions in a keyboard-accessible Base UI menu. The pointer grip uses Tiptap’s native React Drag Handle for hover targeting and reordering. The block preset enables a drop cursor, and the registry provides the grip, gutter, and drop-indicator styling. The selection-based menu remains available for keyboard moves.
 
 The Notion-style reference checks neighboring siblings for movement and treats duplication as a single edit. Erbium swaps siblings in one replacement, preserving the selection inside the moved block. [Move reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/move-node-button/use-move-node.ts) · [Duplicate reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/duplicate-button/use-duplicate.ts)

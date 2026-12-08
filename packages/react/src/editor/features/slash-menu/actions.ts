@@ -4,6 +4,7 @@ const blockCommands = {
   paragraph: "setParagraph",
   bulletList: "toggleBulletList",
   orderedList: "toggleOrderedList",
+  taskList: "toggleTaskList",
   blockquote: "setBlockquote",
   codeBlock: "setCodeBlock",
   horizontalRule: "setHorizontalRule",

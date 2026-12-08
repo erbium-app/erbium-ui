@@ -236,6 +236,8 @@
     "@tiptap/extension-drag-handle": "catalog:",
     "@tiptap/extension-drag-handle-react": "catalog:",
     "@tiptap/extension-floating-menu": "catalog:",
+    "@tiptap/extension-highlight": "catalog:",
+    "@tiptap/extension-list": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
@@ -258,6 +260,8 @@
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
     "@tiptap/extension-floating-menu": "~3.35.2",
+    "@tiptap/extension-highlight": "~3.35.2",
+    "@tiptap/extension-list": "~3.35.2",
     "@tiptap/pm": "~3.35.2",
     "@tiptap/react": "~3.35.2",
     "@tiptap/starter-kit": "~3.35.2",
@@ -284,6 +288,12 @@
       "optional": true
     },
     "@tiptap/extension-floating-menu": {
+      "optional": true
+    },
+    "@tiptap/extension-highlight": {
+      "optional": true
+    },
+    "@tiptap/extension-list": {
       "optional": true
     },
     "@tiptap/pm": {
