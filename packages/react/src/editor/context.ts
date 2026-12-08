@@ -15,4 +15,8 @@ const useEditorInstance = (): Editor | null => {
     : editor;
 };
 
-export { EditorContext, useEditorInstance };
+// The open selection toolbar's element. Popups inside the toolbar portal here so the
+// toolbar stays open while they hold focus.
+const EditorSelectionToolbarContext = createContext<HTMLElement | null>(null);
+
+export { EditorContext, EditorSelectionToolbarContext, useEditorInstance };

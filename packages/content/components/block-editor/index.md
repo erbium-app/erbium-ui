@@ -3,7 +3,7 @@ title: "Block Editor"
 description: "A styled Tiptap editor for block documents."
 ---
 
-The Block Editor supports paragraphs, headings, bulleted, numbered, and to-do lists, quotes, code blocks, and dividers. Select text to reveal the toolbar for bold, italic, underline, strikethrough, inline code, and highlight. Type `/` at the start of a line or after a space to open the insert menu. Search by label or keyword, including phrases such as `/code block` and `/horizontal rule`. Use the arrow keys to browse, Enter to insert, or Escape to dismiss. Build a custom surface with the [headless Editor](/docs/react/editor).
+The Block Editor supports paragraphs, headings, bulleted, numbered, and to-do lists, quotes, code blocks, and dividers. Select text to reveal the toolbar for bold, italic, underline, strikethrough, inline code, highlight, and link. The link button opens a URL field for the selection or the link around the caret. Press Enter to apply, Escape to cancel, or remove the link to keep its text. Type `/` at the start of a line or after a space to open the insert menu. Search by label or keyword, including phrases such as `/code block` and `/horizontal rule`. Use the arrow keys to browse, Enter to insert, or Escape to dismiss. Build a custom surface with the [headless Editor](/docs/react/editor).
 
 ```tsx
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";

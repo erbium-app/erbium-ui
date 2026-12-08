@@ -18,6 +18,7 @@ This pass follows the Simple Editor and Notion-like examples for native extensio
 - [x] Paragraphs, headings, quotes, code blocks, dividers, and bulleted, numbered, and nested task lists.
 - [x] Slash insertion with aliases, phrase search, pointer and keyboard selection, and Escape dismissal. Find the task list with `/checklist`.
 - [x] Selection toolbar with bold, italic, underline, strikethrough, inline code, and highlight. Local undo and redo are available through keyboard shortcuts.
+- [x] Task items render a Base UI checkbox through a React node view. The block preset takes a styled `taskCheckbox`, and the recipe passes Erbium's Checkbox.
 - [x] Top-level block dragging, plus duplicate, delete, move up, and move down through the grip menu and selection-based menu.
 
 ### Remaining implementation briefs
@@ -26,7 +27,7 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 
 #### 1. Link editing
 
-- [ ] **Deliverable.** Add a Link control to the floating toolbar. Open a Base UI popover with a URL field, Apply, and Remove when editing an existing link. Enable the control for a text selection or a caret inside a link.
+- [x] **Deliverable.** Add a Link control to the floating toolbar. Open a Base UI popover with a URL field, Apply, and Remove when editing an existing link. Enable the control for a text selection or a caret inside a link.
 - **React.** Enable StarterKit Link in `schema/block.ts`, with editing clicks kept in the editor. Put validation, selection capture and resolution, and commands in `features/link/`. Use the native link commands. Expand the mark range when editing or removing an existing link from a caret. Keep the saved selection valid while the input has focus. Map it across document changes or dismiss the form if its target is gone. Expose a composed control through `editor/index.ts`.
 - **Registry.** Style the trigger and form in the Block Editor recipe. Let Base UI own the popover and focus within it. Keep the selection toolbar available while its portalled link form is open. Return focus to the editor on Apply, Remove, and Escape.
 - **Done when.** A selected phrase can be linked, an existing URL is prefilled and editable, and removing the link leaves its text in place. Enter applies, Escape cancels, unsupported URLs keep the form open, and read-only or external editors without Link cannot apply a change. One undo reverses a successful edit. [Simple Editor link hook](/Volumes/AlirezaDev/Codes/Playground/tiptap/simple-editor/components/tiptap-ui/link-popover/use-link-popover.ts) · [Tiptap Link](https://tiptap.dev/docs/editor/extensions/marks/link)
@@ -110,9 +111,11 @@ packages/react/src/editor/
       parts.tsx                # Unstyled action menu items
     block-drag/
       parts.tsx                # Native handle and Base UI block menu
-    link/                      # Planned
-      actions.ts               # Read and update the selected link
-      parts.tsx                # Unstyled link editor
+    link/
+      actions.ts               # Capture, map, apply, and remove the target link
+      parts.tsx                # Base UI popover, trigger, form, input, and remove
+    task-list/
+      view.tsx                 # React node view with a Base UI checkbox
 
 packages/ui/src/
   components/

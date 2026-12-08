@@ -9,6 +9,7 @@ import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/blo
 import type { ReactNode } from "react";
 
 import { buttonVariants } from "../classes/button";
+import { inputClassName } from "../classes/input";
 import { menuItemClassName } from "../classes/menu";
 import { Button } from "../components/button";
 import { Checkbox } from "../components/checkbox";
@@ -96,6 +97,49 @@ const formattingCommands = [
   glyph: ReactNode;
 }[];
 
+const LinkControl = () => (
+  <Editor.Link>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Editor.LinkTrigger
+            aria-label="Link"
+            className={cn(
+              buttonVariants({ size: "icon-sm", variant: "ghost" }),
+              "data-active:bg-accent data-active:text-accent-foreground"
+            )}
+          >
+            <Icon name="link-01" />
+          </Editor.LinkTrigger>
+        }
+      />
+      <TooltipContent>Link</TooltipContent>
+    </Tooltip>
+    <Editor.LinkPopup
+      className="flex w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg surface-overlay p-1 text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+      data-slot="editor-link-popup"
+      positionerClassName="isolate z-50"
+    >
+      <Editor.LinkForm className="flex w-full items-center gap-tight">
+        <Editor.LinkInput
+          aria-label="Link URL"
+          className={cn(inputClassName, "flex-1")}
+          placeholder="Paste or type a link"
+        />
+        <Button size="sm" type="submit">
+          Apply
+        </Button>
+        <Editor.LinkRemove
+          aria-label="Remove link"
+          className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
+        >
+          <Icon name="trash" />
+        </Editor.LinkRemove>
+      </Editor.LinkForm>
+    </Editor.LinkPopup>
+  </Editor.Link>
+);
+
 const blockActions = [
   { action: "duplicate", label: "Duplicate" },
   { action: "moveUp", label: "Move up" },
@@ -173,6 +217,7 @@ const BlockEditor = ({
             <TooltipContent>{label}</TooltipContent>
           </Tooltip>
         ))}
+        <LinkControl />
       </Editor.SelectionToolbar>
     )}
     {!readOnly && (
@@ -201,6 +246,7 @@ const BlockEditor = ({
         "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
         "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3 [&_.tiptap_ul]:list-disc",
         "[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1",
+        "[&_.tiptap_a]:text-link [&_.tiptap_a]:underline [&_.tiptap_a]:underline-offset-4",
         "[&_.tiptap_mark]:rounded-xs [&_.tiptap_mark]:bg-warning-soft [&_.tiptap_mark]:text-warning-soft-foreground",
         // The checkbox sits on the first line of its task, however the text wraps.
         "**:data-[slot=task-item]:flex **:data-[slot=task-item]:items-start **:data-[slot=task-item]:gap-related **:data-[slot=task-item-checkbox]:flex **:data-[slot=task-item-checkbox]:h-lh **:data-[slot=task-item-checkbox]:items-center **:data-[slot=task-item-content]:min-w-0 **:data-[slot=task-item-content]:flex-1 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:ps-0",

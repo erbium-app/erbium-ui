@@ -30,12 +30,20 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultContent` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. |
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
 | `Editor.Toolbar` | Groups formatting controls and manages keyboard navigation through Base UI. |
-| `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection using Tiptap’s BubbleMenu. |
+| `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection, or at a caret inside a link, using Tiptap’s BubbleMenu. |
 | `Editor.Command` | Runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Exposes active state with `aria-pressed` and `data-active`. |
+| `Editor.Link` | Edits the link on the selected text, or the whole link around a caret. Opening captures the target, maps it across document changes, and closes when its text is removed. |
+| `Editor.LinkTrigger` | Toolbar button that opens the link form. Enabled for a text selection or a caret in a link, and pressed inside a link. |
+| `Editor.LinkPopup` | Base UI popover for the form. Inside `Editor.SelectionToolbar` it portals into the toolbar so the toolbar stays open while the form has focus. |
+| `Editor.LinkForm` | Applies the URL on submit in one undoable change. A bare host such as `erbium.dev` gets `https://`. An unsupported URL keeps the form open and marks the input invalid. |
+| `Editor.LinkInput` | URL field, prefilled with the existing link. |
+| `Editor.LinkRemove` | Removes the link and keeps its text. Renders only when the target contains a link. |
 | `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide a block action, label, and optional search keywords. The menu supports multi-word queries and filters out commands unavailable in the current editor. Use Arrow keys to move, Enter to insert, or Escape to dismiss. |
 | `Editor.BlockAction` | Base UI menu item that duplicates, deletes, or moves the top-level block containing the selection. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. |
 | `Editor.BlockDragHandle` | Lets pointer users reorder top-level blocks with Tiptap’s native drag handle. Pass the grip as children. |
 | `Editor.BlockDragMenu` | Composes a Base UI menu with the native handle. Pass Base UI trigger props to `trigger` and a menu popup containing `Editor.BlockAction` items as children. Clicking the grip targets the hovered block. Dragging it reorders blocks. |
+
+The block preset enables Tiptap Link with clicks kept in the editor. Apply, Remove, and Escape return focus to the text. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.
 

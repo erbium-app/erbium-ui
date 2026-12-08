@@ -256,6 +256,7 @@
         "@erbium/button-classes",
         "@erbium/checkbox",
         "@erbium/icon",
+        "@erbium/input-classes",
         "@erbium/menu",
         "@erbium/menu-classes",
         "@erbium/tooltip",

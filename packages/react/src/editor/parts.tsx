@@ -1,11 +1,17 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { Content, Editor, Extensions, JSONContent } from "@tiptap/core";
+import { getMarkRange, isTextSelection } from "@tiptap/core";
+import type { BubbleMenuPluginProps } from "@tiptap/extension-bubble-menu";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { EditorContext, useEditorInstance } from "./context";
+import {
+  EditorContext,
+  EditorSelectionToolbarContext,
+  useEditorInstance,
+} from "./context";
 
 interface EditorRootSharedProps extends ComponentProps<"div"> {
   onDocumentChange?: (document: JSONContent) => void;
@@ -104,10 +110,35 @@ const EditorSurface = (props: EditorContentProps) => {
 
 type EditorSelectionToolbarProps = Toolbar.Root.Props;
 
+// Show for selected text, a selected node, or a caret inside a link.
+const showSelectionToolbar: NonNullable<
+  BubbleMenuPluginProps["shouldShow"]
+> = ({ editor, element, view, state, from, to }) => {
+  const focused =
+    view.hasFocus() || element.contains(element.ownerDocument.activeElement);
+
+  if (!focused || !editor.isEditable) {
+    return false;
+  }
+
+  const { selection, doc, schema } = state;
+
+  if (selection.empty) {
+    return (
+      schema.marks.link !== undefined &&
+      isTextSelection(selection) &&
+      getMarkRange(selection.$from, schema.marks.link) !== undefined
+    );
+  }
+
+  return !isTextSelection(selection) || doc.textBetween(from, to).length > 0;
+};
+
 const EditorSelectionToolbar = (props: EditorSelectionToolbarProps) => {
   const editor = useEditorInstance();
   const menu = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // The menu element while it is shown.
+  const [shown, setShown] = useState<HTMLElement | null>(null);
 
   const options = useMemo(
     () => ({
@@ -118,19 +149,29 @@ const EditorSelectionToolbar = (props: EditorSelectionToolbarProps) => {
           menu.current.tabIndex = -1;
         }
 
-        setVisible(true);
+        setShown(menu.current);
       },
       onHide: () => {
-        setVisible(false);
+        setShown(null);
       },
     }),
     []
   );
 
   return editor && !editor.isDestroyed ? (
-    <BubbleMenu editor={editor} options={options} ref={menu} updateDelay={0}>
+    <BubbleMenu
+      editor={editor}
+      options={options}
+      ref={menu}
+      shouldShow={showSelectionToolbar}
+      updateDelay={0}
+    >
       {/* Base UI registers toolbar items only once their DOM is connected. */}
-      {visible && <Toolbar.Root {...props} />}
+      {shown && (
+        <EditorSelectionToolbarContext value={shown}>
+          <Toolbar.Root {...props} />
+        </EditorSelectionToolbarContext>
+      )}
     </BubbleMenu>
   ) : null;
 };

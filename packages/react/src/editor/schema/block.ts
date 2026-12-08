@@ -6,7 +6,8 @@ const blockSchema = StarterKit.configure({
   dropcursor: false,
   hardBreak: false,
   heading: { levels: [1, 2, 3] },
-  link: false,
+  // Clicks place the caret; read-only documents follow links natively.
+  link: { openOnClick: false, defaultProtocol: "https" },
   trailingNode: false,
   undoRedo: false,
 });

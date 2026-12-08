@@ -5,6 +5,14 @@ import {
   EditorBlockDragHandle,
   EditorBlockDragMenu,
 } from "./features/block-drag/parts";
+import {
+  EditorLink,
+  EditorLinkForm,
+  EditorLinkInput,
+  EditorLinkPopup,
+  EditorLinkRemove,
+  EditorLinkTrigger,
+} from "./features/link/parts";
 import { EditorSlashMenu } from "./features/slash-menu/parts";
 import {
   EditorCommand,
@@ -19,6 +27,12 @@ const Editor = {
   BlockDragMenu: EditorBlockDragMenu,
   Command: EditorCommand,
   Content: EditorSurface,
+  Link: EditorLink,
+  LinkForm: EditorLinkForm,
+  LinkInput: EditorLinkInput,
+  LinkPopup: EditorLinkPopup,
+  LinkRemove: EditorLinkRemove,
+  LinkTrigger: EditorLinkTrigger,
   Root: EditorRoot,
   SelectionToolbar: EditorSelectionToolbar,
   SlashMenu: EditorSlashMenu,
@@ -42,6 +56,15 @@ export type {
   EditorSlashItem,
   EditorSlashMenuProps,
 } from "./features/slash-menu/parts";
+
+export type {
+  EditorLinkFormProps,
+  EditorLinkInputProps,
+  EditorLinkPopupProps,
+  EditorLinkProps,
+  EditorLinkRemoveProps,
+  EditorLinkTriggerProps,
+} from "./features/link/parts";
 
 export type { EditorBlockAction } from "./features/block-actions/actions";
 
