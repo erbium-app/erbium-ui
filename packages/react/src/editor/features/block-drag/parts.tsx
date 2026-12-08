@@ -1,6 +1,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { DragHandle } from "@tiptap/extension-drag-handle-react";
+import { NodeSelection } from "@tiptap/pm/state";
 import { useRef } from "react";
 import type { ComponentProps } from "react";
 
@@ -72,7 +73,7 @@ const EditorBlockDragMenu = ({
 
         if (
           block?.editor !== editor ||
-          block.node?.isTextblock !== true ||
+          block.node === null ||
           editor.state.doc.nodeAt(block.pos) !== block.node
         ) {
           details.cancel();
@@ -80,11 +81,15 @@ const EditorBlockDragMenu = ({
           return;
         }
 
-        editor
-          .chain()
-          .setMeta("lockDragHandle", true)
-          .setTextSelection(block.pos + 1)
-          .run();
+        const change = editor.chain().setMeta("lockDragHandle", true);
+
+        if (block.node.isTextblock) {
+          change.setTextSelection(block.pos + 1).run();
+        } else if (NodeSelection.isSelectable(block.node)) {
+          change.setNodeSelection(block.pos).run();
+        } else {
+          details.cancel();
+        }
       }}
     >
       <NativeBlockDragHandle

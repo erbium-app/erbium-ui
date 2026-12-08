@@ -22,7 +22,7 @@ interface SlashPopup {
 type SlashSuggestion = SuggestionProps<EditorSlashItem, EditorSlashItem>;
 
 const matchesItem = ({ label, keywords }: EditorSlashItem, query: string) => {
-  const search = query.toLowerCase();
+  const search = query.trim().toLowerCase();
 
   return [label, ...(keywords ?? [])].some((text) =>
     text.toLowerCase().includes(search)
@@ -94,6 +94,7 @@ const registerSlashMenu = (
     editor,
     pluginKey,
     char: "/",
+    allowSpaces: true,
     dismissOnOutsideClick: true,
     container: editable.parentElement ?? undefined,
     allow: ({ state }) => state.selection.$from.parent.type.spec.code !== true,

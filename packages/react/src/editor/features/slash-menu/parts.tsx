@@ -12,6 +12,10 @@ interface EditorSlashMenuProps extends Omit<ComponentProps<"div">, "children"> {
   renderItem?: (item: EditorSlashItem) => ReactNode;
 }
 
+const scrollToOption = (option: HTMLButtonElement | null) => {
+  option?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+};
+
 const EditorSlashMenu = ({
   items,
   itemClassName,
@@ -49,6 +53,7 @@ const EditorSlashMenu = ({
               onClick={() => {
                 popup.choose(index);
               }}
+              ref={index === popup.active ? scrollToOption : undefined}
               // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A native option requires a select, which would take focus from the editor.
               role="option"
               tabIndex={-1}

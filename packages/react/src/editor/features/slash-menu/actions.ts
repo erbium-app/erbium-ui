@@ -1,6 +1,13 @@
-import type { Editor, Range } from "@tiptap/core";
+import type { ChainedCommands, Editor, Range } from "@tiptap/core";
 
-type EditorSlashAction = "paragraph" | "heading1" | "heading2" | "heading3";
+const blockCommands = {
+  paragraph: "setParagraph",
+  bulletList: "toggleBulletList",
+  orderedList: "toggleOrderedList",
+  blockquote: "setBlockquote",
+  codeBlock: "setCodeBlock",
+  horizontalRule: "setHorizontalRule",
+} as const;
 
 const headingLevels = {
   heading1: 1,
@@ -8,30 +15,44 @@ const headingLevels = {
   heading3: 3,
 } as const;
 
-const canInsertBlock = (editor: Editor, action: EditorSlashAction) => {
-  if (action === "paragraph") {
-    return (
-      editor.isActive("paragraph") || (editor.can().setParagraph?.() ?? false)
-    );
+type EditorSlashAction =
+  | keyof typeof blockCommands
+  | keyof typeof headingLevels;
+
+const isHeading = (
+  action: EditorSlashAction
+): action is keyof typeof headingLevels => Object.hasOwn(headingLevels, action);
+
+const setBlock = (
+  editor: Editor,
+  chain: ChainedCommands,
+  action: EditorSlashAction
+) => {
+  if (isHeading(action)) {
+    return chain.setHeading?.({ level: headingLevels[action] });
   }
 
-  return editor.can().setHeading?.({ level: headingLevels[action] }) ?? false;
+  if (action !== "horizontalRule" && editor.isActive(action)) {
+    return chain;
+  }
+
+  return chain[blockCommands[action]]?.();
 };
+
+const canInsertBlock = (editor: Editor, action: EditorSlashAction) =>
+  setBlock(editor, editor.can().chain(), action)?.run();
 
 const insertBlock = (
   editor: Editor,
   range: Range,
   action: EditorSlashAction
 ) => {
-  const change = editor.chain().focus().deleteRange(range);
-
-  if (action !== "paragraph") {
-    return change.setHeading({ level: headingLevels[action] }).run();
+  if (!editor.isEditable || !canInsertBlock(editor, action)) {
+    return;
   }
 
-  return editor.isActive("paragraph")
-    ? change.run()
-    : change.setParagraph().run();
+  const change = editor.chain().focus().deleteRange(range);
+  setBlock(editor, change, action)?.run();
 };
 
 export { canInsertBlock, insertBlock };

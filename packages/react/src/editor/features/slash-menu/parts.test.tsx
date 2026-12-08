@@ -16,6 +16,11 @@ const items = [
   { action: "paragraph", label: "Text" },
   { action: "heading1", label: "Heading 1" },
   { action: "heading2", label: "Heading 2", keywords: ["h2"] },
+  { action: "bulletList", label: "Bulleted list" },
+  { action: "orderedList", label: "Numbered list" },
+  { action: "blockquote", label: "Quote" },
+  { action: "codeBlock", label: "Code block" },
+  { action: "horizontalRule", label: "Divider", keywords: ["horizontal rule"] },
 ] satisfies EditorSlashItem[];
 
 describe("Editor slash insertion", () => {
@@ -99,6 +104,52 @@ describe("Editor slash insertion", () => {
 
       expect(surface.getAttribute("aria-activedescendant")).toBeNull();
       expect(editor.getText()).toBe("/h2");
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it.each([
+    ["/bulleted list", "bulletList"],
+    ["/numbered list", "orderedList"],
+    ["/quote", "blockquote"],
+    ["/code block", "codeBlock"],
+    ["/horizontal rule", "horizontalRule"],
+  ])("inserts a native block for %s", async (query, type) => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <Editor.SlashMenu aria-label="Insert block" items={items} />
+        </Editor.Root>
+      );
+
+      const surface = editor.view.dom;
+
+      act(() => {
+        surface.focus();
+        editor.commands.insertContent(query);
+      });
+
+      await waitFor(() => {
+        expect(screen.getAllByRole("option")).toHaveLength(1);
+      });
+
+      fireEvent.keyDown(surface, { key: "Enter" });
+
+      expect(editor.state.doc.firstChild?.type.name).toBe(type);
+      expect(editor.getText()).not.toContain("/");
+      expect(screen.queryByRole("listbox")).toBeNull();
+
+      act(() => {
+        editor.commands.undo();
+      });
+
+      expect(editor.getHTML()).toBe("<p></p>");
     } finally {
       editor.destroy();
     }

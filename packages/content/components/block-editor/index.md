@@ -1,9 +1,9 @@
 ---
 title: "Block Editor"
-description: "A styled Tiptap editor for paragraphs and headings."
+description: "A styled Tiptap editor for block documents."
 ---
 
-The Block Editor supports paragraphs, headings, and undo and redo. Select text to show the floating formatting toolbar. Type `/` at the start of a line or after a space to choose a paragraph or heading. Build a custom surface with the [headless Editor](/docs/react/editor).
+The Block Editor supports paragraphs, headings, bulleted and numbered lists, quotes, code blocks, and dividers. Select text to show the floating formatting toolbar. Type `/` at the start of a line or after a space to open the insert menu. Search by label or keyword, including phrases such as `/code block` and `/horizontal rule`. Use the arrow keys to browse, Enter to insert, or Escape to dismiss. Build a custom surface with the [headless Editor](/docs/react/editor).
 
 ```tsx
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";
@@ -13,4 +13,4 @@ import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
 `defaultContent` initializes the document. Use `onDocumentChange` to receive document updates as Tiptap JSON or `readOnly` to display the document without editing.
 
-Hover over a block and drag its six-dot handle to reorder the document. Click the handle to duplicate, delete, or move the hovered paragraph or heading. Use **Block actions** above the editor to perform the same actions on the block containing the cursor with the keyboard. Move actions are disabled at the corresponding document edge.
+Hover over a block and drag its six-dot handle to reorder the document. Click the handle to duplicate, delete, or move the hovered top-level block. Use **Block actions** above the editor to perform the same actions on the block containing the cursor with the keyboard. Move actions are disabled at the corresponding document edge.

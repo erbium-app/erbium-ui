@@ -84,6 +84,39 @@ describe("block actions", () => {
     }
   });
 
+  it("moves an entire list while keeping the caret inside its item", () => {
+    const editor = createEditor("<p>Intro</p><ul><li><p>Item</p></li></ul>");
+
+    try {
+      editor.commands.setTextSelection(11);
+      apply(editor, "moveUp");
+
+      expect(editor.getHTML()).toBe(
+        "<ul><li><p>Item</p></li></ul><p>Intro</p>"
+      );
+      expect(editor.state.selection.from).toBe(4);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("duplicates a selected divider", () => {
+    const editor = createEditor("<hr><p>Next</p>");
+
+    try {
+      editor.commands.setNodeSelection(0);
+      apply(editor, "duplicate");
+
+      expect(editor.getHTML()).toBe("<hr><hr><p>Next</p>");
+      expect(editor.state.selection.toJSON()).toStrictEqual({
+        type: "node",
+        anchor: 1,
+      });
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("leaves selections spanning multiple blocks to the normal editing commands", () => {
     const editor = createEditor("<p>First</p><p>Second</p>");
 

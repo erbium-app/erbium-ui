@@ -1,6 +1,6 @@
 import { Fragment } from "@tiptap/pm/model";
 import type { Node } from "@tiptap/pm/model";
-import { Selection, TextSelection } from "@tiptap/pm/state";
+import { NodeSelection, Selection, TextSelection } from "@tiptap/pm/state";
 import type { EditorState } from "@tiptap/pm/state";
 
 type EditorBlockAction = "duplicate" | "delete" | "moveUp" | "moveDown";
@@ -8,14 +8,17 @@ type EditorBlockAction = "duplicate" | "delete" | "moveUp" | "moveDown";
 const getBlock = ({ doc, selection }: EditorState) => {
   const { $from, $to } = selection;
 
-  if ($from.depth !== 1 || $to.depth !== 1 || !$from.sameParent($to)) {
+  const index = $from.index(0);
+
+  if (selection instanceof NodeSelection && $from.depth === 0) {
+    return { index, node: selection.node, pos: selection.from };
+  }
+
+  if ($from.depth === 0 || $to.depth === 0 || index !== $to.index(0)) {
     return null;
   }
 
-  const index = $from.index(0);
-  const node = doc.child(index);
-
-  return node.isTextblock ? { index, node, pos: $from.before() } : null;
+  return { index, node: doc.child(index), pos: $from.before(1) };
 };
 
 const getChange = (state: EditorState, action: EditorBlockAction) => {
@@ -121,11 +124,18 @@ const createBlockActionTransaction = (
   if (action === "delete") {
     transaction.setSelection(Selection.near(transaction.doc.resolve(target)));
   } else {
-    const source = selection.$from.before();
+    const source =
+      selection.$from.depth === 0 ? selection.from : selection.$from.before(1);
+
     const anchor = target + selection.anchor - source;
     const head = target + selection.head - source;
     transaction.setSelection(
-      TextSelection.create(transaction.doc, anchor, head)
+      selection instanceof NodeSelection
+        ? NodeSelection.create(transaction.doc, anchor)
+        : TextSelection.between(
+            transaction.doc.resolve(anchor),
+            transaction.doc.resolve(head)
+          )
     );
   }
 

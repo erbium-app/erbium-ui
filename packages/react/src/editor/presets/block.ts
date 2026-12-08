@@ -6,7 +6,7 @@ interface BlockEditorPresetOptions {
   extensions?: Extensions;
 }
 
-/** Paragraphs, headings, bold, and undo/redo for a local block document. */
+/** Native text, list, quote, code, and divider blocks with undo/redo. */
 const createBlockEditorExtensions = ({
   extensions = [],
 }: BlockEditorPresetOptions = {}): Extensions => [

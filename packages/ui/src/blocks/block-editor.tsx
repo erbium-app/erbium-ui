@@ -23,6 +23,31 @@ const slashItems = [
   { action: "heading1", label: "Heading 1", keywords: ["h1", "title"] },
   { action: "heading2", label: "Heading 2", keywords: ["h2"] },
   { action: "heading3", label: "Heading 3", keywords: ["h3"] },
+  {
+    action: "bulletList",
+    label: "Bulleted list",
+    keywords: ["bullet list", "unordered", "ul"],
+  },
+  {
+    action: "orderedList",
+    label: "Numbered list",
+    keywords: ["ordered list", "ol"],
+  },
+  {
+    action: "blockquote",
+    label: "Quote",
+    keywords: ["blockquote", "citation"],
+  },
+  {
+    action: "codeBlock",
+    label: "Code block",
+    keywords: ["snippet", "preformatted"],
+  },
+  {
+    action: "horizontalRule",
+    label: "Divider",
+    keywords: ["horizontal rule", "separator", "hr"],
+  },
 ] satisfies EditorSlashItem[];
 
 const blockActions = [
@@ -118,6 +143,7 @@ const BlockEditor = ({
     <Editor.Content
       className={cn(
         "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
+        "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3 [&_.tiptap_ul]:list-disc",
         hiddenSelectionClassName
       )}
       data-slot="editor-content"
@@ -125,7 +151,7 @@ const BlockEditor = ({
     {!readOnly && (
       <Editor.SlashMenu
         aria-label="Insert block"
-        className="relative z-50 min-w-40 rounded-lg surface-overlay p-1 text-foreground"
+        className="relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground"
         data-slot="editor-slash-menu"
         itemClassName="block w-full cursor-pointer rounded-md px-2 py-1 text-start text-control data-active:bg-accent hover:bg-accent"
         items={slashItems}

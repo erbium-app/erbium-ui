@@ -4,9 +4,11 @@ const document = `
   <h1>Project notes</h1>
   <p>Hover a block, then click its handle for actions or drag it to reorder the page.</p>
   <h2>Design</h2>
-  <p>Review the first draft with the team.</p>
+  <ul><li><p>Review the first draft with the team.</p></li><li><p>Collect feedback.</p></li></ul>
   <h2>Development</h2>
   <p>Build and test the editor interactions.</p>
+  <pre><code>vp run react:test</code></pre>
+  <hr>
   <h2>Release</h2>
   <p>Write the release notes and share the preview.</p>
 `;
