@@ -7,18 +7,21 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { Editor as TiptapEditor } from "@tiptap/core";
+import { useEffect } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   SelectionPopover,
   useSelectionPopover,
 } from "../../selection-popover/index";
+import type { SelectionAnchors } from "../../selection-popover/index";
 import {
   Editor,
   EditorLink,
   EditorSelectionPopover,
   EditorToolbar,
   editorCommands,
+  useEditorInstance,
 } from "../index";
 import { createBlockEditorExtensions } from "../presets/block";
 
@@ -82,6 +85,60 @@ const PopoverEditor = ({ editor }: { editor: TiptapEditor }) => (
   </Editor.Root>
 );
 
+const ManagedEditor = ({
+  onEditor,
+}: {
+  onEditor: (editor: TiptapEditor | null) => void;
+}) => (
+  <Editor.Root
+    defaultValue="<p>First block</p>"
+    extensions={extensions}
+    label="Notes"
+  >
+    <Editor.Content />
+    <EditorProbe onEditor={onEditor} />
+    <EditorSelectionPopover.Root>
+      <SelectionPopover.View value="toolbar">
+        <SelectionPopover.Portal>
+          <SelectionPopover.Positioner>
+            <SelectionPopover.Popup>
+              <Toolbar.Root aria-label="Text formatting" />
+            </SelectionPopover.Popup>
+          </SelectionPopover.Positioner>
+        </SelectionPopover.Portal>
+      </SelectionPopover.View>
+    </EditorSelectionPopover.Root>
+  </Editor.Root>
+);
+
+const EditorProbe = ({
+  onEditor,
+}: {
+  onEditor: (editor: TiptapEditor | null) => void;
+}) => {
+  const editor = useEditorInstance();
+
+  useEffect(() => {
+    onEditor(editor);
+  }, [editor, onEditor]);
+
+  return null;
+};
+
+const AnchorProbe = ({
+  onAnchors,
+}: {
+  onAnchors: (anchors: SelectionAnchors | null) => void;
+}) => {
+  const { anchors } = useSelectionPopover();
+
+  useEffect(() => {
+    onAnchors(anchors);
+  }, [anchors, onAnchors]);
+
+  return null;
+};
+
 const createEditor = (content = "<p>First block</p>") =>
   new TiptapEditor({ content, extensions });
 
@@ -123,7 +180,9 @@ describe(EditorSelectionPopover.Root, () => {
       });
 
       // The toolbar renders beside the content, so Tab reaches it from the text.
-      expect(editor.view.dom.parentElement?.contains(toolbar())).toBeTruthy();
+      expect(
+        editor.view.dom.parentElement?.parentElement?.contains(toolbar())
+      ).toBeTruthy();
 
       act(() => {
         editor.commands.setTextSelection(1);
@@ -133,6 +192,41 @@ describe(EditorSelectionPopover.Root, () => {
     } finally {
       editor.destroy();
     }
+  });
+
+  it("renders outside Tiptap's content element in a managed editor and unmounts while open", async () => {
+    const managed = new Map<"editor", TiptapEditor | null>();
+
+    const { unmount } = render(
+      <ManagedEditor
+        onEditor={(editor) => {
+          managed.set("editor", editor);
+        }}
+      />
+    );
+
+    const editor = await waitFor(() => {
+      const current = managed.get("editor");
+
+      if (!current) {
+        throw new Error("The managed editor has not mounted");
+      }
+
+      return current;
+    });
+
+    vi.spyOn(editor.view, "coordsAtPos").mockReturnValue({
+      bottom: 20,
+      left: 10,
+      right: 90,
+      top: 0,
+    });
+    select(editor, 1, 6);
+
+    // EditorContent moves its element's children when it unmounts, so the view stays outside it.
+    expect(document.body.contains(toolbar())).toBeTruthy();
+    expect(editor.view.dom.parentElement?.contains(toolbar())).toBeFalsy();
+    expect(unmount).not.toThrow();
   });
 
   it("waits for the pointer to be released before showing", () => {
@@ -271,6 +365,42 @@ describe(EditorSelectionPopover.Root, () => {
       });
       // The form portals into the toolbar's popup, so the toolbar stays open around it.
       expect(toolbar()?.parentElement?.contains(input)).toBeTruthy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps its anchors while formatting and moves with a new range", () => {
+    const editor = createEditor();
+    const seen: (SelectionAnchors | null)[] = [];
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <EditorSelectionPopover.Root>
+            <AnchorProbe
+              onAnchors={(anchors) => {
+                seen.push(anchors);
+              }}
+            />
+          </EditorSelectionPopover.Root>
+        </Editor.Root>
+      );
+      select(editor, 1, 6);
+
+      const opened = seen.at(-1);
+
+      act(() => {
+        editor.commands.toggleBold();
+      });
+
+      expect(seen.at(-1)).toBe(opened);
+
+      select(editor, 1, 4);
+
+      expect(seen.at(-1)).not.toBe(opened);
+      expect(seen.at(-1)).not.toBeNull();
     } finally {
       editor.destroy();
     }

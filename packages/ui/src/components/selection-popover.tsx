@@ -13,10 +13,13 @@ import type { ComponentProps } from "react";
 import {
   popoverMotionClassName,
   popoverPopupClassName,
-  popoverPositionerClassName,
 } from "../classes/popover";
 import { cn } from "../lib/utils";
 import { Toolbar } from "./toolbar";
+
+// Unlike popovers that move between triggers, a view does not transition its position: Base UI
+// places it at the page's origin before measuring, and only trigger opens disable the transition.
+const positionerClassName = "isolate z-50";
 
 type PlacementProps = Pick<
   SelectionPopoverPositionerProps,
@@ -49,7 +52,7 @@ const SelectionPopoverToolbar = ({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className={popoverPositionerClassName}
+        className={positionerClassName}
         side={side}
         sideOffset={sideOffset}
       >
@@ -92,7 +95,7 @@ const SelectionPopoverPanel = ({
           align={align}
           alignOffset={alignOffset}
           anchor={anchor ?? anchors?.block}
-          className={popoverPositionerClassName}
+          className={positionerClassName}
           side={side}
           sideOffset={sideOffset}
         >

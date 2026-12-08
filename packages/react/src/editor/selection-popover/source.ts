@@ -64,30 +64,42 @@ const domOf = (editor: Editor): HTMLElement | null => {
   }
 };
 
-const anchorsOf = (editor: Editor): SelectionAnchors => {
+// The live selection's rectangles, read when the positioner measures.
+const measureSelection = (editor: Editor) => {
+  if (editor.isDestroyed) {
+    return [];
+  }
+
   const { view } = editor;
   const { selection } = editor.state;
 
   const selected =
     selection instanceof NodeSelection ? view.nodeDOM(selection.from) : null;
 
-  const anchor: SelectionAnchor = createSelectionAnchor(
-    () =>
-      selected instanceof Element
-        ? [selected.getBoundingClientRect()]
-        : [posToDOMRect(view, selection.from, selection.to)],
-    view.dom
-  );
+  return selected instanceof Element
+    ? [selected.getBoundingClientRect()]
+    : [posToDOMRect(view, selection.from, selection.to)];
+};
 
-  const $to = editor.state.doc.resolve(selection.to);
+// The top-level block that holds the end of the selection.
+const blockOf = (editor: Editor): Element | null => {
+  const { view } = editor;
+  const { selection, doc } = editor.state;
+  const $to = doc.resolve(selection.to);
 
   const block =
     $to.depth > 0 ? view.nodeDOM($to.before(1)) : view.nodeDOM(selection.from);
 
-  return {
-    selection: anchor,
-    block: block instanceof Element ? block : anchor,
-  };
+  return block instanceof Element ? block : null;
+};
+
+const anchorsOf = (editor: Editor, block: Element | null): SelectionAnchors => {
+  const anchor: SelectionAnchor = createSelectionAnchor(
+    () => measureSelection(editor),
+    editor.view.dom
+  );
+
+  return { selection: anchor, block: block ?? anchor };
 };
 
 const createEditorSelectionSource = (
@@ -98,6 +110,7 @@ const createEditorSelectionSource = (
 
   let dismissed: Selection | null = null;
   let shown: Selection | null = null;
+  let shownBlock: Element | null = null;
   let pointerDown = false;
   let held = false;
 
@@ -105,6 +118,7 @@ const createEditorSelectionSource = (
 
   const close = () => {
     shown = null;
+    shownBlock = null;
     store.publish(inactiveSnapshot);
   };
 
@@ -140,9 +154,17 @@ const createEditorSelectionSource = (
       !mayOpen(current)
     ) {
       close();
-    } else if (shown?.eq(selection) !== true) {
-      shown = selection;
-      store.publish({ active: true, anchors: anchorsOf(current) });
+    } else {
+      // New anchors make the positioner measure again, so they change only with the selection's
+      // range or its block. Formatting keeps both, and the popover stays where it is, as Tiptap's
+      // own menus do; layout changes still move it through the positioner's own tracking.
+      const block = blockOf(current);
+
+      if (shown?.eq(selection) !== true || block !== shownBlock) {
+        shown = selection;
+        shownBlock = block;
+        store.publish({ active: true, anchors: anchorsOf(current, block) });
+      }
     }
   };
 
@@ -153,11 +175,6 @@ const createEditorSelectionSource = (
   };
 
   const onTransaction = ({ transaction }: EditorEvents["transaction"]) => {
-    // Positions moved: measure again even when the selection is equal.
-    if (transaction.docChanged) {
-      shown = null;
-    }
-
     if (transaction.docChanged || transaction.selectionSet) {
       evaluate();
     }

@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { createChangeDetails } from "../internal/change-details";
 import type { ChangeDetails } from "../internal/change-details";
@@ -66,6 +66,15 @@ const SelectionPopoverPopupContext = createContext<HTMLElement | null>(null);
 
 /** The element of the selection popover popup around the caller, for nested popups to portal into. */
 const useSelectionPopoverPopupElement = () => use(SelectionPopoverPopupContext);
+
+/**
+ * Where views render by default, given the content: its parent, so Tab moves from the content into
+ * the view. A source whose content's parent belongs to another library, such as Tiptap's editor,
+ * provides a container outside it.
+ */
+const SelectionPopoverContainerContext = createContext<
+  (content: Element) => HTMLElement | null
+>((content) => content.parentElement);
 
 const useViewContext = (part: string) =>
   use(SelectionPopoverViewContext) ??
@@ -299,6 +308,20 @@ const SelectionPopoverView = ({
   );
 };
 
+// The default container as a ref, which Base UI reads when a view opens rather than while it
+// renders: the content can be attached or moved after the popover first renders, as a ref is, or
+// Tiptap's editor when it mounts.
+const besideContent = (
+  source: SelectionSource,
+  containerOf: (content: Element) => HTMLElement | null
+): RefObject<HTMLElement | null> => ({
+  get current() {
+    const content = source.getElement();
+
+    return content === null ? null : containerOf(content);
+  },
+});
+
 type SelectionPopoverPortalProps = Popover.Portal.Props;
 
 /**
@@ -310,13 +333,14 @@ const SelectionPopoverPortal = ({
   ...props
 }: SelectionPopoverPortalProps) => {
   const { source } = useSelectionPopoverContext("SelectionPopover.Portal");
+  const containerOf = use(SelectionPopoverContainerContext);
 
-  return (
-    <Popover.Portal
-      container={container ?? source.getElement()?.parentElement ?? undefined}
-      {...props}
-    />
+  const beside = useMemo(
+    () => besideContent(source, containerOf),
+    [containerOf, source]
   );
+
+  return <Popover.Portal container={container ?? beside} {...props} />;
 };
 
 type SelectionPopoverPositionerProps = Popover.Positioner.Props;
@@ -425,6 +449,7 @@ const useSelectionPopover = (): UseSelectionPopoverReturn => {
 };
 
 export {
+  SelectionPopoverContainerContext,
   SelectionPopoverPopup,
   SelectionPopoverPortal,
   SelectionPopoverPositioner,
