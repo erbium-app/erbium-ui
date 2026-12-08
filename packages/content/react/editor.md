@@ -3,7 +3,7 @@ title: "Editor"
 description: "Unstyled Tiptap editor parts for a block document and its formatting controls."
 ---
 
-Use the editor parts to compose a Tiptap editing surface and its controls. Use the [styled Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
+Use the editor parts to compose a Tiptap editing surface and its controls. Use the [styled editor parts](/docs/editor/editor) for Erbium's styles, or the [Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
 
 **Import:** `@erbium-ui/react/editor`
 
@@ -105,8 +105,8 @@ const extensions = createBlockEditorExtensions();
 
 | Part | Purpose |
 | --- | --- |
-| `EditorBlockMenu.Handle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block. Drag it to reorder blocks. |
-| `EditorBlockMenu.Root` | Base UI menu root inside the handle. Opening selects the hovered block and holds the handle in place until the menu closes. |
+| `EditorBlockMenu.Handle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block, centered on its first line. Drag it to reorder blocks. |
+| `EditorBlockMenu.Root` | Base UI menu root inside the handle. Opening selects the hovered block and holds the handle in place until the menu closes. Wrap it in `Menu.FilterProvider` and add `Menu.Input` and `Menu.List` to filter the actions. |
 | `EditorBlockMenu.Trigger` | The grip. A click opens the menu, and the same press can start a native drag. |
 | `EditorBlockMenu.Item` | Base UI menu item that duplicates, deletes, or moves the targeted top-level block. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. Outside a handle, it targets the block containing the selection. |
 

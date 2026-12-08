@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-link examples.",
+  "name": "editor-link-examples",
+  "registryDependencies": [
+    "@erbium-examples/editor-link-overview",
+    "@erbium-examples/editor-link-static-toolbar"
+  ],
+  "title": "Link examples",
+  "type": "registry:item"
+}

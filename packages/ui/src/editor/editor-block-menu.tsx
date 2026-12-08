@@ -6,7 +6,9 @@ import type {
   EditorBlockMenuTriggerProps,
 } from "@erbium-ui/react/editor";
 
+import { buttonVariants } from "../classes/button";
 import { menuItemClassName } from "../classes/menu";
+import { MenuSearchProvider } from "../components/menu";
 import { cn } from "../lib/utils";
 
 /** The drag handle at the leading edge of the hovered block. */
@@ -20,9 +22,18 @@ const EditorBlockMenuHandle = ({
   />
 );
 
-const EditorBlockMenu = (props: EditorBlockMenuRootProps) => (
-  <EditorBlockMenuPrimitive.Root {...props} />
-);
+/** The block menu. With `searchable`, a `MenuSearch` in its content filters the actions. */
+const EditorBlockMenu = ({
+  searchable = false,
+  ...props
+}: EditorBlockMenuRootProps & {
+  /** Filter the actions with a search field. */
+  searchable?: boolean;
+}) => {
+  const menu = <EditorBlockMenuPrimitive.Root {...props} />;
+
+  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
+};
 
 const grip = (
   <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
@@ -43,7 +54,8 @@ const EditorBlockMenuTrigger = ({
     // Keyboard users reach block actions from the selection-based menu.
     tabIndex={-1}
     className={cn(
-      "flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing",
+      buttonVariants({ size: "icon-xs", variant: "ghost" }),
+      "cursor-grab text-muted-foreground active:cursor-grabbing",
       className
     )}
     {...props}

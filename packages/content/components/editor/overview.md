@@ -3,4 +3,4 @@ title: "Overview"
 description: "A notes field with a static formatting toolbar."
 ---
 
-Compose only the parts you need. This editor keeps its formatting controls in a static toolbar and leaves out the slash menu and block handle.
+The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.

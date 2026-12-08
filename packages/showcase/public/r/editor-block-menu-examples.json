@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-block-menu examples.",
+  "name": "editor-block-menu-examples",
+  "registryDependencies": [
+    "@erbium-examples/editor-block-menu-overview",
+    "@erbium-examples/editor-block-menu-searchable"
+  ],
+  "title": "Block Menu examples",
+  "type": "registry:item"
+}

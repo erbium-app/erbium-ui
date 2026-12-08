@@ -1,21 +1,23 @@
 ---
 title: "Editor"
-description: "Styled Tiptap editor parts to compose your own editing surface."
+description: "The Tiptap editing surface, its document styles, and a static toolbar."
 ---
 
-## Structure
+Use the editor parts to build a rich-text field from only the controls you need. Use the [Block Editor](/docs/blocks/block-editor) for a complete document editor.
 
-Editor parts live in `@erbium/ui/editor`, one file per feature. Each file styles the matching parts of the [headless Editor](/docs/react/editor) and names them as Erbium names its other Base UI wrappers: the root takes the bare name, and parts add theirs, as in `Menu` and `MenuItem`. The [Block Editor](/docs/blocks/block-editor) composes all of them.
+## Parts
 
-| File | Parts | Role |
+The editor is split into one registry file per feature. Each file styles the matching parts of the [headless Editor](/docs/react/editor), and each has its own page.
+
+| Page | Parts | Role |
 | --- | --- | --- |
-| `editor` | `Editor`, `EditorContent`, `EditorToolbar`, `EditorToolbarGroup`, `EditorToolbarSeparator`, `EditorToolbarCommand`, `createEditorExtensions` | Root, document typography, a static toolbar, and mark buttons. The extensions draw to-do items with Erbium's Checkbox. |
-| `editor-bubble-menu` | `EditorBubbleMenu` | A floating toolbar at the selection, or at a caret inside a link. |
-| `editor-link` | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | The link button and its URL form. `EditorLinkPopup` combines the portal, positioner, and popup, as `MenuPopup` does. |
-| `editor-slash-menu` | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by `/`. |
-| `editor-block-menu` | `EditorBlockMenuHandle`, `EditorBlockMenu`, `EditorBlockMenuTrigger`, `EditorBlockMenuItem` | The drag grip beside each block and its action menu. |
+| Editor | `Editor`, `EditorContent`, `EditorToolbar`, `EditorToolbarGroup`, `EditorToolbarSeparator`, `EditorToolbarCommand`, `createEditorExtensions` | The root, the editing surface, and a static toolbar. Every other part goes inside `Editor`. |
+| [Bubble Menu](/docs/editor/editor-bubble-menu) | `EditorBubbleMenu` | A toolbar that floats at the text selection. |
+| [Link](/docs/editor/editor-link) | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | A toolbar button and form for adding, editing, and removing links. |
+| [Slash Menu](/docs/editor/editor-slash-menu) | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by typing `/`. |
+| [Block Menu](/docs/editor/editor-block-menu) | `EditorBlockMenuHandle`, `EditorBlockMenu`, `EditorBlockMenuTrigger`, `EditorBlockMenuItem` | The drag grip beside each block and its action menu. |
 
-`Editor` and `EditorContent` supply no surface. Frame the editor where you place it.
+## Usage
 
 ```tsx
 import {
@@ -30,8 +32,52 @@ const extensions = createEditorExtensions();
 
 <Editor extensions={extensions} label="Notes">
   <EditorToolbar aria-label="Text formatting">
-    <EditorToolbarCommand action="toggleBold" aria-label="Bold" />
+    <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+      <Icon name="bold" />
+    </EditorToolbarCommand>
   </EditorToolbar>
   <EditorContent />
 </Editor>;
 ```
+
+Create the extensions once, outside the component. `createEditorExtensions` returns the block preset: headings, lists, to-do lists, quotes, code blocks, dividers, links, and highlights. It draws to-do items with Erbium's Checkbox. Pass `extensions` to add your own Tiptap extensions.
+
+`Editor` and `EditorContent` supply no surface. Frame the editor where you place it, and pad the document with a class on `EditorContent`, such as `[&_.tiptap]:p-3`.
+
+## Value
+
+`defaultValue` sets the initial document as HTML or Tiptap JSON. The editor owns the document after that, so a new `defaultValue` does not replace it. `onValueChange(value, eventDetails)` receives the updated document as Tiptap JSON. `eventDetails.transaction` is the Tiptap transaction behind the change.
+
+```tsx
+<Editor
+  defaultValue={savedDocument}
+  extensions={extensions}
+  label="Notes"
+  onValueChange={(value) => saveDocument(value)}
+>
+  <EditorContent />
+</Editor>
+```
+
+To control the Tiptap instance yourself, create it with `useEditor` and pass it as `editor` instead of `extensions` and `label`. You then set its accessible name and read-only state, and destroy it.
+
+## Read-only
+
+`readOnly` turns off editing and keeps the document's styles. Links open on click, to-do checkboxes are read-only, and toolbar commands, the bubble menu, and the slash and block menus are disabled. The root has `data-readonly`.
+
+## Toolbar
+
+`EditorToolbar` is a Base UI toolbar. Arrow keys move between its controls, and Tab leaves it. Group related controls with `EditorToolbarGroup` and divide groups with `EditorToolbarSeparator`.
+
+`EditorToolbarCommand` toggles a mark on the selection: `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight`. It is pressed while the mark is active and disabled when the editor cannot apply it. Give each icon button an `aria-label`. The [Link](/docs/editor/editor-link) trigger also works in this toolbar.
+
+## API
+
+| Part | Props |
+| --- | --- |
+| `Editor` | `extensions` and `label`, or `editor`; `defaultValue`, `onValueChange`, `readOnly`, `render`, `className`. |
+| `EditorContent` | The editable element's props, such as `className`. |
+| `EditorToolbar` | Base UI `Toolbar.Root` props, such as `aria-label` and `orientation`. |
+| `EditorToolbarGroup` | Base UI `Toolbar.Group` props. |
+| `EditorToolbarSeparator` | Base UI `Toolbar.Separator` props. |
+| `EditorToolbarCommand` | `action`, plus Base UI `Toolbar.Button` props. |

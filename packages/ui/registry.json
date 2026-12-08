@@ -1074,7 +1074,12 @@
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
       ],
-      "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/menu",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/editor/editor-block-menu.tsx",

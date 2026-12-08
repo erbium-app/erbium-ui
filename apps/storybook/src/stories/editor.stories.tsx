@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/editor";
 export default { ...meta, title: "Editor/Editor" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
+
+export const ReadOnly = { ...showcases.ReadOnly, name: "Read Only" };

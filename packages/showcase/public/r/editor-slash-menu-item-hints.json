@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-slash-menu-item-hints",
+  "type": "registry:component",
+  "title": "Slash Menu: Item Hints",
+  "description": "Pass children to `EditorSlashMenuItem` to add content beside the label. Here each item shows the Markdown shortcut that inserts the same block.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/editor",
+    "@erbium/editor-slash-menu",
+    "@erbium/kbd",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import type { EditorSlashItem } from \"@erbium-ui/react/editor\";\nimport { Kbd } from \"@/registry/erbium/ui/kbd.jsx\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n} from \"@/registry/erbium/editor/editor\";\nimport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n} from \"@/registry/erbium/editor/editor-slash-menu\";\n\nconst extensions = createEditorExtensions();\n\nconst items = [\n  { action: \"heading1\", label: \"Heading 1\", keywords: [\"h1\"], hint: \"#\" },\n  { action: \"heading2\", label: \"Heading 2\", keywords: [\"h2\"], hint: \"##\" },\n  { action: \"bulletList\", label: \"Bulleted list\", keywords: [\"ul\"], hint: \"-\" },\n  {\n    action: \"orderedList\",\n    label: \"Numbered list\",\n    keywords: [\"ol\"],\n    hint: \"1.\",\n  },\n  { action: \"blockquote\", label: \"Quote\", keywords: [\"blockquote\"], hint: \">\" },\n  { action: \"codeBlock\", label: \"Code block\", keywords: [\"code\"], hint: \"```\" },\n] satisfies (EditorSlashItem & { hint: string })[];\n\nexport default function EditorSlashMenuItemHintsExample() {\n  return (\n    <Editor\n      className=\"w-full max-w-md rounded-lg border border-border\"\n      defaultValue=\"<p>Type a slash on the next line.</p><p></p>\"\n      extensions={extensions}\n      label=\"Notes\"\n    >\n      <EditorContent className=\"[&_.tiptap]:min-h-32 [&_.tiptap]:p-3\" />\n      <EditorSlashMenu items={items}>\n        <EditorSlashMenuPopup>\n          <EditorSlashMenuList aria-label=\"Insert block\">\n            {(item) => (\n              <EditorSlashMenuItem key={item.action} value={item}>\n                {item.label}\n                <Kbd className=\"ms-auto\">\n                  {items.find(({ action }) => action === item.action)?.hint}\n                </Kbd>\n              </EditorSlashMenuItem>\n            )}\n          </EditorSlashMenuList>\n        </EditorSlashMenuPopup>\n      </EditorSlashMenu>\n    </Editor>\n  );\n}\n",
+      "path": "src/editor-slash-menu/variants/item-hints.tsx",
+      "target": "@components/showcase/editor-slash-menu/variants/item-hints.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

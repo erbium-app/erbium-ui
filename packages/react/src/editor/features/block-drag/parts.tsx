@@ -19,10 +19,55 @@ const BlockHandleContext = createContext<
   RefObject<HoveredBlock | null> | undefined
 >(undefined);
 
+// Centered on the reference, which is the hovered block's first line.
 const leadingPosition = {
-  ltr: { placement: "left-start" },
-  rtl: { placement: "right-start" },
+  ltr: { placement: "left" },
+  rtl: { placement: "right" },
 } as const;
+
+/**
+ * The first line of the hovered block, so the handle centers on its text whatever the block's
+ * size or line height. A block without text, such as a divider, centers on the whole block.
+ */
+const firstLineOf = (block: HoveredBlock) => {
+  const { editor, node, pos } = block;
+  const dom = editor.view.nodeDOM(pos);
+
+  if (node === null || !(dom instanceof HTMLElement)) {
+    return null;
+  }
+
+  let textPos = node.isTextblock ? pos + 1 : -1;
+
+  if (textPos === -1) {
+    node.descendants((child, offset) => {
+      if (textPos === -1 && child.isTextblock) {
+        textPos = pos + offset + 2;
+      }
+
+      return textPos === -1;
+    });
+  }
+
+  const bounds = dom.getBoundingClientRect();
+
+  if (textPos === -1) {
+    return bounds;
+  }
+
+  try {
+    const line = editor.view.coordsAtPos(textPos);
+
+    return new DOMRect(
+      bounds.left,
+      line.top,
+      bounds.width,
+      line.bottom - line.top
+    );
+  } catch {
+    return bounds;
+  }
+};
 
 type EditorBlockMenuHandleProps = Pick<
   NativeDragHandleProps,
@@ -30,8 +75,9 @@ type EditorBlockMenuHandleProps = Pick<
 >;
 
 /**
- * Tiptap's native drag handle at the leading edge of the hovered top-level block. Drag it to
- * reorder blocks. Put an `EditorBlockMenu.Root` inside to act on the hovered block.
+ * Tiptap's native drag handle at the leading edge of the hovered top-level block, centered on
+ * its first line. Drag it to reorder blocks. Put an `EditorBlockMenu.Root` inside to act on the
+ * hovered block.
  */
 const EditorBlockMenuHandle = ({
   children,
@@ -46,6 +92,12 @@ const EditorBlockMenuHandle = ({
       {...props}
       computePositionConfig={leadingPosition[direction]}
       editor={editor}
+      getReferencedVirtualElement={() => {
+        const block = hovered.current;
+        const line = block ? firstLineOf(block) : null;
+
+        return line ? { getBoundingClientRect: () => line } : null;
+      }}
       onNodeChange={(block) => {
         hovered.current = block.node ? block : null;
       }}

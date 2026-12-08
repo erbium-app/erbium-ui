@@ -2491,6 +2491,86 @@
         "source": "src/editor/variants/overview.tsx",
         "usage": ["src/editor/variants/overview.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "ReadOnly",
+        "slug": "read-only",
+        "source": "src/editor/variants/read-only.tsx",
+        "usage": ["src/editor/variants/read-only.tsx"],
+        "title": "Read Only"
+      }
+    ]
+  },
+  {
+    "name": "editor-block-menu",
+    "title": "Editor/Block Menu",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-block-menu/variants/overview.tsx",
+        "usage": ["src/editor-block-menu/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Searchable",
+        "slug": "searchable",
+        "source": "src/editor-block-menu/variants/searchable.tsx",
+        "usage": ["src/editor-block-menu/variants/searchable.tsx"],
+        "title": "Searchable"
+      }
+    ]
+  },
+  {
+    "name": "editor-bubble-menu",
+    "title": "Editor/Bubble Menu",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-bubble-menu/variants/overview.tsx",
+        "usage": ["src/editor-bubble-menu/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
+    "name": "editor-link",
+    "title": "Editor/Link",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-link/variants/overview.tsx",
+        "usage": ["src/editor-link/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "StaticToolbar",
+        "slug": "static-toolbar",
+        "source": "src/editor-link/variants/static-toolbar.tsx",
+        "usage": ["src/editor-link/variants/static-toolbar.tsx"],
+        "title": "Static Toolbar"
+      }
+    ]
+  },
+  {
+    "name": "editor-slash-menu",
+    "title": "Editor/Slash Menu",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-slash-menu/variants/overview.tsx",
+        "usage": ["src/editor-slash-menu/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "ItemHints",
+        "slug": "item-hints",
+        "source": "src/editor-slash-menu/variants/item-hints.tsx",
+        "usage": ["src/editor-slash-menu/variants/item-hints.tsx"],
+        "title": "Item Hints"
       }
     ]
   },

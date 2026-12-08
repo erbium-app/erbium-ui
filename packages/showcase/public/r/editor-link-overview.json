@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-link-overview",
+  "type": "registry:component",
+  "title": "Link: Overview",
+  "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/editor",
+    "@erbium/editor-bubble-menu",
+    "@erbium/editor-link",
+    "@erbium/icon",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n  EditorToolbarCommand,\n} from \"@/registry/erbium/editor/editor\";\nimport { EditorBubbleMenu } from \"@/registry/erbium/editor/editor-bubble-menu\";\nimport {\n  EditorLink,\n  EditorLinkForm,\n  EditorLinkInput,\n  EditorLinkPopup,\n  EditorLinkRemove,\n  EditorLinkTrigger,\n} from \"@/registry/erbium/editor/editor-link\";\n\nconst extensions = createEditorExtensions();\n\nexport default function EditorLinkExample() {\n  return (\n    <Editor\n      className=\"w-full max-w-md rounded-lg border border-border\"\n      defaultValue=\"<p>Read the <a href='https://erbium.dev'>docs</a> before you start.</p>\"\n      extensions={extensions}\n      label=\"Notes\"\n    >\n      <EditorContent className=\"[&_.tiptap]:min-h-24 [&_.tiptap]:p-3\" />\n      <EditorBubbleMenu aria-label=\"Text formatting\">\n        <EditorToolbarCommand action=\"toggleBold\" aria-label=\"Bold\">\n          <Icon name=\"bold\" />\n        </EditorToolbarCommand>\n        <EditorLink>\n          <EditorLinkTrigger aria-label=\"Link\" />\n          <EditorLinkPopup>\n            <EditorLinkForm>\n              <EditorLinkInput\n                aria-label=\"Link URL\"\n                placeholder=\"Paste or type a link\"\n              />\n              <Button size=\"sm\" type=\"submit\">\n                Apply\n              </Button>\n              <EditorLinkRemove aria-label=\"Remove link\" />\n            </EditorLinkForm>\n          </EditorLinkPopup>\n        </EditorLink>\n      </EditorBubbleMenu>\n    </Editor>\n  );\n}\n",
+      "path": "src/editor-link/variants/overview.tsx",
+      "target": "@components/showcase/editor-link/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

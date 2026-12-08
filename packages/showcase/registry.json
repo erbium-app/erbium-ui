@@ -11292,17 +11292,258 @@
       ]
     },
     {
+      "description": "All editor-block-menu examples.",
+      "name": "editor-block-menu-examples",
+      "registryDependencies": [
+        "@erbium-examples/editor-block-menu-overview",
+        "@erbium-examples/editor-block-menu-searchable"
+      ],
+      "title": "Block Menu examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-block-menu-overview",
+      "type": "registry:component",
+      "title": "Block Menu: Overview",
+      "description": "Hover a block to show its grip. Drag the grip to move the block, or click it to duplicate, move, or delete the block.",
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-block-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-block-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-block-menu/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-block-menu-searchable",
+      "type": "registry:component",
+      "title": "Block Menu: Searchable",
+      "description": "Click a grip, then type to filter the actions. Arrow keys move the highlight and Enter applies the action to the block. Closing the menu clears the query.",
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-block-menu",
+        "@erbium/menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-block-menu/variants/searchable.tsx",
+          "target": "@components/showcase/editor-block-menu/variants/searchable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-block-menu-stories",
+      "type": "registry:item",
+      "title": "Block Menu stories",
+      "description": "All editor-block-menu variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-block-menu",
+        "@erbium/menu",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor-block-menu/editor-block-menu.stories.tsx",
+          "target": "@components/showcase/editor-block-menu/editor-block-menu.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor-block-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-block-menu/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/editor-block-menu/variants/searchable.tsx",
+          "target": "@components/showcase/editor-block-menu/variants/searchable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All editor-bubble-menu examples.",
+      "name": "editor-bubble-menu-examples",
+      "registryDependencies": ["@erbium-examples/editor-bubble-menu-overview"],
+      "title": "Bubble Menu examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-bubble-menu-overview",
+      "type": "registry:component",
+      "title": "Bubble Menu: Overview",
+      "description": "Select a word to show the menu. It hides again when the selection collapses.",
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-bubble-menu",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-bubble-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-bubble-menu/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-bubble-menu-stories",
+      "type": "registry:item",
+      "title": "Bubble Menu stories",
+      "description": "All editor-bubble-menu variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-bubble-menu",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor-bubble-menu/editor-bubble-menu.stories.tsx",
+          "target": "@components/showcase/editor-bubble-menu/editor-bubble-menu.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor-bubble-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-bubble-menu/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All editor examples.",
       "name": "editor-examples",
-      "registryDependencies": ["@erbium-examples/editor-overview"],
+      "registryDependencies": [
+        "@erbium-examples/editor-overview",
+        "@erbium-examples/editor-read-only"
+      ],
       "title": "Editor examples",
       "type": "registry:item"
+    },
+    {
+      "description": "All editor-link examples.",
+      "name": "editor-link-examples",
+      "registryDependencies": [
+        "@erbium-examples/editor-link-overview",
+        "@erbium-examples/editor-link-static-toolbar"
+      ],
+      "title": "Link examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-link-overview",
+      "type": "registry:component",
+      "title": "Link: Overview",
+      "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/editor",
+        "@erbium/editor-bubble-menu",
+        "@erbium/editor-link",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-link/variants/overview.tsx",
+          "target": "@components/showcase/editor-link/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-link-static-toolbar",
+      "type": "registry:component",
+      "title": "Link: Static Toolbar",
+      "description": "The link parts work the same way in a static toolbar. The button stays disabled until there is a text selection or the caret is inside a link.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/editor",
+        "@erbium/editor-link",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-link/variants/static-toolbar.tsx",
+          "target": "@components/showcase/editor-link/variants/static-toolbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-link-stories",
+      "type": "registry:item",
+      "title": "Link stories",
+      "description": "All editor-link variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-bubble-menu",
+        "@erbium/editor-link",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor-link/editor-link.stories.tsx",
+          "target": "@components/showcase/editor-link/editor-link.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor-link/variants/overview.tsx",
+          "target": "@components/showcase/editor-link/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/editor-link/variants/static-toolbar.tsx",
+          "target": "@components/showcase/editor-link/variants/static-toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "editor-overview",
       "type": "registry:component",
       "title": "Editor: Overview",
-      "description": "Compose only the parts you need. This editor keeps its formatting controls in a static toolbar and leaves out the slash menu and block handle.",
+      "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/icon",
@@ -11312,6 +11553,109 @@
         {
           "path": "src/editor/variants/overview.tsx",
           "target": "@components/showcase/editor/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-read-only",
+      "type": "registry:component",
+      "title": "Editor: Read Only",
+      "description": "`readOnly` keeps the document's typography. The link opens on click and the to-do checkbox cannot be changed.",
+      "registryDependencies": ["@erbium/editor", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/editor/variants/read-only.tsx",
+          "target": "@components/showcase/editor/variants/read-only.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All editor-slash-menu examples.",
+      "name": "editor-slash-menu-examples",
+      "registryDependencies": [
+        "@erbium-examples/editor-slash-menu-overview",
+        "@erbium-examples/editor-slash-menu-item-hints"
+      ],
+      "title": "Slash Menu examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-slash-menu-item-hints",
+      "type": "registry:component",
+      "title": "Slash Menu: Item Hints",
+      "description": "Pass children to `EditorSlashMenuItem` to add content beside the label. Here each item shows the Markdown shortcut that inserts the same block.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-slash-menu",
+        "@erbium/kbd",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-slash-menu/variants/item-hints.tsx",
+          "target": "@components/showcase/editor-slash-menu/variants/item-hints.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-slash-menu-overview",
+      "type": "registry:component",
+      "title": "Slash Menu: Overview",
+      "description": "Type `/` on the empty line, then a word such as `list` or `h2`. Press Enter to insert the highlighted block.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/editor-slash-menu",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor-slash-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-slash-menu/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-slash-menu-stories",
+      "type": "registry:item",
+      "title": "Slash Menu stories",
+      "description": "All editor-slash-menu variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-slash-menu",
+        "@erbium/kbd",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor-slash-menu/editor-slash-menu.stories.tsx",
+          "target": "@components/showcase/editor-slash-menu/editor-slash-menu.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor-slash-menu/variants/item-hints.tsx",
+          "target": "@components/showcase/editor-slash-menu/variants/item-hints.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/editor-slash-menu/variants/overview.tsx",
+          "target": "@components/showcase/editor-slash-menu/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]
@@ -11340,6 +11684,11 @@
         {
           "path": "src/editor/variants/overview.tsx",
           "target": "@components/showcase/editor/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/editor/variants/read-only.tsx",
+          "target": "@components/showcase/editor/variants/read-only.tsx",
           "type": "registry:component"
         },
         {

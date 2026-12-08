@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-slash-menu examples.",
+  "name": "editor-slash-menu-examples",
+  "registryDependencies": [
+    "@erbium-examples/editor-slash-menu-overview",
+    "@erbium-examples/editor-slash-menu-item-hints"
+  ],
+  "title": "Slash Menu examples",
+  "type": "registry:item"
+}

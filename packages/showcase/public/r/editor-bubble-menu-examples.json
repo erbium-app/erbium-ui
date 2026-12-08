@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-bubble-menu examples.",
+  "name": "editor-bubble-menu-examples",
+  "registryDependencies": ["@erbium-examples/editor-bubble-menu-overview"],
+  "title": "Bubble Menu examples",
+  "type": "registry:item"
+}

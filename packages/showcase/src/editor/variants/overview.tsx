@@ -5,6 +5,8 @@ import {
   EditorContent,
   EditorToolbar,
   EditorToolbarCommand,
+  EditorToolbarGroup,
+  EditorToolbarSeparator,
 } from "@erbium/ui/editor/editor";
 
 const extensions = createEditorExtensions();
@@ -21,14 +23,20 @@ export default function EditorExample() {
         aria-label="Text formatting"
         className="border-b border-border p-1"
       >
-        <EditorToolbarCommand action="toggleBold" aria-label="Bold">
-          <Icon name="bold" />
-        </EditorToolbarCommand>
-        <EditorToolbarCommand action="toggleItalic" aria-label="Italic">
-          <Icon name="italic" />
-        </EditorToolbarCommand>
-        <EditorToolbarCommand action="toggleUnderline" aria-label="Underline">
-          <Icon name="underline" />
+        <EditorToolbarGroup aria-label="Text style">
+          <EditorToolbarCommand action="toggleBold" aria-label="Bold">
+            <Icon name="bold" />
+          </EditorToolbarCommand>
+          <EditorToolbarCommand action="toggleItalic" aria-label="Italic">
+            <Icon name="italic" />
+          </EditorToolbarCommand>
+          <EditorToolbarCommand action="toggleUnderline" aria-label="Underline">
+            <Icon name="underline" />
+          </EditorToolbarCommand>
+        </EditorToolbarGroup>
+        <EditorToolbarSeparator />
+        <EditorToolbarCommand action="toggleCode" aria-label="Inline code">
+          <Icon name="code" />
         </EditorToolbarCommand>
       </EditorToolbar>
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />

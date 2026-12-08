@@ -109,7 +109,13 @@
     "title": "Editor",
     "slug": "editor",
     "kind": "editor",
-    "names": ["editor"]
+    "names": [
+      "editor",
+      "editor-bubble-menu",
+      "editor-link",
+      "editor-slash-menu",
+      "editor-block-menu"
+    ]
   },
   {
     "title": "Blocks",

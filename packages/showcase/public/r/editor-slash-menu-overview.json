@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-slash-menu-overview",
+  "type": "registry:component",
+  "title": "Slash Menu: Overview",
+  "description": "Type `/` on the empty line, then a word such as `list` or `h2`. Press Enter to insert the highlighted block.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/editor",
+    "@erbium/editor-slash-menu",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import type { EditorSlashItem } from \"@erbium-ui/react/editor\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n} from \"@/registry/erbium/editor/editor\";\nimport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n} from \"@/registry/erbium/editor/editor-slash-menu\";\n\nconst extensions = createEditorExtensions();\n\nconst items = [\n  { action: \"paragraph\", label: \"Text\", keywords: [\"paragraph\"] },\n  { action: \"heading1\", label: \"Heading 1\", keywords: [\"h1\", \"title\"] },\n  { action: \"heading2\", label: \"Heading 2\", keywords: [\"h2\"] },\n  { action: \"bulletList\", label: \"Bulleted list\", keywords: [\"ul\"] },\n  { action: \"taskList\", label: \"To-do list\", keywords: [\"todo\", \"task\"] },\n  { action: \"blockquote\", label: \"Quote\", keywords: [\"blockquote\"] },\n] satisfies EditorSlashItem[];\n\nexport default function EditorSlashMenuExample() {\n  return (\n    <Editor\n      className=\"w-full max-w-md rounded-lg border border-border\"\n      defaultValue=\"<p>Type a slash on the next line.</p><p></p>\"\n      extensions={extensions}\n      label=\"Notes\"\n    >\n      <EditorContent className=\"[&_.tiptap]:min-h-32 [&_.tiptap]:p-3\" />\n      <EditorSlashMenu items={items}>\n        <EditorSlashMenuPopup>\n          <EditorSlashMenuList aria-label=\"Insert block\">\n            {(item) => <EditorSlashMenuItem key={item.action} value={item} />}\n          </EditorSlashMenuList>\n        </EditorSlashMenuPopup>\n      </EditorSlashMenu>\n    </Editor>\n  );\n}\n",
+      "path": "src/editor-slash-menu/variants/overview.tsx",
+      "target": "@components/showcase/editor-slash-menu/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
