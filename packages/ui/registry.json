@@ -647,9 +647,8 @@
       "type": "registry:ui",
       "title": "Command",
       "description": "Erbium command component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@tanstack/react-hotkeys"],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/dialog",
         "@erbium/focus-search-input",
         "@erbium/icon",
@@ -673,7 +672,7 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "Erbium context menu component.",
-      "dependencies": ["@base-ui/react", "@tanstack/react-hotkeys"],
+      "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@erbium/menu", "@erbium/utils"],
       "files": [
         {
@@ -2072,6 +2071,7 @@
         "@erbium/kbd",
         "@erbium/link",
         "@erbium/menu",
+        "@erbium/modal-hotkeys-scope",
         "@erbium/resize-glow",
         "@erbium/scroll-area",
         "@erbium/separator",

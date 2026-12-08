@@ -10,6 +10,7 @@ import * as React from "react";
 
 import { useIsMobile } from "../hooks/use-is-mobile";
 import { animateItems } from "../lib/animate-layout";
+import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
 import { updateResizeGlow } from "../lib/resize-glow";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
@@ -247,14 +248,6 @@ const SidebarRoot = ({
     }
   }, [fixed, isMobile, open, setOpen]);
 
-  // `allow` keeps several roots from warning when sidebars coexist, and `requireReset` toggles
-  // once per press, so holding the keys does not flicker the sidebar.
-  useHotkey(SIDEBAR_KEYBOARD_SHORTCUT, toggleSidebar, {
-    conflictBehavior: "allow",
-    meta: { name: "Toggle sidebar" },
-    requireReset: true,
-  });
-
   useCloseSheetOnNavigation(setOpenMobile);
 
   const context = React.useMemo<SidebarContextValue>(
@@ -303,11 +296,26 @@ const SidebarRoot = ({
           {...props}
           data-sidebar-wrapper=""
         >
-          {children}
+          {/* Each root is its own hotkey scope, so when sidebars share the shortcut only one
+            toggles: a sidebar inside another wins, and among siblings the one mounted last. */}
+          <ModalHotkeysScope modal={false}>
+            <SidebarToggleHotkey onToggle={toggleSidebar} />
+            {children}
+          </ModalHotkeysScope>
         </div>
       </SidebarPanelRegistry>
     </SidebarContext>
   );
+};
+
+// `requireReset` toggles once per press, so holding the keys does not flicker the sidebar.
+const SidebarToggleHotkey = ({ onToggle }: { onToggle: () => void }) => {
+  useHotkey(SIDEBAR_KEYBOARD_SHORTCUT, onToggle, {
+    meta: { name: "Toggle sidebar" },
+    requireReset: true,
+  });
+
+  return null;
 };
 
 /* The mobile sheet suspends the root's shortcut while it is open, so the sheet registers it

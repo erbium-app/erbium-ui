@@ -235,7 +235,7 @@ Under TanStack Router with `scrollRestoration`, Router restores each nav's scrol
 | `onWidthChange` | `(width: number \| undefined) => void` | Called when a resize ends. |
 | `minWidth` / `maxWidth` | `number` | Resize bounds. Default 224 and 352. |
 
-`Mod+B` toggles the sidebar. Under TanStack Router, the mobile sheet closes when a navigation lands on a new path.
+`Mod+B` toggles the sidebar. Each `SidebarRoot` is its own TanStack Hotkeys scope, so when several sidebars are mounted only one toggles: a sidebar inside another wins, and among siblings the one mounted last. Under TanStack Router, the mobile sheet closes when a navigation lands on a new path.
 
 ## SidebarPanel
 

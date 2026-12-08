@@ -66,8 +66,8 @@ Supply `items` and render the filtered results using the list callback. Objects 
 </CommandDialog>
 ```
 
-- **Shortcut**: Mod+K opens the palette and closes it again. Pass another binding as `hotkey`, or `hotkey={null}` for none. When several palettes are mounted, the first one keeps the shortcut, and a palette inside another never takes it.
-- **Trigger**: unstyled, like `DialogTrigger`; give it a `render` and compose its contents. `CommandDialogShortcut` shows the palette's shortcut and renders nothing when the palette owns none. The trigger can sit anywhere inside `CommandDialog`, so wrap the app's frame to open the palette from its sidebar.
+- **Shortcut**: Mod+K opens the palette and closes it again. Pass another binding as `hotkey`, or `hotkey={null}` for none. Each palette is its own [TanStack Hotkeys scope](https://tanstack.com/hotkeys/latest/docs/framework/react/guides/hotkeys-provider-and-scopes), so when palettes share a shortcut only one opens: a palette inside another wins, and among siblings the one mounted last.
+- **Trigger**: unstyled, like `DialogTrigger`; give it a `render` and compose its contents. `CommandDialogShortcut` shows the palette's shortcut and renders nothing when it has none. The trigger can sit anywhere inside `CommandDialog`, so wrap the app's frame to open the palette from its sidebar.
 - **Items**: an item closes the palette after its `onClick` runs. Call `event.preventDefault()` to keep it open.
 - **Labels**: the panel's `title` and `description` label the dialog for assistive technology.
 

@@ -8,7 +8,6 @@ import { searchInputClassName } from "../classes/menu-search";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
 import { cn } from "../lib/utils";
-import { Button } from "./button";
 import {
   Dialog,
   DialogOverlay,
@@ -84,23 +83,8 @@ const CommandGroupLabel = ({
   />
 );
 
-const CommandDialogViewport = ({
-  className,
-  ...props
-}: DialogPrimitive.Viewport.Props) => (
-  <DialogPrimitive.Viewport
-    data-slot="command-dialog-viewport"
-    className={cn(
-      "fixed inset-0 z-50 flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
-      className
-    )}
-    {...props}
-  />
-);
-
 interface CommandDialogState {
   handle: DialogPrimitive.Handle<unknown>;
-  /** The shortcut this dialog owns, or `null` when it owns none. */
   hotkey: RegisterableHotkey | null;
 }
 
@@ -108,58 +92,36 @@ const CommandDialogContext = React.createContext<CommandDialogState | null>(
   null
 );
 
+const useCommandDialog = (part: string) => {
+  const state = React.use(CommandDialogContext);
+
+  if (state === null) {
+    throw new Error(`${part} must be used inside CommandDialog.`);
+  }
+
+  return state;
+};
+
 /*
- * Several command dialogs can be mounted at once, such as examples on a documentation page. Only
- * one may answer a shortcut, so the first one mounted owns it. A dialog inside another, such as an
- * example inside an app's shell, never takes the shortcut from it.
+ * The shortcut opens and closes the palette. It is registered twice, beside the trigger and
+ * inside the panel, because the open panel suspends every hotkey registered outside it.
  */
-const hotkeyOwners = new Map<string, string[]>();
-const ownerListeners = new Set<() => void>();
+const ToggleOnHotkey = () => {
+  const { handle, hotkey } = useCommandDialog("CommandDialog");
 
-const subscribeToOwners = (notify: () => void) => {
-  ownerListeners.add(notify);
-
-  return () => {
-    ownerListeners.delete(notify);
-  };
-};
-
-const setOwners = (key: string, owners: string[]) => {
-  hotkeyOwners.set(key, owners);
-
-  for (const notify of ownerListeners) {
-    notify();
-  }
-};
-
-// Queues a dialog for a shortcut and returns how to leave the queue.
-const claimHotkey = (key: string | null, id: string) => {
-  if (key !== null) {
-    setOwners(key, [...(hotkeyOwners.get(key) ?? []), id]);
-  }
-
-  return () => {
-    if (key !== null) {
-      setOwners(
-        key,
-        (hotkeyOwners.get(key) ?? []).filter((owner) => owner !== id)
-      );
-    }
-  };
-};
-
-const useOwnsHotkey = (hotkey: RegisterableHotkey | null) => {
-  const id = React.useId();
-  const key = hotkey === null ? null : JSON.stringify(hotkey);
-
-  React.useEffect(() => claimHotkey(key, id), [key, id]);
-
-  return React.useSyncExternalStore(
-    subscribeToOwners,
-    () => key !== null && hotkeyOwners.get(key)?.[0] === id,
-    // The server assumes ownership, so the trigger renders its shortcut on the first paint.
-    () => key !== null
+  useHotkey(
+    hotkey,
+    () => {
+      if (handle.isOpen) {
+        handle.close();
+      } else {
+        handle.open(null);
+      }
+    },
+    { requireReset: true }
   );
+
+  return null;
 };
 
 type CommandDialogProps = Omit<
@@ -175,6 +137,9 @@ type CommandDialogProps = Omit<
  * A command palette. It owns its open state and its shortcut, Mod+K by default: render a
  * `CommandDialogTrigger` and a `CommandDialogPanel` anywhere inside it. Wrap a whole app's frame
  * so a trigger in the sidebar and the shortcut open the same palette.
+ *
+ * Each palette is its own hotkey scope, so when palettes share a shortcut, TanStack Hotkeys picks
+ * one: a palette inside another wins, and among siblings the one mounted last.
  */
 const CommandDialog = ({
   hotkey = "Mod+K",
@@ -182,48 +147,25 @@ const CommandDialog = ({
   ...props
 }: CommandDialogProps) => {
   const handle = React.useMemo(() => DialogPrimitive.createHandle(), []);
-  const nested = React.use(CommandDialogContext) !== null;
-  const ownsHotkey = useOwnsHotkey(nested ? null : hotkey);
-  const ownedHotkey = ownsHotkey ? hotkey : null;
-
-  const state = React.useMemo(
-    () => ({ handle, hotkey: ownedHotkey }),
-    [handle, ownedHotkey]
-  );
-
-  // The open panel suspends the page's hotkeys, so this only opens it; the panel closes it.
-  useHotkey(
-    ownedHotkey,
-    () => {
-      handle.open(null);
-    },
-    { requireReset: true }
-  );
+  const state = React.useMemo(() => ({ handle, hotkey }), [handle, hotkey]);
 
   return (
     <CommandDialogContext value={state}>
       <Dialog handle={handle} {...props}>
-        {children}
+        <ModalHotkeysScope modal={false}>
+          <ToggleOnHotkey />
+          {children}
+        </ModalHotkeysScope>
       </Dialog>
     </CommandDialogContext>
   );
-};
-
-const useCommandDialog = (part: string) => {
-  const state = React.use(CommandDialogContext);
-
-  if (state === null) {
-    throw new Error(`${part} must be used inside CommandDialog.`);
-  }
-
-  return state;
 };
 
 const CommandDialogTrigger = ({ ...props }: DialogPrimitive.Trigger.Props) => (
   <DialogPrimitive.Trigger data-slot="command-dialog-trigger" {...props} />
 );
 
-/** The palette's shortcut, for its trigger. Renders nothing while the palette owns none. */
+/** The palette's shortcut, for its trigger. Renders nothing when the palette has none. */
 const CommandDialogShortcut = (
   props: Omit<React.ComponentProps<typeof Kbd>, "hotkey" | "children">
 ) => {
@@ -236,84 +178,45 @@ const CommandDialogShortcut = (
   return <Kbd data-slot="command-dialog-shortcut" hotkey={hotkey} {...props} />;
 };
 
-// Items inside a panel close its palette after running. Items on the page do not.
-const CommandDialogPanelContext =
-  React.createContext<DialogPrimitive.Handle<unknown> | null>(null);
-
-// Registered inside the panel, the only place hotkeys still work while it is open.
-const CloseOnHotkey = () => {
-  const { handle, hotkey } = useCommandDialog("CommandDialogPanel");
-
-  useHotkey(
-    hotkey,
-    () => {
-      handle.close();
-    },
-    { requireReset: true }
-  );
-
-  return null;
-};
-
 /** The palette's modal surface. Place a `Command` directly inside it. */
 const CommandDialogPanel = ({
   title = "Command Palette",
   description = "Search for a command to run...",
   children,
   className,
-  showCloseButton = false,
   container,
   ...props
 }: DialogPrimitive.Popup.Props &
   Pick<DialogPrimitive.Portal.Props, "container"> & {
     title?: string;
     description?: string;
-    showCloseButton?: boolean;
-  }) => {
-  const { handle } = useCommandDialog("CommandDialogPanel");
-
-  return (
-    <DialogPortal container={container}>
-      <DialogOverlay />
-      <CommandDialogViewport>
-        <DialogPrimitive.Popup
-          data-slot="dialog-panel"
-          className={cn(
-            "relative flex max-h-105 min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className
-          )}
-          {...props}
-        >
-          <ModalHotkeysScope>
-            <CloseOnHotkey />
-            <DialogTitle className="sr-only">{title}</DialogTitle>
-            <DialogDescription className="sr-only">
-              {description}
-            </DialogDescription>
-            <CommandDialogPanelContext value={handle}>
-              {children}
-            </CommandDialogPanelContext>
-            {showCloseButton && (
-              <DialogPrimitive.Close
-                data-slot="dialog-close"
-                render={
-                  <Button
-                    variant="ghost"
-                    className="absolute inset-e-2 top-2"
-                    size="icon-sm"
-                  />
-                }
-              >
-                <Icon name="x" />
-                <span className="sr-only">Close</span>
-              </DialogPrimitive.Close>
-            )}
-          </ModalHotkeysScope>
-        </DialogPrimitive.Popup>
-      </CommandDialogViewport>
-    </DialogPortal>
-  );
-};
+  }) => (
+  <DialogPortal container={container}>
+    <DialogOverlay />
+    <DialogPrimitive.Viewport
+      data-slot="command-dialog-viewport"
+      className="fixed inset-0 z-50 flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]"
+    >
+      <DialogPrimitive.Popup
+        data-slot="dialog-panel"
+        className={cn(
+          "relative flex max-h-105 min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          className
+        )}
+        {...props}
+      >
+        <ModalHotkeysScope>
+          <ToggleOnHotkey />
+          <DialogTitle className="sr-only">{title}</DialogTitle>
+          <DialogDescription className="sr-only">
+            {description}
+          </DialogDescription>
+          {children}
+        </ModalHotkeysScope>
+      </DialogPrimitive.Popup>
+    </DialogPrimitive.Viewport>
+  </DialogPortal>
+);
 
 const CommandInput = ({
   className,
@@ -400,16 +303,15 @@ const CommandSeparator = ({
 );
 
 /**
- * A command. Run it from `onClick`, which also handles Enter. In a palette, the item closes the
- * palette after running; call `event.preventDefault()` to keep it open.
+ * A command. Run it from `onClick`, which also handles Enter. In an open palette, the item closes
+ * it after running; call `event.preventDefault()` to keep it open.
  */
 const CommandItem = ({
   className,
-  children,
   onClick,
   ...props
 }: CommandPrimitive.Item.Props) => {
-  const palette = React.use(CommandDialogPanelContext);
+  const palette = React.use(CommandDialogContext);
 
   return (
     <CommandPrimitive.Item
@@ -417,8 +319,8 @@ const CommandItem = ({
       onClick={(event) => {
         onClick?.(event);
 
-        if (!event.defaultPrevented) {
-          palette?.close();
+        if (!event.defaultPrevented && palette?.handle.isOpen === true) {
+          palette.handle.close();
         }
       }}
       className={cn(
@@ -426,9 +328,7 @@ const CommandItem = ({
         className
       )}
       {...props}
-    >
-      {children}
-    </CommandPrimitive.Item>
+    />
   );
 };
 
