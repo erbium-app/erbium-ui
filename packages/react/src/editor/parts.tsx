@@ -35,26 +35,22 @@ const EditorProvider = ({
   onDocumentChange,
   ...props
 }: EditorRootSharedProps & { editor: Editor | null }) => {
-  const publishDocument = useEffectEvent((current: Editor) => {
-    onDocumentChange?.(current.getJSON());
-  });
+  const publishDocument = useEffectEvent(
+    ({ editor: current }: { editor: Editor }) => {
+      onDocumentChange?.(current.getJSON());
+    }
+  );
 
   useEffect(() => {
-    const onUpdate = () => {
-      if (editor) {
-        publishDocument(editor);
-      }
-    };
-
-    editor?.on("update", onUpdate);
+    editor?.on("update", publishDocument);
 
     return () => {
-      editor?.off("update", onUpdate);
+      editor?.off("update", publishDocument);
     };
   }, [editor]);
 
   return (
-    <EditorContext value={{ editor }}>
+    <EditorContext value={editor}>
       <div {...props} />
     </EditorContext>
   );

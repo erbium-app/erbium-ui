@@ -91,7 +91,7 @@ describe("Editor parts", () => {
     const onDocumentChange = vi.fn<(document: JSONContent) => void>();
 
     try {
-      const { unmount } = render(
+      const { rerender, unmount } = render(
         <Editor.Root editor={editor} onDocumentChange={onDocumentChange}>
           <Editor.Content />
         </Editor.Root>
@@ -103,11 +103,26 @@ describe("Editor parts", () => {
 
       expect(onDocumentChange).toHaveBeenLastCalledWith(editor.getJSON());
 
+      const updatedCallback = vi.fn<(document: JSONContent) => void>();
+
+      rerender(
+        <Editor.Root editor={editor} onDocumentChange={updatedCallback}>
+          <Editor.Content />
+        </Editor.Root>
+      );
+
+      act(() => {
+        editor.commands.insertContent(" again");
+      });
+
+      expect(onDocumentChange).toHaveBeenCalledOnce();
+      expect(updatedCallback).toHaveBeenLastCalledWith(editor.getJSON());
+
       unmount();
       expect(editor.isDestroyed).toBeFalsy();
 
       editor.commands.insertContent(" after unmount");
-      expect(onDocumentChange).toHaveBeenCalledOnce();
+      expect(updatedCallback).toHaveBeenCalledOnce();
     } finally {
       editor.destroy();
     }
