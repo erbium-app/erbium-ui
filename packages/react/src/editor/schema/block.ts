@@ -11,10 +11,8 @@ const blockSchema = StarterKit.configure({
   undoRedo: false,
 });
 
-const blockExtensions = [
-  TaskList,
-  TaskItem.configure({ nested: true }),
-  Highlight,
-];
+const taskItemSchema = TaskItem.configure({ nested: true });
 
-export { blockExtensions, blockSchema };
+const blockExtensions = [TaskList, taskItemSchema, Highlight];
+
+export { blockExtensions, blockSchema, taskItemSchema };

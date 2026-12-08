@@ -37,4 +37,6 @@ const extensions = createBlockEditorExtensions();
 | `Editor.BlockDragHandle` | Lets pointer users reorder top-level blocks with Tiptap’s native drag handle. Pass the grip as children. |
 | `Editor.BlockDragMenu` | Composes a Base UI menu with the native handle. Pass Base UI trigger props to `trigger` and a menu popup containing `Editor.BlockAction` items as children. Clicking the grip targets the hovered block. Dragging it reorders blocks. |
 
+The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.
+
 Use `onDocumentChange` on Root to receive the updated document as Tiptap JSON in either ownership mode. Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.

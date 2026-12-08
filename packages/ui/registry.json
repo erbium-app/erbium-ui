@@ -252,6 +252,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-classes",
+        "@erbium/checkbox",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/menu-classes",

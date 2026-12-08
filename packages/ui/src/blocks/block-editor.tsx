@@ -11,12 +11,13 @@ import type { ReactNode } from "react";
 import { buttonVariants } from "../classes/button";
 import { menuItemClassName } from "../classes/menu";
 import { Button } from "../components/button";
+import { Checkbox } from "../components/checkbox";
 import { Icon } from "../components/icon";
 import { Menu, MenuContent, MenuTrigger } from "../components/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import { cn } from "../lib/utils";
 
-const extensions = createBlockEditorExtensions();
+const extensions = createBlockEditorExtensions({ taskCheckbox: Checkbox });
 
 // A dropped node can have a logical selection with no painted highlight.
 const hiddenSelectionClassName =
@@ -201,7 +202,8 @@ const BlockEditor = ({
         "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3 [&_.tiptap_ul]:list-disc",
         "[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1",
         "[&_.tiptap_mark]:rounded-xs [&_.tiptap_mark]:bg-warning-soft [&_.tiptap_mark]:text-warning-soft-foreground",
-        "[&_.tiptap_li[data-type=taskItem]]:flex [&_.tiptap_li[data-type=taskItem]]:items-start [&_.tiptap_li[data-type=taskItem]]:gap-related [&_.tiptap_li[data-type=taskItem]_input]:size-4 [&_.tiptap_li[data-type=taskItem]_input]:accent-current [&_.tiptap_li[data-type=taskItem]>div]:min-w-0 [&_.tiptap_li[data-type=taskItem]>div]:flex-1 [&_.tiptap_ul[data-type=taskList]]:list-none [&_.tiptap_ul[data-type=taskList]]:ps-0",
+        // The checkbox sits on the first line of its task, however the text wraps.
+        "**:data-[slot=task-item]:flex **:data-[slot=task-item]:items-start **:data-[slot=task-item]:gap-related **:data-[slot=task-item-checkbox]:flex **:data-[slot=task-item-checkbox]:h-lh **:data-[slot=task-item-checkbox]:items-center **:data-[slot=task-item-content]:min-w-0 **:data-[slot=task-item-content]:flex-1 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:ps-0",
         hiddenSelectionClassName
       )}
       data-slot="editor-content"
