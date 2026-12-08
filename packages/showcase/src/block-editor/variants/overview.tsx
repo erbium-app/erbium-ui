@@ -2,7 +2,7 @@ import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
 const document = `
   <h1>Project notes</h1>
-  <p>Hover a block and drag its handle to reorder the page.</p>
+  <p>Hover a block, then click its handle for actions or drag it to reorder the page.</p>
   <h2>Design</h2>
   <p>Review the first draft with the team.</p>
   <h2>Development</h2>

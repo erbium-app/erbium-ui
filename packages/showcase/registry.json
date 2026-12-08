@@ -2969,7 +2969,7 @@
       "name": "block-editor-overview",
       "type": "registry:component",
       "title": "Block Editor: Overview",
-      "description": "Select text and use the toolbar to toggle bold. Type `/` to bring up the block menu. Hover over a block to reveal its drag handle.",
+      "description": "Select text and use the toolbar to toggle bold. Type `/` to bring up the block menu. Hover over a block to reveal its handle. Click for block actions or drag to reorder.",
       "registryDependencies": ["@erbium/block-editor", "@erbium/styles"],
       "files": [
         {

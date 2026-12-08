@@ -32,22 +32,25 @@ const blockActions = [
   { action: "delete", label: "Delete" },
 ] satisfies { action: EditorBlockAction; label: string }[];
 
+const BlockActionItems = () =>
+  blockActions.map(({ action, label }) => (
+    <Editor.BlockAction
+      action={action}
+      className={menuItemClassName}
+      data-slot="menu-item"
+      key={action}
+    >
+      {label}
+    </Editor.BlockAction>
+  ));
+
 const BlockActionsMenu = () => (
   <Menu>
     <MenuTrigger render={<Button size="sm" variant="ghost" />}>
       Block actions
     </MenuTrigger>
     <MenuContent align="end">
-      {blockActions.map(({ action, label }) => (
-        <Editor.BlockAction
-          action={action}
-          className={menuItemClassName}
-          data-slot="menu-item"
-          key={action}
-        >
-          {label}
-        </Editor.BlockAction>
-      ))}
+      <BlockActionItems />
     </MenuContent>
   </Menu>
 );
@@ -92,13 +95,25 @@ const BlockEditor = ({
       </Editor.SelectionToolbar>
     )}
     {!readOnly && (
-      <Editor.BlockDragHandle className="flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing">
-        <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
-          {[1, 2, 3, 4, 5, 6].map((dot) => (
-            <span className="size-0.5 rounded-full bg-current" key={dot} />
-          ))}
-        </span>
-      </Editor.BlockDragHandle>
+      <Editor.BlockDragMenu
+        trigger={{
+          "aria-label": "Block actions for hovered block",
+          className:
+            "flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing",
+          tabIndex: -1,
+          children: (
+            <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
+              {[1, 2, 3, 4, 5, 6].map((dot) => (
+                <span className="size-0.5 rounded-full bg-current" key={dot} />
+              ))}
+            </span>
+          ),
+        }}
+      >
+        <MenuContent align="start" side="inline-start">
+          <BlockActionItems />
+        </MenuContent>
+      </Editor.BlockDragMenu>
     )}
     <Editor.Content
       className={cn(

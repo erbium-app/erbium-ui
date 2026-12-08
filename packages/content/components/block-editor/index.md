@@ -13,4 +13,4 @@ import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
 `defaultContent` initializes the document. Use `onDocumentChange` to receive document updates as Tiptap JSON or `readOnly` to display the document without editing.
 
-Hover over a block and drag its six-dot handle to reorder the document. Open **Block actions** to duplicate, delete, or move the paragraph or heading containing the cursor. Move actions are disabled at the corresponding document edge.
+Hover over a block and drag its six-dot handle to reorder the document. Click the handle to duplicate, delete, or move the hovered paragraph or heading. Use **Block actions** above the editor to perform the same actions on the block containing the cursor with the keyboard. Move actions are disabled at the corresponding document edge.

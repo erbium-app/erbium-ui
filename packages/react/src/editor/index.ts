@@ -1,7 +1,10 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
 import { EditorBlockAction } from "./features/block-actions/parts";
-import { EditorBlockDragHandle } from "./features/block-drag/parts";
+import {
+  EditorBlockDragHandle,
+  EditorBlockDragMenu,
+} from "./features/block-drag/parts";
 import { EditorSlashMenu } from "./features/slash-menu/parts";
 import {
   EditorCommand,
@@ -13,6 +16,7 @@ import {
 const Editor = {
   BlockAction: EditorBlockAction,
   BlockDragHandle: EditorBlockDragHandle,
+  BlockDragMenu: EditorBlockDragMenu,
   Command: EditorCommand,
   Content: EditorSurface,
   Root: EditorRoot,
@@ -43,4 +47,7 @@ export type { EditorBlockAction } from "./features/block-actions/actions";
 
 export type { EditorBlockActionProps } from "./features/block-actions/parts";
 
-export type { EditorBlockDragHandleProps } from "./features/block-drag/parts";
+export type {
+  EditorBlockDragHandleProps,
+  EditorBlockDragMenuProps,
+} from "./features/block-drag/parts";
