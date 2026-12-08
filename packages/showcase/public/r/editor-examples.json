@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor examples.",
+  "name": "editor-examples",
+  "registryDependencies": ["@erbium-examples/editor-overview"],
+  "title": "Editor examples",
+  "type": "registry:item"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-block-menu",
+  "type": "registry:component",
+  "title": "Editor Block Menu",
+  "description": "Erbium editor block menu component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.1.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-bubble-menu@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/extension-floating-menu@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
+  "files": [
+    {
+      "path": "src/editor/editor-block-menu.tsx",
+      "target": "@components/editor/editor-block-menu.tsx",
+      "type": "registry:component",
+      "content": "import { Editor } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorBlockActionProps,\n  EditorBlockHandleProps,\n  EditorBlockMenuTriggerProps,\n} from \"@erbium-ui/react/editor\";\n\nimport { menuItemClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\n/** The drag handle at the leading edge of the hovered block. */\nconst EditorBlockHandle = ({ className, ...props }: EditorBlockHandleProps) => (\n  <Editor.BlockHandle\n    className={cn(\"flex items-center\", className)}\n    {...props}\n  />\n);\n\nconst EditorBlockMenu = Editor.BlockMenu;\n\nconst grip = (\n  <span aria-hidden=\"true\" className=\"grid grid-cols-2 gap-joined\">\n    {[1, 2, 3, 4, 5, 6].map((dot) => (\n      <span className=\"size-0.5 rounded-full bg-current\" key={dot} />\n    ))}\n  </span>\n);\n\n/** The six-dot grip. Click for the block menu or drag to reorder. */\nconst EditorBlockMenuTrigger = ({\n  className,\n  children = grip,\n  ...props\n}: EditorBlockMenuTriggerProps) => (\n  <Editor.BlockMenuTrigger\n    data-slot=\"editor-block-menu-trigger\"\n    // Keyboard users reach block actions from the selection-based menu.\n    tabIndex={-1}\n    className={cn(\n      \"flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing\",\n      className\n    )}\n    {...props}\n  >\n    {children}\n  </Editor.BlockMenuTrigger>\n);\n\n/** A menu item that acts on the targeted top-level block. */\nconst EditorBlockAction = ({ className, ...props }: EditorBlockActionProps) => (\n  <Editor.BlockAction\n    data-slot=\"menu-item\"\n    className={cn(menuItemClassName, className)}\n    {...props}\n  />\n);\n\nexport {\n  EditorBlockAction,\n  EditorBlockHandle,\n  EditorBlockMenu,\n  EditorBlockMenuTrigger,\n};\n"
+    }
+  ]
+}

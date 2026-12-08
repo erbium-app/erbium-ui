@@ -11292,6 +11292,64 @@
       ]
     },
     {
+      "description": "All editor examples.",
+      "name": "editor-examples",
+      "registryDependencies": ["@erbium-examples/editor-overview"],
+      "title": "Editor examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "editor-overview",
+      "type": "registry:component",
+      "title": "Editor: Overview",
+      "description": "Compose only the parts you need. This editor keeps its formatting controls in a static toolbar and leaves out the slash menu and block handle.",
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editor/variants/overview.tsx",
+          "target": "@components/showcase/editor/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-stories",
+      "type": "registry:item",
+      "title": "Editor stories",
+      "description": "All editor variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor.stories.tsx",
+          "target": "@components/showcase/editor/editor.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/editor/variants/overview.tsx",
+          "target": "@components/showcase/editor/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "empty-avatar",
       "type": "registry:block",
       "title": "Empty: Avatar",

@@ -3,6 +3,7 @@ import sections from "./sections.json" with { type: "json" };
 export type DocumentationKind =
   | "block"
   | "chart"
+  | "editor"
   | "foundation"
   | "component"
   | "provider"
@@ -21,6 +22,7 @@ export const kindPaths: Record<DocumentationKind, string> = {
   block: "blocks",
   chart: "charts",
   component: "components",
+  editor: "editor",
   foundation: "foundations",
   hook: "hooks",
   primitive: "react",
@@ -49,6 +51,7 @@ export const kindTitles: Record<DocumentationKind, string> = {
   block: "Blocks",
   chart: "Charts",
   component: "Components",
+  editor: "Editor",
   foundation: "Foundations",
   hook: "Hooks",
   primitive: "@erbium-ui/react",

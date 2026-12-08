@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor",
+  "type": "registry:component",
+  "title": "Editor",
+  "description": "Erbium editor component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.1.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-bubble-menu@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/extension-floating-menu@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "registryDependencies": [
+    "@erbium/button-classes",
+    "@erbium/checkbox",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor.tsx",
+      "target": "@components/editor/editor.tsx",
+      "type": "registry:component",
+      "content": "import { Editor as EditorPrimitive } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorCommandProps as EditorPrimitiveCommandProps,\n  EditorContentProps,\n  EditorRootProps,\n} from \"@erbium-ui/react/editor\";\nimport { createBlockEditorExtensions } from \"@erbium-ui/react/editor/presets/block\";\nimport type { BlockEditorPresetOptions } from \"@erbium-ui/react/editor/presets/block\";\nimport type { ComponentProps } from \"react\";\n\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { Checkbox } from \"@/registry/erbium/ui/checkbox.jsx\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\n/** The block preset, drawing to-do items with Erbium's Checkbox. */\nconst createEditorExtensions = (options: BlockEditorPresetOptions = {}) =>\n  createBlockEditorExtensions({ taskCheckbox: Checkbox, ...options });\n\n/** Owns or wraps the Tiptap instance. Supplies no surface; the consumer frames it. */\nconst Editor = (props: EditorRootProps) => (\n  <EditorPrimitive.Root data-slot=\"editor\" {...props} />\n);\n\n// A dropped node can have a logical selection with no painted highlight.\nconst hiddenSelectionClassName =\n  \"[&_.ProseMirror-hideselection_*::selection]:bg-transparent [&_.ProseMirror-hideselection_*::selection]:text-foreground\";\n\n/** The editing surface with document typography for every block in the preset. */\nconst EditorContent = ({ className, ...props }: EditorContentProps) => (\n  <EditorPrimitive.Content\n    data-slot=\"editor-content\"\n    className={cn(\n      \"relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring\",\n      \"[&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2\",\n      \"[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_ul]:list-disc\",\n      \"[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1 [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3\",\n      \"[&_.tiptap_a]:text-link [&_.tiptap_a]:underline [&_.tiptap_a]:underline-offset-4 [&_.tiptap_mark]:rounded-xs [&_.tiptap_mark]:bg-warning-soft [&_.tiptap_mark]:text-warning-soft-foreground\",\n      // The checkbox sits on the first line of its task, however the text wraps.\n      \"**:data-[slot=task-item]:flex **:data-[slot=task-item]:items-start **:data-[slot=task-item]:gap-related **:data-[slot=task-item-checkbox]:flex **:data-[slot=task-item-checkbox]:h-lh **:data-[slot=task-item-checkbox]:items-center **:data-[slot=task-item-content]:min-w-0 **:data-[slot=task-item-content]:flex-1 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:ps-0\",\n      hiddenSelectionClassName,\n      className\n    )}\n    {...props}\n  />\n);\n\n/** A static toolbar with Base UI keyboard navigation. */\nconst EditorToolbar = ({\n  className,\n  ...props\n}: ComponentProps<typeof EditorPrimitive.Toolbar>) => (\n  <EditorPrimitive.Toolbar\n    data-slot=\"editor-toolbar\"\n    className={cn(\"flex items-center gap-tight\", className)}\n    {...props}\n  />\n);\n\n/** An icon button for a formatting command, pressed while its mark is active. */\nconst editorCommandClassName = cn(\n  buttonVariants({ size: \"icon-sm\", variant: \"ghost\" }),\n  \"data-pressed:bg-accent data-pressed:text-accent-foreground\"\n);\n\nconst EditorCommand = ({\n  className,\n  ...props\n}: EditorPrimitiveCommandProps) => (\n  <EditorPrimitive.Command\n    data-slot=\"editor-command\"\n    className={cn(editorCommandClassName, className)}\n    {...props}\n  />\n);\n\nexport {\n  createEditorExtensions,\n  Editor,\n  EditorCommand,\n  editorCommandClassName,\n  EditorContent,\n  EditorToolbar,\n};\n"
+    }
+  ]
+}

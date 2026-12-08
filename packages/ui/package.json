@@ -34,6 +34,7 @@
     "./package.json": "./package.json",
     "./blocks/*": "./src/blocks/*.tsx",
     "./charts/*": "./src/charts/*.tsx",
+    "./editor/*": "./src/editor/*.tsx",
     "./assets/fonts/*": "./src/assets/fonts/*"
   },
   "scripts": {

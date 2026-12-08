@@ -24,6 +24,13 @@ const items = [
   { action: "horizontalRule", label: "Divider", keywords: ["horizontal rule"] },
 ] satisfies EditorSlashItem[];
 
+// A new item array on every render.
+const FreshItemsMenu = () => (
+  <Editor.SlashMenu items={[...items]}>
+    <Editor.SlashMenuPopup aria-label="Insert block" />
+  </Editor.SlashMenu>
+);
+
 describe("Editor slash insertion", () => {
   it("uses the editor keyboard to insert the selected block without leaving a trigger", async () => {
     const editor = new TiptapEditor({
@@ -34,7 +41,9 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu aria-label="Insert block" items={items} />
+          <Editor.SlashMenu items={items}>
+            <Editor.SlashMenuPopup aria-label="Insert block" />
+          </Editor.SlashMenu>
         </Editor.Root>
       );
 
@@ -83,7 +92,9 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu aria-label="Insert block" items={items} />
+          <Editor.SlashMenu items={items}>
+            <Editor.SlashMenuPopup aria-label="Insert block" />
+          </Editor.SlashMenu>
         </Editor.Root>
       );
 
@@ -126,7 +137,9 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu aria-label="Insert block" items={items} />
+          <Editor.SlashMenu items={items}>
+            <Editor.SlashMenuPopup aria-label="Insert block" />
+          </Editor.SlashMenu>
         </Editor.Root>
       );
 
@@ -157,6 +170,41 @@ describe("Editor slash insertion", () => {
     }
   });
 
+  it("keeps an open menu when it re-renders with new item arrays", async () => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    try {
+      const { rerender } = render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <FreshItemsMenu />
+        </Editor.Root>
+      );
+
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.insertContent("/");
+      });
+
+      await screen.findByRole("listbox", { name: "Insert block" });
+
+      rerender(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <FreshItemsMenu />
+        </Editor.Root>
+      );
+
+      expect(
+        screen.getByRole("listbox", { name: "Insert block" })
+      ).toBeTruthy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("isolates the popup and preserves the other editor when an active menu unmounts", async () => {
     const first = new TiptapEditor({
       extensions: createBlockEditorExtensions(),
@@ -170,18 +218,24 @@ describe("Editor slash insertion", () => {
       const firstRoot = render(
         <Editor.Root editor={first}>
           <Editor.Content />
-          <Editor.SlashMenu aria-label="First menu" items={items} />
+          <Editor.SlashMenu items={items}>
+            <Editor.SlashMenuPopup aria-label="First menu" />
+          </Editor.SlashMenu>
         </Editor.Root>
       );
 
       render(
         <Editor.Root editor={second}>
           <Editor.Content />
-          <Editor.SlashMenu
-            aria-label="Second menu"
-            items={items}
-            renderItem={({ label }) => <span>{label} block</span>}
-          />
+          <Editor.SlashMenu items={items}>
+            <Editor.SlashMenuPopup aria-label="Second menu">
+              {({ label }) => (
+                <Editor.SlashMenuItem>
+                  <span>{label} block</span>
+                </Editor.SlashMenuItem>
+              )}
+            </Editor.SlashMenuPopup>
+          </Editor.SlashMenu>
         </Editor.Root>
       );
 

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-link",
+  "type": "registry:component",
+  "title": "Editor Link",
+  "description": "Erbium editor link component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.1.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-bubble-menu@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/extension-floating-menu@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/button-classes",
+    "@erbium/editor",
+    "@erbium/icon",
+    "@erbium/input-classes",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor-link.tsx",
+      "target": "@components/editor/editor-link.tsx",
+      "type": "registry:component",
+      "content": "import { Editor } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorLinkFormProps,\n  EditorLinkInputProps,\n  EditorLinkPopupProps,\n  EditorLinkRemoveProps,\n  EditorLinkTriggerProps,\n} from \"@erbium-ui/react/editor\";\nimport type { ComponentProps } from \"react\";\n\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { inputClassName } from \"@/registry/erbium/lib/classes/input.js\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { editorCommandClassName } from \"@/registry/erbium/editor/editor\";\n\nconst EditorLink = Editor.Link;\n\nconst linkIcon = <Icon name=\"link-01\" />;\nconst removeIcon = <Icon name=\"trash\" />;\n\n/** The toolbar button for the link form, pressed inside a link. */\nconst EditorLinkTrigger = ({\n  className,\n  children = linkIcon,\n  ...props\n}: EditorLinkTriggerProps) => (\n  <Editor.LinkTrigger\n    data-slot=\"editor-link-trigger\"\n    className={cn(editorCommandClassName, className)}\n    {...props}\n  >\n    {children}\n  </Editor.LinkTrigger>\n);\n\nconst EditorLinkPopup = ({ className, ...props }: EditorLinkPopupProps) => (\n  <Editor.LinkPopup\n    data-slot=\"editor-link-popup\"\n    positionerClassName=\"isolate z-50\"\n    className={cn(\n      \"flex w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg surface-overlay p-1 text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95\",\n      className\n    )}\n    {...props}\n  />\n);\n\nconst EditorLinkForm = ({ className, ...props }: EditorLinkFormProps) => (\n  <Editor.LinkForm\n    data-slot=\"editor-link-form\"\n    className={cn(\"flex w-full items-center gap-tight\", className)}\n    {...props}\n  />\n);\n\nconst EditorLinkInput = ({ className, ...props }: EditorLinkInputProps) => (\n  <Editor.LinkInput\n    data-slot=\"editor-link-input\"\n    className={cn(inputClassName, \"flex-1\", className)}\n    {...props}\n  />\n);\n\n/** Submits the form. */\nconst EditorLinkApply = (props: ComponentProps<typeof Button>) => (\n  <Button data-slot=\"editor-link-apply\" size=\"sm\" type=\"submit\" {...props} />\n);\n\n/** Removes the link and keeps its text. Renders only for an existing link. */\nconst EditorLinkRemove = ({\n  className,\n  children = removeIcon,\n  ...props\n}: EditorLinkRemoveProps) => (\n  <Editor.LinkRemove\n    data-slot=\"editor-link-remove\"\n    className={cn(\n      buttonVariants({ size: \"icon-sm\", variant: \"ghost\" }),\n      className\n    )}\n    {...props}\n  >\n    {children}\n  </Editor.LinkRemove>\n);\n\nexport {\n  EditorLink,\n  EditorLinkApply,\n  EditorLinkForm,\n  EditorLinkInput,\n  EditorLinkPopup,\n  EditorLinkRemove,\n  EditorLinkTrigger,\n};\n"
+    }
+  ]
+}

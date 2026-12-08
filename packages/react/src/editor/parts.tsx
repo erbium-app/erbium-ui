@@ -217,7 +217,7 @@ const EditorCommand = ({
     <Toolbar.Button
       {...props}
       aria-pressed={state?.active === true}
-      data-active={state?.active === true ? "" : undefined}
+      data-pressed={state?.active === true ? "" : undefined}
       disabled={blocked}
       onClick={(event) => {
         onClick?.(event);

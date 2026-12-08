@@ -106,6 +106,12 @@
     ]
   },
   {
+    "title": "Editor",
+    "slug": "editor",
+    "kind": "editor",
+    "names": ["editor"]
+  },
+  {
     "title": "Blocks",
     "slug": "blocks",
     "kind": "block",

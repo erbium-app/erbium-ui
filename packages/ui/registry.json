@@ -244,21 +244,19 @@
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
         "@tiptap/extension-floating-menu@~3.35.2",
-        "@tiptap/extension-highlight@~3.35.2",
-        "@tiptap/extension-list@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
-        "@tiptap/starter-kit@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
       ],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/button-classes",
-        "@erbium/checkbox",
+        "@erbium/editor",
+        "@erbium/editor-block-menu",
+        "@erbium/editor-link",
+        "@erbium/editor-selection-toolbar",
+        "@erbium/editor-slash-menu",
         "@erbium/icon",
-        "@erbium/input-classes",
         "@erbium/menu",
-        "@erbium/menu-classes",
         "@erbium/tooltip",
         "@erbium/utils"
       ],
@@ -1025,6 +1023,145 @@
           "path": "src/components/editable.tsx",
           "target": "@ui/editable.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "editor",
+      "type": "registry:component",
+      "title": "Editor",
+      "description": "Erbium editor component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/extension-highlight@~3.35.2",
+        "@tiptap/extension-list@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/checkbox",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor.tsx",
+          "target": "@components/editor/editor.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-block-menu",
+      "type": "registry:component",
+      "title": "Editor Block Menu",
+      "description": "Erbium editor block menu component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/editor/editor-block-menu.tsx",
+          "target": "@components/editor/editor-block-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-link",
+      "type": "registry:component",
+      "title": "Editor Link",
+      "description": "Erbium editor link component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/button-classes",
+        "@erbium/editor",
+        "@erbium/icon",
+        "@erbium/input-classes",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-link.tsx",
+          "target": "@components/editor/editor-link.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-selection-toolbar",
+      "type": "registry:component",
+      "title": "Editor Selection Toolbar",
+      "description": "Erbium editor selection toolbar component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/editor/editor-selection-toolbar.tsx",
+          "target": "@components/editor/editor-selection-toolbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-slash-menu",
+      "type": "registry:component",
+      "title": "Editor Slash Menu",
+      "description": "Erbium editor slash menu component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/editor/editor-slash-menu.tsx",
+          "target": "@components/editor/editor-slash-menu.tsx",
+          "type": "registry:component"
         }
       ]
     },

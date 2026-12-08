@@ -42,7 +42,7 @@ const namedCatalogs = new Map(
 );
 
 const uiSpecifier =
-  /@erbium\/ui\/(?:classes|components|blocks|charts|hooks|lib)\/[\w-]+/gu;
+  /@erbium\/ui\/(?:classes|components|blocks|charts|editor|hooks|lib)\/[\w-]+/gu;
 
 const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/u;
 

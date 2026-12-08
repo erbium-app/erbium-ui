@@ -118,12 +118,14 @@ packages/react/src/editor/
       view.tsx                 # React node view with a Base UI checkbox
 
 packages/ui/src/
-  components/
-    editor.tsx                 # Styled editor parts
-    editor-slash-menu.tsx      # Styles, labels, and icons
-    editor-block-handle.tsx    # Styled controls
+  editor/                      # Styled parts, one registry item per file
+    editor.tsx                 # Root, content typography, toolbar, command, extensions
+    editor-selection-toolbar.tsx
+    editor-link.tsx
+    editor-slash-menu.tsx
+    editor-block-menu.tsx      # Grip, block menu, and block actions
   blocks/
-    block-editor.tsx           # Default installable recipe
+    block-editor.tsx           # Default recipe composed from editor/
 
 apps/<app>/
   editor/                      # Document services and product composition
@@ -174,7 +176,7 @@ Use the [local Tiptap checkout](/Volumes/AlirezaDev/Codes/ReactJs/tiptap) as the
 ## Implementation order and release questions
 
 - [x] Prove the seam with the editing surface, formatting, slash insertion, and a registry install.
-- [ ] Validate that a second styled treatment can use the same headless preset and actions.
+- [x] Validate that a second styled treatment can use the same headless preset and actions. The Editor overview composes a static toolbar from the same parts.
 - [ ] Verify keyboard interaction, selection, undo, read-only behavior, and cleanup in both instance ownership modes. Verify registry dependencies, package exports, and the story in Storybook or docs.
 - [ ] Decide first-release feature scope after the slice. Confirm whether block links or comments require stable IDs at launch, which block types are addressable, and whether server validation or static rendering has an initial consumer.
 - [ ] Add further features in independently testable slices. Record the chosen upstream APIs and any Base UI overlap decision here when each feature lands.

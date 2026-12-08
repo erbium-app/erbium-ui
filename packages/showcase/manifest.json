@@ -2482,6 +2482,19 @@
     ]
   },
   {
+    "name": "editor",
+    "title": "Editor/Editor",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor/variants/overview.tsx",
+        "usage": ["src/editor/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "empty",
     "title": "Components/Empty",
     "variants": [

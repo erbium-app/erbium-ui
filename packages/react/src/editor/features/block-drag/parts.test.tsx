@@ -45,7 +45,7 @@ describe("Editor block drag handle", () => {
         label="Document"
       >
         <Editor.Content />
-        <Editor.BlockDragHandle>Grip</Editor.BlockDragHandle>
+        <Editor.BlockHandle>Grip</Editor.BlockHandle>
       </Editor.Root>
     );
 
@@ -66,7 +66,7 @@ describe("Editor block drag handle", () => {
         readOnly
       >
         <Editor.Content />
-        <Editor.BlockDragHandle>Grip</Editor.BlockDragHandle>
+        <Editor.BlockHandle>Grip</Editor.BlockHandle>
       </Editor.Root>
     );
 
@@ -83,17 +83,20 @@ describe("Editor block drag handle", () => {
         label="Document"
       >
         <Editor.Content />
-        <Editor.BlockDragMenu trigger={{ children: "Block options" }}>
-          <Menu.Portal>
-            <Menu.Positioner>
-              <Menu.Popup>
-                <Editor.BlockAction action="duplicate">
-                  Duplicate
-                </Editor.BlockAction>
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Editor.BlockDragMenu>
+        <Editor.BlockHandle>
+          <Editor.BlockMenu>
+            <Editor.BlockMenuTrigger>Block options</Editor.BlockMenuTrigger>
+            <Menu.Portal>
+              <Menu.Positioner>
+                <Menu.Popup>
+                  <Editor.BlockAction action="duplicate">
+                    Duplicate
+                  </Editor.BlockAction>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Editor.BlockMenu>
+        </Editor.BlockHandle>
       </Editor.Root>
     );
 

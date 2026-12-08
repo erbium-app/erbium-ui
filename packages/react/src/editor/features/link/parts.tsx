@@ -33,18 +33,24 @@ import {
 } from "./actions";
 import type { LinkTarget } from "./actions";
 
-interface LinkFormState {
-  editor: Editor;
-  target: LinkTarget;
-  href: string;
-  invalid: boolean;
-  input: RefObject<HTMLInputElement | null>;
-  setHref: (href: string) => void;
-  apply: () => void;
-  remove: () => void;
+// The open form. Parts read state and call actions; only Editor.Link knows how they work.
+interface LinkFormContextValue {
+  state: {
+    target: LinkTarget;
+    href: string;
+    invalid: boolean;
+  };
+  actions: {
+    setHref: (href: string) => void;
+    apply: () => void;
+    remove: () => void;
+  };
+  meta: {
+    input: RefObject<HTMLInputElement | null>;
+  };
 }
 
-const LinkFormContext = createContext<LinkFormState | null | undefined>(
+const LinkFormContext = createContext<LinkFormContextValue | null | undefined>(
   undefined
 );
 
@@ -117,29 +123,28 @@ const EditorLink = ({
     }
 
     return {
-      editor,
-      target,
-      href,
-      invalid,
-      input,
-      setHref: (next: string) => {
-        setHref(next);
-        setInvalid(false);
+      state: { target, href, invalid },
+      actions: {
+        setHref: (next: string) => {
+          setHref(next);
+          setInvalid(false);
+        },
+        apply: () => {
+          if (applyLink(editor, target, href)) {
+            setTarget(null);
+          } else {
+            setInvalid(true);
+            input.current?.focus();
+          }
+        },
+        remove: () => {
+          if (removeLink(editor, target)) {
+            setTarget(null);
+          }
+        },
       },
-      apply: () => {
-        if (applyLink(editor, target, href)) {
-          setTarget(null);
-        } else {
-          setInvalid(true);
-          input.current?.focus();
-        }
-      },
-      remove: () => {
-        if (removeLink(editor, target)) {
-          setTarget(null);
-        }
-      },
-    } satisfies LinkFormState;
+      meta: { input },
+    } satisfies LinkFormContextValue;
   }, [editor, href, invalid, target]);
 
   return (
@@ -212,7 +217,7 @@ const EditorLinkTrigger = ({
     <Toolbar.Button
       {...props}
       aria-pressed={state?.active === true}
-      data-active={state?.active === true ? "" : undefined}
+      data-pressed={state?.active === true ? "" : undefined}
       disabled={blocked}
       onMouseDown={(event) => {
         onMouseDown?.(event);
@@ -259,7 +264,7 @@ const EditorLinkPopup = ({
       >
         <Popover.Popup
           finalFocus={false}
-          initialFocus={form?.input}
+          initialFocus={form?.meta.input}
           {...props}
         />
       </Popover.Positioner>
@@ -282,7 +287,7 @@ const EditorLinkForm = ({ onSubmit, ...props }: EditorLinkFormProps) => {
 
         if (!event.defaultPrevented) {
           event.preventDefault();
-          form?.apply();
+          form?.actions.apply();
         }
       }}
     />
@@ -302,14 +307,14 @@ const EditorLinkInput = ({ onValueChange, ...props }: EditorLinkInputProps) => {
       inputMode="url"
       spellCheck={false}
       {...props}
-      aria-invalid={form?.invalid === true ? true : undefined}
-      data-invalid={form?.invalid === true ? "" : undefined}
+      aria-invalid={form?.state.invalid === true ? true : undefined}
+      data-invalid={form?.state.invalid === true ? "" : undefined}
       onValueChange={(value, details) => {
         onValueChange?.(value, details);
-        form?.setHref(value);
+        form?.actions.setHref(value);
       }}
-      ref={form?.input}
-      value={form?.href ?? ""}
+      ref={form?.meta.input}
+      value={form?.state.href ?? ""}
     />
   );
 };
@@ -320,14 +325,14 @@ type EditorLinkRemoveProps = ComponentProps<"button">;
 const EditorLinkRemove = ({ onClick, ...props }: EditorLinkRemoveProps) => {
   const form = useLinkForm("Editor.LinkRemove");
 
-  return form?.target.linked === true ? (
+  return form?.state.target.linked === true ? (
     <button
       {...props}
       onClick={(event) => {
         onClick?.(event);
 
         if (!event.defaultPrevented) {
-          form.remove();
+          form.actions.remove();
         }
       }}
       type="button"

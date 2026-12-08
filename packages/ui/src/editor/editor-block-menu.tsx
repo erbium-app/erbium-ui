@@ -1,0 +1,63 @@
+import { Editor } from "@erbium-ui/react/editor";
+import type {
+  EditorBlockActionProps,
+  EditorBlockHandleProps,
+  EditorBlockMenuTriggerProps,
+} from "@erbium-ui/react/editor";
+
+import { menuItemClassName } from "../classes/menu";
+import { cn } from "../lib/utils";
+
+/** The drag handle at the leading edge of the hovered block. */
+const EditorBlockHandle = ({ className, ...props }: EditorBlockHandleProps) => (
+  <Editor.BlockHandle
+    className={cn("flex items-center", className)}
+    {...props}
+  />
+);
+
+const EditorBlockMenu = Editor.BlockMenu;
+
+const grip = (
+  <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
+    {[1, 2, 3, 4, 5, 6].map((dot) => (
+      <span className="size-0.5 rounded-full bg-current" key={dot} />
+    ))}
+  </span>
+);
+
+/** The six-dot grip. Click for the block menu or drag to reorder. */
+const EditorBlockMenuTrigger = ({
+  className,
+  children = grip,
+  ...props
+}: EditorBlockMenuTriggerProps) => (
+  <Editor.BlockMenuTrigger
+    data-slot="editor-block-menu-trigger"
+    // Keyboard users reach block actions from the selection-based menu.
+    tabIndex={-1}
+    className={cn(
+      "flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing",
+      className
+    )}
+    {...props}
+  >
+    {children}
+  </Editor.BlockMenuTrigger>
+);
+
+/** A menu item that acts on the targeted top-level block. */
+const EditorBlockAction = ({ className, ...props }: EditorBlockActionProps) => (
+  <Editor.BlockAction
+    data-slot="menu-item"
+    className={cn(menuItemClassName, className)}
+    {...props}
+  />
+);
+
+export {
+  EditorBlockAction,
+  EditorBlockHandle,
+  EditorBlockMenu,
+  EditorBlockMenuTrigger,
+};

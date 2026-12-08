@@ -20,6 +20,17 @@ const extensions = createBlockEditorExtensions();
     <Editor.Command action="toggleBold">Bold</Editor.Command>
   </Editor.Toolbar>
   <Editor.Content />
+  <Editor.BlockHandle>
+    <Editor.BlockMenu>
+      <Editor.BlockMenuTrigger aria-label="Block actions" />
+      {/* Base UI Menu.Portal with Editor.BlockAction items */}
+    </Editor.BlockMenu>
+  </Editor.BlockHandle>
+  <Editor.SlashMenu items={items}>
+    <Editor.SlashMenuPopup aria-label="Insert block">
+      {(item) => <Editor.SlashMenuItem>{item.label}</Editor.SlashMenuItem>}
+    </Editor.SlashMenuPopup>
+  </Editor.SlashMenu>
 </Editor.Root>;
 ```
 
@@ -31,17 +42,20 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
 | `Editor.Toolbar` | Groups formatting controls and manages keyboard navigation through Base UI. |
 | `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection, or at a caret inside a link, using Tiptap’s BubbleMenu. |
-| `Editor.Command` | Runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Exposes active state with `aria-pressed` and `data-active`. |
+| `Editor.Command` | Runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Exposes active state with `aria-pressed` and `data-pressed`. |
 | `Editor.Link` | Edits the link on the selected text, or the whole link around a caret. Opening captures the target, maps it across document changes, and closes when its text is removed. |
-| `Editor.LinkTrigger` | Toolbar button that opens the link form. Enabled for a text selection or a caret in a link, and pressed inside a link. |
+| `Editor.LinkTrigger` | Toolbar button that opens the link form. Enabled for a text selection or a caret in a link, and pressed inside a link, with `aria-pressed` and `data-pressed`. |
 | `Editor.LinkPopup` | Base UI popover for the form. Inside `Editor.SelectionToolbar` it portals into the toolbar so the toolbar stays open while the form has focus. |
 | `Editor.LinkForm` | Applies the URL on submit in one undoable change. A bare host such as `erbium.dev` gets `https://`. An unsupported URL keeps the form open and marks the input invalid. |
 | `Editor.LinkInput` | URL field, prefilled with the existing link. |
 | `Editor.LinkRemove` | Removes the link and keeps its text. Renders only when the target contains a link. |
-| `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide a block action, label, and optional search keywords. The menu supports multi-word queries and filters out commands unavailable in the current editor. Use Arrow keys to move, Enter to insert, or Escape to dismiss. |
+| `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide a block action, label, and optional search keywords. The menu supports multi-word queries and filters out commands unavailable in the current editor. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
+| `Editor.SlashMenuPopup` | The listbox of matching items, rendered at the slash while the menu is open. Its children function receives each item; without one it renders the labels. |
+| `Editor.SlashMenuItem` | An option for the current item. The highlighted option has `aria-selected` and `data-highlighted`. |
 | `Editor.BlockAction` | Base UI menu item that duplicates, deletes, or moves the top-level block containing the selection. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. |
-| `Editor.BlockDragHandle` | Lets pointer users reorder top-level blocks with Tiptap’s native drag handle. Pass the grip as children. |
-| `Editor.BlockDragMenu` | Composes a Base UI menu with the native handle. Pass Base UI trigger props to `trigger` and a menu popup containing `Editor.BlockAction` items as children. Clicking the grip targets the hovered block. Dragging it reorders blocks. |
+| `Editor.BlockHandle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block. Drag it to reorder blocks. |
+| `Editor.BlockMenu` | Base UI menu root inside `Editor.BlockHandle`. Opening selects the hovered block, so `Editor.BlockAction` items apply to it, and holds the handle in place until the menu closes. |
+| `Editor.BlockMenuTrigger` | The grip. A click opens the menu, and the same press can start a native drag. |
 
 The block preset enables Tiptap Link with clicks kept in the editor. Apply, Remove, and Escape return focus to the text. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 

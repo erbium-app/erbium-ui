@@ -2,8 +2,9 @@ import { Toolbar } from "@base-ui/react/toolbar";
 
 import { EditorBlockAction } from "./features/block-actions/parts";
 import {
-  EditorBlockDragHandle,
-  EditorBlockDragMenu,
+  EditorBlockHandle,
+  EditorBlockMenu,
+  EditorBlockMenuTrigger,
 } from "./features/block-drag/parts";
 import {
   EditorLink,
@@ -13,7 +14,11 @@ import {
   EditorLinkRemove,
   EditorLinkTrigger,
 } from "./features/link/parts";
-import { EditorSlashMenu } from "./features/slash-menu/parts";
+import {
+  EditorSlashMenu,
+  EditorSlashMenuItem,
+  EditorSlashMenuPopup,
+} from "./features/slash-menu/parts";
 import {
   EditorCommand,
   EditorRoot,
@@ -23,8 +28,9 @@ import {
 
 const Editor = {
   BlockAction: EditorBlockAction,
-  BlockDragHandle: EditorBlockDragHandle,
-  BlockDragMenu: EditorBlockDragMenu,
+  BlockHandle: EditorBlockHandle,
+  BlockMenu: EditorBlockMenu,
+  BlockMenuTrigger: EditorBlockMenuTrigger,
   Command: EditorCommand,
   Content: EditorSurface,
   Link: EditorLink,
@@ -36,6 +42,8 @@ const Editor = {
   Root: EditorRoot,
   SelectionToolbar: EditorSelectionToolbar,
   SlashMenu: EditorSlashMenu,
+  SlashMenuItem: EditorSlashMenuItem,
+  SlashMenuPopup: EditorSlashMenuPopup,
   Toolbar: Toolbar.Root,
 };
 
@@ -54,6 +62,8 @@ export type { EditorSlashAction } from "./features/slash-menu/actions";
 
 export type {
   EditorSlashItem,
+  EditorSlashMenuItemProps,
+  EditorSlashMenuPopupProps,
   EditorSlashMenuProps,
 } from "./features/slash-menu/parts";
 
@@ -71,6 +81,7 @@ export type { EditorBlockAction } from "./features/block-actions/actions";
 export type { EditorBlockActionProps } from "./features/block-actions/parts";
 
 export type {
-  EditorBlockDragHandleProps,
-  EditorBlockDragMenuProps,
+  EditorBlockHandleProps,
+  EditorBlockMenuProps,
+  EditorBlockMenuTriggerProps,
 } from "./features/block-drag/parts";

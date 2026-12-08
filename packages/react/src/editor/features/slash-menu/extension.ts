@@ -31,7 +31,7 @@ const matchesItem = ({ label, keywords }: EditorSlashItem, query: string) => {
 
 const registerSlashMenu = (
   editor: Editor,
-  items: readonly EditorSlashItem[],
+  getItems: () => readonly EditorSlashItem[],
   id: string,
   setPopup: (popup: SlashPopup | null) => void
 ) => {
@@ -99,7 +99,7 @@ const registerSlashMenu = (
     container: editable.parentElement ?? undefined,
     allow: ({ state }) => state.selection.$from.parent.type.spec.code !== true,
     items: ({ query }) =>
-      items.filter(
+      getItems().filter(
         (item) =>
           matchesItem(item, query) && canInsertBlock(editor, item.action)
       ),

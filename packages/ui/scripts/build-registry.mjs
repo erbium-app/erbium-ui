@@ -206,7 +206,14 @@ const typeByDirectory = {
   blocks: "registry:block",
   charts: "registry:component",
   components: "registry:ui",
+  editor: "registry:component",
   hooks: "registry:hook",
+};
+
+/** @type {Record<string, string>} */
+const targetByDirectory = {
+  classes: "@lib/classes",
+  editor: "@components/editor",
 };
 
 /** @type {Record<string, string>} */
@@ -343,6 +350,7 @@ const itemBySource = new Map();
 const componentRoot = path.join(sourceRoot, "components");
 const blockRoot = path.join(sourceRoot, "blocks");
 const chartRoot = path.join(sourceRoot, "charts");
+const editorRoot = path.join(sourceRoot, "editor");
 
 for (const filePath of await filesInRecursive(componentRoot)) {
   if (scriptExtensions.has(path.extname(filePath))) {
@@ -355,8 +363,8 @@ for (const filePath of await filesInRecursive(componentRoot)) {
   }
 }
 
-// Blocks and charts name items by their path inside their own directory.
-const namedRoots = [blockRoot, chartRoot];
+// Blocks, charts, and editor parts name items by their path inside their own directory.
+const namedRoots = [blockRoot, chartRoot, editorRoot];
 
 const namedListings = await Promise.all(
   namedRoots.map(async (root) => await filesInRecursive(root))
@@ -493,9 +501,10 @@ const itemFor = async (sourceFile, name, type) => {
       ? "erbium-utils.ts"
       : sourcePath.split("/").slice(2).join("/");
 
-  const targetDirectory = sourcePath.startsWith("src/classes/")
-    ? "@lib/classes"
-    : (targetByType[type] ?? "@lib");
+  const [, directory = ""] = sourcePath.split("/");
+
+  const targetDirectory =
+    targetByDirectory[directory] ?? targetByType[type] ?? "@lib";
 
   return {
     ...head,
