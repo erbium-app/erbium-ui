@@ -5,7 +5,7 @@
   "title": "Editor Bubble Menu",
   "description": "Erbium editor bubble menu component.",
   "dependencies": [
-    "@erbium-ui/react@^0.1.0",
+    "@erbium-ui/react@^0.2.0",
     "@tiptap/core@~3.35.2",
     "@tiptap/extension-bubble-menu@~3.35.2",
     "@tiptap/extension-drag-handle-react@~3.35.2",

@@ -386,3 +386,23 @@ MIT
 ## Table of Contents
 
 Compose `TableOfContents.Root`, `Nav`, `Title`, `List`, `Item` and `Link` to track the current section and navigate to headings. Use `useTableOfContentsHeadings` for streamed Markdown and `Trigger` for destinations managed by a virtualizer.
+
+## Releasing to npm
+
+Set the next unpublished version in `packages/react/package.json` and review the React package changes. The release packages the local working tree.
+
+From the repository root, run:
+
+```sh
+vp run react:release
+```
+
+The command checks npm authentication, runs the primitive tests, builds the tarball with Vite+, and publishes it through npm. Complete the interactive authorization prompt if npm requests it.
+
+If your npm session has expired, sign in with a publishing account from outside the Bun workspace and rerun the release.
+
+```sh
+(cd /tmp && npm login --registry https://registry.npmjs.org/)
+```
+
+Use `vp run react:pack` to build a tarball in the root `dist/` directory, or `vp run react:publish:dry` to preview the package contents.

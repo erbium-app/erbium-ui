@@ -197,8 +197,9 @@
     "cli:publish:dry": "cd packages/cli && vp pm publish --dry-run",
     "react:test": "vp run --filter ./packages/react --fail-if-no-match test",
     "react:build": "vp run --filter ./packages/react --fail-if-no-match build",
-    "react:publish": "cd packages/react && vp pm publish",
+    "react:pack": "mkdir -p dist && cd packages/react && vp pm pack --pack-destination ../../dist",
     "react:publish:dry": "cd packages/react && vp pm publish --dry-run",
+    "react:release": "sh scripts/release-react.sh",
     "icons:generate": "vp run --filter ./packages/icons --fail-if-no-match generate",
     "icons:check": "vp run --filter ./packages/icons --fail-if-no-match check",
     "icons:dev": "vp run --filter ./packages/icons --fail-if-no-match dev"

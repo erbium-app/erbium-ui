@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Filters",
   "description": "Erbium use filters hook.",
-  "dependencies": ["@erbium-ui/react@^0.1.0"],
+  "dependencies": ["@erbium-ui/react@^0.2.0"],
   "registryDependencies": ["@erbium/filter-rules"],
   "files": [
     {

@@ -6,7 +6,7 @@
   "description": "Erbium filters block.",
   "dependencies": [
     "@base-ui/utils",
-    "@erbium-ui/react@^0.1.0",
+    "@erbium-ui/react@^0.2.0",
     "@erbium/icons"
   ],
   "registryDependencies": [
