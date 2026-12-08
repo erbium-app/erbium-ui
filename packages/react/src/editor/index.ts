@@ -1,87 +1,133 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
-import { EditorBlockAction } from "./features/block-actions/parts";
+import { EditorBlockMenuItem } from "./features/block-actions/parts";
 import {
-  EditorBlockHandle,
-  EditorBlockMenu,
+  EditorBlockMenuHandle,
+  EditorBlockMenuRoot,
   EditorBlockMenuTrigger,
 } from "./features/block-drag/parts";
 import {
-  EditorLink,
   EditorLinkForm,
   EditorLinkInput,
   EditorLinkPopup,
+  EditorLinkPortal,
+  EditorLinkPositioner,
   EditorLinkRemove,
+  EditorLinkRoot,
   EditorLinkTrigger,
 } from "./features/link/parts";
 import {
-  EditorSlashMenu,
   EditorSlashMenuItem,
+  EditorSlashMenuList,
   EditorSlashMenuPopup,
+  EditorSlashMenuRoot,
 } from "./features/slash-menu/parts";
 import {
-  EditorCommand,
-  EditorRoot,
-  EditorSelectionToolbar,
-  EditorSurface,
-} from "./parts";
+  EditorBubbleMenuRoot,
+  EditorToolbarCommand,
+} from "./features/toolbar/parts";
+import { EditorRoot, EditorRootContent } from "./parts";
 
+/** The editor instance and its editing surface. */
 const Editor = {
-  BlockAction: EditorBlockAction,
-  BlockHandle: EditorBlockHandle,
-  BlockMenu: EditorBlockMenu,
-  BlockMenuTrigger: EditorBlockMenuTrigger,
-  Command: EditorCommand,
-  Content: EditorSurface,
-  Link: EditorLink,
-  LinkForm: EditorLinkForm,
-  LinkInput: EditorLinkInput,
-  LinkPopup: EditorLinkPopup,
-  LinkRemove: EditorLinkRemove,
-  LinkTrigger: EditorLinkTrigger,
+  Content: EditorRootContent,
   Root: EditorRoot,
-  SelectionToolbar: EditorSelectionToolbar,
-  SlashMenu: EditorSlashMenu,
-  SlashMenuItem: EditorSlashMenuItem,
-  SlashMenuPopup: EditorSlashMenuPopup,
-  Toolbar: Toolbar.Root,
 };
 
-export { Editor };
+/** A static Base UI toolbar with mark commands. */
+const EditorToolbar = {
+  Command: EditorToolbarCommand,
+  Group: Toolbar.Group,
+  Root: Toolbar.Root,
+  Separator: Toolbar.Separator,
+};
+
+/** A floating toolbar at the selection. Fill it with `EditorToolbar` parts. */
+const EditorBubbleMenu = {
+  Root: EditorBubbleMenuRoot,
+};
+
+/** A link form for the selection or the link around a caret. */
+const EditorLink = {
+  Form: EditorLinkForm,
+  Input: EditorLinkInput,
+  Popup: EditorLinkPopup,
+  Portal: EditorLinkPortal,
+  Positioner: EditorLinkPositioner,
+  Remove: EditorLinkRemove,
+  Root: EditorLinkRoot,
+  Trigger: EditorLinkTrigger,
+};
+
+/** The insert menu opened by `/`. */
+const EditorSlashMenu = {
+  Item: EditorSlashMenuItem,
+  List: EditorSlashMenuList,
+  Popup: EditorSlashMenuPopup,
+  Root: EditorSlashMenuRoot,
+};
+
+/** The drag handle beside each top-level block and its action menu. */
+const EditorBlockMenu = {
+  Handle: EditorBlockMenuHandle,
+  Item: EditorBlockMenuItem,
+  Root: EditorBlockMenuRoot,
+  Trigger: EditorBlockMenuTrigger,
+};
+
+export {
+  Editor,
+  EditorBlockMenu,
+  EditorBubbleMenu,
+  EditorLink,
+  EditorSlashMenu,
+  EditorToolbar,
+};
 
 export { useEditorInstance } from "./context";
 
 export type {
-  EditorCommandProps,
   EditorContentProps,
   EditorRootProps,
-  EditorSelectionToolbarProps,
+  EditorRootState,
+  EditorValueChangeDetails,
 } from "./parts";
+
+export type {
+  EditorBubbleMenuRootProps,
+  EditorToolbarCommandAction,
+  EditorToolbarCommandProps,
+} from "./features/toolbar/parts";
+
+export type {
+  EditorLinkFormProps,
+  EditorLinkFormState,
+  EditorLinkInputProps,
+  EditorLinkPopupProps,
+  EditorLinkPortalProps,
+  EditorLinkPositionerProps,
+  EditorLinkRemoveProps,
+  EditorLinkRootProps,
+  EditorLinkTriggerProps,
+} from "./features/link/parts";
 
 export type { EditorSlashAction } from "./features/slash-menu/actions";
 
 export type {
   EditorSlashItem,
   EditorSlashMenuItemProps,
+  EditorSlashMenuItemState,
+  EditorSlashMenuListProps,
   EditorSlashMenuPopupProps,
-  EditorSlashMenuProps,
+  EditorSlashMenuRootProps,
 } from "./features/slash-menu/parts";
-
-export type {
-  EditorLinkFormProps,
-  EditorLinkInputProps,
-  EditorLinkPopupProps,
-  EditorLinkProps,
-  EditorLinkRemoveProps,
-  EditorLinkTriggerProps,
-} from "./features/link/parts";
 
 export type { EditorBlockAction } from "./features/block-actions/actions";
 
-export type { EditorBlockActionProps } from "./features/block-actions/parts";
+export type { EditorBlockMenuItemProps } from "./features/block-actions/parts";
 
 export type {
-  EditorBlockHandleProps,
-  EditorBlockMenuProps,
+  EditorBlockMenuHandleProps,
+  EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
 } from "./features/block-drag/parts";

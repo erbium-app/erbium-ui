@@ -9,7 +9,7 @@ import { Editor as TiptapEditor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor } from "../../index";
+import { Editor, EditorLink, EditorToolbar } from "../../index";
 import { createBlockEditorExtensions } from "../../presets/block";
 import { normalizeLinkHref } from "./actions";
 
@@ -18,18 +18,22 @@ const extensions = createBlockEditorExtensions();
 const LinkEditor = ({ editor }: { editor: TiptapEditor }) => (
   <Editor.Root editor={editor}>
     <Editor.Content />
-    <Editor.Toolbar>
-      <Editor.Link>
-        <Editor.LinkTrigger aria-label="Link" />
-        <Editor.LinkPopup>
-          <Editor.LinkForm>
-            <Editor.LinkInput aria-label="URL" />
-            <button type="submit">Apply</button>
-            <Editor.LinkRemove>Remove</Editor.LinkRemove>
-          </Editor.LinkForm>
-        </Editor.LinkPopup>
-      </Editor.Link>
-    </Editor.Toolbar>
+    <EditorToolbar.Root>
+      <EditorLink.Root>
+        <EditorLink.Trigger aria-label="Link" />
+        <EditorLink.Portal>
+          <EditorLink.Positioner>
+            <EditorLink.Popup>
+              <EditorLink.Form>
+                <EditorLink.Input aria-label="URL" />
+                <button type="submit">Apply</button>
+                <EditorLink.Remove>Remove</EditorLink.Remove>
+              </EditorLink.Form>
+            </EditorLink.Popup>
+          </EditorLink.Positioner>
+        </EditorLink.Portal>
+      </EditorLink.Root>
+    </EditorToolbar.Root>
   </Editor.Root>
 );
 

@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor } from "../../index";
+import { Editor, EditorBlockMenu } from "../../index";
 import { createBlockEditorExtensions } from "../../presets/block";
 
 const extensions = createBlockEditorExtensions();
@@ -40,12 +40,12 @@ describe("Editor block drag handle", () => {
   it("shows a native draggable grip on block hover and hides it in read-only mode", async () => {
     const { rerender } = render(
       <Editor.Root
-        defaultContent="<p>First block</p>"
+        defaultValue="<p>First block</p>"
         extensions={extensions}
         label="Document"
       >
         <Editor.Content />
-        <Editor.BlockHandle>Grip</Editor.BlockHandle>
+        <EditorBlockMenu.Handle>Grip</EditorBlockMenu.Handle>
       </Editor.Root>
     );
 
@@ -60,13 +60,13 @@ describe("Editor block drag handle", () => {
 
     rerender(
       <Editor.Root
-        defaultContent="<p>First block</p>"
+        defaultValue="<p>First block</p>"
         extensions={extensions}
         label="Document"
         readOnly
       >
         <Editor.Content />
-        <Editor.BlockHandle>Grip</Editor.BlockHandle>
+        <EditorBlockMenu.Handle>Grip</EditorBlockMenu.Handle>
       </Editor.Root>
     );
 
@@ -78,25 +78,25 @@ describe("Editor block drag handle", () => {
   it("opens on click and applies actions to the hovered block", async () => {
     render(
       <Editor.Root
-        defaultContent="<p>First block</p><p>Second block</p>"
+        defaultValue="<p>First block</p><p>Second block</p>"
         extensions={extensions}
         label="Document"
       >
         <Editor.Content />
-        <Editor.BlockHandle>
-          <Editor.BlockMenu>
-            <Editor.BlockMenuTrigger>Block options</Editor.BlockMenuTrigger>
+        <EditorBlockMenu.Handle>
+          <EditorBlockMenu.Root>
+            <EditorBlockMenu.Trigger>Block options</EditorBlockMenu.Trigger>
             <Menu.Portal>
               <Menu.Positioner>
                 <Menu.Popup>
-                  <Editor.BlockAction action="duplicate">
+                  <EditorBlockMenu.Item action="duplicate">
                     Duplicate
-                  </Editor.BlockAction>
+                  </EditorBlockMenu.Item>
                 </Menu.Popup>
               </Menu.Positioner>
             </Menu.Portal>
-          </Editor.BlockMenu>
-        </Editor.BlockHandle>
+          </EditorBlockMenu.Root>
+        </EditorBlockMenu.Handle>
       </Editor.Root>
     );
 

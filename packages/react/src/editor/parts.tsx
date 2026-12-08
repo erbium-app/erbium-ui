@@ -1,34 +1,51 @@
-import { Toolbar } from "@base-ui/react/toolbar";
+import { useRender } from "@base-ui/react/use-render";
 import type { Content, Editor, Extensions, JSONContent } from "@tiptap/core";
-import { getMarkRange, isTextSelection } from "@tiptap/core";
-import type { BubbleMenuPluginProps } from "@tiptap/extension-bubble-menu";
+import type { Transaction } from "@tiptap/pm/state";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { BubbleMenu } from "@tiptap/react/menus";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import { useEffect, useEffectEvent } from "react";
+import type { ComponentProps, ReactElement } from "react";
 
-import {
-  EditorContext,
-  EditorSelectionToolbarContext,
-  useEditorInstance,
-} from "./context";
+import { resolveStateProp } from "../internal/resolve";
+import type { StateProp } from "../internal/resolve";
+import { EditorContext, useEditorInstance } from "./context";
 
-interface EditorRootSharedProps extends ComponentProps<"div"> {
-  onDocumentChange?: (document: JSONContent) => void;
+/** Why the document changed, and the transaction that changed it. */
+interface EditorValueChangeDetails {
+  reason: "transaction";
+  transaction: Transaction;
+}
+
+interface EditorRootState extends Record<string, unknown> {
+  /** Whether the document is read-only. */
+  readOnly: boolean;
+}
+
+interface EditorRootSharedProps extends Omit<
+  useRender.ComponentProps<"div", EditorRootState>,
+  "className" | "defaultValue"
+> {
+  className?: StateProp<string | undefined, EditorRootState>;
+  /** Called with the document as Tiptap JSON after each change. */
+  onValueChange?: (
+    value: JSONContent,
+    eventDetails: EditorValueChangeDetails
+  ) => void;
 }
 
 interface ManagedEditorRootProps extends EditorRootSharedProps {
   editor?: never;
-  /** Initial document. Use the editor instance to replace it after mounting. */
-  defaultContent?: Content;
+  /** The initial document. Use the editor instance to replace it after mounting. */
+  defaultValue?: Content;
   extensions: Extensions;
+  /** The editable element's accessible name. */
   label: string;
   readOnly?: boolean;
 }
 
 interface ExternalEditorRootProps extends EditorRootSharedProps {
+  /** A consumer-owned instance. Its owner configures and destroys it. */
   editor: Editor | null;
-  defaultContent?: never;
+  defaultValue?: never;
   extensions?: never;
   label?: never;
   readOnly?: never;
@@ -38,39 +55,67 @@ type EditorRootProps = ManagedEditorRootProps | ExternalEditorRootProps;
 
 const EditorProvider = ({
   editor,
-  onDocumentChange,
+  readOnly: readOnlyProp,
+  onValueChange,
+  className,
+  render,
   ...props
-}: EditorRootSharedProps & { editor: Editor | null }) => {
-  const publishDocument = useEffectEvent(
-    ({ editor: current }: { editor: Editor }) => {
-      onDocumentChange?.(current.getJSON());
+}: EditorRootSharedProps & {
+  editor: Editor | null;
+  readOnly?: boolean;
+}): ReactElement => {
+  const publish = useEffectEvent(
+    ({
+      editor: current,
+      transaction,
+    }: {
+      editor: Editor;
+      transaction: Transaction;
+    }) => {
+      onValueChange?.(current.getJSON(), {
+        transaction,
+        reason: "transaction",
+      });
     }
   );
 
   useEffect(() => {
-    editor?.on("update", publishDocument);
+    editor?.on("update", publish);
 
     return () => {
-      editor?.off("update", publishDocument);
+      editor?.off("update", publish);
     };
   }, [editor]);
 
-  return (
-    <EditorContext value={editor}>
-      <div {...props} />
-    </EditorContext>
-  );
+  // A managed root knows its mode; an external instance reports its own.
+  const externalReadOnly = useEditorState({
+    editor,
+    selector: ({ editor: current }) => current?.isEditable === false,
+  });
+
+  const state: EditorRootState = {
+    readOnly: readOnlyProp ?? externalReadOnly === true,
+  };
+
+  const element = useRender({
+    render,
+    state,
+    defaultTagName: "div",
+    props: { ...props, className: resolveStateProp(className, state) },
+  });
+
+  return <EditorContext value={editor}>{element}</EditorContext>;
 };
 
 const ManagedEditorRoot = ({
-  defaultContent,
+  defaultValue,
   extensions,
   label,
   readOnly = false,
   ...props
 }: ManagedEditorRootProps) => {
   const editor = useEditor({
-    content: defaultContent,
+    content: defaultValue,
     editable: !readOnly,
     editorProps: {
       attributes: {
@@ -90,9 +135,13 @@ const ManagedEditorRoot = ({
     }
   }, [editor, readOnly]);
 
-  return <EditorProvider {...props} editor={editor} />;
+  return <EditorProvider {...props} editor={editor} readOnly={readOnly} />;
 };
 
+/**
+ * Shares a Tiptap instance with the editor parts. With `extensions` and a `label` it creates
+ * and destroys its own instance; with `editor` it renders a consumer-owned one.
+ */
 const EditorRoot = (props: EditorRootProps) =>
   props.editor === undefined ? (
     <ManagedEditorRoot {...props} />
@@ -102,158 +151,18 @@ const EditorRoot = (props: EditorRootProps) =>
 
 type EditorContentProps = Omit<ComponentProps<typeof EditorContent>, "editor">;
 
-const EditorSurface = (props: EditorContentProps) => {
+/** The editing surface. Render one per editor. */
+const EditorRootContent = (props: EditorContentProps) => {
   const editor = useEditorInstance();
 
   return <EditorContent {...props} editor={editor} />;
 };
 
-type EditorSelectionToolbarProps = Toolbar.Root.Props;
-
-// Show for selected text, a selected node, or a caret inside a link.
-const showSelectionToolbar: NonNullable<
-  BubbleMenuPluginProps["shouldShow"]
-> = ({ editor, element, view, state, from, to }) => {
-  const focused =
-    view.hasFocus() || element.contains(element.ownerDocument.activeElement);
-
-  if (!focused || !editor.isEditable) {
-    return false;
-  }
-
-  const { selection, doc, schema } = state;
-
-  if (selection.empty) {
-    return (
-      schema.marks.link !== undefined &&
-      isTextSelection(selection) &&
-      getMarkRange(selection.$from, schema.marks.link) !== undefined
-    );
-  }
-
-  return !isTextSelection(selection) || doc.textBetween(from, to).length > 0;
-};
-
-const EditorSelectionToolbar = (props: EditorSelectionToolbarProps) => {
-  const editor = useEditorInstance();
-  const menu = useRef<HTMLDivElement>(null);
-  // The menu element while it is shown.
-  const [shown, setShown] = useState<HTMLElement | null>(null);
-
-  const options = useMemo(
-    () => ({
-      placement: "top" as const,
-      offset: 8,
-      onShow: () => {
-        if (menu.current) {
-          menu.current.tabIndex = -1;
-        }
-
-        setShown(menu.current);
-      },
-      onHide: () => {
-        setShown(null);
-      },
-    }),
-    []
-  );
-
-  return editor && !editor.isDestroyed ? (
-    <BubbleMenu
-      editor={editor}
-      options={options}
-      ref={menu}
-      shouldShow={showSelectionToolbar}
-      updateDelay={0}
-    >
-      {/* Base UI registers toolbar items only once their DOM is connected. */}
-      {shown && (
-        <EditorSelectionToolbarContext value={shown}>
-          <Toolbar.Root {...props} />
-        </EditorSelectionToolbarContext>
-      )}
-    </BubbleMenu>
-  ) : null;
-};
-
-const commandMarks = {
-  toggleBold: "bold",
-  toggleItalic: "italic",
-  toggleUnderline: "underline",
-  toggleStrike: "strike",
-  toggleCode: "code",
-  toggleHighlight: "highlight",
-} as const;
-
-interface EditorCommandProps extends Toolbar.Button.Props {
-  action: keyof typeof commandMarks;
-}
-
-const EditorCommand = ({
-  action,
-  disabled,
-  onClick,
-  onMouseDown,
-  ...props
-}: EditorCommandProps) => {
-  const editor = useEditorInstance();
-
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: current }) => {
-      const editable =
-        current !== null && current.isEditable && !current.isDestroyed;
-
-      return {
-        active: current?.isActive(commandMarks[action]) ?? false,
-        enabled: editable && (current.can()[action]?.() ?? false),
-      };
-    },
-  });
-
-  const blocked = disabled === true || state?.enabled !== true;
-
-  return (
-    <Toolbar.Button
-      {...props}
-      aria-pressed={state?.active === true}
-      data-pressed={state?.active === true ? "" : undefined}
-      disabled={blocked}
-      onClick={(event) => {
-        onClick?.(event);
-
-        if (
-          !event.defaultPrevented &&
-          !blocked &&
-          editor?.isEditable === true &&
-          !editor.isDestroyed
-        ) {
-          const button = event.currentTarget;
-
-          if (button.ownerDocument.activeElement === button) {
-            editor.commands[action]?.();
-          } else {
-            editor.chain().focus()[action]?.().run();
-          }
-        }
-      }}
-      onMouseDown={(event) => {
-        onMouseDown?.(event);
-
-        if (event.button === 0 && !blocked) {
-          event.preventDefault();
-        }
-      }}
-      type="button"
-    />
-  );
-};
-
-export { EditorCommand, EditorRoot, EditorSelectionToolbar, EditorSurface };
+export { EditorRoot, EditorRootContent };
 
 export type {
-  EditorCommandProps,
   EditorContentProps,
   EditorRootProps,
-  EditorSelectionToolbarProps,
+  EditorRootState,
+  EditorValueChangeDetails,
 };

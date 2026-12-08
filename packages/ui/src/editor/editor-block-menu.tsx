@@ -1,7 +1,8 @@
-import { Editor } from "@erbium-ui/react/editor";
+import { EditorBlockMenu as EditorBlockMenuPrimitive } from "@erbium-ui/react/editor";
 import type {
-  EditorBlockActionProps,
-  EditorBlockHandleProps,
+  EditorBlockMenuHandleProps,
+  EditorBlockMenuItemProps,
+  EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
 } from "@erbium-ui/react/editor";
 
@@ -9,14 +10,19 @@ import { menuItemClassName } from "../classes/menu";
 import { cn } from "../lib/utils";
 
 /** The drag handle at the leading edge of the hovered block. */
-const EditorBlockHandle = ({ className, ...props }: EditorBlockHandleProps) => (
-  <Editor.BlockHandle
+const EditorBlockMenuHandle = ({
+  className,
+  ...props
+}: EditorBlockMenuHandleProps) => (
+  <EditorBlockMenuPrimitive.Handle
     className={cn("flex items-center", className)}
     {...props}
   />
 );
 
-const EditorBlockMenu = Editor.BlockMenu;
+const EditorBlockMenu = (props: EditorBlockMenuRootProps) => (
+  <EditorBlockMenuPrimitive.Root {...props} />
+);
 
 const grip = (
   <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
@@ -32,7 +38,7 @@ const EditorBlockMenuTrigger = ({
   children = grip,
   ...props
 }: EditorBlockMenuTriggerProps) => (
-  <Editor.BlockMenuTrigger
+  <EditorBlockMenuPrimitive.Trigger
     data-slot="editor-block-menu-trigger"
     // Keyboard users reach block actions from the selection-based menu.
     tabIndex={-1}
@@ -43,12 +49,15 @@ const EditorBlockMenuTrigger = ({
     {...props}
   >
     {children}
-  </Editor.BlockMenuTrigger>
+  </EditorBlockMenuPrimitive.Trigger>
 );
 
 /** A menu item that acts on the targeted top-level block. */
-const EditorBlockAction = ({ className, ...props }: EditorBlockActionProps) => (
-  <Editor.BlockAction
+const EditorBlockMenuItem = ({
+  className,
+  ...props
+}: EditorBlockMenuItemProps) => (
+  <EditorBlockMenuPrimitive.Item
     data-slot="menu-item"
     className={cn(menuItemClassName, className)}
     {...props}
@@ -56,8 +65,8 @@ const EditorBlockAction = ({ className, ...props }: EditorBlockActionProps) => (
 );
 
 export {
-  EditorBlockAction,
-  EditorBlockHandle,
   EditorBlockMenu,
+  EditorBlockMenuHandle,
+  EditorBlockMenuItem,
   EditorBlockMenuTrigger,
 };

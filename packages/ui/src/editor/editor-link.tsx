@@ -1,24 +1,27 @@
-import { Editor } from "@erbium-ui/react/editor";
+import { EditorLink as EditorLinkPrimitive } from "@erbium-ui/react/editor";
 import type {
   EditorLinkFormProps,
   EditorLinkInputProps,
-  EditorLinkPopupProps,
+  EditorLinkPopupProps as EditorLinkPrimitivePopupProps,
+  EditorLinkPortalProps,
+  EditorLinkPositionerProps,
   EditorLinkRemoveProps,
+  EditorLinkRootProps,
   EditorLinkTriggerProps,
 } from "@erbium-ui/react/editor";
-import type { ComponentProps } from "react";
 
 import { buttonVariants } from "../classes/button";
 import { inputClassName } from "../classes/input";
-import { Button } from "../components/button";
 import { Icon } from "../components/icon";
 import { cn } from "../lib/utils";
-import { editorCommandClassName } from "./editor";
-
-const EditorLink = Editor.Link;
+import { editorToolbarButtonClassName } from "./editor";
 
 const linkIcon = <Icon name="link-01" />;
 const removeIcon = <Icon name="trash" />;
+
+const EditorLink = (props: EditorLinkRootProps) => (
+  <EditorLinkPrimitive.Root {...props} />
+);
 
 /** The toolbar button for the link form, pressed inside a link. */
 const EditorLinkTrigger = ({
@@ -26,29 +29,49 @@ const EditorLinkTrigger = ({
   children = linkIcon,
   ...props
 }: EditorLinkTriggerProps) => (
-  <Editor.LinkTrigger
+  <EditorLinkPrimitive.Trigger
     data-slot="editor-link-trigger"
-    className={cn(editorCommandClassName, className)}
+    className={cn(editorToolbarButtonClassName, className)}
     {...props}
   >
     {children}
-  </Editor.LinkTrigger>
+  </EditorLinkPrimitive.Trigger>
 );
 
-const EditorLinkPopup = ({ className, ...props }: EditorLinkPopupProps) => (
-  <Editor.LinkPopup
-    data-slot="editor-link-popup"
-    positionerClassName="isolate z-50"
-    className={cn(
-      "flex w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg surface-overlay p-1 text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-      className
-    )}
-    {...props}
-  />
+type EditorLinkPopupProps = EditorLinkPrimitivePopupProps &
+  Pick<EditorLinkPositionerProps, "align" | "side" | "sideOffset"> &
+  Pick<EditorLinkPortalProps, "container">;
+
+/** The form's popup: portal, positioner, and popup in one part, like MenuPopup. */
+const EditorLinkPopup = ({
+  align,
+  side,
+  sideOffset,
+  container,
+  className,
+  ...props
+}: EditorLinkPopupProps) => (
+  <EditorLinkPrimitive.Portal container={container}>
+    <EditorLinkPrimitive.Positioner
+      align={align}
+      className="isolate z-50"
+      side={side}
+      sideOffset={sideOffset}
+    >
+      <EditorLinkPrimitive.Popup
+        data-slot="editor-link-popup"
+        className={cn(
+          "flex w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg surface-overlay p-1 text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          className
+        )}
+        {...props}
+      />
+    </EditorLinkPrimitive.Positioner>
+  </EditorLinkPrimitive.Portal>
 );
 
 const EditorLinkForm = ({ className, ...props }: EditorLinkFormProps) => (
-  <Editor.LinkForm
+  <EditorLinkPrimitive.Form
     data-slot="editor-link-form"
     className={cn("flex w-full items-center gap-tight", className)}
     {...props}
@@ -56,16 +79,11 @@ const EditorLinkForm = ({ className, ...props }: EditorLinkFormProps) => (
 );
 
 const EditorLinkInput = ({ className, ...props }: EditorLinkInputProps) => (
-  <Editor.LinkInput
+  <EditorLinkPrimitive.Input
     data-slot="editor-link-input"
     className={cn(inputClassName, "flex-1", className)}
     {...props}
   />
-);
-
-/** Submits the form. */
-const EditorLinkApply = (props: ComponentProps<typeof Button>) => (
-  <Button data-slot="editor-link-apply" size="sm" type="submit" {...props} />
 );
 
 /** Removes the link and keeps its text. Renders only for an existing link. */
@@ -74,7 +92,7 @@ const EditorLinkRemove = ({
   children = removeIcon,
   ...props
 }: EditorLinkRemoveProps) => (
-  <Editor.LinkRemove
+  <EditorLinkPrimitive.Remove
     data-slot="editor-link-remove"
     className={cn(
       buttonVariants({ size: "icon-sm", variant: "ghost" }),
@@ -83,12 +101,11 @@ const EditorLinkRemove = ({
     {...props}
   >
     {children}
-  </Editor.LinkRemove>
+  </EditorLinkPrimitive.Remove>
 );
 
 export {
   EditorLink,
-  EditorLinkApply,
   EditorLinkForm,
   EditorLinkInput,
   EditorLinkPopup,

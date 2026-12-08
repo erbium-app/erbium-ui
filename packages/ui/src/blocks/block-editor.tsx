@@ -1,6 +1,6 @@
 import type {
   EditorBlockAction as BlockAction,
-  EditorCommandProps,
+  EditorToolbarCommandAction,
   EditorRootProps,
   EditorSlashItem,
 } from "@erbium-ui/react/editor";
@@ -13,28 +13,28 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import {
   createEditorExtensions,
   Editor,
-  EditorCommand,
   EditorContent,
+  EditorToolbarCommand,
 } from "../editor/editor";
 import {
-  EditorBlockAction,
-  EditorBlockHandle,
   EditorBlockMenu,
+  EditorBlockMenuHandle,
+  EditorBlockMenuItem,
   EditorBlockMenuTrigger,
 } from "../editor/editor-block-menu";
+import { EditorBubbleMenu } from "../editor/editor-bubble-menu";
 import {
   EditorLink,
-  EditorLinkApply,
   EditorLinkForm,
   EditorLinkInput,
   EditorLinkPopup,
   EditorLinkRemove,
   EditorLinkTrigger,
 } from "../editor/editor-link";
-import { EditorSelectionToolbar } from "../editor/editor-selection-toolbar";
 import {
   EditorSlashMenu,
   EditorSlashMenuItem,
+  EditorSlashMenuList,
   EditorSlashMenuPopup,
 } from "../editor/editor-slash-menu";
 import { cn } from "../lib/utils";
@@ -109,7 +109,7 @@ const formattingCommands = [
     ),
   },
 ] satisfies {
-  action: EditorCommandProps["action"];
+  action: EditorToolbarCommandAction;
   label: string;
   glyph: ReactNode;
 }[];
@@ -123,9 +123,9 @@ const blockActions = [
 
 const BlockActionItems = () =>
   blockActions.map(({ action, label }) => (
-    <EditorBlockAction action={action} key={action}>
+    <EditorBlockMenuItem action={action} key={action}>
       {label}
-    </EditorBlockAction>
+    </EditorBlockMenuItem>
   ));
 
 const LabeledControl = ({
@@ -142,12 +142,12 @@ const LabeledControl = ({
 );
 
 const FormattingToolbar = () => (
-  <EditorSelectionToolbar aria-label="Text formatting">
+  <EditorBubbleMenu aria-label="Text formatting">
     {formattingCommands.map(({ action, label, glyph }) => (
       <LabeledControl key={action} label={label}>
-        <EditorCommand action={action} aria-label={label}>
+        <EditorToolbarCommand action={action} aria-label={label}>
           {glyph}
-        </EditorCommand>
+        </EditorToolbarCommand>
       </LabeledControl>
     ))}
     <EditorLink>
@@ -160,12 +160,14 @@ const FormattingToolbar = () => (
             aria-label="Link URL"
             placeholder="Paste or type a link"
           />
-          <EditorLinkApply>Apply</EditorLinkApply>
+          <Button size="sm" type="submit">
+            Apply
+          </Button>
           <EditorLinkRemove aria-label="Remove link" />
         </EditorLinkForm>
       </EditorLinkPopup>
     </EditorLink>
-  </EditorSelectionToolbar>
+  </EditorBubbleMenu>
 );
 
 type BlockEditorProps = Omit<
@@ -199,20 +201,22 @@ const BlockEditor = ({
     )}
     {!readOnly && <FormattingToolbar />}
     {!readOnly && (
-      <EditorBlockHandle>
+      <EditorBlockMenuHandle>
         <EditorBlockMenu>
           <EditorBlockMenuTrigger aria-label="Block actions for hovered block" />
           <MenuContent align="start" side="inline-start">
             <BlockActionItems />
           </MenuContent>
         </EditorBlockMenu>
-      </EditorBlockHandle>
+      </EditorBlockMenuHandle>
     )}
     <EditorContent className="[&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4" />
     {!readOnly && (
       <EditorSlashMenu items={slashItems}>
-        <EditorSlashMenuPopup aria-label="Insert block">
-          {({ label }) => <EditorSlashMenuItem>{label}</EditorSlashMenuItem>}
+        <EditorSlashMenuPopup>
+          <EditorSlashMenuList aria-label="Insert block">
+            {(item) => <EditorSlashMenuItem key={item.action} value={item} />}
+          </EditorSlashMenuList>
         </EditorSlashMenuPopup>
       </EditorSlashMenu>
     )}

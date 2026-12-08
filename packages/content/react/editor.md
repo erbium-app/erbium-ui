@@ -3,62 +3,115 @@ title: "Editor"
 description: "Unstyled Tiptap editor parts for a block document and its formatting controls."
 ---
 
-Use Editor to compose a Tiptap editing surface and its controls. Use the [styled Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
+Use the editor parts to compose a Tiptap editing surface and its controls. Use the [styled Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
 
 **Import:** `@erbium-ui/react/editor`
 
 ## Anatomy
 
+Each component has its own namespace with Base UI's part names, such as `Root`, `Trigger`, `Portal`, `Positioner`, `Popup`, `List`, and `Item`.
+
 ```tsx
-import { Editor } from "@erbium-ui/react/editor";
+import {
+  Editor,
+  EditorBlockMenu,
+  EditorBubbleMenu,
+  EditorLink,
+  EditorSlashMenu,
+  EditorToolbar,
+} from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 
 const extensions = createBlockEditorExtensions();
 
-<Editor.Root label="Document" extensions={extensions}>
-  <Editor.Toolbar aria-label="Text formatting">
-    <Editor.Command action="toggleBold">Bold</Editor.Command>
-  </Editor.Toolbar>
+<Editor.Root extensions={extensions} label="Document">
   <Editor.Content />
-  <Editor.BlockHandle>
-    <Editor.BlockMenu>
-      <Editor.BlockMenuTrigger aria-label="Block actions" />
-      {/* Base UI Menu.Portal with Editor.BlockAction items */}
-    </Editor.BlockMenu>
-  </Editor.BlockHandle>
-  <Editor.SlashMenu items={items}>
-    <Editor.SlashMenuPopup aria-label="Insert block">
-      {(item) => <Editor.SlashMenuItem>{item.label}</Editor.SlashMenuItem>}
-    </Editor.SlashMenuPopup>
-  </Editor.SlashMenu>
+
+  <EditorBubbleMenu.Root aria-label="Text formatting">
+    <EditorToolbar.Command action="toggleBold">Bold</EditorToolbar.Command>
+    <EditorLink.Root>
+      <EditorLink.Trigger>Link</EditorLink.Trigger>
+      <EditorLink.Portal>
+        <EditorLink.Positioner>
+          <EditorLink.Popup>
+            <EditorLink.Form>
+              <EditorLink.Input aria-label="URL" />
+              <button type="submit">Apply</button>
+              <EditorLink.Remove>Remove</EditorLink.Remove>
+            </EditorLink.Form>
+          </EditorLink.Popup>
+        </EditorLink.Positioner>
+      </EditorLink.Portal>
+    </EditorLink.Root>
+  </EditorBubbleMenu.Root>
+
+  <EditorSlashMenu.Root items={items}>
+    <EditorSlashMenu.Popup>
+      <EditorSlashMenu.List aria-label="Insert block">
+        {(item) => <EditorSlashMenu.Item key={item.action} value={item} />}
+      </EditorSlashMenu.List>
+    </EditorSlashMenu.Popup>
+  </EditorSlashMenu.Root>
+
+  <EditorBlockMenu.Handle>
+    <EditorBlockMenu.Root>
+      <EditorBlockMenu.Trigger aria-label="Block actions" />
+      {/* Base UI Menu.Portal, Positioner, and Popup with EditorBlockMenu.Item parts */}
+    </EditorBlockMenu.Root>
+  </EditorBlockMenu.Handle>
 </Editor.Root>;
 ```
 
 ## API
 
+### Editor
+
 | Part | Purpose |
 | --- | --- |
-| `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultContent` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. |
+| `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultValue` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. `onValueChange(value, eventDetails)` receives the document as Tiptap JSON and the transaction behind it. Renders a `div` with `data-readonly`, and accepts `render` and a `className` function of `{ readOnly }`. |
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
-| `Editor.Toolbar` | Groups formatting controls and manages keyboard navigation through Base UI. |
-| `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection, or at a caret inside a link, using Tiptap’s BubbleMenu. |
-| `Editor.Command` | Runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Exposes active state with `aria-pressed` and `data-pressed`. |
-| `Editor.Link` | Edits the link on the selected text, or the whole link around a caret. Opening captures the target, maps it across document changes, and closes when its text is removed. |
-| `Editor.LinkTrigger` | Toolbar button that opens the link form. Enabled for a text selection or a caret in a link, and pressed inside a link, with `aria-pressed` and `data-pressed`. |
-| `Editor.LinkPopup` | Base UI popover for the form. Inside `Editor.SelectionToolbar` it portals into the toolbar so the toolbar stays open while the form has focus. |
-| `Editor.LinkForm` | Applies the URL on submit in one undoable change. A bare host such as `erbium.dev` gets `https://`. An unsupported URL keeps the form open and marks the input invalid. |
-| `Editor.LinkInput` | URL field, prefilled with the existing link. |
-| `Editor.LinkRemove` | Removes the link and keeps its text. Renders only when the target contains a link. |
-| `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide a block action, label, and optional search keywords. The menu supports multi-word queries and filters out commands unavailable in the current editor. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
-| `Editor.SlashMenuPopup` | The listbox of matching items, rendered at the slash while the menu is open. Its children function receives each item; without one it renders the labels. |
-| `Editor.SlashMenuItem` | An option for the current item. The highlighted option has `aria-selected` and `data-highlighted`. |
-| `Editor.BlockAction` | Base UI menu item that duplicates, deletes, or moves the top-level block containing the selection. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. |
-| `Editor.BlockHandle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block. Drag it to reorder blocks. |
-| `Editor.BlockMenu` | Base UI menu root inside `Editor.BlockHandle`. Opening selects the hovered block, so `Editor.BlockAction` items apply to it, and holds the handle in place until the menu closes. |
-| `Editor.BlockMenuTrigger` | The grip. A click opens the menu, and the same press can start a native drag. |
 
-The block preset enables Tiptap Link with clicks kept in the editor. Apply, Remove, and Escape return focus to the text. The link trigger is disabled in read-only mode and in external editors without the Link extension.
+### EditorToolbar and EditorBubbleMenu
+
+| Part | Purpose |
+| --- | --- |
+| `EditorToolbar.Root`, `.Group`, `.Separator` | Base UI Toolbar parts for a static toolbar. |
+| `EditorToolbar.Command` | A toolbar button that runs `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, or `toggleHighlight` when available. Pressed while the mark is active, with `aria-pressed` and `data-pressed`. |
+| `EditorBubbleMenu.Root` | A Base UI toolbar at the text selection, or at a caret inside a link, positioned by Tiptap’s BubbleMenu. |
+
+### EditorLink
+
+| Part | Purpose |
+| --- | --- |
+| `EditorLink.Root` | A Base UI popover for the selected text, or the whole link around a caret. Opening captures the target, maps it across document changes, and closes when its text is removed. Apply, Remove, and Escape return focus to the text. |
+| `EditorLink.Trigger` | Toolbar button that opens the form. Enabled for a text selection or a caret in a link, and pressed inside a link. |
+| `EditorLink.Portal` | Inside `EditorBubbleMenu.Root` it portals into the menu, so the menu stays open while the form has focus. |
+| `EditorLink.Positioner` | Places the popup below the trigger, aligned to its start. |
+| `EditorLink.Popup` | Holds the form. Focus starts in the URL field. |
+| `EditorLink.Form` | Applies the URL on submit in one undoable change. A bare host such as `erbium.dev` gets `https://`. An unsupported URL keeps the form open and sets `data-invalid`. |
+| `EditorLink.Input` | Base UI Input for the URL, prefilled with the existing link. |
+| `EditorLink.Remove` | Removes the link and keeps its text. Renders only when the target contains a link. |
+
+### EditorSlashMenu
+
+| Part | Purpose |
+| --- | --- |
+| `EditorSlashMenu.Root` | Opens on `/` through Tiptap Suggestion. Items provide a block action, label, and optional keywords, and blocks the editor cannot insert are left out. The editor keeps focus: Arrow keys move, Enter inserts, and Escape dismisses. A new `items` array does not reset an open menu. |
+| `EditorSlashMenu.Popup` | Rendered at the slash while the menu is open. |
+| `EditorSlashMenu.List` | The listbox. Its children function receives each matching item and its index. |
+| `EditorSlashMenu.Item` | An option for `value`, showing its label by default. The highlighted option has `aria-selected` and `data-highlighted`. |
+
+### EditorBlockMenu
+
+| Part | Purpose |
+| --- | --- |
+| `EditorBlockMenu.Handle` | Tiptap’s native drag handle at the leading edge of the hovered top-level block. Drag it to reorder blocks. |
+| `EditorBlockMenu.Root` | Base UI menu root inside the handle. Opening selects the hovered block and holds the handle in place until the menu closes. |
+| `EditorBlockMenu.Trigger` | The grip. A click opens the menu, and the same press can start a native drag. |
+| `EditorBlockMenu.Item` | Base UI menu item that duplicates, deletes, or moves the targeted top-level block. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. Outside a handle, it targets the block containing the selection. |
+
+The block preset enables Tiptap Link with clicks kept in the editor. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.
 
-Use `onDocumentChange` on Root to receive the updated document as Tiptap JSON in either ownership mode. Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.
+Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.

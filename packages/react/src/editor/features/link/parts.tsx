@@ -1,6 +1,7 @@
 import { Input } from "@base-ui/react/input";
 import { Popover } from "@base-ui/react/popover";
 import { Toolbar } from "@base-ui/react/toolbar";
+import { useRender } from "@base-ui/react/use-render";
 import type { Editor, EditorEvents } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import {
@@ -12,18 +13,18 @@ import {
   useState,
 } from "react";
 import type {
-  ComponentProps,
   Dispatch,
+  MouseEvent,
   ReactNode,
   RefObject,
   SetStateAction,
+  SubmitEvent,
 } from "react";
 
-import { missingContext } from "../../../internal/dom";
-import {
-  EditorSelectionToolbarContext,
-  useEditorInstance,
-} from "../../context";
+import { dataFlag, missingContext } from "../../../internal/dom";
+import { resolveStateProp } from "../../../internal/resolve";
+import type { StateProp } from "../../../internal/resolve";
+import { EditorBubbleMenuContext, useEditorInstance } from "../../context";
 import {
   applyLink,
   canEditLink,
@@ -34,7 +35,7 @@ import {
 import type { LinkTarget } from "./actions";
 
 // The open form. Parts read state and call actions; only Editor.Link knows how they work.
-interface LinkFormContextValue {
+interface EditorLinkContextValue {
   state: {
     target: LinkTarget;
     href: string;
@@ -50,17 +51,17 @@ interface LinkFormContextValue {
   };
 }
 
-const LinkFormContext = createContext<LinkFormContextValue | null | undefined>(
-  undefined
-);
+const EditorLinkContext = createContext<
+  EditorLinkContextValue | null | undefined
+>(undefined);
 
-const useLinkForm = (part: string) => {
-  const form = use(LinkFormContext);
+const useLinkContext = (part: string) => {
+  const link = use(EditorLinkContext);
 
-  return form === undefined ? missingContext(part, "<Editor.Link>") : form;
+  return link === undefined ? missingContext(part, "<EditorLink.Root>") : link;
 };
 
-interface EditorLinkProps extends Pick<
+interface EditorLinkRootProps extends Pick<
   Popover.Root.Props,
   "onOpenChange" | "onOpenChangeComplete"
 > {
@@ -91,11 +92,11 @@ const followLinkTarget = (
  * A link editor for the selected text, or for the link around a caret. Opening captures the
  * target, maps it across document changes, and closes when its text is removed.
  */
-const EditorLink = ({
+const EditorLinkRoot = ({
   onOpenChange,
   onOpenChangeComplete,
   children,
-}: EditorLinkProps) => {
+}: EditorLinkRootProps) => {
   const editor = useEditorInstance();
   const input = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<LinkTarget | null>(null);
@@ -144,7 +145,7 @@ const EditorLink = ({
         },
       },
       meta: { input },
-    } satisfies LinkFormContextValue;
+    } satisfies EditorLinkContextValue;
   }, [editor, href, invalid, target]);
 
   return (
@@ -188,7 +189,7 @@ const EditorLink = ({
       }}
       open={open}
     >
-      <LinkFormContext value={form}>{children}</LinkFormContext>
+      <EditorLinkContext value={form}>{children}</EditorLinkContext>
     </Popover.Root>
   );
 };
@@ -233,72 +234,102 @@ const EditorLinkTrigger = ({
   );
 };
 
-interface EditorLinkPopupProps extends Popover.Popup.Props {
-  side?: Popover.Positioner.Props["side"];
-  align?: Popover.Positioner.Props["align"];
-  sideOffset?: Popover.Positioner.Props["sideOffset"];
-  positionerClassName?: string;
-}
+type EditorLinkPortalProps = Popover.Portal.Props;
 
 /**
- * The form's popup. Inside the selection toolbar it portals into the toolbar, so the toolbar
- * stays open while the form has focus.
+ * Portals the popup. Inside `EditorBubbleMenu.Root` it defaults to the menu's element, so the
+ * menu stays open while the form has focus.
  */
-const EditorLinkPopup = ({
-  side = "bottom",
-  align = "start",
-  sideOffset = 8,
-  positionerClassName,
-  ...props
-}: EditorLinkPopupProps) => {
-  const toolbar = use(EditorSelectionToolbarContext);
-  const form = useLinkForm("Editor.LinkPopup");
+const EditorLinkPortal = ({ container, ...props }: EditorLinkPortalProps) => {
+  const bubbleMenu = use(EditorBubbleMenuContext);
 
   return (
-    <Popover.Portal container={toolbar ?? undefined}>
-      <Popover.Positioner
-        align={align}
-        className={positionerClassName}
-        side={side}
-        sideOffset={sideOffset}
-      >
-        <Popover.Popup
-          finalFocus={false}
-          initialFocus={form?.meta.input}
-          {...props}
-        />
-      </Popover.Positioner>
-    </Popover.Portal>
+    <Popover.Portal
+      container={container ?? bubbleMenu ?? undefined}
+      {...props}
+    />
   );
 };
 
-type EditorLinkFormProps = ComponentProps<"form">;
+type EditorLinkPositionerProps = Popover.Positioner.Props;
 
-/** Applies the URL on submit. An unsupported URL keeps the form open and marks the input. */
-const EditorLinkForm = ({ onSubmit, ...props }: EditorLinkFormProps) => {
-  const form = useLinkForm("Editor.LinkForm");
+/** Positions the popup below the trigger, aligned to its start. */
+const EditorLinkPositioner = ({
+  side = "bottom",
+  align = "start",
+  sideOffset = 8,
+  ...props
+}: EditorLinkPositionerProps) => (
+  <Popover.Positioner
+    align={align}
+    side={side}
+    sideOffset={sideOffset}
+    {...props}
+  />
+);
+
+type EditorLinkPopupProps = Popover.Popup.Props;
+
+/** The form's container. Focus starts in the URL field; closing focus is handled by the root. */
+const EditorLinkPopup = (props: EditorLinkPopupProps) => {
+  const link = useLinkContext("EditorLink.Popup");
 
   return (
-    <form
+    <Popover.Popup
+      finalFocus={false}
+      initialFocus={link?.meta.input}
       {...props}
-      noValidate
-      onSubmit={(event) => {
+    />
+  );
+};
+
+interface EditorLinkFormState extends Record<string, unknown> {
+  /** Whether the last submitted URL was rejected. */
+  invalid: boolean;
+}
+
+interface EditorLinkFormProps extends Omit<
+  useRender.ComponentProps<"form", EditorLinkFormState>,
+  "className"
+> {
+  className?: StateProp<string | undefined, EditorLinkFormState>;
+}
+
+/** Applies the URL on submit. An unsupported URL keeps the form open and marks it invalid. */
+const EditorLinkForm = ({
+  className,
+  render,
+  onSubmit,
+  ...props
+}: EditorLinkFormProps) => {
+  const link = useLinkContext("EditorLink.Form");
+  const state: EditorLinkFormState = { invalid: link?.state.invalid === true };
+
+  return useRender({
+    render,
+    state,
+    defaultTagName: "form",
+    props: {
+      ...props,
+      className: resolveStateProp(className, state),
+      noValidate: true,
+      onSubmit: (event: SubmitEvent<HTMLFormElement>) => {
         onSubmit?.(event);
 
         if (!event.defaultPrevented) {
           event.preventDefault();
-          form?.actions.apply();
+          link?.actions.apply();
         }
-      }}
-    />
-  );
+      },
+    },
+  });
 };
 
 type EditorLinkInputProps = Omit<Input.Props, "value" | "defaultValue">;
 
 /** The URL field, prefilled with the existing link. */
 const EditorLinkInput = ({ onValueChange, ...props }: EditorLinkInputProps) => {
-  const form = useLinkForm("Editor.LinkInput");
+  const link = useLinkContext("EditorLink.Input");
 
   return (
     <Input
@@ -307,53 +338,66 @@ const EditorLinkInput = ({ onValueChange, ...props }: EditorLinkInputProps) => {
       inputMode="url"
       spellCheck={false}
       {...props}
-      aria-invalid={form?.state.invalid === true ? true : undefined}
-      data-invalid={form?.state.invalid === true ? "" : undefined}
+      aria-invalid={link?.state.invalid === true ? true : undefined}
+      data-invalid={dataFlag(link?.state.invalid === true)}
       onValueChange={(value, details) => {
         onValueChange?.(value, details);
-        form?.actions.setHref(value);
+        link?.actions.setHref(value);
       }}
-      ref={form?.meta.input}
-      value={form?.state.href ?? ""}
+      ref={link?.meta.input}
+      value={link?.state.href ?? ""}
     />
   );
 };
 
-type EditorLinkRemoveProps = ComponentProps<"button">;
+type EditorLinkRemoveProps = useRender.ComponentProps<"button">;
 
 /** Removes the link and keeps its text. Renders only when the target contains a link. */
-const EditorLinkRemove = ({ onClick, ...props }: EditorLinkRemoveProps) => {
-  const form = useLinkForm("Editor.LinkRemove");
+const EditorLinkRemove = ({
+  render,
+  onClick,
+  ...props
+}: EditorLinkRemoveProps) => {
+  const link = useLinkContext("EditorLink.Remove");
 
-  return form?.state.target.linked === true ? (
-    <button
-      {...props}
-      onClick={(event) => {
+  const element = useRender({
+    render,
+    defaultTagName: "button",
+    props: {
+      ...props,
+      type: "button" as const,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
 
         if (!event.defaultPrevented) {
-          form.actions.remove();
+          link?.actions.remove();
         }
-      }}
-      type="button"
-    />
-  ) : null;
+      },
+    },
+  });
+
+  return link?.state.target.linked === true ? element : null;
 };
 
 export {
-  EditorLink,
   EditorLinkForm,
   EditorLinkInput,
   EditorLinkPopup,
+  EditorLinkPortal,
+  EditorLinkPositioner,
   EditorLinkRemove,
+  EditorLinkRoot,
   EditorLinkTrigger,
 };
 
 export type {
   EditorLinkFormProps,
+  EditorLinkFormState,
   EditorLinkInputProps,
   EditorLinkPopupProps,
-  EditorLinkProps,
+  EditorLinkPortalProps,
+  EditorLinkPositionerProps,
   EditorLinkRemoveProps,
+  EditorLinkRootProps,
   EditorLinkTriggerProps,
 };

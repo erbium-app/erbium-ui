@@ -1,19 +1,23 @@
-import { Editor } from "@erbium-ui/react/editor";
+import { EditorSlashMenu as EditorSlashMenuPrimitive } from "@erbium-ui/react/editor";
 import type {
   EditorSlashMenuItemProps,
+  EditorSlashMenuListProps,
   EditorSlashMenuPopupProps,
+  EditorSlashMenuRootProps,
 } from "@erbium-ui/react/editor";
 
 import { cn } from "../lib/utils";
 
-const EditorSlashMenu = Editor.SlashMenu;
+const EditorSlashMenu = (props: EditorSlashMenuRootProps) => (
+  <EditorSlashMenuPrimitive.Root {...props} />
+);
 
-/** The insert menu's listbox at the slash. */
+/** The insert menu's popup at the slash. */
 const EditorSlashMenuPopup = ({
   className,
   ...props
 }: EditorSlashMenuPopupProps) => (
-  <Editor.SlashMenuPopup
+  <EditorSlashMenuPrimitive.Popup
     data-slot="editor-slash-menu-popup"
     className={cn(
       "relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground",
@@ -23,11 +27,22 @@ const EditorSlashMenuPopup = ({
   />
 );
 
+const EditorSlashMenuList = ({
+  className,
+  ...props
+}: EditorSlashMenuListProps) => (
+  <EditorSlashMenuPrimitive.List
+    data-slot="editor-slash-menu-list"
+    className={cn("flex flex-col", className)}
+    {...props}
+  />
+);
+
 const EditorSlashMenuItem = ({
   className,
   ...props
 }: EditorSlashMenuItemProps) => (
-  <Editor.SlashMenuItem
+  <EditorSlashMenuPrimitive.Item
     data-slot="editor-slash-menu-item"
     className={cn(
       "flex w-full cursor-pointer items-center gap-related rounded-md px-2 py-1 text-start text-control hover:bg-accent data-highlighted:bg-accent",
@@ -37,4 +52,9 @@ const EditorSlashMenuItem = ({
   />
 );
 
-export { EditorSlashMenu, EditorSlashMenuItem, EditorSlashMenuPopup };
+export {
+  EditorSlashMenu,
+  EditorSlashMenuItem,
+  EditorSlashMenuList,
+  EditorSlashMenuPopup,
+};

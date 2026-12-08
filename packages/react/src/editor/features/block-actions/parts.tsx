@@ -5,16 +5,17 @@ import { useEditorInstance } from "../../context";
 import { canApplyBlockAction, createBlockActionTransaction } from "./actions";
 import type { EditorBlockAction as BlockAction } from "./actions";
 
-interface EditorBlockActionProps extends Menu.Item.Props {
+/** A Base UI menu item that acts on the targeted top-level block. */
+interface EditorBlockMenuItemProps extends Menu.Item.Props {
   action: BlockAction;
 }
 
-const EditorBlockAction = ({
+const EditorBlockMenuItem = ({
   action,
   disabled,
   onClick,
   ...props
-}: EditorBlockActionProps) => {
+}: EditorBlockMenuItemProps) => {
   const editor = useEditorInstance();
 
   const available = useEditorState({
@@ -54,6 +55,6 @@ const EditorBlockAction = ({
   );
 };
 
-export { EditorBlockAction };
+export { EditorBlockMenuItem };
 
-export type { EditorBlockActionProps };
+export type { EditorBlockMenuItemProps };

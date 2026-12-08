@@ -1,8 +1,11 @@
-import { Editor as EditorPrimitive } from "@erbium-ui/react/editor";
+import {
+  Editor as EditorPrimitive,
+  EditorToolbar as EditorToolbarPrimitive,
+} from "@erbium-ui/react/editor";
 import type {
-  EditorCommandProps as EditorPrimitiveCommandProps,
   EditorContentProps,
   EditorRootProps,
+  EditorToolbarCommandProps,
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 import type { BlockEditorPresetOptions } from "@erbium-ui/react/editor/presets/block";
@@ -48,27 +51,50 @@ const EditorContent = ({ className, ...props }: EditorContentProps) => (
 const EditorToolbar = ({
   className,
   ...props
-}: ComponentProps<typeof EditorPrimitive.Toolbar>) => (
-  <EditorPrimitive.Toolbar
+}: ComponentProps<typeof EditorToolbarPrimitive.Root>) => (
+  <EditorToolbarPrimitive.Root
     data-slot="editor-toolbar"
     className={cn("flex items-center gap-tight", className)}
     {...props}
   />
 );
 
-/** An icon button for a formatting command, pressed while its mark is active. */
-const editorCommandClassName = cn(
+const EditorToolbarGroup = ({
+  className,
+  ...props
+}: ComponentProps<typeof EditorToolbarPrimitive.Group>) => (
+  <EditorToolbarPrimitive.Group
+    data-slot="editor-toolbar-group"
+    className={cn("flex items-center gap-tight", className)}
+    {...props}
+  />
+);
+
+const EditorToolbarSeparator = ({
+  className,
+  ...props
+}: ComponentProps<typeof EditorToolbarPrimitive.Separator>) => (
+  <EditorToolbarPrimitive.Separator
+    data-slot="editor-toolbar-separator"
+    className={cn("mx-0.5 h-4 w-px shrink-0 bg-border", className)}
+    {...props}
+  />
+);
+
+/** An icon button for a toolbar control, pressed while its mark is active. */
+const editorToolbarButtonClassName = cn(
   buttonVariants({ size: "icon-sm", variant: "ghost" }),
   "data-pressed:bg-accent data-pressed:text-accent-foreground"
 );
 
-const EditorCommand = ({
+/** Toggles a mark. Pressed while the mark is active. */
+const EditorToolbarCommand = ({
   className,
   ...props
-}: EditorPrimitiveCommandProps) => (
-  <EditorPrimitive.Command
-    data-slot="editor-command"
-    className={cn(editorCommandClassName, className)}
+}: EditorToolbarCommandProps) => (
+  <EditorToolbarPrimitive.Command
+    data-slot="editor-toolbar-command"
+    className={cn(editorToolbarButtonClassName, className)}
     {...props}
   />
 );
@@ -76,8 +102,10 @@ const EditorCommand = ({
 export {
   createEditorExtensions,
   Editor,
-  EditorCommand,
-  editorCommandClassName,
   EditorContent,
   EditorToolbar,
+  editorToolbarButtonClassName,
+  EditorToolbarCommand,
+  EditorToolbarGroup,
+  EditorToolbarSeparator,
 };

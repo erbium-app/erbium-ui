@@ -8,7 +8,7 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Editor } from "../../index";
+import { Editor, EditorSlashMenu } from "../../index";
 import { createBlockEditorExtensions } from "../../presets/block";
 import type { EditorSlashItem } from "./parts";
 
@@ -26,9 +26,11 @@ const items = [
 
 // A new item array on every render.
 const FreshItemsMenu = () => (
-  <Editor.SlashMenu items={[...items]}>
-    <Editor.SlashMenuPopup aria-label="Insert block" />
-  </Editor.SlashMenu>
+  <EditorSlashMenu.Root items={[...items]}>
+    <EditorSlashMenu.Popup>
+      <EditorSlashMenu.List aria-label="Insert block" />
+    </EditorSlashMenu.Popup>
+  </EditorSlashMenu.Root>
 );
 
 describe("Editor slash insertion", () => {
@@ -41,9 +43,11 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu items={items}>
-            <Editor.SlashMenuPopup aria-label="Insert block" />
-          </Editor.SlashMenu>
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert block" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
         </Editor.Root>
       );
 
@@ -63,6 +67,7 @@ describe("Editor slash insertion", () => {
       });
 
       expect(surface.getAttribute("aria-activedescendant")).toBe(heading.id);
+      expect(Object.hasOwn(heading.dataset, "highlighted")).toBeTruthy();
       expect(document.activeElement).toBe(surface);
 
       fireEvent.keyDown(surface, { key: "Enter" });
@@ -92,9 +97,11 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu items={items}>
-            <Editor.SlashMenuPopup aria-label="Insert block" />
-          </Editor.SlashMenu>
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert block" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
         </Editor.Root>
       );
 
@@ -137,9 +144,11 @@ describe("Editor slash insertion", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SlashMenu items={items}>
-            <Editor.SlashMenuPopup aria-label="Insert block" />
-          </Editor.SlashMenu>
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert block" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
         </Editor.Root>
       );
 
@@ -218,24 +227,28 @@ describe("Editor slash insertion", () => {
       const firstRoot = render(
         <Editor.Root editor={first}>
           <Editor.Content />
-          <Editor.SlashMenu items={items}>
-            <Editor.SlashMenuPopup aria-label="First menu" />
-          </Editor.SlashMenu>
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="First menu" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
         </Editor.Root>
       );
 
       render(
         <Editor.Root editor={second}>
           <Editor.Content />
-          <Editor.SlashMenu items={items}>
-            <Editor.SlashMenuPopup aria-label="Second menu">
-              {({ label }) => (
-                <Editor.SlashMenuItem>
-                  <span>{label} block</span>
-                </Editor.SlashMenuItem>
-              )}
-            </Editor.SlashMenuPopup>
-          </Editor.SlashMenu>
+          <EditorSlashMenu.Root items={items}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Second menu">
+                {(item) => (
+                  <EditorSlashMenu.Item key={item.action} value={item}>
+                    <span>{item.label} block</span>
+                  </EditorSlashMenu.Item>
+                )}
+              </EditorSlashMenu.List>
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
         </Editor.Root>
       );
 

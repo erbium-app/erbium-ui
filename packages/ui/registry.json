@@ -252,8 +252,8 @@
         "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-block-menu",
+        "@erbium/editor-bubble-menu",
         "@erbium/editor-link",
-        "@erbium/editor-selection-toolbar",
         "@erbium/editor-slash-menu",
         "@erbium/icon",
         "@erbium/menu",
@@ -1084,6 +1084,31 @@
       ]
     },
     {
+      "name": "editor-bubble-menu",
+      "type": "registry:component",
+      "title": "Editor Bubble Menu",
+      "description": "Erbium editor bubble menu component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-bubble-menu@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-floating-menu@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/editor/editor-bubble-menu.tsx",
+          "target": "@components/editor/editor-bubble-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "editor-link",
       "type": "registry:component",
       "title": "Editor Link",
@@ -1100,7 +1125,6 @@
         "@tiptap/suggestion@~3.35.2"
       ],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/button-classes",
         "@erbium/editor",
         "@erbium/icon",
@@ -1111,31 +1135,6 @@
         {
           "path": "src/editor/editor-link.tsx",
           "target": "@components/editor/editor-link.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-selection-toolbar",
-      "type": "registry:component",
-      "title": "Editor Selection Toolbar",
-      "description": "Erbium editor selection toolbar component.",
-      "dependencies": [
-        "@erbium-ui/react@^0.1.0",
-        "@tiptap/core@~3.35.2",
-        "@tiptap/extension-bubble-menu@~3.35.2",
-        "@tiptap/extension-drag-handle-react@~3.35.2",
-        "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-floating-menu@~3.35.2",
-        "@tiptap/pm@~3.35.2",
-        "@tiptap/react@~3.35.2",
-        "@tiptap/suggestion@~3.35.2"
-      ],
-      "registryDependencies": ["@erbium/utils"],
-      "files": [
-        {
-          "path": "src/editor/editor-selection-toolbar.tsx",
-          "target": "@components/editor/editor-selection-toolbar.tsx",
           "type": "registry:component"
         }
       ]

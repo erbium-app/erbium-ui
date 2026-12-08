@@ -5,12 +5,11 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import type { JSONContent } from "@tiptap/core";
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor } from "./index";
-import type { EditorCommandProps } from "./index";
+import { Editor, EditorBubbleMenu, EditorToolbar } from "./index";
+import type { EditorRootProps, EditorToolbarCommandAction } from "./index";
 import { createBlockEditorExtensions } from "./presets/block";
 
 const extensions = createBlockEditorExtensions();
@@ -19,7 +18,7 @@ describe("Editor parts", () => {
   it("initializes a named managed editing surface and updates read-only state", async () => {
     const { rerender } = render(
       <Editor.Root
-        defaultContent="<p>First block</p>"
+        defaultValue="<p>First block</p>"
         extensions={extensions}
         label="Document"
       >
@@ -34,7 +33,7 @@ describe("Editor parts", () => {
 
     rerender(
       <Editor.Root
-        defaultContent="<p>Different block</p>"
+        defaultValue="<p>Different block</p>"
         extensions={extensions}
         label="Document"
         readOnly
@@ -49,6 +48,26 @@ describe("Editor parts", () => {
     expect(surface.textContent).toBe("First block");
   });
 
+  it("exposes read-only state to the root's data attributes and className", async () => {
+    const { container } = render(
+      <Editor.Root
+        className={({ readOnly }) => (readOnly ? "locked" : "open")}
+        extensions={extensions}
+        label="Document"
+        readOnly
+      >
+        <Editor.Content />
+      </Editor.Root>
+    );
+
+    const root = container.firstElementChild;
+
+    await waitFor(() => {
+      expect(root?.className).toBe("locked");
+    });
+    expect(root instanceof HTMLElement && root.dataset.readonly).toBe("");
+  });
+
   it("shows a tabbable formatting toolbar for a text selection and hides it when the selection collapses", async () => {
     const editor = new TiptapEditor({
       content: "<p>First block</p>",
@@ -59,9 +78,11 @@ describe("Editor parts", () => {
       render(
         <Editor.Root editor={editor}>
           <Editor.Content />
-          <Editor.SelectionToolbar aria-label="Text formatting">
-            <Editor.Command action="toggleBold">Bold</Editor.Command>
-          </Editor.SelectionToolbar>
+          <EditorBubbleMenu.Root aria-label="Text formatting">
+            <EditorToolbar.Command action="toggleBold">
+              Bold
+            </EditorToolbar.Command>
+          </EditorBubbleMenu.Root>
         </Editor.Root>
       );
 
@@ -103,7 +124,7 @@ describe("Editor parts", () => {
     ["toggleStrike", "s"],
     ["toggleCode", "code"],
     ["toggleHighlight", "mark"],
-  ] satisfies [EditorCommandProps["action"], string][])(
+  ] satisfies [EditorToolbarCommandAction, string][])(
     "updates the mark and pressed state for %s",
     (action, tag) => {
       const editor = new TiptapEditor({
@@ -115,9 +136,11 @@ describe("Editor parts", () => {
         render(
           <Editor.Root editor={editor}>
             <Editor.Content />
-            <Editor.Toolbar>
-              <Editor.Command action={action}>Format</Editor.Command>
-            </Editor.Toolbar>
+            <EditorToolbar.Root>
+              <EditorToolbar.Command action={action}>
+                Format
+              </EditorToolbar.Command>
+            </EditorToolbar.Root>
           </Editor.Root>
         );
 
@@ -152,11 +175,13 @@ describe("Editor parts", () => {
 
   it("reports changes from an external editor and leaves its lifecycle with the owner", () => {
     const editor = new TiptapEditor({ extensions });
-    const onDocumentChange = vi.fn<(document: JSONContent) => void>();
+
+    const onValueChange =
+      vi.fn<NonNullable<EditorRootProps["onValueChange"]>>();
 
     try {
       const { rerender, unmount } = render(
-        <Editor.Root editor={editor} onDocumentChange={onDocumentChange}>
+        <Editor.Root editor={editor} onValueChange={onValueChange}>
           <Editor.Content />
         </Editor.Root>
       );
@@ -165,12 +190,16 @@ describe("Editor parts", () => {
         editor.commands.insertContent("External edit");
       });
 
-      expect(onDocumentChange).toHaveBeenLastCalledWith(editor.getJSON());
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        editor.getJSON(),
+        expect.objectContaining({ reason: "transaction" })
+      );
 
-      const updatedCallback = vi.fn<(document: JSONContent) => void>();
+      const updatedCallback =
+        vi.fn<NonNullable<EditorRootProps["onValueChange"]>>();
 
       rerender(
-        <Editor.Root editor={editor} onDocumentChange={updatedCallback}>
+        <Editor.Root editor={editor} onValueChange={updatedCallback}>
           <Editor.Content />
         </Editor.Root>
       );
@@ -179,8 +208,11 @@ describe("Editor parts", () => {
         editor.commands.insertContent(" again");
       });
 
-      expect(onDocumentChange).toHaveBeenCalledOnce();
-      expect(updatedCallback).toHaveBeenLastCalledWith(editor.getJSON());
+      expect(onValueChange).toHaveBeenCalledOnce();
+      expect(updatedCallback).toHaveBeenLastCalledWith(
+        editor.getJSON(),
+        expect.objectContaining({ reason: "transaction" })
+      );
 
       unmount();
       expect(editor.isDestroyed).toBeFalsy();

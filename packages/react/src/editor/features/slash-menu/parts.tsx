@@ -1,3 +1,4 @@
+import { useRender } from "@base-ui/react/use-render";
 import {
   createContext,
   use,
@@ -7,10 +8,12 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { missingContext } from "../../../internal/dom";
+import { resolveStateProp } from "../../../internal/resolve";
+import type { StateProp } from "../../../internal/resolve";
 import { useEditorInstance } from "../../context";
 import { registerSlashMenu } from "./extension";
 import type { EditorSlashItem, SlashPopup } from "./extension";
@@ -24,16 +27,10 @@ const SlashMenuContext = createContext<SlashMenuContextValue | undefined>(
   undefined
 );
 
-interface SlashMenuItemContextValue {
-  item: EditorSlashItem;
-  index: number;
-}
+const useSlashMenuContext = (part: string) =>
+  use(SlashMenuContext) ?? missingContext(part, "<EditorSlashMenu.Root>");
 
-const SlashMenuItemContext = createContext<
-  SlashMenuItemContextValue | undefined
->(undefined);
-
-interface EditorSlashMenuProps {
+interface EditorSlashMenuRootProps {
   /** The blocks the menu offers. Items the editor cannot insert are left out. */
   items: readonly EditorSlashItem[];
   children?: ReactNode;
@@ -41,9 +38,9 @@ interface EditorSlashMenuProps {
 
 /**
  * Opens on `/` through Tiptap Suggestion. The editor keeps focus: Arrow keys move, Enter
- * inserts, and Escape dismisses. Render an `Editor.SlashMenuPopup` inside.
+ * inserts, and Escape dismisses. A new `items` array does not reset an open menu.
  */
-const EditorSlashMenu = ({ items, children }: EditorSlashMenuProps) => {
+const EditorSlashMenuRoot = ({ items, children }: EditorSlashMenuRootProps) => {
   const editor = useEditorInstance();
   const id = useId();
   const [popup, setPopup] = useState<SlashPopup | null>(null);
@@ -66,110 +63,132 @@ const EditorSlashMenu = ({ items, children }: EditorSlashMenuProps) => {
   return <SlashMenuContext value={menu}>{children}</SlashMenuContext>;
 };
 
-interface EditorSlashMenuPopupProps extends Omit<
-  ComponentProps<"div">,
-  "children"
+type EditorSlashMenuPopupProps = useRender.ComponentProps<"div">;
+
+/** The popup at the slash, positioned by Tiptap Suggestion. Renders only while open. */
+const EditorSlashMenuPopup = ({
+  render,
+  ...props
+}: EditorSlashMenuPopupProps): ReactElement | null => {
+  const { popup } = useSlashMenuContext("EditorSlashMenu.Popup");
+  const element = useRender({ render, props, defaultTagName: "div" });
+
+  return popup ? createPortal(element, popup.host) : null;
+};
+
+interface EditorSlashMenuListProps extends Omit<
+  useRender.ComponentProps<"div">,
+  "children" | "id" | "role"
 > {
-  /** Renders each matching item, usually as an `Editor.SlashMenuItem`. */
-  children?: (item: EditorSlashItem) => ReactNode;
+  /** Renders each matching item, usually as an `EditorSlashMenu.Item`. */
+  children?: (item: EditorSlashItem, index: number) => ReactNode;
 }
 
-const renderLabel = ({ label }: EditorSlashItem) => (
-  <EditorSlashMenuItem>{label}</EditorSlashMenuItem>
+const renderItem = (item: EditorSlashItem) => (
+  <EditorSlashMenuItem key={item.action} value={item} />
 );
 
-/** The listbox of matching items, positioned at the slash. Renders only while open. */
-const EditorSlashMenuPopup = ({
-  children = renderLabel,
+/** The listbox of matching items. The editor's text field controls it. */
+const EditorSlashMenuList = ({
+  children = renderItem,
+  render,
   ...props
-}: EditorSlashMenuPopupProps) => {
-  const menu = use(SlashMenuContext);
-  const popup = menu?.popup ?? null;
+}: EditorSlashMenuListProps) => {
+  const { id, popup } = useSlashMenuContext("EditorSlashMenu.List");
 
-  const options = useMemo(
-    () => popup?.items.map((item, index) => ({ item, index })) ?? [],
-    [popup]
-  );
-
-  if (menu === undefined) {
-    return missingContext("Editor.SlashMenuPopup", "<Editor.SlashMenu>");
-  }
-
-  return popup
-    ? createPortal(
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The editor owns focus and keyboard navigation; a native select would consume both.
-        <div {...props} id={menu.id} role="listbox">
-          {options.map((option) => (
-            <SlashMenuItemContext key={option.item.action} value={option}>
-              {children(option.item)}
-            </SlashMenuItemContext>
-          ))}
-        </div>,
-        popup.host
-      )
-    : null;
+  return useRender({
+    render,
+    defaultTagName: "div",
+    props: {
+      ...props,
+      children: popup?.items.map((item, index): ReactNode =>
+        children(item, index)
+      ),
+      id,
+      role: "listbox",
+    },
+  });
 };
+
+interface EditorSlashMenuItemState extends Record<string, unknown> {
+  /** Whether the item is the keyboard-highlighted option. */
+  highlighted: boolean;
+}
+
+interface EditorSlashMenuItemProps extends Omit<
+  useRender.ComponentProps<"button", EditorSlashMenuItemState>,
+  "className" | "value"
+> {
+  /** The item this option inserts. Defaults its label as the content. */
+  value: EditorSlashItem;
+  className?: StateProp<string | undefined, EditorSlashMenuItemState>;
+}
 
 const scrollToOption = (option: HTMLButtonElement | null) => {
   option?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 };
 
-type EditorSlashMenuItemProps = Omit<
-  ComponentProps<"button">,
-  "id" | "role" | "type"
->;
-
-/** An option. Highlighted options carry `aria-selected` and `data-highlighted`. */
+/** An option. The highlighted option has `aria-selected` and `data-highlighted`. */
 const EditorSlashMenuItem = ({
+  value,
+  className,
+  children,
+  render,
   onClick,
   onMouseDown,
   ...props
 }: EditorSlashMenuItemProps) => {
-  const menu = use(SlashMenuContext);
-  const option = use(SlashMenuItemContext);
+  const { id, popup } = useSlashMenuContext("EditorSlashMenu.Item");
+  const index = popup?.items.indexOf(value) ?? -1;
+  const highlighted = index !== -1 && popup?.active === index;
+  const state: EditorSlashMenuItemState = { highlighted };
 
-  if (menu === undefined || option === undefined) {
-    return missingContext("Editor.SlashMenuItem", "<Editor.SlashMenuPopup>");
-  }
-
-  const highlighted = menu.popup?.active === option.index;
-
-  return (
-    <button
-      {...props}
-      aria-selected={highlighted}
-      data-highlighted={highlighted ? "" : undefined}
-      id={`${menu.id}-${option.index}`}
-      onClick={(event) => {
+  return useRender({
+    render,
+    state,
+    defaultTagName: "button",
+    props: {
+      ...props,
+      children: children ?? value.label,
+      className: resolveStateProp(className, state),
+      "aria-selected": highlighted,
+      id: `${id}-${index}`,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
 
-        if (!event.defaultPrevented) {
-          menu.popup?.choose(option.index);
+        if (!event.defaultPrevented && index !== -1) {
+          popup?.choose(index);
         }
-      }}
-      onMouseDown={(event) => {
+      },
+      onMouseDown: (event: MouseEvent<HTMLButtonElement>) => {
         onMouseDown?.(event);
 
         // Keep focus and the trigger in the editor.
         if (event.button === 0) {
           event.preventDefault();
         }
-      }}
-      ref={highlighted ? scrollToOption : undefined}
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A native option requires a select, which would take focus from the editor.
-      role="option"
-      tabIndex={-1}
-      type="button"
-    />
-  );
+      },
+      ref: highlighted ? scrollToOption : undefined,
+      role: "option",
+      tabIndex: -1,
+      type: "button" as const,
+    },
+  });
 };
 
-export { EditorSlashMenu, EditorSlashMenuItem, EditorSlashMenuPopup };
+export {
+  EditorSlashMenuItem,
+  EditorSlashMenuList,
+  EditorSlashMenuPopup,
+  EditorSlashMenuRoot,
+};
 
 export type {
   EditorSlashMenuItemProps,
+  EditorSlashMenuItemState,
+  EditorSlashMenuListProps,
   EditorSlashMenuPopupProps,
-  EditorSlashMenuProps,
+  EditorSlashMenuRootProps,
 };
 
 export type { EditorSlashItem } from "./extension";

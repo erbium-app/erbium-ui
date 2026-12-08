@@ -8,9 +8,9 @@ The Block Editor supports paragraphs, headings, bulleted, numbered, and to-do li
 ```tsx
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
-<BlockEditor label="Document" defaultContent="<p>Start writing here.</p>" />;
+<BlockEditor label="Document" defaultValue="<p>Start writing here.</p>" />;
 ```
 
-`defaultContent` initializes the document. Use `onDocumentChange` to receive document updates as Tiptap JSON or `readOnly` to display the document without editing.
+`defaultValue` initializes the document. Use `onValueChange` to receive document updates as Tiptap JSON or `readOnly` to display the document without editing.
 
 Hover over a block and drag its six-dot handle to reorder the document. Click the handle to duplicate, delete, or move the hovered top-level block. Use **Block actions** above the editor to perform the same actions on the block containing the cursor with the keyboard. Toggle the checkbox to complete a task. Move actions are disabled at the corresponding document edge.

@@ -24,16 +24,19 @@ const leadingPosition = {
   rtl: { placement: "right-start" },
 } as const;
 
-type EditorBlockHandleProps = Pick<
+type EditorBlockMenuHandleProps = Pick<
   NativeDragHandleProps,
   "children" | "className"
 >;
 
 /**
  * Tiptap's native drag handle at the leading edge of the hovered top-level block. Drag it to
- * reorder blocks. Put an `Editor.BlockMenu` inside to act on the hovered block.
+ * reorder blocks. Put an `EditorBlockMenu.Root` inside to act on the hovered block.
  */
-const EditorBlockHandle = ({ children, ...props }: EditorBlockHandleProps) => {
+const EditorBlockMenuHandle = ({
+  children,
+  ...props
+}: EditorBlockMenuHandleProps) => {
   const editor = useEditorInstance();
   const direction = useDirection();
   const hovered = useRef<HoveredBlock | null>(null);
@@ -52,18 +55,21 @@ const EditorBlockHandle = ({ children, ...props }: EditorBlockHandleProps) => {
   ) : null;
 };
 
-type EditorBlockMenuProps = Omit<Menu.Root.Props, "modal">;
+type EditorBlockMenuRootProps = Omit<Menu.Root.Props, "modal">;
 
 /**
  * A Base UI menu for the block under the handle. Opening selects that block, so
- * `Editor.BlockAction` items apply to it, and holds the handle in place until the menu closes.
+ * `EditorBlockMenu.Item` items apply to it, and holds the handle in place until the menu closes.
  */
-const EditorBlockMenu = ({ onOpenChange, ...props }: EditorBlockMenuProps) => {
+const EditorBlockMenuRoot = ({
+  onOpenChange,
+  ...props
+}: EditorBlockMenuRootProps) => {
   const editor = useEditorInstance();
   const hovered = use(BlockHandleContext);
 
   if (hovered === undefined) {
-    return missingContext("Editor.BlockMenu", "<Editor.BlockHandle>");
+    return missingContext("EditorBlockMenu.Root", "<EditorBlockMenu.Handle>");
   }
 
   return (
@@ -136,10 +142,10 @@ const EditorBlockMenuTrigger = ({
   />
 );
 
-export { EditorBlockHandle, EditorBlockMenu, EditorBlockMenuTrigger };
+export { EditorBlockMenuHandle, EditorBlockMenuRoot, EditorBlockMenuTrigger };
 
 export type {
-  EditorBlockHandleProps,
-  EditorBlockMenuProps,
+  EditorBlockMenuHandleProps,
+  EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
 };

@@ -25,7 +25,7 @@ export default function BlockEditorExample() {
       <BlockEditor
         className="flex min-h-full flex-col rounded-none border-0 [&_.tiptap]:w-full [&_.tiptap:focus-visible]:ring-inset [&>[data-slot=editor-content]]:flex [&>[data-slot=editor-content]]:flex-1"
         label="Project notes"
-        defaultContent={document}
+        defaultValue={document}
       />
     </div>
   );

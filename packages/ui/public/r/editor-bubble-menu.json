@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-bubble-menu",
+  "type": "registry:component",
+  "title": "Editor Bubble Menu",
+  "description": "Erbium editor bubble menu component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.1.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-bubble-menu@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/extension-floating-menu@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/editor/editor-bubble-menu.tsx",
+      "target": "@components/editor/editor-bubble-menu.tsx",
+      "type": "registry:component",
+      "content": "import { EditorBubbleMenu as EditorBubbleMenuPrimitive } from \"@erbium-ui/react/editor\";\nimport type { EditorBubbleMenuRootProps } from \"@erbium-ui/react/editor\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\n/** A floating toolbar at the text selection, or at a caret inside a link. */\nconst EditorBubbleMenu = ({\n  className,\n  ...props\n}: EditorBubbleMenuRootProps) => (\n  <EditorBubbleMenuPrimitive.Root\n    data-slot=\"editor-bubble-menu\"\n    className={cn(\n      \"relative z-50 flex w-fit items-center gap-tight rounded-lg surface-overlay p-0.5 text-foreground\",\n      className\n    )}\n    {...props}\n  />\n);\n\nexport { EditorBubbleMenu };\n"
+    }
+  ]
+}
