@@ -3,7 +3,7 @@ title: "Block Editor"
 description: "A styled Tiptap editor for paragraphs and headings."
 ---
 
-The Block Editor supports paragraphs, headings, and undo and redo. Select text to show the floating formatting toolbar. Build a custom surface with the [headless Editor](/docs/react/editor).
+The Block Editor supports paragraphs, headings, and undo and redo. Select text to show the floating formatting toolbar. Type `/` at the start of a line or after a space to choose a paragraph or heading. Build a custom surface with the [headless Editor](/docs/react/editor).
 
 ```tsx
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";

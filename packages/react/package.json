@@ -237,6 +237,7 @@
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
+    "@tiptap/suggestion": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@videojs/react": "catalog:",
@@ -256,6 +257,7 @@
     "@tiptap/pm": "~3.30.3",
     "@tiptap/react": "~3.30.3",
     "@tiptap/starter-kit": "~3.30.3",
+    "@tiptap/suggestion": "~3.30.3",
     "@types/react": ">=19",
     "@videojs/react": "~10.8.0",
     "react": ">=19",
@@ -281,6 +283,9 @@
       "optional": true
     },
     "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/suggestion": {
       "optional": true
     },
     "@types/react": {

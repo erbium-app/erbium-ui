@@ -95,7 +95,7 @@ Use the [local Tiptap checkout](/Volumes/AlirezaDev/Codes/ReactJs/tiptap) as the
 
 ## Phase 1 stages
 
-The foundation and formatting stages are implemented. The registry includes a Block Editor recipe and Storybook overview. Slash insertion and the end-to-end integration checks are next.
+The foundation, formatting, and slash insertion stages are implemented. The registry includes a Block Editor recipe and Storybook overview. The slash menu uses Tiptap Suggestion to keep focus in the document and position the popup.
 
 1. **Foundation.** Add the editor entry, optional Tiptap peers, the block preset, and managed and external instance ownership. Establish a checked registry item and document the public API.
 2. **Formatting.** Exercise the Base UI toolbar with an editor-owned Bold command. Verify that updating the document, selecting text, or switching to read-only updates the relevant controls.

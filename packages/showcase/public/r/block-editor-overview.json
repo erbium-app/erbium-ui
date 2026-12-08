@@ -3,11 +3,11 @@
   "name": "block-editor-overview",
   "type": "registry:component",
   "title": "Block Editor: Overview",
-  "description": "Select text and use the toolbar to toggle bold.",
+  "description": "Select text and use the toolbar to toggle bold. Type `/` to bring up the block menu.",
   "registryDependencies": ["@erbium/block-editor", "@erbium/styles"],
   "files": [
     {
-      "content": "import { BlockEditor } from \"@/registry/erbium/blocks/block-editor\";\n\nexport default function BlockEditorExample() {\n  return (\n    <BlockEditor\n      label=\"Project notes\"\n      defaultContent=\"<h1>Project notes</h1><p>Select text to format it, or start typing.</p>\"\n    />\n  );\n}\n",
+      "content": "import { BlockEditor } from \"@/registry/erbium/blocks/block-editor\";\n\nexport default function BlockEditorExample() {\n  return (\n    <BlockEditor\n      label=\"Project notes\"\n      defaultContent=\"<h1>Project notes</h1><p>Select text to format it, or type / to choose a block.</p>\"\n    />\n  );\n}\n",
       "path": "src/block-editor/variants/overview.tsx",
       "target": "@components/showcase/block-editor/variants/overview.tsx",
       "type": "registry:component"

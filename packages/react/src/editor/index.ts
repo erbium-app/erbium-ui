@@ -1,5 +1,6 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
+import { EditorSlashMenu } from "./features/slash-menu/parts";
 import {
   EditorCommand,
   EditorRoot,
@@ -12,6 +13,7 @@ const Editor = {
   Content: EditorSurface,
   Root: EditorRoot,
   SelectionToolbar: EditorSelectionToolbar,
+  SlashMenu: EditorSlashMenu,
   Toolbar: Toolbar.Root,
 };
 
@@ -25,3 +27,10 @@ export type {
   EditorRootProps,
   EditorSelectionToolbarProps,
 } from "./parts";
+
+export type { EditorSlashAction } from "./features/slash-menu/actions";
+
+export type {
+  EditorSlashItem,
+  EditorSlashMenuProps,
+} from "./features/slash-menu/parts";

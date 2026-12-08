@@ -160,6 +160,7 @@ const optionalPeersByEntry = new Map([
       "@tiptap/extension-floating-menu",
       "@tiptap/pm",
       "@tiptap/react",
+      "@tiptap/suggestion",
     ],
   ],
   [

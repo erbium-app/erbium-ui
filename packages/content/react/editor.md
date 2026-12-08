@@ -32,5 +32,6 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Toolbar` | Groups formatting controls and manages keyboard navigation through Base UI. |
 | `Editor.SelectionToolbar` | Shows a Base UI toolbar at the current text selection using Tiptap’s BubbleMenu. |
 | `Editor.Command` | Runs `toggleBold` when available. Exposes active state with `aria-pressed` and `data-active`. |
+| `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide an action, label, and optional search keywords. Use Arrow keys to move, Enter to insert, or Escape to dismiss. |
 
 Use `onDocumentChange` on Root to receive the updated document as Tiptap JSON in either ownership mode. Inside Root, `useEditorInstance()` returns the instance or `null` while it initializes. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.
