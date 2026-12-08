@@ -673,7 +673,7 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "Erbium context menu component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@tanstack/react-hotkeys"],
       "registryDependencies": ["@erbium/menu", "@erbium/utils"],
       "files": [
         {

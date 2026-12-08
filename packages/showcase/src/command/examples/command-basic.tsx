@@ -2,6 +2,9 @@ import { Button } from "@erbium/ui/components/button";
 import {
   Command,
   CommandDialog,
+  CommandDialogPanel,
+  CommandDialogShortcut,
+  CommandDialogTrigger,
   CommandEmpty,
   CommandGroup,
   CommandGroupLabel,
@@ -10,8 +13,6 @@ import {
   CommandItem,
   CommandList,
 } from "@erbium/ui/components/command";
-import { useHotkey } from "@tanstack/react-hotkeys";
-import * as React from "react";
 
 const commandGroups = [
   {
@@ -24,49 +25,14 @@ const commandGroups = [
   },
 ];
 
-// The open dialog suspends the page's hotkeys, so the toggle shortcut is registered
-// again inside it to close it.
-const ClosePaletteHotkey = ({ onClose }: { onClose: () => void }) => {
-  useHotkey("Mod+K", onClose, { requireReset: true });
-
-  return null;
-};
-
 export default function CommandBasicExample() {
-  const [open, setOpen] = React.useState(false);
-
-  // Toggle the palette with Mod+K, but keep the shortcut from firing while
-  // typing in an editable control. `allow` avoids a duplicate-registration
-  // warning when the example renders beside an app that already owns Mod+K.
-  useHotkey(
-    "Mod+K",
-    () => {
-      setOpen((current) => !current);
-    },
-    {
-      conflictBehavior: "allow",
-      ignoreInputs: true,
-      requireReset: true,
-    }
-  );
-
   return (
-    <div className="flex flex-col gap-group">
-      <Button
-        onClick={() => {
-          setOpen(true);
-        }}
-        variant="outline"
-        className="w-fit"
-      >
-        Open Command Palette
-      </Button>
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <ClosePaletteHotkey
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
+    <CommandDialog>
+      <CommandDialogTrigger render={<Button variant="outline" />}>
+        Open command palette
+        <CommandDialogShortcut />
+      </CommandDialogTrigger>
+      <CommandDialogPanel>
         <Command items={commandGroups}>
           <CommandInput
             aria-label="Search commands"
@@ -83,9 +49,6 @@ export default function CommandBasicExample() {
                       key={item.label}
                       value={item}
                       disabled={item.disabled}
-                      onClick={() => {
-                        setOpen(false);
-                      }}
                     >
                       {item.content}
                     </CommandItem>
@@ -95,7 +58,7 @@ export default function CommandBasicExample() {
             )}
           </CommandList>
         </Command>
-      </CommandDialog>
-    </div>
+      </CommandDialogPanel>
+    </CommandDialog>
   );
 }

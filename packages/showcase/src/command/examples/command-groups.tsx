@@ -2,6 +2,8 @@ import { Button } from "@erbium/ui/components/button";
 import {
   Command,
   CommandDialog,
+  CommandDialogPanel,
+  CommandDialogTrigger,
   CommandEmpty,
   CommandGroup,
   CommandGroupLabel,
@@ -12,7 +14,6 @@ import {
   CommandShortcut,
 } from "@erbium/ui/components/command";
 import { Icon } from "@erbium/ui/components/icon";
-import * as React from "react";
 
 const commandGroups = [
   {
@@ -91,20 +92,12 @@ const commandGroups = [
 ];
 
 export default function CommandWithGroupsExample() {
-  const [open, setOpen] = React.useState(false);
-
   return (
-    <div className="flex flex-col gap-group">
-      <Button
-        onClick={() => {
-          setOpen(true);
-        }}
-        variant="outline"
-        className="w-fit"
-      >
-        Open Menu
-      </Button>
-      <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog>
+      <CommandDialogTrigger render={<Button variant="outline" />}>
+        Open command palette
+      </CommandDialogTrigger>
+      <CommandDialogPanel>
         <Command items={commandGroups}>
           <CommandInput
             aria-label="Search commands"
@@ -121,9 +114,6 @@ export default function CommandWithGroupsExample() {
                       key={item.label}
                       value={item}
                       disabled={item.disabled}
-                      onClick={() => {
-                        setOpen(false);
-                      }}
                     >
                       {item.content}
                     </CommandItem>
@@ -133,7 +123,7 @@ export default function CommandWithGroupsExample() {
             )}
           </CommandList>
         </Command>
-      </CommandDialog>
-    </div>
+      </CommandDialogPanel>
+    </CommandDialog>
   );
 }

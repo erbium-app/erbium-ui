@@ -76,6 +76,8 @@ const CloseOnHotkey = ({ onClose }: { onClose: () => void }) => {
 </DialogPanel>;
 ```
 
+A command palette needs none of this: `CommandDialog` registers Mod+K and closes with it.
+
 ## Portal container
 
 `DialogPanel` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the dialog visible. Popups inside the dialog follow it. The backdrop and dialog still size to the viewport, so `container` is for fullscreen elements, not for keeping the dialog inside a smaller box.

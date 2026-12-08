@@ -5,7 +5,7 @@ description: "Searchable commands and quick actions."
 
 **Import:** `@erbium/ui/components/command`
 
-Command composes Base UI Autocomplete in inline mode. Wrap it in CommandDialog for a modal palette. It highlights the first match, keeps keyboard focus in the search input, and supports pointer and Enter activation through `onClick`.
+Command composes Base UI Autocomplete in inline mode. Place it in a `CommandDialogPanel` for a palette that Mod+K opens. It highlights the first match, keeps keyboard focus in the search input, and supports pointer and Enter activation through `onClick`.
 
 ## Usage
 
@@ -13,6 +13,9 @@ Command composes Base UI Autocomplete in inline mode. Wrap it in CommandDialog f
 import {
   Command,
   CommandDialog,
+  CommandDialogPanel,
+  CommandDialogShortcut,
+  CommandDialogTrigger,
   CommandEmpty,
   CommandGroup,
   CommandGroupLabel,
@@ -49,7 +52,26 @@ Supply `items` and render the filtered results using the list callback. Objects 
 
 ## Dialog and actions
 
-Control `CommandDialog` with `open` and `onOpenChange`. Its `title` and `description` provide accessible dialog labels. Close the dialog from an item's `onClick` after running the action. Applications register their own Mod+K shortcut with `useHotkey` from `@tanstack/react-hotkeys` (pass `ignoreInputs` to skip editable targets, and `requireReset` so holding the keys does not flicker the palette); the hook adapts the binding to the platform and cleans itself up on unmount. The open dialog pauses the page's hotkeys, so register Mod+K again in a component rendered inside `CommandDialog` to close it with the same keys (the Basic example does this). `CommandShortcut` displays a shortcut; it does not register one.
+`CommandDialog` is the palette. It keeps the open state and the shortcut, so the app writes neither. Inside it, `CommandDialogTrigger` opens the palette and `CommandDialogPanel` shows it, as `DialogTrigger` and `DialogPanel` do for a dialog:
+
+```tsx
+<CommandDialog>
+  <CommandDialogTrigger render={<Button variant="outline" />}>
+    Search…
+    <CommandDialogShortcut />
+  </CommandDialogTrigger>
+  <CommandDialogPanel title="Search" description="Find a page or a command.">
+    <Command items={actions}>…</Command>
+  </CommandDialogPanel>
+</CommandDialog>
+```
+
+- **Shortcut**: Mod+K opens the palette and closes it again. Pass another binding as `hotkey`, or `hotkey={null}` for none. When several palettes are mounted, the first one keeps the shortcut, and a palette inside another never takes it.
+- **Trigger**: unstyled, like `DialogTrigger`; give it a `render` and compose its contents. `CommandDialogShortcut` shows the palette's shortcut and renders nothing when the palette owns none. The trigger can sit anywhere inside `CommandDialog`, so wrap the app's frame to open the palette from its sidebar.
+- **Items**: an item closes the palette after its `onClick` runs. Call `event.preventDefault()` to keep it open.
+- **Labels**: the panel's `title` and `description` label the dialog for assistive technology.
+
+`open` and `onOpenChange` on `CommandDialog` control it from outside when needed. `CommandShortcut` displays a shortcut; it does not register one.
 
 ## Filtering and migration
 
@@ -69,8 +91,8 @@ Command keeps its opinionated inline/open behavior and automatic highlighting. I
 
 Use the component's built-in scrolling list or content area. It uses the product's thin scrollbar, scroll-aware edge fade, and keyboard-aware viewport. Search headers stay outside the scrolling list. Do not put a second native overflow container around the list or swap in a thicker scrollbar. The available popup space constrains the list while the header keeps its shared responsive geometry.
 
-CommandDialog owns the modal surface; CommandInput owns its flush search header and separator; CommandList owns result padding and scrolling. Place Command directly inside CommandDialog. Do not wrap it in DialogContent or add panel padding: that creates duplicate spacing and scroll containers.
+CommandDialogPanel owns the modal surface; CommandInput owns its flush search header and separator; CommandList owns result padding and scrolling. Place Command directly inside CommandDialogPanel. Do not wrap it in DialogContent or add panel padding: that creates duplicate spacing and scroll containers.
 
 ## Portal container
 
-`CommandDialog` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the dialog visible. Popups inside the dialog follow it. The backdrop and dialog still size to the viewport, so `container` is for fullscreen elements, not for keeping the dialog inside a smaller box.
+`CommandDialogPanel` portals to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep the dialog visible. Popups inside the dialog follow it. The backdrop and dialog still size to the viewport, so `container` is for fullscreen elements, not for keeping the dialog inside a smaller box.

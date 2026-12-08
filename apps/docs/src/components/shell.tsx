@@ -5,6 +5,9 @@ import { CardDescription, CardTitle } from "@erbium/ui/components/card";
 import {
   Command,
   CommandDialog,
+  CommandDialogPanel,
+  CommandDialogShortcut,
+  CommandDialogTrigger,
   CommandInput,
   CommandList,
   CommandEmpty,
@@ -15,7 +18,6 @@ import {
 } from "@erbium/ui/components/command";
 import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 import { Icon } from "@erbium/ui/components/icon";
-import { Kbd } from "@erbium/ui/components/kbd";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
@@ -34,13 +36,11 @@ import {
   SidebarSection,
   SidebarSectionLabel,
   SidebarTrigger,
-  useSidebar,
 } from "@erbium/ui/components/sidebar";
 import { Toaster } from "@erbium/ui/components/toast";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
-import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { releases } from "virtual:docs-catalog";
 
@@ -191,63 +191,21 @@ const SidebarActions = () => (
   </SidebarFooter>
 );
 
-// Inside the shell, so opening search from the mobile drawer also closes the drawer.
-const SearchTrigger = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
-  const { isMobile, setOpenMobile } = useSidebar();
-
-  return (
-    <Button
-      variant="outline"
-      onClick={() => {
-        setOpenMobile(false);
-        onOpenSearch();
-      }}
-      className="w-full justify-start text-muted-foreground"
-    >
-      <Icon name="search-01" />
-      <span className="min-w-0 flex-1 truncate text-start">
-        Search documentation…
-      </span>
-      {!isMobile && <Kbd hotkey="Mod+K" />}
-    </Button>
-  );
-};
-
 const searchGroups = navigationGroups.map((group) => ({
   items: group.items.map((page) => ({ ...page, label: page.title })),
   label: group.title,
 }));
 
-// The dialog suspends the page's hotkeys while it is open, so the shortcut that opened
-// it is registered again inside it to close it.
-const CloseSearchHotkey = ({ onClose }: { onClose: () => void }) => {
-  useHotkey("Mod+K", onClose, { requireReset: true });
-
-  return null;
-};
-
-const Search = ({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) => {
+// The search palette: a page per item, filtered by title, section, and description.
+const SearchPanel = () => {
   const router = useRouter();
 
   return (
-    <CommandDialog
-      open={open}
-      onOpenChange={onOpenChange}
+    <CommandDialogPanel
       title="Search documentation"
       description="Find a component, guide, hook, or foundation."
       className="sm:max-w-xl"
     >
-      <CloseSearchHotkey
-        onClose={() => {
-          onOpenChange(false);
-        }}
-      />
       <Command
         items={searchGroups}
         itemToStringValue={(item) =>
@@ -269,7 +227,6 @@ const Search = ({
                     key={item.href}
                     value={item}
                     onClick={() => {
-                      onOpenChange(false);
                       void router.navigate({ to: item.href });
                     }}
                   >
@@ -281,7 +238,7 @@ const Search = ({
           )}
         </CommandList>
       </Command>
-    </CommandDialog>
+    </CommandDialogPanel>
   );
 };
 
@@ -291,26 +248,14 @@ const Search = ({
  * and pages carry their own titles. The root route renders every page, Not found included,
  * inside this frame, so it also mounts the app-wide drawer indent and toaster.
  */
-export const Shell = ({ children }: { children: ReactNode }) => {
-  const [searchOpen, setSearchOpen] = useState(false);
-  useHotkey(
-    "Mod+K",
-    () => {
-      setSearchOpen((open) => !open);
-    },
-    { requireReset: true }
-  );
-
-  const openSearch = () => {
-    setSearchOpen(true);
-  };
-
-  return (
-    <DrawerProvider>
-      {/* oxlint-disable-next-line erbium-controls/use-component -- the skip link must work before the router hydrates */}
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
+export const Shell = ({ children }: { children: ReactNode }) => (
+  <DrawerProvider>
+    {/* oxlint-disable-next-line erbium-controls/use-component -- the skip link must work before the router hydrates */}
+    <a href="#main-content" className="skip-link">
+      Skip to content
+    </a>
+    {/* Search wraps the frame, so the sidebar's trigger and Mod+K open the same palette. */}
+    <CommandDialog>
       <DrawerIndent>
         <AppShell scroll="page" className="docs-shell">
           <SidebarPanel
@@ -320,7 +265,21 @@ export const Shell = ({ children }: { children: ReactNode }) => {
           >
             <SidebarHeader>
               <Brand />
-              <SearchTrigger onOpenSearch={openSearch} />
+              <CommandDialogTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-muted-foreground"
+                  />
+                }
+              >
+                <Icon name="search-01" />
+                <span className="min-w-0 flex-1 truncate text-start">
+                  Search documentation…
+                </span>
+                {/* Touch screens have no keyboard to press it on. */}
+                <CommandDialogShortcut className="pointer-coarse:hidden" />
+              </CommandDialogTrigger>
             </SidebarHeader>
             <Navigation />
             <SidebarActions />
@@ -338,8 +297,8 @@ export const Shell = ({ children }: { children: ReactNode }) => {
           </SidebarInset>
         </AppShell>
       </DrawerIndent>
-      <Search open={searchOpen} onOpenChange={setSearchOpen} />
-      <Toaster />
-    </DrawerProvider>
-  );
-};
+      <SearchPanel />
+    </CommandDialog>
+    <Toaster />
+  </DrawerProvider>
+);

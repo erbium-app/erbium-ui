@@ -1,5 +1,7 @@
 import { Autocomplete as CommandPrimitive } from "@base-ui/react/autocomplete";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import * as React from "react";
 
 import { searchInputClassName } from "../classes/menu-search";
@@ -96,7 +98,165 @@ const CommandDialogViewport = ({
   />
 );
 
+interface CommandDialogState {
+  handle: DialogPrimitive.Handle<unknown>;
+  /** The shortcut this dialog owns, or `null` when it owns none. */
+  hotkey: RegisterableHotkey | null;
+}
+
+const CommandDialogContext = React.createContext<CommandDialogState | null>(
+  null
+);
+
+/*
+ * Several command dialogs can be mounted at once, such as examples on a documentation page. Only
+ * one may answer a shortcut, so the first one mounted owns it. A dialog inside another, such as an
+ * example inside an app's shell, never takes the shortcut from it.
+ */
+const hotkeyOwners = new Map<string, string[]>();
+const ownerListeners = new Set<() => void>();
+
+const subscribeToOwners = (notify: () => void) => {
+  ownerListeners.add(notify);
+
+  return () => {
+    ownerListeners.delete(notify);
+  };
+};
+
+const setOwners = (key: string, owners: string[]) => {
+  hotkeyOwners.set(key, owners);
+
+  for (const notify of ownerListeners) {
+    notify();
+  }
+};
+
+// Queues a dialog for a shortcut and returns how to leave the queue.
+const claimHotkey = (key: string | null, id: string) => {
+  if (key !== null) {
+    setOwners(key, [...(hotkeyOwners.get(key) ?? []), id]);
+  }
+
+  return () => {
+    if (key !== null) {
+      setOwners(
+        key,
+        (hotkeyOwners.get(key) ?? []).filter((owner) => owner !== id)
+      );
+    }
+  };
+};
+
+const useOwnsHotkey = (hotkey: RegisterableHotkey | null) => {
+  const id = React.useId();
+  const key = hotkey === null ? null : JSON.stringify(hotkey);
+
+  React.useEffect(() => claimHotkey(key, id), [key, id]);
+
+  return React.useSyncExternalStore(
+    subscribeToOwners,
+    () => key !== null && hotkeyOwners.get(key)?.[0] === id,
+    // The server assumes ownership, so the trigger renders its shortcut on the first paint.
+    () => key !== null
+  );
+};
+
+type CommandDialogProps = Omit<
+  DialogPrimitive.Root.Props,
+  "children" | "handle" | "modal"
+> & {
+  children: React.ReactNode;
+  /** The shortcut that opens and closes the palette. `null` registers none. */
+  hotkey?: RegisterableHotkey | null;
+};
+
+/**
+ * A command palette. It owns its open state and its shortcut, Mod+K by default: render a
+ * `CommandDialogTrigger` and a `CommandDialogPanel` anywhere inside it. Wrap a whole app's frame
+ * so a trigger in the sidebar and the shortcut open the same palette.
+ */
 const CommandDialog = ({
+  hotkey = "Mod+K",
+  children,
+  ...props
+}: CommandDialogProps) => {
+  const handle = React.useMemo(() => DialogPrimitive.createHandle(), []);
+  const nested = React.use(CommandDialogContext) !== null;
+  const ownsHotkey = useOwnsHotkey(nested ? null : hotkey);
+  const ownedHotkey = ownsHotkey ? hotkey : null;
+
+  const state = React.useMemo(
+    () => ({ handle, hotkey: ownedHotkey }),
+    [handle, ownedHotkey]
+  );
+
+  // The open panel suspends the page's hotkeys, so this only opens it; the panel closes it.
+  useHotkey(
+    ownedHotkey,
+    () => {
+      handle.open(null);
+    },
+    { requireReset: true }
+  );
+
+  return (
+    <CommandDialogContext value={state}>
+      <Dialog handle={handle} {...props}>
+        {children}
+      </Dialog>
+    </CommandDialogContext>
+  );
+};
+
+const useCommandDialog = (part: string) => {
+  const state = React.use(CommandDialogContext);
+
+  if (state === null) {
+    throw new Error(`${part} must be used inside CommandDialog.`);
+  }
+
+  return state;
+};
+
+const CommandDialogTrigger = ({ ...props }: DialogPrimitive.Trigger.Props) => (
+  <DialogPrimitive.Trigger data-slot="command-dialog-trigger" {...props} />
+);
+
+/** The palette's shortcut, for its trigger. Renders nothing while the palette owns none. */
+const CommandDialogShortcut = (
+  props: Omit<React.ComponentProps<typeof Kbd>, "hotkey" | "children">
+) => {
+  const { hotkey } = useCommandDialog("CommandDialogShortcut");
+
+  if (hotkey === null) {
+    return null;
+  }
+
+  return <Kbd data-slot="command-dialog-shortcut" hotkey={hotkey} {...props} />;
+};
+
+// Items inside a panel close its palette after running. Items on the page do not.
+const CommandDialogPanelContext =
+  React.createContext<DialogPrimitive.Handle<unknown> | null>(null);
+
+// Registered inside the panel, the only place hotkeys still work while it is open.
+const CloseOnHotkey = () => {
+  const { handle, hotkey } = useCommandDialog("CommandDialogPanel");
+
+  useHotkey(
+    hotkey,
+    () => {
+      handle.close();
+    },
+    { requireReset: true }
+  );
+
+  return null;
+};
+
+/** The palette's modal surface. Place a `Command` directly inside it. */
+const CommandDialogPanel = ({
   title = "Command Palette",
   description = "Search for a command to run...",
   children,
@@ -104,15 +264,15 @@ const CommandDialog = ({
   showCloseButton = false,
   container,
   ...props
-}: Omit<React.ComponentProps<typeof Dialog>, "children"> &
+}: DialogPrimitive.Popup.Props &
   Pick<DialogPrimitive.Portal.Props, "container"> & {
     title?: string;
     description?: string;
-    className?: string;
     showCloseButton?: boolean;
-    children: React.ReactNode;
-  }) => (
-  <Dialog {...props}>
+  }) => {
+  const { handle } = useCommandDialog("CommandDialogPanel");
+
+  return (
     <DialogPortal container={container}>
       <DialogOverlay />
       <CommandDialogViewport>
@@ -122,13 +282,17 @@ const CommandDialog = ({
             "relative flex max-h-105 min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
+          {...props}
         >
-          <ModalHotkeysScope modal={props.modal}>
+          <ModalHotkeysScope>
+            <CloseOnHotkey />
             <DialogTitle className="sr-only">{title}</DialogTitle>
             <DialogDescription className="sr-only">
               {description}
             </DialogDescription>
-            {children}
+            <CommandDialogPanelContext value={handle}>
+              {children}
+            </CommandDialogPanelContext>
             {showCloseButton && (
               <DialogPrimitive.Close
                 data-slot="dialog-close"
@@ -148,8 +312,8 @@ const CommandDialog = ({
         </DialogPrimitive.Popup>
       </CommandDialogViewport>
     </DialogPortal>
-  </Dialog>
-);
+  );
+};
 
 const CommandInput = ({
   className,
@@ -235,22 +399,38 @@ const CommandSeparator = ({
   />
 );
 
+/**
+ * A command. Run it from `onClick`, which also handles Enter. In a palette, the item closes the
+ * palette after running; call `event.preventDefault()` to keep it open.
+ */
 const CommandItem = ({
   className,
   children,
+  onClick,
   ...props
-}: CommandPrimitive.Item.Props) => (
-  <CommandPrimitive.Item
-    data-slot="command-item"
-    className={cn(
-      "group/command-item relative flex row-size cursor-default items-center rounded-md text-control-sm whitespace-nowrap outline-hidden select-none hover:bg-accent hover:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon hover:*:[svg]:text-accent-foreground data-highlighted:*:[svg]:text-accent-foreground",
-      className
-    )}
-    {...props}
-  >
-    {children}
-  </CommandPrimitive.Item>
-);
+}: CommandPrimitive.Item.Props) => {
+  const palette = React.use(CommandDialogPanelContext);
+
+  return (
+    <CommandPrimitive.Item
+      data-slot="command-item"
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          palette?.close();
+        }
+      }}
+      className={cn(
+        "group/command-item relative flex row-size cursor-default items-center rounded-md text-control-sm whitespace-nowrap outline-hidden select-none hover:bg-accent hover:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon hover:*:[svg]:text-accent-foreground data-highlighted:*:[svg]:text-accent-foreground",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </CommandPrimitive.Item>
+  );
+};
 
 const CommandShortcut = ({
   className,
@@ -269,6 +449,9 @@ const CommandShortcut = ({
 export {
   Command,
   CommandDialog,
+  CommandDialogPanel,
+  CommandDialogShortcut,
+  CommandDialogTrigger,
   CommandInput,
   CommandList,
   CommandEmpty,
