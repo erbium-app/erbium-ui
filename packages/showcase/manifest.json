@@ -2482,26 +2482,6 @@
     ]
   },
   {
-    "name": "editor",
-    "title": "Editor/Editor",
-    "variants": [
-      {
-        "exportName": "Overview",
-        "slug": "overview",
-        "source": "src/editor/variants/overview.tsx",
-        "usage": ["src/editor/variants/overview.tsx"],
-        "title": "Overview"
-      },
-      {
-        "exportName": "ReadOnly",
-        "slug": "read-only",
-        "source": "src/editor/variants/read-only.tsx",
-        "usage": ["src/editor/variants/read-only.tsx"],
-        "title": "Read Only"
-      }
-    ]
-  },
-  {
     "name": "editor-block-menu",
     "title": "Editor/Block Menu",
     "variants": [
@@ -4758,6 +4738,26 @@
         "source": "src/resizable/variants/handle.tsx",
         "usage": ["src/resizable/examples/resizable-handle.tsx"],
         "title": "Handle"
+      }
+    ]
+  },
+  {
+    "name": "rich-text-editor",
+    "title": "Editor/Rich Text Editor",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/rich-text-editor/variants/overview.tsx",
+        "usage": ["src/rich-text-editor/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "ReadOnly",
+        "slug": "read-only",
+        "source": "src/rich-text-editor/variants/read-only.tsx",
+        "usage": ["src/rich-text-editor/variants/read-only.tsx"],
+        "title": "Read Only"
       }
     ]
   },

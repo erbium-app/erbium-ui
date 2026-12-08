@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All rich-text-editor examples.",
+  "name": "rich-text-editor-examples",
+  "registryDependencies": [
+    "@erbium-examples/rich-text-editor-overview",
+    "@erbium-examples/rich-text-editor-read-only"
+  ],
+  "title": "Rich Text Editor examples",
+  "type": "registry:item"
+}

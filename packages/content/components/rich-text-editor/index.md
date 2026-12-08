@@ -1,6 +1,6 @@
 ---
-title: "Editor"
-description: "The Tiptap editing surface, its document styles, and a static toolbar."
+title: "Rich Text Editor"
+description: "A rich-text field: the Tiptap editing surface, its document styles, and a static toolbar."
 ---
 
 Use the editor parts to build a rich-text field from only the controls you need. Use the [Block Editor](/docs/blocks/block-editor) for a complete document editor.
@@ -11,7 +11,7 @@ The editor is split into one registry file per feature. Each file styles the mat
 
 | Page | Parts | Role |
 | --- | --- | --- |
-| Editor | `Editor`, `EditorContent`, `EditorToolbarButton`, `createEditorExtensions` | The root, the editing surface, and a toolbar button that runs editor commands. Every other part goes inside `Editor`. |
+| Rich Text Editor | `Editor`, `EditorContent`, `EditorToolbarButton`, `createEditorExtensions` | The root, the editing surface, and a toolbar button that runs editor commands. Every other part goes inside `Editor`. |
 | [Selection Popover](/docs/editor/editor-selection-popover) | `EditorSelectionPopover` | A toolbar that floats at the text selection, and panels that hold it. |
 | [Link](/docs/editor/editor-link) | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | A toolbar button and form for adding, editing, and removing links. |
 | [Slash Menu](/docs/editor/editor-slash-menu) | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by typing `/`. |

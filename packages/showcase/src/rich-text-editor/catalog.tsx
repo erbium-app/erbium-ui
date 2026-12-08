@@ -9,7 +9,7 @@ import OverviewSource from "./variants/overview.tsx?raw";
 import ReadOnlyExample from "./variants/read-only";
 import ReadOnlySource from "./variants/read-only.tsx?raw";
 
-const componentName = "editor";
+const componentName = "rich-text-editor";
 
 const meta = {
   parameters: {

@@ -111,7 +111,7 @@
     "slug": "editor",
     "kind": "editor",
     "names": [
-      "editor",
+      "rich-text-editor",
       "editor-selection-popover",
       "editor-link",
       "editor-slash-menu",

@@ -3,7 +3,7 @@ title: "Editor"
 description: "Unstyled Tiptap editor parts for a block document and its formatting controls."
 ---
 
-Use the editor parts to compose a Tiptap editing surface and its controls. Use the [styled editor parts](/docs/editor/editor) for Erbium's styles, or the [Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
+Use the editor parts to compose a Tiptap editing surface and its controls. Use the [styled editor parts](/docs/editor/rich-text-editor) for Erbium's styles, or the [Block Editor](/docs/blocks/block-editor) for a ready-to-use registry block.
 
 **Import:** `@erbium-ui/react/editor`
 

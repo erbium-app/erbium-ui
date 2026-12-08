@@ -3,7 +3,7 @@ title: "Selection Popover"
 description: "A formatting toolbar that floats at the editor's selection."
 ---
 
-Use the editor's selection popover to keep formatting out of the way until text is selected. Use a static [toolbar](/docs/editor/editor) when the controls should always be visible. It is a [Selection Popover](/docs/components/selection-popover) that follows the editor's selection.
+Use the editor's selection popover to keep formatting out of the way until text is selected. Use a static [toolbar](/docs/editor/rich-text-editor) when the controls should always be visible. It is a [Selection Popover](/docs/components/selection-popover) that follows the editor's selection.
 
 ## Usage
 

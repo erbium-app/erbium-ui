@@ -14,7 +14,7 @@ import {
 
 const extensions = createEditorExtensions();
 
-export default function EditorExample() {
+export default function RichTextEditorExample() {
   return (
     <Editor
       className="w-full max-w-md rounded-lg border border-border"

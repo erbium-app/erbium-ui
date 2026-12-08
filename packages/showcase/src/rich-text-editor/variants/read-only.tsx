@@ -6,7 +6,7 @@ import {
 
 const extensions = createEditorExtensions();
 
-export default function EditorReadOnlyExample() {
+export default function RichTextEditorReadOnlyExample() {
   return (
     <Editor
       className="w-full max-w-md rounded-lg border border-border"

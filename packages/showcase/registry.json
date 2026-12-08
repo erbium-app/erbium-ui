@@ -11382,16 +11382,6 @@
       ]
     },
     {
-      "description": "All editor examples.",
-      "name": "editor-examples",
-      "registryDependencies": [
-        "@erbium-examples/editor-overview",
-        "@erbium-examples/editor-read-only"
-      ],
-      "title": "Editor examples",
-      "type": "registry:item"
-    },
-    {
       "description": "All editor-link examples.",
       "name": "editor-link-examples",
       "registryDependencies": [
@@ -11484,40 +11474,6 @@
         {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-overview",
-      "type": "registry:component",
-      "title": "Editor: Overview",
-      "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
-      "registryDependencies": [
-        "@erbium/editor",
-        "@erbium/icon",
-        "@erbium/styles",
-        "@erbium/toolbar"
-      ],
-      "files": [
-        {
-          "path": "src/editor/variants/overview.tsx",
-          "target": "@components/showcase/editor/variants/overview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-read-only",
-      "type": "registry:component",
-      "title": "Editor: Read Only",
-      "description": "`readOnly` keeps the document's typography. The link opens on click and the to-do checkbox cannot be changed.",
-      "registryDependencies": ["@erbium/editor", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/editor/variants/read-only.tsx",
-          "target": "@components/showcase/editor/variants/read-only.tsx",
           "type": "registry:component"
         }
       ]
@@ -11668,46 +11624,6 @@
         {
           "path": "src/editor-slash-menu/variants/overview.tsx",
           "target": "@components/showcase/editor-slash-menu/variants/overview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-stories",
-      "type": "registry:item",
-      "title": "Editor stories",
-      "description": "All editor variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
-      "devDependencies": ["@storybook/react@^10.6.1"],
-      "registryDependencies": [
-        "@erbium/csp-provider",
-        "@erbium/editor",
-        "@erbium/icon",
-        "@erbium/skeleton",
-        "@erbium/styles",
-        "@erbium/toast",
-        "@erbium/toolbar",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/editor/editor.stories.tsx",
-          "target": "@components/showcase/editor/editor.stories.tsx",
-          "type": "registry:file"
-        },
-        {
-          "path": "src/editor/variants/overview.tsx",
-          "target": "@components/showcase/editor/variants/overview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/editor/variants/read-only.tsx",
-          "target": "@components/showcase/editor/variants/read-only.tsx",
           "type": "registry:component"
         },
         {
@@ -21892,6 +21808,90 @@
         {
           "path": "src/resizable/variants/vertical.tsx",
           "target": "@components/showcase/resizable/variants/vertical.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All rich-text-editor examples.",
+      "name": "rich-text-editor-examples",
+      "registryDependencies": [
+        "@erbium-examples/rich-text-editor-overview",
+        "@erbium-examples/rich-text-editor-read-only"
+      ],
+      "title": "Rich Text Editor examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "rich-text-editor-overview",
+      "type": "registry:component",
+      "title": "Rich Text Editor: Overview",
+      "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/editor",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/toolbar"
+      ],
+      "files": [
+        {
+          "path": "src/rich-text-editor/variants/overview.tsx",
+          "target": "@components/showcase/rich-text-editor/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor-read-only",
+      "type": "registry:component",
+      "title": "Rich Text Editor: Read Only",
+      "description": "`readOnly` keeps the document's typography. The link opens on click and the to-do checkbox cannot be changed.",
+      "registryDependencies": ["@erbium/editor", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/rich-text-editor/variants/read-only.tsx",
+          "target": "@components/showcase/rich-text-editor/variants/read-only.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor-stories",
+      "type": "registry:item",
+      "title": "Rich Text Editor stories",
+      "description": "All rich-text-editor variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/toolbar",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/rich-text-editor/rich-text-editor.stories.tsx",
+          "target": "@components/showcase/rich-text-editor/rich-text-editor.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/rich-text-editor/variants/overview.tsx",
+          "target": "@components/showcase/rich-text-editor/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/rich-text-editor/variants/read-only.tsx",
+          "target": "@components/showcase/rich-text-editor/variants/read-only.tsx",
           "type": "registry:component"
         }
       ]
