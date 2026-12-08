@@ -1,13 +1,15 @@
 import { editorCommands } from "@erbium-ui/react/editor";
 import { Icon } from "@erbium/ui/components/icon";
 import {
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+} from "@erbium/ui/components/toolbar";
+import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbar,
   EditorToolbarButton,
-  EditorToolbarGroup,
-  EditorToolbarSeparator,
 } from "@erbium/ui/editor/editor";
 
 const extensions = createEditorExtensions();
@@ -20,11 +22,8 @@ export default function EditorExample() {
       extensions={extensions}
       label="Notes"
     >
-      <EditorToolbar
-        aria-label="Text formatting"
-        className="border-b border-border p-1"
-      >
-        <EditorToolbarGroup aria-label="Text style">
+      <Toolbar aria-label="Text formatting" className="m-1">
+        <ToolbarGroup aria-label="Text style">
           <EditorToolbarButton command={editorCommands.bold} aria-label="Bold">
             <Icon name="bold" />
           </EditorToolbarButton>
@@ -40,15 +39,15 @@ export default function EditorExample() {
           >
             <Icon name="underline" />
           </EditorToolbarButton>
-        </EditorToolbarGroup>
-        <EditorToolbarSeparator />
+        </ToolbarGroup>
+        <ToolbarSeparator />
         <EditorToolbarButton
           command={editorCommands.code}
           aria-label="Inline code"
         >
           <Icon name="code" />
         </EditorToolbarButton>
-      </EditorToolbar>
+      </Toolbar>
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />
     </Editor>
   );

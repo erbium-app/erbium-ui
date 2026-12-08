@@ -1,9 +1,9 @@
 import { Button } from "@erbium/ui/components/button";
+import { Toolbar } from "@erbium/ui/components/toolbar";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
-  EditorToolbar,
 } from "@erbium/ui/editor/editor";
 import {
   EditorLink,
@@ -24,10 +24,7 @@ export default function EditorLinkStaticToolbarExample() {
       extensions={extensions}
       label="Notes"
     >
-      <EditorToolbar
-        aria-label="Text formatting"
-        className="border-b border-border p-1"
-      >
+      <Toolbar aria-label="Text formatting" className="m-1">
         <EditorLink>
           <EditorLinkTrigger aria-label="Link" />
           <EditorLinkPopup>
@@ -43,7 +40,7 @@ export default function EditorLinkStaticToolbarExample() {
             </EditorLinkForm>
           </EditorLinkPopup>
         </EditorLink>
-      </EditorToolbar>
+      </Toolbar>
       <EditorContent className="[&_.tiptap]:min-h-24 [&_.tiptap]:p-3" />
     </Editor>
   );

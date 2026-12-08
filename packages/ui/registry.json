@@ -1046,8 +1046,8 @@
         "@tiptap/suggestion@~3.35.2"
       ],
       "registryDependencies": [
-        "@erbium/button-classes",
         "@erbium/checkbox",
+        "@erbium/editor-classes",
         "@erbium/utils"
       ],
       "files": [
@@ -1114,6 +1114,20 @@
       ]
     },
     {
+      "name": "editor-classes",
+      "type": "registry:lib",
+      "title": "Editor Classes",
+      "description": "Erbium editor classes lib.",
+      "registryDependencies": ["@erbium/button-classes", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/classes/editor.ts",
+          "target": "@lib/classes/editor.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "editor-link",
       "type": "registry:component",
       "title": "Editor Link",
@@ -1131,9 +1145,10 @@
       ],
       "registryDependencies": [
         "@erbium/button-classes",
-        "@erbium/editor",
+        "@erbium/editor-classes",
         "@erbium/icon",
         "@erbium/input-classes",
+        "@erbium/popover-classes",
         "@erbium/utils"
       ],
       "files": [
@@ -1160,7 +1175,7 @@
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
       ],
-      "registryDependencies": ["@erbium/utils"],
+      "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
       "files": [
         {
           "path": "src/editor/editor-slash-menu.tsx",
@@ -1924,12 +1939,25 @@
       "title": "Popover",
       "description": "Erbium popover component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/utils"],
+      "registryDependencies": ["@erbium/popover-classes", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/popover.tsx",
           "target": "@ui/popover.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover-classes",
+      "type": "registry:lib",
+      "title": "Popover Classes",
+      "description": "Erbium popover classes lib.",
+      "files": [
+        {
+          "path": "src/classes/popover.ts",
+          "target": "@lib/classes/popover.ts",
+          "type": "registry:lib"
         }
       ]
     },

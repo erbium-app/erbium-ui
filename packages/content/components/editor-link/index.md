@@ -35,7 +35,7 @@ import {
 </EditorLink>;
 ```
 
-Put `EditorLink` in an [`EditorBubbleMenu`](/docs/editor/editor-bubble-menu) or a static `EditorToolbar`. The form submits with any submit button, so choose your own label. `EditorLinkTrigger` and `EditorLinkRemove` show icons unless you pass children.
+Put `EditorLink` in an [`EditorBubbleMenu`](/docs/editor/editor-bubble-menu) or a static [Toolbar](/docs/components/toolbar). The form submits with any submit button, so choose your own label. `EditorLinkTrigger` and `EditorLinkRemove` show icons unless you pass children.
 
 ## Behavior
 

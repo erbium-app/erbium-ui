@@ -203,31 +203,31 @@ const BlockEditor = ({
     extensions={extensions}
     readOnly={readOnly}
   >
-    {!readOnly && (
-      <div className="flex justify-end border-b border-border p-1">
-        <Menu>
-          <MenuTrigger render={<Button size="sm" variant="ghost" />}>
-            Block actions
-          </MenuTrigger>
-          <MenuContent align="end">
-            <BlockActionItems />
-          </MenuContent>
-        </Menu>
-      </div>
-    )}
-    {!readOnly && <FormattingToolbar />}
-    {!readOnly && (
-      <EditorBlockMenuHandle>
-        <EditorBlockMenu>
-          <EditorBlockMenuTrigger aria-label="Block actions for hovered block" />
-          <MenuContent align="start" side="inline-start">
-            <BlockActionItems />
-          </MenuContent>
-        </EditorBlockMenu>
-      </EditorBlockMenuHandle>
+    {readOnly ? null : (
+      <>
+        <div className="flex justify-end border-b border-border p-1">
+          <Menu>
+            <MenuTrigger render={<Button size="sm" variant="ghost" />}>
+              Block actions
+            </MenuTrigger>
+            <MenuContent align="end">
+              <BlockActionItems />
+            </MenuContent>
+          </Menu>
+        </div>
+        <FormattingToolbar />
+        <EditorBlockMenuHandle>
+          <EditorBlockMenu>
+            <EditorBlockMenuTrigger aria-label="Block actions for hovered block" />
+            <MenuContent align="start" side="inline-start">
+              <BlockActionItems />
+            </MenuContent>
+          </EditorBlockMenu>
+        </EditorBlockMenuHandle>
+      </>
     )}
     <EditorContent className="[&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4" />
-    {!readOnly && (
+    {readOnly ? null : (
       <EditorSlashMenu items={slashItems}>
         <EditorSlashMenuPopup>
           <EditorSlashMenuList aria-label="Insert block">

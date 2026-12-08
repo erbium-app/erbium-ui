@@ -6,13 +6,14 @@ import type {
   EditorSlashMenuRootProps,
 } from "@erbium-ui/react/editor";
 
+import { menuItemClassName } from "../classes/menu";
 import { cn } from "../lib/utils";
 
 const EditorSlashMenu = (props: EditorSlashMenuRootProps) => (
   <EditorSlashMenuPrimitive.Root {...props} />
 );
 
-/** The insert menu's popup at the slash. */
+/** The insert menu's popup at the slash. Options are styled as menu items. */
 const EditorSlashMenuPopup = ({
   className,
   ...props
@@ -44,10 +45,7 @@ const EditorSlashMenuItem = ({
 }: EditorSlashMenuItemProps) => (
   <EditorSlashMenuPrimitive.Item
     data-slot="editor-slash-menu-item"
-    className={cn(
-      "flex w-full cursor-pointer items-center gap-related rounded-md px-2 py-1 text-start text-control hover:bg-accent data-highlighted:bg-accent",
-      className
-    )}
+    className={cn(menuItemClassName, "w-full text-start", className)}
     {...props}
   />
 );

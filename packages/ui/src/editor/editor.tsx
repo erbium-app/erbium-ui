@@ -9,9 +9,8 @@ import type {
 } from "@erbium-ui/react/editor";
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 import type { BlockEditorPresetOptions } from "@erbium-ui/react/editor/presets/block";
-import type { ComponentProps } from "react";
 
-import { buttonVariants } from "../classes/button";
+import { editorToolbarButtonClassName } from "../classes/editor";
 import { Checkbox } from "../components/checkbox";
 import { cn } from "../lib/utils";
 
@@ -47,47 +46,7 @@ const EditorContent = ({ className, ...props }: EditorContentProps) => (
   />
 );
 
-/** A static toolbar with Base UI keyboard navigation. */
-const EditorToolbar = ({
-  className,
-  ...props
-}: ComponentProps<typeof EditorToolbarPrimitive.Root>) => (
-  <EditorToolbarPrimitive.Root
-    data-slot="editor-toolbar"
-    className={cn("flex items-center gap-tight", className)}
-    {...props}
-  />
-);
-
-const EditorToolbarGroup = ({
-  className,
-  ...props
-}: ComponentProps<typeof EditorToolbarPrimitive.Group>) => (
-  <EditorToolbarPrimitive.Group
-    data-slot="editor-toolbar-group"
-    className={cn("flex items-center gap-tight", className)}
-    {...props}
-  />
-);
-
-const EditorToolbarSeparator = ({
-  className,
-  ...props
-}: ComponentProps<typeof EditorToolbarPrimitive.Separator>) => (
-  <EditorToolbarPrimitive.Separator
-    data-slot="editor-toolbar-separator"
-    className={cn("mx-0.5 h-4 w-px shrink-0 bg-border", className)}
-    {...props}
-  />
-);
-
-/** An icon button for a toolbar control, pressed while its command is active. */
-const editorToolbarButtonClassName = cn(
-  buttonVariants({ size: "icon-sm", variant: "ghost" }),
-  "data-pressed:bg-accent data-pressed:text-accent-foreground"
-);
-
-/** Runs an editor command. Pressed while the command is active. */
+/** Runs an editor command. Place it in a `Toolbar` or `EditorBubbleMenu`. Pressed while the command is active. */
 const EditorToolbarButton = ({
   className,
   ...props
@@ -99,13 +58,4 @@ const EditorToolbarButton = ({
   />
 );
 
-export {
-  createEditorExtensions,
-  Editor,
-  EditorContent,
-  EditorToolbar,
-  EditorToolbarButton,
-  editorToolbarButtonClassName,
-  EditorToolbarGroup,
-  EditorToolbarSeparator,
-};
+export { createEditorExtensions, Editor, EditorContent, EditorToolbarButton };

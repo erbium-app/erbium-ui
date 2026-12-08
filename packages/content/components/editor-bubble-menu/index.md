@@ -27,7 +27,7 @@ import { EditorBubbleMenu } from "@erbium/ui/editor/editor-bubble-menu";
 </Editor>;
 ```
 
-Place `EditorBubbleMenu` anywhere inside `Editor`. Fill it with the same parts as a static toolbar: `EditorToolbarButton`, `EditorToolbarGroup`, `EditorToolbarSeparator`, and the [link](/docs/editor/editor-link) trigger.
+Place `EditorBubbleMenu` anywhere inside `Editor`. Fill it with the same parts as a static toolbar: `EditorToolbarButton`, [Toolbar](/docs/components/toolbar)'s `ToolbarGroup` and `ToolbarSeparator`, and the [link](/docs/editor/editor-link) trigger.
 
 ## Behavior
 

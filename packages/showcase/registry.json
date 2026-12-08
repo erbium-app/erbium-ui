@@ -11494,7 +11494,8 @@
         "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-link",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/toolbar"
       ],
       "files": [
         {
@@ -11521,6 +11522,7 @@
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/toolbar",
         "@erbium/utils"
       ],
       "files": [
@@ -11555,7 +11557,8 @@
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/icon",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/toolbar"
       ],
       "files": [
         {
@@ -11682,6 +11685,7 @@
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/toolbar",
         "@erbium/utils"
       ],
       "files": [

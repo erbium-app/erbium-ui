@@ -11,10 +11,14 @@ import type {
 } from "@erbium-ui/react/editor";
 
 import { buttonVariants } from "../classes/button";
+import { editorToolbarButtonClassName } from "../classes/editor";
 import { inputClassName } from "../classes/input";
+import {
+  popoverPopupClassName,
+  popoverPositionerClassName,
+} from "../classes/popover";
 import { Icon } from "../components/icon";
 import { cn } from "../lib/utils";
-import { editorToolbarButtonClassName } from "./editor";
 
 const linkIcon = <Icon name="link-01" />;
 const removeIcon = <Icon name="trash" />;
@@ -42,7 +46,7 @@ type EditorLinkPopupProps = EditorLinkPrimitivePopupProps &
   Pick<EditorLinkPositionerProps, "align" | "side" | "sideOffset"> &
   Pick<EditorLinkPortalProps, "container">;
 
-/** The form's popup: portal, positioner, and popup in one part, like MenuPopup. */
+/** The form's popup: portal, positioner, and popup in one part, styled like PopoverContent. */
 const EditorLinkPopup = ({
   align,
   side,
@@ -54,16 +58,13 @@ const EditorLinkPopup = ({
   <EditorLinkPrimitive.Portal container={container}>
     <EditorLinkPrimitive.Positioner
       align={align}
-      className="isolate z-50"
+      className={popoverPositionerClassName}
       side={side}
       sideOffset={sideOffset}
     >
       <EditorLinkPrimitive.Popup
         data-slot="editor-link-popup"
-        className={cn(
-          "flex w-80 max-w-(--available-width) origin-(--transform-origin) rounded-lg surface-overlay p-1 text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
+        className={cn(popoverPopupClassName, "w-80 flex-row p-1", className)}
         {...props}
       />
     </EditorLinkPrimitive.Positioner>
