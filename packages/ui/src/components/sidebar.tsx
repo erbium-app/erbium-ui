@@ -1,6 +1,7 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { useControlled } from "@base-ui/utils/useControlled";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
@@ -123,7 +124,7 @@ interface SidebarContextValue extends SidebarPanelConfig {
   toggleSidebar: () => void;
   /** Width in pixels set by resizing. `undefined` keeps the width from `--sidebar-width`. */
   width: number | undefined;
-  setWidth: (width: number | undefined) => void;
+  setWidth: (width: number) => void;
   minWidth: number;
   maxWidth: number;
 }
@@ -179,9 +180,10 @@ interface SidebarRootProps extends React.ComponentProps<"div"> {
   onOpenChange?: (open: boolean) => void;
   /** Initial width in pixels. Leave unset to use `--sidebar-width`. */
   defaultWidth?: number;
-  /** Controlled width in pixels; `undefined` falls back to `--sidebar-width`. */
+  /** Controlled width in pixels. */
   width?: number;
-  onWidthChange?: (width: number | undefined) => void;
+  /** Called after the rail resizes the panel, with its new width in pixels. */
+  onWidthChange?: (width: number) => void;
   /** Smallest width the rail can resize to, in pixels. */
   minWidth?: number;
   /** Largest width the rail can resize to, in pixels. */
@@ -209,35 +211,39 @@ const SidebarRoot = ({
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
   const [panel, setPanel] = React.useState(defaultPanelConfig);
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
 
-  const [uncontrolledWidth, setUncontrolledWidth] =
-    React.useState(defaultWidth);
+  const [openState, setOpenState] = useControlled({
+    controlled: openProp,
+    default: defaultOpen,
+    name: "SidebarRoot",
+    state: "open",
+  });
+
+  const [width, setWidthState] = useControlled({
+    controlled: widthProp,
+    default: defaultWidth,
+    name: "SidebarRoot",
+    state: "width",
+  });
 
   const fixed = panel.collapsible === "none";
-  const open = fixed || (openProp ?? uncontrolledOpen);
-  const width = onWidthChange ? widthProp : (widthProp ?? uncontrolledWidth);
+  const open = fixed || openState;
 
+  // Uncontrolled, the root keeps the change itself; either way it reports it.
   const setOpen = React.useCallback(
     (next: boolean) => {
-      if (onOpenChange) {
-        onOpenChange(next);
-      } else {
-        setUncontrolledOpen(next);
-      }
+      setOpenState(next);
+      onOpenChange?.(next);
     },
-    [onOpenChange]
+    [onOpenChange, setOpenState]
   );
 
   const setWidth = React.useCallback(
-    (next: number | undefined) => {
-      if (onWidthChange) {
-        onWidthChange(next);
-      } else {
-        setUncontrolledWidth(next);
-      }
+    (next: number) => {
+      setWidthState(next);
+      onWidthChange?.(next);
     },
-    [onWidthChange]
+    [onWidthChange, setWidthState]
   );
 
   const toggleSidebar = React.useCallback(() => {

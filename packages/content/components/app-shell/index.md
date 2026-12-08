@@ -1,11 +1,11 @@
 ---
 title: "App Shell"
-description: "The persistent application frame around a sidebar: remembered sidebar state, a header read from routes, and the content region."
+description: "The persistent application frame around a sidebar: a header read from routes and the content region."
 ---
 
 ## Usage
 
-Render the shell once, in a layout route, around `<Outlet />`. The shell is a thin frame: it can remember the sidebar's state and reads the header from the routes. The drawer indent and the toaster are app-wide, so they go in the root route around it. The sidebar itself is composed from [Sidebar](/docs/components/sidebar) parts, so the same rows work in a settings dialog or a settings page.
+Render the shell once, in a layout route, around `<Outlet />`. The shell is a thin frame: a `SidebarRoot` that reads the header from the routes. The drawer indent and the toaster are app-wide, so they go in the root route around it. The sidebar itself is composed from [Sidebar](/docs/components/sidebar) parts, so the same rows work in a settings dialog or a settings page.
 
 ```tsx
 import {
@@ -67,7 +67,7 @@ export const Route = createFileRoute("/_app")({
 ## Anatomy
 
 ```text
-AppShell                      a SidebarRoot that can remember open state and width
+AppShell                      a SidebarRoot: open state, width, Mod+B
 ├── SidebarPanel              from Sidebar: rows, sections, views
 └── SidebarInset              from Sidebar: the raised surface
     ├── AppShellHeader        optional: sidebar trigger, progress bar
@@ -113,27 +113,39 @@ The header is optional. Leave it out when pages carry their own titles, as a doc
 
 ## Sidebar state
 
-Without a `sidebar` prop, the sidebar starts open at its default width and forgets changes, which suits previews and sites whose panel never collapses.
+`AppShell` takes `SidebarRoot`'s state props. Without them, the sidebar starts open at its default width and forgets changes, which suits previews and sites whose panel never collapses.
 
-To remember the sidebar, read its saved state with `readAppShellSidebar` in the layout route's loader and pass it as `sidebar`. The shell starts from that state and saves each change to the `app-shell-sidebar` cookie. A cookie reaches the server, so a server-rendered app paints the saved width on the first frame. Give `readAppShellSidebar` the request's `Cookie` header on the server and `document.cookie` in the browser:
+To remember the sidebar, the app saves it wherever it likes and passes it back as `defaultOpen` and `defaultWidth`. The shell keeps its own state and reports each change to `onOpenChange` and `onWidthChange`. Cookies reach the server, so a server-rendered app paints the saved width on the first frame. With TanStack Start, read them in the layout route's loader:
 
 ```tsx
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getCookie } from "@tanstack/react-start/server";
 
-const readSidebar = createIsomorphicFn()
-  .server(() => readAppShellSidebar(getRequestHeader("cookie") ?? ""))
-  .client(() => readAppShellSidebar(document.cookie));
+const readCookie = createIsomorphicFn()
+  .server((name: string) => getCookie(name))
+  .client((name: string) => /* parse document.cookie */);
 
 export const Route = createFileRoute("/_app")({
-  loader: () => ({ sidebar: readSidebar() }),
-  component: () => (
-    <AppShell sidebar={Route.useLoaderData().sidebar}>{/* … */}</AppShell>
-  ),
+  loader: () => ({
+    sidebarOpen: readCookie("sidebar-open") !== "false",
+    sidebarWidth: Number(readCookie("sidebar-width")) || undefined,
+  }),
+  component: () => {
+    const { sidebarOpen, sidebarWidth } = Route.useLoaderData();
+
+    return (
+      <AppShell
+        defaultOpen={sidebarOpen}
+        defaultWidth={sidebarWidth}
+        onOpenChange={(open) => saveCookie("sidebar-open", open)}
+        onWidthChange={(width) => saveCookie("sidebar-width", width)}
+      >
+        {/* … */}
+      </AppShell>
+    );
+  },
 });
 ```
-
-An app without server rendering calls `readAppShellSidebar(document.cookie)` directly.
 
 How the sidebar collapses is the panel's choice: `<SidebarPanel collapsible="none">` keeps it open on desktop, with no rail and no desktop trigger, for documentation sites. Every panel is a sheet on mobile, and the sheet closes when a navigation lands on a new path.
 

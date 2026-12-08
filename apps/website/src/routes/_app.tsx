@@ -4,7 +4,6 @@ import {
   AppShellBreadcrumbs,
   AppShellContent,
   AppShellHeader,
-  readAppShellSidebar,
 } from "@erbium/ui/blocks/app-shell";
 import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
 import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
@@ -32,12 +31,15 @@ import {
 } from "@erbium/ui/components/sidebar";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { useRef } from "react";
 
 import { ChatPreview } from "@/components/chat-preview";
 import { callApi } from "@/http/client";
+import {
+  readSidebarCookies,
+  saveSidebarOpen,
+  saveSidebarWidth,
+} from "@/shell/sidebar-cookies";
 
 // Navigations that resolve faster than this never move the logo.
 const navigationIndicatorDelay = 150;
@@ -154,7 +156,12 @@ const AppLayout = () => {
   const { sidebar } = Route.useLoaderData();
 
   return (
-    <AppShell sidebar={sidebar}>
+    <AppShell
+      defaultOpen={sidebar.open}
+      defaultWidth={sidebar.width}
+      onOpenChange={saveSidebarOpen}
+      onWidthChange={saveSidebarWidth}
+    >
       <Sidebar />
       <SidebarInset>
         <AppShellHeader>
@@ -169,15 +176,10 @@ const AppLayout = () => {
   );
 };
 
-// The saved sidebar, read from the request on the server so the first paint has its width.
-const readSidebar = createIsomorphicFn()
-  .server(() => readAppShellSidebar(getRequestHeader("cookie") ?? ""))
-  .client(() => readAppShellSidebar(document.cookie));
-
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
   loader: async () => ({
-    sidebar: readSidebar(),
+    sidebar: readSidebarCookies(),
     chats: await callApi((api) => api.chats.list()),
   }),
 });

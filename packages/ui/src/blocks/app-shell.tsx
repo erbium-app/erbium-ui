@@ -42,104 +42,37 @@ type AppShellScrollMode = "content" | "page";
 
 const AppShellContext = React.createContext<AppShellScrollMode>("content");
 
-interface AppShellSidebar {
-  open: boolean;
-  /** Width in pixels; unset uses `--sidebar-width`. */
-  width?: number;
-}
-
-const sidebarCookieName = "app-shell-sidebar";
-const sidebarCookieMaxAge = 60 * 60 * 24 * 365;
-const sidebarCookiePattern = /(?:^|;\s*)app-shell-sidebar=(?<value>[^;]*)/u;
-
-/**
- * The sidebar state an earlier visit saved, read from a `Cookie` header or `document.cookie`.
- * Call it in the layout route's loader, so the server renders the saved width on the first paint.
- */
-const readAppShellSidebar = (cookies: string): AppShellSidebar => {
-  const [state, rawWidth] =
-    sidebarCookiePattern.exec(cookies)?.groups?.value?.split(":") ?? [];
-
-  const width = Number(rawWidth);
-
-  return {
-    open: state !== "closed",
-    width: Number.isFinite(width) && width > 0 ? width : undefined,
-  };
-};
-
-const saveAppShellSidebar = ({ open, width }: AppShellSidebar) => {
-  const value = `${open ? "open" : "closed"}:${width ?? ""}`;
-  // oxlint-disable-next-line unicorn/no-document-cookie -- persist synchronously so an immediate reload includes the new state.
-  document.cookie = `${sidebarCookieName}=${value}; Path=/; Max-Age=${sidebarCookieMaxAge}; SameSite=Lax`;
-};
-
-type AppShellProps = Omit<
-  React.ComponentProps<typeof SidebarRoot>,
-  | "defaultOpen"
-  | "open"
-  | "onOpenChange"
-  | "defaultWidth"
-  | "width"
-  | "onWidthChange"
-> & {
+type AppShellProps = React.ComponentProps<typeof SidebarRoot> & {
   scroll?: AppShellScrollMode;
-  /**
-   * The saved sidebar state from `readAppShellSidebar`. The shell starts from it and saves each
-   * change back to its cookie. Without it, the sidebar starts open and remembers nothing.
-   */
-  sidebar?: AppShellSidebar;
 };
 
 /**
  * The persistent frame of an application. Render it once in a layout route, with a
  * `SidebarPanel` beside a `SidebarInset` that holds the header and an `AppShellContent` around
- * `<Outlet />`, so navigating replaces only the content. It is a `SidebarRoot` that can remember
- * the sidebar's open state and width. App-wide parts, the drawer indent and the toaster, belong
- * in the root route around it, so pages outside the shell have them too.
+ * `<Outlet />`, so navigating replaces only the content. It is a `SidebarRoot`: its open state
+ * and width props, such as `defaultOpen` and `onOpenChange`, are the root's. App-wide parts, the
+ * drawer indent and the toaster, belong in the root route around it, so pages outside the shell
+ * have them too.
  */
 const AppShell = ({
   scroll = "content",
-  sidebar,
   className,
   ...props
-}: AppShellProps) => {
-  const [state, setState] = React.useState<AppShellSidebar>(
-    sidebar ?? { open: true }
-  );
-
-  const update = (next: AppShellSidebar) => {
-    setState(next);
-
-    if (sidebar !== undefined) {
-      saveAppShellSidebar(next);
-    }
-  };
-
-  return (
-    <AppShellContext value={scroll}>
-      <SidebarRoot
-        data-slot="app-shell"
-        data-scroll={scroll}
-        open={state.open}
-        onOpenChange={(open) => {
-          update({ ...state, open });
-        }}
-        width={state.width}
-        onWidthChange={(width) => {
-          update({ ...state, width });
-        }}
-        className={cn(
-          // The header is as tall as the band the sidebar centres its own header in, so they align.
-          "[--app-shell-header-height:var(--sidebar-header-height)]",
-          scroll === "content" && "h-svh min-h-0 overflow-hidden",
-          className
-        )}
-        {...props}
-      />
-    </AppShellContext>
-  );
-};
+}: AppShellProps) => (
+  <AppShellContext value={scroll}>
+    <SidebarRoot
+      data-slot="app-shell"
+      data-scroll={scroll}
+      className={cn(
+        // The header is as tall as the band the sidebar centres its own header in, so they align.
+        "[--app-shell-header-height:var(--sidebar-header-height)]",
+        scroll === "content" && "h-svh min-h-0 overflow-hidden",
+        className
+      )}
+      {...props}
+    />
+  </AppShellContext>
+);
 
 /* The header's bottom edge lights up while a navigation resolves, with the same glow as the
    sidebar's resize edge: a soft highlight sweeping along the line, never a recoloured border. */
@@ -363,8 +296,7 @@ export {
   AppShellContent,
   AppShellHeader,
   AppShellTitle,
-  readAppShellSidebar,
   useAppShellCrumbs,
 };
 
-export type { AppShellProps, AppShellScrollMode, AppShellSidebar };
+export type { AppShellProps, AppShellScrollMode };

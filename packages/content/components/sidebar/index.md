@@ -78,7 +78,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 }
 ```
 
-In an app built on TanStack Router, [App Shell](/docs/blocks/app-shell) is a `SidebarRoot` that also remembers the sidebar's state and reads the header from the routes.
+In an app built on TanStack Router, [App Shell](/docs/blocks/app-shell) is a `SidebarRoot` that also reads the header from the routes.
 
 ## Composition
 
@@ -232,8 +232,10 @@ Under TanStack Router with `scrollRestoration`, Router restores each nav's scrol
 | `onOpenChange` | `(open: boolean) => void` | Called when the open state changes. |
 | `defaultWidth` | `number` | Initial width in pixels. Unset uses `--sidebar-width`. |
 | `width` | `number` | Controlled width in pixels. |
-| `onWidthChange` | `(width: number \| undefined) => void` | Called when a resize ends. |
+| `onWidthChange` | `(width: number) => void` | Called when a resize ends. |
 | `minWidth` / `maxWidth` | `number` | Resize bounds. Default 224 and 352. |
+
+Without `open` or `width`, the root keeps its own state and still reports each change, so saving the sidebar needs only the `default` props and the callbacks.
 
 `Mod+B` toggles the sidebar. Each `SidebarRoot` is its own TanStack Hotkeys scope, so when several sidebars are mounted only one toggles: a sidebar inside another wins, and among siblings the one mounted last. Under TanStack Router, the mobile sheet closes when a navigation lands on a new path.
 
