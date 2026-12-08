@@ -1,0 +1,14 @@
+---
+title: "Block Editor"
+description: "A styled Tiptap editor for paragraphs and headings."
+---
+
+The Block Editor supports paragraphs, headings, and undo and redo. Select text to show the floating formatting toolbar. Build a custom surface with the [headless Editor](/docs/react/editor).
+
+```tsx
+import { BlockEditor } from "@erbium/ui/blocks/block-editor";
+
+<BlockEditor label="Document" defaultContent="<p>Start writing here.</p>" />;
+```
+
+`defaultContent` initializes the document. Use `onDocumentChange` to receive document updates as Tiptap JSON or `readOnly` to display the document without editing.

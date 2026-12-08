@@ -153,6 +153,20 @@ const reactPackageJson = JSON.parse(
  */
 const optionalPeersByEntry = new Map([
   [
+    "@erbium-ui/react/editor",
+    [
+      "@tiptap/core",
+      "@tiptap/extension-bubble-menu",
+      "@tiptap/extension-floating-menu",
+      "@tiptap/pm",
+      "@tiptap/react",
+    ],
+  ],
+  [
+    "@erbium-ui/react/editor/presets/block",
+    ["@tiptap/core", "@tiptap/pm", "@tiptap/starter-kit"],
+  ],
+  [
     "@erbium-ui/react/video-player",
     ["@tanstack/react-hotkeys", "@videojs/react"],
   ],

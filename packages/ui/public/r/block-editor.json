@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "block-editor",
+  "type": "registry:block",
+  "title": "Block Editor",
+  "description": "Erbium block editor block.",
+  "dependencies": [
+    "@erbium-ui/react@^0.1.0",
+    "@tiptap/core@~3.30.3",
+    "@tiptap/extension-bubble-menu@~3.30.3",
+    "@tiptap/extension-floating-menu@~3.30.3",
+    "@tiptap/pm@~3.30.3",
+    "@tiptap/react@~3.30.3",
+    "@tiptap/starter-kit@~3.30.3"
+  ],
+  "registryDependencies": ["@erbium/button-classes", "@erbium/utils"],
+  "files": [
+    {
+      "path": "src/blocks/block-editor.tsx",
+      "target": "@components/blocks/block-editor.tsx",
+      "type": "registry:block",
+      "content": "import { Editor } from \"@erbium-ui/react/editor\";\nimport type { EditorRootProps } from \"@erbium-ui/react/editor\";\nimport { createBlockEditorExtensions } from \"@erbium-ui/react/editor/presets/block\";\n\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst extensions = createBlockEditorExtensions();\n\ntype BlockEditorProps = Omit<\n  Extract<EditorRootProps, { extensions: unknown }>,\n  \"children\" | \"editor\" | \"extensions\"\n>;\n\nconst BlockEditor = ({\n  className,\n  readOnly = false,\n  ...props\n}: BlockEditorProps) => (\n  <Editor.Root\n    {...props}\n    className={cn(\"rounded-lg border border-border bg-background\", className)}\n    data-slot=\"block-editor\"\n    extensions={extensions}\n    readOnly={readOnly}\n  >\n    {!readOnly && (\n      <Editor.SelectionToolbar\n        aria-label=\"Text formatting\"\n        className=\"relative z-50 flex w-fit items-center gap-tight rounded-lg surface-overlay p-0.5 text-foreground\"\n        data-slot=\"editor-toolbar\"\n      >\n        <Editor.Command\n          action=\"toggleBold\"\n          className={cn(\n            buttonVariants({ size: \"sm\", variant: \"ghost\" }),\n            \"data-active:bg-accent\"\n          )}\n        >\n          Bold\n        </Editor.Command>\n      </Editor.SelectionToolbar>\n    )}\n    <Editor.Content\n      className=\"text-foreground [&_.tiptap]:min-h-32 [&_.tiptap]:p-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2\"\n      data-slot=\"editor-content\"\n    />\n  </Editor.Root>\n);\n\nexport { BlockEditor };\n\nexport type { BlockEditorProps };\n"
+    }
+  ]
+}

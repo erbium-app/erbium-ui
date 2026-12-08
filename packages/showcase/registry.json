@@ -2959,6 +2959,59 @@
       ]
     },
     {
+      "description": "All block-editor examples.",
+      "name": "block-editor-examples",
+      "registryDependencies": ["@erbium-examples/block-editor-overview"],
+      "title": "Block Editor examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "block-editor-overview",
+      "type": "registry:component",
+      "title": "Block Editor: Overview",
+      "description": "Select text and use the toolbar to toggle bold.",
+      "registryDependencies": ["@erbium/block-editor", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/block-editor/variants/overview.tsx",
+          "target": "@components/showcase/block-editor/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "block-editor-stories",
+      "type": "registry:item",
+      "title": "Block Editor stories",
+      "description": "All block-editor variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/block-editor",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/block-editor/block-editor.stories.tsx",
+          "target": "@components/showcase/block-editor/block-editor.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/block-editor/variants/overview.tsx",
+          "target": "@components/showcase/block-editor/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "breadcrumb-basic",
       "type": "registry:block",
       "title": "Breadcrumb: Basic",

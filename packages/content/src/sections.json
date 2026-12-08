@@ -112,6 +112,7 @@
     "names": [
       "app-shell",
       "code-block",
+      "block-editor",
       "copy-button",
       "diff-view",
       "file-view",
@@ -158,6 +159,7 @@
       "cascader",
       "filters",
       "editable",
+      "editor",
       "pagination",
       "qr-code",
       "relative-time",

@@ -670,6 +670,19 @@
     ]
   },
   {
+    "name": "block-editor",
+    "title": "Blocks/Block Editor",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/block-editor/variants/overview.tsx",
+        "usage": ["src/block-editor/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "breadcrumb",
     "title": "Components/Breadcrumb",
     "variants": [

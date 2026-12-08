@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All block-editor examples.",
+  "name": "block-editor-examples",
+  "registryDependencies": ["@erbium-examples/block-editor-overview"],
+  "title": "Block Editor examples",
+  "type": "registry:item"
+}

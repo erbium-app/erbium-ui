@@ -3,7 +3,7 @@ title: "@erbium-ui/react"
 description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Relative Time, Segmented Control, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
 ---
 
-`@erbium-ui/react` provides the state, interactions, and accessibility behind fifteen Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
+`@erbium-ui/react` provides the state, interactions, and accessibility behind Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
 
 Install styled Erbium components through the [Erbium registry](/docs/installation) for ready-to-use layouts and styles you can customize in your project. Registry items that use these primitives install `@erbium-ui/react` as a dependency.
 
@@ -14,6 +14,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Browse a sequence of slides | [Unstyled Carousel](/docs/react/carousel) | [Styled Carousel](/docs/components/carousel) |
 | Pick from a tree of options | [Unstyled Cascader](/docs/react/cascader) | [Styled Cascader](/docs/components/cascader) |
 | Filter a list or table | [Unstyled Filters](/docs/react/filters) | [Styled Filters](/docs/blocks/filters) |
+| Edit a block document | [Unstyled Editor](/docs/react/editor) | [Styled Block Editor](/docs/blocks/block-editor) |
 | Edit text in place | [Unstyled Editable](/docs/react/editable) | [Styled Editable](/docs/components/editable) |
 | Navigate between pages | [Unstyled Pagination](/docs/react/pagination) | [Styled Pagination](/docs/components/pagination) |
 | Show a link as a scannable code | [Unstyled QR Code](/docs/react/qr-code) | [Styled QR Code](/docs/components/qr-code) |
@@ -46,6 +47,8 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/cascader` | `Cascader` parts | Client |
 | `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
 | `@erbium-ui/react/editable` | `Editable` parts | Client |
+| `@erbium-ui/react/editor` | Editor parts and instance hook | Client |
+| `@erbium-ui/react/editor/presets/block` | Block editor extension preset | Server or client |
 | `@erbium-ui/react/pagination` | `Pagination` parts and layout hooks | Client |
 | `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |
 | `@erbium-ui/react/qr-code` | `QRCode` parts, `useQRCode`, and the core | Client |

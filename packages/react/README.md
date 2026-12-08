@@ -21,6 +21,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/cascader` | `Cascader` parts | Client |
 | `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
 | `@erbium-ui/react/editable` | `Editable` parts | Client |
+| `@erbium-ui/react/editor` | Editor parts and instance hook | Client |
+| `@erbium-ui/react/editor/presets/block` | Block editor extension preset | Server or client |
 | `@erbium-ui/react/pagination` | `Pagination` parts, `usePagination`, and the core | Client |
 | `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |
 | `@erbium-ui/react/qr-code` | `QRCode` parts, `useQRCode`, and the core | Client |
@@ -45,6 +47,12 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
 
 Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
+
+## Editor
+
+Compose a Tiptap editing surface with `Editor.Root`, `Editor.Content`, `Editor.Toolbar`, and `Editor.Command`. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, and the Bubble Menu and Floating Menu extensions for the editor entry. Install Starter Kit for the block preset.
+
+See the [Editor docs](https://ui.erbium.app/docs/react/editor) for usage.
 
 ## Carousel
 
