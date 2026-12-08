@@ -9,7 +9,8 @@
 - Use `vp test` with imports from `vite-plus/test` and `vp pack` for libraries and the CLI. Use Vite+'s bundled tools and keep existing Ultracite configs.
 - Check edited files with `vp check <files>`, CSS with `vp exec stylelint <files>`, and Markdown, JSON, or YAML with `vp fmt --check <files>`. For types only, use `vp check --no-fmt --no-lint`. Check importers when changing an exported API.
 - Leave existing diagnostics outside scope and avoid adding new ones. Justify any suppression inline.
-- Use `vp run react:test` for primitive tests. Verify UI in Storybook or the docs. Use `vp run ready` for a check and build, and run Knip only for unused-code work.
+- Verify changes with tests and checks only. Add or update tests when a change alters behavior, and run them with `vp test` or `vp run react:test` for primitives. Don't start dev servers, Storybook, the docs, or a browser to inspect UI; the user reviews visual changes.
+- Use `vp run ready` for a full check and build, and run Knip only for unused-code work.
 
 ## Skills and commits
 

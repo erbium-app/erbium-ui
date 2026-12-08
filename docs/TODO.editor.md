@@ -79,7 +79,7 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 - [ ] **Deliverable.** Support moving items within bulleted, numbered, and task lists through Tiptap's native nested drag handling. Keep the current top-level drag and keyboard actions available.
 - **React.** Check the installed React Drag Handle's `nested` options in `block-menu/`. Restrict targeting to supported item containers and keep the native drop transaction. Keep nested item targets distinct from top-level block-action targets. Use the same target contract for a keyboard move path if adding nested move actions.
 - **Registry.** Position the nested grip at the logical leading edge and make the target and drop position clear. Keep grips out of task checkbox hit areas.
-- **Done when.** Reorder an item while preserving its descendants and task completion state, undo it, and reject drops that the schema cannot accept. Verify pointer drops, top-level sorting, selection visibility after dropping, and right-to-left layout in Storybook. [Tiptap React Drag Handle](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react)
+- **Done when.** Reorder an item while preserving its descendants and task completion state, undo it, and reject drops that the schema cannot accept. Cover drops, top-level sorting, and the selection after dropping in tests. The user reviews pointer feel and right-to-left layout. [Tiptap React Drag Handle](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react)
 
 ### Completion checklist for each brief
 
@@ -87,7 +87,7 @@ Start with **link editing**, then **empty-document guidance and gutter insertion
 2. Start in `packages/react/src/editor/schema/block.ts`, `presets/block.ts`, or the namespace directory the control belongs to. Wire new controls through `packages/ui/src/blocks/block-editor.tsx` and exercise them in `packages/showcase/src/block-editor/variants/overview.tsx`. Use the existing editor entry for shared parts and props.
 3. For each new Tiptap dependency, align the root catalog, React development and optional peer declarations, and the Block Editor registry dependency list with the workspace Tiptap release. Run `vp install` and regenerate output with `vp run registry`. If a public subpath is necessary, update the source exports, publish exports, and entry manifest together.
 4. Verify managed and external editors. An external instance without the relevant extension must stay usable, with the control disabled or omitted. Exercise read-only state, teardown, selection and focus, and undo when they apply. Preserve existing Tiptap JSON.
-5. Update [the headless API docs](../packages/content/react/editor.md) and [the styled block docs](../packages/content/components/block-editor/index.md) when the public behavior changes. Run targeted `vp check`, `vp run react:test`, and `vp run react:build`. Run `vp run registry:check` after staging generated changes and verify the feature in Storybook. Mark the brief done only after its acceptance checks pass, and commit each independent slice.
+5. Update [the headless API docs](../packages/content/react/editor.md) and [the styled block docs](../packages/content/components/block-editor/index.md) when the public behavior changes. Run targeted `vp check`, `vp run react:test`, and `vp run react:build`. Run `vp run registry:check` after staging generated changes. Mark the brief done only after its acceptance checks pass, and commit each independent slice.
 
 ## Directory and export plan
 
@@ -178,7 +178,7 @@ Use the [local Tiptap checkout](/Volumes/AlirezaDev/Codes/ReactJs/tiptap) as the
 
 - [x] Prove the seam with the editing surface, formatting, slash insertion, and a registry install.
 - [x] Validate that a second styled treatment can use the same headless preset and actions. The Editor overview composes a static toolbar from the same parts.
-- [ ] Verify keyboard interaction, selection, undo, read-only behavior, and cleanup in both instance ownership modes. Verify registry dependencies, package exports, and the story in Storybook or docs.
+- [ ] Verify keyboard interaction, selection, undo, read-only behavior, and cleanup in both instance ownership modes. Check registry dependencies and package exports with `vp run registry:check` and the manifest test.
 - [ ] Decide first-release feature scope after the slice. Confirm whether block links or comments require stable IDs at launch, which block types are addressable, and whether server validation or static rendering has an initial consumer.
 - [ ] Add further features in independently testable slices. Record the chosen upstream APIs and any Base UI overlap decision here when each feature lands.
 
@@ -191,7 +191,7 @@ Automated integration covers selection formatting, slash keyboard and pointer ac
 1. **Foundation.** Add the editor entry, optional Tiptap peers, the block preset, and managed and external instance ownership. Establish a checked registry item and document the public API.
 2. **Formatting.** Exercise the Base UI toolbar with an editor-owned Bold command. Verify that updating the document, selecting text, or switching to read-only updates the relevant controls.
 3. **Block insertion.** Implement native Tiptap Suggestion with paragraph and heading actions. Verify the input, focus, and positioning contract before choosing any Base UI popup integration.
-4. **Integration.** Cover editor teardown, selection and undo, independent instances, and registry install. Run the initial recipe in Storybook or docs before deciding which features enter the first release.
+4. **Integration.** Cover editor teardown, selection and undo, independent instances, and registry install. The user reviews the initial recipe before deciding which features enter the first release.
 
 ## Block action slice
 
