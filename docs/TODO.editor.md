@@ -97,6 +97,8 @@ Use the [local Tiptap checkout](/Volumes/AlirezaDev/Codes/ReactJs/tiptap) as the
 
 The foundation, formatting, and slash insertion stages are implemented. The registry includes a Block Editor recipe and Storybook overview. The slash menu uses Tiptap Suggestion to keep focus in the document and position the popup.
 
+Automated integration covers selection formatting, slash keyboard and pointer actions, Escape, undo, and independent editor instances. The generated registry files were installed in an isolated consumer with the published React export map and passed a server-render smoke test. Browser interaction and IME behavior remain manual checks before release.
+
 1. **Foundation.** Add the editor entry, optional Tiptap peers, the block preset, and managed and external instance ownership. Establish a checked registry item and document the public API.
 2. **Formatting.** Exercise the Base UI toolbar with an editor-owned Bold command. Verify that updating the document, selecting text, or switching to read-only updates the relevant controls.
 3. **Block insertion.** Implement native Tiptap Suggestion with paragraph and heading actions. Verify the input, focus, and positioning contract before choosing any Base UI popup integration.

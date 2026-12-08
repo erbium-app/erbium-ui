@@ -57,6 +57,12 @@ describe("Editor slash insertion", () => {
       });
 
       expect(editor.getHTML()).toBe("<h1></h1>");
+
+      act(() => {
+        editor.commands.undo();
+      });
+
+      expect(editor.getHTML()).toBe("<p></p>");
     } finally {
       editor.destroy();
     }
@@ -95,6 +101,60 @@ describe("Editor slash insertion", () => {
       expect(editor.getText()).toBe("/h2");
     } finally {
       editor.destroy();
+    }
+  });
+
+  it("isolates the popup and preserves the other editor when an active menu unmounts", async () => {
+    const first = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    const second = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    try {
+      const firstRoot = render(
+        <Editor.Root editor={first}>
+          <Editor.Content />
+          <Editor.SlashMenu aria-label="First menu" items={items} />
+        </Editor.Root>
+      );
+
+      render(
+        <Editor.Root editor={second}>
+          <Editor.Content />
+          <Editor.SlashMenu
+            aria-label="Second menu"
+            items={items}
+            renderItem={({ label }) => <span>{label} block</span>}
+          />
+        </Editor.Root>
+      );
+
+      act(() => {
+        first.view.dom.focus();
+        first.commands.insertContent("/");
+      });
+
+      await screen.findByRole("listbox", { name: "First menu" });
+      firstRoot.unmount();
+
+      expect(screen.queryByRole("listbox")).toBeNull();
+
+      act(() => {
+        second.view.dom.focus();
+        second.commands.insertContent("/h2");
+      });
+
+      await screen.findByRole("listbox", { name: "Second menu" });
+      fireEvent.click(screen.getByRole("option", { name: "Heading 2 block" }));
+
+      expect(second.getHTML()).toBe("<h2></h2>");
+      expect(first.getText()).toBe("/");
+    } finally {
+      first.destroy();
+      second.destroy();
     }
   });
 });
