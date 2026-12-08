@@ -34,5 +34,6 @@ const extensions = createBlockEditorExtensions();
 | `Editor.Command` | Runs `toggleBold` when available. Exposes active state with `aria-pressed` and `data-active`. |
 | `Editor.SlashMenu` | Opens an insertion menu on `/`. Items provide an action, label, and optional search keywords. Use Arrow keys to move, Enter to insert, or Escape to dismiss. |
 | `Editor.BlockAction` | Base UI menu item that duplicates, deletes, or moves the top-level text block containing the selection. Actions are `duplicate`, `delete`, `moveUp`, and `moveDown`. |
+| `Editor.BlockDragHandle` | Lets pointer users reorder top-level blocks with Tiptap’s native drag handle. Pass the grip as children. |
 
 Use `onDocumentChange` on Root to receive the updated document as Tiptap JSON in either ownership mode. Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.

@@ -10,7 +10,10 @@ interface BlockEditorPresetOptions {
 const createBlockEditorExtensions = ({
   extensions = [],
 }: BlockEditorPresetOptions = {}): Extensions => [
-  blockSchema.configure({ undoRedo: {} }),
+  blockSchema.configure({
+    dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
+    undoRedo: {},
+  }),
   ...extensions,
 ];
 

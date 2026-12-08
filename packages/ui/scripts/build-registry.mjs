@@ -157,6 +157,8 @@ const optionalPeersByEntry = new Map([
     [
       "@tiptap/core",
       "@tiptap/extension-bubble-menu",
+      "@tiptap/extension-drag-handle",
+      "@tiptap/extension-drag-handle-react",
       "@tiptap/extension-floating-menu",
       "@tiptap/pm",
       "@tiptap/react",

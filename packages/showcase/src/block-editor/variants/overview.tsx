@@ -1,5 +1,16 @@
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
+const document = `
+  <h1>Project notes</h1>
+  <p>Hover a block and drag its handle to reorder the page.</p>
+  <h2>Design</h2>
+  <p>Review the first draft with the team.</p>
+  <h2>Development</h2>
+  <p>Build and test the editor interactions.</p>
+  <h2>Release</h2>
+  <p>Write the release notes and share the preview.</p>
+`;
+
 export default function BlockEditorExample() {
   return (
     <div
@@ -9,7 +20,7 @@ export default function BlockEditorExample() {
       <BlockEditor
         className="flex min-h-full flex-col rounded-none border-0 [&_.tiptap]:w-full [&_.tiptap:focus-visible]:ring-inset [&>[data-slot=editor-content]]:flex [&>[data-slot=editor-content]]:flex-1"
         label="Project notes"
-        defaultContent="<h1>Project notes</h1><p>Select text to format it, or type / to choose a block.</p>"
+        defaultContent={document}
       />
     </div>
   );

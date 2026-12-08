@@ -50,7 +50,7 @@ Client entries start with `"use client"`, so React Server Components frameworks 
 
 ## Editor
 
-Compose a Tiptap editing surface with `Editor.Root`, `Editor.Content`, `Editor.Toolbar`, and `Editor.Command`. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, and the Bubble Menu and Floating Menu extensions for the editor entry. Install Starter Kit for the block preset.
+Compose a Tiptap editing surface with `Editor.Root`, `Editor.Content`, `Editor.Toolbar`, and `Editor.Command`. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, and the Bubble Menu, Floating Menu, and Drag Handle extensions (including the React Drag Handle) for the editor entry. Install Starter Kit for the block preset.
 
 See the [Editor docs](https://ui.erbium.app/docs/react/editor) for usage.
 

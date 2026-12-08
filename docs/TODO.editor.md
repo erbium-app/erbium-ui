@@ -106,6 +106,6 @@ Automated integration covers selection formatting, slash keyboard and pointer ac
 
 ## Block action slice
 
-The headless `Editor.BlockAction` uses the selection to resolve a single top-level text block. Duplicate, Delete, Move up, and Move down validate schema constraints and each apply one transaction. The styled editor exposes the actions in a keyboard-accessible Base UI menu. Native hover targeting and dragging can reuse the transaction logic when an explicit target enters the API.
+The headless `Editor.BlockAction` uses the selection to resolve a single top-level text block. Duplicate, Delete, Move up, and Move down validate schema constraints and each apply one transaction. The styled editor exposes the actions in a keyboard-accessible Base UI menu. The pointer grip uses Tiptap’s native React Drag Handle for hover targeting and reordering. The block preset enables a drop cursor, and the registry provides the grip, gutter, and drop-indicator styling. The selection-based menu remains available for keyboard moves.
 
 The Notion-style reference checks neighboring siblings for movement and treats duplication as a single edit. Erbium swaps siblings in one replacement, preserving the selection inside the moved block. [Move reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/move-node-button/use-move-node.ts) · [Duplicate reference](/Volumes/AlirezaDev/Codes/Playground/tiptap/notion-like-editor/components/tiptap-ui/duplicate-button/use-duplicate.ts)

@@ -87,8 +87,17 @@ const BlockEditor = ({
         </Editor.Command>
       </Editor.SelectionToolbar>
     )}
+    {!readOnly && (
+      <Editor.BlockDragHandle className="flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing">
+        <span aria-hidden="true" className="grid grid-cols-2 gap-joined">
+          {[1, 2, 3, 4, 5, 6].map((dot) => (
+            <span className="size-0.5 rounded-full bg-current" key={dot} />
+          ))}
+        </span>
+      </Editor.BlockDragHandle>
+    )}
     <Editor.Content
-      className="text-foreground [&_.tiptap]:min-h-32 [&_.tiptap]:p-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2"
+      className="relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4 [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring [&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2"
       data-slot="editor-content"
     />
     {!readOnly && (
