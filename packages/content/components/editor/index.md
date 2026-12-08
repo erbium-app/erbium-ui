@@ -43,6 +43,8 @@ const extensions = createEditorExtensions();
 
 Create the extensions once, outside the component. `createEditorExtensions` returns the block preset: headings, lists, to-do lists, quotes, code blocks, dividers, links, and highlights. It draws to-do items with Erbium's Checkbox. Pass `extensions` to add your own Tiptap extensions.
 
+`EditorContent` sets the document in Erbium's [typeset](https://ui.shadcn.com/docs/typeset) prose styles, and `styles/editor.css` adds the editor's own: a tighter rhythm, the focus ring, task items, the drop cursor, and node selections. Restyle the document by targeting `[data-slot="editor-content"]` in your CSS.
+
 `Editor` and `EditorContent` supply no surface. Frame the editor where you place it, and pad the document with a class on `EditorContent`, such as `[&_.tiptap]:p-3`.
 
 ## Value

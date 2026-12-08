@@ -2532,6 +2532,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/styles/editor.css",
+          "target": "~/src/styles/editor.css",
+          "type": "registry:file"
+        },
+        {
           "path": "src/styles/effects.css",
           "target": "~/src/styles/effects.css",
           "type": "registry:file"

@@ -20,6 +20,7 @@ const EditorSlashMenuPopup = ({
 }: EditorSlashMenuPopupProps) => (
   <EditorSlashMenuPrimitive.Popup
     data-slot="editor-slash-menu-popup"
+    data-not-typeset=""
     className={cn(
       "relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground",
       className

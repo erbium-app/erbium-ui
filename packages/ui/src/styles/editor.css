@@ -1,0 +1,68 @@
+/*
+ * The Tiptap document inside `EditorContent`. `.typeset` styles the prose; these rules set a
+ * document's rhythm and style what only an editor has: the editable surface, task items drawn
+ * with a checkbox, the drop cursor, and node selections. Floating controls that Tiptap mounts
+ * beside the document opt out of the prose with `data-not-typeset`.
+ */
+
+@layer components {
+  .typeset[data-slot="editor-content"] {
+    --typeset-flow: 1em;
+
+    position: relative;
+
+    /* The editable surface. */
+    & :where(.tiptap) {
+      outline: none;
+    }
+
+    & :where(.tiptap:focus-visible) {
+      @apply ring-2 ring-ring;
+    }
+
+    & :where(.tiptap > :first-child) {
+      margin-block-start: 0;
+    }
+
+    /* Task items: the checkbox sits on the first line of its task, however the text wraps. */
+    & :where(ul[data-type="taskList"]) {
+      list-style-type: none;
+      padding-inline-start: 0;
+    }
+
+    & :where([data-slot="task-item"]) {
+      display: flex;
+      align-items: flex-start;
+      padding-inline-start: 0;
+
+      @apply gap-related;
+    }
+
+    & :where([data-slot="task-item-checkbox"]) {
+      display: flex;
+      height: 1lh;
+      align-items: center;
+    }
+
+    & :where([data-slot="task-item-content"]) {
+      min-width: 0;
+      flex: 1;
+    }
+
+    & :where([data-slot="task-item-content"] > :first-child) {
+      margin-block-start: 0;
+    }
+
+    /* Where a dragged block lands. */
+    & :where(.editor-dropcursor) {
+      background-color: var(--color-ring);
+    }
+
+    /* A dropped node can have a logical selection with no painted highlight. */
+    /* stylelint-disable-next-line selector-class-pattern -- ProseMirror names this class. */
+    & :where(.ProseMirror-hideselection *)::selection {
+      background-color: transparent;
+      color: var(--color-foreground);
+    }
+  }
+}

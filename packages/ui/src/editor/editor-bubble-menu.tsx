@@ -10,6 +10,7 @@ const EditorBubbleMenu = ({
 }: EditorBubbleMenuRootProps) => (
   <EditorBubbleMenuPrimitive.Root
     data-slot="editor-bubble-menu"
+    data-not-typeset=""
     className={cn(
       "relative z-50 flex w-fit items-center gap-tight rounded-lg surface-overlay p-0.5 text-foreground",
       className

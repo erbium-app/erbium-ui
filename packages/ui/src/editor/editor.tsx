@@ -23,25 +23,11 @@ const Editor = (props: EditorRootProps) => (
   <EditorPrimitive.Root data-slot="editor" {...props} />
 );
 
-// A dropped node can have a logical selection with no painted highlight.
-const hiddenSelectionClassName =
-  "[&_.ProseMirror-hideselection_*::selection]:bg-transparent [&_.ProseMirror-hideselection_*::selection]:text-foreground";
-
-/** The editing surface with document typography for every block in the preset. */
+/** The editing surface. Its document takes Erbium's prose styles; `styles/editor.css` adds the rest. */
 const EditorContent = ({ className, ...props }: EditorContentProps) => (
   <EditorPrimitive.Content
     data-slot="editor-content"
-    className={cn(
-      "relative text-foreground [&_.editor-dropcursor]:bg-ring [&_.tiptap]:outline-none [&_.tiptap:focus-visible]:ring-2 [&_.tiptap:focus-visible]:ring-ring",
-      "[&_h1]:text-display [&_h2]:text-title [&_h3]:text-subtitle [&_p+p]:mt-2",
-      "[&_.tiptap_:is(ul,ol)]:ps-6 [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:border-border [&_.tiptap_blockquote]:ps-4 [&_.tiptap_hr]:my-4 [&_.tiptap_hr]:border-border [&_.tiptap_ol]:list-decimal [&_.tiptap_ul]:list-disc",
-      "[&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:px-1 [&_.tiptap_pre]:overflow-x-auto [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:p-3",
-      "[&_.tiptap_a]:text-link [&_.tiptap_a]:underline [&_.tiptap_a]:underline-offset-4 [&_.tiptap_mark]:rounded-xs [&_.tiptap_mark]:bg-warning-soft [&_.tiptap_mark]:text-warning-soft-foreground",
-      // The checkbox sits on the first line of its task, however the text wraps.
-      "**:data-[slot=task-item]:flex **:data-[slot=task-item]:items-start **:data-[slot=task-item]:gap-related **:data-[slot=task-item-checkbox]:flex **:data-[slot=task-item-checkbox]:h-lh **:data-[slot=task-item-checkbox]:items-center **:data-[slot=task-item-content]:min-w-0 **:data-[slot=task-item-content]:flex-1 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:ps-0",
-      hiddenSelectionClassName,
-      className
-    )}
+    className={cn("typeset", className)}
     {...props}
   />
 );
