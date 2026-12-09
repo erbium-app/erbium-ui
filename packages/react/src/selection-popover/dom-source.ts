@@ -28,38 +28,83 @@ const sameRange = (a: Range, b: Range) =>
 const rangeRects = (range: Range): SelectionRect[] =>
   "getClientRects" in range ? [...range.getClientRects()] : [];
 
-const holdsText = (selection: Selection) =>
-  selection.rangeCount > 0 &&
-  !selection.isCollapsed &&
-  selection.toString().trim() !== "";
+// The characters a range selects in a text node.
+const selectedIn = (range: Range, node: Text) =>
+  node.data.slice(
+    node === range.startContainer ? range.startOffset : 0,
+    node === range.endContainer ? range.endOffset : node.length
+  );
 
-const isInside = (selection: Selection, container: Element) =>
-  container.contains(selection.anchorNode) &&
-  container.contains(selection.focusNode);
+/**
+ * The range narrowed to the text it selects, or null when it selects none. A selection's ends can
+ * sit between nodes rather than in text: a triple click selects a paragraph up to the start of the
+ * next block, which can lie outside the container. Its ends are where its text starts and stops.
+ */
+const textOf = (range: Range): Range | null => {
+  const root = range.commonAncestorContainer;
 
-// The selection inside the container, when it holds text.
+  const walker = (root.ownerDocument ?? document).createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT
+  );
+
+  let first: Text | null = null;
+  let last: Text | null = null;
+
+  // A text root is the walker's current node; otherwise the walk starts at its first text node.
+  for (
+    let node = root instanceof Text ? root : walker.nextNode();
+    node instanceof Text && range.comparePoint(node, 0) <= 0;
+    node = walker.nextNode()
+  ) {
+    if (range.intersectsNode(node) && selectedIn(range, node).trim() !== "") {
+      first ??= node;
+      last = node;
+    }
+  }
+
+  if (first === null || last === null) {
+    return null;
+  }
+
+  const text = range.cloneRange();
+
+  text.setStart(first, first === range.startContainer ? range.startOffset : 0);
+  text.setEnd(
+    last,
+    last === range.endContainer ? range.endOffset : last.length
+  );
+
+  return text;
+};
+
+// The text selected inside the container.
 const readRange = (container: HTMLElement | null): Range | null => {
   const selection = container?.ownerDocument.getSelection() ?? null;
 
   if (
     container === null ||
     selection === null ||
-    !holdsText(selection) ||
-    !isInside(selection, container)
+    selection.rangeCount === 0 ||
+    selection.isCollapsed
   ) {
     return null;
   }
 
-  return selection.getRangeAt(0).cloneRange();
+  const text = textOf(selection.getRangeAt(0));
+
+  return text !== null &&
+    container.contains(text.startContainer) &&
+    container.contains(text.endContainer)
+    ? text
+    : null;
 };
 
+// A text range ends in a text node, so the block is around its parent.
 const blockOf = (range: Range, container: Element) => {
-  const end =
-    range.endContainer instanceof Element
-      ? range.endContainer
-      : range.endContainer.parentElement;
-
-  const block = end?.closest(`[${BLOCK_ATTRIBUTE}]`);
+  const block = range.endContainer.parentElement?.closest(
+    `[${BLOCK_ATTRIBUTE}]`
+  );
 
   return block && container.contains(block) ? block : container;
 };

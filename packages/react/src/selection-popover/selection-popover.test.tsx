@@ -86,6 +86,28 @@ const selectText = (element: HTMLElement, start: number, end: number) => {
   });
 };
 
+// Selects all of an element's text the way a triple click does: up to the start of the next block.
+const selectUpTo = (element: HTMLElement, next: HTMLElement) => {
+  const text = element.firstChild;
+
+  if (!text) {
+    throw new Error("The element has no text.");
+  }
+
+  const range = document.createRange();
+
+  range.setStart(text, 0);
+  range.setEnd(next, 0);
+
+  act(() => {
+    const selection = document.getSelection();
+
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+};
+
 const clearSelection = () => {
   act(() => {
     document.getSelection()?.removeAllRanges();
@@ -115,6 +137,9 @@ const ProbeTranscript = () => {
     <div ref={container}>
       <p data-selection-block="" data-testid="reply">
         The answer is forty two.
+      </p>
+      <p data-selection-block="" data-testid="next">
+        The next reply.
       </p>
       <SelectionPopover.Root source={source}>
         <BlockProbe />
@@ -190,6 +215,14 @@ describe("SelectionPopover with a DOM source", () => {
 
     expect(portal?.parentElement).toBe(content?.parentElement);
     expect(portal?.style.display).toBe("contents");
+  });
+
+  it("opens for a paragraph selected up to the start of the next block", () => {
+    render(<Transcript />);
+
+    selectUpTo(screen.getByTestId("reply"), screen.getByTestId("outside"));
+
+    expect(actions()).not.toBeNull();
   });
 
   it("waits for the pointer to be released", () => {
@@ -268,6 +301,16 @@ describe("SelectionPopover with a DOM source", () => {
   it("anchors panels to the selection's block", async () => {
     render(<ProbeTranscript />);
     selectText(screen.getByTestId("reply"), 4, 10);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("block").textContent).toBe("reply");
+    });
+  });
+
+  it("anchors a paragraph selected up to the next block to that paragraph", async () => {
+    render(<ProbeTranscript />);
+
+    selectUpTo(screen.getByTestId("reply"), screen.getByTestId("next"));
 
     await waitFor(() => {
       expect(screen.getByTestId("block").textContent).toBe("reply");
