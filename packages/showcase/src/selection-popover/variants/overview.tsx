@@ -1,9 +1,10 @@
+import { Input } from "@base-ui/react/input";
 import {
   useDomSelectionSource,
   useSelectionPopover,
 } from "@erbium-ui/react/selection-popover";
+import { searchInputClassName } from "@erbium/ui/classes/menu-search";
 import { Icon } from "@erbium/ui/components/icon";
-import { Input } from "@erbium/ui/components/input";
 import {
   SelectionPopover,
   SelectionPopoverPanel,
@@ -41,8 +42,18 @@ export default function SelectionPopoverExample() {
         <SelectionPopoverToolbar aria-label="Selection">
           <AskButton />
         </SelectionPopoverToolbar>
-        <SelectionPopoverPanel aria-label="Ask about the selection" value="ask">
-          <Input aria-label="Question" placeholder="Ask about this" />
+        <SelectionPopoverPanel
+          aria-label="Ask about the selection"
+          className="p-0"
+          value="ask"
+        >
+          <div className="flex embedded-input-row items-center">
+            <Input
+              aria-label="Question"
+              className={searchInputClassName}
+              placeholder="Ask about this"
+            />
+          </div>
         </SelectionPopoverPanel>
       </SelectionPopover>
     </div>

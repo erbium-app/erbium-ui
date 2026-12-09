@@ -108,7 +108,7 @@ const ComboboxSearchInput = ({
 }: ComboboxPrimitive.Input.Props) => (
   <div data-slot="combobox-search-input-wrapper">
     <div
-      className="flex search-input-row items-center"
+      className="flex embedded-input-row items-center"
       onPointerDown={(event) => {
         focusSearchInput(event.currentTarget, event);
       }}

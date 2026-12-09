@@ -22721,10 +22721,10 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a few words in the reply. Press Ask to open the panel below the reply; the selection stays highlighted while you type, and Escape returns to the toolbar.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/icon",
-        "@erbium/input",
+        "@erbium/menu-search-classes",
         "@erbium/selection-popover",
         "@erbium/styles",
         "@erbium/toolbar"
@@ -22742,12 +22742,13 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@workspace:*"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
         "@erbium/icon",
         "@erbium/input",
+        "@erbium/menu-search-classes",
         "@erbium/selection-popover",
         "@erbium/skeleton",
         "@erbium/styles",

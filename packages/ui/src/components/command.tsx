@@ -224,7 +224,7 @@ const CommandInput = ({
 }: CommandPrimitive.Input.Props) => (
   <div data-slot="command-input-wrapper">
     <div
-      className="flex search-input-row items-center"
+      className="flex embedded-input-row items-center"
       onPointerDown={(event) => {
         focusSearchInput(event.currentTarget, event);
       }}

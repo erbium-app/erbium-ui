@@ -230,7 +230,7 @@ const CascaderSearch = ({
   ...props
 }: MenuPrimitive.Input.Props) => (
   <div data-slot="cascader-search" className="shrink-0">
-    <CascaderPrimitive.SearchGroup className="group/cascader-search flex search-input-row items-center">
+    <CascaderPrimitive.SearchGroup className="group/cascader-search flex embedded-input-row items-center">
       <Icon
         name="search-01"
         aria-hidden="true"

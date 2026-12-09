@@ -82,7 +82,7 @@ const MenuSearch = ({
 }: MenuPrimitive.Input.Props) => (
   <div data-slot="menu-search" className="shrink-0">
     <div
-      className="flex search-input-row items-center"
+      className="flex embedded-input-row items-center"
       onPointerDown={(event) => {
         focusSearchInput(event.currentTarget, event);
       }}

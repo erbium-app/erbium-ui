@@ -54,7 +54,7 @@ Use the `label` prop on items and submenu triggers when the visible content incl
 
 ## Geometry and scrolling
 
-Search is a flush header with no inset border, floating field background, or rounded input shell. It uses the shared `search-input-row` recipe and `text-field` typography, followed by a full-width separator. Its clear button appears only when there is a query. Search and Empty are siblings of List, so filtering and scrolling never move the header out of reach.
+Search is a flush header with no inset border, floating field background, or rounded input shell. It uses the shared `embedded-input-row` recipe and `text-field` typography, followed by a full-width separator. Its clear button appears only when there is a query. Search and Empty are siblings of List, so filtering and scrolling never move the header out of reach.
 
 Action rows use the shared row sizing and control typography. Content clips the surface at its rounded boundary; List owns the scroll area. Set a content width when action names need it; do not override input height, row padding, font size, or separator margins to create another density.
 

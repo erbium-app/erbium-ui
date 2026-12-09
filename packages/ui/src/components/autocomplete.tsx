@@ -21,7 +21,7 @@ export const AutocompleteSearchInput = ({
 }: AutocompletePrimitive.Input.Props) => (
   <div data-slot="autocomplete-search" className="shrink-0">
     <div
-      className="flex search-input-row items-center"
+      className="flex embedded-input-row items-center"
       onPointerDown={(event) => {
         focusSearchInput(event.currentTarget, event);
       }}

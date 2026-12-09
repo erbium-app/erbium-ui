@@ -352,8 +352,9 @@
   height: 0.75rem;
 }
 
-/* Search headers separate editable text from the results below it. */
-@utility search-input-row {
+/* A row holding an input with no field of its own, flush on its popup's surface: search headers in
+   menus and comboboxes, and prompts in popovers. Its input takes searchInputClassName. */
+@utility embedded-input-row {
   & > input {
     padding-block: 0;
   }
