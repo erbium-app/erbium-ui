@@ -23,7 +23,7 @@ export default function BlockEditorExample() {
       data-preview-fill=""
     >
       <BlockEditor
-        className="flex min-h-full flex-col rounded-none border-0 [&_.tiptap]:w-full [&_.tiptap:focus-visible]:ring-inset [&>[data-slot=editor-content]]:flex [&>[data-slot=editor-content]]:flex-1"
+        className="flex min-h-full flex-col rounded-none border-0 *:data-[slot=editor-content]:flex *:data-[slot=editor-content]:flex-1 [&_.tiptap]:w-full [&_.tiptap:focus-visible]:ring-inset"
         label="Project notes"
         defaultValue={document}
       />

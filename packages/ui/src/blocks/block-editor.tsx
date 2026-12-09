@@ -8,7 +8,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Button } from "../components/button";
 import { Icon } from "../components/icon";
-import { Menu, MenuContent, MenuTrigger } from "../components/menu";
+import { MenuContent } from "../components/menu";
 import { SelectionPopoverToolbar } from "../components/selection-popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import {
@@ -195,16 +195,6 @@ const BlockEditor = ({
   >
     {readOnly ? null : (
       <>
-        <div className="flex justify-end border-b border-border p-1">
-          <Menu>
-            <MenuTrigger render={<Button size="sm" variant="ghost" />}>
-              Block actions
-            </MenuTrigger>
-            <MenuContent align="end">
-              <BlockActionItems />
-            </MenuContent>
-          </Menu>
-        </div>
         <FormattingToolbar />
         <EditorBlockMenuHandle>
           <EditorBlockMenu>
