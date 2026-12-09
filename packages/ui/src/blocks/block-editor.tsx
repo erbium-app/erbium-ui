@@ -102,11 +102,7 @@ const formattingCommands = [
   {
     command: editorCommands.strike,
     label: "Strikethrough",
-    glyph: (
-      <span aria-hidden="true" className="line-through">
-        S
-      </span>
-    ),
+    glyph: <Icon name="strikethrough" />,
   },
   {
     command: editorCommands.code,
@@ -116,14 +112,7 @@ const formattingCommands = [
   {
     command: editorCommands.highlight,
     label: "Highlight",
-    glyph: (
-      <span
-        aria-hidden="true"
-        className="rounded-xs bg-warning-soft px-1 text-warning-soft-foreground"
-      >
-        A
-      </span>
-    ),
+    glyph: <Icon name="highlighter" />,
   },
 ] satisfies {
   command: EditorCommand;
