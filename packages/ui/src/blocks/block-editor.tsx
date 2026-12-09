@@ -167,9 +167,7 @@ const FormattingToolbar = () => (
               aria-label="Link URL"
               placeholder="Paste or type a link"
             />
-            <Button size="sm" type="submit">
-              Apply
-            </Button>
+            <Button type="submit">Apply</Button>
             <EditorLinkRemove aria-label="Remove link" />
           </EditorLinkForm>
         </EditorLinkPopup>

@@ -96,7 +96,7 @@ const EditorLinkRemove = ({
   <EditorLinkPrimitive.Remove
     data-slot="editor-link-remove"
     className={cn(
-      buttonVariants({ size: "icon-sm", variant: "ghost" }),
+      buttonVariants({ size: "icon", variant: "ghost" }),
       className
     )}
     {...props}

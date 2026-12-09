@@ -10,15 +10,15 @@ export default function ToolbarVerticalExample() {
   return (
     <Toolbar aria-label="Text formatting" orientation="vertical">
       <ToolbarGroup aria-label="Text style">
-        <ToolbarButton aria-label="Bold" size="icon-sm">
+        <ToolbarButton aria-label="Bold" size="icon">
           <Icon name="bold" />
         </ToolbarButton>
-        <ToolbarButton aria-label="Italic" size="icon-sm">
+        <ToolbarButton aria-label="Italic" size="icon">
           <Icon name="italic" />
         </ToolbarButton>
       </ToolbarGroup>
       <ToolbarSeparator />
-      <ToolbarButton aria-label="Insert link" size="icon-sm">
+      <ToolbarButton aria-label="Insert link" size="icon">
         <Icon name="link-01" />
       </ToolbarButton>
     </Toolbar>

@@ -8,7 +8,7 @@ import { buttonVariants } from "./button";
 
 /** An icon button in an editor toolbar, pressed while its command is active. */
 const editorToolbarButtonClassName = cn(
-  buttonVariants({ size: "icon-sm", variant: "ghost" }),
+  buttonVariants({ size: "icon", variant: "ghost" }),
   "data-pressed:bg-accent data-pressed:text-accent-foreground"
 );
 

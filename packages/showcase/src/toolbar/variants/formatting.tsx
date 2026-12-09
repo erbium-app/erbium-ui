@@ -9,7 +9,7 @@ import {
 
 export default function ToolbarFormattingExample() {
   return (
-    <Toolbar size="icon-sm" aria-label="Text formatting">
+    <Toolbar size="icon" aria-label="Text formatting">
       <ToolbarGroup aria-label="Text style">
         <ToolbarButton render={<Toggle aria-label="Bold" />}>
           <Icon name="bold" />

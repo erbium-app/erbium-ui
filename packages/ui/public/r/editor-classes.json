@@ -10,7 +10,7 @@
       "path": "src/classes/editor.ts",
       "target": "@lib/classes/editor.ts",
       "type": "registry:lib",
-      "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\n\n/*\n * Class names shared by the editor parts. Editor controls are Base UI parts with editor\n * behavior, so they take these names instead of rendering the matching Erbium component.\n */\n\n/** An icon button in an editor toolbar, pressed while its command is active. */\nconst editorToolbarButtonClassName = cn(\n  buttonVariants({ size: \"icon-sm\", variant: \"ghost\" }),\n  \"data-pressed:bg-accent data-pressed:text-accent-foreground\"\n);\n\nexport { editorToolbarButtonClassName };\n"
+      "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\n\n/*\n * Class names shared by the editor parts. Editor controls are Base UI parts with editor\n * behavior, so they take these names instead of rendering the matching Erbium component.\n */\n\n/** An icon button in an editor toolbar, pressed while its command is active. */\nconst editorToolbarButtonClassName = cn(\n  buttonVariants({ size: \"icon\", variant: \"ghost\" }),\n  \"data-pressed:bg-accent data-pressed:text-accent-foreground\"\n);\n\nexport { editorToolbarButtonClassName };\n"
     }
   ]
 }

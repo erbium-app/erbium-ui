@@ -10,11 +10,11 @@ type ToolbarActionProps = VariantProps<typeof buttonVariants>;
 
 type ToolbarSizeProps = Pick<ToolbarActionProps, "size">;
 
-const ToolbarSizeContext = createContext<ToolbarActionProps["size"]>("sm");
+const ToolbarSizeContext = createContext<ToolbarActionProps["size"]>("default");
 
 const Toolbar = ({
   className,
-  size = "sm",
+  size = "default",
   ...props
 }: ToolbarPrimitive.Root.Props & ToolbarSizeProps) => (
   <ToolbarSizeContext.Provider value={size}>
@@ -22,7 +22,7 @@ const Toolbar = ({
       data-slot="toolbar"
       data-size={size}
       className={cn(
-        "flex w-fit items-center gap-tight rounded-lg surface-panel p-0.5 text-foreground data-vertical:flex-col data-vertical:items-stretch",
+        "flex w-fit items-center gap-tight rounded-xl surface-panel p-1 text-foreground data-vertical:flex-col data-vertical:items-stretch",
         className
       )}
       {...props}
