@@ -324,12 +324,19 @@ const besideContent = (
 
 type SelectionPopoverPortalProps = Popover.Portal.Props;
 
+// Beside the content, the portal's element is a sibling in the consumer's layout: in a flex or grid
+// parent it would take a gap and move the content, and the selection with it, whenever a view opens.
+// Its children are positioned, so it takes no box of its own.
+// oxlint-disable-next-line shadcn/no-inline-styles -- the headless package ships no stylesheet, and the portal must stay out of the consumer's layout.
+const besideStyle = { display: "contents" } as const;
+
 /**
  * Portals the view. By default it renders beside the content, so Tab moves from the content into
- * the default view.
+ * the default view, without taking part in the content's layout.
  */
 const SelectionPopoverPortal = ({
   container,
+  style,
   ...props
 }: SelectionPopoverPortalProps) => {
   const { source } = useSelectionPopoverContext("SelectionPopover.Portal");
@@ -340,7 +347,13 @@ const SelectionPopoverPortal = ({
     [containerOf, source]
   );
 
-  return <Popover.Portal container={container ?? beside} {...props} />;
+  return (
+    <Popover.Portal
+      container={container ?? beside}
+      style={style ?? (container === undefined ? besideStyle : undefined)}
+      {...props}
+    />
+  );
 };
 
 type SelectionPopoverPositionerProps = Popover.Positioner.Props;

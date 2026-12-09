@@ -180,6 +180,18 @@ describe("SelectionPopover with a DOM source", () => {
     expect(actions()).toBeNull();
   });
 
+  it("keeps the portal beside the content out of its layout", () => {
+    render(<Transcript />);
+
+    selectText(screen.getByTestId("reply"), 4, 10);
+
+    const portal = actions()?.closest<HTMLElement>("[data-base-ui-portal]");
+    const content = screen.getByTestId("reply").parentElement;
+
+    expect(portal?.parentElement).toBe(content?.parentElement);
+    expect(portal?.style.display).toBe("contents");
+  });
+
   it("waits for the pointer to be released", () => {
     render(<Transcript />);
 
