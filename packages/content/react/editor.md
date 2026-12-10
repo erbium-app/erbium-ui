@@ -155,6 +155,16 @@ Outside a part, `canRunEditorCommand(editor, command)` checks a command and `run
 | `EditorBlockMenu.Portal`, `.Positioner`, `.Popup` | Base UI Menu parts for the menu's popup. |
 | `EditorBlockMenu.Item` | Base UI menu item that runs its `command` on the targeted top-level block, such as `editorCommands.duplicateBlock`. Disabled while the command cannot run. Outside a handle, it targets the block containing the selection. |
 
+### EditorTableOfContents
+
+| Part | Purpose |
+| --- | --- |
+| `EditorTableOfContents.Root` | A [Table of Contents](/docs/react/table-of-contents) root bound to the editor's headings. Compose its views with the `TableOfContents` parts, using `Trigger` because these headings have no URL. `useEditorHeadingsSource(editor)` returns the same source for a root of your own. |
+
+The source reads the document and never writes to it. An entry keeps its ID while its heading is edited, and going to one places the caret there.
+
+### Preset and instance
+
 The block preset enables Tiptap Link with clicks kept in the editor. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.

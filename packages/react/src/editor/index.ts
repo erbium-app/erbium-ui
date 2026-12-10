@@ -25,6 +25,7 @@ import {
   EditorSlashMenuPopup,
   EditorSlashMenuRoot,
 } from "./slash-menu/parts";
+import { EditorTableOfContentsRoot } from "./table-of-contents/parts";
 import { EditorToolbarButton } from "./toolbar/parts";
 
 /** The editor instance and its editing surface. */
@@ -84,16 +85,27 @@ const EditorBlockMenu = {
   Trigger: EditorBlockMenuTrigger,
 };
 
+/**
+ * A table of contents of the editor's headings. `Root` binds the editor's source; compose its views
+ * with `TableOfContents` from `@erbium-ui/react/table-of-contents`.
+ */
+const EditorTableOfContents = {
+  Root: EditorTableOfContentsRoot,
+};
+
 export {
   Editor,
   EditorBlockMenu,
   EditorLink,
   EditorSelectionPopover,
   EditorSlashMenu,
+  EditorTableOfContents,
   EditorToolbar,
 };
 
 export { useEditorSelectionSource } from "./selection-popover/source";
+
+export { useEditorHeadingsSource } from "./table-of-contents/source";
 
 export { useEditorInstance } from "./context";
 
@@ -114,6 +126,8 @@ export type {
 } from "./parts";
 
 export type { EditorSelectionPopoverRootProps } from "./selection-popover/parts";
+
+export type { EditorTableOfContentsRootProps } from "./table-of-contents/parts";
 
 export type { EditorToolbarButtonProps } from "./toolbar/parts";
 

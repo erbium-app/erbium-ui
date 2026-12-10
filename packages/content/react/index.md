@@ -66,8 +66,8 @@ Each primitive has its own entry point, so you load only what you use.
 | `@erbium-ui/react/stepper/core` | The flow's state machine | Server or client |
 | `@erbium-ui/react/streaming-response` | The response status and its checks | Client |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
-| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
-| `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts, sources, and hooks | Client |
+| `@erbium-ui/react/table-of-contents/core` | Active entry and nesting levels | Server or client |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` and the core | Client |
 | `@erbium-ui/react/tag-creation/core` | Splitting and checking typed tags | Server or client |
 | `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |

@@ -39,8 +39,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/stepper/core` | The flow's pure state machine | Server or client |
 | `@erbium-ui/react/streaming-response` | The response status and its checks | Client |
 | `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
-| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts and heading hooks | Client |
-| `@erbium-ui/react/table-of-contents/core` | Active-heading selection | Server or client |
+| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts, sources, and hooks | Client |
+| `@erbium-ui/react/table-of-contents/core` | Active entry and nesting levels | Server or client |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` and the core | Client |
 | `@erbium-ui/react/tag-creation/core` | Splitting and checking typed tags | Server or client |
 | `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
@@ -422,7 +422,7 @@ MIT
 
 ## Table of Contents
 
-Compose `TableOfContents.Root`, `Nav`, `Title`, `List`, `Item` and `Link` to track the current section and navigate to headings. Use `useTableOfContentsHeadings` for streamed Markdown and `Trigger` for destinations managed by a virtualizer.
+A source supplies the entries: `useEntriesSource` for entries you have, `useHeadingsSource` for headings on the page or in a streamed reply, and `useEditorHeadingsSource` from `@erbium-ui/react/editor` for a Tiptap document. Pass it to `TableOfContents.Root`, then compose `Nav`, `Title`, `List`, `Item`, and `Link` or `Trigger` to track the current section and go to any other. `useTableOfContentsOverlay` closes a popover or drawer before the jump.
 
 ## Releasing to npm
 

@@ -8,6 +8,10 @@ import {
   TableOfContentsTrigger,
 } from "./parts";
 
+/**
+ * Navigation through a document's sections. `Root` takes a source of entries and follows the
+ * reader; every other part reads from it.
+ */
 export const TableOfContents = {
   Item: TableOfContentsItem,
   Link: TableOfContentsLink,
@@ -18,9 +22,20 @@ export const TableOfContents = {
   Trigger: TableOfContentsTrigger,
 };
 
-export { useTableOfContents } from "./parts";
+export { useTableOfContents, useTableOfContentsItem } from "./parts";
 
-export { useTableOfContentsHeadings } from "./use-headings";
+export { useTableOfContentsOverlay } from "./use-overlay";
+
+export { useEntriesSource, useHeadingsSource } from "./dom-source";
+
+export { createEntriesStore } from "./source";
+
+export type { EntriesSourceOptions, HeadingsSourceOptions } from "./dom-source";
+
+export type {
+  TableOfContentsNavigateOptions,
+  TableOfContentsSource,
+} from "./source";
 
 export type {
   TableOfContentsActiveChangeDetails,

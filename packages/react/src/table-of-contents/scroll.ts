@@ -2,14 +2,34 @@ const length = (value: string, size = 0) =>
   (Number(value.replace(/(?:px|%)$/u, "")) || 0) *
   (value.endsWith("%") ? size / 100 : 1);
 
-const getViewport = (root: HTMLElement | null, document: Document) =>
-  root ?? document.scrollingElement ?? document.documentElement;
+/**
+ * The element that scrolls `element`: its nearest ancestor with overflowing content, or the page.
+ * An ancestor that could scroll but has nothing to does not count, because `overflow-x: auto` alone
+ * also makes the computed `overflow-y` `auto`.
+ */
+export const getScrollViewport = (element: HTMLElement): Element => {
+  const { body, documentElement, scrollingElement } = element.ownerDocument;
+  let parent = element.parentElement;
 
-export const getScrollGeometry = (
-  root: HTMLElement | null,
-  document: Document
-) => {
-  const viewport = getViewport(root, document);
+  while (parent && parent !== body && parent !== documentElement) {
+    if (
+      parent.scrollHeight > parent.clientHeight &&
+      /auto|overlay|scroll/u.test(getComputedStyle(parent).overflowY)
+    ) {
+      return parent;
+    }
+
+    parent = parent.parentElement;
+  }
+
+  return scrollingElement ?? documentElement;
+};
+
+const isPage = (viewport: Element) =>
+  viewport === viewport.ownerDocument.scrollingElement ||
+  viewport === viewport.ownerDocument.documentElement;
+
+export const getScrollGeometry = (viewport: Element) => {
   const height = viewport.clientHeight;
   const padding = length(getComputedStyle(viewport).scrollPaddingTop, height);
 
@@ -19,46 +39,32 @@ export const getScrollGeometry = (
     max: Math.max(0, viewport.scrollHeight - height),
     position: viewport.scrollTop,
     readingLine:
-      (root ? root.getBoundingClientRect().top + root.clientTop : 0) + padding,
-    viewport,
+      (isPage(viewport)
+        ? 0
+        : viewport.getBoundingClientRect().top + viewport.clientTop) + padding,
   };
 };
 
-export const getHeadingOffset = (target: HTMLElement, readingLine: number) =>
-  target.getBoundingClientRect().top -
+export const getElementOffset = (element: HTMLElement, readingLine: number) =>
+  element.getBoundingClientRect().top -
   readingLine -
-  length(getComputedStyle(target).scrollMarginTop);
+  length(getComputedStyle(element).scrollMarginTop);
 
-export const resolveHeading = (
-  id: string,
-  document: Document,
-  contentRoot: HTMLElement | null
-) => {
-  if (id === "") {
-    return null;
-  }
-
-  return (contentRoot ?? document).querySelector<HTMLElement>(
-    `#${CSS.escape(id)}`
-  );
-};
-
-/** Scrolls only the chosen viewport and lets subsequent input take over immediately. */
-const scrollToHeading = (
-  target: HTMLElement,
-  root: HTMLElement | null,
+/**
+ * Scrolls only the element's own viewport and lets the reader's input take over immediately.
+ * Returns a function that stops it.
+ */
+export const scrollToElement = (
+  element: HTMLElement,
   instant: boolean
 ): (() => void) => {
-  const window = target.ownerDocument.defaultView;
-
-  const { max, position, readingLine, viewport } = getScrollGeometry(
-    root,
-    target.ownerDocument
-  );
+  const window = element.ownerDocument.defaultView;
+  const viewport = getScrollViewport(element);
+  const { max, position, readingLine } = getScrollGeometry(viewport);
 
   const destination = Math.min(
     max,
-    Math.max(0, position + getHeadingOffset(target, readingLine))
+    Math.max(0, position + getElementOffset(element, readingLine))
   );
 
   const scroll = (top: number) => {
@@ -105,31 +111,4 @@ const scrollToHeading = (
   frame = window.requestAnimationFrame(animate);
 
   return cancel;
-};
-
-export const followHeading = (
-  target: HTMLElement,
-  root: HTMLElement | null,
-  instant: boolean
-) => {
-  const window = target.ownerDocument.defaultView;
-  const hash = `#${encodeURIComponent(target.id)}`;
-
-  if (window && window.location.hash !== hash) {
-    window.history.pushState(window.history.state, "", hash);
-  }
-
-  const hadTabIndex = target.hasAttribute("tabindex");
-
-  if (!hadTabIndex) {
-    target.tabIndex = -1;
-  }
-
-  target.focus({ preventScroll: true });
-
-  if (!hadTabIndex) {
-    target.removeAttribute("tabindex");
-  }
-
-  return scrollToHeading(target, root, instant);
 };
