@@ -159,7 +159,7 @@ export const Installation = ({
   installation: InstallationData | undefined;
 }) =>
   installation && (
-    <section id={installationId} className="my-10 scroll-mt-8">
+    <section id={installationId} className="docs-links my-10 scroll-mt-8">
       <h2 className="text-title font-semibold">Installation</h2>
       <Tabs defaultValue="command" className="mt-4">
         <TabsList aria-label="Installation">

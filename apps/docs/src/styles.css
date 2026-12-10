@@ -126,8 +126,13 @@ body {
 }
 
 @layer components {
+  /* Links in a page's own text, whether it comes from Markdown or a component. */
+  .docs-links {
+    @apply [&_a]:text-link [&_a]:underline [&_a_:is(strong,b)]:text-inherit;
+  }
+
   .markdown-copy {
-    @apply min-w-0 [&_:not(pre)>code]:surface-frame [&_>_ol:not([data-slot])]:max-w-[65ch] [&_>_ul]:max-w-[65ch] [&_a]:text-link [&_a_:is(strong,b)]:text-inherit [&_p]:max-w-[65ch];
+    @apply min-w-0 [&_:not(pre)>code]:surface-frame [&_>_ol:not([data-slot])]:max-w-[65ch] [&_>_ul]:max-w-[65ch] [&_p]:max-w-[65ch];
   }
 }
 

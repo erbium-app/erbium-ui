@@ -162,7 +162,7 @@ const components = {
 } satisfies MarkdownComponents;
 
 export const Prose = ({ tree }: { tree: MarkdownDocument }) => (
-  <div className="typeset markdown-copy">
+  <div className="typeset docs-links markdown-copy">
     <Markdown components={components}>{tree}</Markdown>
   </div>
 );
