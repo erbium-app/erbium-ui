@@ -67,7 +67,7 @@ AttachmentGroup
 
 - Three sizes and horizontal or vertical orientation
 
-- An `AttachmentRemove` badge on the top-end corner, set into a notch in the card like an avatar badge. It appears on hover or focus, and stays visible on touch screens
+- An `AttachmentRemove` badge on the top-end corner, set into a notch in the card like an avatar badge. Where the browser supports `border-shape`, the card's border follows the notch. It appears on hover or focus, and stays visible on touch screens
 
 - A full-card `AttachmentTrigger` that opens a link, dialog, or lightbox while the actions stay independently clickable. It can wrap the media, so a lightbox opens out of the thumbnail
 

@@ -14,10 +14,12 @@ import { ScrollArea } from "./scroll-area";
    focus through the surface tokens. Idle files are not attached yet: they drop the elevation
    and trace a dashed outline, which sits where the rim does, so the box does not move. Focus
    uses an arbitrary variant because those sort last, so the ring beats the error rim and the
-   idle outline. The size sets the padding as variables, so flush image media can bleed by it.
-   The corner remove badge and its notch live in styles/attachment.css. */
+   idle outline. The size sets the padding and radius as variables: flush image media bleeds by
+   the padding, and the notched outline draws its corners from the radius. The corner remove
+   badge and its notch live in styles/attachment.css. The transition leaves out
+   box-shadow because the shadow also repaints the tint, which has to change with the face. */
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,box-shadow,outline-color,--attachment-notch] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] data-[state=idle]:shadow-none data-[state=idle]:outline-1 data-[state=idle]:outline-border data-[state=idle]:outline-dashed motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:outline-ring [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,outline-color,border-shape,--attachment-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] data-[state=idle]:shadow-none data-[state=idle]:outline-1 data-[state=idle]:outline-border data-[state=idle]:outline-dashed motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:outline-ring [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
   {
     variants: {
       orientation: {
@@ -26,9 +28,9 @@ const attachmentVariants = cva(
       },
       size: {
         default:
-          "gap-related text-caption [--attachment-px:--spacing(2)] [--attachment-py:--spacing(2)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2.5)]",
-        sm: "gap-related text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
-        xs: "gap-tight rounded-lg text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
+          "gap-related text-caption [--attachment-px:--spacing(2)] [--attachment-py:--spacing(2)] [--attachment-radius:var(--radius-xl)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2.5)]",
+        sm: "gap-related text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] [--attachment-radius:var(--radius-xl)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
+        xs: "gap-tight text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] [--attachment-radius:var(--radius-lg)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
       },
     },
   }
@@ -205,7 +207,7 @@ const AttachmentRemove = ({
       {
         children: children ?? <Icon name="x" />,
         className: cn(
-          "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-[opacity,scale,color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
+          "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-[color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
           className
         ),
         type: render ? type : (type ?? "button"),
