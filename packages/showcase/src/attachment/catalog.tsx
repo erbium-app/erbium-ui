@@ -48,7 +48,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     size: { control: "select", options: ["default", "sm", "xs"] },
     state: {
       control: "select",
-      options: ["idle", "uploading", "processing", "error", "done"],
+      options: ["uploading", "processing", "error", "done"],
     },
     title: { control: "text" },
     triggerAsLink: { control: "boolean" },

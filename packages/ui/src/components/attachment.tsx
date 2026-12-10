@@ -11,15 +11,13 @@ import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
 
 /* A raised panel. The trigger is a sibling overlay, so the root paints its hover, press, and
-   focus through the surface tokens. Idle files are not attached yet: they drop the elevation
-   and trace a dashed outline, which sits where the rim does, so the box does not move. Focus
-   uses an arbitrary variant because those sort last, so the ring beats the error rim and the
-   idle outline. The size sets the padding and radius as variables: flush image media bleeds by
-   the padding, and the notched outline draws its corners from the radius. The corner remove
-   badge and its notch live in styles/attachment.css. The transition leaves out
+   focus through the surface tokens. Focus uses an arbitrary variant because those sort last, so
+   the ring beats the error rim. The size sets the padding and radius as variables: flush image
+   media bleeds by the padding, and the notched outline draws its corners from the radius. The
+   corner remove badge and its notch live in styles/attachment.css. The transition leaves out
    box-shadow because the shadow also repaints the tint, which has to change with the face. */
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,outline-color,border-shape,--attachment-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] data-[state=idle]:shadow-none data-[state=idle]:outline-1 data-[state=idle]:outline-border data-[state=idle]:outline-dashed motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:outline-ring [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,border-shape,--attachment-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
   {
     variants: {
       orientation: {
@@ -36,7 +34,7 @@ const attachmentVariants = cva(
   }
 );
 
-type AttachmentState = "idle" | "uploading" | "processing" | "error" | "done";
+type AttachmentState = "uploading" | "processing" | "error" | "done";
 
 const Attachment = ({
   className,
@@ -70,7 +68,7 @@ const attachmentMediaVariants = cva(
       variant: {
         icon: "",
         image:
-          "image-hairline opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 *:[img]:size-full *:[img]:object-cover",
+          "image-hairline opacity-60 group-data-[state=done]/attachment:opacity-100 *:[img]:size-full *:[img]:object-cover",
       },
     },
   }

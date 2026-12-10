@@ -63,7 +63,7 @@ AttachmentGroup
 
 - Icon and image media through `AttachmentMedia`
 
-- Upload states: `idle`, `uploading`, `processing`, `error`, and `done` with built-in styling and a shimmer while in progress
+- Upload states: `uploading`, `processing`, `error`, and `done` with built-in styling and a shimmer while in progress
 
 - Three sizes and horizontal or vertical orientation
 

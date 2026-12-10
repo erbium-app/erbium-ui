@@ -14,16 +14,6 @@ import { Spinner } from "@erbium/ui/components/spinner";
 export default function AttachmentStatesExample() {
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-related py-12">
-      <Attachment state="idle" className="w-full">
-        <AttachmentMedia>
-          <Icon name="clock-01" />
-        </AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>selected-file.pdf</AttachmentTitle>
-          <AttachmentDescription>Ready to upload</AttachmentDescription>
-        </AttachmentContent>
-        <AttachmentRemove aria-label="Remove selected-file.pdf" />
-      </Attachment>
       <Attachment state="uploading" className="w-full">
         <AttachmentMedia>
           <Spinner />
