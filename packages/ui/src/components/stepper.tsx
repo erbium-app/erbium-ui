@@ -11,6 +11,7 @@ import { StepIndicatorDot } from "../blocks/step-indicator";
 import { buttonVariants } from "../classes/button";
 import {
   stepsItemVariants,
+  stepsStatusTransition,
   stepsTitleOffset,
   stepsVariants,
 } from "../classes/steps";
@@ -176,6 +177,7 @@ const StepperTitle = ({
     data-slot="stepper-title"
     className={cn(
       "truncate text-control text-foreground data-invalid:text-error data-[status=upcoming]:text-muted-foreground",
+      stepsStatusTransition,
       stepsTitleOffset,
       className
     )}

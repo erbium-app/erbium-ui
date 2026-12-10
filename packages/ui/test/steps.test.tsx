@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -76,6 +76,37 @@ describe(Steps, () => {
       { current: "step", done: false, filled: false },
       { current: null, done: false, filled: false },
     ]);
+  });
+
+  it("marks a line as drawing only while it moves", () => {
+    const { rerender } = render(
+      <Steps>
+        <Step status="current" title="Ordered" />
+        <Step status="upcoming" title="Shipped" />
+      </Steps>
+    );
+
+    const line = document.querySelector<HTMLElement>("[data-slot=steps-line]");
+    const fill = line && slot(line, "steps-line-fill");
+
+    if (!line || !fill) {
+      throw new Error("The first step has no line.");
+    }
+
+    expect(line.dataset.drawing).toBeUndefined();
+
+    rerender(
+      <Steps>
+        <Step status="complete" title="Ordered" />
+        <Step status="current" title="Shipped" />
+      </Steps>
+    );
+
+    expect(line.dataset.drawing).toBe("");
+
+    fireEvent.transitionEnd(fill);
+
+    expect(line.dataset.drawing).toBeUndefined();
   });
 
   it("keeps the status of an outer step out of the steps nested in it", () => {

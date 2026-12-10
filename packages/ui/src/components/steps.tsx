@@ -4,6 +4,7 @@ import * as React from "react";
 
 import {
   stepsItemVariants,
+  stepsStatusTransition,
   stepsTitleOffset,
   stepsVariants,
 } from "../classes/steps";
@@ -60,11 +61,24 @@ const StepsLine = ({
   filled?: boolean;
 }) => {
   const orientation = React.use(StepsOrientationContext);
+  const [lastFilled, setLastFilled] = React.useState(filled);
+  const [drawing, setDrawing] = React.useState(false);
+
+  // Set while rendering, so the steps beside the line see it in the commit that changes them.
+  if (filled !== lastFilled) {
+    setLastFilled(filled);
+    setDrawing(true);
+  }
+
+  const settle = () => {
+    setDrawing(false);
+  };
 
   return (
     <span
       aria-hidden="true"
       data-slot="steps-line"
+      data-drawing={drawing ? "" : undefined}
       data-filled={filled ? "" : undefined}
       {...skeletonKnown}
       className={cn(
@@ -78,6 +92,8 @@ const StepsLine = ({
     >
       <span
         data-slot="steps-line-fill"
+        onTransitionCancel={settle}
+        onTransitionEnd={settle}
         className={cn(
           "block size-full rounded-full bg-foreground/50 transition-transform duration-ui-slow ease-ui-move motion-reduce:transition-none",
           // Drawn from its own step towards the next, and back when the step is reopened.
@@ -154,7 +170,8 @@ const StepsMarker = ({
       data-status={status}
       {...skeletonBlock}
       className={cn(
-        "flex size-(--steps-marker) shrink-0 items-center justify-center rounded-avatar bg-muted text-control-sm text-foreground tabular-nums transition-colors duration-ui select-none motion-reduce:transition-none",
+        "flex size-(--steps-marker) shrink-0 items-center justify-center rounded-avatar bg-muted text-control-sm text-foreground tabular-nums select-none",
+        stepsStatusTransition,
         "empty:before:content-[counter(steps)] [&_svg:not([class*='size-'])]:size-3.5",
         "data-[status=current]:bg-primary data-[status=current]:text-primary-foreground data-[status=upcoming]:text-muted-foreground",
         className
@@ -196,13 +213,14 @@ const StepsTitle = ({
         className: cn(
           "text-control wrap-break-word text-foreground",
           status === "upcoming" && "text-muted-foreground",
+          stepsStatusTransition,
           stepsTitleOffset,
           className
         ),
       },
       props
     ),
-    state: { slot: "steps-title" },
+    state: { slot: "steps-title", status },
   });
 };
 
