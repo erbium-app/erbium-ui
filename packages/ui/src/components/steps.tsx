@@ -79,8 +79,12 @@ const StepsLine = ({
       <span
         data-slot="steps-line-fill"
         className={cn(
-          "block size-full rounded-full bg-foreground/50",
-          filled ? "opacity-100" : "opacity-0"
+          "block size-full rounded-full bg-foreground/50 transition-transform duration-ui-slow ease-ui-move motion-reduce:transition-none",
+          // Drawn from its own step towards the next, and back when the step is reopened.
+          orientation === "horizontal"
+            ? "origin-left rtl:origin-right"
+            : "origin-top",
+          !filled && (orientation === "horizontal" ? "scale-x-0" : "scale-y-0")
         )}
       />
     </span>
@@ -150,7 +154,7 @@ const StepsMarker = ({
       data-status={status}
       {...skeletonBlock}
       className={cn(
-        "flex size-(--steps-marker) shrink-0 items-center justify-center rounded-avatar bg-muted text-control-sm text-foreground tabular-nums select-none",
+        "flex size-(--steps-marker) shrink-0 items-center justify-center rounded-avatar bg-muted text-control-sm text-foreground tabular-nums transition-colors duration-ui select-none motion-reduce:transition-none",
         "empty:before:content-[counter(steps)] [&_svg:not([class*='size-'])]:size-3.5",
         "data-[status=current]:bg-primary data-[status=current]:text-primary-foreground data-[status=upcoming]:text-muted-foreground",
         className

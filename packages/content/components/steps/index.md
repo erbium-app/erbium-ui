@@ -61,7 +61,7 @@ Steps
 
 ## Status
 
-Leave `status` out for instructions. For a process under way, such as an order or a deploy, give every item one. The fill marks the current step, and the line after a completed step is filled.
+Leave `status` out for instructions. For a process under way, such as an order or a deploy, give every item one. The fill marks the current step, and the line after a completed step is filled. When a status changes, the line draws towards the next step. It changes at once under reduced motion.
 
 ## Accessibility
 

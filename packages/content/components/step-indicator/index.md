@@ -13,7 +13,7 @@ const [step, setStep] = useState(0);
 <StepIndicator count={4} value={step} onValueChange={setStep} />;
 ```
 
-The indicator only displays a position: carousel slides, tabs, a tour or an upload's progress. It never renders step content, owns navigation rules, or validates. A flow that checks each step before moving on, and keeps which steps are done, is a [Stepper](/docs/components/stepper): `StepperDots` draws it with these dots, and the Questionnaire's step indicator is one.
+The indicator only displays a position: carousel slides, tabs, a tour or an upload's progress. It never renders step content, owns navigation rules, or validates. A flow that checks each step before moving on, and keeps which steps are done, is a [Stepper](/docs/components/stepper): `StepperDots` draws it with these dots, and the Questionnaire's step indicator is one. To show the steps with their names, use [Steps](/docs/components/steps).
 
 ## Composition
 
