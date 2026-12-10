@@ -24,9 +24,11 @@
 }
 
 @layer components {
+  /* In a group the badge sits between its notch and the next card. With these
+     sizes it clears both by the same 2px, rims included. */
   [data-slot="attachment"] {
-    --attachment-remove-size: 1.25rem;
-    --attachment-remove-offset: 0.375rem;
+    --attachment-remove-size: 1.125rem;
+    --attachment-remove-offset: 0.25rem;
     --attachment-remove-gap: 0.1875rem;
   }
 
@@ -275,7 +277,7 @@
             )
             0 /
             calc(
-              var(--attachment-end) + var(--attachment-inward) * 1.263 *
+              var(--attachment-end) + var(--attachment-inward) * 1.354 *
                 var(--attachment-radius)
             )
             0,
@@ -286,9 +288,18 @@
             )
             0 / var(--attachment-end) calc(0.08 * var(--attachment-radius)),
           curve to var(--attachment-end) var(--attachment-notch-end) with
-            var(--attachment-end) calc(1.263 * var(--attachment-radius)) /
+            var(--attachment-end) calc(1.354 * var(--attachment-radius)) /
             var(--attachment-end) var(--attachment-notch-end);
       }
+    }
+
+    /* The badge is drawn as a shape too, so it is not rounded to whole pixels
+       either and stays centred in the notch. */
+    [data-slot="attachment"] > [data-slot="attachment-remove"] {
+      --surface-recess:
+        0 0 0 1px var(--surface-tint), inset 0 0 0 1px var(--surface-face);
+
+      border-shape: circle(50%) border-box;
     }
 
     /* Inset media is cut by the same circle, placed from its own corner. */

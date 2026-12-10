@@ -207,7 +207,7 @@ const AttachmentRemove = ({
       {
         children: children ?? <Icon name="x" />,
         className: cn(
-          "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-[color,box-shadow] duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
+          "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
           className
         ),
         type: render ? type : (type ?? "button"),
