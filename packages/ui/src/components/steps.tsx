@@ -5,7 +5,7 @@ import * as React from "react";
 import {
   stepsItemVariants,
   stepsStatusTransition,
-  stepsTitleOffset,
+  stepsTitleClass,
   stepsVariants,
 } from "../classes/steps";
 import { skeletonBlock, skeletonKnown } from "../lib/skeleton-hints";
@@ -52,48 +52,30 @@ const Steps = ({
 );
 
 /** The line from a step to the next one. Every item draws its own, and the last one hides it. */
-const StepsLine = ({
-  className,
-  filled = false,
-  ...props
-}: Omit<React.ComponentProps<"span">, "children"> & {
-  /** The step is behind the reader, so its line is drawn in. */
-  filled?: boolean;
-}) => {
+const StepsLine = ({ filled }: { filled: boolean }) => {
   const orientation = React.use(StepsOrientationContext);
-  const [lastFilled, setLastFilled] = React.useState(filled);
-  const [drawing, setDrawing] = React.useState(false);
-
-  // Set while rendering, so the steps beside the line see it in the commit that changes them.
-  if (filled !== lastFilled) {
-    setLastFilled(filled);
-    setDrawing(true);
-  }
-
-  const settle = () => {
-    setDrawing(false);
-  };
+  // Where the line last came to rest. Until it does again, the step it moves towards waits for it.
+  const [settled, setSettled] = React.useState(filled);
 
   return (
     <span
       aria-hidden="true"
       data-slot="steps-line"
-      data-drawing={drawing ? "" : undefined}
+      data-drawing={filled === settled ? undefined : ""}
       data-filled={filled ? "" : undefined}
       {...skeletonKnown}
       className={cn(
         "pointer-events-none overflow-hidden rounded-full [li:last-child>&]:hidden",
         orientation === "horizontal"
           ? "mt-[calc(var(--steps-marker)/2-1px)] h-0.5 min-w-4 flex-1 carve-top"
-          : "absolute start-[calc(var(--steps-marker)/2-1px)] top-[calc(var(--steps-marker)+var(--space-tight))] bottom-(--space-tight) w-0.5 carve-start",
-        className
+          : "absolute start-[calc(var(--steps-marker)/2-1px)] top-[calc(var(--steps-marker)+var(--space-tight))] bottom-(--space-tight) w-0.5 carve-start"
       )}
-      {...props}
     >
       <span
         data-slot="steps-line-fill"
-        onTransitionCancel={settle}
-        onTransitionEnd={settle}
+        onTransitionEnd={() => {
+          setSettled(filled);
+        }}
         className={cn(
           "block size-full rounded-full bg-foreground/50 transition-transform duration-ui-slow ease-ui-move motion-reduce:transition-none",
           // Drawn from its own step towards the next, and back when the step is reopened.
@@ -210,13 +192,7 @@ const StepsTitle = ({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn(
-          "text-control wrap-break-word text-foreground",
-          status === "upcoming" && "text-muted-foreground",
-          stepsStatusTransition,
-          stepsTitleOffset,
-          className
-        ),
+        className: cn(stepsTitleClass, "wrap-break-word", className),
       },
       props
     ),

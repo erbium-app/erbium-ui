@@ -39,16 +39,19 @@ const stepsItemVariants = cva(
   }
 );
 
-/** Centres the title's first line on the marker beside it, at any type size. */
-const stepsTitleOffset = "mt-[calc((var(--steps-marker)-1lh)/2)]";
-
 /** Eases a part between statuses. It turns current as the line arrives, and lets go at once. */
 const stepsStatusTransition =
   "transition-colors duration-ui-fast data-[status=current]:delay-(--steps-wait) motion-reduce:transition-none";
 
+/** A step's title. The margin centres its first line on the marker beside it, at any type size. */
+const stepsTitleClass = [
+  "mt-[calc((var(--steps-marker)-1lh)/2)] text-control text-foreground data-[status=upcoming]:text-muted-foreground",
+  stepsStatusTransition,
+];
+
 export {
   stepsItemVariants,
   stepsStatusTransition,
-  stepsTitleOffset,
+  stepsTitleClass,
   stepsVariants,
 };

@@ -11,8 +11,7 @@ import { StepIndicatorDot } from "../blocks/step-indicator";
 import { buttonVariants } from "../classes/button";
 import {
   stepsItemVariants,
-  stepsStatusTransition,
-  stepsTitleOffset,
+  stepsTitleClass,
   stepsVariants,
 } from "../classes/steps";
 import { animateLayout } from "../lib/animate-layout";
@@ -35,10 +34,7 @@ const Stepper = ({
   <StepperPrimitive.Root
     data-slot="stepper"
     orientation={orientation}
-    className={cn(
-      "group/stepper flex w-full min-w-0 flex-col gap-section",
-      className
-    )}
+    className={cn("flex w-full min-w-0 flex-col gap-section", className)}
     {...props}
   >
     <StepsOrientationContext value={orientation}>
@@ -176,9 +172,8 @@ const StepperTitle = ({
   <StepperPrimitive.Title
     data-slot="stepper-title"
     className={cn(
-      "truncate text-control text-foreground data-invalid:text-error data-[status=upcoming]:text-muted-foreground",
-      stepsStatusTransition,
-      stepsTitleOffset,
+      stepsTitleClass,
+      "truncate data-invalid:text-error",
       className
     )}
     {...props}
