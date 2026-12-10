@@ -58,7 +58,7 @@ Steps are identified by a stable `id`, never an index, so a step keeps its statu
 
 ### Status
 
-A step's status is derived, never stored: `current`, else `complete` or `skipped`, else `pending`. `resolution` is what the user has done with the step whatever its status, so a completed step the user returns to is `current` with resolution `complete`; fill connectors and marks from `data-resolution`. A step is `reached` once the user has got to it: it is current or resolved, or the step before it is, so a step left by going back stays reached. Alongside these, a step can be `invalid` (its guard or the final submit reported issues), `optional`, `disabled`, `review` and `reachable`.
+A step's status is derived, never stored: `current`, else `complete` or `skipped`, else `upcoming`. `resolution` is what the user has done with the step whatever its status: `complete`, `skipped`, or `null` before either. A completed step the user returns to is `current` with resolution `complete`, so fill connectors and marks from `data-resolution`, which is absent while the resolution is `null`. Alongside these, a step can be `invalid` (its guard or the final submit reported issues), `optional`, `disabled`, `review` and `reachable`.
 
 ### Navigation
 

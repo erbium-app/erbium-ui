@@ -134,9 +134,7 @@ const StepperIndicator = ({
       "flex size-7 shrink-0 items-center justify-center rounded-full border text-control-sm tabular-nums",
       "transition-[color,background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none",
       "border-border text-muted-foreground",
-      // Fill and mark come from the resolution, so going back keeps a done step done. A step the
-      // user got to but has not finished reads as available, and an offset ring marks where they are.
-      "data-reached:data-[resolution=pending]:border-foreground data-reached:data-[resolution=pending]:text-foreground",
+      // Fill and mark come from the resolution, so going back keeps a done step done.
       "data-[status=current]:ring-2 data-[status=current]:ring-foreground data-[status=current]:ring-offset-2 data-[status=current]:ring-offset-background",
       "data-[resolution=complete]:border-transparent data-[resolution=complete]:bg-primary data-[resolution=complete]:text-primary-foreground",
       // Skipped reads as a dashed ring with a dash, not only a colour.
@@ -167,7 +165,7 @@ const StepperTitle = ({
     data-slot="stepper-title"
     className={cn(
       "truncate text-control-sm text-muted-foreground",
-      "data-invalid:text-error data-reached:text-foreground",
+      "data-invalid:text-error data-resolution:text-foreground data-[status=current]:text-foreground",
       className
     )}
     {...props}

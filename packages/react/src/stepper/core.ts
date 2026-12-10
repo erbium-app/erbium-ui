@@ -517,7 +517,7 @@ const getSkipBlock = (
   return null;
 };
 
-type StepperStepStatus = "current" | "complete" | "skipped" | "pending";
+type StepperStepStatus = "current" | "complete" | "skipped" | "upcoming";
 
 /** A step's status. Derived, never stored: current wins, then its resolution. */
 const getStepStatus = (
@@ -528,43 +528,17 @@ const getStepStatus = (
     return "current";
   }
 
-  return state.resolution[id] ?? "pending";
+  return state.resolution[id] ?? "upcoming";
 };
 
 /**
  * What the user has done with step `id`, wherever they are now. Unlike the status, a step the
- * user went back to keeps its resolution, so its connector stays filled.
+ * user went back to keeps its resolution, so its connector stays filled. `null` until it has one.
  */
 const getStepResolution = (
   state: StepperState,
   id: StepperStepId
-): StepperResolution | "pending" => state.resolution[id] ?? "pending";
-
-/**
- * Whether the user has got as far as step `id`: it is current or resolved, or the enabled step
- * before it is resolved. A step the user left by going back stays reached, so its connector and
- * its mark agree.
- */
-const isStepReached = (
-  flow: StepperFlow,
-  state: StepperState,
-  id: StepperStepId
-): boolean => {
-  const at = positionOf(flow, id);
-
-  if (at < 0) {
-    return false;
-  }
-
-  const before = flow.enabled[at - 1];
-
-  return (
-    id === state.current ||
-    has(state.resolution, id) ||
-    before === undefined ||
-    has(state.resolution, before.id)
-  );
-};
+): StepperResolution | null => state.resolution[id] ?? null;
 
 // Transitions
 
@@ -1366,7 +1340,6 @@ export {
   getSnapshot,
   getStepResolution,
   getStepStatus,
-  isStepReached,
   isPending,
   isSameFlow,
   reduce,

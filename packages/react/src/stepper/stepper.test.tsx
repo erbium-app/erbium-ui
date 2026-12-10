@@ -146,6 +146,17 @@ describe("Stepper parts", () => {
     });
   });
 
+  it("marks steps ahead as upcoming, with no resolution until the user has one", () => {
+    render(<Flow />);
+
+    const extras = screen.getByRole("button", { name: /^extras/iu });
+
+    expect({
+      resolved: Object.hasOwn(extras.dataset, "resolution"),
+      status: extras.dataset.status,
+    }).toStrictEqual({ resolved: false, status: "upcoming" });
+  });
+
   it("keeps a completed step's resolution when the user goes back to it", async () => {
     const user = userEvent.setup();
 

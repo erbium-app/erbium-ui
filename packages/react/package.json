@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",

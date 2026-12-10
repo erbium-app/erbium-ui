@@ -5,7 +5,7 @@
   "title": "Block Editor",
   "description": "Erbium block editor block.",
   "dependencies": [
-    "@erbium-ui/react@^0.3.0",
+    "@erbium-ui/react@^0.4.0",
     "@tiptap/core@~3.35.2",
     "@tiptap/extension-drag-handle-react@~3.35.2",
     "@tiptap/extension-drag-handle@~3.35.2",

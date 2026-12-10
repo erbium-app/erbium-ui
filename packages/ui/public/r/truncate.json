@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Truncate",
   "description": "Erbium truncate component.",
-  "dependencies": ["@erbium-ui/react@^0.3.0"],
+  "dependencies": ["@erbium-ui/react@^0.4.0"],
   "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
   "files": [
     {

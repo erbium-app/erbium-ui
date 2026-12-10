@@ -207,8 +207,8 @@ describe("Stepper with TanStack Form", () => {
       newsletter: statusOf("newsletter"),
       profile: statusOf("profile"),
     }).toStrictEqual({
-      newsletter: "pending",
-      profile: "pending",
+      newsletter: "upcoming",
+      profile: "upcoming",
     });
   });
 

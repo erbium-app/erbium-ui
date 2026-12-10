@@ -10,7 +10,6 @@ import {
   getPreviousBlock,
   getSkipBlock,
   getStepResolution,
-  isStepReached,
   getStepStatus,
   isPending,
 } from "./core";
@@ -360,10 +359,11 @@ interface StepperItemState extends Record<string, unknown> {
   position: number;
   /** Where the user is: `current` hides whether the step was already completed. */
   status: StepperStepStatus;
-  /** What the user has done with the step, even while it is current. Connectors fill from it. */
-  resolution: StepperResolution | "pending";
-  /** The user has got this far: the step is current or resolved, or the one before it is. */
-  reached: boolean;
+  /**
+   * What the user has done with the step, even while it is current. `null` until it is complete or
+   * skipped. Connectors fill from it.
+   */
+  resolution: StepperResolution | null;
   optional: boolean;
   disabled: boolean;
   invalid: boolean;
@@ -402,7 +402,6 @@ const itemStateOf = (
     pending: state.phase.type === "guarding" && state.phase.from === value,
     position: position === undefined ? 0 : position + 1,
     reachable: block === null || block === "same",
-    reached: isStepReached(flow, state, value),
     resolution: getStepResolution(state, value),
     review: flow.review === value,
     status: getStepStatus(state, value),

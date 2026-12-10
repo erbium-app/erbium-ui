@@ -6,7 +6,7 @@
   "description": "Erbium questionnaire component.",
   "dependencies": [
     "@base-ui/utils",
-    "@erbium-ui/react@^0.3.0",
+    "@erbium-ui/react@^0.4.0",
     "@shadcn/react",
     "@tanstack/react-form"
   ],
