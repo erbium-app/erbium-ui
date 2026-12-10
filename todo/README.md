@@ -26,5 +26,6 @@ Track remaining work here. Remove completed tasks; source and documentation reco
 20. [Chat experience: scrolling and rendering](./20-chat-experience.md)
 21. [Native elements](./21-native-elements.md)
 22. [Drag and drop](./22-drag-and-drop.md)
+23. [Timeline and activity feed](./23-timeline.md)
 
 Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity.
