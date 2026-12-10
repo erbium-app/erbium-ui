@@ -263,7 +263,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
-    "@tanstack/react-hotkeys": "^0.33.0",
+    "@tanstack/react-hotkeys": "^0.35.0",
     "@tiptap/core": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
