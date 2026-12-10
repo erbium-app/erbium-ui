@@ -11,6 +11,7 @@ import {
   TableOfContentsLink,
   TableOfContentsList,
   TableOfContentsRoot,
+  useEntriesSource,
 } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import {
@@ -49,6 +50,8 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
       .slice(1)
       .map((variant) => ({ id: variant.anchor, title: variant.title })),
   ];
+
+  const source = useEntriesSource(headings);
 
   const neighbors = page.name
     ? pages.filter((item) => item.section === page.section)
@@ -254,16 +257,14 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
           </div>
           {headings.length > 0 && (
             <aside className="docs-toc">
-              <TableOfContentsRoot items={headings}>
+              <TableOfContentsRoot source={source}>
                 <TableOfContents aria-label="Table of contents">
                   <TableOfContentsList className="gap-0">
-                    {headings.map(({ id, title, depth }) => (
-                      <TableOfContentsItem key={id} depth={depth}>
-                        <TableOfContentsLink className="px-0" targetId={id}>
-                          {title}
-                        </TableOfContentsLink>
+                    {(entry) => (
+                      <TableOfContentsItem key={entry.id} entry={entry}>
+                        <TableOfContentsLink className="px-0" />
                       </TableOfContentsItem>
-                    ))}
+                    )}
                   </TableOfContentsList>
                 </TableOfContents>
               </TableOfContentsRoot>

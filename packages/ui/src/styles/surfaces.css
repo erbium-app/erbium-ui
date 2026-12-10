@@ -645,16 +645,41 @@
   }
 }
 
-/* A short carved mark, such as an outline tick: a strong shadow edge over a lip lit in the
-   current text colour, so it reads as carved like a separator but brighter, and follows the
-   state colour of the link it marks. The edge is darker than a rule's so a mark this short
-   still shows its groove. */
+/* Registered so a carved mark can ease between strengths. */
+@property --carve-lit {
+  inherits: false;
+  initial-value: 0;
+  syntax: "<number>";
+}
+
+/* A short carved mark, such as an outline tick. At 0, --carve-lit leaves the separator's own two
+   lines; towards 1 it draws the mark out in the current text colour. Only the line that carries
+   the carve takes the colour, the groove in light themes and the lip in dark ones, so the mark
+   keeps both lines at any strength. */
 @utility carve-tick {
   background-image: linear-gradient(
     to bottom,
-    var(--surface-shadow-strong) 0 1px,
-    currentcolor 1px 2px
+    color-mix(
+        in oklab,
+        currentcolor calc(var(--carve-lit) * 100%),
+        var(--surface-shadow-divider)
+      )
+      0 1px,
+    var(--surface-highlight-divider) 1px 2px
   );
+
+  @variant dark {
+    background-image: linear-gradient(
+      to bottom,
+      var(--surface-shadow-divider) 0 1px,
+      color-mix(
+          in oklab,
+          currentcolor calc(var(--carve-lit) * 100%),
+          var(--surface-highlight-divider)
+        )
+        1px 2px
+    );
+  }
 }
 
 /*

@@ -39,6 +39,12 @@ Tooltip
 └── TooltipContent
 ```
 
+Use `TooltipCard` in place of `TooltipContent` for a title and a line or two of description. It has the surface popovers use. For content the pointer can reach, use [Hover Card](/docs/components/hover-card).
+
+## Shared tooltip
+
+To show one tooltip for several triggers, create a handle with `createTooltipHandle`, pass it to the `Tooltip` and to each trigger, and give each trigger a `payload`. The tooltip's children may then be a function of the payload.
+
 ## Interaction ownership
 
 Keep tooltip content tied to hover or focus on its current trigger. Remounting a closed trigger should not animate the tooltip open. Tooltips do not take focus; keep actions and interactive content in a Popover instead.

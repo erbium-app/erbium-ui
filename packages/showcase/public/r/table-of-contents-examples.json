@@ -4,7 +4,10 @@
   "name": "table-of-contents-examples",
   "registryDependencies": [
     "@erbium-examples/table-of-contents-overview",
-    "@erbium-examples/table-of-contents-streaming-chat"
+    "@erbium-examples/table-of-contents-rail",
+    "@erbium-examples/table-of-contents-streaming-chat",
+    "@erbium-examples/table-of-contents-popover",
+    "@erbium-examples/table-of-contents-drawer"
   ],
   "title": "Table of Contents examples",
   "type": "registry:item"

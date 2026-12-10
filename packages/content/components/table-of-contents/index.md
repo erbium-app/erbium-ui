@@ -1,13 +1,13 @@
 ---
 title: "Table of Contents"
-description: "Compose an inline outline, a desktop rail, or a mobile drawer from shared heading state."
+description: "Show a document's sections as a list or a rail of ticks, and mark the one being read."
 ---
 
 **Import:** `@erbium/ui/components/table-of-contents`
 
-## Anatomy
+A source supplies the entries, and the parts show them. Change the source to use the same parts for an article, a chat or an editor.
 
-Pass ordered heading entries to `TableOfContentsRoot`. Each entry has an `id` matching its heading element, a `title`, and an optional `depth`. Render one or more navigation views under that root.
+## Anatomy
 
 ```tsx
 import {
@@ -17,47 +17,65 @@ import {
   TableOfContentsList,
   TableOfContentsRoot,
   TableOfContentsTitle,
-  useTableOfContents,
+  useEntriesSource,
 } from "@erbium/ui/components/table-of-contents";
 
-function ArticleContents() {
-  const { items } = useTableOfContents();
+const source = useEntriesSource(headings);
 
-  if (items.length === 0) return null;
-
-  return (
-    <TableOfContents>
-      <TableOfContentsTitle>On this page</TableOfContentsTitle>
-      <TableOfContentsList>
-        {items.map(({ id, title, depth }) => (
-          <TableOfContentsItem key={id} depth={depth}>
-            <TableOfContentsLink targetId={id}>{title}</TableOfContentsLink>
-          </TableOfContentsItem>
-        ))}
-      </TableOfContentsList>
-    </TableOfContents>
-  );
-}
-
-<TableOfContentsRoot items={headings}>
-  <ArticleContents />
+<TableOfContentsRoot source={source}>
+  <TableOfContents>
+    <TableOfContentsTitle>On this page</TableOfContentsTitle>
+    <TableOfContentsList>
+      {(entry) => (
+        <TableOfContentsItem key={entry.id} entry={entry}>
+          <TableOfContentsLink />
+        </TableOfContentsItem>
+      )}
+    </TableOfContentsList>
+  </TableOfContents>
 </TableOfContentsRoot>;
 ```
 
-`TableOfContentsTitle` gives the navigation landmark its accessible name. When the title is rendered outside the landmark, give `TableOfContents` an explicit `aria-label` or `aria-labelledby`. Set `indent` on an item when your layout needs visual nesting.
+`TableOfContentsRoot` renders nothing, so it can wrap a whole page. Views inside it share the entries and the current section.
 
-## Compact navigation
+`TableOfContentsTitle` names the navigation landmark. Without one, give `TableOfContents` an `aria-label`.
 
-Place `TableOfContentsRail` inside a `PopoverTrigger` to show ticks for the current outline. The rail is decorative, so label the trigger. Put the same navigation parts in `PopoverContent` or in a drawer, and choose the breakpoint and placement in your layout. Both views read the same `items` and `activeId` through `useTableOfContents`.
+## Choose a source
 
-To mark each entry with its own line, render `TableOfContentsTick` inside a link or trigger. The tick is carved like a separator, and its lit edge takes the link's text colour, so it brightens on hover and when its entry is active.
+| Where | Source |
+| --- | --- |
+| A documentation page with headings known at build time | `useEntriesSource(headings)` |
+| The questions in a chat | `useEntriesSource(questions, { history: "none" })` |
+| A streamed reply, or any rendered content | `useHeadingsSource(contentRef, { history: "none" })` |
+| An editor | [`EditorTableOfContents`](/docs/editor/editor-table-of-contents), in place of `TableOfContentsRoot` |
 
-When an overlay needs to close before a heading jump, pass `deferNavigation` to each link. Close the overlay in that callback and invoke the supplied navigation function after the overlay finishes closing and releases its scroll lock. The Overview and Streaming Chat examples include this wiring.
+`history: "none"` keeps jumps out of the URL and the browser's history. The [headless primitive](/docs/react/table-of-contents#sources) covers each source, its options, and how to write your own.
 
-## Custom links and destinations
+## Rail
 
-Use the Base UI `render` prop on `TableOfContentsLink` to supply your app's anchor or router link. The [headless custom link example](/docs/react/table-of-contents#custom-links) shows how to forward the anchor props. Use `TableOfContentsTrigger` with a root `onNavigate` handler for virtualized destinations.
+A rail shows each entry as a tick, carved like a [Separator](/docs/components/separator). Ticks rise around the pointer, and a preview beside it names the entry. Nested entries have shorter ticks, and the current one is longer and brighter.
 
-## Streaming content
+```tsx
+<TableOfContents aria-label="On this page">
+  <TableOfContentsRail>
+    {(entry) => (
+      <TableOfContentsItem key={entry.id} entry={entry}>
+        <TableOfContentsLink>
+          <TableOfContentsTick />
+        </TableOfContentsLink>
+      </TableOfContentsItem>
+    )}
+  </TableOfContentsRail>
+  <TableOfContentsPreview />
+</TableOfContents>
+```
 
-Use `useTableOfContentsHeadings` on the rendered response and pass the resulting entries to the root. Set `contentRoot` to the response and `scrollRoot` to the transcript viewport when it scrolls independently. The [headless primitive](/docs/react/table-of-contents) documents heading IDs, scroll tracking, and controlled state.
+`TableOfContentsPreview` shows the entry's title and description. Pass a function of the entry to show something else, and `side` to place it. It opens on hover and keyboard focus, and describes an entry without being reachable itself. A rail needs a pointer to be precise, so use a drawer on phones.
+
+## Popovers and drawers
+
+Spread `useTableOfContentsOverlay()` on a Popover or Drawer to close it before the jump. The Popover and Drawer examples show the wiring.
+
+## Links and buttons
+
+`TableOfContentsLink` is an anchor, for entries with a URL. Use its Base UI `render` prop to [supply your router's link](/docs/react/table-of-contents#custom-links). `TableOfContentsTrigger` is a button, for entries without one, such as headings in an editor.

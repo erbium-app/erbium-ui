@@ -31,6 +31,7 @@ packages/react/src/editor/
   selection-popover/           # core.ts: which selections count. source.ts: editor selection source and held decoration. parts.tsx: Root bound to the editor
   link/                        # core.ts: capture, map, apply, remove. parts.tsx: popover form
   slash-menu/                  # plugin.ts: Suggestion plugin. parts.tsx: popup, list, item
+  table-of-contents/           # source.ts: the document's headings as a table of contents source. parts.tsx: Root bound to the editor
   block-menu/                  # core.ts: block actions. parts.tsx: handle, menu, item
   task-item/view.tsx           # React node view with a Base UI checkbox
 ```
@@ -226,7 +227,7 @@ Use the [local Tiptap checkout](/Volumes/AlirezaDev/Codes/ReactJs/tiptap) at the
 - [ ] **Empty-block menus.** Evaluate `FloatingMenu` for the gutter insertion brief, or a selection popover with a caret source, with multiple editors and nested scroll or dialog containers. [FloatingMenu](/Volumes/AlirezaDev/Codes/ReactJs/tiptap/packages/react/src/menus/FloatingMenu.tsx)
 - [ ] **Schema and IDs.** List the supported nodes, marks, and attributes with Markdown fixtures. Define which blocks are actionable, including list items and nested blocks. If block links or comments enter scope, evaluate public UniqueID and define its behavior for split, merge, move, paste, duplicate, undo, and older documents. [UniqueID source](/Volumes/AlirezaDev/Codes/ReactJs/tiptap/packages/extension-unique-id/src/unique-id.ts)
 - [ ] **IME.** Test composition with the slash menu open, since Suggestion handles Arrow keys and Enter before the default keymaps.
-- [ ] **Public extensions.** Prefer public Tiptap versions of Details, FileHandler, Emoji, Mathematics, Node Range, and Table of Contents when those features enter scope. Pro and service-dependent features are out of scope. [Tiptap open-source announcement](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap) · [Tiptap Pro license](https://tiptap.dev/pro-license)
+- [ ] **Public extensions.** Prefer public Tiptap versions of Details, FileHandler, Emoji, Mathematics, and Node Range when those features enter scope. The table of contents does not use Tiptap's extension, which writes heading IDs into the document; Markdown has nowhere to keep them. `useEditorHeadingsSource` reads the headings and maps their positions instead. Links to headings wait for the stable-ID decision. Pro and service-dependent features are out of scope. [Tiptap open-source announcement](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap) · [Tiptap Pro license](https://tiptap.dev/pro-license)
 
 ## Release questions
 

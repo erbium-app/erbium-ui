@@ -115,7 +115,8 @@
       "editor-selection-popover",
       "editor-link",
       "editor-slash-menu",
-      "editor-block-menu"
+      "editor-block-menu",
+      "editor-table-of-contents"
     ]
   },
   {

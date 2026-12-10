@@ -4,7 +4,7 @@
 
 ## Open
 
-- [ ] **Streaming chat scroll.** `table-of-contents/examples/table-of-contents-streaming-chat.tsx` scrolls a chat log in a native `overflow-y-auto` box. Decide whether it should build on `MessageScroller` (see [20](./20-chat-experience.md)) rather than `ScrollArea`.
+- [x] **Streaming chat scroll.** `table-of-contents/variants/streaming-chat.tsx` builds on `MessageScroller`.
 
 ## Kept native on purpose
 

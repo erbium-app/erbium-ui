@@ -16,6 +16,7 @@ The editor is split into one registry file per feature. Each file styles the mat
 | [Link](/docs/editor/editor-link) | `EditorLink`, `EditorLinkTrigger`, `EditorLinkPopup`, `EditorLinkForm`, `EditorLinkInput`, `EditorLinkRemove` | A toolbar button and form for adding, editing, and removing links. |
 | [Slash Menu](/docs/editor/editor-slash-menu) | `EditorSlashMenu`, `EditorSlashMenuPopup`, `EditorSlashMenuList`, `EditorSlashMenuItem` | The insert menu opened by typing `/`. |
 | [Block Menu](/docs/editor/editor-block-menu) | `EditorBlockMenuHandle`, `EditorBlockMenu`, `EditorBlockMenuTrigger`, `EditorBlockMenuItem` | The drag grip beside each block and its action menu. |
+| [Table of Contents](/docs/editor/editor-table-of-contents) | `EditorTableOfContents` | An outline of the document's headings. |
 
 ## Usage
 

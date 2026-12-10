@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-table-of-contents",
+  "type": "registry:component",
+  "title": "Editor Table Of Contents",
+  "description": "Erbium editor table of contents component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.3.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-drag-handle-react@~3.35.2",
+    "@tiptap/extension-drag-handle@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/suggestion@~3.35.2"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor-table-of-contents.tsx",
+      "target": "@editor/editor-table-of-contents.tsx",
+      "type": "registry:component",
+      "content": "import { EditorTableOfContents as EditorTableOfContentsPrimitive } from \"@erbium-ui/react/editor\";\nimport type { EditorTableOfContentsRootProps } from \"@erbium-ui/react/editor\";\n\n/**\n * Lists the editor's headings. Place it inside `Editor` and fill it with the `TableOfContents`\n * parts, using `TableOfContentsTrigger` because these headings have no URL.\n */\nconst EditorTableOfContents = (props: EditorTableOfContentsRootProps) => (\n  <EditorTableOfContentsPrimitive.Root {...props} />\n);\n\nexport { EditorTableOfContents };\n"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All editor-table-of-contents examples.",
+  "name": "editor-table-of-contents-examples",
+  "registryDependencies": [
+    "@erbium-examples/editor-table-of-contents-overview"
+  ],
+  "title": "Table of Contents examples",
+  "type": "registry:item"
+}

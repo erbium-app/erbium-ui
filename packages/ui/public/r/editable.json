@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Editable",
   "description": "Erbium editable component.",
-  "dependencies": ["@erbium-ui/react@^0.2.0"],
+  "dependencies": ["@erbium-ui/react@^0.3.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

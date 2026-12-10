@@ -5,7 +5,13 @@ export default { ...meta, title: "Components/Table of Contents" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
+export const Rail = { ...showcases.Rail, name: "Rail" };
+
 export const StreamingChat = {
   ...showcases.StreamingChat,
   name: "Streaming Chat",
 };
+
+export const Popover = { ...showcases.Popover, name: "Popover" };
+
+export const Drawer = { ...showcases.Drawer, name: "Drawer" };

@@ -25,7 +25,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | Streaming Markdown | Shipped: `StreamingResponse`, fed by the app's AI client (`useChat`). `useTextStream` was removed 2026-12-03 |
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
-| Transcript outline | Website composition (`PromptOutline`) on Table of Contents, with carved ticks; not shared yet |
+| Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
 | Composer | Website composition on `Form` and `InputGroup`; not shared yet |

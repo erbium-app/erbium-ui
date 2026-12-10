@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Pagination",
   "description": "Erbium use pagination hook.",
-  "dependencies": ["@erbium-ui/react@^0.2.0"],
+  "dependencies": ["@erbium-ui/react@^0.3.0"],
   "files": [
     {
       "path": "src/hooks/use-pagination.ts",

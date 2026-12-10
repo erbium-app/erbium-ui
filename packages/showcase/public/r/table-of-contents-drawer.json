@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table-of-contents-drawer",
+  "type": "registry:block",
+  "title": "Table of Contents: Drawer",
+  "description": "Use a drawer on phones. It locks page scrolling while it is open, so the jump waits until it has closed.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/drawer",
+    "@erbium/icon",
+    "@erbium/scroll-area",
+    "@erbium/styles",
+    "@erbium/table-of-contents"
+  ],
+  "files": [
+    {
+      "content": "import { ScrollArea } from \"@/registry/erbium/ui/scroll-area\";\nimport type { Ref } from \"react\";\n\nconst sections = [\n  {\n    level: 2,\n    text: \"Start with the main concepts and see how the parts fit together.\",\n    title: \"Overview\",\n  },\n  {\n    level: 2,\n    text: \"Install the component and add it beside the content it describes.\",\n    title: \"Installation\",\n  },\n  {\n    level: 3,\n    text: \"Any page with headings works. Each heading can keep its own ID.\",\n    title: \"Requirements\",\n  },\n  {\n    level: 3,\n    text: \"Copy the source into your project and change whatever you need.\",\n    title: \"Manual setup\",\n  },\n  {\n    level: 2,\n    text: \"Pick a source for the entries, then arrange the parts around it.\",\n    title: \"Configuration\",\n  },\n  {\n    level: 3,\n    text: \"Read headings from the page, or pass the entries you already have.\",\n    title: \"Sources\",\n  },\n  {\n    level: 3,\n    text: \"Show rows of text, a rail of ticks, or both from one root.\",\n    title: \"Views\",\n  },\n  {\n    level: 2,\n    text: \"Links, landmarks, and the current section are announced for you.\",\n    title: \"Accessibility\",\n  },\n  {\n    level: 2,\n    text: \"Add the same outline to a chat reply or an editor.\",\n    title: \"Next steps\",\n  },\n] as const;\n\n/** An article that scrolls on its own. `ref` is the element that holds its headings. */\nexport const Article = ({ ref }: { ref: Ref<HTMLDivElement> }) => (\n  <ScrollArea\n    className=\"h-80 min-w-0 flex-1 rounded-lg border\"\n    viewportRender={<div ref={ref} />}\n    contentClassName=\"p-4\"\n  >\n    {sections.map(({ level, text, title }) => {\n      const Heading = level === 2 ? \"h2\" : \"h3\";\n\n      return (\n        <section key={title} className=\"min-h-40 pb-6\">\n          <Heading\n            className={\n              level === 2\n                ? \"scroll-mt-4 text-title\"\n                : \"scroll-mt-4 text-subtitle\"\n            }\n          >\n            {title}\n          </Heading>\n          <p className=\"mt-2 text-muted-foreground\">{text}</p>\n        </section>\n      );\n    })}\n  </ScrollArea>\n);\n",
+      "path": "src/table-of-contents/article.tsx",
+      "target": "@components/showcase/table-of-contents/article.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerHeader,\n  DrawerPanel,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/registry/erbium/ui/drawer\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  TableOfContents,\n  TableOfContentsItem,\n  TableOfContentsLink,\n  TableOfContentsList,\n  TableOfContentsRoot,\n  useHeadingsSource,\n  useTableOfContentsOverlay,\n} from \"@/registry/erbium/ui/table-of-contents\";\nimport { useRef } from \"react\";\n\nimport { Article } from \"../article\";\n\nconst ContentsDrawer = () => {\n  const { onNavigate, popupProps, rootProps } = useTableOfContentsOverlay();\n\n  return (\n    <Drawer {...rootProps} showSwipeHandle>\n      <DrawerTrigger\n        render={\n          <Button\n            variant=\"outline\"\n            size=\"lg\"\n            className=\"min-h-control-touch touch-manipulation\"\n          />\n        }\n      >\n        <Icon name=\"list\" />\n        On this page\n      </DrawerTrigger>\n      <DrawerPanel {...popupProps} showCloseButton className=\"max-h-[70dvh]\">\n        <DrawerHeader>\n          <DrawerTitle>On this page</DrawerTitle>\n        </DrawerHeader>\n        <DrawerContent>\n          <TableOfContents aria-label=\"On this page\">\n            <TableOfContentsList>\n              {(entry) => (\n                <TableOfContentsItem key={entry.id} entry={entry}>\n                  <TableOfContentsLink onNavigate={onNavigate} />\n                </TableOfContentsItem>\n              )}\n            </TableOfContentsList>\n          </TableOfContents>\n        </DrawerContent>\n      </DrawerPanel>\n    </Drawer>\n  );\n};\n\nexport default function TableOfContentsDrawerExample() {\n  const article = useRef<HTMLDivElement>(null);\n  const source = useHeadingsSource(article, { history: \"none\" });\n\n  return (\n    <div className=\"flex w-full max-w-sm flex-col items-start gap-group p-4\">\n      <TableOfContentsRoot source={source}>\n        <ContentsDrawer />\n      </TableOfContentsRoot>\n      <div className=\"flex w-full\">\n        <Article ref={article} />\n      </div>\n    </div>\n  );\n}\n",
+      "path": "src/table-of-contents/variants/drawer.tsx",
+      "target": "@components/showcase/table-of-contents/variants/drawer.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

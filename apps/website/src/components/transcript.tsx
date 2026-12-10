@@ -23,7 +23,10 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
-import { TableOfContentsRoot } from "@erbium/ui/components/table-of-contents";
+import {
+  TableOfContentsRoot,
+  useEntriesSource,
+} from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { Schema } from "effect";
 import { Fragment, useState } from "react";
@@ -411,7 +414,6 @@ export const Transcript = ({
   status,
   error,
 }: TranscriptProps) => {
-  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const turns = turnsOf(messages);
 
   const questions: TableOfContentsEntry[] = turns.map(({ prompt }) => ({
@@ -419,21 +421,17 @@ export const Transcript = ({
     title: promptTitle(textOf(prompt)),
   }));
 
+  // Moving around a chat is not navigation, so it adds nothing to the browser's history.
+  const source = useEntriesSource(questions, { history: "none" });
+
   return (
-    <TableOfContentsRoot
-      contentRoot={viewport}
-      items={questions}
-      scrollRoot={viewport}
-    >
+    <TableOfContentsRoot source={source}>
       <MessageScrollerProvider
         defaultScrollPosition="last-anchor"
         scrollRestorationId={`transcript-${threadId}`}
       >
         <MessageScroller className="@container flex-1">
-          <MessageScrollerViewport
-            ref={setViewport}
-            aria-label="Chat transcript"
-          >
+          <MessageScrollerViewport aria-label="Chat transcript">
             <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
               <TranscriptTurns
                 messages={messages}

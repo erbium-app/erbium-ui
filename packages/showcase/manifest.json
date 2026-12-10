@@ -2555,6 +2555,19 @@
     ]
   },
   {
+    "name": "editor-table-of-contents",
+    "title": "Editor/Table of Contents",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editor-table-of-contents/variants/overview.tsx",
+        "usage": ["src/editor-table-of-contents/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "empty",
     "title": "Components/Empty",
     "variants": [
@@ -5942,21 +5955,50 @@
         "slug": "overview",
         "source": "src/table-of-contents/variants/overview.tsx",
         "usage": [
-          "src/table-of-contents/examples/table-of-contents-demo.tsx",
-          "src/table-of-contents/contents.tsx"
+          "src/table-of-contents/variants/overview.tsx",
+          "src/table-of-contents/article.tsx"
         ],
         "title": "Overview"
+      },
+      {
+        "exportName": "Rail",
+        "slug": "rail",
+        "source": "src/table-of-contents/variants/rail.tsx",
+        "usage": [
+          "src/table-of-contents/variants/rail.tsx",
+          "src/table-of-contents/article.tsx"
+        ],
+        "title": "Rail"
       },
       {
         "exportName": "StreamingChat",
         "slug": "streaming-chat",
         "source": "src/table-of-contents/variants/streaming-chat.tsx",
         "usage": [
-          "src/table-of-contents/examples/table-of-contents-streaming-chat.tsx",
-          "src/streaming.ts",
-          "src/table-of-contents/contents.tsx"
+          "src/table-of-contents/variants/streaming-chat.tsx",
+          "src/streaming.ts"
         ],
         "title": "Streaming Chat"
+      },
+      {
+        "exportName": "Popover",
+        "slug": "popover",
+        "source": "src/table-of-contents/variants/popover.tsx",
+        "usage": [
+          "src/table-of-contents/variants/popover.tsx",
+          "src/table-of-contents/article.tsx"
+        ],
+        "title": "Popover"
+      },
+      {
+        "exportName": "Drawer",
+        "slug": "drawer",
+        "source": "src/table-of-contents/variants/drawer.tsx",
+        "usage": [
+          "src/table-of-contents/variants/drawer.tsx",
+          "src/table-of-contents/article.tsx"
+        ],
+        "title": "Drawer"
       }
     ]
   },

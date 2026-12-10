@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-table-of-contents-overview",
+  "type": "registry:component",
+  "title": "Table of Contents: Overview",
+  "description": "Edit the document, or use the rail to move between its headings.",
+  "registryDependencies": [
+    "@erbium/editor",
+    "@erbium/editor-table-of-contents",
+    "@erbium/scroll-area",
+    "@erbium/styles",
+    "@erbium/table-of-contents"
+  ],
+  "files": [
+    {
+      "content": "import { ScrollArea } from \"@/registry/erbium/ui/scroll-area\";\nimport {\n  TableOfContents,\n  TableOfContentsItem,\n  TableOfContentsPreview,\n  TableOfContentsRail,\n  TableOfContentsTick,\n  TableOfContentsTrigger,\n} from \"@/registry/erbium/ui/table-of-contents\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n} from \"@/registry/erbium/components/editor/editor\";\nimport { EditorTableOfContents } from \"@/registry/erbium/components/editor/editor-table-of-contents\";\n\nconst extensions = createEditorExtensions();\n\nconst document = `\n  <h1>Project notes</h1>\n  <p>Edit a heading, or add one with # and a space. The rail follows.</p>\n  <h2>Design</h2>\n  <p>Review the first draft with the team and collect feedback.</p>\n  <h3>Typography</h3>\n  <p>Check the headings at every width.</p>\n  <h3>Motion</h3>\n  <p>Keep it short, and respect reduced motion.</p>\n  <h2>Development</h2>\n  <p>Build and test the editor interactions.</p>\n  <h3>Keyboard</h3>\n  <p>Reach every control without a pointer.</p>\n  <h2>Release</h2>\n  <p>Write the release notes and share the preview.</p>\n`;\n\nexport default function EditorTableOfContentsExample() {\n  return (\n    <Editor\n      className=\"relative w-full max-w-xl rounded-lg border border-border\"\n      defaultValue={document}\n      extensions={extensions}\n      label=\"Project notes\"\n    >\n      <ScrollArea className=\"h-96\">\n        <EditorContent className=\"[&_.tiptap]:py-4 [&_.tiptap]:ps-20 [&_.tiptap]:pe-6\" />\n      </ScrollArea>\n      <EditorTableOfContents>\n        <TableOfContents\n          aria-label=\"Headings\"\n          className=\"absolute inset-y-0 inset-s-3 flex items-center\"\n        >\n          <TableOfContentsRail>\n            {(entry) => (\n              <TableOfContentsItem key={entry.id} entry={entry}>\n                <TableOfContentsTrigger>\n                  <TableOfContentsTick />\n                </TableOfContentsTrigger>\n              </TableOfContentsItem>\n            )}\n          </TableOfContentsRail>\n          <TableOfContentsPreview />\n        </TableOfContents>\n      </EditorTableOfContents>\n    </Editor>\n  );\n}\n",
+      "path": "src/editor-table-of-contents/variants/overview.tsx",
+      "target": "@components/showcase/editor-table-of-contents/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
