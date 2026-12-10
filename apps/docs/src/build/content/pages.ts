@@ -6,8 +6,9 @@ import {
 import matter from "gray-matter";
 import { changelogMarkdown } from "virtual:docs-catalog";
 
+import { installation } from "@/build/content/install";
 import { ogPageForRoute } from "@/build/seo/og-pages";
-import { components, guides } from "@/content/catalog";
+import { components, guides, isInstallable } from "@/content/catalog";
 import { compileMarkdown, headingsFor } from "@/content/markdown.server";
 
 import surfaces from "@ui/src/styles/surfaces.css?raw";
@@ -58,6 +59,10 @@ export const getPage = async (path: string) => {
     name: component?.name ?? "",
     section,
     headings,
+    installation:
+      component && isInstallable(component)
+        ? installation(component.name)
+        : undefined,
     reference:
       component && !primitive ? componentReference(component.name) : undefined,
     sourceUrl: primitive

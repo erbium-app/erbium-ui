@@ -21,6 +21,10 @@ Edit copy here, then run `bun run registry` and `bun run showcase:check` from th
 
 Component footer links live in `references/<component>.md` and appear at the end of the docs page, Storybook description, and portable registry copy. Credit the external libraries used by the component and its examples, distinguish example integrations from underlying primitives, and link to official documentation or the upstream README. Use version-specific documentation when the latest API differs from the installed package. Keep Base UI-only sections titled `Base UI documentation`; use `External documentation` when referencing other libraries.
 
+## Installation
+
+Every page of an installable item has an Installation section, with the command and the steps to copy the source by hand. The docs build it from `packages/ui/public/r`, so do not write one in `index.md`.
+
 ## Steps
 
 Wrap a run of headings in step markers to number them. Each of the block's highest headings starts a step, and keeps its anchor and its place in the table of contents. Use it for instructions that are followed in order.

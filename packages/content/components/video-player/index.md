@@ -3,14 +3,6 @@ title: "Video Player"
 description: "A video player block with chapters, preview thumbnails, captions, audio tracks, speed and quality, built on Video.js."
 ---
 
-## Installation
-
-```sh
-bunx shadcn@latest add @erbium/video-player
-```
-
-Video Player is a block: one file that composes the player from Erbium's components. With the default aliases, import its parts from `@/blocks/video-player`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/video-player`.
-
 ## Usage
 
 A player in Erbium's design for video files and HLS streams. Video.js 10 runs playback; every control is a part you can use, move or replace.

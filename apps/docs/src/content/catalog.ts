@@ -5,6 +5,10 @@ export { components, guides } from "virtual:docs-catalog";
 
 export const pages = [...guides, ...components];
 
+/** Whether a page documents a registry item. Foundations install together, as the styles. */
+export const isInstallable = ({ files, kind }: (typeof components)[number]) =>
+  kind !== "foundation" && files.length > 0;
+
 const pagesIn = (title: string) =>
   pages.filter((page) => page.section === title);
 

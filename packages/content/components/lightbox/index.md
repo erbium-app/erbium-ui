@@ -3,14 +3,6 @@ title: "Lightbox"
 description: "A fullscreen image viewer with thumbnail transitions, zoom, and swipe navigation."
 ---
 
-## Installation
-
-```sh
-bunx shadcn@latest add @erbium/lightbox
-```
-
-With the default aliases, import the installed parts from `@/blocks/lightbox`. In a workspace using the Erbium UI package, import them from `@erbium/ui/blocks/lightbox`.
-
 ## Composition
 
 Wrap a gallery in `Lightbox`. Give each `LightboxItem` its position as `index`, starting at zero, and a unique string as `itemId`, such as the photo's id or URL. A `LightboxTrigger` opens the item with the same `itemId`. The root's `value` is the active `itemId`, and `onValueChange` also reports its `index`. Attach the trigger's `imageRef` to the thumbnail image for the open and close transitions. Give `LightboxMedia` the full image's dimensions so it can fit the image to the viewport before it loads.

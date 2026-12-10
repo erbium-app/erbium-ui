@@ -7,8 +7,9 @@ import {
 import matter from "gray-matter";
 import { changelogMarkdown } from "virtual:docs-catalog";
 
+import { installationMarkdown } from "@/build/content/install";
 import { site } from "@/config/site";
-import { components, guides } from "@/content/catalog";
+import { components, guides, isInstallable } from "@/content/catalog";
 import { withoutStepMarkers } from "@/content/steps";
 export { site } from "@/config/site";
 
@@ -127,7 +128,12 @@ for (const component of components) {
     continue;
   }
   const included = new Set<string>();
-  const blocks = [body(`${component.file}.md`)];
+  const blocks = [
+    ...(isInstallable(component)
+      ? [installationMarkdown(component.name, site)]
+      : []),
+    body(`${component.file}.md`),
+  ];
   if (component.kind !== "foundation" && component.files?.length) {
     blocks.push("## Component source");
     for (const file of component.files) {

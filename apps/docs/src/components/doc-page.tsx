@@ -24,6 +24,7 @@ import { Fragment } from "react";
 import { pages } from "@/content/catalog";
 import type { DocPage } from "@/content/types";
 
+import { Installation, installationId } from "./installation";
 import { CopyPageButton, Prose } from "./markdown";
 import { Showcase } from "./showcase";
 import { ShowcaseGallery } from "./showcase-gallery";
@@ -44,6 +45,9 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
     ...showcases
       .slice(0, 1)
       .map((variant) => ({ id: variant.anchor, title: variant.title })),
+    ...(page.installation
+      ? [{ id: installationId, title: "Installation" }]
+      : []),
     ...page.headings,
     ...page.colorSources.map((item) => ({ id: item.id, title: item.title })),
     ...showcases
@@ -152,10 +156,20 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                     sources={page.exampleSources}
                     separator={order > 0}
                   />
-                  {order === 0 && <Prose tree={page.tree} />}
+                  {order === 0 && (
+                    <>
+                      <Installation installation={page.installation} />
+                      <Prose tree={page.tree} />
+                    </>
+                  )}
                 </Fragment>
               ))}
-              {showcases.length === 0 && <Prose tree={page.tree} />}
+              {showcases.length === 0 && (
+                <>
+                  <Installation installation={page.installation} />
+                  <Prose tree={page.tree} />
+                </>
+              )}
               {page.colorSources.map((item) => (
                 <section key={item.title} id={item.id}>
                   <h2 className="text-title">{item.title}</h2>
