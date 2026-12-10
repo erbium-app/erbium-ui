@@ -1,3 +1,4 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   Stepper as StepperPrimitive,
   useStepperFormGroup,
@@ -14,6 +15,7 @@ import * as React from "react";
 
 import { StepIndicatorDot } from "../blocks/step-indicator";
 import { buttonVariants } from "../classes/button";
+import { animateLayout } from "../lib/animate-layout";
 import { cn } from "../lib/utils";
 import { FormGroupSubmitContext } from "./form";
 import { Icon } from "./icon";
@@ -276,6 +278,9 @@ type StepperDotsProps = Omit<
   label?: (step: StepperStep, position: number) => string;
 };
 
+/** A step joining or leaving the flow pops in or out, and the dots around it make room. */
+const animateDots = animateLayout({ items: "pop" });
+
 /**
  * The flow as the step indicator's dots, for a compact stepper such as a questionnaire's. Each
  * enabled step is a dot: the current one stretches into a pill, done ones fill, and one the flow
@@ -284,6 +289,7 @@ type StepperDotsProps = Omit<
 const StepperDots = ({
   className,
   label = stepNumber,
+  ref,
   "aria-label": ariaLabel = "Progress",
   ...props
 }: StepperDotsProps) => {
@@ -291,6 +297,7 @@ const StepperDots = ({
 
   return (
     <StepperPrimitive.List
+      ref={useMergedRefs(ref, animateDots)}
       data-slot="stepper-dots"
       aria-label={ariaLabel}
       className={cn(

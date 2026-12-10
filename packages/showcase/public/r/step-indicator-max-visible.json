@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "step-indicator-max-visible",
+  "type": "registry:component",
+  "title": "Step Indicator: Max Visible",
+  "description": "`maxVisible` limits how many dots show at once. The visible dots follow the current step, and a smaller dot marks an end that has more. Hidden steps leave the tab order, and each visible one still reports its position in the full count to assistive technology.\n\nSteps can also be added or removed at any time: new dots pop in, removed ones pop out, and the rest slide to their new places. To center the row, use a flex parent or `w-full justify-center` rather than `mx-auto`, which would shift it while its width changes.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/step-indicator",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { StepIndicator } from \"@/registry/erbium/components/blocks/step-indicator\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nexport default function StepIndicatorMaxVisibleExample() {\n  const [photo, setPhoto] = useState(0);\n  const [count, setCount] = useState(12);\n\n  const removePhoto = () => {\n    setCount(count - 1);\n    setPhoto(Math.min(photo, count - 2));\n  };\n\n  return (\n    <div className=\"flex flex-col items-center gap-group\">\n      <StepIndicator\n        variant=\"dots\"\n        count={count}\n        maxVisible={7}\n        value={photo}\n        onValueChange={setPhoto}\n        aria-label=\"Photos\"\n      />\n      <p className=\"text-control tabular-nums\">\n        {photo + 1} of {count}\n      </p>\n      <div className=\"flex gap-related\">\n        <Button variant=\"outline\" disabled={count === 1} onClick={removePhoto}>\n          Remove\n        </Button>\n        <Button\n          variant=\"outline\"\n          onClick={() => {\n            setCount(count + 1);\n          }}\n        >\n          Add\n        </Button>\n      </div>\n    </div>\n  );\n}\n",
+      "path": "src/step-indicator/variants/max-visible.tsx",
+      "target": "@components/showcase/step-indicator/variants/max-visible.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

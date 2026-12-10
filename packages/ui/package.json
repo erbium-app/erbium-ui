@@ -40,7 +40,7 @@
   "scripts": {
     "registry:build": "node scripts/build-registry.mjs && vp fmt registry.json public/r --write",
     "typecheck": "vp check --no-fmt --no-lint",
-    "test": "vp test run test"
+    "test": "vp test"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -79,10 +79,14 @@
   "devDependencies": {
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
     "@types/d3-shape": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "effect": "catalog:",
+    "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:"

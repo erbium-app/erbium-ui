@@ -64,6 +64,7 @@ html[data-theme-changing] *::after {
   --shadow-sidebar-outline-hover: 0 0 0 1px var(--sidebar-accent);
   --transition-property-sidebar-size: width, height, padding;
   --transition-property-field: color, box-shadow;
+  --transition-property-step: padding;
   --transition-property-button: color, background-color, box-shadow;
 }
 

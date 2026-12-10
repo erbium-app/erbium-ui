@@ -69,7 +69,7 @@ Only `CarouselSlides` and its slides are required. The controls read the carouse
 
 `details.reason` is one of `button`, `drag`, `focus`, `indicator`, `keyboard`, `autoplay`, or `imperative`. A canceled drag springs back. A move that brings a focused slide into view always happens, so the focused element stays visible.
 
-When several slides share the view, a position can hold more than one slide. `value`, `CarouselIndicator`, and `CarouselCounter` count positions, not slides.
+When several slides share the view, a position can hold more than one slide. `value`, `CarouselIndicator`, and `CarouselCounter` count positions, not slides. `CarouselIndicator` shows seven dots at a time, following the current position; change it with `maxVisible`.
 
 ## Styling
 

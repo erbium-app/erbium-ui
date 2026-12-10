@@ -25521,11 +25521,30 @@
         "@erbium-examples/step-indicator-status",
         "@erbium-examples/step-indicator-progress",
         "@erbium-examples/step-indicator-autoplay",
+        "@erbium-examples/step-indicator-max-visible",
         "@erbium-examples/step-indicator-vertical",
         "@erbium-examples/step-indicator-tabs"
       ],
       "title": "Step Indicator examples",
       "type": "registry:item"
+    },
+    {
+      "name": "step-indicator-max-visible",
+      "type": "registry:component",
+      "title": "Step Indicator: Max Visible",
+      "description": "`maxVisible` limits how many dots show at once. The visible dots follow the current step, and a smaller dot marks an end that has more. Hidden steps leave the tab order, and each visible one still reports its position in the full count to assistive technology.\n\nSteps can also be added or removed at any time: new dots pop in, removed ones pop out, and the rest slide to their new places. To center the row, use a flex parent or `w-full justify-center` rather than `mx-auto`, which would shift it while its width changes.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/step-indicator",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/step-indicator/variants/max-visible.tsx",
+          "target": "@components/showcase/step-indicator/variants/max-visible.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "step-indicator-overview",
@@ -25621,6 +25640,11 @@
         {
           "path": "src/step-indicator/variants/autoplay.tsx",
           "target": "@components/showcase/step-indicator/variants/autoplay.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/step-indicator/variants/max-visible.tsx",
+          "target": "@components/showcase/step-indicator/variants/max-visible.tsx",
           "type": "registry:component"
         },
         {
@@ -25727,7 +25751,7 @@
       "name": "stepper-dots",
       "type": "registry:component",
       "title": "Stepper: Dots",
-      "description": "Render `StepperDots` instead of `StepperList` when step names would crowd the layout, as in a tour or a questionnaire. Each enabled step is a dot that follows the flow: the current one stretches into a pill, done steps fill, and a step the flow cannot reach yet is blocked. Name the steps with `label`; each name is followed by the step's status.",
+      "description": "Render `StepperDots` instead of `StepperList` when step names would crowd the layout, as in a tour or a questionnaire. Each enabled step is a dot that follows the flow: the current one stretches into a pill, done steps fill, and a step the flow cannot reach yet is blocked. When a step joins or leaves the flow, its dot pops in or out. Name the steps with `label`; each name is followed by the step's status.",
       "registryDependencies": ["@erbium/stepper", "@erbium/styles"],
       "files": [
         {

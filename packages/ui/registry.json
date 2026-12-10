@@ -2441,6 +2441,7 @@
       "description": "Erbium step indicator block.",
       "dependencies": ["@base-ui/react", "motion"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/use-autoplay-progress",
         "@erbium/utils"
       ],
@@ -2457,8 +2458,9 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Erbium stepper component.",
-      "dependencies": ["@erbium-ui/react@^0.3.0"],
+      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.3.0"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/button-classes",
         "@erbium/form",
         "@erbium/icon",

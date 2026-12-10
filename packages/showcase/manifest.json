@@ -5598,6 +5598,13 @@
         "title": "Autoplay"
       },
       {
+        "exportName": "MaxVisible",
+        "slug": "max-visible",
+        "source": "src/step-indicator/variants/max-visible.tsx",
+        "usage": ["src/step-indicator/variants/max-visible.tsx"],
+        "title": "Max Visible"
+      },
+      {
         "exportName": "Vertical",
         "slug": "vertical",
         "source": "src/step-indicator/variants/vertical.tsx",

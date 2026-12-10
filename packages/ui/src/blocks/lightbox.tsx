@@ -415,7 +415,6 @@ type LightboxStepIndicatorProps = Omit<
   | "onValueChange"
   | "count"
   | "children"
-  | "reach"
   | "autoplay"
   | "variant"
 > & {
@@ -432,12 +431,10 @@ const LightboxStepIndicator = ({
   const container = use(LightboxContainerContext);
 
   return (
-    <div
-      data-slot="lightbox-step-indicator"
-      className={cn("max-w-full scrollbar-none overflow-x-auto", className)}
-    >
+    <div data-slot="lightbox-step-indicator" className={className}>
       <StepIndicator
         aria-label="Choose a slide"
+        maxVisible={7}
         {...props}
         variant="dots"
         value={activeIndex}

@@ -6,6 +6,8 @@ import {
 import type { Meta, StoryObj } from "../types";
 import AutoplayExample from "./variants/autoplay";
 import AutoplaySource from "./variants/autoplay.tsx?raw";
+import MaxVisibleExample from "./variants/max-visible";
+import MaxVisibleSource from "./variants/max-visible.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 import ProgressExample from "./variants/progress";
@@ -80,6 +82,16 @@ export const Autoplay: Story = {
     },
   },
   render: AutoplayExample,
+};
+
+export const MaxVisible: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(COMPONENT, "max-visible") },
+      source: { code: MaxVisibleSource },
+    },
+  },
+  render: MaxVisibleExample,
 };
 
 export const Vertical: Story = {

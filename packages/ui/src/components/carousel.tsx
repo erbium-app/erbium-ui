@@ -240,6 +240,7 @@ const useProgressMotionValue = () => {
 /**
  * One dot per position, kept in sync with the carousel. Select a dot to move to it.
  * While `CarouselAutoplay` plays, the current dot fills with the time left on the slide.
+ * Seven dots show at once, following the current one; change it with `maxVisible`.
  */
 const CarouselIndicator = ({
   className,
@@ -269,6 +270,8 @@ const CarouselIndicator = ({
       aria-label="Slides"
       variant="dots"
       orientation={state.orientation}
+      count={state.count}
+      maxVisible={7}
       value={state.value}
       progress={progress}
       onValueChange={(index) => {
@@ -276,8 +279,8 @@ const CarouselIndicator = ({
       }}
       className={cn(
         state.orientation === "horizontal"
-          ? "mx-auto mt-4"
-          : "absolute -inset-e-8 top-1/2 -translate-y-1/2",
+          ? "mt-4 w-full justify-center"
+          : "absolute inset-y-0 -inset-e-8 justify-center",
         className
       )}
       {...props}

@@ -19,7 +19,7 @@ The gallery example shows one `LightboxThumbnail` per slide in the footer. Nest 
 
 ## Slide indicator
 
-Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clickable slide dots. It reads the slide count and active index from `Lightbox`, and stays synchronized with swipes, arrow buttons, and keyboard navigation. Every dot can select its slide directly, including jumping from first to last.
+Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clickable slide dots. It reads the slide count and active index from `Lightbox`, and stays synchronized with swipes, arrow buttons, and keyboard navigation. Every dot can select its slide directly, including jumping from first to last. Long galleries show seven dots at a time, following the current slide; change it with `maxVisible`.
 
 ```tsx
 <LightboxHeader className="justify-center">

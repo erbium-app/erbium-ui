@@ -7,13 +7,15 @@ import {
   use,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, RefObject } from "react";
 
 import { useAutoplayProgress } from "../hooks/use-autoplay-progress";
+import { animateLayout } from "../lib/animate-layout";
 import { cn } from "../lib/utils";
 import type { CSSVariableStyle } from "../lib/utils";
 
@@ -34,13 +36,67 @@ type StepIndicatorState = {
   interactive: boolean;
 };
 
+/** The run of steps that `maxVisible` leaves showing. */
+interface StepWindow {
+  count: number;
+  first: number;
+  last: number;
+}
+
 type StepIndicatorContextValue = StepIndicatorState & {
+  /** Null while every step shows. */
+  shown: StepWindow | null;
   select: (index: number) => void;
 };
 
 const StepIndicatorContext = createContext<StepIndicatorContextValue | null>(
   null
 );
+
+/** Pops steps in and out as they are added and removed, closing the gap. */
+const animateSteps = animateLayout({ items: "pop" });
+
+/** Keeps the current step centered, except near either end, where the window stops. */
+const stepWindow = (
+  value: number,
+  count: number,
+  maxVisible: number
+): StepWindow | null => {
+  const size = Math.max(1, Math.floor(maxVisible));
+
+  if (count <= size) {
+    return null;
+  }
+
+  const first = Math.min(
+    Math.max(value - Math.floor(size / 2), 0),
+    count - size
+  );
+
+  return { count, first, last: first + size - 1 };
+};
+
+/** `edge` is the outermost visible step with more steps behind it. */
+const placeInWindow = (
+  index: number,
+  value: number,
+  shown: StepWindow | null
+): "hidden" | "edge" | undefined => {
+  if (!shown) {
+    return undefined;
+  }
+
+  const { count, first, last } = shown;
+
+  if (index < first || index > last) {
+    return "hidden";
+  }
+
+  const leadsOn =
+    (index === first && first > 0) || (index === last && last < count - 1);
+
+  return leadsOn && index !== value ? "edge" : undefined;
+};
 
 /** Base UI's prop types do not admit data-* keys in object literals. */
 const dataAttributes = (attributes: Record<string, string | undefined>) =>
@@ -91,8 +147,8 @@ const derivedStatus = (
 
 /**
  * The dot a step draws, styled from the `group/step` control around it: `data-status`
- * (`current` stretches into a pill, `complete` and `skipped` fill) and `data-invalid`. The
- * stepper's dots draw the same mark.
+ * (`current` stretches into a pill, `complete` and `skipped` fill), `data-invalid` and
+ * `data-window` (`edge` shrinks, `hidden` collapses). The stepper's dots draw the same mark.
  */
 const StepIndicatorDot = ({
   orientation,
@@ -106,11 +162,12 @@ const StepIndicatorDot = ({
       aria-hidden="true"
       data-slot="step-indicator-dot"
       className={cn(
-        "relative block overflow-hidden rounded-full bg-foreground/15",
-        "duration-200 ease-out motion-reduce:transition-none",
+        "relative block size-1.5 overflow-hidden rounded-full bg-foreground/15",
+        "transition-all duration-ui-slow ease-ui-move motion-reduce:transition-none",
         horizontal
-          ? "h-1.5 w-1.5 transition-all group-data-[status=current]/step:w-6"
-          : "h-1.5 w-1.5 transition-all group-data-[status=current]/step:h-6",
+          ? "group-data-[status=current]/step:w-6"
+          : "group-data-[status=current]/step:h-6",
+        "group-data-[window=edge]/step:scale-66 group-data-[window=hidden]/step:size-0",
         "group-data-[status=complete]/step:bg-foreground/50 group-data-[status=skipped]/step:bg-foreground/30",
         "group-data-invalid/step:bg-error/30 group-data-invalid/step:group-data-[status=complete]/step:bg-error"
       )}
@@ -119,7 +176,7 @@ const StepIndicatorDot = ({
         data-slot="step-indicator-fill"
         className={cn(
           "absolute inset-0 rounded-full bg-foreground/70 opacity-0",
-          "transition-all duration-300 ease-out motion-reduce:transition-none",
+          "transition-all duration-ui-slow ease-ui-move motion-reduce:transition-none",
           // A live progress source moves every frame; easing it would trail behind.
           "in-data-[progress=live]:transition-opacity",
           "group-data-[status=current]/step:opacity-100",
@@ -146,10 +203,11 @@ const StepIndicatorItem = ({
   onClick,
   ...props
 }: StepIndicatorItemProps) => {
-  const { value, variant, interactive, orientation, select } =
+  const { value, variant, interactive, orientation, select, shown } =
     useStepIndicator();
 
   const status = statusProp ?? derivedStatus(index, value, variant);
+  const place = placeInWindow(index, value, shown);
   const state: StepIndicatorItemState = { disabled, index, invalid, status };
 
   const name = [
@@ -168,10 +226,14 @@ const StepIndicatorItem = ({
       "data-invalid": invalid ? "" : undefined,
       "data-slot": "step-indicator-control",
       "data-status": status,
+      "data-window": place,
     }),
     children: <StepIndicatorDot orientation={orientation} />,
     className: cn(
       "group/step relative flex items-center justify-center rounded-full p-1.5",
+      // A step outside the window collapses in place, as its dot does. The row stays as long as
+      // the window and slides by itself, in either direction or orientation.
+      "transition-step duration-ui-slow ease-ui-move data-[window=hidden]:p-0 motion-reduce:transition-none",
       interactive
         ? "cursor-pointer hover:bg-accent data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
         : "cursor-default",
@@ -201,6 +263,9 @@ const StepIndicatorItem = ({
     <li
       data-slot="step-indicator-item"
       data-orientation={orientation}
+      inert={place === "hidden"}
+      aria-posinset={shown ? index + 1 : undefined}
+      aria-setsize={shown?.count}
       className="flex"
     >
       {control}
@@ -226,6 +291,12 @@ type StepIndicatorProps = Omit<ComponentProps<"ol">, "defaultValue"> & {
   onValueChange?: (index: number) => void;
   /** Shorthand for rendering `count` default items when there are no children. */
   count?: number;
+  /**
+   * The most steps to show at once. The rest collapse, and the visible ones follow the current
+   * step, with a smaller dot at an end that has more. Pass `count` alongside item children.
+   * An odd number keeps the current step centered.
+   */
+  maxVisible?: number;
   /**
    * Fills the current step from 0 to 1. Defaults to 1 (solid). A motion value moves the fill
    * every frame without re-rendering, for when something else owns the clock.
@@ -335,11 +406,28 @@ const useStepIndicatorProgress = ({
   return { live: source !== null, progressStyle, rootRef };
 };
 
+/** A focused step that leaves the window would drop focus, so the current step takes it. */
+const useKeepFocus = (
+  rootRef: RefObject<HTMLOListElement | null>,
+  shown: StepWindow | null
+) => {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+
+    if (shown && root?.querySelector("[inert] :focus")) {
+      root
+        .querySelector<HTMLElement>("[data-status=current]")
+        ?.focus({ preventScroll: true });
+    }
+  }, [rootRef, shown]);
+};
+
 const StepIndicator = ({
   value: valueProp,
   defaultValue = 0,
   onValueChange,
   count,
+  maxVisible = Number.POSITIVE_INFINITY,
   progress,
   autoplay,
   orientation = "horizontal",
@@ -376,6 +464,11 @@ const StepIndicator = ({
 
   const stepCount = count ?? 0;
 
+  const shown = useMemo(
+    () => stepWindow(value, stepCount, maxVisible),
+    [value, stepCount, maxVisible]
+  );
+
   const { live, progressStyle, rootRef } = useStepIndicatorProgress({
     count: stepCount,
     onAdvance: select,
@@ -384,6 +477,8 @@ const StepIndicator = ({
     style,
     value,
   });
+
+  useKeepFocus(rootRef, shown);
 
   const element = useRender({
     defaultTagName: "ol",
@@ -411,14 +506,14 @@ const StepIndicator = ({
       },
       props
     ),
-    ref: ref ? [rootRef, ref] : rootRef,
+    ref: ref ? [rootRef, animateSteps, ref] : [rootRef, animateSteps],
     render,
     state,
   });
 
   const context = useMemo(
-    () => ({ count, interactive, orientation, select, value, variant }),
-    [count, interactive, orientation, select, value, variant]
+    () => ({ count, interactive, orientation, select, shown, value, variant }),
+    [count, interactive, orientation, select, shown, value, variant]
   );
 
   return <StepIndicatorContext value={context}>{element}</StepIndicatorContext>;
