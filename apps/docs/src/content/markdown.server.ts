@@ -4,11 +4,13 @@ import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings"
 import { parseMarkdown } from "@tanstack/markdown/parser";
 import GithubSlugger from "github-slugger";
 
+import { stepsExtension } from "./steps.ts";
+
 export const compileMarkdown = (markdown: string) => {
   const slugger = new GithubSlugger();
 
   return parseMarkdown(markdown, {
-    extensions: [autolinksExtension()],
+    extensions: [autolinksExtension(), stepsExtension()],
     headingIds: (text) => slugger.slug(text),
   });
 };

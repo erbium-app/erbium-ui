@@ -30,6 +30,8 @@ Use a React project with TypeScript and [Tailwind CSS v4](https://tailwindcss.co
 
 Run all commands below in your application directory. The examples use Bun. On the documentation site, each command block also offers npm, pnpm, and Yarn, and every block follows the package manager you choose.
 
+<!-- ::start:steps -->
+
 ## Set up your application
 
 For a new Vite application:
@@ -144,6 +146,8 @@ bun run dev
 ```
 
 Run `bun run build` to check the production build. Continue with [Using components](/docs/getting-started) for examples, providers, themes, and stories.
+
+<!-- ::end:steps -->
 
 ## Track and update components
 

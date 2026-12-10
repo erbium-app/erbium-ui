@@ -9,6 +9,7 @@ import { changelogMarkdown } from "virtual:docs-catalog";
 
 import { site } from "@/config/site";
 import { components, guides } from "@/content/catalog";
+import { withoutStepMarkers } from "@/content/steps";
 export { site } from "@/config/site";
 
 const documents = import.meta.glob<string>(
@@ -45,7 +46,7 @@ const document = (path: string) => {
 };
 
 const body = (path: string) => {
-  return rewriteLinks(document(path).content.trim());
+  return rewriteLinks(withoutStepMarkers(document(path).content.trim()));
 };
 
 const code = (path: string, source: string) => {

@@ -9,6 +9,12 @@ import {
 } from "@erbium/ui/blocks/copy-button";
 import { Link } from "@erbium/ui/components/link";
 import {
+  Steps,
+  StepsContent,
+  StepsItem,
+  StepsMarker,
+} from "@erbium/ui/components/steps";
+import {
   Table,
   TableHeader,
   TableBody,
@@ -23,6 +29,8 @@ import { Markdown } from "@tanstack/markdown/react";
 import type { MarkdownComponents } from "@tanstack/markdown/react";
 import { useCallback } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
+import { stepsTag, stepTag } from "@/content/steps";
 
 import { PackageCommand } from "./package-command";
 import { PromptBlock } from "./prompt-block";
@@ -123,7 +131,23 @@ const MarkdownCode = ({
 const MarkdownPre = ({ children }: ComponentProps<"pre">): ReactNode =>
   children;
 
+const MarkdownSteps = ({ children }: { children?: ReactNode }) => (
+  <Steps className="mt-8">{children}</Steps>
+);
+
+/** The step's heading is its title, so it sits level with the marker at its own size. */
+const MarkdownStep = ({ children }: { children?: ReactNode }) => (
+  <StepsItem className="pb-10">
+    <StepsMarker />
+    <StepsContent className="*:first:mt-[calc((var(--steps-marker)-1lh)/2)]">
+      {children}
+    </StepsContent>
+  </StepsItem>
+);
+
 const components = {
+  [stepTag]: MarkdownStep,
+  [stepsTag]: MarkdownSteps,
   a: MarkdownLink,
   caption: TableCaption,
   code: MarkdownCode,
