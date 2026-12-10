@@ -6,6 +6,7 @@ import manifest from "../../manifest.json";
 import { loadShowcase } from "../catalog";
 import type { ShowcaseStory } from "../catalog";
 import { showcaseSource } from "../sources";
+import { installedImport, installPath } from "./install";
 
 export interface ShowcaseExample {
   /** Documentation slug, which names the variant file and its Markdown. */
@@ -25,14 +26,11 @@ export interface ShowcaseExampleControls extends ShowcaseExample {
 
 const installedImports = new Map(
   uiRegistry.items.flatMap((item) =>
-    (item.files ?? []).map(
+    (item.name === "styles" ? [] : (item.files ?? [])).map(
       ({ path, target }) =>
         [
           path.replace(/^src\//u, "").replace(/\.tsx?$/u, ""),
-          target
-            .replace(/^@ui\//u, "@/components/ui/")
-            .replace(/^@(?<folder>components|hooks|lib)\//u, "@/$<folder>/")
-            .replace(/\.tsx?$/u, ""),
+          installedImport(installPath(target)),
         ] as const
     )
   )
