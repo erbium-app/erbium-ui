@@ -8,7 +8,8 @@ interface RegistryItem {
   name: string;
   dependencies?: string[];
   registryDependencies?: string[];
-  files: { path: string; target: string; content?: string }[];
+  /** One file, for every item but the styles. */
+  files: { target: string; content?: string }[];
 }
 
 const items = new Map(
@@ -53,44 +54,43 @@ const withDependencies = (name: string) => {
   return [...found.values()];
 };
 
-/** A file as it reads once installed with the default aliases. */
-const installedFiles = (item: RegistryItem) =>
-  item.files.map((file) => {
-    const code = withInstalledImports(file.content ?? "");
+/** An item's file, as it reads once installed with the default aliases. */
+const installedFile = ({ files: [file], name }: RegistryItem) => {
+  if (file === undefined) {
+    throw new Error(`Registry item ${name} has no file`);
+  }
 
-    return {
-      code,
-      item: item.name,
-      lines: code.trimEnd().split("\n").length,
-      path: installPath(file.target),
-    };
-  });
+  return {
+    code: withInstalledImports(file.content ?? ""),
+    path: installPath(file.target),
+  };
+};
 
 /** Everything it takes to install a registry item, with the CLI or by hand. */
 export const installation = (name: string) => {
-  const [item, ...dependencies] = withDependencies(name);
-
-  if (item === undefined) {
-    throw new Error(`Missing registry item ${name}`);
-  }
-
-  const files = installedFiles(item);
-
-  const packages = new Set(
-    [item, ...dependencies].flatMap(({ dependencies: names }) => names ?? [])
-  );
+  const all = withDependencies(name);
+  const file = installedFile(itemNamed(name));
 
   return {
     command: `bunx shadcn@latest add @erbium/${name}`,
-    /** The item's own files, with their source. */
-    files: files.map(({ code, path }) => ({ code, path })),
+    file,
     /** What to import the item from. */
-    imports: files.map(({ path }) => installedImport(path)),
-    packages: [...packages].toSorted((a, b) => a.localeCompare(b)),
+    importPath: installedImport(file.path),
+    packages: [
+      ...new Set(all.flatMap(({ dependencies }) => dependencies ?? [])),
+    ].toSorted((a, b) => a.localeCompare(b)),
     /** Files of the items it uses. Their source is in each item's registry file. */
-    shared: dependencies
-      .flatMap(installedFiles)
-      .map(({ item: from, lines, path }) => ({ item: from, lines, path }))
+    shared: all
+      .filter((item) => item.name !== name)
+      .map((item) => {
+        const { code, path } = installedFile(item);
+
+        return {
+          item: item.name,
+          lines: code.trimEnd().split("\n").length,
+          path,
+        };
+      })
       .toSorted((a, b) => a.path.localeCompare(b.path)),
   };
 };
@@ -104,9 +104,7 @@ export const installableItems = [...items.keys()].filter(
 
 /** The same steps as Markdown, for agents. */
 export const installationMarkdown = (name: string, site: string) => {
-  const { command, files, imports, packages, shared } = installation(name);
-
-  const source = (item: string) => `${site}/r/ui/${item}.json`;
+  const { command, file, importPath, packages, shared } = installation(name);
 
   const steps = [
     ...(packages.length === 0
@@ -116,10 +114,10 @@ export const installationMarkdown = (name: string, site: string) => {
         ]),
     `Set up the styles and icon sprite once, as the [installation guide](${site}/docs/installation.md) describes.`,
     `Copy each file from \`files[].content\` in its registry item to its path under \`src/\`:\n\n${[
-      ...files.map(({ path }) => ({ item: name, path })),
+      { item: name, path: file.path },
       ...shared,
     ]
-      .map(({ item, path }) => `   - \`${path}\`: ${source(item)}`)
+      .map(({ item, path }) => `   - \`${path}\`: ${site}/r/ui/${item}.json`)
       .join("\n")}`,
     "Registry source imports from `@/registry/erbium/…`. Point those imports at the paths above through your own aliases, without `.js` or `.jsx`.",
   ];
@@ -127,7 +125,7 @@ export const installationMarkdown = (name: string, site: string) => {
   return [
     "## Installation",
     `\`\`\`sh\n${command}\n\`\`\``,
-    `Import from ${imports.map((path) => `\`${path}\``).join(" and ")}.`,
+    `Import from \`${importPath}\`.`,
     "To install by hand:",
     steps.map((step, index) => `${String(index + 1)}. ${step}`).join("\n\n"),
   ].join("\n\n");

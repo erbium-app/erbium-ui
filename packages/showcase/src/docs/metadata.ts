@@ -26,7 +26,7 @@ export interface ShowcaseExampleControls extends ShowcaseExample {
 
 const installedImports = new Map(
   uiRegistry.items.flatMap((item) =>
-    (item.name === "styles" ? [] : (item.files ?? [])).map(
+    (item.files ?? []).map(
       ({ path, target }) =>
         [
           path.replace(/^src\//u, "").replace(/\.tsx?$/u, ""),

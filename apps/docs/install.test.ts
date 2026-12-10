@@ -56,14 +56,13 @@ const packageName = (spec: string) => {
 describe("manual installation", () => {
   it("lists every file and package that the copied source imports", () => {
     const missing = installableItems.flatMap((name) => {
-      const { files, packages, shared } = installation(name);
+      const { file, packages, shared } = installation(name);
 
       const paths = new Set(
-        [...files, ...shared].map(({ path }) => installedImport(path))
+        [file, ...shared].map(({ path }) => installedImport(path))
       );
 
-      return files
-        .flatMap(({ code }) => imported(code))
+      return imported(file.code)
         .filter((specifier) =>
           specifier.startsWith("@/")
             ? !paths.has(specifier)
@@ -78,16 +77,16 @@ describe("manual installation", () => {
     expect(missing).toStrictEqual([]);
   });
 
-  it("puts an item's own file first and the files it shares after", () => {
-    const { files, imports, shared } = installation("accordion");
+  it("keeps an item's own file apart from the files it shares", () => {
+    const { file, importPath, shared } = installation("accordion");
 
     expect({
-      imports,
-      own: files.map(({ path }) => path),
+      importPath,
+      own: file.path,
       shared: shared.some(({ path }) => path === "lib/erbium-utils.ts"),
     }).toStrictEqual({
-      imports: ["@/components/ui/accordion"],
-      own: ["components/ui/accordion.tsx"],
+      importPath: "@/components/ui/accordion",
+      own: "components/ui/accordion.tsx",
       shared: true,
     });
   });

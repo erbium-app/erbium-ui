@@ -1,60 +1,27 @@
-/** The folder each install target names, under the source root, with the default shadcn aliases. */
-const folders = new Map([
-  ["@blocks", "blocks"],
-  ["@components", "components"],
-  ["@editor", "editor"],
-  ["@hooks", "hooks"],
-  ["@lib", "lib"],
-  ["@ui", "components/ui"],
-]);
-
-/**
- * Where a registry file installs, from the source root: `@ui/button.tsx` is
- * `components/ui/button.tsx`.
+/*
+ * Where registry files go with the default shadcn aliases. Each folder keeps its name under the
+ * source root, except that `ui` sits in `components`.
  */
-export const installPath = (target: string): string => {
-  const [alias = "", ...rest] = target.split("/");
-  const folder = folders.get(alias);
 
-  if (folder === undefined || rest.length === 0) {
-    throw new Error(`Unknown install target ${target}`);
-  }
-
-  return [folder, ...rest].join("/");
-};
+/** Where a registry file installs: `@ui/button.tsx` is `components/ui/button.tsx`. */
+export const installPath = (target: string): string =>
+  target.replace(/^@ui\//u, "components/ui/").replace(/^@/u, "");
 
 /** How an installed file is imported: `components/ui/button.tsx` is `@/components/ui/button`. */
 export const installedImport = (path: string): string =>
-  `@/${path.replace(/\.tsx?$/u, "")}`;
-
-const canonicalImport =
-  /"@\/registry\/erbium\/(?<group>ui|components\/(?:blocks|editor)|components|hooks|lib|charts)\/(?<name>[^"\n]+)"/gu;
-
-/** Where each group of the registry's own import paths is imported from. */
-const groups = new Map([
-  ["charts", "components/charts"],
-  ["components", "components"],
-  ["components/blocks", "blocks"],
-  ["components/editor", "editor"],
-  ["hooks", "hooks"],
-  ["lib", "lib"],
-  ["ui", "components/ui"],
-]);
+  `@/${path.replace(/\.[jt]sx?$/u, "")}`;
 
 /**
- * Rewrites a registry file's imports to the default shadcn aliases, as installing it does. Some
- * end in `.js` or `.jsx` to tell a class module from its component; a copied file needs neither.
+ * Rewrites a registry file's imports as installing it does. The registry names blocks and the
+ * editor inside `components`, and charts outside it.
  */
 export const withInstalledImports = (source: string): string =>
   source.replaceAll(
-    canonicalImport,
-    (specifier, group: string, name: string) => {
-      const folder = groups.get(group);
-
-      if (folder === undefined) {
-        throw new Error(`Unknown registry import ${specifier}`);
-      }
-
-      return `"@/${folder}/${name.replace(/\.jsx?$/u, "")}"`;
-    }
+    /"@\/registry\/erbium\/(?<path>[^"\n]+)"/gu,
+    (_specifier, path: string) =>
+      `"${installedImport(
+        path
+          .replace(/^components\/(?=(?:blocks|editor)\/)/u, "")
+          .replace(/^(?:charts|ui)\//u, "components/$&")
+      )}"`
   );

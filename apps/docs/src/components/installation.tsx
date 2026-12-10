@@ -21,7 +21,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@erbium/ui/components/tabs";
-import { Fragment, Suspense, use } from "react";
+import { Suspense, use } from "react";
 import type { ReactNode } from "react";
 
 import type { DocPage } from "@/content/types";
@@ -107,7 +107,7 @@ const Step = ({
   </StepsItem>
 );
 
-const ManualSteps = ({ files, packages, shared }: InstallationData) => (
+const ManualSteps = ({ file, packages, shared }: InstallationData) => (
   <Steps>
     {packages.length > 0 && (
       <Step title="Install the packages">
@@ -124,15 +124,12 @@ const ManualSteps = ({ files, packages, shared }: InstallationData) => (
       </StepsDescription>
     </Step>
     <Step title="Copy the source into your project">
-      {files.map(({ code, path }) => (
-        <CodeBlock
-          key={path}
-          wrap
-          code={code}
-          language={languageOf(path)}
-          title={sourcePath(path)}
-        />
-      ))}
+      <CodeBlock
+        wrap
+        code={file.code}
+        language={languageOf(file.path)}
+        title={sourcePath(file.path)}
+      />
     </Step>
     {shared.length > 0 && (
       <Step title="Copy the files it uses">
@@ -140,8 +137,8 @@ const ManualSteps = ({ files, packages, shared }: InstallationData) => (
           Skip the ones you already have. Components share them.
         </StepsDescription>
         <ul className="-ms-2 flex flex-col">
-          {shared.map((file) => (
-            <SharedFileItem key={file.path} {...file} />
+          {shared.map((sharedFile) => (
+            <SharedFileItem key={sharedFile.path} {...sharedFile} />
           ))}
         </ul>
       </Step>
@@ -172,14 +169,8 @@ export const Installation = ({
         <TabsContent value="command" className="flex flex-col gap-related">
           <PackageCommand code={installation.command} />
           <p className="text-caption text-muted-foreground">
-            Then import from{" "}
-            {installation.imports.map((path, index) => (
-              <Fragment key={path}>
-                {index > 0 && ", "}
-                <code>{path}</code>
-              </Fragment>
-            ))}
-            . To update it later, track it with the{" "}
+            Then import from <code>{installation.importPath}</code>. To update
+            it later, track it with the{" "}
             <Link to="/docs/$" params={{ _splat: "cli" }}>
               Erbium CLI
             </Link>
