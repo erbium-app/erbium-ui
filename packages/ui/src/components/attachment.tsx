@@ -222,13 +222,16 @@ const AttachmentRemove = ({
 // Attachments scale in and out as they are added and removed.
 const animateAttachments = animateLayout({ items: "pop" });
 
+/* A scroller clips at its edges, and a card's rim and shadow draw outside its box. The content
+   is padded to make room for them, and the negative margin gives the sides back, so the cards
+   still line up with what is around the group. */
 const AttachmentGroup = ({
   className,
   children,
   ...props
 }: React.ComponentProps<"div">) => (
   <ScrollArea
-    className="min-w-0"
+    className="-mx-1 min-w-0"
     fade="horizontal"
     scrollbar="none"
     viewportClassName="overflow-y-hidden!"
@@ -243,7 +246,7 @@ const AttachmentGroup = ({
         {...props}
       />
     }
-    contentClassName="flex min-w-full gap-related py-1 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
+    contentClassName="flex min-w-full gap-related p-1 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
   >
     {children}
   </ScrollArea>
