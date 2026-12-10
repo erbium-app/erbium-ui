@@ -55,8 +55,11 @@ body {
   );
 }
 
+/* The panel already pads its content by the inset gap, so this adds the rest of the gutter. */
 .docs-sidebar {
-  padding-inline-start: var(--docs-sidebar-gutter);
+  padding-inline-start: calc(
+    var(--docs-sidebar-gutter) - var(--sidebar-inset-gap)
+  );
 }
 
 /* The page fills the surface, so short pages keep the pagination at the bottom. */

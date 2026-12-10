@@ -365,8 +365,10 @@ const sidebarContainerVariants = cva(
       variant: {
         // The inset gap already spaces the panel from the viewport and the page, so its
         // sections add no inline padding of their own and rows line up with the page's edges.
+        // The gap is padding on `sidebar-inner`, the element that clips, so a focus ring or a
+        // shadow around a full-width control has the gap to draw in.
         inset:
-          "p-(--sidebar-inset-gap) [--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
+          "[--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
           "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon) group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-end group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-start group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-start group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-end",
       },
@@ -465,7 +467,7 @@ const SidebarPanel = ({
       >
         <div
           data-slot="sidebar-inner"
-          className="flex size-full flex-col overflow-hidden bg-sidebar"
+          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
         >
           {children}
         </div>
@@ -999,11 +1001,17 @@ const SidebarSeparator = ({
 
 const NAV_VIEWPORT_SELECTOR = '[data-slot="sidebar-nav-viewport"]';
 
+// `auto`, the initial scroll padding, does not parse and means none.
+const pixels = (length: string) =>
+  // oxlint-disable-next-line unicorn/prefer-number-coercion -- the length carries a `px` unit.
+  Number.parseFloat(length) || 0;
+
 /*
  * Scrolls the nav's own viewport by the least amount that shows the row, like
  * `scrollIntoView({ block: "nearest" })`. That method also scrolls every scrolling ancestor,
  * so a sidebar rendered inside a page, such as a preview on a documentation page, would scroll
- * the page to its sidebar on mount and after each of its navigations.
+ * the page to its sidebar on mount and after each of its navigations. Like the browser, it
+ * keeps the row clear of the viewport's scroll padding, where the scroll fade dims the rows.
  */
 const revealRow = (row: HTMLElement) => {
   const viewport = row.closest<HTMLElement>(NAV_VIEWPORT_SELECTOR);
@@ -1014,14 +1022,15 @@ const revealRow = (row: HTMLElement) => {
 
   const rowRect = row.getBoundingClientRect();
   const viewportRect = viewport.getBoundingClientRect();
+  const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(viewport);
 
-  if (rowRect.top < viewportRect.top) {
-    viewport.scrollTop += rowRect.top - viewportRect.top;
-  } else if (rowRect.bottom > viewportRect.bottom) {
-    viewport.scrollTop += Math.min(
-      rowRect.bottom - viewportRect.bottom,
-      rowRect.top - viewportRect.top
-    );
+  const top = viewportRect.top + pixels(scrollPaddingTop);
+  const bottom = viewportRect.bottom - pixels(scrollPaddingBottom);
+
+  if (rowRect.top < top) {
+    viewport.scrollTop += rowRect.top - top;
+  } else if (rowRect.bottom > bottom) {
+    viewport.scrollTop += Math.min(rowRect.bottom - bottom, rowRect.top - top);
   }
 };
 
@@ -1094,12 +1103,10 @@ const SidebarPreviewContext = React.createContext<SidebarPreviewHandle | null>(
 // A preview opens only once the nav has been still this long, so scrolling past rows never opens one.
 const PREVIEW_SCROLL_SETTLE = 150;
 
-const PANEL_SELECTOR = '[data-slot="sidebar-inner"]';
-
 /*
- * The card sits past the panel's edge, level with the row, so it covers neither the row's
- * trailing controls nor the nav's scrollbar, in either panel variant and in a collapsed icon
- * panel. A nav without a panel, such as one in a settings dialog, uses its scroller's edge.
+ * The card sits past the edge of the nav's scroller, level with the row, so it covers neither
+ * the row's trailing controls nor the scrollbar, in either panel variant, in a collapsed icon
+ * panel, and in a nav without a panel, such as one in a settings dialog.
  */
 const previewAnchor = (row: HTMLElement) => ({
   contextElement: row,
@@ -1107,9 +1114,7 @@ const previewAnchor = (row: HTMLElement) => ({
     const rowRect = row.getBoundingClientRect();
 
     const edge = (
-      row.closest(PANEL_SELECTOR) ??
-      row.closest(NAV_VIEWPORT_SELECTOR) ??
-      row
+      row.closest(NAV_VIEWPORT_SELECTOR) ?? row
     ).getBoundingClientRect();
 
     return new DOMRect(edge.x, rowRect.y, edge.width, rowRect.height);
@@ -1199,7 +1204,9 @@ const SidebarNav = ({
   return (
     <ScrollArea
       className="min-h-0 flex-1"
-      viewportClassName="overflow-x-hidden!"
+      // The scroll padding is as deep as the fade, so a row scrolled to by a navigation or by
+      // keyboard focus stops clear of it. A fixed depth resolves to pixels for `revealRow`.
+      viewportClassName="overflow-x-hidden! [--scroll-fade-size:--spacing(10)] scroll-py-(--scroll-fade-size)"
       viewportRender={
         <div
           data-slot="sidebar-nav-viewport"
