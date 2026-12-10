@@ -63,6 +63,18 @@
   );
 }
 
+/* Spinner. A steady turn and an eased turn add up, so the line surges and settles. */
+@theme inline {
+  --animate-spinner-linear: spinner-turn 2s linear infinite;
+  --animate-spinner-ease: spinner-turn 1.4s ease-in-out infinite;
+
+  @keyframes spinner-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 /*
  * Skeleton sweep. The gradient is attached to the viewport (`fixed`), so every
  * skeleton on screen shares one band that travels across the page at the same
