@@ -101,7 +101,7 @@ const Section = ({
       {title}
       <RotatingChevron className="size-4" />
     </CollapsibleTrigger>
-    <CollapsibleContent className="data-open:overflow-visible">
+    <CollapsibleContent>
       <Group className="py-2">{children}</Group>
     </CollapsibleContent>
   </Collapsible>

@@ -7,6 +7,7 @@
       "description": "Erbium accordion component.",
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
+        "@erbium/disclosure-panel-classes",
         "@erbium/separator",
         "@erbium/stateful-icon",
         "@erbium/utils"
@@ -635,7 +636,10 @@
       "title": "Collapsible",
       "description": "Erbium collapsible component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/disclosure-panel-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/collapsible.tsx",
@@ -986,6 +990,19 @@
           "path": "src/components/direction.tsx",
           "target": "@ui/direction.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "disclosure-panel-classes",
+      "type": "registry:lib",
+      "title": "Disclosure Panel Classes",
+      "description": "Erbium disclosure panel classes lib.",
+      "files": [
+        {
+          "path": "src/classes/disclosure-panel.ts",
+          "target": "@lib/classes/disclosure-panel.ts",
+          "type": "registry:lib"
         }
       ]
     },

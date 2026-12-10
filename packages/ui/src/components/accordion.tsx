@@ -1,5 +1,6 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 
+import { disclosurePanel } from "../classes/disclosure-panel";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
@@ -60,7 +61,7 @@ const AccordionContent = ({
 }: AccordionPrimitive.Panel.Props) => (
   <AccordionPrimitive.Panel
     data-slot="accordion-content"
-    className="h-(--accordion-panel-height) overflow-hidden text-caption transition-[height] duration-200 ease-in-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
+    className={cn(disclosurePanel, "h-(--accordion-panel-height) text-caption")}
     {...props}
   >
     <div

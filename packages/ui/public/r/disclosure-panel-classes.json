@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "disclosure-panel-classes",
+  "type": "registry:lib",
+  "title": "Disclosure Panel Classes",
+  "description": "Erbium disclosure panel classes lib.",
+  "files": [
+    {
+      "path": "src/classes/disclosure-panel.ts",
+      "target": "@lib/classes/disclosure-panel.ts",
+      "type": "registry:lib",
+      "content": "/**\n * A panel that opens and closes by animating its height. It clips only the block axis, the one\n * that moves, so the rims, shadows and focus rings that surfaces draw outside their box show at\n * its sides. Set its height to the variable Base UI measures for it.\n *\n * `flow-root` keeps the content's margins inside, and `min-w-0` lets it shrink in a flex or grid\n * parent, as hiding both axes would. The content is measured as the panel starts to open, when\n * hiding the overflow reports its full height in every browser and the panel is still empty.\n */\nconst disclosurePanel =\n  \"flow-root min-w-0 overflow-y-clip transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0 data-starting-style:overflow-hidden motion-reduce:transition-none\";\n\nexport { disclosurePanel };\n"
+    }
+  ]
+}

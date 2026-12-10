@@ -136,7 +136,7 @@ export const Showcase = ({
           Install this example
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="pt-2">
+          <div className="pt-2 pb-1">
             <PackageCommand code={command} />
           </div>
         </CollapsibleContent>

@@ -1,5 +1,6 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 
+import { disclosurePanel } from "../classes/disclosure-panel";
 import { cn } from "../lib/utils";
 
 const Collapsible = ({ ...props }: CollapsiblePrimitive.Root.Props) => (
@@ -23,10 +24,7 @@ const CollapsibleContent = ({
 }: CollapsiblePrimitive.Panel.Props) => (
   <CollapsiblePrimitive.Panel
     data-slot="collapsible-content"
-    className={cn(
-      "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none",
-      className
-    )}
+    className={cn(disclosurePanel, "h-(--collapsible-panel-height)", className)}
     {...props}
   />
 );

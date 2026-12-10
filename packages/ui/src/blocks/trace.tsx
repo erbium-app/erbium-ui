@@ -157,11 +157,7 @@ const TraceCollapsibleContent = ({
   children,
   ...props
 }: ComponentProps<typeof CollapsibleContent>) => (
-  <CollapsibleContent
-    data-slot="trace-collapsible-content"
-    className="min-w-0"
-    {...props}
-  >
+  <CollapsibleContent data-slot="trace-collapsible-content" {...props}>
     <div
       data-slot="trace-collapsible-content-inner"
       className={cn(

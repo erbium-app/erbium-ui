@@ -5,13 +5,13 @@
   "title": "Collapsible",
   "description": "Erbium collapsible component.",
   "dependencies": ["@base-ui/react"],
-  "registryDependencies": ["@erbium/utils"],
+  "registryDependencies": ["@erbium/disclosure-panel-classes", "@erbium/utils"],
   "files": [
     {
       "path": "src/components/collapsible.tsx",
       "target": "@ui/collapsible.tsx",
       "type": "registry:ui",
-      "content": "import { Collapsible as CollapsiblePrimitive } from \"@base-ui/react/collapsible\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Collapsible = ({ ...props }: CollapsiblePrimitive.Root.Props) => (\n  <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n);\n\nconst CollapsibleTrigger = ({\n  className,\n  ...props\n}: CollapsiblePrimitive.Trigger.Props) => (\n  <CollapsiblePrimitive.Trigger\n    data-slot=\"collapsible-trigger\"\n    className={cn(\"group/disclosure\", className)}\n    {...props}\n  />\n);\n\nconst CollapsibleContent = ({\n  className,\n  ...props\n}: CollapsiblePrimitive.Panel.Props) => (\n  <CollapsiblePrimitive.Panel\n    data-slot=\"collapsible-content\"\n    className={cn(\n      \"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none\",\n      className\n    )}\n    {...props}\n  />\n);\n\nexport { Collapsible, CollapsibleTrigger, CollapsibleContent };\n"
+      "content": "import { Collapsible as CollapsiblePrimitive } from \"@base-ui/react/collapsible\";\n\nimport { disclosurePanel } from \"@/registry/erbium/lib/classes/disclosure-panel.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Collapsible = ({ ...props }: CollapsiblePrimitive.Root.Props) => (\n  <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n);\n\nconst CollapsibleTrigger = ({\n  className,\n  ...props\n}: CollapsiblePrimitive.Trigger.Props) => (\n  <CollapsiblePrimitive.Trigger\n    data-slot=\"collapsible-trigger\"\n    className={cn(\"group/disclosure\", className)}\n    {...props}\n  />\n);\n\nconst CollapsibleContent = ({\n  className,\n  ...props\n}: CollapsiblePrimitive.Panel.Props) => (\n  <CollapsiblePrimitive.Panel\n    data-slot=\"collapsible-content\"\n    className={cn(disclosurePanel, \"h-(--collapsible-panel-height)\", className)}\n    {...props}\n  />\n);\n\nexport { Collapsible, CollapsibleTrigger, CollapsibleContent };\n"
     }
   ]
 }
