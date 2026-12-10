@@ -408,6 +408,33 @@ const packageSpecs = (specs: readonly string[]) =>
     return { name, spec };
   });
 
+const versionRange =
+  /^[~^]?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-[\w.-]+)?$/u;
+
+const versionParts = (range: string) => {
+  const { major, minor, patch } = versionRange.exec(range)?.groups ?? {};
+
+  return major === undefined
+    ? undefined
+    : [Number(major), Number(minor), Number(patch)];
+};
+
+/**
+ * Whether a declared range starts below the one the registry requests. Tags, workspace links and
+ * catalogs are the project's own choice, so they never count as behind.
+ */
+const isBehind = (declared: string, requested: string) => {
+  const [current, next] = [versionParts(declared), versionParts(requested)];
+
+  if (current === undefined || next === undefined) {
+    return false;
+  }
+
+  const position = next.findIndex((part, index) => part !== current[index]);
+
+  return position !== -1 && (next[position] ?? 0) > (current[position] ?? 0);
+};
+
 const exists = async (file: string): Promise<boolean> =>
   (await stat(file).catch(() => null)) !== null;
 
@@ -490,7 +517,7 @@ const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
         previous.spec !== spec
       ) {
         throw new Error(
-          `Registry items require different ranges of ${name}: ${previous.spec}, ${spec}.`
+          `Registry items require different ranges of ${name}: ${previous.spec}, ${spec}. Run erbium update without item names to move them together.`
         );
       }
 
@@ -505,12 +532,35 @@ const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
     ([name]) => !Object.hasOwn(declared, name)
   );
 
-  const ranges = [...required].flatMap(([name, { spec }]) => {
+  // Source from a newer registry needs the newer package, so these install like missing ones.
+  const outdated = [...required].flatMap(([name, { spec }]) => {
     const current = declared[name];
 
     return current !== undefined &&
-      spec !== name &&
-      spec !== `${name}@${current}`
+      isBehind(current, spec.slice(name.length + 1))
+      ? [
+          [
+            name,
+            {
+              spec,
+              dev:
+                manifest.dependencies?.[name] === undefined &&
+                manifest.devDependencies?.[name] !== undefined,
+            },
+          ] as const,
+        ]
+      : [];
+  });
+
+  const raised = new Set(outdated.map(([name]) => name));
+  const installs = [...missing, ...outdated];
+
+  const ranges = [...required].flatMap(([name, { spec }]) => {
+    const current = declared[name];
+
+    const differs = spec !== name && spec !== `${name}@${current}`;
+
+    return current !== undefined && differs && !raised.has(name)
       ? [`${name} is declared as ${current}; the registry requests ${spec}.`]
       : [];
   });
@@ -524,12 +574,12 @@ const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
   return {
     manager,
     ranges,
-    dependencies: missing
+    dependencies: installs
       .values()
       .filter(([, entry]) => !entry.dev)
       .map(([, entry]) => entry.spec)
       .toArray(),
-    devDependencies: missing
+    devDependencies: installs
       .values()
       .filter(([, entry]) => entry.dev)
       .map(([, entry]) => entry.spec)
@@ -938,7 +988,7 @@ const change = async (
     (packages.dependencies.length > 0 || packages.devDependencies.length > 0)
   ) {
     throw new Error(
-      "Install the missing package dependencies before adopting these files."
+      "Install the missing or outdated package dependencies before adopting these files."
     );
   }
 
@@ -1127,7 +1177,9 @@ const verifyDependencies = async (
   const missing = [...packages.dependencies, ...packages.devDependencies];
 
   if (missing.length > 0) {
-    throw new Error(`Missing package declarations: ${missing.join(", ")}.`);
+    throw new Error(
+      `Missing or outdated package declarations. Install ${missing.join(", ")}.`
+    );
   }
 
   return packages.ranges;

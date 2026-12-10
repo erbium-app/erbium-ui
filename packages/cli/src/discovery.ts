@@ -102,7 +102,7 @@ export const initialize = async (
     if ((await readText(skill)) === undefined) {
       await atomicWrite(
         skill,
-        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. Review \`erbium diff\` before updating and run \`erbium check\` after editing.\n\nRead ${docsSite}/docs/installation.md for setup.\n`
+        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. To update, read \`erbium changes\` and the upgrade notes at ${docsSite}/docs/changelog.md, then run \`erbium update\`. Run \`erbium check\` after editing.\n\nRead ${docsSite}/docs/installation.md for setup.\n`
       );
       changed.push(skillPath);
     }
@@ -263,6 +263,64 @@ export const history = async (root: string, location: string, item: string) => {
   }
 
   return entries;
+};
+
+/** Registry releases that changed tracked items since they were installed, newest first. */
+export const changes = async (
+  cwd: string,
+  location: string,
+  names: readonly string[]
+) => {
+  const [registry, lock] = await Promise.all([
+    openRegistry(cwd, location),
+    loadLock(cwd),
+  ]);
+
+  const selected =
+    names.length === 0 ? Object.keys(lock.items) : names.map(normalizeItem);
+
+  const unknown = selected.filter((id) => !Object.hasOwn(lock.items, id));
+
+  if (unknown.length > 0) {
+    throw new Error(`${unknown.join(", ")} is not tracked.`);
+  }
+
+  // Items to look for, until the walk back reaches the revision the project has.
+  const behind = new Map(
+    selected.flatMap((id) => {
+      const installed = lock.items[id]?.revision;
+
+      return installed === undefined ||
+        registry.items[id] === undefined ||
+        registry.items[id] === installed
+        ? []
+        : [[id, installed] as const];
+    })
+  );
+
+  if (behind.size === 0) {
+    return [];
+  }
+
+  const releases = await registry.history();
+
+  return releases.flatMap(({ commit, date, title, items }, index) => {
+    const previous = releases[index + 1]?.items ?? {};
+
+    const changed = [...behind].flatMap(([id, installed]) => {
+      if (items[id] === installed) {
+        behind.delete(id);
+
+        return [];
+      }
+
+      return items[id] === previous[id] ? [] : [id];
+    });
+
+    return changed.length === 0
+      ? []
+      : [{ commit, date, title, items: changed }];
+  });
 };
 
 export const defaultDocs = new URL(defaultRegistry).origin;

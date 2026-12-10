@@ -561,6 +561,15 @@ describe("erbium CLI lifecycle", () => {
     invoke("adopt", "button", "--at", initial, "--registry", location);
     assert.equal(await readFile(path.join(project, source), "utf-8"), base);
     assert.match(invoke("status", "--registry", location), /update available/u);
+    assert.match(
+      invoke("changes", "--registry", location),
+      /^\d{4}-\d{2}-\d{2} {2}Update button\n {2}button\n$/u
+    );
+    invoke("update", "--registry", location);
+    assert.match(
+      invoke("changes", "--registry", location),
+      /Every tracked item is current/u
+    );
     assert.match(run("check"), /provenance: passed/u);
 
     const indexPath = path.join(location, "index.json");

@@ -8,6 +8,7 @@ bunx --package @erbium-ui/cli erbium search button
 bunx --package @erbium-ui/cli erbium docs button
 bunx --package @erbium-ui/cli erbium add styles button
 bunx --package @erbium-ui/cli erbium status
+bunx --package @erbium-ui/cli erbium changes
 bunx --package @erbium-ui/cli erbium diff button
 bunx --package @erbium-ui/cli erbium update --dry-run
 bunx --package @erbium-ui/cli erbium update
@@ -23,6 +24,8 @@ By default, overlapping edits abort the whole operation before any source, basel
 Both options support `--dry-run`. The write plan still checks file ownership, shared targets and dependency constraints.
 
 Use `add --skip-install` or `update --skip-install` if you manage package dependencies separately. The command reports what to install, and `check` verifies the declarations afterward. Otherwise missing packages are installed with the package manager declared by the project or by a directory above it, up to the repository root.
+
+Run `update` without item names to move every tracked item together. It also raises a declared package range, such as `@erbium-ui/react`, when the new source needs a later version. Tags, workspace links and catalog entries stay as they are. `changes` lists what the registry changed since your items were installed, from its commit history.
 
 `update` reports tracked items the registry no longer ships. `remove <item...>` stops tracking them and deletes their unedited files. It keeps files with local edits and refuses while another tracked item needs one of them.
 

@@ -17,7 +17,7 @@ Use Erbium UI and its CLI for all UI work in this project. Run `erbium` through 
 1. Before building UI, run `erbium search <terms>` to find an existing component, block, or example. Read the match with `erbium docs <item>` and follow its composition, accessibility, and loading guidance.
 2. Install with `erbium add <item>`. A bare name such as `combobox` means `@erbium/combobox`; use the full `@erbium-examples/<name>` for an example. Never copy registry files by hand.
 3. Compose new UI from the installed Erbium components and the tokens in src/styles/. Edit the installed source when a change belongs in the component itself. Keep labels inside fields, use `error` rather than `destructive`, and preserve RTL support.
-4. To update, run `erbium status`, review `erbium diff <item>`, then run `erbium update <item>`. If edits overlap, stop and show me the conflict instead of using `--overwrite`.
+4. To update, run `erbium changes`, read the upgrade notes at https://ui.erbium.app/docs/changelog.md for anything marked breaking, then run `erbium update` and adapt our code. Finish with `erbium check` and the type check. If edits overlap, stop and show me the conflict instead of using `--overwrite`.
 5. After changing UI, run `erbium check`, the project's lint and type checks, and its build. Keep .erbium/lock.json and .erbium/bases/ with the source.
 ```
 
@@ -46,15 +46,24 @@ If you installed files with shadcn, as the Installation guide does, use `erbium 
 Commit your installed source, `.erbium/lock.json`, and `.erbium/bases/` together. The lock records the registry revision, dependencies, and upstream hash of each tracked file. The stored baselines let Erbium compare against what you received even after you edit the source. If a baseline is missing, Erbium can look for the exact bytes in the working tree or Git history, and online operations can try to reconstruct them from a published revision.
 
 ```sh
-erbium status
-erbium diff button
-erbium diff button --local
-erbium update button --dry-run
-erbium update button
+erbium changes
+erbium update --dry-run
+erbium update
 erbium check
 ```
 
-The first diff compares the baseline with the latest registry version. The local diff compares the same baseline with your working files and runs offline. Without item names, `update` selects tracked items with newer registry revisions.
+`changes` lists what the registry changed since your items were installed, newest first. An exclamation mark before the colon, as in `feat(ui)!:`, marks a breaking change. The [changelog](/docs/changelog) says how to upgrade.
+
+Run `update` without item names to bring every tracked item forward together. Items share styles and packages, so this keeps them on versions that work with each other. When the new source needs a later version of a package such as `@erbium-ui/react`, `update` raises the range in `package.json` and installs it. It leaves tags, workspace links, and catalog entries alone and reports the range to set. `check` fails while a declared range starts below the one your source needs.
+
+To look at one item first, compare it before updating.
+
+```sh
+erbium diff button
+erbium diff button --local
+```
+
+The first diff compares the baseline with the latest registry version. The local diff compares the same baseline with your working files and runs offline.
 
 Erbium plans every file change before applying an update. It merges edits that touch different lines and aborts when edits overlap. For both `add` and `update`, choose one explicit option when you want a different result.
 
@@ -86,11 +95,12 @@ Every command that works in a project accepts `--cwd <dir>`, which defaults to t
 | `search [term...]` | List registry items matching every term, ordered by relevance. Omit terms to list the catalog. | `--registry <location>`, `--json` |
 | `docs [topic]` | Print a guide or registry item as Markdown. The default topic is `installation`. With a saved or explicit registry, it shows item metadata, dependencies, and source. | `--site <url>` reads guides from a docs site. `--registry <location>` selects item documentation and takes precedence over `--site`. |
 | `history <item>` | List known revisions of an item, including published commits and dates when available. | `--registry <location>`, `--json` |
+| `changes [item...]` | List the registry releases that changed your tracked items since they were installed. | `--registry <location>`, `--json` |
 | `add <item...>` | Install and track items and their registry dependencies. | `--registry <location>`, `--dry-run`, `--skip-install`, `--conflict-markers`, `--overwrite`, `--json` |
 | `adopt <item...>` | Track an existing install that matches the registry. | `--registry <location>`, `--at <commit>`, `--dry-run`, `--json` |
 | `status [item...]` | Show local edits, missing files, and available revisions. | `--registry <location>`, `--json` |
 | `diff <item>` | Show a unified diff for one tracked item. | `--local`, `--registry <location>`, `--json` |
-| `update [item...]` | Merge new registry source into tracked files. | `--registry <location>`, `--dry-run`, `--skip-install`, `--conflict-markers`, `--overwrite`, `--json` |
+| `update [item...]` | Merge new registry source into tracked files and raise the package ranges it needs. | `--registry <location>`, `--dry-run`, `--skip-install`, `--conflict-markers`, `--overwrite`, `--json` |
 | `remove <item...>` | Stop tracking items and delete their unedited files. | `--dry-run`, `--json` |
 | `check [item...]` | Verify the managed install offline. Item names filter the tracked-file report. The checks still cover the project. | `--only <steps>` selects comma-separated checks from `config`, `provenance`, `dependencies`, and `imports`. `--json` includes check results and tracked file state. |
 | `usage` | Find files and workspaces that import tracked items in a Git checkout. | `--offline` skips registry lookups. `--repo <git-url>` scans a temporary checkout. `--github <organization>` scans repositories visible to your authenticated GitHub CLI. Use one remote option at a time. Also accepts `--registry <location>` and `--json`. |

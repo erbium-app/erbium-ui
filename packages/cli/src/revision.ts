@@ -30,6 +30,8 @@ export const releaseHistory = Schema.Array(
   Schema.Struct({
     commit: Schema.String,
     date: Schema.String,
+    /** The subject of the commit, in registries built since 0.2.0. */
+    title: Schema.optionalKey(Schema.String),
     changes: Schema.Record(Schema.String, Schema.NullOr(rev)),
   })
 );

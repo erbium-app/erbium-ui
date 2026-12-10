@@ -173,11 +173,16 @@ export const publishRevisions = async (
     );
   }
 
-  const releases = commits.map((commit) => ({
-    commit,
-    date: git(["show", "-s", "--format=%cI", commit]).trim(),
-    items: Object.fromEntries<string>([]),
-  }));
+  const releases = commits.map((commit) => {
+    const [date = "", title = ""] = git([
+      "show",
+      "-s",
+      "--format=%cI%n%s",
+      commit,
+    ]).split("\n");
+
+    return { commit, date, title, items: Object.fromEntries<string>([]) };
+  });
 
   const previous = releases.flatMap((release) =>
     files.flatMap(([namespace, file]) =>
@@ -220,7 +225,7 @@ export const publishRevisions = async (
 
   const changes = releases
     .toReversed()
-    .map(({ commit, date, items: published }) => {
+    .map(({ commit, date, title, items: published }) => {
       const ids = new Set([...Object.keys(last), ...Object.keys(published)]);
 
       const changed = Object.fromEntries(
@@ -231,7 +236,7 @@ export const publishRevisions = async (
 
       last = published;
 
-      return { commit, date, changes: changed };
+      return { commit, date, title, changes: changed };
     })
     .toReversed();
 

@@ -71,7 +71,7 @@ export const openRegistry = async (root: string, location: string) => {
 
       return releases
         .toReversed()
-        .map(({ commit, date, changes }) => {
+        .map(({ commit, date, title, changes }) => {
           for (const [id, digest] of Object.entries(changes)) {
             if (digest === null) {
               published.delete(id);
@@ -80,7 +80,7 @@ export const openRegistry = async (root: string, location: string) => {
             }
           }
 
-          return { commit, date, items: Object.fromEntries(published) };
+          return { commit, date, title, items: Object.fromEntries(published) };
         })
         .toReversed();
     },

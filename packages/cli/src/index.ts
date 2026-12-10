@@ -6,6 +6,7 @@ import { Argument, CliError, Command, Flag } from "effect/cli";
 
 import packageJson from "../package.json" with { type: "json" };
 import {
+  changes,
   defaultDocs,
   documentation,
   history,
@@ -394,6 +395,31 @@ const historyCommand = Command.make(
     )
 ).pipe(Command.withDescription("Show published revisions of an item"));
 
+const changesCommand = Command.make(
+  "changes",
+  {
+    cwd,
+    registry,
+    json,
+    items: Argument.String("item").pipe(Argument.variadic()),
+  },
+  (options) =>
+    query(changes, [options.cwd, options.registry, options.items], (releases) =>
+      options.json
+        ? data(releases)
+        : releases
+            .map(
+              ({ commit, date, title, items }) =>
+                `${date.slice(0, 10)}  ${title ?? commit.slice(0, 12)}\n  ${items.map((id) => id.replace("@erbium/", "")).join(", ")}`
+            )
+            .join("\n") || "Every tracked item is current."
+    )
+).pipe(
+  Command.withDescription(
+    "Show what changed in the registry since your items were installed"
+  )
+);
+
 const usageCommand = Command.make(
   "usage",
   {
@@ -553,6 +579,7 @@ const cli = Command.make("erbium").pipe(
     searchCommand,
     docs,
     historyCommand,
+    changesCommand,
     usageCommand,
     registryCommands,
     operation("add"),

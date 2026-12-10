@@ -22,9 +22,11 @@ interface Item {
   name: string;
   files: readonly (readonly [target: string, content: string])[];
   needs?: readonly string[];
+  packages?: readonly string[];
 }
 
-const definition = ({ name, files, needs = [] }: Item) => ({
+const definition = ({ name, files, needs = [], packages = [] }: Item) => ({
+  dependencies: packages,
   type: "registry:ui",
   registryDependencies: needs.map((dependency) => `@erbium/${dependency}`),
   files: files.map(([target, content]) => ({
@@ -123,6 +125,12 @@ const catalogItems: Item[] = [
     files: [["@ui/button.tsx", button]],
   },
 ];
+
+const slider = (content: string, range: string): Item => ({
+  files: [["@ui/slider.tsx", content]],
+  name: "slider",
+  packages: [`@erbium-ui/react@${range}`],
+});
 
 describe("erbium CLI installs", () => {
   it("writes chart imports and drops the extensions package exports cannot resolve", async ({
@@ -251,6 +259,48 @@ describe("erbium CLI installs", () => {
 
     await writeFile(manifest, JSON.stringify({ packageManager: "yarn@4.0.0" }));
     assert.match(plan(), /"manager": "yarn"/u);
+  });
+
+  it("raises a declared package range the new source needs", async ({
+    onTestFinished,
+  }) => {
+    const { project, release, from, run, fail, read } =
+      await workspace(onTestFinished);
+
+    const declare = async (range: string) => {
+      await writeFile(
+        path.join(project, "package.json"),
+        JSON.stringify({
+          dependencies: { "@erbium-ui/react": range },
+          name: "app",
+        })
+      );
+    };
+
+    await declare("^0.2.0");
+    await release(slider("export const Slider = 1;\n", "^0.2.0"));
+    from("add", "slider", "--skip-install");
+    await release(slider("export const Slider = 2;\n", "^0.3.0"));
+
+    assert.match(
+      from("update", "--dry-run"),
+      /Would install @erbium-ui\/react@\^0\.3\.0/u
+    );
+    assert.match(
+      from("update", "--skip-install"),
+      /Install separately: @erbium-ui\/react@\^0\.3\.0/u
+    );
+    assert.match(await read("src/components/ui/slider.tsx"), /Slider = 2/u);
+    assert.match(
+      fail("check").stdout,
+      /Missing or outdated package declarations\. Install @erbium-ui\/react@\^0\.3\.0/u
+    );
+
+    // A newer range, a tag, or a catalog is the project's own choice.
+    await declare("^0.3.1");
+    run("check");
+    await declare("catalog:");
+    run("check");
   });
 
   it("removes retired items but keeps edited files and needed items", async ({
