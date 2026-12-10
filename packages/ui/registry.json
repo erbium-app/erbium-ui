@@ -1388,6 +1388,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
+        "@erbium-ui/react@^0.4.0",
         "@tanstack/react-form",
         "effect"
       ],
@@ -1401,7 +1402,8 @@
         "@erbium/shake",
         "@erbium/stateful-button",
         "@erbium/switch",
-        "@erbium/textarea"
+        "@erbium/textarea",
+        "@erbium/utils"
       ],
       "files": [
         {
@@ -2473,21 +2475,6 @@
         {
           "path": "src/components/stepper.tsx",
           "target": "@ui/stepper.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "stepper-form",
-      "type": "registry:ui",
-      "title": "Stepper Form",
-      "description": "Erbium stepper form component.",
-      "dependencies": ["@erbium-ui/react@^0.4.0"],
-      "registryDependencies": ["@erbium/form", "@erbium/utils"],
-      "files": [
-        {
-          "path": "src/components/stepper-form.tsx",
-          "target": "@ui/stepper-form.tsx",
           "type": "registry:ui"
         }
       ]

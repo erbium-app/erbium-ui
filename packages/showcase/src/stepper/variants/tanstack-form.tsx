@@ -1,4 +1,8 @@
-import { useAppForm } from "@erbium/ui/components/form";
+import {
+  createMultiStepFormFinish,
+  MultiStepFormStep,
+  useAppForm,
+} from "@erbium/ui/components/form";
 import {
   Stepper,
   StepperActions,
@@ -13,10 +17,6 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
-import {
-  createStepperFormFinish,
-  StepperForm,
-} from "@erbium/ui/components/stepper-form";
 import { Schema } from "effect";
 
 const Required = Schema.Trim.check(Schema.isNonEmpty({ message: "Required" }));
@@ -77,7 +77,7 @@ export default function StepperTanstackFormExample() {
       className="max-w-md"
       // The final submit runs the whole schema, then the server. A taken email sends the user
       // back to the account step with the error on its field.
-      onFinish={createStepperFormFinish(form, {
+      onFinish={createMultiStepFormFinish(form, {
         fieldErrors: (error) =>
           error instanceof Error && error.message === "email-taken"
             ? { "account.email": "That email is already registered." }
@@ -103,14 +103,14 @@ export default function StepperTanstackFormExample() {
           validators={{ onDynamic: Schema.toStandardSchemaV1(Account) }}
         >
           {(group) => (
-            <StepperForm group={group}>
+            <MultiStepFormStep group={group}>
               <form.AppField name="account.email">
                 {(field) => <field.TextField label="Email" required />}
               </form.AppField>
               <p className="text-control-sm text-muted-foreground">
                 Try taken@example.com to see a server error routed back here.
               </p>
-            </StepperForm>
+            </MultiStepFormStep>
           )}
         </form.FormGroup>
       </StepperPanel>
@@ -121,11 +121,11 @@ export default function StepperTanstackFormExample() {
         >
           {(group) => (
             // Left empty, Next skips the step instead of completing it.
-            <StepperForm group={group}>
+            <MultiStepFormStep group={group}>
               <form.AppField name="referral.code">
                 {(field) => <field.TextField label="Referral code" />}
               </form.AppField>
-            </StepperForm>
+            </MultiStepFormStep>
           )}
         </form.FormGroup>
       </StepperPanel>
@@ -135,11 +135,11 @@ export default function StepperTanstackFormExample() {
           validators={{ onDynamic: Schema.toStandardSchemaV1(Profile) }}
         >
           {(group) => (
-            <StepperForm group={group}>
+            <MultiStepFormStep group={group}>
               <form.AppField name="profile.name">
                 {(field) => <field.TextField label="Name" required />}
               </form.AppField>
-            </StepperForm>
+            </MultiStepFormStep>
           )}
         </form.FormGroup>
       </StepperPanel>

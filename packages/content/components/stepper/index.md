@@ -52,7 +52,7 @@ Built on the unstyled [Stepper primitive](/docs/react/stepper), which explains t
 
 ## Forms
 
-Put each step's fields in a TanStack `form.FormGroup` named after the step, and wrap them in `StepperForm` from `@erbium/ui/components/stepper-form`. It is a separate file, so a stepper without forms does not install the form components. Next and Enter submit the group, invalid fields shake and the first one takes focus, editing a completed answer reopens the later steps, and `createStepperFormFinish(form)`, from the same file, sends a failed final submit back to the step it belongs to. See the TanStack Form example.
+Put each step's fields in a TanStack `form.FormGroup` named after the step, and wrap them in `MultiStepFormStep` from [Form](/docs/components/form#multi-step-forms). Next and Enter submit the group, invalid fields shake and the first one takes focus, editing a completed answer reopens the later steps, and `createMultiStepFormFinish(form)`, also from Form, sends a failed final submit back to the step it belongs to. See the TanStack Form example.
 
 ## Parts
 
@@ -64,4 +64,3 @@ Put each step's fields in a TanStack `form.FormGroup` named after the step, and 
 - `StepperDots`: the steps as the [step indicator's](/docs/components/step-indicator) dots, in place of the list, for a compact flow such as a tour. Name each dot with `label`. The Questionnaire's step indicator is one.
 - `StepperPanel`: one step's content. Only the current one is mounted unless `keepMounted`.
 - `StepperActions`, `StepperPrevious`, `StepperSkip`, `StepperNext`: the controls. Next reads `finishLabel` on the last step.
-- `StepperForm`, from `stepper-form`: a step's form, bound to its `FormGroup`.

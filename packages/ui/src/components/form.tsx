@@ -1,6 +1,11 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import { useStepperFormGroup } from "@erbium-ui/react/stepper";
+import type {
+  StepperFormGroup,
+  StepperFormGroupOptions,
+} from "@erbium-ui/react/stepper";
 import {
   createFormHook,
   createFormHookContexts,
@@ -12,6 +17,7 @@ import { Option, Schema, SchemaTransformation } from "effect";
 import * as React from "react";
 
 import { useShake } from "../lib/shake";
+import { cn } from "../lib/utils";
 import { Checkbox } from "./checkbox";
 import {
   Field as FieldRoot,
@@ -139,7 +145,7 @@ const shakeTargets = (root: Element, shakeOn: FormFieldShake): Element[] => {
 };
 
 /**
- * The submissions of the `FormGroup` around a field, such as a stepper step. A group submits on
+ * The submissions of the `FormGroup` around a field, such as one step of a multi-step form. A group submits on
  * its own, so its fields shake on its rejected submits as well as the form's.
  */
 const FormGroupSubmitContext = React.createContext<{
@@ -737,13 +743,60 @@ const Form = ({
   </formContext.Provider>
 );
 
+type MultiStepFormStepProps = Omit<
+  React.ComponentProps<"form">,
+  "noValidate" | "onSubmit" | "ref"
+> &
+  StepperFormGroupOptions & {
+    /** The step's `form.FormGroup`, named after the step. */
+    group: StepperFormGroup;
+  };
+
+/**
+ * One step of a multi-step form, inside a `Stepper`. It is bound to the step's TanStack
+ * `FormGroup`: Next and Enter submit the group, the step passes when the group is valid, and its
+ * fields shake on a rejected Next as on a rejected submit.
+ */
+const MultiStepFormStep = ({
+  group,
+  step,
+  isEmpty,
+  invalidateOnEdit,
+  focusInvalid,
+  className,
+  ...props
+}: MultiStepFormStepProps) => {
+  const { attempts, formProps, submitting } = useStepperFormGroup(group, {
+    focusInvalid,
+    invalidateOnEdit,
+    isEmpty,
+    step,
+  });
+
+  const submit = React.useMemo(
+    () => ({ attempts, submitting }),
+    [attempts, submitting]
+  );
+
+  return (
+    <FormGroupSubmitContext value={submit}>
+      <form
+        data-slot="multi-step-form-step"
+        className={cn("flex flex-col gap-group", className)}
+        {...formProps}
+        {...props}
+      />
+    </FormGroupSubmitContext>
+  );
+};
+
 export {
   CheckboxField,
   Form,
   FormField,
   FormFieldError,
-  FormGroupSubmitContext,
   FormOTPField,
+  MultiStepFormStep,
   PasswordField,
   SegmentedField,
   SubmitButton,
@@ -761,4 +814,10 @@ export {
   withForm,
 };
 
-export type { SegmentedFieldOption, SegmentedFieldProps };
+export { createStepperFormFinish as createMultiStepFormFinish } from "@erbium-ui/react/stepper";
+
+export type {
+  MultiStepFormStepProps,
+  SegmentedFieldOption,
+  SegmentedFieldProps,
+};

@@ -103,6 +103,35 @@ Compose a custom field from `field.Field`, `field.FieldError`, and your own cont
 
 `Form` renders the native `<form>` with `noValidate`, submits through `form.handleSubmit()`, and provides the form to `form.SubmitButton`. `form.SubmitButton` is a `StatefulButton` that shows loading while the form submits and success after a submit that passed validation.
 
+## Multi-step forms
+
+Split a form across the steps of a [Stepper](/docs/components/stepper). It stays one form with one schema. Put each step's fields in a `form.FormGroup` named after the step, and wrap them in `MultiStepFormStep`:
+
+```tsx
+<Stepper steps={steps} onFinish={createMultiStepFormFinish(form)}>
+  …
+  <StepperPanel value="account">
+    <form.FormGroup
+      name="account"
+      validators={{ onDynamic: Schema.toStandardSchemaV1(Account) }}
+    >
+      {(group) => (
+        <MultiStepFormStep group={group}>
+          <form.AppField name="account.email">
+            {(field) => <field.TextField label="Email" required />}
+          </form.AppField>
+        </MultiStepFormStep>
+      )}
+    </form.FormGroup>
+  </StepperPanel>
+  …
+</Stepper>
+```
+
+Next and Enter check the current step, and a rejected step shakes its invalid fields. `createMultiStepFormFinish(form)` submits the whole form from the last step, and returns to the first step with errors. The [TanStack Form example](/docs/components/stepper#tanstack-form) shows a full sign-up with a server error.
+
+## Custom components
+
 Add your own bound components with `extendForm({ fieldComponents, formComponents })` and read the field inside them with `useFieldContext`. The questionnaire binding, `useQuestionnaireForm` and `QuestionnaireForm` in `@erbium/ui/components/questionnaire`, is built this way.
 
 For application examples, use `useAppForm` for submitted values, validation, and submit status. Use bound fields where available. For controls such as Select and Date Picker, compose `field.Field` and `field.FieldError`, connect the control to `field.state.value` and `field.handleChange`, and call `field.handleBlur` when the control loses focus. Keep navigation in the router and view-only state, such as a dialog's open state, in the surrounding component.
