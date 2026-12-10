@@ -5,8 +5,8 @@
   "scripts": {
     "profile": "alchemy profile edit --profile default",
     "plan": "node ../../scripts/registry.mjs && alchemy plan --stage prod --profile default",
-    "deploy": "node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default",
-    "deploy:ci": "sh scripts/prepare-history.sh && node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default --yes --no-input",
+    "deploy": "node ../../scripts/release.ts --check --wait && node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default",
+    "deploy:ci": "sh scripts/prepare-history.sh && node ../../scripts/release.ts --check --wait && node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default --yes --no-input",
     "plan:preview": "node ../../scripts/registry.mjs && alchemy plan --stage preview --profile default",
     "deploy:preview": "sh scripts/prepare-history.sh && node ../../scripts/registry.mjs && alchemy deploy --stage preview --profile default --yes --no-input",
     "destroy": "alchemy destroy --stage prod --profile default",

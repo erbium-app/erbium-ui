@@ -49,6 +49,7 @@ export default Alchemy.Stack(
             { cwd: "../../packages/showcase" },
             { cwd: "../../packages/content" },
             { cwd: "../../packages/cli" },
+            { cwd: "../../packages/react" },
           ],
         },
         observability: {
@@ -98,6 +99,7 @@ export default Alchemy.Stack(
           { cwd: "../../packages/showcase" },
           { cwd: "../../packages/content" },
           { cwd: "../../packages/cli" },
+          { cwd: "../../packages/react" },
         ],
       },
       observability: {

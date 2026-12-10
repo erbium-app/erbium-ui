@@ -13,7 +13,7 @@ import type { Plugin } from "vite-plus";
 import showcaseManifest from "../../packages/showcase/manifest.json" with { type: "json" };
 import registry from "../../packages/ui/registry.json" with { type: "json" };
 import { changelogDirectory, readChangelog } from "./changelog";
-import { releaseDay } from "./src/content/release-date";
+import { releaseDay, wasRecentlyUpdated } from "./src/content/release-date";
 
 const root = new URL("../../packages/", import.meta.url);
 
@@ -72,6 +72,31 @@ export const docsCatalog = () => ({
   })),
 });
 
+/** Where each page's source lives. A class module belongs to the component it styles. */
+const changelogPages = (
+  components: ReturnType<typeof docsCatalog>["components"]
+) =>
+  components.map(({ href, kind, name, title }) => {
+    if (kind === "primitive") {
+      return {
+        href,
+        sources: [`packages/react/src/${name}/`],
+        title: `${title} primitive`,
+      };
+    }
+
+    return {
+      href,
+      sources: registry.items.flatMap((item) =>
+        item.name === name || item.name === `${name}-classes`
+          ? (item.files?.map(({ path }) => `packages/ui/${path}`) ?? [])
+          : []
+      ),
+      // Editor parts share titles with the components they build on.
+      title: kind === "editor" ? `${title} (editor)` : title,
+    };
+  });
+
 const virtualId = "virtual:docs-catalog";
 const resolvedId = `\0${virtualId}`;
 
@@ -118,7 +143,10 @@ export const contentPlugin = (): Plugin => {
       filter: { id: /^\0virtual:docs-catalog$/u },
       handler() {
         const { components, guides } = docsCatalog();
-        const { changed, files, markdown, version } = readChangelog();
+
+        const { changed, files, markdown, version } = readChangelog(
+          changelogPages(components)
+        );
 
         // The catalog reads these files directly; watching them puts them in the module
         // graph, so an edit invalidates the catalog like any other import.
@@ -134,7 +162,20 @@ export const contentPlugin = (): Plugin => {
           this.addWatchFile(fileURLToPath(file));
         }
 
-        const releases = { changed, version, builtOn: releaseDay(Date.now()) };
+        const builtOn = releaseDay(Date.now());
+        const recent: Record<string, number[]> = {};
+
+        // Only what can still carry the sidebar dot when this build is served.
+        for (const { date, href } of changed) {
+          const day = releaseDay(Date.parse(date));
+          const days = recent[href] ?? [];
+
+          if (wasRecentlyUpdated(day, builtOn) && !days.includes(day)) {
+            recent[href] = [...days, day];
+          }
+        }
+
+        const releases = { changed: recent, builtOn, version };
 
         return `export const releases = ${JSON.stringify(releases)};\nexport const changelogMarkdown = ${JSON.stringify(markdown)};\nexport const components = ${JSON.stringify(components)};\nexport const guides = ${JSON.stringify(guides)};`;
       },

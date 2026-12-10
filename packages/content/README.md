@@ -23,4 +23,10 @@ Component footer links live in `references/<component>.md` and appear at the end
 
 ## Release notes
 
-Add `changelog/<version>.md` with frontmatter containing `version` and a quoted `date` in `YYYY-MM-DD` format. Write notes in Markdown and link each changed component to its docs page, for example `[Button](/docs/components/button)`. The newest entry sets the sidebar version. Linked items get the sidebar dot for seven calendar days from the release date in Australia/Sydney.
+The docs site builds the changelog from Git, so there is no list to maintain. The sidebar shows the version in `packages/react/package.json`.
+
+- `feat`, `fix`, `perf`, and breaking (`!`) commits that change shipped source become entries, using the commit subject. Write subjects for people who use the library. Other types stay out.
+- Each entry links the pages whose source files the commit changed, and those pages get the sidebar dot for seven calendar days in Australia/Sydney.
+- A registry change belongs to the version current at its commit. A change to a published package waits for the version that publishes it.
+
+Add `changelog/<version>.md` to say how to upgrade. It is plain Markdown without frontmatter, shown above the version’s entries. The build fails when a version has a breaking change and no notes.

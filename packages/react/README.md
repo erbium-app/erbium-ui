@@ -426,17 +426,13 @@ A source supplies the entries: `useEntriesSource` for entries you have, `useHead
 
 ## Releasing to npm
 
-Set the next unpublished version in `packages/react/package.json` and review the React package changes. The release packages the local working tree.
+The registry asks for the version in `packages/react/package.json`, and every push to `main` deploys it. Publish before you push.
 
-From the repository root, run:
+1. Raise the version in the commit that starts the release. Breaking changes also need upgrade notes in `packages/content/changelog/<version>.md`.
+2. Run `vp run release`. It tests, packs, and publishes each package whose version npm does not have, including `@erbium-ui/cli`.
+3. Push. The deploy waits up to five minutes for npm to serve the version, and stops if a package has user-facing changes npm does not have.
 
-```sh
-vp run react:release
-```
-
-The command checks npm authentication, runs the primitive tests, builds the tarball with Vite+, and publishes it through npm. Complete the interactive authorization prompt if npm requests it.
-
-If your npm session has expired, sign in with a publishing account from outside the Bun workspace and rerun the release.
+`vp run release:check` runs the same check locally. If your npm session has expired, sign in from outside the Bun workspace.
 
 ```sh
 (cd /tmp && npm login --registry https://registry.npmjs.org/)

@@ -176,16 +176,14 @@ const SidebarActions = () => (
       >
         <Icon name="github" />
       </Button>
-      {releases.version !== null && (
-        <Link
-          to="/docs/$"
-          params={{ _splat: "changelog" }}
-          className="inline-flex min-h-8 items-center rounded-md px-1 text-metadata text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          v{releases.version}
-          <span className="sr-only"> changelog</span>
-        </Link>
-      )}
+      <Link
+        to="/docs/$"
+        params={{ _splat: "changelog" }}
+        className="inline-flex min-h-8 items-center rounded-md px-1 text-metadata text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        v{releases.version}
+        <span className="sr-only"> changelog</span>
+      </Link>
     </div>
     <ThemeToggle />
   </SidebarFooter>

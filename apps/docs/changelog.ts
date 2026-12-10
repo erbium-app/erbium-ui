@@ -1,88 +1,249 @@
 import { readdirSync, readFileSync } from "node:fs";
 
-import { documentationSections, kindPaths } from "@erbium/content/taxonomy";
-import matter from "gray-matter";
+import reactPackage from "../../packages/react/package.json" with { type: "json" };
+import {
+  changesShippedSource,
+  describeCommit,
+  packagesChanged,
+  publishedPackages,
+  readCommits,
+  readVersionBumps,
+} from "./commits.ts";
+import type {
+  ChangeKind,
+  Commit,
+  PublishedPackage,
+  VersionBump,
+} from "./commits.ts";
 
+/** Optional notes for a version, in `<version>.md`. Everything else comes from Git. */
 export const changelogDirectory = new URL(
   "../../packages/content/changelog/",
   import.meta.url
 );
 
-const directory = changelogDirectory;
-const semver = /^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/iu;
-const isoDate = /^\d{4}-\d{2}-\d{2}$/u;
-const componentLink = /\]\((?<href>\/docs\/[a-z-]+\/[a-z\d-]+)(?:#[^)]*)?\)/gu;
+const repository = "https://github.com/erbium-app/erbium-ui";
 
-const componentRoutes = new Set(
-  documentationSections.flatMap(({ kind, names }) =>
-    names.map((name) => `/docs/${kindPaths[kind]}/${name}`)
-  )
-);
+/** A documentation page and the source files it covers, as paths or folders from the root. */
+export interface ChangelogPage {
+  href: string;
+  title: string;
+  sources: string[];
+}
 
-export const readChangelog = () => {
-  const files = readdirSync(directory).filter((file) => file.endsWith(".md"));
+interface ChangelogInput {
+  /** Commits to what ships, oldest first. */
+  commits: readonly Commit[];
+  /** Each package's versions, oldest first. */
+  bumps: Readonly<Record<PublishedPackage, readonly VersionBump[]>>;
+  /** Notes by version. */
+  notes: ReadonlyMap<string, string>;
+  pages: readonly ChangelogPage[];
+}
 
-  const releases = files
-    .map((file) => {
-      const { content, data } = matter(
-        readFileSync(new URL(file, directory), "utf-8")
-      );
+interface Change {
+  commit: Commit;
+  kind: ChangeKind;
+  summary: string;
+  pages: ChangelogPage[];
+}
 
-      const version = String(data.version ?? "");
-      const date = String(data.date ?? "");
-      const publishedAt = Date.parse(date);
+interface Release {
+  version: string;
+  date: string;
+  changes: readonly Change[];
+}
 
-      // The round trip rejects days that do not exist, such as February 30.
-      const isCalendarDate =
-        isoDate.test(date) &&
-        Number.isFinite(publishedAt) &&
-        new Date(publishedAt).toISOString().slice(0, 10) === date;
+const groups: readonly (readonly [kind: ChangeKind, title: string])[] = [
+  ["breaking", "Breaking changes"],
+  ["feat", "New"],
+  ["perf", "Faster"],
+  ["fix", "Fixed"],
+];
 
-      if (
-        !semver.test(version) ||
-        file !== `${version}.md` ||
-        !isCalendarDate
-      ) {
-        throw new Error(
-          `Invalid changelog entry ${file}. Use a version filename and a quoted YYYY-MM-DD date.`
-        );
-      }
+const covers = (page: ChangelogPage, file: string) =>
+  page.sources.some((source) =>
+    source.endsWith("/") ? file.startsWith(source) : file === source
+  );
 
-      return { content: content.trim(), date, publishedAt, version };
-    })
-    .toSorted(
-      (left, right) =>
-        right.publishedAt - left.publishedAt ||
-        right.version.localeCompare(left.version, "en", { numeric: true })
+/*
+ * A registry change is live as soon as it deploys, so it belongs to the version current at its
+ * commit. A change to a published package reaches people with that package's next version, so it
+ * belongs there, and stays out of the changelog until then.
+ */
+const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
+  const positions = new Map(commits.map(({ hash }, index) => [hash, index]));
+
+  const bumpPositions = (name: PublishedPackage) =>
+    bumps[name].flatMap(({ hash }) => positions.get(hash) ?? []);
+
+  const releases = bumps.react.flatMap(({ hash, version }) => {
+    const position = positions.get(hash);
+    const commit = position === undefined ? undefined : commits[position];
+    const changes: Change[] = [];
+
+    return position === undefined || commit === undefined
+      ? []
+      : [{ date: commit.date.slice(0, 10), changes, position, version }];
+  });
+
+  /** Where a commit's changes became available, or `undefined` while a package still holds them. */
+  const availableFrom = ({ files }: Commit, index: number) => {
+    const shipped = packagesChanged(files).map((name) =>
+      bumpPositions(name).find((position) => position >= index)
     );
 
-  const changed: Record<string, number[]> = {};
+    return shipped.includes(undefined)
+      ? undefined
+      : Math.max(index, ...shipped.map((position) => position ?? index));
+  };
 
-  for (const release of releases) {
-    for (const match of release.content.matchAll(componentLink)) {
-      const href = match.groups?.href;
+  // What came before the first version is not a change to anything people had.
+  const first = releases[0]?.position ?? commits.length;
 
-      if (href !== undefined && componentRoutes.has(href)) {
-        const days = changed[href] ?? [];
+  for (const [index, commit] of commits.entries()) {
+    const description = describeCommit(commit.subject);
+    const position = availableFrom(commit, index);
 
-        if (!days.includes(release.publishedAt)) {
-          changed[href] = [...days, release.publishedAt];
-        }
-      }
+    if (
+      index >= first &&
+      description !== undefined &&
+      position !== undefined &&
+      changesShippedSource(commit.files)
+    ) {
+      const release = releases.findLast((entry) => entry.position <= position);
+
+      release?.changes.push({
+        ...description,
+        commit,
+        pages: pages.filter((page) =>
+          commit.files.some((file) => covers(page, file))
+        ),
+      });
     }
   }
 
-  const notes = releases.map(
-    ({ version, date, content }) => `## v${version} · ${date}\n\n${content}`
-  );
+  return releases.toReversed();
+};
 
-  const markdown = notes.join("\n\n");
+const maxLinks = 5;
+
+const changeLine = ({ commit, pages, summary }: Change) => {
+  const text = summary.replaceAll(/[\\*_[\]<>]/gu, String.raw`\$&`);
+  const sentence = `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+
+  const links = pages
+    .slice(0, maxLinks)
+    .map(({ href, title }) => `[${title}](${href})`);
+
+  const rest = pages.length - links.length;
+
+  if (rest > 0) {
+    links.push(`${String(rest)} more`);
+  }
+
+  const source = `[${commit.hash.slice(0, 7)}](${repository}/commit/${commit.hash})`;
+
+  return `- ${sentence} ${[...links, source].join(", ")}`;
+};
+
+const releaseMarkdown = (
+  { changes, date, version }: Release,
+  notes: string | undefined
+) => {
+  const sections = groups.flatMap(([kind, title]) => {
+    // Newest first, like the releases.
+    const lines = changes
+      .flatMap((change) => (change.kind === kind ? [changeLine(change)] : []))
+      .toReversed();
+
+    return lines.length === 0 ? [] : [`**${title}**\n\n${lines.join("\n")}`];
+  });
+
+  return [
+    `## v${version} · ${date}`,
+    ...(notes === undefined ? [] : [notes]),
+    ...sections,
+  ].join("\n\n");
+};
+
+/** Builds the changelog from Git history, plus the notes written for a version. */
+export const buildChangelog = (input: ChangelogInput) => {
+  const releases = groupByRelease(input);
+
+  for (const { changes, version } of releases) {
+    const breaking = changes.find(({ kind }) => kind === "breaking");
+
+    if (breaking !== undefined && !input.notes.has(version)) {
+      throw new Error(
+        `v${version} has a breaking change (${breaking.commit.subject}). Say how to upgrade in packages/content/changelog/${version}.md.`
+      );
+    }
+  }
+
+  const known = new Set(input.bumps.react.map(({ version }) => version));
+  const unknown = [...input.notes.keys()].filter((key) => !known.has(key));
 
   return {
-    changed,
-    markdown,
-    // Files only: a watched directory enters the module graph as an import it cannot resolve.
-    files: files.map((file) => new URL(file, directory)),
-    version: releases[0]?.version ?? null,
+    /** When each documentation page last changed, as ISO dates. */
+    changed: releases.flatMap(({ changes }) =>
+      changes.flatMap(({ commit, pages }) =>
+        pages.map(({ href }) => ({ date: commit.date, href }))
+      )
+    ),
+    markdown: releases
+      .map((release) =>
+        releaseMarkdown(release, input.notes.get(release.version))
+      )
+      .join("\n\n"),
+    /** Notes for versions no commit has set. */
+    unknown,
+  };
+};
+
+const readNotes = () =>
+  new Map(
+    readdirSync(changelogDirectory).flatMap((file) =>
+      file.endsWith(".md")
+        ? [
+            [
+              file.slice(0, -".md".length),
+              readFileSync(new URL(file, changelogDirectory), "utf-8").trim(),
+            ] as const,
+          ]
+        : []
+    )
+  );
+
+export const readChangelog = (pages: readonly ChangelogPage[]) => {
+  const notes = readNotes();
+
+  const [react, cli] = publishedPackages.map(readVersionBumps);
+
+  const { unknown, ...changelog } = buildChangelog({
+    bumps: { cli: cli ?? [], react: react ?? [] },
+    commits: readCommits(),
+    notes,
+    pages,
+  });
+
+  // The registry asks for this version of the package, so it is the registry's version too.
+  const { version } = reactPackage;
+
+  // Notes may be written before the commit that sets their version.
+  const misnamed = unknown.filter((name) => name !== version);
+
+  if (misnamed.length > 0) {
+    throw new Error(
+      `No release matches these changelog notes: ${misnamed.join(", ")}. Name the file after a version of @erbium-ui/react.`
+    );
+  }
+
+  return {
+    ...changelog,
+    files: [...notes.keys()].map(
+      (name) => new URL(`${name}.md`, changelogDirectory)
+    ),
+    version,
   };
 };
