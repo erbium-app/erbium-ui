@@ -12,8 +12,8 @@ import type { Plugin } from "vite-plus";
 
 import showcaseManifest from "../../packages/showcase/manifest.json" with { type: "json" };
 import registry from "../../packages/ui/registry.json" with { type: "json" };
-import { changelogDirectory, readChangelog } from "./changelog";
-import { releaseDay, wasRecentlyUpdated } from "./src/content/release-date";
+import { changelogDirectory, readChangelog, recentPages } from "./changelog";
+import { releaseDay } from "./src/content/release-date";
 
 const root = new URL("../../packages/", import.meta.url);
 
@@ -144,7 +144,7 @@ export const contentPlugin = (): Plugin => {
       handler() {
         const { components, guides } = docsCatalog();
 
-        const { changed, files, markdown, version } = readChangelog(
+        const { files, markdown, news, version } = readChangelog(
           changelogPages(components)
         );
 
@@ -163,19 +163,8 @@ export const contentPlugin = (): Plugin => {
         }
 
         const builtOn = releaseDay(Date.now());
-        const recent: Record<string, number[]> = {};
-
-        // Only what can still carry the sidebar dot when this build is served.
-        for (const { date, href } of changed) {
-          const day = releaseDay(Date.parse(date));
-          const days = recent[href] ?? [];
-
-          if (wasRecentlyUpdated(day, builtOn) && !days.includes(day)) {
-            recent[href] = [...days, day];
-          }
-        }
-
-        const releases = { changed: recent, builtOn, version };
+        const changed = recentPages(news, builtOn);
+        const releases = { builtOn, changed, version };
 
         return `export const releases = ${JSON.stringify(releases)};\nexport const changelogMarkdown = ${JSON.stringify(markdown)};\nexport const components = ${JSON.stringify(components)};\nexport const guides = ${JSON.stringify(guides)};`;
       },

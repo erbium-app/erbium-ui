@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildChangelog } from "./changelog.ts";
+import { buildChangelog, recentPages } from "./changelog.ts";
 import type { Commit } from "./commits.ts";
 
 const button = "packages/ui/src/components/button.tsx";
@@ -49,7 +49,7 @@ const sectionOf = (markdown: string, version: string) =>
 
 describe(buildChangelog, () => {
   it("puts a registry change under the version current at its commit", () => {
-    const { changed, markdown } = build([
+    const { markdown } = build([
       first,
       commit("a", "feat(button): add a size", button),
       second,
@@ -60,11 +60,10 @@ describe(buildChangelog, () => {
       "**New**\n\n- Add a size. [Button](/docs/components/button)"
     );
     expect(sectionOf(markdown, "0.2.0")).toContain("- Center the icon.");
-    expect(changed).toHaveLength(2);
   });
 
   it("holds a package change until the version that publishes it", () => {
-    const { changed, markdown } = build([
+    const { markdown } = build([
       first,
       commit("a", "feat(slider): add marks", slider),
       second,
@@ -74,9 +73,6 @@ describe(buildChangelog, () => {
     expect(sectionOf(markdown, "0.1.0")).not.toContain("Add marks");
     expect(sectionOf(markdown, "0.2.0")).toContain("Add marks");
     expect(markdown).not.toContain("Round steps");
-    expect(changed).toStrictEqual([
-      { date: "2026-12-10T09:00:00+01:00", href: "/docs/react/slider" },
-    ]);
   });
 
   it("lists a CLI change once the CLI publishes it", () => {
@@ -133,9 +129,59 @@ describe(buildChangelog, () => {
     );
   });
 
+  it("reports as news only what a commit adds to a page it names", () => {
+    const { news } = build([
+      first,
+      second,
+      commit("a", "feat(button): add a size", button),
+      commit("b", "fix(button): center the icon", button),
+      commit("c", "feat(tooltip): follow the pointer", button),
+      commit("d", "feat(ui): draw the button as one surface", button),
+      commit("e", "feat(ui): light up buttonless rows", button),
+    ]);
+
+    expect(news).toStrictEqual([
+      { date: "2026-12-10T09:00:00+01:00", href: "/docs/components/button" },
+      { date: "2026-12-10T09:00:00+01:00", href: "/docs/components/button" },
+    ]);
+  });
+
   it("reports notes for a version that was never set", () => {
     expect(build([first, second], [["9.0.0", "Soon."]]).unknown).toStrictEqual([
       "9.0.0",
+    ]);
+  });
+});
+
+describe(recentPages, () => {
+  const today = Date.parse("2026-12-10");
+
+  it("keeps the latest news of a page for a week", () => {
+    expect(
+      recentPages(
+        [
+          { date: "2026-12-01T09:00:00Z", href: "/old" },
+          { date: "2026-12-05T09:00:00Z", href: "/button" },
+          { date: "2026-12-08T09:00:00Z", href: "/button" },
+        ],
+        today
+      )
+    ).toStrictEqual({ "/button": [Date.parse("2026-12-08")] });
+  });
+
+  it("marks only the newest few pages", () => {
+    const news = Array.from({ length: 9 }, (_, index) => ({
+      date: `2026-12-09T0${String(index)}:00:00Z`,
+      href: `/${String(index)}`,
+    }));
+
+    expect(Object.keys(recentPages(news, today))).toStrictEqual([
+      "/8",
+      "/7",
+      "/6",
+      "/5",
+      "/4",
+      "/3",
     ]);
   });
 });

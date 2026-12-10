@@ -46,7 +46,8 @@ Wrap a run of headings in step markers to number them. Each of the block's highe
 The docs site builds the changelog from Git, so there is no list to maintain. The sidebar shows the version in `packages/react/package.json`.
 
 - `feat`, `fix`, `perf`, and breaking (`!`) commits that change shipped source become entries, using the commit subject. Write subjects for people who use the library. Other types stay out.
-- Each entry links the pages whose source files the commit changed, and those pages get the sidebar dot for seven calendar days in Australia/Sydney.
+- Each entry links the pages whose source files the commit changed.
+- The sidebar dot marks at most six pages, those with the newest features or breaking changes, for up to seven calendar days in Australia/Sydney. A page only counts when the commit subject names it, as in `feat(toolbar): …` or `feat(ui): … the toolbar`. Fixes never add a dot.
 - A registry change belongs to the version current at its commit. A change to a published package waits for the version that publishes it.
 
 Add `changelog/<version>.md` to say how to upgrade. It is plain Markdown without frontmatter, shown above the version’s entries. The build fails when a version has a breaking change and no notes.

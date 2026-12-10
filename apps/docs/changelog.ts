@@ -15,6 +15,7 @@ import type {
   PublishedPackage,
   VersionBump,
 } from "./commits.ts";
+import { releaseDay, wasRecentlyUpdated } from "./src/content/release-date.ts";
 
 /** Optional notes for a version, in `<version>.md`. Everything else comes from Git. */
 export const changelogDirectory = new URL(
@@ -126,6 +127,49 @@ const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
   return releases.toReversed();
 };
 
+const inWords = (text: string) =>
+  `-${text.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")}-`;
+
+/*
+ * Whether a change is news on a page. Fixes are not, and neither is a change that only passes
+ * through the page's source on the way to something else, so the commit has to name the page.
+ */
+const isNewsFor = ({ commit, kind }: Change, { href }: ChangelogPage) =>
+  (kind === "feat" || kind === "breaking") &&
+  inWords(commit.subject).includes(
+    inWords(href.slice(href.lastIndexOf("/") + 1))
+  );
+
+/** A page and when something new last landed on it, as an ISO date. */
+interface PageNews {
+  date: string;
+  href: string;
+}
+
+/** The most pages the sidebar marks at once. More than a few and the dots stop meaning anything. */
+const maxRecentPages = 6;
+
+/** The pages to mark as recently updated, each with the day of its latest news. */
+export const recentPages = (news: readonly PageNews[], today: number) => {
+  const recent = new Map<string, number[]>();
+
+  for (const { date, href } of news.toSorted(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date)
+  )) {
+    const day = releaseDay(Date.parse(date));
+
+    if (
+      recent.size < maxRecentPages &&
+      !recent.has(href) &&
+      wasRecentlyUpdated(day, today)
+    ) {
+      recent.set(href, [day]);
+    }
+  }
+
+  return Object.fromEntries(recent);
+};
+
 const maxLinks = 5;
 
 const changeLine = ({ commit, pages, summary }: Change) => {
@@ -185,17 +229,21 @@ export const buildChangelog = (input: ChangelogInput) => {
   const unknown = [...input.notes.keys()].filter((key) => !known.has(key));
 
   return {
-    /** When each documentation page last changed, as ISO dates. */
-    changed: releases.flatMap(({ changes }) =>
-      changes.flatMap(({ commit, pages }) =>
-        pages.map(({ href }) => ({ date: commit.date, href }))
-      )
-    ),
     markdown: releases
       .map((release) =>
         releaseMarkdown(release, input.notes.get(release.version))
       )
       .join("\n\n"),
+    /** What is new on each documentation page. */
+    news: releases.flatMap(({ changes }) =>
+      changes.flatMap((change): PageNews[] =>
+        change.pages.flatMap((page) =>
+          isNewsFor(change, page)
+            ? [{ date: change.commit.date, href: page.href }]
+            : []
+        )
+      )
+    ),
     /** Notes for versions no commit has set. */
     unknown,
   };
