@@ -5697,6 +5697,40 @@
     ]
   },
   {
+    "name": "steps",
+    "title": "Components/Steps",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/steps/variants/overview.tsx",
+        "usage": ["src/steps/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Status",
+        "slug": "status",
+        "source": "src/steps/variants/status.tsx",
+        "usage": ["src/steps/variants/status.tsx"],
+        "title": "Status"
+      },
+      {
+        "exportName": "Horizontal",
+        "slug": "horizontal",
+        "source": "src/steps/variants/horizontal.tsx",
+        "usage": ["src/steps/variants/horizontal.tsx"],
+        "title": "Horizontal"
+      },
+      {
+        "exportName": "Icon",
+        "slug": "icon",
+        "source": "src/steps/variants/icon.tsx",
+        "usage": ["src/steps/variants/icon.tsx"],
+        "title": "Icon"
+      }
+    ]
+  },
+  {
     "name": "streaming-response",
     "title": "Blocks/Streaming Response",
     "variants": [

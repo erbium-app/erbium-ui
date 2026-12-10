@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All steps examples.",
+  "name": "steps-examples",
+  "registryDependencies": [
+    "@erbium-examples/steps-overview",
+    "@erbium-examples/steps-status",
+    "@erbium-examples/steps-horizontal",
+    "@erbium-examples/steps-icon"
+  ],
+  "title": "Steps examples",
+  "type": "registry:item"
+}

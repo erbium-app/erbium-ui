@@ -25978,6 +25978,133 @@
       ]
     },
     {
+      "description": "All steps examples.",
+      "name": "steps-examples",
+      "registryDependencies": [
+        "@erbium-examples/steps-overview",
+        "@erbium-examples/steps-status",
+        "@erbium-examples/steps-horizontal",
+        "@erbium-examples/steps-icon"
+      ],
+      "title": "Steps examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "steps-horizontal",
+      "type": "registry:component",
+      "title": "Steps: Horizontal",
+      "description": "Set `orientation=\"horizontal\"` for a few short titles. Use the vertical layout when steps have content.",
+      "registryDependencies": ["@erbium/steps", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/steps/variants/horizontal.tsx",
+          "target": "@components/showcase/steps/variants/horizontal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-icon",
+      "type": "registry:component",
+      "title": "Steps: Icon",
+      "description": "Children of `StepsMarker` replace its number or check. They are read out with the step, so hide a decorative icon from assistive tech, as `Icon` does.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/steps",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/steps/variants/icon.tsx",
+          "target": "@components/showcase/steps/variants/icon.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-overview",
+      "type": "registry:component",
+      "title": "Steps: Overview",
+      "description": "Each step holds a title and whatever it needs, such as a command or a code block.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/steps",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/steps/variants/overview.tsx",
+          "target": "@components/showcase/steps/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-status",
+      "type": "registry:component",
+      "title": "Steps: Status",
+      "description": "Give each item a `status`. The current step is solid, and a completed one shows a check and fills the line after it.",
+      "registryDependencies": ["@erbium/steps", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/steps/variants/status.tsx",
+          "target": "@components/showcase/steps/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-stories",
+      "type": "registry:item",
+      "title": "Steps stories",
+      "description": "All steps variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/steps",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/steps/steps.stories.tsx",
+          "target": "@components/showcase/steps/steps.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/steps/variants/horizontal.tsx",
+          "target": "@components/showcase/steps/variants/horizontal.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/steps/variants/icon.tsx",
+          "target": "@components/showcase/steps/variants/icon.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/steps/variants/overview.tsx",
+          "target": "@components/showcase/steps/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/steps/variants/status.tsx",
+          "target": "@components/showcase/steps/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "streaming-response-actions",
       "type": "registry:block",
       "title": "Streaming Response: Actions",

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps-horizontal",
+  "type": "registry:component",
+  "title": "Steps: Horizontal",
+  "description": "Set `orientation=\"horizontal\"` for a few short titles. Use the vertical layout when steps have content.",
+  "registryDependencies": ["@erbium/steps", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { status: \"complete\", title: \"Ordered\" },\n  { status: \"current\", title: \"Shipped\" },\n  { status: \"upcoming\", title: \"Delivered\" },\n] as const;\n\nexport default function StepsHorizontalExample() {\n  return (\n    <Steps aria-label=\"Order\" orientation=\"horizontal\" className=\"max-w-lg\">\n      {steps.map((step) => (\n        <StepsItem key={step.title} status={step.status}>\n          <StepsMarker />\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+      "path": "src/steps/variants/horizontal.tsx",
+      "target": "@components/showcase/steps/variants/horizontal.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps-icon",
+  "type": "registry:component",
+  "title": "Steps: Icon",
+  "description": "Children of `StepsMarker` replace its number or check. They are read out with the step, so hide a decorative icon from assistive tech, as `Icon` does.",
+  "registryDependencies": ["@erbium/icon", "@erbium/steps", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { icon: \"folder-plus\", title: \"Create a project\" },\n  { icon: \"git-branch\", title: \"Connect the repository\" },\n  { icon: \"globe\", title: \"Add a domain\" },\n] as const;\n\nexport default function StepsIconExample() {\n  return (\n    <Steps className=\"max-w-xs\">\n      {steps.map((step) => (\n        <StepsItem key={step.title}>\n          <StepsMarker>\n            <Icon name={step.icon} />\n          </StepsMarker>\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+      "path": "src/steps/variants/icon.tsx",
+      "target": "@components/showcase/steps/variants/icon.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

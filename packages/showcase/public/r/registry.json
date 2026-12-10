@@ -28554,6 +28554,143 @@
       ]
     },
     {
+      "description": "All steps examples.",
+      "name": "steps-examples",
+      "registryDependencies": [
+        "@erbium-examples/steps-overview",
+        "@erbium-examples/steps-status",
+        "@erbium-examples/steps-horizontal",
+        "@erbium-examples/steps-icon"
+      ],
+      "title": "Steps examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "steps-horizontal",
+      "type": "registry:component",
+      "title": "Steps: Horizontal",
+      "description": "Set `orientation=\"horizontal\"` for a few short titles. Use the vertical layout when steps have content.",
+      "registryDependencies": ["@erbium/steps", "@erbium/styles"],
+      "files": [
+        {
+          "content": "import {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { status: \"complete\", title: \"Ordered\" },\n  { status: \"current\", title: \"Shipped\" },\n  { status: \"upcoming\", title: \"Delivered\" },\n] as const;\n\nexport default function StepsHorizontalExample() {\n  return (\n    <Steps aria-label=\"Order\" orientation=\"horizontal\" className=\"max-w-lg\">\n      {steps.map((step) => (\n        <StepsItem key={step.title} status={step.status}>\n          <StepsMarker />\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/horizontal.tsx",
+          "target": "@components/showcase/steps/variants/horizontal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-icon",
+      "type": "registry:component",
+      "title": "Steps: Icon",
+      "description": "Children of `StepsMarker` replace its number or check. They are read out with the step, so hide a decorative icon from assistive tech, as `Icon` does.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/steps",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { icon: \"folder-plus\", title: \"Create a project\" },\n  { icon: \"git-branch\", title: \"Connect the repository\" },\n  { icon: \"globe\", title: \"Add a domain\" },\n] as const;\n\nexport default function StepsIconExample() {\n  return (\n    <Steps className=\"max-w-xs\">\n      {steps.map((step) => (\n        <StepsItem key={step.title}>\n          <StepsMarker>\n            <Icon name={step.icon} />\n          </StepsMarker>\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/icon.tsx",
+          "target": "@components/showcase/steps/variants/icon.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-overview",
+      "type": "registry:component",
+      "title": "Steps: Overview",
+      "description": "Each step holds a title and whatever it needs, such as a command or a code block.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/steps",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "content": "import { CodeBlock } from \"@/registry/erbium/components/blocks/code-block\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nexport default function StepsExample() {\n  return (\n    <Steps className=\"max-w-lg\">\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Install the package</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code=\"npm install @erbium-ui/react\"\n            language=\"shell\"\n            surface=\"command\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Import the parts</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code='import { Slider } from \"@erbium-ui/react/slider\";'\n            language=\"tsx\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Style them with your own CSS</StepsTitle>\n        </StepsContent>\n      </StepsItem>\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/overview.tsx",
+          "target": "@components/showcase/steps/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-status",
+      "type": "registry:component",
+      "title": "Steps: Status",
+      "description": "Give each item a `status`. The current step is solid, and a completed one shows a check and fills the line after it.",
+      "registryDependencies": ["@erbium/steps", "@erbium/styles"],
+      "files": [
+        {
+          "content": "import {\n  Steps,\n  StepsContent,\n  StepsDescription,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { detail: \"June 2\", status: \"complete\", title: \"Ordered\" },\n  { detail: \"Arrives June 5\", status: \"current\", title: \"Shipped\" },\n  { detail: \"Leave at the door\", status: \"upcoming\", title: \"Delivered\" },\n] as const;\n\nexport default function StepsStatusExample() {\n  return (\n    <Steps aria-label=\"Order\" className=\"max-w-xs\">\n      {steps.map((step) => (\n        <StepsItem key={step.title} status={step.status}>\n          <StepsMarker />\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n            <StepsDescription>{step.detail}</StepsDescription>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/status.tsx",
+          "target": "@components/showcase/steps/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "steps-stories",
+      "type": "registry:item",
+      "title": "Steps stories",
+      "description": "All steps variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/code-block",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/steps",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\nimport HorizontalExample from \"./variants/horizontal\";\n\nimport IconExample from \"./variants/icon\";\n\nimport OverviewExample from \"./variants/overview\";\n\nimport StatusExample from \"./variants/status\";\n\n\nconst meta = {\n  parameters: {\n    docs: { description: { component: \"## Usage\\n\\nImport from `@/registry/erbium/ui/steps.jsx`. Steps number themselves and take any content, so they suit instructions as they are.\\n\\n```tsx\\n<Steps>\\n  <StepsItem>\\n    <StepsMarker />\\n    <StepsContent>\\n      <StepsTitle>Install the package</StepsTitle>…\\n    </StepsContent>\\n  </StepsItem>\\n  <StepsItem>\\n    <StepsMarker />\\n    <StepsContent>\\n      <StepsTitle>Import the parts</StepsTitle>\\n    </StepsContent>\\n  </StepsItem>\\n</Steps>\\n```\\n\\nSteps only display. They hold no state and move nowhere.\\n\\n## Which component to use\\n\\n| Component | Use it when |\\n| --- | --- |\\n| Steps | The reader follows a known sequence, or sees how far along it is. |\\n| [Stepper](/docs/components/stepper) | The user moves through the steps, and each one is checked before the next. |\\n| [Step Indicator](/docs/blocks/step-indicator) | Only the position matters, as dots. |\\n| [Trace](/docs/blocks/trace) | An agent reports work as it happens, so the steps are not known up front. |\\n\\nStepper draws its steps with the same markers and lines.\\n\\n## Composition\\n\\n```text\\nSteps\\n└── StepsItem\\n    ├── StepsMarker\\n    └── StepsContent\\n        ├── StepsTitle\\n        └── StepsDescription\\n```\\n\\n| Part | Renders |\\n| --- | --- |\\n| `Steps` | An `ol`. `orientation` is `vertical` (default) or `horizontal`. |\\n| `StepsItem` | An `li`, with the line to the next step. `status` is `complete`, `current` or `upcoming`. |\\n| `StepsMarker` | The step's number, or a check once it is complete. Children replace both. |\\n| `StepsContent` | Everything beside the marker. |\\n| `StepsTitle` | The step's name. Its first line is level with the marker at any text size. |\\n| `StepsDescription` | Secondary text under the title. |\\n\\n`--steps-marker` on `Steps` sets the size of its markers.\\n\\n## Status\\n\\nLeave `status` out for instructions. For a process under way, such as an order or a deploy, give every item one. The fill marks the current step, and the line after a completed step is filled.\\n\\n## Accessibility\\n\\n- The steps are an ordered list, and the current one has `aria-current=\\\"step\\\"`.\\n- A completed step's check reads as \\\"Completed\\\". In another language, pass the marker its own children.\\n- In a document, render titles as headings so they can be linked and listed: `<StepsTitle render={<h3 id=\\\"install\\\" />}>`.\" } },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Components/Steps\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Each step holds a title and whatever it needs, such as a command or a code block.\" },\n      source: { code: \"import { CodeBlock } from \\\"@/registry/erbium/components/blocks/code-block\\\";\\nimport {\\n  Steps,\\n  StepsContent,\\n  StepsItem,\\n  StepsMarker,\\n  StepsTitle,\\n} from \\\"@/registry/erbium/ui/steps.jsx\\\";\\n\\nexport default function StepsExample() {\\n  return (\\n    <Steps className=\\\"max-w-lg\\\">\\n      <StepsItem>\\n        <StepsMarker />\\n        <StepsContent>\\n          <StepsTitle>Install the package</StepsTitle>\\n          <CodeBlock\\n            className=\\\"mt-3\\\"\\n            code=\\\"npm install @erbium-ui/react\\\"\\n            language=\\\"shell\\\"\\n            surface=\\\"command\\\"\\n          />\\n        </StepsContent>\\n      </StepsItem>\\n      <StepsItem>\\n        <StepsMarker />\\n        <StepsContent>\\n          <StepsTitle>Import the parts</StepsTitle>\\n          <CodeBlock\\n            className=\\\"mt-3\\\"\\n            code='import { Slider } from \\\"@erbium-ui/react/slider\\\";'\\n            language=\\\"tsx\\\"\\n          />\\n        </StepsContent>\\n      </StepsItem>\\n      <StepsItem>\\n        <StepsMarker />\\n        <StepsContent>\\n          <StepsTitle>Style them with your own CSS</StepsTitle>\\n        </StepsContent>\\n      </StepsItem>\\n    </Steps>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n\nexport const Status: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Give each item a `status`. The current step is solid, and a completed one shows a check and fills the line after it.\" },\n      source: { code: \"import {\\n  Steps,\\n  StepsContent,\\n  StepsDescription,\\n  StepsItem,\\n  StepsMarker,\\n  StepsTitle,\\n} from \\\"@/registry/erbium/ui/steps.jsx\\\";\\n\\nconst steps = [\\n  { detail: \\\"June 2\\\", status: \\\"complete\\\", title: \\\"Ordered\\\" },\\n  { detail: \\\"Arrives June 5\\\", status: \\\"current\\\", title: \\\"Shipped\\\" },\\n  { detail: \\\"Leave at the door\\\", status: \\\"upcoming\\\", title: \\\"Delivered\\\" },\\n] as const;\\n\\nexport default function StepsStatusExample() {\\n  return (\\n    <Steps aria-label=\\\"Order\\\" className=\\\"max-w-xs\\\">\\n      {steps.map((step) => (\\n        <StepsItem key={step.title} status={step.status}>\\n          <StepsMarker />\\n          <StepsContent>\\n            <StepsTitle>{step.title}</StepsTitle>\\n            <StepsDescription>{step.detail}</StepsDescription>\\n          </StepsContent>\\n        </StepsItem>\\n      ))}\\n    </Steps>\\n  );\\n}\\n\" },\n    },\n  },\n  render: StatusExample,\n};\n\nexport const Horizontal: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Set `orientation=\\\"horizontal\\\"` for a few short titles. Use the vertical layout when steps have content.\" },\n      source: { code: \"import {\\n  Steps,\\n  StepsContent,\\n  StepsItem,\\n  StepsMarker,\\n  StepsTitle,\\n} from \\\"@/registry/erbium/ui/steps.jsx\\\";\\n\\nconst steps = [\\n  { status: \\\"complete\\\", title: \\\"Ordered\\\" },\\n  { status: \\\"current\\\", title: \\\"Shipped\\\" },\\n  { status: \\\"upcoming\\\", title: \\\"Delivered\\\" },\\n] as const;\\n\\nexport default function StepsHorizontalExample() {\\n  return (\\n    <Steps aria-label=\\\"Order\\\" orientation=\\\"horizontal\\\" className=\\\"max-w-lg\\\">\\n      {steps.map((step) => (\\n        <StepsItem key={step.title} status={step.status}>\\n          <StepsMarker />\\n          <StepsContent>\\n            <StepsTitle>{step.title}</StepsTitle>\\n          </StepsContent>\\n        </StepsItem>\\n      ))}\\n    </Steps>\\n  );\\n}\\n\" },\n    },\n  },\n  render: HorizontalExample,\n};\n\nexport const Icon: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Children of `StepsMarker` replace its number or check. They are read out with the step, so hide a decorative icon from assistive tech, as `Icon` does.\" },\n      source: { code: \"import { Icon } from \\\"@/registry/erbium/ui/icon.jsx\\\";\\nimport {\\n  Steps,\\n  StepsContent,\\n  StepsItem,\\n  StepsMarker,\\n  StepsTitle,\\n} from \\\"@/registry/erbium/ui/steps.jsx\\\";\\n\\nconst steps = [\\n  { icon: \\\"folder-plus\\\", title: \\\"Create a project\\\" },\\n  { icon: \\\"git-branch\\\", title: \\\"Connect the repository\\\" },\\n  { icon: \\\"globe\\\", title: \\\"Add a domain\\\" },\\n] as const;\\n\\nexport default function StepsIconExample() {\\n  return (\\n    <Steps className=\\\"max-w-xs\\\">\\n      {steps.map((step) => (\\n        <StepsItem key={step.title}>\\n          <StepsMarker>\\n            <Icon name={step.icon} />\\n          </StepsMarker>\\n          <StepsContent>\\n            <StepsTitle>{step.title}</StepsTitle>\\n          </StepsContent>\\n        </StepsItem>\\n      ))}\\n    </Steps>\\n  );\\n}\\n\" },\n    },\n  },\n  render: IconExample,\n};\n",
+          "path": "src/steps/steps.stories.tsx",
+          "target": "@components/showcase/steps/steps.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "content": "import {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { status: \"complete\", title: \"Ordered\" },\n  { status: \"current\", title: \"Shipped\" },\n  { status: \"upcoming\", title: \"Delivered\" },\n] as const;\n\nexport default function StepsHorizontalExample() {\n  return (\n    <Steps aria-label=\"Order\" orientation=\"horizontal\" className=\"max-w-lg\">\n      {steps.map((step) => (\n        <StepsItem key={step.title} status={step.status}>\n          <StepsMarker />\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/horizontal.tsx",
+          "target": "@components/showcase/steps/variants/horizontal.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { icon: \"folder-plus\", title: \"Create a project\" },\n  { icon: \"git-branch\", title: \"Connect the repository\" },\n  { icon: \"globe\", title: \"Add a domain\" },\n] as const;\n\nexport default function StepsIconExample() {\n  return (\n    <Steps className=\"max-w-xs\">\n      {steps.map((step) => (\n        <StepsItem key={step.title}>\n          <StepsMarker>\n            <Icon name={step.icon} />\n          </StepsMarker>\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/icon.tsx",
+          "target": "@components/showcase/steps/variants/icon.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { CodeBlock } from \"@/registry/erbium/components/blocks/code-block\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nexport default function StepsExample() {\n  return (\n    <Steps className=\"max-w-lg\">\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Install the package</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code=\"npm install @erbium-ui/react\"\n            language=\"shell\"\n            surface=\"command\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Import the parts</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code='import { Slider } from \"@erbium-ui/react/slider\";'\n            language=\"tsx\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Style them with your own CSS</StepsTitle>\n        </StepsContent>\n      </StepsItem>\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/overview.tsx",
+          "target": "@components/showcase/steps/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import {\n  Steps,\n  StepsContent,\n  StepsDescription,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nconst steps = [\n  { detail: \"June 2\", status: \"complete\", title: \"Ordered\" },\n  { detail: \"Arrives June 5\", status: \"current\", title: \"Shipped\" },\n  { detail: \"Leave at the door\", status: \"upcoming\", title: \"Delivered\" },\n] as const;\n\nexport default function StepsStatusExample() {\n  return (\n    <Steps aria-label=\"Order\" className=\"max-w-xs\">\n      {steps.map((step) => (\n        <StepsItem key={step.title} status={step.status}>\n          <StepsMarker />\n          <StepsContent>\n            <StepsTitle>{step.title}</StepsTitle>\n            <StepsDescription>{step.detail}</StepsDescription>\n          </StepsContent>\n        </StepsItem>\n      ))}\n    </Steps>\n  );\n}\n",
+          "path": "src/steps/variants/status.tsx",
+          "target": "@components/showcase/steps/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "streaming-response-actions",
       "type": "registry:block",
       "title": "Streaming Response: Actions",

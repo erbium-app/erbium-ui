@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps-overview",
+  "type": "registry:component",
+  "title": "Steps: Overview",
+  "description": "Each step holds a title and whatever it needs, such as a command or a code block.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/code-block",
+    "@erbium/steps",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { CodeBlock } from \"@/registry/erbium/components/blocks/code-block\";\nimport {\n  Steps,\n  StepsContent,\n  StepsItem,\n  StepsMarker,\n  StepsTitle,\n} from \"@/registry/erbium/ui/steps.jsx\";\n\nexport default function StepsExample() {\n  return (\n    <Steps className=\"max-w-lg\">\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Install the package</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code=\"npm install @erbium-ui/react\"\n            language=\"shell\"\n            surface=\"command\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Import the parts</StepsTitle>\n          <CodeBlock\n            className=\"mt-3\"\n            code='import { Slider } from \"@erbium-ui/react/slider\";'\n            language=\"tsx\"\n          />\n        </StepsContent>\n      </StepsItem>\n      <StepsItem>\n        <StepsMarker />\n        <StepsContent>\n          <StepsTitle>Style them with your own CSS</StepsTitle>\n        </StepsContent>\n      </StepsItem>\n    </Steps>\n  );\n}\n",
+      "path": "src/steps/variants/overview.tsx",
+      "target": "@components/showcase/steps/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

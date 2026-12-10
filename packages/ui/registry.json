@@ -2477,6 +2477,40 @@
       ]
     },
     {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Erbium steps component.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/steps-classes",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/steps.tsx",
+          "target": "@ui/steps.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "steps-classes",
+      "type": "registry:lib",
+      "title": "Steps Classes",
+      "description": "Erbium steps classes lib.",
+      "dependencies": ["class-variance-authority"],
+      "files": [
+        {
+          "path": "src/classes/steps.ts",
+          "target": "@lib/classes/steps.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "streaming-response",
       "type": "registry:block",
       "title": "Streaming Response",
