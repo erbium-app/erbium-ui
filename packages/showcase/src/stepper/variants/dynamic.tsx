@@ -8,7 +8,6 @@ import {
   StepperNext,
   StepperPanel,
   StepperPrevious,
-  StepperSeparator,
   StepperText,
   StepperTitle,
   StepperTrigger,
@@ -41,7 +40,6 @@ export default function StepperDynamicExample() {
                       <StepperTitle>{step.title}</StepperTitle>
                     </StepperText>
                   </StepperTrigger>
-                  <StepperSeparator />
                 </StepperItem>,
               ]
         )}

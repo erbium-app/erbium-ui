@@ -1,9 +1,7 @@
 import { useAppForm } from "@erbium/ui/components/form";
 import {
-  createStepperFormFinish,
   Stepper,
   StepperActions,
-  StepperForm,
   StepperIndicator,
   StepperItem,
   StepperList,
@@ -11,11 +9,14 @@ import {
   StepperOptional,
   StepperPanel,
   StepperPrevious,
-  StepperSeparator,
   StepperText,
   StepperTitle,
   StepperTrigger,
 } from "@erbium/ui/components/stepper";
+import {
+  createStepperFormFinish,
+  StepperForm,
+} from "@erbium/ui/components/stepper-form";
 import { Schema } from "effect";
 
 const Required = Schema.Trim.check(Schema.isNonEmpty({ message: "Required" }));
@@ -93,7 +94,6 @@ export default function StepperTanstackFormExample() {
                 <StepperOptional />
               </StepperText>
             </StepperTrigger>
-            <StepperSeparator />
           </StepperItem>
         ))}
       </StepperList>

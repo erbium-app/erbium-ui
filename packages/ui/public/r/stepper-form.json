@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stepper-form",
+  "type": "registry:ui",
+  "title": "Stepper Form",
+  "description": "Erbium stepper form component.",
+  "dependencies": ["@erbium-ui/react@^0.4.0"],
+  "registryDependencies": ["@erbium/form", "@erbium/utils"],
+  "files": [
+    {
+      "path": "src/components/stepper-form.tsx",
+      "target": "@ui/stepper-form.tsx",
+      "type": "registry:ui",
+      "content": "import { useStepperFormGroup } from \"@erbium-ui/react/stepper\";\nimport type {\n  StepperFormGroup,\n  StepperFormGroupOptions,\n} from \"@erbium-ui/react/stepper\";\nimport * as React from \"react\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { FormGroupSubmitContext } from \"@/registry/erbium/ui/form\";\n\ntype StepperFormProps = Omit<\n  React.ComponentProps<\"form\">,\n  \"noValidate\" | \"onSubmit\" | \"ref\"\n> &\n  StepperFormGroupOptions & {\n    /** The step's `form.FormGroup`, named after the step. */\n    group: StepperFormGroup;\n  };\n\n/**\n * A step's form, bound to its TanStack `FormGroup`. Next and Enter submit the group, the step\n * passes when the group is valid, and its fields shake on a rejected Next as on a rejected submit.\n */\nconst StepperForm = ({\n  group,\n  step,\n  isEmpty,\n  invalidateOnEdit,\n  focusInvalid,\n  className,\n  ...props\n}: StepperFormProps) => {\n  const { attempts, formProps, submitting } = useStepperFormGroup(group, {\n    focusInvalid,\n    invalidateOnEdit,\n    isEmpty,\n    step,\n  });\n\n  const submit = React.useMemo(\n    () => ({ attempts, submitting }),\n    [attempts, submitting]\n  );\n\n  return (\n    <FormGroupSubmitContext value={submit}>\n      {/* oxlint-disable-next-line erbium-controls/use-component -- a step submits its TanStack FormGroup, not the whole form, so it cannot use Form */}\n      <form\n        data-slot=\"stepper-form\"\n        className={cn(\"flex flex-col gap-group\", className)}\n        {...formProps}\n        {...props}\n      />\n    </FormGroupSubmitContext>\n  );\n};\n\nexport { StepperForm };\n\nexport { createStepperFormFinish } from \"@erbium-ui/react/stepper\";\n\nexport type { StepperFormProps };\n"
+    }
+  ]
+}

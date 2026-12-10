@@ -2462,16 +2462,32 @@
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/button-classes",
-        "@erbium/form",
         "@erbium/icon",
         "@erbium/spinner",
         "@erbium/step-indicator",
+        "@erbium/steps",
+        "@erbium/steps-classes",
         "@erbium/utils"
       ],
       "files": [
         {
           "path": "src/components/stepper.tsx",
           "target": "@ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper-form",
+      "type": "registry:ui",
+      "title": "Stepper Form",
+      "description": "Erbium stepper form component.",
+      "dependencies": ["@erbium-ui/react@^0.4.0"],
+      "registryDependencies": ["@erbium/form", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/stepper-form.tsx",
+          "target": "@ui/stepper-form.tsx",
           "type": "registry:ui"
         }
       ]

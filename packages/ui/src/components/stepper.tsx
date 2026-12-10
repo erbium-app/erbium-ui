@@ -1,29 +1,29 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   Stepper as StepperPrimitive,
-  useStepperFormGroup,
   useStepperItem,
   useStepperSelector,
 } from "@erbium-ui/react/stepper";
-import type {
-  StepperFormGroup,
-  StepperFormGroupOptions,
-  StepperNextState,
-  StepperStep,
-} from "@erbium-ui/react/stepper";
+import type { StepperNextState, StepperStep } from "@erbium-ui/react/stepper";
 import * as React from "react";
 
 import { StepIndicatorDot } from "../blocks/step-indicator";
 import { buttonVariants } from "../classes/button";
+import {
+  stepsItemVariants,
+  stepsTitleOffset,
+  stepsVariants,
+} from "../classes/steps";
 import { animateLayout } from "../lib/animate-layout";
 import { cn } from "../lib/utils";
-import { FormGroupSubmitContext } from "./form";
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
+import { StepsLine, StepsMarker, StepsOrientationContext } from "./steps";
 
 /**
- * Erbium's stepper: the @erbium-ui/react stepper primitive with the design. Steps are an ordered
- * list of buttons, the current one `aria-current="step"`; the root announces each new step.
+ * Erbium's stepper: the @erbium-ui/react stepper primitive drawn with the markers and lines of
+ * `Steps`. Steps are an ordered list of buttons, the current one `aria-current="step"`; the root
+ * announces each new step. To only show a sequence, use `Steps`.
  */
 const Stepper = ({
   className,
@@ -40,7 +40,9 @@ const Stepper = ({
     )}
     {...props}
   >
-    {children}
+    <StepsOrientationContext value={orientation}>
+      {children}
+    </StepsOrientationContext>
     <StepperPrimitive.Announcer />
   </StepperPrimitive.Root>
 );
@@ -52,33 +54,44 @@ const StepperList = ({
   <StepperPrimitive.List
     data-slot="stepper-list"
     className={cn(
-      "m-0 flex list-none p-0",
-      "data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center data-[orientation=horizontal]:gap-related",
-      "data-[orientation=vertical]:flex-col",
+      stepsVariants({ orientation: React.use(StepsOrientationContext) }),
       className
     )}
     {...props}
   />
 );
 
+/** Filled from what was done, not where the user is, so going back keeps the line whole. */
+const StepperLine = () => (
+  <StepsLine filled={useStepperItem().resolution !== null} />
+);
+
+/** One step, with the line to the next one. */
 const StepperItem = ({
+  children,
   className,
   ...props
-}: React.ComponentProps<typeof StepperPrimitive.Item>) => (
-  <StepperPrimitive.Item
-    data-slot="stepper-item"
-    className={cn(
-      "group/step flex min-w-0",
-      // Horizontal steps share the row; the separator after each one takes the slack.
-      "group-data-[orientation=horizontal]/stepper:flex-1 group-data-[orientation=horizontal]/stepper:items-center group-data-[orientation=horizontal]/stepper:gap-related group-data-[orientation=horizontal]/stepper:last:flex-none",
-      "group-data-[orientation=vertical]/stepper:flex-col",
-      // Narrow screens keep every mark but only the current step's text, which stays readable.
-      "max-sm:group-data-[orientation=horizontal]/stepper:[&:not([data-status=current])_[data-slot=stepper-text]]:sr-only",
-      className
-    )}
-    {...props}
-  />
-);
+}: React.ComponentProps<typeof StepperPrimitive.Item>) => {
+  const orientation = React.use(StepsOrientationContext);
+
+  return (
+    <StepperPrimitive.Item
+      data-slot="stepper-item"
+      className={cn(
+        stepsItemVariants({ orientation }),
+        orientation === "vertical" && "flex-col items-start",
+        // Narrow screens keep every mark but only the current step's text, which stays readable.
+        orientation === "horizontal" &&
+          "max-sm:[&:not([data-status=current])_[data-slot=stepper-text]]:sr-only",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <StepperLine />
+    </StepperPrimitive.Item>
+  );
+};
 
 const StepperTrigger = ({
   className,
@@ -87,7 +100,8 @@ const StepperTrigger = ({
   <StepperPrimitive.Trigger
     data-slot="stepper-trigger"
     className={cn(
-      "touch-target flex min-w-0 items-center gap-related rounded-lg p-1 text-start outline-none",
+      // The padding is for the hover fill. Drawn outside, it leaves the marker on the item's edge.
+      "touch-target -m-1 flex max-w-[calc(100%+0.5rem)] min-w-0 items-start gap-related rounded-lg p-1 text-start outline-none",
       "transition-colors duration-150 motion-reduce:transition-none",
       "not-aria-disabled:not-aria-[current=step]:hover:bg-accent",
       "aria-disabled:cursor-not-allowed aria-[current=step]:cursor-default",
@@ -109,37 +123,34 @@ const IndicatorContent = () => {
   }
 
   if (item.invalid) {
-    return <Icon name="triangle-alert" className="size-3.5" />;
+    return <Icon name="triangle-alert" />;
   }
 
   if (item.resolution === "complete") {
-    return <Icon name="check" className="size-3.5" />;
+    return <Icon name="check" />;
   }
 
   if (item.resolution === "skipped") {
-    return <Icon name="minus" className="size-3.5" />;
+    return <Icon name="minus" />;
   }
 
   return item.position;
 };
 
+/**
+ * The step's mark. The fill says where the user is and the symbol says what was done, so the two
+ * never compete: only the current step is solid.
+ */
 const StepperIndicator = ({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof StepperPrimitive.Indicator>) => (
   <StepperPrimitive.Indicator
+    render={<StepsMarker />}
     data-slot="stepper-indicator"
     className={cn(
-      "flex size-7 shrink-0 items-center justify-center rounded-full border text-control-sm tabular-nums",
-      "transition-[color,background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none",
-      "border-border text-muted-foreground",
-      // Fill and mark come from the resolution, so going back keeps a done step done.
-      "data-[status=current]:ring-2 data-[status=current]:ring-foreground data-[status=current]:ring-offset-2 data-[status=current]:ring-offset-background",
-      "data-[resolution=complete]:border-transparent data-[resolution=complete]:bg-primary data-[resolution=complete]:text-primary-foreground",
-      // Skipped reads as a dashed ring with a dash, not only a colour.
-      "data-[resolution=skipped]:border-dashed",
-      "data-invalid:border-error data-invalid:bg-transparent data-invalid:text-error",
+      "data-invalid:bg-error-soft data-invalid:text-error-soft-foreground data-invalid:data-[status=current]:bg-fill-error data-invalid:data-[status=current]:text-error-foreground",
       className
     )}
     {...props}
@@ -164,8 +175,8 @@ const StepperTitle = ({
   <StepperPrimitive.Title
     data-slot="stepper-title"
     className={cn(
-      "truncate text-control-sm text-muted-foreground",
-      "data-invalid:text-error data-resolution:text-foreground data-[status=current]:text-foreground",
+      "truncate text-control text-foreground data-invalid:text-error data-[status=upcoming]:text-muted-foreground",
+      stepsTitleOffset,
       className
     )}
     {...props}
@@ -206,49 +217,20 @@ const StepperOptional = ({
   ) : null;
 };
 
-const StepperSeparator = ({
+/** Content under a step in a vertical stepper, in line with its title. */
+const StepperContent = ({
   className,
   ...props
-}: React.ComponentProps<typeof StepperPrimitive.Separator>) => (
-  <StepperPrimitive.Separator
-    data-slot="stepper-separator"
+}: React.ComponentProps<"div">) => (
+  <div
+    data-slot="stepper-content"
     className={cn(
-      "shrink-0 rounded-full bg-border transition-colors duration-200 motion-reduce:transition-none",
-      // Filled from what was done, not where the user is, so going back keeps the line whole.
-      "data-[resolution=complete]:bg-primary data-[resolution=skipped]:bg-primary/40",
-      "group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:min-w-4 group-data-[orientation=horizontal]/stepper:flex-1",
-      // Centred under the mark: half the 1.75rem mark plus the trigger's padding.
-      "group-data-[orientation=vertical]/stepper:ms-4.5 group-data-[orientation=vertical]/stepper:min-h-4 group-data-[orientation=vertical]/stepper:w-px",
-      "group-last/step:hidden",
+      "w-full min-w-0 ps-[calc(var(--steps-marker)+var(--space-related))]",
       className
     )}
     {...props}
   />
 );
-
-/**
- * Content under a step in a vertical stepper. Its start border is the connector, so it fills
- * from the step's resolution as the separator does.
- */
-const StepperContent = ({
-  className,
-  ...props
-}: React.ComponentProps<"div">) => {
-  const item = useStepperItem();
-
-  return (
-    <div
-      data-slot="stepper-content"
-      data-resolution={item.resolution}
-      className={cn(
-        "ms-4.5 border-s border-border ps-[calc(0.875rem+0.25rem+var(--spacing)*2)] pb-4",
-        "group-last/step:border-transparent data-[resolution=complete]:border-primary data-[resolution=skipped]:border-primary/40",
-        className
-      )}
-      {...props}
-    />
-  );
-};
 
 const StepperPanel = ({
   className,
@@ -417,60 +399,12 @@ const StepperNext = ({
   );
 };
 
-type StepperFormProps = Omit<
-  React.ComponentProps<"form">,
-  "noValidate" | "onSubmit" | "ref"
-> &
-  StepperFormGroupOptions & {
-    /** The step's `form.FormGroup`, named after the step. */
-    group: StepperFormGroup;
-  };
-
-/**
- * A step's form, bound to its TanStack `FormGroup`. Next and Enter submit the group, the step
- * passes when the group is valid, and its fields shake on a rejected Next as on a rejected submit.
- */
-const StepperForm = ({
-  group,
-  step,
-  isEmpty,
-  invalidateOnEdit,
-  focusInvalid,
-  className,
-  ...props
-}: StepperFormProps) => {
-  const { attempts, formProps, submitting } = useStepperFormGroup(group, {
-    focusInvalid,
-    invalidateOnEdit,
-    isEmpty,
-    step,
-  });
-
-  const submit = React.useMemo(
-    () => ({ attempts, submitting }),
-    [attempts, submitting]
-  );
-
-  return (
-    <FormGroupSubmitContext value={submit}>
-      {/* oxlint-disable-next-line erbium-controls/use-component -- a step submits its TanStack FormGroup, not the whole form, so it cannot use Form */}
-      <form
-        data-slot="stepper-form"
-        className={cn("flex flex-col gap-group", className)}
-        {...formProps}
-        {...props}
-      />
-    </FormGroupSubmitContext>
-  );
-};
-
 export {
   Stepper,
   StepperActions,
   StepperContent,
   StepperDescription,
   StepperDots,
-  StepperForm,
   StepperIndicator,
   StepperItem,
   StepperList,
@@ -478,20 +412,15 @@ export {
   StepperOptional,
   StepperPanel,
   StepperPrevious,
-  StepperSeparator,
   StepperSkip,
   StepperText,
   StepperTitle,
   StepperTrigger,
 };
 
-export {
-  createStepperFormFinish,
-  useStepper,
-  useStepperItem,
-} from "@erbium-ui/react/stepper";
+export { useStepper, useStepperItem } from "@erbium-ui/react/stepper";
 
-export type { StepperDotsProps, StepperFormProps, StepperNextProps };
+export type { StepperDotsProps, StepperNextProps };
 
 export type {
   StepperChangeDetails,

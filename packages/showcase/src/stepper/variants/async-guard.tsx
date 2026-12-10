@@ -8,7 +8,6 @@ import {
   StepperNext,
   StepperPanel,
   StepperPrevious,
-  StepperSeparator,
   StepperText,
   StepperTitle,
   StepperTrigger,
@@ -63,7 +62,6 @@ export default function StepperAsyncGuardExample() {
                 <StepperTitle>{step.title}</StepperTitle>
               </StepperText>
             </StepperTrigger>
-            <StepperSeparator />
           </StepperItem>
         ))}
       </StepperList>

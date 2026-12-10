@@ -19,7 +19,7 @@ const steps = [
   { description: "Choose where it runs", id: "deploy", title: "Deploy" },
 ];
 
-// Each step's content sits under it. The content's start border is the connector.
+// Each step's content sits under it, beside the line to the next step.
 export default function StepperVerticalExample() {
   return (
     <Stepper steps={steps} orientation="vertical" className="max-w-sm">

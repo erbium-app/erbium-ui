@@ -25876,6 +25876,7 @@
         "@erbium/input",
         "@erbium/skeleton",
         "@erbium/stepper",
+        "@erbium/stepper-form",
         "@erbium/styles",
         "@erbium/switch",
         "@erbium/toast",
@@ -25953,6 +25954,7 @@
       "registryDependencies": [
         "@erbium/form",
         "@erbium/stepper",
+        "@erbium/stepper-form",
         "@erbium/styles"
       ],
       "files": [
@@ -25967,7 +25969,7 @@
       "name": "stepper-vertical",
       "type": "registry:component",
       "title": "Stepper: Vertical",
-      "description": "Set `orientation=\"vertical\"` and put the panel in `StepperContent` under each trigger. The content's border carries the connector.",
+      "description": "Set `orientation=\"vertical\"` and put the panel in `StepperContent` under each trigger. The line to the next step runs beside it.",
       "registryDependencies": ["@erbium/stepper", "@erbium/styles"],
       "files": [
         {
