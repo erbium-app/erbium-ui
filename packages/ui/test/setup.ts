@@ -11,6 +11,11 @@ vi.stubGlobal(
   }
 );
 
+// Nor does it have media queries, which link prediction reads as it loads. None match.
+vi.stubGlobal("matchMedia", (media: string) =>
+  Object.assign(new EventTarget(), { matches: false, media })
+);
+
 afterEach(() => {
   cleanup();
 });

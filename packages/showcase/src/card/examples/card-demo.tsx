@@ -217,10 +217,7 @@ const AuthCard = ({
         </Form>
         <p className="text-center text-caption text-muted-foreground">
           {registering ? "Already have an account?" : "Don’t have an account?"}{" "}
-          <Link
-            to={registering ? "/" : "/sign-up"}
-            className="text-link hover:underline"
-          >
+          <Link to={registering ? "/" : "/sign-up"} className="inline-link">
             {registering ? "Sign in" : "Create an account"}
           </Link>
         </p>

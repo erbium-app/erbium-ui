@@ -6,6 +6,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import { Link } from "@erbium/ui/components/link";
 
 export default function ItemLinkExample() {
   return (
@@ -28,17 +29,15 @@ export default function ItemLinkExample() {
       <Item
         variant="card"
         render={
-          <a href="#overview" target="_blank" rel="noopener noreferrer">
+          <Link to="https://base-ui.com">
             <ItemContent>
               <ItemTitle>External resource</ItemTitle>
-              <ItemDescription>
-                Opens in a new tab with security attributes.
-              </ItemDescription>
+              <ItemDescription>Opens in a new tab.</ItemDescription>
             </ItemContent>
             <ItemActions>
               <Icon name="external-link" className="size-4" />
             </ItemActions>
-          </a>
+          </Link>
         }
       />
     </div>

@@ -135,10 +135,7 @@ const AlertDialogDescription = ({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Description>) => (
   <AlertDialogPrimitive.Description
     data-slot="alert-dialog-description"
-    className={cn(
-      "text-caption text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-      className
-    )}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

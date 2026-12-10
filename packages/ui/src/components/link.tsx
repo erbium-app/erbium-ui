@@ -8,6 +8,7 @@ import type {
 import type { ComponentProps, ReactElement, Ref } from "react";
 
 import { usePredictedIntent } from "../hooks/use-predicted-intent";
+import { linkAttributes } from "../lib/external-link";
 
 const RouterLink = createLink("a");
 
@@ -30,6 +31,8 @@ const isExternal = (destination: string | undefined) =>
  * The signature is Router's own, so routes, params, search, and masks stay typed, and every
  * Link prop works unchanged. `preload={false}` turns prediction off along with Router's own
  * preloading; disabled, external, and `reloadDocument` links never predict.
+ *
+ * A link to another site opens a new tab. `target="_self"` keeps it in this one.
  */
 function Link<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -88,7 +91,14 @@ function Link({
   // would drop an external URL's origin, so pass that URL as `to`.
   const to = props.to ?? (externalHref ? props.href : undefined);
 
-  return <RouterLink {...props} to={to} ref={useMergedRefs(ref, intentRef)} />;
+  return (
+    <RouterLink
+      {...props}
+      {...linkAttributes(to, props)}
+      to={to}
+      ref={useMergedRefs(ref, intentRef)}
+    />
+  );
 }
 
 /*
@@ -168,7 +178,6 @@ const renderNativeLink = ({
   params: _params,
   preload: _preload,
   preloadDelay: _preloadDelay,
-  preloadIntentProximity: _preloadIntentProximity,
   reloadDocument: _reloadDocument,
   replace: _replace,
   resetScroll: _resetScroll,
@@ -183,6 +192,7 @@ const renderNativeLink = ({
 }: AnyLinkTargetProps) => (
   <a
     {...anchor}
+    {...linkAttributes(href, anchor)}
     aria-disabled={disabled ? true : anchor["aria-disabled"]}
     href={disabled ? undefined : href}
     role={disabled ? "link" : anchor.role}

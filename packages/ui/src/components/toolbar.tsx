@@ -3,6 +3,7 @@ import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext } from "react";
 
 import { buttonVariants } from "../classes/button";
+import { linkAttributes } from "../lib/external-link";
 import { cn } from "../lib/utils";
 import { Separator } from "./separator";
 
@@ -89,6 +90,7 @@ const ToolbarLink = ({
       data-size={size}
       className={cn(buttonVariants({ size, variant }), className)}
       {...props}
+      {...linkAttributes(props.href, props)}
     />
   );
 };

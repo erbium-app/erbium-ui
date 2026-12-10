@@ -168,8 +168,6 @@ const SidebarActions = () => (
     <div className="flex items-center gap-related">
       <Button
         href="https://github.com/erbium-app/erbium-ui"
-        target="_blank"
-        rel="noopener noreferrer"
         size="icon"
         variant="ghost"
         aria-label="Erbium UI on GitHub"

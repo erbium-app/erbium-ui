@@ -14956,6 +14956,7 @@
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/item",
+        "@erbium/link",
         "@erbium/styles"
       ],
       "files": [
@@ -29563,7 +29564,7 @@
       "name": "trace-link",
       "type": "registry:component",
       "title": "Trace: Link",
-      "description": "Wrap the `TraceLine` in an anchor. For a new tab, end the row with an arrow and add \"(opens in a new tab)\" to the title with `sr-only`.",
+      "description": "Wrap the `TraceLine` in a [Link](/docs/components/link). A link to another site opens a new tab and says so to screen readers; end its row with an arrow to show it.",
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/link",

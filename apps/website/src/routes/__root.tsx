@@ -64,7 +64,7 @@ const Root = () => {
 const NotFound = () => (
   <main className="flex min-h-svh flex-col items-center justify-center gap-related">
     <h1 className="text-title">Page not found</h1>
-    <Link to="/" className="text-link">
+    <Link to="/" className="inline-link">
       Start a new chat
     </Link>
   </main>

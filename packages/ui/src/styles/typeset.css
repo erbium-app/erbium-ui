@@ -97,17 +97,7 @@
 
     /* Links. */
     &:where(a) {
-      color: inherit;
-      font-weight: 500;
-      text-decoration-color: color-mix(in oklab, currentcolor 30%, transparent);
-      text-decoration-line: underline;
-      text-decoration-thickness: from-font;
-      text-underline-offset: 0.2em;
-      text-underline-position: from-font;
-    }
-
-    &:where(a:hover) {
-      text-decoration-color: currentcolor;
+      @apply inline-link;
     }
 
     &:where(a:focus-visible) {

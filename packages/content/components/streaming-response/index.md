@@ -118,7 +118,7 @@ Model output is untrusted.
 - Unsafe URLs, such as `javascript:` and `data:`, are removed.
 - Remote images are not loaded, because a prompt-injected model can send data away in an image URL. To allow hosts you trust, pass `urlTransform`. It replaces the image rule, and unsafe URLs are still removed.
 - `urlTransform` does not see URLs in raw HTML, so do not allow tags or attributes that load a URL, such as `img`, `src` or `srcset`.
-- Links to other sites open in a new tab.
+- Links to other sites open in a new tab, as they do in [Link](/docs/components/link).
 
 ```tsx
 <StreamingResponseContent

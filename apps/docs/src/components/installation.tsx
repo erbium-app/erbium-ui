@@ -159,7 +159,7 @@ export const Installation = ({
   installation: InstallationData | undefined;
 }) =>
   installation && (
-    <section id={installationId} className="docs-links my-10 scroll-mt-8">
+    <section id={installationId} className="my-10 scroll-mt-8">
       <h2 className="text-title font-semibold">Installation</h2>
       <Tabs defaultValue="command" className="mt-4">
         <TabsList aria-label="Installation">
@@ -168,7 +168,7 @@ export const Installation = ({
         </TabsList>
         <TabsContent value="command" className="flex flex-col gap-related">
           <PackageCommand code={installation.command} />
-          <p className="text-caption text-muted-foreground">
+          <p className="inline-links text-caption text-muted-foreground">
             Then import from <code>{installation.importPath}</code>. To update
             it later, track it with the{" "}
             <Link to="/docs/$" params={{ _splat: "cli" }}>

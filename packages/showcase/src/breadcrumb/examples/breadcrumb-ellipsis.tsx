@@ -39,7 +39,7 @@ const BreadcrumbDemoPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-related text-caption">
         <span aria-live="polite">Current page: {currentPage}</span>
         {path !== settings && (
-          <Link to={settings} className="underline">
+          <Link to={settings} className="inline-link">
             Back to Settings
           </Link>
         )}

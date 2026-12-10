@@ -12,12 +12,6 @@ import {
 } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-declare module "@tanstack/react-router" {
-  interface StaticDataRouteOption {
-    breadcrumb?: string;
-  }
-}
-
 const RouteBreadcrumb = () => {
   const matches = useMatches();
   const labels = new Map<string, string>();
@@ -66,7 +60,7 @@ const Layout = () => (
 );
 
 const ProjectsIndex = () => (
-  <Link to="/projects/settings" className="text-caption underline">
+  <Link to="/projects/settings" className="text-caption inline-link">
     Open settings
   </Link>
 );
@@ -108,4 +102,10 @@ export default function BreadcrumbLinkExample() {
   );
 
   return <RouterProvider router={router} />;
+}
+
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    breadcrumb?: string;
+  }
 }

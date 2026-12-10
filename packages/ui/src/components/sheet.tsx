@@ -198,7 +198,7 @@ const SheetDescription = ({
 }: SheetPrimitive.Description.Props) => (
   <SheetPrimitive.Description
     data-slot="sheet-description"
-    className={cn("text-caption text-muted-foreground", className)}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

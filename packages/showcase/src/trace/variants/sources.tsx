@@ -40,20 +40,12 @@ export default function TraceSourcesExample() {
         <TraceCollapsibleContent>
           <Trace>
             {sources.map((source) => (
-              <Link
-                key={source.href}
-                to={source.href}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <Link key={source.href} to={source.href}>
                 <TraceLine>
                   <TraceIcon>
                     <Icon name="globe" />
                   </TraceIcon>
-                  <TraceTitle>
-                    {source.title}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </TraceTitle>
+                  <TraceTitle>{source.title}</TraceTitle>
                   <TraceIcon>
                     <Icon
                       name="arrow-up-right-01"

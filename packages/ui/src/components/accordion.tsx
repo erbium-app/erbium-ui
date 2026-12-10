@@ -65,7 +65,7 @@ const AccordionContent = ({
   >
     <div
       className={cn(
-        "pt-2.5 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "inline-links pt-2.5 pb-2.5 [&_p:not(:last-child)]:mb-4",
         className
       )}
     >

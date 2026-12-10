@@ -110,7 +110,7 @@ const [open, setOpen] = useState<boolean>();
 - A `TraceLine` on its own is a `span`. It is read as text and is not a tab stop.
 - In a `TraceCollapsibleTrigger` it is a button with `aria-expanded`. In a link, or a dialog or sheet trigger, it takes that element's keyboard and focus behavior.
 - `TraceIcon` is hidden from assistive tech, so `TraceTitle` is the accessible name. Write a sentence that says what happened, like "Edited trace.tsx", not just "trace.tsx".
-- When a link opens a new tab, add "(opens in a new tab)" to the title with `sr-only`.
+- Use [Link](/docs/components/link) for links. It tells screen readers when a link opens a new tab.
 - Status is shown with color and motion, so put it in the title too: "Running pnpm build", then "Failed to run pnpm build".
 - The shimmer stops when the reader prefers reduced motion. The title still says what is happening.
 - `TraceCollapsibleContent` mutes its text. Give a block inside it `text-foreground` if it needs full contrast; `CodeBlock` sets its own color.

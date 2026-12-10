@@ -86,7 +86,9 @@ export const Route = createRootRoute({
   notFoundComponent: () => (
     <article id="main-content" tabIndex={-1} className="docs-page outline-none">
       <h1 className="text-display">Page not found</h1>
-      <Link to="/">Return to documentation</Link>
+      <Link to="/" className="inline-link">
+        Return to documentation
+      </Link>
     </article>
   ),
 });

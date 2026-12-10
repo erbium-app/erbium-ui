@@ -60,7 +60,7 @@ const CardDescription = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="card-description"
-    className={cn("text-caption text-muted-foreground", className)}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

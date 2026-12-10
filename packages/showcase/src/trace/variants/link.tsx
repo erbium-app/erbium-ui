@@ -22,19 +22,12 @@ export default function TraceLinkExample() {
           </TraceIcon>
         </TraceLine>
       </Link>
-      <Link
-        to="https://docs.astro.build/en/install-and-setup/"
-        target="_blank"
-        rel="noreferrer"
-      >
+      <Link to="https://docs.astro.build/en/install-and-setup/">
         <TraceLine>
           <TraceIcon>
             <Icon name="globe" />
           </TraceIcon>
-          <TraceTitle>
-            Install Astro
-            <span className="sr-only"> (opens in a new tab)</span>
-          </TraceTitle>
+          <TraceTitle>Install Astro</TraceTitle>
           <TraceIcon>
             <Icon name="arrow-up-right-01" className="rtl:-scale-x-100" />
           </TraceIcon>

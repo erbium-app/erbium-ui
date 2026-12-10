@@ -620,7 +620,10 @@ const QuestionnaireDescription = ({
 }: React.ComponentProps<typeof QuestionnairePrimitive.Description>) => (
   <QuestionnairePrimitive.Description
     data-slot="questionnaire-description"
-    className={cn("text-caption text-pretty text-muted-foreground", className)}
+    className={cn(
+      "inline-links text-caption text-pretty text-muted-foreground",
+      className
+    )}
     {...props}
   />
 );
@@ -746,7 +749,10 @@ const QuestionnaireChoiceDescription = ({
 }: React.ComponentProps<"span">) => (
   <span
     data-slot="questionnaire-choice-description"
-    className={cn("text-caption text-pretty text-muted-foreground", className)}
+    className={cn(
+      "inline-links text-caption text-pretty text-muted-foreground",
+      className
+    )}
     {...props}
   />
 );

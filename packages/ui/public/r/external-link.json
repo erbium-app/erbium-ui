@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "external-link",
+  "type": "registry:lib",
+  "title": "External Link",
+  "description": "Erbium external link lib.",
+  "files": [
+    {
+      "path": "src/lib/external-link.ts",
+      "target": "@lib/external-link.ts",
+      "type": "registry:lib",
+      "content": "/*\n * How a link to another site behaves, wherever it is drawn: by `Link`, by a menu, or as the HTML\n * of a streamed response. It opens a new tab, so the app stays open, and says so to assistive\n * technology.\n */\n\n/** Attributes of a link that opens another site. */\nconst externalLinkAttributes = {\n  // A description rather than hidden text, so it also reaches links named by `aria-label`.\n  \"aria-description\": \"Opens in a new tab\",\n  rel: \"noopener noreferrer\",\n  target: \"_blank\",\n};\n\n/** Whether a URL names its own host, as `https://host` and `//host` do. `mailto:` does not. */\nconst isExternalUrl = (url: string) => /^(?:https?:)?\\/\\//iu.test(url);\n\ninterface LinkAttributes {\n  \"aria-description\"?: string | undefined;\n  download?: unknown;\n  rel?: string | undefined;\n  target?: string | undefined;\n}\n\n/** The attributes for a link to `url`. Those the caller passes win. */\nconst linkAttributes = (url: string | undefined, props: LinkAttributes) => {\n  const external =\n    url !== undefined && props.download === undefined && isExternalUrl(url);\n\n  const target =\n    props.target ?? (external ? externalLinkAttributes.target : undefined);\n\n  const opensTab = target === externalLinkAttributes.target;\n\n  return {\n    \"aria-description\":\n      props[\"aria-description\"] ??\n      (opensTab ? externalLinkAttributes[\"aria-description\"] : undefined),\n    rel:\n      props.rel ??\n      (external && opensTab ? externalLinkAttributes.rel : undefined),\n    target,\n  };\n};\n\nexport { externalLinkAttributes, isExternalUrl, linkAttributes };\n"
+    }
+  ]
+}

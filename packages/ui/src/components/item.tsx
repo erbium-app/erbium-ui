@@ -160,7 +160,7 @@ const ItemDescription = ({
   <p
     data-slot="item-description"
     className={cn(
-      "line-clamp-2 text-start text-caption font-normal text-muted-foreground group-data-[size=xs]/item:text-metadata [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link",
+      "inline-links line-clamp-2 text-start text-caption font-normal text-muted-foreground group-data-[size=xs]/item:text-metadata",
       className
     )}
     {...props}

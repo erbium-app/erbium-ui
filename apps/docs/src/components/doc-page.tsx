@@ -130,13 +130,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                 </p>
                 <div className="mt-(--docs-page-action-gap) flex flex-wrap gap-related">
                   {page.sourceUrl !== undefined && page.sourceUrl !== "" && (
-                    <Button
-                      href={page.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      size="xs"
-                      variant="outline"
-                    >
+                    <Button href={page.sourceUrl} size="xs" variant="outline">
                       View source <Icon name="arrow-up-right-01" />
                     </Button>
                   )}
@@ -226,9 +220,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                       <Link
                         key={link.href}
                         to={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-caption"
+                        className="text-caption inline-link"
                       >
                         {link.title} ↗
                       </Link>

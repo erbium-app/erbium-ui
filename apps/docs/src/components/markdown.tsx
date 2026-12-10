@@ -63,15 +63,8 @@ const MarkdownLink = ({
     );
   }
 
-  const external = href.startsWith("https:");
-
   return (
-    <Link
-      {...props}
-      to={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-    >
+    <Link {...props} to={href}>
       {children}
     </Link>
   );
@@ -83,7 +76,7 @@ const MarkdownTable = (props: ComponentProps<"table">) => (
     className="[&_td]:whitespace-normal [&_th]:whitespace-normal"
     containerProps={{
       "aria-label": "Documentation table",
-      className: "not-typeset my-4",
+      className: "not-typeset inline-links my-4",
       role: "region",
       tabIndex: 0,
     }}
@@ -162,7 +155,7 @@ const components = {
 } satisfies MarkdownComponents;
 
 export const Prose = ({ tree }: { tree: MarkdownDocument }) => (
-  <div className="typeset docs-links markdown-copy">
+  <div className="typeset markdown-copy">
     <Markdown components={components}>{tree}</Markdown>
   </div>
 );

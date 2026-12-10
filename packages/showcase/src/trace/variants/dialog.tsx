@@ -54,20 +54,12 @@ export default function TraceDialogExample() {
           <DialogContent>
             <Trace>
               {results.map((result) => (
-                <Link
-                  key={result.url}
-                  to={result.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <Link key={result.url} to={result.url}>
                   <TraceLine>
                     <TraceIcon>
                       <Icon name="globe" />
                     </TraceIcon>
-                    <TraceTitle>
-                      {result.title}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </TraceTitle>
+                    <TraceTitle>{result.title}</TraceTitle>
                     <TraceIcon>
                       <Icon
                         name="arrow-up-right-01"

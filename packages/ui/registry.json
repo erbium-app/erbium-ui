@@ -1210,6 +1210,19 @@
       ]
     },
     {
+      "name": "external-link",
+      "type": "registry:lib",
+      "title": "External Link",
+      "description": "Erbium external link lib.",
+      "files": [
+        {
+          "path": "src/lib/external-link.ts",
+          "target": "@lib/external-link.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
@@ -1635,7 +1648,10 @@
       "title": "Link",
       "description": "Erbium link component.",
       "dependencies": ["@base-ui/utils", "@tanstack/react-router"],
-      "registryDependencies": ["@erbium/use-predicted-intent"],
+      "registryDependencies": [
+        "@erbium/external-link",
+        "@erbium/use-predicted-intent"
+      ],
       "files": [
         {
           "path": "src/components/link.tsx",
@@ -1696,6 +1712,7 @@
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/external-link",
         "@erbium/focus-search-input",
         "@erbium/icon",
         "@erbium/kbd",
@@ -2553,6 +2570,7 @@
         "@erbium/code-block-classes",
         "@erbium/code-language-icon",
         "@erbium/code-panel-classes",
+        "@erbium/external-link",
         "@erbium/icon-classes",
         "@erbium/kbd-classes",
         "@erbium/marker-classes",
@@ -2928,6 +2946,7 @@
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/button-classes",
+        "@erbium/external-link",
         "@erbium/separator",
         "@erbium/utils"
       ],

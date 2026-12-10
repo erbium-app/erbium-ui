@@ -67,10 +67,7 @@ const EmptyDescription = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="empty-description"
-    className={cn(
-      "text-caption text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link",
-      className
-    )}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

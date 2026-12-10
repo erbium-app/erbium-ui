@@ -266,7 +266,7 @@ const projectsIndexRoute = createRoute({
             <Link
               to="/projects/$projectId"
               params={{ projectId: project.id }}
-              className="text-link underline-offset-4 hover:underline"
+              className="inline-link"
             >
               {project.name}
             </Link>

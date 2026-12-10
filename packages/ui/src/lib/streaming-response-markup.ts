@@ -34,6 +34,7 @@ import {
 } from "../classes/stateful-icon";
 import { tableStyles } from "../classes/table";
 import { codeLanguageIcon } from "./code-language-icon";
+import { externalLinkAttributes, isExternalUrl } from "./external-link";
 import { cn } from "./utils";
 
 /*
@@ -330,11 +331,13 @@ const taskCheckbox = (html: string, spriteHref: string) => {
 const createResponseElementHooks = (
   spriteHref: string
 ): ResponseElementHooks => ({
-  // A link to another site opens a new tab, so the conversation stays open.
-  a: (html) =>
-    /^<a\s[^>]*href="(?:https?:)?\/\//iu.test(html)
-      ? decorate(html, { rel: "noopener noreferrer", target: "_blank" })
-      : html,
+  a: (html) => {
+    const href = /^<a\s[^>]*?href="(?<href>[^"]*)"/iu.exec(html)?.groups?.href;
+
+    return href !== undefined && isExternalUrl(href)
+      ? decorate(html, externalLinkAttributes)
+      : html;
+  },
   blockquote: (html) => callout(html, spriteHref),
   div: (html) => {
     if (html.startsWith('<div data-markdown="code-block"')) {

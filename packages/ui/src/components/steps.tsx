@@ -208,7 +208,7 @@ const StepsDescription = ({
   <div
     data-slot="steps-description"
     className={cn(
-      "text-caption wrap-break-word text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link",
+      "inline-links text-caption wrap-break-word text-muted-foreground",
       className
     )}
     {...props}

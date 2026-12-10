@@ -52,11 +52,13 @@ const toastTypes: Record<
 > = {
   default: { className: "surface-overlay text-popover-foreground" },
   error: {
-    className: "surface-tint-error-soft text-error-soft-foreground",
+    className:
+      "surface-tint-error-soft text-error-soft-foreground [--inline-link:currentcolor]",
     icon: <Icon name="octagon-x" className="text-error" aria-hidden="true" />,
   },
   info: {
-    className: "surface-tint-info-soft text-info-soft-foreground",
+    className:
+      "surface-tint-info-soft text-info-soft-foreground [--inline-link:currentcolor]",
     icon: <Icon name="info" className="text-info" aria-hidden="true" />,
   },
   loading: {
@@ -64,13 +66,15 @@ const toastTypes: Record<
     icon: <Spinner aria-hidden="true" />,
   },
   success: {
-    className: "surface-tint-success-soft text-success-soft-foreground",
+    className:
+      "surface-tint-success-soft text-success-soft-foreground [--inline-link:currentcolor]",
     icon: (
       <Icon name="circle-check" className="text-success" aria-hidden="true" />
     ),
   },
   warning: {
-    className: "surface-tint-warning-soft text-warning-soft-foreground",
+    className:
+      "surface-tint-warning-soft text-warning-soft-foreground [--inline-link:currentcolor]",
     icon: (
       <Icon name="triangle-alert" className="text-warning" aria-hidden="true" />
     ),
@@ -186,7 +190,7 @@ const ToastDescription = ({
 }: ToastPrimitive.Description.Props) => (
   <ToastPrimitive.Description
     data-slot="toast-description"
-    className={cn("text-caption text-muted-foreground", className)}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

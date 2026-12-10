@@ -83,7 +83,7 @@ const PopoverDescription = ({
 }: PopoverPrimitive.Description.Props) => (
   <PopoverPrimitive.Description
     data-slot="popover-description"
-    className={cn("text-muted-foreground", className)}
+    className={cn("inline-links text-muted-foreground", className)}
     {...props}
   />
 );

@@ -13,6 +13,7 @@ import {
   menuSubTriggerClassName,
 } from "../classes/menu";
 import { searchInputClassName } from "../classes/menu-search";
+import { linkAttributes } from "../lib/external-link";
 import { focusSearchInput } from "../lib/focus-search-input";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -261,6 +262,7 @@ const MenuLinkItem = ({
     data-slot="menu-link-item"
     className={cn(menuItemClassName, className)}
     {...props}
+    {...linkAttributes(props.href, props)}
   />
 );
 
