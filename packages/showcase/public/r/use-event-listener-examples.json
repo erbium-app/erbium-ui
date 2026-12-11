@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All use-event-listener examples.",
+  "name": "use-event-listener-examples",
+  "registryDependencies": ["@erbium-examples/use-event-listener-overview"],
+  "title": "Use Event Listener examples",
+  "type": "registry:item"
+}

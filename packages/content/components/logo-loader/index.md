@@ -27,7 +27,7 @@ Without `label` the mark is decorative and hidden from assistive technology. Wit
 
 ## TanStack Router
 
-`useRouterPending` is true while the router resolves a navigation: matching, `beforeLoad`, loaders and lazy route chunks. Preloads do not count.
+[`useRouterPending`](/docs/hooks/use-router-pending) is true while the router resolves a navigation: matching, `beforeLoad`, loaders and lazy route chunks. Preloads do not count.
 
 ```tsx
 import { LogoLoader } from "@erbium/ui/components/logo-loader";

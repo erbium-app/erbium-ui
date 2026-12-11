@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-event-listener-demo",
+  "type": "registry:component",
+  "title": "use event listener demo",
+  "description": "Erbium use event listener demo example.",
+  "registryDependencies": ["@erbium/styles", "@erbium/use-event-listener"],
+  "files": [
+    {
+      "content": "import { useEventListener } from \"@/registry/erbium/hooks/use-event-listener\";\nimport { useState } from \"react\";\n\nexport default function UseEventListenerExample() {\n  const [pasted, setPasted] = useState(\"\");\n\n  useEventListener(\n    () => document,\n    \"paste\",\n    (event) => {\n      setPasted(event.clipboardData?.getData(\"text/plain\").trim() ?? \"\");\n    }\n  );\n\n  return (\n    <p aria-live=\"polite\" className=\"line-clamp-3 w-80 max-w-full text-center\">\n      {pasted === \"\" ? \"Paste some text anywhere on this page.\" : pasted}\n    </p>\n  );\n}\n",
+      "path": "src/use-event-listener/examples/use-event-listener-demo.tsx",
+      "target": "@components/showcase/use-event-listener/examples/use-event-listener-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

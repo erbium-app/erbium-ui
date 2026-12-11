@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All use-autoplay-progress examples.",
+  "name": "use-autoplay-progress-examples",
+  "registryDependencies": ["@erbium-examples/use-autoplay-progress-overview"],
+  "title": "Use Autoplay Progress examples",
+  "type": "registry:item"
+}

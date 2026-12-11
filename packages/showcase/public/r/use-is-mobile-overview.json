@@ -3,7 +3,7 @@
   "name": "use-is-mobile-overview",
   "type": "registry:block",
   "title": "Use Is Mobile: Overview",
-  "description": "",
+  "description": "Resize the window past 48rem to see the value change.",
   "registryDependencies": ["@erbium/styles", "@erbium/use-is-mobile"],
   "files": [
     {

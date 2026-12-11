@@ -3,7 +3,7 @@
   "name": "use-media-query-overview",
   "type": "registry:block",
   "title": "Use Media Query: Overview",
-  "description": "",
+  "description": "This example tracks your system's reduced motion preference.",
   "registryDependencies": ["@erbium/styles", "@erbium/use-media-query"],
   "files": [
     {

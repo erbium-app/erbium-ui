@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-event-listener-stories",
+  "type": "registry:item",
+  "title": "Use Event Listener stories",
+  "description": "All use-event-listener variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/use-event-listener",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useEventListener } from \"@/registry/erbium/hooks/use-event-listener\";\nimport { useState } from \"react\";\n\nexport default function UseEventListenerExample() {\n  const [pasted, setPasted] = useState(\"\");\n\n  useEventListener(\n    () => document,\n    \"paste\",\n    (event) => {\n      setPasted(event.clipboardData?.getData(\"text/plain\").trim() ?? \"\");\n    }\n  );\n\n  return (\n    <p aria-live=\"polite\" className=\"line-clamp-3 w-80 max-w-full text-center\">\n      {pasted === \"\" ? \"Paste some text anywhere on this page.\" : pasted}\n    </p>\n  );\n}\n",
+      "path": "src/use-event-listener/examples/use-event-listener-demo.tsx",
+      "target": "@components/showcase/use-event-listener/examples/use-event-listener-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\n`useEventListener` adds an event listener when the component mounts and removes it when the component unmounts. Use it for events React props cannot reach: those on the document, the window, or an element another component renders.\\n\\n**Import:** `@/registry/erbium/hooks/use-event-listener`\\n\\n```tsx\\nimport { useEventListener } from \\\"@/registry/erbium/hooks/use-event-listener\\\";\\n\\nuseEventListener(\\n  () => window,\\n  \\\"online\\\",\\n  () => {\\n    void sync();\\n  }\\n);\\n```\\n\\nThe event is typed from the target and the event name, so a `\\\"keydown\\\"` listener on the document receives a `KeyboardEvent`.\\n\\nFor an element you render yourself, use its React prop, such as `onScroll`. For keyboard shortcuts, use `useHotkey` from `@tanstack/react-hotkeys`, which handles platforms, scopes, and typing in fields.\\n\\n## Target\\n\\nThe first argument is a function that returns the target. It runs after the component mounts, so it can read refs and browser globals, and it never runs on the server.\\n\\n```tsx\\nconst ref = useRef<HTMLDivElement>(null);\\n\\n// The form this component happens to be in, if any.\\nuseEventListener(\\n  () => ref.current?.closest(\\\"form\\\"),\\n  \\\"reset\\\",\\n  () => {\\n    setOpen(false);\\n  }\\n);\\n```\\n\\nReturn `null` or `undefined` to listen to nothing.\\n\\nThe target is looked up once, and again only if the event name changes. When an element appears later, call the hook in the component that renders with it.\\n\\n## Listener\\n\\nThe latest listener always runs, so it can read current props and state without `useCallback` or a ref.\\n\\nA listener on the document or the window hears events from the whole page, including its fields. Check `event.target` when that matters.\\n\\nThe hook takes no listener options. When you need `capture`, `passive`, or `once`, call `addEventListener` in an effect.\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Event Listener\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"Copy some text, then paste it without focusing a field. The paste reaches the document, where no React prop could hear it.\",\n      },\n      source: { code: \"import { useEventListener } from \\\"@/registry/erbium/hooks/use-event-listener\\\";\\nimport { useState } from \\\"react\\\";\\n\\nexport default function UseEventListenerExample() {\\n  const [pasted, setPasted] = useState(\\\"\\\");\\n\\n  useEventListener(\\n    () => document,\\n    \\\"paste\\\",\\n    (event) => {\\n      setPasted(event.clipboardData?.getData(\\\"text/plain\\\").trim() ?? \\\"\\\");\\n    }\\n  );\\n\\n  return (\\n    <p aria-live=\\\"polite\\\" className=\\\"line-clamp-3 w-80 max-w-full text-center\\\">\\n      {pasted === \\\"\\\" ? \\\"Paste some text anywhere on this page.\\\" : pasted}\\n    </p>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+      "path": "src/use-event-listener/use-event-listener.stories.tsx",
+      "target": "@components/showcase/use-event-listener/use-event-listener.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import UseEventListenerExample from \"../examples/use-event-listener-demo\";\n\nconst Example = () => <UseEventListenerExample />;\n\nexport default Example;\n",
+      "path": "src/use-event-listener/variants/overview.tsx",
+      "target": "@components/showcase/use-event-listener/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

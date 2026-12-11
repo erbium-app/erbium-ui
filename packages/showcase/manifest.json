@@ -6657,6 +6657,21 @@
     ]
   },
   {
+    "name": "use-autoplay-progress",
+    "title": "Hooks/Use Autoplay Progress",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/use-autoplay-progress/variants/overview.tsx",
+        "usage": [
+          "src/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx"
+        ],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "use-copy-to-clipboard",
     "title": "Hooks/Use Copy To Clipboard",
     "variants": [
@@ -6687,6 +6702,21 @@
         "slug": "overview",
         "source": "src/use-drag-select/variants/overview.tsx",
         "usage": ["src/use-drag-select/examples/use-drag-select-demo.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
+    "name": "use-event-listener",
+    "title": "Hooks/Use Event Listener",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/use-event-listener/variants/overview.tsx",
+        "usage": [
+          "src/use-event-listener/examples/use-event-listener-demo.tsx"
+        ],
         "title": "Overview"
       }
     ]
@@ -6727,6 +6757,21 @@
         "source": "src/use-predicted-intent/variants/overview.tsx",
         "usage": [
           "src/use-predicted-intent/examples/use-predicted-intent-demo.tsx"
+        ],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
+    "name": "use-router-pending",
+    "title": "Hooks/Use Router Pending",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/use-router-pending/variants/overview.tsx",
+        "usage": [
+          "src/use-router-pending/examples/use-router-pending-demo.tsx"
         ],
         "title": "Overview"
       }

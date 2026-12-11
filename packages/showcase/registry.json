@@ -30293,6 +30293,97 @@
       ]
     },
     {
+      "name": "use-autoplay-progress-demo",
+      "type": "registry:component",
+      "title": "use autoplay progress demo",
+      "description": "Erbium use autoplay progress demo example.",
+      "dependencies": ["motion@^15.0.2"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/styles",
+        "@erbium/use-autoplay-progress"
+      ],
+      "files": [
+        {
+          "path": "src/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "target": "@components/showcase/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-autoplay-progress examples.",
+      "name": "use-autoplay-progress-examples",
+      "registryDependencies": [
+        "@erbium-examples/use-autoplay-progress-overview"
+      ],
+      "title": "Use Autoplay Progress examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-autoplay-progress-overview",
+      "type": "registry:block",
+      "title": "Use Autoplay Progress: Overview",
+      "description": "The bar shows the time left on each tip. Point at the tip or focus a button to hold it, pause it with the button, or move on yourself and the bar starts over.",
+      "dependencies": ["motion@^15.0.2"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/styles",
+        "@erbium/use-autoplay-progress"
+      ],
+      "files": [
+        {
+          "path": "src/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "target": "@components/showcase/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-autoplay-progress/variants/overview.tsx",
+          "target": "@components/showcase/use-autoplay-progress/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-autoplay-progress-stories",
+      "type": "registry:item",
+      "title": "Use Autoplay Progress stories",
+      "description": "All use-autoplay-progress variants as portable React CSF stories.",
+      "dependencies": ["motion@^15.0.2"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-autoplay-progress",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "target": "@components/showcase/use-autoplay-progress/examples/use-autoplay-progress-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-autoplay-progress/use-autoplay-progress.stories.tsx",
+          "target": "@components/showcase/use-autoplay-progress/use-autoplay-progress.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/use-autoplay-progress/variants/overview.tsx",
+          "target": "@components/showcase/use-autoplay-progress/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "use-copy-to-clipboard-custom-button",
       "type": "registry:component",
       "title": "Use Copy To Clipboard: Custom Button",
@@ -30417,7 +30508,8 @@
         "@erbium/field",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-drag-select"
       ],
       "files": [
         {
@@ -30438,13 +30530,14 @@
       "name": "use-drag-select-overview",
       "type": "registry:block",
       "title": "Use Drag Select: Overview",
-      "description": "",
+      "description": "Press a project and drag up or down to select or clear its neighbors. Each checkbox still works on its own, with a click or the keyboard.",
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-drag-select"
       ],
       "files": [
         {
@@ -30501,6 +30594,83 @@
       ]
     },
     {
+      "name": "use-event-listener-demo",
+      "type": "registry:component",
+      "title": "use event listener demo",
+      "description": "Erbium use event listener demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-event-listener"],
+      "files": [
+        {
+          "path": "src/use-event-listener/examples/use-event-listener-demo.tsx",
+          "target": "@components/showcase/use-event-listener/examples/use-event-listener-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-event-listener examples.",
+      "name": "use-event-listener-examples",
+      "registryDependencies": ["@erbium-examples/use-event-listener-overview"],
+      "title": "Use Event Listener examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-event-listener-overview",
+      "type": "registry:block",
+      "title": "Use Event Listener: Overview",
+      "description": "Copy some text, then paste it without focusing a field. The paste reaches the document, where no React prop could hear it.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-event-listener"],
+      "files": [
+        {
+          "path": "src/use-event-listener/examples/use-event-listener-demo.tsx",
+          "target": "@components/showcase/use-event-listener/examples/use-event-listener-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-event-listener/variants/overview.tsx",
+          "target": "@components/showcase/use-event-listener/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-event-listener-stories",
+      "type": "registry:item",
+      "title": "Use Event Listener stories",
+      "description": "All use-event-listener variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-event-listener",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-event-listener/examples/use-event-listener-demo.tsx",
+          "target": "@components/showcase/use-event-listener/examples/use-event-listener-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-event-listener/use-event-listener.stories.tsx",
+          "target": "@components/showcase/use-event-listener/use-event-listener.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/use-event-listener/variants/overview.tsx",
+          "target": "@components/showcase/use-event-listener/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "use-is-mobile-demo",
       "type": "registry:component",
       "title": "use is mobile demo",
@@ -30525,7 +30695,7 @@
       "name": "use-is-mobile-overview",
       "type": "registry:block",
       "title": "Use Is Mobile: Overview",
-      "description": "",
+      "description": "Resize the window past 48rem to see the value change.",
       "registryDependencies": ["@erbium/styles", "@erbium/use-is-mobile"],
       "files": [
         {
@@ -30602,7 +30772,7 @@
       "name": "use-media-query-overview",
       "type": "registry:block",
       "title": "Use Media Query: Overview",
-      "description": "",
+      "description": "This example tracks your system's reduced motion preference.",
       "registryDependencies": ["@erbium/styles", "@erbium/use-media-query"],
       "files": [
         {
@@ -30745,6 +30915,98 @@
         {
           "path": "src/use-predicted-intent/variants/overview.tsx",
           "target": "@components/showcase/use-predicted-intent/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-router-pending-demo",
+      "type": "registry:component",
+      "title": "use router pending demo",
+      "description": "Erbium use router pending demo example.",
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/logo-loader",
+        "@erbium/styles",
+        "@erbium/use-router-pending"
+      ],
+      "files": [
+        {
+          "path": "src/use-router-pending/examples/use-router-pending-demo.tsx",
+          "target": "@components/showcase/use-router-pending/examples/use-router-pending-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-router-pending examples.",
+      "name": "use-router-pending-examples",
+      "registryDependencies": ["@erbium-examples/use-router-pending-overview"],
+      "title": "Use Router Pending examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-router-pending-overview",
+      "type": "registry:block",
+      "title": "Use Router Pending: Overview",
+      "description": "Each page takes 900 ms to load. The current page stays in place while the next one loads, and the mark moves until it is ready.",
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/logo-loader",
+        "@erbium/styles",
+        "@erbium/use-router-pending"
+      ],
+      "files": [
+        {
+          "path": "src/use-router-pending/examples/use-router-pending-demo.tsx",
+          "target": "@components/showcase/use-router-pending/examples/use-router-pending-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-router-pending/variants/overview.tsx",
+          "target": "@components/showcase/use-router-pending/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-router-pending-stories",
+      "type": "registry:item",
+      "title": "Use Router Pending stories",
+      "description": "All use-router-pending variants as portable React CSF stories.",
+      "dependencies": ["@tanstack/react-router@^1.171.0"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/csp-provider",
+        "@erbium/logo-loader",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-router-pending",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-router-pending/examples/use-router-pending-demo.tsx",
+          "target": "@components/showcase/use-router-pending/examples/use-router-pending-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-router-pending/use-router-pending.stories.tsx",
+          "target": "@components/showcase/use-router-pending/use-router-pending.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/use-router-pending/variants/overview.tsx",
+          "target": "@components/showcase/use-router-pending/variants/overview.tsx",
           "type": "registry:component"
         }
       ]

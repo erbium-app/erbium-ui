@@ -247,6 +247,7 @@
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-table": "catalog:",
         "effect": "catalog:",
+        "motion": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
         "react-textarea-autosize": "catalog:",

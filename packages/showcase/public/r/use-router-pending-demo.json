@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-router-pending-demo",
+  "type": "registry:component",
+  "title": "use router pending demo",
+  "description": "Erbium use router pending demo example.",
+  "dependencies": ["@tanstack/react-router@^1.171.0"],
+  "registryDependencies": [
+    "@erbium/button-classes",
+    "@erbium/logo-loader",
+    "@erbium/styles",
+    "@erbium/use-router-pending"
+  ],
+  "files": [
+    {
+      "content": "import { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { LogoLoader } from \"@/registry/erbium/ui/logo-loader\";\nimport { useRouterPending } from \"@/registry/erbium/hooks/use-router-pending\";\nimport {\n  createMemoryHistory,\n  createRootRoute,\n  createRoute,\n  createRouter,\n  Link,\n  Outlet,\n  RouterProvider,\n} from \"@tanstack/react-router\";\nimport { useMemo } from \"react\";\n\n// Each page waits this long for its data, as a slow API would.\nconst loadTime = 900;\n\nconst wait = async (ms: number) => {\n  // Browsers have no promise-based timer, so the delay wraps `setTimeout`.\n  // oxlint-disable-next-line promise/avoid-new\n  await new Promise((resolve) => {\n    setTimeout(resolve, ms);\n  });\n};\n\nconst pages = [\n  { title: \"Reports\", to: \"/\" },\n  { title: \"Invoices\", to: \"/invoices\" },\n  { title: \"Settings\", to: \"/settings\" },\n] as const;\n\nconst Shell = () => {\n  const navigating = useRouterPending();\n\n  return (\n    <div className=\"flex w-80 max-w-full flex-col gap-group\">\n      <header className=\"flex items-center gap-group\">\n        <LogoLoader loading={navigating} delay={150} label=\"Loading page\" />\n        <nav aria-label=\"Workspace\" className=\"flex gap-related\">\n          {pages.map(({ title, to }) => (\n            <Link\n              key={to}\n              to={to}\n              className={buttonVariants({ size: \"sm\", variant: \"ghost\" })}\n            >\n              {title}\n            </Link>\n          ))}\n        </nav>\n      </header>\n      <Outlet />\n    </div>\n  );\n};\n\nconst rootRoute = createRootRoute({ component: Shell });\n\nconst routeTree = rootRoute.addChildren(\n  pages.map(({ title, to }) =>\n    createRoute({\n      component: () => <h3 className=\"text-subtitle\">{title}</h3>,\n      getParentRoute: () => rootRoute,\n      loader: async () => {\n        await wait(loadTime);\n      },\n      path: to,\n    })\n  )\n);\n\nexport default function UseRouterPendingExample() {\n  const router = useMemo(\n    () =>\n      createRouter({\n        // Keeps the current page on screen while the next one loads.\n        defaultPendingMs: Number.POSITIVE_INFINITY,\n        history: createMemoryHistory({ initialEntries: [\"/\"] }),\n        routeTree,\n      }),\n    []\n  );\n\n  return <RouterProvider router={router} />;\n}\n",
+      "path": "src/use-router-pending/examples/use-router-pending-demo.tsx",
+      "target": "@components/showcase/use-router-pending/examples/use-router-pending-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

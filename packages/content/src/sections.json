@@ -146,11 +146,14 @@
     "slug": "hooks",
     "kind": "hook",
     "names": [
+      "use-autoplay-progress",
       "use-copy-to-clipboard",
       "use-drag-select",
+      "use-event-listener",
       "use-is-mobile",
       "use-media-query",
-      "use-predicted-intent"
+      "use-predicted-intent",
+      "use-router-pending"
     ]
   },
   {

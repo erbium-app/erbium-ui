@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All use-router-pending examples.",
+  "name": "use-router-pending-examples",
+  "registryDependencies": ["@erbium-examples/use-router-pending-overview"],
+  "title": "Use Router Pending examples",
+  "type": "registry:item"
+}

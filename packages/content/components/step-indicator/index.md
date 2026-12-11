@@ -42,7 +42,7 @@ Use `StepIndicatorItem` children when steps need their own state or names. Each 
 - `count`: shorthand for that many default items.
 - `maxVisible`: the most steps to show at once; every step shows by default. The visible steps follow the current one, and a smaller dot marks an end that has more. Pass `count` alongside item children.
 - `progress`: fills the current step from 0 to 1. Defaults to 1. Pass a motion value to move the fill every frame without re-rendering, when something else owns the clock. Takes precedence over `autoplay`.
-- `autoplay`: fills the current step over time, then selects the next. `true` or `{ duration, paused, loop }`: `duration` is the time on each step in milliseconds (default 3000), `paused` holds the fill, and `loop` (default true) returns to the first step after the last. It counts `count` steps, so pass `count` alongside item children. Reduced motion turns it off.
+- `autoplay`: fills the current step over time, then selects the next. `true` or `{ duration, paused, loop }`: `duration` is the time on each step in milliseconds (default 3000), `paused` holds the fill, and `loop` (default true) returns to the first step after the last. It counts `count` steps, so pass `count` alongside item children. Reduced motion turns it off. To draw the progress another way, use the clock on its own with [Use Autoplay Progress](/docs/hooks/use-autoplay-progress).
 - `variant`: `steps` (default) reads earlier steps as complete; `dots` marks only the current one, for peers such as carousel slides.
 - `orientation`: `horizontal` (default) or `vertical`.
 - `render`: replaces the `ol`. Receives `{ value, count, orientation, interactive }`.

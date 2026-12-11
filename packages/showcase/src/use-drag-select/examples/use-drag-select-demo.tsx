@@ -9,6 +9,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@erbium/ui/components/item";
+import { useDragSelect } from "@erbium/ui/hooks/use-drag-select";
 import { useId, useState } from "react";
 
 const projects = [
@@ -75,7 +76,7 @@ const toggleSelection = (current: string[], id: string, checked: boolean) =>
     ? [...current, id]
     : current.filter((selectedId) => selectedId !== id);
 
-export default function ItemJoinedSelectionExample() {
+export default function UseDragSelectExample() {
   const [selected, setSelected] = useState<string[]>([
     "gateway",
     "reader",
@@ -87,13 +88,36 @@ export default function ItemJoinedSelectionExample() {
 
   const idPrefix = useId();
 
+  const dragSelect = useDragSelect({
+    resolve(target, container) {
+      const index = [...container.children].findIndex((item) =>
+        item.contains(target)
+      );
+
+      return index === -1
+        ? null
+        : { index, selected: selected.includes(projects[index].id) };
+    },
+    selectRange(start, end, checked) {
+      const range = new Set<string>(
+        projects.slice(start, end + 1).map(({ id }) => id)
+      );
+
+      setSelected((current) => {
+        const others = current.filter((id) => !range.has(id));
+
+        return checked ? [...others, ...range] : others;
+      });
+    },
+  });
+
   return (
     <section className="w-[min(48rem,92vw)]" aria-label="Projects">
       <div className="flex justify-between px-3 pb-2 text-metadata text-muted-foreground">
         <span>Name</span>
         <span>Issues</span>
       </div>
-      <ItemGroup>
+      <ItemGroup {...dragSelect}>
         {projects.map((project) => {
           const checkboxId = `${idPrefix}-${project.id}`;
 
