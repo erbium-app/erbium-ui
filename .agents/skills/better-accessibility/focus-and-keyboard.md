@@ -23,7 +23,7 @@ The browser's unmodified indicator adapts to platform and forced-color settings 
 
 ```tsx
 // Tailwind: use the project's focus token or established focus-ring utility
-<button className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
+<button className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
   Save
 </button>
 ```
@@ -66,6 +66,8 @@ Where the scroller sets no `scroll-padding-block-start`, give in-page anchor tar
 ## tabindex rules
 
 `tabindex="0"` is only for custom interactive elements that aren't natively focusable. `tabindex="-1"` suits headings you move focus to, modal containers and roving-tabindex members. Where a positive value was patching the order, fix the DOM order instead.
+
+A scroll container with no focusable content is the one static element that takes `tabindex="0"`, so the keyboard can scroll it (2.1.1). Give it `role="region"` and an accessible name. Not every browser focuses a scroller on its own.
 
 ### Roving tabindex
 

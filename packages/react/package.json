@@ -270,7 +270,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
-    "@tanstack/react-hotkeys": "^0.35.0",
+    "@tanstack/react-hotkeys": "^0.37.0",
     "@tiptap/core": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
@@ -281,7 +281,7 @@
     "@tiptap/starter-kit": "~3.35.2",
     "@tiptap/suggestion": "~3.35.2",
     "@types/react": ">=19",
-    "@videojs/react": "~10.8.0",
+    "@videojs/react": "~10.9.0",
     "react": ">=19.2",
     "react-dom": ">=19"
   },
