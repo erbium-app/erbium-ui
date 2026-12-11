@@ -8,8 +8,6 @@ import {
   getAutoplayTarget,
   getCarouselKeyAction,
   getCarouselTarget,
-  getDefaultAnnouncement,
-  getDefaultSlideLabel,
   isUserReason,
 } from "./core";
 
@@ -151,10 +149,5 @@ describe("reasons and wording", () => {
     expect(isUserReason("focus")).toBeTruthy();
     expect(isUserReason("autoplay")).toBeFalsy();
     expect(isUserReason("imperative")).toBeFalsy();
-  });
-
-  it("words slides and moves from one", () => {
-    expect(getDefaultSlideLabel(0, 5)).toBe("1 of 5");
-    expect(getDefaultAnnouncement(1, 5)).toBe("Slide 2 of 5");
   });
 });

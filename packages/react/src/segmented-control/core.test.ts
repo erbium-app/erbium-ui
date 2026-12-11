@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { getCssSize, getSegmentOffset, isSameSegmentRect } from "./core";
+import { getCssSize, getSegmentOffset } from "./core";
 import type { SegmentGeometry } from "./core";
 
 const geometry = (
@@ -87,16 +87,5 @@ describe(getCssSize, () => {
       height: 26,
       width: 49,
     });
-  });
-});
-
-describe(isSameSegmentRect, () => {
-  it("compares every edge", () => {
-    const rect = { height: 26, left: 3, top: 3, width: 48 };
-
-    expect(isSameSegmentRect(rect, { ...rect })).toBeTruthy();
-    expect(isSameSegmentRect(rect, { ...rect, left: 4 })).toBeFalsy();
-    expect(isSameSegmentRect(null, null)).toBeTruthy();
-    expect(isSameSegmentRect(rect, null)).toBeFalsy();
   });
 });

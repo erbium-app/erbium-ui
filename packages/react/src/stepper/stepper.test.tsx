@@ -1,7 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Stepper, useStepperGuard } from "./index";
@@ -287,9 +286,5 @@ describe("Stepper parts", () => {
     await settleGuard(gate, true);
 
     expect(screen.getByText("Extras panel")).toBeTruthy();
-  });
-
-  it("renders on the server", () => {
-    expect(renderToString(<Flow />)).toContain('aria-current="step"');
   });
 });

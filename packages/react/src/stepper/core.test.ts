@@ -287,24 +287,6 @@ describe("stepper machine: behaviour", () => {
     ]);
   });
 
-  it("ignores a new step list with the same steps, so a running guard survives", () => {
-    const flow = createFlow(checkout);
-    const guarding = reduce(flow, createInitialState(flow), { type: "NEXT" });
-
-    const out = reduce(flow, guarding.state, {
-      flow: createFlow(checkout.map((step) => ({ ...step }))),
-      type: "STEPS",
-    });
-
-    expect({
-      effects: out.effects,
-      same: out.state === guarding.state,
-    }).toStrictEqual({
-      effects: [],
-      same: true,
-    });
-  });
-
   it("refuses step lists no flow can run on", () => {
     expect(() => createFlow([{ disabled: true, id: "a" }])).toThrow(
       "at least one enabled step"

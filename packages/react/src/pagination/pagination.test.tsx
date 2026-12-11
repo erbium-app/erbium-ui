@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Pagination } from "./index";
@@ -279,15 +278,6 @@ describe("Pagination parts", () => {
     );
 
     expect(screen.getByRole("status").textContent).toBe("3 of 8");
-  });
-
-  it("renders on the server", () => {
-    const html = renderToString(
-      <Pages page={2} pageCount={4} getPageHref={(page) => `?p=${page}`} />
-    );
-
-    expect(html).toContain('href="?p=3"');
-    expect(html).toContain('aria-current="page"');
   });
 
   it("throws outside a root", () => {

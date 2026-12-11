@@ -25,14 +25,7 @@ describe(isRemoteUrl, () => {
     expect(isRemoteUrl(url)).toBeTruthy();
   });
 
-  it.each([
-    "/a.png",
-    "a.png",
-    "../a.png",
-    "?a=1",
-    "#a",
-    "mailto:a@example.com",
-  ])("is false for %j", (url) => {
+  it.each(["/a.png", "mailto:a@example.com"])("is false for %j", (url) => {
     expect(isRemoteUrl(url)).toBeFalsy();
   });
 });

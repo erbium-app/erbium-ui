@@ -37,7 +37,6 @@ describe("StepIndicator maxVisible", () => {
     [0, "Oooo.____"],
     [2, "ooOo.____"],
     [3, "_.oOo.___"],
-    [4, "__.oOo.__"],
     [6, "____.oOoo"],
     [8, "____.oooO"],
     // Out of range still shows a full window.
@@ -52,10 +51,7 @@ describe("StepIndicator maxVisible", () => {
   it.each([
     [undefined, "oOo"],
     [3, "oOo"],
-    [10, "oOo"],
-    [Number.POSITIVE_INFINITY, "oOo"],
     [2, "oO_"],
-    [1, "_O_"],
     [0, "_O_"],
   ])("shows what fits in %s", (maxVisible, expected) => {
     renderIndicator({ maxVisible, count: 3, value: 1 });

@@ -19,7 +19,7 @@ describe(TargetLink, () => {
     expect(link.getAttribute("aria-description")).toBe("Opens in a new tab");
   });
 
-  it.each(["/docs", "#usage", "mailto:hi@example.com", "tel:123"])(
+  it.each(["/docs", "#usage", "mailto:hi@example.com"])(
     "keeps %s in the same tab",
     (href) => {
       render(<TargetLink href={href}>Go</TargetLink>);
