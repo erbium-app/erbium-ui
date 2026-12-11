@@ -1,4 +1,4 @@
-import PasswordInputControlled from "../examples/password-input-controlled";
+import PasswordInputControlled from "#password-input/examples/password-input-controlled.tsx";
 
 const Example = () => <PasswordInputControlled />;
 

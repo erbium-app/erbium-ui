@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import RequestSource from "./examples/logo-loader-request.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,

@@ -36,14 +36,14 @@ import * as React from "react";
 import {
   parseDataTableSearch,
   toDataTableSearch,
-} from "../lib/data-table-search";
+} from "#lib/data-table-search";
 import type {
   DataTableQuery,
   DataTableSearchConfig,
-} from "../lib/data-table-search";
-import { filterFn_rule, isFilterRule, isRuleEmpty } from "../lib/filter-rules";
-import type { FilterColumnMeta } from "../lib/filter-rules";
-import type { SearchParams } from "../lib/filter-search";
+} from "#lib/data-table-search";
+import { filterFn_rule, isFilterRule, isRuleEmpty } from "#lib/filter-rules";
+import type { FilterColumnMeta } from "#lib/filter-rules";
+import type { SearchParams } from "#lib/filter-search";
 
 /** What a data table column says about itself, beyond TanStack's column definition. */
 interface DataTableColumnMeta extends FilterColumnMeta {

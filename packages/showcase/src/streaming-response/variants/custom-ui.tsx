@@ -13,7 +13,7 @@ import {
 } from "@erbium/ui/components/card";
 import { useCallback, useEffect } from "react";
 
-import { useSimulatedReply } from "../../streaming";
+import { useSimulatedReply } from "#streaming";
 
 // Island data is model output, so each field is checked before it is shown.
 const isText = (value: unknown): value is string =>

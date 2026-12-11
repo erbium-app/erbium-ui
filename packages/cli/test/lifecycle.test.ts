@@ -17,7 +17,7 @@ import path from "node:path";
 import * as Schema from "effect/Schema";
 import { describe, it } from "vite-plus/test";
 
-import { hash, parseJson, revision, snapshotFor } from "../src/revision.ts";
+import { hash, parseJson, revision, snapshotFor } from "#revision";
 
 const record = Schema.decodeUnknownSync(
   Schema.Record(Schema.String, Schema.Json)

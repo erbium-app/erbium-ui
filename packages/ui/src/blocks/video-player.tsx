@@ -22,28 +22,28 @@ import type { HlsVideoProps } from "@erbium-ui/react/video-player/hls";
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
 
-import { Button } from "../components/button";
+import { Button } from "#components/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardMedia,
   CardTitle,
-} from "../components/card";
+} from "#components/card";
 import {
   Cascader,
   CascaderContent,
   CascaderList,
   CascaderTrigger,
-} from "../components/cascader";
-import type { CascaderNode } from "../components/cascader";
-import { useDirection } from "../components/direction";
-import { Icon } from "../components/icon";
-import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
-import { Spinner } from "../components/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+} from "#components/cascader";
+import type { CascaderNode } from "#components/cascader";
+import { useDirection } from "#components/direction";
+import { Icon } from "#components/icon";
+import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
+import { Spinner } from "#components/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 /*
  * Erbium's video player: the @erbium-ui/react video player (Video.js 10) with our controls. The

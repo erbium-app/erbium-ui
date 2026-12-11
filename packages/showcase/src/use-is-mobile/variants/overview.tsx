@@ -1,4 +1,4 @@
-import UseIsMobileExample from "../examples/use-is-mobile-demo";
+import UseIsMobileExample from "#use-is-mobile/examples/use-is-mobile-demo.tsx";
 
 const Example = () => <UseIsMobileExample />;
 

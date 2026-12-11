@@ -1,3 +1,5 @@
-import CardExample from "../examples/card-demo";
+import CardExample from "#card/examples/card-demo.tsx";
 
-export default CardExample;
+const Example = () => <CardExample />;
+
+export default Example;

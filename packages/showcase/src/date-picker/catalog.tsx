@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { DatePicker } from "@erbium/ui/components/date-picker";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/date-picker-demo.tsx?raw";
 import BasicExample from "./variants/basic";
 import BasicSource from "./variants/basic.tsx?raw";

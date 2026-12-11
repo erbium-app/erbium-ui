@@ -1,4 +1,4 @@
-import SeparatorVertical from "../examples/separator-vertical";
+import SeparatorVertical from "#separator/examples/separator-vertical.tsx";
 
 const Example = () => <SeparatorVertical />;
 

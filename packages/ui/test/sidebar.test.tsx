@@ -19,7 +19,7 @@ vi.hoisted(() => {
   };
 });
 
-const { SidebarNav } = await import("../src/components/sidebar");
+const { SidebarNav } = await import("#components/sidebar");
 
 const viewportHeight = 400;
 const rowHeight = 32;

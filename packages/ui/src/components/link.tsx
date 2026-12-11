@@ -7,8 +7,8 @@ import type {
 } from "@tanstack/react-router";
 import type { ComponentProps, ReactElement, Ref } from "react";
 
-import { usePredictedIntent } from "../hooks/use-predicted-intent";
-import { linkAttributes } from "../lib/external-link";
+import { usePredictedIntent } from "#hooks/use-predicted-intent";
+import { linkAttributes } from "#lib/external-link";
 
 const RouterLink = createLink("a");
 

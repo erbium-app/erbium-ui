@@ -5,7 +5,8 @@ import {
 import type { TruncateRootProps } from "@erbium-ui/react/truncate";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 type TruncateVariant = "ellipsis" | "fade";

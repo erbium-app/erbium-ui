@@ -1,4 +1,4 @@
-import MenuBasicExample from "../examples/menu-basic";
+import MenuBasicExample from "#menu/examples/menu-basic.tsx";
 
 const Example = () => <MenuBasicExample />;
 

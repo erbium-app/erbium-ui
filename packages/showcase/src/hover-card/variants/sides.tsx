@@ -1,4 +1,4 @@
-import HoverCardSidesExample from "../examples/hover-card-sides";
+import HoverCardSidesExample from "#hover-card/examples/hover-card-sides.tsx";
 
 const Example = () => <HoverCardSidesExample />;
 

@@ -31,6 +31,8 @@
   "devDependencies": {
     "@alchemy.run/cloudflare-runtime": "catalog:",
     "@alchemy.run/frontend-frameworks": "catalog:",
+    "@erbium-ui/cli": "workspace:*",
+    "@erbium-ui/react": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

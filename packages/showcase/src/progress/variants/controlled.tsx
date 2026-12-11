@@ -1,4 +1,4 @@
-import ProgressControlled from "../examples/progress-controlled";
+import ProgressControlled from "#progress/examples/progress-controlled.tsx";
 
 const Example = () => <ProgressControlled />;
 

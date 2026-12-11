@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Attachment } from "@erbium/ui/components/attachment";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/attachment-demo.tsx?raw";
 import GroupSource from "./examples/attachment-group.tsx?raw";
 import ImageSource from "./examples/attachment-image.tsx?raw";

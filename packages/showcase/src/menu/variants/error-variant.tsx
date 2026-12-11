@@ -1,4 +1,4 @@
-import MenuErrorExample from "../examples/menu-error";
+import MenuErrorExample from "#menu/examples/menu-error.tsx";
 
 const Example = () => <MenuErrorExample />;
 

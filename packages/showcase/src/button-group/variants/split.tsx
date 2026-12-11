@@ -1,4 +1,4 @@
-import ButtonGroupSplit from "../examples/button-group-split";
+import ButtonGroupSplit from "#button-group/examples/button-group-split.tsx";
 
 const Example = () => <ButtonGroupSplit />;
 

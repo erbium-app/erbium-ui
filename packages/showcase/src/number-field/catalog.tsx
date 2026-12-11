@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { NumberField } from "@erbium/ui/components/number-field";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ShowcaseSource from "./examples/number-field-demo.tsx?raw";
 import ControlledExample from "./variants/controlled";
 import ControlledSource from "./variants/controlled.tsx?raw";

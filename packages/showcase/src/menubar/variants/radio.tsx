@@ -1,4 +1,4 @@
-import MenubarRadio from "../examples/menubar-radio";
+import MenubarRadio from "#menubar/examples/menubar-radio.tsx";
 
 const Example = () => <MenubarRadio />;
 

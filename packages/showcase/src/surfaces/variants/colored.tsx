@@ -1,4 +1,8 @@
-import { SurfaceStage, coloredSurfaces, tagColors } from "../helpers";
+import {
+  SurfaceStage,
+  coloredSurfaces,
+  tagColors,
+} from "#surfaces/helpers.tsx";
 
 export default function SurfacesColoredExample() {
   return (

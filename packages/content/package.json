@@ -17,7 +17,8 @@
     "./taxonomy": "./src/taxonomy.ts",
     "./documents": "./src/documents.ts",
     "./markdown": "./src/markdown.ts",
-    "./components/*": "./components/*"
+    "./components/*": "./components/*",
+    "./sections.json": "./src/sections.json"
   },
   "devDependencies": {
     "vite": "catalog:"

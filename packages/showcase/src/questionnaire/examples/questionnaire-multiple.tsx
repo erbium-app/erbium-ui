@@ -12,7 +12,7 @@ import {
 import { toast } from "@erbium/ui/components/toast";
 import * as React from "react";
 
-import { getFormValues } from "../../form/examples/form-value";
+import { getFormValues } from "#form/examples/form-value";
 
 const items = [
   {

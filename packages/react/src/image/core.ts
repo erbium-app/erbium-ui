@@ -1,4 +1,4 @@
-import { thumbHashToDataUrl } from "../internal/thumbhash";
+import { thumbHashToDataUrl } from "#internal/thumbhash";
 
 /** Where an image is in its life: fetching or decoding, painted, or failed. */
 type ImageStatus = "loading" | "loaded" | "error";

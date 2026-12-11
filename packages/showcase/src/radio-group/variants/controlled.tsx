@@ -1,4 +1,4 @@
-import ExampleRadioGroupControlled from "../examples/radio-group-controlled";
+import ExampleRadioGroupControlled from "#radio-group/examples/radio-group-controlled.tsx";
 
 const Example = () => <ExampleRadioGroupControlled />;
 

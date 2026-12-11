@@ -1,4 +1,4 @@
-import { AccordionExample } from "../helpers";
+import { AccordionExample } from "#accordion/helpers.tsx";
 
 export default function AccordionBasicExample() {
   return <AccordionExample />;

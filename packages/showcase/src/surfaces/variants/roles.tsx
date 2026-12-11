@@ -3,7 +3,7 @@ import { Icon } from "@erbium/ui/components/icon";
 import type { IconProps } from "@erbium/ui/components/icon";
 import { Kbd } from "@erbium/ui/components/kbd";
 
-import { SurfaceStage, control } from "../helpers";
+import { SurfaceStage, control } from "#surfaces/helpers.tsx";
 
 const stats = [
   { icon: "coins-01", label: "Tokens", value: "0" },

@@ -1,4 +1,4 @@
-import ContextMenuGroupsExample from "../examples/context-menu-groups";
+import ContextMenuGroupsExample from "#context-menu/examples/context-menu-groups.tsx";
 
 const Example = () => <ContextMenuGroupsExample />;
 

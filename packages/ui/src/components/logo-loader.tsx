@@ -13,8 +13,8 @@ import {
 } from "react";
 import type { Ref } from "react";
 
-import { skeletonIgnore } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonIgnore } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 /*
  * The Erbium mark is an isometric slab carved into a staircase. The geometry is

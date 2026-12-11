@@ -11,7 +11,12 @@ import {
   RelativeTimeProvider,
 } from "@erbium/ui/components/relative-time";
 
-import { DAY, HOUR, MINUTE, useDemoClock } from "../examples/use-demo-clock";
+import {
+  DAY,
+  HOUR,
+  MINUTE,
+  useDemoClock,
+} from "#relative-time/examples/use-demo-clock";
 
 export default function RelativeTimeRtlExample() {
   const now = useDemoClock();

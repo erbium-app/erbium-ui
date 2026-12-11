@@ -24,8 +24,8 @@ import {
   priorityVariant,
   statusOptions,
   tasks,
-} from "../data";
-import type { Task } from "../data";
+} from "#filters/data";
+import type { Task } from "#filters/data";
 
 // The same field configs a table column takes, plus a `value` accessor for each field.
 const fields = {

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { RadarChart } from "@erbium/ui/charts/radar-chart";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";

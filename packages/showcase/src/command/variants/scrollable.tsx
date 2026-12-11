@@ -1,4 +1,4 @@
-import CommandManyItemsExample from "../examples/command-scrollable";
+import CommandManyItemsExample from "#command/examples/command-scrollable.tsx";
 
 const Example = () => <CommandManyItemsExample />;
 

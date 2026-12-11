@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/direction-demo.tsx?raw";
 import OverviewExample from "./variants/overview";
 import PlaygroundExample, {

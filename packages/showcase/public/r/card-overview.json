@@ -21,7 +21,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import CardExample from \"../examples/card-demo\";\n\nexport default CardExample;\n",
+      "content": "import CardExample from \"../examples/card-demo\";\n\nconst Example = () => <CardExample />;\n\nexport default Example;\n",
       "path": "src/card/variants/overview.tsx",
       "target": "@components/showcase/card/variants/overview.tsx",
       "type": "registry:component"

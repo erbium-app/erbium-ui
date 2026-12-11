@@ -1,4 +1,4 @@
-import SelectDisabled from "../examples/select-disabled";
+import SelectDisabled from "#select/examples/select-disabled.tsx";
 
 const Example = () => <SelectDisabled />;
 

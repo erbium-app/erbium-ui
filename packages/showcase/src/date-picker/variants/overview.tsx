@@ -1,4 +1,4 @@
-import DatePickerExample from "../examples/date-picker-demo";
+import DatePickerExample from "#date-picker/examples/date-picker-demo.tsx";
 
 const Example = () => <DatePickerExample />;
 

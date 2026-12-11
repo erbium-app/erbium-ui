@@ -8,22 +8,22 @@ import type {
 } from "@tanstack/react-table";
 import * as React from "react";
 
-import { Button } from "../components/button";
-import { Checkbox } from "../components/checkbox";
+import { Button } from "#components/button";
+import { Checkbox } from "#components/checkbox";
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "../components/empty";
-import { Icon } from "../components/icon";
+} from "#components/empty";
+import { Icon } from "#components/icon";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "../components/input-group";
+} from "#components/input-group";
 import {
   Menu,
   MenuCheckboxItem,
@@ -34,17 +34,17 @@ import {
   MenuList,
   MenuSeparator,
   MenuTrigger,
-} from "../components/menu";
-import { Pagination, PaginationControls } from "../components/pagination";
+} from "#components/menu";
+import { Pagination, PaginationControls } from "#components/pagination";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/select";
-import { Separator } from "../components/separator";
-import { Skeleton } from "../components/skeleton";
+} from "#components/select";
+import { Separator } from "#components/separator";
+import { Skeleton } from "#components/skeleton";
 import {
   Table,
   TableBody,
@@ -52,16 +52,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../components/table";
-import { useDataTableContext } from "../hooks/use-data-table";
+} from "#components/table";
+import { useDataTableContext } from "#hooks/use-data-table";
 import type {
   DataTableFeatures,
   DataTableInstance,
-} from "../hooks/use-data-table";
-import { useTableFilters } from "../hooks/use-filters";
-import { dataTablePageSizes } from "../lib/data-table-search";
-import { skeletonKnown } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+} from "#hooks/use-data-table";
+import { useTableFilters } from "#hooks/use-filters";
+import { dataTablePageSizes } from "#lib/data-table-search";
+import { skeletonKnown } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { FilterBar, FilterFacets } from "./filters";
 
 /*

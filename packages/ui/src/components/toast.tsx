@@ -7,9 +7,10 @@ import type {
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import * as React from "react";
 
-import { shake } from "../lib/shake";
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { shake } from "#lib/shake";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
+
 import { Button } from "./button";
 import { useDirection } from "./direction";
 import { Icon } from "./icon";

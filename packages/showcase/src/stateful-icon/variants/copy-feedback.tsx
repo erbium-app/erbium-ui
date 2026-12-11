@@ -1,4 +1,4 @@
-import StatefulIconExample from "../examples/stateful-icon-demo";
+import StatefulIconExample from "#stateful-icon/examples/stateful-icon-demo.tsx";
 
 const Example = () => <StatefulIconExample />;
 

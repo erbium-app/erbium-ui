@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Carousel } from "@erbium/ui/components/carousel";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ApiSource from "./examples/carousel-api.tsx?raw";
 import AutoplaySource from "./examples/carousel-autoplay.tsx?raw";
 import OverviewSource from "./examples/carousel-demo.tsx?raw";

@@ -2,7 +2,7 @@ import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
 
 type ScrollAreaFade = "vertical" | "horizontal" | false;
 

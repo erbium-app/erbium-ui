@@ -7,32 +7,33 @@ import {
   alertDescriptionClassName,
   alertTitleClassName,
   alertVariants,
-} from "../classes/alert";
-import type { AlertVariant } from "../classes/alert";
-import { buttonVariants } from "../classes/button";
+} from "#classes/alert";
+import type { AlertVariant } from "#classes/alert";
+import { buttonVariants } from "#classes/button";
 import {
   checkboxClassName,
   checkboxIndicatorClassName,
-} from "../classes/checkbox";
-import { codeBlockActionsClassName } from "../classes/code-block";
+} from "#classes/checkbox";
+import { codeBlockActionsClassName } from "#classes/code-block";
 import {
   codePanelFocusRing,
   codePanelHeader,
   codePanelSurface,
   codePanelTitle,
-} from "../classes/code-panel";
-import { iconClassName } from "../classes/icon";
-import { kbdClassName } from "../classes/kbd";
-import { markerVariants } from "../classes/marker";
-import { separatorVariants } from "../classes/separator";
+} from "#classes/code-panel";
+import { iconClassName } from "#classes/icon";
+import { kbdClassName } from "#classes/kbd";
+import { markerVariants } from "#classes/marker";
+import { separatorVariants } from "#classes/separator";
 import {
   checkboxCheckClassName,
   checkboxStateIconClassName,
   statefulIconClassName,
   statefulIconItemClassName,
   statefulIconStateClassNames,
-} from "../classes/stateful-icon";
-import { tableStyles } from "../classes/table";
+} from "#classes/stateful-icon";
+import { tableStyles } from "#classes/table";
+
 import { codeLanguageIcon } from "./code-language-icon";
 import { externalLinkAttributes, isExternalUrl } from "./external-link";
 import { cn } from "./utils";

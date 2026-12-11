@@ -3,7 +3,11 @@ import {
   RelativeTimeProvider,
 } from "@erbium/ui/components/relative-time";
 
-import { DAY, MINUTE, useDemoClock } from "../examples/use-demo-clock";
+import {
+  DAY,
+  MINUTE,
+  useDemoClock,
+} from "#relative-time/examples/use-demo-clock";
 
 const formats = [
   { label: "Long", props: {} },

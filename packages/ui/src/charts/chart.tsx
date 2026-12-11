@@ -18,8 +18,8 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
 import * as React from "react";
 
-import { Button } from "../components/button";
-import { cn } from "../lib/utils";
+import { Button } from "#components/button";
+import { cn } from "#lib/utils";
 
 /**
  * Series colors in order: the six Vitesse accents (green, blue, cyan, orange,

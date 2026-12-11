@@ -1,4 +1,4 @@
-import ComboboxMultipleExample from "../examples/combobox-multiple";
+import ComboboxMultipleExample from "#combobox/examples/combobox-multiple.tsx";
 
 const Example = () => <ComboboxMultipleExample />;
 

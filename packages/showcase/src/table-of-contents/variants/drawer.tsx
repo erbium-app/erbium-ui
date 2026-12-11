@@ -19,7 +19,7 @@ import {
 } from "@erbium/ui/components/table-of-contents";
 import { useRef } from "react";
 
-import { Article } from "../article";
+import { Article } from "#table-of-contents/article.tsx";
 
 const ContentsDrawer = () => {
   const { onNavigate, popupProps, rootProps } = useTableOfContentsOverlay();

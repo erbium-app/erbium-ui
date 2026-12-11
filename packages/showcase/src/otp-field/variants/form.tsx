@@ -1,4 +1,4 @@
-import OTPFieldForm from "../examples/otp-field-form";
+import OTPFieldForm from "#otp-field/examples/otp-field-form.tsx";
 
 const Example = () => <OTPFieldForm />;
 

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { ToggleGroup } from "@erbium/ui/components/toggle-group";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/toggle-group-demo.tsx?raw";
 import DisabledSource from "./examples/toggle-group-disabled.tsx?raw";
 import FontWeightSelectorSource from "./examples/toggle-group-font-weight-selector.tsx?raw";

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Switch } from "@erbium/ui/components/switch";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ChoiceCardSource from "./examples/switch-choice-card.tsx?raw";
 import ControlledSource from "./examples/switch-controlled.tsx?raw";
 import OverviewSource from "./examples/switch-demo.tsx?raw";

@@ -21,8 +21,8 @@ import {
   priorityVariant,
   statusOptions,
   tasks,
-} from "../data";
-import type { Task } from "../data";
+} from "#filters/data";
+import type { Task } from "#filters/data";
 
 const columnHelper = createDataTableColumnHelper<Task>();
 

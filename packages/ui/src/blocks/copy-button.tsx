@@ -3,15 +3,15 @@ import { useRender } from "@base-ui/react/use-render";
 import { createContext, use, useEffect, useMemo, useRef } from "react";
 import type { ComponentProps } from "react";
 
-import { Button } from "../components/button";
-import { Icon } from "../components/icon";
-import { Spinner } from "../components/spinner";
-import { StatefulIcon } from "../components/stateful-icon";
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard";
+import { Button } from "#components/button";
+import { Icon } from "#components/icon";
+import { Spinner } from "#components/spinner";
+import { StatefulIcon } from "#components/stateful-icon";
+import { useCopyToClipboard } from "#hooks/use-copy-to-clipboard";
 import type {
   CopyToClipboardOptions,
   CopyToClipboardValue,
-} from "../hooks/use-copy-to-clipboard";
+} from "#hooks/use-copy-to-clipboard";
 
 interface CopyButtonState {
   copied: boolean;

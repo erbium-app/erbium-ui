@@ -3,8 +3,8 @@ import { useRender } from "@base-ui/react/use-render";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { markerVariants } from "../classes/marker";
-import { cn } from "../lib/utils";
+import { markerVariants } from "#classes/marker";
+import { cn } from "#lib/utils";
 
 const Marker = ({
   className,

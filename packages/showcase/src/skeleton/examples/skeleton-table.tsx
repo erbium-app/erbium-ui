@@ -5,9 +5,9 @@ import {
   useDataTable,
 } from "@erbium/ui/hooks/use-data-table";
 
-import { useSimulatedFetch } from "../../loading";
-import { members, sampleMembers } from "../fixtures";
-import type { Member } from "../fixtures";
+import { useSimulatedFetch } from "#loading.tsx";
+import { members, sampleMembers } from "#skeleton/fixtures";
+import type { Member } from "#skeleton/fixtures";
 
 const columnHelper = createDataTableColumnHelper<Member>();
 

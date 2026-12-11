@@ -24,14 +24,14 @@ import { Switch } from "@erbium/ui/components/switch";
 import { Fragment, useId, useState } from "react";
 import type { ReactNode } from "react";
 
-import { useSimulatedFetch } from "../../loading";
+import { useSimulatedFetch } from "#loading.tsx";
 import {
   sampleSessions,
   sampleSettings,
   sessions,
   settings,
-} from "../fixtures";
-import type { Session, Settings } from "../fixtures";
+} from "#skeleton/fixtures";
+import type { Session, Settings } from "#skeleton/fixtures";
 
 const timezones = [
   { label: "Berlin (GMT+1)", value: "Europe/Berlin" },

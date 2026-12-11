@@ -2,9 +2,10 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { resolveStateProp } from "../internal/resolve";
-import type { StateProp } from "../internal/resolve";
-import { useHydrated } from "../internal/use-hydrated";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+import { useHydrated } from "#internal/use-hydrated";
+
 import { subscribeClock } from "./clock";
 import {
   formatDateTime,

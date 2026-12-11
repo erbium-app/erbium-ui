@@ -1,7 +1,8 @@
 import * as React from "react";
 
-import type { ChangeDetails } from "../internal/change-details";
-import { missingContext } from "../internal/dom";
+import type { ChangeDetails } from "#internal/change-details";
+import { missingContext } from "#internal/dom";
+
 import type {
   CascaderIndex,
   CascaderMatch,

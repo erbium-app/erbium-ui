@@ -1,4 +1,4 @@
-import TableActions from "../examples/table-actions";
+import TableActions from "#table/examples/table-actions.tsx";
 
 const Example = () => <TableActions />;
 

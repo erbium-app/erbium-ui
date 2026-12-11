@@ -1,4 +1,4 @@
-import RadioGroupFieldset from "../examples/radio-group-fieldset";
+import RadioGroupFieldset from "#radio-group/examples/radio-group-fieldset.tsx";
 
 const Example = () => <RadioGroupFieldset />;
 

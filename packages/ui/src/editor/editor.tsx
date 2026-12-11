@@ -10,9 +10,9 @@ import type {
 import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
 import type { BlockEditorPresetOptions } from "@erbium-ui/react/editor/presets/block";
 
-import { editorToolbarButtonClassName } from "../classes/editor";
-import { Checkbox } from "../components/checkbox";
-import { cn } from "../lib/utils";
+import { editorToolbarButtonClassName } from "#classes/editor";
+import { Checkbox } from "#components/checkbox";
+import { cn } from "#lib/utils";
 
 /** The block preset, drawing to-do items with Erbium's Checkbox. */
 const createEditorExtensions = (options: BlockEditorPresetOptions = {}) =>

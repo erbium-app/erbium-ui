@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui/components/toggle-group";
 import { useState } from "react";
 
-import { oldFile, newFile } from "../examples/files";
+import { oldFile, newFile } from "#diff-view/examples/files";
 
 export default function DiffViewLayoutsExample() {
   const [layout, setLayout] = useState<"split" | "unified">("split");

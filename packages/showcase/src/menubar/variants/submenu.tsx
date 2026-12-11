@@ -1,4 +1,4 @@
-import MenubarSubmenu from "../examples/menubar-submenu";
+import MenubarSubmenu from "#menubar/examples/menubar-submenu.tsx";
 
 const Example = () => <MenubarSubmenu />;
 

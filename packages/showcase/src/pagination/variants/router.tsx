@@ -1,4 +1,4 @@
-import PaginationRouterExample from "../examples/pagination-router";
+import PaginationRouterExample from "#pagination/examples/pagination-router.tsx";
 
 const Example = () => <PaginationRouterExample />;
 

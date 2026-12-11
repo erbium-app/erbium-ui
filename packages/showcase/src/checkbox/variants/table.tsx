@@ -1,4 +1,4 @@
-import CheckboxInTableExample from "../examples/checkbox-table";
+import CheckboxInTableExample from "#checkbox/examples/checkbox-table.tsx";
 
 const Example = () => <CheckboxInTableExample />;
 

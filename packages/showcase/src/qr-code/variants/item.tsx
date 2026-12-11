@@ -1,4 +1,4 @@
-import Example from "../examples/qr-code-item";
+import Example from "#qr-code/examples/qr-code-item.tsx";
 
 const Variant = () => <Example />;
 

@@ -1,4 +1,4 @@
-import ComboboxPopupExample from "../examples/combobox-popup";
+import ComboboxPopupExample from "#combobox/examples/combobox-popup.tsx";
 
 const Example = () => <ComboboxPopupExample />;
 

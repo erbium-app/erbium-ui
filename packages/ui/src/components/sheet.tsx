@@ -1,8 +1,9 @@
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import * as React from "react";
 
-import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
-import { cn } from "../lib/utils";
+import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";

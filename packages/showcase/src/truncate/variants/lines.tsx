@@ -1,4 +1,4 @@
-import TruncateLinesExample from "../examples/truncate-lines";
+import TruncateLinesExample from "#truncate/examples/truncate-lines.tsx";
 
 const Example = () => <TruncateLinesExample />;
 

@@ -11,11 +11,12 @@ import {
   menuPopupClassName,
   menuPositionerClassName,
   menuSubTriggerClassName,
-} from "../classes/menu";
-import { searchInputClassName } from "../classes/menu-search";
-import { linkAttributes } from "../lib/external-link";
-import { focusSearchInput } from "../lib/focus-search-input";
-import { cn } from "../lib/utils";
+} from "#classes/menu";
+import { searchInputClassName } from "#classes/menu-search";
+import { linkAttributes } from "#lib/external-link";
+import { focusSearchInput } from "#lib/focus-search-input";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { Kbd } from "./kbd";

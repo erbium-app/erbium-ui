@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Table } from "@erbium/ui/components/table";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ActionsSource from "./examples/table-actions.tsx?raw";
 import OverviewSource from "./examples/table-demo.tsx?raw";
 import FooterSource from "./examples/table-footer.tsx?raw";

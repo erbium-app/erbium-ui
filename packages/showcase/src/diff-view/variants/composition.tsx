@@ -11,7 +11,7 @@ import {
 import { Toggle } from "@erbium/ui/components/toggle";
 import { useState } from "react";
 
-import { oldFile, newFile } from "../examples/files";
+import { oldFile, newFile } from "#diff-view/examples/files";
 
 export default function DiffViewCompositionExample() {
   const [unified, setUnified] = useState(false);

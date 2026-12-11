@@ -1,4 +1,4 @@
-import AlertDialogSmallWithMediaExample from "../examples/alert-dialog-small-media";
+import AlertDialogSmallWithMediaExample from "#alert-dialog/examples/alert-dialog-small-media.tsx";
 
 const Example = () => <AlertDialogSmallWithMediaExample />;
 

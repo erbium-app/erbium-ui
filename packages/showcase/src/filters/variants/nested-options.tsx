@@ -25,8 +25,8 @@ import {
   priorityVariant,
   statusOptions,
   tasks,
-} from "../data";
-import type { Task } from "../data";
+} from "#filters/data";
+import type { Task } from "#filters/data";
 
 // `areaOptions` and `assigneeOptions` are trees: an option with `children` opens a level of the
 // option menu, and tasks hold only the options without children.

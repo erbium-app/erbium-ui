@@ -19,7 +19,7 @@ import {
 import { Schema } from "effect";
 import { createContext, use, useMemo } from "react";
 
-import { isExampleEmail } from "../../lib/email-validation";
+import { isExampleEmail } from "#lib/email-validation";
 
 interface AuthResult {
   error?: { message?: string } | null;

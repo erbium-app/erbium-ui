@@ -1,6 +1,6 @@
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-import { browsers } from "../examples/data";
+import { browsers } from "#pie-chart/examples/data";
 
 const total = browsers.reduce((sum, row) => sum + row.visitors, 0);
 

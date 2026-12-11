@@ -1,4 +1,4 @@
-import { MarkerStatusDemo } from "../examples/marker-status";
+import { MarkerStatusDemo } from "#marker/examples/marker-status.tsx";
 
 export default function MarkerStatusExample() {
   return (

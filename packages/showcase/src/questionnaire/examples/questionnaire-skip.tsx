@@ -18,7 +18,7 @@ import { toast } from "@erbium/ui/components/toast";
 import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire";
 import * as React from "react";
 
-import { getFormValue } from "../../form/examples/form-value";
+import { getFormValue } from "#form/examples/form-value";
 
 const items = [
   { name: "task", required: true },

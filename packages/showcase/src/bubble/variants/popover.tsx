@@ -1,4 +1,4 @@
-import BubblePopoverExample from "../examples/bubble-popover";
+import BubblePopoverExample from "#bubble/examples/bubble-popover.tsx";
 
 const Example = () => <BubblePopoverExample />;
 

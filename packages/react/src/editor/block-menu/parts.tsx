@@ -5,11 +5,11 @@ import { NodeSelection } from "@tiptap/pm/state";
 import { createContext, use, useRef } from "react";
 import type { ComponentProps, RefObject } from "react";
 
-import { missingContext } from "../../internal/dom";
-import { useEditorInstance } from "../context";
-import { isEditorEditable, runEditorCommand } from "../core";
-import type { EditorCommand } from "../core";
-import { useEditorCommand } from "../use-editor-command";
+import { useEditorInstance } from "#editor/context";
+import { isEditorEditable, runEditorCommand } from "#editor/core";
+import type { EditorCommand } from "#editor/core";
+import { useEditorCommand } from "#editor/use-editor-command";
+import { missingContext } from "#internal/dom";
 
 type NativeDragHandleProps = ComponentProps<typeof DragHandle>;
 

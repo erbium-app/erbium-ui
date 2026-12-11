@@ -82,7 +82,7 @@ export default function TraceTurnExample() {
             Node is installed and pnpm is not. Reading the docs config.
           </p>
           <Trace>
-            <Link to="." hash="trace-turn">
+            <Link to="." hash="usage">
               <TraceLine>
                 <TraceIcon>
                   <Icon name="file-text" />

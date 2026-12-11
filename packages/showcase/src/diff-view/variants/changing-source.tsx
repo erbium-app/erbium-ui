@@ -2,7 +2,7 @@ import { DiffView } from "@erbium/ui/blocks/diff-view";
 import { Button } from "@erbium/ui/components/button";
 import { useState } from "react";
 
-import { oldFile, newFile } from "../examples/files";
+import { oldFile, newFile } from "#diff-view/examples/files";
 
 export default function DiffViewChangingSourceExample() {
   const [reversed, setReversed] = useState(false);

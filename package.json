@@ -141,6 +141,10 @@
     }
   },
   "type": "module",
+  "imports": {
+    "#apps/*": "./apps/*",
+    "#packages/*": "./packages/*"
+  },
   "scripts": {
     "deploy": "vp run --filter ./packages/infra --fail-if-no-match deploy",
     "deploy:ci": "bun run --cwd packages/infra deploy:ci",

@@ -1,4 +1,4 @@
-import SwitchSizes from "../examples/switch-sizes";
+import SwitchSizes from "#switch/examples/switch-sizes.tsx";
 
 const Example = () => <SwitchSizes />;
 

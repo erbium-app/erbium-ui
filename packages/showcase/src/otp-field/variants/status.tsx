@@ -1,4 +1,4 @@
-import OTPFieldStatusExample from "../examples/otp-field-status";
+import OTPFieldStatusExample from "#otp-field/examples/otp-field-status.tsx";
 
 const Example = () => <OTPFieldStatusExample />;
 

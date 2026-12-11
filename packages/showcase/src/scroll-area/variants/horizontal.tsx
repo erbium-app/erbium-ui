@@ -1,4 +1,4 @@
-import { ScrollAreaHorizontalDemo } from "../examples/scroll-area-horizontal-demo";
+import { ScrollAreaHorizontalDemo } from "#scroll-area/examples/scroll-area-horizontal-demo.tsx";
 
 export default function ScrollAreaHorizontalExample() {
   return <ScrollAreaHorizontalDemo />;

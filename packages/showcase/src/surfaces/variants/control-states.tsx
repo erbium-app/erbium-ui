@@ -5,7 +5,7 @@ import {
   ToggleGroupItem,
 } from "@erbium/ui/components/toggle-group";
 
-import { SurfaceStage } from "../helpers";
+import { SurfaceStage } from "#surfaces/helpers.tsx";
 
 export default function SurfacesControlStatesExample() {
   return (

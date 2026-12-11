@@ -1,4 +1,4 @@
-import FieldResponsiveExample from "../examples/field-profile-form";
+import FieldResponsiveExample from "#field/examples/field-profile-form.tsx";
 
 const Example = () => <FieldResponsiveExample />;
 

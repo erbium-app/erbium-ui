@@ -1,4 +1,4 @@
-import TabsVertical from "../examples/tabs-vertical";
+import TabsVertical from "#tabs/examples/tabs-vertical.tsx";
 
 const Example = () => <TabsVertical />;
 

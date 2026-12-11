@@ -1,8 +1,8 @@
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 
-import { separatorVariants } from "../classes/separator";
-import { skeletonKnown } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { separatorVariants } from "#classes/separator";
+import { skeletonKnown } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 type SeparatorProps = SeparatorPrimitive.Props & {
   /**

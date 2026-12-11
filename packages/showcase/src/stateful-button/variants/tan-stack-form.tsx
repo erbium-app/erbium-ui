@@ -1,4 +1,4 @@
-import StatefulButtonForm from "../examples/stateful-button-form";
+import StatefulButtonForm from "#stateful-button/examples/stateful-button-form.tsx";
 
 const Example = () => <StatefulButtonForm />;
 

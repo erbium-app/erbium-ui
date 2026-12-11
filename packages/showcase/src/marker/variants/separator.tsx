@@ -1,4 +1,4 @@
-import { MarkerSeparatorDemo } from "../examples/marker-separator";
+import { MarkerSeparatorDemo } from "#marker/examples/marker-separator.tsx";
 
 export default function MarkerSeparatorExample() {
   return (

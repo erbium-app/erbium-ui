@@ -1,4 +1,4 @@
-import MessageScrollerGroupChat from "../examples/message-scroller-group-chat";
+import MessageScrollerGroupChat from "#message-scroller/examples/message-scroller-group-chat.tsx";
 
 const Example = () => <MessageScrollerGroupChat />;
 

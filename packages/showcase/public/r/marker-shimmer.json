@@ -19,7 +19,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import MarkerShimmerExample from \"../examples/marker-shimmer\";\n\nexport default MarkerShimmerExample;\n",
+      "content": "import MarkerShimmerExample from \"../examples/marker-shimmer\";\n\nconst Example = () => <MarkerShimmerExample />;\n\nexport default Example;\n",
       "path": "src/marker/variants/shimmer.tsx",
       "target": "@components/showcase/marker/variants/shimmer.tsx",
       "type": "registry:component"

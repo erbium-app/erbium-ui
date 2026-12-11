@@ -7,8 +7,9 @@ import type {
 } from "@daypicker/react";
 import * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import {
   Select,

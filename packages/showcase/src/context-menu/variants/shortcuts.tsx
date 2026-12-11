@@ -1,4 +1,4 @@
-import ContextMenuShortcutsExample from "../examples/context-menu-shortcuts";
+import ContextMenuShortcutsExample from "#context-menu/examples/context-menu-shortcuts.tsx";
 
 const Example = () => <ContextMenuShortcutsExample />;
 

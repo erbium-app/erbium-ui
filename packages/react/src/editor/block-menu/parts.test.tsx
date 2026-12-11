@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Editor, EditorBlockMenu, editorCommands } from "../index";
-import { createBlockEditorExtensions } from "../presets/block";
+import { Editor, EditorBlockMenu, editorCommands } from "#editor/index";
+import { createBlockEditorExtensions } from "#editor/presets/block";
 
 const extensions = createBlockEditorExtensions();
 

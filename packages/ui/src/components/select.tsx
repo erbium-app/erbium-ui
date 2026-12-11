@@ -1,8 +1,9 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import * as React from "react";
 
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";

@@ -15,7 +15,7 @@ import { Message, MessageContent } from "@erbium/ui/components/message";
 import { Spinner } from "@erbium/ui/components/spinner";
 import { useState } from "react";
 
-import { useScriptedRun } from "../run";
+import { useScriptedRun } from "#trace/run";
 
 const thought =
   "CI installs with a frozen lockfile, so it stops when package.json and the lockfile disagree. Check the last commit, then reproduce the install.";

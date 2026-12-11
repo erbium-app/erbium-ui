@@ -18,17 +18,17 @@ import {
 } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { Alert, AlertDescription } from "../components/alert";
-import { useIconSpriteHref } from "../components/icon";
-import { Marker, MarkerContent, MarkerIcon } from "../components/marker";
-import { Spinner } from "../components/spinner";
-import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard";
+import { Alert, AlertDescription } from "#components/alert";
+import { useIconSpriteHref } from "#components/icon";
+import { Marker, MarkerContent, MarkerIcon } from "#components/marker";
+import { Spinner } from "#components/spinner";
+import { useCopyToClipboard } from "#hooks/use-copy-to-clipboard";
 import {
   createResponseElementHooks,
   responseCopyButtons,
   showCopyStatus,
-} from "../lib/streaming-response-markup";
-import { cn } from "../lib/utils";
+} from "#lib/streaming-response-markup";
+import { cn } from "#lib/utils";
 
 type ResponseUrlTransform = NonNullable<MarkdownProps["urlTransform"]>;
 

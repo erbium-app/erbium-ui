@@ -2,6 +2,12 @@
   "name": "@erbium/showcase",
   "private": true,
   "type": "module",
+  "imports": {
+    "#*": "./src/*.ts",
+    "#*.tsx": "./src/*.tsx",
+    "#manifest.json": "./manifest.json",
+    "#package.json": "./package.json"
+  },
   "exports": {
     "./catalog": "./src/catalog.ts",
     "./docs/install": "./src/docs/install.ts",

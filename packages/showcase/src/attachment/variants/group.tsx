@@ -1,4 +1,4 @@
-import AttachmentGroupExample from "../examples/attachment-group";
+import AttachmentGroupExample from "#attachment/examples/attachment-group.tsx";
 
 const Example = () => <AttachmentGroupExample />;
 

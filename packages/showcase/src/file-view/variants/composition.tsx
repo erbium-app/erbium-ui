@@ -9,7 +9,7 @@ import {
 import { Button } from "@erbium/ui/components/button";
 import { useState } from "react";
 
-import { file } from "../examples/file";
+import { file } from "#file-view/examples/file";
 
 export default function FileViewCompositionExample() {
   const [wrap, setWrap] = useState(false);

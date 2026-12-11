@@ -1,6 +1,6 @@
 import { Icon } from "@erbium/ui/components/icon";
 
-import { SurfaceStage, control } from "../helpers";
+import { SurfaceStage, control } from "#surfaces/helpers.tsx";
 
 export default function SurfacesNestingExample() {
   return (

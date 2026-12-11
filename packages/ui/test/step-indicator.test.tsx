@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { StepIndicator, StepIndicatorItem } from "../src/blocks/step-indicator";
-import type { StepIndicatorProps } from "../src/blocks/step-indicator";
+import { StepIndicator, StepIndicatorItem } from "#blocks/step-indicator";
+import type { StepIndicatorProps } from "#blocks/step-indicator";
 
 const noop = () => {
   // The test moves the value itself.

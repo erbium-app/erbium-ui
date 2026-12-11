@@ -1,6 +1,7 @@
-import { TableOfContentsRoot } from "../../table-of-contents/parts";
-import type { TableOfContentsRootProps } from "../../table-of-contents/parts";
-import { useEditorInstance } from "../context";
+import { useEditorInstance } from "#editor/context";
+import { TableOfContentsRoot } from "#table-of-contents/parts.tsx";
+import type { TableOfContentsRootProps } from "#table-of-contents/parts.tsx";
+
 import { useEditorHeadingsSource } from "./source";
 
 type EditorTableOfContentsRootProps = Omit<TableOfContentsRootProps, "source">;

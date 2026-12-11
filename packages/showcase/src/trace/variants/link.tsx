@@ -11,7 +11,7 @@ import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 export default function TraceLinkExample() {
   return (
     <Trace className="max-w-sm">
-      <Link to="." hash="trace-link">
+      <Link to="." hash="usage">
         <TraceLine>
           <TraceIcon>
             <Icon name="file-text" />

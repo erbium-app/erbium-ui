@@ -1,7 +1,8 @@
 import * as React from "react";
 
-import { tableStyles } from "../classes/table";
-import { cn } from "../lib/utils";
+import { tableStyles } from "#classes/table";
+import { cn } from "#lib/utils";
+
 import { ScrollArea } from "./scroll-area";
 
 /**

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Marker } from "@erbium/ui/components/marker";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BorderSource from "./examples/marker-border.tsx?raw";
 import OverviewSource from "./examples/marker-demo.tsx?raw";
 import LinkButtonSource from "./examples/marker-link-button.tsx?raw";

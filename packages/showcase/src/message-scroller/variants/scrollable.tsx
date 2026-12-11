@@ -1,4 +1,4 @@
-import { ScrollableState } from "../examples/message-scroller-variants";
+import { ScrollableState } from "#message-scroller/examples/message-scroller-variants.tsx";
 
 export default function MessageScrollerScrollableExample() {
   return <ScrollableState />;

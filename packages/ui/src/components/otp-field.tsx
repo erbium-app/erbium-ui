@@ -2,8 +2,9 @@ import { OTPField as OTPFieldPrimitive } from "@base-ui/react/otp-field";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
-import { useShake } from "../lib/shake";
-import { cn } from "../lib/utils";
+import { useShake } from "#lib/shake";
+import { cn } from "#lib/utils";
+
 import { Separator } from "./separator";
 
 /** Structural subset of TanStack Form's field.state.meta. */

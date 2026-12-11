@@ -9,9 +9,9 @@ import {
 } from "@erbium/ui/components/card";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 
-import { useSimulatedFetch } from "../../loading";
-import { article, sampleArticle } from "../fixtures";
-import type { Article } from "../fixtures";
+import { useSimulatedFetch } from "#loading.tsx";
+import { article, sampleArticle } from "#skeleton/fixtures";
+import type { Article } from "#skeleton/fixtures";
 
 const ArticleCard = ({ article: value }: { article: Article }) => (
   <Card className="w-full max-w-sm">

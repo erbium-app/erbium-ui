@@ -1,4 +1,4 @@
-import ExampleFieldFieldset from "../examples/field-fieldset";
+import ExampleFieldFieldset from "#field/examples/field-fieldset.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

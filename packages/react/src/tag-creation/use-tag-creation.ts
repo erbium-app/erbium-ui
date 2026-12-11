@@ -2,9 +2,10 @@ import type { ComboboxRoot } from "@base-ui/react/combobox";
 import type { BaseUIEvent } from "@base-ui/react/types";
 import * as React from "react";
 
-import { createChangeDetails } from "../internal/change-details";
-import type { ChangeDetails } from "../internal/change-details";
-import { useControlledState } from "../internal/use-controlled-state";
+import { createChangeDetails } from "#internal/change-details";
+import type { ChangeDetails } from "#internal/change-details";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import {
   addTags,
   DEFAULT_DELIMITERS,

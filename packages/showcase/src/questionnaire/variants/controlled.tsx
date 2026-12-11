@@ -1,4 +1,4 @@
-import QuestionnaireControlled from "../examples/questionnaire-controlled";
+import QuestionnaireControlled from "#questionnaire/examples/questionnaire-controlled.tsx";
 
 const Example = () => <QuestionnaireControlled />;
 

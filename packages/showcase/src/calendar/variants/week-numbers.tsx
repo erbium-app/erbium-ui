@@ -1,4 +1,4 @@
-import CalendarWeekNumbersExample from "../examples/calendar-week-numbers";
+import CalendarWeekNumbersExample from "#calendar/examples/calendar-week-numbers.tsx";
 
 const Example = () => <CalendarWeekNumbersExample />;
 

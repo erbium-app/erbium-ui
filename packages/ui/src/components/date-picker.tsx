@@ -8,8 +8,9 @@ import {
   parseDate,
   parseDateRange,
   toISODate,
-} from "../lib/date";
-import { cn } from "../lib/utils";
+} from "#lib/date";
+import { cn } from "#lib/utils";
+
 import { Calendar } from "./calendar";
 import { Icon } from "./icon";
 import {

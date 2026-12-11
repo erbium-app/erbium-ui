@@ -3,8 +3,8 @@ import { PluginKey } from "@tiptap/pm/state";
 import { Suggestion } from "@tiptap/suggestion";
 import type { SuggestionProps } from "@tiptap/suggestion";
 
-import { canRunEditorCommand, runEditorCommand } from "../core";
-import type { EditorCommand } from "../core";
+import { canRunEditorCommand, runEditorCommand } from "#editor/core";
+import type { EditorCommand } from "#editor/core";
 
 interface EditorSlashItem {
   /** The command that turns the current block into this one, such as `editorCommands.heading1`. */

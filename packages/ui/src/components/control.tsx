@@ -22,8 +22,9 @@ import { animate } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
+
 import {
   Collapsible,
   CollapsibleContent,

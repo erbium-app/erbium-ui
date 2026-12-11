@@ -1,8 +1,9 @@
 import { Menu } from "@base-ui/react/menu";
 import * as React from "react";
 
-import { createChangeDetails } from "../internal/change-details";
-import { useControlledState } from "../internal/use-controlled-state";
+import { createChangeDetails } from "#internal/change-details";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import { CascaderContext } from "./context";
 import type {
   CascaderActions,

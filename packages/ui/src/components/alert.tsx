@@ -5,9 +5,10 @@ import {
   alertDescriptionClassName,
   alertTitleClassName,
   alertVariants,
-} from "../classes/alert";
-import type { AlertVariant } from "../classes/alert";
-import { cn } from "../lib/utils";
+} from "#classes/alert";
+import type { AlertVariant } from "#classes/alert";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 
 const Alert = ({

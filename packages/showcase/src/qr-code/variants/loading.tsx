@@ -1,7 +1,7 @@
 import { QRCode, QRCodeImage } from "@erbium/ui/components/qr-code";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 
-import { useSimulatedFetch } from "../../loading";
+import { useSimulatedFetch } from "#loading.tsx";
 
 // A pairing link of the real one's length, so the skeleton has the code's exact size.
 const sampleLink = "https://ui.erbium.app/pair#token=00000000000000000000";

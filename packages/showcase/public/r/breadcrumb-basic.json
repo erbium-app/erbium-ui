@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/breadcrumb", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Breadcrumb } from \"@/registry/erbium/ui/breadcrumb\";\n\nexport default function BreadcrumbBasicExample() {\n  return (\n    <Breadcrumb\n      items={[\n        { href: \"/\", label: \"Home\" },\n        { href: \"/docs/components\", label: \"Components\" },\n      ]}\n      currentPage=\"Breadcrumb\"\n    />\n  );\n}\n",
+      "content": "import { Breadcrumb } from \"@/registry/erbium/ui/breadcrumb\";\n\nexport default function BreadcrumbBasicExample() {\n  return (\n    <Breadcrumb\n      items={[\n        { href: \"/\", label: \"Home\" },\n        { href: \"/docs/getting-started\", label: \"Getting started\" },\n      ]}\n      currentPage=\"Breadcrumb\"\n    />\n  );\n}\n",
       "path": "src/breadcrumb/examples/breadcrumb-basic.tsx",
       "target": "@components/showcase/breadcrumb/examples/breadcrumb-basic.tsx",
       "type": "registry:component"

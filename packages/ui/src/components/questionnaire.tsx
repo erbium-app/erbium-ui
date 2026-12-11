@@ -21,14 +21,15 @@ import { revalidateLogic, useSelector } from "@tanstack/react-form";
 import type { AnyFormApi } from "@tanstack/react-form";
 import * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { checkboxClassName } from "../classes/checkbox";
-import { choiceCardClassName } from "../classes/field";
-import { inputClassName } from "../classes/input";
-import { radioClassName, radioDotClassName } from "../classes/radio-group";
-import { animateHeight } from "../lib/animate-layout";
-import { useShake } from "../lib/shake";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { checkboxClassName } from "#classes/checkbox";
+import { choiceCardClassName } from "#classes/field";
+import { inputClassName } from "#classes/input";
+import { radioClassName, radioDotClassName } from "#classes/radio-group";
+import { animateHeight } from "#lib/animate-layout";
+import { useShake } from "#lib/shake";
+import { cn } from "#lib/utils";
+
 import type { Button } from "./button";
 import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
 import {

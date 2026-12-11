@@ -1,4 +1,4 @@
-import ExampleFieldInput from "../examples/field-input";
+import ExampleFieldInput from "#field/examples/field-input.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import ItemHeaderExample from "../examples/item-header";
+import ItemHeaderExample from "#item/examples/item-header.tsx";
 
 const Example = () => <ItemHeaderExample />;
 

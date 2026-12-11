@@ -1,4 +1,4 @@
-import MenuIconsExample from "../examples/menu-icons";
+import MenuIconsExample from "#menu/examples/menu-icons.tsx";
 
 const Example = () => <MenuIconsExample />;
 

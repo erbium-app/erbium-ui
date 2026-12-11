@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Alert } from "@erbium/ui/components/alert";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import WarningSource from "./examples/alert-colors.tsx?raw";
 import OverviewSource from "./examples/alert-demo.tsx?raw";
 import ErrorVariantSource from "./examples/alert-error.tsx?raw";

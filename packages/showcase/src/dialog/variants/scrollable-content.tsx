@@ -1,4 +1,4 @@
-import DialogScrollableContentExample from "../examples/dialog-scrollable-content";
+import DialogScrollableContentExample from "#dialog/examples/dialog-scrollable-content.tsx";
 
 const Example = () => <DialogScrollableContentExample />;
 

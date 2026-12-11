@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import sectionsJson from "../../content/src/sections.json" with { type: "json" };
+import sectionsJson from "@erbium/content/sections.json" with { type: "json" };
+
+import { isLocalImport } from "#docs/local-imports";
+
 import { imports, localImport } from "./source-imports.mjs";
 
 interface DocumentationSection {
@@ -196,7 +199,7 @@ const usageDependencies = async (entry: string): Promise<string[]> => {
 
     await Promise.all(
       imports(source).map(async (fileName) => {
-        if (!fileName.startsWith(".")) {
+        if (!isLocalImport(fileName)) {
           return;
         }
 

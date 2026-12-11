@@ -1,4 +1,4 @@
-import ContextMenuErrorExample from "../examples/context-menu-error";
+import ContextMenuErrorExample from "#context-menu/examples/context-menu-error.tsx";
 
 const Example = () => <ContextMenuErrorExample />;
 

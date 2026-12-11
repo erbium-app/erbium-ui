@@ -7,10 +7,13 @@ import {
 import matter from "gray-matter";
 import { changelogMarkdown } from "virtual:docs-catalog";
 
-import { installationMarkdown } from "@/build/content/install";
+import { installation, installationMarkdown } from "@/build/content/install";
 import { site } from "@/config/site";
 import { components, guides, isInstallable } from "@/content/catalog";
 import { withoutStepMarkers } from "@/content/steps";
+
+import surfaces from "@ui/src/styles/surfaces.css?raw";
+import theme from "@ui/src/styles/theme.css?raw";
 export { site } from "@/config/site";
 
 const documents = import.meta.glob<string>(
@@ -22,17 +25,7 @@ const documents = import.meta.glob<string>(
   }
 );
 
-const sources = import.meta.glob<string>(
-  "../../../../../packages/ui/src/**/*.{ts,tsx,css}",
-  {
-    eager: true,
-    query: "?raw",
-    import: "default",
-  }
-);
-
 const contentRoot = "../../../../../packages/content/";
-const sourceRoot = "../../../../../packages/ui/";
 
 export const markdownPath = (route: string) =>
   route === "/" ? "/index.md" : `${route}.md`;
@@ -102,8 +95,6 @@ export const agentPages: AgentPage[] = guides.map((guide) =>
 
 for (const component of components) {
   if (component.name === "colors") {
-    const theme = sources[`${sourceRoot}src/styles/theme.css`];
-    const surfaces = sources[`${sourceRoot}src/styles/surfaces.css`];
     agentPages.push(
       page(
         component.href,
@@ -134,14 +125,9 @@ for (const component of components) {
       : []),
     body(`${component.file}.md`),
   ];
-  if (component.kind !== "foundation" && component.files?.length) {
-    blocks.push("## Component source");
-    for (const file of component.files) {
-      const source = sources[`${sourceRoot}${file.path}`];
-      if (source === undefined)
-        throw new Error(`Missing component source: ${file.path}`);
-      blocks.push(code(`packages/ui/${file.path}`, source));
-    }
+  if (isInstallable(component)) {
+    const { file } = installation(component.name);
+    blocks.push("## Component source", code(file.path, file.code));
   }
   blocks.push("## Interactive examples");
   for (const example of showcaseExamples(component.name)) {

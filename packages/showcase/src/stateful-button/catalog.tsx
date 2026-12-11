@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { StatefulButton } from "@erbium/ui/components/stateful-button";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import TanStackFormSource from "./examples/stateful-button-form.tsx?raw";
 import AsyncActionExample from "./variants/async-action";
 import AsyncActionSource from "./variants/async-action.tsx?raw";

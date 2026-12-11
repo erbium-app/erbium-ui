@@ -1,4 +1,4 @@
-import PasswordInputNewPassword from "../examples/password-input-new-password";
+import PasswordInputNewPassword from "#password-input/examples/password-input-new-password.tsx";
 
 const Example = () => <PasswordInputNewPassword />;
 

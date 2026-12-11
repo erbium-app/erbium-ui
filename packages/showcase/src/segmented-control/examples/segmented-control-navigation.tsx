@@ -5,17 +5,17 @@ import {
 import { useState } from "react";
 
 const sections = [
-  { href: "#overview", label: "Overview" },
-  { href: "#activity", label: "Activity" },
-  { href: "#settings", label: "Settings" },
+  { href: "#usage", label: "Usage" },
+  { href: "#composition", label: "Composition" },
+  { href: "#customizing", label: "Customizing" },
 ];
 
 export default function SegmentedControlNavigationExample() {
   // A router would derive the current link from the location instead.
-  const [current, setCurrent] = useState("#overview");
+  const [current, setCurrent] = useState("#usage");
 
   return (
-    <SegmentedControl aria-label="Project sections" render={<nav />}>
+    <SegmentedControl aria-label="Page sections" render={<nav />}>
       {sections.map((section) => (
         <SegmentedControlItem
           key={section.href}

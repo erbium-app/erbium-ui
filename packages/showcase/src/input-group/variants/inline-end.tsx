@@ -1,4 +1,4 @@
-import InputGroupInlineEndExample from "../examples/input-group-inline-end";
+import InputGroupInlineEndExample from "#input-group/examples/input-group-inline-end.tsx";
 
 const Example = () => <InputGroupInlineEndExample />;
 

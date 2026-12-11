@@ -9,9 +9,9 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { TableOfContents } from "../../table-of-contents/index";
-import { Editor, EditorTableOfContents, editorCommands } from "../index";
-import { createBlockEditorExtensions } from "../presets/block";
+import { Editor, EditorTableOfContents, editorCommands } from "#editor/index";
+import { createBlockEditorExtensions } from "#editor/presets/block";
+import { TableOfContents } from "#table-of-contents/index";
 
 const extensions = createBlockEditorExtensions();
 

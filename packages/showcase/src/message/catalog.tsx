@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Message } from "@erbium/ui/components/message";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ActionsSource from "./examples/message-actions.tsx?raw";
 import AttachmentSource from "./examples/message-attachment.tsx?raw";
 import AvatarSource from "./examples/message-avatar.tsx?raw";

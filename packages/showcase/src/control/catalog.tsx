@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Control } from "@erbium/ui/components/control";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/control-demo.tsx?raw";
 import ActionExample from "./variants/action";
 import ActionSource from "./variants/action.tsx?raw";

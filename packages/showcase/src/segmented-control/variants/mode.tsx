@@ -1,4 +1,4 @@
-import SegmentedControlModeExample from "../examples/segmented-control-mode";
+import SegmentedControlModeExample from "#segmented-control/examples/segmented-control-mode.tsx";
 
 const Example = () => <SegmentedControlModeExample />;
 

@@ -1,8 +1,8 @@
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import * as React from "react";
 
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 const Avatar = ({
   className,

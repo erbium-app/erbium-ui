@@ -12,7 +12,7 @@ export default function MarkerLinkButtonExample() {
     <div className="flex w-full max-w-sm flex-col gap-section py-12">
       <Marker
         aria-label="Choose option"
-        render={<a aria-label="View details" href="#links-and-buttons" />}
+        render={<a aria-label="View details" href="#usage" />}
       >
         <MarkerIcon>
           <Icon name="git-branch" />

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Drawer } from "@erbium/ui/components/drawer";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/drawer-demo.tsx?raw";
 import NestedSource from "./examples/drawer-nested.tsx?raw";
 import NonModalSource from "./examples/drawer-non-modal.tsx?raw";

@@ -2,9 +2,10 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { cva } from "class-variance-authority";
 import type React from "react";
 
-import { searchInputClassName } from "../classes/menu-search";
-import { focusSearchInput } from "../lib/focus-search-input";
-import { cn } from "../lib/utils";
+import { searchInputClassName } from "#classes/menu-search";
+import { focusSearchInput } from "#lib/focus-search-input";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import { Input } from "./input";
 import { ScrollArea } from "./scroll-area";

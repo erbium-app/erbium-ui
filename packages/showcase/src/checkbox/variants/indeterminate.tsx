@@ -1,4 +1,4 @@
-import ExampleCheckboxIndeterminate from "../examples/checkbox-indeterminate";
+import ExampleCheckboxIndeterminate from "#checkbox/examples/checkbox-indeterminate.tsx";
 
 const Example = () => <ExampleCheckboxIndeterminate />;
 

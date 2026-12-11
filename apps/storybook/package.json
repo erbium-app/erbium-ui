@@ -2,6 +2,9 @@
   "name": "@erbium/storybook",
   "private": true,
   "type": "module",
+  "imports": {
+    "#styles.css": "./src/styles.css"
+  },
   "scripts": {
     "predev": "node ../../scripts/registry.mjs",
     "dev": "storybook dev -p 6006",

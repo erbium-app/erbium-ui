@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
-import reactPackage from "../../packages/react/package.json" with { type: "json" };
+import reactPackage from "@erbium-ui/react/package.json" with { type: "json" };
+
 import {
   changesShippedSource,
   describeCommit,

@@ -3,8 +3,9 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { dataFlag, missingContext } from "../internal/dom";
-import { useControlledState } from "../internal/use-controlled-state";
+import { dataFlag, missingContext } from "#internal/dom";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import {
   fromTrackPosition,
   getSliderAxis,

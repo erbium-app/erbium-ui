@@ -7,10 +7,10 @@ import type { FileTreeProps as PierreTreeProps } from "@pierre/trees/react";
 import { createContext, use, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { DirectionProvider } from "../components/direction";
-import { fileTreeIcons } from "../lib/file-icons";
-import { treeThemeCSS } from "../lib/tree-theme";
-import { cn } from "../lib/utils";
+import { DirectionProvider } from "#components/direction";
+import { fileTreeIcons } from "#lib/file-icons";
+import { treeThemeCSS } from "#lib/tree-theme";
+import { cn } from "#lib/utils";
 
 type FileTreeOptions = Omit<
   PierreTreeOptions,

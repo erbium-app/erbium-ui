@@ -15,15 +15,21 @@ export const imports = (source) =>
     (match) => match.groups?.specifier ?? []
   );
 
+const sourceRoot = path.join(path.dirname(import.meta.dirname), "src");
+
 /**
- * Resolves a relative import the way the bundler does.
- * @param {string} specifier - The relative import specifier.
+ * Resolves a relative or `#` import the way the bundler does.
+ * @param {string} specifier - The import specifier.
  * @param {string} from - The importing file.
  * @returns {Promise<string>} The first existing candidate by suffix order.
  */
 export const localImport = async (specifier, from) => {
   const [request = ""] = specifier.split("?");
-  const base = path.resolve(path.dirname(from), request);
+
+  const base = request.startsWith("#")
+    ? path.join(sourceRoot, request.slice(1))
+    : path.resolve(path.dirname(from), request);
+
   const candidates = localSuffixes.map((suffix) => base + suffix);
 
   const found = await Promise.all(

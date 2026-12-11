@@ -1,4 +1,4 @@
-import SheetNoCloseButton from "../examples/sheet-no-close-button";
+import SheetNoCloseButton from "#sheet/examples/sheet-no-close-button.tsx";
 
 const Example = () => <SheetNoCloseButton />;
 

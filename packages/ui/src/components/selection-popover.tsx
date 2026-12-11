@@ -13,8 +13,9 @@ import type { ComponentProps } from "react";
 import {
   popoverMotionClassName,
   popoverPopupClassName,
-} from "../classes/popover";
-import { cn } from "../lib/utils";
+} from "#classes/popover";
+import { cn } from "#lib/utils";
+
 import { Toolbar } from "./toolbar";
 
 // Unlike popovers that move between triggers, a view does not transition its position: Base UI

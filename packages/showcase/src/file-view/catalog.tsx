@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { FileView } from "@erbium/ui/blocks/file-view";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AnnotationsExample from "./variants/annotations";
 import AnnotationsSource from "./variants/annotations.tsx?raw";
 import CompositionExample from "./variants/composition";

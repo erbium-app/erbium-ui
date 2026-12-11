@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { SidebarPanel } from "@erbium/ui/components/sidebar";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/sidebar-demo.tsx?raw";
 import DocumentationExample from "./variants/documentation";
 import DocumentationSource from "./variants/documentation.tsx?raw";

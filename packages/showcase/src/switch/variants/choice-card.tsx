@@ -1,4 +1,4 @@
-import SwitchChoiceCard from "../examples/switch-choice-card";
+import SwitchChoiceCard from "#switch/examples/switch-choice-card.tsx";
 
 const Example = () => <SwitchChoiceCard />;
 

@@ -1,4 +1,4 @@
-import MarkerLinkButtonExample from "../examples/marker-link-button";
+import MarkerLinkButtonExample from "#marker/examples/marker-link-button.tsx";
 
 const Example = () => <MarkerLinkButtonExample />;
 

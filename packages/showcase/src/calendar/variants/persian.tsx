@@ -1,4 +1,4 @@
-import CalendarPersian from "../examples/calendar-persian";
+import CalendarPersian from "#calendar/examples/calendar-persian.tsx";
 
 const Example = () => <CalendarPersian />;
 

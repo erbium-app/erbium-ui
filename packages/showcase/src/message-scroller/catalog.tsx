@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { MessageScroller } from "@erbium/ui/components/message-scroller";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/message-scroller-demo.tsx?raw";
 import GroupChatSource from "./examples/message-scroller-group-chat.tsx?raw";
 import OpeningPositionSource from "./examples/message-scroller-opening-position.tsx?raw";

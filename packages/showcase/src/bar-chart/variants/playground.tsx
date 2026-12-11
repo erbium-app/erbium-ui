@@ -1,6 +1,6 @@
 import { BarChart } from "@erbium/ui/charts/bar-chart";
 
-import { devices, shortMonth, visitors } from "../examples/data";
+import { devices, shortMonth, visitors } from "#bar-chart/examples/data";
 
 export const defaultProps = {
   axis: true,

@@ -1,6 +1,6 @@
 import { RelativeTimeCard } from "@erbium/ui/components/relative-time";
 
-import { HOUR, useDemoClock } from "../examples/use-demo-clock";
+import { HOUR, useDemoClock } from "#relative-time/examples/use-demo-clock";
 
 export default function RelativeTimeCardExample() {
   const now = useDemoClock();

@@ -2,7 +2,7 @@ import { Button } from "@erbium/ui/components/button";
 
 export default function ButtonAsLinkExample() {
   return (
-    <Button variant="outline" href="#button-as-link">
+    <Button variant="outline" to="." hash="usage">
       Open section
     </Button>
   );

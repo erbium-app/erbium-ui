@@ -1,10 +1,10 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type * as React from "react";
 
-import { choiceInFocusedCardClassName } from "../classes/choice";
-import { switchGeometryClassName } from "../classes/switch";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { choiceInFocusedCardClassName } from "#classes/choice";
+import { switchGeometryClassName } from "#classes/switch";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 const switchIconClassName =
   "pointer-events-none absolute inset-y-0 grid w-[calc(100%-var(--switch-thumb))] place-content-center transition-[scale,opacity] duration-200 ease-out motion-reduce:transition-none [&_svg]:size-2.25 group-data-[size=sm]/switch:[&_svg]:size-1.75";

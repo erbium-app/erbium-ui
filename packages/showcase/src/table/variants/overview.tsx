@@ -1,4 +1,4 @@
-import TableExample from "../examples/table-demo";
+import TableExample from "#table/examples/table-demo.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -3,8 +3,9 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { missingContext } from "../internal/dom";
-import { resolveStateProp } from "../internal/resolve";
+import { missingContext } from "#internal/dom";
+import { resolveStateProp } from "#internal/resolve";
+
 import { getFilterSummary } from "./presentation";
 import type { FilterSummary, FilterSummaryOptions } from "./presentation";
 import {

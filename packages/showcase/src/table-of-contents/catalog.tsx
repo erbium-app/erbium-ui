@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { TableOfContents } from "@erbium/ui/components/table-of-contents";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import DrawerExample from "./variants/drawer";
 import DrawerSource from "./variants/drawer.tsx?raw";
 import OverviewExample from "./variants/overview";

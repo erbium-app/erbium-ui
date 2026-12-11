@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/relative-time-demo.tsx?raw";
 import CardExample from "./variants/card";
 import CardZonesExample from "./variants/card-zones";

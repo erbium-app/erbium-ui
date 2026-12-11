@@ -6,9 +6,10 @@ import type {
 } from "@tanstack/react-hotkeys";
 import * as React from "react";
 
-import { kbdClassName } from "../classes/kbd";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { kbdClassName } from "#classes/kbd";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Badge } from "./badge";
 
 type KbdProps = React.ComponentProps<"kbd"> & {

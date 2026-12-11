@@ -2,12 +2,12 @@ import { cp } from "node:fs/promises";
 
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
+import { publishRevisions } from "@erbium-ui/cli/src/publish.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
-import { publishRevisions } from "../../packages/cli/src/publish.ts";
 import { contentPlugin, docsCatalog } from "./content-plugin";
 import { registryPlugin } from "./registry-plugin.mjs";
 import { staticContentPlugin } from "./static-content-plugin";

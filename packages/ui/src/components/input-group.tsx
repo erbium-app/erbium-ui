@@ -3,8 +3,9 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { inputControlClassName } from "../classes/input";
-import { cn } from "../lib/utils";
+import { inputControlClassName } from "#classes/input";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Spinner } from "./spinner";
 import { Textarea } from "./textarea";

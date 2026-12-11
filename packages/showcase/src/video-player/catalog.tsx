@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { VideoPlayerContainer } from "@erbium/ui/blocks/video-player";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/video-player-demo.tsx?raw";
 import ChangingVideosExample from "./variants/changing-videos";
 import ChangingVideosSource from "./variants/changing-videos.tsx?raw";

@@ -10,7 +10,7 @@ import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { useCallback, useEffect } from "react";
 
-import { useSimulatedReply } from "../../streaming";
+import { useSimulatedReply } from "#streaming";
 
 const reply = `A **stop** keeps the text that has arrived and finishes the response, so its
 actions appear. Retry reads a new stream from the start.`;

@@ -1,4 +1,4 @@
-import ExampleInputGroupDropdown from "../examples/input-group-dropdown";
+import ExampleInputGroupDropdown from "#input-group/examples/input-group-dropdown.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

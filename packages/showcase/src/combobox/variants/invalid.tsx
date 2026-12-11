@@ -1,4 +1,4 @@
-import ComboboxInvalidExample from "../examples/combobox-invalid";
+import ComboboxInvalidExample from "#combobox/examples/combobox-invalid.tsx";
 
 const Example = () => <ComboboxInvalidExample />;
 

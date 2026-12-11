@@ -1,6 +1,6 @@
 import { AreaChart } from "@erbium/ui/charts/area-chart";
 
-import { devices, shortMonth, visitors } from "../examples/data";
+import { devices, shortMonth, visitors } from "#area-chart/examples/data";
 
 export default function AreaChartStackedExample() {
   return (

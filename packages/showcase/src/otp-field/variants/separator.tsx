@@ -1,4 +1,4 @@
-import ExampleOTPFieldSeparator from "../examples/otp-field-separator";
+import ExampleOTPFieldSeparator from "#otp-field/examples/otp-field-separator.tsx";
 
 const Example = () => <ExampleOTPFieldSeparator />;
 

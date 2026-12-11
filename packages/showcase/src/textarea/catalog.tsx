@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Textarea } from "@erbium/ui/components/textarea";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ButtonSource from "./examples/textarea-button.tsx?raw";
 import OverviewSource from "./examples/textarea-demo.tsx?raw";
 import DisabledSource from "./examples/textarea-disabled.tsx?raw";

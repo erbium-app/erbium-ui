@@ -6,7 +6,7 @@ import {
 const reply = `# Release checklist
 
 Text can be **bold**, *italic*, ~~struck through~~ or \`inline code\`, and can link to
-[another page](/docs/introduction) or [another site](https://example.com).
+[another page](/docs/installation) or [another site](https://example.com).
 
 ## Steps
 

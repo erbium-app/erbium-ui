@@ -1,4 +1,4 @@
-import TruncateTooltipExample from "../examples/truncate-tooltip";
+import TruncateTooltipExample from "#truncate/examples/truncate-tooltip.tsx";
 
 const Example = () => <TruncateTooltipExample />;
 

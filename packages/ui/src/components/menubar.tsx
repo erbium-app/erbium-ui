@@ -1,7 +1,8 @@
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { Menu, MenuContent, MenuTrigger } from "./menu";
 
 /* A row of menus, like an application's File and Edit menus. Their rows are the shared parts in

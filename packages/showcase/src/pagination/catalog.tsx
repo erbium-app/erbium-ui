@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Pagination } from "@erbium/ui/components/pagination";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/pagination-demo.tsx?raw";
 import IconsOnlySource from "./examples/pagination-icons-only.tsx?raw";
 import RouterSource from "./examples/pagination-router.tsx?raw";

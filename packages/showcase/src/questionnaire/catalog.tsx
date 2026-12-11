@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Questionnaire } from "@erbium/ui/components/questionnaire";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AnimatedSource from "./examples/questionnaire-animated.tsx?raw";
 import CardSource from "./examples/questionnaire-card.tsx?raw";
 import ConditionalSource from "./examples/questionnaire-conditional.tsx?raw";

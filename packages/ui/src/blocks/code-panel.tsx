@@ -4,18 +4,19 @@ import {
   codePanelHeader,
   codePanelSurface,
   codePanelTitle,
-} from "../classes/code-panel";
-import { DirectionProvider } from "../components/direction";
+} from "#classes/code-panel";
+import { DirectionProvider } from "#components/direction";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "../components/empty";
-import { ScrollArea } from "../components/scroll-area";
-import { Separator } from "../components/separator";
-import { Skeleton } from "../components/skeleton";
-import { cn } from "../lib/utils";
+} from "#components/empty";
+import { ScrollArea } from "#components/scroll-area";
+import { Separator } from "#components/separator";
+import { Skeleton } from "#components/skeleton";
+import { cn } from "#lib/utils";
+
 import { CopyButton } from "./copy-button";
 import type { CopyButtonProps } from "./copy-button";
 

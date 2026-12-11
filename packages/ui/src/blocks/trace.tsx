@@ -5,11 +5,11 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../components/collapsible";
-import { RotatingChevron } from "../components/stateful-icon";
-import { animateItems } from "../lib/animate-layout";
-import { skeletonIgnore } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+} from "#components/collapsible";
+import { RotatingChevron } from "#components/stateful-icon";
+import { animateItems } from "#lib/animate-layout";
+import { skeletonIgnore } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 /**
  * The state of the work a row reports, in TanStack AI's words, so a part's `state` passes

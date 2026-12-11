@@ -16,8 +16,9 @@ import type { AnyFieldMeta, AnyFormApi } from "@tanstack/react-form";
 import { Option, Schema, SchemaTransformation } from "effect";
 import * as React from "react";
 
-import { useShake } from "../lib/shake";
-import { cn } from "../lib/utils";
+import { useShake } from "#lib/shake";
+import { cn } from "#lib/utils";
+
 import { Checkbox } from "./checkbox";
 import {
   Field as FieldRoot,

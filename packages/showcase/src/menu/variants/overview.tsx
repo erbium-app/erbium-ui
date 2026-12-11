@@ -1,4 +1,4 @@
-import MenuExample from "../examples/menu-demo";
+import MenuExample from "#menu/examples/menu-demo.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

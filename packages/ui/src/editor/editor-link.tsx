@@ -10,15 +10,15 @@ import type {
   EditorLinkTriggerProps,
 } from "@erbium-ui/react/editor";
 
-import { buttonVariants } from "../classes/button";
-import { editorToolbarButtonClassName } from "../classes/editor";
-import { inputClassName } from "../classes/input";
+import { buttonVariants } from "#classes/button";
+import { editorToolbarButtonClassName } from "#classes/editor";
+import { inputClassName } from "#classes/input";
 import {
   popoverPopupClassName,
   popoverPositionerClassName,
-} from "../classes/popover";
-import { Icon } from "../components/icon";
-import { cn } from "../lib/utils";
+} from "#classes/popover";
+import { Icon } from "#components/icon";
+import { cn } from "#lib/utils";
 
 const linkIcon = <Icon name="link-01" />;
 const removeIcon = <Icon name="trash" />;

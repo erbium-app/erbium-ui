@@ -1,4 +1,4 @@
-import ExampleFieldSelect from "../examples/field-select";
+import ExampleFieldSelect from "#field/examples/field-select.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -3,7 +3,7 @@ import { BarChart } from "@erbium/ui/charts/bar-chart";
 import { LineChart } from "@erbium/ui/charts/line-chart";
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-import { browsers, devices, shortMonth, visitors } from "../examples/data";
+import { browsers, devices, shortMonth, visitors } from "#chart/examples/data";
 
 export default function ChartExample() {
   return (

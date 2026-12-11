@@ -1,4 +1,4 @@
-import MessageHeaderFooterExample from "../examples/message-header-footer";
+import MessageHeaderFooterExample from "#message/examples/message-header-footer.tsx";
 
 const Example = () => <MessageHeaderFooterExample />;
 

@@ -2,10 +2,11 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { missingContext } from "../internal/dom";
-import { resolveStateProp } from "../internal/resolve";
-import type { StateProp } from "../internal/resolve";
-import { rasterizeSvg, saveBlob, serializeSvg } from "../internal/svg-export";
+import { missingContext } from "#internal/dom";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+import { rasterizeSvg, saveBlob, serializeSvg } from "#internal/svg-export";
+
 import {
   encodeQRCode,
   getQRCodeEyeCentersPath,

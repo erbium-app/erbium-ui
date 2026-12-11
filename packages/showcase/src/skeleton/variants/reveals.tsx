@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui/components/toggle-group";
 import { useState } from "react";
 
-import { SkeletonAvatar } from "../examples/skeleton-avatar";
+import { SkeletonAvatar } from "#skeleton/examples/skeleton-avatar.tsx";
 
 const reveals: SkeletonReveal[] = ["smart", "together", "sequence", "sweep"];
 

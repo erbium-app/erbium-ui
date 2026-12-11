@@ -1,6 +1,6 @@
 import { LineChart } from "@erbium/ui/charts/line-chart";
 
-import { devices, shortMonth, visitors } from "../examples/data";
+import { devices, shortMonth, visitors } from "#line-chart/examples/data";
 
 export const defaultProps = {
   axis: true,

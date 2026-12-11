@@ -1,4 +1,4 @@
-import AlertDialogErrorExample from "../examples/alert-dialog-error";
+import AlertDialogErrorExample from "#alert-dialog/examples/alert-dialog-error.tsx";
 
 const Example = () => <AlertDialogErrorExample />;
 

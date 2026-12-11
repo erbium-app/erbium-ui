@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { PasswordInput } from "@erbium/ui/components/password-input";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ControlledSource from "./examples/password-input-controlled.tsx?raw";
 import CustomSource from "./examples/password-input-custom.tsx?raw";
 import OverviewSource from "./examples/password-input-demo.tsx?raw";

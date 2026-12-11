@@ -12,7 +12,7 @@ import {
 } from "@erbium/ui/components/segmented-control";
 import { useState } from "react";
 
-import { trailerVideo } from "../examples/sources";
+import { trailerVideo } from "#video-player/examples/sources";
 
 const videos = [
   trailerVideo,

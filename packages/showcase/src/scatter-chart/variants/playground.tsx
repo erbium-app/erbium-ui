@@ -1,7 +1,7 @@
 import { chartNumberFormat } from "@erbium/ui/charts/chart";
 import { ScatterChart } from "@erbium/ui/charts/scatter-chart";
 
-import { products } from "../examples/data";
+import { products } from "#scatter-chart/examples/data";
 
 const priceFormat = chartNumberFormat(
   { currency: "USD", maximumFractionDigits: 0, style: "currency" },

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Field } from "@erbium/ui/components/field";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CheckboxSource from "./examples/field-checkbox.tsx?raw";
 import ChoiceCardSource from "./examples/field-choice-card.tsx?raw";
 import OverviewSource from "./examples/field-demo.tsx?raw";

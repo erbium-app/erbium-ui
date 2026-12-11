@@ -4,10 +4,11 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import * as React from "react";
 
-import { searchInputClassName } from "../classes/menu-search";
-import { focusSearchInput } from "../lib/focus-search-input";
-import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
-import { cn } from "../lib/utils";
+import { searchInputClassName } from "#classes/menu-search";
+import { focusSearchInput } from "#lib/focus-search-input";
+import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { cn } from "#lib/utils";
+
 import {
   Dialog,
   DialogOverlay,

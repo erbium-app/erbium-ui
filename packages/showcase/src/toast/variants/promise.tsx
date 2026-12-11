@@ -1,4 +1,4 @@
-import ToastPromise from "../examples/toast-promise";
+import ToastPromise from "#toast/examples/toast-promise.tsx";
 
 const Example = () => <ToastPromise />;
 

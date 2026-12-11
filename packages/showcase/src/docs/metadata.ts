@@ -1,12 +1,15 @@
-import uiRegistry from "../../../ui/registry.json";
+import uiRegistry from "@erbium/ui/registry.json";
+
+import { loadShowcase } from "#catalog";
+import type { ShowcaseStory } from "#catalog";
 // Build-time showcase data for the documentation site. It reads generated JSON and
 // evaluates catalogs, so import it from build code only; the docs import each page's
 // example variants through a generated module.
-import manifest from "../../manifest.json";
-import { loadShowcase } from "../catalog";
-import type { ShowcaseStory } from "../catalog";
-import { showcaseSource } from "../sources";
+import manifest from "#manifest.json";
+import { showcaseSource } from "#sources";
+
 import { installedImport, installPath } from "./install";
+import { withRelativeImports } from "./local-imports";
 
 export interface ShowcaseExample {
   /** Documentation slug, which names the variant file and its Markdown. */
@@ -14,7 +17,7 @@ export interface ShowcaseExample {
   title: string;
   /** Story export name in the component's catalog. */
   exportName: string;
-  /** The usage entry and the relative imports it needs. */
+  /** The usage entry and the local files it imports. */
   usage: string[];
 }
 
@@ -38,7 +41,7 @@ const installedImports = new Map(
 
 /** Show the default shadcn aliases described by the installation guide. */
 export const showcaseUsageSource = (path: string): string =>
-  showcaseSource(path).replaceAll(
+  withRelativeImports(showcaseSource(path), path).replaceAll(
     /"@erbium\/ui\/(?<request>[^"\n]+)"/gu,
     (_specifier, request: string) => {
       const installed = installedImports.get(request);

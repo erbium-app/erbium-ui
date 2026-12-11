@@ -1,14 +1,15 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { packageRoot } from "./entries.mjs";
-
 /*
  * Inside the monorepo, `exports` point at the TypeScript source, so apps and packages/ui use the
  * primitives without a build step. The published package points at `dist`. `publish` (run by
- * prepack) swaps in `publishConfig.exports` and keeps the original manifest beside it;
- * `restore` (run by postpack) puts the original back.
+ * prepack) swaps in `publishConfig.exports`, drops `imports`, whose `#` aliases point at source
+ * and are resolved by the build, and keeps the original manifest beside it. `restore` (run by
+ * postpack) puts the original back. The aliases are gone by then, so this file imports none.
  */
+
+const packageRoot = path.dirname(import.meta.dirname);
 
 const manifest = path.join(packageRoot, "package.json");
 const backup = path.join(packageRoot, "package.json.bak");
@@ -33,6 +34,7 @@ if (mode === "publish") {
   const parsed = JSON.parse(text);
   const json = asObject(parsed);
   const { exports, ...publishConfig } = asObject(json.publishConfig);
+  delete json.imports;
 
   if (exports === undefined) {
     throw new Error("package.json has no publishConfig.exports to publish.");

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { DiffView } from "@erbium/ui/blocks/diff-view";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AnnotationsExample from "./variants/annotations";
 import AnnotationsSource from "./variants/annotations.tsx?raw";
 import ChangingSourceExample from "./variants/changing-source";

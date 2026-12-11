@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Tabs } from "@erbium/ui/components/tabs";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/tabs-demo.tsx?raw";
 import DisabledSource from "./examples/tabs-disabled.tsx?raw";
 import IconsSource from "./examples/tabs-icons.tsx?raw";

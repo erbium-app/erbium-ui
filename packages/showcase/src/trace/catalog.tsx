@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Trace } from "@erbium/ui/blocks/trace";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CollapsibleExample from "./variants/collapsible";
 import CollapsibleSource from "./variants/collapsible.tsx?raw";
 import CommitExample from "./variants/commit";

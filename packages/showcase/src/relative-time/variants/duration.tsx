@@ -2,7 +2,7 @@ import { Button } from "@erbium/ui/components/button";
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 import { useState } from "react";
 
-import { MINUTE, useDemoClock } from "../examples/use-demo-clock";
+import { MINUTE, useDemoClock } from "#relative-time/examples/use-demo-clock";
 
 export default function RelativeTimeDurationExample() {
   const now = useDemoClock();

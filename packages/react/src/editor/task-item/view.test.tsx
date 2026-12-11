@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Editor } from "../index";
-import { createBlockEditorExtensions } from "../presets/block";
+import { Editor } from "#editor/index";
+import { createBlockEditorExtensions } from "#editor/presets/block";
 
 const content =
   '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Write notes</p></li><li data-type="taskItem" data-checked="false"><p>Share</p></li></ul>';

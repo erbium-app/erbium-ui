@@ -7,8 +7,8 @@ import {
   StepsItem,
   StepsMarker,
   StepsTitle,
-} from "../src/components/steps";
-import type { StepsStatus } from "../src/components/steps";
+} from "#components/steps";
+import type { StepsStatus } from "#components/steps";
 
 const Step = ({
   children,

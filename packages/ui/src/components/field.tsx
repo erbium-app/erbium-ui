@@ -5,9 +5,10 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext, useMemo, useState } from "react";
 
-import { choiceCardClassName } from "../classes/field";
-import { animateHeight } from "../lib/animate-layout";
-import { cn } from "../lib/utils";
+import { choiceCardClassName } from "#classes/field";
+import { animateHeight } from "#lib/animate-layout";
+import { cn } from "#lib/utils";
+
 import { Separator } from "./separator";
 
 type FieldRootProps = FieldPrimitive.Root.Props & {

@@ -61,6 +61,6 @@ Put each step's fields in a TanStack `form.FormGroup` named after the step, and 
 - `StepperIndicator`: the mark. Its fill says where the user is, so only the current step is solid. Its symbol says what was done: a number, a check, a dash, an alert or a spinner. Pass children for your own.
 - `StepperText`, `StepperTitle`, `StepperDescription`, `StepperOptional`: the text beside the mark. On narrow screens only the current step's text shows.
 - `StepperContent`: content under a step in a vertical stepper, in line with its title.
-- `StepperDots`: the steps as the [step indicator's](/docs/components/step-indicator) dots, in place of the list, for a compact flow such as a tour. Name each dot with `label`. The Questionnaire's step indicator is one.
+- `StepperDots`: the steps as the [step indicator's](/docs/blocks/step-indicator) dots, in place of the list, for a compact flow such as a tour. Name each dot with `label`. The Questionnaire's step indicator is one.
 - `StepperPanel`: one step's content. Only the current one is mounted unless `keepMounted`.
 - `StepperActions`, `StepperPrevious`, `StepperSkip`, `StepperNext`: the controls. Next reads `finishLabel` on the last step.

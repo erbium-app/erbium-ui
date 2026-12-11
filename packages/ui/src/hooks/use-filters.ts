@@ -16,7 +16,7 @@ import type {
   FilterFieldExtra,
   FilterOptionExtra,
   Filters,
-} from "../lib/filter-rules";
+} from "#lib/filter-rules";
 
 /*
  * Adapters from a data source to the `Filters` the filter components read, from the

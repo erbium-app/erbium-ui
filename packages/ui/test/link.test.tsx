@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Button } from "../src/components/button";
-import { TargetLink } from "../src/components/link";
-import { isExternalUrl } from "../src/lib/external-link";
-import { createResponseElementHooks } from "../src/lib/streaming-response-markup";
+import { Button } from "#components/button";
+import { TargetLink } from "#components/link";
+import { isExternalUrl } from "#lib/external-link";
+import { createResponseElementHooks } from "#lib/streaming-response-markup";
 
 const site = "https://base-ui.com";
 

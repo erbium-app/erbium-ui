@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { HoverCard } from "@erbium/ui/components/hover-card";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/hover-card-basic.tsx?raw";
 import OverviewSource from "./examples/hover-card-demo.tsx?raw";
 import SidesSource from "./examples/hover-card-sides.tsx?raw";

@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CodeExample from "./variants/code";
 import CodeSource from "./variants/code.tsx?raw";
 import InterfaceExample from "./variants/interface";

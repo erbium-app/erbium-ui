@@ -2,7 +2,8 @@ import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";

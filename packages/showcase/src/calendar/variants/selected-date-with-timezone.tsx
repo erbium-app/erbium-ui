@@ -1,4 +1,4 @@
-import CalendarTimezone from "../examples/calendar-timezone";
+import CalendarTimezone from "#calendar/examples/calendar-timezone.tsx";
 
 const Example = () => <CalendarTimezone />;
 

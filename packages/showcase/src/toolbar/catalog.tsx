@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Toolbar } from "@erbium/ui/components/toolbar";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ShowcaseSource from "./examples/toolbar-demo.tsx?raw";
 import DisabledExample from "./variants/disabled";
 import DisabledSource from "./variants/disabled.tsx?raw";

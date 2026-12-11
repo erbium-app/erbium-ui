@@ -1,4 +1,4 @@
-import CommandWithShortcutsExample from "../examples/command-shortcuts";
+import CommandWithShortcutsExample from "#command/examples/command-shortcuts.tsx";
 
 const Example = () => <CommandWithShortcutsExample />;
 

@@ -6,9 +6,9 @@ import type {
 } from "@erbium-ui/react/slider";
 import type * as React from "react";
 
-import { skeletonBlock, skeletonIgnore } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { skeletonBlock, skeletonIgnore } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
 
 /** A tick on the track. A mark with a `label` also shows it beside the track. */
 type SliderMark = SliderMarkInput<React.ReactNode>;

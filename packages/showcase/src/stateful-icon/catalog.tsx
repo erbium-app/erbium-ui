@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CopyFeedbackSource from "./examples/stateful-icon-demo.tsx?raw";
 // oxlint-disable sonarjs/no-duplicate-string -- the registry build inlines these docs calls by their literal text
 import CheckboxStateExample from "./variants/checkbox-state";

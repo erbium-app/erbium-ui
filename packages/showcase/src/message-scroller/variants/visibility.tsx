@@ -1,4 +1,4 @@
-import { VisibilityState } from "../examples/message-scroller-variants";
+import { VisibilityState } from "#message-scroller/examples/message-scroller-variants.tsx";
 
 export default function MessageScrollerVisibilityExample() {
   return <VisibilityState />;

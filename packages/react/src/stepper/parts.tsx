@@ -2,7 +2,8 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { missingContext, visuallyHidden } from "../internal/dom";
+import { missingContext, visuallyHidden } from "#internal/dom";
+
 import {
   createFlow,
   getGoToBlock,

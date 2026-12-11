@@ -2,7 +2,7 @@ import { ButtonShortcut } from "@erbium/ui/components/button";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 import { StatefulButton } from "@erbium/ui/components/stateful-button";
 
-import { AsyncStatefulButton } from "../examples/stateful-button-demo";
+import { AsyncStatefulButton } from "#stateful-button/examples/stateful-button-demo.tsx";
 
 export default function StatefulButtonDirectionsExample() {
   return (

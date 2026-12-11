@@ -2,7 +2,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { SegmentedControl as SegmentedControlPrimitive } from "@erbium-ui/react/segmented-control";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
 
 /*
  * Tabs share these classes, so a tab list and a segmented control look the same. Each adds its

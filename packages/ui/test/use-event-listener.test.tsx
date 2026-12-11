@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { PasswordInput } from "../src/components/password-input";
-import { useEventListener } from "../src/hooks/use-event-listener";
+import { PasswordInput } from "#components/password-input";
+import { useEventListener } from "#hooks/use-event-listener";
 
 const Listener = ({ onPress }: { onPress: (key: string) => void }) => {
   const ref = useRef<HTMLDivElement>(null);

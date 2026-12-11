@@ -1,4 +1,4 @@
-import SelectGroups from "../examples/select-groups";
+import SelectGroups from "#select/examples/select-groups.tsx";
 
 const Example = () => <SelectGroups />;
 

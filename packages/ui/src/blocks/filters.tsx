@@ -12,11 +12,11 @@ import {
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { Badge } from "../components/badge";
-import { Button } from "../components/button";
-import { ButtonGroup } from "../components/button-group";
-import { Calendar } from "../components/calendar";
+import { buttonVariants } from "#classes/button";
+import { Badge } from "#components/badge";
+import { Button } from "#components/button";
+import { ButtonGroup } from "#components/button-group";
+import { Calendar } from "#components/calendar";
 import {
   Cascader,
   CascaderClear,
@@ -25,27 +25,27 @@ import {
   CascaderList,
   CascaderSearch,
   CascaderTrigger,
-} from "../components/cascader";
-import { Icon } from "../components/icon";
-import { Input } from "../components/input";
+} from "#components/cascader";
+import { Icon } from "#components/icon";
+import { Input } from "#components/input";
 import {
   Menu,
   MenuContent,
   MenuList,
   MenuRadioItem,
   MenuTrigger,
-} from "../components/menu";
+} from "#components/menu";
 import {
   NumberField,
   NumberFieldGroup,
   NumberFieldInput,
-} from "../components/number-field";
-import { Popover, PopoverContent, PopoverTrigger } from "../components/popover";
-import { Separator } from "../components/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
-import { animateLayout } from "../lib/animate-layout";
-import type { FilterField, Filters } from "../lib/filter-rules";
-import { cn } from "../lib/utils";
+} from "#components/number-field";
+import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
+import { Separator } from "#components/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
+import { animateLayout } from "#lib/animate-layout";
+import type { FilterField, Filters } from "#lib/filter-rules";
+import { cn } from "#lib/utils";
 
 /*
  * Erbium's filter layouts on the @erbium-ui/react filters primitive. The primitive owns rule

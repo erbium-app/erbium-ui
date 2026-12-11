@@ -1,4 +1,4 @@
-import SkeletonText from "../examples/skeleton-text";
+import SkeletonText from "#skeleton/examples/skeleton-text.tsx";
 
 const Example = () => <SkeletonText />;
 

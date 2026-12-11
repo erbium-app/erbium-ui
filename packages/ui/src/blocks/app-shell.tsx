@@ -2,12 +2,12 @@ import { useMatches } from "@tanstack/react-router";
 import type { AnyRouteMatch } from "@tanstack/react-router";
 import * as React from "react";
 
-import { Breadcrumb } from "../components/breadcrumb";
-import type { BreadcrumbDestination } from "../components/breadcrumb";
-import { SidebarRoot, SidebarTrigger } from "../components/sidebar";
-import { Truncate } from "../components/truncate";
-import { useRouterPending } from "../hooks/use-router-pending";
-import { cn } from "../lib/utils";
+import { Breadcrumb } from "#components/breadcrumb";
+import type { BreadcrumbDestination } from "#components/breadcrumb";
+import { SidebarRoot, SidebarTrigger } from "#components/sidebar";
+import { Truncate } from "#components/truncate";
+import { useRouterPending } from "#hooks/use-router-pending";
+import { cn } from "#lib/utils";
 
 /*
  * Routes describe their own header. `crumb` names the route in the breadcrumb trail and the

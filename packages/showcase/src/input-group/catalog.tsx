@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { InputGroup } from "@erbium/ui/components/input-group";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BlockEndSource from "./examples/input-group-block-end.tsx?raw";
 import BlockStartSource from "./examples/input-group-block-start.tsx?raw";
 import ButtonSource from "./examples/input-group-button.tsx?raw";

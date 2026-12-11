@@ -1,7 +1,7 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 
-import { disclosurePanel } from "../classes/disclosure-panel";
-import { cn } from "../lib/utils";
+import { disclosurePanel } from "#classes/disclosure-panel";
+import { cn } from "#lib/utils";
 
 const Collapsible = ({ ...props }: CollapsiblePrimitive.Root.Props) => (
   <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />

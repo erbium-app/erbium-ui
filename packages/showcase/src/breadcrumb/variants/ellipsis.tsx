@@ -1,4 +1,4 @@
-import BreadcrumbEllipsisExample from "../examples/breadcrumb-ellipsis";
+import BreadcrumbEllipsisExample from "#breadcrumb/examples/breadcrumb-ellipsis.tsx";
 
 const Example = () => <BreadcrumbEllipsisExample />;
 

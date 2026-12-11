@@ -1,4 +1,4 @@
-import ComboboxWithCustomItemsExample from "../examples/combobox-custom";
+import ComboboxWithCustomItemsExample from "#combobox/examples/combobox-custom.tsx";
 
 const Example = () => <ComboboxWithCustomItemsExample />;
 

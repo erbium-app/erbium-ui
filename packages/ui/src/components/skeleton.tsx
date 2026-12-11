@@ -11,7 +11,8 @@ import type {
   SkeletonSuspenseProps,
 } from "skullet/react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { Alert, AlertDescription, AlertTitle } from "./alert";
 
 /*

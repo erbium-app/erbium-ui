@@ -2,7 +2,7 @@ import type {
   CarouselEngine,
   CarouselEngineEvent,
   CarouselEngineOptions,
-} from "../src/carousel/engine";
+} from "#carousel/engine";
 
 /**
  * A stand-in for the scrolling engine. jsdom has no layout, so Embla measures nothing there: this

@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import HorizontalRTLExample from "./variants/horizontal-rtl";
 import HorizontalRTLSource from "./variants/horizontal-rtl.tsx?raw";
 import SingleEdgeAndCustomDepthExample from "./variants/single-edge-and-custom-depth";

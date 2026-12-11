@@ -2,8 +2,8 @@ import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
 
-import { iconClassName } from "../classes/icon";
-import { cn } from "../lib/utils";
+import { iconClassName } from "#classes/icon";
+import { cn } from "#lib/utils";
 
 // An empty URL points `<use>` at symbols in the current document (`IconSprite`).
 const IconSpriteContext = React.createContext("");

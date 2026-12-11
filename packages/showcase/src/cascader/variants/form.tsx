@@ -11,7 +11,7 @@ import { FieldDescription, FieldLabel } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import * as React from "react";
 
-import { regions } from "../examples/cascader-data";
+import { regions } from "#cascader/examples/cascader-data";
 
 export default function CascaderFormExample() {
   const id = React.useId();

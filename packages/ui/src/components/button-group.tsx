@@ -4,9 +4,10 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { useContext } from "react";
 
-import { ButtonGroupSizeContext } from "../lib/button-group-size";
-import type { ButtonGroupSize } from "../lib/button-group-size";
-import { cn } from "../lib/utils";
+import { ButtonGroupSizeContext } from "#lib/button-group-size";
+import type { ButtonGroupSize } from "#lib/button-group-size";
+import { cn } from "#lib/utils";
+
 import { Separator } from "./separator";
 
 // A fieldset gives the group its native group role. min-w-0 resets the

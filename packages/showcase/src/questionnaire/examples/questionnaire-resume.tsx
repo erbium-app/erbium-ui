@@ -17,7 +17,7 @@ import {
 import { toast } from "@erbium/ui/components/toast";
 import * as React from "react";
 
-import { getFormValue, getFormValues } from "../../form/examples/form-value";
+import { getFormValue, getFormValues } from "#form/examples/form-value";
 
 const items = [
   { name: "change", required: true },

@@ -2,8 +2,9 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
-import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
-import { cn } from "../lib/utils";
+import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";

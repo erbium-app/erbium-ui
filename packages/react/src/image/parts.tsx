@@ -3,7 +3,8 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import { preload } from "react-dom";
 
-import { useHydrated } from "../internal/use-hydrated";
+import { useHydrated } from "#internal/use-hydrated";
+
 import { blankImage, getImageProps } from "./core";
 import type {
   ImageAttributes,

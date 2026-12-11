@@ -5,7 +5,7 @@ import {
   VideoPlayerVideo,
 } from "@erbium/ui/blocks/video-player";
 
-import { clipVideo } from "../examples/sources";
+import { clipVideo } from "#video-player/examples/sources";
 
 export default function VideoPlayerFileExample() {
   return (

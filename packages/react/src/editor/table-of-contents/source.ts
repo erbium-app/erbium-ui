@@ -4,11 +4,11 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
 import { useMemo } from "react";
 
-import type { TableOfContentsEntry } from "../../table-of-contents/core";
-import { scrollToElement } from "../../table-of-contents/scroll";
-import { createEntriesStore } from "../../table-of-contents/source";
-import type { TableOfContentsSource } from "../../table-of-contents/source";
-import { isEditorEditable } from "../core";
+import { isEditorEditable } from "#editor/core";
+import type { TableOfContentsEntry } from "#table-of-contents/core";
+import { scrollToElement } from "#table-of-contents/scroll";
+import { createEntriesStore } from "#table-of-contents/source";
+import type { TableOfContentsSource } from "#table-of-contents/source";
 
 /** A heading's entry ID and where its text starts in the document. */
 interface HeadingPosition {

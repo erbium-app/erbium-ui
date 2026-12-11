@@ -6,10 +6,10 @@ import type {
   EditorBlockMenuTriggerProps,
 } from "@erbium-ui/react/editor";
 
-import { buttonVariants } from "../classes/button";
-import { menuItemClassName } from "../classes/menu";
-import { MenuSearchProvider } from "../components/menu";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { menuItemClassName } from "#classes/menu";
+import { MenuSearchProvider } from "#components/menu";
+import { cn } from "#lib/utils";
 
 /** The drag handle at the leading edge of the hovered block. */
 const EditorBlockMenuHandle = ({

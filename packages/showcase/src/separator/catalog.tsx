@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Separator } from "@erbium/ui/components/separator";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/separator-demo.tsx?raw";
 import MenuSource from "./examples/separator-menu.tsx?raw";
 import VerticalSource from "./examples/separator-vertical.tsx?raw";

@@ -5,7 +5,7 @@ export default function BreadcrumbBasicExample() {
     <Breadcrumb
       items={[
         { href: "/", label: "Home" },
-        { href: "/docs/components", label: "Components" },
+        { href: "/docs/getting-started", label: "Getting started" },
       ]}
       currentPage="Breadcrumb"
     />

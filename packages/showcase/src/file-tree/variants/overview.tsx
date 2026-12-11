@@ -1,7 +1,7 @@
 import { FileTree, useFileTree } from "@erbium/ui/blocks/file-tree";
 import { useState } from "react";
 
-import { paths } from "../examples/paths";
+import { paths } from "#file-tree/examples/paths";
 
 export default function FileTreeExample() {
   const [selected, setSelected] = useState<readonly string[]>([]);

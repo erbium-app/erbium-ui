@@ -18,10 +18,11 @@ import {
   menuListClassName,
   menuPopupClassName,
   menuPositionerClassName,
-} from "../classes/menu";
-import { searchInputClassName } from "../classes/menu-search";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+} from "#classes/menu";
+import { searchInputClassName } from "#classes/menu-search";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { MenuScroll } from "./menu";

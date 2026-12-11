@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 // oxlint-disable-next-line react-doctor/no-flush-sync -- the palette and subscribed controls must commit before the new snapshot.
 import { flushSync } from "react-dom";
 
-import { animateThemeChange, changeTheme } from "../lib/change-theme";
-import type { ThemeTransitionOptions } from "../lib/change-theme";
+import { animateThemeChange, changeTheme } from "#lib/change-theme";
+import type { ThemeTransitionOptions } from "#lib/change-theme";
 
 type Theme = "light" | "dark" | "system";
 

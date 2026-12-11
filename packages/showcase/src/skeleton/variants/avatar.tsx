@@ -1,4 +1,4 @@
-import { SkeletonAvatar } from "../examples/skeleton-avatar";
+import { SkeletonAvatar } from "#skeleton/examples/skeleton-avatar.tsx";
 
 export default function SkeletonAvatarExample() {
   return <SkeletonAvatar />;

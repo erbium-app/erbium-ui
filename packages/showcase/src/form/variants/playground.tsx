@@ -1,4 +1,4 @@
-import Demo from "../examples/form-demo";
+import Demo from "#form/examples/form-demo.tsx";
 
 export const defaultProps = {
   defaultEmail: "",

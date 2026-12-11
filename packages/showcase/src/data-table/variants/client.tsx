@@ -10,7 +10,11 @@ import {
 import { useDataTable } from "@erbium/ui/hooks/use-data-table";
 import { useState } from "react";
 
-import { invoiceColumns, invoiceSorting, invoices } from "../helpers";
+import {
+  invoiceColumns,
+  invoiceSorting,
+  invoices,
+} from "#data-table/helpers.tsx";
 
 export default function DataTableClientExample() {
   const [opened, setOpened] = useState<string>();

@@ -1,6 +1,6 @@
 import { Separator } from "@erbium/ui/components/separator";
 
-import { surfaceSamples } from "../helpers";
+import { surfaceSamples } from "#separator/helpers.tsx";
 
 export default function SeparatorOnSurfacesExample() {
   return (

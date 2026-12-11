@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ValidationSource from "./examples/form-validation.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,

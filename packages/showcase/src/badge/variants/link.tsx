@@ -1,4 +1,4 @@
-import BadgeAsLinkExample from "../examples/badge-link";
+import BadgeAsLinkExample from "#badge/examples/badge-link.tsx";
 
 const Example = () => <BadgeAsLinkExample />;
 

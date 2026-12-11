@@ -13,10 +13,11 @@ import {
 } from "react";
 import type { ReactNode, RefObject } from "react";
 
-import { createChangeDetails } from "../internal/change-details";
-import type { ChangeDetails } from "../internal/change-details";
-import { missingContext } from "../internal/dom";
-import { useControlledState } from "../internal/use-controlled-state";
+import { createChangeDetails } from "#internal/change-details";
+import type { ChangeDetails } from "#internal/change-details";
+import { missingContext } from "#internal/dom";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import { inactiveSnapshot } from "./source";
 import type { SelectionSnapshot, SelectionSource } from "./source";
 

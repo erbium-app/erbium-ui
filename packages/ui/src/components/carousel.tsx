@@ -16,8 +16,9 @@ import { cva } from "class-variance-authority";
 import { useMotionValue } from "motion/react";
 import * as React from "react";
 
-import { StepIndicator, StepIndicatorItem } from "../blocks/step-indicator";
-import { cn } from "../lib/utils";
+import { StepIndicator, StepIndicatorItem } from "#blocks/step-indicator";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { StatefulIcon } from "./stateful-icon";

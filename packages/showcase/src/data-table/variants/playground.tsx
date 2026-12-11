@@ -1,6 +1,6 @@
-import { defaultLatency } from "../../loading";
-import { InvoicesTable } from "../helpers";
-import type { InvoicesTableProps } from "../helpers";
+import { InvoicesTable } from "#data-table/helpers.tsx";
+import type { InvoicesTableProps } from "#data-table/helpers.tsx";
+import { defaultLatency } from "#loading.tsx";
 
 export const defaultProps = {
   empty: false,

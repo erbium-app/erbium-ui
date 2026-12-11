@@ -1,6 +1,7 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import {
   segmentedIndicatorClass,
   segmentedItemClass,

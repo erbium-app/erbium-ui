@@ -1,6 +1,7 @@
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { MenuPopup, MenuSearchProvider } from "./menu";
 import type { MenuPopupProps } from "./menu";
 

@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AutoplayExample from "./variants/autoplay";
 import AutoplaySource from "./variants/autoplay.tsx?raw";
 import MaxVisibleExample from "./variants/max-visible";

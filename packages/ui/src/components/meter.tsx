@@ -1,7 +1,7 @@
 import { Meter as MeterPrimitive } from "@base-ui/react/meter";
 
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 const MeterTrack = ({ className, ...props }: MeterPrimitive.Track.Props) => (
   <MeterPrimitive.Track

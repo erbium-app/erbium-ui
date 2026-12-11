@@ -1,7 +1,8 @@
 import { useContainer } from "@videojs/react";
 import * as React from "react";
 
-import { missingContext } from "../internal/dom";
+import { missingContext } from "#internal/dom";
+
 import { useVideoPlayer } from "./player";
 
 interface OverlayContextValue {

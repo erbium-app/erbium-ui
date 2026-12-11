@@ -5,8 +5,9 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useEffect, useEffectEvent } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
-import { resolveStateProp } from "../internal/resolve";
-import type { StateProp } from "../internal/resolve";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+
 import { EditorContext, useEditorInstance } from "./context";
 
 /** Why the document changed, and the transaction that changed it. */

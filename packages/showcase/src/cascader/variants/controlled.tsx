@@ -9,7 +9,7 @@ import {
 } from "@erbium/ui/components/cascader";
 import * as React from "react";
 
-import { regions } from "../examples/cascader-data";
+import { regions } from "#cascader/examples/cascader-data";
 
 export default function CascaderControlledExample() {
   const [value, setValue] = React.useState<string | null>(null);

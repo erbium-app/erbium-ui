@@ -1,6 +1,6 @@
 import { BarChart } from "@erbium/ui/charts/bar-chart";
 
-import { browsers } from "../examples/data";
+import { browsers } from "#bar-chart/examples/data";
 
 export default function BarChartHorizontalExample() {
   return (

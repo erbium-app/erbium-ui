@@ -21,12 +21,13 @@ import type {
   SubmitEvent,
 } from "react";
 
-import { dataFlag, missingContext } from "../../internal/dom";
-import { resolveStateProp } from "../../internal/resolve";
-import type { StateProp } from "../../internal/resolve";
-import { useSelectionPopoverPopupElement } from "../../selection-popover/parts";
-import { useEditorInstance } from "../context";
-import { isEditorEditable } from "../core";
+import { useEditorInstance } from "#editor/context";
+import { isEditorEditable } from "#editor/core";
+import { dataFlag, missingContext } from "#internal/dom";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+import { useSelectionPopoverPopupElement } from "#selection-popover/parts.tsx";
+
 import {
   applyLink,
   canEditLink,

@@ -1,7 +1,8 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 
-import { disclosurePanel } from "../classes/disclosure-panel";
-import { cn } from "../lib/utils";
+import { disclosurePanel } from "#classes/disclosure-panel";
+import { cn } from "#lib/utils";
+
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 

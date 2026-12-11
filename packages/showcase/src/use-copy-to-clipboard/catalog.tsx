@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/use-copy-to-clipboard-demo.tsx?raw";
 import CustomButtonExample from "./variants/custom-button";
 import CustomButtonSource from "./variants/custom-button.tsx?raw";

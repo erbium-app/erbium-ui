@@ -31,7 +31,7 @@ Attributes you pass win. Use `target="_self"` to stay in the same tab, for examp
 
 ## Links in text
 
-`Link` has no look of its own, because it also wraps cards and rows. Text gives its links their style: the link color, with a faint underline that fills in on hover. Descriptions, alerts, accordions, and [`typeset`](/docs/components/typography) content already do this.
+`Link` has no look of its own, because it also wraps cards and rows. Text gives its links their style: the link color, with a faint underline that fills in on hover. Descriptions, alerts, accordions, and [`typeset`](/docs/foundations/typography) content already do this.
 
 | Class          | Use                               |
 | -------------- | --------------------------------- |

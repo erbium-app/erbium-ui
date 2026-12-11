@@ -12,9 +12,9 @@ import {
 } from "@erbium/ui/components/card";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 
-import { useSimulatedFetch } from "../../loading";
-import { profile, sampleProfile } from "../fixtures";
-import type { Profile } from "../fixtures";
+import { useSimulatedFetch } from "#loading.tsx";
+import { profile, sampleProfile } from "#skeleton/fixtures";
+import type { Profile } from "#skeleton/fixtures";
 
 const initials = (name: string) =>
   name

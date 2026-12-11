@@ -8,7 +8,7 @@ import {
 } from "@erbium/ui/blocks/file-tree";
 import { Button } from "@erbium/ui/components/button";
 
-import { paths } from "../examples/paths";
+import { paths } from "#file-tree/examples/paths";
 
 export default function FileTreeCompositionExample() {
   const { model } = useFileTree({ paths, initialExpansion: 1, search: true });

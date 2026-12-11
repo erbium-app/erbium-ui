@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Toast } from "@erbium/ui/components/toast";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/toast-demo.tsx?raw";
 import PromiseSource from "./examples/toast-promise.tsx?raw";
 import TypesSource from "./examples/toast-types.tsx?raw";

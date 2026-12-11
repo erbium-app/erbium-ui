@@ -12,9 +12,10 @@ import {
 } from "@erbium/ui/components/toggle-group";
 import { useState } from "react";
 
-import { useSimulatedFetch } from "../../loading";
-import { members, sampleMembers } from "../fixtures";
-import type { Member } from "../fixtures";
+import { useSimulatedFetch } from "#loading.tsx";
+import { members, sampleMembers } from "#skeleton/fixtures";
+import type { Member } from "#skeleton/fixtures";
+
 import { SkeletonMemberList } from "./skeleton-avatar";
 
 // Stable, so the request only restarts when the outcome changes.

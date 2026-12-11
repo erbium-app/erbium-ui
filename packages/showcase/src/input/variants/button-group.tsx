@@ -1,4 +1,4 @@
-import InputButtonGroupExample from "../examples/input-button-group";
+import InputButtonGroupExample from "#input/examples/input-button-group.tsx";
 
 const Example = () => <InputButtonGroupExample />;
 

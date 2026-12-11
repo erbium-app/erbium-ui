@@ -6,8 +6,9 @@ import {
   statefulIconClassName,
   statefulIconItemClassName,
   statefulIconStateClassNames,
-} from "../classes/stateful-icon";
-import { cn } from "../lib/utils";
+} from "#classes/stateful-icon";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 
 type StatefulIconProps<State extends string> = Omit<

@@ -1,4 +1,4 @@
-import ExampleCheckboxReadOnly from "../examples/checkbox-read-only";
+import ExampleCheckboxReadOnly from "#checkbox/examples/checkbox-read-only.tsx";
 
 const Example = () => <ExampleCheckboxReadOnly />;
 

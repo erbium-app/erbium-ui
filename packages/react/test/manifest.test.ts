@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import entries from "../entries.json" with { type: "json" };
-import manifest from "../package.json" with { type: "json" };
+import entries from "#entries.json" with { type: "json" };
+import manifest from "#package.json" with { type: "json" };
 
 const packageRoot = path.dirname(import.meta.dirname);
 

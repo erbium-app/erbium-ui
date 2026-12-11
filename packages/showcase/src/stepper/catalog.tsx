@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AsyncGuardExample from "./variants/async-guard";
 import AsyncGuardSource from "./variants/async-guard.tsx?raw";
 import ControlledExample from "./variants/controlled";

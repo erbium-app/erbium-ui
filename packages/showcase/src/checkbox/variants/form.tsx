@@ -1,4 +1,4 @@
-import ExampleCheckboxForm from "../examples/checkbox-form";
+import ExampleCheckboxForm from "#checkbox/examples/checkbox-form.tsx";
 
 const Example = () => <ExampleCheckboxForm />;
 

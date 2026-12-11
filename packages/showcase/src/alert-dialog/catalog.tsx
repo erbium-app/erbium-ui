@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { AlertDialog } from "@erbium/ui/components/alert-dialog";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/alert-dialog-basic.tsx?raw";
 import OverviewSource from "./examples/alert-dialog-demo.tsx?raw";
 import ErrorVariantSource from "./examples/alert-dialog-error.tsx?raw";

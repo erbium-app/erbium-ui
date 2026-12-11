@@ -1,9 +1,9 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import type { VariantProps } from "class-variance-authority";
 
-import { toggleVariants } from "../classes/toggle";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { toggleVariants } from "#classes/toggle";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 const Toggle = ({
   className,

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Calendar } from "@erbium/ui/components/calendar";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/calendar-basic.tsx?raw";
 import BookedDatesSource from "./examples/calendar-booked-dates.tsx?raw";
 import MonthAndYearSelectorSource from "./examples/calendar-caption.tsx?raw";

@@ -1,4 +1,4 @@
-import QRCodeExample from "../examples/qr-code-demo";
+import QRCodeExample from "#qr-code/examples/qr-code-demo.tsx";
 
 const Example = () => <QRCodeExample />;
 

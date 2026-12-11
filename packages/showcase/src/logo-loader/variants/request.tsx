@@ -1,4 +1,4 @@
-import LogoLoaderRequest from "../examples/logo-loader-request";
+import LogoLoaderRequest from "#logo-loader/examples/logo-loader-request.tsx";
 
 const Example = () => <LogoLoaderRequest />;
 

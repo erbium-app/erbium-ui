@@ -1,4 +1,4 @@
-import InputBadgeExample from "../examples/input-badge";
+import InputBadgeExample from "#input/examples/input-badge.tsx";
 
 const Example = () => <InputBadgeExample />;
 

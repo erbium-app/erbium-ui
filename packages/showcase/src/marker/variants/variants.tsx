@@ -1,4 +1,4 @@
-import { MarkerVariantsDemo } from "../examples/marker-variants";
+import { MarkerVariantsDemo } from "#marker/examples/marker-variants.tsx";
 
 export default function MarkerVariantsExample() {
   return (

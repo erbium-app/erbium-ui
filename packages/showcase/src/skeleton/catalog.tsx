@@ -4,8 +4,9 @@ import {
 } from "@erbium/content/markdown";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 
-import { latencyArgType } from "../loading";
-import type { Meta, StoryObj } from "../types";
+import { latencyArgType } from "#loading.tsx";
+import type { Meta, StoryObj } from "#types";
+
 import BoxSource from "./examples/skeleton-box.tsx?raw";
 import CardSource from "./examples/skeleton-card.tsx?raw";
 import FormSource from "./examples/skeleton-form.tsx?raw";

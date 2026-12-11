@@ -21,7 +21,7 @@ import {
 } from "@erbium/ui/components/table-of-contents";
 import { useRef } from "react";
 
-import { useSimulatedReply } from "../../streaming";
+import { useSimulatedReply } from "#streaming";
 
 const reply = `## Start with the faintest light
 

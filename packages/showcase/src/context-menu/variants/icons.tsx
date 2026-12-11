@@ -1,4 +1,4 @@
-import ContextMenuIconsExample from "../examples/context-menu-icons";
+import ContextMenuIconsExample from "#context-menu/examples/context-menu-icons.tsx";
 
 const Example = () => <ContextMenuIconsExample />;
 

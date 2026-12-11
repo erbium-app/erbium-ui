@@ -21,6 +21,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
+    "docs": "workspace:*",
     "typescript": "catalog:"
   }
 }

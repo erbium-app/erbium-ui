@@ -1,4 +1,4 @@
-import ExampleSwitchReadOnly from "../examples/switch-read-only";
+import ExampleSwitchReadOnly from "#switch/examples/switch-read-only.tsx";
 
 const Example = () => <ExampleSwitchReadOnly />;
 

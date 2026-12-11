@@ -1,5 +1,5 @@
 // @ts-expect-error Vite resolves CSS asset imports at runtime.
-import "../src/styles.css";
+import "#styles.css";
 import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
 import { DrawerIndent } from "@erbium/ui/components/drawer";
 import { IconSprite } from "@erbium/ui/components/icon-sprite";

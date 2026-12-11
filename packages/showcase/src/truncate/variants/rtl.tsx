@@ -1,4 +1,4 @@
-import TruncateRtlExample from "../examples/truncate-rtl";
+import TruncateRtlExample from "#truncate/examples/truncate-rtl.tsx";
 
 const Example = () => <TruncateRtlExample />;
 

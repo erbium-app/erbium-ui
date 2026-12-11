@@ -48,6 +48,13 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#*": "./src/*.ts",
+    "#*.tsx": "./src/*.tsx",
+    "#test/*": "./test/*.ts",
+    "#entries.json": "./entries.json",
+    "#package.json": "./package.json"
+  },
   "exports": {
     "./carousel": "./src/carousel/index.ts",
     "./carousel/core": "./src/carousel/core.ts",

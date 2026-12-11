@@ -9,13 +9,14 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
-import { useEventListener } from "../hooks/use-event-listener";
-import { useIsMobile } from "../hooks/use-is-mobile";
-import { animateItems } from "../lib/animate-layout";
-import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
-import { updateResizeGlow } from "../lib/resize-glow";
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { useEventListener } from "#hooks/use-event-listener";
+import { useIsMobile } from "#hooks/use-is-mobile";
+import { animateItems } from "#lib/animate-layout";
+import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { updateResizeGlow } from "#lib/resize-glow";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
+
 import { Button } from "./button";
 import {
   Collapsible,

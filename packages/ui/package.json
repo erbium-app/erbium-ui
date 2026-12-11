@@ -24,6 +24,15 @@
     "directory": "packages/ui"
   },
   "type": "module",
+  "imports": {
+    "#blocks/*": "./src/blocks/*.tsx",
+    "#charts/*": "./src/charts/*.tsx",
+    "#classes/*": "./src/classes/*.ts",
+    "#components/*": "./src/components/*.tsx",
+    "#editor/*": "./src/editor/*.tsx",
+    "#hooks/*": "./src/hooks/*.ts",
+    "#lib/*": "./src/lib/*.ts"
+  },
   "exports": {
     "./classes/*": "./src/classes/*.ts",
     "./components/*": "./src/components/*.tsx",
@@ -35,7 +44,8 @@
     "./blocks/*": "./src/blocks/*.tsx",
     "./charts/*": "./src/charts/*.tsx",
     "./editor/*": "./src/editor/*.tsx",
-    "./assets/fonts/*": "./src/assets/fonts/*"
+    "./assets/fonts/*": "./src/assets/fonts/*",
+    "./registry.json": "./registry.json"
   },
   "scripts": {
     "registry:build": "node scripts/build-registry.mjs && vp fmt registry.json public/r --write",

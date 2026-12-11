@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { FileTree } from "@erbium/ui/blocks/file-tree";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ChangesExample from "./variants/changes";
 import ChangesSource from "./variants/changes.tsx?raw";
 import CompositionExample from "./variants/composition";

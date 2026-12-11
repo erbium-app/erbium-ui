@@ -14,7 +14,7 @@ import path from "node:path";
 import { describe, it } from "vite-plus/test";
 import type { TestContext } from "vite-plus/test";
 
-import { revision, snapshotFor } from "../src/revision.ts";
+import { revision, snapshotFor } from "#revision";
 
 const bin = path.resolve(import.meta.dirname, "../dist/index.js");
 

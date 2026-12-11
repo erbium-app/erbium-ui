@@ -21,7 +21,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import { defaultLatency } from \"../../loading\";\nimport { InvoicesTable } from \"../helpers\";\nimport type { InvoicesTableProps } from \"../helpers\";\n\nexport const defaultProps = {\n  empty: false,\n  fail: false,\n  latency: defaultLatency,\n  pageSize: 6,\n} satisfies InvoicesTableProps;\n\nexport default function DataTablePlaygroundExample(\n  args: InvoicesTableProps = defaultProps\n) {\n  return (\n    <div className=\"w-full min-w-72 p-4\">\n      <InvoicesTable {...args} />\n    </div>\n  );\n}\n",
+      "content": "import { InvoicesTable } from \"../helpers\";\nimport type { InvoicesTableProps } from \"../helpers\";\nimport { defaultLatency } from \"../../loading\";\n\nexport const defaultProps = {\n  empty: false,\n  fail: false,\n  latency: defaultLatency,\n  pageSize: 6,\n} satisfies InvoicesTableProps;\n\nexport default function DataTablePlaygroundExample(\n  args: InvoicesTableProps = defaultProps\n) {\n  return (\n    <div className=\"w-full min-w-72 p-4\">\n      <InvoicesTable {...args} />\n    </div>\n  );\n}\n",
       "path": "src/data-table/variants/playground.tsx",
       "target": "@components/showcase/data-table/variants/playground.tsx",
       "type": "registry:component"

@@ -4,7 +4,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { EditorState } from "@tiptap/pm/state";
 import type { Mapping } from "@tiptap/pm/transform";
 
-import { isEditorEditable } from "../core";
+import { isEditorEditable } from "#editor/core";
 
 /** The text a link form edits, captured when the form opens. */
 interface LinkTarget {

@@ -1,4 +1,4 @@
-import CspProviderShowcaseExample from "../examples/csp-provider-demo";
+import CspProviderShowcaseExample from "#csp-provider/examples/csp-provider-demo.tsx";
 
 const Example = () => <CspProviderShowcaseExample />;
 

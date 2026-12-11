@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { CSPProvider } from "@erbium/ui/components/csp-provider";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ShowcaseSource from "./examples/csp-provider-demo.tsx?raw";
 import ExternalStylesExample, {
   defaultProps as ExternalStylesDefaults,

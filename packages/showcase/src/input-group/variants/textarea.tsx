@@ -1,4 +1,4 @@
-import InputGroupTextareaExample from "../examples/input-group-textarea";
+import InputGroupTextareaExample from "#input-group/examples/input-group-textarea.tsx";
 
 const Example = () => <InputGroupTextareaExample />;
 

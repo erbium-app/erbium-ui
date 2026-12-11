@@ -1,4 +1,4 @@
-import RadioGroupDescription from "../examples/radio-group-description";
+import RadioGroupDescription from "#radio-group/examples/radio-group-description.tsx";
 
 const Example = () => <RadioGroupDescription />;
 

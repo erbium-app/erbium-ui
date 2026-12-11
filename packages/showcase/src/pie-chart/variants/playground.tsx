@@ -1,6 +1,6 @@
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-import { browsers } from "../examples/data";
+import { browsers } from "#pie-chart/examples/data";
 
 export const defaultProps = {
   donut: true,

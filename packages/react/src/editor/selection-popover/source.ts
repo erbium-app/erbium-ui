@@ -5,17 +5,18 @@ import type { Selection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useMemo } from "react";
 
-import { createSelectionAnchor } from "../../selection-popover/core";
-import type { SelectionAnchor } from "../../selection-popover/core";
+import { isEditorEditable } from "#editor/core";
+import { createSelectionAnchor } from "#selection-popover/core";
+import type { SelectionAnchor } from "#selection-popover/core";
 import {
   createSelectionStore,
   inactiveSnapshot,
-} from "../../selection-popover/source";
+} from "#selection-popover/source";
 import type {
   SelectionAnchors,
   SelectionSource,
-} from "../../selection-popover/source";
-import { isEditorEditable } from "../core";
+} from "#selection-popover/source";
+
 import { isSelectionActionable } from "./core";
 
 /** Marks text a panel holds while focus is in the panel. Style it with `[data-selection-held]`. */

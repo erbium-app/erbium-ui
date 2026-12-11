@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Checkbox } from "@erbium/ui/components/checkbox";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/checkbox-basic.tsx?raw";
 import ControlledSource from "./examples/checkbox-controlled.tsx?raw";
 import OverviewSource from "./examples/checkbox-demo.tsx?raw";

@@ -1,4 +1,4 @@
-import UseMediaQueryExample from "../examples/use-media-query-demo";
+import UseMediaQueryExample from "#use-media-query/examples/use-media-query-demo.tsx";
 
 const Example = () => <UseMediaQueryExample />;
 

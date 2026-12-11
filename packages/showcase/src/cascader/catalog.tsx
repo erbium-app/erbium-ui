@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Cascader } from "@erbium/ui/components/cascader";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/cascader-demo.tsx?raw";
 import ControlledExample from "./variants/controlled";
 import ControlledSource from "./variants/controlled.tsx?raw";

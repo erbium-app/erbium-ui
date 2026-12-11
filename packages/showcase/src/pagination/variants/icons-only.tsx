@@ -1,4 +1,4 @@
-import PaginationIconsOnly from "../examples/pagination-icons-only";
+import PaginationIconsOnly from "#pagination/examples/pagination-icons-only.tsx";
 
 const Example = () => <PaginationIconsOnly />;
 

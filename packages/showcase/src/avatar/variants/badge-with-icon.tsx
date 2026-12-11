@@ -1,4 +1,4 @@
-import AvatarBadgeIconExample from "../examples/avatar-badge-icon";
+import AvatarBadgeIconExample from "#avatar/examples/avatar-badge-icon.tsx";
 
 const Example = () => <AvatarBadgeIconExample />;
 

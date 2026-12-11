@@ -2,9 +2,9 @@ import type { Extensions } from "@tiptap/core";
 import { Highlight } from "@tiptap/extension-highlight";
 import { TaskList } from "@tiptap/extension-list";
 
-import { blockStarterKit } from "../schema/block";
-import { createTaskItem } from "../task-item/view";
-import type { EditorTaskCheckbox } from "../task-item/view";
+import { blockStarterKit } from "#editor/schema/block";
+import { createTaskItem } from "#editor/task-item/view.tsx";
+import type { EditorTaskCheckbox } from "#editor/task-item/view.tsx";
 
 interface BlockEditorPresetOptions {
   extensions?: Extensions;
@@ -34,4 +34,4 @@ export type { BlockEditorPresetOptions };
 export type {
   EditorTaskCheckbox,
   EditorTaskCheckboxProps,
-} from "../task-item/view";
+} from "#editor/task-item/view.tsx";

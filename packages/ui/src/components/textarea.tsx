@@ -2,8 +2,8 @@ import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { mergeProps } from "@base-ui/react/merge-props";
 import * as React from "react";
 
-import { textareaClassName } from "../classes/textarea";
-import { cn } from "../lib/utils";
+import { textareaClassName } from "#classes/textarea";
+import { cn } from "#lib/utils";
 
 /**
  * Base UI has no textarea part: `Field.Control` is the primitive, rendered as a

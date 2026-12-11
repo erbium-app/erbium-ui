@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { ContextMenu } from "@erbium/ui/components/context-menu";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/context-menu-basic.tsx?raw";
 import CheckboxesSource from "./examples/context-menu-checkboxes.tsx?raw";
 import OverviewSource from "./examples/context-menu-demo.tsx?raw";

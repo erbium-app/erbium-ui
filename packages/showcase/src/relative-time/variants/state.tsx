@@ -4,7 +4,7 @@ import {
   RelativeTimeProvider,
 } from "@erbium/ui/components/relative-time";
 
-import { DAY, useDemoClock } from "../examples/use-demo-clock";
+import { DAY, useDemoClock } from "#relative-time/examples/use-demo-clock";
 
 export default function RelativeTimeStateExample() {
   const now = useDemoClock();

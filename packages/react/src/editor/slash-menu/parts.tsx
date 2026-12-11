@@ -11,10 +11,11 @@ import {
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { missingContext } from "../../internal/dom";
-import { resolveStateProp } from "../../internal/resolve";
-import type { StateProp } from "../../internal/resolve";
-import { useEditorInstance } from "../context";
+import { useEditorInstance } from "#editor/context";
+import { missingContext } from "#internal/dom";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+
 import { registerSlashMenu } from "./plugin";
 import type { EditorSlashItem, SlashPopup } from "./plugin";
 

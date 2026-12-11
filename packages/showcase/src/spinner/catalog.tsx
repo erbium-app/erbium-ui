@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Spinner } from "@erbium/ui/components/spinner";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BadgeSource from "./examples/spinner-badge.tsx?raw";
 import ButtonSource from "./examples/spinner-button.tsx?raw";
 import OverviewSource from "./examples/spinner-demo.tsx?raw";

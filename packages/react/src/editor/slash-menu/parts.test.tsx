@@ -8,8 +8,9 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Editor, EditorSlashMenu, editorCommands } from "../index";
-import { createBlockEditorExtensions } from "../presets/block";
+import { Editor, EditorSlashMenu, editorCommands } from "#editor/index";
+import { createBlockEditorExtensions } from "#editor/presets/block";
+
 import type { EditorSlashItem } from "./parts";
 
 const items = [

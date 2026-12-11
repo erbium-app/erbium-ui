@@ -6,10 +6,11 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { ButtonGroupSizeContext } from "../lib/button-group-size";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { ButtonGroupSizeContext } from "#lib/button-group-size";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Kbd, KbdHint } from "./kbd";
 import { hasLinkTarget, TargetLink } from "./link";
 import type {

@@ -4,8 +4,8 @@ import * as React from "react";
 import {
   popoverPopupClassName,
   popoverPositionerClassName,
-} from "../classes/popover";
-import { cn } from "../lib/utils";
+} from "#classes/popover";
+import { cn } from "#lib/utils";
 
 const Popover = ({ ...props }: PopoverPrimitive.Root.Props) => (
   <PopoverPrimitive.Root data-slot="popover" {...props} />

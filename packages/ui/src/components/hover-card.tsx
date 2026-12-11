@@ -2,7 +2,7 @@ import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
 
 /*
  * Several triggers can share one card: pass them and the card the same `handle`, from

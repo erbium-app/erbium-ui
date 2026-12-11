@@ -1,7 +1,12 @@
 import { RelativeTime } from "@erbium/ui/components/relative-time";
 import type { RelativeTimeProps } from "@erbium/ui/components/relative-time";
 
-import { DAY, HOUR, MINUTE, useDemoClock } from "../examples/use-demo-clock";
+import {
+  DAY,
+  HOUR,
+  MINUTE,
+  useDemoClock,
+} from "#relative-time/examples/use-demo-clock";
 
 /** How far from now each choice is. */
 export const distances = {

@@ -1,4 +1,4 @@
-import ExampleSwitchControlled from "../examples/switch-controlled";
+import ExampleSwitchControlled from "#switch/examples/switch-controlled.tsx";
 
 const Example = () => <ExampleSwitchControlled />;
 

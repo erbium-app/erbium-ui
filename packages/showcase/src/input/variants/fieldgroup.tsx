@@ -1,4 +1,4 @@
-import InputFieldgroupExample from "../examples/input-fieldgroup";
+import InputFieldgroupExample from "#input/examples/input-fieldgroup.tsx";
 
 const Example = () => <InputFieldgroupExample />;
 

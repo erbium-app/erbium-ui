@@ -1,4 +1,4 @@
-import ToastTypes from "../examples/toast-types";
+import ToastTypes from "#toast/examples/toast-types.tsx";
 
 const Example = () => <ToastTypes />;
 

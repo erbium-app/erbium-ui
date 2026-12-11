@@ -1,9 +1,10 @@
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import * as React from "react";
 
-import { dialogBackdropClassName } from "../classes/dialog";
-import { ModalHotkeysScope } from "../lib/modal-hotkeys-scope";
-import { cn } from "../lib/utils";
+import { dialogBackdropClassName } from "#classes/dialog";
+import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 
 const AlertDialog = ({ ...props }: AlertDialogPrimitive.Root.Props) => (

@@ -1,7 +1,7 @@
 import { Separator } from "@erbium/ui/components/separator";
 import { Fragment } from "react";
 
-import { rows } from "../helpers";
+import { rows } from "#scroll-fade/helpers.tsx";
 
 export default function ScrollFadeSingleEdgeAndCustomDepthExample() {
   return (

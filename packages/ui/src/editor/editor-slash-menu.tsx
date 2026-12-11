@@ -6,8 +6,8 @@ import type {
   EditorSlashMenuRootProps,
 } from "@erbium-ui/react/editor";
 
-import { menuItemClassName } from "../classes/menu";
-import { cn } from "../lib/utils";
+import { menuItemClassName } from "#classes/menu";
+import { cn } from "#lib/utils";
 
 const EditorSlashMenu = (props: EditorSlashMenuRootProps) => (
   <EditorSlashMenuPrimitive.Root {...props} />

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Input } from "@erbium/ui/components/input";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BadgeSource from "./examples/input-badge.tsx?raw";
 import BasicSource from "./examples/input-basic.tsx?raw";
 import ButtonGroupSource from "./examples/input-button-group.tsx?raw";

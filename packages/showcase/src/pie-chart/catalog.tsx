@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { PieChart } from "@erbium/ui/charts/pie-chart";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CenterExample from "./variants/center";
 import CenterSource from "./variants/center.tsx?raw";
 import PlaygroundExample, {

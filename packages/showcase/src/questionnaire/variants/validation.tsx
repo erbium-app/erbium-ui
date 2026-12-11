@@ -1,4 +1,4 @@
-import QuestionnaireValidation from "../examples/questionnaire-validation";
+import QuestionnaireValidation from "#questionnaire/examples/questionnaire-validation.tsx";
 
 const Example = () => <QuestionnaireValidation />;
 

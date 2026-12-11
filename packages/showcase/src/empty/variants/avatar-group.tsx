@@ -1,4 +1,4 @@
-import ExampleEmptyAvatarGroup from "../examples/empty-avatar-group";
+import ExampleEmptyAvatarGroup from "#empty/examples/empty-avatar-group.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

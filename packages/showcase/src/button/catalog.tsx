@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Button } from "@erbium/ui/components/button";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import DefaultSource from "./examples/button-default.tsx?raw";
 import OverviewSource from "./examples/button-demo.tsx?raw";
 import ErrorVariantSource from "./examples/button-error.tsx?raw";

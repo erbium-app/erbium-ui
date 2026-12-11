@@ -1,4 +1,4 @@
-import ExampleButtonRounded from "../examples/button-rounded";
+import ExampleButtonRounded from "#button/examples/button-rounded.tsx";
 
 const Example = () => <ExampleButtonRounded />;
 

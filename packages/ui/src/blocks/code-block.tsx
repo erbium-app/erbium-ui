@@ -9,15 +9,16 @@ import {
 } from "react";
 import type { ComponentProps } from "react";
 
-import { codeBlockActionsClassName } from "../classes/code-block";
-import { codePanelSurface } from "../classes/code-panel";
-import { DirectionProvider } from "../components/direction";
-import { Icon } from "../components/icon";
-import { ScrollArea } from "../components/scroll-area";
-import { TabsList, TabsTrigger } from "../components/tabs";
-import { codeLanguageIcon } from "../lib/code-language-icon";
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { codeBlockActionsClassName } from "#classes/code-block";
+import { codePanelSurface } from "#classes/code-panel";
+import { DirectionProvider } from "#components/direction";
+import { Icon } from "#components/icon";
+import { ScrollArea } from "#components/scroll-area";
+import { TabsList, TabsTrigger } from "#components/tabs";
+import { codeLanguageIcon } from "#lib/code-language-icon";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
+
 import {
   CodePanelCopyButton,
   CodePanelHeader,

@@ -1,4 +1,4 @@
-import ExampleItemVariant from "../examples/item-variant";
+import ExampleItemVariant from "#item/examples/item-variant.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

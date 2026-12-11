@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ColoredExample from "./variants/colored";
 import ColoredSource from "./variants/colored.tsx?raw";
 import ControlStatesExample from "./variants/control-states";

@@ -7,9 +7,10 @@ import {
   stepsStatusTransition,
   stepsTitleClass,
   stepsVariants,
-} from "../classes/steps";
-import { skeletonBlock, skeletonKnown } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+} from "#classes/steps";
+import { skeletonBlock, skeletonKnown } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 
 type StepsOrientation = "horizontal" | "vertical";

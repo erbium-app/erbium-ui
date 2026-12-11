@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Progress } from "@erbium/ui/components/progress";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ControlledSource from "./examples/progress-controlled.tsx?raw";
 import OverviewSource from "./examples/progress-demo.tsx?raw";
 import LabelSource from "./examples/progress-label.tsx?raw";

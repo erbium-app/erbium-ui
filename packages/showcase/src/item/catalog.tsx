@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Item } from "@erbium/ui/components/item";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AvatarSource from "./examples/item-avatar.tsx?raw";
 import BookLibrarySource from "./examples/item-book-library.tsx?raw";
 import OverviewSource from "./examples/item-demo.tsx?raw";

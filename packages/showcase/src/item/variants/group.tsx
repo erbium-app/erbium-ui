@@ -1,4 +1,4 @@
-import ExampleItemGroup from "../examples/item-group";
+import ExampleItemGroup from "#item/examples/item-group.tsx";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

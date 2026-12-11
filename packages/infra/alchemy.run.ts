@@ -1,10 +1,9 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { getSubdomain } from "@distilled.cloud/cloudflare/workers";
 import * as Alchemy from "alchemy";
+import { assets, compatibility } from "docs/worker.config.ts";
 import * as Effect from "effect/Effect";
 import { Path } from "effect/Path";
-
-import { assets, compatibility } from "../../apps/docs/worker.config.ts";
 
 export default Alchemy.Stack(
   "ErbiumUI",

@@ -1,4 +1,4 @@
-import BubbleLinkButtonExample from "../examples/bubble-link-button";
+import BubbleLinkButtonExample from "#bubble/examples/bubble-link-button.tsx";
 
 const Example = () => <BubbleLinkButtonExample />;
 

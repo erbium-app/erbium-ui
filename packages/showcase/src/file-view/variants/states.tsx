@@ -2,7 +2,7 @@ import { FileView } from "@erbium/ui/blocks/file-view";
 import { Button } from "@erbium/ui/components/button";
 import { useState } from "react";
 
-import { file } from "../examples/file";
+import { file } from "#file-view/examples/file";
 
 export default function FileViewStatesExample() {
   const [empty, setEmpty] = useState(false);

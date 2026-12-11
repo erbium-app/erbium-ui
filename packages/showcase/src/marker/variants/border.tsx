@@ -1,4 +1,4 @@
-import MarkerBorderExample from "../examples/marker-border";
+import MarkerBorderExample from "#marker/examples/marker-border.tsx";
 
 const Example = () => <MarkerBorderExample />;
 

@@ -1,4 +1,4 @@
-import TextareaButton from "../examples/textarea-button";
+import TextareaButton from "#textarea/examples/textarea-button.tsx";
 
 const Example = () => <TextareaButton />;
 

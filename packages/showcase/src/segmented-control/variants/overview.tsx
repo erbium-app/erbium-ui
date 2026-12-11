@@ -1,4 +1,4 @@
-import SegmentedControlDemoExample from "../examples/segmented-control-demo";
+import SegmentedControlDemoExample from "#segmented-control/examples/segmented-control-demo.tsx";
 
 const Example = () => <SegmentedControlDemoExample />;
 

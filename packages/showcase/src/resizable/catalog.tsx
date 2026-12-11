@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/resizable-demo.tsx?raw";
 import HandleSource from "./examples/resizable-handle.tsx?raw";
 import VerticalSource from "./examples/resizable-vertical.tsx?raw";

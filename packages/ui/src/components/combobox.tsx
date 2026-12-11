@@ -3,11 +3,12 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { searchInputClassName } from "../classes/menu-search";
-import { focusSearchInput } from "../lib/focus-search-input";
-import { useShake } from "../lib/shake";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { searchInputClassName } from "#classes/menu-search";
+import { focusSearchInput } from "#lib/focus-search-input";
+import { useShake } from "#lib/shake";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import type { badgeVariants } from "./badge";
 import { Badge } from "./badge";
 import { Button } from "./button";

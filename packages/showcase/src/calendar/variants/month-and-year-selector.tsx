@@ -1,4 +1,4 @@
-import CalendarCaptionExample from "../examples/calendar-caption";
+import CalendarCaptionExample from "#calendar/examples/calendar-caption.tsx";
 
 const Example = () => <CalendarCaptionExample />;
 

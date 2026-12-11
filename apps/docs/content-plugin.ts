@@ -7,11 +7,11 @@ import {
   kindPaths,
   kindTitles,
 } from "@erbium/content/taxonomy";
+import showcaseManifest from "@erbium/showcase/manifest" with { type: "json" };
+import registry from "@erbium/ui/registry.json" with { type: "json" };
 import matter from "gray-matter";
 import type { Plugin } from "vite-plus";
 
-import showcaseManifest from "../../packages/showcase/manifest.json" with { type: "json" };
-import registry from "../../packages/ui/registry.json" with { type: "json" };
 import { changelogDirectory, readChangelog, recentPages } from "./changelog";
 import { releaseDay } from "./src/content/release-date";
 

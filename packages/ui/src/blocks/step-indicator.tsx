@@ -14,10 +14,10 @@ import {
 } from "react";
 import type { ComponentProps, RefObject } from "react";
 
-import { useAutoplayProgress } from "../hooks/use-autoplay-progress";
-import { animateLayout } from "../lib/animate-layout";
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { useAutoplayProgress } from "#hooks/use-autoplay-progress";
+import { animateLayout } from "#lib/animate-layout";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
 
 type StepIndicatorOrientation = "horizontal" | "vertical";
 

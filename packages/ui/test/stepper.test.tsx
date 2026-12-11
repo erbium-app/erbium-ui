@@ -12,7 +12,7 @@ import {
   StepperText,
   StepperTitle,
   StepperTrigger,
-} from "../src/components/stepper";
+} from "#components/stepper";
 
 const steps = [{ id: "plan" }, { id: "extras", optional: true }, { id: "pay" }];
 

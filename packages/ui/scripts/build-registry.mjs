@@ -202,6 +202,10 @@ const optionalPeerSpecs = (specifier) =>
 
 const sourceExtensions = [".tsx", ".ts", ".jsx", ".js", ".css"];
 const scriptExtensions = new Set([".ts", ".tsx"]);
+
+const internalImportGap =
+  /(?<line>from "@\/registry\/erbium\/[^"\n]+";)\n\n(?=import [^;"]+"@\/registry\/erbium\/)/gu;
+
 const titleWord = /(?:^|-)\w/gu;
 const importSpecifier = /(?:from\s*|import\s*)["'](?<specifier>[^"']+)["']/gu;
 const fontUrl = /url\("(?<file>\.\.\/assets\/fonts\/[^" ]+\.woff2)"\)/gu;
@@ -298,17 +302,22 @@ const isFile = async (file) => {
 };
 
 /**
- * Resolves a relative import to a source file the way the bundler does.
+ * Resolves a relative or `#` import to a source file the way the bundler does.
  * @param {string} specifier - The import specifier.
  * @param {string} sourceFile - The importing file.
  * @returns {Promise<string | undefined>} The first existing file by extension order.
  */
 const getInternalItem = async (specifier, sourceFile) => {
-  const basePath = path.resolve(path.dirname(sourceFile), specifier);
+  const aliased = specifier.startsWith("#");
 
-  const candidates = specifier.startsWith(".")
-    ? sourceExtensions.map((extension) => `${basePath}${extension}`)
-    : [];
+  const basePath = aliased
+    ? path.join(sourceRoot, specifier.slice(1))
+    : path.resolve(path.dirname(sourceFile), specifier);
+
+  const candidates =
+    aliased || specifier.startsWith(".")
+      ? sourceExtensions.map((extension) => `${basePath}${extension}`)
+      : [];
 
   const found = await Promise.all(
     candidates.map(async (candidate) => await isFile(candidate))
@@ -464,6 +473,10 @@ const itemFor = async (sourceFile, name, type) => {
     if (internalName !== undefined) {
       registryDependencies.add(`@erbium/${internalName}`);
       continue;
+    }
+
+    if (specifier.startsWith("#")) {
+      throw new Error(`Unresolved import ${specifier} in ${sourceFile}`);
     }
 
     if (
@@ -656,7 +669,11 @@ const publicFile = async (file) => {
       .replaceAll(`'${specifier}'`, `'${canonical}'`);
   }
 
-  return { ...file, content };
+  // The formatter parts aliases from siblings; here both are the same kind of import.
+  return {
+    ...file,
+    content: content.replaceAll(internalImportGap, "$<line>\n"),
+  };
 };
 
 // Public source uses canonical shadcn aliases so custom consumer aliases work.

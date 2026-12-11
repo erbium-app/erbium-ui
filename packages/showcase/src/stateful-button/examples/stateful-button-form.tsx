@@ -1,7 +1,7 @@
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Effect, Schema } from "effect";
 
-import { isExampleEmail } from "../../lib/email-validation";
+import { isExampleEmail } from "#lib/email-validation";
 
 const Subscription = Schema.toStandardSchemaV1(
   Schema.Struct({

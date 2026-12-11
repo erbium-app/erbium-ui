@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { RadioGroup } from "@erbium/ui/components/radio-group";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ChoiceCardSource from "./examples/radio-group-choice-card.tsx?raw";
 import ControlledSource from "./examples/radio-group-controlled.tsx?raw";
 import OverviewSource from "./examples/radio-group-demo.tsx?raw";

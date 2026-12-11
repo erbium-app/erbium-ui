@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Dialog } from "@erbium/ui/components/dialog";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CustomCloseButtonSource from "./examples/dialog-close-button.tsx?raw";
 import OverviewSource from "./examples/dialog-demo.tsx?raw";
 import NoCloseButtonSource from "./examples/dialog-no-close-button.tsx?raw";

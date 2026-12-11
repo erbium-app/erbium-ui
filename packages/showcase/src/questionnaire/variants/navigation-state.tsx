@@ -1,4 +1,4 @@
-import QuestionnaireNavigationState from "../examples/questionnaire-navigation-state";
+import QuestionnaireNavigationState from "#questionnaire/examples/questionnaire-navigation-state.tsx";
 
 const Example = () => <QuestionnaireNavigationState />;
 

@@ -3,7 +3,7 @@ import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Effect, Schema } from "effect";
 import { useState } from "react";
 
-import { isExampleEmail } from "../../lib/email-validation";
+import { isExampleEmail } from "#lib/email-validation";
 
 /** One schema validates the form in the browser and the request on the server. */
 const ContactRequest = Schema.Struct({

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Badge } from "@erbium/ui/components/badge";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/badge-demo.tsx?raw";
 import WithIconSource from "./examples/badge-icon.tsx?raw";
 import LinkSource from "./examples/badge-link.tsx?raw";

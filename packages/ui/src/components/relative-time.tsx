@@ -10,7 +10,8 @@ import type {
 } from "@erbium-ui/react/relative-time";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import {
   Popover,
   PopoverContent,

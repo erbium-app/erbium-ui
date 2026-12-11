@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Avatar } from "@erbium/ui/components/avatar";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BadgeWithIconSource from "./examples/avatar-badge-icon.tsx?raw";
 import BadgeSource from "./examples/avatar-badge.tsx?raw";
 import BasicSource from "./examples/avatar-basic.tsx?raw";

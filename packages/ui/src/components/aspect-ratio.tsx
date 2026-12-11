@@ -1,5 +1,5 @@
-import { cn } from "../lib/utils";
-import type { CSSVariableStyle } from "../lib/utils";
+import { cn } from "#lib/utils";
+import type { CSSVariableStyle } from "#lib/utils";
 
 const AspectRatio = ({
   ratio,

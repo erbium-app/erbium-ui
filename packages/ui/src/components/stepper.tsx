@@ -7,15 +7,16 @@ import {
 import type { StepperNextState, StepperStep } from "@erbium-ui/react/stepper";
 import * as React from "react";
 
-import { StepIndicatorDot } from "../blocks/step-indicator";
-import { buttonVariants } from "../classes/button";
+import { StepIndicatorDot } from "#blocks/step-indicator";
+import { buttonVariants } from "#classes/button";
 import {
   stepsItemVariants,
   stepsTitleClass,
   stepsVariants,
-} from "../classes/steps";
-import { animateLayout } from "../lib/animate-layout";
-import { cn } from "../lib/utils";
+} from "#classes/steps";
+import { animateLayout } from "#lib/animate-layout";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 import { StepsLine, StepsMarker, StepsOrientationContext } from "./steps";

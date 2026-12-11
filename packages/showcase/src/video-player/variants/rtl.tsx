@@ -7,7 +7,7 @@ import {
 } from "@erbium/ui/blocks/video-player";
 import { DirectionProvider } from "@erbium/ui/components/direction";
 
-import { clipVideo } from "../examples/sources";
+import { clipVideo } from "#video-player/examples/sources";
 
 const chapters = [
   { startTime: 0, title: "آغاز" },

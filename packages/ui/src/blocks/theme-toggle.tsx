@@ -1,7 +1,7 @@
-import { Button } from "../components/button";
-import { ThemeIcon } from "../components/stateful-icon";
-import { useTheme } from "../hooks/use-theme";
-import type { ThemeTransitionOptions } from "../lib/change-theme";
+import { Button } from "#components/button";
+import { ThemeIcon } from "#components/stateful-icon";
+import { useTheme } from "#hooks/use-theme";
+import type { ThemeTransitionOptions } from "#lib/change-theme";
 
 interface ThemeToggleProps {
   "aria-label"?: string;

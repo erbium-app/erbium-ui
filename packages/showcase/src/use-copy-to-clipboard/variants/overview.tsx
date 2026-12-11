@@ -1,4 +1,4 @@
-import UseCopyToClipboardExample from "../examples/use-copy-to-clipboard-demo";
+import UseCopyToClipboardExample from "#use-copy-to-clipboard/examples/use-copy-to-clipboard-demo.tsx";
 
 const Example = () => <UseCopyToClipboardExample />;
 

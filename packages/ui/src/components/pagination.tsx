@@ -9,9 +9,10 @@ import type {
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { usePredictedIntent } from "../hooks/use-predicted-intent";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { usePredictedIntent } from "#hooks/use-predicted-intent";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import { hasLinkTarget, linkFromTarget, linkTarget } from "./link";
 import type {

@@ -1,10 +1,10 @@
 import * as React from "react";
 
-import { createCopyToClipboard } from "../lib/copy-to-clipboard";
+import { createCopyToClipboard } from "#lib/copy-to-clipboard";
 import type {
   CopyToClipboardOptions,
   CopyToClipboardValue,
-} from "../lib/copy-to-clipboard";
+} from "#lib/copy-to-clipboard";
 
 /** React adapter for the shared clipboard lifecycle. */
 export const useCopyToClipboard = (options: CopyToClipboardOptions = {}) => {
@@ -34,4 +34,4 @@ export const useCopyToClipboard = (options: CopyToClipboardOptions = {}) => {
 export type {
   CopyToClipboardOptions,
   CopyToClipboardValue,
-} from "../lib/copy-to-clipboard";
+} from "#lib/copy-to-clipboard";

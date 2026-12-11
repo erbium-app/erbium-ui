@@ -1,6 +1,6 @@
 import { HeatmapChart } from "@erbium/ui/charts/heatmap-chart";
 
-import { days, hours, orders } from "../examples/data";
+import { days, hours, orders } from "#heatmap-chart/examples/data";
 
 export const defaultProps = { legend: true, tooltip: true } satisfies {
   legend: boolean;

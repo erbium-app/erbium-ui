@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Toggle } from "@erbium/ui/components/toggle";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/toggle-demo.tsx?raw";
 import DisabledSource from "./examples/toggle-disabled.tsx?raw";
 import OutlineSource from "./examples/toggle-outline.tsx?raw";

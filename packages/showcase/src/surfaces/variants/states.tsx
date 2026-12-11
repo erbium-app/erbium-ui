@@ -1,4 +1,10 @@
-import { SurfaceStage, control, sunk, stateRoles, states } from "../helpers";
+import {
+  SurfaceStage,
+  control,
+  sunk,
+  stateRoles,
+  states,
+} from "#surfaces/helpers.tsx";
 
 export default function SurfacesStatesExample() {
   return (

@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import FacetedExample from "./variants/faceted";
 import FacetedSource from "./variants/faceted.tsx?raw";
 import ListExample from "./variants/list";

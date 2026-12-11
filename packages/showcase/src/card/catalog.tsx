@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Card } from "@erbium/ui/components/card";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/card-demo.tsx?raw";
 import EdgeToEdgeExample from "./variants/edge-to-edge";
 import EdgeToEdgeSource from "./variants/edge-to-edge.tsx?raw";

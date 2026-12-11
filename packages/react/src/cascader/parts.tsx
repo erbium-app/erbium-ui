@@ -8,9 +8,10 @@ import * as React from "react";
 // oxlint-disable-next-line react-doctor/no-flush-sync
 import { flushSync } from "react-dom";
 
-import { dataFlag, visuallyHidden } from "../internal/dom";
-import { assignRef, resolveStateProp } from "../internal/resolve";
-import type { StateProp } from "../internal/resolve";
+import { dataFlag, visuallyHidden } from "#internal/dom";
+import { assignRef, resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+
 import {
   CascaderItemContext,
   useCascaderContext,

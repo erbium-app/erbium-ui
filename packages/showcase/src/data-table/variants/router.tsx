@@ -31,7 +31,11 @@ import {
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 
-import { invoiceColumns, invoiceSorting, invoices } from "../helpers";
+import {
+  invoiceColumns,
+  invoiceSorting,
+  invoices,
+} from "#data-table/helpers.tsx";
 
 // One config for the route and the table, so both read the URL the same way.
 const invoicesTable = {

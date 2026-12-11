@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Menu } from "@erbium/ui/components/menu";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AvatarSource from "./examples/menu-avatar.tsx?raw";
 import BasicSource from "./examples/menu-basic.tsx?raw";
 import CheckboxesIconsSource from "./examples/menu-checkboxes-icons.tsx?raw";

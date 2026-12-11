@@ -1,4 +1,4 @@
-import ItemJoinedSelectionExample from "../examples/use-drag-select-demo";
+import ItemJoinedSelectionExample from "#use-drag-select/examples/use-drag-select-demo.tsx";
 
 const Example = () => <ItemJoinedSelectionExample />;
 

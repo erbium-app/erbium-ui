@@ -11,7 +11,7 @@ import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
 <Breadcrumb
   items={[
     { label: "Home", href: "/" },
-    { label: "Components", href: "/docs/components" },
+    { label: "Getting started", href: "/docs/getting-started" },
   ]}
   currentPage="Breadcrumb"
 />;

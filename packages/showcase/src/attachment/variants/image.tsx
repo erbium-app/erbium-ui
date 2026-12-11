@@ -1,4 +1,4 @@
-import AttachmentImageExample from "../examples/attachment-image";
+import AttachmentImageExample from "#attachment/examples/attachment-image.tsx";
 
 const Example = () => <AttachmentImageExample />;
 

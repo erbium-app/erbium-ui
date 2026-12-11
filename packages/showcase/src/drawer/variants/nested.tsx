@@ -1,4 +1,4 @@
-import DrawerNestedExample from "../examples/drawer-nested";
+import DrawerNestedExample from "#drawer/examples/drawer-nested.tsx";
 
 const Example = () => <DrawerNestedExample />;
 

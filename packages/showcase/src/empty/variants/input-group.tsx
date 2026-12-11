@@ -1,4 +1,4 @@
-import EmptyInputGroup from "../examples/empty-input-group";
+import EmptyInputGroup from "#empty/examples/empty-input-group.tsx";
 
 export default function EmptyInputGroupExample() {
   return <EmptyInputGroup />;

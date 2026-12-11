@@ -4,7 +4,11 @@ import {
   RelativeTimeProvider,
 } from "@erbium/ui/components/relative-time";
 
-import { DAY, HOUR, useDemoClock } from "../examples/use-demo-clock";
+import {
+  DAY,
+  HOUR,
+  useDemoClock,
+} from "#relative-time/examples/use-demo-clock";
 
 const languages = [
   { locale: "en", name: "English" },

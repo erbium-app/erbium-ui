@@ -37,7 +37,7 @@ export default function TraceStepsExample() {
                 <Badge variant="secondary">github.com</Badge>
               </TraceCollapsibleContent>
             </TraceCollapsible>
-            <Link to="." hash="trace-steps">
+            <Link to="." hash="usage">
               <TraceLine>
                 <TraceIcon>
                   <Icon name="file-text" />

@@ -2,9 +2,10 @@ import { Button } from "@erbium/ui/components/button";
 import { SkeletonSuspense } from "@erbium/ui/components/skeleton";
 import { use, useState } from "react";
 
-import { defaultLatency } from "../../loading";
-import { profile, sampleProfile } from "../fixtures";
-import type { Profile } from "../fixtures";
+import { defaultLatency } from "#loading.tsx";
+import { profile, sampleProfile } from "#skeleton/fixtures";
+import type { Profile } from "#skeleton/fixtures";
+
 import { ProfileCard } from "./skeleton-demo";
 
 const wait = async (ms: number) => {

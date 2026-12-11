@@ -1,4 +1,4 @@
-import OTPFieldDisabled from "../examples/otp-field-disabled";
+import OTPFieldDisabled from "#otp-field/examples/otp-field-disabled.tsx";
 
 const Example = () => <OTPFieldDisabled />;
 

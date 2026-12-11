@@ -1,4 +1,4 @@
-import AlertColors from "../examples/alert-colors";
+import AlertColors from "#alert/examples/alert-colors.tsx";
 
 const Example = () => <AlertColors />;
 

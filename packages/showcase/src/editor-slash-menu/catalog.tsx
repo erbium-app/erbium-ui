@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ItemHintsExample from "./variants/item-hints";
 import ItemHintsSource from "./variants/item-hints.tsx?raw";
 import OverviewExample from "./variants/overview";

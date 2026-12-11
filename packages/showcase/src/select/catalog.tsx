@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Select } from "@erbium/ui/components/select";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AlignItemWithTriggerSource from "./examples/select-align-item.tsx?raw";
 import OverviewSource from "./examples/select-demo.tsx?raw";
 import DisabledSource from "./examples/select-disabled.tsx?raw";

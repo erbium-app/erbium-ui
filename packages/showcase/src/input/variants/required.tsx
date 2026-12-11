@@ -1,4 +1,4 @@
-import InputRequiredExample from "../examples/input-required";
+import InputRequiredExample from "#input/examples/input-required.tsx";
 
 const Example = () => <InputRequiredExample />;
 

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Popover } from "@erbium/ui/components/popover";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AlignSource from "./examples/popover-alignments.tsx?raw";
 import BasicSource from "./examples/popover-basic.tsx?raw";
 import OverviewSource from "./examples/popover-demo.tsx?raw";

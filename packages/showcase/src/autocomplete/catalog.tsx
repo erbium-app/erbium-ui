@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Autocomplete } from "@erbium/ui/components/autocomplete";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ShowcaseSource from "./examples/autocomplete-demo.tsx?raw";
 import AsyncSearchExample from "./variants/async-search";
 import AsyncSearchSource from "./variants/async-search.tsx?raw";

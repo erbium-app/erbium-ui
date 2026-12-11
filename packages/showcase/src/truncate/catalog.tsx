@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Truncate } from "@erbium/ui/components/truncate";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/truncate-demo.tsx?raw";
 import FadeSource from "./examples/truncate-fade.tsx?raw";
 import LinesSource from "./examples/truncate-lines.tsx?raw";

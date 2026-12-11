@@ -2,10 +2,14 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import uiRegistry from "@erbium/ui/registry.json" with { type: "json" };
+
+import { isLocalImport, withRelativeImports } from "#docs/local-imports";
+import manifest from "#manifest.json" with { type: "json" };
+import packageJson from "#package.json" with { type: "json" };
+
+// oxlint-disable-next-line import/no-relative-parent-imports -- the workspace root holds the version catalog and is no package to import by name.
 import workspaceJson from "../../../package.json" with { type: "json" };
-import uiRegistry from "../../ui/registry.json" with { type: "json" };
-import manifest from "../manifest.json" with { type: "json" };
-import packageJson from "../package.json" with { type: "json" };
 import { imports, localImport } from "./source-imports.mjs";
 
 /** @typedef {{ content: string, path: string, target: string, type: string }} RegistryFile */
@@ -46,8 +50,7 @@ const uiSpecifier =
 
 const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/u;
 
-const localTypesImport =
-  /import type \{ Meta, StoryObj \} from "\.\.\/types";/u;
+const localTypesImport = /import type \{ Meta, StoryObj \} from "#types";/u;
 
 const markdownImport = /import[^;]*from "@erbium\/content\/markdown";\s*/gu;
 const rawImports = /import \w+ from "[^"\n]+\?raw";/gu;
@@ -231,7 +234,10 @@ const itemFor = async (name, entry, title, description, story = false) => {
 
     const source = await sourceAt(file);
 
-    const rewritten = source.replaceAll(uiSpecifier, (specifier) => {
+    const rewritten = withRelativeImports(
+      source,
+      path.relative(root, file)
+    ).replaceAll(uiSpecifier, (specifier) => {
       const [directory = "", item = ""] = specifier.split("/").slice(2);
       const dependency = directory === "classes" ? `${item}-classes` : item;
       registryDependencies.add(`@erbium/${dependency}`);
@@ -240,7 +246,9 @@ const itemFor = async (name, entry, title, description, story = false) => {
     });
 
     if (
-      imports(rewritten).some((specifier) => specifier.startsWith("@erbium/"))
+      imports(rewritten).some((specifier) =>
+        /^(?:@erbium\/|#)/u.test(specifier)
+      )
     ) {
       throw new Error(`Workspace import leaked into registry: ${file}`);
     }
@@ -250,7 +258,7 @@ const itemFor = async (name, entry, title, description, story = false) => {
 
     for (const specifier of specifiers) {
       if (
-        specifier.startsWith(".") ||
+        isLocalImport(specifier) ||
         specifier.startsWith("@erbium/ui/") ||
         runtimeImports.has(specifier)
       ) {
@@ -266,7 +274,7 @@ const itemFor = async (name, entry, title, description, story = false) => {
 
     await Promise.all(
       specifiers.map(async (specifier) => {
-        if (specifier.startsWith(".")) {
+        if (isLocalImport(specifier)) {
           await collect(await localImport(specifier, file));
         }
       })
@@ -427,12 +435,11 @@ const catalogItems = async (catalog) => {
         )
       ),
       Promise.all(
-        catalog.variants.map(
-          async (variant) =>
-            await readFile(
-              path.join(root, variant.usage[0] ?? variant.source),
-              "utf-8"
-            )
+        catalog.variants.map(async ({ source, usage: [file = source] }) =>
+          withRelativeImports(
+            await readFile(path.join(root, file), "utf-8"),
+            file
+          )
         )
       ),
       readFile(path.join(componentPath, "catalog.tsx"), "utf-8"),

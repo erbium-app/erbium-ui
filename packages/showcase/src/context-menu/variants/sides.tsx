@@ -1,4 +1,4 @@
-import ContextMenuSidesExample from "../examples/context-menu-sides";
+import ContextMenuSidesExample from "#context-menu/examples/context-menu-sides.tsx";
 
 const Example = () => <ContextMenuSidesExample />;
 

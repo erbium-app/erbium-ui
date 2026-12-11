@@ -11,7 +11,7 @@ import {
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 
-import { useScriptedRun } from "../run";
+import { useScriptedRun } from "#trace/run";
 
 interface ToolCall {
   command: string;

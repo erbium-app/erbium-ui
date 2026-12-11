@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Sheet } from "@erbium/ui/components/sheet";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/sheet-demo.tsx?raw";
 import NoCloseButtonSource from "./examples/sheet-no-close-button.tsx?raw";
 import SideSource from "./examples/sheet-side.tsx?raw";

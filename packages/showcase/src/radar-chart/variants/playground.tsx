@@ -1,6 +1,6 @@
 import { RadarChart } from "@erbium/ui/charts/radar-chart";
 
-import { players, skills } from "../examples/data";
+import { players, skills } from "#radar-chart/examples/data";
 
 export const defaultProps = {
   legend: true,

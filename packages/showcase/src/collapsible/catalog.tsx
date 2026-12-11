@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Collapsible } from "@erbium/ui/components/collapsible";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/collapsible-basic.tsx?raw";
 import OverviewSource from "./examples/collapsible-demo.tsx?raw";
 import SettingsPanelSource from "./examples/collapsible-settings.tsx?raw";

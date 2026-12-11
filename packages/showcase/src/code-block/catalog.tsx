@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ChangingSourceExample from "./variants/changing-source";
 import ChangingSourceSource from "./variants/changing-source.tsx?raw";
 import CommandsExample from "./variants/commands";

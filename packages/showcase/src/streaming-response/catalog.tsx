@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ActionsExample from "./variants/actions";
 import ActionsSource from "./variants/actions.tsx?raw";
 import CustomUiExample from "./variants/custom-ui";

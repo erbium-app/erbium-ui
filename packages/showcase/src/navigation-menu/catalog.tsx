@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { NavigationMenu } from "@erbium/ui/components/navigation-menu";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/navigation-menu-demo.tsx?raw";
 import LinkComponentExample from "./variants/link-component";
 import LinkComponentSource from "./variants/link-component.tsx?raw";

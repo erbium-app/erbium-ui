@@ -1,9 +1,9 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 
-import { dataFlag } from "../../internal/dom";
-import { runEditorCommand } from "../core";
-import type { EditorCommand } from "../core";
-import { useEditorCommand } from "../use-editor-command";
+import { runEditorCommand } from "#editor/core";
+import type { EditorCommand } from "#editor/core";
+import { useEditorCommand } from "#editor/use-editor-command";
+import { dataFlag } from "#internal/dom";
 
 interface EditorToolbarButtonProps extends Toolbar.Button.Props {
   /** The command the button runs, such as `editorCommands.bold`. */

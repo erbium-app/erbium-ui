@@ -2,7 +2,8 @@ import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field
 import { useReducedMotion } from "motion/react";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
+
 import { FieldLabel } from "./field";
 import { Icon } from "./icon";
 import { TextMorph } from "./text-morph";

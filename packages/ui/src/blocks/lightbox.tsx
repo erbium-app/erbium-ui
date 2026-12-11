@@ -11,9 +11,10 @@ import * as LightboxPrimitive from "@ramka/react/lightbox";
 import { createContext, use, useRef } from "react";
 import type { ComponentProps } from "react";
 
-import { Button } from "../components/button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip";
-import { cn } from "../lib/utils";
+import { Button } from "#components/button";
+import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
+import { cn } from "#lib/utils";
+
 import { StepIndicator, StepIndicatorItem } from "./step-indicator";
 
 /*!

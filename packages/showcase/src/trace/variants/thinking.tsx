@@ -11,7 +11,7 @@ import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { useCallback, useEffect, useState } from "react";
 
-import { useSimulatedReply } from "../../streaming";
+import { useSimulatedReply } from "#streaming";
 
 const thought =
   "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because its cache key includes the commit hash.";

@@ -15,7 +15,7 @@ import {
 import { toast } from "@erbium/ui/components/toast";
 import * as React from "react";
 
-import { getFormValue } from "../../form/examples/form-value";
+import { getFormValue } from "#form/examples/form-value";
 
 const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
   event.preventDefault();

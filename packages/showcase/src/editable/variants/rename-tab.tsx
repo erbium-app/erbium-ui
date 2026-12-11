@@ -1,4 +1,4 @@
-import EditableExample from "../examples/editable-demo";
+import EditableExample from "#editable/examples/editable-demo.tsx";
 
 const Example = () => <EditableExample />;
 

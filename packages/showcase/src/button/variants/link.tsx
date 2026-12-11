@@ -1,4 +1,4 @@
-import ExampleButtonLink from "../examples/button-link";
+import ExampleButtonLink from "#button/examples/button-link.tsx";
 
 const Example = () => <ExampleButtonLink />;
 

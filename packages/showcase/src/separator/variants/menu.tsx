@@ -1,4 +1,4 @@
-import SeparatorMenu from "../examples/separator-menu";
+import SeparatorMenu from "#separator/examples/separator-menu.tsx";
 
 const Example = () => <SeparatorMenu />;
 

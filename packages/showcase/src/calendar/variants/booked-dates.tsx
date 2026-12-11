@@ -1,4 +1,4 @@
-import CalendarBookedDatesExample from "../examples/calendar-booked-dates";
+import CalendarBookedDatesExample from "#calendar/examples/calendar-booked-dates.tsx";
 
 const Example = () => <CalendarBookedDatesExample />;
 

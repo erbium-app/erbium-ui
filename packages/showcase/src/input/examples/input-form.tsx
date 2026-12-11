@@ -11,7 +11,7 @@ import {
 } from "@erbium/ui/components/select";
 import { useId } from "react";
 
-import { isExampleEmail } from "../../lib/email-validation";
+import { isExampleEmail } from "#lib/email-validation";
 
 const countries = [
   { label: "United States", value: "us" },

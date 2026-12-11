@@ -3,7 +3,8 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CustomKeyframesExample from "./variants/custom-keyframes";
 import CustomKeyframesSource from "./variants/custom-keyframes.tsx?raw";
 import PresetsExample from "./variants/presets";

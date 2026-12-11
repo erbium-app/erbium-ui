@@ -2,9 +2,10 @@ import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext } from "react";
 
-import { buttonVariants } from "../classes/button";
-import { linkAttributes } from "../lib/external-link";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { linkAttributes } from "#lib/external-link";
+import { cn } from "#lib/utils";
+
 import { Separator } from "./separator";
 
 type ToolbarActionProps = VariantProps<typeof buttonVariants>;

@@ -2,8 +2,9 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { useEventListener } from "../hooks/use-event-listener";
-import { cn } from "../lib/utils";
+import { useEventListener } from "#hooks/use-event-listener";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import {
   InputGroup,

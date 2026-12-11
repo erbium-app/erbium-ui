@@ -1,3 +1,5 @@
-import MarkerShimmerExample from "../examples/marker-shimmer";
+import MarkerShimmerExample from "#marker/examples/marker-shimmer.tsx";
 
-export default MarkerShimmerExample;
+const Example = () => <MarkerShimmerExample />;
+
+export default Example;

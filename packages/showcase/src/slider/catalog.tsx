@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Slider } from "@erbium/ui/components/slider";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ControlledSource from "./examples/slider-controlled.tsx?raw";
 import OverviewSource from "./examples/slider-demo.tsx?raw";
 import MultipleThumbsSource from "./examples/slider-multiple.tsx?raw";

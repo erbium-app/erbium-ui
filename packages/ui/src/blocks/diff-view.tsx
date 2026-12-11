@@ -10,12 +10,13 @@ import type { FileDiffProps, FileDiffOptions } from "@pierre/diffs/react";
 import { createContext, use, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { Icon } from "../components/icon";
-import { enhanceDiffAccessibility } from "../lib/diff-accessibility";
-import { applyDiffIcons } from "../lib/diff-icons";
-import { diffHighlighter, diffTheme, diffThemeCSS } from "../lib/diff-theme";
-import { fileIconName } from "../lib/file-icons";
-import { cn } from "../lib/utils";
+import { Icon } from "#components/icon";
+import { enhanceDiffAccessibility } from "#lib/diff-accessibility";
+import { applyDiffIcons } from "#lib/diff-icons";
+import { diffHighlighter, diffTheme, diffThemeCSS } from "#lib/diff-theme";
+import { fileIconName } from "#lib/file-icons";
+import { cn } from "#lib/utils";
+
 import {
   CodePanel,
   CodePanelActions,

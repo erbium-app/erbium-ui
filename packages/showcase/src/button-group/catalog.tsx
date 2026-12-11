@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/button-group-demo.tsx?raw";
 import MenuSource from "./examples/button-group-dropdown.tsx?raw";
 import InputGroupSource from "./examples/button-group-input-group.tsx?raw";

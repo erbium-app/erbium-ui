@@ -2,7 +2,7 @@ import * as React from "react";
 import { DEFAULT_TEXT_MORPH_OPTIONS } from "torph";
 import { useTextMorph as useTextMorphPrimitive } from "torph/react";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
 
 /** Critically damped, so digits land without overshooting their slot. */
 const textMorphSpring = { damping: 30, stiffness: 400 } as const;

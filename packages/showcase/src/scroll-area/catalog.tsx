@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { ScrollArea } from "@erbium/ui/components/scroll-area";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/scroll-area-demo.tsx?raw";
 import HorizontalExample from "./variants/horizontal";
 import HorizontalSource from "./variants/horizontal.tsx?raw";

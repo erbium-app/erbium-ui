@@ -4,8 +4,9 @@ import type { IconName } from "@erbium/icons";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonBlock } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
+
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 

@@ -1,4 +1,4 @@
-import SliderRange from "../examples/slider-range";
+import SliderRange from "#slider/examples/slider-range.tsx";
 
 const Example = () => <SliderRange />;
 

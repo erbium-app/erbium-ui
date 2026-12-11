@@ -1,4 +1,4 @@
-import MenuAvatarExample from "../examples/menu-avatar";
+import MenuAvatarExample from "#menu/examples/menu-avatar.tsx";
 
 const Example = () => <MenuAvatarExample />;
 

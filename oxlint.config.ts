@@ -101,6 +101,15 @@ export default {
       },
     },
     {
+      // The rule crashes on a file with a `declare module` or `declare global` block, which
+      // fails the whole check. Drop this once the anti-slop plugin handles them.
+      files: [
+        "packages/ui/src/blocks/app-shell.tsx",
+        "packages/ui/src/components/skeleton.tsx",
+      ],
+      rules: { "anti-slop/require-readable-spacing": "off" },
+    },
+    {
       // The one home of the copy icon and of the clipboard write.
       files: [
         "packages/ui/src/blocks/copy-button.tsx",
@@ -189,6 +198,9 @@ export default {
     // surfaces in review without failing the gate.
     "no-console": "warn",
     "no-debugger": "error",
+    // Imports never climb with `../`: a package uses the `#` aliases in its package.json, an app
+    // uses `@/`, and another package is imported by name.
+    "import/no-relative-parent-imports": "error",
     // Test-only Sonar rules; the overrides above turn them on for test files.
     "sonarjs/no-debug-commands-in-ui-tests": "off",
     "sonarjs/no-empty-test-file": "off",

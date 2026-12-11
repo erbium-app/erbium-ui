@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Bubble } from "@erbium/ui/components/bubble";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AlignmentSource from "./examples/bubble-alignment.tsx?raw";
 import CollapsibleSource from "./examples/bubble-collapsible.tsx?raw";
 import OverviewSource from "./examples/bubble-demo.tsx?raw";

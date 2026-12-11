@@ -6,7 +6,7 @@ import type {
 import { Button } from "@erbium/ui/components/button";
 import { useState } from "react";
 
-import { file } from "../examples/file";
+import { file } from "#file-view/examples/file";
 
 const annotations: LineAnnotation<{ author: string; message: string }>[] = [
   {

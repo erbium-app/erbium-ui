@@ -1,9 +1,10 @@
+import { useEditorInstance } from "#editor/context";
 import {
   SelectionPopoverContainerContext,
   SelectionPopoverRoot,
-} from "../../selection-popover/parts";
-import type { SelectionPopoverRootProps } from "../../selection-popover/parts";
-import { useEditorInstance } from "../context";
+} from "#selection-popover/parts.tsx";
+import type { SelectionPopoverRootProps } from "#selection-popover/parts.tsx";
+
 import { useEditorSelectionSource } from "./source";
 
 // Tiptap's EditorContent owns the editor's parent and moves all of its children when it mounts and

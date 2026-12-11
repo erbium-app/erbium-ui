@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/breadcrumb-basic.tsx?raw";
 import OverviewSource from "./examples/breadcrumb-demo.tsx?raw";
 import DropdownSource from "./examples/breadcrumb-dropdown.tsx?raw";

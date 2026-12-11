@@ -6,23 +6,23 @@ import type {
 } from "@erbium-ui/react/editor";
 import type { ReactElement, ReactNode } from "react";
 
-import { Button } from "../components/button";
-import { Icon } from "../components/icon";
-import { MenuContent } from "../components/menu";
-import { SelectionPopoverToolbar } from "../components/selection-popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
+import { Button } from "#components/button";
+import { Icon } from "#components/icon";
+import { MenuContent } from "#components/menu";
+import { SelectionPopoverToolbar } from "#components/selection-popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
   EditorToolbarButton,
-} from "../editor/editor";
+} from "#editor/editor";
 import {
   EditorBlockMenu,
   EditorBlockMenuHandle,
   EditorBlockMenuItem,
   EditorBlockMenuTrigger,
-} from "../editor/editor-block-menu";
+} from "#editor/editor-block-menu";
 import {
   EditorLink,
   EditorLinkForm,
@@ -30,15 +30,15 @@ import {
   EditorLinkPopup,
   EditorLinkRemove,
   EditorLinkTrigger,
-} from "../editor/editor-link";
-import { EditorSelectionPopover } from "../editor/editor-selection-popover";
+} from "#editor/editor-link";
+import { EditorSelectionPopover } from "#editor/editor-selection-popover";
 import {
   EditorSlashMenu,
   EditorSlashMenuItem,
   EditorSlashMenuList,
   EditorSlashMenuPopup,
-} from "../editor/editor-slash-menu";
-import { cn } from "../lib/utils";
+} from "#editor/editor-slash-menu";
+import { cn } from "#lib/utils";
 
 const extensions = createEditorExtensions();
 

@@ -1,4 +1,4 @@
-import TruncateDemoExample from "../examples/truncate-demo";
+import TruncateDemoExample from "#truncate/examples/truncate-demo.tsx";
 
 const Example = () => <TruncateDemoExample />;
 

@@ -4,8 +4,9 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { animateLayout } from "../lib/animate-layout";
-import { cn } from "../lib/utils";
+import { animateLayout } from "#lib/animate-layout";
+import { cn } from "#lib/utils";
+
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";

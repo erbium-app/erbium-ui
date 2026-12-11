@@ -3,14 +3,14 @@ import userEvent from "@testing-library/user-event";
 import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { latestEngine } from "../../test/carousel-engine";
+import { latestEngine } from "#test/carousel-engine";
+
 import { Carousel, useCarousel } from "./index";
 import type { CarouselAutoplayProps, CarouselRootProps } from "./index";
 
 // jsdom has no layout, so Embla measures nothing there. The stand-in gives one position per slide.
 vi.mock(import("./engine"), async () => {
-  const { createFakeCarouselEngine } =
-    await import("../../test/carousel-engine");
+  const { createFakeCarouselEngine } = await import("#test/carousel-engine");
 
   return { createCarouselEngine: createFakeCarouselEngine };
 });

@@ -1,7 +1,7 @@
 import { Editable as EditablePrimitive } from "@erbium-ui/react/editable";
 import type { EditableRootProps } from "@erbium-ui/react/editable";
 
-import { cn } from "../lib/utils";
+import { cn } from "#lib/utils";
 
 /*
  * Erbium's Editable on the @erbium-ui/react editable primitive, which owns the draft, commits and

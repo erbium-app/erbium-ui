@@ -6,7 +6,7 @@ import type {
 import { Button } from "@erbium/ui/components/button";
 import { useState } from "react";
 
-import { oldFile, newFile } from "../examples/files";
+import { oldFile, newFile } from "#diff-view/examples/files";
 
 const annotations: DiffLineAnnotation<{ author: string; message: string }>[] = [
   {

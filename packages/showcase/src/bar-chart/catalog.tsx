@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { BarChart } from "@erbium/ui/charts/bar-chart";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import HorizontalExample from "./variants/horizontal";
 import HorizontalSource from "./variants/horizontal.tsx?raw";
 import PlaygroundExample, {

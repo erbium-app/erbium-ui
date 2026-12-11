@@ -3,8 +3,9 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import type * as React from "react";
 
-import { buttonVariants } from "../classes/button";
-import { cn } from "../lib/utils";
+import { buttonVariants } from "#classes/button";
+import { cn } from "#lib/utils";
+
 import { hasLinkTarget, linkFromTarget } from "./link";
 import type {
   AnyLinkTargetProps,

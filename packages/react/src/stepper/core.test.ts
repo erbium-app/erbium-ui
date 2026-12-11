@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { explore, fuzz, POLICIES } from "../../test/stepper-model";
+import { explore, fuzz, POLICIES } from "#test/stepper-model";
+
 import {
   createFlow,
   createInitialState,

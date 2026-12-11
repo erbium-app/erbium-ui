@@ -11,19 +11,19 @@ import { useEffect } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
-  SelectionPopover,
-  useSelectionPopover,
-} from "../../selection-popover/index";
-import type { SelectionAnchors } from "../../selection-popover/index";
-import {
   Editor,
   EditorLink,
   EditorSelectionPopover,
   EditorToolbar,
   editorCommands,
   useEditorInstance,
-} from "../index";
-import { createBlockEditorExtensions } from "../presets/block";
+} from "#editor/index";
+import { createBlockEditorExtensions } from "#editor/presets/block";
+import {
+  SelectionPopover,
+  useSelectionPopover,
+} from "#selection-popover/index";
+import type { SelectionAnchors } from "#selection-popover/index";
 
 const extensions = createBlockEditorExtensions();
 

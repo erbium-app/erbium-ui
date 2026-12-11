@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Empty } from "@erbium/ui/components/empty";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AvatarGroupSource from "./examples/empty-avatar-group.tsx?raw";
 import AvatarSource from "./examples/empty-avatar.tsx?raw";
 import BackgroundSource from "./examples/empty-background.tsx?raw";

@@ -3,7 +3,11 @@ import {
   RelativeTimeProvider,
 } from "@erbium/ui/components/relative-time";
 
-import { DAY, HOUR, useDemoClock } from "../examples/use-demo-clock";
+import {
+  DAY,
+  HOUR,
+  useDemoClock,
+} from "#relative-time/examples/use-demo-clock";
 
 /** Seven days, in seconds. */
 const week = 7 * 24 * 60 * 60;

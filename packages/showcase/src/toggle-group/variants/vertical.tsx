@@ -1,4 +1,4 @@
-import ToggleGroupVertical from "../examples/toggle-group-vertical";
+import ToggleGroupVertical from "#toggle-group/examples/toggle-group-vertical.tsx";
 
 const Example = () => <ToggleGroupVertical />;
 

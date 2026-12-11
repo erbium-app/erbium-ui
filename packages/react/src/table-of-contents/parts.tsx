@@ -2,10 +2,11 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { createChangeDetails } from "../internal/change-details";
-import type { ChangeDetails } from "../internal/change-details";
-import { dataFlag, missingContext } from "../internal/dom";
-import { useControlledState } from "../internal/use-controlled-state";
+import { createChangeDetails } from "#internal/change-details";
+import type { ChangeDetails } from "#internal/change-details";
+import { dataFlag, missingContext } from "#internal/dom";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import { getEntryLevels } from "./core";
 import type { TableOfContentsEntry } from "./core";
 import type {

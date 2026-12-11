@@ -1,4 +1,4 @@
-import CalendarRangeExample from "../examples/calendar-range";
+import CalendarRangeExample from "#calendar/examples/calendar-range.tsx";
 
 const Example = () => <CalendarRangeExample />;
 

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { AspectRatio } from "@erbium/ui/components/aspect-ratio";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/aspect-ratio-demo.tsx?raw";
 import OverviewExample from "./variants/overview";
 import PlaygroundExample, {

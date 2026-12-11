@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Combobox } from "@erbium/ui/components/combobox";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AutoHighlightSource from "./examples/combobox-auto-highlight.tsx?raw";
 import BasicSource from "./examples/combobox-basic.tsx?raw";
 import ClearButtonSource from "./examples/combobox-clear.tsx?raw";

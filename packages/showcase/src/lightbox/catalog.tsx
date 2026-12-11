@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Lightbox } from "@erbium/ui/blocks/lightbox";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import GalleryExample from "./variants/gallery";
 import GallerySource from "./variants/gallery.tsx?raw";
 

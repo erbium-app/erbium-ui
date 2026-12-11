@@ -1,4 +1,4 @@
-import VideoPlayerExample from "../examples/video-player-demo";
+import VideoPlayerExample from "#video-player/examples/video-player-demo.tsx";
 
 const Example = () => <VideoPlayerExample />;
 

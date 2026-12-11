@@ -2,10 +2,11 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { createChangeDetails } from "../internal/change-details";
-import type { ChangeDetails } from "../internal/change-details";
-import { missingContext, visuallyHidden } from "../internal/dom";
-import { useControlledState } from "../internal/use-controlled-state";
+import { createChangeDetails } from "#internal/change-details";
+import type { ChangeDetails } from "#internal/change-details";
+import { missingContext, visuallyHidden } from "#internal/dom";
+import { useControlledState } from "#internal/use-controlled-state";
+
 import {
   advanceAutoplayProgress,
   clampCarouselValue,

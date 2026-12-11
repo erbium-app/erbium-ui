@@ -8,7 +8,7 @@ import {
   CascaderValue,
 } from "@erbium/ui/components/cascader";
 
-import { regions } from "../examples/cascader-data";
+import { regions } from "#cascader/examples/cascader-data";
 
 export const defaultProps = {
   disabled: false,

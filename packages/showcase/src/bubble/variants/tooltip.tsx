@@ -1,4 +1,4 @@
-import BubbleTooltipExample from "../examples/bubble-tooltip";
+import BubbleTooltipExample from "#bubble/examples/bubble-tooltip.tsx";
 
 const Example = () => <BubbleTooltipExample />;
 

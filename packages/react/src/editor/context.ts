@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { createContext, use } from "react";
 
-import { missingContext } from "../internal/dom";
+import { missingContext } from "#internal/dom";
 
 // A null instance means the root is mounted and the editor is still initializing.
 const EditorContext = createContext<Editor | null | undefined>(undefined);

@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Tooltip } from "@erbium/ui/components/tooltip";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/tooltip-demo.tsx?raw";
 import DisabledButtonSource from "./examples/tooltip-disabled.tsx?raw";
 import WithKeyboardShortcutSource from "./examples/tooltip-keyboard.tsx?raw";

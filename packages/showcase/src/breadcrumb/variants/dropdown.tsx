@@ -1,4 +1,4 @@
-import BreadcrumbDropdownExample from "../examples/breadcrumb-dropdown";
+import BreadcrumbDropdownExample from "#breadcrumb/examples/breadcrumb-dropdown.tsx";
 
 const Example = () => <BreadcrumbDropdownExample />;
 

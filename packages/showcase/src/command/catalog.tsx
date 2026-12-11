@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Command } from "@erbium/ui/components/command";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import BasicSource from "./examples/command-basic.tsx?raw";
 import OverviewSource from "./examples/command-demo.tsx?raw";
 import GroupsSource from "./examples/command-groups.tsx?raw";

@@ -1,4 +1,4 @@
-import ExampleCheckboxControlled from "../examples/checkbox-controlled";
+import ExampleCheckboxControlled from "#checkbox/examples/checkbox-controlled.tsx";
 
 const Example = () => <ExampleCheckboxControlled />;
 

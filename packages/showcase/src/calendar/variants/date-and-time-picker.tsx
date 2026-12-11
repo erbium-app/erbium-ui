@@ -1,4 +1,4 @@
-import CalendarWithTimeExample from "../examples/calendar-time";
+import CalendarWithTimeExample from "#calendar/examples/calendar-time.tsx";
 
 const Example = () => <CalendarWithTimeExample />;
 

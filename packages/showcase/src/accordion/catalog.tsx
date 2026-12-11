@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Accordion } from "@erbium/ui/components/accordion";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import CardSource from "./examples/accordion-card.tsx?raw";
 import OverviewSource from "./examples/accordion-demo.tsx?raw";
 import BasicExample from "./variants/basic";

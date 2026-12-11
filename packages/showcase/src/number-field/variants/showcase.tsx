@@ -1,4 +1,4 @@
-import NumberFieldShowcaseExample from "../examples/number-field-demo";
+import NumberFieldShowcaseExample from "#number-field/examples/number-field-demo.tsx";
 
 const Example = () => <NumberFieldShowcaseExample />;
 

@@ -1,4 +1,4 @@
-import CheckboxGroupFieldsetExample from "../examples/checkbox-group";
+import CheckboxGroupFieldsetExample from "#checkbox/examples/checkbox-group.tsx";
 
 const Example = () => <CheckboxGroupFieldsetExample />;
 

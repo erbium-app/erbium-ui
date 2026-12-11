@@ -1,4 +1,4 @@
-import DrawerSwipeHandleExample from "../examples/drawer-swipe-handle";
+import DrawerSwipeHandleExample from "#drawer/examples/drawer-swipe-handle.tsx";
 
 const Example = () => <DrawerSwipeHandleExample />;
 

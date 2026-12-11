@@ -1,4 +1,4 @@
-import CarouselAutoplayExample from "../examples/carousel-autoplay";
+import CarouselAutoplayExample from "#carousel/examples/carousel-autoplay.tsx";
 
 const Example = () => <CarouselAutoplayExample />;
 

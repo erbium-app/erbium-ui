@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { OTPField } from "@erbium/ui/components/otp-field";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import AlphanumericSource from "./examples/otp-field-alphanumeric.tsx?raw";
 import ControlledSource from "./examples/otp-field-controlled.tsx?raw";
 import OverviewSource from "./examples/otp-field-demo.tsx?raw";

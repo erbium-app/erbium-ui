@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { AppShell } from "@erbium/ui/blocks/app-shell";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/app-shell-demo.tsx?raw";
 import DocumentationExample from "./variants/documentation";
 import DocumentationSource from "./variants/documentation.tsx?raw";

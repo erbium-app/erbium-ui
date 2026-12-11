@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { Kbd } from "@erbium/ui/components/kbd";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import ButtonSource from "./examples/kbd-button.tsx?raw";
 import OverviewSource from "./examples/kbd-demo.tsx?raw";
 import HintSource from "./examples/kbd-hint.tsx?raw";

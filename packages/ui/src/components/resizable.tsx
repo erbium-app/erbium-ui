@@ -2,9 +2,9 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useRef } from "react";
 import * as ResizablePrimitive from "react-resizable-panels";
 
-import { useEventListener } from "../hooks/use-event-listener";
-import { updateResizeGlow } from "../lib/resize-glow";
-import { cn } from "../lib/utils";
+import { useEventListener } from "#hooks/use-event-listener";
+import { updateResizeGlow } from "#lib/resize-glow";
+import { cn } from "#lib/utils";
 
 const ResizablePanelGroup = ({
   className,

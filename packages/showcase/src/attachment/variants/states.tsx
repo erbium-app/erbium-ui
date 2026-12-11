@@ -1,4 +1,4 @@
-import AttachmentStatesExample from "../examples/attachment-states";
+import AttachmentStatesExample from "#attachment/examples/attachment-states.tsx";
 
 const Example = () => <AttachmentStatesExample />;
 

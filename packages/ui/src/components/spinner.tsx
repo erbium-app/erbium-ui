@@ -2,8 +2,8 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { useId } from "react";
 
-import { skeletonIgnore } from "../lib/skeleton-hints";
-import { cn } from "../lib/utils";
+import { skeletonIgnore } from "#lib/skeleton-hints";
+import { cn } from "#lib/utils";
 
 /* Spinner sizes follow the control icon scale. */
 const spinnerVariants = cva("inline-block shrink-0", {

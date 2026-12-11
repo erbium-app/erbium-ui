@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { AreaChart } from "@erbium/ui/charts/area-chart";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";

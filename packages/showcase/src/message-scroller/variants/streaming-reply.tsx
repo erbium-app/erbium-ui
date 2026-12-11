@@ -12,7 +12,7 @@ import {
 } from "@erbium/ui/components/message-scroller";
 import { useState } from "react";
 
-import { useSimulatedReply } from "../../streaming";
+import { useSimulatedReply } from "#streaming";
 
 const question = "How should I name the new endpoints?";
 

@@ -1,4 +1,4 @@
-import ComboboxWithGroupsAndSeparatorExample from "../examples/combobox-groups";
+import ComboboxWithGroupsAndSeparatorExample from "#combobox/examples/combobox-groups.tsx";
 
 const Example = () => <ComboboxWithGroupsAndSeparatorExample />;
 

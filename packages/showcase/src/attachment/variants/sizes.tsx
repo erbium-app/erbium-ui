@@ -1,4 +1,4 @@
-import AttachmentSizesExample from "../examples/attachment-sizes";
+import AttachmentSizesExample from "#attachment/examples/attachment-sizes.tsx";
 
 const Example = () => <AttachmentSizesExample />;
 

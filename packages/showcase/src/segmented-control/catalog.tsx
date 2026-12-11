@@ -4,7 +4,8 @@ import {
 } from "@erbium/content/markdown";
 import { SegmentedControl } from "@erbium/ui/components/segmented-control";
 
-import type { Meta, StoryObj } from "../types";
+import type { Meta, StoryObj } from "#types";
+
 import OverviewSource from "./examples/segmented-control-demo.tsx?raw";
 import FormSource from "./examples/segmented-control-form.tsx?raw";
 import ModeSource from "./examples/segmented-control-mode.tsx?raw";

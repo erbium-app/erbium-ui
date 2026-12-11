@@ -1,8 +1,9 @@
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { resolveStateProp } from "../internal/resolve";
-import type { StateProp } from "../internal/resolve";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+
 import { isTruncated } from "./core";
 import { noCleanup, observeTruncation } from "./observe";
 
