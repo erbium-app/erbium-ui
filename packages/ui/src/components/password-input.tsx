@@ -2,6 +2,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
+import { useEventListener } from "../hooks/use-event-listener";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import {
@@ -218,25 +219,14 @@ const PasswordInputControl = ({
   });
 
   // Hide the password when the form is sent or reset.
-  React.useEffect(() => {
-    const form = inputRef.current?.form;
+  const getForm = () => inputRef.current?.form;
 
-    const hideOnSubmit = () => {
-      setVisible(false, { reason: "submit" });
-    };
-
-    const hideOnReset = () => {
-      setVisible(false, { reason: "reset" });
-    };
-
-    form?.addEventListener("submit", hideOnSubmit);
-    form?.addEventListener("reset", hideOnReset);
-
-    return () => {
-      form?.removeEventListener("submit", hideOnSubmit);
-      form?.removeEventListener("reset", hideOnReset);
-    };
-  }, [inputRef, setVisible]);
+  useEventListener(getForm, "submit", () => {
+    setVisible(false, { reason: "submit" });
+  });
+  useEventListener(getForm, "reset", () => {
+    setVisible(false, { reason: "reset" });
+  });
 
   return useRender({
     props: {

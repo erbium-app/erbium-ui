@@ -1,7 +1,8 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import * as ResizablePrimitive from "react-resizable-panels";
 
+import { useEventListener } from "../hooks/use-event-listener";
 import { updateResizeGlow } from "../lib/resize-glow";
 import { cn } from "../lib/utils";
 
@@ -34,15 +35,13 @@ const ResizableHandle = ({
   const handleRef = useRef<HTMLDivElement>(null);
   const ref = useMergedRefs(elementRef, handleRef);
 
-  useEffect(() => {
-    const element = handleRef.current;
-
-    // The panel library treats nearby pixels as part of the handle's hit area.
-    const ownerDocument = element?.ownerDocument;
-
-    const trackPointer = (event: PointerEvent) => {
+  // On the document: the panel library treats nearby pixels as part of the handle's hit area.
+  useEventListener(
+    () => handleRef.current?.ownerDocument,
+    "pointermove",
+    (event) => {
+      const element = handleRef.current;
       const state = element?.dataset.separator;
-
       const resizing = state === "hover" || state === "active";
 
       if (
@@ -52,14 +51,8 @@ const ResizableHandle = ({
       ) {
         updateResizeGlow(element, event);
       }
-    };
-
-    ownerDocument?.addEventListener("pointermove", trackPointer);
-
-    return () => {
-      ownerDocument?.removeEventListener("pointermove", trackPointer);
-    };
-  }, []);
+    }
+  );
 
   return (
     <ResizablePrimitive.Separator

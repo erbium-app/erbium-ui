@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-event-listener",
+  "type": "registry:hook",
+  "title": "Use Event Listener",
+  "description": "Erbium use event listener hook.",
+  "dependencies": ["@base-ui/utils"],
+  "files": [
+    {
+      "path": "src/hooks/use-event-listener.ts",
+      "target": "@hooks/use-event-listener.ts",
+      "type": "registry:hook",
+      "content": "import { addEventListener } from \"@base-ui/utils/addEventListener\";\nimport { useEffect, useEffectEvent } from \"react\";\n\ntype EventMapOf<Target> = Target extends Window\n  ? WindowEventMap\n  : Target extends Document\n    ? DocumentEventMap\n    : HTMLElementEventMap;\n\n/**\n * Listens for an event on an element, the document, or the window while the component is mounted.\n *\n * `getTarget` runs once mounted, so it can read refs and browser globals; returning `null` or\n * `undefined` listens to nothing. The latest `listener` always runs, so neither function needs to\n * be memoized.\n */\nexport const useEventListener = <\n  Target extends Window | Document | HTMLElement,\n  Type extends keyof EventMapOf<Target> & string,\n>(\n  getTarget: () => Target | null | undefined,\n  type: Type,\n  listener: (event: EventMapOf<Target>[Type]) => void\n) => {\n  const resolveTarget = useEffectEvent(getTarget);\n\n  const onEvent = useEffectEvent((event: Event) => {\n    // SAFETY: the listener is only registered for `type`, whose event the target's map names.\n    // oxlint-disable-next-line typescript/no-unsafe-type-assertion\n    listener(event as EventMapOf<Target>[Type]);\n  });\n\n  useEffect(() => {\n    const target: EventTarget | null | undefined = resolveTarget();\n\n    return target\n      ? addEventListener(target, type, (event: Event) => {\n          onEvent(event);\n        })\n      : undefined;\n  }, [type]);\n};\n"
+    }
+  ]
+}

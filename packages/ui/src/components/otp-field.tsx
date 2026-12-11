@@ -1,4 +1,5 @@
 import { OTPField as OTPFieldPrimitive } from "@base-ui/react/otp-field";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
 import { useShake } from "../lib/shake";
@@ -148,18 +149,6 @@ const otpFieldStatus = (
   return "idle";
 };
 
-const assignRef = <T,>(ref: React.Ref<T> | undefined, node: T | null) => {
-  if (ref === null || ref === undefined) {
-    return;
-  }
-
-  if ("current" in ref) {
-    ref.current = node;
-  } else {
-    ref(node);
-  }
-};
-
 type OTPFieldProps = OTPFieldPrimitive.Root.Props & {
   /** Validation metadata owned by the form library. Does not lock editing. */
   validation?: OTPFieldValidation;
@@ -199,11 +188,7 @@ const OTPField = ({
         length={length}
         readOnly={readOnly}
         value={value}
-        ref={(node) => {
-          rootRef.current = node;
-
-          assignRef(ref, node);
-        }}
+        ref={useMergedRefs(ref, rootRef)}
         className={cn(
           "mx-auto flex w-fit items-center justify-center gap-related",
           className

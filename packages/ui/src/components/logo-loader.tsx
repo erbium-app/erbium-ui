@@ -4,7 +4,13 @@ import type {
   MotionValue,
   ValueAnimationTransition,
 } from "motion/react";
-import { useEffect, useId, useImperativeHandle, useRef } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import type { Ref } from "react";
 
 import { skeletonIgnore } from "../lib/skeleton-hints";
@@ -417,24 +423,25 @@ const LogoLoader = ({
   const progress = useMotionValue(initial);
   const svgRef = useRef<SVGSVGElement>(null);
   const controllerRef = useRef<Controller | null>(null);
-  const loadingRef = useRef(loading);
   // Whether `loading` has been true since the last resolve, so `onResolved` fires once per load.
   const pendingRef = useRef(loading);
-  const onResolvedRef = useRef(onResolved);
   const id = useId().replaceAll(/[^\w-]/gu, "");
   const part = (name: string) => `logo-loader-${id}-${name}`;
   const faces = scene(initial);
   const labelled = label !== undefined;
 
-  useEffect(() => {
-    loadingRef.current = loading;
-    onResolvedRef.current = onResolved;
+  const isLoading = useEffectEvent(() => loading);
+
+  const notifyResolved = useEffectEvent(() => {
+    onResolved?.();
   });
 
   useEffect(() => {
     const controller = createController(progress, {
-      isLoading: () => loadingRef.current,
-      onResolved: () => onResolvedRef.current?.(),
+      isLoading: () => isLoading(),
+      onResolved: () => {
+        notifyResolved();
+      },
     });
 
     controllerRef.current = controller;
@@ -490,7 +497,7 @@ const LogoLoader = ({
         controller !== null && !reducedMotion && controller.resolve();
 
       if (!settling) {
-        onResolvedRef.current?.();
+        notifyResolved();
       }
     }
 

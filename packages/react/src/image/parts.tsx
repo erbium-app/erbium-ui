@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import { preload } from "react-dom";
 
+import { useHydrated } from "../internal/use-hydrated";
 import { blankImage, getImageProps } from "./core";
 import type {
   ImageAttributes,
@@ -141,18 +142,6 @@ const decodes = async (image: HTMLImageElement) => {
     return false;
   }
 };
-
-const subscribeNever = () => () => {
-  // Nothing to unsubscribe: whether this render hydrates never changes.
-};
-
-/** True for a render on the client, false on the server and while hydrating its HTML. */
-const useClientRender = () =>
-  React.useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false
-  );
 
 /**
  * Tracks one image's load: `loading` until it has loaded and decoded, through `fallbackSrc` on a
@@ -329,9 +318,9 @@ const ImageRoot = ({
 
   const imageRef = React.useRef<HTMLImageElement>(null);
 
-  const isClientRender = useClientRender();
+  const hydrated = useHydrated();
   // oxlint-disable-next-line react/hook-use-state -- the first render's answer is kept on purpose and never set: hydrated images flip to client renders right after hydration, and must not start fading then.
-  const [mountedOnClient] = React.useState(isClientRender);
+  const [mountedOnClient] = React.useState(hydrated);
 
   // Hydration runs effects after the browser may have finished the image, so its load or error
   // event can be gone. `complete` says it settled, and `currentSrc` tells a finished request from

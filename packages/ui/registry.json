@@ -1904,7 +1904,7 @@
       "type": "registry:ui",
       "title": "Otp Field",
       "description": "Erbium otp field component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
         "@erbium/separator",
         "@erbium/shake",
@@ -1954,6 +1954,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/stateful-icon",
+        "@erbium/use-event-listener",
         "@erbium/utils"
       ],
       "files": [
@@ -2146,7 +2147,11 @@
       "title": "Resizable",
       "description": "Erbium resizable component.",
       "dependencies": ["@base-ui/utils", "react-resizable-panels"],
-      "registryDependencies": ["@erbium/resize-glow", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/resize-glow",
+        "@erbium/use-event-listener",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/resizable.tsx",
@@ -2350,6 +2355,7 @@
         "@erbium/sheet",
         "@erbium/tooltip",
         "@erbium/truncate",
+        "@erbium/use-event-listener",
         "@erbium/use-is-mobile",
         "@erbium/utils"
       ],
@@ -3113,6 +3119,20 @@
         {
           "path": "src/hooks/use-drag-select.ts",
           "target": "@hooks/use-drag-select.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-event-listener",
+      "type": "registry:hook",
+      "title": "Use Event Listener",
+      "description": "Erbium use event listener hook.",
+      "dependencies": ["@base-ui/utils"],
+      "files": [
+        {
+          "path": "src/hooks/use-event-listener.ts",
+          "target": "@hooks/use-event-listener.ts",
           "type": "registry:hook"
         }
       ]

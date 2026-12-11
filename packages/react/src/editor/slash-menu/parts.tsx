@@ -3,9 +3,9 @@ import {
   createContext,
   use,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
@@ -44,16 +44,12 @@ const EditorSlashMenuRoot = ({ items, children }: EditorSlashMenuRootProps) => {
   const editor = useEditorInstance();
   const id = useId();
   const [popup, setPopup] = useState<SlashPopup | null>(null);
-  const current = useRef(items);
-
-  useEffect(() => {
-    current.current = items;
-  }, [items]);
+  const getItems = useEffectEvent(() => items);
 
   useEffect(
     () =>
       editor && !editor.isDestroyed
-        ? registerSlashMenu(editor, () => current.current, id, setPopup)
+        ? registerSlashMenu(editor, () => getItems(), id, setPopup)
         : undefined,
     [editor, id]
   );

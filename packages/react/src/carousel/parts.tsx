@@ -1161,11 +1161,7 @@ const CarouselAutoplay = ({
     return true;
   };
 
-  const changeRef = React.useRef(changePlaying);
-
-  React.useLayoutEffect(() => {
-    changeRef.current = changePlaying;
-  });
+  const requestPlaying = React.useEffectEvent(changePlaying);
 
   // Resolve an omitted default once mounted, where the system's motion setting can be read.
   const resolveDefault = React.useEffectEvent(() => {
@@ -1185,13 +1181,13 @@ const CarouselAutoplay = ({
   React.useEffect(() => {
     setAutoplayController({
       navigated: (event) => {
-        changeRef.current(false, "navigation", event);
+        requestPlaying(false, "navigation", event);
       },
       pause: () => {
-        changeRef.current(false, "imperative");
+        requestPlaying(false, "imperative");
       },
       play: () => {
-        changeRef.current(true, "imperative");
+        requestPlaying(true, "imperative");
       },
     });
 
@@ -1217,7 +1213,7 @@ const CarouselAutoplay = ({
 
       // At the end of a carousel that does not loop, autoplay stops.
       if (target === null) {
-        return changeRef.current(false, "navigation");
+        return changePlaying(false, "navigation");
       }
 
       return navigate(target, "autoplay");

@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { resolveStateProp } from "../internal/resolve";
 import type { StateProp } from "../internal/resolve";
+import { useHydrated } from "../internal/use-hydrated";
 import { subscribeClock } from "./clock";
 import {
   formatDateTime,
@@ -141,17 +142,6 @@ const RelativeTimeProvider = ({
 
   return <SettingsContext value={settings}>{children}</SettingsContext>;
 };
-
-const subscribeNever = () => () => {
-  // Whether the client has hydrated never changes back.
-};
-
-const useHydrated = () =>
-  React.useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false
-  );
 
 /** The language and zone to write in: fixed ones until hydrated, then the viewer's. */
 const useViewer = ({ locale, timeZone }: RelativeTimeSettings) => {

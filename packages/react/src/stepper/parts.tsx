@@ -171,15 +171,10 @@ const useStepper = (): StepperApi => {
  */
 const useStepperGuard = (id: StepperStepId, guard: StepperGuard) => {
   const { store } = useStepperContext("useStepperGuard");
-  const latest = React.useRef(guard);
-
-  React.useLayoutEffect(() => {
-    latest.current = guard;
-  });
+  const check = React.useEffectEvent(guard);
 
   React.useLayoutEffect(
-    () =>
-      store.registerGuard(id, async (context) => await latest.current(context)),
+    () => store.registerGuard(id, async (context) => await check(context)),
     [id, store]
   );
 };
