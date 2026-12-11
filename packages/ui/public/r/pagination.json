@@ -7,7 +7,7 @@
   "dependencies": [
     "@base-ui/react",
     "@base-ui/utils",
-    "@erbium-ui/react@^0.4.0",
+    "@erbium-ui/react@^0.5.0",
     "@tanstack/react-router"
   ],
   "registryDependencies": [
