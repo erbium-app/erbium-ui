@@ -31,4 +31,4 @@ The rule is off for `app-shell.tsx` and `skeleton.tsx` in `oxlint.config.ts`. Th
 
 The package calls `useEffectEvent`, which React added in 19.2, but its peer range is `>=19`. On 19.0 or 19.1 the components that use it fail.
 
-- [ ] Raise the peer range to `>=19.2` and the package version with it.
+- [ ] Raise the peer range to `>=19.2` and the package version with it. Also listed in [19](./19-erbium-ui-react.md).

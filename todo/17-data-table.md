@@ -46,4 +46,4 @@ Reviewed 2026-11-18. The data table is `useDataTable` (`packages/ui/src/hooks/us
 
 - Keep fetching in applications. The table takes `data`, `rowCount` and a query, and never fetches.
 - New features join `dataTableFeatures` only when every table can afford them; heavier ones get their own feature set and hook.
-- After UI changes run `bun run ui:registry`; after showcase or content changes run `bun run showcase:generate` and `bun run showcase:registry`.
+- After changes, regenerate the registry with `vp run registry`.

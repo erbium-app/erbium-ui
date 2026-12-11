@@ -1,66 +1,75 @@
 # 19 — `@erbium-ui/react` headless package
 
-Reviewed 2026-11-18. Some `packages/ui` components implement behavior (state machines, tree indexes, URL codecs, keyboard models) in the same file as their Tailwind classes. Cascader is 937 lines; filters span `blocks/filters.tsx`, `lib/filter-rules.ts`, `lib/filter-search.ts` and `hooks/use-filters.ts` (about 1,900 lines). Most other components only style Base UI parts.
+Reviewed 2026-12-11. The package is published (0.4.0) with Cascader, Filters, Editable, Pagination, Carousel, Slider, Stepper, Segmented Control, Editor and others, and the release scripts (`vp run release`, `release:check`) exist. This file lists what is left. Conventions are in `AGENTS.md` under "React primitives".
 
-`@erbium-ui/react` is an unstyled, published package that owns this behavior with a wide API, the way Base UI owns Menu and Select. `packages/ui` stays the styled, source-owned registry and closes the API (see [18 — Closed APIs](./18-closed-apis.md)). The drawer shows the split: Base UI offers four swipe directions, and Erbium UI always renders a bottom sheet.
+`@erbium-ui/react` is the unstyled package that owns behavior with a wide API, the way Base UI owns Menu and Select; `packages/ui` is the styled registry and closes the API ([18](./18-closed-apis.md)). Primitives are redesigned, not moved: design stays in `packages/ui`, and only function and reactions become parts. Questionnaire stays on `@shadcn/react/questionnaire`.
 
-The primitives are redesigned, not moved. Each component was split into design, function and reactions, and only the last two become parts. The parts are specified in [19 — primitive APIs](./19-erbium-ui-react-api.md).
+## Open
 
-Out of scope: Questionnaire stays on `@shadcn/react/questionnaire`. Control is deferred.
+- [ ] **Message Scroller primitive.** `packages/ui/src/components/message-scroller.tsx` still wraps `@shadcn/react/message-scroller`. Rebuild it as `@erbium-ui/react/message-scroller`; scope and defects are in [20](./20-chat-experience.md).
+- [ ] **Step indicator primitive.** `packages/ui/src/blocks/step-indicator.tsx` holds the behavior. Move it into a primitive (spec below) and share one frame clock with Carousel.
+- [ ] **Date input primitive.** Spec below.
+- [ ] **Later:** Sidebar provider, Breadcrumb overflow.
+- [ ] **CLI upgrades the range.** `erbium update` reports a declared `@erbium-ui/react` range that no longer satisfies the registry's but does not install it. Make `update` install the requested range, with `--skip-install` keeping the report. Check the current behavior first.
+- [ ] **Trusted publishing and changesets.** Confirm whether a GitHub Actions trusted publisher and independent versions for `@erbium-ui/cli` and `@erbium-ui/react` are in place (`feat: react package release workflow`); if not, set them up with `npm publish --provenance`.
+- [ ] **React peer range.** The package calls `useEffectEvent` (React 19.2) but declares `react >=19`. Raise the peer range to `>=19.2` with a version bump. Tracked also in [24](./24-import-and-lint-follow-ups.md).
 
-## How shadcn does it
+Each primitive ships pure tests, jsdom interaction tests for every keyboard row and controlled/uncontrolled state, and server render tests. Each step replaces the matching `packages/ui` component with a styled wrapper on the primitive, keeping the exported Erbium API, and regenerates the registry.
 
-Source: `shadcn-ui/ui` at `968d8cb9d`, package `packages/react`.
+## Step indicator
 
-- **Package.** `@shadcn/react`, "Unstyled components for React": `message-scroller` and `questionnaire`. Each is a folder with `index.ts`, `components.tsx`, `context.ts`, `types.ts`, one hook per part, pure helpers, a README and tests.
-- **Exports.** Subpath exports only, ESM only, `sideEffects: false`, `files: ["dist"]`, built with tsup.
-- **API shape.** A namespace object (`Questionnaire.Root`, `Questionnaire.Item`) matching Base UI. Each part calls its hook and renders through `useRender` with a `render` prop and state as `data-*` attributes.
-- **Dependencies.** None at runtime; `useRender` is vendored from Base UI because shadcn ships Radix, Base UI and React Aria bases.
-- **Styled layer.** The registry file imports `{ Questionnaire as QuestionnairePrimitive }`, adds `data-slot` and classes, and declares `dependencies: ["@shadcn/react"]` so the CLI installs it.
-- **Docs.** A separate `@shadcn/react` docs section (`content/docs/react/*.mdx`): installation, import, anatomy, a table mapping styled components to unstyled parts, usage, keyboard, accessibility, data attributes and an API reference per part. Styled examples live on the component pages.
-- **Release.** Changesets with independent versions, npm trusted publishing (OIDC), `release: beta` snapshot labels. A new package needs a hand-published placeholder before a trusted publisher can be added.
-- **RSC.** A tsup plugin prepends `"use client"` to each dist entry.
+An ordered list of steps with one current step, optionally advancing on a clock. Used alone, inside a questionnaire, and as the carousel's indicator.
 
-## What differs for Erbium
+### Parts
 
-- Erbium is Base UI only, so `@erbium-ui/react` takes `@base-ui/react` as a peer dependency and uses its `useRender`, `mergeProps` and Menu parts. Cascader is a Menu.
-- `@erbium/ui` ships source, so its registry items pin a range of `@erbium-ui/react` instead of a bare name.
-- Pure entries (`cascader/tree`, `filters/core`) carry no `"use client"`, so servers can import them.
+**Root** — `<ol>`.
 
-## Audit
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` / `defaultValue` / `onValueChange(index, details)` | `number`, 0-based | `0` |
+| `count` | `number` | number of `Item`s |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `autoplay` | `boolean \| { duration?: number; loop?: boolean }` | `false` |
+| `progress` | `number` 0–1 | controlled fill; takes precedence over autoplay |
+| `navigation` | `"free" \| "visited" \| "none"` | `"free"` — which steps can be pressed |
 
-- **Primitives, first wave:** Cascader, Filters, Editable, Pagination.
-- **Primitives, second wave:** Step indicator, Carousel (one frame clock for both), Date input.
-- **Later:** Sidebar provider, Breadcrumb overflow.
-- **Stay in `packages/ui`:** Base UI wrappers (Drawer, Dialog, Toast, Select, Combobox, Autocomplete, OTP field, Number field, Slider, Switch, menus, Tooltip, Popover), Form, StatefulButton, PasswordInput, Skeleton, App shell, Lightbox, Code block, Diff view, File tree, Charts, Data table (TanStack Table is its headless layer).
+The current step's fill is written to `--step-progress` on the Root and on the current Item, every frame, with no re-render. Autoplay pauses while the Root is hovered, while the page is hidden and under reduced motion.
 
-## Registry and CLI
+**Item** — `<li>` containing a `<button>` (via `render` for links). `index` prop (defaults to order). `data-status="complete" | "current" | "upcoming"`, `aria-current="step"`. Arrow keys move focus between pressable items (roving tab index).
 
-- [x] **Pin the range in registry items.** `build-registry.mjs` writes `@erbium-ui/react@^<version>` from `packages/react/package.json`; `workspace:*` never reaches `registry.json`.
-- [x] **CLI installs it.** `packagePlan` in `packages/cli/src/operations.ts` already installs missing `name@range` specs and rejects conflicting ranges.
-- [ ] **CLI upgrades it.** `erbium update` reports a declared range that no longer satisfies the registry's and does not install it. Make `update` install the requested range, with `--skip-install` keeping the report.
-- [ ] **Publish before deploy.** Check in the docs build that every pinned `@erbium-ui/*` version exists on npm before the registry deploys.
+**ItemIndicator** — `<span>` for the dot or number, with the same data attributes.
 
-## Publishing
+**Separator** — `<span aria-hidden>` between items, with `data-status` of the item before it.
 
-- [x] `packages/react` builds with `vp pack`, passes `bun run react:publish:dry`, and has `react:publish` for the owner.
-- [ ] First publish by the owner, then a GitHub Actions trusted publisher on npmjs.com.
-- [ ] Changesets with independent versions for `@erbium-ui/cli` and `@erbium-ui/react`, and a release workflow with `npm publish --provenance`.
+### What Erbium's registry closes
 
-## Decisions
+Two looks (`steps`, `dots`), horizontal only in the carousel.
 
-Settled 2026-11-18:
+## Date input
 
-- **Tests.** `packages/react` has its own Vitest suite through `vp test`: pure modules, jsdom interaction tests and server render tests. The rest of the repository keeps its no-test-runner policy.
-- **Next.js.** The build prepends `"use client"` to every client entry, so App Router server components can render the parts. This is the one exception to the client directive policy in `CLAUDE.md`.
-- **Scope.** `@erbium-ui/react`; the `erbium-ui` npm organization exists.
-- **Docs.** A separate "@erbium-ui/react" docs section with API pages and no showcases; Erbium UI component pages keep the examples.
+A text field that reads and writes dates in the reader's locale, for a single date or a range. The calendar is not part of it; a registry binds any calendar through the hook.
 
-## Order
+### Parts
 
-1. Scaffold `packages/react` (build, tests, Next.js directive, publishing).
-2. Cascader primitive; Erbium Cascader on it.
-3. Filters primitive; Erbium filters on it.
-4. Editable and Pagination primitives; Erbium components on them.
-5. Docs section for the package.
-6. Second wave: step indicator, carousel, date input.
+**Root** — `<div>`.
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `mode` | `"single" \| "range"` | `"single"` |
+| `value` / `defaultValue` / `onValueChange(value, details)` | `Date \| undefined` or `{ from?: Date; to?: Date } \| undefined` |  |
+| `locale` | BCP 47 | page locale |
+| `formatOptions` | `Intl.DateTimeFormatOptions` | `{ dateStyle: "medium" }` |
+| `parse` | `(text, locale) => Date \| undefined` | built-in locale-aware parser |
+| `min`, `max`, `disabled`, `readOnly`, `required`, `name` |  | `name` submits ISO (`2026-11-18` or `2026-11-18/2026-11-30`) |
+
+**Input** — `<input>`. Holds free text while typing. Enter or blur parses and commits: valid text sets the value and is rewritten in the canonical format, invalid text reverts and sets `data-invalid` until the next edit. Escape reverts.
+
+**Clear** — `<button>`, rendered when there is a value.
+
+`useDateInput()` → `{ state: { value, text, month, mode }, actions: { selectDay(day), setMonth(month), commitText(text), clear } }`. `selectDay` in range mode sets the start, then the end, swapping them when the end comes first. A registry passes `month`, `setMonth`, `value` and `selectDay` to its calendar.
+
+Pure: `parseDate`, `parseDateRange`, `formatDate`, `formatDateRange`, `toISODate` (from `lib/date.ts`).
+
+### What Erbium's registry closes
+
+Popover with Day Picker calendar, icon trigger, `closeOnSelect`, medium date style.

@@ -26,7 +26,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
-| Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it |
+| Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
 | Composer | Website composition on `Form` and `InputGroup`; not shared yet |
 | Question, permission and queue docks | Missing as compositions |
@@ -268,7 +268,7 @@ In order. The application owns messages, transport, persistence and permissions 
 
 - [ ] Turn the measured scenarios into real-browser tests that fail today.
 - [ ] Until the primitive is fixed, keep "load earlier" outside the viewport, as the Load Earlier History example does, and stop suggesting it as a row in the Message Scroller docs.
-- [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller`, following [19](./19-erbium-ui-react.md), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
+- [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller`, following [19](./19-erbium-ui-react.md) (the styled component still wraps `@shadcn/react/message-scroller`), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
   - release following only on vertical movement away from the end, ignoring nested scrollers until their edge;
   - hold still during a selection drag, and keep a pressed disclosure in place;
   - follow in the same frame as the growth;
@@ -279,7 +279,9 @@ In order. The application owns messages, transport, persistence and permissions 
 
 ### 2. Trace
 
-- [ ] Headless open state and status, styled lines, and Reasoning and Tool compositions covering the states above.
+The `trace` block ships; what remains:
+
+- [ ] Headless open state and status, and Reasoning and Tool compositions covering the states above.
 - [ ] Controlled open state keyed by part ID, with per-tool default-open preferences.
 - [ ] Show pending, running, completed and failed states, summaries, duration and actions.
 - [ ] Reuse code, file and diff blocks for output. Cover streaming, cancellation, errors and grouped calls.
@@ -327,4 +329,4 @@ Reactions, read receipts, member lists and focused replies serve chat between pe
 
 ## Validation
 
-Check long transcripts, streaming, keyboard access, screen-reader announcements (a log that waits for the finished reply), RTL, light and dark, text zoom, touch devices and real Safari. Follow [04](./04-validation.md).
+Check long transcripts, streaming, keyboard access, screen-reader announcements (a log that waits for the finished reply), RTL, light and dark, text zoom, touch devices and real Safari. Verify with tests and checks (`AGENTS.md`); the user reviews visual changes.

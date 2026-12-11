@@ -1,6 +1,6 @@
 # 05 — Paper design kit
 
-Reviewed 2026-12-03. The code side is ready: the token audit, the choice controls, carved group seams and the native-element sweep ([21](./21-native-elements.md)) are committed. What remains is building the kit in Paper. The [research note](./05-paper-design-research.md) is a dated snapshot of Paper's capabilities; recheck anything it claims before relying on it.
+Reviewed 2026-12-11. Tokens are exported and pushed. What remains is building the kit in Paper (steps 3 onward). Paper's capabilities change; recheck any claim about them before relying on it.
 
 This file is a handoff: an agent should be able to work through the steps below in order without other context.
 
@@ -15,7 +15,7 @@ This file is a handoff: an agent should be able to work through the steps below 
   - `typography.css`: text roles in `@theme static` (`display`, `title`, `subtitle`, `body`, `caption`, `control`, `control-sm`, `metadata`, `code-block`, `inline-code`, `field`, `editable`), each with size, line height and weight; an Arabic-script block overrides line heights.
   - `fonts.css` and `assets/fonts`: Cal Sans 2.0 VF, Paper Mono, Vazirmatn.
   - `brand/logo.css`: logo body and shadow colours per theme; the mark itself is in `components/logo-loader.tsx`.
-- **Rendered reference:** the docs site (`vp run docs`, port 3001, pages at `/docs/components/<name>`; theme via `localStorage.setItem('erbium-theme', 'light' | 'dark')`). Storybook's build is broken, so take rendered specimens from the docs. The foundations are documented in `packages/content/components/{colors,surfaces,typography,sizing}/index.md`.
+- **Rendered reference:** the docs site (`vp run docs`, port 3001, pages at `/docs/components/<name>`; theme via `localStorage.setItem('erbium-theme', 'light' | 'dark')`). Take rendered specimens from the docs. The foundations are documented in `packages/content/components/{colors,surfaces,typography,sizing}/index.md`.
 
 ## Decisions
 
@@ -30,36 +30,53 @@ This file is a handoff: an agent should be able to work through the steps below 
 
 ## Steps
 
-Stop for the user's review where a step says so. Commit repository changes as you go (`CLAUDE.md` rules: lowercase conventional commits on `main`, a why body, no attribution, never `--no-verify`).
+Stop for the user's review where a step says so. Commit repository changes as you go (`AGENTS.md` rules: lowercase conventional commits on `main`, a body for nontrivial changes, no attribution, hooks enabled).
 
-1. **Token export script.**
-   - [x] Write `scripts/paper-tokens.ts` (run with `vpx`). It opens the docs site in Playwright once per theme, resolves every token listed below with `getComputedStyle` on probe elements, and writes `design/paper-tokens.json`: an ordered array of `{ type, name, value, description }` entries in Paper's `create_tokens` shape. Normalise colours to `oklch()` (convert `color(srgb …)` and `rgb()` results). Keep descriptions short: the role, and where it is used.
-   - [x] Coverage and names:
-     - Colour roles from `theme.css` and the surface tokens from `surfaces.css`: `--color-light-<role>` and `--color-dark-<role>`, neutrals first, then primary, secondary, accents, status, tags, sidebar, chart. Theme-independent colours (none expected) take a plain `--color-<role>`.
-     - Logo: `--color-light-logo-body`, `--color-light-logo-shadow` and the dark pair.
-     - Radius: the `--radius-*` scale.
-     - Spacing: the six gap steps (`--spacing-joined` … `--spacing-page`), panel paddings, control heights (`--spacing-control-xs` … `-lg`) and their mobile values (`--spacing-control-mobile-*`), choice size.
-     - Typography: `--font-family-sans` (Cal Sans), `--font-family-mono` (Paper Mono), `--font-family-arabic` (Vazirmatn); per text role `--font-size-<role>`, `--line-height-<role>`, `--font-weight-<role>`.
-     - Breakpoints: the Tailwind breakpoints in use (at least `md` 48rem).
-   - [x] Add a `paper:tokens` script to the root `package.json` and commit the script and the generated JSON.
-   - Regenerate with `vp run docs` running in another terminal. Install the browser once with `vp exec playwright install chromium --only-shell`, then run `vp run paper:tokens`. To use an installed Google Chrome, run `PAPER_CHROMIUM_CHANNEL=chrome vp run paper:tokens`.
-2. **Push tokens to Paper.**
-   - [x] Read the JSON and call `create_tokens` in batches of about 50, in file order. Check every entry returned `created`.
-   - On a resync, `get_tokens` first, then `set_tokens` for changed values and deletions, and `create_tokens` only for new names, so existing bindings survive.
-   - [x] Verify with `get_tokens` that the count matches the JSON. Paper returned all 271 names, types and descriptions. Its readback rounds OKLCH values, quotes font families and returns font weights as strings.
-   - **Stop for review** of names and values before creating pages.
-3. **Pages.** Create Paper pages in this order: `Start here`, `Foundations / Colors`, `Foundations / Surfaces`, `Foundations / Typography`, `Foundations / Sizing`, then one page per component family (Actions, Inputs, Choice, Feedback, Overlays, Navigation, Data, Layout, Charts) and `Blocks`. Rename `Page 1` to `Start here`.
-4. **Logo.** Export the mark from `logo-loader.tsx` as SVG and place a light and a dark version on `Start here`, bound to the logo tokens.
-5. **Page shell template.** Build the shell (see Decisions) once on `Start here` as an artboard named `Template / Component page`, desktop width, both theme columns, bound to tokens throughout. **Stop for review**, then duplicate it for each page instead of rebuilding it.
+1. **Token export and push: done.** `scripts/paper-tokens.ts` writes `design/paper-tokens.json` (271 tokens) and the tokens are in Paper. Regenerate with `vp run docs` running in another terminal, then `vp run paper:tokens` (`vp exec playwright install chromium --only-shell` once, or `PAPER_CHROMIUM_CHANNEL=chrome`). On a resync, `get_tokens` first, then `set_tokens` for changed values and `create_tokens` only for new names, so bindings survive.
+2. **Pages.** Create Paper pages in this order: `Start here`, `Foundations / Colors`, `Foundations / Surfaces`, `Foundations / Typography`, `Foundations / Sizing`, then one page per component family (Actions, Inputs, Choice, Feedback, Overlays, Navigation, Data, Layout, Charts) and `Blocks`. `Start here` and the planned pages already exist (2026-12-03); Paper added them at the top, so reorder them.
+3. **Logo.** Export the mark from `logo-loader.tsx` as SVG and place a light and a dark version on `Start here`, bound to the logo tokens.
+4. **Page shell template.** Build the shell (see Decisions) once on `Start here` as an artboard named `Template / Component page`, desktop width, both theme columns, bound to tokens throughout. **Stop for review**, then duplicate it for each page instead of rebuilding it.
    - Progress on 2026-12-03. `Start here` and all planned pages exist. Paper added new pages at the top, so the page list still needs reordering. The desktop light artboard is complete and visually checked. The desktop dark artboard has its header and initial content. Paper reached its weekly MCP limit before the dark artboard and the tablet and mobile pairs could be finished. The logo in each desktop header uses paths from the resting mark and the theme's logo tokens.
-6. **Surface recipes.** On `Foundations / Surfaces`, one row per surface role and state (rest, hover, pressed, focus, invalid, disabled, selected where it applies), light and dark columns. Each swatch shows the face colour token and the exact `box-shadow` stack copied from the browser's computed style, written out as text beside it. Include the carve rule and a joined button group seam.
-7. **Foundations pages.** Colors (every colour token as a swatch with its name, grouped like `theme.css`), Typography (each text role in Cal Sans with size, line height and weight, plus one Vazirmatn sample), Sizing (control heights desktop and mobile, the gap scale, radii and nested radii).
-8. **`design/paper.json`.** Map each component and specimen to its Paper page and node (`paperUrl`, `paperNodeId`, `status`: planned, synced or reviewed), following the schema in the research note. Commit it.
-9. **Pilot.** Button, Input, Checkbox and Dialog, each with every variant, size and state in both themes, named by public API. Compare each against a docs screenshot. **Stop for review** of naming and method before scaling.
-10. **Component families.** Actions, inputs, choice, feedback, overlays, navigation, data and layout, then charts. Skip non-visual items (csp-provider, direction, icon-sprite). Update `design/paper.json` per family.
-11. **Blocks.**
-12. **Docs links.** Once mappings are reviewed, add "Open in Paper" links to component pages from `design/paper.json`. Show only verified links.
+5. **Surface recipes.** On `Foundations / Surfaces`, one row per surface role and state (rest, hover, pressed, focus, invalid, disabled, selected where it applies), light and dark columns. Each swatch shows the face colour token and the exact `box-shadow` stack copied from the browser's computed style, written out as text beside it. Include the carve rule and a joined button group seam.
+6. **Foundations pages.** Colors (every colour token as a swatch with its name, grouped like `theme.css`), Typography (each text role in Cal Sans with size, line height and weight, plus one Vazirmatn sample), Sizing (control heights desktop and mobile, the gap scale, radii and nested radii).
+7. **`design/paper.json`.** Map each component and specimen to its Paper page and node (`paperUrl`, `paperNodeId`, `status`: planned, synced or reviewed), following the schema below. Commit it.
+8. **Pilot.** Button, Input, Checkbox and Dialog, each with every variant, size and state in both themes, named by public API. Compare each against a docs screenshot. **Stop for review** of naming and method before scaling.
+9. **Component families.** Actions, inputs, choice, feedback, overlays, navigation, data and layout, then charts. Skip non-visual items (csp-provider, direction, icon-sprite). Update `design/paper.json` per family.
+10. **Blocks.**
+11. **Docs links.** Once mappings are reviewed, add "Open in Paper" links to component pages from `design/paper.json`. Show only verified links.
 
 ## Keeping it in sync
 
 When tokens change in code, rerun `paper:tokens` and step 2's resync. When a component's look changes, mark its specimens `planned` in `design/paper.json` and redraw them.
+
+## `design/paper.json` schema (proposed, not a Paper API contract)
+
+```json
+{
+  "button": {
+    "paperUrl": "<component page link>",
+    "kitVersion": "<published kit version>",
+    "specimens": {
+      "outline-sm-disabled": {
+        "paperUrl": "<element link>",
+        "paperNodeId": "<Paper node ID>",
+        "sourceFingerprint": "<source and token hash>",
+        "status": "planned | synced | reviewed"
+      }
+    }
+  }
+}
+```
+
+Derive repository paths, registry identities and docs routes instead of duplicating them. Keep landing pages and frame IDs stable on update; if replacing a frame changes its ID, update the mapping and verify links before publishing.
+
+## Pilot acceptance
+
+- [ ] Foundations plus Button, Input, Checkbox and Dialog specimens exist.
+- [ ] Share the kit; verify anonymous viewing and page/element links, and how an external user copies the kit or specimens (account requirements included).
+- [ ] Editable import keeps variants, focus, validation, selection and overlays; light/dark, RTL, fonts, icons and long content are covered.
+- [ ] Change a token and a component style; the sync updates every affected specimen, repeats without duplicates or lost annotations, and links stay correct.
+- [ ] Stale source detection and reviewed-version reporting work.
+- [ ] A release and consumer upgrade procedure is documented before scaling. A copied kit is a versioned snapshot; do not promise automatic updates until Paper provides and the project verifies them.
+
+Open questions for the pilot: which update operations preserve node IDs; how faithfully inline HTML keeps tokens, pseudo-elements and overlays; whether imported specimens keep token references or must be rebound; how dark tokens are represented until Paper ships modes.

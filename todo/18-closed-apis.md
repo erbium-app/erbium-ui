@@ -1,6 +1,6 @@
 # 18 — Closed APIs
 
-Reviewed 2026-11-18. Most components pass through Base UI's full option set (placement, orientation, sides) and add wide `variant` and `size` sets, while real code uses one or two values of each. Every unused option is a decision a developer or an agent has to make and can get wrong. The drawer is the model: it dropped `swipeDirection` and is always a bottom sheet (`packages/ui/src/components/drawer.tsx`).
+Reviewed 2026-11-18; rechecked 2026-12-11: Button still has 14 variants, popup components still expose `side`/`sideOffset`/`alignOffset`, and Badge still has the `tag-*` and `ghost-*` values. Counts below are from the original audit; re-count before closing each option. Most components pass through Base UI's full option set (placement, orientation, sides) and add wide `variant` and `size` sets, while real code uses one or two values of each. Every unused option is a decision a developer or an agent has to make and can get wrong. The drawer is the model: it dropped `swipeDirection` and is always a bottom sheet (`packages/ui/src/components/drawer.tsx`).
 
 Usage counts come from a source audit of `packages/ui/src`, `packages/showcase/src`, `apps/docs/src` and `apps/website/src`. Counts are approximate (multi-line JSX, dynamic values). A value used only by a demo that exists to show that value is not counted as a need.
 
@@ -40,7 +40,7 @@ Usage counts come from a source audit of `packages/ui/src`, `packages/showcase/s
   - HoverCard: no callers outside its showcase, and it cannot be opened by touch or keyboard. Delete it, or make it a Popover option (`openOnHover`).
   - Dialog and Sheet `modal`: never set. Omit it and hardcode `true`.
   - Close buttons: `DialogFooter showCloseButton` and `CommandDialog showCloseButton` have no callers; `showCloseButton={false}` on panels appears only in demos. Dialog and Sheet always show the close button; Drawer never does.
-- [ ] **Sidebar.** See [10](./10-opinionated-sidebars.md).
+- [ ] **Sidebar.** The sidebar was rebuilt from semantic parts (`SidebarNav`, `SidebarSection`, `SidebarItem`), so re-audit `side`, `variant`, `collapsible="icon"` and the unused item options against the new parts.
   - Evidence: `side` and `variant` are set only by the playground. `AppShellSidebar` hardcodes `inset` and `offcanvas` but still passes `side` through. `SidebarMenuButton` `size` and `variant` are never passed. `showOnHover` has no callers. `collapsible="icon"` appears only in the playground but drives most of the `group-data-[collapsible=icon]` CSS.
   - Close: start side only; remove MenuButton `size` and `variant` and `showOnHover`; decide whether the icon rail is a product need before keeping it.
 - [ ] **Button-styled links.** Three ways today: `Button` with `to`/`href`, `buttonVariants()` on a raw Link (`link-demo.tsx`, `apps/docs/src/components/shell.tsx`, `doc-page.tsx`, `blocks/filters.tsx`), and `render={<a>}` on Badge.
@@ -65,9 +65,9 @@ Usage counts come from a source audit of `packages/ui/src`, `packages/showcase/s
 
 ## Enforcement
 
-- [ ] Add a lint rule (anti-slop fork, see [13](./13-anti-slop-fork.md)) that rejects importing `buttonVariants` and other internal style helpers outside `packages/ui`.
+- [ ] Add a lint rule (see [13](./13-anti-slop-fork.md); the repo's own `erbium-controls/*` lint rules in `scripts/controls-lint.mjs` are the other place for it) that rejects importing `buttonVariants` and other internal style helpers outside `packages/ui`.
 - [ ] Document each intentional restriction in the component's docs page, so a missing Base UI prop reads as a decision, not a gap. This closes the audit item in [02](./02-base-ui-api.md).
-- [ ] After each closure, check that `bun run check`'s error count does not rise and that `bun run showcase:check` passes, as described in [04](./04-validation.md).
+- [ ] After each closure, check that `vp check` stays clean and `vp run registry:check` passes.
 
 ## Not yet audited
 

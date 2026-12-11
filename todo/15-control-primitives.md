@@ -1,14 +1,10 @@
 # 15 — Control primitives
 
-Reviewed 2026-11-18. Proposed additions to `Control` (`packages/ui/src/components/control.tsx`) so settings sidebars for CRM pages, agent setup and image editing can be built from aligned rows. Names are illustrative, not shipped contracts.
+Reviewed 2026-12-11; none of the proposals below exist yet. Proposed additions to `Control` (`packages/ui/src/components/control.tsx`) so settings sidebars for CRM pages, agent setup and image editing can be built from aligned rows. Names are illustrative, not shipped contracts.
 
 ## Current set
 
 `Number` (on `@erbium-ui/react/slider`: steps, scales, marks), `Text`, `Textarea`, `Toggle`, `Switch`, `Segmented`, `Select`, `Action`, `Row` with the `ImageSelect` and `ImageUpload` parts, `Section`, `Group`.
-
-Redesigned on 2026-11-19 with one member per kind of row instead of mode props: `Boolean presentation` became `Toggle` and `Switch`, `Image` became parts composed in `Row`, and `mode` and `showSteps` became `step` and `marks`.
-
-Removed on 2026-11-18: `Color` (fell back to the browser colour picker), `Pad`, `Spring` and `Transition` (motion-tool abstractions with no product use).
 
 Every row is `--control-height` tall. New controls must fit the row's content box (20px on desktop) and must not set their own taller minimum height.
 

@@ -29,7 +29,7 @@ Scrolling, tool output, message parts, the composer, docks, and the session show
 
 Keep APIs minimal and reuse shared surfaces, input styles, and sidebar sizing. Validate keyboard access, RTL, light/dark, text zoom, touch sizing, and large content. Keep Pierre virtualization measurements aligned with rendered rows.
 
-Include documentation and useful stories, regenerate affected registries, run `bunx vp check` on edited files, and verify interactions manually.
+Include documentation and useful stories, and regenerate affected registries (`vp run registry`).
 
 ## References
 

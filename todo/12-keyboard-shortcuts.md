@@ -1,6 +1,6 @@
 # 12 — Keyboard shortcuts
 
-Reviewed 2026-11-28.
+Reviewed 2026-12-11. None of the hooks below are used in the repo yet; the sidebar and command dialog use shared hotkey scopes only.
 
 The repository installs `@tanstack/react-hotkeys` `^0.29.0`, which matches the local TanStack Hotkeys checkout at `/Volumes/AlirezaDev/Codes/Packages/hotkeys`. Load `vp exec intent load @tanstack/react-hotkeys#react-hotkeys` and `@tanstack/hotkeys#app-hotkeys` before working on this file.
 
@@ -15,7 +15,7 @@ Build a dialog that lists shortcuts from `useHotkeyRegistrations` (mounted short
 
 ### Shortcut recorder field and settings block
 
-A form field built on `useHotkeyRecorder`, with `validateHotkey` and the conflict checks from `conflicts.ts` reported through `field.FieldError` (follow the `FormField` shake rules in `CLAUDE.md`). A settings block built on `defineAppHotkeys`, `customHotkeys` and `onCustomHotkeysChange`, with reset per shortcut and a single-key shortcuts switch bound to `suspendCharacterKeys` (`useHotkeyScopesState().characterKeysSuspended` reports the current state).
+A form field built on `useHotkeyRecorder`, with `validateHotkey` and the conflict checks from `conflicts.ts` reported through `field.FieldError` (follow the Forms rules in `AGENTS.md`). A settings block built on `defineAppHotkeys`, `customHotkeys` and `onCustomHotkeysChange`, with reset per shortcut and a single-key shortcuts switch bound to `suspendCharacterKeys` (`useHotkeyScopesState().characterKeysSuspended` reports the current state).
 
 - `validateHotkey` in 0.29.0 still accepts `Mod+PlusT` with no warning, so the field cannot rely on it alone to reject unknown key names.
 

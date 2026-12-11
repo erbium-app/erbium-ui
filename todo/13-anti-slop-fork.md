@@ -1,6 +1,6 @@
 # 13 — anti-slop fork rules
 
-Reviewed 2026-11-17.
+Reviewed 2026-11-17; nothing vendored yet (no `tools/` directory). Recheck versions: Ultracite, Oxlint and `vite-plus` have moved since.
 
 ## Background
 
@@ -25,7 +25,7 @@ Reviewed 2026-11-17.
 2. **Dependency.** The fork imports `@oxlint/plugins`, which Ultracite inlines in its bundle. Add `@oxlint/plugins@1.93.0` at the exact `oxlint` version. The fork pins 1.86.0, so confirm it works on 1.93.0.
 3. **TypeScript source.** oxlint loads the vendored `.ts` files through Node type stripping, which needs Node 22.18 or later. The root `package.json` already has `"type": "module"`.
 4. **oxfmt.** No change. The only formatting-related rule, `require-readable-spacing`, already runs.
-5. **Repository checks.** Add the vendored directory to the Knip and oxfmt ignore lists, or lint it deliberately. New error-level rules raise the existing-error count recorded in `CLAUDE.md`; update it in the same change.
+5. **Repository checks.** Add the vendored directory to the Knip and oxfmt ignore lists, or lint it deliberately. New error-level rules add to the existing error count; fix them in the same change.
 
 ## Plan
 

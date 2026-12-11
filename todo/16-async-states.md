@@ -1,16 +1,10 @@
 # 16 — Async states
 
-Reviewed 2026-11-18. Covers loading, empty, error and success states in the Base UI integrations that run async work: button, stateful button, form submit, dialog, toast, avatar, progress, combobox and autocomplete. Replaces the root `ASYNC-STATE-AUDIT-TODO.md`.
+Reviewed 2026-11-18; rechecked 2026-12-11: StatefulButton has no error state, Progress always appends its default track, and the Storybook test setup does not exist. Covers loading, empty, error and success states in the Base UI integrations that run async work: button, stateful button, form submit, dialog, toast, avatar, progress, combobox and autocomplete. Replaces the root `ASYNC-STATE-AUDIT-TODO.md`.
 
 The reference is the local Base UI checkout at `/Volumes/AlirezaDev/Codes/Packages/base-ui` (`@base-ui/react` ^1.9.0 in `packages/ui`). Its async demos live in `docs/src/app/(docs)/react/components/{autocomplete,combobox}/demos/async*`.
 
-## Already done (commit `5f66bef3`, not yet verified interactively)
-
-- Autocomplete async example (`packages/showcase/src/autocomplete/helpers.tsx`, `AsyncAutocomplete`): each response records the request it answers; `loading` is "the latest response is not for the current request", so stale results never show. Clearing the query resets the response immediately.
-- Combobox async example (`packages/showcase/src/combobox/variants/async-search.tsx`): same idea with `response.query !== query`. While loading it passes `items={[]}`.
-- Status and empty regions stay mounted and only their children change (comment on `ComboboxStatus`, `packages/ui/src/components/combobox.tsx:202`).
-- Progress gained an indeterminate variant (`packages/showcase/src/progress/variants/indeterminate.tsx`): indicator at one third width with `animate-pulse`, disabled under `motion-reduce`.
-- Autocomplete start-addon spacing (commit `e6130e3e`) pads the input from its size and addons.
+Done already: the async autocomplete and combobox examples guard against stale responses (`packages/showcase/src/autocomplete/helpers.tsx`, `combobox/variants/async-search.tsx`), status and empty regions stay mounted, Progress has an indeterminate variant, and the autocomplete start-addon spacing is fixed. Verify these interactively as part of step 10.
 
 ## Decisions
 
@@ -27,7 +21,7 @@ Recorded 2026-11-18. Implement these; do not reopen them without the owner.
    - Replace the two `<output>` status layers that toggle `aria-hidden` (they were `role="status"` spans until the lint fix described under the StatefulButton findings) with one always-mounted sr-only `<output>` whose text changes: empty in idle, "Loading", the success label, the error label. Use `<output>`, not `role="status"` on a span, because `jsx-a11y/prefer-tag-over-role` rejects the span. Error text may use `role="alert"` only if VoiceOver testing shows polite is missed.
    - The visual layers become `aria-hidden` decoration. Remove the `aria-label` on the status layers (it duplicates the sr-only text). This also removes the `anti-slop/no-runtime-typeof` disable comment on the success layer's `aria-label`, which exists only to read a string `successLabel`.
    - The button's accessible name must stay the idle label in every state (keep the idle children in the accessibility tree, or set `aria-label` from them when they are a string; verify which works).
-3. **SubmitButton shows the error state on a failed submit.** `form.SubmitButton` (`packages/ui/src/components/form.tsx:457`) maps a submit whose handler threw or rejected to `"error"`. The message itself is the consumer's job: field errors through `field.FieldError`, request failures through a toast or an inline alert. Shared primitives own the state and the announcement; consumers own the message text and recovery.
+3. **SubmitButton shows the error state on a failed submit.** `form.SubmitButton` (`packages/ui/src/components/form.tsx`) maps a submit whose handler threw or rejected to `"error"`. The message itself is the consumer's job: field errors through `field.FieldError`, request failures through a toast or an inline alert. Shared primitives own the state and the announcement; consumers own the message text and recovery.
 4. **Progress renders its default track only when no `ProgressTrack` child is passed.**
    - In `Progress` (`packages/ui/src/components/progress.tsx:29`), scan direct `children` with `React.Children.toArray` and `isValidElement` for an element whose `type === ProgressTrack`. If found, render children as-is; otherwise append the default track.
    - `<Progress value={40} />` keeps working unchanged. No in-repo consumer passes a custom track today, so nothing breaks.
@@ -39,7 +33,7 @@ Recorded 2026-11-18. Implement these; do not reopen them without the owner.
    - Docs show a real `fetch` with `AbortController` (abort the previous request on each query change, ignore aborted responses). The demo keeps a timer.
 6. **Testing: Storybook play functions run through Vitest.**
    - Add `@storybook/addon-vitest` and `@storybook/addon-a11y` to `apps/storybook`, run in Chromium through `vp test` (Vite+ 1.7 ships Vitest). Pin exact versions.
-   - This changes repository policy: update `CLAUDE.md` (Validation policy), `todo/04-validation.md` (line 3) and add a `test` script. Do this in its own commit with an intent body.
+   - `AGENTS.md` says to verify with tests and checks and not start Storybook, so confirm this fits that policy (play functions run headless through `vp test`), update `AGENTS.md`, and add a `test` script in its own commit.
    - Do not use jsdom for these behaviours; it cannot check layout or live-region timing.
 
 ## Findings still open
@@ -91,7 +85,7 @@ Recorded 2026-11-18. Implement these; do not reopen them without the owner.
 
 ## Work, in order
 
-Each step: edit, run `bunx vp check <edited files>` (and `bunx stylelint` on edited CSS) until clean, then regenerate registries.
+Each step: edit, run `vp check <edited files>` (and `vp exec stylelint` on edited CSS) until clean, then regenerate registries.
 
 1. [ ] StatefulButton error state and single live region (decisions 1-2). Update its docs and add an error example in `packages/showcase/src/stateful-button`.
 2. [ ] SubmitButton error mapping (decision 3) plus a form example whose submit fails.
@@ -100,15 +94,10 @@ Each step: edit, run `bunx vp check <edited files>` (and `bunx stylelint` on edi
 5. [ ] Rewrite both async search examples (decision 5). Add an "Async search" section to the autocomplete and combobox docs in `packages/content/components/` covering failures, retries, cancellation, stale responses, status messages, and what the consumer owns.
 6. [ ] Alert dialog async-confirm example.
 7. [ ] Avatar fallback delay: decide and implement or drop.
-8. [ ] Regenerate: `bun run ui:registry` for `packages/ui/src`; `bun run showcase:generate` and `bun run showcase:registry` for showcase and content; `bun run showcase:check` must pass. Never hand-edit generated files. `showcase:check` currently fails at its whole-repository `vp run check` step on existing lint errors in unrelated files (see [14](./14-ci-and-deploy.md)); until those are fixed, confirm its generate and registry steps pass and that none of its reported errors are in files this work touched.
+8. [ ] Regenerate with `vp run registry` and confirm `vp run registry:check` passes. Never hand-edit generated files.
 9. [ ] Testing setup (decision 6) in its own commit, then play functions for: autocomplete and combobox fast typing, stale responses, no match, error and retry, clearing, keyboard selection; StatefulButton success and error; Progress single track in all three states; axe on each story.
 10. [ ] Manual verification in Storybook, recorded here:
     - [ ] Autocomplete start-addon spacing with placeholder and typed text at `sm`, `default`, `lg`, in LTR and RTL, with clear and trigger.
     - [ ] Progress determinate, complete and indeterminate; reduced motion; one track in the playground.
     - [ ] VoiceOver: loading, empty, error and success announcements for combobox, autocomplete, StatefulButton, SubmitButton and toast. Loading must not announce "no results".
-11. [ ] Run `bun run check` and confirm the `Found N errors` count did not rise above the baseline (257 on 2026-11-17). List unrelated failures separately.
-
-## Commit notes
-
-- The working tree has unrelated uncommitted changes (control variant removal, catalog edits across `packages/showcase/src`). Commit this work separately.
-- Lowercase conventional commits, no AI attribution.
+11. [ ] Run `vp check` and confirm the error count did not rise. List unrelated failures separately.
