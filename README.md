@@ -19,17 +19,16 @@
 Erbium UI is the open-source component library and design system behind [Erbium](https://erbium.app). Copy styled components and blocks into your project and own the source, or build your own interfaces with [`@erbium-ui/react`](packages/react), Erbium's unstyled primitives.
 
 - **Built on Base UI**, with shadcn/ui registry conventions. Accessible, RTL-ready, and reduced-motion aware.
-- **Own the source.** Install with shadcn or the Erbium CLI, then track and merge upstream changes with `erbium status`, `diff`, and `update`.
-- **Opinionated defaults.** Loading, error, and empty states, motion, and depth tokens are designed in, not left to each screen.
-- **Ready for agents.** Every docs page has a Markdown version, plus `llms.txt` and a JSON API. Includes building blocks for agentic interfaces: streaming Markdown responses, messages, questionnaires, code blocks, diffs, file trees, steppers, and matrix loaders.
+- **Own the source.** Install with shadcn or the Erbium CLI, then review and merge upstream changes with `erbium changes` and `erbium update`.
+- **Ready for agents.** Every docs page has a Markdown version, plus `llms.txt`.
 
 ## Development
 
-Requires [Vite+](https://viteplus.dev). With its managed environment on (`vp env on`), `vp` uses the Node.js and Bun versions this repository pins.
+Requires [Vite+](https://viteplus.dev).
 
 ```bash
 vp install
-vp run dev    # website, Storybook, and docs
+vp run dev    # apps
 vp run ready  # check and build
 ```
 
@@ -37,9 +36,11 @@ vp run ready  # check and build
 | ------------------ | ------------------------------------------- |
 | `packages/ui`      | Styled components, styles, and the registry |
 | `packages/react`   | `@erbium-ui/react` headless primitives      |
+| `packages/cli`     | The Erbium CLI                              |
 | `packages/content` | Shared Markdown docs                        |
 | `apps/docs`        | Documentation site                          |
 | `apps/storybook`   | Component workbench                         |
+| `apps/website`     | Marketing website                           |
 
 Contributor conventions are in [AGENTS.md](./AGENTS.md).
 

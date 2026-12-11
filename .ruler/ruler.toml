@@ -18,8 +18,5 @@ args = ["dlx", "--silent", "@upstash/context7-mcp"]
 command = "vp"
 args = ["dlx", "--silent", "shadcn@latest", "mcp"]
 
-[mcp_servers.better-auth]
-url = "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp"
-
 [gitignore]
 enabled = false
