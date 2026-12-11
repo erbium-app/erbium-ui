@@ -136,11 +136,21 @@ const publishedWorkspacePackages = new Map(
   )
 );
 
+/*
+ * npm packages whose older majors lack an API the source calls. A range makes an update raise the
+ * version a project already has, where a bare name would leave it.
+ */
+const requiredRanges = new Map([
+  // `ForesightManager.setSettings` replaced `alterGlobalSettings` in 5.0.
+  ["@foresightjs/react", "@foresightjs/react@^5.0.0"],
+]);
+
 /**
  * @param {string} name - An npm package an item imports.
- * @returns {string} The name, or a name with a version range for a published workspace package.
+ * @returns {string} The name, with a version range where the item needs one.
  */
-const dependencySpec = (name) => publishedWorkspacePackages.get(name) ?? name;
+const dependencySpec = (name) =>
+  publishedWorkspacePackages.get(name) ?? requiredRanges.get(name) ?? name;
 
 /** @type {unknown} */
 const reactPackageJson = JSON.parse(

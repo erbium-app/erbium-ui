@@ -3179,7 +3179,7 @@
       "type": "registry:hook",
       "title": "Use Predicted Intent",
       "description": "Erbium use predicted intent hook.",
-      "dependencies": ["@foresightjs/react"],
+      "dependencies": ["@foresightjs/react@^5.0.0"],
       "files": [
         {
           "path": "src/hooks/use-predicted-intent.ts",

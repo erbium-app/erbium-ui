@@ -6,7 +6,7 @@ import type { HitSlop } from "@foresightjs/react";
 // attributes stay off for every element the library registers. The manager is a client
 // singleton; registration happens in effects, so the server never creates it.
 if (typeof window !== "undefined") {
-  ForesightManager.instance.alterGlobalSettings({ setDataAttributes: false });
+  ForesightManager.instance.setSettings({ setDataAttributes: false });
 }
 
 interface PredictedIntentOptions {
