@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { notchBadgeClassName } from "#classes/notch";
 import { animateLayout } from "#lib/animate-layout";
 import { cn } from "#lib/utils";
 
@@ -15,10 +16,10 @@ import { ScrollArea } from "./scroll-area";
    focus through the surface tokens. Focus uses an arbitrary variant because those sort last, so
    the ring beats the error rim. The size sets the padding and radius as variables: flush image
    media bleeds by the padding, and the notched outline draws its corners from the radius. The
-   corner remove badge and its notch live in styles/attachment.css. The transition leaves out
+   corner remove badge and its notch live in styles/notch.css. The transition leaves out
    box-shadow because the shadow also repaints the tint, which has to change with the face. */
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,border-shape,--attachment-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,border-shape,--notch-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
   {
     variants: {
       orientation: {
@@ -49,6 +50,7 @@ const Attachment = ({
   }) => (
   <div
     data-slot="attachment"
+    data-notch="surface"
     data-state={state}
     data-size={size}
     data-orientation={orientation}
@@ -205,15 +207,13 @@ const AttachmentRemove = ({
     props: mergeProps<"button">(
       {
         children: children ?? <Icon name="x" />,
-        className: cn(
-          "touch-target absolute -inset-e-(--attachment-remove-offset) -top-(--attachment-remove-offset) z-30 inline-flex size-(--attachment-remove-size) items-center justify-center rounded-full surface-control text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:[--surface-rim:var(--ring)] motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
-          className
-        ),
+        className: cn(notchBadgeClassName, className),
         type: render ? type : (type ?? "button"),
       },
       props
     ),
     state: {
+      notch: "badge",
       slot: "attachment-remove",
     },
   });

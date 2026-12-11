@@ -145,6 +145,7 @@
         "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/icon",
+        "@erbium/notch-classes",
         "@erbium/scroll-area",
         "@erbium/utils"
       ],
@@ -888,6 +889,7 @@
         "@erbium/dialog-classes",
         "@erbium/icon",
         "@erbium/modal-hotkeys-scope",
+        "@erbium/notch-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/utils"
@@ -1880,6 +1882,19 @@
       ]
     },
     {
+      "name": "notch-classes",
+      "type": "registry:lib",
+      "title": "Notch Classes",
+      "description": "Erbium notch classes lib.",
+      "files": [
+        {
+          "path": "src/classes/notch.ts",
+          "target": "@lib/classes/notch.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "number-field",
       "type": "registry:ui",
       "title": "Number Field",
@@ -2661,6 +2676,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/styles/notch.css",
+          "target": "~/src/styles/notch.css",
+          "type": "registry:file"
+        },
+        {
           "path": "src/styles/scrollbar.css",
           "target": "~/src/styles/scrollbar.css",
           "type": "registry:file"
@@ -2900,6 +2920,7 @@
         "@erbium/button",
         "@erbium/direction",
         "@erbium/icon",
+        "@erbium/notch-classes",
         "@erbium/shake",
         "@erbium/spinner",
         "@erbium/utils"

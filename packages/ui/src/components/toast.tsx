@@ -7,6 +7,7 @@ import type {
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import * as React from "react";
 
+import { notchBadgeClassName } from "#classes/notch";
 import { shake } from "#lib/shake";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
@@ -139,18 +140,22 @@ const Toast = ({
   return (
     <ToastPrimitive.Root
       data-slot="toast"
+      data-notch="surface"
       toast={item}
       swipeDirection={swipeDirection}
       className={cn(
-        "group/toast pointer-events-auto absolute inset-e-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border will-change-transform outline-none select-none",
+        "group/toast pointer-events-auto absolute inset-e-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl will-change-transform outline-none select-none [--notch-surface-radius:var(--radius-2xl)] forced-colors:border",
         toastTypes[toastTypeOf(item)].className,
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--position-y:calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height)))] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         // Layout moves use `--move`, exits are quicker (200ms), and reduced motion keeps only the fades.
         "[--fade:300ms] [--move:500ms] data-ending-style:[--fade:200ms] data-ending-style:[--move:200ms] motion-reduce:[--move:0ms] motion-reduce:data-ending-style:[--move:0ms]",
-        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--position-y))_scale(var(--scale))] touch-pan-y [transition:transform_var(--move)_cubic-bezier(0.22,1,0.36,1),opacity_var(--fade)_ease-out,height_var(--move)_cubic-bezier(0.22,1,0.36,1),visibility_var(--move)] data-swiping:transition-none",
+        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--position-y))_scale(var(--scale))] touch-pan-y [transition:transform_var(--move)_cubic-bezier(0.22,1,0.36,1),opacity_var(--fade)_ease-out,height_var(--move)_cubic-bezier(0.22,1,0.36,1),visibility_var(--move),border-shape_var(--notch-duration),--notch-reveal_var(--notch-duration)] data-swiping:transition-none",
         "after:absolute after:inset-s-0 after:top-full after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
         "data-expanded:h-(--toast-height) data-expanded:[--position-y:var(--offset-y)] data-expanded:[--scale:1]",
         "data-limited:invisible data-limited:opacity-0 [&[data-stack-hidden]:not([data-expanded])]:pointer-events-none [&[data-stack-hidden]:not([data-expanded])]:invisible [&[data-stack-hidden]:not([data-expanded])]:opacity-0",
+        // Only the edge of a toast behind the front one peeks out, so it holds its close button
+        // back until the stack opens, even where there is no hover.
+        "[&[data-buried]:not([data-expanded])]:[--notch-corner:var(--notch-corner-rest)] [&[data-buried]:not([data-expanded])]:[--notch-reveal:0] [&[data-buried]:not([data-expanded])]:*:data-[slot=toast-close]:pointer-events-none",
         "data-starting-style:transform-[translateY(150%)] data-starting-style:opacity-0",
         // Auto-dismissed toasts sink back down; swiped toasts keep going toward the inline end.
         "data-ending-style:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--position-y)+100%))_scale(var(--scale))] data-ending-style:opacity-0",
@@ -212,22 +217,17 @@ const ToastAction = ({
   />
 );
 
-const toastCloseRender = <Button variant="ghost" size="icon-sm" />;
-
+/** Place it directly inside `Toast`, beside `ToastContent`, so the toast is notched around it. */
 const ToastClose = ({
   className,
   children,
-  render = toastCloseRender,
   ...props
 }: ToastPrimitive.Close.Props) => (
   <ToastPrimitive.Close
     data-slot="toast-close"
+    data-notch="badge"
     aria-label="Close toast"
-    render={render}
-    className={cn(
-      "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
-      className
-    )}
+    className={cn(notchBadgeClassName, className)}
     {...props}
   >
     {children ?? <Icon name="x" aria-hidden="true" />}
@@ -329,6 +329,7 @@ const ToasterItem = ({
     <Toast
       ref={rootRef}
       toast={item}
+      data-buried={buried ? "" : undefined}
       data-stack-hidden={index >= VISIBLE_STACK_SIZE ? "" : undefined}
     >
       <ToastContent>
@@ -345,8 +346,8 @@ const ToasterItem = ({
           <ToastDescription />
         </div>
         <ToastAction />
-        <ToastClose />
       </ToastContent>
+      <ToastClose />
     </Toast>
   );
 };
