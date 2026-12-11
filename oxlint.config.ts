@@ -101,8 +101,8 @@ export default {
       },
     },
     {
-      // The rule crashes on a file with a `declare module` or `declare global` block, which
-      // fails the whole check. Drop this once the anti-slop plugin handles them.
+      // Oxlint 1.97.0 crashes this rule on a `declare module`, `declare global` or `namespace`
+      // block: https://github.com/oxc-project/oxc/issues/30960. Drop this once it is fixed.
       files: [
         "packages/ui/src/blocks/app-shell.tsx",
         "packages/ui/src/components/skeleton.tsx",
