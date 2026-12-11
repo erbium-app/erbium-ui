@@ -101,7 +101,8 @@ const virtualId = "virtual:docs-catalog";
 const resolvedId = `\0${virtualId}`;
 
 export const contentPlugin = (): Plugin => {
-  const light = ["theme", "surfaces"]
+  // A light showcase in a dark page resets every token that `.dark` overrides.
+  const light = ["theme", "surfaces", "brand/logo"]
     .map((name) => {
       const source = readFileSync(
         new URL(`ui/src/styles/${name}.css`, root),
