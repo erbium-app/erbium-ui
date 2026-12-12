@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { isEditorEditable } from "#editor/core";
 import { createSelectionAnchor } from "#selection-popover/core";
 import type { SelectionAnchor } from "#selection-popover/core";
+import { createSelectionPointer } from "#selection-popover/pointer";
 import {
   createSelectionStore,
   inactiveSnapshot,
@@ -112,7 +113,7 @@ const createEditorSelectionSource = (
   let dismissed: Selection | null = null;
   let shown: Selection | null = null;
   let shownBlock: Element | null = null;
-  let pointerDown = false;
+  const pointer = createSelectionPointer();
   let held = false;
 
   const live = () => (editor !== null && !editor.isDestroyed ? editor : null);
@@ -126,7 +127,7 @@ const createEditorSelectionSource = (
   // Whether a new selection may open: a released pointer in the focused editor. Programmatic
   // selections, such as a block menu selecting its block, stay closed.
   const mayOpen = (current: Editor) =>
-    !pointerDown &&
+    !pointer.down &&
     (store.getSnapshot().active ||
       (domOf(current) !== null && current.view.hasFocus()));
 
@@ -181,25 +182,10 @@ const createEditorSelectionSource = (
     }
   };
 
-  const onPointerDown = (event: PointerEvent) => {
+  const getElement = () => {
     const current = live();
-    const target = event.target instanceof Node ? event.target : null;
 
-    if (
-      event.button === 0 &&
-      current !== null &&
-      domOf(current)?.contains(target) === true
-    ) {
-      pointerDown = true;
-      evaluate();
-    }
-  };
-
-  const onPointerUp = () => {
-    if (pointerDown) {
-      pointerDown = false;
-      evaluate();
-    }
+    return current === null ? null : domOf(current);
   };
 
   const onDragStart = () => {
@@ -208,6 +194,7 @@ const createEditorSelectionSource = (
   };
 
   return {
+    getElement,
     connect: () => {
       const current = live();
 
@@ -215,10 +202,10 @@ const createEditorSelectionSource = (
       current?.on("transaction", onTransaction);
       current?.on("focus", evaluate);
       current?.on("update", evaluate);
-      document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("pointerup", onPointerUp);
-      document.addEventListener("pointercancel", onPointerUp);
-      document.addEventListener("dragstart", onDragStart);
+      const controller = new AbortController();
+      const { signal } = controller;
+      pointer.connect(getElement, evaluate, signal);
+      document.addEventListener("dragstart", onDragStart, { signal });
       evaluate();
 
       return () => {
@@ -226,19 +213,11 @@ const createEditorSelectionSource = (
         current?.off("focus", evaluate);
         current?.off("update", evaluate);
         current?.unregisterPlugin(key);
-        document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("pointerup", onPointerUp);
-        document.removeEventListener("pointercancel", onPointerUp);
-        document.removeEventListener("dragstart", onDragStart);
+        controller.abort();
       };
     },
     subscribe: store.subscribe,
     getSnapshot: store.getSnapshot,
-    getElement: () => {
-      const current = live();
-
-      return current === null ? null : domOf(current);
-    },
     hold: () => {
       held = true;
       setHeld("hold");

@@ -225,20 +225,23 @@ describe("SelectionPopover with a DOM source", () => {
     expect(actions()).not.toBeNull();
   });
 
-  it("waits for the pointer to be released", () => {
-    render(<Transcript />);
+  it.each(["pointerUp", "pointerCancel"] as const)(
+    "waits for %s before showing actions",
+    (release) => {
+      render(<Transcript />);
 
-    const reply = screen.getByTestId("reply");
+      const reply = screen.getByTestId("reply");
 
-    fireEvent.pointerDown(reply, { button: 0 });
-    selectText(reply, 4, 10);
+      fireEvent.pointerDown(reply, { button: 0 });
+      selectText(reply, 4, 10);
 
-    expect(actions()).toBeNull();
+      expect(actions()).toBeNull();
 
-    fireEvent.pointerUp(document);
+      fireEvent[release](document);
 
-    expect(actions()).not.toBeNull();
-  });
+      expect(actions()).not.toBeNull();
+    }
+  );
 
   it("keeps focus in the content and the selection on a press", () => {
     render(<Transcript />);

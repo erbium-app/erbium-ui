@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 
 import { createSelectionAnchor } from "./core";
 import type { SelectionRect } from "./core";
+import { createSelectionPointer } from "./pointer";
 import { createSelectionStore, inactiveSnapshot } from "./source";
 import type { SelectionSource } from "./source";
 
@@ -121,7 +122,7 @@ const createDomSelectionSource = (
 
   let range: Range | null = null;
   let dismissed: Range | null = null;
-  let pointerDown = false;
+  const pointer = createSelectionPointer();
   let held = false;
 
   const publishRange = (next: Range, element: Element) => {
@@ -156,7 +157,7 @@ const createDomSelectionSource = (
       store.publish(inactiveSnapshot);
     } else if (dismissed !== null && sameRange(dismissed, next)) {
       store.publish(inactiveSnapshot);
-    } else if (pointerDown) {
+    } else if (pointer.down) {
       dismissed = null;
       range = next;
       store.publish(inactiveSnapshot);
@@ -166,41 +167,24 @@ const createDomSelectionSource = (
     }
   };
 
-  const onPointerDown = (event: PointerEvent) => {
-    const target = event.target instanceof Node ? event.target : null;
-
-    if (event.button === 0 && container.current?.contains(target) === true) {
-      pointerDown = true;
-      evaluate();
-    }
-  };
-
-  const onPointerUp = () => {
-    if (pointerDown) {
-      pointerDown = false;
-      evaluate();
-    }
-  };
+  const getElement = () => container.current;
 
   return {
+    getElement,
     connect: () => {
-      document.addEventListener("selectionchange", evaluate);
-      document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("pointerup", onPointerUp);
-      document.addEventListener("pointercancel", onPointerUp);
+      const controller = new AbortController();
+      const { signal } = controller;
+      pointer.connect(getElement, evaluate, signal);
+      document.addEventListener("selectionchange", evaluate, { signal });
       evaluate();
 
       return () => {
-        document.removeEventListener("selectionchange", evaluate);
-        document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("pointerup", onPointerUp);
-        document.removeEventListener("pointercancel", onPointerUp);
+        controller.abort();
         highlightRegistry()?.delete(highlight);
       };
     },
     subscribe: store.subscribe,
     getSnapshot: store.getSnapshot,
-    getElement: () => container.current,
     hold: () => {
       held = true;
 
