@@ -16,7 +16,7 @@ import { cn } from "#lib/utils";
 
 export { useEditorInstance } from "@erbium-ui/react/editor";
 
-export { serializeMarkdown } from "@erbium-ui/react/editor/presets/composer";
+export { serializeMarkdown } from "@erbium-ui/react/editor/markdown";
 
 /** The block preset, drawing to-do items with Erbium's Checkbox. */
 const createEditorExtensions = (options: BlockEditorPresetOptions = {}) =>

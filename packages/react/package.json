@@ -67,6 +67,7 @@
     "./cascader": "./src/cascader/index.ts",
     "./editable": "./src/editable/index.ts",
     "./editor": "./src/editor/index.ts",
+    "./editor/markdown": "./src/editor/markdown/index.ts",
     "./editor/presets/block": "./src/editor/presets/block.ts",
     "./editor/presets/composer": "./src/editor/presets/composer.ts",
     "./filters": "./src/filters/index.ts",
@@ -104,6 +105,10 @@
       "./editor": {
         "types": "./dist/editor/index.d.ts",
         "default": "./dist/editor/index.js"
+      },
+      "./editor/markdown": {
+        "types": "./dist/editor/markdown/index.d.ts",
+        "default": "./dist/editor/markdown/index.js"
       },
       "./editor/presets/block": {
         "types": "./dist/editor/presets/block.d.ts",

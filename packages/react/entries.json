@@ -6,7 +6,11 @@
     "video-player/index",
     "video-player/hls"
   ],
-  "server": ["editor/presets/composer", "streaming-response/index"],
+  "server": [
+    "editor/markdown/index",
+    "editor/presets/composer",
+    "streaming-response/index"
+  ],
   "facades": {
     "carousel/index": "carousel/client",
     "editor/index": "editor/client",

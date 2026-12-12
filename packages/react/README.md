@@ -22,6 +22,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/cascader` | `Cascader` | — |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts and hooks | Command helpers |
+| `@erbium-ui/react/editor/markdown` | — | Markdown serialization |
 | `@erbium-ui/react/editor/presets/block` | Block editor preset | — |
 | `@erbium-ui/react/editor/presets/composer` | — | Composer preset |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
@@ -47,7 +48,7 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 Compose a Tiptap editing surface with `Editor`, `EditorToolbar`, `EditorSelectionPopover`, `EditorLink`, `EditorSlashMenu`, and `EditorBlockMenu`, each named with Base UI's parts. `EditorSelectionPopover.Root` follows the editor's selection with the [Selection Popover](#selection-popover) parts. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, and the Drag Handle extensions (including the React Drag Handle) for the editor entry. Both presets use Starter Kit, List, Highlight, `@tiptap/markdown` and `marked` for their shared Markdown clipboard dialect.
 
-For multiline prompts, import `createComposerExtensions` from `@erbium-ui/react/editor/presets/composer`. Each editor keeps its own history. Call `serializeMarkdown(editor.getJSON())` when submitting a prompt.
+For multiline prompts, import `createComposerExtensions` from `@erbium-ui/react/editor/presets/composer`. Each editor keeps its own history. Import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call `serializeMarkdown(editor.getJSON())` when submitting a prompt.
 
 See the [Editor docs](https://ui.erbium.app/docs/react/editor) for usage.
 
