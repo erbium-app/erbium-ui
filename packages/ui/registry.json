@@ -1909,7 +1909,7 @@
       "type": "registry:ui",
       "title": "Number Field",
       "description": "Erbium number field component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/icon",
@@ -2933,7 +2933,11 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "Erbium toast component.",
-      "dependencies": ["@base-ui/react", "@tanstack/react-pacer"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "@tanstack/react-pacer"
+      ],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/direction",

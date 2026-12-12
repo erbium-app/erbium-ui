@@ -4,6 +4,7 @@ import type {
   ToastManagerAddOptions,
   ToastManagerUpdateOptions,
 } from "@base-ui/react/toast";
+import { useTimeout } from "@base-ui/utils/useTimeout";
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import * as React from "react";
 
@@ -275,18 +276,8 @@ const ToasterItem = ({
 }) => {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const previous = React.useRef(item);
-  // React 19's useRef has no zero-argument overload; the explicit initial
-  // value must stay.
-  // oxlint-disable-next-line unicorn/no-useless-undefined
-  const shakeTimer = React.useRef<number | undefined>(undefined);
+  const shakeTimer = useTimeout();
   const { icon } = toastTypes[toastTypeOf(item)];
-
-  React.useEffect(
-    () => () => {
-      window.clearTimeout(shakeTimer.current);
-    },
-    []
-  );
 
   // Base UI bumps `updateKey` on every upsert; shake only when nothing visible changed.
   React.useEffect(() => {
@@ -304,10 +295,10 @@ const ToasterItem = ({
 
     const root = rootRef.current;
     const viewport = root?.closest<HTMLElement>('[data-slot="toast-viewport"]');
-    window.clearTimeout(shakeTimer.current);
 
     // A toast tucked behind a newer one would shake out of sight, so fan the stack out first.
     if (!root || !viewport || !buried) {
+      shakeTimer.clear();
       shake(root ?? null);
 
       return;
@@ -315,15 +306,12 @@ const ToasterItem = ({
 
     collapse.cancel();
     const opened = revealStack(viewport);
-    shakeTimer.current = window.setTimeout(
-      () => {
-        root.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-        shake(root);
-        collapse.maybeExecute(viewport);
-      },
-      opened ? REVEAL_SETTLE : 0
-    );
-  }, [item, buried, collapse]);
+    shakeTimer.start(opened ? REVEAL_SETTLE : 0, () => {
+      root.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+      shake(root);
+      collapse.maybeExecute(viewport);
+    });
+  }, [item, buried, collapse, shakeTimer]);
 
   return (
     <Toast

@@ -1,4 +1,5 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
+import { useTimeout } from "@base-ui/utils/useTimeout";
 import * as React from "react";
 
 import { useReducedMotion } from "#hooks/use-reduced-motion";
@@ -311,19 +312,20 @@ const NumberFieldInputLayers = ({
     setMorphingValue(animated && !reducedMotion && !typing ? value : null);
   }
 
-  React.useEffect(() => {
-    // In case the morph never reports back, e.g. text torph left unanimated. Each value gets
-    // its own timer, which clears only that value; at rest it is a no-op.
-    const timeout = window.setTimeout(() => {
-      setMorphingValue((current) =>
-        current === morphingValue ? null : current
-      );
-    }, 1000);
+  const fallback = useTimeout();
 
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [morphingValue]);
+  React.useEffect(() => {
+    // A skipped animation may never report completion.
+    if (morphingValue !== null) {
+      fallback.start(1000, () => {
+        setMorphingValue((current) =>
+          current === morphingValue ? null : current
+        );
+      });
+    }
+
+    return fallback.clear;
+  }, [fallback, morphingValue]);
 
   return (
     <span
