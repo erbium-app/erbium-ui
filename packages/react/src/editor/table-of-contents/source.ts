@@ -2,6 +2,7 @@ import type { Editor, EditorEvents } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
+import { ReplaceStep } from "@tiptap/pm/transform";
 import { useMemo } from "react";
 
 import { isEditorEditable } from "#editor/core";
@@ -73,6 +74,31 @@ const mapStart = (start: number, changes: readonly Transaction[]) => {
   return mapped;
 };
 
+// Typing in body text shifts later anchors but cannot change the outline.
+// Fall back to a full read for structural changes and heading previews.
+const editsBodyText = ({ before, steps }: Transaction) => {
+  const [step] = steps;
+
+  if (
+    steps.length !== 1 ||
+    !(step instanceof ReplaceStep) ||
+    !step.slice.content.content.every((node) => node.isText)
+  ) {
+    return false;
+  }
+
+  const from = before.resolve(step.from);
+
+  if (
+    from.parent.type.name !== "paragraph" ||
+    !from.sameParent(before.resolve(step.to))
+  ) {
+    return false;
+  }
+
+  return from.node(-1).maybeChild(from.index(-1) - 1)?.type.name !== "heading";
+};
+
 const createEditorHeadingsSource = (
   editor: Editor | null
 ): TableOfContentsSource => {
@@ -132,7 +158,9 @@ const createEditorHeadingsSource = (
         start: mapStart(start, changes),
       }));
 
-      publish(read(current.state.doc));
+      if (!changes.every(editsBodyText)) {
+        publish(read(current.state.doc));
+      }
     };
 
     publish(read(current.state.doc));
