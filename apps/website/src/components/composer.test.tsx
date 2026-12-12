@@ -16,6 +16,7 @@ import {
 } from "vite-plus/test";
 
 import { Composer } from "./composer";
+import { Scratchpad } from "./scratchpad";
 
 const paste = (surface: HTMLElement, markdown: string) => {
   fireEvent.paste(surface, {
@@ -27,8 +28,46 @@ const paste = (surface: HTMLElement, markdown: string) => {
   });
 };
 
+const attachSelection = async (
+  onSubmit: (prompt: string) => void | Promise<void>
+) => {
+  render(
+    <Scratchpad>
+      <Composer onSubmit={onSubmit} />
+    </Scratchpad>
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Scratchpad" }));
+
+  const page = await screen.findByRole("textbox", {
+    name: "Scratchpad notes",
+  });
+
+  const prompt = await screen.findByRole("textbox", { name: "Prompt" });
+  page.focus();
+  paste(page, "Only this stays private");
+  const text = screen.getByText("Only this stays private").firstChild;
+
+  if (!text) {
+    throw new Error("Missing scratchpad text");
+  }
+
+  document.getSelection()?.setBaseAndExtent(text, 0, text, 9);
+  fireEvent(document, new Event("selectionchange"));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Ask about selection" })
+  );
+  const quote = await screen.findByLabelText("Quoted text");
+
+  return { quote, page, prompt };
+};
+
 describe(Composer, () => {
   beforeEach(() => {
+    // jsdom has no layout for ProseMirror to measure when focus moves between editors.
+    Object.defineProperties(Range.prototype, {
+      getClientRects: { configurable: true, value: () => [] },
+      getBoundingClientRect: { configurable: true, value: () => new DOMRect() },
+    });
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -40,7 +79,54 @@ describe(Composer, () => {
   });
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(Range.prototype, "getClientRects");
+    Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
     vi.unstubAllGlobals();
+  });
+
+  it("keeps context on rejection and lets the user retry without it", async () => {
+    const onSubmit = vi
+      .fn<(prompt: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(undefined);
+
+    const { prompt, page, quote } = await attachSelection(onSubmit);
+    paste(page, "Other notes");
+    expect(quote).toHaveProperty("value", "Only this");
+    paste(prompt, "Why?");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText(/Send unconfirmed/u);
+    expect(screen.getByLabelText("Quoted text")).toHaveProperty(
+      "value",
+      "Only this"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remove quote" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenLastCalledWith("Why?");
+    });
+  });
+
+  it("sends only the edited scratchpad selection and a separately validated prompt", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    const { quote, page, prompt } = await attachSelection(onSubmit);
+    expect(quote).toHaveProperty("value", "Only this");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText("Write a prompt for the agent.");
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.change(quote, { target: { value: "Edited\nsecond" } });
+    paste(prompt, "Explain");
+    fireEvent.click(screen.getByRole("button", { name: "Preview message" }));
+    const message = "Explain\n\n> Scratchpad\n>\n> Edited\n> second";
+    expect(screen.getByLabelText("Message preview")).toHaveProperty(
+      "value",
+      message
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(message);
+    });
+    expect(page.textContent).toBe("Only this stays private");
   });
 
   it("renders pasted Markdown, sends on Enter and resets the draft", async () => {

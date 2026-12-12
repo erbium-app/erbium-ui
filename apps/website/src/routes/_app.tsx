@@ -34,6 +34,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
 
 import { ChatPreview } from "@/components/chat-preview";
+import { Scratchpad } from "@/components/scratchpad";
 import { callApi } from "@/http/client";
 import {
   readSidebarCookies,
@@ -169,7 +170,9 @@ const AppLayout = () => {
           <AppShellActions />
         </AppShellHeader>
         <AppShellContent className="flex flex-col">
-          <Outlet />
+          <Scratchpad>
+            <Outlet />
+          </Scratchpad>
         </AppShellContent>
       </SidebarInset>
     </AppShell>

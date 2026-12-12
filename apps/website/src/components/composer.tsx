@@ -1,3 +1,4 @@
+import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Icon } from "@erbium/ui/components/icon";
 import {
@@ -7,6 +8,7 @@ import {
   InputGroupText,
 } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
+import { Textarea } from "@erbium/ui/components/textarea";
 import {
   createEditorExtensions,
   Editor,
@@ -15,10 +17,26 @@ import {
   useEditorInstance,
 } from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { Prompt } from "@/chat/schema";
+
+import { useSelectionReceiver } from "./scratchpad";
+import type { Quote } from "./scratchpad";
+
+const messageText = (prompt: string, quote: Quote | null) => {
+  if (!quote || !quote.text.trim()) {
+    return prompt.trim();
+  }
+
+  const lines = quote.text
+    .split(/\r\n?|\n/u)
+    .map((line) => `> ${line}`)
+    .join("\n");
+
+  return `${prompt.trim()}\n\n> ${quote.source}\n>\n${lines}`;
+};
 
 const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
@@ -51,6 +69,40 @@ const PromptForm = ({
 }: ComposerProps & { onSent: () => void }) => {
   const editor = useEditorInstance();
 
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const version = useRef(0);
+
+  const changeQuote = useCallback((next: Quote | null) => {
+    version.current += 1;
+    setQuote(next);
+    setPreview(null);
+  }, []);
+
+  useSelectionReceiver(
+    useCallback(
+      (next: Quote) => {
+        changeQuote(next);
+        editor?.commands.focus();
+      },
+      [changeQuote, editor]
+    )
+  );
+
+  useEffect(() => {
+    const invalidate = () => {
+      setPreview(null);
+    };
+
+    if (preview !== null) {
+      editor?.on("update", invalidate);
+    }
+
+    return () => {
+      editor?.off("update", invalidate);
+    };
+  }, [editor, preview]);
+
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -67,18 +119,24 @@ const PromptForm = ({
       }
 
       const submitted = editor?.state.doc;
+      const quoteVersion = version.current;
 
       setFailed(false);
 
       try {
-        await onSubmit(value.prompt.trim());
+        await onSubmit(messageText(value.prompt, quote));
       } catch {
         setFailed(true);
 
         return;
       }
 
-      if (editor && !editor.isDestroyed && editor.state.doc === submitted) {
+      if (
+        editor &&
+        !editor.isDestroyed &&
+        editor.state.doc === submitted &&
+        version.current === quoteVersion
+      ) {
         onSent();
       }
     },
@@ -118,6 +176,52 @@ const PromptForm = ({
         );
       }}
     >
+      {quote && (
+        <div className="grid gap-related pb-2">
+          <div className="flex items-center justify-between">
+            <span className="text-caption">Selection from {quote.source}</span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                changeQuote(null);
+              }}
+            >
+              Remove quote
+            </Button>
+          </div>
+          <Textarea
+            aria-label="Quoted text"
+            value={quote.text}
+            onChange={(event) => {
+              changeQuote({ ...quote, text: event.target.value });
+            }}
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setPreview(
+                preview === null && editor
+                  ? messageText(serializeMarkdown(editor.getJSON()), quote)
+                  : null
+              );
+            }}
+          >
+            {preview === null ? "Preview message" : "Hide preview"}
+          </Button>
+          {preview !== null && (
+            <Textarea
+              readOnly
+              aria-label="Message preview"
+              value={preview}
+              className="max-h-40 overflow-auto"
+            />
+          )}
+        </div>
+      )}
       <form.AppField name="prompt">
         {(field) => (
           <field.Field>
