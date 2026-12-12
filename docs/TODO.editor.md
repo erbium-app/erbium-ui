@@ -8,7 +8,7 @@ Start with that loop and everyday keyboard editing. A new storage format, a bloc
 
 ## Baseline and constraints
 
-- [Editor.Root](../packages/react/src/editor/parts.tsx) creates a managed instance from initial `defaultValue` and extensions or accepts an owner-managed `editor`. Only the creator destroys it. There is no controlled `value`. Subscribing to `onValueChange` requests a full JSON snapshot on each update. Debouncing inside that callback comes too late to avoid serialization.
+- [Editor.Root](../packages/react/src/editor/parts.tsx) creates a managed instance from initial `defaultValue` and extensions or accepts an owner-managed `editor`. Only the creator destroys it. There is no controlled `value`. `onDocumentChange` delivers an immutable ProseMirror document. Serialize it at the save boundary.
 - The [schema](../packages/react/src/editor/schema/block.ts) configures StarterKit with H1–3, links, no hard breaks and no trailing node, plus Highlight and nested tasks. The [preset](../packages/react/src/editor/presets/block.ts) adds history, a drop cursor and a React checkbox view. [Block Editor](../packages/ui/src/blocks/block-editor.tsx) already composes slash commands, selection formatting, links and top-level dragging, duplicate, move and delete. The optional [outline](../packages/react/src/editor/table-of-contents/source.ts) maps positions and then traverses the document again. Its keys are local to the view.
 - The website [composer](../apps/website/src/components/composer.tsx) is a textarea. [New chat](../apps/website/src/routes/_app/index.tsx) awaits creation with `{ prompt }`. [Existing chat](../apps/website/src/routes/_app/chats/$chatId.tsx) calls `void sendMessage(prompt)` and supplies busy and stop. The [schema](../apps/website/src/chat/schema.ts) requires nonblank text. A resolved submit callback currently means different things on these paths. Neither contract establishes support for rich references.
 - The workspace and [npm core dist-tag](https://registry.npmjs.org/@tiptap/core/latest) agreed on 3.35.2 at review. Check installed packages and the [tagged source](https://github.com/ueberdosis/tiptap/tree/v3.35.2), not the local checkout's manifest version. Keep public, free dependencies. Check package licenses individually against the [open-source announcement](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap) and [Pro terms](https://tiptap.dev/pro-license).
@@ -42,7 +42,7 @@ Land each checkbox independently with focused tests. Keep the public editor entr
 
 - [x] Separate React namespaces and hooks from the command core through the package facade. Verify the built import boundary.
 - [x] Give the block schema and interactive preset one definition of their document shape. Verify schema parity and extension isolation.
-- [ ] Publish immutable document snapshots without eagerly serializing the document. Test selection, editability, instance changes and teardown.
+- [x] Publish immutable document snapshots without eagerly serializing the document. Test selection, editability, instance changes and teardown.
 - [ ] Establish a compact composer preset with its own schema and history. Verify it works independently of the block preset and its React views.
 
 ### Phase 2. Establish the baseline and decide the app contract

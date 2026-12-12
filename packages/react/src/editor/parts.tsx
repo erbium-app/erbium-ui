@@ -1,6 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
-import type { Content, Editor, Extensions, JSONContent } from "@tiptap/core";
-import type { Transaction } from "@tiptap/pm/state";
+import type { Content, Editor, EditorEvents, Extensions } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useEffect, useEffectEvent } from "react";
 import type { ComponentProps, ReactElement } from "react";
@@ -10,11 +10,11 @@ import type { StateProp } from "#internal/resolve";
 
 import { EditorContext, useEditorInstance } from "./context";
 
-/** Why the document changed, and the transaction that changed it. */
-interface EditorValueChangeDetails {
-  reason: "transaction";
-  transaction: Transaction;
-}
+/** The originating transaction and any follow-up transactions from plugins. */
+type EditorDocumentChangeDetails = Pick<
+  EditorEvents["update"],
+  "transaction" | "appendedTransactions"
+>;
 
 interface EditorRootState extends Record<string, unknown> {
   /** Whether the document is read-only. */
@@ -26,10 +26,10 @@ interface EditorRootSharedProps extends Omit<
   "className" | "defaultValue"
 > {
   className?: StateProp<string | undefined, EditorRootState>;
-  /** Called with the document as Tiptap JSON after each change. */
-  onValueChange?: (
-    value: JSONContent,
-    eventDetails: EditorValueChangeDetails
+  /** Receives an immutable snapshot. Call doc.toJSON() at the save boundary. */
+  onDocumentChange?: (
+    doc: Node,
+    eventDetails: EditorDocumentChangeDetails
   ) => void;
 }
 
@@ -57,7 +57,7 @@ type EditorRootProps = ManagedEditorRootProps | ExternalEditorRootProps;
 const EditorProvider = ({
   editor,
   readOnly: readOnlyProp,
-  onValueChange,
+  onDocumentChange,
   className,
   render,
   ...props
@@ -69,14 +69,18 @@ const EditorProvider = ({
     ({
       editor: current,
       transaction,
-    }: {
-      editor: Editor;
-      transaction: Transaction;
-    }) => {
-      onValueChange?.(current.getJSON(), {
-        transaction,
-        reason: "transaction",
-      });
+      appendedTransactions,
+    }: EditorEvents["update"]) => {
+      // setEditable also emits an update, even though the document is unchanged.
+      if (
+        transaction.docChanged ||
+        appendedTransactions.some((tr) => tr.docChanged)
+      ) {
+        onDocumentChange?.(current.state.doc, {
+          transaction,
+          appendedTransactions,
+        });
+      }
     }
   );
 
@@ -165,5 +169,5 @@ export type {
   EditorContentProps,
   EditorRootProps,
   EditorRootState,
-  EditorValueChangeDetails,
+  EditorDocumentChangeDetails,
 };

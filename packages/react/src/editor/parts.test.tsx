@@ -123,15 +123,72 @@ describe("Editor parts", () => {
     }
   );
 
-  it("reports changes from an external editor and leaves its lifecycle with the owner", () => {
-    const editor = new TiptapEditor({ extensions });
+  it("publishes stable documents without serializing or reporting selection and mode changes", () => {
+    const first = new TiptapEditor({ extensions });
+    const publish = vi.fn<NonNullable<EditorRootProps["onDocumentChange"]>>();
+    const serialize = vi.spyOn(first, "getJSON");
 
-    const onValueChange =
-      vi.fn<NonNullable<EditorRootProps["onValueChange"]>>();
+    try {
+      const { unmount } = render(
+        <Editor.Root editor={first} onDocumentChange={publish} />
+      );
+
+      act(() => {
+        first.commands.insertContent("Draft");
+      });
+      const snapshot = publish.mock.calls[0]?.[0];
+      expect(snapshot).toBe(first.state.doc);
+      act(() => {
+        first.commands.setTextSelection(1);
+        first.setEditable(false);
+        first.setEditable(true);
+      });
+      expect(publish).toHaveBeenCalledOnce();
+      act(() => {
+        first.commands.insertContent("New ");
+      });
+      expect(snapshot?.textContent).toBe("Draft");
+      expect(serialize).not.toHaveBeenCalled();
+
+      unmount();
+    } finally {
+      first.destroy();
+    }
+  });
+
+  it("moves the subscription when the owner replaces the editor", () => {
+    const first = new TiptapEditor({ extensions });
+    const second = new TiptapEditor({ extensions });
+    const publish = vi.fn<NonNullable<EditorRootProps["onDocumentChange"]>>();
 
     try {
       const { rerender, unmount } = render(
-        <Editor.Root editor={editor} onValueChange={onValueChange}>
+        <Editor.Root editor={first} onDocumentChange={publish} />
+      );
+
+      rerender(<Editor.Root editor={second} onDocumentChange={publish} />);
+      act(() => {
+        first.commands.insertContent("Detached");
+        second.commands.insertContent("Current");
+      });
+      expect(publish).toHaveBeenCalledOnce();
+      expect(publish.mock.lastCall?.[0]).toBe(second.state.doc);
+      unmount();
+    } finally {
+      first.destroy();
+      second.destroy();
+    }
+  });
+
+  it("reports changes from an external editor and leaves its lifecycle with the owner", () => {
+    const editor = new TiptapEditor({ extensions });
+
+    const onDocumentChange =
+      vi.fn<NonNullable<EditorRootProps["onDocumentChange"]>>();
+
+    try {
+      const { rerender, unmount } = render(
+        <Editor.Root editor={editor} onDocumentChange={onDocumentChange}>
           <Editor.Content />
         </Editor.Root>
       );
@@ -140,16 +197,16 @@ describe("Editor parts", () => {
         editor.commands.insertContent("External edit");
       });
 
-      expect(onValueChange).toHaveBeenLastCalledWith(
-        editor.getJSON(),
-        expect.objectContaining({ reason: "transaction" })
+      expect(onDocumentChange).toHaveBeenLastCalledWith(
+        editor.state.doc,
+        expect.objectContaining({ appendedTransactions: [] })
       );
 
       const updatedCallback =
-        vi.fn<NonNullable<EditorRootProps["onValueChange"]>>();
+        vi.fn<NonNullable<EditorRootProps["onDocumentChange"]>>();
 
       rerender(
-        <Editor.Root editor={editor} onValueChange={updatedCallback}>
+        <Editor.Root editor={editor} onDocumentChange={updatedCallback}>
           <Editor.Content />
         </Editor.Root>
       );
@@ -158,10 +215,10 @@ describe("Editor parts", () => {
         editor.commands.insertContent(" again");
       });
 
-      expect(onValueChange).toHaveBeenCalledOnce();
+      expect(onDocumentChange).toHaveBeenCalledOnce();
       expect(updatedCallback).toHaveBeenLastCalledWith(
-        editor.getJSON(),
-        expect.objectContaining({ reason: "transaction" })
+        editor.state.doc,
+        expect.objectContaining({ appendedTransactions: [] })
       );
 
       unmount();

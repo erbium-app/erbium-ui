@@ -24,7 +24,7 @@ export type {
   EditorContentProps,
   EditorRootProps,
   EditorRootState,
-  EditorValueChangeDetails,
+  EditorDocumentChangeDetails,
 } from "./parts";
 
 export type { EditorSelectionPopoverRootProps } from "./selection-popover/parts";

@@ -50,14 +50,14 @@ Create the extensions once, outside the component. `createEditorExtensions` retu
 
 ## Value
 
-`defaultValue` sets the initial document as HTML or Tiptap JSON. The editor owns the document after that, so a new `defaultValue` does not replace it. `onValueChange(value, eventDetails)` receives the updated document as Tiptap JSON. `eventDetails.transaction` is the Tiptap transaction behind the change.
+`defaultValue` sets the initial document as HTML or Tiptap JSON. The editor owns the document after that, so a new `defaultValue` does not replace it. `onDocumentChange(doc, eventDetails)` receives an immutable ProseMirror document. Call `doc.toJSON()` when saving. `eventDetails.transaction` is the Tiptap transaction behind the change.
 
 ```tsx
 <Editor
   defaultValue={savedDocument}
   extensions={extensions}
   label="Notes"
-  onValueChange={(value) => saveDocument(value)}
+  onDocumentChange={(doc) => saveDocument(doc.toJSON())}
 >
   <EditorContent />
 </Editor>
@@ -79,6 +79,6 @@ Build a static toolbar with [Toolbar](/docs/components/toolbar). Arrow keys move
 
 | Part | Props |
 | --- | --- |
-| `Editor` | `extensions` and `label`, or `editor`; `defaultValue`, `onValueChange`, `readOnly`, `render`, `className`. |
+| `Editor` | `extensions` and `label`, or `editor`; `defaultValue`, `onDocumentChange`, `readOnly`, `render`, `className`. |
 | `EditorContent` | The editable element's props, such as `className`. |
 | `EditorToolbarButton` | `command`, plus Base UI `Toolbar.Button` props. |

@@ -90,7 +90,7 @@ const extensions = createBlockEditorExtensions();
 
 | Part | Purpose |
 | --- | --- |
-| `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultValue` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. `onValueChange(value, eventDetails)` receives the document as Tiptap JSON and the transaction behind it. Renders a `div` with `data-readonly`, and accepts `render` and a `className` function of `{ readOnly }`. |
+| `Editor.Root` | Owns an instance when given `extensions` and a `label`. Pass `defaultValue` for the initial document or `readOnly` to disable editing. Pass `editor` instead to render a consumer-owned instance. `onDocumentChange(doc, eventDetails)` receives an immutable ProseMirror document, the originating transaction and any appended transactions. Renders a `div` with `data-readonly`, and accepts `render` and a `className` function of `{ readOnly }`. |
 | `Editor.Content` | Mounts the editing surface. Render one per editor. |
 
 ### Commands
