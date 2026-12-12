@@ -1,5 +1,12 @@
 import { Editor } from "@tiptap/core";
-import { describe, expect, it } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 import { createBlockEditorExtensions } from "#editor/presets/block";
 import { createComposerExtensions } from "#editor/presets/composer";
@@ -21,6 +28,65 @@ const paste = (editor: Editor, text: string, plain = false) => {
 describe.each([createBlockEditorExtensions, createComposerExtensions])(
   "Markdown clipboard %s",
   (preset) => {
+    // jsdom does not expose ClipboardEvent. ProseMirror supplies the payload separately.
+    beforeEach(() => {
+      vi.stubGlobal("ClipboardEvent", Event);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("keeps rich HTML formatting and exports only the pasted selection", () => {
+      const editor = new Editor({ extensions: preset() });
+
+      try {
+        editor.view.pasteHTML("<p><em>one</em> and <strong>two</strong></p>");
+        editor.commands.selectAll();
+        expect(
+          editor.view.serializeForClipboard(editor.state.selection.content())
+            .text
+        ).toBe("*one* and **two**");
+        editor.commands.undo();
+        expect(editor.isEmpty).toBeTruthy();
+      } finally {
+        editor.destroy();
+      }
+    });
+
+    it("links selected marked text on URL paste and restores it on undo", () => {
+      const original = "<p><strong>label</strong></p>";
+      const editor = new Editor({ extensions: preset(), content: original });
+
+      try {
+        editor.commands.setTextSelection({ from: 1, to: 6 });
+        editor.view.pasteText("https://example.com");
+        expect(editor.getHTML()).toContain('href="https://example.com"');
+        expect(editor.getHTML()).toContain("<strong>label</strong>");
+        editor.commands.undo();
+        expect(editor.getHTML()).toBe(original);
+        expect(editor.state.selection.to).toBe(6);
+      } finally {
+        editor.destroy();
+      }
+    });
+
+    it("pastes Markdown literally into a fenced code block", () => {
+      const editor = new Editor({
+        extensions: preset(),
+        content: "<pre><code></code></pre>",
+      });
+
+      try {
+        editor.view.pasteText("## Title\n**bold**");
+        expect(editor.getHTML()).toBe(
+          "<pre><code>## Title\n**bold**</code></pre>"
+        );
+      } finally {
+        editor.destroy();
+      }
+    });
+
     it("pastes structured blocks and copies Markdown", () => {
       const editor = new Editor({ extensions: preset() });
 

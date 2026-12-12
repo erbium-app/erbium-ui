@@ -26,6 +26,23 @@ describe("page keyboard boundaries", () => {
     editor.destroy();
   });
 
+  it.each([
+    ["#", " ", "heading"],
+    ["-", " ", "bulletList"],
+    ["[ ]", " ", "taskList"],
+    ["```", " ", "codeBlock"],
+  ])("restores the %s trigger on Backspace", (prefix, input, type) => {
+    open(`<p>${prefix}</p>`, prefix.length + 1);
+    const { view } = editor;
+    const { from, to } = editor.state.selection;
+    view.someProp("handleTextInput", (handle) =>
+      handle(view, from, to, input, () => editor.state.tr.insertText(input))
+    );
+    expect(editor.state.doc.firstChild?.type.name).toBe(type);
+    press("Backspace");
+    expect(editor.getText()).toBe(prefix + input);
+  });
+
   it("nests and lifts a list item with Tab and Shift+Tab", () => {
     const original = "<ul><li><p>A</p></li><li><p>B</p></li></ul>";
     open(original, 8);
