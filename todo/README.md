@@ -4,7 +4,7 @@ Track remaining work here. Remove completed tasks; source and documentation reco
 
 ## Work areas
 
-Every open item below is also tracked in the Linear project [Erbium UI roadmap](https://linear.app/erbium/project/erbium-ui-roadmap-b4203c462578) (issues ALI-5 to ALI-49). Each issue names its source file.
+Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](https://linear.app/erbium/project/erbium-ui-roadmap-b4203c462578) (issues ALI-5 to ALI-49). Each issue names its source file.
 
 1. [Base UI APIs](./02-base-ui-api.md)
 2. [Blocks and stories](./03-blocks-and-particles.md)
@@ -25,5 +25,6 @@ Every open item below is also tracked in the Linear project [Erbium UI roadmap](
 17. [Drag and drop](./22-drag-and-drop.md)
 18. [Timeline and activity feed](./23-timeline.md)
 19. [Import and lint follow-ups](./24-import-and-lint-follow-ups.md)
+20. [Editor and agentic composer](./25-editor.md)
 
 Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity.
