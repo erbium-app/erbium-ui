@@ -7,23 +7,7 @@
     "video-player/index",
     "video-player/hls"
   ],
-  "server": [
-    "carousel/core",
-    "image/core",
-    "pagination/core",
-    "qr-code/core",
-    "reduced-motion/core",
-    "relative-time/core",
-    "segmented-control/core",
-    "selection-popover/core",
-    "slider/core",
-    "stepper/core",
-    "streaming-response/core",
-    "table-of-contents/core",
-    "tag-creation/core",
-    "truncate/core",
-    "streaming-response/index"
-  ],
+  "server": ["streaming-response/index"],
   "facades": {
     "carousel/index": "carousel/client",
     "filters/index": "filters/client",

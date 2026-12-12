@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 
 /*
  * Animates content that changes in place, with the motion tokens, so every list and form in the

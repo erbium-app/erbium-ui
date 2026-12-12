@@ -57,38 +57,24 @@
   },
   "exports": {
     "./carousel": "./src/carousel/index.ts",
-    "./carousel/core": "./src/carousel/core.ts",
     "./cascader": "./src/cascader/index.ts",
     "./editable": "./src/editable/index.ts",
     "./editor": "./src/editor/index.ts",
     "./editor/presets/block": "./src/editor/presets/block.ts",
     "./filters": "./src/filters/index.ts",
     "./image": "./src/image/index.ts",
-    "./image/core": "./src/image/core.ts",
     "./pagination": "./src/pagination/index.ts",
-    "./pagination/core": "./src/pagination/core.ts",
     "./qr-code": "./src/qr-code/index.ts",
-    "./qr-code/core": "./src/qr-code/core.ts",
     "./reduced-motion": "./src/reduced-motion/index.ts",
-    "./reduced-motion/core": "./src/reduced-motion/core.ts",
     "./relative-time": "./src/relative-time/index.ts",
-    "./relative-time/core": "./src/relative-time/core.ts",
     "./segmented-control": "./src/segmented-control/index.ts",
-    "./segmented-control/core": "./src/segmented-control/core.ts",
     "./selection-popover": "./src/selection-popover/index.ts",
-    "./selection-popover/core": "./src/selection-popover/core.ts",
     "./slider": "./src/slider/index.ts",
-    "./slider/core": "./src/slider/core.ts",
     "./stepper": "./src/stepper/index.ts",
-    "./stepper/core": "./src/stepper/core.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
-    "./streaming-response/core": "./src/streaming-response/core.ts",
     "./table-of-contents": "./src/table-of-contents/index.ts",
-    "./table-of-contents/core": "./src/table-of-contents/core.ts",
     "./tag-creation": "./src/tag-creation/index.ts",
-    "./tag-creation/core": "./src/tag-creation/core.ts",
     "./truncate": "./src/truncate/index.ts",
-    "./truncate/core": "./src/truncate/core.ts",
     "./video-player": "./src/video-player/index.ts",
     "./video-player/hls": "./src/video-player/hls.ts",
     "./package.json": "./package.json"
@@ -98,10 +84,6 @@
       "./carousel": {
         "types": "./dist/carousel/index.d.ts",
         "default": "./dist/carousel/index.js"
-      },
-      "./carousel/core": {
-        "types": "./dist/carousel/core.d.ts",
-        "default": "./dist/carousel/core.js"
       },
       "./cascader": {
         "types": "./dist/cascader/index.d.ts",
@@ -127,105 +109,53 @@
         "types": "./dist/image/index.d.ts",
         "default": "./dist/image/index.js"
       },
-      "./image/core": {
-        "types": "./dist/image/core.d.ts",
-        "default": "./dist/image/core.js"
-      },
       "./pagination": {
         "types": "./dist/pagination/index.d.ts",
         "default": "./dist/pagination/index.js"
-      },
-      "./pagination/core": {
-        "types": "./dist/pagination/core.d.ts",
-        "default": "./dist/pagination/core.js"
       },
       "./qr-code": {
         "types": "./dist/qr-code/index.d.ts",
         "default": "./dist/qr-code/index.js"
       },
-      "./qr-code/core": {
-        "types": "./dist/qr-code/core.d.ts",
-        "default": "./dist/qr-code/core.js"
-      },
       "./reduced-motion": {
         "types": "./dist/reduced-motion/index.d.ts",
         "default": "./dist/reduced-motion/index.js"
-      },
-      "./reduced-motion/core": {
-        "types": "./dist/reduced-motion/core.d.ts",
-        "default": "./dist/reduced-motion/core.js"
       },
       "./relative-time": {
         "types": "./dist/relative-time/index.d.ts",
         "default": "./dist/relative-time/index.js"
       },
-      "./relative-time/core": {
-        "types": "./dist/relative-time/core.d.ts",
-        "default": "./dist/relative-time/core.js"
-      },
       "./segmented-control": {
         "types": "./dist/segmented-control/index.d.ts",
         "default": "./dist/segmented-control/index.js"
-      },
-      "./segmented-control/core": {
-        "types": "./dist/segmented-control/core.d.ts",
-        "default": "./dist/segmented-control/core.js"
       },
       "./selection-popover": {
         "types": "./dist/selection-popover/index.d.ts",
         "default": "./dist/selection-popover/index.js"
       },
-      "./selection-popover/core": {
-        "types": "./dist/selection-popover/core.d.ts",
-        "default": "./dist/selection-popover/core.js"
-      },
       "./slider": {
         "types": "./dist/slider/index.d.ts",
         "default": "./dist/slider/index.js"
-      },
-      "./slider/core": {
-        "types": "./dist/slider/core.d.ts",
-        "default": "./dist/slider/core.js"
       },
       "./stepper": {
         "types": "./dist/stepper/index.d.ts",
         "default": "./dist/stepper/index.js"
       },
-      "./stepper/core": {
-        "types": "./dist/stepper/core.d.ts",
-        "default": "./dist/stepper/core.js"
-      },
       "./streaming-response": {
         "types": "./dist/streaming-response/index.d.ts",
         "default": "./dist/streaming-response/index.js"
-      },
-      "./streaming-response/core": {
-        "types": "./dist/streaming-response/core.d.ts",
-        "default": "./dist/streaming-response/core.js"
       },
       "./table-of-contents": {
         "types": "./dist/table-of-contents/index.d.ts",
         "default": "./dist/table-of-contents/index.js"
       },
-      "./table-of-contents/core": {
-        "types": "./dist/table-of-contents/core.d.ts",
-        "default": "./dist/table-of-contents/core.js"
-      },
       "./tag-creation": {
         "types": "./dist/tag-creation/index.d.ts",
         "default": "./dist/tag-creation/index.js"
       },
-      "./tag-creation/core": {
-        "types": "./dist/tag-creation/core.d.ts",
-        "default": "./dist/tag-creation/core.js"
-      },
       "./truncate": {
         "types": "./dist/truncate/index.d.ts",
         "default": "./dist/truncate/index.js"
-      },
-      "./truncate/core": {
-        "types": "./dist/truncate/core.d.ts",
-        "default": "./dist/truncate/core.js"
       },
       "./video-player": {
         "types": "./dist/video-player/index.d.ts",

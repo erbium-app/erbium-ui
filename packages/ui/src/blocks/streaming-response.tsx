@@ -3,8 +3,8 @@ import {
   isResponseBusy,
   isResponsePending,
   isResponseSettled,
-} from "@erbium-ui/react/streaming-response/core";
-import type { ResponseStatus } from "@erbium-ui/react/streaming-response/core";
+} from "@erbium-ui/react/streaming-response";
+import type { ResponseStatus } from "@erbium-ui/react/streaming-response";
 import type { ThemeOptions } from "@pierre/highlights";
 import type { MarkdownProps } from "@pierre/words/react";
 import {
@@ -363,4 +363,4 @@ export type {
 
 export type { ReactiveIslands as StreamingResponseIslands } from "@pierre/words/react";
 
-export type { ResponseStatus } from "@erbium-ui/react/streaming-response/core";
+export type { ResponseStatus } from "@erbium-ui/react/streaming-response";

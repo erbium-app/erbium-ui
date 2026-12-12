@@ -50,6 +50,14 @@ describe("package manifest", () => {
     );
   });
 
+  it("keeps implementation files private", () => {
+    const internalPaths = Object.keys(sourceExports).filter((key) =>
+      /\/(?:client|core|index|parts)$/u.test(key)
+    );
+
+    expect(internalPaths).toStrictEqual([]);
+  });
+
   it("ships only the build output", () => {
     expect(manifest.files).toStrictEqual(["dist", "LICENSE", "README.md"]);
     expect(manifest.sideEffects).toBeFalsy();

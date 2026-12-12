@@ -1,4 +1,4 @@
-import { getTextDirection } from "@erbium-ui/react/relative-time/core";
+import { getTextDirection } from "@erbium-ui/react/relative-time";
 import {
   RelativeTime,
   RelativeTimeProvider,

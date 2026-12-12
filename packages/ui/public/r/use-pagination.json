@@ -10,7 +10,7 @@
       "path": "src/hooks/use-pagination.ts",
       "target": "@hooks/use-pagination.ts",
       "type": "registry:hook",
-      "content": "import type { PaginationLayout } from \"@erbium-ui/react/pagination/core\";\n\nexport { usePaginationLayout as usePagination } from \"@erbium-ui/react/pagination\";\n\nexport { getPagination } from \"@erbium-ui/react/pagination/core\";\n\nexport type {\n  PaginationItem,\n  PaginationOptions,\n} from \"@erbium-ui/react/pagination/core\";\n\n/** The laid out pages of a paginated view. */\ntype Pagination = PaginationLayout;\n\nexport type { Pagination };\n"
+      "content": "export {\n  getPagination,\n  usePaginationLayout as usePagination,\n} from \"@erbium-ui/react/pagination\";\n\nexport type {\n  PaginationItem,\n  PaginationLayout as Pagination,\n  PaginationOptions,\n} from \"@erbium-ui/react/pagination\";\n"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 
 let transitionFrame = 0;
 

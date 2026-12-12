@@ -1,8 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { prefersReducedMotion } from "./core";
-import { useReducedMotion } from "./index";
+import { prefersReducedMotion, useReducedMotion } from "./index";
 
 describe(useReducedMotion, () => {
   afterEach(() => {

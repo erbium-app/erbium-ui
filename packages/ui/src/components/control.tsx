@@ -6,19 +6,16 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
-import { Slider as SliderPrimitive } from "@erbium-ui/react/slider";
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
+  Slider as SliderPrimitive,
   decimalPlaces,
   getSliderAxis,
   isLinear,
   positionOf,
   snapValue,
-} from "@erbium-ui/react/slider/core";
-import type {
-  SliderAxis,
-  SliderScaleOption,
-} from "@erbium-ui/react/slider/core";
+} from "@erbium-ui/react/slider";
+import type { SliderAxis, SliderScaleOption } from "@erbium-ui/react/slider";
 import { animate } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
 import * as React from "react";

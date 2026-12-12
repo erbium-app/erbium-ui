@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import * as React from "react";
 
 const activeShakes = new WeakMap<Element, Animation>();
