@@ -8,6 +8,7 @@
   ],
   "server": [
     "editor/markdown/index",
+    "editor/schema/index",
     "editor/presets/composer",
     "streaming-response/index"
   ],

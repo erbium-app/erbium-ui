@@ -176,6 +176,8 @@ The source reads the document and never writes to it. An entry keeps its ID whil
 
 The block and composer presets parse Markdown from plain-text paste. Rich HTML paste follows ProseMirror’s native path. Use plain paste to keep Markdown syntax literal. Copying a selection supplies Markdown to plain-text applications and keeps rich HTML for compatible editors.
 
+Use `readBlockDocument(json)` from `@erbium-ui/react/editor/schema` on the server to rebuild the default block document and check its structure. It throws for invalid content. The host still validates versions, sizes, supported attributes, links and permissions.
+
 Both presets support headings 1–3, paragraphs, hard breaks, inline marks, links, lists, tasks, blockquotes, dividers and fenced code. Tables and images have no corresponding nodes. Keep the original JSON for storage. For model input, import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call it with `editor.getJSON()` on submit.
 
 ### Preset and instance
