@@ -255,7 +255,7 @@
       "title": "Block Editor",
       "description": "Erbium block editor block.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -446,7 +446,7 @@
       "description": "Erbium carousel component.",
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "class-variance-authority",
         "motion"
       ],
@@ -471,7 +471,7 @@
       "type": "registry:ui",
       "title": "Cascader",
       "description": "Erbium cascader component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.6.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -767,7 +767,7 @@
       "type": "registry:ui",
       "title": "Control",
       "description": "Erbium control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.5.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.6.0", "motion"],
       "registryDependencies": [
         "@erbium/collapsible",
         "@erbium/icon",
@@ -1091,7 +1091,7 @@
       "type": "registry:ui",
       "title": "Editable",
       "description": "Erbium editable component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -1108,7 +1108,7 @@
       "title": "Editor",
       "description": "Erbium editor component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1139,7 +1139,7 @@
       "title": "Editor Block Menu",
       "description": "Erbium editor block menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1183,7 +1183,7 @@
       "title": "Editor Link",
       "description": "Erbium editor link component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1214,7 +1214,7 @@
       "title": "Editor Selection Popover",
       "description": "Erbium editor selection popover component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1237,7 +1237,7 @@
       "title": "Editor Slash Menu",
       "description": "Erbium editor slash menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1261,7 +1261,7 @@
       "title": "Editor Table Of Contents",
       "description": "Erbium editor table of contents component.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1412,7 +1412,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/react@^0.5.0", "@erbium/icons"],
+      "dependencies": ["@erbium-ui/react@^0.6.0", "@erbium/icons"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -1427,7 +1427,7 @@
       "type": "registry:lib",
       "title": "Filter Search",
       "description": "Erbium filter search lib.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "files": [
         {
           "path": "src/lib/filter-search.ts",
@@ -1444,7 +1444,7 @@
       "description": "Erbium filters block.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@erbium/icons"
       ],
       "registryDependencies": [
@@ -1496,7 +1496,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tanstack/react-form",
         "effect"
       ],
@@ -2047,7 +2047,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@tanstack/react-router"
       ],
       "registryDependencies": [
@@ -2155,7 +2155,7 @@
       "type": "registry:ui",
       "title": "Qr Code",
       "description": "Erbium qr code component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0", "class-variance-authority"],
+      "dependencies": ["@erbium-ui/react@^0.6.0", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/skeleton-hints",
@@ -2177,7 +2177,7 @@
       "description": "Erbium questionnaire component.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@shadcn/react",
         "@tanstack/react-form"
       ],
@@ -2263,7 +2263,7 @@
       "type": "registry:ui",
       "title": "Relative Time",
       "description": "Erbium relative time component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/popover", "@erbium/utils"],
       "files": [
         {
@@ -2345,7 +2345,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "Erbium segmented control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -2384,7 +2384,7 @@
       "type": "registry:ui",
       "title": "Selection Popover",
       "description": "Erbium selection popover component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": [
         "@erbium/popover-classes",
         "@erbium/toolbar",
@@ -2547,7 +2547,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Erbium slider component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
       "files": [
         {
@@ -2653,7 +2653,7 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Erbium stepper component.",
-      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.6.0"],
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/button-classes",
@@ -2715,7 +2715,7 @@
       "title": "Streaming Response",
       "description": "Erbium streaming response block.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@pierre/highlights",
         "@pierre/words"
       ],
@@ -2991,7 +2991,7 @@
       "type": "registry:ui",
       "title": "Table Of Contents",
       "description": "Erbium table of contents component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.5.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.6.0", "motion"],
       "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
       "files": [
         {
@@ -3239,7 +3239,7 @@
       "type": "registry:ui",
       "title": "Truncate",
       "description": "Erbium truncate component.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
       "files": [
         {
@@ -3352,7 +3352,7 @@
       "type": "registry:hook",
       "title": "Use Filters",
       "description": "Erbium use filters hook.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "registryDependencies": ["@erbium/filter-rules"],
       "files": [
         {
@@ -3398,7 +3398,7 @@
       "type": "registry:hook",
       "title": "Use Pagination",
       "description": "Erbium use pagination hook.",
-      "dependencies": ["@erbium-ui/react@^0.5.0"],
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "files": [
         {
           "path": "src/hooks/use-pagination.ts",
@@ -3488,7 +3488,7 @@
       "title": "Video Player",
       "description": "Erbium video player block.",
       "dependencies": [
-        "@erbium-ui/react@^0.5.0",
+        "@erbium-ui/react@^0.6.0",
         "@erbium/icons",
         "@tanstack/react-hotkeys@^0.37.0",
         "@videojs/react@~10.9.0"

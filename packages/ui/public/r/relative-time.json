@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Relative Time",
   "description": "Erbium relative time component.",
-  "dependencies": ["@erbium-ui/react@^0.5.0"],
+  "dependencies": ["@erbium-ui/react@^0.6.0"],
   "registryDependencies": ["@erbium/popover", "@erbium/utils"],
   "files": [
     {

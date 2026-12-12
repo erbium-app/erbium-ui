@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Filter Search",
   "description": "Erbium filter search lib.",
-  "dependencies": ["@erbium-ui/react@^0.5.0"],
+  "dependencies": ["@erbium-ui/react@^0.6.0"],
   "files": [
     {
       "path": "src/lib/filter-search.ts",

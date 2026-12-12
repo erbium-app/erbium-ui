@@ -6,7 +6,7 @@
   "description": "Erbium carousel component.",
   "dependencies": [
     "@base-ui/react",
-    "@erbium-ui/react@^0.5.0",
+    "@erbium-ui/react@^0.6.0",
     "class-variance-authority",
     "motion"
   ],

@@ -6,6 +6,7 @@ import { createChangeDetails } from "#internal/change-details";
 import type { ChangeDetails } from "#internal/change-details";
 import { missingContext, visuallyHidden } from "#internal/dom";
 import { useControlledState } from "#internal/use-controlled-state";
+import { prefersReducedMotion, useReducedMotion } from "#reduced-motion/index";
 
 import {
   advanceAutoplayProgress,
@@ -161,37 +162,6 @@ const noCleanup = () => {
 
 /** Hides a state key from the part's data attributes. */
 const hidden = () => null;
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-const reducedMotionQuery = () =>
-  // SAFETY: the DOM types say `matchMedia` always exists, but jsdom and some embedded browsers
-  // lack it, so the result may be undefined.
-  window.matchMedia?.(REDUCED_MOTION_QUERY) as MediaQueryList | undefined;
-
-const prefersReducedMotion = () => reducedMotionQuery()?.matches === true;
-
-const subscribeReducedMotion = (onChange: () => void) => {
-  const query = reducedMotionQuery();
-
-  if (!query) {
-    return noCleanup;
-  }
-
-  query.addEventListener("change", onChange);
-
-  return () => {
-    query.removeEventListener("change", onChange);
-  };
-};
-
-/** Whether the system asks for reduced motion. False on the server and while hydrating. */
-const useReducedMotion = () =>
-  React.useSyncExternalStore(
-    subscribeReducedMotion,
-    prefersReducedMotion,
-    () => false
-  );
 
 /**
  * The reading direction: `dir` when given, otherwise the one the root inherits. It follows later

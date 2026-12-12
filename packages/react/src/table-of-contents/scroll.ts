@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "#reduced-motion/core";
+
 const length = (value: string, size = 0) =>
   (Number(value.replace(/(?:px|%)$/u, "")) || 0) *
   (value.endsWith("%") ? size / 100 : 1);
@@ -79,11 +81,7 @@ export const scrollToElement = (
     controller.abort();
   };
 
-  if (
-    !window ||
-    instant ||
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (!window || instant || prefersReducedMotion(window)) {
     scroll(destination);
 
     return cancel;

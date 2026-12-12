@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -69,6 +69,8 @@
     "./pagination/core": "./src/pagination/core.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./qr-code/core": "./src/qr-code/core.ts",
+    "./reduced-motion": "./src/reduced-motion/index.ts",
+    "./reduced-motion/core": "./src/reduced-motion/core.ts",
     "./relative-time": "./src/relative-time/index.ts",
     "./relative-time/core": "./src/relative-time/core.ts",
     "./segmented-control": "./src/segmented-control/index.ts",
@@ -144,6 +146,14 @@
       "./qr-code/core": {
         "types": "./dist/qr-code/core.d.ts",
         "default": "./dist/qr-code/core.js"
+      },
+      "./reduced-motion": {
+        "types": "./dist/reduced-motion/index.d.ts",
+        "default": "./dist/reduced-motion/index.js"
+      },
+      "./reduced-motion/core": {
+        "types": "./dist/reduced-motion/core.d.ts",
+        "default": "./dist/reduced-motion/core.js"
       },
       "./relative-time": {
         "types": "./dist/relative-time/index.d.ts",
