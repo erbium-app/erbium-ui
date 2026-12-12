@@ -256,9 +256,10 @@ const DocumentControls = () => (
   </div>
 );
 
-const FormattingToolbar = () => (
+const FormattingToolbar = ({ children }: { children?: ReactNode }) => (
   <EditorSelectionPopover>
     <SelectionPopoverToolbar aria-label="Text formatting">
+      {children}
       <ConversionMenu />
       {formattingCommands.map(({ command, label, glyph }) => (
         <LabeledControl key={label} label={label}>
@@ -289,10 +290,14 @@ const FormattingToolbar = () => (
 type BlockEditorProps = Omit<
   Extract<EditorRootProps, { extensions: unknown }>,
   "children" | "editor" | "extensions"
->;
+> & {
+  /** App actions rendered inside the floating selection toolbar. */
+  selectionActions?: ReactNode;
+};
 
 const BlockEditor = ({
   className,
+  selectionActions,
   readOnly = false,
   ...props
 }: BlockEditorProps) => (
@@ -306,7 +311,7 @@ const BlockEditor = ({
     {readOnly ? null : (
       <>
         <DocumentControls />
-        <FormattingToolbar />
+        <FormattingToolbar>{selectionActions}</FormattingToolbar>
         <EditorBlockMenuHandle>
           <EditorBlockMenu>
             <EditorBlockMenuTrigger
