@@ -98,7 +98,9 @@ const registerSlashMenu = (
     allowSpaces: true,
     dismissOnOutsideClick: true,
     container: editable.parentElement ?? undefined,
-    allow: ({ state }) => state.selection.$from.parent.type.spec.code !== true,
+    allow: ({ state }) =>
+      state.selection.$from.parent.type.spec.code !== true &&
+      !editor.isActive("code"),
     items: ({ query }) =>
       getItems().filter(
         (item) =>
@@ -128,7 +130,11 @@ const registerSlashMenu = (
         publish();
       },
       onExit: close,
-      onKeyDown: ({ event }) => {
+      onKeyDown: ({ event, view }) => {
+        if (event.isComposing || view.composing) {
+          return false;
+        }
+
         const count = suggestion?.items.length ?? 0;
 
         if (count === 0) {

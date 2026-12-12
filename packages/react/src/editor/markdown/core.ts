@@ -15,6 +15,7 @@ let manager: MarkdownManager | undefined;
 const markdown = () => {
   if (!manager) {
     const lexer = new Marked({
+      breaks: true,
       tokenizer: {
         html: skipToken,
         tag: skipToken,

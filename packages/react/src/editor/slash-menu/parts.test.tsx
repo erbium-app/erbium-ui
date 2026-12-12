@@ -97,6 +97,35 @@ describe("Editor slash insertion", () => {
     }
   });
 
+  it("ignores suggestion navigation during composition", async () => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <FreshItemsMenu />
+        </Editor.Root>
+      );
+
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.insertContent("/");
+      });
+
+      const first = await screen.findByRole("option", { selected: true });
+      fireEvent.keyDown(editor.view.dom, {
+        key: "ArrowDown",
+        isComposing: true,
+      });
+      expect(screen.getByRole("option", { selected: true })).toBe(first);
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("filters by keyword and preserves the document when Escape dismisses the menu", async () => {
     const editor = new TiptapEditor({
       extensions: createBlockEditorExtensions(),

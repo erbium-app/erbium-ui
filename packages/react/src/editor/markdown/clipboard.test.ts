@@ -58,6 +58,23 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
       }
     });
 
+    it("keeps line breaks and pastes literally inside inline code", () => {
+      const editor = new Editor({ extensions: preset() });
+
+      try {
+        paste(editor, "first\n**second**");
+        expect(editor.getHTML()).toBe(
+          "<p>first<br><strong>second</strong></p>"
+        );
+        editor.commands.setContent("<p><code>ab</code></p>");
+        editor.commands.setTextSelection(2);
+        paste(editor, "**plain**");
+        expect(editor.getHTML()).toBe("<p><code>a**plain**b</code></p>");
+      } finally {
+        editor.destroy();
+      }
+    });
+
     it("keeps HTML literal and serializes just the selected text", () => {
       const editor = new Editor({ extensions: preset() });
 

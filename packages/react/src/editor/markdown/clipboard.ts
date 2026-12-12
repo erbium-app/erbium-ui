@@ -23,7 +23,11 @@ const literalText = (text: string, context: ResolvedPos) => {
 };
 
 const parseClipboard = (text: string, context: ResolvedPos, plain: boolean) => {
-  const doc = plain ? null : parseMarkdown(text, context.doc.type.schema);
+  if (plain || context.marks().some((mark) => mark.type.spec.code === true)) {
+    return literalText(text, context);
+  }
+
+  const doc = parseMarkdown(text, context.doc.type.schema);
 
   if (!doc) {
     return literalText(text, context);
