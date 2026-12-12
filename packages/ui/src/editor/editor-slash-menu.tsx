@@ -6,6 +6,7 @@ import type {
   EditorSlashMenuRootProps,
 } from "@erbium-ui/react/editor";
 
+import { editorMenuPopupClassName } from "#classes/editor";
 import { menuItemClassName } from "#classes/menu";
 import { cn } from "#lib/utils";
 
@@ -21,10 +22,7 @@ const EditorSlashMenuPopup = ({
   <EditorSlashMenuPrimitive.Popup
     data-slot="editor-slash-menu-popup"
     data-not-typeset=""
-    className={cn(
-      "relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground",
-      className
-    )}
+    className={cn(editorMenuPopupClassName, className)}
     {...props}
   />
 );

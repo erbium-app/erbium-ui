@@ -1186,7 +1186,7 @@
           "path": "src/classes/editor.ts",
           "target": "@lib/classes/editor.ts",
           "type": "registry:lib",
-          "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\n\n/*\n * Class names shared by the editor parts. Editor controls are Base UI parts with editor\n * behavior, so they take these names instead of rendering the matching Erbium component.\n */\n\n/** An icon button in an editor toolbar, pressed while its command is active. */\nconst editorToolbarButtonClassName = cn(\n  buttonVariants({ size: \"icon\", variant: \"ghost\" }),\n  \"data-pressed:bg-accent data-pressed:text-accent-foreground\"\n);\n\nexport { editorToolbarButtonClassName };\n"
+          "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\n\n/*\n * Class names shared by the editor parts. Editor controls are Base UI parts with editor\n * behavior, so they take these names instead of rendering the matching Erbium component.\n */\n\n/** An icon button in an editor toolbar, pressed while its command is active. */\nconst editorToolbarButtonClassName = cn(\n  buttonVariants({ size: \"icon\", variant: \"ghost\" }),\n  \"data-pressed:bg-accent data-pressed:text-accent-foreground\"\n);\n\nconst editorMenuPopupClassName =\n  \"relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground\";\n\nexport { editorMenuPopupClassName, editorToolbarButtonClassName };\n"
         }
       ]
     },
@@ -1295,13 +1295,46 @@
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
       ],
-      "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/editor-classes",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/editor/editor-slash-menu.tsx",
           "target": "@editor/editor-slash-menu.tsx",
           "type": "registry:component",
-          "content": "import { EditorSlashMenu as EditorSlashMenuPrimitive } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorSlashMenuItemProps,\n  EditorSlashMenuListProps,\n  EditorSlashMenuPopupProps,\n  EditorSlashMenuRootProps,\n} from \"@erbium-ui/react/editor\";\n\nimport { menuItemClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst EditorSlashMenu = (props: EditorSlashMenuRootProps) => (\n  <EditorSlashMenuPrimitive.Root {...props} />\n);\n\n/** The insert menu's popup at the slash. Options are styled as menu items. */\nconst EditorSlashMenuPopup = ({\n  className,\n  ...props\n}: EditorSlashMenuPopupProps) => (\n  <EditorSlashMenuPrimitive.Popup\n    data-slot=\"editor-slash-menu-popup\"\n    data-not-typeset=\"\"\n    className={cn(\n      \"relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground\",\n      className\n    )}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuList = ({\n  className,\n  ...props\n}: EditorSlashMenuListProps) => (\n  <EditorSlashMenuPrimitive.List\n    data-slot=\"editor-slash-menu-list\"\n    className={cn(\"flex flex-col\", className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuItem = ({\n  className,\n  ...props\n}: EditorSlashMenuItemProps) => (\n  <EditorSlashMenuPrimitive.Item\n    data-slot=\"editor-slash-menu-item\"\n    className={cn(menuItemClassName, \"w-full text-start\", className)}\n    {...props}\n  />\n);\n\nexport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n};\n"
+          "content": "import { EditorSlashMenu as EditorSlashMenuPrimitive } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorSlashMenuItemProps,\n  EditorSlashMenuListProps,\n  EditorSlashMenuPopupProps,\n  EditorSlashMenuRootProps,\n} from \"@erbium-ui/react/editor\";\n\nimport { editorMenuPopupClassName } from \"@/registry/erbium/lib/classes/editor.js\";\nimport { menuItemClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst EditorSlashMenu = (props: EditorSlashMenuRootProps) => (\n  <EditorSlashMenuPrimitive.Root {...props} />\n);\n\n/** The insert menu's popup at the slash. Options are styled as menu items. */\nconst EditorSlashMenuPopup = ({\n  className,\n  ...props\n}: EditorSlashMenuPopupProps) => (\n  <EditorSlashMenuPrimitive.Popup\n    data-slot=\"editor-slash-menu-popup\"\n    data-not-typeset=\"\"\n    className={cn(editorMenuPopupClassName, className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuList = ({\n  className,\n  ...props\n}: EditorSlashMenuListProps) => (\n  <EditorSlashMenuPrimitive.List\n    data-slot=\"editor-slash-menu-list\"\n    className={cn(\"flex flex-col\", className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuItem = ({\n  className,\n  ...props\n}: EditorSlashMenuItemProps) => (\n  <EditorSlashMenuPrimitive.Item\n    data-slot=\"editor-slash-menu-item\"\n    className={cn(menuItemClassName, \"w-full text-start\", className)}\n    {...props}\n  />\n);\n\nexport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n};\n"
+        }
+      ]
+    },
+    {
+      "name": "editor-suggestion-menu",
+      "type": "registry:component",
+      "title": "Editor Suggestion Menu",
+      "description": "Erbium editor suggestion menu component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.1",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": [
+        "@erbium/editor-classes",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-suggestion-menu.tsx",
+          "target": "@editor/editor-suggestion-menu.tsx",
+          "type": "registry:component",
+          "content": "import { EditorSuggestionMenu as Menu } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorSuggestionMenuRootProps,\n  EditorSuggestionItem,\n} from \"@erbium-ui/react/editor\";\nimport type { ReactNode } from \"react\";\n\nimport { editorMenuPopupClassName } from \"@/registry/erbium/lib/classes/editor.js\";\nimport { menuItemClassName, menuLabelClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst messages = {\n  loading: \"Searching…\",\n  pending: \"Working…\",\n  empty: \"No matches\",\n  error: \"Could not complete the request. Edit the query to retry.\",\n  ready: null,\n};\n\ninterface EditorSuggestionMenuProps extends Pick<\n  EditorSuggestionMenuRootProps,\n  \"scopeKey\" | \"sources\"\n> {\n  label: string;\n  children?: (item: EditorSuggestionItem) => ReactNode;\n}\n\n/** One focus-preserving listbox for the editor's local and remote sources. */\nconst EditorSuggestionMenu = ({\n  label,\n  children,\n  ...root\n}: EditorSuggestionMenuProps) => (\n  <Menu.Root {...root}>\n    <Menu.Popup\n      data-slot=\"editor-suggestion-menu-popup\"\n      data-not-typeset=\"\"\n      className={editorMenuPopupClassName}\n    >\n      <Menu.List\n        aria-label={label}\n        data-slot=\"editor-suggestion-menu-list\"\n        className=\"flex flex-col\"\n      >\n        {(item, index) => (\n          <Menu.Item\n            key={item.id}\n            index={index}\n            value={item}\n            data-slot=\"editor-suggestion-menu-item\"\n            className={cn(\n              menuItemClassName,\n              \"w-full text-start disabled:opacity-50\"\n            )}\n          >\n            {children?.(item) ?? item.label}\n          </Menu.Item>\n        )}\n      </Menu.List>\n      <Menu.Status>\n        {(status) =>\n          status === \"ready\" ? null : (\n            <span className={cn(menuLabelClassName, \"block\")}>\n              {messages[status]}\n            </span>\n          )\n        }\n      </Menu.Status>\n    </Menu.Popup>\n  </Menu.Root>\n);\n\nexport { EditorSuggestionMenu };\n\nexport type { EditorSuggestionMenuProps };\n"
         }
       ]
     },

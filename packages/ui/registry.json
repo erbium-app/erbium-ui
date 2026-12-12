@@ -1231,11 +1231,43 @@
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
       ],
-      "registryDependencies": ["@erbium/menu-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/editor-classes",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/editor/editor-slash-menu.tsx",
           "target": "@editor/editor-slash-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-suggestion-menu",
+      "type": "registry:component",
+      "title": "Editor Suggestion Menu",
+      "description": "Erbium editor suggestion menu component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.1",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": [
+        "@erbium/editor-classes",
+        "@erbium/menu-classes",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-suggestion-menu.tsx",
+          "target": "@editor/editor-suggestion-menu.tsx",
           "type": "registry:component"
         }
       ]

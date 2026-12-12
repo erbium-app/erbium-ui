@@ -13,4 +13,7 @@ const editorToolbarButtonClassName = cn(
   "data-pressed:bg-accent data-pressed:text-accent-foreground"
 );
 
-export { editorToolbarButtonClassName };
+const editorMenuPopupClassName =
+  "relative z-50 max-h-60 min-w-44 overflow-y-auto overscroll-contain rounded-lg surface-overlay p-1 text-foreground";
+
+export { editorMenuPopupClassName, editorToolbarButtonClassName };
