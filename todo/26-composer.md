@@ -16,6 +16,13 @@ Paths are relative to `/Volumes/AlirezaDev/Codes`. These are observations at the
 | UI `785028269`, `Packages/ui/apps/v4/content/docs/ai-elements/base/prompt-input.mdx`, `examples/base/prompt-input-demo.tsx` under `apps/v4` | InputGroup with attachment chips above text and attach, model and send controls below | Reuse the existing [Attachment parts](../packages/ui/src/components/attachment.tsx) and [InputGroup](../packages/ui/src/components/input-group.tsx). Keep controls outside ProseMirror. |
 | t3code `2292cca56a`, `Chat/t3code/apps/web/src`, especially `composer-logic.ts`, `components/chat/useComposerTriggerState.ts`, `composerDraftStore.test.ts` and `components/ComposerPromptEditorTiptap.input.browser.test.tsx` | Paths, skills, pull requests, explicit dismissal, terminal selections, project and worktree choices, missing-file recovery, cross-tab drafts and attachment Undo | Use scoped identities and immutable request snapshots. Preserve a missing item visibly. Never infer identity from display text, a filename or the active project after a switch. |
 
+## Base UI review
+
+Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo under `docs/src/app/(docs)/react/components/autocomplete/demos/async` owns its controlled input, request cancellation and status. The filterable menu demo uses a separate search field. Use those compositions for standalone pickers. Inside Tiptap keep one editable element and one keyboard owner. Reuse `Autocomplete.useFilter().contains` from the installed package for locale-aware local matching. Treat provider results as prefiltered. Let Tiptap supply the abort signal and popup anchor.
+
+- [ ] Verify accent-insensitive matching, prefiltered server results, stale completion and disabled-row navigation in the same editor fixture.
+- [ ] Keep provider status and selection accessible without moving focus into a second input.
+
 ## Ownership and public surface
 
 | Owner | Owns | Boundary |

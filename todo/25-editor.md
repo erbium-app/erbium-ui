@@ -76,6 +76,8 @@ The current [conversion code](../packages/react/src/editor/block-type/convert.ts
 
 ## 3. Contextual composer
 
+Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior. Keep the page slash palette and prompt results on the same interaction path. The reusable composer block and agent integrations remain separate work.
+
 The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website sends strings and does not resolve live references.
 
 - [ ] Run the [editor API fixtures](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
