@@ -1,3 +1,4 @@
+import { useTimeout } from "@base-ui/utils/useTimeout";
 import { useEffect, useRef } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 
@@ -28,11 +29,16 @@ const preventTextSelection = (event: Event) => {
  * Spread the returned handlers on the element that contains the items.
  */
 export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
-  const drag = useRef<{ index: number; selected: boolean } | null>(null);
-  const suppressClick = useRef(false);
-  const stopDrag = useRef<() => void>(null);
+  const drag = useRef<{
+    index: number;
+    selected: boolean;
+    controller: AbortController;
+  } | null>(null);
 
-  useEffect(() => () => stopDrag.current?.(), []);
+  const suppressClick = useRef(false);
+  const releaseClick = useTimeout();
+
+  useEffect(() => () => drag.current?.controller.abort(), []);
 
   return {
     onClickCapture(event: MouseEvent<HTMLElement>) {
@@ -63,28 +69,32 @@ export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
         return;
       }
 
-      stopDrag.current?.();
+      drag.current?.controller.abort();
+      releaseClick.clear();
       suppressClick.current = false;
-      drag.current = { index: item.index, selected: !item.selected };
+      const controller = new AbortController();
+      const { signal } = controller;
+      drag.current = {
+        controller,
+        index: item.index,
+        selected: !item.selected,
+      };
 
       const stop = () => {
         drag.current = null;
-        stopDrag.current = null;
-        window.removeEventListener("pointerup", stop);
-        window.removeEventListener("pointercancel", stop);
-        window.removeEventListener("blur", stop);
-        document.removeEventListener("selectstart", preventTextSelection);
-        // The click that follows pointerup fires after this; release the guard once it has.
-        window.setTimeout(() => {
+        controller.abort();
+        // Swallow only the click dispatched immediately after pointerup.
+        releaseClick.start(0, () => {
           suppressClick.current = false;
-        }, 0);
+        });
       };
 
-      window.addEventListener("pointerup", stop);
-      window.addEventListener("pointercancel", stop);
-      window.addEventListener("blur", stop);
-      document.addEventListener("selectstart", preventTextSelection);
-      stopDrag.current = stop;
+      window.addEventListener("pointerup", stop, { signal });
+      window.addEventListener("pointercancel", stop, { signal });
+      window.addEventListener("blur", stop, { signal });
+      document.addEventListener("selectstart", preventTextSelection, {
+        signal,
+      });
     },
     onPointerOver(event: PointerEvent<HTMLElement>) {
       const { current } = drag;

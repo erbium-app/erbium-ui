@@ -942,6 +942,9 @@ const useAutoplayHold = (
       return noCleanup;
     }
 
+    const controller = new AbortController();
+    const { signal } = controller;
+    const document = root.ownerDocument;
     let hovered = false;
     let focused = false;
 
@@ -978,18 +981,14 @@ const useAutoplayHold = (
       }
     };
 
-    root.addEventListener("pointerenter", handlePointerEnter);
-    root.addEventListener("pointerleave", handlePointerLeave);
-    root.addEventListener("focusin", handleFocusIn);
-    root.addEventListener("focusout", handleFocusOut);
-    document.addEventListener("visibilitychange", update);
+    root.addEventListener("pointerenter", handlePointerEnter, { signal });
+    root.addEventListener("pointerleave", handlePointerLeave, { signal });
+    root.addEventListener("focusin", handleFocusIn, { signal });
+    root.addEventListener("focusout", handleFocusOut, { signal });
+    document.addEventListener("visibilitychange", update, { signal });
 
     return () => {
-      root.removeEventListener("pointerenter", handlePointerEnter);
-      root.removeEventListener("pointerleave", handlePointerLeave);
-      root.removeEventListener("focusin", handleFocusIn);
-      root.removeEventListener("focusout", handleFocusOut);
-      document.removeEventListener("visibilitychange", update);
+      controller.abort();
     };
   }, [buttonRef, rootRef]);
 
