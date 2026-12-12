@@ -6778,6 +6778,19 @@
     ]
   },
   {
+    "name": "use-toggle",
+    "title": "Hooks/Use Toggle",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/use-toggle/variants/overview.tsx",
+        "usage": ["src/use-toggle/examples/use-toggle-demo.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "video-player",
     "title": "Blocks/Video Player",
     "variants": [

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-toggle-demo",
+  "type": "registry:component",
+  "title": "use toggle demo",
+  "description": "Erbium use toggle demo example.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/styles",
+    "@erbium/use-toggle"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useToggle } from \"@/registry/erbium/hooks/use-toggle\";\n\nexport default function UseToggleExample() {\n  const [reversed, swap] = useToggle();\n\n  return (\n    <div className=\"flex items-center gap-group\">\n      <span aria-live=\"polite\">\n        {reversed ? \"Berlin → Paris\" : \"Paris → Berlin\"}\n      </span>\n      <Button variant=\"outline\" size=\"sm\" onClick={swap}>\n        Swap cities\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+      "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -31041,6 +31041,92 @@
       ]
     },
     {
+      "name": "use-toggle-demo",
+      "type": "registry:component",
+      "title": "use toggle demo",
+      "description": "Erbium use toggle demo example.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/styles",
+        "@erbium/use-toggle"
+      ],
+      "files": [
+        {
+          "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+          "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-toggle examples.",
+      "name": "use-toggle-examples",
+      "registryDependencies": ["@erbium-examples/use-toggle-overview"],
+      "title": "Use Toggle examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-toggle-overview",
+      "type": "registry:block",
+      "title": "Use Toggle: Overview",
+      "description": "Swap the departure and arrival cities with one click.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/styles",
+        "@erbium/use-toggle"
+      ],
+      "files": [
+        {
+          "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+          "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-toggle/variants/overview.tsx",
+          "target": "@components/showcase/use-toggle/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-toggle-stories",
+      "type": "registry:item",
+      "title": "Use Toggle stories",
+      "description": "All use-toggle variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-toggle",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+          "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-toggle/use-toggle.stories.tsx",
+          "target": "@components/showcase/use-toggle/use-toggle.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/use-toggle/variants/overview.tsx",
+          "target": "@components/showcase/use-toggle/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "video-player-changing-videos",
       "type": "registry:block",
       "title": "Video Player: Changing videos",

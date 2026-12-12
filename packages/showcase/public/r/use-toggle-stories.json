@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-toggle-stories",
+  "type": "registry:item",
+  "title": "Use Toggle stories",
+  "description": "All use-toggle variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/use-toggle",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useToggle } from \"@/registry/erbium/hooks/use-toggle\";\n\nexport default function UseToggleExample() {\n  const [reversed, swap] = useToggle();\n\n  return (\n    <div className=\"flex items-center gap-group\">\n      <span aria-live=\"polite\">\n        {reversed ? \"Berlin → Paris\" : \"Paris → Berlin\"}\n      </span>\n      <Button variant=\"outline\" size=\"sm\" onClick={swap}>\n        Swap cities\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+      "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nUse `useToggle` when an action always reverses the current state.\\n\\n```tsx\\nimport { useToggle } from \\\"@/registry/erbium/hooks/use-toggle\\\";\\n\\nconst [playing, togglePlayback] = useToggle(true);\\n```\\n\\nThe initial value defaults to `false`. Pass the callback directly to `onClick` or call it without arguments. Each call flips the latest value, even when React batches several calls.\\n\\nFor a button that stays pressed, use [Toggle](/docs/components/toggle). For a control that supplies the next value through a callback such as `onOpenChange`, use `useState` so you can set that value directly.\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Toggle\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"Swap the departure and arrival cities with one click.\",\n      },\n      source: { code: \"import { Button } from \\\"@/registry/erbium/ui/button.jsx\\\";\\nimport { useToggle } from \\\"@/registry/erbium/hooks/use-toggle\\\";\\n\\nexport default function UseToggleExample() {\\n  const [reversed, swap] = useToggle();\\n\\n  return (\\n    <div className=\\\"flex items-center gap-group\\\">\\n      <span aria-live=\\\"polite\\\">\\n        {reversed ? \\\"Berlin → Paris\\\" : \\\"Paris → Berlin\\\"}\\n      </span>\\n      <Button variant=\\\"outline\\\" size=\\\"sm\\\" onClick={swap}>\\n        Swap cities\\n      </Button>\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+      "path": "src/use-toggle/use-toggle.stories.tsx",
+      "target": "@components/showcase/use-toggle/use-toggle.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import UseToggleExample from \"../examples/use-toggle-demo\";\n\nconst Example = () => <UseToggleExample />;\n\nexport default Example;\n",
+      "path": "src/use-toggle/variants/overview.tsx",
+      "target": "@components/showcase/use-toggle/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

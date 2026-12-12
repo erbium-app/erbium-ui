@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All use-toggle examples.",
+  "name": "use-toggle-examples",
+  "registryDependencies": ["@erbium-examples/use-toggle-overview"],
+  "title": "Use Toggle examples",
+  "type": "registry:item"
+}

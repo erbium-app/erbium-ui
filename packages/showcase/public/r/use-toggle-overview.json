@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-toggle-overview",
+  "type": "registry:block",
+  "title": "Use Toggle: Overview",
+  "description": "Swap the departure and arrival cities with one click.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/styles",
+    "@erbium/use-toggle"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useToggle } from \"@/registry/erbium/hooks/use-toggle\";\n\nexport default function UseToggleExample() {\n  const [reversed, swap] = useToggle();\n\n  return (\n    <div className=\"flex items-center gap-group\">\n      <span aria-live=\"polite\">\n        {reversed ? \"Berlin → Paris\" : \"Paris → Berlin\"}\n      </span>\n      <Button variant=\"outline\" size=\"sm\" onClick={swap}>\n        Swap cities\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/use-toggle/examples/use-toggle-demo.tsx",
+      "target": "@components/showcase/use-toggle/examples/use-toggle-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import UseToggleExample from \"../examples/use-toggle-demo\";\n\nconst Example = () => <UseToggleExample />;\n\nexport default Example;\n",
+      "path": "src/use-toggle/variants/overview.tsx",
+      "target": "@components/showcase/use-toggle/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
