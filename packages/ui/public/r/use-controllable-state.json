@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-controllable-state",
+  "type": "registry:lib",
+  "title": "Use Controllable State",
+  "description": "Erbium use controllable state lib.",
+  "files": [
+    {
+      "path": "src/lib/use-controllable-state.ts",
+      "target": "@lib/use-controllable-state.ts",
+      "type": "registry:lib",
+      "content": "import { useCallback, useState } from \"react\";\n\n/** Report every request, but only keep changes made while the caller isn't supplying a value. */\nexport const useControllableState = <Value, Next extends Value = Value>(\n  value: Value | undefined,\n  defaultValue: Value,\n  onChange?: (next: Next) => void\n) => {\n  const [local, setLocal] = useState(() => defaultValue);\n  const controlled = value !== undefined;\n\n  const change = useCallback(\n    (next: Next) => {\n      if (!controlled) {\n        setLocal(() => next);\n      }\n\n      onChange?.(next);\n    },\n    [controlled, onChange]\n  );\n\n  return [controlled ? value : local, change] as const;\n};\n"
+    }
+  ]
+}

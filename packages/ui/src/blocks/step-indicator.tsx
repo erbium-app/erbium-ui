@@ -5,17 +5,16 @@ import type { MotionValue } from "motion/react";
 import {
   createContext,
   use,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import type { ComponentProps, RefObject } from "react";
 
 import { useAutoplayProgress } from "#hooks/use-autoplay-progress";
 import { animateLayout } from "#lib/animate-layout";
+import { useControllableState } from "#lib/use-controllable-state";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
 
@@ -439,20 +438,13 @@ const StepIndicator = ({
   ref,
   ...props
 }: StepIndicatorProps) => {
-  const [uncontrolled, setUncontrolled] = useState(defaultValue);
-  const value = valueProp ?? uncontrolled;
-  const interactive = onValueChange !== undefined;
-
-  const select = useCallback(
-    (index: number) => {
-      if (valueProp === undefined) {
-        setUncontrolled(index);
-      }
-
-      onValueChange?.(index);
-    },
-    [valueProp, onValueChange]
+  const [value, select] = useControllableState(
+    valueProp,
+    defaultValue,
+    onValueChange
   );
+
+  const interactive = onValueChange !== undefined;
 
   const state: StepIndicatorState = {
     count,

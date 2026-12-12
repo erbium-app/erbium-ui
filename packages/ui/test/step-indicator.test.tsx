@@ -117,6 +117,24 @@ describe("StepIndicator maxVisible", () => {
     expect(document.activeElement).toBe(focused);
   });
 
+  it("reports a controlled selection without changing the local step", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn<(index: number) => void>();
+
+    const { rerender } = renderIndicator({
+      count: 3,
+      defaultValue: 1,
+      value: 0,
+      onValueChange,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Step 3" }));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(2);
+    expect(drawn()).toBe("Ooo");
+    rerender(<StepIndicator count={3} onValueChange={onValueChange} />);
+    expect(drawn()).toBe("oOo");
+  });
+
   it("selects an edge step and moves the window to it", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn<(index: number) => void>();

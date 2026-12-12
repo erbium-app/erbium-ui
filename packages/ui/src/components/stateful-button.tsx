@@ -1,7 +1,8 @@
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { useControllableState } from "#lib/use-controllable-state";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
@@ -38,23 +39,13 @@ const StatefulButton = ({
   successLabel,
   ...props
 }: StatefulButtonProps) => {
-  const [internalState, setInternalState] =
-    useState<StatefulButtonState>("idle");
-
-  const controlledState = stateProp;
-  const state = controlledState ?? internalState;
-  const inFlight = useRef(false);
-
-  const changeState = useCallback(
-    (nextState: StatefulButtonState) => {
-      if (controlledState === undefined) {
-        setInternalState(nextState);
-      }
-
-      onStateChange?.(nextState);
-    },
-    [controlledState, onStateChange]
+  const [state, changeState] = useControllableState<StatefulButtonState>(
+    stateProp,
+    "idle",
+    onStateChange
   );
+
+  const inFlight = useRef(false);
 
   const successReset = useDebouncer(
     () => {
@@ -107,7 +98,7 @@ const StatefulButton = ({
     const result = onClick(event);
 
     if (
-      controlledState !== undefined ||
+      stateProp !== undefined ||
       !result ||
       // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a thenable is identified by its callable `then` (the Promises/A+ contract), which also accepts promises from other realms that `instanceof Promise` would miss.
       typeof result.then !== "function"

@@ -487,7 +487,11 @@
       "title": "Chart",
       "description": "Erbium chart component.",
       "dependencies": ["@tanstack/charts", "d3-shape"],
-      "registryDependencies": ["@erbium/button", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/use-controllable-state",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/charts/chart.tsx",
@@ -2458,6 +2462,7 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/spinner",
+        "@erbium/use-controllable-state",
         "@erbium/utils"
       ],
       "files": [
@@ -2508,6 +2513,7 @@
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/use-autoplay-progress",
+        "@erbium/use-controllable-state",
         "@erbium/utils"
       ],
       "files": [
@@ -3104,6 +3110,19 @@
           "path": "src/hooks/use-autoplay-progress.ts",
           "target": "@hooks/use-autoplay-progress.ts",
           "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "registry:lib",
+      "title": "Use Controllable State",
+      "description": "Erbium use controllable state lib.",
+      "files": [
+        {
+          "path": "src/lib/use-controllable-state.ts",
+          "target": "@lib/use-controllable-state.ts",
+          "type": "registry:lib"
         }
       ]
     },

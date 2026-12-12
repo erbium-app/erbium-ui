@@ -19,6 +19,7 @@ import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
 import * as React from "react";
 
 import { Button } from "#components/button";
+import { useControllableState } from "#lib/use-controllable-state";
 import { cn } from "#lib/utils";
 
 /**
@@ -237,10 +238,12 @@ const useChartSeries = <TKey extends string>(
     onHiddenSeriesChange,
   }: ChartSeriesStateOptions = {}
 ) => {
-  const [uncontrolled, setUncontrolled] =
-    React.useState<readonly string[]>(defaultHiddenSeries);
+  const [hidden, setHidden] = useControllableState(
+    hiddenSeries,
+    defaultHiddenSeries,
+    onHiddenSeriesChange
+  );
 
-  const hidden = hiddenSeries ?? uncontrolled;
   const all = React.useMemo(() => resolveChartSeries(series), [series]);
 
   const visible = React.useMemo(() => {
@@ -255,13 +258,9 @@ const useChartSeries = <TKey extends string>(
         ? hidden.filter((item) => item !== key)
         : [...hidden, key];
 
-      if (hiddenSeries === undefined) {
-        setUncontrolled(next);
-      }
-
-      onHiddenSeriesChange?.(next);
+      setHidden(next);
     },
-    [hidden, hiddenSeries, onHiddenSeriesChange]
+    [hidden, setHidden]
   );
 
   return { all, hidden, toggle, visible };
