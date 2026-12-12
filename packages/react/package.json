@@ -68,6 +68,7 @@
     "./editable": "./src/editable/index.ts",
     "./editor": "./src/editor/index.ts",
     "./editor/presets/block": "./src/editor/presets/block.ts",
+    "./editor/presets/composer": "./src/editor/presets/composer.ts",
     "./filters": "./src/filters/index.ts",
     "./image": "./src/image/index.ts",
     "./pagination": "./src/pagination/index.ts",
@@ -107,6 +108,10 @@
       "./editor/presets/block": {
         "types": "./dist/editor/presets/block.d.ts",
         "default": "./dist/editor/presets/block.js"
+      },
+      "./editor/presets/composer": {
+        "types": "./dist/editor/presets/composer.d.ts",
+        "default": "./dist/editor/presets/composer.js"
       },
       "./filters": {
         "types": "./dist/filters/index.d.ts",
@@ -197,10 +202,15 @@
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
     "@tiptap/core": "catalog:",
+    "@tiptap/extension-document": "catalog:",
     "@tiptap/extension-drag-handle": "catalog:",
     "@tiptap/extension-drag-handle-react": "catalog:",
+    "@tiptap/extension-hard-break": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
     "@tiptap/extension-list": "catalog:",
+    "@tiptap/extension-paragraph": "catalog:",
+    "@tiptap/extension-text": "catalog:",
+    "@tiptap/extensions": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
@@ -219,10 +229,15 @@
     "@base-ui/react": "^1.9.0",
     "@tanstack/react-hotkeys": "^0.37.0",
     "@tiptap/core": "~3.35.2",
+    "@tiptap/extension-document": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
+    "@tiptap/extension-hard-break": "~3.35.2",
     "@tiptap/extension-highlight": "~3.35.2",
     "@tiptap/extension-list": "~3.35.2",
+    "@tiptap/extension-paragraph": "~3.35.2",
+    "@tiptap/extension-text": "~3.35.2",
+    "@tiptap/extensions": "~3.35.2",
     "@tiptap/pm": "~3.35.2",
     "@tiptap/react": "~3.35.2",
     "@tiptap/starter-kit": "~3.35.2",
@@ -239,16 +254,31 @@
     "@tiptap/core": {
       "optional": true
     },
+    "@tiptap/extension-document": {
+      "optional": true
+    },
     "@tiptap/extension-drag-handle": {
       "optional": true
     },
     "@tiptap/extension-drag-handle-react": {
       "optional": true
     },
+    "@tiptap/extension-hard-break": {
+      "optional": true
+    },
     "@tiptap/extension-highlight": {
       "optional": true
     },
     "@tiptap/extension-list": {
+      "optional": true
+    },
+    "@tiptap/extension-paragraph": {
+      "optional": true
+    },
+    "@tiptap/extension-text": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
       "optional": true
     },
     "@tiptap/pm": {

@@ -165,6 +165,19 @@ The source reads the document and never writes to it. An entry keeps its ID whil
 
 ### Preset and instance
 
+Use the composer preset for a multiline prompt with paragraphs, text, hard breaks and undo history. Pass extra Tiptap extensions as an array to add app-specific behavior. The host decides when to submit or cancel a prompt.
+
+```tsx
+import { Editor } from "@erbium-ui/react/editor";
+import { createComposerExtensions } from "@erbium-ui/react/editor/presets/composer";
+
+const extensions = createComposerExtensions();
+
+<Editor.Root extensions={extensions} label="Message">
+  <Editor.Content />
+</Editor.Root>;
+```
+
 The block preset enables Tiptap Link with clicks kept in the editor. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.

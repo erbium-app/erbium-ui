@@ -157,6 +157,8 @@ const reactPackageJson = JSON.parse(
   await readFile(path.join(packageRoot, "../react/package.json"), "utf-8")
 );
 
+const editorPeers = ["@tiptap/core", "@tiptap/pm"];
+
 /*
  * Optional peers of @erbium-ui/react, by the entry that needs them. An item that imports the entry
  * installs them too, at the range the package asks for.
@@ -165,10 +167,9 @@ const optionalPeersByEntry = new Map([
   [
     "@erbium-ui/react/editor",
     [
-      "@tiptap/core",
+      ...editorPeers,
       "@tiptap/extension-drag-handle",
       "@tiptap/extension-drag-handle-react",
-      "@tiptap/pm",
       "@tiptap/react",
       "@tiptap/suggestion",
     ],
@@ -176,12 +177,22 @@ const optionalPeersByEntry = new Map([
   [
     "@erbium-ui/react/editor/presets/block",
     [
-      "@tiptap/core",
+      ...editorPeers,
       "@tiptap/extension-highlight",
       "@tiptap/extension-list",
-      "@tiptap/pm",
       "@tiptap/react",
       "@tiptap/starter-kit",
+    ],
+  ],
+  [
+    "@erbium-ui/react/editor/presets/composer",
+    [
+      ...editorPeers,
+      "@tiptap/extension-document",
+      "@tiptap/extension-hard-break",
+      "@tiptap/extension-paragraph",
+      "@tiptap/extension-text",
+      "@tiptap/extensions",
     ],
   ],
   [

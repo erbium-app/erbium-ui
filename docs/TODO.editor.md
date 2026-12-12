@@ -43,7 +43,7 @@ Land each checkbox independently with focused tests. Keep the public editor entr
 - [x] Separate React namespaces and hooks from the command core through the package facade. Verify the built import boundary.
 - [x] Give the block schema and interactive preset one definition of their document shape. Verify schema parity and extension isolation.
 - [x] Publish immutable document snapshots without eagerly serializing the document. Test selection, editability, instance changes and teardown.
-- [ ] Establish a compact composer preset with its own schema and history. Verify it works independently of the block preset and its React views.
+- [x] Establish a compact composer preset with its own schema and history. Verify it works independently of the block preset and its React views.
 
 ### Phase 2. Establish the baseline and decide the app contract
 
@@ -66,7 +66,7 @@ Set phone budgets from the baseline before rollout. Keep deterministic work-coun
 
 ### Phase 3. Prove the composer and page can work together
 
-- [ ] Build a compact preset with paragraphs, text, hard breaks, history and only the suggestion behavior it needs. Keep page handles, outline, tables and selection formatting out. Use separate editor instances, histories, plugin state and focus. Reuse the form, validation, accessible name, send and stop controls. Keep the current textarea available during rollout.
+- [ ] Integrate the compact composer preset and add only the suggestion behavior the app needs. Keep page handles, outline, tables and selection formatting out. Use separate editor instances, histories, plugin state and focus. Reuse the form, validation, accessible name, send and stop controls. Keep the current textarea available during rollout.
 - [ ] First support **Ask about selection**. Show an editable, removable quote with visible provenance in the draft. Snapshot the selected text at invocation. The user's prompt remains separate and must pass existing validation. For the string transport, show exactly the quoted text and prompt that will be sent. Never silently attach the whole page. A quote stays a snapshot even when its source changes.
 - [ ] For live references, introduce typed draft parts for text, quotes and entity references with stable scoped IDs and display labels. Keep files and upload status in the app. Add a versioned transport and transcript representation on both chat paths before enabling references. Resolve permissions server-side at send time, cap context, show missing references and block ambiguous sends. Treat quoted material as data. Plain-text copy uses readable labels and never grants access.
 - [ ] Give Enter to IME first, then the active suggestion or panel, then the surface. In a prompt, Enter sends once, Shift+Enter inserts a break, busy blocks resend and Stop cancels only the active request. Escape dismisses the innermost menu first. Keep typing available while a response streams. Scope async search by editor, query and current range. Ignore late results.
