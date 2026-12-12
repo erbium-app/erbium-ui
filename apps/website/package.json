@@ -10,6 +10,7 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "@erbium-ui/react": "workspace:*",
     "@erbium/icons": "workspace:*",
     "@erbium/ui": "workspace:*",
     "@tanstack/ai": "catalog:",

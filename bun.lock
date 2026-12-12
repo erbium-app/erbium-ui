@@ -90,6 +90,7 @@
       "name": "web",
       "version": "0.0.0",
       "dependencies": {
+        "@erbium-ui/react": "workspace:*",
         "@erbium/icons": "workspace:*",
         "@erbium/ui": "workspace:*",
         "@tanstack/ai": "catalog:",
