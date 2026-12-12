@@ -1,8 +1,6 @@
 import type { Extensions } from "@tiptap/core";
-import { Highlight } from "@tiptap/extension-highlight";
-import { TaskList } from "@tiptap/extension-list";
 
-import { blockStarterKit } from "#editor/schema/block";
+import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import { createTaskItem } from "#editor/task-item/view";
 import type { EditorTaskCheckbox } from "#editor/task-item/view";
 
@@ -17,13 +15,13 @@ const createBlockEditorExtensions = ({
   extensions = [],
   taskCheckbox,
 }: BlockEditorPresetOptions = {}): Extensions => [
-  blockStarterKit.configure({
-    dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
-    undoRedo: {},
-  }),
-  TaskList,
-  createTaskItem(taskCheckbox),
-  Highlight,
+  ...createBlockSchema(
+    blockStarterKit.configure({
+      dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
+      undoRedo: {},
+    }),
+    createTaskItem(taskCheckbox)
+  ),
   ...extensions,
 ];
 

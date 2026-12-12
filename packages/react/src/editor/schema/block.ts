@@ -16,6 +16,9 @@ const blockStarterKit = StarterKit.configure({
 
 const blockTaskItem = TaskItem.configure({ nested: true });
 
-const blockSchema = [blockStarterKit, TaskList, blockTaskItem, Highlight];
+const createBlockSchema = (
+  starterKit = blockStarterKit,
+  taskItem = blockTaskItem
+) => [starterKit, TaskList, taskItem, Highlight];
 
-export { blockSchema, blockStarterKit, blockTaskItem };
+export { blockStarterKit, blockTaskItem, createBlockSchema };
