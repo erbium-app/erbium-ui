@@ -29,12 +29,9 @@ export default defineConfig({
     // Keep the client re-export in its own module so the public facade stays server-safe.
     plugins: [
       {
-        name: "filters-client-boundary",
+        name: "primitive-client-boundaries",
         resolveId(id, importer) {
-          if (
-            id === "./client" &&
-            importer?.endsWith("/src/filters/index.ts") === true
-          ) {
+          if (id === "./client" && importer?.endsWith("/index.ts") === true) {
             return { external: true, id: "./client.js" };
           }
 

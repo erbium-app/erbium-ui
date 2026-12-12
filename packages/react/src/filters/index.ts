@@ -1,4 +1,3 @@
-// Keep these named re-exports so RSC bundlers can resolve each client reference.
 export {
   Filters,
   useFieldPicker,
@@ -12,25 +11,31 @@ export {
 } from "./client";
 
 export type {
-  FieldPickerData,
-  FieldPickerOptions,
-  FilterableColumn,
-  FilterableTable,
   FilterFieldState,
-  FilterSearchOptions,
-  FilterStateUpdater,
   FiltersFieldProps,
   FiltersOperatorItemProps,
   FiltersRootProps,
   FiltersSummaryProps,
   FiltersSummaryState,
   FiltersValueProps,
+  UseFilterFieldReturnValue,
+} from "./parts";
+
+export type {
+  FilterableColumn,
+  FilterableTable,
+  FilterSearchOptions,
+  FilterStateUpdater,
   ListFilterField,
   ListFiltersOptions,
+  TableFiltersOptions,
+} from "./adapters";
+
+export type {
+  FieldPickerData,
+  FieldPickerOptions,
   OptionPickerData,
   PickerChangeDetails,
-  TableFiltersOptions,
-  UseFilterFieldReturnValue,
-} from "./client";
+} from "./pickers";
 
 export * from "./core";

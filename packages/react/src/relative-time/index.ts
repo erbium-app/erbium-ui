@@ -1,25 +1,9 @@
-import {
-  RelativeTimeAbsolute,
-  RelativeTimeProvider,
-  RelativeTimeRoot,
-  RelativeTimeZoneName,
-} from "./parts";
-
-/** `Root` is a live "3 hours ago" and `Absolute` the exact date. `Provider` shares their settings. */
-const RelativeTime = {
-  Absolute: RelativeTimeAbsolute,
-  Provider: RelativeTimeProvider,
-  Root: RelativeTimeRoot,
-  TimeZoneName: RelativeTimeZoneName,
-};
-
-export { RelativeTime };
-
 export {
+  RelativeTime,
   useRelativeTime,
   useRelativeTimeLocale,
   useTimeZoneMatch,
-} from "./parts";
+} from "./client";
 
 export type {
   RelativeTimeAbsoluteProps,

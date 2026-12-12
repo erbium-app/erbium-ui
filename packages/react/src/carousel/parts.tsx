@@ -6,7 +6,8 @@ import { createChangeDetails } from "#internal/change-details";
 import type { ChangeDetails } from "#internal/change-details";
 import { missingContext, visuallyHidden } from "#internal/dom";
 import { useControlledState } from "#internal/use-controlled-state";
-import { prefersReducedMotion, useReducedMotion } from "#reduced-motion/index";
+import { useReducedMotion } from "#reduced-motion/client";
+import { prefersReducedMotion } from "#reduced-motion/core";
 
 import {
   advanceAutoplayProgress,

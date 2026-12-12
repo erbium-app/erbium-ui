@@ -1,23 +1,9 @@
 {
   "client": [
-    "carousel/index",
     "cascader/index",
     "editable/index",
     "editor/index",
     "editor/presets/block",
-    "image/index",
-    "pagination/index",
-    "qr-code/index",
-    "reduced-motion/index",
-    "relative-time/index",
-    "segmented-control/index",
-    "selection-popover/index",
-    "slider/index",
-    "stepper/index",
-    "streaming-response/index",
-    "table-of-contents/index",
-    "tag-creation/index",
-    "truncate/index",
     "video-player/index",
     "video-player/hls"
   ],
@@ -35,9 +21,23 @@
     "streaming-response/core",
     "table-of-contents/core",
     "tag-creation/core",
-    "truncate/core"
+    "truncate/core",
+    "streaming-response/index"
   ],
   "facades": {
-    "filters/index": "filters/client"
+    "carousel/index": "carousel/client",
+    "filters/index": "filters/client",
+    "image/index": "image/client",
+    "pagination/index": "pagination/client",
+    "qr-code/index": "qr-code/client",
+    "reduced-motion/index": "reduced-motion/client",
+    "relative-time/index": "relative-time/client",
+    "segmented-control/index": "segmented-control/client",
+    "selection-popover/index": "selection-popover/client",
+    "slider/index": "slider/client",
+    "stepper/index": "stepper/client",
+    "table-of-contents/index": "table-of-contents/client",
+    "tag-creation/index": "tag-creation/client",
+    "truncate/index": "truncate/client"
   }
 }
