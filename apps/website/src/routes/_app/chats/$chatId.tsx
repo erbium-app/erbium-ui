@@ -38,6 +38,7 @@ const Chat = () => {
       />
       <div className="mx-auto w-full max-w-3xl px-6 pb-6">
         <Composer
+          key={chatId}
           busy={status === "submitted" || status === "streaming"}
           onStop={stop}
           onSubmit={(prompt) => {

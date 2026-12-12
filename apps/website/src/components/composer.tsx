@@ -5,10 +5,17 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupText,
-  InputGroupTextarea,
 } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
+import {
+  createEditorExtensions,
+  Editor,
+  EditorContent,
+  serializeMarkdown,
+  useEditorInstance,
+} from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
+import { useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { Prompt } from "@/chat/schema";
@@ -16,6 +23,8 @@ import { Prompt } from "@/chat/schema";
 const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
 );
+
+const extensions = createEditorExtensions();
 
 interface ComposerProps {
   /** Called with the trimmed prompt. The box clears once it resolves. */
@@ -32,57 +41,77 @@ interface ComposerProps {
  * The prompt box. Enter sends and Shift+Enter starts a new line; an empty prompt is rejected by
  * the form, which shakes the box. While a reply streams, the send button stops it instead.
  */
-export const Composer = ({
+const PromptForm = ({
+  onSent,
   onSubmit,
   busy = false,
   onStop,
   placeholder = "Ask the agent…",
   autoFocus = false,
-  className,
-}: ComposerProps) => {
+}: ComposerProps & { onSent: () => void }) => {
+  const editor = useEditorInstance();
+
+  useEffect(() => {
+    if (autoFocus) {
+      editor?.commands.focus();
+    }
+  }, [autoFocus, editor]);
+
   const form = useAppForm({
     defaultValues: { prompt: "" },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
+      if (busy) {
+        return;
+      }
+
+      const submitted = editor?.state.doc;
+
       await onSubmit(value.prompt.trim());
-      formApi.reset();
+
+      if (editor?.state.doc === submitted) {
+        onSent();
+      }
     },
     validators: { onDynamic: ComposerValues },
   });
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // An input method editor uses Enter to confirm its candidate, not to send.
     if (
+      event.target === editor?.view.dom &&
       event.key === "Enter" &&
       !event.shiftKey &&
       !event.nativeEvent.isComposing
     ) {
       event.preventDefault();
 
-      if (!busy) {
-        void form.handleSubmit();
+      if (!(busy || event.repeat || form.state.isSubmitting)) {
+        event.currentTarget.closest("form")?.requestSubmit();
       }
     }
   };
 
   return (
-    <Form form={form} aria-label="Message the agent" className={className}>
+    <Form
+      form={form}
+      aria-label="Message the agent"
+      onSubmit={() => {
+        form.setFieldValue(
+          "prompt",
+          editor ? serializeMarkdown(editor.getJSON()) : ""
+        );
+      }}
+    >
       <form.AppField name="prompt">
         {(field) => (
           <field.Field>
             <InputGroup>
-              <InputGroupTextarea
-                aria-label="Prompt"
-                // oxlint-disable-next-line jsx-a11y/no-autofocus -- a new chat has one task: typing the prompt.
-                autoFocus={autoFocus}
-                className="max-h-48 min-h-16"
-                name={field.name}
-                placeholder={placeholder}
-                value={field.state.value}
+              <EditorContent
+                className="relative max-h-48 min-h-16 w-full overflow-y-auto px-3 py-2 [&_.tiptap]:min-h-12 [&_.tiptap:focus-visible]:ring-0"
+                data-placeholder={placeholder}
+                aria-invalid={!field.state.meta.isValid}
                 onBlur={field.handleBlur}
-                onChange={(event) => {
-                  field.handleChange(event.target.value);
-                }}
-                onKeyDown={handleKeyDown}
+                onKeyDownCapture={handleKeyDown}
               />
               <InputGroupAddon align="block-end">
                 <InputGroupText>
@@ -117,5 +146,27 @@ export const Composer = ({
         )}
       </form.AppField>
     </Form>
+  );
+};
+
+// Remount after submission so Undo cannot bring back a sent prompt.
+export const Composer = ({ className, ...props }: ComposerProps) => {
+  const [generation, setGeneration] = useState(0);
+
+  return (
+    <Editor
+      key={generation}
+      label="Prompt"
+      extensions={extensions}
+      className={className}
+    >
+      <PromptForm
+        {...props}
+        autoFocus={props.autoFocus === true || generation > 0}
+        onSent={() => {
+          setGeneration((current) => current + 1);
+        }}
+      />
+    </Editor>
   );
 };
