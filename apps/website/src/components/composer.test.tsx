@@ -29,11 +29,13 @@ const paste = (surface: HTMLElement, markdown: string) => {
 };
 
 const attachSelection = async (
-  onSubmit: (prompt: string) => void | Promise<void>
+  onSubmit: (prompt: string) => void | Promise<void>,
+  secondary?: (prompt: string) => void
 ) => {
   render(
     <Scratchpad>
-      <Composer onSubmit={onSubmit} />
+      <Composer receiveSelection onSubmit={onSubmit} />
+      {secondary && <Composer onSubmit={secondary} />}
     </Scratchpad>
   );
   fireEvent.click(screen.getByRole("button", { name: "Scratchpad" }));
@@ -42,7 +44,8 @@ const attachSelection = async (
     name: "Scratchpad notes",
   });
 
-  const prompt = await screen.findByRole("textbox", { name: "Prompt" });
+  const [prompt] = await screen.findAllByRole("textbox", { name: "Prompt" });
+
   page.focus();
   paste(page, "Only this stays private");
   const text = screen.getByText("Only this stays private").firstChild;
@@ -82,6 +85,31 @@ describe(Composer, () => {
     Reflect.deleteProperty(Range.prototype, "getClientRects");
     Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
     vi.unstubAllGlobals();
+  });
+
+  it("routes a snapshot only to the designated prompt and keeps later quote edits", async () => {
+    const other = vi.fn<(prompt: string) => void>();
+
+    const onSubmit = vi.fn<(prompt: string) => void>(() => {
+      fireEvent.change(screen.getByLabelText("Quoted text"), {
+        target: { value: "A later quote" },
+      });
+    });
+
+    const { prompt } = await attachSelection(onSubmit, other);
+    paste(prompt, "Describe");
+    fireEvent.keyDown(prompt, { key: "Enter" });
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        "Describe\n\n> Scratchpad\n>\n> Only this"
+      );
+    });
+    expect(other).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Quoted text")).toHaveProperty(
+      "value",
+      "A later quote"
+    );
+    expect(prompt.textContent).toBe("Describe");
   });
 
   it("keeps context on rejection and lets the user retry without it", async () => {

@@ -53,6 +53,8 @@ interface ComposerProps {
   /** A reply is streaming: the send button becomes a stop button. */
   busy?: boolean;
   onStop?: () => void;
+  /** Only the active chat receives explicit scratchpad selections. */
+  receiveSelection?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
   className?: string;
@@ -64,6 +66,7 @@ interface ComposerProps {
  */
 const PromptForm = ({
   onSent,
+  receiveSelection = false,
   onSubmit,
   busy = false,
   onStop,
@@ -90,6 +93,7 @@ const PromptForm = ({
   }, []);
 
   useSelectionReceiver(
+    receiveSelection,
     useCallback(
       (next: Quote) => {
         changeQuote(next);

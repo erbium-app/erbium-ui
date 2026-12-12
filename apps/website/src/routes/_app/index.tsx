@@ -10,6 +10,7 @@ const NewChat = () => {
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-section p-6">
       <h1 className="text-title text-balance">What should the agent do?</h1>
       <Composer
+        receiveSelection
         autoFocus
         onSubmit={async (prompt) => {
           const { id } = await callApi((api) =>

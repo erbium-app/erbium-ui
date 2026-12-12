@@ -11,6 +11,7 @@ export {
   useEditorHeadingsSource,
   useEditorInstance,
   useEditorSelectionSource,
+  useEditorSelectionText,
 } from "./client";
 
 export {

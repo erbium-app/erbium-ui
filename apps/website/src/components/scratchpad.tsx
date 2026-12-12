@@ -1,3 +1,4 @@
+import { useEditorSelectionText } from "@erbium-ui/react/editor";
 import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 import { Button } from "@erbium/ui/components/button";
 import {
@@ -6,7 +7,6 @@ import {
   CollapsibleContent,
 } from "@erbium/ui/components/collapsible";
 import { ToolbarButton } from "@erbium/ui/components/toolbar";
-import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { createContext, use, useEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
@@ -20,10 +20,10 @@ type Receiver = (quote: Quote) => void;
 const SelectionContext = createContext<RefObject<Receiver | null> | null>(null);
 
 // The scratchpad belongs to the shell. Only the mounted chat owns a draft.
-const useSelectionReceiver = (receive: Receiver) => {
+const useSelectionReceiver = (enabled: boolean, receive: Receiver) => {
   const targetRef = use(SelectionContext);
   useEffect(() => {
-    if (targetRef) {
+    if (enabled && targetRef) {
       targetRef.current = receive;
     }
 
@@ -32,27 +32,19 @@ const useSelectionReceiver = (receive: Receiver) => {
         targetRef.current = null;
       }
     };
-  }, [receive, targetRef]);
+  }, [enabled, receive, targetRef]);
 };
 
 const AskSelection = () => {
-  const editor = useEditorInstance();
+  const text = useEditorSelectionText();
   const targetRef = use(SelectionContext);
 
   return (
     <ToolbarButton
       size="sm"
+      disabled={!text.trim()}
       onClick={() => {
-        if (!editor) {
-          return;
-        }
-
-        const { selection, doc } = editor.state;
-        const text = doc.textBetween(selection.from, selection.to, "\n", "\n");
-
-        if (text.trim()) {
-          targetRef?.current?.({ source: "Scratchpad", text });
-        }
+        targetRef?.current?.({ source: "Scratchpad", text });
       }}
     >
       Ask about selection

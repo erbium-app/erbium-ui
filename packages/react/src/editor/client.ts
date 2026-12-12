@@ -126,3 +126,5 @@ export { useEditorHeadingsSource } from "./table-of-contents/source";
 export { useEditorInstance } from "./context";
 
 export { useEditorBlockType } from "./block-type/use-block-type";
+
+export { useEditorSelectionText } from "./use-selection-text";
