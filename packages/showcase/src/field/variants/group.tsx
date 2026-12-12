@@ -1,4 +1,4 @@
-import FieldGroupExample from "#field/examples/field-notification-settings.tsx";
+import FieldGroupExample from "#field/examples/field-notification-settings";
 
 const Example = () => <FieldGroupExample />;
 

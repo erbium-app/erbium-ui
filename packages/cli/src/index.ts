@@ -4,8 +4,6 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Console, Effect } from "effect";
 import { Argument, CliError, Command, Flag } from "effect/cli";
 
-import packageJson from "#package.json" with { type: "json" };
-
 import {
   changes,
   defaultDocs,
@@ -14,15 +12,16 @@ import {
   initialize,
   registryDocumentation,
   search,
-} from "./discovery.ts";
-import { runOperation } from "./operations.ts";
-import { hasRegistryConfig } from "./registry-config.ts";
+} from "#discovery";
+import { runOperation } from "#operations";
+import packageJson from "#package.json" with { type: "json" };
+import { hasRegistryConfig } from "#registry-config";
 import {
   buildRegistry,
   serveRegistry,
   validateRegistry,
-} from "./registry-tools.ts";
-import { usage } from "./usage.ts";
+} from "#registry-tools";
+import { usage } from "#usage";
 
 const cwd = Flag.String("cwd").pipe(
   Flag.withDescription(

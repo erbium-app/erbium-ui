@@ -1,4 +1,4 @@
-import PasswordInputCustom from "#password-input/examples/password-input-custom.tsx";
+import PasswordInputCustom from "#password-input/examples/password-input-custom";
 
 const Example = () => <PasswordInputCustom />;
 

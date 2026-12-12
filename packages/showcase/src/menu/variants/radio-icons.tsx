@@ -1,4 +1,4 @@
-import MenuRadioIconsExample from "#menu/examples/menu-radio-icons.tsx";
+import MenuRadioIconsExample from "#menu/examples/menu-radio-icons";
 
 const Example = () => <MenuRadioIconsExample />;
 

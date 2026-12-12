@@ -1,4 +1,4 @@
-import PopoverBasic from "#popover/examples/popover-basic.tsx";
+import PopoverBasic from "#popover/examples/popover-basic";
 
 const Example = () => <PopoverBasic />;
 

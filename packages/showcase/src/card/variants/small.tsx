@@ -1,4 +1,4 @@
-import { SampleCard } from "#card/helpers.tsx";
+import { SampleCard } from "#card/helpers";
 
 export default function CardSmallExample() {
   return <SampleCard size="sm" />;

@@ -1,4 +1,4 @@
-import MessageAvatarExample from "#message/examples/message-avatar.tsx";
+import MessageAvatarExample from "#message/examples/message-avatar";
 
 const Example = () => <MessageAvatarExample />;
 

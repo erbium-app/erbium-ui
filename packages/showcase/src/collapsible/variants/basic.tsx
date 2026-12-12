@@ -1,4 +1,4 @@
-import CollapsibleBasicExample from "#collapsible/examples/collapsible-basic.tsx";
+import CollapsibleBasicExample from "#collapsible/examples/collapsible-basic";
 
 const Example = () => <CollapsibleBasicExample />;
 

@@ -1,4 +1,4 @@
-import SkeletonSections from "#skeleton/examples/skeleton-sections.tsx";
+import SkeletonSections from "#skeleton/examples/skeleton-sections";
 
 const Example = () => <SkeletonSections />;
 

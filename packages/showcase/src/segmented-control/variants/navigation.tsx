@@ -1,4 +1,4 @@
-import SegmentedControlNavigationExample from "#segmented-control/examples/segmented-control-navigation.tsx";
+import SegmentedControlNavigationExample from "#segmented-control/examples/segmented-control-navigation";
 
 const Example = () => <SegmentedControlNavigationExample />;
 

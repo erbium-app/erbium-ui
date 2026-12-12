@@ -1,4 +1,4 @@
-import MarkerExample from "#marker/examples/marker-demo.tsx";
+import MarkerExample from "#marker/examples/marker-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

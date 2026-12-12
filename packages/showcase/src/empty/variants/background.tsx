@@ -1,4 +1,4 @@
-import EmptyMutedExample from "#empty/examples/empty-background.tsx";
+import EmptyMutedExample from "#empty/examples/empty-background";
 
 const Example = () => <EmptyMutedExample />;
 

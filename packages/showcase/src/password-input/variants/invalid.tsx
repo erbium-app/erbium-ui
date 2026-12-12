@@ -1,4 +1,4 @@
-import PasswordInputInvalid from "#password-input/examples/password-input-invalid.tsx";
+import PasswordInputInvalid from "#password-input/examples/password-input-invalid";
 
 const Example = () => <PasswordInputInvalid />;
 

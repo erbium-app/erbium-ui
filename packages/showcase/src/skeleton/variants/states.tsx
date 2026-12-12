@@ -1,4 +1,4 @@
-import SkeletonStates from "#skeleton/examples/skeleton-states.tsx";
+import SkeletonStates from "#skeleton/examples/skeleton-states";
 
 const Example = () => <SkeletonStates />;
 

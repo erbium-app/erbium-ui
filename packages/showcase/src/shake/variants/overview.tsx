@@ -1,4 +1,4 @@
-import ShakeExample from "#shake/examples/shake-demo.tsx";
+import ShakeExample from "#shake/examples/shake-demo";
 
 const Example = () => <ShakeExample />;
 

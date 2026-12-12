@@ -1,4 +1,4 @@
-import DialogStickyFooterExample from "#dialog/examples/dialog-sticky-footer.tsx";
+import DialogStickyFooterExample from "#dialog/examples/dialog-sticky-footer";
 
 const Example = () => <DialogStickyFooterExample />;
 

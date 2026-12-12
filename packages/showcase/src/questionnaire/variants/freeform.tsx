@@ -1,4 +1,4 @@
-import QuestionnaireFreeform from "#questionnaire/examples/questionnaire-freeform.tsx";
+import QuestionnaireFreeform from "#questionnaire/examples/questionnaire-freeform";
 
 const Example = () => <QuestionnaireFreeform />;
 

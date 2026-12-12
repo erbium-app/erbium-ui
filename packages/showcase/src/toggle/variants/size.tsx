@@ -1,4 +1,4 @@
-import ToggleSizes from "#toggle/examples/toggle-sizes.tsx";
+import ToggleSizes from "#toggle/examples/toggle-sizes";
 
 const Example = () => <ToggleSizes />;
 

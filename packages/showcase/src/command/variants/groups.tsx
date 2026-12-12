@@ -1,4 +1,4 @@
-import CommandWithGroupsExample from "#command/examples/command-groups.tsx";
+import CommandWithGroupsExample from "#command/examples/command-groups";
 
 const Example = () => <CommandWithGroupsExample />;
 

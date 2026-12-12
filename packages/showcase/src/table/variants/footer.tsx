@@ -1,4 +1,4 @@
-import TableFooterExample from "#table/examples/table-footer.tsx";
+import TableFooterExample from "#table/examples/table-footer";
 
 const Example = () => <TableFooterExample />;
 

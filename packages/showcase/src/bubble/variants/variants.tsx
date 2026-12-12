@@ -1,4 +1,4 @@
-import BubbleVariantsExample from "#bubble/examples/bubble-variants.tsx";
+import BubbleVariantsExample from "#bubble/examples/bubble-variants";
 
 const Example = () => <BubbleVariantsExample />;
 

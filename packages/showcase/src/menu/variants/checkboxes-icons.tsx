@@ -1,4 +1,4 @@
-import MenuCheckboxesIconsExample from "#menu/examples/menu-checkboxes-icons.tsx";
+import MenuCheckboxesIconsExample from "#menu/examples/menu-checkboxes-icons";
 
 const Example = () => <MenuCheckboxesIconsExample />;
 

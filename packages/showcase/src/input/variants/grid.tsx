@@ -1,4 +1,4 @@
-import InputGridExample from "#input/examples/input-grid.tsx";
+import InputGridExample from "#input/examples/input-grid";
 
 const Example = () => <InputGridExample />;
 

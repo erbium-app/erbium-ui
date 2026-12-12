@@ -1,4 +1,4 @@
-import PopoverExample from "#popover/examples/popover-demo.tsx";
+import PopoverExample from "#popover/examples/popover-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

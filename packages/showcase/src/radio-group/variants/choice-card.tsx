@@ -1,4 +1,4 @@
-import RadioGroupChoiceCard from "#radio-group/examples/radio-group-choice-card.tsx";
+import RadioGroupChoiceCard from "#radio-group/examples/radio-group-choice-card";
 
 const Example = () => <RadioGroupChoiceCard />;
 

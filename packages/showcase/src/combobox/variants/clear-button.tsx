@@ -1,4 +1,4 @@
-import ComboboxWithClearExample from "#combobox/examples/combobox-clear.tsx";
+import ComboboxWithClearExample from "#combobox/examples/combobox-clear";
 
 const Example = () => <ComboboxWithClearExample />;
 

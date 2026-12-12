@@ -1,4 +1,4 @@
-import ProgressWithLabel from "#progress/examples/progress-label.tsx";
+import ProgressWithLabel from "#progress/examples/progress-label";
 
 const Example = () => <ProgressWithLabel />;
 

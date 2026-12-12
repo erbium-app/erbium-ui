@@ -1,4 +1,4 @@
-import ExampleFieldRadio from "#field/examples/field-radio.tsx";
+import ExampleFieldRadio from "#field/examples/field-radio";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

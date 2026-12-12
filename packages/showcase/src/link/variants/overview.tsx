@@ -1,4 +1,4 @@
-import LinkExample from "#link/examples/link-demo.tsx";
+import LinkExample from "#link/examples/link-demo";
 
 const Example = () => <LinkExample />;
 

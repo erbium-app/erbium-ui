@@ -10,7 +10,7 @@ import {
 } from "@erbium/ui/components/cascader";
 import * as React from "react";
 
-import { permissions } from "#cascader/examples/cascader-permissions.tsx";
+import { permissions } from "#cascader/examples/cascader-permissions";
 
 export default function CascaderMultipleExample() {
   const [value, setValue] = React.useState<string[]>([

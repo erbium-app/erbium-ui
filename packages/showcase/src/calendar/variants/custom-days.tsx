@@ -1,4 +1,4 @@
-import CalendarCustomDaysExample from "#calendar/examples/calendar-custom-days.tsx";
+import CalendarCustomDaysExample from "#calendar/examples/calendar-custom-days";
 
 const Example = () => <CalendarCustomDaysExample />;
 

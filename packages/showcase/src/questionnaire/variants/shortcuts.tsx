@@ -1,4 +1,4 @@
-import QuestionnaireShortcuts from "#questionnaire/examples/questionnaire-shortcuts.tsx";
+import QuestionnaireShortcuts from "#questionnaire/examples/questionnaire-shortcuts";
 
 const Example = () => <QuestionnaireShortcuts />;
 

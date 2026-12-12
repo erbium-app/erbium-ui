@@ -9,14 +9,14 @@ import {
   publishedPackages,
   readCommits,
   readVersionBumps,
-} from "./commits.ts";
+} from "./commits";
 import type {
   ChangeKind,
   Commit,
   PublishedPackage,
   VersionBump,
-} from "./commits.ts";
-import { releaseDay, wasRecentlyUpdated } from "./src/content/release-date.ts";
+} from "./commits";
+import { releaseDay, wasRecentlyUpdated } from "./src/content/release-date";
 
 /** Optional notes for a version, in `<version>.md`. Everything else comes from Git. */
 export const changelogDirectory = new URL(

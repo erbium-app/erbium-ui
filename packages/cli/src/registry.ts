@@ -3,7 +3,7 @@ import path from "node:path";
 
 import * as Schema from "effect/Schema";
 
-import { registryRequest } from "./registry-config.ts";
+import { registryRequest } from "#registry-config";
 import {
   manifest,
   parseJson,
@@ -12,8 +12,8 @@ import {
   rev,
   snapshot,
   snapshotFor,
-} from "./revision.ts";
-import type { Snapshot } from "./revision.ts";
+} from "#revision";
+import type { Snapshot } from "#revision";
 
 const itemId = /^@(?:erbium|erbium-examples)\/[a-z0-9][a-z0-9-]*$/u;
 

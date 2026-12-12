@@ -1,4 +1,4 @@
-import CheckboxInvalidExample from "#checkbox/examples/checkbox-invalid.tsx";
+import CheckboxInvalidExample from "#checkbox/examples/checkbox-invalid";
 
 const Example = () => <CheckboxInvalidExample />;
 

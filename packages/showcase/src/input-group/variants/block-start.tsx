@@ -1,4 +1,4 @@
-import InputGroupBlockStartExample from "#input-group/examples/input-group-block-start.tsx";
+import InputGroupBlockStartExample from "#input-group/examples/input-group-block-start";
 
 const Example = () => <InputGroupBlockStartExample />;
 

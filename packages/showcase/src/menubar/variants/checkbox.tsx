@@ -1,4 +1,4 @@
-import MenubarCheckbox from "#menubar/examples/menubar-checkbox.tsx";
+import MenubarCheckbox from "#menubar/examples/menubar-checkbox";
 
 const Example = () => <MenubarCheckbox />;
 

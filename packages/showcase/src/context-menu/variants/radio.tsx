@@ -1,4 +1,4 @@
-import ContextMenuRadioExample from "#context-menu/examples/context-menu-radio.tsx";
+import ContextMenuRadioExample from "#context-menu/examples/context-menu-radio";
 
 const Example = () => <ContextMenuRadioExample />;
 

@@ -6,8 +6,8 @@ import {
 import { showcaseUsageSource } from "@erbium/showcase/docs/metadata";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { installableItems, installation } from "./src/build/content/install.ts";
-import { registrySource } from "./src/components/installation-source.ts";
+import { installableItems, installation } from "./src/build/content/install";
+import { registrySource } from "./src/components/installation-source";
 
 describe("install paths", () => {
   it.each([

@@ -2,7 +2,7 @@ import { Button } from "@erbium/ui/components/button";
 import { SkeletonSuspense } from "@erbium/ui/components/skeleton";
 import { use, useState } from "react";
 
-import { defaultLatency } from "#loading.tsx";
+import { defaultLatency } from "#loading";
 import { profile, sampleProfile } from "#skeleton/fixtures";
 import type { Profile } from "#skeleton/fixtures";
 

@@ -1,4 +1,4 @@
-import ExampleKbdInputGroup from "#kbd/examples/kbd-input-group.tsx";
+import ExampleKbdInputGroup from "#kbd/examples/kbd-input-group";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

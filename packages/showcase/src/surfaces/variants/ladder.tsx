@@ -1,4 +1,4 @@
-import { SurfaceStage, ladder } from "#surfaces/helpers.tsx";
+import { SurfaceStage, ladder } from "#surfaces/helpers";
 
 export default function SurfacesLadderExample() {
   return (

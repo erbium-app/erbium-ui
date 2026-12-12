@@ -1,4 +1,4 @@
-import EmptyExample from "#empty/examples/empty-demo.tsx";
+import EmptyExample from "#empty/examples/empty-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

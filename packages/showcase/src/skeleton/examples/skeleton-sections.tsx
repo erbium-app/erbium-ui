@@ -24,7 +24,7 @@ import { Switch } from "@erbium/ui/components/switch";
 import { Fragment, useId, useState } from "react";
 import type { ReactNode } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 import {
   sampleSessions,
   sampleSettings,

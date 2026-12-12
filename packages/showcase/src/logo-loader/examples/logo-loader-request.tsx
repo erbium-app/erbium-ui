@@ -1,7 +1,7 @@
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import { useState } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 
 const report = { pages: 12, title: "Quarterly usage report" };
 

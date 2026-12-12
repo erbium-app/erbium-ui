@@ -1,4 +1,4 @@
-import ToggleGroupSizes from "#toggle-group/examples/toggle-group-sizes.tsx";
+import ToggleGroupSizes from "#toggle-group/examples/toggle-group-sizes";
 
 const Example = () => <ToggleGroupSizes />;
 

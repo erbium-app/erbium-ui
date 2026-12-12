@@ -1,4 +1,4 @@
-import ComboboxBasic from "#combobox/examples/combobox-basic.tsx";
+import ComboboxBasic from "#combobox/examples/combobox-basic";
 
 const Example = () => <ComboboxBasic />;
 

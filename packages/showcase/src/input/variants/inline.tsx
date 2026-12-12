@@ -1,4 +1,4 @@
-import InputInlineExample from "#input/examples/input-inline.tsx";
+import InputInlineExample from "#input/examples/input-inline";
 
 const Example = () => <InputInlineExample />;
 

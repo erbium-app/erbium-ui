@@ -1,4 +1,4 @@
-import { rows } from "#scroll-fade/helpers.tsx";
+import { rows } from "#scroll-fade/helpers";
 
 export default function ScrollFadeHorizontalRtlExample() {
   return (

@@ -1,4 +1,4 @@
-import CheckboxExample from "#checkbox/examples/checkbox-demo.tsx";
+import CheckboxExample from "#checkbox/examples/checkbox-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import CheckboxDescriptionExample from "#checkbox/examples/checkbox-description.tsx";
+import CheckboxDescriptionExample from "#checkbox/examples/checkbox-description";
 
 const Example = () => <CheckboxDescriptionExample />;
 

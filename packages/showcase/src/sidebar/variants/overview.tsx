@@ -1,4 +1,4 @@
-import SidebarExample from "#sidebar/examples/sidebar-demo.tsx";
+import SidebarExample from "#sidebar/examples/sidebar-demo";
 
 export default function SidebarOverviewExample() {
   return <SidebarExample />;

@@ -1,4 +1,4 @@
-import OTPFieldPattern from "#otp-field/examples/otp-field-pattern.tsx";
+import OTPFieldPattern from "#otp-field/examples/otp-field-pattern";
 
 const Example = () => <OTPFieldPattern />;
 

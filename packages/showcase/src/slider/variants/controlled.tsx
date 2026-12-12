@@ -1,4 +1,4 @@
-import SliderControlled from "#slider/examples/slider-controlled.tsx";
+import SliderControlled from "#slider/examples/slider-controlled";
 
 const Example = () => <SliderControlled />;
 

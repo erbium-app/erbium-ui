@@ -2,8 +2,8 @@ import { useEditorInstance } from "#editor/context";
 import {
   SelectionPopoverContainerContext,
   SelectionPopoverRoot,
-} from "#selection-popover/parts.tsx";
-import type { SelectionPopoverRootProps } from "#selection-popover/parts.tsx";
+} from "#selection-popover/parts";
+import type { SelectionPopoverRootProps } from "#selection-popover/parts";
 
 import { useEditorSelectionSource } from "./source";
 

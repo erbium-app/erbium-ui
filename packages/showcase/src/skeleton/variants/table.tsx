@@ -1,4 +1,4 @@
-import SkeletonTable from "#skeleton/examples/skeleton-table.tsx";
+import SkeletonTable from "#skeleton/examples/skeleton-table";
 
 const Example = () => <SkeletonTable />;
 

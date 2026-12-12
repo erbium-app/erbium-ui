@@ -1,4 +1,4 @@
-import CarouselEvents from "#carousel/examples/carousel-events.tsx";
+import CarouselEvents from "#carousel/examples/carousel-events";
 
 const Example = () => <CarouselEvents />;
 

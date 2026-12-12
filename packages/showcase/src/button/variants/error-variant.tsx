@@ -1,4 +1,4 @@
-import ExampleButtonError from "#button/examples/button-error.tsx";
+import ExampleButtonError from "#button/examples/button-error";
 
 const Example = () => <ExampleButtonError />;
 

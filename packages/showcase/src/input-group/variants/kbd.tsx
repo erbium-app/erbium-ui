@@ -1,4 +1,4 @@
-import InputGroupKbdExample from "#input-group/examples/input-group-kbd.tsx";
+import InputGroupKbdExample from "#input-group/examples/input-group-kbd";
 
 const Example = () => <InputGroupKbdExample />;
 

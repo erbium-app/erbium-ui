@@ -1,4 +1,4 @@
-import SkeletonDemo from "#skeleton/examples/skeleton-demo.tsx";
+import SkeletonDemo from "#skeleton/examples/skeleton-demo";
 
 export default function SkeletonExample() {
   return (

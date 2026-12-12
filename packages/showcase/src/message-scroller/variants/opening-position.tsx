@@ -1,4 +1,4 @@
-import MessageScrollerOpeningPosition from "#message-scroller/examples/message-scroller-opening-position.tsx";
+import MessageScrollerOpeningPosition from "#message-scroller/examples/message-scroller-opening-position";
 
 const Example = () => <MessageScrollerOpeningPosition />;
 

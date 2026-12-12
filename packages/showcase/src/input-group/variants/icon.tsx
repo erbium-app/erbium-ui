@@ -1,4 +1,4 @@
-import ExampleInputGroupIcon from "#input-group/examples/input-group-icon.tsx";
+import ExampleInputGroupIcon from "#input-group/examples/input-group-icon";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import QuestionnaireSkipExample from "#questionnaire/examples/questionnaire-skip.tsx";
+import QuestionnaireSkipExample from "#questionnaire/examples/questionnaire-skip";
 
 const Example = () => <QuestionnaireSkipExample />;
 

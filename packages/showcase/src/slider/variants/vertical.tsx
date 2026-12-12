@@ -1,4 +1,4 @@
-import SliderVertical from "#slider/examples/slider-vertical.tsx";
+import SliderVertical from "#slider/examples/slider-vertical";
 
 const Example = () => <SliderVertical />;
 

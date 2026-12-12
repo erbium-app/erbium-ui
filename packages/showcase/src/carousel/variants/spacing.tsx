@@ -1,4 +1,4 @@
-import ExampleCarouselSpacing from "#carousel/examples/carousel-spacing.tsx";
+import ExampleCarouselSpacing from "#carousel/examples/carousel-spacing";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

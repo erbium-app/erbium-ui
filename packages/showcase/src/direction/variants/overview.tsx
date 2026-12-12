@@ -1,4 +1,4 @@
-import DirectionExample from "#direction/examples/direction-demo.tsx";
+import DirectionExample from "#direction/examples/direction-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

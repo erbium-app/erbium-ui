@@ -1,4 +1,4 @@
-import Example from "#qr-code/examples/qr-code-two-factor.tsx";
+import Example from "#qr-code/examples/qr-code-two-factor";
 
 const Variant = () => <Example />;
 

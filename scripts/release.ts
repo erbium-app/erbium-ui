@@ -18,8 +18,8 @@ import {
   publishedPackages,
   readCommits,
   readVersionBumps,
-} from "#apps/docs/commits.ts";
-import type { PublishedPackage } from "#apps/docs/commits.ts";
+} from "#apps/docs/commits";
+import type { PublishedPackage } from "#apps/docs/commits";
 import cliPackage from "#packages/cli/package.json" with { type: "json" };
 import reactPackage from "#packages/react/package.json" with { type: "json" };
 

@@ -1,4 +1,4 @@
-import QuestionnaireSubmitState from "#questionnaire/examples/questionnaire-submit-state.tsx";
+import QuestionnaireSubmitState from "#questionnaire/examples/questionnaire-submit-state";
 
 const Example = () => <QuestionnaireSubmitState />;
 

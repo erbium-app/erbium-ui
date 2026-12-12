@@ -1,4 +1,4 @@
-import TooltipKeyboard from "#tooltip/examples/tooltip-keyboard.tsx";
+import TooltipKeyboard from "#tooltip/examples/tooltip-keyboard";
 
 const Example = () => <TooltipKeyboard />;
 

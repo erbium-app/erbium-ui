@@ -1,4 +1,4 @@
-import { FormAutocomplete } from "#autocomplete/helpers.tsx";
+import { FormAutocomplete } from "#autocomplete/helpers";
 
 export default function AutocompleteFormIntegrationExample() {
   return <FormAutocomplete />;

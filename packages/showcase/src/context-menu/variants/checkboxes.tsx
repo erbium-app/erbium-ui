@@ -1,4 +1,4 @@
-import ContextMenuCheckboxesExample from "#context-menu/examples/context-menu-checkboxes.tsx";
+import ContextMenuCheckboxesExample from "#context-menu/examples/context-menu-checkboxes";
 
 const Example = () => <ContextMenuCheckboxesExample />;
 

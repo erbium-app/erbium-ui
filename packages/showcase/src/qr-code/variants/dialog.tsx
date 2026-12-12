@@ -1,4 +1,4 @@
-import Example from "#qr-code/examples/qr-code-dialog.tsx";
+import Example from "#qr-code/examples/qr-code-dialog";
 
 const Variant = () => <Example />;
 

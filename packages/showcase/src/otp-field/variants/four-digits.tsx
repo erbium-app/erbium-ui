@@ -1,4 +1,4 @@
-import OTPFieldFourDigits from "#otp-field/examples/otp-field-four-digits.tsx";
+import OTPFieldFourDigits from "#otp-field/examples/otp-field-four-digits";
 
 const Example = () => <OTPFieldFourDigits />;
 

@@ -1,4 +1,4 @@
-import UseEventListenerExample from "#use-event-listener/examples/use-event-listener-demo.tsx";
+import UseEventListenerExample from "#use-event-listener/examples/use-event-listener-demo";
 
 const Example = () => <UseEventListenerExample />;
 

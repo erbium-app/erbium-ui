@@ -1,4 +1,4 @@
-import OTPFieldAlphanumeric from "#otp-field/examples/otp-field-alphanumeric.tsx";
+import OTPFieldAlphanumeric from "#otp-field/examples/otp-field-alphanumeric";
 
 const Example = () => <OTPFieldAlphanumeric />;
 

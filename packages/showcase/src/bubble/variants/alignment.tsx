@@ -1,4 +1,4 @@
-import BubbleAlignmentExample from "#bubble/examples/bubble-alignment.tsx";
+import BubbleAlignmentExample from "#bubble/examples/bubble-alignment";
 
 const Example = () => <BubbleAlignmentExample />;
 

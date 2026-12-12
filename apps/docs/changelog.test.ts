@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildChangelog, recentPages } from "./changelog.ts";
-import type { Commit } from "./commits.ts";
+import { buildChangelog, recentPages } from "./changelog";
+import type { Commit } from "./commits";
 
 const button = "packages/ui/src/components/button.tsx";
 const slider = "packages/react/src/slider/parts.tsx";

@@ -1,4 +1,4 @@
-import SkeletonBox from "#skeleton/examples/skeleton-box.tsx";
+import SkeletonBox from "#skeleton/examples/skeleton-box";
 
 const Example = () => <SkeletonBox />;
 

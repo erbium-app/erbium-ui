@@ -1,4 +1,4 @@
-import ComboboxAutoHighlightExample from "#combobox/examples/combobox-auto-highlight.tsx";
+import ComboboxAutoHighlightExample from "#combobox/examples/combobox-auto-highlight";
 
 const Example = () => <ComboboxAutoHighlightExample />;
 

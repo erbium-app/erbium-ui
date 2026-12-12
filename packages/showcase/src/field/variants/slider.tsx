@@ -1,4 +1,4 @@
-import ExampleFieldSlider from "#field/examples/field-slider.tsx";
+import ExampleFieldSlider from "#field/examples/field-slider";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

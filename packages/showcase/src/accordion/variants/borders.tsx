@@ -1,4 +1,4 @@
-import { AccordionExample } from "#accordion/helpers.tsx";
+import { AccordionExample } from "#accordion/helpers";
 
 export default function AccordionBordersExample() {
   return <AccordionExample bordered />;

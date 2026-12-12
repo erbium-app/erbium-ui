@@ -11,7 +11,7 @@ import {
 import { Skeleton } from "@erbium/ui/components/skeleton";
 import { useId } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 import { preferences, samplePreferences } from "#skeleton/fixtures";
 import type { Preferences } from "#skeleton/fixtures";
 

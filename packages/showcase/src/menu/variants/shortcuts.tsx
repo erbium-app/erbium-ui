@@ -1,4 +1,4 @@
-import MenuShortcutsExample from "#menu/examples/menu-shortcuts.tsx";
+import MenuShortcutsExample from "#menu/examples/menu-shortcuts";
 
 const Example = () => <MenuShortcutsExample />;
 

@@ -1,4 +1,4 @@
-import TextareaField from "#textarea/examples/textarea-field.tsx";
+import TextareaField from "#textarea/examples/textarea-field";
 
 const Example = () => <TextareaField />;
 

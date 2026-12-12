@@ -1,4 +1,4 @@
-import PopoverAlignments from "#popover/examples/popover-alignments.tsx";
+import PopoverAlignments from "#popover/examples/popover-alignments";
 
 const Example = () => <PopoverAlignments />;
 

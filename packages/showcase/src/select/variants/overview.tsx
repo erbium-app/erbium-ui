@@ -1,4 +1,4 @@
-import SelectExample from "#select/examples/select-demo.tsx";
+import SelectExample from "#select/examples/select-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import BreadcrumbSeparatorExample from "#breadcrumb/examples/breadcrumb-separator.tsx";
+import BreadcrumbSeparatorExample from "#breadcrumb/examples/breadcrumb-separator";
 
 const Example = () => <BreadcrumbSeparatorExample />;
 

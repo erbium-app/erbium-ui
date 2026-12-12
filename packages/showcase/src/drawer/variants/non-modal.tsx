@@ -1,4 +1,4 @@
-import DrawerNonModalExample from "#drawer/examples/drawer-non-modal.tsx";
+import DrawerNonModalExample from "#drawer/examples/drawer-non-modal";
 
 const Example = () => <DrawerNonModalExample />;
 

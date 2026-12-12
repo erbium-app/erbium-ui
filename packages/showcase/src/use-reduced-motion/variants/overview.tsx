@@ -1,4 +1,4 @@
-import UseReducedMotionExample from "#use-reduced-motion/examples/use-reduced-motion-demo.tsx";
+import UseReducedMotionExample from "#use-reduced-motion/examples/use-reduced-motion-demo";
 
 const Example = () => <UseReducedMotionExample />;
 

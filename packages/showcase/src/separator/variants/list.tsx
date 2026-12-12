@@ -1,4 +1,4 @@
-import { SeparatorList } from "#separator/examples/separator-list.tsx";
+import { SeparatorList } from "#separator/examples/separator-list";
 
 export default function SeparatorListExample() {
   return (

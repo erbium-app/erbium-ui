@@ -1,4 +1,4 @@
-import ExampleDialogCloseButton from "#dialog/examples/dialog-close-button.tsx";
+import ExampleDialogCloseButton from "#dialog/examples/dialog-close-button";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

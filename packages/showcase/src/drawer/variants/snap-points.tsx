@@ -1,4 +1,4 @@
-import DrawerSnapPointsExample from "#drawer/examples/drawer-snap-points.tsx";
+import DrawerSnapPointsExample from "#drawer/examples/drawer-snap-points";
 
 const Example = () => <DrawerSnapPointsExample />;
 

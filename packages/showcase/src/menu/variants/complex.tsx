@@ -1,4 +1,4 @@
-import MenuComplexExample from "#menu/examples/menu-complex.tsx";
+import MenuComplexExample from "#menu/examples/menu-complex";
 
 const Example = () => <MenuComplexExample />;
 

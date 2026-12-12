@@ -1,4 +1,4 @@
-import ButtonGroupText from "#button-group/examples/button-group-text.tsx";
+import ButtonGroupText from "#button-group/examples/button-group-text";
 
 const Example = () => <ButtonGroupText />;
 

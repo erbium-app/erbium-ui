@@ -1,4 +1,4 @@
-import PaginationTableExample from "#pagination/examples/pagination-table.tsx";
+import PaginationTableExample from "#pagination/examples/pagination-table";
 
 const Example = () => <PaginationTableExample />;
 

@@ -1,4 +1,4 @@
-import DialogNoCloseButtonExample from "#dialog/examples/dialog-no-close-button.tsx";
+import DialogNoCloseButtonExample from "#dialog/examples/dialog-no-close-button";
 
 const Example = () => <DialogNoCloseButtonExample />;
 

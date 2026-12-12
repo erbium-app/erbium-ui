@@ -1,4 +1,4 @@
-import SkeletonForm from "#skeleton/examples/skeleton-form.tsx";
+import SkeletonForm from "#skeleton/examples/skeleton-form";
 
 const Example = () => <SkeletonForm />;
 

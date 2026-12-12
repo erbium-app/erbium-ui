@@ -1,4 +1,4 @@
-import CarouselExample from "#carousel/examples/carousel-demo.tsx";
+import CarouselExample from "#carousel/examples/carousel-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

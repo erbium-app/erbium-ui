@@ -1,4 +1,4 @@
-import CalendarBasic from "#calendar/examples/calendar-basic.tsx";
+import CalendarBasic from "#calendar/examples/calendar-basic";
 
 const Example = () => <CalendarBasic />;
 

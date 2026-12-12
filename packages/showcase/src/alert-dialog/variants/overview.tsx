@@ -1,4 +1,4 @@
-import AlertDialogExample from "#alert-dialog/examples/alert-dialog-demo.tsx";
+import AlertDialogExample from "#alert-dialog/examples/alert-dialog-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

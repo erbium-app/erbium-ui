@@ -1,4 +1,4 @@
-import CommandBasicExample from "#command/examples/command-basic.tsx";
+import CommandBasicExample from "#command/examples/command-basic";
 
 const Example = () => <CommandBasicExample />;
 

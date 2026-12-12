@@ -1,4 +1,4 @@
-import SelectInvalid from "#select/examples/select-invalid.tsx";
+import SelectInvalid from "#select/examples/select-invalid";
 
 const Example = () => <SelectInvalid />;
 

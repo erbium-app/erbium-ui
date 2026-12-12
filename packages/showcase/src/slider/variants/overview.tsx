@@ -1,4 +1,4 @@
-import SliderExample from "#slider/examples/slider-demo.tsx";
+import SliderExample from "#slider/examples/slider-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import TabsIcons from "#tabs/examples/tabs-icons.tsx";
+import TabsIcons from "#tabs/examples/tabs-icons";
 
 const Example = () => <TabsIcons />;
 

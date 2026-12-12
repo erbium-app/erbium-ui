@@ -1,4 +1,4 @@
-import CardExample from "#card/examples/card-demo.tsx";
+import CardExample from "#card/examples/card-demo";
 
 const Example = () => <CardExample />;
 

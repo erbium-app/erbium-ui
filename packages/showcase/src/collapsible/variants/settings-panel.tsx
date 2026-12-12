@@ -1,4 +1,4 @@
-import CollapsibleSettingsExample from "#collapsible/examples/collapsible-settings.tsx";
+import CollapsibleSettingsExample from "#collapsible/examples/collapsible-settings";
 
 const Example = () => <CollapsibleSettingsExample />;
 

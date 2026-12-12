@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 
 import * as Schema from "effect/Schema";
 
-import { atomicWrite } from "./project.ts";
-import { normalizeItem } from "./registry.ts";
-import { parseJson, revision, snapshotFor } from "./revision.ts";
+import { atomicWrite } from "#project";
+import { normalizeItem } from "#registry";
+import { parseJson, revision, snapshotFor } from "#revision";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 

@@ -1,4 +1,4 @@
-import InputFormExample from "#input/examples/input-form.tsx";
+import InputFormExample from "#input/examples/input-form";
 
 const Example = () => <InputFormExample />;
 

@@ -1,4 +1,4 @@
-import AttachmentTriggerExample from "#attachment/examples/attachment-trigger.tsx";
+import AttachmentTriggerExample from "#attachment/examples/attachment-trigger";
 
 const Example = () => <AttachmentTriggerExample />;
 

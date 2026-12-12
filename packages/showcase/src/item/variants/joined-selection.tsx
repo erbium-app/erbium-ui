@@ -1,4 +1,4 @@
-import ExampleItemJoinedSelection from "#item/examples/item-joined-selection.tsx";
+import ExampleItemJoinedSelection from "#item/examples/item-joined-selection";
 
 const Example = () => <ExampleItemJoinedSelection />;
 

@@ -1,4 +1,4 @@
-import ExampleItemSettingsPanel from "#item/examples/item-settings-panel.tsx";
+import ExampleItemSettingsPanel from "#item/examples/item-settings-panel";
 
 export default function ItemSettingsPanelExample() {
   return (

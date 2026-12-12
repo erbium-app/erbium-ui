@@ -1,8 +1,8 @@
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import type { SkeletonReveal } from "@erbium/ui/components/skeleton";
 
-import { defaultLatency } from "#loading.tsx";
-import SkeletonDemo from "#skeleton/examples/skeleton-demo.tsx";
+import { defaultLatency } from "#loading";
+import SkeletonDemo from "#skeleton/examples/skeleton-demo";
 
 interface PlaygroundArgs {
   latency: number;

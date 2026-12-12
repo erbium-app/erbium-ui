@@ -1,4 +1,4 @@
-import ExampleCheckboxDisabled from "#checkbox/examples/checkbox-disabled.tsx";
+import ExampleCheckboxDisabled from "#checkbox/examples/checkbox-disabled";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

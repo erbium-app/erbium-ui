@@ -1,4 +1,4 @@
-import TooltipDisabled from "#tooltip/examples/tooltip-disabled.tsx";
+import TooltipDisabled from "#tooltip/examples/tooltip-disabled";
 
 const Example = () => <TooltipDisabled />;
 

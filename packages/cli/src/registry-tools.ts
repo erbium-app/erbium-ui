@@ -5,14 +5,14 @@ import path from "node:path";
 
 import * as Schema from "effect/Schema";
 
-import { importSpecifiers } from "./imports.ts";
-import { atomicWrite, safePath } from "./project.ts";
-import { publishRevisions } from "./publish.ts";
-import type { RegistrySource } from "./publish.ts";
-import { writeRegistrySite } from "./registry-site.ts";
-import { normalizeItem, openRegistry } from "./registry.ts";
-import { parseJson, snapshotFor } from "./revision.ts";
-import type { Snapshot } from "./revision.ts";
+import { importSpecifiers } from "#imports";
+import { atomicWrite, safePath } from "#project";
+import { publishRevisions } from "#publish";
+import type { RegistrySource } from "#publish";
+import { normalizeItem, openRegistry } from "#registry";
+import { writeRegistrySite } from "#registry-site";
+import { parseJson, snapshotFor } from "#revision";
+import type { Snapshot } from "#revision";
 
 const decodeCatalog = Schema.decodeUnknownSync(
   Schema.Struct({
@@ -390,10 +390,9 @@ export const buildRegistry = async ({
   ];
 
   await Promise.all(
-    obsoleteOutputs.map(
-      async ({ file, recursive }) =>
-        await rm(await safePath(output, file), { recursive, force: true })
-    )
+    obsoleteOutputs.map(async ({ file, recursive }) => {
+      await rm(await safePath(output, file), { recursive, force: true });
+    })
   );
 
   if (!noSite) {

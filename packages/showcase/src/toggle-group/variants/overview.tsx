@@ -1,4 +1,4 @@
-import ToggleGroupExample from "#toggle-group/examples/toggle-group-demo.tsx";
+import ToggleGroupExample from "#toggle-group/examples/toggle-group-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

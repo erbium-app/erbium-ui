@@ -1,4 +1,4 @@
-import ExampleSwitchIcons from "#switch/examples/switch-icons.tsx";
+import ExampleSwitchIcons from "#switch/examples/switch-icons";
 
 const Example = () => <ExampleSwitchIcons />;
 

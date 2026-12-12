@@ -1,4 +1,4 @@
-import MenubarIcons from "#menubar/examples/menubar-icons.tsx";
+import MenubarIcons from "#menubar/examples/menubar-icons";
 
 const Example = () => <MenubarIcons />;
 

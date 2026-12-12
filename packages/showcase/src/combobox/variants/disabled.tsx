@@ -1,4 +1,4 @@
-import ComboboxDisabledExample from "#combobox/examples/combobox-disabled.tsx";
+import ComboboxDisabledExample from "#combobox/examples/combobox-disabled";
 
 const Example = () => <ComboboxDisabledExample />;
 

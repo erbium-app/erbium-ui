@@ -12,7 +12,7 @@ import path from "node:path";
 
 import * as Schema from "effect/Schema";
 
-import { importSpecifiers, resolveLocalImport } from "./imports.ts";
+import { importSpecifiers, resolveLocalImport } from "#imports";
 import {
   atomicWrite,
   loadLock,
@@ -22,11 +22,11 @@ import {
   validateAliases,
   readText,
   safePath,
-} from "./project.ts";
-import type { Lock, LockedItem } from "./project.ts";
-import { normalizeItem, openRegistry } from "./registry.ts";
-import { hash, parseJson, revision } from "./revision.ts";
-import type { Snapshot } from "./revision.ts";
+} from "#project";
+import type { Lock, LockedItem } from "#project";
+import { normalizeItem, openRegistry } from "#registry";
+import { hash, parseJson, revision } from "#revision";
+import type { Snapshot } from "#revision";
 
 type Mode = "add" | "adopt" | "update" | "remove" | "diff" | "status" | "check";
 

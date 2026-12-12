@@ -1,4 +1,4 @@
-import DialogExample from "#dialog/examples/dialog-demo.tsx";
+import DialogExample from "#dialog/examples/dialog-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

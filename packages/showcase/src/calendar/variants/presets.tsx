@@ -1,4 +1,4 @@
-import CalendarWithPresetsExample from "#calendar/examples/calendar-presets.tsx";
+import CalendarWithPresetsExample from "#calendar/examples/calendar-presets";
 
 const Example = () => <CalendarWithPresetsExample />;
 

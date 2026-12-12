@@ -1,4 +1,4 @@
-import { InvoicesTable } from "#data-table/helpers.tsx";
+import { InvoicesTable } from "#data-table/helpers";
 
 export default function DataTableEmptyExample() {
   return (

@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { resolvePathAlias } from "get-tsconfig";
 
-import type { ProjectConfig } from "./project.ts";
+import type { ProjectConfig } from "#project";
 
 const sourceImport =
   // oxlint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- one scan over the three import forms of local source files; each search stops at the next semicolon.

@@ -1,4 +1,4 @@
-import ExampleOTPFieldControlled from "#otp-field/examples/otp-field-controlled.tsx";
+import ExampleOTPFieldControlled from "#otp-field/examples/otp-field-controlled";
 
 const Example = () => <ExampleOTPFieldControlled />;
 

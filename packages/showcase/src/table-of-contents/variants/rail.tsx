@@ -10,7 +10,7 @@ import {
 } from "@erbium/ui/components/table-of-contents";
 import { useRef } from "react";
 
-import { Article } from "#table-of-contents/article.tsx";
+import { Article } from "#table-of-contents/article";
 
 export default function TableOfContentsRailExample() {
   const article = useRef<HTMLDivElement>(null);

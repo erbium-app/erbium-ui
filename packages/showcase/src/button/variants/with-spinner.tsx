@@ -1,4 +1,4 @@
-import ButtonLoading from "#button/examples/button-spinner.tsx";
+import ButtonLoading from "#button/examples/button-spinner";
 
 const Example = () => <ButtonLoading />;
 

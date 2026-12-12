@@ -1,4 +1,4 @@
-import TruncateFadeExample from "#truncate/examples/truncate-fade.tsx";
+import TruncateFadeExample from "#truncate/examples/truncate-fade";
 
 const Example = () => <TruncateFadeExample />;
 

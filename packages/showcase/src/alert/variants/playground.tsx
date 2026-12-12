@@ -5,7 +5,7 @@ import {
 } from "@erbium/ui/components/alert";
 import type * as React from "react";
 
-import { alertContent } from "#alert/helpers.tsx";
+import { alertContent } from "#alert/helpers";
 
 export const defaultProps = {
   className: "",

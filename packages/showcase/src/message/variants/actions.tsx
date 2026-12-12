@@ -1,4 +1,4 @@
-import MessageActionsExample from "#message/examples/message-actions.tsx";
+import MessageActionsExample from "#message/examples/message-actions";
 
 const Example = () => <MessageActionsExample />;
 

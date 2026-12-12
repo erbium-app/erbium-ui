@@ -1,4 +1,4 @@
-import QuestionnaireCard from "#questionnaire/examples/questionnaire-card.tsx";
+import QuestionnaireCard from "#questionnaire/examples/questionnaire-card";
 
 const Example = () => <QuestionnaireCard />;
 

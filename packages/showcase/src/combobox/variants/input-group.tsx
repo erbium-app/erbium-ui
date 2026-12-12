@@ -1,4 +1,4 @@
-import ComboxboxInputGroupExample from "#combobox/examples/combobox-input-group.tsx";
+import ComboxboxInputGroupExample from "#combobox/examples/combobox-input-group";
 
 const Example = () => <ComboxboxInputGroupExample />;
 

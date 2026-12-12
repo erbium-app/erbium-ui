@@ -2,7 +2,7 @@ import { cp } from "node:fs/promises";
 
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
-import { publishRevisions } from "@erbium-ui/cli/src/publish.ts";
+import { publishRevisions } from "@erbium-ui/cli/src/publish";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";

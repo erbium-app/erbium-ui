@@ -1,4 +1,4 @@
-import QuestionnaireConditional from "#questionnaire/examples/questionnaire-conditional.tsx";
+import QuestionnaireConditional from "#questionnaire/examples/questionnaire-conditional";
 
 const Example = () => <QuestionnaireConditional />;
 

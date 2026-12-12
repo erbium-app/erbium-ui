@@ -1,4 +1,4 @@
-import TextareaExample from "#textarea/examples/textarea-demo.tsx";
+import TextareaExample from "#textarea/examples/textarea-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

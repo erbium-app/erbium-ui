@@ -1,4 +1,4 @@
-import ExampleRadioGroupReadOnly from "#radio-group/examples/radio-group-read-only.tsx";
+import ExampleRadioGroupReadOnly from "#radio-group/examples/radio-group-read-only";
 
 const Example = () => <ExampleRadioGroupReadOnly />;
 

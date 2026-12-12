@@ -22,7 +22,7 @@ import { isFilterRule, matchesRule } from "@erbium/ui/lib/filter-rules";
 import type { FilterOption } from "@erbium/ui/lib/filter-rules";
 import { useMemo } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 
 /*
  * Invoices for the data table examples, and a stand-in server that searches, filters, sorts and

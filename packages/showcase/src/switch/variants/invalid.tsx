@@ -1,4 +1,4 @@
-import SwitchInvalid from "#switch/examples/switch-invalid.tsx";
+import SwitchInvalid from "#switch/examples/switch-invalid";
 
 const Example = () => <SwitchInvalid />;
 

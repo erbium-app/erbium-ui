@@ -1,4 +1,4 @@
-import BadgeWithIconLeftExample from "#badge/examples/badge-icon.tsx";
+import BadgeWithIconLeftExample from "#badge/examples/badge-icon";
 
 const Example = () => <BadgeWithIconLeftExample />;
 

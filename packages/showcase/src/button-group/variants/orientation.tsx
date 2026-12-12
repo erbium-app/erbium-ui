@@ -1,4 +1,4 @@
-import ExampleButtonGroupOrientation from "#button-group/examples/button-group-orientation.tsx";
+import ExampleButtonGroupOrientation from "#button-group/examples/button-group-orientation";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

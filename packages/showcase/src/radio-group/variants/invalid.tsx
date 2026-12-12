@@ -1,4 +1,4 @@
-import RadioGroupInvalid from "#radio-group/examples/radio-group-invalid.tsx";
+import RadioGroupInvalid from "#radio-group/examples/radio-group-invalid";
 
 const Example = () => <RadioGroupInvalid />;
 

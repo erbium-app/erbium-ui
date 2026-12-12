@@ -1,4 +1,4 @@
-import BreadcrumbLinkExample from "#breadcrumb/examples/breadcrumb-link.tsx";
+import BreadcrumbLinkExample from "#breadcrumb/examples/breadcrumb-link";
 
 const Example = () => <BreadcrumbLinkExample />;
 

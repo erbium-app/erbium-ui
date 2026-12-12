@@ -1,4 +1,4 @@
-import MessageGroupExample from "#message/examples/message-group.tsx";
+import MessageGroupExample from "#message/examples/message-group";
 
 const Example = () => <MessageGroupExample />;
 

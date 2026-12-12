@@ -1,4 +1,4 @@
-import CalendarMultipleExample from "#calendar/examples/calendar-multiple.tsx";
+import CalendarMultipleExample from "#calendar/examples/calendar-multiple";
 
 const Example = () => <CalendarMultipleExample />;
 

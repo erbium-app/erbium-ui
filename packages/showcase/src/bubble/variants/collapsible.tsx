@@ -1,4 +1,4 @@
-import BubbleCollapsibleExample from "#bubble/examples/bubble-collapsible.tsx";
+import BubbleCollapsibleExample from "#bubble/examples/bubble-collapsible";
 
 const Example = () => <BubbleCollapsibleExample />;
 

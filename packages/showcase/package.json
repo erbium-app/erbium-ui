@@ -3,8 +3,12 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#*": "./src/*.ts",
-    "#*.tsx": "./src/*.tsx",
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx"
+    ],
+    "#docs/local-imports": "./src/docs/local-imports.ts",
     "#manifest.json": "./manifest.json",
     "#package.json": "./package.json"
   },

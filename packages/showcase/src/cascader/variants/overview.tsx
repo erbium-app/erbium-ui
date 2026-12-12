@@ -1,4 +1,4 @@
-import CascaderExample from "#cascader/examples/cascader-demo.tsx";
+import CascaderExample from "#cascader/examples/cascader-demo";
 
 const Example = () => <CascaderExample />;
 

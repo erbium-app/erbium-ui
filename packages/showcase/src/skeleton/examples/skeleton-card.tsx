@@ -9,7 +9,7 @@ import {
 } from "@erbium/ui/components/card";
 import { Skeleton } from "@erbium/ui/components/skeleton";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 import { article, sampleArticle } from "#skeleton/fixtures";
 import type { Article } from "#skeleton/fixtures";
 

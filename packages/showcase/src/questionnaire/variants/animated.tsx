@@ -1,4 +1,4 @@
-import QuestionnaireAnimated from "#questionnaire/examples/questionnaire-animated.tsx";
+import QuestionnaireAnimated from "#questionnaire/examples/questionnaire-animated";
 
 const Example = () => <QuestionnaireAnimated />;
 

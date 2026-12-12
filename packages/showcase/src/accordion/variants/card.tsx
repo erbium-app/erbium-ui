@@ -1,4 +1,4 @@
-import AccordionCard from "#accordion/examples/accordion-card.tsx";
+import AccordionCard from "#accordion/examples/accordion-card";
 
 const Example = () => <AccordionCard />;
 

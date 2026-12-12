@@ -7,10 +7,10 @@ import {
   validateAliases,
   readText,
   safePath,
-} from "./project.ts";
-import { defaultRegistry, saveRegistryConfig } from "./registry-config.ts";
-import { normalizeItem, openRegistry } from "./registry.ts";
-import { parseJson } from "./revision.ts";
+} from "#project";
+import { normalizeItem, openRegistry } from "#registry";
+import { defaultRegistry, saveRegistryConfig } from "#registry-config";
+import { parseJson } from "#revision";
 
 const docsSite = "https://ui.erbium.app";
 

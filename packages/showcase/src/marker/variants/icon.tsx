@@ -1,4 +1,4 @@
-import { MarkerIconDemo } from "#marker/examples/marker-icon.tsx";
+import { MarkerIconDemo } from "#marker/examples/marker-icon";
 
 export default function MarkerIconExample() {
   return (

@@ -1,4 +1,4 @@
-import AvatarGroupCountIconExample from "#avatar/examples/avatar-group-count-icon.tsx";
+import AvatarGroupCountIconExample from "#avatar/examples/avatar-group-count-icon";
 
 const Example = () => <AvatarGroupCountIconExample />;
 

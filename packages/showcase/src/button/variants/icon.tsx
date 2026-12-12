@@ -1,4 +1,4 @@
-import ExampleButtonIcon from "#button/examples/button-icon.tsx";
+import ExampleButtonIcon from "#button/examples/button-icon";
 
 const Example = () => <ExampleButtonIcon />;
 

@@ -1,4 +1,4 @@
-import AvatarSizeExample from "#avatar/examples/avatar-size.tsx";
+import AvatarSizeExample from "#avatar/examples/avatar-size";
 
 const Example = () => <AvatarSizeExample />;
 

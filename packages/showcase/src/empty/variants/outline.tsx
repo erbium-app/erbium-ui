@@ -1,4 +1,4 @@
-import EmptyOutline from "#empty/examples/empty-outline.tsx";
+import EmptyOutline from "#empty/examples/empty-outline";
 
 const Example = () => <EmptyOutline />;
 

@@ -4,7 +4,7 @@ import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings"
 import { parseMarkdown } from "@tanstack/markdown/parser";
 import GithubSlugger from "github-slugger";
 
-import { stepsExtension } from "./steps.ts";
+import { stepsExtension } from "./steps";
 
 export const compileMarkdown = (markdown: string) => {
   const slugger = new GithubSlugger();

@@ -1,4 +1,4 @@
-import InputBasicExample from "#input/examples/input-basic.tsx";
+import InputBasicExample from "#input/examples/input-basic";
 
 const Example = () => <InputBasicExample />;
 

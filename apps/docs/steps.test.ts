@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { compileMarkdown, headingsFor } from "./src/content/markdown.server.ts";
-import { withoutStepMarkers } from "./src/content/steps.ts";
+import { compileMarkdown, headingsFor } from "./src/content/markdown.server";
+import { withoutStepMarkers } from "./src/content/steps";
 
 const start = "<!-- ::start:steps -->";
 const end = "<!-- ::end:steps -->";

@@ -1,4 +1,4 @@
-import PopoverForm from "#popover/examples/popover-form.tsx";
+import PopoverForm from "#popover/examples/popover-form";
 
 const Example = () => <PopoverForm />;
 

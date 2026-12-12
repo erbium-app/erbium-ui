@@ -4,7 +4,7 @@ import {
   sunk,
   stateRoles,
   states,
-} from "#surfaces/helpers.tsx";
+} from "#surfaces/helpers";
 
 export default function SurfacesStatesExample() {
   return (

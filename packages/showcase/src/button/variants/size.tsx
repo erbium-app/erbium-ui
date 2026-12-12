@@ -1,4 +1,4 @@
-import ExampleButtonSize from "#button/examples/button-size.tsx";
+import ExampleButtonSize from "#button/examples/button-size";
 
 const Example = () => <ExampleButtonSize />;
 

@@ -1,4 +1,4 @@
-import MarkerShimmerExample from "#marker/examples/marker-shimmer.tsx";
+import MarkerShimmerExample from "#marker/examples/marker-shimmer";
 
 const Example = () => <MarkerShimmerExample />;
 

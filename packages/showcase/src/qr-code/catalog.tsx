@@ -4,7 +4,7 @@ import {
 } from "@erbium/content/markdown";
 import { QRCodeImage } from "@erbium/ui/components/qr-code";
 
-import { latencyArgType } from "#loading.tsx";
+import { latencyArgType } from "#loading";
 import type { Meta, StoryObj } from "#types";
 
 import OverviewSource from "./examples/qr-code-demo.tsx?raw";

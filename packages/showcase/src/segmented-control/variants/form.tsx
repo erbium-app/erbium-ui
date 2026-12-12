@@ -1,4 +1,4 @@
-import SegmentedControlFormExample from "#segmented-control/examples/segmented-control-form.tsx";
+import SegmentedControlFormExample from "#segmented-control/examples/segmented-control-form";
 
 const Example = () => <SegmentedControlFormExample />;
 

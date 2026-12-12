@@ -1,4 +1,4 @@
-import ToggleText from "#toggle/examples/toggle-text.tsx";
+import ToggleText from "#toggle/examples/toggle-text";
 
 const Example = () => <ToggleText />;
 

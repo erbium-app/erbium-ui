@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { publishRevisions } from "@erbium-ui/cli/src/publish.ts";
+import { publishRevisions } from "@erbium-ui/cli/src/publish";
 
 /** @typedef {import("vite-plus").Plugin} Plugin */
 /** @typedef {import("vite-plus").Connect.NextFunction} NextFunction */

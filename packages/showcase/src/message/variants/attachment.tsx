@@ -1,4 +1,4 @@
-import MessageAttachmentExample from "#message/examples/message-attachment.tsx";
+import MessageAttachmentExample from "#message/examples/message-attachment";
 
 const Example = () => <MessageAttachmentExample />;
 

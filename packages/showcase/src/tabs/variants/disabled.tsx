@@ -1,4 +1,4 @@
-import TabsDisabled from "#tabs/examples/tabs-disabled.tsx";
+import TabsDisabled from "#tabs/examples/tabs-disabled";
 
 const Example = () => <TabsDisabled />;
 

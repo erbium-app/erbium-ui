@@ -1,4 +1,4 @@
-import { ControlledExample } from "#number-field/helpers.tsx";
+import { ControlledExample } from "#number-field/helpers";
 
 export default function NumberFieldControlledExample() {
   return <ControlledExample />;

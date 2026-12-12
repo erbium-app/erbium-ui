@@ -1,4 +1,4 @@
-import SidebarExample from "#sidebar/examples/sidebar-demo.tsx";
+import SidebarExample from "#sidebar/examples/sidebar-demo";
 
 /* The page sits on a raised surface beside the sidebar's canvas. */
 export default function SidebarInsetExample() {

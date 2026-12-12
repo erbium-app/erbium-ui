@@ -1,4 +1,4 @@
-import TruncateMiddleExample from "#truncate/examples/truncate-middle.tsx";
+import TruncateMiddleExample from "#truncate/examples/truncate-middle";
 
 const Example = () => <TruncateMiddleExample />;
 

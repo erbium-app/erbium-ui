@@ -1,4 +1,4 @@
-import ItemImageExample from "#item/examples/item-image.tsx";
+import ItemImageExample from "#item/examples/item-image";
 
 const Example = () => <ItemImageExample />;
 

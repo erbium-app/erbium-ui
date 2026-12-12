@@ -1,5 +1,5 @@
-import SidebarExample from "#sidebar/examples/sidebar-demo.tsx";
-import type { SidebarExampleProps } from "#sidebar/examples/sidebar-demo.tsx";
+import SidebarExample from "#sidebar/examples/sidebar-demo";
+import type { SidebarExampleProps } from "#sidebar/examples/sidebar-demo";
 
 export const defaultProps = {
   collapsible: "icon",

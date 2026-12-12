@@ -1,4 +1,4 @@
-import TooltipSides from "#tooltip/examples/tooltip-sides.tsx";
+import TooltipSides from "#tooltip/examples/tooltip-sides";
 
 const Example = () => <TooltipSides />;
 

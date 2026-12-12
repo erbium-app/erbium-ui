@@ -1,4 +1,4 @@
-import AvatarExample from "#avatar/examples/avatar-basic.tsx";
+import AvatarExample from "#avatar/examples/avatar-basic";
 
 const Example = () => <AvatarExample />;
 

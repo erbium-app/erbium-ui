@@ -1,4 +1,4 @@
-import DrawerExample from "#drawer/examples/drawer-demo.tsx";
+import DrawerExample from "#drawer/examples/drawer-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

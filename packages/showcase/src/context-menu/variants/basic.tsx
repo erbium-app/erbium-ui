@@ -1,4 +1,4 @@
-import ContextMenuBasicExample from "#context-menu/examples/context-menu-basic.tsx";
+import ContextMenuBasicExample from "#context-menu/examples/context-menu-basic";
 
 const Example = () => <ContextMenuBasicExample />;
 

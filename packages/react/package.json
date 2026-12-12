@@ -49,9 +49,16 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#*": "./src/*.ts",
-    "#*.tsx": "./src/*.tsx",
-    "#test/*": "./test/*.ts",
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx"
+    ],
+    "#test/*": [
+      "./test/*",
+      "./test/*.ts",
+      "./test/*.tsx"
+    ],
     "#entries.json": "./entries.json",
     "#package.json": "./package.json"
   },

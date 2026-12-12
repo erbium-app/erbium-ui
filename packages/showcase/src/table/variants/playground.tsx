@@ -1,5 +1,5 @@
-import { PlaygroundTable } from "#table/helpers.tsx";
-import type { PlaygroundArgs } from "#table/helpers.tsx";
+import { PlaygroundTable } from "#table/helpers";
+import type { PlaygroundArgs } from "#table/helpers";
 
 export const defaultProps = {
   caption: "Example data",

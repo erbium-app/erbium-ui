@@ -1,4 +1,4 @@
-import ExampleItemAvatar from "#item/examples/item-avatar.tsx";
+import ExampleItemAvatar from "#item/examples/item-avatar";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

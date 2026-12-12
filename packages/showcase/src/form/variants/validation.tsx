@@ -1,4 +1,4 @@
-import FormValidationExample from "#form/examples/form-validation.tsx";
+import FormValidationExample from "#form/examples/form-validation";
 
 const Example = () => <FormValidationExample />;
 

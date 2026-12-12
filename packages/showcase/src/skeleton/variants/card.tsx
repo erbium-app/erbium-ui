@@ -1,4 +1,4 @@
-import SkeletonCard from "#skeleton/examples/skeleton-card.tsx";
+import SkeletonCard from "#skeleton/examples/skeleton-card";
 
 const Example = () => <SkeletonCard />;
 

@@ -1,4 +1,4 @@
-import SliderMultiple from "#slider/examples/slider-multiple.tsx";
+import SliderMultiple from "#slider/examples/slider-multiple";
 
 const Example = () => <SliderMultiple />;
 

@@ -1,4 +1,4 @@
-import SelectAlignItem from "#select/examples/select-align-item.tsx";
+import SelectAlignItem from "#select/examples/select-align-item";
 
 const Example = () => <SelectAlignItem />;
 

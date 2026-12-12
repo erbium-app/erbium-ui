@@ -1,4 +1,4 @@
-import SkeletonSuspenseExample from "#skeleton/examples/skeleton-suspense.tsx";
+import SkeletonSuspenseExample from "#skeleton/examples/skeleton-suspense";
 
 const Example = () => <SkeletonSuspenseExample />;
 

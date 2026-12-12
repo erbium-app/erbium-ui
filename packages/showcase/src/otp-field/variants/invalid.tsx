@@ -1,4 +1,4 @@
-import OTPFieldInvalid from "#otp-field/examples/otp-field-invalid.tsx";
+import OTPFieldInvalid from "#otp-field/examples/otp-field-invalid";
 
 const Example = () => <OTPFieldInvalid />;
 

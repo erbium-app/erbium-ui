@@ -1,4 +1,4 @@
-import { GroupedAutocomplete } from "#autocomplete/helpers.tsx";
+import { GroupedAutocomplete } from "#autocomplete/helpers";
 
 export default function AutocompleteWithGroupsExample() {
   return <GroupedAutocomplete />;

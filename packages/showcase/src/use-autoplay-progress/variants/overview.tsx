@@ -1,4 +1,4 @@
-import UseAutoplayProgressExample from "#use-autoplay-progress/examples/use-autoplay-progress-demo.tsx";
+import UseAutoplayProgressExample from "#use-autoplay-progress/examples/use-autoplay-progress-demo";
 
 const Example = () => <UseAutoplayProgressExample />;
 

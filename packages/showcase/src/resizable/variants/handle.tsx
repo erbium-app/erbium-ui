@@ -1,4 +1,4 @@
-import ExampleResizableHandle from "#resizable/examples/resizable-handle.tsx";
+import ExampleResizableHandle from "#resizable/examples/resizable-handle";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

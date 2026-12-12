@@ -1,4 +1,4 @@
-import ToolbarShowcaseExample from "#toolbar/examples/toolbar-demo.tsx";
+import ToolbarShowcaseExample from "#toolbar/examples/toolbar-demo";
 
 const Example = () => <ToolbarShowcaseExample />;
 

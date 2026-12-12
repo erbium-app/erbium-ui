@@ -1,4 +1,4 @@
-import ExampleResizableVertical from "#resizable/examples/resizable-vertical.tsx";
+import ExampleResizableVertical from "#resizable/examples/resizable-vertical";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

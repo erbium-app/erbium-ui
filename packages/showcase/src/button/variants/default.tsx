@@ -1,4 +1,4 @@
-import ExampleButtonDefault from "#button/examples/button-default.tsx";
+import ExampleButtonDefault from "#button/examples/button-default";
 
 const Example = () => <ExampleButtonDefault />;
 

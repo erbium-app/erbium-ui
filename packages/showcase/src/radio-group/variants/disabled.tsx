@@ -1,4 +1,4 @@
-import RadioGroupDisabled from "#radio-group/examples/radio-group-disabled.tsx";
+import RadioGroupDisabled from "#radio-group/examples/radio-group-disabled";
 
 const Example = () => <RadioGroupDisabled />;
 

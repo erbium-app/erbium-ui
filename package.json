@@ -142,6 +142,7 @@
   },
   "type": "module",
   "imports": {
+    "#apps/docs/commits": "./apps/docs/commits.ts",
     "#apps/*": "./apps/*",
     "#packages/*": "./packages/*"
   },

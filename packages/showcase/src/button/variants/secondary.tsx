@@ -1,4 +1,4 @@
-import ExampleButtonSecondary from "#button/examples/button-secondary.tsx";
+import ExampleButtonSecondary from "#button/examples/button-secondary";
 
 const Example = () => <ExampleButtonSecondary />;
 

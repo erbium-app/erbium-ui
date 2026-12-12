@@ -1,4 +1,4 @@
-import KbdHintExample from "#kbd/examples/kbd-hint.tsx";
+import KbdHintExample from "#kbd/examples/kbd-hint";
 
 export default function ButtonHotkeyExample() {
   return <KbdHintExample />;

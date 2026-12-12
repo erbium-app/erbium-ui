@@ -12,7 +12,7 @@ import {
 } from "@erbium/ui/components/toggle-group";
 import { useState } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 import { members, sampleMembers } from "#skeleton/fixtures";
 import type { Member } from "#skeleton/fixtures";
 

@@ -1,4 +1,4 @@
-import Example from "#qr-code/examples/qr-code-expiring.tsx";
+import Example from "#qr-code/examples/qr-code-expiring";
 
 const Variant = () => <Example />;
 

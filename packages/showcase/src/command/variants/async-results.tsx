@@ -8,7 +8,7 @@ import {
 import { Spinner } from "@erbium/ui/components/spinner";
 import { useMemo, useState } from "react";
 
-import { useSimulatedFetch } from "#loading.tsx";
+import { useSimulatedFetch } from "#loading";
 
 const actions = [
   {

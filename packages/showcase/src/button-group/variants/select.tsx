@@ -1,4 +1,4 @@
-import ExampleButtonGroupSelect from "#button-group/examples/button-group-select.tsx";
+import ExampleButtonGroupSelect from "#button-group/examples/button-group-select";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

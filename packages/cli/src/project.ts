@@ -12,8 +12,8 @@ import path from "node:path";
 import * as Schema from "effect/Schema";
 import { getTsconfig, resolvePathAlias } from "get-tsconfig";
 
-import { parseJson } from "./revision.ts";
-import type { Snapshot } from "./revision.ts";
+import { parseJson } from "#revision";
+import type { Snapshot } from "#revision";
 
 const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/u));
 

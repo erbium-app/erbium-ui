@@ -6,7 +6,7 @@
 ## Imports
 
 - Never climb with `../`; the linter rejects it. Import a sibling with `./`, another package by name, and anything else in the same package through an alias: `@/` in apps and the `#` entries of `package.json#imports` in packages.
-- In `packages/ui` the folder implies the extension: `#components/button`. In `packages/react` and `packages/showcase`, `#` means `.ts` and `.tsx` is written out: `#types`, `#editor/parts.tsx`. Don't add a `#*.ts` entry: Vite also matches it against names ending in `ts`, such as `#card/variants`. Builds rewrite the aliases for the registry and npm.
+- Don't write `.ts` or `.tsx` in import specifiers. In `packages/react` and `packages/showcase`, `#*` lists the bare path (for Vite) and then `.ts` and `.tsx` (for TypeScript). Plain Node reads only the first, so a module it imports through an alias needs an exact key, such as `#docs/local-imports`. Builds rewrite the aliases for the registry and npm.
 - The docs build fails on a link to a page or heading that does not exist. Link to the page's section, such as `/docs/blocks/copy-button`.
 
 ## Tooling and checks

@@ -1,4 +1,4 @@
-import QuestionnaireProgressExample from "#questionnaire/examples/questionnaire-progress.tsx";
+import QuestionnaireProgressExample from "#questionnaire/examples/questionnaire-progress";
 
 const Example = () => <QuestionnaireProgressExample />;
 

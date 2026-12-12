@@ -1,4 +1,4 @@
-import AttachmentExample from "#attachment/examples/attachment-demo.tsx";
+import AttachmentExample from "#attachment/examples/attachment-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

@@ -1,4 +1,4 @@
-import RelativeTimeExample from "#relative-time/examples/relative-time-demo.tsx";
+import RelativeTimeExample from "#relative-time/examples/relative-time-demo";
 
 const Example = () => <RelativeTimeExample />;
 

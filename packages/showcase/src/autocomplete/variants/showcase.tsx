@@ -1,4 +1,4 @@
-import AutocompleteShowcaseExample from "#autocomplete/examples/autocomplete-demo.tsx";
+import AutocompleteShowcaseExample from "#autocomplete/examples/autocomplete-demo";
 
 const Example = () => <AutocompleteShowcaseExample />;
 

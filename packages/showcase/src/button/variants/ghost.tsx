@@ -1,4 +1,4 @@
-import ExampleButtonGhost from "#button/examples/button-ghost.tsx";
+import ExampleButtonGhost from "#button/examples/button-ghost";
 
 const Example = () => <ExampleButtonGhost />;
 

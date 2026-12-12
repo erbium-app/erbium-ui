@@ -1,4 +1,4 @@
-import ControlExample from "#control/examples/control-demo.tsx";
+import ControlExample from "#control/examples/control-demo";
 
 const Example = () => <ControlExample />;
 

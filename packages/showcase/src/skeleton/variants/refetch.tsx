@@ -1,4 +1,4 @@
-import SkeletonRefetch from "#skeleton/examples/skeleton-refetch.tsx";
+import SkeletonRefetch from "#skeleton/examples/skeleton-refetch";
 
 const Example = () => <SkeletonRefetch />;
 

@@ -1,8 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-import { atomicWrite } from "./project.ts";
-import { openRegistry } from "./registry.ts";
+import { atomicWrite } from "#project";
+import { openRegistry } from "#registry";
 
 const html = (value: string) =>
   value

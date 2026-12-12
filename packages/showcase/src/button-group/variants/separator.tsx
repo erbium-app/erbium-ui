@@ -1,4 +1,4 @@
-import ExampleButtonGroupSeparator from "#button-group/examples/button-group-separator.tsx";
+import ExampleButtonGroupSeparator from "#button-group/examples/button-group-separator";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

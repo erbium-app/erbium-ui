@@ -26,7 +26,7 @@ import { isEditorEditable } from "#editor/core";
 import { dataFlag, missingContext } from "#internal/dom";
 import { resolveStateProp } from "#internal/resolve";
 import type { StateProp } from "#internal/resolve";
-import { useSelectionPopoverPopupElement } from "#selection-popover/parts.tsx";
+import { useSelectionPopoverPopupElement } from "#selection-popover/parts";
 
 import {
   applyLink,

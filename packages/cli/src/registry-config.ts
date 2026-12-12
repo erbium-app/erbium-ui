@@ -3,8 +3,8 @@ import { parseEnv } from "node:util";
 
 import * as Schema from "effect/Schema";
 
-import { atomicWrite, readText, safePath } from "./project.ts";
-import { parseJson } from "./revision.ts";
+import { atomicWrite, readText, safePath } from "#project";
+import { parseJson } from "#revision";
 
 const configFile = "erbium.config.json";
 

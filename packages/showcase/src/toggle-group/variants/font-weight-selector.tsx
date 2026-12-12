@@ -1,4 +1,4 @@
-import ToggleGroupFontWeightSelector from "#toggle-group/examples/toggle-group-font-weight-selector.tsx";
+import ToggleGroupFontWeightSelector from "#toggle-group/examples/toggle-group-font-weight-selector";
 
 const Example = () => <ToggleGroupFontWeightSelector />;
 

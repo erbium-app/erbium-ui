@@ -1,4 +1,4 @@
-import UseRouterPendingExample from "#use-router-pending/examples/use-router-pending-demo.tsx";
+import UseRouterPendingExample from "#use-router-pending/examples/use-router-pending-demo";
 
 const Example = () => <UseRouterPendingExample />;
 

@@ -1,4 +1,4 @@
-import PasswordInputDisabled from "#password-input/examples/password-input-disabled.tsx";
+import PasswordInputDisabled from "#password-input/examples/password-input-disabled";
 
 const Example = () => <PasswordInputDisabled />;
 

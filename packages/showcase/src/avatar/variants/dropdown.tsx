@@ -1,4 +1,4 @@
-import AvatarDropdownExample from "#avatar/examples/avatar-dropdown.tsx";
+import AvatarDropdownExample from "#avatar/examples/avatar-dropdown";
 
 const Example = () => <AvatarDropdownExample />;
 

@@ -6,10 +6,10 @@ import path from "node:path";
 import * as Schema from "effect/Schema";
 import { getTsconfig } from "get-tsconfig";
 
-import { importSpecifiers, resolveLocalImport } from "./imports.ts";
-import { loadLock, readText, safePath } from "./project.ts";
-import { openRegistry } from "./registry.ts";
-import { hash, parseJson } from "./revision.ts";
+import { importSpecifiers, resolveLocalImport } from "#imports";
+import { loadLock, readText, safePath } from "#project";
+import { openRegistry } from "#registry";
+import { hash, parseJson } from "#revision";
 
 const trackedFiles = (root: string) =>
   execFileSync(

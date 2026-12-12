@@ -1,4 +1,4 @@
-import QuestionnaireResume from "#questionnaire/examples/questionnaire-resume.tsx";
+import QuestionnaireResume from "#questionnaire/examples/questionnaire-resume";
 
 const Example = () => <QuestionnaireResume />;
 

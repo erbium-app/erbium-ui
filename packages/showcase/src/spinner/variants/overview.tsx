@@ -1,4 +1,4 @@
-import SpinnerExample from "#spinner/examples/spinner-demo.tsx";
+import SpinnerExample from "#spinner/examples/spinner-demo";
 
 const Example = () => <SpinnerExample />;
 

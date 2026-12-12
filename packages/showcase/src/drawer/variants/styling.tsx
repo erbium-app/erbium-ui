@@ -1,4 +1,4 @@
-import { Styling as StylingExample } from "#drawer/examples/drawer-variants.tsx";
+import { Styling as StylingExample } from "#drawer/examples/drawer-variants";
 
 export default function DrawerStylingExample() {
   return <StylingExample />;

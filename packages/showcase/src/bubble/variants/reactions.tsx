@@ -1,4 +1,4 @@
-import BubbleReactionsExample from "#bubble/examples/bubble-reactions.tsx";
+import BubbleReactionsExample from "#bubble/examples/bubble-reactions";
 
 const Example = () => <BubbleReactionsExample />;
 

@@ -3,7 +3,7 @@ import {
   variantDocumentation,
 } from "@erbium/content/markdown";
 
-import { latencyArgType } from "#loading.tsx";
+import { latencyArgType } from "#loading";
 import type { Meta, StoryObj } from "#types";
 
 import ClientExample from "./variants/client";

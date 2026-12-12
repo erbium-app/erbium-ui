@@ -1,4 +1,4 @@
-import QuestionnaireMultiple from "#questionnaire/examples/questionnaire-multiple.tsx";
+import QuestionnaireMultiple from "#questionnaire/examples/questionnaire-multiple";
 
 const Example = () => <QuestionnaireMultiple />;
 

@@ -1,4 +1,4 @@
-import ExampleSwitchForm from "#switch/examples/switch-form.tsx";
+import ExampleSwitchForm from "#switch/examples/switch-form";
 
 const Example = () => <ExampleSwitchForm />;
 

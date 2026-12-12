@@ -1,4 +1,4 @@
-import MeterExample from "#meter/examples/meter-demo.tsx";
+import MeterExample from "#meter/examples/meter-demo";
 
 const Example = () => <MeterExample />;
 

@@ -1,4 +1,4 @@
-import BubbleGroupExample from "#bubble/examples/bubble-group-demo.tsx";
+import BubbleGroupExample from "#bubble/examples/bubble-group-demo";
 
 const Example = () => <BubbleGroupExample />;
 

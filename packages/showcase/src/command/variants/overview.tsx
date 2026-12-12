@@ -1,4 +1,4 @@
-import CommandExample from "#command/examples/command-demo.tsx";
+import CommandExample from "#command/examples/command-demo";
 
 const Example = () => (
   <div className="w-full max-w-2xl min-w-72 p-4">

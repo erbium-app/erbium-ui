@@ -1,4 +1,4 @@
-import UseToggleExample from "#use-toggle/examples/use-toggle-demo.tsx";
+import UseToggleExample from "#use-toggle/examples/use-toggle-demo";
 
 const Example = () => <UseToggleExample />;
 
