@@ -8,8 +8,9 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Button } from "#components/button";
 import { Icon } from "#components/icon";
-import { MenuContent } from "#components/menu";
+import { Menu, MenuContent, MenuTrigger } from "#components/menu";
 import { SelectionPopoverToolbar } from "#components/selection-popover";
+import { Toolbar } from "#components/toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 import {
   createEditorExtensions,
@@ -147,6 +148,32 @@ const LabeledControl = ({
   </Tooltip>
 );
 
+const DocumentControls = () => (
+  <div className="flex items-center justify-between gap-related px-3 pt-2">
+    <Menu>
+      <MenuTrigger render={<Button size="sm" variant="ghost" />}>
+        Block actions
+        <Icon name="arrow-down-01" />
+      </MenuTrigger>
+      <MenuContent align="start">
+        <BlockActionItems />
+      </MenuContent>
+    </Menu>
+    <Toolbar aria-label="Document history">
+      <LabeledControl label="Undo">
+        <EditorToolbarButton aria-label="Undo" command={editorCommands.undo}>
+          <Icon name="rotate-ccw" className="rtl:-scale-x-100" />
+        </EditorToolbarButton>
+      </LabeledControl>
+      <LabeledControl label="Redo">
+        <EditorToolbarButton aria-label="Redo" command={editorCommands.redo}>
+          <Icon name="rotate-cw" className="rtl:-scale-x-100" />
+        </EditorToolbarButton>
+      </LabeledControl>
+    </Toolbar>
+  </div>
+);
+
 const FormattingToolbar = () => (
   <EditorSelectionPopover>
     <SelectionPopoverToolbar aria-label="Text formatting">
@@ -195,6 +222,7 @@ const BlockEditor = ({
   >
     {readOnly ? null : (
       <>
+        <DocumentControls />
         <FormattingToolbar />
         <EditorBlockMenuHandle>
           <EditorBlockMenu>

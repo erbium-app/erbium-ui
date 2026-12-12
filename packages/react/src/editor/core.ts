@@ -57,6 +57,8 @@ const blockAction = (action: EditorBlockAction): EditorCommand => ({
 
 /** The commands the block preset supports. Parts take these or any other `EditorCommand`. */
 const editorCommands = {
+  undo: { apply: (chain) => chain.undo?.() ?? unavailable(chain) },
+  redo: { apply: (chain) => chain.redo?.() ?? unavailable(chain) },
   bold: toggleMark("bold"),
   italic: toggleMark("italic"),
   underline: toggleMark("underline"),

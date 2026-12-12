@@ -83,7 +83,7 @@
       "type": "registry:lib",
       "title": "Animate Layout",
       "description": "Erbium animate layout lib.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/lib/animate-layout.ts",
@@ -256,7 +256,7 @@
       "title": "Block Editor",
       "description": "Erbium block editor block.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -274,6 +274,7 @@
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/selection-popover",
+        "@erbium/toolbar",
         "@erbium/tooltip",
         "@erbium/utils"
       ],
@@ -282,7 +283,7 @@
           "path": "src/blocks/block-editor.tsx",
           "target": "@blocks/block-editor.tsx",
           "type": "registry:block",
-          "content": "import { editorCommands } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorCommand,\n  EditorRootProps,\n  EditorSlashItem,\n} from \"@erbium-ui/react/editor\";\nimport type { ReactElement, ReactNode } from \"react\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { MenuContent } from \"@/registry/erbium/ui/menu.jsx\";\nimport { SelectionPopoverToolbar } from \"@/registry/erbium/ui/selection-popover\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n  EditorToolbarButton,\n} from \"@/registry/erbium/components/editor/editor\";\nimport {\n  EditorBlockMenu,\n  EditorBlockMenuHandle,\n  EditorBlockMenuItem,\n  EditorBlockMenuTrigger,\n} from \"@/registry/erbium/components/editor/editor-block-menu\";\nimport {\n  EditorLink,\n  EditorLinkForm,\n  EditorLinkInput,\n  EditorLinkPopup,\n  EditorLinkRemove,\n  EditorLinkTrigger,\n} from \"@/registry/erbium/components/editor/editor-link\";\nimport { EditorSelectionPopover } from \"@/registry/erbium/components/editor/editor-selection-popover\";\nimport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n} from \"@/registry/erbium/components/editor/editor-slash-menu\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst extensions = createEditorExtensions();\n\nconst slashItems = [\n  { command: editorCommands.paragraph, label: \"Text\", keywords: [\"paragraph\"] },\n  {\n    command: editorCommands.heading1,\n    label: \"Heading 1\",\n    keywords: [\"h1\", \"title\"],\n  },\n  { command: editorCommands.heading2, label: \"Heading 2\", keywords: [\"h2\"] },\n  { command: editorCommands.heading3, label: \"Heading 3\", keywords: [\"h3\"] },\n  {\n    command: editorCommands.bulletList,\n    label: \"Bulleted list\",\n    keywords: [\"bullet list\", \"unordered\", \"ul\"],\n  },\n  {\n    command: editorCommands.orderedList,\n    label: \"Numbered list\",\n    keywords: [\"ordered list\", \"ol\"],\n  },\n  {\n    command: editorCommands.taskList,\n    label: \"To-do list\",\n    keywords: [\"checklist\", \"task list\", \"checkbox\", \"todo\"],\n  },\n  {\n    command: editorCommands.blockquote,\n    label: \"Quote\",\n    keywords: [\"blockquote\", \"citation\"],\n  },\n  {\n    command: editorCommands.codeBlock,\n    label: \"Code block\",\n    keywords: [\"snippet\", \"preformatted\"],\n  },\n  {\n    command: editorCommands.horizontalRule,\n    label: \"Divider\",\n    keywords: [\"horizontal rule\", \"separator\", \"hr\"],\n  },\n] satisfies EditorSlashItem[];\n\nconst formattingCommands = [\n  {\n    command: editorCommands.bold,\n    label: \"Bold\",\n    glyph: <Icon name=\"bold\" />,\n  },\n  {\n    command: editorCommands.italic,\n    label: \"Italic\",\n    glyph: <Icon name=\"italic\" />,\n  },\n  {\n    command: editorCommands.underline,\n    label: \"Underline\",\n    glyph: <Icon name=\"underline\" />,\n  },\n  {\n    command: editorCommands.strike,\n    label: \"Strikethrough\",\n    glyph: <Icon name=\"strikethrough\" />,\n  },\n  {\n    command: editorCommands.code,\n    label: \"Inline code\",\n    glyph: <Icon name=\"code\" />,\n  },\n  {\n    command: editorCommands.highlight,\n    label: \"Highlight\",\n    glyph: <Icon name=\"highlighter\" />,\n  },\n] satisfies {\n  command: EditorCommand;\n  label: string;\n  glyph: ReactNode;\n}[];\n\nconst blockActions = [\n  { command: editorCommands.duplicateBlock, label: \"Duplicate\" },\n  { command: editorCommands.moveBlockUp, label: \"Move up\" },\n  { command: editorCommands.moveBlockDown, label: \"Move down\" },\n  { command: editorCommands.deleteBlock, label: \"Delete\" },\n] satisfies { command: EditorCommand; label: string }[];\n\nconst BlockActionItems = () =>\n  blockActions.map(({ command, label }) => (\n    <EditorBlockMenuItem command={command} key={label}>\n      {label}\n    </EditorBlockMenuItem>\n  ));\n\nconst LabeledControl = ({\n  label,\n  children,\n}: {\n  label: string;\n  children: ReactElement;\n}) => (\n  <Tooltip>\n    <TooltipTrigger render={children} />\n    <TooltipContent>{label}</TooltipContent>\n  </Tooltip>\n);\n\nconst FormattingToolbar = () => (\n  <EditorSelectionPopover>\n    <SelectionPopoverToolbar aria-label=\"Text formatting\">\n      {formattingCommands.map(({ command, label, glyph }) => (\n        <LabeledControl key={label} label={label}>\n          <EditorToolbarButton aria-label={label} command={command}>\n            {glyph}\n          </EditorToolbarButton>\n        </LabeledControl>\n      ))}\n      <EditorLink>\n        <LabeledControl label=\"Link\">\n          <EditorLinkTrigger aria-label=\"Link\" />\n        </LabeledControl>\n        <EditorLinkPopup>\n          <EditorLinkForm>\n            <EditorLinkInput\n              aria-label=\"Link URL\"\n              placeholder=\"Paste or type a link\"\n            />\n            <Button type=\"submit\">Apply</Button>\n            <EditorLinkRemove aria-label=\"Remove link\" />\n          </EditorLinkForm>\n        </EditorLinkPopup>\n      </EditorLink>\n    </SelectionPopoverToolbar>\n  </EditorSelectionPopover>\n);\n\ntype BlockEditorProps = Omit<\n  Extract<EditorRootProps, { extensions: unknown }>,\n  \"children\" | \"editor\" | \"extensions\"\n>;\n\nconst BlockEditor = ({\n  className,\n  readOnly = false,\n  ...props\n}: BlockEditorProps) => (\n  <Editor\n    {...props}\n    className={cn(\"rounded-lg border border-border bg-background\", className)}\n    data-slot=\"block-editor\"\n    extensions={extensions}\n    readOnly={readOnly}\n  >\n    {readOnly ? null : (\n      <>\n        <FormattingToolbar />\n        <EditorBlockMenuHandle>\n          <EditorBlockMenu>\n            <EditorBlockMenuTrigger aria-label=\"Block actions for hovered block\" />\n            <MenuContent align=\"start\" side=\"inline-start\">\n              <BlockActionItems />\n            </MenuContent>\n          </EditorBlockMenu>\n        </EditorBlockMenuHandle>\n      </>\n    )}\n    <EditorContent className=\"[&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4\" />\n    {readOnly ? null : (\n      <EditorSlashMenu items={slashItems}>\n        <EditorSlashMenuPopup>\n          <EditorSlashMenuList aria-label=\"Insert block\">\n            {(item) => <EditorSlashMenuItem key={item.label} value={item} />}\n          </EditorSlashMenuList>\n        </EditorSlashMenuPopup>\n      </EditorSlashMenu>\n    )}\n  </Editor>\n);\n\nexport { BlockEditor };\n\nexport type { BlockEditorProps };\n"
+          "content": "import { editorCommands } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorCommand,\n  EditorRootProps,\n  EditorSlashItem,\n} from \"@erbium-ui/react/editor\";\nimport type { ReactElement, ReactNode } from \"react\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Menu, MenuContent, MenuTrigger } from \"@/registry/erbium/ui/menu.jsx\";\nimport { SelectionPopoverToolbar } from \"@/registry/erbium/ui/selection-popover\";\nimport { Toolbar } from \"@/registry/erbium/ui/toolbar\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\nimport {\n  createEditorExtensions,\n  Editor,\n  EditorContent,\n  EditorToolbarButton,\n} from \"@/registry/erbium/components/editor/editor\";\nimport {\n  EditorBlockMenu,\n  EditorBlockMenuHandle,\n  EditorBlockMenuItem,\n  EditorBlockMenuTrigger,\n} from \"@/registry/erbium/components/editor/editor-block-menu\";\nimport {\n  EditorLink,\n  EditorLinkForm,\n  EditorLinkInput,\n  EditorLinkPopup,\n  EditorLinkRemove,\n  EditorLinkTrigger,\n} from \"@/registry/erbium/components/editor/editor-link\";\nimport { EditorSelectionPopover } from \"@/registry/erbium/components/editor/editor-selection-popover\";\nimport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n} from \"@/registry/erbium/components/editor/editor-slash-menu\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst extensions = createEditorExtensions();\n\nconst slashItems = [\n  { command: editorCommands.paragraph, label: \"Text\", keywords: [\"paragraph\"] },\n  {\n    command: editorCommands.heading1,\n    label: \"Heading 1\",\n    keywords: [\"h1\", \"title\"],\n  },\n  { command: editorCommands.heading2, label: \"Heading 2\", keywords: [\"h2\"] },\n  { command: editorCommands.heading3, label: \"Heading 3\", keywords: [\"h3\"] },\n  {\n    command: editorCommands.bulletList,\n    label: \"Bulleted list\",\n    keywords: [\"bullet list\", \"unordered\", \"ul\"],\n  },\n  {\n    command: editorCommands.orderedList,\n    label: \"Numbered list\",\n    keywords: [\"ordered list\", \"ol\"],\n  },\n  {\n    command: editorCommands.taskList,\n    label: \"To-do list\",\n    keywords: [\"checklist\", \"task list\", \"checkbox\", \"todo\"],\n  },\n  {\n    command: editorCommands.blockquote,\n    label: \"Quote\",\n    keywords: [\"blockquote\", \"citation\"],\n  },\n  {\n    command: editorCommands.codeBlock,\n    label: \"Code block\",\n    keywords: [\"snippet\", \"preformatted\"],\n  },\n  {\n    command: editorCommands.horizontalRule,\n    label: \"Divider\",\n    keywords: [\"horizontal rule\", \"separator\", \"hr\"],\n  },\n] satisfies EditorSlashItem[];\n\nconst formattingCommands = [\n  {\n    command: editorCommands.bold,\n    label: \"Bold\",\n    glyph: <Icon name=\"bold\" />,\n  },\n  {\n    command: editorCommands.italic,\n    label: \"Italic\",\n    glyph: <Icon name=\"italic\" />,\n  },\n  {\n    command: editorCommands.underline,\n    label: \"Underline\",\n    glyph: <Icon name=\"underline\" />,\n  },\n  {\n    command: editorCommands.strike,\n    label: \"Strikethrough\",\n    glyph: <Icon name=\"strikethrough\" />,\n  },\n  {\n    command: editorCommands.code,\n    label: \"Inline code\",\n    glyph: <Icon name=\"code\" />,\n  },\n  {\n    command: editorCommands.highlight,\n    label: \"Highlight\",\n    glyph: <Icon name=\"highlighter\" />,\n  },\n] satisfies {\n  command: EditorCommand;\n  label: string;\n  glyph: ReactNode;\n}[];\n\nconst blockActions = [\n  { command: editorCommands.duplicateBlock, label: \"Duplicate\" },\n  { command: editorCommands.moveBlockUp, label: \"Move up\" },\n  { command: editorCommands.moveBlockDown, label: \"Move down\" },\n  { command: editorCommands.deleteBlock, label: \"Delete\" },\n] satisfies { command: EditorCommand; label: string }[];\n\nconst BlockActionItems = () =>\n  blockActions.map(({ command, label }) => (\n    <EditorBlockMenuItem command={command} key={label}>\n      {label}\n    </EditorBlockMenuItem>\n  ));\n\nconst LabeledControl = ({\n  label,\n  children,\n}: {\n  label: string;\n  children: ReactElement;\n}) => (\n  <Tooltip>\n    <TooltipTrigger render={children} />\n    <TooltipContent>{label}</TooltipContent>\n  </Tooltip>\n);\n\nconst DocumentControls = () => (\n  <div className=\"flex items-center justify-between gap-related px-3 pt-2\">\n    <Menu>\n      <MenuTrigger render={<Button size=\"sm\" variant=\"ghost\" />}>\n        Block actions\n        <Icon name=\"arrow-down-01\" />\n      </MenuTrigger>\n      <MenuContent align=\"start\">\n        <BlockActionItems />\n      </MenuContent>\n    </Menu>\n    <Toolbar aria-label=\"Document history\">\n      <LabeledControl label=\"Undo\">\n        <EditorToolbarButton aria-label=\"Undo\" command={editorCommands.undo}>\n          <Icon name=\"rotate-ccw\" className=\"rtl:-scale-x-100\" />\n        </EditorToolbarButton>\n      </LabeledControl>\n      <LabeledControl label=\"Redo\">\n        <EditorToolbarButton aria-label=\"Redo\" command={editorCommands.redo}>\n          <Icon name=\"rotate-cw\" className=\"rtl:-scale-x-100\" />\n        </EditorToolbarButton>\n      </LabeledControl>\n    </Toolbar>\n  </div>\n);\n\nconst FormattingToolbar = () => (\n  <EditorSelectionPopover>\n    <SelectionPopoverToolbar aria-label=\"Text formatting\">\n      {formattingCommands.map(({ command, label, glyph }) => (\n        <LabeledControl key={label} label={label}>\n          <EditorToolbarButton aria-label={label} command={command}>\n            {glyph}\n          </EditorToolbarButton>\n        </LabeledControl>\n      ))}\n      <EditorLink>\n        <LabeledControl label=\"Link\">\n          <EditorLinkTrigger aria-label=\"Link\" />\n        </LabeledControl>\n        <EditorLinkPopup>\n          <EditorLinkForm>\n            <EditorLinkInput\n              aria-label=\"Link URL\"\n              placeholder=\"Paste or type a link\"\n            />\n            <Button type=\"submit\">Apply</Button>\n            <EditorLinkRemove aria-label=\"Remove link\" />\n          </EditorLinkForm>\n        </EditorLinkPopup>\n      </EditorLink>\n    </SelectionPopoverToolbar>\n  </EditorSelectionPopover>\n);\n\ntype BlockEditorProps = Omit<\n  Extract<EditorRootProps, { extensions: unknown }>,\n  \"children\" | \"editor\" | \"extensions\"\n>;\n\nconst BlockEditor = ({\n  className,\n  readOnly = false,\n  ...props\n}: BlockEditorProps) => (\n  <Editor\n    {...props}\n    className={cn(\"rounded-lg border border-border bg-background\", className)}\n    data-slot=\"block-editor\"\n    extensions={extensions}\n    readOnly={readOnly}\n  >\n    {readOnly ? null : (\n      <>\n        <DocumentControls />\n        <FormattingToolbar />\n        <EditorBlockMenuHandle>\n          <EditorBlockMenu>\n            <EditorBlockMenuTrigger aria-label=\"Block actions for hovered block\" />\n            <MenuContent align=\"start\" side=\"inline-start\">\n              <BlockActionItems />\n            </MenuContent>\n          </EditorBlockMenu>\n        </EditorBlockMenuHandle>\n      </>\n    )}\n    <EditorContent className=\"[&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4\" />\n    {readOnly ? null : (\n      <EditorSlashMenu items={slashItems}>\n        <EditorSlashMenuPopup>\n          <EditorSlashMenuList aria-label=\"Insert block\">\n            {(item) => <EditorSlashMenuItem key={item.label} value={item} />}\n          </EditorSlashMenuList>\n        </EditorSlashMenuPopup>\n      </EditorSlashMenu>\n    )}\n  </Editor>\n);\n\nexport { BlockEditor };\n\nexport type { BlockEditorProps };\n"
         }
       ]
     },
@@ -447,7 +448,7 @@
       "description": "Erbium carousel component.",
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "class-variance-authority",
         "motion"
       ],
@@ -472,7 +473,7 @@
       "type": "registry:ui",
       "title": "Cascader",
       "description": "Erbium cascader component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -498,7 +499,7 @@
       "type": "registry:lib",
       "title": "Change Theme",
       "description": "Erbium change theme lib.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/lib/change-theme.ts",
@@ -773,7 +774,7 @@
       "type": "registry:ui",
       "title": "Control",
       "description": "Erbium control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.1", "motion"],
       "registryDependencies": [
         "@erbium/collapsible",
         "@erbium/icon",
@@ -1096,7 +1097,7 @@
       "type": "registry:ui",
       "title": "Editable",
       "description": "Erbium editable component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -1113,7 +1114,7 @@
       "title": "Editor",
       "description": "Erbium editor component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1146,7 +1147,7 @@
       "title": "Editor Block Menu",
       "description": "Erbium editor block menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1190,7 +1191,7 @@
       "title": "Editor Link",
       "description": "Erbium editor link component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1221,7 +1222,7 @@
       "title": "Editor Selection Popover",
       "description": "Erbium editor selection popover component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1244,7 +1245,7 @@
       "title": "Editor Slash Menu",
       "description": "Erbium editor slash menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1268,7 +1269,7 @@
       "title": "Editor Table Of Contents",
       "description": "Erbium editor table of contents component.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1419,7 +1420,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/react@^0.7.0", "@erbium/icons"],
+      "dependencies": ["@erbium-ui/react@^0.7.1", "@erbium/icons"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -1434,7 +1435,7 @@
       "type": "registry:lib",
       "title": "Filter Search",
       "description": "Erbium filter search lib.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/lib/filter-search.ts",
@@ -1451,7 +1452,7 @@
       "description": "Erbium filters block.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@erbium/icons"
       ],
       "registryDependencies": [
@@ -1503,7 +1504,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tanstack/react-form",
         "effect"
       ],
@@ -2059,7 +2060,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@tanstack/react-router"
       ],
       "registryDependencies": [
@@ -2167,7 +2168,7 @@
       "type": "registry:ui",
       "title": "Qr Code",
       "description": "Erbium qr code component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0", "class-variance-authority"],
+      "dependencies": ["@erbium-ui/react@^0.7.1", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/skeleton-hints",
@@ -2189,7 +2190,7 @@
       "description": "Erbium questionnaire component.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@shadcn/react",
         "@tanstack/react-form"
       ],
@@ -2275,7 +2276,7 @@
       "type": "registry:ui",
       "title": "Relative Time",
       "description": "Erbium relative time component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/popover", "@erbium/utils"],
       "files": [
         {
@@ -2357,7 +2358,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "Erbium segmented control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -2396,7 +2397,7 @@
       "type": "registry:ui",
       "title": "Selection Popover",
       "description": "Erbium selection popover component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": [
         "@erbium/popover-classes",
         "@erbium/toolbar",
@@ -2451,7 +2452,7 @@
       "type": "registry:lib",
       "title": "Shake",
       "description": "Erbium shake lib.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/lib/shake.ts",
@@ -2560,7 +2561,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Erbium slider component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
       "files": [
         {
@@ -2668,7 +2669,7 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Erbium stepper component.",
-      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.7.1"],
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/button-classes",
@@ -2730,7 +2731,7 @@
       "title": "Streaming Response",
       "description": "Erbium streaming response block.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@pierre/highlights",
         "@pierre/words"
       ],
@@ -3006,7 +3007,7 @@
       "type": "registry:ui",
       "title": "Table Of Contents",
       "description": "Erbium table of contents component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.1", "motion"],
       "registryDependencies": [
         "@erbium/tooltip",
         "@erbium/use-reduced-motion",
@@ -3262,7 +3263,7 @@
       "type": "registry:ui",
       "title": "Truncate",
       "description": "Erbium truncate component.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
       "files": [
         {
@@ -3391,7 +3392,7 @@
       "type": "registry:hook",
       "title": "Use Filters",
       "description": "Erbium use filters hook.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "registryDependencies": ["@erbium/filter-rules"],
       "files": [
         {
@@ -3437,7 +3438,7 @@
       "type": "registry:hook",
       "title": "Use Pagination",
       "description": "Erbium use pagination hook.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/hooks/use-pagination.ts",
@@ -3467,7 +3468,7 @@
       "type": "registry:hook",
       "title": "Use Reduced Motion",
       "description": "Erbium use reduced motion hook.",
-      "dependencies": ["@erbium-ui/react@^0.7.0"],
+      "dependencies": ["@erbium-ui/react@^0.7.1"],
       "files": [
         {
           "path": "src/hooks/use-reduced-motion.ts",
@@ -3542,7 +3543,7 @@
       "title": "Video Player",
       "description": "Erbium video player block.",
       "dependencies": [
-        "@erbium-ui/react@^0.7.0",
+        "@erbium-ui/react@^0.7.1",
         "@erbium/icons",
         "@tanstack/react-hotkeys@^0.37.0",
         "@videojs/react@~10.9.0"

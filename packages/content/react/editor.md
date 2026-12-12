@@ -100,6 +100,7 @@ Toolbar buttons, block menu items, and slash menu items run an `EditorCommand`. 
 | Group | Commands |
 | --- | --- |
 | Marks | `bold`, `italic`, `underline`, `strike`, `code`, `highlight` |
+| History | `undo`, `redo` |
 | Blocks | `paragraph`, `heading1`, `heading2`, `heading3`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule` |
 | Block actions | `duplicateBlock`, `deleteBlock`, `moveBlockUp`, `moveBlockDown` |
 

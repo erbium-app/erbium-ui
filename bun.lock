@@ -165,7 +165,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "embla-carousel": "catalog:",
         "uqr": "catalog:",
