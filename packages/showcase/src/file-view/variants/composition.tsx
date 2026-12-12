@@ -6,7 +6,7 @@ import {
   FileViewContent,
   FileViewCopyButton,
 } from "@erbium/ui/blocks/file-view";
-import { Button } from "@erbium/ui/components/button";
+import { Toggle } from "@erbium/ui/components/toggle";
 import { useState } from "react";
 
 import { file } from "#file-view/examples/file";
@@ -23,16 +23,14 @@ export default function FileViewCompositionExample() {
       <FileViewHeader>
         <FileViewTitle />
         <FileViewActions>
-          <Button
-            variant="ghost"
+          <Toggle
             size="xs"
-            aria-pressed={wrap}
-            onClick={() => {
-              setWrap(!wrap);
-            }}
+
+            pressed={wrap}
+            onPressedChange={setWrap}
           >
             Wrap lines
-          </Button>
+          </Toggle>
           <FileViewCopyButton />
         </FileViewActions>
       </FileViewHeader>

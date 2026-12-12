@@ -12832,9 +12832,9 @@
       "title": "File View: Composition",
       "description": "",
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/file-view",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/toggle"
       ],
       "files": [
         {
@@ -12886,9 +12886,9 @@
       "title": "File View: States",
       "description": "",
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/file-view",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/toggle"
       ],
       "files": [
         {
@@ -12916,6 +12916,7 @@
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/toggle",
         "@erbium/utils"
       ],
       "files": [
@@ -28006,6 +28007,7 @@
         "@erbium/button",
         "@erbium/field",
         "@erbium/styles",
+        "@erbium/toggle",
         "@erbium/use-theme"
       ],
       "files": [
@@ -28031,6 +28033,7 @@
         "@erbium/styles",
         "@erbium/theme-toggle",
         "@erbium/toast",
+        "@erbium/toggle",
         "@erbium/use-theme",
         "@erbium/utils"
       ],

@@ -1,5 +1,5 @@
 import { FileView } from "@erbium/ui/blocks/file-view";
-import { Button } from "@erbium/ui/components/button";
+import { Toggle } from "@erbium/ui/components/toggle";
 import { useState } from "react";
 
 import { file } from "#file-view/examples/file";
@@ -9,15 +9,14 @@ export default function FileViewStatesExample() {
 
   return (
     <div className="grid w-full gap-group">
-      <Button
+      <Toggle
         variant="outline"
         size="sm"
-        onClick={() => {
-          setEmpty(!empty);
-        }}
+        pressed={empty}
+        onPressedChange={setEmpty}
       >
-        Toggle empty source
-      </Button>
+        Empty source
+      </Toggle>
       <FileView file={{ ...file, contents: empty ? "" : file.contents }} />
       <FileView
         file={{

@@ -1,5 +1,6 @@
 import { Button } from "@erbium/ui/components/button";
 import { FieldLegend, FieldSet } from "@erbium/ui/components/field";
+import { Toggle } from "@erbium/ui/components/toggle";
 import { useTheme } from "@erbium/ui/hooks/use-theme";
 import { useState } from "react";
 
@@ -20,26 +21,22 @@ export default function ThemePresetsExample() {
     <div className="flex flex-col gap-group">
       <FieldSet className="flex flex-wrap gap-related">
         <FieldLegend>Options</FieldLegend>
-        <Button
-          aria-pressed={fast}
-          onClick={() => {
-            setFast((previous) => !previous);
-          }}
+        <Toggle
+          pressed={fast}
+          onPressedChange={setFast}
           size="sm"
           variant="outline"
         >
           Fast preview
-        </Button>
-        <Button
-          aria-pressed={fromButton}
-          onClick={() => {
-            setFromButton((previous) => !previous);
-          }}
+        </Toggle>
+        <Toggle
+          pressed={fromButton}
+          onPressedChange={setFromButton}
           size="sm"
           variant="outline"
         >
           Start circle at button
-        </Button>
+        </Toggle>
       </FieldSet>
       <FieldSet className="flex flex-wrap gap-related">
         <FieldLegend>Switch theme</FieldLegend>
