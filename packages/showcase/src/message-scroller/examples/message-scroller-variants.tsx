@@ -12,6 +12,7 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@erbium/ui/components/message-scroller";
+import { useToggle } from "@erbium/ui/hooks/use-toggle";
 import * as React from "react";
 
 const initialMessages = Array.from({ length: 12 }, (_, index) => ({
@@ -166,18 +167,12 @@ export const LoadHistory = () => {
 };
 
 export const Animation = () => {
-  const [active, setActive] = React.useState(true);
+  const [active, toggleActive] = useToggle(true);
 
   return (
     <MessageScrollerProvider>
       <div className="flex flex-col gap-group">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setActive((value) => !value);
-          }}
-        >
+        <Button size="sm" variant="outline" onClick={toggleActive}>
           {active ? "Pause" : "Resume"} animation
         </Button>
         <div className={active ? "animate-pulse" : ""}>

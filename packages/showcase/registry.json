@@ -10447,7 +10447,8 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/diff-view",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -10632,6 +10633,7 @@
         "@erbium/toast",
         "@erbium/toggle",
         "@erbium/toggle-group",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [
@@ -17263,7 +17265,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17288,7 +17291,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17382,7 +17386,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17472,7 +17477,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17497,7 +17503,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17522,7 +17529,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17559,6 +17567,7 @@
         "@erbium/tabs",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [
@@ -17695,7 +17704,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -17715,7 +17725,8 @@
         "@erbium/button",
         "@erbium/message",
         "@erbium/message-scroller",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -19058,7 +19069,8 @@
         "@erbium/card",
         "@erbium/field",
         "@erbium/form",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -19181,6 +19193,7 @@
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [
@@ -25512,7 +25525,8 @@
         "@erbium/icon",
         "@erbium/stateful-icon",
         "@erbium/step-indicator",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -25634,6 +25648,7 @@
         "@erbium/styles",
         "@erbium/tabs",
         "@erbium/toast",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [
@@ -30312,7 +30327,8 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
-        "@erbium/use-autoplay-progress"
+        "@erbium/use-autoplay-progress",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -30340,7 +30356,8 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
-        "@erbium/use-autoplay-progress"
+        "@erbium/use-autoplay-progress",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -30369,6 +30386,7 @@
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/use-autoplay-progress",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [

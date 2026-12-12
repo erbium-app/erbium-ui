@@ -3258,6 +3258,19 @@
       ]
     },
     {
+      "name": "use-toggle",
+      "type": "registry:hook",
+      "title": "Use Toggle",
+      "description": "Erbium use toggle hook.",
+      "files": [
+        {
+          "path": "src/hooks/use-toggle.ts",
+          "target": "@hooks/use-toggle.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "Utils",

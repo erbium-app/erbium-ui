@@ -7,7 +7,8 @@
   "registryDependencies": [
     "@erbium/button",
     "@erbium/diff-view",
-    "@erbium/styles"
+    "@erbium/styles",
+    "@erbium/use-toggle"
   ],
   "files": [
     {
@@ -17,7 +18,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import { DiffView } from \"@/registry/erbium/components/blocks/diff-view\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nimport { oldFile, newFile } from \"../examples/files\";\n\nexport default function DiffViewChangingSourceExample() {\n  const [reversed, setReversed] = useState(false);\n\n  return (\n    <div className=\"grid w-full gap-group\">\n      <Button\n        className=\"w-fit\"\n        size=\"sm\"\n        variant=\"outline\"\n        onClick={() => {\n          setReversed(!reversed);\n        }}\n      >\n        Swap file versions\n      </Button>\n      <DiffView\n        oldFile={reversed ? newFile : oldFile}\n        newFile={reversed ? oldFile : newFile}\n      />\n    </div>\n  );\n}\n",
+      "content": "import { DiffView } from \"@/registry/erbium/components/blocks/diff-view\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useToggle } from \"@/registry/erbium/hooks/use-toggle\";\n\nimport { oldFile, newFile } from \"../examples/files\";\n\nexport default function DiffViewChangingSourceExample() {\n  const [reversed, toggleReversed] = useToggle();\n\n  return (\n    <div className=\"grid w-full gap-group\">\n      <Button\n        className=\"w-fit\"\n        size=\"sm\"\n        variant=\"outline\"\n        onClick={toggleReversed}\n      >\n        Swap file versions\n      </Button>\n      <DiffView\n        oldFile={reversed ? newFile : oldFile}\n        newFile={reversed ? oldFile : newFile}\n      />\n    </div>\n  );\n}\n",
       "path": "src/diff-view/variants/changing-source.tsx",
       "target": "@components/showcase/diff-view/variants/changing-source.tsx",
       "type": "registry:component"

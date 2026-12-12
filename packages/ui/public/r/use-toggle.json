@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-toggle",
+  "type": "registry:hook",
+  "title": "Use Toggle",
+  "description": "Erbium use toggle hook.",
+  "files": [
+    {
+      "path": "src/hooks/use-toggle.ts",
+      "target": "@hooks/use-toggle.ts",
+      "type": "registry:hook",
+      "content": "import { useReducer } from \"react\";\n\nconst invert = (value: boolean) => !value;\n\n/** Returns a boolean and a stable callback that flips it, including as an onClick handler. */\nexport const useToggle = (initialValue = false) =>\n  useReducer(invert, initialValue);\n"
+    }
+  ]
+}

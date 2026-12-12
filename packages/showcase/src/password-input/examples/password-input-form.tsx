@@ -7,6 +7,7 @@ import {
 } from "@erbium/ui/components/card";
 import { FieldGroup } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { useToggle } from "@erbium/ui/hooks/use-toggle";
 import { Effect, Schema } from "effect";
 import { useState } from "react";
 
@@ -42,7 +43,7 @@ const SignIn = Schema.Struct({
 const defaultValues = { confirmPassword: "", email: "", password: "" };
 
 export default function PasswordInputFormExample() {
-  const [signingIn, setSigningIn] = useState(false);
+  const [signingIn, toggleSigningIn] = useToggle();
   // One visibility for both fields, so a reveal shows the two values side by side.
   const [visible, setVisible] = useState(false);
 
@@ -151,7 +152,7 @@ export default function PasswordInputFormExample() {
             size={null}
             className="text-caption"
             onClick={() => {
-              setSigningIn(!signingIn);
+              toggleSigningIn();
               setVisible(false);
               form.reset();
               signIn.reset();

@@ -1,11 +1,11 @@
 import { DiffView } from "@erbium/ui/blocks/diff-view";
 import { Button } from "@erbium/ui/components/button";
-import { useState } from "react";
+import { useToggle } from "@erbium/ui/hooks/use-toggle";
 
 import { oldFile, newFile } from "#diff-view/examples/files";
 
 export default function DiffViewChangingSourceExample() {
-  const [reversed, setReversed] = useState(false);
+  const [reversed, toggleReversed] = useToggle();
 
   return (
     <div className="grid w-full gap-group">
@@ -13,9 +13,7 @@ export default function DiffViewChangingSourceExample() {
         className="w-fit"
         size="sm"
         variant="outline"
-        onClick={() => {
-          setReversed(!reversed);
-        }}
+        onClick={toggleReversed}
       >
         Swap file versions
       </Button>

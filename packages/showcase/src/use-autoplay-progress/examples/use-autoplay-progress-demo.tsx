@@ -1,5 +1,6 @@
 import { Button } from "@erbium/ui/components/button";
 import { useAutoplayProgress } from "@erbium/ui/hooks/use-autoplay-progress";
+import { useToggle } from "@erbium/ui/hooks/use-toggle";
 import { domAnimation, LazyMotion, m } from "motion/react";
 import { useState } from "react";
 
@@ -11,7 +12,7 @@ const tips = [
 
 export default function UseAutoplayProgressExample() {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, togglePlaying] = useToggle(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -53,13 +54,7 @@ export default function UseAutoplayProgressExample() {
         </LazyMotion>
       </div>
       <div className="flex gap-related">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setPlaying(!playing);
-          }}
-        >
+        <Button variant="outline" size="sm" onClick={togglePlaying}>
           {playing ? "Pause" : "Play"}
         </Button>
         <Button
