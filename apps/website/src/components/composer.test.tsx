@@ -79,6 +79,39 @@ describe(Composer, () => {
     expect(screen.getByRole("textbox").textContent).toContain("more");
   });
 
+  it("keeps a rejected draft and prevents duplicate sends until retry", async () => {
+    let fail!: (reason: Error) => void;
+
+    // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
+    const receipt = new Promise<void>((_resolve, reject) => {
+      fail = reject;
+    });
+
+    const onSubmit = vi
+      .fn<() => Promise<void>>()
+      .mockReturnValueOnce(receipt)
+      .mockResolvedValue(undefined);
+
+    render(<Composer onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    paste(surface, "Keep this");
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+    fireEvent.keyDown(surface, { key: "Enter" });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fail(new Error("Disconnected"));
+    await screen.findByText(/Send unconfirmed/u);
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(surface.textContent).toBe("Keep this");
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toBe("");
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
   it("validates an empty draft and allows retry with the next edit", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
     render(<Composer onSubmit={onSubmit} />);

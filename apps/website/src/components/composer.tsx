@@ -51,6 +51,8 @@ const PromptForm = ({
 }: ComposerProps & { onSent: () => void }) => {
   const editor = useEditorInstance();
 
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     if (autoFocus) {
       editor?.commands.focus();
@@ -66,9 +68,17 @@ const PromptForm = ({
 
       const submitted = editor?.state.doc;
 
-      await onSubmit(value.prompt.trim());
+      setFailed(false);
 
-      if (editor?.state.doc === submitted) {
+      try {
+        await onSubmit(value.prompt.trim());
+      } catch {
+        setFailed(true);
+
+        return;
+      }
+
+      if (editor && !editor.isDestroyed && editor.state.doc === submitted) {
         onSent();
       }
     },
@@ -94,6 +104,12 @@ const PromptForm = ({
   return (
     <Form
       form={form}
+      onSubmitCapture={(event) => {
+        if (busy || form.state.isSubmitting) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
       aria-label="Message the agent"
       onSubmit={() => {
         form.setFieldValue(
@@ -142,6 +158,11 @@ const PromptForm = ({
               </InputGroupAddon>
             </InputGroup>
             <field.FieldError />
+            {failed && (
+              <p role="alert" className="text-caption">
+                Send unconfirmed. Check the conversation before retrying.
+              </p>
+            )}
           </field.Field>
         )}
       </form.AppField>

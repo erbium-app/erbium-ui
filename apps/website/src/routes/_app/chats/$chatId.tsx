@@ -1,6 +1,8 @@
+import { EventType } from "@tanstack/ai";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import * as Effect from "effect/Effect";
+import { useRef } from "react";
 
 import { agentTools } from "@/chat/tools";
 import { Composer } from "@/components/composer";
@@ -15,11 +17,18 @@ const connection = fetchServerSentEvents("/api/chat", {
 const Chat = () => {
   const { chatId } = Route.useParams();
   const router = useRouter();
+  const pending = useRef<(() => void) | null>(null);
 
   // The server keeps the transcript. `useChat` loads it as it mounts, with any run still going,
   // and follows that run. Reloading the chat list afterwards moves this chat up the sidebar.
   const { messages, sendMessage, status, stop, error } = useChat({
     connection,
+    // The run log emits RUN_STARTED after persistence saves the prompt.
+    onChunk: (chunk) => {
+      if (chunk.type === EventType.RUN_STARTED && chunk.threadId === chatId) {
+        pending.current?.();
+      }
+    },
     onFinish: () => {
       void router.invalidate();
     },
@@ -41,8 +50,21 @@ const Chat = () => {
           key={chatId}
           busy={status === "submitted" || status === "streaming"}
           onStop={stop}
-          onSubmit={(prompt) => {
-            void sendMessage(prompt);
+          onSubmit={async (prompt) => {
+            // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
+            const receipt = new Promise<void>((resolve) => {
+              pending.current = resolve;
+            });
+
+            // A stopped or failed stream can resolve without ever starting.
+            await Promise.race([
+              receipt,
+              sendMessage(prompt).then(() => {
+                throw new Error("Missing prompt acknowledgement");
+              }),
+            ]).finally(() => {
+              pending.current = null;
+            });
           }}
         />
       </div>
