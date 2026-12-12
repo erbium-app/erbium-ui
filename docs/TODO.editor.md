@@ -40,7 +40,7 @@ Land each checkbox independently with focused tests. Keep the public editor entr
 
 ### Phase 1. Clean up the foundation
 
-- [ ] Separate React namespaces and hooks from the command core through the package facade. Verify the built import boundary.
+- [x] Separate React namespaces and hooks from the command core through the package facade. Verify the built import boundary.
 - [ ] Give the block schema and interactive preset one definition of their document shape. Verify schema parity and extension isolation.
 - [ ] Publish immutable document snapshots without eagerly serializing the document. Test selection, editability, instance changes and teardown.
 - [ ] Establish a compact composer preset with its own schema and history. Verify it works independently of the block preset and its React views.

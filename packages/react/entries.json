@@ -2,7 +2,6 @@
   "client": [
     "cascader/index",
     "editable/index",
-    "editor/index",
     "editor/presets/block",
     "video-player/index",
     "video-player/hls"
@@ -10,6 +9,7 @@
   "server": ["streaming-response/index"],
   "facades": {
     "carousel/index": "carousel/client",
+    "editor/index": "editor/client",
     "filters/index": "filters/client",
     "image/index": "image/client",
     "pagination/index": "pagination/client",
