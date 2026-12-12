@@ -6763,6 +6763,21 @@
     ]
   },
   {
+    "name": "use-reduced-motion",
+    "title": "Hooks/Use Reduced Motion",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/use-reduced-motion/variants/overview.tsx",
+        "usage": [
+          "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx"
+        ],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "use-router-pending",
     "title": "Hooks/Use Router Pending",
     "variants": [

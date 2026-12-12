@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-reduced-motion-stories",
+  "type": "registry:item",
+  "title": "Use Reduced Motion stories",
+  "description": "All use-reduced-motion variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/use-reduced-motion",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useReducedMotion } from \"@/registry/erbium/hooks/use-reduced-motion\";\n\nexport default function UseReducedMotionExample() {\n  const reducedMotion = useReducedMotion();\n\n  return (\n    <p aria-live=\"polite\">Reduced motion is {reducedMotion ? \"on\" : \"off\"}.</p>\n  );\n}\n",
+      "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+      "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nUse `useReducedMotion` when a change to the system setting should update a mounted component. For example, stop automatic playback while keeping manual navigation available.\\n\\n```tsx\\nimport { useReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nconst reducedMotion = useReducedMotion();\\nconst autoplay = playing && !reducedMotion;\\n```\\n\\nThe hook returns `false` on the server and during hydration. It then follows the browser setting. For styling alone, use CSS such as `motion-reduce:transition-none` so the preference applies on the first paint.\\n\\n## Event handlers\\n\\nUse `prefersReducedMotion` to read the current preference once. Pass the element’s window when it may be inside an iframe.\\n\\n```ts\\nimport { prefersReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nfunction reveal(element: HTMLElement) {\\n  const reduced = prefersReducedMotion(element.ownerDocument.defaultView);\\n  element.scrollIntoView({ behavior: reduced ? \\\"instant\\\" : \\\"smooth\\\" });\\n}\\n```\\n\\nBoth functions come from [Reduced Motion](/docs/react/reduced-motion).\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Reduced Motion\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"This example tracks your system's reduced motion preference.\",\n      },\n      source: { code: \"import { useReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nexport default function UseReducedMotionExample() {\\n  const reducedMotion = useReducedMotion();\\n\\n  return (\\n    <p aria-live=\\\"polite\\\">Reduced motion is {reducedMotion ? \\\"on\\\" : \\\"off\\\"}.</p>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+      "path": "src/use-reduced-motion/use-reduced-motion.stories.tsx",
+      "target": "@components/showcase/use-reduced-motion/use-reduced-motion.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import UseReducedMotionExample from \"../examples/use-reduced-motion-demo\";\n\nconst Example = () => <UseReducedMotionExample />;\n\nexport default Example;\n",
+      "path": "src/use-reduced-motion/variants/overview.tsx",
+      "target": "@components/showcase/use-reduced-motion/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

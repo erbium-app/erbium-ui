@@ -153,6 +153,7 @@
       "use-is-mobile",
       "use-media-query",
       "use-predicted-intent",
+      "use-reduced-motion",
       "use-router-pending",
       "use-toggle"
     ]
@@ -181,6 +182,7 @@
       "editor",
       "pagination",
       "qr-code",
+      "reduced-motion",
       "relative-time",
       "segmented-control",
       "selection-popover",

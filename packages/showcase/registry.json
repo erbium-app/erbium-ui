@@ -30801,7 +30801,7 @@
       "name": "use-media-query-overview",
       "type": "registry:block",
       "title": "Use Media Query: Overview",
-      "description": "This example tracks your system's reduced motion preference.",
+      "description": "The query checks whether the primary pointer can hover over a target.",
       "registryDependencies": ["@erbium/styles", "@erbium/use-media-query"],
       "files": [
         {
@@ -30944,6 +30944,83 @@
         {
           "path": "src/use-predicted-intent/variants/overview.tsx",
           "target": "@components/showcase/use-predicted-intent/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion-demo",
+      "type": "registry:component",
+      "title": "use reduced motion demo",
+      "description": "Erbium use reduced motion demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-reduced-motion"],
+      "files": [
+        {
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-reduced-motion examples.",
+      "name": "use-reduced-motion-examples",
+      "registryDependencies": ["@erbium-examples/use-reduced-motion-overview"],
+      "title": "Use Reduced Motion examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-reduced-motion-overview",
+      "type": "registry:block",
+      "title": "Use Reduced Motion: Overview",
+      "description": "This example tracks your system's reduced motion preference.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-reduced-motion"],
+      "files": [
+        {
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-reduced-motion/variants/overview.tsx",
+          "target": "@components/showcase/use-reduced-motion/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion-stories",
+      "type": "registry:item",
+      "title": "Use Reduced Motion stories",
+      "description": "All use-reduced-motion variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-reduced-motion",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-reduced-motion/use-reduced-motion.stories.tsx",
+          "target": "@components/showcase/use-reduced-motion/use-reduced-motion.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/use-reduced-motion/variants/overview.tsx",
+          "target": "@components/showcase/use-reduced-motion/variants/overview.tsx",
           "type": "registry:component"
         }
       ]

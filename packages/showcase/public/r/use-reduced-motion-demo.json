@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-reduced-motion-demo",
+  "type": "registry:component",
+  "title": "use reduced motion demo",
+  "description": "Erbium use reduced motion demo example.",
+  "registryDependencies": ["@erbium/styles", "@erbium/use-reduced-motion"],
+  "files": [
+    {
+      "content": "import { useReducedMotion } from \"@/registry/erbium/hooks/use-reduced-motion\";\n\nexport default function UseReducedMotionExample() {\n  const reducedMotion = useReducedMotion();\n\n  return (\n    <p aria-live=\"polite\">Reduced motion is {reducedMotion ? \"on\" : \"off\"}.</p>\n  );\n}\n",
+      "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+      "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

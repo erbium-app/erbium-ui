@@ -27,6 +27,8 @@ React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player a
 | `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |
 | `@erbium-ui/react/qr-code` | `QRCode` parts, `useQRCode`, and the core | Client |
 | `@erbium-ui/react/qr-code/core` | QR encoding and SVG paths | Server or client |
+| `@erbium-ui/react/reduced-motion` | `useReducedMotion` and `prefersReducedMotion` | Client |
+| `@erbium-ui/react/reduced-motion/core` | Motion query and preference snapshot | Server or client |
 | `@erbium-ui/react/relative-time` | `RelativeTime` parts, hooks, and the core | Client |
 | `@erbium-ui/react/relative-time/core` | Relative and exact time wording | Server or client |
 | `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` and the core | Client |
@@ -229,6 +231,10 @@ import { QRCode } from "@erbium-ui/react/qr-code";
   <QRCode.Download>Download</QRCode.Download>
 </QRCode.Root>;
 ```
+
+## Reduced Motion
+
+Use `useReducedMotion()` from `@erbium-ui/react/reduced-motion` to follow the system setting in a component. For an event handler, call `prefersReducedMotion()` from `@erbium-ui/react/reduced-motion/core` when the action starts. Both return `false` on the server.
 
 ## Relative Time
 

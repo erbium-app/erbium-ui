@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All use-reduced-motion examples.",
+  "name": "use-reduced-motion-examples",
+  "registryDependencies": ["@erbium-examples/use-reduced-motion-overview"],
+  "title": "Use Reduced Motion examples",
+  "type": "registry:item"
+}

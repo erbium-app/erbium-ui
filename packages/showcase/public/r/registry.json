@@ -33804,7 +33804,7 @@
       "registryDependencies": ["@erbium/styles", "@erbium/use-media-query"],
       "files": [
         {
-          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const reducedMotion = useMediaQuery(\"(prefers-reduced-motion: reduce)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Reduced motion: {reducedMotion ? \"enabled\" : \"disabled\"}. Change your\n      system preference to update.\n    </p>\n  );\n}\n",
+          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const canHover = useMediaQuery(\"(hover: hover)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Your primary pointer{\" \"}\n      {canHover ? \"supports hover\" : \"doesn’t support hover\"}.\n    </p>\n  );\n}\n",
           "path": "src/use-media-query/examples/use-media-query-demo.tsx",
           "target": "@components/showcase/use-media-query/examples/use-media-query-demo.tsx",
           "type": "registry:component"
@@ -33822,11 +33822,11 @@
       "name": "use-media-query-overview",
       "type": "registry:block",
       "title": "Use Media Query: Overview",
-      "description": "This example tracks your system's reduced motion preference.",
+      "description": "The query checks whether the primary pointer can hover over a target.",
       "registryDependencies": ["@erbium/styles", "@erbium/use-media-query"],
       "files": [
         {
-          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const reducedMotion = useMediaQuery(\"(prefers-reduced-motion: reduce)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Reduced motion: {reducedMotion ? \"enabled\" : \"disabled\"}. Change your\n      system preference to update.\n    </p>\n  );\n}\n",
+          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const canHover = useMediaQuery(\"(hover: hover)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Your primary pointer{\" \"}\n      {canHover ? \"supports hover\" : \"doesn’t support hover\"}.\n    </p>\n  );\n}\n",
           "path": "src/use-media-query/examples/use-media-query-demo.tsx",
           "target": "@components/showcase/use-media-query/examples/use-media-query-demo.tsx",
           "type": "registry:component"
@@ -33861,13 +33861,13 @@
           "type": "registry:component"
         },
         {
-          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const reducedMotion = useMediaQuery(\"(prefers-reduced-motion: reduce)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Reduced motion: {reducedMotion ? \"enabled\" : \"disabled\"}. Change your\n      system preference to update.\n    </p>\n  );\n}\n",
+          "content": "import { useMediaQuery } from \"@/registry/erbium/hooks/use-media-query\";\n\nexport default function UseMediaQueryExample() {\n  const canHover = useMediaQuery(\"(hover: hover)\", {});\n\n  return (\n    <p aria-live=\"polite\">\n      Your primary pointer{\" \"}\n      {canHover ? \"supports hover\" : \"doesn’t support hover\"}.\n    </p>\n  );\n}\n",
           "path": "src/use-media-query/examples/use-media-query-demo.tsx",
           "target": "@components/showcase/use-media-query/examples/use-media-query-demo.tsx",
           "type": "registry:component"
         },
         {
-          "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\n`useMediaQuery` returns whether a CSS media query matches, and updates when that changes. It is the hook from [Base UI](https://base-ui.com), exported so the library and your app share one.\\n\\n**Import:** `@/registry/erbium/hooks/use-media-query`\\n\\n```tsx\\nimport { useMediaQuery } from \\\"@/registry/erbium/hooks/use-media-query\\\";\\n\\nconst canHover = useMediaQuery(\\\"(hover: hover)\\\", {});\\n```\\n\\nThe second argument is required. Pass `{}` for the defaults.\\n\\nUse it when the query changes what you render or how it behaves. When only the styles change, use a CSS variant such as `md:` or `motion-reduce:`, which is right from the first paint. For the library's mobile breakpoint, use [Use Is Mobile](/docs/hooks/use-is-mobile).\\n\\n## Server rendering\\n\\nThe server cannot know the answer, so the server and the first client render both use `defaultMatches`, and the real value follows once the page hydrates.\\n\\n```tsx\\nconst isWide = useMediaQuery(\\\"(width >= 64rem)\\\", { defaultMatches: true });\\n```\\n\\n- `defaultMatches` is the value used until the query can be read. Defaults to `false`.\\n- `noSsr` reads the query on the first render. Use it only in apps that never render on the server.\\n- `ssrMatchMedia` answers the query on the server, for example from a client hint.\\n- `matchMedia` replaces `window.matchMedia`, for example to read an iframe's window.\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Media Query\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"This example tracks your system's reduced motion preference.\",\n      },\n      source: { code: \"import { useMediaQuery } from \\\"@/registry/erbium/hooks/use-media-query\\\";\\n\\nexport default function UseMediaQueryExample() {\\n  const reducedMotion = useMediaQuery(\\\"(prefers-reduced-motion: reduce)\\\", {});\\n\\n  return (\\n    <p aria-live=\\\"polite\\\">\\n      Reduced motion: {reducedMotion ? \\\"enabled\\\" : \\\"disabled\\\"}. Change your\\n      system preference to update.\\n    </p>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+          "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\n`useMediaQuery` returns whether a CSS media query matches, and updates when that changes. It is the hook from [Base UI](https://base-ui.com), exported so the library and your app share one.\\n\\n**Import:** `@/registry/erbium/hooks/use-media-query`\\n\\n```tsx\\nimport { useMediaQuery } from \\\"@/registry/erbium/hooks/use-media-query\\\";\\n\\nconst canHover = useMediaQuery(\\\"(hover: hover)\\\", {});\\n```\\n\\nThe second argument is required. Pass `{}` for the defaults.\\n\\nUse it when the query changes what you render or how it behaves. When only the styles change, use a CSS variant such as `md:` or `motion-reduce:`, which is right from the first paint. For the system motion preference, use [Use Reduced Motion](/docs/hooks/use-reduced-motion). For the library's mobile breakpoint, use [Use Is Mobile](/docs/hooks/use-is-mobile).\\n\\n## Server rendering\\n\\nThe server cannot know the answer, so the server and the first client render both use `defaultMatches`, and the real value follows once the page hydrates.\\n\\n```tsx\\nconst isWide = useMediaQuery(\\\"(width >= 64rem)\\\", { defaultMatches: true });\\n```\\n\\n- `defaultMatches` is the value used until the query can be read. Defaults to `false`.\\n- `noSsr` reads the query on the first render. Use it only in apps that never render on the server.\\n- `ssrMatchMedia` answers the query on the server, for example from a client hint.\\n- `matchMedia` replaces `window.matchMedia`, for example to read an iframe's window.\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Media Query\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"The query checks whether the primary pointer can hover over a target.\",\n      },\n      source: { code: \"import { useMediaQuery } from \\\"@/registry/erbium/hooks/use-media-query\\\";\\n\\nexport default function UseMediaQueryExample() {\\n  const canHover = useMediaQuery(\\\"(hover: hover)\\\", {});\\n\\n  return (\\n    <p aria-live=\\\"polite\\\">\\n      Your primary pointer{\\\" \\\"}\\n      {canHover ? \\\"supports hover\\\" : \\\"doesn’t support hover\\\"}.\\n    </p>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
           "path": "src/use-media-query/use-media-query.stories.tsx",
           "target": "@components/showcase/use-media-query/use-media-query.stories.tsx",
           "type": "registry:file"
@@ -33978,6 +33978,90 @@
           "content": "import UsePredictedIntentExample from \"../examples/use-predicted-intent-demo\";\n\nconst Example = () => <UsePredictedIntentExample />;\n\nexport default Example;\n",
           "path": "src/use-predicted-intent/variants/overview.tsx",
           "target": "@components/showcase/use-predicted-intent/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion-demo",
+      "type": "registry:component",
+      "title": "use reduced motion demo",
+      "description": "Erbium use reduced motion demo example.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-reduced-motion"],
+      "files": [
+        {
+          "content": "import { useReducedMotion } from \"@/registry/erbium/hooks/use-reduced-motion\";\n\nexport default function UseReducedMotionExample() {\n  const reducedMotion = useReducedMotion();\n\n  return (\n    <p aria-live=\"polite\">Reduced motion is {reducedMotion ? \"on\" : \"off\"}.</p>\n  );\n}\n",
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All use-reduced-motion examples.",
+      "name": "use-reduced-motion-examples",
+      "registryDependencies": ["@erbium-examples/use-reduced-motion-overview"],
+      "title": "Use Reduced Motion examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "use-reduced-motion-overview",
+      "type": "registry:block",
+      "title": "Use Reduced Motion: Overview",
+      "description": "This example tracks your system's reduced motion preference.",
+      "registryDependencies": ["@erbium/styles", "@erbium/use-reduced-motion"],
+      "files": [
+        {
+          "content": "import { useReducedMotion } from \"@/registry/erbium/hooks/use-reduced-motion\";\n\nexport default function UseReducedMotionExample() {\n  const reducedMotion = useReducedMotion();\n\n  return (\n    <p aria-live=\"polite\">Reduced motion is {reducedMotion ? \"on\" : \"off\"}.</p>\n  );\n}\n",
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import UseReducedMotionExample from \"../examples/use-reduced-motion-demo\";\n\nconst Example = () => <UseReducedMotionExample />;\n\nexport default Example;\n",
+          "path": "src/use-reduced-motion/variants/overview.tsx",
+          "target": "@components/showcase/use-reduced-motion/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion-stories",
+      "type": "registry:item",
+      "title": "Use Reduced Motion stories",
+      "description": "All use-reduced-motion variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/use-reduced-motion",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "import { useReducedMotion } from \"@/registry/erbium/hooks/use-reduced-motion\";\n\nexport default function UseReducedMotionExample() {\n  const reducedMotion = useReducedMotion();\n\n  return (\n    <p aria-live=\"polite\">Reduced motion is {reducedMotion ? \"on\" : \"off\"}.</p>\n  );\n}\n",
+          "path": "src/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "target": "@components/showcase/use-reduced-motion/examples/use-reduced-motion-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\n\nimport OverviewExample from \"./variants/overview\";\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nUse `useReducedMotion` when a change to the system setting should update a mounted component. For example, stop automatic playback while keeping manual navigation available.\\n\\n```tsx\\nimport { useReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nconst reducedMotion = useReducedMotion();\\nconst autoplay = playing && !reducedMotion;\\n```\\n\\nThe hook returns `false` on the server and during hydration. It then follows the browser setting. For styling alone, use CSS such as `motion-reduce:transition-none` so the preference applies on the first paint.\\n\\n## Event handlers\\n\\nUse `prefersReducedMotion` to read the current preference once. Pass the element’s window when it may be inside an iframe.\\n\\n```ts\\nimport { prefersReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nfunction reveal(element: HTMLElement) {\\n  const reduced = prefersReducedMotion(element.ownerDocument.defaultView);\\n  element.scrollIntoView({ behavior: reduced ? \\\"instant\\\" : \\\"smooth\\\" });\\n}\\n```\\n\\nBoth functions come from [Reduced Motion](/docs/react/reduced-motion).\" },\n    },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Hooks/Use Reduced Motion\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"This example tracks your system's reduced motion preference.\",\n      },\n      source: { code: \"import { useReducedMotion } from \\\"@/registry/erbium/hooks/use-reduced-motion\\\";\\n\\nexport default function UseReducedMotionExample() {\\n  const reducedMotion = useReducedMotion();\\n\\n  return (\\n    <p aria-live=\\\"polite\\\">Reduced motion is {reducedMotion ? \\\"on\\\" : \\\"off\\\"}.</p>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+          "path": "src/use-reduced-motion/use-reduced-motion.stories.tsx",
+          "target": "@components/showcase/use-reduced-motion/use-reduced-motion.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "content": "import UseReducedMotionExample from \"../examples/use-reduced-motion-demo\";\n\nconst Example = () => <UseReducedMotionExample />;\n\nexport default Example;\n",
+          "path": "src/use-reduced-motion/variants/overview.tsx",
+          "target": "@components/showcase/use-reduced-motion/variants/overview.tsx",
           "type": "registry:component"
         }
       ]
