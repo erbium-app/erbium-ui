@@ -9,8 +9,8 @@ const EditorContext = createContext<Editor | null | undefined>(undefined);
 // Tiptap renders node views through React portals under Editor.Content.
 const EditorReadOnlyContext = createContext<boolean | undefined>(undefined);
 
-const useEditorReadOnly = (editor: Editor) =>
-  use(EditorReadOnlyContext) ?? !editor.isEditable;
+const useEditorReadOnly = (editor: Editor | null) =>
+  use(EditorReadOnlyContext) ?? editor?.isEditable !== true;
 
 /** The current instance, or null until the editor is ready. */
 const useEditorInstance = (): Editor | null => {

@@ -4,6 +4,7 @@ export {
   EditorLink,
   EditorSelectionPopover,
   EditorSlashMenu,
+  EditorSuggestionMenu,
   EditorTableOfContents,
   EditorToolbar,
   useEditorBlockType,
@@ -67,3 +68,18 @@ export type {
   EditorBlockMenuRootProps,
   EditorBlockMenuTriggerProps,
 } from "./block-menu/parts";
+
+export type {
+  EditorSuggestionItem,
+  EditorSuggestionSource,
+  EditorSuggestionSources,
+  EditorSuggestionQuery,
+} from "./suggestion/source";
+
+export type {
+  EditorSuggestionMenuRootProps,
+  EditorSuggestionMenuListProps,
+  EditorSuggestionMenuItemProps,
+  EditorSuggestionMenuItemState,
+  EditorSuggestionMenuPopupProps,
+} from "./suggestion/parts";

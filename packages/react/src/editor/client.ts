@@ -25,6 +25,13 @@ import {
   EditorSlashMenuPopup,
   EditorSlashMenuRoot,
 } from "./slash-menu/parts";
+import {
+  EditorSuggestionMenuRoot,
+  EditorSuggestionMenuPopup,
+  EditorSuggestionMenuItem,
+  EditorSuggestionMenuList,
+  EditorSuggestionMenuStatus,
+} from "./suggestion/parts";
 import { EditorTableOfContentsRoot } from "./table-of-contents/parts";
 import { EditorToolbarButton } from "./toolbar/parts";
 
@@ -60,6 +67,14 @@ const EditorLink = {
   Remove: EditorLinkRemove,
   Root: EditorLinkRoot,
   Trigger: EditorLinkTrigger,
+};
+
+const EditorSuggestionMenu = {
+  Root: EditorSuggestionMenuRoot,
+  Popup: EditorSuggestionMenuPopup,
+  List: EditorSuggestionMenuList,
+  Item: EditorSuggestionMenuItem,
+  Status: EditorSuggestionMenuStatus,
 };
 
 /** The insert menu opened by `/`. */
@@ -99,6 +114,7 @@ export {
   EditorLink,
   EditorSelectionPopover,
   EditorSlashMenu,
+  EditorSuggestionMenu,
   EditorTableOfContents,
   EditorToolbar,
 };
