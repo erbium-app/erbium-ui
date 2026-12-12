@@ -85,7 +85,8 @@
     }
 
     /* The selection a selection popover's panel holds while focus is in the panel. */
-    & :where([data-selection-held]) {
+    /* stylelint-disable-next-line selector-class-pattern -- Tiptap names the node range decoration. */
+    & :where([data-selection-held], .ProseMirror-selectednoderange) {
       background-color: var(--color-selection);
       color: var(--color-selection-foreground);
     }

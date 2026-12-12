@@ -245,6 +245,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1064,6 +1065,7 @@
         "@tiptap/extension-drag-handle@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
         "@tiptap/extension-list@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/markdown@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
@@ -1094,6 +1096,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1137,6 +1140,7 @@
         "@tiptap/extension-code-block@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
         "@tiptap/extension-list@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/markdown@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
@@ -1168,6 +1172,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1198,6 +1203,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1220,6 +1226,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -1243,6 +1250,7 @@
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"

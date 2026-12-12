@@ -108,6 +108,10 @@ Toolbar buttons, block menu items, and slash menu items run an `EditorCommand`. 
 | Blocks | `paragraph`, `heading1`, `heading2`, `heading3`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule` |
 | Block actions | `duplicateBlock`, `deleteBlock`, `moveBlockUp`, `moveBlockDown` |
 
+Enable `createBlockEditorExtensions({ selectBlocks: true })` and set `selectBlocks` on the grip’s `EditorBlockMenu.Root` for whole-block selection. The styled Block Editor enables both. The insertion menu still targets a single block.
+
+Select a block with the grip or Mod+Shift+Space. Shift+click another grip or use Shift+Up and Shift+Down to extend the range. With a block range active, Mod+Shift+Up and Mod+Shift+Down move it, Mod+D duplicates it, and Escape returns to the document. Copy and cut include rich HTML and Markdown. Mod means Command on macOS and Control elsewhere.
+
 A command's `apply(chain, editor)` adds its change to a Tiptap chain, and its optional `isActive(editor)` drives pressed state. Parts run `apply` on `editor.can().chain()` to decide whether the command is available, so one function both checks and applies it. A command whose extension is missing, or that cannot apply at the selection, leaves its control disabled. Write your own command for anything else:
 
 ```tsx

@@ -1,6 +1,7 @@
 import type { Extensions } from "@tiptap/core";
 import type { ComponentType } from "react";
 
+import { blockSelection } from "#editor/block-menu/selection";
 import { createCodeBlock } from "#editor/code-block/view";
 import type { EditorCodeBlockProps } from "#editor/code-block/view";
 import { markdownClipboard } from "#editor/markdown/clipboard";
@@ -10,6 +11,8 @@ import type { EditorTaskCheckbox } from "#editor/task-item/view";
 
 interface BlockEditorPresetOptions {
   extensions?: Extensions;
+  /** Enable explicit whole-block selection and shortcuts on pages. */
+  selectBlocks?: boolean;
   /** Optional frame around the editable pre/code pair. */
   codeBlock?: ComponentType<EditorCodeBlockProps>;
   /** Draws task item checkboxes. Defaults to an unstyled Base UI checkbox. */
@@ -19,6 +22,7 @@ interface BlockEditorPresetOptions {
 /** The block schema with undo/redo, a drop cursor, and task items drawn with a checkbox. */
 const createBlockEditorExtensions = ({
   codeBlock,
+  selectBlocks = false,
   extensions = [],
   taskCheckbox,
 }: BlockEditorPresetOptions = {}): Extensions => [
@@ -31,6 +35,7 @@ const createBlockEditorExtensions = ({
     createTaskItem(taskCheckbox)
   ),
   ...(codeBlock ? [createCodeBlock(codeBlock)] : []),
+  ...(selectBlocks ? [blockSelection] : []),
   markdownClipboard,
   ...extensions,
 ];

@@ -11,6 +11,8 @@ import type { EditorCommand } from "#editor/core";
 import { useEditorCommand } from "#editor/use-editor-command";
 import { missingContext } from "#internal/dom";
 
+import { selectBlock } from "./selection";
+
 type NativeDragHandleProps = ComponentProps<typeof DragHandle>;
 
 type HoveredBlock = Parameters<
@@ -110,13 +112,16 @@ const EditorBlockMenuHandle = ({
   ) : null;
 };
 
-type EditorBlockMenuRootProps = Omit<Menu.Root.Props, "modal">;
+type EditorBlockMenuRootProps = Omit<Menu.Root.Props, "modal"> & {
+  selectBlocks?: boolean;
+};
 
 /**
  * A Base UI menu for the block under the handle. Opening selects that block, so
  * `EditorBlockMenu.Item` items apply to it, and holds the handle in place until the menu closes.
  */
 const EditorBlockMenuRoot = ({
+  selectBlocks = false,
   onOpenChange,
   ...props
 }: EditorBlockMenuRootProps) => {
@@ -164,7 +169,11 @@ const EditorBlockMenuRoot = ({
 
         const change = editor.chain().setMeta("lockDragHandle", true);
 
-        if (block.node.isTextblock) {
+        if (selectBlocks) {
+          const extend = "shiftKey" in details.event && details.event.shiftKey;
+
+          change.command(({ tr }) => selectBlock(tr, block.pos, extend)).run();
+        } else if (block.node.isTextblock) {
           change.setTextSelection(block.pos + 1).run();
         } else if (NodeSelection.isSelectable(block.node)) {
           change.setNodeSelection(block.pos).run();

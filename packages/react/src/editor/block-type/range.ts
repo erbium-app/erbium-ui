@@ -1,3 +1,4 @@
+import { NodeRangeSelection } from "@tiptap/extension-node-range";
 import type { ResolvedPos } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import type { Selection } from "@tiptap/pm/state";
@@ -21,6 +22,17 @@ const containerDepth = (pos: ResolvedPos) => {
 /** A text selection ending at the start of a block leaves that block untouched. */
 const selectedBlocks = (selection: Selection) => {
   const { $from, $to } = selection;
+
+  if (selection instanceof NodeRangeSelection && !$from.depth) {
+    return {
+      depth: 0,
+      parent: $from.doc,
+      index: $from.index(),
+      end: $to.index(),
+      from: selection.from,
+      to: selection.to,
+    };
+  }
 
   if (selection instanceof NodeSelection && selection.node.isBlock) {
     const { depth, parent } = $from;

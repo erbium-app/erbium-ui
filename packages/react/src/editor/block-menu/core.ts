@@ -1,5 +1,6 @@
+import { NodeRangeSelection } from "@tiptap/extension-node-range";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment } from "@tiptap/pm/model";
-import type { Node } from "@tiptap/pm/model";
 import { NodeSelection, Selection, TextSelection } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
 
@@ -9,6 +10,14 @@ const getSelectedBlock = ({ doc, selection }: Transaction) => {
   const { $from, $to } = selection;
 
   const index = $from.index(0);
+
+  if (
+    selection instanceof NodeRangeSelection &&
+    !$from.depth &&
+    selection.ranges.length === 1
+  ) {
+    return { index, node: doc.child(index), pos: selection.from };
+  }
 
   if (selection instanceof NodeSelection && $from.depth === 0) {
     return { index, node: selection.node, pos: selection.from };
@@ -21,57 +30,93 @@ const getSelectedBlock = ({ doc, selection }: Transaction) => {
   return { index, node: doc.child(index), pos: $from.before(1) };
 };
 
-const getChange = (tr: Transaction, action: EditorBlockAction) => {
+const blockRange = (tr: Transaction) => {
+  const { selection } = tr;
+
+  if (selection instanceof NodeRangeSelection && selection.$from.depth === 0) {
+    return {
+      startIndex: selection.$from.index(),
+      endIndex: selection.$to.index(),
+      from: selection.from,
+      to: selection.to,
+    };
+  }
+
   const block = getSelectedBlock(tr);
 
-  if (!block) {
+  return block
+    ? {
+        startIndex: block.index,
+        endIndex: block.index + 1,
+        from: block.pos,
+        to: block.pos + block.node.nodeSize,
+      }
+    : null;
+};
+
+const getChange = (tr: Transaction, action: EditorBlockAction) => {
+  const range = blockRange(tr);
+
+  if (!range) {
     return null;
   }
 
-  const { index, node, pos } = block;
+  const { startIndex, endIndex, from, to } = range;
   const { doc } = tr;
-  const end = pos + node.nodeSize;
+  const blocks = doc.slice(from, to).content;
 
   switch (action) {
     case "duplicate": {
       return {
-        from: end,
-        to: end,
-        startIndex: index + 1,
-        endIndex: index + 1,
-        replacement: Fragment.from(node),
-        target: end,
+        ...range,
+        from: to,
+        startIndex: endIndex,
+        replacement: blocks,
+        target: to,
       };
     }
 
     case "delete": {
       const replacement =
-        doc.childCount === 1
+        blocks.childCount === doc.childCount
           ? Fragment.from(doc.type.contentMatch.defaultType?.createAndFill())
           : Fragment.empty;
 
-      return {
-        from: pos,
-        to: end,
-        startIndex: index,
-        endIndex: index + 1,
-        target: pos,
-        replacement,
-      };
+      return { ...range, target: from, replacement };
     }
 
     case "moveUp": {
-      const previous = doc.maybeChild(index - 1);
+      const previous = doc.maybeChild(startIndex - 1);
 
-      return previous
-        ? swapBlocks(previous, node, pos - previous.nodeSize, index - 1, "up")
-        : null;
+      if (!previous) {
+        return null;
+      }
+
+      const target = from - previous.nodeSize;
+
+      return {
+        ...range,
+        from: target,
+        startIndex: startIndex - 1,
+        replacement: blocks.append(Fragment.from(previous)),
+        target,
+      };
     }
 
     case "moveDown": {
-      const next = doc.maybeChild(index + 1);
+      const next = doc.maybeChild(endIndex);
 
-      return next ? swapBlocks(node, next, pos, index, "down") : null;
+      if (!next) {
+        return null;
+      }
+
+      return {
+        ...range,
+        to: to + next.nodeSize,
+        endIndex: endIndex + 1,
+        replacement: Fragment.from(next).append(blocks),
+        target: from + next.nodeSize,
+      };
     }
 
     default: {
@@ -79,21 +124,6 @@ const getChange = (tr: Transaction, action: EditorBlockAction) => {
     }
   }
 };
-
-const swapBlocks = (
-  first: Node,
-  second: Node,
-  from: number,
-  index: number,
-  direction: "up" | "down"
-) => ({
-  from,
-  to: from + first.nodeSize + second.nodeSize,
-  startIndex: index,
-  endIndex: index + 2,
-  replacement: Fragment.fromArray([second, first]),
-  target: direction === "up" ? from : from + second.nodeSize,
-});
 
 /**
  * Applies a block action to the transaction's top-level block, keeping the selection on the
@@ -119,10 +149,20 @@ const applyBlockAction = (
 
   const { from, to, replacement, target } = change;
   const { selection } = tr;
-  tr.replaceWith(from, to, replacement);
+  closeHistory(tr).replaceWith(from, to, replacement);
 
   if (action === "delete") {
     tr.setSelection(Selection.near(tr.doc.resolve(target)));
+  } else if (selection instanceof NodeRangeSelection) {
+    const shift = target - selection.from;
+    tr.setSelection(
+      NodeRangeSelection.create(
+        tr.doc,
+        selection.anchor + shift,
+        selection.head + shift,
+        0
+      )
+    );
   } else {
     const source =
       selection.$from.depth === 0 ? selection.from : selection.$from.before(1);

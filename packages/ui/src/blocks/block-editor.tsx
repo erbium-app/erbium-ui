@@ -58,7 +58,10 @@ import {
 } from "#editor/editor-slash-menu";
 import { cn } from "#lib/utils";
 
-const extensions = createEditorExtensions({ codeBlock: EditorCodeBlock });
+const extensions = createEditorExtensions({
+  codeBlock: EditorCodeBlock,
+  selectBlocks: true,
+});
 
 const blockTypes = [
   { type: "paragraph", label: "Text", keywords: ["paragraph"] },
@@ -316,7 +319,7 @@ const BlockEditor = ({
               <CommandItems items={insertItems} />
             </MenuContent>
           </EditorBlockMenu>
-          <EditorBlockMenu>
+          <EditorBlockMenu selectBlocks>
             <EditorBlockMenuTrigger aria-label="Block actions for hovered block" />
             <MenuContent align="start" side="inline-start">
               <BlockActionItems />

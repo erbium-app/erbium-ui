@@ -212,6 +212,7 @@
     "@tiptap/extension-drag-handle-react": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
     "@tiptap/extension-list": "catalog:",
+    "@tiptap/extension-node-range": "catalog:",
     "@tiptap/markdown": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
@@ -237,6 +238,7 @@
     "@tiptap/extension-drag-handle-react": "~3.35.2",
     "@tiptap/extension-highlight": "~3.35.2",
     "@tiptap/extension-list": "~3.35.2",
+    "@tiptap/extension-node-range": "~3.35.2",
     "@tiptap/markdown": "~3.35.2",
     "@tiptap/pm": "~3.35.2",
     "@tiptap/react": "~3.35.2",
@@ -268,6 +270,9 @@
       "optional": true
     },
     "@tiptap/extension-list": {
+      "optional": true
+    },
+    "@tiptap/extension-node-range": {
       "optional": true
     },
     "@tiptap/markdown": {
