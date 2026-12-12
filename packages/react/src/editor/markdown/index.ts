@@ -1,1 +1,3 @@
-export { serializeMarkdown } from "./core";
+export { createMarkdownSerializer, serializeMarkdown } from "./core";
+
+export type { EditorClipboardOptions } from "./clipboard";

@@ -1,4 +1,4 @@
-import type { JSONContent } from "@tiptap/core";
+import type { Extensions, JSONContent } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
 import type { Node, Schema } from "@tiptap/pm/model";
 import { Marked } from "marked";
@@ -12,25 +12,34 @@ const skipToken = (): undefined => {
 let manager: MarkdownManager | undefined;
 
 // Install tokenizers once, on a private lexer. Clipboard text cannot opt into HTML.
-const markdown = () => {
-  if (!manager) {
-    const lexer = new Marked({
-      breaks: true,
-      tokenizer: {
-        html: skipToken,
-        tag: skipToken,
-        table: skipToken,
-      },
-    });
+const createManager = (extensions: Extensions) => {
+  const lexer = new Marked({
+    breaks: true,
+    tokenizer: {
+      html: skipToken,
+      tag: skipToken,
+      table: skipToken,
+    },
+  });
 
-    manager = new MarkdownManager({
-      extensions: createBlockSchema(),
-      // @ts-expect-error Tiptap 3.35 types the callable export but uses only Marked instance methods and Lexer.
-      marked: lexer,
-    });
-  }
+  return new MarkdownManager({
+    extensions: [...createBlockSchema(), ...extensions],
+    // @ts-expect-error Tiptap 3.35 types the callable export but uses only Marked instance methods and Lexer.
+    marked: lexer,
+  });
+};
+
+const markdown = () => {
+  manager ??= createManager([]);
 
   return manager;
+};
+
+/** Use the same extension renderers for clipboard text and explicit export. Parsing stays on the base dialect. */
+const createMarkdownSerializer = (extensions: Extensions) => {
+  const writer = createManager(extensions);
+
+  return (doc: JSONContent) => writer.serialize(doc);
 };
 
 const serializeMarkdown = (doc: JSONContent) => markdown().serialize(doc);
@@ -68,4 +77,4 @@ const parseMarkdown = (text: string, schema: Schema): Node | null => {
   }
 };
 
-export { parseMarkdown, serializeMarkdown };
+export { createMarkdownSerializer, parseMarkdown, serializeMarkdown };

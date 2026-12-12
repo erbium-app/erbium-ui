@@ -1,3 +1,4 @@
+import type { Editor } from "@tiptap/core";
 import { Extension } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import type { ResolvedPos } from "@tiptap/pm/model";
@@ -41,18 +42,53 @@ const parseClipboard = (text: string, context: ResolvedPos, plain: boolean) => {
   return new Slice(doc.content, start, end);
 };
 
-const markdownClipboard = Extension.create({
+interface EditorClipboardOptions {
+  /** Serialize selections with the same renderer used for export. */
+  serialize?: typeof serializeMarkdown;
+  /** Return true to claim the files. Mixed text still follows normal paste/drop handling. */
+  onFiles?: (
+    files: readonly File[],
+    details: { origin: "paste" | "drop"; editor: Editor }
+  ) => boolean;
+}
+
+const markdownClipboard = Extension.create<EditorClipboardOptions>({
   name: "markdownClipboard",
   // Take precedence over Tiptap's default plain-text serializer.
   priority: 1100,
   addProseMirrorPlugins() {
+    const { editor } = this;
+    const { onFiles, serialize = serializeMarkdown } = this.options;
+
+    const transfer = (
+      data: DataTransfer | null,
+      origin: "paste" | "drop",
+      slice: Slice
+    ) => {
+      const files = data?.files;
+
+      if (!onFiles || !editor.isEditable || !files || files.length === 0) {
+        return false;
+      }
+
+      const claimed = onFiles([...files], { editor, origin });
+
+      return claimed && slice.size === 0;
+    };
+
     return [
       new Plugin({
         props: {
+          handlePaste: (_view, event, slice) =>
+            transfer(event.clipboardData, "paste", slice),
+          handleDrop: (view, event, slice, moved) =>
+            !moved &&
+            !view.dragging &&
+            transfer(event.dataTransfer, "drop", slice),
           clipboardTextParser: parseClipboard,
           clipboardTextSerializer: (slice) =>
             // oxlint-disable-next-line typescript/no-unsafe-assignment -- Fragment.toJSON returns the schema nodes as JSONContent[].
-            serializeMarkdown({ type: "doc", content: slice.content.toJSON() }),
+            serialize({ type: "doc", content: slice.content.toJSON() }),
         },
       }),
     ];
@@ -60,3 +96,5 @@ const markdownClipboard = Extension.create({
 });
 
 export { markdownClipboard };
+
+export type { EditorClipboardOptions };

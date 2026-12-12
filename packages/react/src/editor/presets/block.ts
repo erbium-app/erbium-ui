@@ -4,12 +4,14 @@ import type { ComponentType } from "react";
 import { blockSelection } from "#editor/block-menu/selection";
 import { createCodeBlock } from "#editor/code-block/view";
 import type { EditorCodeBlockProps } from "#editor/code-block/view";
+import type { EditorClipboardOptions } from "#editor/markdown/clipboard";
 import { markdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import { createTaskItem } from "#editor/task-item/view";
 import type { EditorTaskCheckbox } from "#editor/task-item/view";
 
 interface BlockEditorPresetOptions {
+  clipboard?: EditorClipboardOptions;
   extensions?: Extensions;
   /** Enable explicit whole-block selection and shortcuts on pages. */
   selectBlocks?: boolean;
@@ -21,6 +23,7 @@ interface BlockEditorPresetOptions {
 
 /** The block schema with undo/redo, a drop cursor, and task items drawn with a checkbox. */
 const createBlockEditorExtensions = ({
+  clipboard,
   codeBlock,
   selectBlocks = false,
   extensions = [],
@@ -36,7 +39,7 @@ const createBlockEditorExtensions = ({
   ),
   ...(codeBlock ? [createCodeBlock(codeBlock)] : []),
   ...(selectBlocks ? [blockSelection] : []),
-  markdownClipboard,
+  markdownClipboard.configure(clipboard),
   ...extensions,
 ];
 

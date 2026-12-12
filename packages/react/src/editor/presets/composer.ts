@@ -2,11 +2,13 @@ import { Extension } from "@tiptap/core";
 import type { Editor, Extensions } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 
+import type { EditorClipboardOptions } from "#editor/markdown/clipboard";
 import { markdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import type { blockTaskItem } from "#editor/schema/block";
 
 interface ComposerPresetOptions {
+  clipboard?: EditorClipboardOptions;
   extensions?: Extensions;
   taskItem?: typeof blockTaskItem;
   /** Plain Enter requests submission after active suggestions handle the key. */
@@ -58,6 +60,7 @@ const createComposerExtensions = (
   options: ComposerPresetOptions | Extensions = {}
 ): Extensions => {
   const {
+    clipboard,
     extensions = [],
     taskItem,
     onSubmit,
@@ -67,7 +70,7 @@ const createComposerExtensions = (
 
   return [
     ...createBlockSchema(blockStarterKit.configure({ undoRedo: {} }), taskItem),
-    markdownClipboard,
+    markdownClipboard.configure(clipboard),
     ...(onSubmit ? [submitKey(onSubmit)] : []),
     ...extensions,
   ];
