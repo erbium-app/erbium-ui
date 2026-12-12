@@ -22,6 +22,8 @@ export type { EditorCommand } from "./core";
 
 export { insertEditorBlock } from "./block-type/core";
 
+export { turnIntoEditorBlock } from "./block-type/convert";
+
 export type { EditorBlockType } from "./block-type/core";
 
 export type {

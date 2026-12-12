@@ -1,10 +1,15 @@
-import { editorCommands, insertEditorBlock } from "@erbium-ui/react/editor";
+import {
+  editorCommands,
+  insertEditorBlock,
+  turnIntoEditorBlock,
+} from "@erbium-ui/react/editor";
 import type {
   EditorBlockType,
   EditorCommand,
   EditorRootProps,
   EditorSlashItem,
 } from "@erbium-ui/react/editor";
+import { useSelectionPopoverPopupElement } from "@erbium-ui/react/selection-popover";
 import type { ReactElement, ReactNode } from "react";
 
 import { Button } from "#components/button";
@@ -19,13 +24,14 @@ import {
   MenuSeparator,
 } from "#components/menu";
 import { SelectionPopoverToolbar } from "#components/selection-popover";
-import { Toolbar } from "#components/toolbar";
+import { Toolbar, ToolbarButton } from "#components/toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 import {
   createEditorExtensions,
   Editor,
   EditorContent,
   EditorToolbarButton,
+  useEditorInstance,
 } from "#editor/editor";
 import {
   EditorBlockMenu,
@@ -103,6 +109,12 @@ const insertItems = blockTypes.map(({ type, label }) => ({
   label,
 }));
 
+const conversions = blockTypes.flatMap(({ type, label }) =>
+  type === "horizontalRule"
+    ? []
+    : [{ label, command: turnIntoEditorBlock(type) }]
+);
+
 const formattingCommands = [
   {
     command: editorCommands.bold,
@@ -147,27 +159,54 @@ const blockActions = [
   { command: editorCommands.deleteBlock, label: "Delete" },
 ] satisfies { command: EditorCommand; label: string }[];
 
-const InsertItems = () =>
-  insertItems.map(({ command, label }) => (
+const CommandItems = ({
+  items,
+}: {
+  items: { command: EditorCommand; label: string }[];
+}) =>
+  items.map(({ command, label }) => (
     <EditorBlockMenuItem key={label} command={command}>
       {label}
     </EditorBlockMenuItem>
   ));
+
+const ConversionMenu = () => {
+  const popup = useSelectionPopoverPopupElement();
+  const editor = useEditorInstance();
+
+  return (
+    <Menu modal={false}>
+      <MenuTrigger render={<ToolbarButton size="sm" />}>
+        Turn into
+        <Icon name="arrow-down-01" />
+      </MenuTrigger>
+      <MenuContent
+        align="start"
+        container={popup ?? undefined}
+        finalFocus={() => editor?.view.dom ?? false}
+      >
+        <CommandItems items={conversions} />
+      </MenuContent>
+    </Menu>
+  );
+};
 
 const BlockActionItems = () => (
   <>
     <MenuSub>
       <MenuSubTrigger>Insert block</MenuSubTrigger>
       <MenuSubContent>
-        <InsertItems />
+        <CommandItems items={insertItems} />
+      </MenuSubContent>
+    </MenuSub>
+    <MenuSub>
+      <MenuSubTrigger>Turn into</MenuSubTrigger>
+      <MenuSubContent>
+        <CommandItems items={conversions} />
       </MenuSubContent>
     </MenuSub>
     <MenuSeparator />
-    {blockActions.map(({ command, label }) => (
-      <EditorBlockMenuItem command={command} key={label}>
-        {label}
-      </EditorBlockMenuItem>
-    ))}
+    <CommandItems items={blockActions} />
   </>
 );
 
@@ -213,6 +252,7 @@ const DocumentControls = () => (
 const FormattingToolbar = () => (
   <EditorSelectionPopover>
     <SelectionPopoverToolbar aria-label="Text formatting">
+      <ConversionMenu />
       {formattingCommands.map(({ command, label, glyph }) => (
         <LabeledControl key={label} label={label}>
           <EditorToolbarButton aria-label={label} command={command}>
@@ -269,7 +309,7 @@ const BlockEditor = ({
               <Icon name="plus" />
             </EditorBlockMenuTrigger>
             <MenuContent align="start" side="inline-start">
-              <InsertItems />
+              <CommandItems items={insertItems} />
             </MenuContent>
           </EditorBlockMenu>
           <EditorBlockMenu>

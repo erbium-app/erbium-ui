@@ -97,6 +97,8 @@ const extensions = createBlockEditorExtensions();
 
 `insertEditorBlock(type)` returns a command for a built-in block key such as `"heading2"` or `"taskList"`. It uses the empty text block at the caret or inserts after the current top-level block. A trailing divider gets a following paragraph in the same undo step.
 
+`turnIntoEditorBlock(type)` converts selected text blocks or a targeted container. Supported types are the insertion keys except `"horizontalRule"`. The command is disabled for unchanged or lossy conversions. A caret in a flat list targets one item. Selecting the list node targets the whole list.
+
 Toolbar buttons, block menu items, and slash menu items run an `EditorCommand`. `editorCommands` holds the commands the block preset supports:
 
 | Group | Commands |

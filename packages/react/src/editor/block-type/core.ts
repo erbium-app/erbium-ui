@@ -77,6 +77,6 @@ const insertEditorBlock = (type: EditorBlockType): EditorCommand => ({
     ),
 });
 
-export { insertEditorBlock };
+export { blockType, insertEditorBlock };
 
 export type { EditorBlockType };
