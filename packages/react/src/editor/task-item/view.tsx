@@ -4,11 +4,11 @@ import {
   NodeViewContent,
   NodeViewWrapper,
   ReactNodeViewRenderer,
-  useEditorState,
 } from "@tiptap/react";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import type { ComponentType } from "react";
 
+import { useEditorReadOnly } from "#editor/context";
 import { blockTaskItem } from "#editor/schema/block";
 
 type EditorTaskCheckboxProps = Checkbox.Root.Props;
@@ -36,10 +36,7 @@ const TaskItemView = ({
   node,
   options,
 }: TaskItemViewProps) => {
-  const editable = useEditorState({
-    editor,
-    selector: ({ editor: current }) => current.isEditable,
-  });
+  const editable = !useEditorReadOnly(editor);
 
   const checked = node.attrs.checked === true;
 

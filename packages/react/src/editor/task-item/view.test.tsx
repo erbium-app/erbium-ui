@@ -76,6 +76,12 @@ describe("Editor task items", () => {
       fireEvent.click(share);
 
       expect(editor.getJSON()).toStrictEqual(initial);
+
+      act(() => {
+        editor.setEditable(true);
+      });
+
+      expect(share.getAttribute("aria-readonly")).not.toBe("true");
     } finally {
       editor.destroy();
     }

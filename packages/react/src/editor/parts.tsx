@@ -1,14 +1,23 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { Content, Editor, EditorEvents, Extensions } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { useEffect, useEffectEvent } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useSyncExternalStore,
+} from "react";
 import type { ComponentProps, ReactElement } from "react";
 
 import { resolveStateProp } from "#internal/resolve";
 import type { StateProp } from "#internal/resolve";
 
-import { EditorContext, useEditorInstance } from "./context";
+import {
+  EditorContext,
+  EditorReadOnlyContext,
+  useEditorInstance,
+} from "./context";
 
 /** The originating transaction and any follow-up transactions from plugins. */
 type EditorDocumentChangeDetails = Pick<
@@ -92,15 +101,23 @@ const EditorProvider = ({
     };
   }, [editor]);
 
-  // A managed root knows its mode; an external instance reports its own.
-  const externalReadOnly = useEditorState({
-    editor,
-    selector: ({ editor: current }) => current?.isEditable === false,
-  });
+  // External setEditable emits an update without a transaction. Subscribe once
+  // for all node views and use the explicit prop for managed editors.
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      const external = readOnlyProp === undefined ? editor : null;
+      external?.on("update", notify);
 
-  const state: EditorRootState = {
-    readOnly: readOnlyProp ?? externalReadOnly === true,
-  };
+      return () => {
+        external?.off("update", notify);
+      };
+    },
+    [editor, readOnlyProp]
+  );
+
+  const readMode = () => readOnlyProp ?? editor?.isEditable === false;
+  const readOnly = useSyncExternalStore(subscribe, readMode, readMode);
+  const state: EditorRootState = { readOnly };
 
   const element = useRender({
     render,
@@ -109,7 +126,11 @@ const EditorProvider = ({
     props: { ...props, className: resolveStateProp(className, state) },
   });
 
-  return <EditorContext value={editor}>{element}</EditorContext>;
+  return (
+    <EditorContext value={editor}>
+      <EditorReadOnlyContext value={readOnly}>{element}</EditorReadOnlyContext>
+    </EditorContext>
+  );
 };
 
 const ManagedEditorRoot = ({

@@ -6,6 +6,12 @@ import { missingContext } from "#internal/dom";
 // A null instance means the root is mounted and the editor is still initializing.
 const EditorContext = createContext<Editor | null | undefined>(undefined);
 
+// Tiptap renders node views through React portals under Editor.Content.
+const EditorReadOnlyContext = createContext<boolean | undefined>(undefined);
+
+const useEditorReadOnly = (editor: Editor) =>
+  use(EditorReadOnlyContext) ?? !editor.isEditable;
+
 /** The current instance, or null until the editor is ready. */
 const useEditorInstance = (): Editor | null => {
   const editor = use(EditorContext);
@@ -15,4 +21,9 @@ const useEditorInstance = (): Editor | null => {
     : editor;
 };
 
-export { EditorContext, useEditorInstance };
+export {
+  EditorContext,
+  EditorReadOnlyContext,
+  useEditorInstance,
+  useEditorReadOnly,
+};
