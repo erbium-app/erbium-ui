@@ -2,6 +2,7 @@ import {
   editorCommands,
   insertEditorBlock,
   turnIntoEditorBlock,
+  useEditorBlockType,
 } from "@erbium-ui/react/editor";
 import type {
   EditorBlockType,
@@ -168,12 +169,19 @@ const CommandItems = ({
 
 const ConversionMenu = () => {
   const popup = useSelectionPopoverPopupElement();
+  const type = useEditorBlockType();
+
+  const label =
+    type === "mixed"
+      ? "Mixed"
+      : blockTypes.find((block) => block.type === type)?.label;
+
   const editor = useEditorInstance();
 
   return (
     <Menu modal={false}>
       <MenuTrigger render={<ToolbarButton size="sm" />}>
-        Turn into
+        {label ?? "Turn into"}
         <Icon name="arrow-down-01" />
       </MenuTrigger>
       <MenuContent

@@ -4,11 +4,11 @@ import type { Node, Schema } from "@tiptap/pm/model";
 import { Selection, TextSelection } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
 
-import { getSelectedBlock } from "#editor/block-menu/core";
 import type { EditorCommand } from "#editor/core";
 
 import { blockType } from "./core";
 import type { EditorBlockType } from "./core";
+import { selectedBlocks } from "./range";
 
 type Conversion = Exclude<EditorBlockType, "horizontalRule">;
 
@@ -24,77 +24,66 @@ const isLine = (node: Node | null): node is Node =>
   (["paragraph", "heading"].includes(node.type.name) ||
     (node.type.name === "codeBlock" && !node.textContent.includes("\n")));
 
-const containerTarget = (tr: Transaction, container: Node) => {
-  const { $from, $to } = tr.selection;
-  const items = container.content.content;
+const itemRange = ({ $from, $to }: Selection, index: number, count: number) => {
+  const first = $from.depth && index === $from.index(0) ? $from.index(1) : 0;
 
-  const read =
-    container.type.name === "blockquote" ? (child: Node) => child : itemText;
-
-  // A grip selects the container. A caret targets only its containing item.
-  if ($from.depth === 0) {
-    return { before: [], lines: items.map(read), after: [] };
+  if (!$to.depth || index !== $to.index(0)) {
+    return { first, end: count };
   }
 
-  const first = $from.index(1);
   const last = $to.index(1);
-  const end = last > first && $to.parentOffset === 0 ? last : last + 1;
+  const atStart = $to.depth >= 2 && $to.pos === $to.before(2) + $to.depth - 1;
 
-  const before = first
-    ? [container.copy(Fragment.fromArray(items.slice(0, first)))]
-    : [];
-
-  const after: Node[] = [];
-
-  if (end < items.length) {
-    const attrs =
-      container.type.name === "orderedList"
-        ? { ...container.attrs, start: Number(container.attrs.start) + end }
-        : container.attrs;
-
-    after.push(container.type.create(attrs, items.slice(end)));
-  }
-
-  return { before, after, lines: items.slice(first, end).map(read) };
+  return { first, end: last > first && atStart ? last : last + 1 };
 };
 
 const conversionTarget = (tr: Transaction, type: Conversion) => {
-  const block = getSelectedBlock(tr);
-  const { $from, $to } = tr.selection;
+  const range = selectedBlocks(tr.selection);
 
-  if (!block) {
-    if ($from.depth !== 1 || $to.depth !== 1) {
-      return null;
-    }
-
-    const index = $from.index(0);
-    const end = $to.index(0) + Number($to.parentOffset > 0);
-
-    return {
-      index,
-      end,
-      from: $from.before(1),
-      to: $to.parentOffset ? $to.after(1) : $to.before(1),
-      before: [],
-      lines: tr.doc.content.content.slice(index, end),
-      after: [],
-    };
-  }
-
-  const { index, node, pos } = block;
-  const range = { index, end: index + 1, from: pos, to: pos + node.nodeSize };
-
-  if (node.type.name === "blockquote" || isList(node.type.name)) {
-    return type === node.type.name
-      ? null
-      : { ...range, ...containerTarget(tr, node) };
-  }
-
-  if (node.type.name === type) {
+  if (!range) {
     return null;
   }
 
-  return { ...range, before: [], lines: [node], after: [] };
+  const lines: (Node | null)[] = [];
+  const before: Node[] = [];
+  const after: Node[] = [];
+
+  for (let i = range.index; i < range.end; i += 1) {
+    const node = tr.doc.child(i);
+
+    if (range.end === range.index + 1 && type === node.type.name) {
+      return null;
+    }
+
+    const quote = node.type.name === "blockquote";
+
+    if (!quote && !isList(node.type.name)) {
+      lines.push(node);
+      continue;
+    }
+
+    const items = node.content.content;
+    const { first, end } = itemRange(tr.selection, i, items.length);
+
+    if (first) {
+      before.push(node.copy(Fragment.fromArray(items.slice(0, first))));
+    }
+
+    if (end < items.length) {
+      const attrs =
+        node.type.name === "orderedList"
+          ? { ...node.attrs, start: Number(node.attrs.start) + end }
+          : node.attrs;
+
+      after.push(node.type.create(attrs, items.slice(end)));
+    }
+
+    for (const item of items.slice(first, end)) {
+      lines.push(quote ? item : itemText(item));
+    }
+  }
+
+  return { ...range, before, after, lines };
 };
 
 const buildBlocks = (
@@ -113,7 +102,9 @@ const buildBlocks = (
     return null;
   }
 
-  const blocks = lines.map((line) => text.create(attrs, line.content));
+  const blocks = lines.map((line) =>
+    line.type === text && !attrs ? line : text.create(attrs, line.content)
+  );
 
   if (node.isTextblock) {
     return blocks;
@@ -165,21 +156,32 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
   }
 
   if (dispatch) {
-    const { $anchor, $head } = tr.selection;
+    const { selection } = tr;
     closeHistory(tr).replaceWith(from, to, content);
     const start = from + (before[0]?.nodeSize ?? 0);
     const first = Selection.near(tr.doc.resolve(start));
 
-    const selection =
-      $anchor.sameParent($head) && $anchor.parent.isTextblock
-        ? TextSelection.create(
-            tr.doc,
-            first.from + $anchor.parentOffset,
-            first.from + $head.parentOffset
-          )
-        : first;
+    let next = first;
 
-    tr.setSelection(selection).scrollIntoView();
+    if (selection instanceof TextSelection) {
+      const finish = start + Fragment.fromArray(blocks).size;
+      const last = Selection.near(tr.doc.resolve(finish), -1);
+      const left = first.from + selection.$from.parentOffset;
+
+      const right =
+        selection.to >= to ||
+        (selection.$to.parentOffset === 0 &&
+          !selection.$from.sameParent(selection.$to))
+          ? last.to
+          : last.$to.start() + selection.$to.parentOffset;
+
+      next =
+        selection.anchor > selection.head
+          ? TextSelection.create(tr.doc, right, left)
+          : TextSelection.create(tr.doc, left, right);
+    }
+
+    tr.setSelection(next).scrollIntoView();
   }
 
   return true;

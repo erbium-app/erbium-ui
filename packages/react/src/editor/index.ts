@@ -6,6 +6,7 @@ export {
   EditorSlashMenu,
   EditorTableOfContents,
   EditorToolbar,
+  useEditorBlockType,
   useEditorHeadingsSource,
   useEditorInstance,
   useEditorSelectionSource,

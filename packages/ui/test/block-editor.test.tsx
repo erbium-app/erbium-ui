@@ -101,7 +101,7 @@ describe("Block Editor", () => {
     surface.focus();
     document.getSelection()?.setBaseAndExtent(text, 0, text, 7);
     fireEvent(document, new Event("selectionchange"));
-    await user.click(await screen.findByRole("button", { name: "Turn into" }));
+    await user.click(await screen.findByRole("button", { name: "Text" }));
     await user.click(
       await screen.findByRole("menuitem", { name: "Heading 1" })
     );

@@ -108,3 +108,5 @@ export { useEditorSelectionSource } from "./selection-popover/source";
 export { useEditorHeadingsSource } from "./table-of-contents/source";
 
 export { useEditorInstance } from "./context";
+
+export { useEditorBlockType } from "./block-type/use-block-type";

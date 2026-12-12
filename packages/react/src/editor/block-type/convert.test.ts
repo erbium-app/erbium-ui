@@ -1,10 +1,12 @@
 import { Editor } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vite-plus/test";
 
 import { canRunEditorCommand, runEditorCommand } from "#editor/core";
 import { createBlockEditorExtensions } from "#editor/presets/block";
 
 import { turnIntoEditorBlock } from "./convert";
+import { selectionType } from "./range";
 
 const createEditor = (content: string) =>
   new Editor({ content, extensions: createBlockEditorExtensions() });
@@ -83,6 +85,47 @@ describe("Turn into", () => {
       expect(editor.getHTML()).toBe(
         "<ul><li><p>A</p></li><li><p>B</p></li></ul><p>C</p>"
       );
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("restores a backward selection across a partial list, text and quote", () => {
+    const original =
+      "<ul><li><p>A</p></li><li><p>BC</p></li></ul><p>M</p><blockquote><p>DE</p><p>F</p></blockquote>";
+
+    const editor = createEditor(original);
+
+    try {
+      editor.view.dispatch(
+        editor.state.tr.setSelection(
+          TextSelection.create(editor.state.doc, 19, 9)
+        )
+      );
+      expect(selectionType(editor.state.selection)).toBe("mixed");
+      runEditorCommand(editor, turnIntoEditorBlock("heading2"), editor.chain());
+      expect(editor.getHTML()).toBe(
+        "<ul><li><p>A</p></li></ul><h2>BC</h2><h2>M</h2><h2>DE</h2><blockquote><p>F</p></blockquote>"
+      );
+      const { selection, doc } = editor.state;
+      expect(selection.anchor).toBeGreaterThan(selection.head);
+      expect(doc.textBetween(selection.from, selection.to, "/")).toBe("C/M/D");
+      editor.commands.undo();
+      expect(editor.getHTML()).toBe(original);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("ignores the first caret position of a following list", () => {
+    const editor = createEditor("<p>A</p><ul><li><p>B</p></li></ul>");
+
+    try {
+      editor.commands.setTextSelection({ from: 1, to: 6 });
+      expect(selectionType(editor.state.selection)).toBe("paragraph");
+      runEditorCommand(editor, turnIntoEditorBlock("heading3"), editor.chain());
+      expect(editor.getHTML()).toBe("<h3>A</h3><ul><li><p>B</p></li></ul>");
+      expect(editor.state.selection.to).toBe(2);
     } finally {
       editor.destroy();
     }
