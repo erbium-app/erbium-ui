@@ -99,6 +99,56 @@ describe("inline reference fixture", () => {
     }
   });
 
+  it("projects a restored draft in order even after the live editor changes", () => {
+    const editor = new TiptapEditor({
+      extensions: createComposerExtensions([reference]),
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "Read", marks: [{ type: "bold" }] },
+              { type: "reference", attrs },
+              { type: "text", text: "now", marks: [{ type: "code" }] },
+            ],
+          },
+        ],
+      },
+    });
+
+    try {
+      const snapshot = {
+        doc: editor.getJSON(),
+        quotes: ["selection"],
+        attachmentIds: ["upload"],
+      };
+
+      editor.commands.clearContent();
+
+      const parts = snapshot.doc.content?.[0]?.content?.map((node) =>
+        node.type === "reference"
+          ? node
+          : {
+              markdown: serialize({
+                type: "doc",
+                content: [{ type: "paragraph", content: [node] }],
+              }),
+            }
+      );
+
+      expect(parts).toMatchObject([
+        { markdown: "**Read**" },
+        { type: "reference", attrs },
+        { markdown: "`now`" },
+      ]);
+      expect(serialize(snapshot.doc)).toBe("**Read**@file.ts`now`");
+      expect(editor.isEmpty).toBeTruthy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("copies readable labels and keeps unknown atoms out of stored pages", () => {
     const editor = new TiptapEditor({
       extensions: createComposerExtensions({
