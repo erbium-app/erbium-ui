@@ -13,7 +13,10 @@
  *             whose content can paint into the corner.
  *
  * Set --notch-surface-radius to the surface's own radius, at most
- * --notch-end, and transition border-shape and --notch-reveal.
+ * --notch-end, and transition border-shape and --notch-reveal. The badge
+ * takes the control face, which sits above a panel; on a lighter surface,
+ * such as an overlay or a modal, set --notch-badge-face to --surface-top so
+ * the badge still stands above it in the dark theme.
  *
  * Where the pointer can hover, the badge and its notch appear on hover or
  * focus; elsewhere they always show. A surface that has to hold them back
@@ -41,6 +44,7 @@
     --notch-duration: 150ms;
     --notch-reveal: 1;
     --notch-surface-radius: var(--radius-xl);
+    --notch-badge-face: var(--surface-control);
 
     @media (prefers-reduced-motion: reduce) {
       --notch-duration: 0ms;

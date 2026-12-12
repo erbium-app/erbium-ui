@@ -88,7 +88,7 @@ const DialogPanel = ({
           data-slot="dialog-panel"
           data-notch="surface"
           className={cn(
-            "group/dialog-panel relative row-start-2 flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-full flex-col rounded-xl surface-modal text-caption text-popover-foreground transition-[border-shape,--notch-reveal] duration-100 outline-none motion-reduce:transition-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "group/dialog-panel relative row-start-2 flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-full flex-col rounded-xl surface-modal text-caption text-popover-foreground transition-[border-shape,--notch-reveal] duration-100 outline-none [--notch-badge-face:var(--surface-top)] motion-reduce:transition-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}
