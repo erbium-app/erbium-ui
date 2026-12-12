@@ -1,4 +1,4 @@
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, useMotionValue } from "motion/react";
 import type {
   AnimationPlaybackControls,
   MotionValue,
@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { Ref } from "react";
 
+import { useReducedMotion } from "#hooks/use-reduced-motion";
 import { skeletonIgnore } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -512,7 +513,18 @@ const createController = (
     phase = "rest";
   };
 
-  return { replay, resolve, start, stop };
+  // A preference change can interrupt a rise, a replay, or a pending resolution.
+  const finish = () => {
+    const resolving = phase === "resolve";
+    stop();
+    progress.set(1);
+
+    if (resolving && !hooks.isLoading()) {
+      hooks.onResolved();
+    }
+  };
+
+  return { finish, replay, resolve, start, stop };
 };
 
 type Controller = ReturnType<typeof createController>;
@@ -529,7 +541,7 @@ const LogoLoader = ({
   onResolved,
   ref,
 }: LogoLoaderProps) => {
-  const reducedMotion = useReducedMotion() === true;
+  const reducedMotion = useReducedMotion();
   // Mounted while loading, the mark starts from the flat slab and rises.
   const initial = loading && delay <= 0 && !reducedMotion ? 0 : 1;
   const progress = useMotionValue(initial);
@@ -598,6 +610,10 @@ const LogoLoader = ({
   useEffect(() => {
     const controller = controllerRef.current;
     let timer: ReturnType<typeof setTimeout> | undefined;
+
+    if (reducedMotion) {
+      controller?.finish();
+    }
 
     if (loading) {
       pendingRef.current = true;

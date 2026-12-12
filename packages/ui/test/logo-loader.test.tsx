@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vite-plus/test";
+import { act, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { LogoLoader } from "#components/logo-loader";
 
@@ -19,6 +19,41 @@ const drawn = (container: HTMLElement) => {
 };
 
 describe(LogoLoader, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(["loading", "resolving"])(
+    "settles once when reduced motion starts while %s",
+    (phase) => {
+      const media = window.matchMedia("all");
+      vi.spyOn(window, "matchMedia").mockReturnValue(media);
+      const onResolved = vi.fn<() => void>();
+
+      const { container, rerender } = render(
+        <LogoLoader loading onResolved={onResolved} />
+      );
+
+      const loaded = <LogoLoader onResolved={onResolved} />;
+
+      if (phase === "resolving") {
+        rerender(loaded);
+      }
+
+      expect(onResolved).not.toHaveBeenCalled();
+      act(() => {
+        Object.assign(media, { matches: true });
+        media.dispatchEvent(new Event("change"));
+      });
+      expect(drawn(container)).toContain("loop-floor");
+
+      expect(onResolved).toHaveBeenCalledTimes(phase === "loading" ? 0 : 1);
+      rerender(loaded);
+
+      expect(onResolved).toHaveBeenCalledOnce();
+    }
+  );
+
   it("opens as one flat slab when it mounts loading", () => {
     const { container } = render(<LogoLoader loading />);
 

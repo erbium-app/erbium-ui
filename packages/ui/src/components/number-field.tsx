@@ -1,7 +1,7 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { useReducedMotion } from "motion/react";
 import * as React from "react";
 
+import { useReducedMotion } from "#hooks/use-reduced-motion";
 import { cn } from "#lib/utils";
 
 import { FieldLabel } from "./field";
@@ -303,14 +303,12 @@ const NumberFieldInputLayers = ({
   const [shownValue, setShownValue] = React.useState(value);
   // The value being animated, or null at rest. Each new value restarts the fallback timer.
   const [morphingValue, setMorphingValue] = React.useState<string | null>(null);
-  const morphing = morphingValue !== null;
+  const morphing = !reducedMotion && morphingValue !== null;
 
   // Decided while rendering, so the plain layer never paints a new value first.
   if (value !== shownValue) {
     setShownValue(value);
-    setMorphingValue(
-      animated && reducedMotion !== true && !typing ? value : null
-    );
+    setMorphingValue(animated && !reducedMotion && !typing ? value : null);
   }
 
   React.useEffect(() => {

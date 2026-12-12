@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-reduced-motion",
+  "type": "registry:hook",
+  "title": "Use Reduced Motion",
+  "description": "Erbium use reduced motion hook.",
+  "dependencies": ["@erbium-ui/react@^0.6.0"],
+  "files": [
+    {
+      "path": "src/hooks/use-reduced-motion.ts",
+      "target": "@hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "content": "export {\n  prefersReducedMotion,\n  useReducedMotion,\n} from \"@erbium-ui/react/reduced-motion\";\n"
+    }
+  ]
+}

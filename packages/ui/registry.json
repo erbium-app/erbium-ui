@@ -1687,7 +1687,11 @@
       "title": "Logo Loader",
       "description": "Erbium logo loader component.",
       "dependencies": ["motion"],
-      "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/skeleton-hints",
+        "@erbium/use-reduced-motion",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/logo-loader.tsx",
@@ -1901,11 +1905,12 @@
       "type": "registry:ui",
       "title": "Number Field",
       "description": "Erbium number field component.",
-      "dependencies": ["@base-ui/react", "motion"],
+      "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/icon",
         "@erbium/text-morph",
+        "@erbium/use-reduced-motion",
         "@erbium/utils"
       ],
       "files": [
@@ -2827,7 +2832,11 @@
       "title": "Table Of Contents",
       "description": "Erbium table of contents component.",
       "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.6.0", "motion"],
-      "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/tooltip",
+        "@erbium/use-reduced-motion",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/table-of-contents.tsx",
@@ -3089,6 +3098,7 @@
       "title": "Use Autoplay Progress",
       "description": "Erbium use autoplay progress hook.",
       "dependencies": ["motion"],
+      "registryDependencies": ["@erbium/use-reduced-motion"],
       "files": [
         {
           "path": "src/hooks/use-autoplay-progress.ts",
@@ -3228,6 +3238,20 @@
         {
           "path": "src/hooks/use-predicted-intent.ts",
           "target": "@hooks/use-predicted-intent.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-reduced-motion",
+      "type": "registry:hook",
+      "title": "Use Reduced Motion",
+      "description": "Erbium use reduced motion hook.",
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
+      "files": [
+        {
+          "path": "src/hooks/use-reduced-motion.ts",
+          "target": "@hooks/use-reduced-motion.ts",
           "type": "registry:hook"
         }
       ]

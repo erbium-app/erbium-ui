@@ -1,6 +1,8 @@
-import { useMotionValue, useReducedMotion } from "motion/react";
+import { useMotionValue } from "motion/react";
 import type { MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+
+import { useReducedMotion } from "./use-reduced-motion";
 
 interface AutoplayProgressOptions {
   /** Index of the current item. A new value restarts the clock at 0. */
@@ -39,8 +41,8 @@ const useAutoplayProgress = ({
   onAdvance,
   progress: target,
 }: AutoplayProgressOptions): MotionValue<number> => {
-  const reduceMotion = useReducedMotion() === true;
-  const running = playing && !reduceMotion;
+  const reducedMotion = useReducedMotion();
+  const running = playing && !reducedMotion;
   const local = useMotionValue(running ? 0 : 1);
   const progress = target ?? local;
   // Set once the clock has asked for the next item, so it asks once rather than
