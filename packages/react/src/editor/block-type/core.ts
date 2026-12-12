@@ -61,7 +61,12 @@ const insertBlock = (
   }
 
   if (dispatch) {
-    closeHistory(tr).replaceWith(start, end, content);
+    // A slash command already deleted its trigger in this transaction.
+    if (!tr.docChanged) {
+      closeHistory(tr);
+    }
+
+    tr.replaceWith(start, end, content);
     const caret = next.isAtom ? start + next.nodeSize : start;
     tr.setSelection(Selection.near(tr.doc.resolve(caret))).scrollIntoView();
   }

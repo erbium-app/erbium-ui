@@ -99,14 +99,9 @@ const blockTypes = [
   },
 ] satisfies (Omit<EditorSlashItem, "command"> & { type: EditorBlockType })[];
 
-const slashItems = blockTypes.map(({ type, ...item }) => ({
+const insertItems = blockTypes.map(({ type, ...item }) => ({
   ...item,
-  command: editorCommands[type],
-}));
-
-const insertItems = blockTypes.map(({ type, label }) => ({
   command: insertEditorBlock(type),
-  label,
 }));
 
 const conversions = blockTypes.flatMap(({ type, label }) =>
@@ -328,7 +323,7 @@ const BlockEditor = ({
       className="before:start-16 before:top-4 [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-16 [&_.tiptap]:pe-4"
     />
     {readOnly ? null : (
-      <EditorSlashMenu items={slashItems}>
+      <EditorSlashMenu items={insertItems}>
         <EditorSlashMenuPopup>
           <EditorSlashMenuList aria-label="Insert block">
             {(item) => <EditorSlashMenuItem key={item.label} value={item} />}

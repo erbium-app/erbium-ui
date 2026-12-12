@@ -8,7 +8,12 @@ import {
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Editor, EditorSlashMenu, editorCommands } from "#editor/index";
+import {
+  Editor,
+  EditorSlashMenu,
+  editorCommands,
+  insertEditorBlock,
+} from "#editor/index";
 import { createBlockEditorExtensions } from "#editor/presets/block";
 
 import type { EditorSlashItem } from "./parts";
@@ -121,6 +126,90 @@ describe("Editor slash insertion", () => {
         isComposing: true,
       });
       expect(screen.getByRole("option", { selected: true })).toBe(first);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps the query and history intact if the command fails after preview", async () => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+    });
+
+    const guarded: EditorSlashItem = {
+      label: "Guarded",
+      command: {
+        apply: (chain) =>
+          chain.command(
+            ({ tr, dispatch }) =>
+              tr.selection.$from.parent.content.size === 0 &&
+              dispatch === undefined
+          ),
+      },
+    };
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <EditorSlashMenu.Root items={[guarded]}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
+        </Editor.Root>
+      );
+
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.insertContent("/guard");
+      });
+      fireEvent.click(await screen.findByRole("option", { name: "Guarded" }));
+      expect(editor.getText()).toBe("/guard");
+      act(() => {
+        editor.commands.undo();
+      });
+      expect(editor.isEmpty).toBeTruthy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("inserts after existing prose without changing its type", async () => {
+    const editor = new TiptapEditor({
+      extensions: createBlockEditorExtensions(),
+      content: "<p>Existing</p>",
+      editorProps: { handleScrollToSelection: () => true },
+    });
+
+    const heading = {
+      label: "Heading",
+      command: insertEditorBlock("heading2"),
+    };
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+          <EditorSlashMenu.Root items={[heading]}>
+            <EditorSlashMenu.Popup>
+              <EditorSlashMenu.List aria-label="Insert" />
+            </EditorSlashMenu.Popup>
+          </EditorSlashMenu.Root>
+        </Editor.Root>
+      );
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+        editor.commands.insertContent(" /head");
+      });
+
+      fireEvent.click(await screen.findByRole("option", { name: "Heading" }));
+      expect(editor.getHTML()).toBe("<p>Existing </p><h2></h2>");
+      act(() => {
+        editor.commands.undo();
+      });
+      expect(editor.getHTML()).toBe("<p>Existing</p>");
     } finally {
       editor.destroy();
     }

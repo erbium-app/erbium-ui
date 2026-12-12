@@ -1,9 +1,9 @@
-import type { Editor } from "@tiptap/core";
+import type { Editor, Range } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
 import { Suggestion } from "@tiptap/suggestion";
 import type { SuggestionProps } from "@tiptap/suggestion";
 
-import { canRunEditorCommand, runEditorCommand } from "#editor/core";
+import { isEditorEditable } from "#editor/core";
 import type { EditorCommand } from "#editor/core";
 
 interface EditorSlashItem {
@@ -30,13 +30,48 @@ const matchesItem = ({ label, keywords }: EditorSlashItem, query: string) => {
   );
 };
 
+// A can() chain normally skips deleteRange. Apply the deletion only to its
+// temporary transaction so that commands see the actual insertion point.
+const canChoose = (editor: Editor, range: Range, command: EditorCommand) => {
+  const preview = editor
+    .can()
+    .chain()
+    .command(({ tr }) => {
+      tr.delete(range.from, range.to);
+
+      return true;
+    });
+
+  return command.apply(preview, editor).run();
+};
+
+// Tiptap dispatches a chain even if one of its commands returned false.
+// Run the nested chain on the shared transaction, then commit only on success.
+const applyChoice = (editor: Editor, range: Range, command: EditorCommand) => {
+  const pending = editor.chain();
+  let applied = false;
+
+  pending.command(({ chain }) => {
+    applied = command.apply(chain().deleteRange(range), editor).run();
+
+    return applied;
+  });
+
+  if (applied) {
+    pending.focus().run();
+  }
+};
+
 const registerSlashMenu = (
   editor: Editor,
   getItems: () => readonly EditorSlashItem[],
   id: string,
   setPopup: (popup: SlashPopup | null) => void
 ) => {
-  const pluginKey = new PluginKey("erbiumSlashMenu");
+  const pluginKey = new PluginKey<{ active: boolean; range: Range }>(
+    "erbiumSlashMenu"
+  );
+
   const editable = editor.view.dom;
   const host = editable.ownerDocument.createElement("div");
   const controls = "aria-controls";
@@ -101,18 +136,30 @@ const registerSlashMenu = (
     allow: ({ state }) =>
       state.selection.$from.parent.type.spec.code !== true &&
       !editor.isActive("code"),
-    items: ({ query }) =>
-      getItems().filter(
+    items: ({ query }) => {
+      const match = pluginKey.getState(editor.state);
+
+      if (match?.active !== true || !isEditorEditable(editor)) {
+        return [];
+      }
+
+      return getItems().filter(
         (item) =>
-          matchesItem(item, query) && canRunEditorCommand(editor, item.command)
-      ),
-    // Removes the typed trigger and query in the same change as the insertion.
-    command: ({ range, props: item }) => {
-      runEditorCommand(
-        editor,
-        item.command,
-        editor.chain().focus().deleteRange(range)
+          matchesItem(item, query) &&
+          canChoose(editor, match.range, item.command)
       );
+    },
+    command: ({ range, props: item }) => {
+      const match = pluginKey.getState(editor.state);
+
+      if (
+        match?.active === true &&
+        match.range.from === range.from &&
+        match.range.to === range.to &&
+        isEditorEditable(editor)
+      ) {
+        applyChoice(editor, range, item.command);
+      }
     },
     render: () => ({
       onStart: (next) => {
