@@ -895,7 +895,6 @@
         "@erbium/dialog-classes",
         "@erbium/icon",
         "@erbium/modal-hotkeys-scope",
-        "@erbium/notch-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/utils"

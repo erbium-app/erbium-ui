@@ -15,7 +15,7 @@
  * Set --notch-surface-radius to the surface's own radius, at most
  * --notch-end, and transition border-shape and --notch-reveal. The badge
  * takes the control face, which sits above a panel; on a lighter surface,
- * such as an overlay or a modal, set --notch-badge-face to --surface-top so
+ * such as an overlay, set --notch-badge-face to --surface-top so
  * the badge still stands above it in the dark theme.
  *
  * Where the pointer can hover, the badge and its notch appear on hover or

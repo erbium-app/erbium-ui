@@ -2,7 +2,6 @@ import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { Attachment, AttachmentRemove } from "#components/attachment";
-import { Dialog, DialogPanel, DialogTitle } from "#components/dialog";
 import { toast, Toaster } from "#components/toast";
 
 /** The notch is drawn only when the badge is a direct child of its surface. */
@@ -24,25 +23,6 @@ describe("notched close buttons", () => {
     expect(
       surfaceOf(screen.getByRole("button", { name: "Remove report.pdf" }))
     ).toBe("attachment");
-  });
-
-  it("notches a dialog around its close button, outside the content it clips", () => {
-    render(
-      <Dialog open>
-        <DialogPanel>
-          <DialogTitle>Edit profile</DialogTitle>
-        </DialogPanel>
-      </Dialog>
-    );
-
-    expect(surfaceOf(screen.getByRole("button", { name: "Close" }))).toBe(
-      "dialog-panel"
-    );
-
-    expect(
-      screen.getByText("Edit profile").closest<HTMLElement>("[data-notch]")
-        ?.dataset.slot
-    ).toBe("dialog-surface");
   });
 
   it("notches toasts and holds back the close button of those behind the front one", () => {

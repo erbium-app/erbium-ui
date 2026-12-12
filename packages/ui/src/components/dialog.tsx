@@ -2,7 +2,6 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as React from "react";
 
 import { dialogBackdropClassName } from "#classes/dialog";
-import { notchBadgeClassName } from "#classes/notch";
 import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
 import { cn } from "#lib/utils";
 
@@ -66,10 +65,6 @@ const DialogViewport = ({
   />
 );
 
-/**
- * The close button straddles the top-end corner, outside what the panel clips, so the panel
- * clips its content in an inner box that follows its direction and gap.
- */
 const DialogPanel = ({
   className,
   children,
@@ -86,26 +81,24 @@ const DialogPanel = ({
       <DialogViewport>
         <DialogPrimitive.Popup
           data-slot="dialog-panel"
-          data-notch="surface"
           className={cn(
-            "group/dialog-panel relative row-start-2 flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-full flex-col rounded-xl surface-modal text-caption text-popover-foreground transition-[border-shape,--notch-reveal] duration-100 outline-none [--notch-badge-face:var(--surface-top)] motion-reduce:transition-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "group/dialog-panel relative row-start-2 flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-full flex-col overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}
         >
           <DialogHotkeysScope>
-            <div
-              data-slot="dialog-surface"
-              data-notch="content"
-              className="flex min-h-0 min-w-0 flex-1 [flex-direction:inherit] gap-[inherit] overflow-hidden rounded-[inherit]"
-            >
-              {children}
-            </div>
+            {children}
             {showCloseButton && (
               <DialogPrimitive.Close
                 data-slot="dialog-close"
-                data-notch="badge"
-                className={notchBadgeClassName}
+                render={
+                  <Button
+                    variant="ghost"
+                    className="absolute inset-e-2 top-2"
+                    size="icon-sm"
+                  />
+                }
               >
                 <Icon name="x" />
                 <span className="sr-only">Close</span>
