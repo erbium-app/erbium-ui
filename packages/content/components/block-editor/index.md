@@ -13,6 +13,8 @@ import { BlockEditor } from "@erbium/ui/blocks/block-editor";
 
 `defaultValue` initializes the document. Use `onDocumentChange` to receive immutable ProseMirror documents (serialize with `doc.toJSON()` when saving) or `readOnly` to display the document without editing.
 
+Click **+** beside a block or choose **Block actions → Insert block**. The chosen type fills an empty line or appears after the entire block. Dismissing the menu leaves the document unchanged.
+
 Hover over a block and drag its six-dot handle to reorder the document. Click the handle to duplicate, delete, or move the hovered top-level block. Use **Block actions** above the editor to perform the same actions on the block containing the cursor with the keyboard. Use **Undo** and **Redo** above the document to step through changes. Toggle the checkbox to complete a task. Move actions are disabled at the corresponding document edge.
 
 Paste Markdown as text to create formatted blocks. Copy a selection into a plain-text app to get Markdown. See [Markdown clipboard](/docs/react/editor#markdown-clipboard) for supported content.

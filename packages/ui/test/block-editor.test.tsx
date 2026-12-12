@@ -30,6 +30,26 @@ describe("Block Editor", () => {
     expect(surface.textContent).toBe("DraftDraft");
   });
 
+  it("offers a keyboard insertion menu without creating a temporary block", async () => {
+    const user = userEvent.setup();
+    render(<BlockEditor label="Document" defaultValue="<h1>Title</h1>" />);
+    const surface = await screen.findByRole("textbox");
+
+    await user.click(screen.getByRole("button", { name: "Block actions" }));
+
+    const trigger = await screen.findByRole("menuitem", {
+      name: "Insert block",
+    });
+
+    trigger.focus();
+    await user.keyboard("{ArrowRight}");
+    const quote = await screen.findByRole("menuitem", { name: "Quote" });
+    expect(surface.childElementCount).toBe(1);
+    await user.click(quote);
+    expect(surface.querySelector("h1")?.textContent).toBe("Title");
+    expect(surface.querySelector("blockquote p")).not.toBeNull();
+  });
+
   it("hides editing controls on a read-only page", async () => {
     render(<BlockEditor label="Document" readOnly />);
     await screen.findByRole("textbox");

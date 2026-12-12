@@ -5,7 +5,7 @@ import type { Transaction } from "@tiptap/pm/state";
 
 type EditorBlockAction = "duplicate" | "delete" | "moveUp" | "moveDown";
 
-const getBlock = ({ doc, selection }: Transaction) => {
+const getSelectedBlock = ({ doc, selection }: Transaction) => {
   const { $from, $to } = selection;
 
   const index = $from.index(0);
@@ -22,7 +22,7 @@ const getBlock = ({ doc, selection }: Transaction) => {
 };
 
 const getChange = (tr: Transaction, action: EditorBlockAction) => {
-  const block = getBlock(tr);
+  const block = getSelectedBlock(tr);
 
   if (!block) {
     return null;
@@ -141,6 +141,6 @@ const applyBlockAction = (
   return true;
 };
 
-export { applyBlockAction };
+export { applyBlockAction, getSelectedBlock };
 
 export type { EditorBlockAction };

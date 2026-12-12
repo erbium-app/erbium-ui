@@ -20,6 +20,10 @@ export {
 
 export type { EditorCommand } from "./core";
 
+export { insertEditorBlock } from "./block-type/core";
+
+export type { EditorBlockType } from "./block-type/core";
+
 export type {
   EditorContentProps,
   EditorRootProps,

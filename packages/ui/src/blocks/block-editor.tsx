@@ -1,5 +1,6 @@
-import { editorCommands } from "@erbium-ui/react/editor";
+import { editorCommands, insertEditorBlock } from "@erbium-ui/react/editor";
 import type {
+  EditorBlockType,
   EditorCommand,
   EditorRootProps,
   EditorSlashItem,
@@ -8,7 +9,15 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Button } from "#components/button";
 import { Icon } from "#components/icon";
-import { Menu, MenuContent, MenuTrigger } from "#components/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuTrigger,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuSeparator,
+} from "#components/menu";
 import { SelectionPopoverToolbar } from "#components/selection-popover";
 import { Toolbar } from "#components/toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
@@ -43,46 +52,56 @@ import { cn } from "#lib/utils";
 
 const extensions = createEditorExtensions();
 
-const slashItems = [
-  { command: editorCommands.paragraph, label: "Text", keywords: ["paragraph"] },
+const blockTypes = [
+  { type: "paragraph", label: "Text", keywords: ["paragraph"] },
   {
-    command: editorCommands.heading1,
+    type: "heading1",
     label: "Heading 1",
     keywords: ["h1", "title"],
   },
-  { command: editorCommands.heading2, label: "Heading 2", keywords: ["h2"] },
-  { command: editorCommands.heading3, label: "Heading 3", keywords: ["h3"] },
+  { type: "heading2", label: "Heading 2", keywords: ["h2"] },
+  { type: "heading3", label: "Heading 3", keywords: ["h3"] },
   {
-    command: editorCommands.bulletList,
+    type: "bulletList",
     label: "Bulleted list",
     keywords: ["bullet list", "unordered", "ul"],
   },
   {
-    command: editorCommands.orderedList,
+    type: "orderedList",
     label: "Numbered list",
     keywords: ["ordered list", "ol"],
   },
   {
-    command: editorCommands.taskList,
+    type: "taskList",
     label: "To-do list",
     keywords: ["checklist", "task list", "checkbox", "todo"],
   },
   {
-    command: editorCommands.blockquote,
+    type: "blockquote",
     label: "Quote",
     keywords: ["blockquote", "citation"],
   },
   {
-    command: editorCommands.codeBlock,
+    type: "codeBlock",
     label: "Code block",
     keywords: ["snippet", "preformatted"],
   },
   {
-    command: editorCommands.horizontalRule,
+    type: "horizontalRule",
     label: "Divider",
     keywords: ["horizontal rule", "separator", "hr"],
   },
-] satisfies EditorSlashItem[];
+] satisfies (Omit<EditorSlashItem, "command"> & { type: EditorBlockType })[];
+
+const slashItems = blockTypes.map(({ type, ...item }) => ({
+  ...item,
+  command: editorCommands[type],
+}));
+
+const insertItems = blockTypes.map(({ type, label }) => ({
+  command: insertEditorBlock(type),
+  label,
+}));
 
 const formattingCommands = [
   {
@@ -128,12 +147,29 @@ const blockActions = [
   { command: editorCommands.deleteBlock, label: "Delete" },
 ] satisfies { command: EditorCommand; label: string }[];
 
-const BlockActionItems = () =>
-  blockActions.map(({ command, label }) => (
-    <EditorBlockMenuItem command={command} key={label}>
+const InsertItems = () =>
+  insertItems.map(({ command, label }) => (
+    <EditorBlockMenuItem key={label} command={command}>
       {label}
     </EditorBlockMenuItem>
   ));
+
+const BlockActionItems = () => (
+  <>
+    <MenuSub>
+      <MenuSubTrigger>Insert block</MenuSubTrigger>
+      <MenuSubContent>
+        <InsertItems />
+      </MenuSubContent>
+    </MenuSub>
+    <MenuSeparator />
+    {blockActions.map(({ command, label }) => (
+      <EditorBlockMenuItem command={command} key={label}>
+        {label}
+      </EditorBlockMenuItem>
+    ))}
+  </>
+);
 
 const LabeledControl = ({
   label,
@@ -226,6 +262,17 @@ const BlockEditor = ({
         <FormattingToolbar />
         <EditorBlockMenuHandle>
           <EditorBlockMenu>
+            <EditorBlockMenuTrigger
+              aria-label="Insert block here"
+              className="cursor-pointer active:cursor-pointer"
+            >
+              <Icon name="plus" />
+            </EditorBlockMenuTrigger>
+            <MenuContent align="start" side="inline-start">
+              <InsertItems />
+            </MenuContent>
+          </EditorBlockMenu>
+          <EditorBlockMenu>
             <EditorBlockMenuTrigger aria-label="Block actions for hovered block" />
             <MenuContent align="start" side="inline-start">
               <BlockActionItems />
@@ -234,7 +281,12 @@ const BlockEditor = ({
         </EditorBlockMenuHandle>
       </>
     )}
-    <EditorContent className="[&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-12 [&_.tiptap]:pe-4" />
+    <EditorContent
+      data-placeholder={
+        readOnly ? undefined : "Start writing or type / for commands"
+      }
+      className="before:start-16 before:top-4 [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-16 [&_.tiptap]:pe-4"
+    />
     {readOnly ? null : (
       <EditorSlashMenu items={slashItems}>
         <EditorSlashMenuPopup>

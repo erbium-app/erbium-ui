@@ -95,6 +95,8 @@ const extensions = createBlockEditorExtensions();
 
 ### Commands
 
+`insertEditorBlock(type)` returns a command for a built-in block key such as `"heading2"` or `"taskList"`. It uses the empty text block at the caret or inserts after the current top-level block. A trailing divider gets a following paragraph in the same undo step.
+
 Toolbar buttons, block menu items, and slash menu items run an `EditorCommand`. `editorCommands` holds the commands the block preset supports:
 
 | Group | Commands |
