@@ -6,6 +6,7 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
 import { Slider as SliderPrimitive } from "@erbium-ui/react/slider";
 import {
   decimalPlaces,
@@ -381,11 +382,6 @@ const Textarea = ({
 );
 
 // Number
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-const prefersReducedMotion = () =>
-  window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
 
 /** How far a pointer has travelled past either horizontal edge of `bounds`. */
 const overflowPast = (x: number, bounds: DOMRect) => {

@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
+
 let transitionFrame = 0;
 
 /** Apply a synchronous theme update without interpolating component colors or shadows. */
@@ -38,7 +40,7 @@ const canAnimateTheme = () =>
   document.startViewTransition !== undefined &&
   CSS.supports("selector(:active-view-transition-type(erbium-theme))") &&
   !document.documentElement.matches(":active-view-transition") &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  !prefersReducedMotion();
 
 /** Apply a synchronous palette update inside a document view transition when available. */
 const animateThemeChange = async (

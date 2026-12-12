@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
+
 /*
  * Animates content that changes in place, with the motion tokens, so every list and form in the
  * design system moves the same way. Two ref callbacks share one engine:
@@ -98,9 +100,6 @@ const enterHold = 0.5;
 // Children added together enter one after another, each a little sooner after the last, and all
 // within 150ms: 0, 30, 54, 73, 88ms and on.
 const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
-
-const isReduced = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // What the person did last, so a change a key made lands at once. A key repeated all day, such
 // as Enter adding a chip or Backspace removing one, should never wait on an animation.
@@ -412,9 +411,13 @@ class Layout {
       return;
     }
 
+    const reducedMotion = prefersReducedMotion(
+      this.element.ownerDocument.defaultView
+    );
+
     const instant =
       isStill(this.element) ||
-      (this.items === undefined ? isReduced() : isFromKeyboard());
+      (this.items === undefined ? reducedMotion : isFromKeyboard());
 
     if (!this.measured || instant) {
       this.finishAll();
@@ -423,7 +426,7 @@ class Layout {
     }
 
     // Under reduced motion nothing moves; added children still fade in, so the change is seen.
-    if (this.items !== undefined && isReduced()) {
+    if (this.items !== undefined && reducedMotion) {
       this.fadeIn(own);
 
       return;

@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion/core";
 import * as React from "react";
 
 const activeShakes = new WeakMap<Element, Animation>();
@@ -12,7 +13,7 @@ const shake = (element: Element | null) => {
     !element ||
     !("animate" in element) ||
     activeShakes.get(element)?.playState === "running" ||
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    prefersReducedMotion(element.ownerDocument.defaultView)
   ) {
     return;
   }

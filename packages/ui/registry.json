@@ -77,6 +77,7 @@
       "type": "registry:lib",
       "title": "Animate Layout",
       "description": "Erbium animate layout lib.",
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "files": [
         {
           "path": "src/lib/animate-layout.ts",
@@ -471,6 +472,7 @@
       "type": "registry:lib",
       "title": "Change Theme",
       "description": "Erbium change theme lib.",
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "files": [
         {
           "path": "src/lib/change-theme.ts",
@@ -2312,6 +2314,7 @@
       "type": "registry:lib",
       "title": "Shake",
       "description": "Erbium shake lib.",
+      "dependencies": ["@erbium-ui/react@^0.6.0"],
       "files": [
         {
           "path": "src/lib/shake.ts",
