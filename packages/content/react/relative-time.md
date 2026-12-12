@@ -35,9 +35,9 @@ A `<time>` that reads “3 hours ago” and stays current. `Intl` writes the tex
 - `useRelativeTimeLocale()` returns the `locale` and `direction` for a container of your own, such as a popup in a portal.
 - `useTimeZoneMatch(zones, { date, timeZone })` is `true` when a zone, by default the viewer's, has the same offset as one of `zones`.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/relative-time/core` works without React, for servers, emails and notifications:
+`@erbium-ui/react/relative-time` exports formatting helpers for servers, emails and notifications.
 
 ```ts
 formatRelativeTime(order.shippedAt, {

@@ -5,7 +5,7 @@ description: "The status of a streamed reply and the checks a view renders it wi
 
 The lifecycle of a reply that streams in, and the checks [styled Streaming Response](/docs/blocks/streaming-response) renders with. Reading the stream is your AI client's job: `ResponseStatus` is TanStack AI's chat status, so `useChat`'s `status` passes straight through. Nothing here imports React, so servers can use it.
 
-**Import:** `@erbium-ui/react/streaming-response`, or `@erbium-ui/react/streaming-response/core`. Both export the same functions.
+**Import:** `@erbium-ui/react/streaming-response`
 
 ## Anatomy
 

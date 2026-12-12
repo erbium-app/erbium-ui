@@ -10,47 +10,37 @@ Erbium UI's styled components are built on these primitives. Use this package di
 npm install @erbium-ui/react @base-ui/react
 ```
 
-React 19 and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` 10.7 and `@tanstack/react-hotkeys`, optional peers you install only if you use it.
+React 19.2 or later and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` 10.9 and `@tanstack/react-hotkeys`, optional peers you install only if you use it.
 
 ## Entry points
 
-| Import | Contents | Runs on |
-| --- | --- | --- |
-| `@erbium-ui/react/carousel` | `Carousel` parts, hooks, and the core | Client |
-| `@erbium-ui/react/carousel/core` | Keys, targets and autoplay timing | Server or client |
-| `@erbium-ui/react/cascader` | `Cascader` parts | Client |
-| `@erbium-ui/react/filters` | Filters parts, adapters and utilities | Utilities on server or client. Parts and hooks on client. |
-| `@erbium-ui/react/editable` | `Editable` parts | Client |
-| `@erbium-ui/react/editor` | Editor parts, commands, and instance hook | Client |
-| `@erbium-ui/react/editor/presets/block` | Block editor extension preset | Client |
-| `@erbium-ui/react/pagination` | `Pagination` parts, `usePagination`, and the core | Client |
-| `@erbium-ui/react/pagination/core` | `getPagination` page layout | Server or client |
-| `@erbium-ui/react/qr-code` | `QRCode` parts, `useQRCode`, and the core | Client |
-| `@erbium-ui/react/qr-code/core` | QR encoding and SVG paths | Server or client |
-| `@erbium-ui/react/reduced-motion` | `useReducedMotion` and `prefersReducedMotion` | Client |
-| `@erbium-ui/react/reduced-motion/core` | Motion query and preference snapshot | Server or client |
-| `@erbium-ui/react/relative-time` | `RelativeTime` parts, hooks, and the core | Client |
-| `@erbium-ui/react/relative-time/core` | Relative and exact time wording | Server or client |
-| `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` and the core | Client |
-| `@erbium-ui/react/segmented-control/core` | Measuring math for the indicator | Server or client |
-| `@erbium-ui/react/selection-popover` | `SelectionPopover` parts, the DOM selection source, and the core | Client |
-| `@erbium-ui/react/selection-popover/core` | Selection rectangles and anchors | Server or client |
-| `@erbium-ui/react/slider` | `Slider` parts, `useSlider`, and the core | Client |
-| `@erbium-ui/react/slider/core` | Scales, steps and marks | Server or client |
-| `@erbium-ui/react/stepper` | `Stepper` parts, hooks, TanStack Form adapter | Client |
-| `@erbium-ui/react/stepper/core` | The flow's pure state machine | Server or client |
-| `@erbium-ui/react/streaming-response` | The response status and its checks | Client |
-| `@erbium-ui/react/streaming-response/core` | Statuses and stream reading | Server or client |
-| `@erbium-ui/react/table-of-contents` | `TableOfContents` parts, sources, and hooks | Client |
-| `@erbium-ui/react/table-of-contents/core` | Active entry and nesting levels | Server or client |
-| `@erbium-ui/react/tag-creation` | `useTagCreation` and the core | Client |
-| `@erbium-ui/react/tag-creation/core` | Splitting and checking typed tags | Server or client |
-| `@erbium-ui/react/truncate` | `Truncate.Root` and the core | Client |
-| `@erbium-ui/react/truncate/core` | Overflow checks and middle splits | Server or client |
-| `@erbium-ui/react/video-player` | `VideoPlayer` parts and hooks | Client |
-| `@erbium-ui/react/video-player/hls` | `HlsVideo`, the HLS engine | Client |
+Import components, hooks, types and helpers from the same feature path. For example, a route loader can use `getPagination` and a client component can use `Pagination.Root`. Both import from `@erbium-ui/react/pagination`.
 
-Client entries start with `"use client"`, so React Server Components frameworks such as the Next.js App Router can render their parts from a server component. Entries marked server or client are plain functions and import nothing from React.
+| Import | Client | Server or client |
+| --- | --- | --- |
+| `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
+| `@erbium-ui/react/cascader` | `Cascader` | — |
+| `@erbium-ui/react/editable` | `Editable` | — |
+| `@erbium-ui/react/editor` | Editor parts, commands and hooks | — |
+| `@erbium-ui/react/editor/presets/block` | Block editor preset | — |
+| `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
+| `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
+| `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |
+| `@erbium-ui/react/qr-code` | `QRCode` and `useQRCode` | QR encoding and SVG paths |
+| `@erbium-ui/react/reduced-motion` | `useReducedMotion` | `prefersReducedMotion` and `REDUCED_MOTION_QUERY` |
+| `@erbium-ui/react/relative-time` | `RelativeTime` and hooks | Date, time and locale helpers |
+| `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` | Indicator measurements |
+| `@erbium-ui/react/selection-popover` | `SelectionPopover`, store and hooks | Selection rectangles and anchors |
+| `@erbium-ui/react/slider` | `Slider` and `useSlider` | Scales, steps and marks |
+| `@erbium-ui/react/stepper` | `Stepper`, hooks and form adapter | Flow state machine |
+| `@erbium-ui/react/streaming-response` | — | Response status and URL checks |
+| `@erbium-ui/react/table-of-contents` | `TableOfContents`, sources and hooks | Active entry and nesting levels |
+| `@erbium-ui/react/tag-creation` | `useTagCreation` | Splitting and validating tags |
+| `@erbium-ui/react/truncate` | `Truncate.Root` | Overflow checks and middle splits |
+| `@erbium-ui/react/video-player` | `VideoPlayer` and hooks | — |
+| `@erbium-ui/react/video-player/hls` | `HlsVideo` | — |
+
+In React Server Components, compose interactive parts and hooks in a client component. You can call the helpers in the last column directly in server code.
 
 ## Editor
 
@@ -234,7 +224,7 @@ import { QRCode } from "@erbium-ui/react/qr-code";
 
 ## Reduced Motion
 
-Use `useReducedMotion()` from `@erbium-ui/react/reduced-motion` to follow the system setting in a component. For an event handler, call `prefersReducedMotion()` from `@erbium-ui/react/reduced-motion/core` when the action starts. Both return `false` on the server.
+Use `useReducedMotion()` from `@erbium-ui/react/reduced-motion` to follow the system setting in a component. For an event handler, call `prefersReducedMotion()` from `@erbium-ui/react/reduced-motion` when the action starts. Both return `false` on the server.
 
 ## Relative Time
 
@@ -328,7 +318,7 @@ import { Slider } from "@erbium-ui/react/slider";
 
 ## Stepper
 
-A multi-step flow: steps identified by id, required, optional, disabled or a final review, with guards that check the current step before it is left. The flow is a pure state machine in `stepper/core`; every action resolves to a result with a reason, and only one move runs at a time.
+A multi-step flow: steps identified by id, required, optional, disabled or a final review, with guards that check the current step before it is left. The flow is a pure state machine in `@erbium-ui/react/stepper`; every action resolves to a result with a reason, and only one move runs at a time.
 
 ```tsx
 import { Stepper } from "@erbium-ui/react/stepper";

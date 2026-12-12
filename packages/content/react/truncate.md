@@ -54,9 +54,9 @@ Single-line text (`white-space: nowrap` or `pre`) is truncated when it is wider 
 
 It measures after every render, since a render can change its text, `class` or `style`, and again when its box resizes or a web font finishes loading. Every instance on the page shares one ResizeObserver. Text changed outside React, without a render, is not measured until the next resize.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/truncate/core` runs without React or a document.
+The following helpers from `@erbium-ui/react/truncate` also run on the server.
 
 - `isTruncated(metrics)` reads `clientWidth`, `scrollWidth`, `clientHeight`, `scrollHeight` and whether the text wraps.
 - `splitMiddle(text, { end })` splits text for a middle ellipsis into `{ start, end }`. Truncate the start and keep the end whole. `end` counts graphemes and defaults to a file name's extension and the 5 characters before it, or the last 8 characters of other text. The end keeps at most half the text.

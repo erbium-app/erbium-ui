@@ -63,9 +63,9 @@ It returns `value`, `inputValue`, `full` (the tags reached `max`), `announcement
 
 A rejection is `{ text, tag, reason, source }`, where `reason` is `duplicate`, `max` or `invalid`. Empty candidates, such as a trailing comma or a blank line, are skipped without a rejection. Invalid text and text past `max` stay in the input so they can be fixed or added once there is room. A duplicate is already a tag, so its text clears.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/tag-creation/core` runs without React or a document.
+The following helpers from `@erbium-ui/react/tag-creation` also run on the server.
 
 - `splitTags(text, separators)` splits text at any of the separators and keeps empty pieces, so the last piece is the text after the last separator. Typed text splits on the delimiters; pasted text also on `PASTE_SEPARATORS`, the line breaks and tabs.
 - `addTags(value, candidates, source, rules)` checks candidates in order against the tags before them and returns `{ value, added, rejected }`.
@@ -75,7 +75,7 @@ import {
   addTags,
   PASTE_SEPARATORS,
   splitTags,
-} from "@erbium-ui/react/tag-creation/core";
+} from "@erbium-ui/react/tag-creation";
 
 addTags(
   ["react"],

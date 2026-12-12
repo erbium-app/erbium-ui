@@ -76,6 +76,6 @@ The offsets are measured inside the control, so the indicator never moves when t
 | `data-active` | A segment is active and measured. |
 | `hidden` | No segment is active, or it has not been measured yet, as on a server. |
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/segmented-control/core` holds the measuring math without React: `getSegmentOffset`, `getCssSize`, `isSameSegmentRect`, and the `ACTIVE_SEGMENT_SELECTOR` and `ACTIVE_SEGMENT_ATTRIBUTES` the indicator watches.
+`@erbium-ui/react/segmented-control` exports the indicator helpers and constants, including `getSegmentOffset`, `getCssSize`, `isSameSegmentRect`, and the `ACTIVE_SEGMENT_SELECTOR` and `ACTIVE_SEGMENT_ATTRIBUTES` the indicator watches.

@@ -130,6 +130,6 @@ Autoplay waits while the pointer or focus is inside the carousel, other than foc
 
 `useCarouselProgress()` returns autoplay progress on the current slide, from 0 to 1, as `{ get, subscribe }`. It changes every frame without re-rendering, so write it to a style or an animation value from `subscribe`.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/carousel/core` holds the pure logic without React: `getCarouselKeyAction`, `getCarouselTarget`, `getAutoplayTarget`, `clampCarouselValue`, `advanceAutoplayProgress`, `isUserReason`, and the default wording in `getDefaultSlideLabel` and `getDefaultAnnouncement`.
+`@erbium-ui/react/carousel` exports server-safe helpers for navigation and autoplay, including `getCarouselKeyAction`, `getCarouselTarget`, `getAutoplayTarget`, `clampCarouselValue`, `advanceAutoplayProgress`, `isUserReason`, and the default wording in `getDefaultSlideLabel` and `getDefaultAnnouncement`.

@@ -78,9 +78,9 @@ While the colors are read, `Svg` has `data-exporting`, so the file can differ fr
 }
 ```
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/qr-code/core` has the encoding and geometry without React, for servers, emails, or your own renderer:
+`@erbium-ui/react/qr-code` exports encoding and geometry helpers for servers, emails and custom renderers.
 
 | Function                  | Purpose                                         |
 | ------------------------- | ----------------------------------------------- |

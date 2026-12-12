@@ -7,7 +7,7 @@ A multi-step flow. The flow is a pure state machine with no React and no form li
 
 Use [styled Stepper](/docs/components/stepper) for Erbium's marks, connectors and controls.
 
-**Import:** `@erbium-ui/react/stepper`, and `@erbium-ui/react/stepper/core` for the machine alone.
+**Import:** `@erbium-ui/react/stepper`
 
 ## Anatomy
 
@@ -161,6 +161,6 @@ Takes `value` and `keepMounted`. Renders a `<div>`, `hidden` and `inert` while i
 - `useStepperGuard(id, guard)`: a step's own guard.
 - `useStepperFormGroup(group, options)` and `createStepperFormFinish(form, options)`: the TanStack Form adapter.
 
-### Core
+### Server-safe helpers
 
-`@erbium-ui/react/stepper/core` exports the machine: `createFlow`, `createInitialState`, `reduce`, the `get*Block` queries the parts use, `getStepStatus` and `getSnapshot`.
+`@erbium-ui/react/stepper` exports the state machine functions, including `createFlow`, `createInitialState`, `reduce`, the `get*Block` queries the parts use, `getStepStatus` and `getSnapshot`.

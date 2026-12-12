@@ -83,7 +83,7 @@ A step with no page in its direction is disabled: a button gets `disabled`, and 
 
 ## Layout
 
-`getPagination({ page, pageCount, siblingCount, boundaryCount })` returns the layout without React, from `@erbium-ui/react/pagination/core`: `items`, the clamped `page` and `pageCount`, and `previousPage` and `nextPage`, which are `undefined` at either end. A gap of exactly one page shows that page instead of an ellipsis. Inside a root, `usePagination()` reads its layout. Use `usePaginationLayout(options)` to compute it in React without a root.
+`getPagination({ page, pageCount, siblingCount, boundaryCount })` from `@erbium-ui/react/pagination` returns the layout on the server or client, including `items`, the clamped `page` and `pageCount`, and `previousPage` and `nextPage`, which are `undefined` at either end. A gap of exactly one page shows that page instead of an ellipsis. Inside a root, `usePagination()` reads its layout. Use `usePaginationLayout(options)` to compute it in React without a root.
 
 ## API reference
 

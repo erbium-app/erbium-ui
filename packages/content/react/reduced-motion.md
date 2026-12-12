@@ -28,4 +28,4 @@ function Loading() {
 
 `prefersReducedMotion(view?)` reads the preference once. It defaults to the current window. Pass an element’s `ownerDocument.defaultView` for another document. A missing window or unavailable `matchMedia` returns `false`.
 
-Import `prefersReducedMotion` and `REDUCED_MOTION_QUERY` from `@erbium-ui/react/reduced-motion/core` for code that runs outside React.
+Import `prefersReducedMotion` and `REDUCED_MOTION_QUERY` from `@erbium-ui/react/reduced-motion` for code that runs outside React.

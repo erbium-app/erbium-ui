@@ -77,9 +77,9 @@ Arrow keys move one step, and Shift+arrow and Page Up/Down move ten steps, or 10
 
 Both parts set `--slider-mark-position`, a number from 0 to 1, so CSS can place them along the track. They also set `data-in-range` on marks between the thumbs of a range, or before the thumb of a single value. Both are hidden from assistive technology, since the thumbs announce the value. `useSlider()` reads the root's `values`, `marks`, `axis`, and `orientation` for layouts that need them, such as sizing a row to its largest label.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/slider/core` holds the value math without React, so other track-based controls can share it:
+`@erbium-ui/react/slider` exports the scale and step helpers for other track-based controls.
 
 | Function | Purpose |
 | --- | --- |

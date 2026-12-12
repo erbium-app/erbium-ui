@@ -135,9 +135,9 @@ Returns `{ active, view, setView, anchors }` inside the root. `anchors.selection
 
 A source is an object with `connect`, `subscribe`, `getSnapshot`, `getElement`, `hold`, `release`, `restore`, and `dismiss`. Build one for any other selection, such as a range an agent proposes, with `createSelectionStore()` and `createSelectionAnchor()`.
 
-## Core
+## Server-safe helpers
 
-`@erbium-ui/react/selection-popover/core` runs without React or a document.
+The following helpers from `@erbium-ui/react/selection-popover` also run on the server.
 
 - `unionRects(rects)` returns the rectangle around a selection's line rectangles, leaving out the empty ones a range reports at line ends.
 - `createSelectionAnchor(measure, contextElement)` turns a function that measures rectangles into a virtual element a positioner can anchor to. It measures again on every read.
