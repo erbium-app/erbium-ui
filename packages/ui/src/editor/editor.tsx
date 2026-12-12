@@ -14,6 +14,10 @@ import { editorToolbarButtonClassName } from "#classes/editor";
 import { Checkbox } from "#components/checkbox";
 import { cn } from "#lib/utils";
 
+export { useEditorInstance } from "@erbium-ui/react/editor";
+
+export { serializeMarkdown } from "@erbium-ui/react/editor/presets/composer";
+
 /** The block preset, drawing to-do items with Erbium's Checkbox. */
 const createEditorExtensions = (options: BlockEditorPresetOptions = {}) =>
   createBlockEditorExtensions({ taskCheckbox: Checkbox, ...options });
