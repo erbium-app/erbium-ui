@@ -6,7 +6,6 @@ import { StarterKit } from "@tiptap/starter-kit";
 // the preset, so this list stays usable where no editor view exists.
 const blockStarterKit = StarterKit.configure({
   dropcursor: false,
-  hardBreak: false,
   heading: { levels: [1, 2, 3] },
   // Clicks place the caret; read-only documents follow links natively.
   link: { openOnClick: false, defaultProtocol: "https" },

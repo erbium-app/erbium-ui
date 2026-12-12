@@ -202,15 +202,11 @@
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
     "@tiptap/core": "catalog:",
-    "@tiptap/extension-document": "catalog:",
     "@tiptap/extension-drag-handle": "catalog:",
     "@tiptap/extension-drag-handle-react": "catalog:",
-    "@tiptap/extension-hard-break": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
     "@tiptap/extension-list": "catalog:",
-    "@tiptap/extension-paragraph": "catalog:",
-    "@tiptap/extension-text": "catalog:",
-    "@tiptap/extensions": "catalog:",
+    "@tiptap/markdown": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
@@ -220,6 +216,7 @@
     "@videojs/react": "catalog:",
     "jsdom": "catalog:",
     "jsqr": "catalog:",
+    "marked": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:",
@@ -229,21 +226,18 @@
     "@base-ui/react": "^1.9.0",
     "@tanstack/react-hotkeys": "^0.37.0",
     "@tiptap/core": "~3.35.2",
-    "@tiptap/extension-document": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
-    "@tiptap/extension-hard-break": "~3.35.2",
     "@tiptap/extension-highlight": "~3.35.2",
     "@tiptap/extension-list": "~3.35.2",
-    "@tiptap/extension-paragraph": "~3.35.2",
-    "@tiptap/extension-text": "~3.35.2",
-    "@tiptap/extensions": "~3.35.2",
+    "@tiptap/markdown": "~3.35.2",
     "@tiptap/pm": "~3.35.2",
     "@tiptap/react": "~3.35.2",
     "@tiptap/starter-kit": "~3.35.2",
     "@tiptap/suggestion": "~3.35.2",
     "@types/react": ">=19",
     "@videojs/react": "~10.9.0",
+    "marked": "~17.0.6",
     "react": ">=19.2",
     "react-dom": ">=19"
   },
@@ -254,16 +248,10 @@
     "@tiptap/core": {
       "optional": true
     },
-    "@tiptap/extension-document": {
-      "optional": true
-    },
     "@tiptap/extension-drag-handle": {
       "optional": true
     },
     "@tiptap/extension-drag-handle-react": {
-      "optional": true
-    },
-    "@tiptap/extension-hard-break": {
       "optional": true
     },
     "@tiptap/extension-highlight": {
@@ -272,13 +260,7 @@
     "@tiptap/extension-list": {
       "optional": true
     },
-    "@tiptap/extension-paragraph": {
-      "optional": true
-    },
-    "@tiptap/extension-text": {
-      "optional": true
-    },
-    "@tiptap/extensions": {
+    "@tiptap/markdown": {
       "optional": true
     },
     "@tiptap/pm": {
@@ -297,6 +279,9 @@
       "optional": true
     },
     "@videojs/react": {
+      "optional": true
+    },
+    "marked": {
       "optional": true
     }
   },

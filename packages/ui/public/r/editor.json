@@ -11,10 +11,12 @@
     "@tiptap/extension-drag-handle@~3.35.2",
     "@tiptap/extension-highlight@~3.35.2",
     "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
     "@tiptap/pm@~3.35.2",
     "@tiptap/react@~3.35.2",
     "@tiptap/starter-kit@~3.35.2",
-    "@tiptap/suggestion@~3.35.2"
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
   ],
   "registryDependencies": [
     "@erbium/checkbox",

@@ -1,5 +1,6 @@
 import type { Extensions } from "@tiptap/core";
 
+import { markdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import { createTaskItem } from "#editor/task-item/view";
 import type { EditorTaskCheckbox } from "#editor/task-item/view";
@@ -22,6 +23,7 @@ const createBlockEditorExtensions = ({
     }),
     createTaskItem(taskCheckbox)
   ),
+  markdownClipboard,
   ...extensions,
 ];
 

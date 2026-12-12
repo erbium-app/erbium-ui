@@ -1,17 +1,14 @@
 import type { Extensions } from "@tiptap/core";
-import { Document } from "@tiptap/extension-document";
-import { HardBreak } from "@tiptap/extension-hard-break";
-import { Paragraph } from "@tiptap/extension-paragraph";
-import { Text } from "@tiptap/extension-text";
-import { UndoRedo } from "@tiptap/extensions/undo-redo";
 
-/** A multiline prompt with local history. The host owns submission and suggestions. */
+import { markdownClipboard } from "#editor/markdown/clipboard";
+import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
+
+export { serializeMarkdown } from "#editor/markdown/core";
+
+/** Markdown prompts share the page dialect without its React views or drop cursor. */
 const createComposerExtensions = (extensions: Extensions = []): Extensions => [
-  Document,
-  Paragraph,
-  Text,
-  HardBreak,
-  UndoRedo,
+  ...createBlockSchema(blockStarterKit.configure({ undoRedo: {} })),
+  markdownClipboard,
   ...extensions,
 ];
 

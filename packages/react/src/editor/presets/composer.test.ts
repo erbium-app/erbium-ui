@@ -4,16 +4,12 @@ import { describe, expect, it } from "vite-plus/test";
 import { createComposerExtensions } from "./composer";
 
 describe("composer preset", () => {
-  it("limits the default schema to multiline plain text", () => {
+  it("supports structured prompts without a page view", () => {
     const schema = getSchema(createComposerExtensions());
 
-    expect(Object.keys(schema.nodes).toSorted()).toStrictEqual([
-      "doc",
-      "hardBreak",
-      "paragraph",
-      "text",
-    ]);
-    expect(Object.keys(schema.marks)).toStrictEqual([]);
+    expect(schema.nodes.heading).toBeDefined();
+    expect(schema.nodes.hardBreak).toBeDefined();
+    expect(schema.marks.bold).toBeDefined();
   });
 
   it("keeps history local to each draft even when extensions are shared", () => {

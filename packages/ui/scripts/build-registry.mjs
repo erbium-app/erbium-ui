@@ -159,6 +159,15 @@ const reactPackageJson = JSON.parse(
 
 const editorPeers = ["@tiptap/core", "@tiptap/pm"];
 
+const markdownPeers = [
+  ...editorPeers,
+  "@tiptap/extension-highlight",
+  "@tiptap/extension-list",
+  "@tiptap/markdown",
+  "@tiptap/starter-kit",
+  "marked",
+];
+
 /*
  * Optional peers of @erbium-ui/react, by the entry that needs them. An item that imports the entry
  * installs them too, at the range the package asks for.
@@ -176,25 +185,9 @@ const optionalPeersByEntry = new Map([
   ],
   [
     "@erbium-ui/react/editor/presets/block",
-    [
-      ...editorPeers,
-      "@tiptap/extension-highlight",
-      "@tiptap/extension-list",
-      "@tiptap/react",
-      "@tiptap/starter-kit",
-    ],
+    [...markdownPeers, "@tiptap/react"],
   ],
-  [
-    "@erbium-ui/react/editor/presets/composer",
-    [
-      ...editorPeers,
-      "@tiptap/extension-document",
-      "@tiptap/extension-hard-break",
-      "@tiptap/extension-paragraph",
-      "@tiptap/extension-text",
-      "@tiptap/extensions",
-    ],
-  ],
+  ["@erbium-ui/react/editor/presets/composer", markdownPeers],
   [
     "@erbium-ui/react/video-player",
     ["@tanstack/react-hotkeys", "@videojs/react"],

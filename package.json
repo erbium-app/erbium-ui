@@ -72,15 +72,11 @@
       "@testing-library/react": "16.3.3",
       "@testing-library/user-event": "14.6.15",
       "@tiptap/core": "3.35.2",
-      "@tiptap/extension-document": "3.35.2",
       "@tiptap/extension-drag-handle": "3.35.2",
       "@tiptap/extension-drag-handle-react": "3.35.2",
-      "@tiptap/extension-hard-break": "3.35.2",
       "@tiptap/extension-highlight": "3.35.2",
       "@tiptap/extension-list": "3.35.2",
-      "@tiptap/extension-paragraph": "3.35.2",
-      "@tiptap/extension-text": "3.35.2",
-      "@tiptap/extensions": "3.35.2",
+      "@tiptap/markdown": "3.35.2",
       "@tiptap/pm": "3.35.2",
       "@tiptap/react": "3.35.2",
       "@tiptap/starter-kit": "3.35.2",
@@ -136,7 +132,8 @@
       "ultracite": "8.3.2",
       "uqr": "^0.1.3",
       "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
-      "vite-plus": "1.10.0"
+      "vite-plus": "1.10.0",
+      "marked": "17.0.6"
     },
     "catalogs": {
       "storybook": {
