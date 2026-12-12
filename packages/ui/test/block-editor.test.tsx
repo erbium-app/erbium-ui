@@ -111,6 +111,43 @@ describe("Block Editor", () => {
     });
   });
 
+  it("turns a checked task into a heading and restores the checkbox on undo", async () => {
+    const user = userEvent.setup();
+    render(
+      <BlockEditor
+        label="Document"
+        defaultValue='<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Done</p></li><li data-type="taskItem" data-checked="true"><p>Keep</p></li></ul>'
+      />
+    );
+    const surface = await screen.findByRole("textbox");
+    const text = screen.getByText("Done").firstChild;
+
+    if (!text) {
+      throw new Error("Missing task text");
+    }
+
+    surface.focus();
+    document.getSelection()?.setBaseAndExtent(text, 0, text, 4);
+    fireEvent(document, new Event("selectionchange"));
+    await user.click(await screen.findByRole("button", { name: "To-do list" }));
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Heading 2" })
+    );
+    expect(surface.querySelector("h2")?.textContent).toBe("Done");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
+      "true"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole("checkbox")
+          .map((box) => box.getAttribute("aria-checked"))
+      ).toStrictEqual(["true", "true"]);
+    });
+  });
+
   it("changes a code fence language without editing the source and supports undo", async () => {
     const user = userEvent.setup();
     render(

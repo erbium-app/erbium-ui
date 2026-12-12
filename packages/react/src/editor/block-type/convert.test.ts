@@ -131,10 +131,26 @@ describe("Turn into", () => {
     }
   });
 
+  it("keeps checked tasks checked when merging mixed blocks into a task list", () => {
+    const editor = createEditor(
+      '<p>A</p><ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>B</p></li></ul>'
+    );
+
+    try {
+      editor.commands.setTextSelection({ from: 1, to: 7 });
+      runEditorCommand(editor, turnIntoEditorBlock("taskList"), editor.chain());
+      const { doc } = editor.state;
+      expect(doc.childCount).toBe(1);
+      expect(doc.child(0).child(0).attrs.checked).toBeFalsy();
+      expect(doc.child(0).child(1).attrs.checked).toBeTruthy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it.each([
     "<p><strong>bold</strong></p>",
     "<ul><li><p>A</p><ul><li><p>B</p></li></ul></li></ul>",
-    '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>done</p></li></ul>',
   ])("rejects lossy conversion of %s to code", (original) => {
     const editor = createEditor(original);
     const command = turnIntoEditorBlock("codeBlock");

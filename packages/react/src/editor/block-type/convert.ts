@@ -15,9 +15,9 @@ type Conversion = Exclude<EditorBlockType, "horizontalRule">;
 const isList = (name: string) =>
   name === "bulletList" || name === "orderedList" || name === "taskList";
 
-// Never flatten descendants or erase a completed task as a side effect of formatting.
+// A change of type can remove a checkbox, but must never drop child blocks.
 const itemText = (item: Node) =>
-  item.childCount === 1 && item.attrs.checked !== true ? item.firstChild : null;
+  item.childCount === 1 ? item.firstChild : null;
 
 const isLine = (node: Node | null): node is Node =>
   node !== null &&
@@ -44,7 +44,7 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
     return null;
   }
 
-  const lines: (Node | null)[] = [];
+  const sources: Node[] = [];
   const before: Node[] = [];
   const after: Node[] = [];
 
@@ -58,7 +58,7 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
     const quote = node.type.name === "blockquote";
 
     if (!quote && !isList(node.type.name)) {
-      lines.push(node);
+      sources.push(node);
       continue;
     }
 
@@ -79,18 +79,28 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
     }
 
     for (const item of items.slice(first, end)) {
-      lines.push(quote ? item : itemText(item));
+      sources.push(item);
     }
   }
 
-  return { ...range, before, after, lines };
+  return { ...range, before, after, sources };
 };
 
 const buildBlocks = (
   schema: Schema,
   type: Conversion,
-  lines: readonly Node[]
+  sources: readonly Node[]
 ) => {
+  const lines = sources.map((source) =>
+    source.type.name === "taskItem" || source.type.name === "listItem"
+      ? itemText(source)
+      : source
+  );
+
+  if (!lines.every(isLine)) {
+    return null;
+  }
+
   const { node, attrs } = blockType(schema, type);
   const text = node?.isTextblock === true ? node : schema.nodes.paragraph;
 
@@ -121,7 +131,11 @@ const buildBlocks = (
     }
 
     const items = Fragment.fromArray(
-      blocks.map((line) => item.create(null, line))
+      blocks.map((line, index) => {
+        const source = sources[index];
+
+        return source?.type === item ? source : item.create(null, line);
+      })
     );
 
     return node.validContent(items) ? [node.create(null, items)] : null;
@@ -135,11 +149,11 @@ const buildBlocks = (
 const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
   const target = conversionTarget(tr, type);
 
-  if (!target || !target.lines.every(isLine)) {
+  if (!target) {
     return false;
   }
 
-  const blocks = buildBlocks(tr.doc.type.schema, type, target.lines);
+  const blocks = buildBlocks(tr.doc.type.schema, type, target.sources);
 
   if (!blocks) {
     return false;
@@ -187,7 +201,7 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
   return true;
 };
 
-/** Convert selected text blocks without losing marks, nested content or checked tasks. */
+/** Convert selected text blocks without dropping marks or children. */
 const turnIntoEditorBlock = (type: Conversion): EditorCommand => ({
   apply: (chain) =>
     chain.command(({ tr, dispatch }) =>
