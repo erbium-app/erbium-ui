@@ -1,3 +1,4 @@
+import { Toggle } from "@base-ui/react/toggle";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   MenuEmpty,
@@ -27,7 +28,6 @@ const folders = ["Drafts", "Reviews", "Planning", "Research", "Archive"];
  */
 export default function SidebarRowMenusExample() {
   const [current, setCurrent] = useState("Quarterly report");
-  const [starred, setStarred] = useState(true);
 
   // The current row, and a press that makes a row current.
   const rowProps = (label: string) => ({
@@ -49,11 +49,8 @@ export default function SidebarRowMenusExample() {
                 <SidebarItemLabel>Quarterly report</SidebarItemLabel>
               </SidebarItemButton>
               <SidebarItemAction
-                aria-label={starred ? "Unstar" : "Star"}
-                aria-pressed={starred}
-                onClick={() => {
-                  setStarred((value) => !value);
-                }}
+                aria-label="Star"
+                render={<Toggle defaultPressed />}
               >
                 <Icon name="star" />
               </SidebarItemAction>

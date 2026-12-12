@@ -1,3 +1,4 @@
+import { Toggle } from "@base-ui/react/toggle";
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
 import { Icon } from "@erbium/ui/components/icon";
@@ -37,13 +38,15 @@ export default function ButtonGroupInputGroupExample() {
               <TooltipTrigger
                 render={
                   <InputGroupButton
-                    onClick={() => {
-                      setVoiceEnabled(!voiceEnabled);
-                    }}
+                    aria-label="Voice Mode"
+                    render={
+                      <Toggle
+                        pressed={voiceEnabled}
+                        onPressedChange={setVoiceEnabled}
+                      />
+                    }
                     size="icon-xs"
-                    data-active={voiceEnabled}
-                    className="data-[active=true]:bg-warning-soft data-[active=true]:text-warning-soft-foreground"
-                    aria-pressed={voiceEnabled}
+                    className="aria-pressed:bg-warning-soft aria-pressed:text-warning-soft-foreground"
                   >
                     <Icon name="audio-lines" />
                   </InputGroupButton>

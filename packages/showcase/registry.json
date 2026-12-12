@@ -3964,6 +3964,7 @@
       "type": "registry:block",
       "title": "Button Group: Input Group",
       "description": "Wrap an `InputGroup` component to create complex input layouts.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group",
@@ -4234,6 +4235,7 @@
       "type": "registry:item",
       "title": "Button Group stories",
       "description": "All button-group variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -13940,6 +13942,7 @@
       "type": "registry:block",
       "title": "Input Group: Button",
       "description": "Place an action button inside an input group.\n\nCompose copy actions with `CopyButton` and `render={<InputGroupButton size=\"icon-xs\" />}`. The block owns clipboard state, animated feedback, and announcements.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": [
         "@erbium/copy-button",
         "@erbium/icon",
@@ -14178,7 +14181,10 @@
       "type": "registry:item",
       "title": "Input Group stories",
       "description": "All input-group variants as portable React CSF stories.",
-      "dependencies": ["react-textarea-autosize@^8.5.9"],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "react-textarea-autosize@^8.5.9"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/copy-button",
@@ -23589,6 +23595,7 @@
       "type": "registry:component",
       "title": "Sidebar: Row menus",
       "description": "Each row composes its own trailing parts. Where the pointer hovers, they float over the end of the label and show while the row is hovered, holds keyboard focus or has a menu open; on touch screens they stay in the row.\n\n- **Quarterly report** has a `SidebarItemAction` that stars it, and a `SidebarItemMenu` whose actions open from ⋯ and from a right-click or long-press.\n- **Design review** has a searchable menu: type to filter its actions.\n- **Release notes** shows different actions on right-click, from `SidebarItemContextMenu`, than behind ⋯. Its long label fades where it is cut off and shows in full in a tooltip.\n- **Archive** has only a context menu, so the row shows no ⋯.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/menu",
@@ -23646,6 +23653,7 @@
       "type": "registry:item",
       "title": "Sidebar stories",
       "description": "All sidebar variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.9.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",

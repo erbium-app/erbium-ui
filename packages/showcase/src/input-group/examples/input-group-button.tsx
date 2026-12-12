@@ -1,3 +1,4 @@
+import { Toggle } from "@base-ui/react/toggle";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
@@ -11,13 +12,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@erbium/ui/components/popover";
-import * as React from "react";
 
 const profileUrl = "https://example.com/john-doe";
 
 export default function InputGroupButtonExample() {
-  const [isFavorite, setIsFavorite] = React.useState(false);
-
   return (
     <div className="grid w-full max-w-sm gap-section">
       <InputGroup>
@@ -61,16 +59,12 @@ export default function InputGroupButtonExample() {
         <InputGroupInput id="input-secure-19" />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
-            onClick={() => {
-              setIsFavorite(!isFavorite);
-            }}
+            aria-label="Favorite"
+            render={<Toggle />}
             size="icon-xs"
+            className="aria-pressed:[&_svg]:fill-info aria-pressed:[&_svg]:stroke-info"
           >
-            <Icon
-              name="star"
-              data-favorite={isFavorite}
-              className="data-[favorite=true]:fill-info data-[favorite=true]:stroke-info"
-            />
+            <Icon name="star" />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
