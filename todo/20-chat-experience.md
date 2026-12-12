@@ -185,7 +185,7 @@ Also keep these rules:
 
 - Product features: workspaces and branches, worktree setup, pull requests, issues, terminals, previews, devices, provider and model pickers, usage limits, voice, guest sharing, subagent lineage, automations and MCP apps.
 - The large files (`ChatView`, `ChatComposer`, `MessagesTimeline.logic`): they join those features together.
-- The Tiptap prompt editor, unless inline chips become a requirement. Start with a text area.
+- The full t3code prompt implementation. Inline references are now required. Use [the shared editor plan](./26-composer.md).
 - The Markdown renderer, code highlighter and file icons: `StreamingResponse` and the existing blocks cover them.
 - Base UI wrappers in `components/ui`: Erbium has its own.
 
@@ -210,7 +210,7 @@ Read from source on 2026-12-03; the app was not run. Elavie's chat is built on i
 | Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Keep the model, later; see Composer docks |
 | Optimistic message replaced by its durable ID, kept mounted by an index key | `session-transcript.tsx` | Replace with client IDs, as the website does: the prompt and reply IDs are made before sending, so no row remounts |
 | Lifecycle machine (xstate) with tags such as `retainPrompt` and `hideFollowUps` | `session-lifecycle-machine.ts` | App concern. The status union is enough for the UI |
-| Tiptap composer, mentions, stash, voice, prompt enhancing, border beam | `@erbium/composer` | Later or skip; start with a text area |
+| Tiptap composer, mentions, stash, voice, prompt enhancing, border beam | `@erbium/composer` | Use Tiptap for text and references. Defer voice and optional enhancements. |
 
 Lessons from the website chat:
 
@@ -252,7 +252,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | Component | `Approval` | Request text, provider choices (allow once, allow always, deny), answered and can't-reply states |
 | Component | `TurnStatus` | The status union with an elapsed label, announced politely |
 | Component | `MessageActions`, `MessageAction` | Icon buttons with tooltips, shown once a reply finishes; the branch navigator composes them |
-| Component | `Composer` parts | Promote the website composer: text area, attachments, submit that becomes stop |
+| Component | `Composer` parts | Compose the shared Tiptap surface, attachments and submit or stop controls |
 | Component | `FollowUps` | Suggestions after a reply; a click fills or sends the prompt |
 | Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
@@ -298,11 +298,7 @@ The `trace` block ships; what remains:
 
 ### 4. Composer
 
-- [ ] Controlled text, attachments, submit, pending and cancel.
-- [ ] Enter to submit, Shift+Enter for a new line, no submit during IME composition.
-- [ ] Show stop as pending until the app confirms it.
-- [ ] Attachment paste and drop, and prompt history on the arrow keys.
-- [ ] Later: mentions and command suggestions.
+Follow [the editor API and composer checklist](./26-composer.md). Prove the editor interactions first. The future composer owns draft and attachment state. The chat host supplies delivery, scope, providers and permissions.
 
 ### 5. Docks and navigation
 

@@ -1,8 +1,8 @@
 # Erbium editor and agentic composer
 
-Reviewed against `8b902ae3` on 2026-12-12. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
+Reviewed against `49de84e7` on 2026-12-12. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
 
-**Start with nested conversion.** Select the middle item of a nested list, change its type, undo, and verify that siblings, child blocks, marks and checkboxes survive. Use that fixture again when implementing moves.
+**Next priority.** Follow [E1–E6 in the editor API plan](./26-composer.md#editor-work-in-commit-order) before building the reusable composer. The table below groups ongoing work. Turbopuffer and dedicated performance work stay deferred.
 
 | Order | Work | Ready to move on when |
 | --- | --- | --- |
@@ -54,18 +54,12 @@ Prefer Erbium controls for interactive UI and shared classes or tokens for nativ
 
 ## 1. Everyday editing
 
-### Nested conversion
+### Nested conversion and clipboard
 
-- [ ] Extend [range detection](../packages/react/src/editor/block-type/range.ts) to identify the nearest supported container and the selected sibling interval. Test a caret, grip selection, backward range and a range ending at the start of the next item. Keep the toolbar label and enabled actions in sync.
-- [ ] Extend [conversion](../packages/react/src/editor/block-type/convert.ts) for one nested list item first. Validate the replacement against the parent schema. Preserve surrounding ordered-list starts, marks, child lists and untouched task state. Disable a conversion when the target cannot hold the content.
-- [ ] Cover multi-paragraph items and quotes containing lists. Decide how to handle a selection crossing depths before enabling it. An unsupported operation must leave the document, selection and history unchanged.
-- [ ] Verify explicit task-to-text conversion removes only the targeted checkbox. Convert mixed text and tasks to a checklist without clearing completion. Exercise the floating menu, block menu, Undo and Redo.
+The current [conversion code](../packages/react/src/editor/block-type/convert.ts) supports nested lists and quotes, keeps descendants on compatible list changes and rejects incompatible depths. [Clipboard tests](../packages/react/src/editor/markdown/clipboard.test.ts) cover rich paste, selected URLs and code on both presets.
 
-### Clipboard and automatic formatting
-
-- [ ] Run identical paste and copy fixtures through both presets using [the clipboard extension](../packages/react/src/editor/markdown/clipboard.ts). Test Markdown-only data, rich HTML with a plain fallback, literal paste, pasted inline code and fenced code. Assert document structure and exported Markdown.
-- [ ] Paste a safe URL over selected text. Preserve the label and marks, apply one link and restore the original selection on Undo. Test malformed and disallowed URLs, existing links and code spans.
-- [ ] Verify Undo immediately after automatic headings, lists, task markers and code fences. Check that the original typed characters are recoverable and a following Undo affects only earlier edits.
+- [ ] Verify menu availability across the gutter and floating toolbar for unsupported nested shapes. Confirm source marks, task completion and selection survive Undo and Redo.
+- [ ] Test malformed links over selected text, links in code and existing links. Verify a second Undo after reverting an automatic block rule affects only the prior edit. Track reference and mixed-file paste in [E5](./26-composer.md#e5-prove-an-optional-inline-reference-and-clipboard-policy).
 
 ### Focus and input
 
@@ -74,31 +68,18 @@ Prefer Erbium controls for interactive UI and shared classes or tokens for nativ
 
 ## 2. Block manipulation
 
-Start with top-level siblings and reuse [existing block actions](../packages/react/src/editor/block-menu/core.ts). Coordinate gestures with [drag and drop](./22-drag-and-drop.md) and [keyboard shortcuts](./12-keyboard-shortcuts.md).
+[Top-level selection](../packages/react/src/editor/block-menu/selection.ts) and [block actions](../packages/react/src/editor/block-menu/core.ts) now support contiguous ranges, movement, duplication, deletion and clipboard handling. Coordinate gestures with [drag and drop](./22-drag-and-drop.md) and [keyboard shortcuts](./12-keyboard-shortcuts.md).
 
-- [ ] Define a block selection with an anchor, active end and common parent. Show selected blocks without changing document JSON. Clicking the grip selects one block, Shift extends or contracts the range, Escape returns to a caret. Ordinary text selection remains independent.
 - [ ] Map the range through edits. Reset it on page switch or removal of the target. Cover reverse selection, empty blocks, duplicate text, first and last blocks and two mounted editors.
-- [ ] Implement move up/down and duplicate for the entire range in document order. Keep the range selected after a move and select the new copies after duplication. Disable moves beyond either boundary. Each action must undo in one step.
-- [ ] Copy complete blocks as rich content and readable Markdown. Cut only after successful clipboard handling. Delete the range with a predictable nearby caret and leave an editable paragraph when the document becomes empty. Test clipboard failure and read-only mode.
 - [ ] Expose the same actions through shortcuts and a touch-accessible menu. Show shortcuts alongside actions and announce moves. Avoid conflicts with text editing, code indentation and IME.
 - [ ] Extend to nested siblings using [React Drag Handle](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react) and evaluate its [nested option](https://github.com/ueberdosis/tiptap/blob/v3.35.2/packages/extension-drag-handle-react/src/DragHandle.tsx). Show the drop position and depth. Reject invalid parents and drops inside the moving subtree. Test indentation, outdent, cancelled drags, adjacent lists and empty source containers.
 
 ## 3. Contextual composer
 
-### First integration with an in-memory page
+The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website sends strings and does not resolve live references.
 
-- [ ] Mount a page and prompt together with separate histories. Use a deterministic fake response stream. Keep the first interaction independent of a database, embeddings or a live model.
-- [ ] Add **Ask about selection** to the page selection toolbar. Capture only the selected text and its visible source label at invocation. Disable it for an empty selection. Later edits to the page must leave the captured quote unchanged.
-- [ ] Show an editable, removable quote above the prompt. Preserve existing prompt text and focus the composer. Validate the user prompt separately so a quote alone cannot send. Preview the exact combined text sent over the current string transport and test multiline quotes and Markdown delimiters.
-- [ ] Exercise new and existing chats, source edits, removal, rejection and retry. Clear only the accepted draft generation, including its submitted context. Preserve text or quotes added while sending.
-
-### Suggestions, attachments and delivery
-
-- [ ] Add app-owned `@` suggestions for documents, files and entities. Scope results by editor instance, query and current range. Cancel or ignore stale searches. Cover loading, empty, denied and failed results with keyboard navigation.
-- [ ] Route Enter to IME first, then the active suggestion or panel, then submission. Shift+Enter inserts a break. Escape dismisses the innermost popup. Stop cancels only the active response. Keep typing available while streaming.
-- [ ] Define versioned draft parts for text, quotes and scoped references with stable IDs and display labels. Update both chat paths, stored transcripts and replay before enabling live references. Plain-text copy uses readable labels.
-- [ ] Integrate [file and session UI](./11-files-and-session-ui.md) for attachment progress, removal, cancellation and retry. Prevent sending pending uploads or ambiguous references. Recheck access and context size on the server. Treat quoted material as data.
-- [ ] Correlate acknowledgements by request ID. Test replayed run starts, dropped connections after persistence, retries, Stop before acknowledgement, navigation and simultaneous editors. Ensure a retry cannot create a duplicate message or clear a newer draft.
+- [ ] Run the [editor API fixtures](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
+- [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the TanStack AI adapter.
 
 ## 4. Persistence and retrieval
 
