@@ -148,6 +148,54 @@ describe("Turn into", () => {
     }
   });
 
+  it("splits a nested list around one marked item without losing children", () => {
+    const children = "<p>second</p><ul><li><p>child</p></li></ul>";
+    const prefix = "<ul><li><p>P</p><ol><li><p>A</p></li>";
+    const suffix = "<li><p>C</p></li></ol></li></ul>";
+    const item = `<li><p><strong>B</strong></p>${children}</li>`;
+    const original = prefix + item + suffix;
+    const editor = createEditor(original);
+
+    try {
+      editor.commands.setTextSelection({ from: 13, to: 14 });
+      expect(selectionType(editor.state.selection)).toBe("orderedList");
+      runEditorCommand(
+        editor,
+        turnIntoEditorBlock("bulletList"),
+        editor.chain()
+      );
+      expect(editor.getHTML()).toBe(
+        `${prefix}</ol><ul>${item}</ul><ol start="3">${suffix}`
+      );
+      const { doc, selection } = editor.state;
+      expect(doc.textBetween(selection.from, selection.to)).toBe("B");
+      editor.commands.undo();
+      expect(editor.getHTML()).toBe(original);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("converts a list inside a quote but refuses a range crossing depths", () => {
+    const editor = createEditor(
+      "<blockquote><p>P</p><ul><li><p>A</p></li></ul></blockquote>"
+    );
+
+    try {
+      editor.commands.setTextSelection({ from: 2, to: 8 });
+      const command = turnIntoEditorBlock("heading2");
+      expect(canRunEditorCommand(editor, command)).toBeFalsy();
+      expect(editor.can().undo()).toBeFalsy();
+      editor.commands.setTextSelection(7);
+      runEditorCommand(editor, command, editor.chain());
+      expect(editor.getHTML()).toBe(
+        "<blockquote><p>P</p><h2>A</h2></blockquote>"
+      );
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it.each([
     "<p><strong>bold</strong></p>",
     "<ul><li><p>A</p><ul><li><p>B</p></li></ul></li></ul>",

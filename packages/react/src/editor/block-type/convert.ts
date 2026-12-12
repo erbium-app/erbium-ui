@@ -8,12 +8,9 @@ import type { EditorCommand } from "#editor/core";
 
 import { blockType } from "./core";
 import type { EditorBlockType } from "./core";
-import { selectedBlocks } from "./range";
+import { isList, selectedBlocks } from "./range";
 
 type Conversion = Exclude<EditorBlockType, "horizontalRule">;
-
-const isList = (name: string) =>
-  name === "bulletList" || name === "orderedList" || name === "taskList";
 
 // A change of type can remove a checkbox, but must never drop child blocks.
 const itemText = (item: Node) =>
@@ -24,15 +21,26 @@ const isLine = (node: Node | null): node is Node =>
   (["paragraph", "heading"].includes(node.type.name) ||
     (node.type.name === "codeBlock" && !node.textContent.includes("\n")));
 
-const itemRange = ({ $from, $to }: Selection, index: number, count: number) => {
-  const first = $from.depth && index === $from.index(0) ? $from.index(1) : 0;
+const itemRange = (
+  { $from, $to }: Selection,
+  index: number,
+  count: number,
+  depth: number
+) => {
+  const first =
+    $from.depth > depth && index === $from.index(depth)
+      ? $from.index(depth + 1)
+      : 0;
 
-  if (!$to.depth || index !== $to.index(0)) {
+  if ($to.depth <= depth || index !== $to.index(depth)) {
     return { first, end: count };
   }
 
-  const last = $to.index(1);
-  const atStart = $to.depth >= 2 && $to.pos === $to.before(2) + $to.depth - 1;
+  const last = $to.index(depth + 1);
+
+  const atStart =
+    $to.depth >= depth + 2 &&
+    $to.pos === $to.before(depth + 2) + $to.depth - depth - 1;
 
   return { first, end: last > first && atStart ? last : last + 1 };
 };
@@ -49,7 +57,7 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
   const after: Node[] = [];
 
   for (let i = range.index; i < range.end; i += 1) {
-    const node = tr.doc.child(i);
+    const node = range.parent.child(i);
 
     if (range.end === range.index + 1 && type === node.type.name) {
       return null;
@@ -63,7 +71,13 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
     }
 
     const items = node.content.content;
-    const { first, end } = itemRange(tr.selection, i, items.length);
+
+    const { first, end } = itemRange(
+      tr.selection,
+      i,
+      items.length,
+      range.depth
+    );
 
     if (first) {
       before.push(node.copy(Fragment.fromArray(items.slice(0, first))));
@@ -86,22 +100,51 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
   return { ...range, before, after, sources };
 };
 
+const isItem = (source: Node) =>
+  source.type.name === "taskItem" || source.type.name === "listItem";
+
+const rebuildList = (
+  schema: Schema,
+  type: Conversion,
+  sources: readonly Node[]
+) => {
+  const { node } = blockType(schema, type);
+
+  // List-to-list changes preserve item sizes, including all paragraphs and sublists.
+  if (!node) {
+    return null;
+  }
+
+  const item = schema.nodes[type === "taskList" ? "taskItem" : "listItem"];
+
+  if (!item || !sources.every((source) => item.validContent(source.content))) {
+    return null;
+  }
+
+  const items = Fragment.fromArray(
+    sources.map((source) =>
+      source.type === item ? source : item.create(null, source.content)
+    )
+  );
+
+  return node.validContent(items) ? [node.create(null, items)] : null;
+};
+
 const buildBlocks = (
   schema: Schema,
   type: Conversion,
   sources: readonly Node[]
 ) => {
+  const { node, attrs } = blockType(schema, type);
+
   const lines = sources.map((source) =>
-    source.type.name === "taskItem" || source.type.name === "listItem"
-      ? itemText(source)
-      : source
+    isItem(source) ? itemText(source) : source
   );
 
   if (!lines.every(isLine)) {
     return null;
   }
 
-  const { node, attrs } = blockType(schema, type);
   const text = node?.isTextblock === true ? node : schema.nodes.paragraph;
 
   if (
@@ -153,7 +196,13 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
     return false;
   }
 
-  const blocks = buildBlocks(tr.doc.type.schema, type, target.sources);
+  const sameList =
+    isList(type) &&
+    target.sources.every(isItem) &&
+    target.end === target.index + 1;
+
+  const build = sameList ? rebuildList : buildBlocks;
+  const blocks = build(tr.doc.type.schema, type, target.sources);
 
   if (!blocks) {
     return false;
@@ -163,7 +212,7 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
   const content = Fragment.fromArray([...before, ...blocks, ...after]);
 
   if (
-    !tr.doc.canReplace(index, end, content) ||
+    !target.parent.canReplace(index, end, content) ||
     tr.doc.slice(from, to).content.eq(content)
   ) {
     return false;
@@ -177,7 +226,21 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
 
     let next = first;
 
-    if (selection instanceof TextSelection) {
+    if (selection instanceof TextSelection && sameList) {
+      // A prefix split adds a closing and an opening list token.
+      const offset = before.length ? 2 : 0;
+
+      const last = Selection.near(
+        tr.doc.resolve(start + Fragment.fromArray(blocks).size),
+        -1
+      );
+
+      next = TextSelection.create(
+        tr.doc,
+        Math.min(last.to, selection.anchor + offset),
+        Math.min(last.to, selection.head + offset)
+      );
+    } else if (selection instanceof TextSelection) {
       const finish = start + Fragment.fromArray(blocks).size;
       const last = Selection.near(tr.doc.resolve(finish), -1);
       const left = first.from + selection.$from.parentOffset;

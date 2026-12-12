@@ -1,27 +1,64 @@
+import type { ResolvedPos } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import type { Selection } from "@tiptap/pm/state";
+
+const isList = (name: string) =>
+  name === "bulletList" || name === "orderedList" || name === "taskList";
+
+// A nested list is a block within its containing item or quote.
+const containerDepth = (pos: ResolvedPos) => {
+  for (let depth = pos.depth - 1; depth > 1; depth -= 1) {
+    const { name } = pos.node(depth).type;
+
+    if (isList(name) || name === "blockquote") {
+      return depth - 1;
+    }
+  }
+
+  return 0;
+};
 
 /** A text selection ending at the start of a block leaves that block untouched. */
 const selectedBlocks = (selection: Selection) => {
   const { $from, $to } = selection;
-  const index = $from.index(0);
 
-  if (selection instanceof NodeSelection && $from.depth === 0) {
-    return { index, end: index + 1, from: selection.from, to: selection.to };
+  if (selection instanceof NodeSelection && selection.node.isBlock) {
+    const { depth, parent } = $from;
+    const index = $from.index();
+
+    return {
+      depth,
+      parent,
+      index,
+      end: index + 1,
+      from: selection.from,
+      to: selection.to,
+    };
   }
 
   if (!(selection instanceof TextSelection) || !$from.depth || !$to.depth) {
     return null;
   }
 
-  const last = $to.index(0);
-  const exclude = last > index && $to.pos === $to.before(1) + $to.depth;
+  const depth = containerDepth($from);
+
+  if (depth !== containerDepth($to) || $from.sharedDepth($to.pos) < depth) {
+    return null;
+  }
+
+  const index = $from.index(depth);
+  const last = $to.index(depth);
+
+  const exclude =
+    last > index && $to.pos === $to.before(depth + 1) + $to.depth - depth;
 
   return {
+    depth,
     index,
+    parent: $from.node(depth),
     end: exclude ? last : last + 1,
-    from: $from.before(1),
-    to: exclude ? $to.before(1) : $to.after(1),
+    from: $from.before(depth + 1),
+    to: exclude ? $to.before(depth + 1) : $to.after(depth + 1),
   };
 };
 
@@ -32,11 +69,10 @@ const selectionType = (selection: Selection) => {
     return null;
   }
 
-  const { doc } = selection.$from;
   let type: string | null = null;
 
   for (let i = range.index; i < range.end; i += 1) {
-    const node = doc.child(i);
+    const node = range.parent.child(i);
 
     const name =
       node.type.name === "heading"
@@ -53,4 +89,4 @@ const selectionType = (selection: Selection) => {
   return type;
 };
 
-export { selectedBlocks, selectionType };
+export { isList, selectedBlocks, selectionType };
