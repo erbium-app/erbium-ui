@@ -10,7 +10,7 @@ import {
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import {
-  createEditorExtensions,
+  createComposerExtensions,
   Editor,
   EditorContent,
   serializeMarkdown,
@@ -18,7 +18,6 @@ import {
 } from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
 
 import { Prompt } from "@/chat/schema";
 
@@ -42,7 +41,11 @@ const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
 );
 
-const extensions = createEditorExtensions();
+const extensions = createComposerExtensions({
+  onSubmit(editor) {
+    editor.view.dom.closest("form")?.requestSubmit();
+  },
+});
 
 interface ComposerProps {
   /** Called with the trimmed prompt. The box clears once it resolves. */
@@ -72,6 +75,13 @@ const PromptForm = ({
   const [quote, setQuote] = useState<Quote | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const version = useRef(0);
+
+  // Snapshot before asynchronous validation can race edits to the prompt or quote.
+  const pending = useRef<{
+    doc: NonNullable<typeof editor>["state"]["doc"];
+    quote: Quote | null;
+    version: number;
+  } | null>(null);
 
   const changeQuote = useCallback((next: Quote | null) => {
     version.current += 1;
@@ -118,13 +128,16 @@ const PromptForm = ({
         return;
       }
 
-      const submitted = editor?.state.doc;
-      const quoteVersion = version.current;
+      const submitted = pending.current;
+
+      if (!submitted) {
+        return;
+      }
 
       setFailed(false);
 
       try {
-        await onSubmit(messageText(value.prompt, quote));
+        await onSubmit(messageText(value.prompt, submitted.quote));
       } catch {
         setFailed(true);
 
@@ -134,30 +147,14 @@ const PromptForm = ({
       if (
         editor &&
         !editor.isDestroyed &&
-        editor.state.doc === submitted &&
-        version.current === quoteVersion
+        editor.state.doc === submitted.doc &&
+        version.current === submitted.version
       ) {
         onSent();
       }
     },
     validators: { onDynamic: ComposerValues },
   });
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // An input method editor uses Enter to confirm its candidate, not to send.
-    if (
-      event.target === editor?.view.dom &&
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
-      event.preventDefault();
-
-      if (!(busy || event.repeat || form.state.isSubmitting)) {
-        event.currentTarget.closest("form")?.requestSubmit();
-      }
-    }
-  };
 
   return (
     <Form
@@ -170,6 +167,9 @@ const PromptForm = ({
       }}
       aria-label="Message the agent"
       onSubmit={() => {
+        pending.current = editor
+          ? { quote, doc: editor.state.doc, version: version.current }
+          : null;
         form.setFieldValue(
           "prompt",
           editor ? serializeMarkdown(editor.getJSON()) : ""
@@ -231,7 +231,6 @@ const PromptForm = ({
                 data-placeholder={placeholder}
                 aria-invalid={!field.state.meta.isValid}
                 onBlur={field.handleBlur}
-                onKeyDownCapture={handleKeyDown}
               />
               <InputGroupAddon align="block-end">
                 <InputGroupText>

@@ -42,6 +42,8 @@ const createBlockEditorExtensions = ({
 
 export { createBlockEditorExtensions };
 
+export { createTaskItem } from "#editor/task-item/view";
+
 export type { BlockEditorPresetOptions };
 
 export type { EditorCodeBlockProps } from "#editor/code-block/view";

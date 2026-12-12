@@ -7,8 +7,13 @@ import type {
   EditorRootProps,
   EditorToolbarButtonProps,
 } from "@erbium-ui/react/editor";
-import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
+import {
+  createBlockEditorExtensions,
+  createTaskItem,
+} from "@erbium-ui/react/editor/presets/block";
 import type { BlockEditorPresetOptions } from "@erbium-ui/react/editor/presets/block";
+import { createComposerExtensions as createPromptPreset } from "@erbium-ui/react/editor/presets/composer";
+import type { ComposerPresetOptions } from "@erbium-ui/react/editor/presets/composer";
 
 import { editorToolbarButtonClassName } from "#classes/editor";
 import { Checkbox } from "#components/checkbox";
@@ -21,6 +26,11 @@ export { serializeMarkdown } from "@erbium-ui/react/editor/markdown";
 /** The block preset, drawing to-do items with Erbium's Checkbox. */
 const createEditorExtensions = (options: BlockEditorPresetOptions = {}) =>
   createBlockEditorExtensions({ taskCheckbox: Checkbox, ...options });
+
+/** Styled tasks in prompts without page controls or the block drop cursor. */
+const createComposerExtensions = (
+  options: Omit<ComposerPresetOptions, "taskItem"> = {}
+) => createPromptPreset({ ...options, taskItem: createTaskItem(Checkbox) });
 
 /** Owns or wraps the Tiptap instance. Supplies no surface; the consumer frames it. */
 const Editor = (props: EditorRootProps) => (
@@ -48,4 +58,10 @@ const EditorToolbarButton = ({
   />
 );
 
-export { createEditorExtensions, Editor, EditorContent, EditorToolbarButton };
+export {
+  createComposerExtensions,
+  createEditorExtensions,
+  Editor,
+  EditorContent,
+  EditorToolbarButton,
+};
