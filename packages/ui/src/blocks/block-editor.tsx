@@ -39,6 +39,7 @@ import {
   EditorBlockMenuItem,
   EditorBlockMenuTrigger,
 } from "#editor/editor-block-menu";
+import { EditorCodeBlock } from "#editor/editor-code-block";
 import {
   EditorLink,
   EditorLinkForm,
@@ -56,7 +57,7 @@ import {
 } from "#editor/editor-slash-menu";
 import { cn } from "#lib/utils";
 
-const extensions = createEditorExtensions();
+const extensions = createEditorExtensions({ codeBlock: EditorCodeBlock });
 
 const blockTypes = [
   { type: "paragraph", label: "Text", keywords: ["paragraph"] },

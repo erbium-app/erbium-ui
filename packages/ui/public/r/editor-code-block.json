@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-code-block",
+  "type": "registry:component",
+  "title": "Editor Code Block",
+  "description": "Erbium editor code block component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.7.1",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-code-block@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/code-language-icon",
+    "@erbium/code-panel",
+    "@erbium/icon",
+    "@erbium/menu"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor-code-block.tsx",
+      "target": "@editor/editor-code-block.tsx",
+      "type": "registry:component",
+      "content": "import type { EditorCodeBlockProps } from \"@erbium-ui/react/editor/presets/block\";\n\nimport {\n  CodePanel,\n  CodePanelCopyButton,\n  CodePanelHeader,\n  CodePanelTitle,\n} from \"@/registry/erbium/components/blocks/code-panel\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuList,\n  MenuRadioGroup,\n  MenuRadioItem,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport { codeLanguageIcon } from \"@/registry/erbium/lib/code-language-icon\";\n\nconst languages = [\n  [\"\", \"Plain text\"],\n  [\"bash\", \"Bash\"],\n  [\"css\", \"CSS\"],\n  [\"go\", \"Go\"],\n  [\"html\", \"HTML\"],\n  [\"js\", \"JavaScript\"],\n  [\"json\", \"JSON\"],\n  [\"md\", \"Markdown\"],\n  [\"py\", \"Python\"],\n  [\"rust\", \"Rust\"],\n  [\"sql\", \"SQL\"],\n  [\"ts\", \"TypeScript\"],\n  [\"tsx\", \"TSX\"],\n  [\"yaml\", \"YAML\"],\n] as const;\n\nconst EditorCodeBlock = ({\n  children,\n  language,\n  code,\n  setLanguage,\n  readOnly,\n}: EditorCodeBlockProps) => {\n  const value = language ?? \"\";\n  const title = languages.find(([id]) => id === value)?.[1] ?? value;\n\n  const label = (\n    <CodePanelTitle>\n      <Icon name={codeLanguageIcon(value)} />\n      {title}\n    </CodePanelTitle>\n  );\n\n  return (\n    <CodePanel>\n      <div contentEditable={false}>\n        <CodePanelHeader>\n          {readOnly ? (\n            label\n          ) : (\n            <Menu>\n              <MenuTrigger\n                aria-label={`Code language, ${title}`}\n                render={<Button size=\"xs\" variant=\"ghost\" />}\n              >\n                {label}\n                <Icon name=\"arrow-down-01\" />\n              </MenuTrigger>\n              <MenuContent align=\"start\">\n                <MenuList>\n                  <MenuRadioGroup\n                    value={value}\n                    onValueChange={(next) => {\n                      const selected = languages.find(([id]) => id === next);\n\n                      if (selected) {\n                        setLanguage(selected[0] || null);\n                      }\n                    }}\n                  >\n                    {languages.map(([id, name]) => (\n                      <MenuRadioItem key={id} value={id}>\n                        <Icon name={codeLanguageIcon(id)} />\n                        {name}\n                      </MenuRadioItem>\n                    ))}\n                  </MenuRadioGroup>\n                </MenuList>\n              </MenuContent>\n            </Menu>\n          )}\n          <CodePanelCopyButton aria-label=\"Copy code\" value={code} />\n        </CodePanelHeader>\n      </div>\n      {children}\n    </CodePanel>\n  );\n};\n\nexport { EditorCodeBlock };\n"
+    }
+  ]
+}

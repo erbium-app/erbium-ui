@@ -1,5 +1,8 @@
 import type { Extensions } from "@tiptap/core";
+import type { ComponentType } from "react";
 
+import { createCodeBlock } from "#editor/code-block/view";
+import type { EditorCodeBlockProps } from "#editor/code-block/view";
 import { markdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import { createTaskItem } from "#editor/task-item/view";
@@ -7,22 +10,27 @@ import type { EditorTaskCheckbox } from "#editor/task-item/view";
 
 interface BlockEditorPresetOptions {
   extensions?: Extensions;
+  /** Optional frame around the editable pre/code pair. */
+  codeBlock?: ComponentType<EditorCodeBlockProps>;
   /** Draws task item checkboxes. Defaults to an unstyled Base UI checkbox. */
   taskCheckbox?: EditorTaskCheckbox;
 }
 
 /** The block schema with undo/redo, a drop cursor, and task items drawn with a checkbox. */
 const createBlockEditorExtensions = ({
+  codeBlock,
   extensions = [],
   taskCheckbox,
 }: BlockEditorPresetOptions = {}): Extensions => [
   ...createBlockSchema(
     blockStarterKit.configure({
+      codeBlock: codeBlock ? false : {},
       dropcursor: { width: 2, color: false, class: "editor-dropcursor" },
       undoRedo: {},
     }),
     createTaskItem(taskCheckbox)
   ),
+  ...(codeBlock ? [createCodeBlock(codeBlock)] : []),
   markdownClipboard,
   ...extensions,
 ];
@@ -30,6 +38,8 @@ const createBlockEditorExtensions = ({
 export { createBlockEditorExtensions };
 
 export type { BlockEditorPresetOptions };
+
+export type { EditorCodeBlockProps } from "#editor/code-block/view";
 
 export type {
   EditorTaskCheckbox,

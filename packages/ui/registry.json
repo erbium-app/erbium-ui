@@ -253,6 +253,7 @@
         "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-block-menu",
+        "@erbium/editor-code-block",
         "@erbium/editor-link",
         "@erbium/editor-selection-popover",
         "@erbium/editor-slash-menu",
@@ -1058,6 +1059,7 @@
       "dependencies": [
         "@erbium-ui/react@^0.7.1",
         "@tiptap/core@~3.35.2",
+        "@tiptap/extension-code-block@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
@@ -1121,6 +1123,38 @@
           "path": "src/classes/editor.ts",
           "target": "@lib/classes/editor.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "editor-code-block",
+      "type": "registry:component",
+      "title": "Editor Code Block",
+      "description": "Erbium editor code block component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.1",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-code-block@~3.35.2",
+        "@tiptap/extension-highlight@~3.35.2",
+        "@tiptap/extension-list@~3.35.2",
+        "@tiptap/markdown@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "marked@~17.0.6"
+      ],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/code-language-icon",
+        "@erbium/code-panel",
+        "@erbium/icon",
+        "@erbium/menu"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-code-block.tsx",
+          "target": "@editor/editor-code-block.tsx",
+          "type": "registry:component"
         }
       ]
     },

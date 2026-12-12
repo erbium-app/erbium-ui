@@ -7,6 +7,7 @@
   "dependencies": [
     "@erbium-ui/react@^0.7.1",
     "@tiptap/core@~3.35.2",
+    "@tiptap/extension-code-block@~3.35.2",
     "@tiptap/extension-drag-handle-react@~3.35.2",
     "@tiptap/extension-drag-handle@~3.35.2",
     "@tiptap/extension-highlight@~3.35.2",

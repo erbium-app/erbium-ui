@@ -7,6 +7,10 @@ import { BlockEditor } from "#blocks/block-editor";
 describe("Block Editor", () => {
   // ProseMirror measures the caret when restoring focus. jsdom has no range layout.
   beforeAll(() => {
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
     Object.defineProperties(Range.prototype, {
       getClientRects: { configurable: true, value: () => [] },
       getBoundingClientRect: { configurable: true, value: () => new DOMRect() },
@@ -14,6 +18,7 @@ describe("Block Editor", () => {
   });
 
   afterAll(() => {
+    Reflect.deleteProperty(Element.prototype, "getAnimations");
     Reflect.deleteProperty(Range.prototype, "getClientRects");
     Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
   });
@@ -104,6 +109,65 @@ describe("Block Editor", () => {
     await waitFor(() => {
       expect(document.getSelection()?.toString()).toBe("Heading");
     });
+  });
+
+  it("changes a code fence language without editing the source and supports undo", async () => {
+    const user = userEvent.setup();
+    render(
+      <BlockEditor
+        label="Document"
+        defaultValue='<pre><code class="language-ts">const x = 1</code></pre>'
+      />
+    );
+    const surface = await screen.findByRole("textbox");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Code language, TypeScript" })
+    );
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "JavaScript" })
+    );
+    await expect(
+      screen.findByRole("button", { name: "Code language, JavaScript" })
+    ).resolves.toBeDefined();
+    expect(surface.querySelector("pre > code")?.textContent).toBe(
+      "const x = 1"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await expect(
+      screen.findByRole("button", { name: "Code language, TypeScript" })
+    ).resolves.toBeDefined();
+  });
+
+  it("removes the language picker when a document becomes read-only", async () => {
+    const props = {
+      label: "Document",
+      defaultValue: "<pre><code>hello</code></pre>",
+    };
+
+    const { rerender } = render(<BlockEditor {...props} />);
+
+    await screen.findByRole("button", { name: /Code language/u });
+    rerender(<BlockEditor {...props} readOnly />);
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: /Code language/u })
+      ).toBeNull();
+    });
+  });
+
+  it("copies only source from read-only code", async () => {
+    const user = userEvent.setup();
+    render(
+      <BlockEditor
+        label="Document"
+        readOnly
+        defaultValue="<pre><code>hello</code></pre>"
+      />
+    );
+    await user.click(await screen.findByRole("button", { name: "Copy code" }));
+    await expect(navigator.clipboard.readText()).resolves.toBe("hello");
+    expect(screen.queryByRole("button", { name: /Code language/u })).toBeNull();
   });
 
   it("hides editing controls on a read-only page", async () => {

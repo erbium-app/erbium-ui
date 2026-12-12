@@ -191,6 +191,8 @@ const extensions = createComposerExtensions();
 
 The block preset enables Tiptap Link with clicks kept in the editor. The link trigger is disabled in read-only mode and in external editors without the Link extension.
 
+Pass a `codeBlock` component to `createBlockEditorExtensions` to frame the native code editor. Its `EditorCodeBlockProps` provide `code`, `language`, `readOnly`, `setLanguage` and the editable `children`. Render the children once and set `contentEditable={false}` on the controls. Omitting the frame keeps the native Tiptap code block.
+
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.
 
 Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.

@@ -207,6 +207,7 @@
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
     "@tiptap/core": "catalog:",
+    "@tiptap/extension-code-block": "catalog:",
     "@tiptap/extension-drag-handle": "catalog:",
     "@tiptap/extension-drag-handle-react": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
@@ -231,6 +232,7 @@
     "@base-ui/react": "^1.9.0",
     "@tanstack/react-hotkeys": "^0.37.0",
     "@tiptap/core": "~3.35.2",
+    "@tiptap/extension-code-block": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
     "@tiptap/extension-highlight": "~3.35.2",
@@ -251,6 +253,9 @@
       "optional": true
     },
     "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-code-block": {
       "optional": true
     },
     "@tiptap/extension-drag-handle": {
