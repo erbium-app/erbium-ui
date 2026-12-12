@@ -2457,7 +2457,7 @@
       "type": "registry:ui",
       "title": "Stateful Button",
       "description": "Erbium stateful button component.",
-      "dependencies": ["@tanstack/react-pacer"],
+      "dependencies": ["@base-ui/utils"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",

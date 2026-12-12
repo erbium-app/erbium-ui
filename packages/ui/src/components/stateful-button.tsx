@@ -1,5 +1,5 @@
-import { useDebouncer } from "@tanstack/react-pacer/debouncer";
-import { useEffect, useRef } from "react";
+import { useTimeout } from "@base-ui/utils/useTimeout";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { useControllableState } from "#lib/use-controllable-state";
@@ -47,24 +47,19 @@ const StatefulButton = ({
 
   const inFlight = useRef(false);
 
-  const successReset = useDebouncer(
-    () => {
-      changeState("idle");
-    },
-    { wait: successDuration }
-  );
+  const timer = useTimeout();
+
+  const reset = useEffectEvent(() => {
+    changeState("idle");
+  });
 
   useEffect(() => {
     if (state === "success") {
-      successReset.maybeExecute();
-    } else {
-      successReset.cancel();
+      timer.start(successDuration, reset);
     }
 
-    return () => {
-      successReset.cancel();
-    };
-  }, [state, successReset]);
+    return timer.clear;
+  }, [state, successDuration, timer]);
 
   // Awaits the click handler's promise. The success branch stays outside `try`, as with
   // `then(onFulfilled, onRejected)`, so an error thrown while entering success is not reported
