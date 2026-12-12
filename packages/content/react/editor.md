@@ -154,6 +154,35 @@ Outside a part, `canRunEditorCommand(editor, command)` checks a command and `run
 | `EditorSlashMenu.List` | The listbox. Its children function receives each matching item and its index. |
 | `EditorSlashMenu.Item` | An option for `value`, showing its label by default. Pass `index` from the List's children function when `value` is not the item object itself. The highlighted option has `aria-selected` and `data-highlighted`. |
 
+### EditorSuggestionMenu
+
+Mount one suggestion menu inside `Editor.Root`. For a page with the standard slash catalog, use `EditorSlashMenu` instead. For a prompt, combine both triggers in one menu so the editable element retains focus.
+
+```tsx
+import { EditorSuggestionMenu as Menu } from "@erbium-ui/react/editor";
+
+<Menu.Root
+  scopeKey="workspace-1/chat-2"
+  sources={{
+    "@": { items: [{ id: "design", label: "Design", text: "@Design " }] },
+    "/": { items: [{ id: "summary", label: "Summarize", text: "Summarize " }] },
+  }}
+>
+  <Menu.Popup>
+    <Menu.List aria-label="Prompt suggestions" />
+    <Menu.Status>
+      {(status) => (status === "ready" ? null : status)}
+    </Menu.Status>
+  </Menu.Popup>
+</Menu.Root>;
+```
+
+Local `items` match labels and optional `keywords` with Base UI filtering. For remote results supply `load({ query, scopeKey, signal })` instead. Return matching rows in display order and pass the signal to the request. Change `scopeKey` whenever the chat, project, provider or access permissions change. Enable `allowSpaces` per source for multiword queries.
+
+Give each row a stable unique `id`, a `label`, optional `disabled` and one behavior. Use `text` for literal insertion, `command` for a synchronous editor transaction or `action` for an explicit host operation. An action returns a boolean or a promise of one. Returning true consumes the trigger if it is still current. The host owns authorization and cancellation of external work.
+
+`List` renders labels by default. Its render function receives the item and index for custom `Menu.Item` rows. `Status` reports `loading`, `ready`, `empty`, `pending` or `error`. The registry’s styled `EditorSuggestionMenu` takes `scopeKey`, `sources`, an accessible `label` and an optional row content function.
+
 ### EditorBlockMenu
 
 | Part | Purpose |
@@ -180,15 +209,21 @@ Use `readBlockDocument(json)` from `@erbium-ui/react/editor/schema` on the serve
 
 Both presets support headings 1–3, paragraphs, hard breaks, inline marks, links, lists, tasks, blockquotes, dividers and fenced code. Tables and images have no corresponding nodes. Keep the original JSON for storage. For model input, import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call it with `editor.getJSON()` on submit.
 
+Both presets accept `clipboard.onFiles(files, { editor, origin })`. Return true synchronously to claim a file batch from paste or drop. Mixed text still follows normal editing rules. The host handles validation and uploads. For custom nodes, pass `createMarkdownSerializer([extension])` from the Markdown entry as `clipboard.serialize`. This adds export renderers only. Keep private reference IDs out of clipboard HTML and Markdown.
+
 ### Preset and instance
 
-Use the composer preset for a multiline Markdown prompt with its own undo history. Pass extra Tiptap extensions as an array to add app-specific behavior. The host decides when to submit or cancel a prompt.
+Use the composer preset for a multiline Markdown prompt with its own undo history. Pass extra Tiptap extensions in `extensions` or as an array. With `onSubmit`, plain Enter requests submission after suggestions handle the key. Shift+Enter stays available for line breaks. Without the callback, Enter retains its editing behavior.
 
 ```tsx
 import { Editor } from "@erbium-ui/react/editor";
 import { createComposerExtensions } from "@erbium-ui/react/editor/presets/composer";
 
-const extensions = createComposerExtensions();
+const extensions = createComposerExtensions({
+  onSubmit(editor) {
+    editor.view.dom.closest("form")?.requestSubmit();
+  },
+});
 
 <Editor.Root extensions={extensions} label="Message">
   <Editor.Content />
@@ -200,5 +235,7 @@ The block preset enables Tiptap Link with clicks kept in the editor. The link tr
 Pass a `codeBlock` component to `createBlockEditorExtensions` to frame the native code editor. Its `EditorCodeBlockProps` provide `code`, `language`, `readOnly`, `setLanguage` and the editable `children`. Render the children once and set `contentEditable={false}` on the controls. Omitting the frame keeps the native Tiptap code block.
 
 The block preset draws each to-do item with a Base UI checkbox beside its content. Pass `taskCheckbox` to `createBlockEditorExtensions` to supply a styled checkbox that accepts Base UI Checkbox root props. The document JSON and HTML match Tiptap's TaskItem.
+
+Inside Root, `useEditorSelectionText()` returns the selected text or an empty string at a caret. Capture it when the user requests a quote.
 
 Root shares the editor instance with its parts. Inside Root, `useEditorInstance()` returns that instance or `null` while it initializes. Tiptap still owns the document and selection; controls subscribe to the editor state they read. For external instances, configure the editable element's accessible name and read-only state when creating the editor. The owner remains responsible for destroying it.

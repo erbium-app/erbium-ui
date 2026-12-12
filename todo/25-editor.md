@@ -1,8 +1,8 @@
 # Erbium editor and agentic composer
 
-Reviewed against `49de84e7` on 2026-12-12. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
+Reviewed on 2026-12-12. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
 
-**Next priority.** Follow [E1–E6 in the editor API plan](./26-composer.md#editor-work-in-commit-order) before building the reusable composer. The table below groups ongoing work. Turbopuffer and dedicated performance work stay deferred.
+**Next priority.** Continue everyday editing and [verify the shared prompt interactions](./26-composer.md#editor-work-in-commit-order) before extracting the composer block. The table below groups ongoing work. Turbopuffer and dedicated performance work stay deferred.
 
 | Order | Work | Ready to move on when |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and asyn
 
 The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website sends strings and does not resolve live references.
 
-- [ ] Run the [editor API fixtures](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
+- [ ] Complete the [remaining integration checks](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
 - [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the TanStack AI adapter.
 
 ## 4. Persistence and retrieval

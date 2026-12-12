@@ -1,8 +1,6 @@
 # Editor API for pages and an agentic composer
 
-Research and proposed changes against `49de84e7`. No new API in this document has shipped. The next implementation round covers **E1–E6 only**. Build a reusable composer later, after two small fixtures prove the editor contracts.
-
-**First test to write.** Open a page and a prompt side by side. Type `/hea` on the page and choose Heading 2. Type `@src/ed` in the prompt and choose a file with Enter. The prompt must contain one reversible reference, send nothing and keep focus. The next plain Enter may request submission. Undo in either instance must leave the other untouched.
+The shared editor foundations are in place. Start the next round with the [remaining integration checks](#editor-work-in-commit-order), then build the [headless draft and styled block](#later-composer-backlog). The website prompt still sends strings. The inline reference exists only in tests.
 
 ## What the local references teach us
 
@@ -20,9 +18,6 @@ Paths are relative to `/Volumes/AlirezaDev/Codes`. These are observations at the
 
 Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo under `docs/src/app/(docs)/react/components/autocomplete/demos/async` owns its controlled input, request cancellation and status. The filterable menu demo uses a separate search field. Use those compositions for standalone pickers. Inside Tiptap keep one editable element and one keyboard owner. Reuse `Autocomplete.useFilter().contains` from the installed package for locale-aware local matching. Treat provider results as prefiltered. Let Tiptap supply the abort signal and popup anchor.
 
-- [ ] Verify accent-insensitive matching, prefiltered server results, stale completion and disabled-row navigation in the same editor fixture.
-- [ ] Keep provider status and selection accessible without moving focus into a second input.
-
 ## Ownership and public surface
 
 | Owner | Owns | Boundary |
@@ -38,66 +33,41 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 
 ## Editor work in commit order
 
-### E1. Make the prompt preset usable from styled UI
+### E1. Share the prompt preset
 
-- [ ] Add a styled entry for [the composer preset](../packages/react/src/editor/presets/composer.ts). Today [the website](../apps/website/src/components/composer.tsx) calls [createEditorExtensions](../packages/ui/src/editor/editor.tsx), which always builds the block preset. Allow the same optional Erbium task checkbox view in the prompt. Keep the default headless preset usable without React views or a DOM.
-- [ ] Share the existing block schema and Markdown dialect. Install history and clipboard once per instance. Keep the outline, drag handle, whole-block shortcuts, page insertion palette and code panel on the document surface. Do not silently drop rich content already accepted by prompts.
-- [ ] Test simultaneous managed and external editors, read-only transitions and teardown. Switching chat scope resets the draft history explicitly. Changing result arrays, status, model or attachment progress must leave the instance, selection and undo stack intact.
+The [prompt preset](../packages/react/src/editor/presets/composer.ts) accepts extra extensions, clipboard policy, task item and submission callback. The [styled editor](../packages/ui/src/editor/editor.tsx) supplies the design system checkbox. Keep each mounted editor’s history independent.
 
 ### E2. Give keys one owner
 
-- [ ] Reproduce the current conflict. The website uses `onKeyDownCapture` to submit before [the suggestion plugin](../packages/react/src/editor/slash-menu/plugin.ts) sees Enter. Move submission to an opt-in prompt keymap after active suggestions and before ordinary paragraph splitting. Keep form validation and actual submission in the host.
-- [ ] Check IME composition first, then the innermost open panel, then suggestions, then the surface. While a trigger is loading, empty, failed or disabled, Enter cannot send the query. Escape dismisses one layer, keeps literal text and does not reopen on an unrelated transaction. Arrow navigation must skip disabled rows and keep the caret in the editor.
-- [ ] Prove Enter sends once, Shift+Enter inserts a break, key repeat never resends, and an editable draft remains available while streaming. Decide explicitly how Enter behaves in prompt code and lists. Preserve page keyboard rules and Tab navigation. Test inside a form, drawer and dialog, with two editors and a real IME in user review.
+Suggestions handle Enter before the preset requests submission. The [website prompt](../apps/website/src/components/composer.tsx) uses form validation. Shift+Enter stays available for breaks.
 
-### E3. Extract the suggestion interaction from the slash command
+- [ ] Verify real IME confirmation, mobile return keys, screen reader announcements, RTL positioning and reduced motion. Select a file with Enter while a page editor is mounted. Confirm focus stays in the prompt, no message sends and Undo leaves the page untouched.
 
-- [ ] Split [slash-menu/plugin.ts](../packages/react/src/editor/slash-menu/plugin.ts) and [parts.tsx](../packages/react/src/editor/slash-menu/parts.tsx) into shared trigger interaction and a small page slash adapter. Keep the existing page item catalog and command preview. Reuse the popup, listbox, positioning, active descendant and focus behavior for `@` and `/`. Do not mount competing global key handlers.
-- [ ] Test two consumers before publishing the shape below. Use stable source and item IDs, independent of labels and object identity. A trigger belongs to one source per surface. Aggregate file, context and plugin groups behind one `@` source. The popup owns one active query and one highlighted ID per editor.
+### E3. Share suggestion interaction
 
-```ts
-// Proposed fixture contract. The host supplies the scope as an opaque key.
-type Query = {
-  sourceId: string;
-  scopeKey: string;
-  query: string;
-  signal: AbortSignal;
-};
+The [plugin](../packages/react/src/editor/suggestion/plugin.ts) and [headless menu](../packages/react/src/editor/suggestion/parts.tsx) serve both the page slash palette and the [styled prompt menu](../packages/ui/src/editor/editor-suggestion-menu.tsx). Use one menu per instance. See [public examples](../packages/content/react/editor.md#editorsuggestionmenu).
 
-type Source<Item extends { id: string; label: string }> = {
-  id: string;
-  trigger: "@" | "/";
-  items: (request: Query) => readonly Item[] | Promise<readonly Item[]>;
-};
-```
-
-- [ ] Keep match range, editor identity and request generation inside the interaction. Validate all three plus scope, trigger text and editability again at acceptance. A repeated query at the same position after dismissal gets a fresh generation. Test A → B → A, identical labels, two editors, scope switches during search, removal of a provider and unmount.
-- [ ] Use the installed [Tiptap Suggestion utility](https://tiptap.dev/docs/editor/api/utilities/suggestion) first. Its 3.35.2 declarations include a cancellation signal, initial items, debounce and loading. Test actual cancellation and stale acceptance. Use Pacer for host-side coalescing only where needed. Never debounce typing or stack two delays on one lookup.
-- [ ] Let the app prefetch permitted recent items when a chat or space becomes active. Cache by account, space, project and provider permissions. Display cached matches immediately, refresh in the background and keep the highlighted ID if still present. Clear on access changes. Distinguish loading, no matches, failure and retry. Never fetch the whole workspace on a keystroke.
-- [ ] Test email addresses, URLs, absolute and relative paths, spaces, non-Latin names, RTL, punctuation, escaped triggers, caret movement, inline code and fenced code. A slash inside `@src/editor` must stay in the file query.
+- [ ] Extend coverage for A → B → A queries after dismissal, permission changes during loading, provider removal, punctuation and non-Latin paths with spaces.
+- [ ] Prefetch permitted recent items on scope entry. Partition cache by user, space, project and provider permissions. Clear on access changes. Preserve highlighted ID across refresh and offer explicit retry. Use Pacer only if host lookup needs coalescing.
 
 ### E4. Separate document edits from agent actions
 
-- [ ] Prove three outcomes with fixtures. A page slash result runs a synchronous editor command. A file result replaces only the matched range with one inline reference. An action result requests a host operation such as opening a picker. Do not force all three through `EditorCommand.apply`.
-- [ ] Keep the existing preview and atomic commit behavior for edits. Check capability without side effects. An action gets a stable ID and a snapshot of its arguments. The host can decline it. Keep the trigger on cancellation or rejection. For asynchronous completion, revalidate the original match or leave newer text alone. Undo must never rerun an external action.
-- [ ] Distinguish selecting a plugin as context from invoking an operation. An inline plugin reference is inert. A slash action may configure the draft or open a confirmation panel. Typed, pasted, restored or model-generated text can never authorize execution.
+[Items](../packages/react/src/editor/suggestion/source.ts) supply a literal insertion, a synchronous editor command or an explicit host action. Only a successful action can consume the still-current trigger. Dismissing a popup cannot revoke an already dispatched side effect.
+
+- [ ] Require host authorization and confirmation for consequential actions. Attach an idempotency key before dispatch and reconcile pending work after a scope switch.
 
 ### E5. Prove an optional inline reference and clipboard policy
 
-- [ ] Use one fixture-only inline atom with `kind`, `scopeId`, `id` and a readable label. Test file, document, context and plugin examples without separate node implementations. Keep live results, icons, object URLs, permissions and file bytes outside its attributes. Promote the extension only after keyboard and serialization tests pass.
-- [ ] Test adjacent tokens, marks around a token, left/right traversal, deletion, spacing before punctuation, selection replacement, Undo/Redo, read-only rendering and restoration of unresolved references. A page without the extension must still render the fallback label on paste.
-- [ ] Audit [Markdown conversion](../packages/react/src/editor/markdown/core.ts) before adding any node. Its manager uses the default schema even when the editor accepts extra extensions. Supply an explicit readable fallback on copy and model export. Preserve references in versioned JSON. Keep the page server reader strict. Test that unknown content cannot disappear silently.
-- [ ] Prefer native same-editor rich copy if it preserves safe identities. Before adding a custom MIME type, prove a failing fixture. Treat all pasted metadata as untrusted. Bound size and part count, re-resolve IDs in scope, and degrade unsupported or foreign references to labels. Markdown, pasted HTML and plain `@name` never mint trusted IDs.
-- [ ] Provide one optional file handoff for paste and drop. The picker later calls the same admission path. Decide which editor owns a drop before consuming it. Preserve text once on mixed files and text, report rejected files and keep ordinary HTML, Markdown, URL-over-selection, literal/code paste and internal block drags working.
+The [reference fixture](../packages/react/src/editor/suggestion/reference.test.tsx) keeps identity in JSON and exposes readable labels on copy. The page schema rejects the custom atom. File paste and drop can be handed to the host independently of Markdown text.
+
+- [ ] Test cross-application HTML, image plus text, adjacent tokens, deletion and restore with real clipboard data. Treat external labels as ordinary text. Validate version, kind, scope and permissions before restoring a structured reference.
 
 ### E6. Prove snapshot and restore boundaries
 
-- [ ] Capture immutable document, scope and generation together before validation. A later receipt can clear only that exact draft. Track changes to quote, attachments and tools as well as text. Verify delayed validation, successful submit followed by Undo, retry and route changes. Reuse keyed remount for an explicit new history unless a failing fixture warrants a separate reset command.
-- [ ] Keep [the scratchpad](../apps/website/src/components/scratchpad.tsx) and prompt as integration fixtures. The existing quote bridge holds one receiver. Test two composers and target the intended one explicitly. Do not publish a global active-composer singleton. Disable Ask on an empty selection and preserve the original source snapshot.
-- [ ] Add a projection fixture yielding ordered text and reference parts plus separate context and attachment IDs. Compare the preview and outgoing parts. Preserve Markdown formatting around tokens. The existing string route may send an explicit visible quote, but it cannot silently downgrade an executable command or live reference.
-- [ ] Verify server imports, two independent instances, registry installation, accessible labels, Escape, reduced motion and RTL. Check that selection-only changes never save, editor creation stays constant during streaming and ordinary typing does not serialize the document. Dedicated profiling remains deferred.
+The [scratchpad](../apps/website/src/components/scratchpad.tsx) sends selection snapshots to an opted-in receiver. The website tracks document and quote changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
 
-**Exit criterion.** The page and prompt fixtures share the editing primitives without importing each other. A fake source and an in-memory adapter can exercise every editor task. No production composer, storage backend, agent, model, microphone or plugin runtime is needed to pass.
+- [ ] Extend projection to complete blocks, nested lists and adjacent marks. Compare preview with outgoing parts. Keep attachments and quotes separate. Never send live references through a string-only route.
+- [ ] Track scope, draft generation, attachment changes and tool settings through delayed validation and receipt. Test navigation, rejected sends and Undo after successful submission. Use a fresh keyed history for a new draft.
 
 ## Later composer backlog
 
