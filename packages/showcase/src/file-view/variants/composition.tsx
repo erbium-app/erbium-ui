@@ -23,12 +23,7 @@ export default function FileViewCompositionExample() {
       <FileViewHeader>
         <FileViewTitle />
         <FileViewActions>
-          <Toggle
-            size="xs"
-
-            pressed={wrap}
-            onPressedChange={setWrap}
-          >
+          <Toggle pressed={wrap} onPressedChange={setWrap} size="xs">
             Wrap lines
           </Toggle>
           <FileViewCopyButton />

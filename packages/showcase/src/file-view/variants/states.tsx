@@ -10,10 +10,10 @@ export default function FileViewStatesExample() {
   return (
     <div className="grid w-full gap-group">
       <Toggle
-        variant="outline"
-        size="sm"
         pressed={empty}
         onPressedChange={setEmpty}
+        size="sm"
+        variant="outline"
       >
         Empty source
       </Toggle>
