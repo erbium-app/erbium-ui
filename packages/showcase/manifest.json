@@ -465,7 +465,7 @@
         "source": "src/autocomplete/variants/async-search.tsx",
         "usage": [
           "src/autocomplete/variants/async-search.tsx",
-          "src/autocomplete/helpers.tsx"
+          "src/loading.tsx"
         ],
         "title": "Async Search"
       },
@@ -1744,7 +1744,7 @@
         "exportName": "AsyncSearch",
         "slug": "async-search",
         "source": "src/combobox/variants/async-search.tsx",
-        "usage": ["src/combobox/variants/async-search.tsx"],
+        "usage": ["src/combobox/variants/async-search.tsx", "src/loading.tsx"],
         "title": "Async search"
       }
     ]
@@ -1799,7 +1799,7 @@
         "exportName": "AsyncResults",
         "slug": "async-results",
         "source": "src/command/variants/async-results.tsx",
-        "usage": ["src/command/variants/async-results.tsx"],
+        "usage": ["src/command/variants/async-results.tsx", "src/loading.tsx"],
         "title": "Async results"
       }
     ]

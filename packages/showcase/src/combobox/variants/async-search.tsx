@@ -11,7 +11,9 @@ import {
   ComboboxStatus,
 } from "@erbium/ui/components/combobox";
 import { Spinner } from "@erbium/ui/components/spinner";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+
+import { useSimulatedFetch } from "#loading.tsx";
 
 const projects = [
   "Design system",
@@ -36,29 +38,23 @@ type Project = (typeof projects)[number];
 
 export default function AsyncSearchExample() {
   const [query, setQuery] = useState("");
-  const [response, setResponse] = useState({ items: projects, query: "" });
   const [selected, setSelected] = useState<Project | null>(null);
   const [preview, setPreview] = useState("");
-  const loading = response.query !== query;
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setResponse({
-        items: projects.filter((project) =>
-          project.name.toLowerCase().includes(query.toLowerCase())
-        ),
-        query,
-      });
-    }, 350);
+  const { data: answered = "" } = useSimulatedFetch(query, { latency: 350 });
+  const loading = answered !== query;
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [query]);
+  const items = useMemo(
+    () =>
+      projects.filter((item) =>
+        item.name.toLowerCase().includes(answered.toLowerCase())
+      ),
+    [answered]
+  );
 
   return (
     <div className="grid gap-related">
       <Combobox
-        items={loading ? [] : response.items}
+        items={loading ? [] : items}
         filter={null}
         autoHighlight
         value={selected}

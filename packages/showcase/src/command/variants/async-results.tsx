@@ -6,7 +6,9 @@ import {
   CommandEmpty,
 } from "@erbium/ui/components/command";
 import { Spinner } from "@erbium/ui/components/spinner";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+
+import { useSimulatedFetch } from "#loading.tsx";
 
 const actions = [
   {
@@ -28,33 +30,27 @@ const actions = [
 
 export default function AsyncResultsExample() {
   const [query, setQuery] = useState("");
-  const [response, setResponse] = useState({ items: actions, query: "" });
 
   const [preview, setPreview] = useState<
     (typeof actions)[number] | undefined
   >();
 
   const [selected, setSelected] = useState("No command selected.");
-  const loading = response.query !== query;
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setResponse({
-        items: actions.filter((action) =>
-          action.label.toLowerCase().includes(query.toLowerCase())
-        ),
-        query,
-      });
-    }, 300);
+  const { data: answered = "" } = useSimulatedFetch(query, { latency: 300 });
+  const loading = answered !== query;
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [query]);
+  const items = useMemo(
+    () =>
+      actions.filter((item) =>
+        item.label.toLowerCase().includes(answered.toLowerCase())
+      ),
+    [answered]
+  );
 
   return (
     <div className="grid w-80 max-w-full gap-related">
       <Command
-        items={loading ? [] : response.items}
+        items={loading ? [] : items}
         filter={null}
         value={query}
         onValueChange={setQuery}

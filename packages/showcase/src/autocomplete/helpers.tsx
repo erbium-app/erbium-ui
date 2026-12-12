@@ -14,8 +14,7 @@ import {
 } from "@erbium/ui/components/autocomplete";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Spinner } from "@erbium/ui/components/spinner";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 
 const items = [
@@ -189,110 +188,6 @@ export const LimitedAutocomplete = () => {
           </AutocompleteStatus>
         )}
       </AutocompletePopup>
-    </Autocomplete>
-  );
-};
-
-export const movies = [
-  { id: "1", title: "The Shawshank Redemption", year: 1994 },
-  { id: "2", title: "The Godfather", year: 1972 },
-  { id: "3", title: "The Dark Knight", year: 2008 },
-  { id: "4", title: "Pulp Fiction", year: 1994 },
-  { id: "5", title: "Forrest Gump", year: 1994 },
-  { id: "6", title: "Inception", year: 2010 },
-];
-
-const scheduleSearch = (search: () => void) => {
-  const timer = setTimeout(search, 450);
-
-  return () => {
-    clearTimeout(timer);
-  };
-};
-
-export const AsyncAutocomplete = () => {
-  const [request, setRequest] = useState<{ query: string }>({ query: "" });
-  const { query } = request;
-
-  const [response, setResponse] = useState<{
-    request: { query: string };
-    results: typeof movies;
-  }>({
-    request,
-    results: [],
-  });
-
-  const loading = Boolean(query && response.request !== request);
-  const results = query && !loading ? response.results : [];
-  const { contains } = useAutocompleteFilter({ sensitivity: "base" });
-
-  useEffect(
-    () =>
-      query === ""
-        ? undefined
-        : scheduleSearch(() => {
-            setResponse({
-              request,
-              results: movies.filter(
-                (movie) =>
-                  contains(movie.title, query) ||
-                  contains(String(movie.year), query)
-              ),
-            });
-          }),
-    [request, query, contains]
-  );
-
-  return (
-    <Autocomplete
-      items={results}
-      autoHighlight
-      filter={null}
-      value={query}
-      onValueChange={(nextQuery) => {
-        const next = { query: nextQuery };
-        setRequest(next);
-
-        if (!nextQuery) {
-          setResponse({ request: next, results: [] });
-        }
-      }}
-      itemToStringValue={(movie) => movie.title}
-    >
-      <AutocompleteInput
-        aria-label="Search movies"
-        placeholder="Search title or year…"
-      />
-      {query && (
-        <AutocompletePopup aria-busy={loading || undefined}>
-          <AutocompleteStatus className="flex items-center justify-center py-0 not-empty:h-10">
-            {loading && (
-              <span className="flex items-center justify-center">
-                <Spinner aria-hidden />
-                <span className="sr-only">Searching movies</span>
-              </span>
-            )}
-            {!loading &&
-              results.length > 0 &&
-              `${results.length} results found`}
-          </AutocompleteStatus>
-          <AutocompleteEmpty>
-            {loading ? null : "No movies found."}
-          </AutocompleteEmpty>
-          <AutocompleteList aria-busy={loading || undefined}>
-            {(movie: (typeof movies)[number]) => (
-              <AutocompleteItem key={movie.id} value={movie}>
-                <span className="flex flex-col">
-                  <span className="font-medium">{movie.title}</span>
-                  <span className="text-metadata text-muted-foreground">
-                    {movie.year}
-                  </span>
-                </span>
-              </AutocompleteItem>
-            )}
-          </AutocompleteList>
-        </AutocompletePopup>
-      )}
     </Autocomplete>
   );
 };
