@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Cascader",
   "description": "Erbium cascader component.",
-  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.2"],
+  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.3"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/icon",
