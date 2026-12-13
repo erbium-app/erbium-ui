@@ -2,6 +2,25 @@
 
 **Next commit.** Start with the pure draft and submission decisions in [P1](#primitives-to-build-in-order). Exercise them with a fake host before publishing React parts. The shared composer is still planned. The [website implementation](../apps/website/src/components/composer.tsx) and [image showcase](../packages/showcase/src/dropzone/variants/composer.tsx) prove different parts of the design.
 
+## Composer surfaces
+
+Build one rich input with Tiptap included. The styled block composes `Editor.Root` and `createComposerExtensions` by default. A host can supply an existing composer editor through the same editor contract. Each active draft has one editor, one Undo history and an optional attachment manager. The surrounding surface supplies the destination, allowed actions and layout.
+
+| Surface | Reuse the composer for | Host responsibilities |
+| --- | --- | --- |
+| Chat and agent sessions | Start a conversation, send from the dock, edit a message or answer a request | Keep the draft through docking. Add model selection, tools, queue and Stop only where supported. |
+| Task boards and issue details | Start a discussion from a card, reply in the activity feed or edit a comment | Identify the task and thread, resolve people mentions and enforce edit permissions. Moving a card between columns preserves its draft. |
+| Documents and blocks | Comment on selected text or a block, reply in a floating thread or sidebar and edit a comment inline | Map the anchor through document edits, maintain highlights and handle deleted targets. The page and comment have independent selections and Undo histories. |
+| Thread inbox | Continue a reply started on the original surface | Resolve the same thread, permissions and draft identity. Opening the inbox must not submit or duplicate a reply. |
+| [Code and diff reviews](./11-files-and-session-ui.md#2-review-comments) | Write a line or range comment and reply in the review thread | Track file, revision, side and range. Handle outdated anchors and publish pending reviews. |
+| Contextual AI | Compose a rich rewrite request with references or attachments | Supply selected context and own streaming, preview, accept and discard. Keep the existing filterable Ask AI menu for short commands. |
+
+**First proof.** Deliver a docked chat prompt and a compact task comment with the same input and submission path. Exercise replies and inline edits before adding agent controls. Then reuse the compact composition for document threads and reviews. Inbox replies and future image or canvas pins can follow when those hosts exist. A pin supplies an asset ID and location through the host, with no geometry in the composer.
+
+**Draft identity.** Scope drafts by workspace, author and resource. Distinguish a new discussion by a temporary draft ID, a reply by thread ID and an edit by comment ID and expected revision. Keep placement out of the key. Move the active composer or transfer ownership explicitly between views. Test switching from a floating reply to the sidebar while an upload is pending, then opening another thread before the first receipt arrives.
+
+**Comment contract.** The host supplies create, reply or edit intent and persists the rich document with stable mention IDs. Derive plain text for previews. Initialize edits from the saved document and preserve local changes on conflicts or lost permissions. Thread display, reactions, resolution, unread state and notifications belong to the discussion surface. Mount an editor only while authoring. Keep long-form documents in Editor and simple titles in ordinary inputs.
+
 ## Current implementation
 
 Source checkpoint on 2026-12-13 through `9aacf283`. The table lists existing code to reuse. Availability in the workspace does not imply an npm release.
@@ -104,8 +123,8 @@ These are proposed responsibilities. Only promote an independent package entry w
 | Step | Build and owner | Acceptance check |
 | --- | --- | --- |
 | P1 | **Draft and delivery decisions** in `packages/react/src/composer/core.ts`. Implement the [snapshot and receipt contract](#proposed-integration-contract) and derive eligible actions from host facts, preferences and operation-specific blockers. | Pure tests for empty content, busy versus read-only, file failures, duplicate Enter, rejection, uncertain receipt, edits during send and A → B → A. Only the exact accepted revision clears. |
-| P2 | **Scoped provider and selectors** in React. Expose capture, submit, restore and reset. Connect one editor and an optional existing attachment manager per draft. | Two simultaneous prompts have independent histories and resources. A delayed result reaches its original draft. Progress and streaming leave the input and action bar stable. |
-| P3 | **Composer frame and actions** in `packages/ui/src/blocks/composer.tsx`. Compose input, context, attachment strip, toolbar, submit, Stop, status, beam and skeleton. Route TanStack Hotkeys and buttons through the same decisions. | Prove text-only and attachment variants with a fake host. Test menu precedence, IME, configurable Enter, disabled reasons, focus return and reduced motion. |
+| P2 | **Scoped provider and selectors** in React. Expose capture, submit, restore and reset. Connect one editor and an optional existing attachment manager per draft. | A chat prompt and a comment have independent histories and resources. Moving a reply between views retains its draft. A delayed result reaches its original draft. Progress and streaming leave the input and action bar stable. |
+| P3 | **Composer frame and actions** in `packages/ui/src/blocks/composer.tsx`. Compose input, context, attachment strip, toolbar, submit, Stop, status, beam and skeleton. Route TanStack Hotkeys and buttons through the same decisions. | Prove docked chat and compact comment variants with a fake host. Test create, reply and edit without agent controls. Test menu precedence, IME, configurable Enter, disabled reasons, focus return and reduced motion. |
 | P4 | **Draft persistence adapter** in the host. Add versioned restore, Pacer saves and a flush on navigation. Keep browser storage opt-in. | Restore the correct unsent draft after route changes. A stale write cannot replace a newer draft. Missing local files offer reattachment. |
 | P5 | **Context and command sources** using the editor menu. Add scoped search, prefetch, cancellation, submenus and approval boundaries. Compose model, permission, skill, context budget and execution destination pickers in UI. | Mention a file twice, add a host source, preview the ordered outgoing parts, then change project or sandbox. Reject stale or unauthorized items before dispatch. |
 | P6 | **Queue and recall** as optional state with a styled queue dock. Reuse [sorting work](./22-drag-and-drop.md) for movement. | Arrow-key edit and reorder preserve the unsent draft. Distinguish queue, steer, interrupt and history. Handle rejection and concurrent changes by item ID and revision. |
@@ -199,12 +218,18 @@ type Snapshot<Data> = Readonly<{
   data: Data;
 }>;
 
-type Intent =
+// Example host intents. The shared controller accepts the host's intent type.
+type CommentIntent =
+  | { kind: "createThread"; targetId: string }
+  | { kind: "reply"; threadId: string }
+  | { kind: "editComment"; commentId: string; expectedRevision: number };
+
+type ChatIntent =
   | { kind: "send" | "queue" | "steer" }
   | { kind: "saveEdit"; itemId: string; expectedRevision: number }
   | { kind: "respond"; requestId: string };
 
-type Decision =
+type Decision<Intent> =
   | { kind: "available"; intent: Intent }
   | { kind: "blocked"; reason: string; recovery?: string };
 

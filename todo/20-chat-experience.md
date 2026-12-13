@@ -246,7 +246,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | `@erbium-ui/react/message-scroller` | Follow state, anchoring, settle, disclosure and selection hold, restore | Plan section 1; Elavie's five modes |
 | `@erbium-ui/react/trace` | Open state per step: open while running, the reader's choice after a toggle, keyed by step ID | Survives remounts; one rule for tools and reasoning |
 | `@erbium-ui/react/elapsed` | One shared timer writing text without re-rendering | Running steps and "Responded in" labels |
-| `@erbium-ui/react/composer` | Enter and IME handling, prompt history, stop as pending, confirmed or timed out, holding a request while the reader types | Plan section 4 |
+| `@erbium-ui/react/composer` | Scoped drafts, submission decisions and receipts. Editor handles Enter and IME. The session owns recall, Stop and held requests. | Plan section 4 |
 | Block | `trace`, ported from shadcn's Base UI Trace onto Erbium parts (`RotatingChevron`, Collapsible, Shimmer) | Tools, reasoning, tasks and plans; docs and showcases follow shadcn's |
 | Component | `TraceOutput` | Bounded pane that follows its end; loading, empty, error and truncated states; holds code, diff or file blocks |
 | Component | `Approval` | Request text, provider choices (allow once, allow always, deny), answered and can't-reply states |
@@ -298,7 +298,7 @@ The `trace` block ships; what remains:
 
 ### 4. Composer
 
-Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
+Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). Use the same [Tiptap composer as task and document comments](./26-composer.md#composer-surfaces). Add agent controls in the chat dock. The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
 
 - [ ] Replace the website form with the shared text variant after confirming preview parity, rejection recovery, Stop and mid-send edits on both routes.
 - [ ] Let transcript suggestions fill the current draft without submitting. Keep the same editor mounted when moving from the empty page to the bottom dock.

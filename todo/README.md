@@ -26,6 +26,6 @@ Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](htt
 18. [Timeline and activity feed](./23-timeline.md)
 19. [Import and lint follow-ups](./24-import-and-lint-follow-ups.md)
 20. [Editor and agentic composer](./25-editor.md)
-21. [Composer primitives, implementation status and delivery order](./26-composer.md)
+21. [Tiptap composer for chat, comments and reviews, implementation status and delivery order](./26-composer.md)
 
 Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity.

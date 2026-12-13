@@ -10,7 +10,7 @@ Use OpenCode's session UI and Pierre's rendering capabilities as references. Pre
 
 ## 2. Review comments
 
-- [ ] Add reusable comment thread and editor components for the existing annotation slots.
+- [ ] Use the [shared compact Tiptap composer](./26-composer.md#composer-surfaces) for new comments, replies and edits in the existing annotation slots. Keep review anchors and publication in the review host.
 - [ ] Define controlled IDs, file paths, side-aware line ranges, and create/update/delete callbacks; consider resolve/reopen.
 - [ ] Support gutter and selected-line comments, drafts, cancellation, and focus restoration without intercepting editor keys.
 

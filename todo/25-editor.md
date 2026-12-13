@@ -140,7 +140,8 @@ Ship one extension per slice. Confirm which presets need it. Add commands, menu 
 - [ ] **Emoji.** Support searchable keyboard selection, native Unicode copy and composition-safe trigger handling.
 - [ ] **Alignment.** Use logical start and end, define supported blocks and test mixed selections and RTL.
 - [ ] **Math.** Define inline and display syntax, safe rendering, source editing and recovery from invalid expressions.
-- [ ] **Comments.** Decide how anchors survive edits, deletion and reload. Define permissions and resolved-thread behavior.
+- [ ] **Comments.** Extend the [selection comment example](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) with the [compact Tiptap composer](./26-composer.md#composer-surfaces). Keep the page selection held while the comment editor has focus. Recheck `useEditorSelectionTarget()` via `getSelection()` before attaching the thread. If the range disappeared, preserve the draft and offer reattachment.
+- [ ] **Saved threads.** Let the host persist and resolve text or block anchors across edits and reloads. Position a saved thread with `createEditorSelectionAnchor` and Popover. Share one reply draft between the floating thread and sidebar. Test independent Undo, focus return, permission changes and resolution during a reply.
 - [ ] **Collaboration.** Establish a separate design for shared history, presence, offline reconciliation, permission revocation and indexing consistent revisions before choosing a provider.
 
 ## 7. Performance (deferred)
