@@ -709,6 +709,29 @@ describe("Button feedback motion", () => {
   });
 });
 
+describe("Button feedback layout", () => {
+  it("lays out a trigger's label with the button's own distribution", () => {
+    render(
+      <Button className="w-50 justify-between" onClick={() => {}}>
+        <span>Select framework</span>
+        <svg aria-hidden />
+      </Button>
+    );
+    const button = screen.getByRole("button", { name: "Select framework" });
+    const grid = button.firstElementChild;
+    const [label, ...results] = feedbackLayers("Select framework");
+
+    // jsdom computes no layout, so the class contract stands in for the geometry.
+    expect(grid?.className.split(" ")).toContain("grow");
+    expect(grid?.className).toContain("[justify-content:inherit]");
+    expect(label?.className).toContain("justify-self-stretch");
+    expect(label?.className).toContain("[justify-content:inherit]");
+    expect(
+      results.every((layer) => layer.className.includes("justify-center"))
+    ).toBeTruthy();
+  });
+});
+
 describe("Button types", () => {
   it("rejects element labels and action props on links", () => {
     const element = (

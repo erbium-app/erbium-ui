@@ -211,15 +211,23 @@ const feedbackLayerClassName = (
 ) => {
   const active = phase === state;
 
+  // The label spans the button and keeps its distribution; results sit centered over it.
+  const placement =
+    phase === "idle"
+      ? "[justify-content:inherit] justify-self-stretch"
+      : "justify-center";
+
   if (iconOnly) {
     return cn(
       "pointer-events-none transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none",
+      placement,
       statefulIconStateClassNames[active ? "active" : "inactive"]
     );
   }
 
   return cn(
     "pointer-events-none transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none",
+    placement,
     active && "translate-y-0 opacity-100",
     !active &&
       (phase === "idle"
@@ -442,7 +450,9 @@ const ButtonElement = ({
     >
       {feedback.shown ? (
         <>
-          <span className="grid items-center justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:items-center *:justify-center *:gap-[inherit]">
+          {/* The grid fills the button and passes its distribution on, so a caller's justify-*,
+              gap and growing children lay out the label as if it were the button's own. */}
+          <span className="grid min-w-0 grow grid-cols-[minmax(0,1fr)] items-center [justify-content:inherit] justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:min-w-0 *:items-center *:gap-[inherit]">
             <span
               id={labelId}
               className={feedbackLayerClassName("idle", state, iconOnly)}
