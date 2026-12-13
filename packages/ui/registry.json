@@ -275,16 +275,16 @@
     },
     {
       "name": "border-beam",
-      "type": "registry:ui",
+      "type": "registry:block",
       "title": "Border Beam",
-      "description": "Erbium border beam component.",
+      "description": "Erbium border beam block.",
       "dependencies": ["@base-ui/utils"],
       "registryDependencies": ["@erbium/skeleton-hints"],
       "files": [
         {
-          "path": "src/components/border-beam.tsx",
-          "target": "@ui/border-beam.tsx",
-          "type": "registry:ui"
+          "path": "src/blocks/border-beam.tsx",
+          "target": "@blocks/border-beam.tsx",
+          "type": "registry:block"
         }
       ]
     },

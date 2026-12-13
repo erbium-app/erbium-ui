@@ -6,8 +6,8 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
-import { BorderBeam } from "#components/border-beam";
-import type { BorderBeamProps } from "#components/border-beam";
+import { BorderBeam } from "#blocks/border-beam";
+import type { BorderBeamProps } from "#blocks/border-beam";
 import type { CSSVariableStyle } from "#lib/utils";
 
 const stylesheet = readFileSync(
