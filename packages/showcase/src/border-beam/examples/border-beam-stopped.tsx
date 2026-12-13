@@ -1,38 +1,36 @@
 import { BorderBeam } from "@erbium/ui/blocks/border-beam";
-import { Button } from "@erbium/ui/components/button";
-import { useEffect, useState } from "react";
-
-/** How long the example job takes, in milliseconds. */
-const jobLength = 2400;
+import { StatefulButton } from "@erbium/ui/components/stateful-button";
+import type { StatefulButtonState } from "@erbium/ui/components/stateful-button";
+import { useAsyncDebouncer } from "@tanstack/react-pacer/async-debouncer";
+import { useState } from "react";
 
 export default function BorderBeamStoppedExample() {
-  const [generating, setGenerating] = useState(false);
+  const [state, setState] = useState<StatefulButtonState>("idle");
 
-  useEffect(() => {
-    // A job ends after `jobLength`; while idle the timer only confirms the idle state.
-    const timer = setTimeout(
-      () => {
-        setGenerating(false);
-      },
-      generating ? jobLength : 0
-    );
+  const job = useAsyncDebouncer(
+    async () => {
+      // An app starts its job here; the debouncer's wait stands in for the job's length.
+    },
+    { wait: 2400 }
+  );
 
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [generating]);
-
+  // The beam sits beside the button: StatefulButton fades its label out while loading.
   return (
-    <Button
-      variant="outline"
-      className="relative"
-      loading={generating}
-      onClick={() => {
-        setGenerating(true);
-      }}
-    >
-      Generate summary
-      <BorderBeam effect="orbit" playback={generating ? "loop" : "stopped"} />
-    </Button>
+    <span className="relative inline-flex rounded-lg">
+      <StatefulButton
+        variant="outline"
+        successLabel="Summary ready"
+        onStateChange={setState}
+        onClick={async () => {
+          await job.maybeExecute();
+        }}
+      >
+        Generate summary
+      </StatefulButton>
+      <BorderBeam
+        effect="orbit"
+        playback={state === "loading" ? "loop" : "stopped"}
+      />
+    </span>
   );
 }

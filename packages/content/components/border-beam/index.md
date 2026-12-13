@@ -39,13 +39,13 @@ Re-rendering the host never restarts a run. To replay a finished run, change the
 <BorderBeam key={saveCount} />
 ```
 
-The beam only draws. Decide when work counts as slow, show a visible status, and announce changes in your own UI: `Button loading` or a status message, for example.
+The beam only draws. Decide when work counts as slow, show a visible status, and announce changes in your own UI: a [Stateful Button](/docs/components/stateful-button) or a status message, for example.
 
 ## Placement
 
 The beam fills its host's border box and draws on the 1px shadow rim of Erbium surfaces. It reads the host's border width when a run starts, and inherits the host's radius and corner shape, so squircles, round corners, resizing and RTL follow without setup.
 
-- **Buttons and field wrappers:** put the beam inside. `InputGroup` is already positioned; give a `Button` the `relative` class.
+- **Buttons and field wrappers:** put the beam inside. `InputGroup` is already positioned; give a `Button` the `relative` class. A `StatefulButton` hides its label while busy, so wrap it in a `relative` element with its radius and place the beam beside it.
 - **Clipping surfaces:** [Card](/docs/components/card) uses `overflow: hidden`, which would cut off a rim outside its box. Wrap it in a `relative` element with the same radius and place the beam beside it.
 - **Void inputs:** an `Input` cannot hold children. Use an [Input Group](/docs/components/input-group), or wrap the input in a `relative` element with its radius. Inside a `Field`, a wrapper stops the input being a direct child, so pass `shakeOn` for rejected submits.
 - **Stacking:** as the last positioned child it paints over the host's face and earlier positioned children. Content with a higher `z-index` stays above it.

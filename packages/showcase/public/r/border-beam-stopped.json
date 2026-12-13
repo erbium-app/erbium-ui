@@ -3,15 +3,16 @@
   "name": "border-beam-stopped",
   "type": "registry:block",
   "title": "Border Beam: Stopped",
-  "description": "The beam rests until the button starts a job. `Button loading` shows the status; the beam only adds motion.",
+  "description": "The beam rests until the button starts a job. [Stateful Button](/docs/components/stateful-button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
+  "dependencies": ["@tanstack/react-pacer@0.24.1"],
   "registryDependencies": [
     "@erbium/border-beam",
-    "@erbium/button",
+    "@erbium/stateful-button",
     "@erbium/styles"
   ],
   "files": [
     {
-      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useEffect, useState } from \"react\";\n\n/** How long the example job takes, in milliseconds. */\nconst jobLength = 2400;\n\nexport default function BorderBeamStoppedExample() {\n  const [generating, setGenerating] = useState(false);\n\n  useEffect(() => {\n    // A job ends after `jobLength`; while idle the timer only confirms the idle state.\n    const timer = setTimeout(\n      () => {\n        setGenerating(false);\n      },\n      generating ? jobLength : 0\n    );\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [generating]);\n\n  return (\n    <Button\n      variant=\"outline\"\n      className=\"relative\"\n      loading={generating}\n      onClick={() => {\n        setGenerating(true);\n      }}\n    >\n      Generate summary\n      <BorderBeam effect=\"orbit\" playback={generating ? \"loop\" : \"stopped\"} />\n    </Button>\n  );\n}\n",
+      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\nimport { StatefulButton } from \"@/registry/erbium/ui/stateful-button\";\nimport type { StatefulButtonState } from \"@/registry/erbium/ui/stateful-button\";\nimport { useAsyncDebouncer } from \"@tanstack/react-pacer/async-debouncer\";\nimport { useState } from \"react\";\n\nexport default function BorderBeamStoppedExample() {\n  const [state, setState] = useState<StatefulButtonState>(\"idle\");\n\n  const job = useAsyncDebouncer(\n    async () => {\n      // An app starts its job here; the debouncer's wait stands in for the job's length.\n    },\n    { wait: 2400 }\n  );\n\n  // The beam sits beside the button: StatefulButton fades its label out while loading.\n  return (\n    <span className=\"relative inline-flex rounded-lg\">\n      <StatefulButton\n        variant=\"outline\"\n        successLabel=\"Summary ready\"\n        onStateChange={setState}\n        onClick={async () => {\n          await job.maybeExecute();\n        }}\n      >\n        Generate summary\n      </StatefulButton>\n      <BorderBeam\n        effect=\"orbit\"\n        playback={state === \"loading\" ? \"loop\" : \"stopped\"}\n      />\n    </span>\n  );\n}\n",
       "path": "src/border-beam/examples/border-beam-stopped.tsx",
       "target": "@components/showcase/border-beam/examples/border-beam-stopped.tsx",
       "type": "registry:component"

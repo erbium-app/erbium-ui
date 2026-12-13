@@ -2246,6 +2246,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/skeleton-hints",
+        "@erbium/stateful-button",
         "@erbium/utils"
       ],
       "files": [

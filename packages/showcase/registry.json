@@ -3080,10 +3080,11 @@
       "name": "border-beam-stopped",
       "type": "registry:block",
       "title": "Border Beam: Stopped",
-      "description": "The beam rests until the button starts a job. `Button loading` shows the status; the beam only adds motion.",
+      "description": "The beam rests until the button starts a job. [Stateful Button](/docs/components/stateful-button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
       "registryDependencies": [
         "@erbium/border-beam",
-        "@erbium/button",
+        "@erbium/stateful-button",
         "@erbium/styles"
       ],
       "files": [
@@ -3104,6 +3105,7 @@
       "type": "registry:item",
       "title": "Border Beam stories",
       "description": "All border-beam variants as portable React CSF stories.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/border-beam",
@@ -3112,6 +3114,7 @@
         "@erbium/csp-provider",
         "@erbium/input-group",
         "@erbium/skeleton",
+        "@erbium/stateful-button",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/toggle",
@@ -4673,7 +4676,7 @@
       "name": "button-loading",
       "type": "registry:component",
       "title": "Button: Loading",
-      "description": "Set `loading` to show a spinner and block activation while keeping the button label.",
+      "description": "Set `loading` to show a spinner and block activation while keeping the button label. For an action whose click starts async work, use [Stateful Button](/docs/components/stateful-button): it swaps the label for the spinner in place and confirms success.",
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
