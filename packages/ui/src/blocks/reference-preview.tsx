@@ -1,6 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { mergeProps } from "@base-ui/react/merge-props";
 import type { useRender } from "@base-ui/react/use-render";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   createContext,
   use,
@@ -9,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import {
   createLightboxHandle,
@@ -21,11 +22,16 @@ import {
   LightboxHeader,
   LightboxItem,
   LightboxMedia,
+  LightboxNext,
+  LightboxPrevious,
   LightboxSlide,
   LightboxSlides,
+  LightboxStepIndicator,
   LightboxTrigger,
   LightboxZoom,
+  useLightboxContext,
   useLightboxPayload,
+  useLightboxTriggerContext,
 } from "#blocks/lightbox";
 import {
   createHoverCardHandle,
@@ -122,6 +128,8 @@ interface ReferencePreviewContextValue {
   hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;
   viewer: ReturnType<typeof createLightboxHandle<ReferencePreviewItem>>;
   resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;
+  /** Adds a mounted trigger to the lightbox gallery. Returns the cleanup. */
+  register: (trigger: Element, reference: ReferencePreviewItem) => () => void;
   /** Remembers the trigger that opens the lightbox. */
   track: (trigger: Element) => void;
   /** Passes focus returning to a trigger inside an editor on to the text and its selection. */
@@ -188,29 +196,155 @@ const ReferencePreviewCard = ({
 const referenceKey = (reference: ReferencePreviewItem) =>
   JSON.stringify([reference.scope, reference.id]);
 
-/** The lightbox for the reference whose trigger opened it, with any host actions. */
-const ReferenceViewer = ({
-  resolve,
-  renderActions,
-}: Pick<ReferencePreviewContextValue, "resolve"> &
-  Pick<ReferencePreviewProps, "renderActions">) => {
-  const reference = useLightboxPayload<ReferencePreviewItem>();
+interface GalleryEntry {
+  key: string;
+  reference: ReferencePreviewItem;
+  resolution: ReferencePreviewResolution;
+}
 
-  if (!reference) {
-    return null;
+// Sorts triggers in document order. The position is a bit mask, so it needs a bitwise test.
+const precedes = (a: Element, b: Element) => {
+  if (a === b) {
+    return 0;
   }
 
-  const resolution = resolve(reference);
+  // oxlint-disable-next-line eslint/no-bitwise, sonarjs/bitwise-operators -- compareDocumentPosition returns flags.
+  return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING
+    ? 1
+    : -1;
+};
+
+const withTrigger =
+  (trigger: Element, reference: ReferencePreviewItem) =>
+  (current: ReadonlyMap<Element, ReferencePreviewItem>) =>
+    new Map(current).set(trigger, reference);
+
+const withoutTrigger =
+  (trigger: Element) =>
+  (current: ReadonlyMap<Element, ReferencePreviewItem>) => {
+    const next = new Map(current);
+    next.delete(trigger);
+
+    return next;
+  };
+
+/**
+ * Every distinct reference whose triggers are mounted, in document order. Repeated mentions and a
+ * thumbnail of the same image share one slide. Only ready images join, plus the opened reference
+ * so its state shows even when it has no image.
+ */
+const collectGallery = (
+  triggers: ReadonlyMap<Element, ReferencePreviewItem>,
+  opened: ReferencePreviewItem,
+  resolve: ReferencePreviewContextValue["resolve"]
+) => {
+  const openedKey = referenceKey(opened);
+  const gallery: GalleryEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const [, reference] of [...triggers].toSorted(([a], [b]) =>
+    precedes(a, b)
+  )) {
+    const key = referenceKey(reference);
+    const resolution = resolve(reference);
+
+    const viewable =
+      resolution.status === "ready" &&
+      (resolution.full ?? resolution.image) !== undefined;
+
+    if (!seen.has(key) && (viewable || key === openedKey)) {
+      seen.add(key);
+      gallery.push({ key, reference, resolution });
+    }
+  }
+
+  if (!seen.has(openedKey)) {
+    gallery.push({
+      key: openedKey,
+      reference: opened,
+      resolution: resolve(opened),
+    });
+  }
+
+  return gallery;
+};
+
+const ReferenceSlide = ({
+  key: itemId,
+  reference,
+  resolution,
+}: GalleryEntry) => {
   const label = resolution.label ?? reference.label;
 
   const full: ReferencePreviewResolution["full"] =
     resolution.full ?? resolution.image;
 
-  const ready = resolution.status === "ready" && full !== undefined;
+  return resolution.status === "ready" && full !== undefined ? (
+    <LightboxZoom>
+      <LightboxMedia width={full.width} height={full.height}>
+        <PreviewImage
+          key={JSON.stringify([itemId, full.src])}
+          src={full.src}
+          alt={resolution.image?.alt ?? label}
+        />
+      </LightboxMedia>
+    </LightboxZoom>
+  ) : (
+    <div className="grid h-full place-items-center">
+      <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover [&_[data-slot=inline-reference-preview-media]]:rounded-none">
+        <ReferencePreviewCard reference={reference} resolution={resolution} />
+      </InlineReferencePreview>
+    </div>
+  );
+};
+
+/** The caption and host actions of the slide in view. */
+const ReferenceViewerFooter = ({
+  gallery,
+  renderActions,
+}: { gallery: GalleryEntry[] } & Pick<
+  ReferencePreviewProps,
+  "renderActions"
+>) => {
+  const { activeIndex } = useLightboxContext();
+  const active = gallery.at(activeIndex);
+
+  return (
+    <LightboxFooter>
+      <LightboxCaption />
+      {active?.resolution.status === "ready" && renderActions ? (
+        <div className="flex items-center gap-related">
+          {renderActions(active.reference, active.resolution)}
+        </div>
+      ) : null}
+    </LightboxFooter>
+  );
+};
+
+/** One gallery of every referenced image on the surface, opened at the activated reference. */
+const ReferenceViewer = ({
+  triggers,
+  resolve,
+  renderActions,
+}: {
+  triggers: ReadonlyMap<Element, ReferencePreviewItem>;
+} & Pick<ReferencePreviewContextValue, "resolve"> &
+  Pick<ReferencePreviewProps, "renderActions">) => {
+  const opened = useLightboxPayload<ReferencePreviewItem>();
+
+  if (!opened) {
+    return null;
+  }
+
+  const gallery = collectGallery(triggers, opened, resolve);
+
+  const labels = gallery.map(
+    ({ reference, resolution }) => resolution.label ?? reference.label
+  );
 
   return (
     <LightboxContent
-      aria-label={label}
+      aria-label="Referenced images"
       data-slot="reference-preview-viewer"
       onKeyDown={(event) => {
         // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.
@@ -219,47 +353,40 @@ const ReferenceViewer = ({
         }
       }}
     >
-      <LightboxSlides aria-label={label}>
-        <LightboxSlide>
-          <LightboxItem
-            caption={label}
-            index={0}
-            itemId={referenceKey(reference)}
-          >
-            {ready ? (
-              <LightboxZoom>
-                <LightboxMedia width={full.width} height={full.height}>
-                  <PreviewImage
-                    key={JSON.stringify([referenceKey(reference), full.src])}
-                    src={full.src}
-                    alt={resolution.image?.alt ?? label}
-                  />
-                </LightboxMedia>
-              </LightboxZoom>
-            ) : (
-              <div className="grid h-full place-items-center">
-                <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover [&_[data-slot=inline-reference-preview-media]]:rounded-none">
-                  <ReferencePreviewCard
-                    reference={reference}
-                    resolution={resolution}
-                  />
-                </InlineReferencePreview>
-              </div>
-            )}
-          </LightboxItem>
-        </LightboxSlide>
+      <LightboxSlides
+        aria-label="Referenced images"
+        aria-roledescription="carousel"
+      >
+        {gallery.map((entry, index) => (
+          <LightboxSlide key={entry.key}>
+            <LightboxItem
+              aria-label={`${String(index + 1)} of ${String(gallery.length)}`}
+              aria-roledescription="slide"
+              caption={labels[index]}
+              index={index}
+              itemId={entry.key}
+            >
+              <ReferenceSlide {...entry} />
+            </LightboxItem>
+          </LightboxSlide>
+        ))}
       </LightboxSlides>
-      <LightboxHeader className="flex justify-end">
-        <LightboxClose />
+      <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
+        <div />
+        {gallery.length > 1 ? (
+          <LightboxStepIndicator labels={labels} />
+        ) : (
+          <div />
+        )}
+        <LightboxClose className="justify-self-end" />
       </LightboxHeader>
-      <LightboxFooter className="flex items-center justify-between gap-related">
-        <LightboxCaption />
-        {resolution.status === "ready" && renderActions ? (
-          <div className="flex items-center gap-related">
-            {renderActions(reference, resolution)}
-          </div>
-        ) : null}
-      </LightboxFooter>
+      {gallery.length > 1 ? (
+        <>
+          <LightboxPrevious />
+          <LightboxNext />
+        </>
+      ) : null}
+      <ReferenceViewerFooter gallery={gallery} renderActions={renderActions} />
     </LightboxContent>
   );
 };
@@ -299,10 +426,21 @@ const ReferencePreview = ({
   const opener = useRef<Element | null>(null);
   const restoring = useRef<Element | null>(null);
 
+  const [triggers, setTriggers] = useState<
+    ReadonlyMap<Element, ReferencePreviewItem>
+  >(() => new Map());
+
   const context = useMemo(
     () => ({
       hover,
       viewer,
+      register: (trigger: Element, reference: ReferencePreviewItem) => {
+        setTriggers(withTrigger(trigger, reference));
+
+        return () => {
+          setTriggers(withoutTrigger(trigger));
+        };
+      },
       track: (trigger: Element) => {
         opener.current = trigger;
       },
@@ -408,6 +546,7 @@ const ReferencePreview = ({
         }}
       >
         <ReferenceViewer
+          triggers={triggers}
           resolve={context.resolve}
           renderActions={renderActions}
         />
@@ -429,12 +568,27 @@ const ReferencePreviewTrigger = ({
   render,
   ...props
 }: ReferencePreviewTriggerProps) => {
-  const { hover, viewer, track, handOff } = useReferencePreview(
+  const { hover, viewer, register, track, handOff } = useReferencePreview(
     "ReferencePreviewTrigger"
   );
 
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const { scope, id, kind, label } = reference;
+
+  // Every mounted trigger joins the surface's gallery, in document order.
+  useEffect(() => {
+    const unregister = element
+      ? register(element, { scope, id, kind, label })
+      : null;
+
+    return () => {
+      unregister?.();
+    };
+  }, [element, register, scope, id, kind, label]);
+
   return (
     <HoverCardTrigger
+      ref={setElement}
       handle={hover}
       payload={reference}
       render={
@@ -454,6 +608,41 @@ const ReferencePreviewTrigger = ({
         />
       }
     />
+  );
+};
+
+/**
+ * An image inside a `ReferencePreviewTrigger`, such as an attachment thumbnail. The lightbox grows
+ * from it and shrinks back into it, instead of the whole trigger.
+ */
+const ReferencePreviewImage = ({
+  ref,
+  alt,
+  ...props
+}: ComponentProps<"img">) => {
+  const trigger = useLightboxTriggerContext();
+
+  return (
+    <img
+      alt={alt}
+      decoding="async"
+      {...props}
+      ref={useMergedRefs(ref, trigger?.imageRef, trigger?.morphRef)}
+    />
+  );
+};
+
+// The icon that stands in for a mention's thumbnail is also where the lightbox lands.
+const MentionIcon = ({ status }: { status: InlineReferenceState }) => {
+  const trigger = useLightboxTriggerContext();
+
+  return (
+    <span
+      ref={trigger?.morphRef}
+      className="inline-flex items-center justify-center [&>svg]:size-full"
+    >
+      <Icon name={status === "denied" ? "lock" : "image-01"} aria-hidden />
+    </span>
   );
 };
 
@@ -490,17 +679,13 @@ const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
             resolution.status === "ready" &&
             resolution.thumbnail !== undefined &&
             resolution.thumbnail !== "" ? (
-              <img
+              <ReferencePreviewImage
                 key={resolution.thumbnail}
                 src={resolution.thumbnail}
                 alt=""
-                decoding="async"
               />
             ) : (
-              <Icon
-                name={resolution.status === "denied" ? "lock" : "image-01"}
-                aria-hidden
-              />
+              <MentionIcon status={resolution.status} />
             )
           }
           render={<ButtonPrimitive />}
@@ -513,7 +698,12 @@ const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
   );
 };
 
-export { ReferenceMention, ReferencePreview, ReferencePreviewTrigger };
+export {
+  ReferenceMention,
+  ReferencePreview,
+  ReferencePreviewImage,
+  ReferencePreviewTrigger,
+};
 
 export type {
   ReferenceMentionProps,

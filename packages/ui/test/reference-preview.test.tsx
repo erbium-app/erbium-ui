@@ -272,19 +272,23 @@ describe("reference preview", () => {
     });
     fireEvent.keyDown(surface, { key: "Enter" });
 
-    const details = await screen.findByRole("dialog");
+    const viewer = await screen.findByRole("dialog");
+    // The ready image comes first in the document; the denied one opens as the second slide.
+    const slide = await screen.findByRole("group", { name: "2 of 2" });
 
     expect({
       sent: onSend.mock.calls.length,
-      denied: details.textContent?.includes("You don’t have access"),
-      images: details.querySelectorAll("img").length,
+      denied: slide.textContent?.includes("You don’t have access"),
+      images: slide.querySelectorAll("img").length,
       actions: screen.queryAllByRole("button", { name: "Save as Element" })
         .length,
+      slides: viewer.querySelectorAll("[data-slot=lightbox-item]").length,
     }).toStrictEqual({
       sent: 0,
       denied: true,
       images: 0,
       actions: 0,
+      slides: 2,
     });
   });
 
@@ -330,7 +334,11 @@ describe("reference preview", () => {
     const hover = preview.closest("[data-slot=reference-preview-hover]");
     const quickLook = hover?.querySelector("img")?.getAttribute("src");
     fireEvent.click(trigger);
-    const viewer = await screen.findByRole("dialog", { name: "Image 1" });
+
+    const viewer = await screen.findByRole("dialog", {
+      name: "Referenced images",
+    });
+
     expect({
       quickLook,
       viewer: viewer.querySelector("img")?.getAttribute("src"),
@@ -345,6 +353,53 @@ describe("reference preview", () => {
       viewer: "https://cdn.test/pose-2048.jpg",
       caption: "Image 1",
       hover: "closing",
+    });
+  });
+
+  it("flips through every referenced image and shrinks back into the thumbnail", async () => {
+    const light: EditorReference = {
+      ...pose,
+      id: "upload-b",
+      label: "Image 2",
+    };
+
+    render(
+      <ReferencePreview
+        resolve={(reference) =>
+          reference.id === light.id
+            ? {
+                status: "ready",
+                thumbnail: "https://cdn.test/light-48.jpg",
+                image: { src: "https://cdn.test/light-512.jpg", alt: "Light" },
+              }
+            : resolve(reference)
+        }
+      >
+        <p>
+          <ReferenceMention reference={pose} /> and{" "}
+          <ReferenceMention reference={light} />, again{" "}
+          <ReferenceMention reference={pose} />
+        </p>
+      </ReferencePreview>
+    );
+    const [, second] = screen.getAllByRole("button", { name: /^Image/u });
+    fireEvent.click(second);
+    const viewer = await screen.findByRole("dialog");
+    expect({
+      slides: [...viewer.querySelectorAll("[data-slot=lightbox-item] img")].map(
+        (image) => image.getAttribute("src")
+      ),
+      steps: screen.getAllByRole("button", { name: /^Image \d$/u }).length,
+      morph: second
+        .querySelector("[data-slot=chip-media] img")
+        ?.matches("[data-morph-target]"),
+    }).toStrictEqual({
+      slides: [
+        "https://cdn.test/pose-2048.jpg",
+        "https://cdn.test/light-512.jpg",
+      ],
+      steps: 5,
+      morph: true,
     });
   });
 

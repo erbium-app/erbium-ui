@@ -2345,7 +2345,7 @@
       "type": "registry:block",
       "title": "Reference Preview",
       "description": "Erbium reference preview block.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
         "@erbium/hover-card",
         "@erbium/icon",

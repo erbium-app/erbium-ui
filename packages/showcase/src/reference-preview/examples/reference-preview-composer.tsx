@@ -8,6 +8,7 @@ import {
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import {
   ReferencePreview,
+  ReferencePreviewImage,
   ReferencePreviewTrigger,
 } from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
@@ -135,7 +136,10 @@ const AttachmentStrip = ({
               >
                 <AttachmentMedia variant="image">
                   {item ? (
-                    <img alt="" src={photo(item.photo, 112)} />
+                    <ReferencePreviewImage
+                      alt=""
+                      src={photo(item.photo, 112)}
+                    />
                   ) : (
                     <Icon name="image-01" />
                   )}
