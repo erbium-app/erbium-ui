@@ -3,7 +3,7 @@ title: "Border Beam"
 description: "Light that travels along the rim of a card, field or button."
 ---
 
-`BorderBeam` lights the edge of the surface it sits in. The twin sweep marks a moment, such as a saved draft: two trails leave the top centre together, run down opposite sides and meet at the bottom centre, then fade. The orbit runs one trail round the whole rim while work is in flight.
+`BorderBeam` lights the edge of the surface it sits in. The twin sweep marks a moment, such as a saved draft: two trails leave the top centre together, run down opposite sides and meet at the bottom centre, twice, then fade. The orbit runs one trail round the whole rim at a steady pace while work is in flight.
 
 **Import:** `@erbium/ui/blocks/border-beam`
 
@@ -29,7 +29,7 @@ Other props, `className` and `ref` go to the overlay `span`.
 
 ## Playback
 
-- `once` plays one sweep or lap when the beam mounts or leaves `stopped`, then fades to rest.
+- `once` plays one run when the beam mounts or leaves `stopped`, then fades to rest. A sweep run passes twice; an orbit run is one lap.
 - `loop` repeats until `playback` changes.
 - `stopped` fades the light out where it is, then removes the layer so nothing keeps running.
 
@@ -67,8 +67,8 @@ CSS variables tune the rest:
 | ------------------------ | -------------------------------------------- |
 | `--border-beam-color`    | `var(--ring)`                                |
 | `--border-beam-width`    | `1px`                                        |
-| `--border-beam-length`   | `11.25rem`, at most 60% of the longer side   |
-| `--border-beam-duration` | `2s` for a sweep, `1.6s` for an orbit lap    |
+| `--border-beam-length`   | `11.25rem`, at most half the longer side     |
+| `--border-beam-duration` | `2s` per sweep, `2.4s` per orbit lap         |
 | `--border-beam-inset`    | the host's border plus the 1px rim, outwards |
 
 ## Accessibility

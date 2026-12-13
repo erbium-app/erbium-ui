@@ -17,8 +17,8 @@ type BorderBeamProps = Omit<React.ComponentProps<"span">, "children"> & {
    */
   effect?: BorderBeamEffect;
   /**
-   * `once` plays one sweep or lap and fades to rest, `loop` repeats until changed, and
-   * `stopped` fades out where the light is. Mounting, or leaving `stopped`, starts a run.
+   * `once` plays one run (two sweeps, or one orbit lap) and fades to rest, `loop` repeats
+   * until changed, and `stopped` fades out where the light is. Mounting, or leaving `stopped`, starts a run.
    * Change the element's `key` to replay a finished run.
    * @default "once"
    */
