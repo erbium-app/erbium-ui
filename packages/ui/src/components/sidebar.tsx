@@ -368,7 +368,9 @@ const sidebarContainerVariants = cva(
         // The inset gap already spaces the panel from the viewport and the page, so its
         // sections add no inline padding of their own and rows line up with the page's edges.
         // The gap is padding on `sidebar-inner`, the element that clips, so a focus ring or a
-        // shadow around a full-width control has the gap to draw in.
+        // shadow around a full-width control has the gap to draw in. It paints no background
+        // there: the page's rim is a shadow just outside its box, under this panel, and the root
+        // already fills the frame with the sidebar colour.
         inset:
           "[--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
@@ -469,7 +471,7 @@ const SidebarPanel = ({
       >
         <div
           data-slot="sidebar-inner"
-          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
+          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:bg-transparent group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
         >
           {children}
         </div>
