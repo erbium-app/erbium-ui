@@ -89,12 +89,12 @@ Each step: edit, run `vp check <edited files>` (and `vp exec stylelint` on edite
 1. [x] StatefulButton error state and single live region (decisions 1-2). Update its docs and add an error example in `packages/showcase/src/stateful-button`.
 2. [x] SubmitButton error mapping (decision 3) plus a form example whose submit fails.
 3. [ ] Progress track detection, docs and custom-track example (decision 4).
-4. [ ] Button icon-only loading name: verify, fix if needed.
+4. [x] Button icon-only loading name: verify, fix if needed. Button keeps its idle label as the name in every phase, tested in `packages/ui/test/button.test.tsx`.
 5. [ ] Rewrite both async search examples (decision 5). Add an "Async search" section to the autocomplete and combobox docs in `packages/content/components/` covering failures, retries, cancellation, stale responses, status messages, and what the consumer owns.
-6. [ ] Alert dialog async-confirm example.
+6. [x] Alert dialog async-confirm example (`cb1a55b0`).
 7. [ ] Avatar fallback delay: decide and implement or drop.
 8. [ ] Regenerate with `vp run registry` and confirm `vp run registry:check` passes. Never hand-edit generated files.
-9. [ ] Testing setup (decision 6) in its own commit, then play functions for: autocomplete and combobox fast typing, stale responses, no match, error and retry, clearing, keyboard selection; StatefulButton success and error; Progress single track in all three states; axe on each story.
+9. [ ] Testing setup (decision 6) in its own commit, then play functions for: autocomplete and combobox fast typing, stale responses, no match, error and retry, clearing, keyboard selection; Button success and error; Progress single track in all three states; axe on each story.
 10. [ ] Manual verification in Storybook, recorded here:
     - [ ] Autocomplete start-addon spacing with placeholder and typed text at `sm`, `default`, `lg`, in LTR and RTL, with clear and trigger.
     - [ ] Progress determinate, complete and indeterminate; reduced motion; one track in the playground.
