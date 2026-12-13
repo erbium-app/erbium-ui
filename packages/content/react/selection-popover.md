@@ -95,6 +95,12 @@ Holds the selection's session and the open view. It renders no element.
 
 A Base UI `Popover.Root`, open while it is the root's view and the selection is active. It takes `value` and the popover's `modal`, `actionsRef`, `onOpenChange`, and `onOpenChangeComplete`. `onOpenChange` runs before the view reacts, and `details.cancel()` stops it from reacting.
 
+### MenuView, MenuPositioner, MenuInput
+
+Use `MenuView value="ask"` in place of `View` for a held menu. Compose it with Base UI’s `Menu.Portal`, `SelectionPopover.MenuPositioner` (defaults to `anchor="block"`), `Menu.Popup finalFocus={false}`, and `Menu.List`. Choosing an item leaves the view open for the next step. Call `back()` or `dismiss()` to finish.
+
+For keyboard filtering, wrap `MenuView` with `Menu.FilterProvider autoHighlight="always"` and place `SelectionPopover.MenuInput` in the popup. It accepts Base UI’s `Menu.Input` props plus `onSubmitValue(value)`, called on Enter for an unmatched, nonempty prompt. The input retains focus while the highlight moves.
+
 ### Trigger
 
 `SelectionPopover.Trigger` opens the view named by `view`. It renders a button by default. Pass `render={<Toolbar.Button />}` to join a Base UI toolbar. Prevent the click default or cancel the root's `trigger-press` change to keep the current view.

@@ -1,3 +1,4 @@
+import { Menu } from "@base-ui/react/menu";
 import {
   act,
   fireEvent,
@@ -5,7 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -39,6 +40,69 @@ const PanelActions = () => {
   );
 };
 
+const FilterMenu = () => {
+  const { active, view } = useSelectionPopover();
+  const [query, setQuery] = useState("");
+  const [chosen, setChosen] = useState("");
+
+  if (!active || view !== "filter") {
+    return null;
+  }
+
+  return (
+    <Menu.FilterProvider
+      autoHighlight="always"
+      value={query}
+      onValueChange={setQuery}
+    >
+      <SelectionPopover.MenuView value="filter">
+        <Menu.Portal>
+          <SelectionPopover.MenuPositioner>
+            <Menu.Popup finalFocus={false}>
+              <SelectionPopover.MenuInput
+                aria-label="Filter actions"
+                onSubmitValue={setChosen}
+              />
+              <Menu.List>
+                {(chosen
+                  ? ["Accept", "Discard"]
+                  : ["Improve", "Make longer", "Make shorter"]
+                ).map((label) => (
+                  <Menu.Item
+                    key={label}
+                    label={label}
+                    onClick={() => {
+                      setChosen(label);
+                      setQuery("");
+                    }}
+                  >
+                    {label}
+                  </Menu.Item>
+                ))}
+                {!chosen && (
+                  <Menu.SubmenuRoot>
+                    <Menu.SubmenuTrigger label="Change tone">
+                      Change tone
+                    </Menu.SubmenuTrigger>
+                    <Menu.Portal>
+                      <Menu.Positioner>
+                        <Menu.Popup>
+                          <Menu.Item>Friendly</Menu.Item>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.SubmenuRoot>
+                )}
+              </Menu.List>
+              <output>{chosen}</output>
+            </Menu.Popup>
+          </SelectionPopover.MenuPositioner>
+        </Menu.Portal>
+      </SelectionPopover.MenuView>
+    </Menu.FilterProvider>
+  );
+};
+
 const Transcript = ({ cancelBack = false }: { cancelBack?: boolean }) => {
   const container = useRef<HTMLDivElement>(null);
   const source = useDomSelectionSource(container);
@@ -63,6 +127,9 @@ const Transcript = ({ cancelBack = false }: { cancelBack?: boolean }) => {
           <SelectionPopover.Portal>
             <SelectionPopover.Positioner>
               <SelectionPopover.Popup aria-label="Selection actions">
+                <SelectionPopover.Trigger view="filter">
+                  Filter
+                </SelectionPopover.Trigger>
                 <SelectionPopover.Trigger view="ask">
                   Ask
                 </SelectionPopover.Trigger>
@@ -70,6 +137,7 @@ const Transcript = ({ cancelBack = false }: { cancelBack?: boolean }) => {
             </SelectionPopover.Positioner>
           </SelectionPopover.Portal>
         </SelectionPopover.View>
+        <FilterMenu />
         <SelectionPopover.View value="ask">
           <SelectionPopover.Portal>
             <SelectionPopover.Positioner anchor="block" side="bottom">
@@ -186,6 +254,14 @@ const stubHighlights = () => {
   return { set, remove };
 };
 
+const openFilter = async () => {
+  render(<Transcript />);
+  selectText(screen.getByTestId("reply"), 4, 10);
+  fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+
+  return await screen.findByRole("searchbox");
+};
+
 const openPanel = async (cancelBack = false) => {
   render(<Transcript cancelBack={cancelBack} />);
   selectText(screen.getByTestId("reply"), 4, 10);
@@ -293,6 +369,73 @@ describe("SelectionPopover with a DOM source", () => {
 
     selectText(reply, 4, 12);
 
+    expect(actions()).not.toBeNull();
+  });
+
+  it("keeps the input focused while filtering and navigating successive action lists", async () => {
+    const input = await openFilter();
+
+    const highlighted = () =>
+      screen
+        .queryAllByRole("menuitem")
+        .find((item) => item.id === input.getAttribute("aria-activedescendant"))
+        ?.textContent;
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+      expect(highlighted()).toBe("Improve");
+    });
+    fireEvent.change(input, { target: { value: "make" } });
+    await waitFor(() => {
+      expect(highlighted()).toBe("Make longer");
+    });
+    expect(screen.queryByText("Improve")).toBeNull();
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(highlighted()).toBe("Make shorter");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(highlighted()).toBe("Make longer");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => {
+      expect(highlighted()).toBe("Accept");
+    });
+    expect(screen.getByRole("status").textContent).toBe("Make longer");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("enters a filtered submenu and returns to the prompt on Escape", async () => {
+    const input = await openFilter();
+
+    fireEvent.change(input, { target: { value: "tone" } });
+    await waitFor(() => {
+      expect(input.getAttribute("aria-activedescendant")).toBe(
+        screen.getByRole("menuitem", { name: "Change tone" }).id
+      );
+    });
+    fireEvent.keyDown(input, { key: "ArrowRight" });
+    const item = await screen.findByRole("menuitem", { name: "Friendly" });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(item);
+    });
+    fireEvent.keyDown(item, { key: "Escape" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
+    expect(screen.queryByText("Friendly")).toBeNull();
+  });
+
+  it("submits an unmatched prompt only after composition and restores the toolbar on Escape", async () => {
+    const input = await openFilter();
+
+    fireEvent.change(input, { target: { value: "Rewrite in French" } });
+    await waitFor(() => {
+      expect(input.hasAttribute("aria-activedescendant")).toBeFalsy();
+    });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(screen.getByRole("status").textContent).toBe("");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByRole("status").textContent).toBe("Rewrite in French");
+    fireEvent.keyDown(input, { key: "Escape" });
     expect(actions()).not.toBeNull();
   });
 

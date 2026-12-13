@@ -8,6 +8,9 @@ export {
 } from "./client";
 
 export type {
+  SelectionPopoverMenuInputProps,
+  SelectionPopoverMenuViewProps,
+  SelectionPopoverMenuPositionerProps,
   SelectionPopoverPopupProps,
   SelectionPopoverPortalProps,
   SelectionPopoverPositionerProps,

@@ -1,3 +1,4 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { SelectionPopover as SelectionPopoverPrimitive } from "@erbium-ui/react/selection-popover";
 import type {
@@ -20,6 +21,11 @@ import { Toolbar, ToolbarButton } from "./toolbar";
 // Unlike popovers that move between triggers, a view does not transition its position: Base UI
 // places it at the page's origin before measuring, and only trigger opens disable the transition.
 const positionerClassName = "isolate z-50";
+
+const stackClassName = cn(
+  popoverMotionClassName,
+  "flex flex-col gap-tight text-caption text-popover-foreground"
+);
 
 type PlacementProps = Pick<
   SelectionPopoverPositionerProps,
@@ -101,12 +107,7 @@ const SelectionPopoverPanel = ({
           data-slot="selection-popover-panel"
           data-not-typeset=""
           className={cn(
-            layout === "stack"
-              ? cn(
-                  popoverMotionClassName,
-                  "flex flex-col gap-tight text-caption text-popover-foreground"
-                )
-              : popoverPopupClassName,
+            layout === "stack" ? stackClassName : popoverPopupClassName,
             "w-(--anchor-width) max-w-(--available-width)",
             className
           )}
@@ -115,6 +116,58 @@ const SelectionPopoverPanel = ({
       </SelectionPopoverPrimitive.Positioner>
     </SelectionPopoverPrimitive.Portal>
   </SelectionPopoverPrimitive.View>
+);
+
+/** A searchable menu anchored to the selection's block. */
+const SelectionPopoverMenu = ({
+  value,
+  className,
+  align = "start",
+  alignOffset,
+  anchor,
+  side = "bottom",
+  sideOffset = 8,
+  ...props
+}: MenuPrimitive.Popup.Props & PlacementProps & { value: string }) => (
+  <SelectionPopoverPrimitive.MenuView value={value}>
+    <MenuPrimitive.Portal>
+      <SelectionPopoverPrimitive.MenuPositioner
+        align={align}
+        alignOffset={alignOffset}
+        anchor={anchor}
+        side={side}
+        sideOffset={sideOffset}
+        className={positionerClassName}
+      >
+        <MenuPrimitive.Popup
+          data-slot="selection-popover-menu"
+          data-not-typeset=""
+          finalFocus={false}
+          className={cn(
+            stackClassName,
+            "w-(--anchor-width) max-w-(--available-width)",
+            className
+          )}
+          {...props}
+        />
+      </SelectionPopoverPrimitive.MenuPositioner>
+    </MenuPrimitive.Portal>
+  </SelectionPopoverPrimitive.MenuView>
+);
+
+const SelectionPopoverMenuList = ({
+  className,
+  ...props
+}: MenuPrimitive.List.Props) => (
+  <MenuPrimitive.List
+    data-slot="selection-popover-menu-list"
+    className={cn(
+      menuPopupClassName,
+      "w-56 max-w-full empty:hidden",
+      className
+    )}
+    {...props}
+  />
 );
 
 /** A toolbar button that opens a named selection view. */
@@ -154,6 +207,8 @@ const SelectionPopoverAction = ({
 
 export {
   SelectionPopover,
+  SelectionPopoverMenu,
+  SelectionPopoverMenuList,
   SelectionPopoverPanel,
   SelectionPopoverToolbar,
   SelectionPopoverTrigger,

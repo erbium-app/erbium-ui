@@ -53,6 +53,8 @@ Mark the blocks a panel should align with, such as messages or paragraphs, with 
 | `SelectionPopover` | `source`, and the optional `view`, `defaultView`, and `onViewChange`. |
 | `SelectionPopoverToolbar` | [Toolbar](/docs/components/toolbar) props, placement props (`side`, defaulting to `top`, `align`, `sideOffset`, `anchor`), and `value`, defaulting to `"toolbar"`. |
 | `SelectionPopoverTrigger` | A toolbar button with a `view` matching the target panel's `value`. |
+| `SelectionPopoverMenu` | A menu view with `value`, popup props, and placement props. Wrap it in Base UI’s `Menu.FilterProvider` for a [filterable prompt](/docs/editor/editor-selection-popover#ask-ai). |
+| `SelectionPopoverMenuList` | A Base UI `Menu.List` for `MenuItem` and `MenuSub` inside a selection menu. |
 | `SelectionPopoverActions` | A vertical toolbar with the menu popup styles. Give it an accessible name. |
 | `SelectionPopoverAction` | A toolbar button with the menu item styles. Pass `render={<MenuTrigger />}` to open a nested menu. |
 | `SelectionPopoverPanel` | Set `layout="stack"` to stack separate surfaces such as a prompt and actions. The default `"panel"` gives them one shared surface. Accepts `value`, popup props, and placement props. It defaults to `side="bottom"`, `align="start"`, and the selection's block as its anchor. |

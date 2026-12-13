@@ -1,3 +1,4 @@
+import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import { useRender } from "@base-ui/react/use-render";
 import {
@@ -362,6 +363,95 @@ const SelectionPopoverPortal = ({
   );
 };
 
+type SelectionPopoverMenuViewProps = Pick<
+  Menu.Root.Props,
+  "children" | "onOpenChange" | "loopFocus"
+> & { value: string };
+
+/** A held view backed by a single Base UI menu. Items can replace the list
+ * in place. The caller ends the session with back() or dismiss(). */
+const SelectionPopoverMenuView = ({
+  value,
+  onOpenChange,
+  ...props
+}: SelectionPopoverMenuViewProps) => {
+  const { source, snapshot, view, defaultView, setView } =
+    useSelectionPopoverContext("SelectionPopover.MenuView");
+
+  return (
+    <Menu.Root
+      {...props}
+      modal={false}
+      open={snapshot.active && view === value}
+      onOpenChange={(next, details) => {
+        onOpenChange?.(next, details);
+
+        if (next || details.isCanceled) {
+          return;
+        }
+
+        if (details.reason === "item-press") {
+          details.cancel();
+
+          return;
+        }
+
+        closeView(
+          { primary: value === defaultView, source, defaultView, setView },
+          details.reason,
+          details.event
+        );
+      }}
+    />
+  );
+};
+
+type SelectionPopoverMenuInputProps = Menu.Input.Props & {
+  /** Called on Enter when no menu item matches the typed value. */
+  onSubmitValue?: (value: string) => void;
+};
+
+const SelectionPopoverMenuInput = ({
+  onSubmitValue,
+  onKeyDown,
+  ...props
+}: SelectionPopoverMenuInputProps) => (
+  <Menu.Input
+    {...props}
+    onKeyDown={(event) => {
+      onKeyDown?.(event);
+
+      if (
+        event.baseUIHandlerPrevented === true ||
+        event.defaultPrevented ||
+        event.nativeEvent.isComposing
+      ) {
+        event.preventBaseUIHandler();
+
+        return;
+      }
+
+      // Base UI handles every navigation key, including Enter on the active item.
+      const input = event.currentTarget;
+
+      if (
+        event.key === "Enter" &&
+        onSubmitValue &&
+        !input.readOnly &&
+        !input.hasAttribute("aria-activedescendant")
+      ) {
+        event.preventBaseUIHandler();
+        event.preventDefault();
+        const value = input.value.trim();
+
+        if (value) {
+          onSubmitValue(value);
+        }
+      }
+    }}
+  />
+);
+
 type SelectionPopoverTriggerProps = useRender.ComponentProps<"button"> & {
   /** The view to open when the button is pressed. */
   view: string;
@@ -399,26 +489,35 @@ type SelectionPopoverPositionerProps = Omit<
   anchor?: "selection" | "block" | Popover.Positioner.Props["anchor"];
 };
 
-/** Positions the view. It anchors to the selection unless given another anchor, such as the block. */
-const SelectionPopoverPositioner = ({
-  anchor,
-  ...props
-}: SelectionPopoverPositionerProps) => {
+const useAnchor = (anchor: SelectionPopoverPositionerProps["anchor"]) => {
   const { snapshot } = useSelectionPopoverContext(
     "SelectionPopover.Positioner"
   );
 
-  return (
-    <Popover.Positioner
-      anchor={
-        anchor === "block" || anchor === "selection"
-          ? snapshot.anchors?.[anchor]
-          : (anchor ?? snapshot.anchors?.selection)
-      }
-      {...props}
-    />
-  );
+  return anchor === "block" || anchor === "selection"
+    ? snapshot.anchors?.[anchor]
+    : (anchor ?? snapshot.anchors?.selection);
 };
+
+const SelectionPopoverPositioner = ({
+  anchor,
+  ...props
+}: SelectionPopoverPositionerProps) => (
+  <Popover.Positioner anchor={useAnchor(anchor)} {...props} />
+);
+
+type SelectionPopoverMenuPositionerProps = Omit<
+  Menu.Positioner.Props,
+  "anchor"
+> &
+  Pick<SelectionPopoverPositionerProps, "anchor">;
+
+const SelectionPopoverMenuPositioner = ({
+  anchor = "block",
+  ...props
+}: SelectionPopoverMenuPositionerProps) => (
+  <Menu.Positioner anchor={useAnchor(anchor)} {...props} />
+);
 
 type SelectionPopoverPopupProps = Popover.Popup.Props;
 
@@ -524,6 +623,9 @@ const useSelectionPopover = (): UseSelectionPopoverReturn => {
 
 export {
   SelectionPopoverContainerContext,
+  SelectionPopoverMenuInput,
+  SelectionPopoverMenuView,
+  SelectionPopoverMenuPositioner,
   SelectionPopoverPopup,
   SelectionPopoverPortal,
   SelectionPopoverPositioner,
@@ -535,6 +637,9 @@ export {
 };
 
 export type {
+  SelectionPopoverMenuInputProps,
+  SelectionPopoverMenuViewProps,
+  SelectionPopoverMenuPositionerProps,
   SelectionPopoverPopupProps,
   SelectionPopoverPortalProps,
   SelectionPopoverPositionerProps,

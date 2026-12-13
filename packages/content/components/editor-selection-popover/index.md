@@ -34,26 +34,53 @@ Place `EditorSelectionPopover` anywhere inside `Editor`. Fill its toolbar with t
 
 ## Ask AI
 
-Use a single panel for the whole request. Keep the input mounted and swap the action list for a loading indicator and then review controls. The example uses simulated replies.
+Use one filterable menu for the writing and review steps. The input keeps focus while Base UI highlights the first match. Up and Down move the highlight, and Enter activates the highlighted item. When nothing matches, Enter submits the typed prompt. The send button submits the prompt even when it matches a command.
 
 ```tsx
+import { Menu } from "@base-ui/react/menu";
+import { SelectionPopover } from "@erbium-ui/react/selection-popover";
+import { MenuItem } from "@erbium/ui/components/menu";
+import {
+  SelectionPopoverMenu,
+  SelectionPopoverMenuList,
+  SelectionPopoverTrigger,
+} from "@erbium/ui/components/selection-popover";
+
 <EditorSelectionPopover>
   <SelectionPopoverToolbar aria-label="Selection">
     <SelectionPopoverTrigger view="ask">Ask AI</SelectionPopoverTrigger>
   </SelectionPopoverToolbar>
-  <SelectionPopoverPanel value="ask" layout="stack" aria-label="Ask AI">
-    <Prompt />
-    {draft && <EditorSelectionPreview>{draft}</EditorSelectionPreview>}
-    <SelectionPopoverActions aria-label="Writing tools">
-      {draft ? <ReviewActions /> : <WritingActions />}
-    </SelectionPopoverActions>
-  </SelectionPopoverPanel>
-</EditorSelectionPopover>
+  <Menu.FilterProvider
+    autoHighlight="always"
+    value={query}
+    onValueChange={setQuery}
+  >
+    <SelectionPopoverMenu value="ask" aria-label="Ask AI">
+      <SelectionPopover.MenuInput
+        aria-label="Writing prompt"
+        onSubmitValue={run}
+        readOnly={loading}
+      />
+      {draft && <EditorSelectionPreview>{draft}</EditorSelectionPreview>}
+      {loading ? (
+        <output>Writing…</output>
+      ) : (
+        <SelectionPopoverMenuList aria-label="Actions">
+          {actions.map(({ label, onClick }) => (
+            <MenuItem key={label} label={label} onClick={onClick}>
+              {label}
+            </MenuItem>
+          ))}
+        </SelectionPopoverMenuList>
+      )}
+    </SelectionPopoverMenu>
+  </Menu.FilterProvider>
+</EditorSelectionPopover>;
 ```
 
-Import `EditorSelectionPreview` from the same module as `EditorSelectionPopover`. Pass streamed text as children. The preview wraps inside the editor and the panel follows the block as it grows. For output rendered elsewhere, pass its element to the panel's `anchor`.
+Clear the query when generation starts so the review actions are visible when the response arrives. Use `MenuSub`, `MenuSubTrigger` and `MenuSubContent` inside the list for nested choices. Escape closes a submenu first, then returns from the prompt to the selection. Call `back()` from `useSelectionPopover()` to discard, or apply the edit and call `dismiss()` to finish.
 
-Inside the panel, pass `useSelectionPopoverPopupElement()` to the `container` of both `MenuContent` and `MenuSubContent`. This keeps focus inside the panel while Base UI handles submenu navigation. Call `back()` from `useSelectionPopover()` to discard, or apply the edit and call `dismiss()` to finish.
+Import `EditorSelectionPreview` from the same module as `EditorSelectionPopover`. Pass streamed text as children. The preview wraps inside the editor and the menu follows the block as it grows. For output rendered elsewhere, pass its element to the menu's `anchor`.
 
 ## Behavior
 

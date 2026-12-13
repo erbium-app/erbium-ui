@@ -1,6 +1,9 @@
 import { Popover } from "@base-ui/react/popover";
 
 import {
+  SelectionPopoverMenuInput,
+  SelectionPopoverMenuView,
+  SelectionPopoverMenuPositioner,
   SelectionPopoverPopup,
   SelectionPopoverPortal,
   SelectionPopoverPositioner,
@@ -17,6 +20,9 @@ import {
 const SelectionPopover = {
   Arrow: Popover.Arrow,
   Close: Popover.Close,
+  MenuInput: SelectionPopoverMenuInput,
+  MenuView: SelectionPopoverMenuView,
+  MenuPositioner: SelectionPopoverMenuPositioner,
   Popup: SelectionPopoverPopup,
   Portal: SelectionPopoverPortal,
   Positioner: SelectionPopoverPositioner,
