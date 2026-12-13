@@ -57,13 +57,13 @@ const readTransfer = (data: DataTransfer) => {
   const files: File[] = [];
   const folders = new Set<File>();
 
-  for (const item of data.items) {
+  for (const item of data.items ?? []) {
     const file = item.kind === "file" ? item.getAsFile() : null;
 
     if (file) {
       files.push(file);
 
-      if (item.webkitGetAsEntry()?.isDirectory === true) {
+      if (item.webkitGetAsEntry?.()?.isDirectory === true) {
         folders.add(file);
       }
     }
@@ -185,6 +185,10 @@ class DropRouter {
         node instanceof HTMLElement ? this.#zones.get(node) : undefined;
 
       if (zone) {
+        if (zone.element.closest('[inert], [hidden], [aria-hidden="true"]')) {
+          break;
+        }
+
         return { zone: zone.isDisabled() ? null : zone, hit: zone };
       }
 
@@ -194,6 +198,10 @@ class DropRouter {
     let page: Zone | null = null;
 
     for (const zone of this.#zones.values()) {
+      if (zone.element.closest('[inert], [hidden], [aria-hidden="true"]')) {
+        continue;
+      }
+
       if (
         zone.target === "page" &&
         !zone.isDisabled() &&

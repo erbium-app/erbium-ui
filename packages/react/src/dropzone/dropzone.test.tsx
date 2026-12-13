@@ -74,6 +74,21 @@ const Zone = ({
 );
 
 describe("Dropzone routing", () => {
+  it("keeps a modal without a dropzone from attaching to the background", () => {
+    const onFiles = vi.fn<OnFiles>();
+    render(
+      <>
+        <div inert>
+          <Zone name="composer" target="page" onFiles={onFiles} />
+        </div>
+        <p>Dialog</p>
+      </>
+    );
+    const drop = drag("drop", screen.getByText("Dialog"));
+    expect(drop.defaultPrevented).toBeTruthy();
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+
   it("shows a page dropzone while files are dragged anywhere", () => {
     render(
       <>

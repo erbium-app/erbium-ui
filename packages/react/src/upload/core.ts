@@ -129,7 +129,7 @@ const createUploadStore = <Result = unknown>({
     });
 
     const isCurrent = () =>
-      !controller.signal.aborted && uploads.get(id)?.attempt === attempt;
+      !controller.signal.aborted && controllers.get(id) === controller;
 
     const settle = (patch: Partial<Upload<Result>>) => {
       if (!isCurrent()) {

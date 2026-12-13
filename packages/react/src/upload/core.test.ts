@@ -74,6 +74,16 @@ describe(createUploadStore, () => {
     vi.clearAllMocks();
   });
 
+  it("ignores late progress from a completed attempt", async () => {
+    const { call, upload } = manualUploads();
+    const store = createUploadStore({ upload });
+    const id = only(store.add([file("a")]));
+    call(0).resolve("ready");
+    await nextTask();
+    call(0).context.onProgress(1);
+    expect(statusOf(store, id)).toBe("done");
+  });
+
   it("runs uploads in order within the concurrency limit", async () => {
     const { call, calls, upload } = manualUploads();
     const store = createUploadStore({ concurrency: 2, upload });
