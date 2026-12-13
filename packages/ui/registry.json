@@ -274,6 +274,21 @@
       ]
     },
     {
+      "name": "border-beam",
+      "type": "registry:ui",
+      "title": "Border Beam",
+      "description": "Erbium border beam component.",
+      "dependencies": ["@base-ui/utils"],
+      "registryDependencies": ["@erbium/skeleton-hints"],
+      "files": [
+        {
+          "path": "src/components/border-beam.tsx",
+          "target": "@ui/border-beam.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -2738,6 +2753,11 @@
         {
           "path": "src/styles/base.css",
           "target": "~/src/styles/base.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/border-beam.css",
+          "target": "~/src/styles/border-beam.css",
           "type": "registry:file"
         },
         {
