@@ -5,7 +5,7 @@ story: Multiple
 
 Use `multiple` with chips for multi-select behavior.
 
-Each chip is a `Badge`, `tag-gray` by default; pass another tag colour, such as `tag-blue`, to tell tag families apart. A long label fades out just before the remove button, as a sidebar row's label fades before its actions, at 12rem or the field's width, whichever is narrower, and shows whole in a tooltip while cut. Change the cap with a `max-w-*` class on the chip.
+Each chip is a [Chip](/docs/components/chip), `tag-gray` by default; pass another tag colour, such as `tag-blue`, to tell tag families apart. A long label fades out just before the remove button, as a sidebar row's label fades before its actions, at 12rem or the field's width, whichever is narrower, and shows whole in a tooltip while cut. Set `removeVisibility="hover"` to reveal the close button on hover or focus, or `showRemove={false}` to omit it. Pass `removeLabel` for a localized button name. Change the cap with a `max-w-*` class on the chip.
 
 The field wraps onto new rows as chips are added, up to three rows, then scrolls, so every chip stays reachable with the arrow keys. Set `[--combobox-chips-rows:5]` on `ComboboxChips` to change the cap.
 

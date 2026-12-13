@@ -1,6 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { searchInputClassName } from "#classes/menu-search";
@@ -9,9 +8,8 @@ import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
-import type { badgeVariants } from "./badge";
-import { Badge } from "./badge";
-import { Button } from "./button";
+import { Chip, ChipLabel, ChipRemove } from "./chip";
+import type { ChipVariant, ChipRemoveProps } from "./chip";
 import { Icon } from "./icon";
 import {
   InputGroup,
@@ -22,7 +20,6 @@ import {
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
-import { Truncate } from "./truncate";
 
 const Combobox = ComboboxPrimitive.Root;
 
@@ -329,53 +326,47 @@ const ComboboxChips = ({
   );
 };
 
-type ComboboxChipVariant = NonNullable<
-  VariantProps<typeof badgeVariants>["variant"]
->;
-
 interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
-  /** The Badge look. Tag colours, such as `tag-blue`, tell tag families apart. */
-  variant?: ComboboxChipVariant | undefined;
-  showRemove?: boolean | undefined;
+  variant?: ChipVariant;
+  showRemove?: boolean;
+  removeVisibility?: ChipRemoveProps["visibility"];
+  removeLabel?: string;
 }
 
-/**
- * One picked value, drawn as a Badge. A long label fades out at the chip's width cap, 12rem or
- * the field's width, just before the remove button, as a sidebar row's label fades before its
- * actions, and shows whole in a tooltip while cut. Change the cap with a `max-w-*` class. It
- * drops the Badge's transparent border, so it is exactly as tall as its remove button and a row
- * of chips keeps the field at the control height.
- */
 const ComboboxChip = ({
-  className,
   children,
   variant = "tag-gray",
   showRemove = true,
+  removeVisibility,
+  removeLabel,
   ...props
-}: ComboboxChipProps) => (
-  <ComboboxPrimitive.Chip
-    data-slot="combobox-chip"
-    render={<Badge variant={variant} />}
-    className={cn(
-      "max-w-[min(100%,--spacing(48))] min-w-0 shrink border-0 has-data-[slot=combobox-chip-remove]:pe-0 aria-disabled:opacity-50",
-      className
-    )}
-    {...props}
-  >
-    <Truncate variant="fade" tooltip>
-      {children}
-    </Truncate>
-    {showRemove && (
-      <ComboboxPrimitive.ChipRemove
-        render={<Button variant="ghost" size="icon-xs" />}
-        className="-ms-0.5 rounded-full opacity-60 hover:opacity-100"
-        data-slot="combobox-chip-remove"
-      >
-        <Icon name="x" className="pointer-events-none" />
-      </ComboboxPrimitive.ChipRemove>
-    )}
-  </ComboboxPrimitive.Chip>
-);
+}: ComboboxChipProps) => {
+  const labelId = React.useId();
+
+  return (
+    <ComboboxPrimitive.Chip
+      data-slot="combobox-chip"
+      render={
+        <Chip
+          variant={variant}
+          size="sm"
+          radius="pill"
+          className="aria-disabled:opacity-50"
+        />
+      }
+      {...props}
+    >
+      <ChipLabel id={labelId}>{children}</ChipLabel>
+      {showRemove && (
+        <ComboboxPrimitive.ChipRemove
+          aria-label={removeLabel ?? "Remove"}
+          aria-describedby={labelId}
+          render={<ChipRemove visibility={removeVisibility} />}
+        />
+      )}
+    </ComboboxPrimitive.Chip>
+  );
+};
 
 const ComboboxChipsInput = ({
   className,

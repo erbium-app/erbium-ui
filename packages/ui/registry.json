@@ -700,14 +700,9 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Erbium combobox component.",
-      "dependencies": [
-        "@base-ui/react",
-        "@base-ui/utils",
-        "class-variance-authority"
-      ],
+      "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
-        "@erbium/badge",
-        "@erbium/button",
+        "@erbium/chip",
         "@erbium/focus-search-input",
         "@erbium/icon",
         "@erbium/input-group",
@@ -717,7 +712,6 @@
         "@erbium/shake",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",
-        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -3035,7 +3029,11 @@
       "title": "Tabs",
       "description": "Erbium tabs component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/segmented-control", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/segmented-control",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/tabs.tsx",

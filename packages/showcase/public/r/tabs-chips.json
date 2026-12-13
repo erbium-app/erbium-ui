@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs-chips",
+  "type": "registry:component",
+  "title": "Tabs: Chip tabs",
+  "description": "Use `TabsList variant=\"chips\"` with `TabsChip` for compact navigation. Choose `radius=\"pill\"` for rounded tabs. A workspace tab accepts `media` and a sibling `close` action. The label fades when space runs out. Keep the active value and focus on a remaining tab after closing.",
+  "registryDependencies": [
+    "@erbium/chip",
+    "@erbium/icon",
+    "@erbium/styles",
+    "@erbium/tabs"
+  ],
+  "files": [
+    {
+      "content": "import { ChipRemove } from \"@/registry/erbium/ui/chip\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Tabs,\n  TabsChip,\n  TabsContent,\n  TabsList,\n} from \"@/registry/erbium/ui/tabs\";\nimport { useRef, useState } from \"react\";\n\nconst sections = [\"Overview\", \"Activity\", \"Issues\"];\n\nexport default function TabsChipsExample() {\n  const [open, setOpen] = useState(true);\n  const [project, setProject] = useState(\"roadmap\");\n  const roadmap = useRef<HTMLButtonElement>(null);\n\n  const close = () => {\n    setOpen(false);\n    setProject(\"roadmap\");\n    roadmap.current?.focus();\n  };\n\n  return (\n    <Tabs\n      className=\"w-full max-w-md\"\n      value={project}\n      onValueChange={setProject}\n    >\n      <TabsList aria-label=\"Projects\" variant=\"chips\">\n        <TabsChip\n          ref={roadmap}\n          value=\"roadmap\"\n          media={<Icon name=\"app-window\" />}\n        >\n          Erbium UI roadmap\n        </TabsChip>\n        {open && (\n          <TabsChip\n            value=\"status\"\n            media={<Icon name=\"code\" />}\n            close={\n              <ChipRemove\n                visibility=\"hover\"\n                aria-label=\"Close status menu\"\n                onClick={close}\n              />\n            }\n          >\n            Moving status menu to the project settings\n          </TabsChip>\n        )}\n      </TabsList>\n      <TabsContent value=\"roadmap\">\n        <Tabs defaultValue=\"Overview\">\n          <TabsList aria-label=\"Roadmap\" variant=\"chips\">\n            {sections.map((section) => (\n              <TabsChip key={section} value={section} radius=\"pill\">\n                {section}\n              </TabsChip>\n            ))}\n          </TabsList>\n          {sections.map((section) => (\n            <TabsContent key={section} value={section}>\n              {section}\n            </TabsContent>\n          ))}\n        </Tabs>\n      </TabsContent>\n      {open && <TabsContent value=\"status\">Project settings</TabsContent>}\n    </Tabs>\n  );\n}\n",
+      "path": "src/tabs/variants/chips.tsx",
+      "target": "@components/showcase/tabs/variants/chips.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

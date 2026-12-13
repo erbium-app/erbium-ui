@@ -6175,6 +6175,13 @@
         "source": "src/tabs/variants/icons.tsx",
         "usage": ["src/tabs/examples/tabs-icons.tsx"],
         "title": "Icons"
+      },
+      {
+        "exportName": "Chips",
+        "slug": "chips",
+        "source": "src/tabs/variants/chips.tsx",
+        "usage": ["src/tabs/variants/chips.tsx"],
+        "title": "Chip tabs"
       }
     ]
   },

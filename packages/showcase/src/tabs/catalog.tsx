@@ -10,6 +10,8 @@ import OverviewSource from "./examples/tabs-demo.tsx?raw";
 import DisabledSource from "./examples/tabs-disabled.tsx?raw";
 import IconsSource from "./examples/tabs-icons.tsx?raw";
 import VerticalSource from "./examples/tabs-vertical.tsx?raw";
+import ChipsExample from "./variants/chips";
+import ChipsSource from "./variants/chips.tsx?raw";
 import DisabledExample from "./variants/disabled";
 import IconsExample from "./variants/icons";
 import OverviewExample from "./variants/overview";
@@ -101,4 +103,14 @@ export const Icons: Story = {
     },
   },
   render: IconsExample,
+};
+
+export const Chips: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("tabs", "chips") },
+      source: { code: ChipsSource },
+    },
+  },
+  render: ChipsExample,
 };

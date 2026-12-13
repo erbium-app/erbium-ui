@@ -8,7 +8,8 @@
     "@erbium-examples/tabs-selection",
     "@erbium-examples/tabs-vertical",
     "@erbium-examples/tabs-disabled",
-    "@erbium-examples/tabs-icons"
+    "@erbium-examples/tabs-icons",
+    "@erbium-examples/tabs-chips"
   ],
   "title": "Tabs examples",
   "type": "registry:item"
