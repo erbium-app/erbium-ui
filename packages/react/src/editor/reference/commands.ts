@@ -102,22 +102,40 @@ const setAttachments = (
     return true;
   });
 
-/** Attaches a resource to the draft, last in order. Already attached, it changes nothing. */
-const attachEditorReference = (reference: EditorReference): EditorCommand => ({
+/**
+ * Attaches resources to the draft, last in order, as one Undo step. Ones already attached are
+ * skipped; if none is new it changes nothing. It fails if any reference is invalid.
+ */
+const attachEditorReferences = (
+  references: readonly EditorReference[]
+): EditorCommand => ({
   apply: (chain) =>
     setAttachments(chain, (attachments) => {
-      const attrs = readEditorReference(reference);
-      const key = attrs && editorReferenceKey(attrs);
+      const keys = new Set(attachments.map(editorReferenceKey));
+      const added: EditorReference[] = [];
 
-      if (!attrs) {
-        return null;
+      for (const reference of references) {
+        const attrs = readEditorReference(reference);
+
+        if (!attrs) {
+          return null;
+        }
+
+        const key = editorReferenceKey(attrs);
+
+        if (!keys.has(key)) {
+          keys.add(key);
+          added.push(attrs);
+        }
       }
 
-      return attachments.some((item) => editorReferenceKey(item) === key)
-        ? attachments
-        : [...attachments, attrs];
+      return added.length === 0 ? attachments : [...attachments, ...added];
     }),
 });
+
+/** Attaches a resource to the draft, last in order. Already attached, it changes nothing. */
+const attachEditorReference = (reference: EditorReference): EditorCommand =>
+  attachEditorReferences([reference]);
 
 /** Moves an attached resource to `index` in the attachment order. Mentions stay as they are. */
 const moveEditorAttachment = (
@@ -198,6 +216,7 @@ const detachEditorReference = (
 
 export {
   attachEditorReference,
+  attachEditorReferences,
   detachEditorReference,
   editorReferenceItem,
   insertEditorReference,

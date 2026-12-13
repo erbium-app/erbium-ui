@@ -49,12 +49,30 @@ const parseClipboard = (text: string, context: ResolvedPos, plain: boolean) => {
 interface EditorClipboardOptions {
   /** Serialize selections with the same renderer used for export. */
   serialize?: typeof serializeMarkdown;
-  /** Return true to claim the files. Mixed text still follows normal paste/drop handling. */
+  /**
+   * Receives pasted and dropped files. Return true to claim them. Mixed text still follows
+   * normal paste/drop handling. A drop of files alone is always consumed while this is set, so
+   * the browser never opens a rejected file in place of the page.
+   */
   onFiles?: (
     files: readonly File[],
     details: { origin: "paste" | "drop"; editor: Editor }
   ) => boolean;
 }
+
+/**
+ * Office apps copy a picture of the selection next to its text. With readable text on the
+ * clipboard, a single image is that picture, not a file to attach.
+ */
+const isRendition = (
+  data: DataTransfer,
+  files: readonly File[],
+  slice: Slice
+) =>
+  slice.size > 0 &&
+  data.types.includes("text/html") &&
+  files.length === 1 &&
+  files[0]?.type.startsWith("image/") === true;
 
 const markdownClipboard = Extension.create<EditorClipboardOptions>({
   name: "markdownClipboard",
@@ -69,15 +87,19 @@ const markdownClipboard = Extension.create<EditorClipboardOptions>({
       origin: "paste" | "drop",
       slice: Slice
     ) => {
-      const files = data?.files;
+      const files = data?.files ? [...data.files] : [];
 
-      if (!onFiles || !editor.isEditable || !files || files.length === 0) {
+      if (!onFiles || !editor.isEditable || !data || files.length === 0) {
         return false;
       }
 
-      const claimed = onFiles([...files], { editor, origin });
+      if (origin === "paste" && isRendition(data, files, slice)) {
+        return false;
+      }
 
-      return claimed && slice.size === 0;
+      const claimed = onFiles(files, { editor, origin });
+
+      return slice.size === 0 && (claimed || origin === "drop");
     };
 
     return [

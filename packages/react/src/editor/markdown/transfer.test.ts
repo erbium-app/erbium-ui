@@ -43,6 +43,78 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
       }
     });
 
+    it("pastes Office text without its picture of the selection", () => {
+      const onFiles = vi
+        .fn<NonNullable<EditorClipboardOptions["onFiles"]>>()
+        .mockReturnValue(true);
+
+      const picture = new File(["png"], "image.png", { type: "image/png" });
+
+      const editor = new Editor({
+        extensions: preset({ clipboard: { onFiles } }),
+      });
+
+      try {
+        fireEvent.paste(editor.view.dom, {
+          clipboardData: {
+            files: [picture],
+            types: ["text/html", "text/plain", "Files"],
+            getData: (type: string) =>
+              ({
+                "text/html": "<p>Quarterly plan</p>",
+                "text/plain": "Quarterly plan",
+              })[type] ?? "",
+          },
+        });
+        expect(onFiles).not.toHaveBeenCalled();
+        expect(editor.getText()).toBe("Quarterly plan");
+
+        // A copied image alone is a file to attach.
+        fireEvent.paste(editor.view.dom, {
+          clipboardData: {
+            files: [picture],
+            types: ["text/html", "Files"],
+            getData: (type: string) =>
+              type === "text/html"
+                ? '<img src="https://example.com/a.png">'
+                : "",
+          },
+        });
+        expect(onFiles).toHaveBeenCalledOnce();
+      } finally {
+        editor.destroy();
+      }
+    });
+
+    it("consumes a rejected file drop so the browser keeps the page", () => {
+      const onFiles = vi
+        .fn<NonNullable<EditorClipboardOptions["onFiles"]>>()
+        .mockReturnValue(false);
+
+      const editor = new Editor({
+        extensions: preset({ clipboard: { onFiles } }),
+      });
+
+      const event = Object.assign(new MouseEvent("drop"), {
+        dataTransfer: null,
+      });
+
+      Object.defineProperty(event, "dataTransfer", {
+        value: { files: [file], types: ["Files"] },
+      });
+
+      try {
+        expect(
+          editor.view.someProp("handleDrop", (handle) =>
+            handle(editor.view, event, Slice.empty, false)
+          )
+        ).toBeTruthy();
+        expect(onFiles).toHaveBeenCalledOnce();
+      } finally {
+        editor.destroy();
+      }
+    });
+
     it("only claims external drops while editable", () => {
       const onFiles = vi
         .fn<NonNullable<EditorClipboardOptions["onFiles"]>>()

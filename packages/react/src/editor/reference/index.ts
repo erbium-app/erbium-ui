@@ -11,6 +11,7 @@ export type { EditorReference } from "./core";
 
 export {
   attachEditorReference,
+  attachEditorReferences,
   detachEditorReference,
   editorReferenceItem,
   insertEditorReference,

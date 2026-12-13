@@ -11,6 +11,7 @@ import { readBlockDocument } from "#editor/schema/index";
 
 import {
   attachEditorReference,
+  attachEditorReferences,
   createEditorReferenceExtensions,
   detachEditorReference,
   editorReferenceItem,
@@ -515,6 +516,38 @@ describe("removing an attachment", () => {
         image1,
         image2,
       ]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("attaches a batch in one Undo step without taking focus", () => {
+    const editor = createEditor(doc([paragraph()], []));
+    const upload = { ...image1, id: "upload-c", label: "Image 3" };
+
+    try {
+      expect(
+        runEditorCommand(
+          editor,
+          attachEditorReferences([earlier, upload, earlier]),
+          editor.chain()
+        )
+      ).toBeTruthy();
+      expect(editor.isFocused).toBeFalsy();
+      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([
+        earlier,
+        upload,
+      ]);
+
+      editor.commands.undo();
+      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([]);
+      expect(
+        runEditorCommand(
+          editor,
+          attachEditorReferences([{ ...upload, id: "" }]),
+          editor.chain()
+        )
+      ).toBeFalsy();
     } finally {
       editor.destroy();
     }
