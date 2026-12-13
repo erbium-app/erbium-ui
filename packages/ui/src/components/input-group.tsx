@@ -107,10 +107,10 @@ const inputGroupButtonVariants = cva(
     },
     variants: {
       size: {
-        "icon-sm": "size-control-sm p-0 has-[>svg]:p-0",
-        "icon-xs": "size-control-xs rounded-inset-3 p-0 has-[>svg]:p-0",
+        "icon-sm": "size-control-sm p-0",
+        "icon-xs": "size-control-xs rounded-inset-3 p-0",
         sm: "",
-        xs: "min-h-control-xs gap-tight rounded-inset-3 px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
+        xs: "min-h-control-xs gap-tight rounded-inset-3 px-1.5 [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
   }

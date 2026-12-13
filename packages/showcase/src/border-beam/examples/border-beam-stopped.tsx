@@ -1,11 +1,11 @@
 import { BorderBeam } from "@erbium/ui/blocks/border-beam";
-import { StatefulButton } from "@erbium/ui/components/stateful-button";
-import type { StatefulButtonState } from "@erbium/ui/components/stateful-button";
+import { Button } from "@erbium/ui/components/button";
+import type { ButtonState } from "@erbium/ui/components/button";
 import { useAsyncDebouncer } from "@tanstack/react-pacer/async-debouncer";
 import { useState } from "react";
 
 export default function BorderBeamStoppedExample() {
-  const [state, setState] = useState<StatefulButtonState>("idle");
+  const [state, setState] = useState<ButtonState>("idle");
 
   const job = useAsyncDebouncer(
     async () => {
@@ -14,10 +14,10 @@ export default function BorderBeamStoppedExample() {
     { wait: 2400 }
   );
 
-  // The beam sits beside the button: StatefulButton fades its label out while loading.
+  // The beam sits beside the button: Button fades its label out while loading.
   return (
     <span className="relative inline-flex rounded-lg">
-      <StatefulButton
+      <Button
         variant="outline"
         successLabel="Summary ready"
         onStateChange={setState}
@@ -26,7 +26,7 @@ export default function BorderBeamStoppedExample() {
         }}
       >
         Generate summary
-      </StatefulButton>
+      </Button>
       <BorderBeam
         effect="orbit"
         playback={state === "loading" ? "loop" : "stopped"}

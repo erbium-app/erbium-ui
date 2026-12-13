@@ -11,6 +11,10 @@
     "@erbium-examples/button-hotkey",
     "@erbium-examples/button-disabled",
     "@erbium-examples/button-loading",
+    "@erbium-examples/button-async-action",
+    "@erbium-examples/button-failure",
+    "@erbium-examples/button-tan-stack-form",
+    "@erbium-examples/button-form-error",
     "@erbium-examples/button-loading-directions",
     "@erbium-examples/button-size",
     "@erbium-examples/button-default",
@@ -22,7 +26,6 @@
     "@erbium-examples/button-icon",
     "@erbium-examples/button-rounded",
     "@erbium-examples/button-button-group",
-    "@erbium-examples/button-with-spinner",
     "@erbium-examples/button-with-icon",
     "@erbium-examples/button-as-link"
   ],

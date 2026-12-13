@@ -1,8 +1,8 @@
-import { StatefulButton } from "@erbium/ui/components/stateful-button";
+import { Button } from "@erbium/ui/components/button";
 import { useAsyncDebouncer } from "@tanstack/react-pacer/async-debouncer";
 import { useId, useState } from "react";
 
-export default function StatefulButtonFailureExample() {
+export default function ButtonFailureExample() {
   const messageId = useId();
   const [message, setMessage] = useState("");
 
@@ -15,7 +15,7 @@ export default function StatefulButtonFailureExample() {
 
   return (
     <div className="flex flex-col items-start gap-related">
-      <StatefulButton
+      <Button
         aria-describedby={messageId}
         errorLabel="Not published"
         onClick={async () => {
@@ -24,12 +24,12 @@ export default function StatefulButtonFailureExample() {
           // Stands in for the request failing.
           throw new Error("The server did not respond.");
         }}
-        onError={() => {
+        onActionError={() => {
           setMessage("Couldn’t publish. Check your connection and try again.");
         }}
       >
         Publish
-      </StatefulButton>
+      </Button>
       <p id={messageId} className="text-caption text-muted-foreground">
         {message}
       </p>

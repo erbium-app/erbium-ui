@@ -1,6 +1,5 @@
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Effect, Schema } from "effect";
-import { useId, useState } from "react";
 
 import { isExampleEmail } from "#lib/email-validation";
 
@@ -14,18 +13,12 @@ const Subscription = Schema.toStandardSchemaV1(
   })
 );
 
-export default function StatefulButtonFormErrorExample() {
-  const messageId = useId();
-  const [message, setMessage] = useState("");
-
+export default function ButtonFormExample() {
   const form = useAppForm({
     defaultValues: { email: "" },
     onSubmit: async () => {
-      setMessage("");
-      // Stands in for a request that fails.
+      // Stands in for the request that subscribes the address.
       await Effect.runPromise(Effect.sleep("1200 millis"));
-      setMessage("Couldn’t subscribe. Try again in a moment.");
-      throw new Error("The newsletter service did not respond.");
     },
     validators: { onDynamic: Subscription },
   });
@@ -42,15 +35,7 @@ export default function StatefulButtonFormErrorExample() {
           />
         )}
       </form.AppField>
-      <form.SubmitButton
-        aria-describedby={messageId}
-        errorLabel="Not subscribed"
-      >
-        Subscribe
-      </form.SubmitButton>
-      <p id={messageId} className="text-caption text-muted-foreground">
-        {message}
-      </p>
+      <form.SubmitButton successLabel="Subscribed">Subscribe</form.SubmitButton>
     </Form>
   );
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-failure",
+  "type": "registry:block",
+  "title": "Button: Failure",
+  "description": "The action fails, so the button shows `errorLabel` and `onActionError` writes the reason in a message the button describes itself with. Clicking again retries.",
+  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "registryDependencies": ["@erbium/button", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useAsyncDebouncer } from \"@tanstack/react-pacer/async-debouncer\";\nimport { useId, useState } from \"react\";\n\nexport default function ButtonFailureExample() {\n  const messageId = useId();\n  const [message, setMessage] = useState(\"\");\n\n  const request = useAsyncDebouncer(\n    async () => {\n      // An app sends its request here; the debouncer's wait stands in for the request's latency.\n    },\n    { wait: 1200 }\n  );\n\n  return (\n    <div className=\"flex flex-col items-start gap-related\">\n      <Button\n        aria-describedby={messageId}\n        errorLabel=\"Not published\"\n        onClick={async () => {\n          setMessage(\"\");\n          await request.maybeExecute();\n          // Stands in for the request failing.\n          throw new Error(\"The server did not respond.\");\n        }}\n        onActionError={() => {\n          setMessage(\"Couldn’t publish. Check your connection and try again.\");\n        }}\n      >\n        Publish\n      </Button>\n      <p id={messageId} className=\"text-caption text-muted-foreground\">\n        {message}\n      </p>\n    </div>\n  );\n}\n",
+      "path": "src/button/examples/button-failure.tsx",
+      "target": "@components/showcase/button/examples/button-failure.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import ButtonFailureExample from \"../examples/button-failure\";\n\nexport default function ButtonFailureVariant() {\n  return <ButtonFailureExample />;\n}\n",
+      "path": "src/button/variants/failure.tsx",
+      "target": "@components/showcase/button/variants/failure.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

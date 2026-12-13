@@ -3,46 +3,46 @@ import { Button } from "@erbium/ui/components/button";
 export default function SpinnerButtonExample() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-group">
-      <Button loading variant="default">
+      <Button state="loading" variant="default">
         default
       </Button>
-      <Button loading variant="secondary">
+      <Button state="loading" variant="secondary">
         secondary
       </Button>
-      <Button loading variant="outline">
+      <Button state="loading" variant="outline">
         outline
       </Button>
-      <Button loading variant="ghost">
+      <Button state="loading" variant="ghost">
         ghost
       </Button>
-      <Button loading variant="link">
+      <Button state="loading" variant="link">
         link
       </Button>
-      <Button loading variant="embedded">
+      <Button state="loading" variant="embedded">
         embedded
       </Button>
-      <Button loading variant="error">
+      <Button state="loading" variant="error">
         error
       </Button>
-      <Button loading variant="info">
+      <Button state="loading" variant="info">
         info
       </Button>
-      <Button loading variant="success">
+      <Button state="loading" variant="success">
         success
       </Button>
-      <Button loading variant="warning">
+      <Button state="loading" variant="warning">
         warning
       </Button>
-      <Button loading variant="ghost-error">
+      <Button state="loading" variant="ghost-error">
         ghost-error
       </Button>
-      <Button loading variant="ghost-info">
+      <Button state="loading" variant="ghost-info">
         ghost-info
       </Button>
-      <Button loading variant="ghost-success">
+      <Button state="loading" variant="ghost-success">
         ghost-success
       </Button>
-      <Button loading variant="ghost-warning">
+      <Button state="loading" variant="ghost-warning">
         ghost-warning
       </Button>
     </div>

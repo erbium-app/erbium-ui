@@ -30,7 +30,8 @@ import { animateHeight } from "#lib/animate-layout";
 import { useShake } from "#lib/shake";
 import { cn } from "#lib/utils";
 
-import type { Button } from "./button";
+import { Button } from "./button";
+import type { ButtonProps } from "./button";
 import { FieldRequiredContext, RequiredMark, useFieldRequired } from "./field";
 import {
   extendForm,
@@ -39,8 +40,6 @@ import {
   visibleMessages,
 } from "./form";
 import { Kbd } from "./kbd";
-import { StatefulButton } from "./stateful-button";
-import type { StatefulButtonProps } from "./stateful-button";
 import { CheckboxStateIcon } from "./stateful-icon";
 import { StepperDots } from "./stepper";
 import type { StepperDotsProps } from "./stepper";
@@ -931,7 +930,7 @@ const QuestionnaireSubmit = ({
 }: Omit<React.ComponentProps<typeof QuestionnairePrimitive.Submit>, "render"> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant"> &
   Pick<
-    StatefulButtonProps,
+    ButtonProps,
     | "state"
     | "successLabel"
     | "successDuration"
@@ -954,10 +953,12 @@ const QuestionnaireSubmit = ({
       }}
       className={cn("col-start-3 row-start-1 justify-self-end", className)}
       render={
-        <StatefulButton
+        <Button
           size={size}
           variant={variant}
           state={state}
+          disabled={state === "success"}
+          focusableWhenDisabled={state === "success"}
           successLabel={successLabel}
           successDuration={successDuration}
           errorLabel={errorLabel}
@@ -965,7 +966,7 @@ const QuestionnaireSubmit = ({
           onStateChange={onStateChange}
         >
           {children ?? "Submit"}
-        </StatefulButton>
+        </Button>
       }
       {...props}
     >

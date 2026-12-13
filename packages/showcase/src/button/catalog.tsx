@@ -9,6 +9,9 @@ import type { Meta, StoryObj } from "#types";
 import DefaultSource from "./examples/button-default.tsx?raw";
 import OverviewSource from "./examples/button-demo.tsx?raw";
 import ErrorVariantSource from "./examples/button-error.tsx?raw";
+import FailureSource from "./examples/button-failure.tsx?raw";
+import FormErrorSource from "./examples/button-form-error.tsx?raw";
+import TanStackFormSource from "./examples/button-form.tsx?raw";
 import GhostSource from "./examples/button-ghost.tsx?raw";
 import IconSource from "./examples/button-icon.tsx?raw";
 import LinkSource from "./examples/button-link.tsx?raw";
@@ -16,16 +19,19 @@ import OutlineSource from "./examples/button-outline.tsx?raw";
 import RoundedSource from "./examples/button-rounded.tsx?raw";
 import SecondarySource from "./examples/button-secondary.tsx?raw";
 import SizeSource from "./examples/button-size.tsx?raw";
-import WithSpinnerSource from "./examples/button-spinner.tsx?raw";
 import WithIconSource from "./examples/button-with-icon.tsx?raw";
 import AsLinkExample from "./variants/as-link";
 import AsLinkSource from "./variants/as-link.tsx?raw";
+import AsyncActionExample from "./variants/async-action";
+import AsyncActionSource from "./variants/async-action.tsx?raw";
 import ButtonGroupExample from "./variants/button-group";
 import ButtonGroupSource from "./variants/button-group.tsx?raw";
 import DefaultExample from "./variants/default";
 import DisabledExample from "./variants/disabled";
 import DisabledSource from "./variants/disabled.tsx?raw";
 import ErrorVariantExample from "./variants/error-variant";
+import FailureExample from "./variants/failure";
+import FormErrorExample from "./variants/form-error";
 import GhostExample from "./variants/ghost";
 import HotkeyExample from "./variants/hotkey";
 import HotkeySource from "./variants/hotkey.tsx?raw";
@@ -48,10 +54,10 @@ import ShortcutsSource from "./variants/shortcuts.tsx?raw";
 import SizeExample from "./variants/size";
 import SizesExample from "./variants/sizes";
 import SizesSource from "./variants/sizes.tsx?raw";
+import TanStackFormExample from "./variants/tan-stack-form";
 import VariantsExample from "./variants/variants";
 import VariantsSource from "./variants/variants.tsx?raw";
 import WithIconExample from "./variants/with-icon";
-import WithSpinnerExample from "./variants/with-spinner";
 
 const meta = {
   component: Button,
@@ -71,9 +77,12 @@ type Story = StoryObj;
 
 export const Playground: StoryObj<typeof Button> = {
   argTypes: {
-    loading: {
-      control: "boolean",
-      description: "Show a spinner and block activation while an action runs.",
+    state: {
+      control: "select",
+      description:
+        "The action's phase, for an owner above the button. Uncontrolled buttons follow the promise `onClick` returns.",
+      options: ["idle", "loading", "success", "error"],
+      table: { defaultValue: { summary: "idle" } },
     },
     size: {
       control: "select",
@@ -188,6 +197,46 @@ export const Loading: Story = {
   render: LoadingExample,
 };
 
+export const AsyncAction: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("button", "async-action") },
+      source: { code: AsyncActionSource },
+    },
+  },
+  render: AsyncActionExample,
+};
+
+export const Failure: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("button", "failure") },
+      source: { code: FailureSource },
+    },
+  },
+  render: FailureExample,
+};
+
+export const TanStackForm: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("button", "tan-stack-form") },
+      source: { code: TanStackFormSource },
+    },
+  },
+  render: TanStackFormExample,
+};
+
+export const FormError: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("button", "form-error") },
+      source: { code: FormErrorSource },
+    },
+  },
+  render: FormErrorExample,
+};
+
 export const LoadingDirections: Story = {
   parameters: {
     docs: {
@@ -299,17 +348,6 @@ export const ButtonGroup: Story = {
     },
   },
   render: ButtonGroupExample,
-};
-
-export const WithSpinner: Story = {
-  name: "Spinner",
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("button", "with-spinner") },
-      source: { code: WithSpinnerSource },
-    },
-  },
-  render: WithSpinnerExample,
 };
 
 export const WithIcon: Story = {

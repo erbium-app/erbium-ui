@@ -3,11 +3,11 @@
   "name": "button-loading",
   "type": "registry:component",
   "title": "Button: Loading",
-  "description": "Set `loading` to show a spinner and block activation while keeping the button label. For an action whose click starts async work, use [Stateful Button](/docs/components/stateful-button): it swaps the label for the spinner in place and confirms success.",
+  "description": "Set `state=\"loading\"` when the work's owner lives above the button. The spinner replaces the label in place, so the button keeps its width, and clicks are ignored. `loadingLabel` shows beside the spinner and is announced instead of \"Loading\".",
   "registryDependencies": ["@erbium/button", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nexport default function ButtonLoadingExample() {\n  return <Button loading>Saving</Button>;\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nexport default function ButtonLoadingExample() {\n  return (\n    <div className=\"flex gap-related\">\n      <Button state=\"loading\">Saving</Button>\n      <Button state=\"loading\" variant=\"outline\" loadingLabel=\"Generating\">\n        Generate\n      </Button>\n    </div>\n  );\n}\n",
       "path": "src/button/variants/loading.tsx",
       "target": "@components/showcase/button/variants/loading.tsx",
       "type": "registry:component"

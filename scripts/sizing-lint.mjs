@@ -280,7 +280,6 @@ const overridesGeometry = (token, file) =>
 
 const sizedControls = new Set([
   "Button",
-  "StatefulButton",
   "SidebarItemLink",
   "SidebarItemButton",
   "Input",

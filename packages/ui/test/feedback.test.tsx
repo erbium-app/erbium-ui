@@ -8,7 +8,7 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { StatefulButton } from "#components/stateful-button";
+import { Button } from "#components/button";
 import { createCopyToClipboard } from "#lib/copy-to-clipboard";
 
 describe("feedback timers", () => {
@@ -26,13 +26,13 @@ describe("feedback timers", () => {
     const last = vi.fn<(state: string) => void>();
 
     const button = (onStateChange: typeof first) => (
-      <StatefulButton
+      <Button
         state="success"
         successDuration={100}
         onStateChange={onStateChange}
       >
         Save
-      </StatefulButton>
+      </Button>
     );
 
     const { rerender } = render(button(first));

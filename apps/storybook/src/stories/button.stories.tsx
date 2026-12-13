@@ -19,6 +19,17 @@ export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
 export const Loading = { ...showcases.Loading, name: "Loading" };
 
+export const AsyncAction = { ...showcases.AsyncAction, name: "Async Action" };
+
+export const Failure = { ...showcases.Failure, name: "Failure" };
+
+export const TanStackForm = {
+  ...showcases.TanStackForm,
+  name: "Tan Stack Form",
+};
+
+export const FormError = { ...showcases.FormError, name: "Form Error" };
+
 export const LoadingDirections = {
   ...showcases.LoadingDirections,
   name: "Loading Directions",
@@ -43,8 +54,6 @@ export const Icon = { ...showcases.Icon, name: "Icon" };
 export const Rounded = { ...showcases.Rounded, name: "Rounded" };
 
 export const ButtonGroup = { ...showcases.ButtonGroup, name: "Button Group" };
-
-export const WithSpinner = { ...showcases.WithSpinner, name: "Spinner" };
 
 export const WithIcon = { ...showcases.WithIcon, name: "With Icon" };
 

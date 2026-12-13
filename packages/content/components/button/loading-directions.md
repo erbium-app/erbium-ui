@@ -3,4 +3,4 @@ title: "Loading Directions"
 story: LoadingDirections
 ---
 
-The loading spinner stays at the inline start in both LTR and RTL layouts.
+Loading, success and the shortcut label keep their logical order in LTR and RTL layouts.

@@ -921,10 +921,50 @@
         "title": "Loading"
       },
       {
+        "exportName": "AsyncAction",
+        "slug": "async-action",
+        "source": "src/button/variants/async-action.tsx",
+        "usage": [
+          "src/button/variants/async-action.tsx",
+          "src/button/examples/button-async-demo.tsx"
+        ],
+        "title": "Async Action"
+      },
+      {
+        "exportName": "Failure",
+        "slug": "failure",
+        "source": "src/button/variants/failure.tsx",
+        "usage": ["src/button/examples/button-failure.tsx"],
+        "title": "Failure"
+      },
+      {
+        "exportName": "TanStackForm",
+        "slug": "tan-stack-form",
+        "source": "src/button/variants/tan-stack-form.tsx",
+        "usage": [
+          "src/button/examples/button-form.tsx",
+          "src/lib/email-validation.ts"
+        ],
+        "title": "Tan Stack Form"
+      },
+      {
+        "exportName": "FormError",
+        "slug": "form-error",
+        "source": "src/button/variants/form-error.tsx",
+        "usage": [
+          "src/button/examples/button-form-error.tsx",
+          "src/lib/email-validation.ts"
+        ],
+        "title": "Form Error"
+      },
+      {
         "exportName": "LoadingDirections",
         "slug": "loading-directions",
         "source": "src/button/variants/loading-directions.tsx",
-        "usage": ["src/button/variants/loading-directions.tsx"],
+        "usage": [
+          "src/button/variants/loading-directions.tsx",
+          "src/button/examples/button-async-demo.tsx"
+        ],
         "title": "Loading Directions"
       },
       {
@@ -999,13 +1039,6 @@
           "src/button-group/examples/button-group-demo.tsx"
         ],
         "title": "Button Group"
-      },
-      {
-        "exportName": "WithSpinner",
-        "slug": "with-spinner",
-        "source": "src/button/variants/with-spinner.tsx",
-        "usage": ["src/button/examples/button-spinner.tsx"],
-        "title": "Spinner"
       },
       {
         "exportName": "WithIcon",
@@ -5613,59 +5646,6 @@
         "source": "src/spinner/variants/input-group.tsx",
         "usage": ["src/spinner/examples/spinner-input-group.tsx"],
         "title": "Input Group"
-      }
-    ]
-  },
-  {
-    "name": "stateful-button",
-    "title": "Components/Stateful Button",
-    "variants": [
-      {
-        "exportName": "AsyncAction",
-        "slug": "async-action",
-        "source": "src/stateful-button/variants/async-action.tsx",
-        "usage": [
-          "src/stateful-button/variants/async-action.tsx",
-          "src/stateful-button/examples/stateful-button-demo.tsx"
-        ],
-        "title": "Async Action"
-      },
-      {
-        "exportName": "Failure",
-        "slug": "failure",
-        "source": "src/stateful-button/variants/failure.tsx",
-        "usage": ["src/stateful-button/examples/stateful-button-failure.tsx"],
-        "title": "Failure"
-      },
-      {
-        "exportName": "TanStackForm",
-        "slug": "tan-stack-form",
-        "source": "src/stateful-button/variants/tan-stack-form.tsx",
-        "usage": [
-          "src/stateful-button/examples/stateful-button-form.tsx",
-          "src/lib/email-validation.ts"
-        ],
-        "title": "Tan Stack Form"
-      },
-      {
-        "exportName": "FormError",
-        "slug": "form-error",
-        "source": "src/stateful-button/variants/form-error.tsx",
-        "usage": [
-          "src/stateful-button/examples/stateful-button-form-error.tsx",
-          "src/lib/email-validation.ts"
-        ],
-        "title": "Form Error"
-      },
-      {
-        "exportName": "Directions",
-        "slug": "directions",
-        "source": "src/stateful-button/variants/directions.tsx",
-        "usage": [
-          "src/stateful-button/variants/directions.tsx",
-          "src/stateful-button/examples/stateful-button-demo.tsx"
-        ],
-        "title": "Directions"
       }
     ]
   },

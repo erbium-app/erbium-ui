@@ -3,4 +3,4 @@ title: "Button"
 story: Button
 ---
 
-Use `Button loading` to show a spinner at the inline start (left in LTR, right in RTL) and block activation. `InputGroupButton` inherits the same API. Icon-only buttons center the spinner.
+Set `state="loading"` on `Button`, or return a promise from `onClick`, to replace the label with a spinner and block activation. The button keeps its width. `InputGroupButton` inherits the same API.

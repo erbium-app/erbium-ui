@@ -1,9 +1,10 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button-loading-directions",
-  "type": "registry:component",
+  "type": "registry:block",
   "title": "Button: Loading Directions",
-  "description": "The loading spinner stays at the inline start in both LTR and RTL layouts.",
+  "description": "Loading, success and the shortcut label keep their logical order in LTR and RTL layouts.",
+  "dependencies": ["@tanstack/react-pacer@0.24.1"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/direction",
@@ -12,7 +13,13 @@
   ],
   "files": [
     {
-      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function ButtonLoadingDirectionsExample() {\n  return (\n    <div className=\"flex gap-section\">\n      {([\"ltr\", \"rtl\"] as const).map((direction) => (\n        <DirectionProvider direction={direction} key={direction}>\n          <div\n            dir={direction}\n            className=\"flex flex-col items-start gap-related\"\n          >\n            <Button loading>\n              {direction === \"rtl\" ? \"در حال ذخیره\" : \"Saving\"}\n            </Button>\n            <Button loading size=\"sm\" variant=\"outline\">\n              {direction === \"rtl\" ? \"لطفاً صبر کنید\" : \"Please wait\"}\n            </Button>\n            <Button\n              aria-label={direction === \"rtl\" ? \"تازه‌سازی\" : \"Refresh\"}\n              loading\n              size=\"icon\"\n            >\n              <Icon name=\"arrow-up-01\" />\n            </Button>\n          </div>\n        </DirectionProvider>\n      ))}\n    </div>\n  );\n}\n",
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useAsyncDebouncer } from \"@tanstack/react-pacer/async-debouncer\";\nimport type { ComponentProps } from \"react\";\n\nexport const AsyncButton = ({\n  children,\n  successLabel,\n  variant,\n}: {\n  children: string;\n  successLabel: string;\n  variant?: ComponentProps<typeof Button>[\"variant\"];\n}) => {\n  const request = useAsyncDebouncer(\n    async () => {\n      // An app sends its request here; the debouncer's wait stands in for the request's latency.\n    },\n    { wait: 1200 }\n  );\n\n  return (\n    <Button\n      variant={variant}\n      onClick={async () => {\n        await request.maybeExecute();\n      }}\n      successLabel={successLabel}\n    >\n      {children}\n    </Button>\n  );\n};\n\nconst ButtonAsyncDemo = () => (\n  <div className=\"flex flex-wrap items-center gap-related\">\n    <AsyncButton successLabel=\"Saved\">Save</AsyncButton>\n    <AsyncButton successLabel=\"Updated\" variant=\"outline\">\n      Update\n    </AsyncButton>\n  </div>\n);\n\nexport default ButtonAsyncDemo;\n",
+      "path": "src/button/examples/button-async-demo.tsx",
+      "target": "@components/showcase/button/examples/button-async-demo.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Button, ButtonShortcut } from \"@/registry/erbium/ui/button.jsx\";\nimport { DirectionProvider } from \"@/registry/erbium/ui/direction\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nimport { AsyncButton } from \"../examples/button-async-demo\";\n\nexport default function ButtonLoadingDirectionsExample() {\n  return (\n    <div className=\"flex flex-col gap-group\">\n      {([\"ltr\", \"rtl\"] as const).map((direction) => {\n        const isRtl = direction === \"rtl\";\n        const label = isRtl ? \"حفظ\" : \"Save\";\n        const successLabel = isRtl ? \"تم الحفظ\" : \"Saved\";\n\n        return (\n          <DirectionProvider direction={direction} key={direction}>\n            <div\n              dir={direction}\n              className=\"flex flex-wrap items-center gap-related\"\n            >\n              <AsyncButton successLabel={successLabel}>{label}</AsyncButton>\n              <Button state=\"loading\" variant=\"outline\">\n                {label}\n                <ButtonShortcut hotkey=\"Mod+S\" />\n              </Button>\n              <Button state=\"success\" successLabel={successLabel}>\n                {label}\n                <ButtonShortcut hotkey=\"Mod+S\" />\n              </Button>\n              <Button\n                state=\"loading\"\n                size=\"icon\"\n                aria-label={isRtl ? \"تحديث\" : \"Refresh\"}\n              >\n                <Icon name=\"arrow-up-01\" />\n              </Button>\n            </div>\n          </DirectionProvider>\n        );\n      })}\n    </div>\n  );\n}\n",
       "path": "src/button/variants/loading-directions.tsx",
       "target": "@components/showcase/button/variants/loading-directions.tsx",
       "type": "registry:component"

@@ -101,7 +101,7 @@ Compose a custom field from `field.Field`, `field.FieldError`, and your own cont
 
 ## Submission
 
-`Form` renders the native `<form>` with `noValidate`, submits through `form.handleSubmit()`, and provides the form to `form.SubmitButton`. `form.SubmitButton` is a `StatefulButton` that shows loading while the form submits, success after a submit that passed validation, and an error when `onSubmit` throws or rejects. `Form` passes that failure to `reportError`; show its message yourself, in a toast or an alert.
+`Form` renders the native `<form>` with `noValidate`, submits through `form.handleSubmit()`, and provides the form to `form.SubmitButton`. `form.SubmitButton` is a [Button](/docs/components/button) that shows loading while the form submits, success after a submit that passed validation, and an error when `onSubmit` throws or rejects. `Form` passes that failure to `reportError`; show its message yourself, in a toast or an alert.
 
 ## Multi-step forms
 

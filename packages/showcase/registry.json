@@ -3080,11 +3080,11 @@
       "name": "border-beam-stopped",
       "type": "registry:block",
       "title": "Border Beam: Stopped",
-      "description": "The beam rests until the button starts a job. [Stateful Button](/docs/components/stateful-button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
+      "description": "The beam rests until the button starts a job. [Button](/docs/components/button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
       "dependencies": ["@tanstack/react-pacer@0.24.1"],
       "registryDependencies": [
         "@erbium/border-beam",
-        "@erbium/stateful-button",
+        "@erbium/button",
         "@erbium/styles"
       ],
       "files": [
@@ -3114,7 +3114,6 @@
         "@erbium/csp-provider",
         "@erbium/input-group",
         "@erbium/skeleton",
-        "@erbium/stateful-button",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/toggle",
@@ -3900,6 +3899,41 @@
       ]
     },
     {
+      "name": "button-async-action",
+      "type": "registry:block",
+      "title": "Button: Async Action",
+      "description": "`onClick` returns the request's promise, so the button shows the spinner, then the check and `successLabel`.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "registryDependencies": ["@erbium/button", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-async-demo.tsx",
+          "target": "@components/showcase/button/examples/button-async-demo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/async-action.tsx",
+          "target": "@components/showcase/button/variants/async-action.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "button-async-demo",
+      "type": "registry:component",
+      "title": "button async demo",
+      "description": "Erbium button async demo example.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "registryDependencies": ["@erbium/button", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-async-demo.tsx",
+          "target": "@components/showcase/button/examples/button-async-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "button-button-group",
       "type": "registry:block",
       "title": "Button: Button Group",
@@ -4020,6 +4054,10 @@
         "@erbium-examples/button-hotkey",
         "@erbium-examples/button-disabled",
         "@erbium-examples/button-loading",
+        "@erbium-examples/button-async-action",
+        "@erbium-examples/button-failure",
+        "@erbium-examples/button-tan-stack-form",
+        "@erbium-examples/button-form-error",
         "@erbium-examples/button-loading-directions",
         "@erbium-examples/button-size",
         "@erbium-examples/button-default",
@@ -4031,12 +4069,76 @@
         "@erbium-examples/button-icon",
         "@erbium-examples/button-rounded",
         "@erbium-examples/button-button-group",
-        "@erbium-examples/button-with-spinner",
         "@erbium-examples/button-with-icon",
         "@erbium-examples/button-as-link"
       ],
       "title": "Button examples",
       "type": "registry:item"
+    },
+    {
+      "name": "button-failure",
+      "type": "registry:block",
+      "title": "Button: Failure",
+      "description": "The action fails, so the button shows `errorLabel` and `onActionError` writes the reason in a message the button describes itself with. Clicking again retries.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "registryDependencies": ["@erbium/button", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-failure.tsx",
+          "target": "@components/showcase/button/examples/button-failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/failure.tsx",
+          "target": "@components/showcase/button/variants/failure.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "button-form",
+      "type": "registry:block",
+      "title": "button form",
+      "description": "Erbium button form example.",
+      "dependencies": ["effect@4.2.1"],
+      "registryDependencies": ["@erbium/form", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-form.tsx",
+          "target": "@components/showcase/button/examples/button-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "button-form-error",
+      "type": "registry:block",
+      "title": "Button: Form Error",
+      "description": "`form.SubmitButton` shows the error state when `onSubmit` throws or rejects. A submit that fails validation returns to idle, because the fields show what to fix. The form owns the failure message.",
+      "dependencies": ["effect@4.2.1"],
+      "registryDependencies": ["@erbium/form", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-form-error.tsx",
+          "target": "@components/showcase/button/examples/button-form-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/form-error.tsx",
+          "target": "@components/showcase/button/variants/form-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "button-ghost",
@@ -4676,7 +4778,7 @@
       "name": "button-loading",
       "type": "registry:component",
       "title": "Button: Loading",
-      "description": "Set `loading` to show a spinner and block activation while keeping the button label. For an action whose click starts async work, use [Stateful Button](/docs/components/stateful-button): it swaps the label for the spinner in place and confirms success.",
+      "description": "Set `state=\"loading\"` when the work's owner lives above the button. The spinner replaces the label in place, so the button keeps its width, and clicks are ignored. `loadingLabel` shows beside the spinner and is announced instead of \"Loading\".",
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
@@ -4688,9 +4790,10 @@
     },
     {
       "name": "button-loading-directions",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Button: Loading Directions",
-      "description": "The loading spinner stays at the inline start in both LTR and RTL layouts.",
+      "description": "Loading, success and the shortcut label keep their logical order in LTR and RTL layouts.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/direction",
@@ -4698,6 +4801,11 @@
         "@erbium/styles"
       ],
       "files": [
+        {
+          "path": "src/button/examples/button-async-demo.tsx",
+          "target": "@components/showcase/button/examples/button-async-demo.tsx",
+          "type": "registry:component"
+        },
         {
           "path": "src/button/variants/loading-directions.tsx",
           "target": "@components/showcase/button/variants/loading-directions.tsx",
@@ -4868,24 +4976,11 @@
       ]
     },
     {
-      "name": "button-spinner",
-      "type": "registry:component",
-      "title": "button spinner",
-      "description": "Erbium button spinner example.",
-      "registryDependencies": ["@erbium/button", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/button/examples/button-spinner.tsx",
-          "target": "@components/showcase/button/examples/button-spinner.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "button-stories",
       "type": "registry:item",
       "title": "Button stories",
       "description": "All button variants as portable React CSF stories.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -4893,6 +4988,7 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/direction",
+        "@erbium/form",
         "@erbium/icon",
         "@erbium/kbd",
         "@erbium/menu",
@@ -4913,6 +5009,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/button/examples/button-async-demo.tsx",
+          "target": "@components/showcase/button/examples/button-async-demo.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/button/examples/button-default.tsx",
           "target": "@components/showcase/button/examples/button-default.tsx",
           "type": "registry:component"
@@ -4925,6 +5026,21 @@
         {
           "path": "src/button/examples/button-error.tsx",
           "target": "@components/showcase/button/examples/button-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/examples/button-failure.tsx",
+          "target": "@components/showcase/button/examples/button-failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/examples/button-form-error.tsx",
+          "target": "@components/showcase/button/examples/button-form-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/examples/button-form.tsx",
+          "target": "@components/showcase/button/examples/button-form.tsx",
           "type": "registry:component"
         },
         {
@@ -4963,11 +5079,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/button/examples/button-spinner.tsx",
-          "target": "@components/showcase/button/examples/button-spinner.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/button/examples/button-with-icon.tsx",
           "target": "@components/showcase/button/examples/button-with-icon.tsx",
           "type": "registry:component"
@@ -4975,6 +5086,11 @@
         {
           "path": "src/button/variants/as-link.tsx",
           "target": "@components/showcase/button/variants/as-link.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/async-action.tsx",
+          "target": "@components/showcase/button/variants/async-action.tsx",
           "type": "registry:component"
         },
         {
@@ -4995,6 +5111,16 @@
         {
           "path": "src/button/variants/error-variant.tsx",
           "target": "@components/showcase/button/variants/error-variant.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/failure.tsx",
+          "target": "@components/showcase/button/variants/failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/form-error.tsx",
+          "target": "@components/showcase/button/variants/form-error.tsx",
           "type": "registry:component"
         },
         {
@@ -5068,6 +5194,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/button/variants/tan-stack-form.tsx",
+          "target": "@components/showcase/button/variants/tan-stack-form.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/button/variants/variants.tsx",
           "target": "@components/showcase/button/variants/variants.tsx",
           "type": "registry:component"
@@ -5075,11 +5206,6 @@
         {
           "path": "src/button/variants/with-icon.tsx",
           "target": "@components/showcase/button/variants/with-icon.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/button/variants/with-spinner.tsx",
-          "target": "@components/showcase/button/variants/with-spinner.tsx",
           "type": "registry:component"
         },
         {
@@ -5093,8 +5219,38 @@
           "type": "registry:component"
         },
         {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "button-tan-stack-form",
+      "type": "registry:block",
+      "title": "Button: Tan Stack Form",
+      "description": "`form.SubmitButton` follows the form: loading while it submits and success after a submit that passed validation.",
+      "dependencies": ["effect@4.2.1"],
+      "registryDependencies": ["@erbium/form", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/button/examples/button-form.tsx",
+          "target": "@components/showcase/button/examples/button-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/button/variants/tan-stack-form.tsx",
+          "target": "@components/showcase/button/variants/tan-stack-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
           "type": "registry:component"
         }
       ]
@@ -5132,25 +5288,6 @@
         {
           "path": "src/button/variants/with-icon.tsx",
           "target": "@components/showcase/button/variants/with-icon.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "button-with-spinner",
-      "type": "registry:block",
-      "title": "Button: Spinner",
-      "description": "Set `loading` to show a spinner at the inline start (left in LTR, right in RTL) and block activation. The button owns spinner placement and sizing; do not insert a `Spinner` child. Icon-only buttons center the spinner and retain their accessible label.",
-      "registryDependencies": ["@erbium/button", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/button/examples/button-spinner.tsx",
-          "target": "@components/showcase/button/examples/button-spinner.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/button/variants/with-spinner.tsx",
-          "target": "@components/showcase/button/variants/with-spinner.tsx",
           "type": "registry:component"
         }
       ]
@@ -21115,7 +21252,6 @@
         "@erbium/questionnaire",
         "@erbium/select",
         "@erbium/skeleton",
-        "@erbium/stateful-button",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/utils"
@@ -21297,10 +21433,10 @@
       "name": "questionnaire-submit-state",
       "type": "registry:block",
       "title": "Questionnaire: Submit State",
-      "description": "`QuestionnaireSubmit` is a Stateful Button. Own the request in `onSubmit` and pass `state` (`idle`, `loading`, `success`) with `onStateChange`; the button shows the spinner and success label, blocks repeat submits, and resets after `successDuration`. Omit `state` and it behaves like a normal button.",
+      "description": "`QuestionnaireSubmit` renders a [Button](/docs/components/button) with its `state`. Own the request in `onSubmit` and pass `state` (`idle`, `loading`, `success`) with `onStateChange`; the button shows the spinner and success label, blocks repeat submits, and resets after `successDuration`. Omit `state` and it behaves like a normal button.",
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/questionnaire",
-        "@erbium/stateful-button",
         "@erbium/styles",
         "@erbium/toast"
       ],
@@ -25575,7 +25711,7 @@
       "name": "spinner-button",
       "type": "registry:block",
       "title": "Spinner: Button",
-      "description": "Use `Button loading` to show a spinner at the inline start (left in LTR, right in RTL) and block activation. `InputGroupButton` inherits the same API. Icon-only buttons center the spinner.",
+      "description": "Set `state=\"loading\"` on `Button`, or return a promise from `onClick`, to replace the label with a spinner and block activation. The button keeps its width. `InputGroupButton` inherits the same API.",
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
@@ -25775,250 +25911,6 @@
         {
           "path": "src/spinner/variants/size.tsx",
           "target": "@components/showcase/spinner/variants/size.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-async-action",
-      "type": "registry:block",
-      "title": "Stateful Button: Async Action",
-      "description": "",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
-      "registryDependencies": ["@erbium/stateful-button", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/stateful-button/examples/stateful-button-demo.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-demo.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/async-action.tsx",
-          "target": "@components/showcase/stateful-button/variants/async-action.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-demo",
-      "type": "registry:component",
-      "title": "stateful button demo",
-      "description": "Erbium stateful button demo example.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
-      "registryDependencies": ["@erbium/stateful-button", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/stateful-button/examples/stateful-button-demo.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-demo.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-directions",
-      "type": "registry:block",
-      "title": "Stateful Button: Directions",
-      "description": "",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/direction",
-        "@erbium/stateful-button",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/stateful-button/examples/stateful-button-demo.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-demo.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/directions.tsx",
-          "target": "@components/showcase/stateful-button/variants/directions.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "description": "All stateful-button examples.",
-      "name": "stateful-button-examples",
-      "registryDependencies": [
-        "@erbium-examples/stateful-button-async-action",
-        "@erbium-examples/stateful-button-failure",
-        "@erbium-examples/stateful-button-tan-stack-form",
-        "@erbium-examples/stateful-button-form-error",
-        "@erbium-examples/stateful-button-directions"
-      ],
-      "title": "Stateful Button examples",
-      "type": "registry:item"
-    },
-    {
-      "name": "stateful-button-failure",
-      "type": "registry:block",
-      "title": "Stateful Button: Failure",
-      "description": "The action fails, so the button shows `errorLabel` and `onError` writes the reason in a message the button describes itself with. Clicking again retries.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
-      "registryDependencies": ["@erbium/stateful-button", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/stateful-button/examples/stateful-button-failure.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-failure.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/failure.tsx",
-          "target": "@components/showcase/stateful-button/variants/failure.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-form",
-      "type": "registry:block",
-      "title": "stateful button form",
-      "description": "Erbium stateful button form example.",
-      "dependencies": ["effect@4.2.1"],
-      "registryDependencies": ["@erbium/form", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/lib/email-validation.ts",
-          "target": "@components/showcase/lib/email-validation.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-form.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-form-error",
-      "type": "registry:block",
-      "title": "Stateful Button: Form Error",
-      "description": "`form.SubmitButton` shows the error state when `onSubmit` throws or rejects. A submit that fails validation returns to idle, because the fields show what to fix. The form owns the failure message.",
-      "dependencies": ["effect@4.2.1"],
-      "registryDependencies": ["@erbium/form", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/lib/email-validation.ts",
-          "target": "@components/showcase/lib/email-validation.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-form-error.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-form-error.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/form-error.tsx",
-          "target": "@components/showcase/stateful-button/variants/form-error.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-stories",
-      "type": "registry:item",
-      "title": "Stateful Button stories",
-      "description": "All stateful-button variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
-      "devDependencies": ["@storybook/react@^10.6.1"],
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/csp-provider",
-        "@erbium/direction",
-        "@erbium/form",
-        "@erbium/skeleton",
-        "@erbium/stateful-button",
-        "@erbium/styles",
-        "@erbium/toast",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/lib/email-validation.ts",
-          "target": "@components/showcase/lib/email-validation.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-demo.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-demo.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-failure.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-failure.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-form-error.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-form-error.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-form.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/stateful-button.stories.tsx",
-          "target": "@components/showcase/stateful-button/stateful-button.stories.tsx",
-          "type": "registry:file"
-        },
-        {
-          "path": "src/stateful-button/variants/async-action.tsx",
-          "target": "@components/showcase/stateful-button/variants/async-action.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/directions.tsx",
-          "target": "@components/showcase/stateful-button/variants/directions.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/failure.tsx",
-          "target": "@components/showcase/stateful-button/variants/failure.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/form-error.tsx",
-          "target": "@components/showcase/stateful-button/variants/form-error.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/tan-stack-form.tsx",
-          "target": "@components/showcase/stateful-button/variants/tan-stack-form.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "stateful-button-tan-stack-form",
-      "type": "registry:block",
-      "title": "Stateful Button: Tan Stack Form",
-      "description": "",
-      "dependencies": ["effect@4.2.1"],
-      "registryDependencies": ["@erbium/form", "@erbium/styles"],
-      "files": [
-        {
-          "path": "src/lib/email-validation.ts",
-          "target": "@components/showcase/lib/email-validation.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/examples/stateful-button-form.tsx",
-          "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/stateful-button/variants/tan-stack-form.tsx",
-          "target": "@components/showcase/stateful-button/variants/tan-stack-form.tsx",
           "type": "registry:component"
         }
       ]

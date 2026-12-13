@@ -4,6 +4,7 @@ import { createContext, use, useEffect, useMemo, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { Button } from "#components/button";
+import type { ButtonProps, ButtonState } from "#components/button";
 import { Icon } from "#components/icon";
 import { Spinner } from "#components/spinner";
 import { StatefulIcon } from "#components/stateful-icon";
@@ -32,18 +33,24 @@ const useCopyButtonState = () => {
   return state;
 };
 
-type CopyButtonProps = Omit<ComponentProps<"button">, "onCopy" | "value"> &
+type CopyButtonProps = Omit<
+  ComponentProps<"button">,
+  "onCopy" | "onError" | "value"
+> &
   Pick<
-    ComponentProps<typeof Button>,
-    "variant" | "size" | "loading" | "focusableWhenDisabled" | "hotkey"
+    ButtonProps,
+    | "variant"
+    | "size"
+    | "focusableWhenDisabled"
+    | "hotkey"
+    | "successLabel"
+    | "errorLabel"
   > & {
     /** Fetch content on demand while using the same pending, success and error lifecycle. */
     value: CopyToClipboardValue;
     timeout?: number;
     onCopied?: () => void;
     onError?: CopyToClipboardOptions["onError"];
-    successMessage?: string;
-    errorMessage?: string;
     render?: useRender.RenderProp<CopyButtonState>;
   };
 
@@ -85,18 +92,22 @@ const CopyButtonIcon = ({
   );
 };
 
+/**
+ * Copies a value and shows the result through `Button`: a spinner while the value is fetched or
+ * written, then a check or the error icon until `timeout` passes. Clicking during a result copies
+ * again.
+ */
 const CopyButton = ({
   value,
   timeout,
   onCopied,
   onError,
-  successMessage = "Copied to clipboard.",
-  errorMessage = "Unable to copy. Please try again.",
+  successLabel = "Copied",
+  errorLabel = "Failed",
   render,
   children,
   onClick,
   disabled,
-  loading,
   focusableWhenDisabled,
   ...props
 }: CopyButtonProps) => {
@@ -112,58 +123,50 @@ const CopyButton = ({
   }, [value, reset]);
 
   const state = useMemo(
-    () => ({
-      copied: isCopied,
-      pending: loading === true || isPending,
-      revision,
-      status,
-    }),
-    [isCopied, isPending, loading, revision, status]
+    () => ({ copied: isCopied, pending: isPending, revision, status }),
+    [isCopied, isPending, revision, status]
   );
 
-  const isDisabled = disabled === true || state.pending;
-  const defaultSize = iconOnly ? "icon" : "default";
+  // The clipboard owns the result and its timeout; the button only shows it.
+  const phase: ButtonState = isPending
+    ? "loading"
+    : {
+        copied: "success" as const,
+        error: "error" as const,
+        idle: "idle" as const,
+      }[status];
 
-  const announcement = {
-    copied: successMessage,
-    error: errorMessage,
-    idle: "",
-  }[status];
+  const defaultSize = iconOnly ? "icon" : "default";
 
   const element = useRender({
     defaultTagName: "button",
     props: {
       ...mergeProps<"button">(
         {
-          "aria-busy": state.pending,
           "aria-label": iconOnly ? "Copy" : undefined,
-          children: children ?? <CopyButtonIcon />,
+          children: children ?? <Icon name="copy" />,
           onClick(event) {
-            if (!event.defaultPrevented && !isDisabled) {
+            if (!event.defaultPrevented) {
               void clipboard.copyToClipboard(value);
             }
           },
           type: "button",
         },
-        { ...props, disabled: isDisabled, onClick }
+        { ...props, onClick }
       ),
-      "data-loading": state.pending ? "" : undefined,
-      focusableWhenDisabled: focusableWhenDisabled === true || state.pending,
+      disabled,
+      errorLabel,
+      focusableWhenDisabled,
       size: render ? props.size : (props.size ?? defaultSize),
+      state: phase,
+      successLabel,
       variant: render ? props.variant : (props.variant ?? "ghost"),
     },
     render: render ?? <Button />,
     state,
   });
 
-  return (
-    <CopyButtonContext value={state}>
-      {element}
-      <output className="sr-only" aria-atomic="true">
-        <span key={revision}>{announcement}</span>
-      </output>
-    </CopyButtonContext>
-  );
+  return <CopyButtonContext value={state}>{element}</CopyButtonContext>;
 };
 
 const CopyLabelState = ({

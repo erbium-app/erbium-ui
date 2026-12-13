@@ -338,10 +338,12 @@
       "registryDependencies": [
         "@erbium/button-classes",
         "@erbium/button-group-size",
+        "@erbium/icon",
         "@erbium/kbd",
         "@erbium/link",
         "@erbium/skeleton-hints",
         "@erbium/spinner",
+        "@erbium/use-controllable-state",
         "@erbium/utils"
       ],
       "files": [
@@ -1605,6 +1607,7 @@
         "effect"
       ],
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/checkbox",
         "@erbium/field",
         "@erbium/input",
@@ -1612,7 +1615,6 @@
         "@erbium/password-input",
         "@erbium/segmented-control",
         "@erbium/shake",
-        "@erbium/stateful-button",
         "@erbium/switch",
         "@erbium/textarea",
         "@erbium/utils"
@@ -2246,7 +2248,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/skeleton-hints",
-        "@erbium/stateful-button",
         "@erbium/utils"
       ],
       "files": [
@@ -2280,7 +2281,6 @@
         "@erbium/kbd",
         "@erbium/radio-group-classes",
         "@erbium/shake",
-        "@erbium/stateful-button",
         "@erbium/stateful-icon",
         "@erbium/stepper",
         "@erbium/utils"
@@ -2663,27 +2663,6 @@
       ]
     },
     {
-      "name": "stateful-button",
-      "type": "registry:ui",
-      "title": "Stateful Button",
-      "description": "Erbium stateful button component.",
-      "dependencies": ["@base-ui/utils"],
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/icon",
-        "@erbium/spinner",
-        "@erbium/use-controllable-state",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/components/stateful-button.tsx",
-          "target": "@ui/stateful-button.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "stateful-icon",
       "type": "registry:ui",
       "title": "Stateful Icon",
@@ -2742,6 +2721,7 @@
       "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.7.4"],
       "registryDependencies": [
         "@erbium/animate-layout",
+        "@erbium/button",
         "@erbium/button-classes",
         "@erbium/icon",
         "@erbium/spinner",

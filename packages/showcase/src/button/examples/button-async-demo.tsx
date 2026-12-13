@@ -1,15 +1,15 @@
-import { StatefulButton } from "@erbium/ui/components/stateful-button";
+import { Button } from "@erbium/ui/components/button";
 import { useAsyncDebouncer } from "@tanstack/react-pacer/async-debouncer";
 import type { ComponentProps } from "react";
 
-export const AsyncStatefulButton = ({
+export const AsyncButton = ({
   children,
   successLabel,
   variant,
 }: {
   children: string;
   successLabel: string;
-  variant?: ComponentProps<typeof StatefulButton>["variant"];
+  variant?: ComponentProps<typeof Button>["variant"];
 }) => {
   const request = useAsyncDebouncer(
     async () => {
@@ -19,7 +19,7 @@ export const AsyncStatefulButton = ({
   );
 
   return (
-    <StatefulButton
+    <Button
       variant={variant}
       onClick={async () => {
         await request.maybeExecute();
@@ -27,17 +27,17 @@ export const AsyncStatefulButton = ({
       successLabel={successLabel}
     >
       {children}
-    </StatefulButton>
+    </Button>
   );
 };
 
-const StatefulButtonDemo = () => (
+const ButtonAsyncDemo = () => (
   <div className="flex flex-wrap items-center gap-related">
-    <AsyncStatefulButton successLabel="Saved">Save</AsyncStatefulButton>
-    <AsyncStatefulButton successLabel="Updated" variant="outline">
+    <AsyncButton successLabel="Saved">Save</AsyncButton>
+    <AsyncButton successLabel="Updated" variant="outline">
       Update
-    </AsyncStatefulButton>
+    </AsyncButton>
   </div>
 );
 
-export default StatefulButtonDemo;
+export default ButtonAsyncDemo;

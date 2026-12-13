@@ -3,7 +3,7 @@ import { Icon } from "@erbium/ui/components/icon";
 import type * as React from "react";
 
 export const defaultProps = {
-  loading: false,
+  state: "idle",
   size: "default",
   variant: "default",
 } satisfies React.ComponentProps<typeof Button>;

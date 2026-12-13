@@ -1,5 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { useTimeout } from "@base-ui/utils/useTimeout";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
@@ -9,8 +11,10 @@ import * as React from "react";
 import { buttonVariants } from "#classes/button";
 import { ButtonGroupSizeContext } from "#lib/button-group-size";
 import { skeletonBlock } from "#lib/skeleton-hints";
+import { useControllableState } from "#lib/use-controllable-state";
 import { cn } from "#lib/utils";
 
+import { Icon } from "./icon";
 import { Kbd, KbdHint } from "./kbd";
 import { hasLinkTarget, TargetLink } from "./link";
 import type {
@@ -44,7 +48,7 @@ const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(
 
 interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
   /**
-   * A shortcut that clicks the button while it is mounted, enabled and not loading. While the
+   * A shortcut that clicks the button while it is mounted, enabled and not busy. While the
    * user holds one of its modifiers, a badge shows it above the button,
    * unless a `ButtonShortcut` already labels it. Sets `aria-keyshortcuts` while the
    * shortcut can fire.
@@ -54,11 +58,49 @@ interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
   hotkeyContainer?: React.ComponentProps<typeof KbdHint>["container"];
 }
 
-type ButtonProps = ButtonPrimitive.Props &
+/** The phase of a button's action. */
+type ButtonState = "idle" | "loading" | "success" | "error";
+
+type ButtonClickEvent = Parameters<
+  NonNullable<ButtonPrimitive.Props["onClick"]>
+>[0];
+
+interface ButtonFeedbackProps {
+  /**
+   * Runs the action. Return its promise and the button shows loading, then success or error, in
+   * place of the label. Return nothing when something else, such as the router, shows the result.
+   */
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- any handler is accepted; the button only checks whether the result is a thenable.
+  onClick?: (event: ButtonClickEvent) => unknown;
+  /**
+   * The phase, for an action whose owner lives above the button, such as a form. The button
+   * shows it as given and still reports a rejected click promise.
+   */
+  state?: ButtonState;
+  /** Called with each phase change, and with `"idle"` when a result has been shown long enough. */
+  onStateChange?: (state: ButtonState) => void;
+  /**
+   * Receives the reason a returned promise rejected. Without it, the reason goes to
+   * `reportError`, so global error handlers still see it.
+   */
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the rejection reason of the caller's own promise goes back to the caller unchanged; the button never reads it.
+  onActionError?: (reason: unknown) => void;
+  /** Shown beside the spinner and announced while loading. Announced as "Loading" by default. */
+  loadingLabel?: string;
+  /** Shown beside the check and announced on success. Announced as "Success" by default. */
+  successLabel?: string;
+  /** Shown beside the error icon and announced on failure. Announced as "Failed" by default. */
+  errorLabel?: string;
+  /** How long success shows before the button returns to idle, in milliseconds. @default 1500 */
+  successDuration?: number;
+  /** How long an error shows before the button returns to idle, in milliseconds. @default 3000 */
+  errorDuration?: number;
+}
+
+type ButtonProps = Omit<ButtonPrimitive.Props, "onClick"> &
   NoTargetProps &
-  ButtonOwnProps & {
-    loading?: boolean;
-  };
+  ButtonOwnProps &
+  ButtonFeedbackProps;
 
 // A link styled as a button. Its children are plain content, so the hotkey badge can follow.
 type ButtonLinkProps = (AnyLinkTargetProps | HrefTargetProps) &
@@ -148,23 +190,211 @@ const HotkeyButtonLink = ({
   );
 };
 
+// A thenable is identified by its callable `then`, the Promises/A+ contract, which also accepts
+// promises from other realms that `instanceof Promise` would miss.
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- a click handler may return anything; only a thenable matters.
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  value !== null &&
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above: the `then` method is the contract.
+  typeof value === "object" &&
+  "then" in value &&
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above.
+  typeof value.then === "function";
+
+const feedbackLayer =
+  "pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none";
+
+/* Runs the click and follows a returned promise. Uncontrolled, it owns the phase and locks the
+   button while loading and briefly on success. Controlled, it shows the given phase and only
+   reports a rejection. */
+const useButtonFeedback = ({
+  errorDuration = 3000,
+  onActionError,
+  onClick,
+  onStateChange,
+  state: stateProp,
+  successDuration = 1500,
+  ...props
+}: ButtonProps) => {
+  const { disabled, focusableWhenDisabled } = props;
+  const controlled = stateProp !== undefined;
+
+  const [state, changeState] = useControllableState<ButtonState>(
+    stateProp,
+    "idle",
+    onStateChange
+  );
+
+  const running = React.useRef(false);
+  const mounted = React.useRef(true);
+  const timer = useTimeout();
+
+  React.useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  // Each rejection reaches one handler, even after the button unmounts.
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the reason goes back to the caller unchanged.
+  const deliver = useStableCallback((reason: unknown) => {
+    if (onActionError) {
+      onActionError(reason);
+    } else {
+      reportError(reason);
+    }
+  });
+
+  // After unmount only the owner hears the phase, so a parent's pending flag still clears.
+  const enter = useStableCallback((next: ButtonState) => {
+    if (mounted.current) {
+      changeState(next);
+    } else {
+      onStateChange?.(next);
+    }
+  });
+
+  const reset = React.useEffectEvent(() => {
+    changeState("idle");
+  });
+
+  const resets = !controlled || onStateChange !== undefined;
+  const result = state === "success" || state === "error" ? state : undefined;
+
+  React.useEffect(() => {
+    if (resets && result !== undefined) {
+      timer.start(
+        result === "success" ? successDuration : errorDuration,
+        reset
+      );
+    }
+
+    return timer.clear;
+  }, [errorDuration, resets, result, successDuration, timer]);
+
+  const locked = state === "loading" || (!controlled && state === "success");
+
+  // Reports a rejection only; the owner of a controlled phase decides what it shows.
+  const observe = async (operation: PromiseLike<unknown>) => {
+    try {
+      await operation;
+    } catch (error) {
+      deliver(error);
+    }
+  };
+
+  // Success is entered outside `try`, so an error thrown by an observer is not reported as the
+  // action's own failure.
+  const settle = async (operation: PromiseLike<unknown>) => {
+    try {
+      await operation;
+    } catch (error) {
+      running.current = false;
+      deliver(error);
+      enter("error");
+
+      return;
+    }
+
+    running.current = false;
+    enter("success");
+  };
+
+  const handleClick = (event: ButtonClickEvent) => {
+    if (locked || (!controlled && running.current)) {
+      event.preventDefault();
+
+      return;
+    }
+
+    if (!onClick) {
+      return;
+    }
+
+    if (controlled) {
+      const operation = onClick(event);
+
+      if (isThenable(operation)) {
+        void observe(operation);
+      }
+
+      return;
+    }
+
+    // Held before the handler runs, so a click it causes cannot start a second operation.
+    running.current = true;
+    let operation: unknown;
+
+    try {
+      operation = onClick(event);
+    } catch (error) {
+      running.current = false;
+      throw error;
+    }
+
+    if (!isThenable(operation)) {
+      running.current = false;
+
+      return;
+    }
+
+    enter("loading");
+    void settle(operation);
+  };
+
+  return {
+    feedback: {
+      disabled: disabled === true || locked,
+      focusableWhenDisabled: locked || focusableWhenDisabled === true,
+      shown: controlled || onClick !== undefined,
+      handleClick,
+      state,
+    },
+    props,
+  };
+};
+
 const ButtonElement = ({
   children,
   className,
-  disabled,
-  focusableWhenDisabled,
   hotkey,
   hotkeyContainer,
-  loading = false,
   variant = "default",
   size: itemSize,
+  feedback,
+  loadingLabel,
+  successLabel,
+  errorLabel,
   "aria-busy": ariaBusy,
+  "aria-labelledby": ariaLabelledBy,
   ...props
-}: ButtonProps) => {
+}: ReturnType<typeof useButtonFeedback>["props"] & {
+  feedback: ReturnType<typeof useButtonFeedback>["feedback"];
+}) => {
   const inheritedSize = React.useContext(ButtonGroupSizeContext);
   const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
   const iconOnly = size?.startsWith("icon") ?? false;
   const spinnerSize = size === null ? "default" : spinnerSizes[size];
+  const labelId = React.useId();
+  const { state } = feedback;
+
+  // While a result shows, the idle label keeps naming the button.
+  const labelledBy =
+    feedback.shown && state !== "idle" && props["aria-label"] === undefined
+      ? labelId
+      : undefined;
+
+  // Visible text beside the glyph, on buttons wide enough for it.
+  const text = (label: string | undefined) => (iconOnly ? null : label);
+
+  const status = {
+    error: errorLabel ?? "Failed",
+    idle: "",
+    loading: loadingLabel ?? "Loading",
+    success: successLabel ?? "Success",
+  }[state];
 
   return (
     <ButtonPrimitive
@@ -172,10 +402,9 @@ const ButtonElement = ({
       {...skeletonBlock}
       data-size={size}
       data-variant={variant}
-      data-loading={loading ? "" : undefined}
-      aria-busy={loading || ariaBusy === true}
-      disabled={disabled === true || loading}
-      focusableWhenDisabled={loading || focusableWhenDisabled === true}
+      data-button-state={feedback.shown ? state : undefined}
+      aria-labelledby={ariaLabelledBy ?? labelledBy}
+      aria-busy={state === "loading" || ariaBusy === true}
       className={cn(
         buttonVariants({ size, variant }),
         // KbdHint hides its badge when Base UI marks the anchor hidden.
@@ -183,15 +412,58 @@ const ButtonElement = ({
         className
       )}
       {...props}
+      disabled={feedback.disabled}
+      focusableWhenDisabled={feedback.focusableWhenDisabled}
+      onClick={feedback.handleClick}
     >
-      {loading && (
-        <Spinner
-          aria-hidden
-          data-icon={iconOnly ? undefined : "inline-start"}
-          size={spinnerSize}
-        />
+      {feedback.shown ? (
+        <>
+          <span className="grid items-center justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:items-center *:justify-center *:gap-[inherit]">
+            <span
+              id={labelId}
+              className={cn(
+                feedbackLayer,
+                "-translate-y-1 group-data-[button-state=idle]/button:translate-y-0 group-data-[button-state=idle]/button:opacity-100"
+              )}
+            >
+              {children}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                feedbackLayer,
+                "group-data-[button-state=loading]/button:translate-y-0 group-data-[button-state=loading]/button:opacity-100"
+              )}
+            >
+              <Spinner size={spinnerSize} />
+              {text(loadingLabel)}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                feedbackLayer,
+                "group-data-[button-state=success]/button:translate-y-0 group-data-[button-state=success]/button:opacity-100"
+              )}
+            >
+              <Icon name="check" />
+              {text(successLabel)}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                feedbackLayer,
+                "group-data-[button-state=error]/button:translate-y-0 group-data-[button-state=error]/button:opacity-100"
+              )}
+            >
+              <Icon name="alert-01" className="text-error" />
+              {text(errorLabel)}
+            </span>
+          </span>
+          <output className="sr-only">{status}</output>
+        </>
+      ) : (
+        children
       )}
-      {loading && iconOnly ? null : children}
       {hotkey !== undefined && (
         <KbdHint hotkey={hotkey} container={hotkeyContainer} />
       )}
@@ -199,14 +471,22 @@ const ButtonElement = ({
   );
 };
 
-const HotkeyButtonElement = ({
+const ActionButton = (buttonProps: ButtonProps) => {
+  const { feedback, props } = useButtonFeedback(buttonProps);
+
+  return <ButtonElement {...props} feedback={feedback} />;
+};
+
+const HotkeyActionButton = ({
   "aria-keyshortcuts": ariaKeyShortcuts,
   ref,
-  ...props
+  ...buttonProps
 }: ButtonProps) => {
+  const { feedback, props } = useButtonFeedback(buttonProps);
+
   const binding = useButtonHotkey(
     props.hotkey,
-    props.disabled !== true && props.loading !== true,
+    !feedback.disabled,
     props["aria-label"] ?? props.title
   );
 
@@ -214,6 +494,7 @@ const HotkeyButtonElement = ({
     <ButtonHotkeyContext.Provider value={props.hotkey}>
       <ButtonElement
         {...props}
+        feedback={feedback}
         aria-keyshortcuts={ariaKeyShortcuts ?? binding.ariaKeyShortcuts}
         ref={useMergedRefs(ref, binding.ref)}
       />
@@ -222,8 +503,12 @@ const HotkeyButtonElement = ({
 };
 
 /**
- * A button. Given Router's link options it is a link that looks like a button: `to` names a
- * route, which preloads ahead of the click, and `href` a fully built or external URL.
+ * A button. When `onClick` returns a promise, the spinner, check or error icon replace the label
+ * in place, so the button keeps its width, and one polite status announces each change. Pass
+ * `state` when the action's owner, such as a form, lives above the button.
+ *
+ * Given Router's link options it is a link that looks like a button: `to` names a route, which
+ * preloads ahead of the click, and `href` a fully built or external URL.
  */
 function Button<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -254,9 +539,9 @@ function Button(props: ButtonProps | ButtonLinkProps) {
   }
 
   return bound ? (
-    <HotkeyButtonElement {...props} />
+    <HotkeyActionButton {...props} />
   ) : (
-    <ButtonElement {...props} />
+    <ActionButton {...props} />
   );
 }
 
@@ -287,3 +572,5 @@ const ButtonShortcut = ({
 };
 
 export { Button, ButtonShortcut };
+
+export type { ButtonProps, ButtonState };

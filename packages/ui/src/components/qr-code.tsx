@@ -6,8 +6,7 @@ import type { VariantProps } from "class-variance-authority";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
-import type { Button } from "./button";
-import { StatefulButton } from "./stateful-button";
+import { Button } from "./button";
 
 /*
  * Erbium's QR code on the @erbium-ui/react qr-code primitive, which owns the encoding, geometry,
@@ -190,17 +189,13 @@ const QRCodeDownload = ({
     size={fileSize}
     render={
       render ??
-      // `onError` is the DOM media event, which a button never fires; StatefulButton uses the name
-      // for rejected clicks.
-      (({ children, onError: _mediaError, ...downloadProps }, { pending }) => (
-        <StatefulButton
+      ((downloadProps, { pending }) => (
+        <Button
           {...downloadProps}
           size={buttonSize}
           variant={variant}
           state={pending ? "loading" : "idle"}
-        >
-          {children}
-        </StatefulButton>
+        />
       ))
     }
     {...props}

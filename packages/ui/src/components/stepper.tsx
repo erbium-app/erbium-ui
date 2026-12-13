@@ -17,6 +17,7 @@ import {
 import { animateLayout } from "#lib/animate-layout";
 import { cn } from "#lib/utils";
 
+import { Button } from "./button";
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 import { StepsLine, StepsMarker, StepsOrientationContext } from "./steps";
@@ -367,7 +368,7 @@ type StepperNextProps = React.ComponentProps<typeof StepperPrimitive.Next> & {
   finishLabel?: React.ReactNode;
 };
 
-/** Next, or Finish on the last step. It shows a spinner while the step is checked. */
+/** Next, or Finish on the last step. Its spinner replaces the label while the step is checked. */
 const StepperNext = ({
   className,
   children = "Next",
@@ -384,14 +385,14 @@ const StepperNext = ({
     (a, b) => a.finishes === b.finishes && a.pending === b.pending
   );
 
+  // The spinner replaces the label while the step is checked, so the button keeps its width.
   return (
     <StepperPrimitive.Next
       data-slot="stepper-next"
-      data-loading={pending ? "" : undefined}
-      className={controlClassName("default", className)}
+      className={className}
+      render={<Button state={pending ? "loading" : "idle"} />}
       {...props}
     >
-      {pending ? <Spinner size="sm" /> : null}
       {finishes ? finishLabel : children}
     </StepperPrimitive.Next>
   );

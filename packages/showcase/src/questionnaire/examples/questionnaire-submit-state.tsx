@@ -1,3 +1,4 @@
+import type { ButtonState } from "@erbium/ui/components/button";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -11,7 +12,6 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
-import type { StatefulButtonState } from "@erbium/ui/components/stateful-button";
 import { toast } from "@erbium/ui/components/toast";
 import * as React from "react";
 
@@ -21,7 +21,7 @@ const items = [
 ] as const;
 
 export default function QuestionnaireSubmitStateExample() {
-  const [state, setState] = React.useState<StatefulButtonState>("idle");
+  const [state, setState] = React.useState<ButtonState>("idle");
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

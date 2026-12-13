@@ -3,4 +3,4 @@ title: "Loading"
 story: Loading
 ---
 
-Set `loading` to show a spinner and block activation while keeping the button label. For an action whose click starts async work, use [Stateful Button](/docs/components/stateful-button): it swaps the label for the spinner in place and confirms success.
+Set `state="loading"` when the work's owner lives above the button. The spinner replaces the label in place, so the button keeps its width, and clicks are ignored. `loadingLabel` shows beside the spinner and is announced instead of "Loading".

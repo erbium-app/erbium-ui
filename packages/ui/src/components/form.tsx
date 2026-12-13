@@ -19,6 +19,8 @@ import * as React from "react";
 import { useShake } from "#lib/shake";
 import { cn } from "#lib/utils";
 
+import { Button } from "./button";
+import type { ButtonProps, ButtonState } from "./button";
 import { Checkbox } from "./checkbox";
 import {
   Field as FieldRoot,
@@ -33,11 +35,6 @@ import { OTPField as OTPFieldControl } from "./otp-field";
 import type { OTPFieldProps } from "./otp-field";
 import { PasswordInput } from "./password-input";
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
-import { StatefulButton } from "./stateful-button";
-import type {
-  StatefulButtonProps,
-  StatefulButtonState,
-} from "./stateful-button";
 import { Switch } from "./switch";
 import { Textarea } from "./textarea";
 
@@ -642,16 +639,17 @@ const FormOTPField = ({
 };
 
 /**
- * A submit `StatefulButton` that follows the form: loading while submitting,
- * success after a submit that passed validation, error after one whose
- * `onSubmit` threw or rejected, and idle again after `successDuration` or
- * `errorDuration`. A submit that fails validation returns to idle; the fields
- * show why. The failure's message is yours to show, in a toast or an alert.
+ * A submit `Button` that follows the form: loading while submitting, success after a submit that
+ * passed validation, error after one whose `onSubmit` threw or rejected, and idle again after
+ * `successDuration` or `errorDuration`. It stays locked while success shows. A submit that fails
+ * validation returns to idle; the fields show why. The failure's message is yours to show, in a
+ * toast or an alert.
  */
 const SubmitButton = ({
-  children,
+  disabled,
+  focusableWhenDisabled,
   ...props
-}: Omit<StatefulButtonProps, "onStateChange" | "state" | "type">) => {
+}: Omit<ButtonProps, "onActionError" | "onStateChange" | "state" | "type">) => {
   const form = useFormContext();
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
 
@@ -664,7 +662,7 @@ const SubmitButton = ({
   const [wasSubmitting, setWasSubmitting] = React.useState(isSubmitting);
 
   const [outcome, setOutcome] = React.useState<
-    Extract<StatefulButtonState, "error" | "success"> | undefined
+    Extract<ButtonState, "error" | "success"> | undefined
   >();
 
   // Read the result when a submit settles: a valid form that did not succeed means `onSubmit`
@@ -681,19 +679,21 @@ const SubmitButton = ({
     }
   }
 
+  const succeeded = outcome === "success" && !isSubmitting;
+
   return (
-    <StatefulButton
+    <Button
+      {...props}
       type="submit"
+      disabled={disabled === true || succeeded}
+      focusableWhenDisabled={focusableWhenDisabled === true || succeeded}
       state={isSubmitting ? "loading" : (outcome ?? "idle")}
       onStateChange={(nextState) => {
         if (nextState === "idle") {
           setOutcome(undefined);
         }
       }}
-      {...props}
-    >
-      {children}
-    </StatefulButton>
+    />
   );
 };
 
@@ -727,7 +727,7 @@ const {
 const useAppForm: typeof useBaseAppForm = (options) =>
   useBaseAppForm({ validationLogic: revalidateLogic(), ...options });
 
-// A rejected `onSubmit` reaches global error handlers, as with StatefulButton; SubmitButton
+// A rejected `onSubmit` reaches global error handlers, as with Button's actions; SubmitButton
 // shows the failure and the consumer shows the message.
 const submitForm = async (form: AnyFormApi) => {
   try {
