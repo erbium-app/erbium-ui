@@ -260,16 +260,44 @@ describe("reference preview", () => {
 
     expect({
       sent: onSend.mock.calls.length,
-      text: details.textContent,
+      denied: details.textContent?.includes("You don’t have access"),
       images: details.querySelectorAll("img").length,
       actions: screen.queryAllByRole("button", { name: "Save as Element" })
         .length,
     }).toStrictEqual({
       sent: 0,
-      text: "Image 1Image 1Earlier in chat · You don’t have access to thisSave as Element",
+      denied: true,
       images: 0,
-      actions: 1,
+      actions: 0,
     });
+  });
+
+  it("recovers from a broken thumbnail and drops actions on revocation", async () => {
+    const save = vi.fn<() => void>();
+
+    const preview = (resolver: ReferencePreviewResolver) => (
+      <ReferencePreview resolve={resolver} renderActions={saveAction(save)}>
+        <ReferenceMention reference={pose} />
+      </ReferencePreview>
+    );
+
+    const { rerender } = render(preview(resolve));
+    fireEvent.click(screen.getByRole("button", { name: "Image 1" }));
+    const details = await screen.findByRole("dialog");
+    fireEvent.error(screen.getByRole("img", { name: "A dancer mid-turn" }));
+    expect(details.textContent).toContain("Couldn’t load the preview");
+    rerender(
+      preview(() => ({
+        status: "ready",
+        image: { src: "https://cdn.test/new", alt: "New preview" },
+      }))
+    );
+    expect(screen.getByRole("img", { name: "New preview" })).toBeDefined();
+    rerender(preview(() => ({ status: "denied" })));
+    expect(details.querySelector("img")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Save as Element" })
+    ).toBeNull();
   });
 
   it("shares the details with attachment thumbnails", async () => {
@@ -282,6 +310,37 @@ describe("reference preview", () => {
     expect(details.querySelector("img")?.getAttribute("src")).toBe(
       "https://cdn.test/pose-512.jpg"
     );
+  });
+
+  it("does not capture Escape from an unrelated surface", async () => {
+    render(
+      <ReferencePreview resolve={resolve}>
+        <ReferenceMention reference={pose} />
+      </ReferencePreview>
+    );
+    const trigger = screen.getByRole("button", { name: "Image 1" });
+    act(() => {
+      trigger.focus();
+    });
+    await waitFor(
+      () => {
+        expect(
+          document.querySelector("[data-slot=reference-preview-hover]")
+        ).not.toBeNull();
+      },
+      { timeout: 2000 }
+    );
+    // A different focused surface must still receive its own Escape.
+    const other = vi.fn<() => void>();
+    render(
+      <button type="button" onKeyDown={other}>
+        Other surface
+      </button>
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: "Other surface" }), {
+      key: "Escape",
+    });
+    expect(other).toHaveBeenCalledOnce();
   });
 
   it("shows a quick look on focus that Escape closes without reaching the chat", async () => {

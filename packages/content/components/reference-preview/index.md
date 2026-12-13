@@ -37,7 +37,7 @@ import {
 
 `resolve(reference)` returns `{ status, label?, source?, image?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Return a preview-sized `image`, not the original upload. `progress` from 0 to 1 labels a loading upload.
 
-`renderActions` adds optional host actions under the details, such as Save as Element. The block calls nothing itself and needs no backend.
+`renderActions` adds optional host actions such as Save as Element only while the resource is ready. Recheck authorization when executing an action. A thumbnail download failure shows a fallback and leaves the resource status with the host. The block calls nothing itself and needs no backend.
 
 ## Composition
 

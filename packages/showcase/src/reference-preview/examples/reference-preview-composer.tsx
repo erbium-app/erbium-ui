@@ -185,6 +185,20 @@ const AttachmentStrip = ({
   );
 };
 
+// The host owns the upload independently of the editor and its Undo history.
+const simulateUpload = (report: (progress: number) => void) => {
+  let tick = 0;
+
+  const timer = setInterval(() => {
+    tick += 1;
+    report(Math.min(1, tick / 5));
+  }, 400);
+
+  return () => {
+    clearInterval(timer);
+  };
+};
+
 export default function ReferencePreviewComposerExample() {
   const [attachments, setAttachments] = useState(() =>
     readEditorAttachments(initialDraft)
@@ -196,18 +210,10 @@ export default function ReferencePreviewComposerExample() {
 
   const uploading = progress !== null && progress < 1;
 
-  // A stand-in for the host's upload: each tick moves an upload in progress forward.
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((value) =>
-        value === null || value >= 1 ? value : Math.min(1, value + 0.2)
-      );
-    }, 400);
-
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
+  useEffect(
+    () => (uploading ? simulateUpload(setProgress) : undefined),
+    [uploading]
+  );
 
   const resolve: ReferencePreviewResolver = (reference) => {
     const item = media.get(editorReferenceKey(reference));

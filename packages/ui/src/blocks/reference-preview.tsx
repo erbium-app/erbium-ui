@@ -82,8 +82,27 @@ const statusMessage = (resolution: ReferencePreviewResolution) =>
     ? `Uploading ${String(Math.round(resolution.progress * 100))}%`
     : messages[resolution.status];
 
-const referenceKey = ({ scope, id }: ReferencePreviewItem) =>
-  JSON.stringify([scope, id]);
+// A broken thumbnail does not change the underlying resource's availability.
+const PreviewImage = ({
+  src,
+  alt,
+}: NonNullable<ReferencePreviewResolution["image"]>) => {
+  const [failed, setFailed] = useState(false);
+
+  return failed ? (
+    <span className="text-caption">{messages.failed}</span>
+  ) : (
+    <img
+      alt={alt}
+      decoding="async"
+      loading="lazy"
+      src={src}
+      onError={() => {
+        setFailed(true);
+      }}
+    />
+  );
+};
 
 interface ReferencePreviewContextValue {
   hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;
@@ -118,14 +137,11 @@ const ReferencePreviewCard = ({
   let media: ReactNode = <Icon name="image-01" />;
 
   if (status === "ready" && image) {
-    // Keyed by identity, so a card moving to another reference never shows the last image.
     media = (
-      <img
-        key={referenceKey(reference)}
-        alt={image.alt}
-        decoding="async"
-        loading="lazy"
+      <PreviewImage
+        key={JSON.stringify([reference.scope, reference.id, image.src])}
         src={image.src}
+        alt={image.alt}
       />
     );
   } else if (status === "loading") {
@@ -182,7 +198,7 @@ const ReferencePreview = ({
     []
   );
 
-  const [hoverOpen, setHoverOpen] = useState(false);
+  const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);
   const opener = useRef<Element | null>(null);
 
   const context = useMemo(
@@ -195,33 +211,57 @@ const ReferencePreview = ({
     [hover, details, resolveProp]
   );
 
-  // While the quick look shows, Escape closes it before anything else handles the key, so it
-  // never also dismisses a menu or interrupts a chat. Focus and the editor selection stay put.
+  // Capture before the editor handles Escape, but leave unrelated surfaces alone.
   useEffect(() => {
+    const owner = hoverTrigger?.ownerDocument;
+
+    const editor = hoverTrigger?.closest(
+      "[data-slot=editor], [contenteditable='true']"
+    );
+
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !event.isComposing) {
+      if (
+        !hoverTrigger ||
+        event.key !== "Escape" ||
+        event.isComposing ||
+        event.defaultPrevented
+      ) {
+        return;
+      }
+
+      const path = event.composedPath();
+
+      if (
+        event.target === owner?.body ||
+        path.includes(hoverTrigger) ||
+        (editor && path.includes(editor))
+      ) {
         event.preventDefault();
         event.stopPropagation();
         hover.close();
       }
     };
 
-    if (hoverOpen) {
-      document.addEventListener("keydown", onKeyDown, true);
-    }
+    owner?.addEventListener("keydown", onKeyDown, true);
 
     return () => {
-      document.removeEventListener("keydown", onKeyDown, true);
+      owner?.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [hover, hoverOpen]);
+  }, [hover, hoverTrigger]);
 
   return (
     <ReferencePreviewContext value={context}>
       {children}
       <HoverCard
         handle={hover}
-        onOpenChange={(open) => {
-          setHoverOpen(open);
+        onOpenChange={(open, eventDetails) => {
+          if (open && details.isOpen) {
+            eventDetails.cancel();
+
+            return;
+          }
+
+          setHoverTrigger(open ? (eventDetails.trigger ?? null) : null);
         }}
       >
         {({ payload }) =>
@@ -292,7 +332,7 @@ const ReferencePreview = ({
                     </PopoverDescription>
                   ) : null}
                 </div>
-                {renderActions ? (
+                {resolution.status === "ready" && renderActions ? (
                   <InlineReferencePreviewActions>
                     {renderActions(payload, resolution)}
                   </InlineReferencePreviewActions>
