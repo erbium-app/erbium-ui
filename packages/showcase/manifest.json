@@ -2530,6 +2530,33 @@
     ]
   },
   {
+    "name": "dropzone",
+    "title": "Blocks/Dropzone",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/dropzone/variants/overview.tsx",
+        "usage": ["src/dropzone/variants/overview.tsx", "src/uploading.ts"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Composer",
+        "slug": "composer",
+        "source": "src/dropzone/variants/composer.tsx",
+        "usage": ["src/dropzone/variants/composer.tsx", "src/uploading.ts"],
+        "title": "Composer"
+      },
+      {
+        "exportName": "Dialog",
+        "slug": "dialog",
+        "source": "src/dropzone/variants/dialog.tsx",
+        "usage": ["src/dropzone/variants/dialog.tsx", "src/uploading.ts"],
+        "title": "Dialog"
+      }
+    ]
+  },
+  {
     "name": "editable",
     "title": "Components/Editable",
     "variants": [

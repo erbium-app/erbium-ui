@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dropzone-dialog",
+  "type": "registry:block",
+  "title": "Dropzone: Dialog",
+  "description": "A dialog with its own page dropzone takes files dropped anywhere while it is open. Close it, and the composer takes page drops again.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/dialog",
+    "@erbium/dropzone",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { useUploadIds, useUploadStore } from \"@erbium-ui/react/upload\";\nimport {\n  Dropzone,\n  DropzoneArea,\n  DropzoneDescription,\n  DropzoneTitle,\n  UploadAttachment,\n} from \"@/registry/erbium/components/blocks/dropzone\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Dialog,\n  DialogContent,\n  DialogHeader,\n  DialogPanel,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/registry/erbium/ui/dialog.jsx\";\n\nimport { simulateUpload } from \"../../uploading\";\n\nconst LibraryUpload = () => {\n  const uploads = useUploadStore({ upload: simulateUpload });\n  const ids = useUploadIds(uploads);\n\n  return (\n    <DialogContent className=\"flex flex-col gap-related\">\n      {/* While the dialog is open, files dropped anywhere on the page land here. */}\n      <Dropzone\n        target=\"page\"\n        onFiles={(files) => {\n          uploads.add(files);\n        }}\n      >\n        <DropzoneArea>\n          <DropzoneTitle>Drop files anywhere</DropzoneTitle>\n          <DropzoneDescription>or click to choose</DropzoneDescription>\n        </DropzoneArea>\n      </Dropzone>\n      {ids.map((id) => (\n        <UploadAttachment key={id} store={uploads} id={id} className=\"w-full\" />\n      ))}\n    </DialogContent>\n  );\n};\n\nexport default function DropzoneDialogExample() {\n  return (\n    <Dialog>\n      <DialogTrigger render={<Button variant=\"outline\" />}>\n        Upload to library\n      </DialogTrigger>\n      <DialogPanel>\n        <DialogHeader>\n          <DialogTitle>Upload to library</DialogTitle>\n        </DialogHeader>\n        <LibraryUpload />\n      </DialogPanel>\n    </Dialog>\n  );\n}\n",
+      "path": "src/dropzone/variants/dialog.tsx",
+      "target": "@components/showcase/dropzone/variants/dialog.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import type { UploadContext } from \"@erbium-ui/react/upload\";\n\n/*\n * A stand-in for sending a file to storage, so upload examples show progress, processing and the\n * result. In an app the handler sends the file to a presigned URL and resolves once the server has\n * verified the stored object; the UI only needs the progress and the result.\n */\n\nconst pause = async (milliseconds: number, signal: AbortSignal) => {\n  // oxlint-disable-next-line promise/avoid-new -- wraps a timer that the upload's signal can stop.\n  await new Promise<void>((resolve, reject) => {\n    const timer = setTimeout(resolve, milliseconds);\n\n    signal.addEventListener(\n      \"abort\",\n      () => {\n        clearTimeout(timer);\n        reject(new Error(\"The upload was canceled.\"));\n      },\n      { once: true }\n    );\n  });\n};\n\n/** Reports progress over about two seconds, then holds in processing before it resolves. */\nconst simulateUpload = async (\n  file: File,\n  { signal, onProgress }: UploadContext\n) => {\n  const steps = 16;\n\n  for (let step = 1; step <= steps; step += 1) {\n    // oxlint-disable-next-line eslint/no-await-in-loop -- progress arrives in order, one step after another.\n    await pause(110, signal);\n    onProgress(Math.round((file.size * step) / steps));\n  }\n\n  await pause(600, signal);\n\n  return { key: `uploads/${file.name}` };\n};\n\nexport { simulateUpload };\n",
+      "path": "src/uploading.ts",
+      "target": "@components/showcase/uploading.ts",
+      "type": "registry:component"
+    }
+  ]
+}

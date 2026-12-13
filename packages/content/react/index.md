@@ -12,6 +12,9 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Pattern | Build your own design | Use Erbium’s design |
 | --- | --- | --- |
 | Browse a sequence of slides | [Unstyled Carousel](/docs/react/carousel) | [Styled Carousel](/docs/components/carousel) |
+| Take files by drop, paste or picker | [Unstyled Dropzone](/docs/react/dropzone) | [Styled Dropzone](/docs/blocks/dropzone) |
+| Upload files with progress | [Unstyled Upload](/docs/react/upload) | [Styled Dropzone](/docs/blocks/dropzone) |
+| Attach uploads to a draft | [Unstyled Attachment Manager](/docs/react/attachment-manager) | [Styled Dropzone](/docs/blocks/dropzone) |
 | Pick from a tree of options | [Unstyled Cascader](/docs/react/cascader) | [Styled Cascader](/docs/components/cascader) |
 | Filter a list or table | [Unstyled Filters](/docs/react/filters) | [Styled Filters](/docs/blocks/filters) |
 | Edit a block document | [Unstyled Editor](/docs/react/editor) | [Styled Block Editor](/docs/blocks/block-editor) |
@@ -44,8 +47,10 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
+| `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
+| `@erbium-ui/react/dropzone` | `Dropzone` and `useDropzone` | File rules and size formatting |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts, commands and hooks | — |
 | `@erbium-ui/react/editor/presets/block` | Block editor preset | — |
@@ -64,6 +69,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/table-of-contents` | `TableOfContents`, sources and hooks | Active entry and nesting levels |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` | Splitting and validating tags |
 | `@erbium-ui/react/truncate` | `Truncate.Root` | Overflow checks and middle splits |
+| `@erbium-ui/react/upload` | `useUploadStore` and hooks | `createUploadStore` |
 | `@erbium-ui/react/video-player` | `VideoPlayer` and hooks | — |
 | `@erbium-ui/react/video-player/hls` | `HlsVideo` | — |
 

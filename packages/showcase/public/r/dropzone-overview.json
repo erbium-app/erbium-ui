@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dropzone-overview",
+  "type": "registry:block",
+  "title": "Dropzone: Overview",
+  "description": "A dashed area with its text centered. Drop files on it, or click it to choose files. Each accepted file uploads as an attachment card, and files that break the rules are listed below the area.",
+  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "registryDependencies": ["@erbium/dropzone", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { useUploadIds, useUploadStore } from \"@erbium-ui/react/upload\";\nimport {\n  Dropzone,\n  DropzoneArea,\n  DropzoneDescription,\n  DropzoneTitle,\n  UploadAttachment,\n} from \"@/registry/erbium/components/blocks/dropzone\";\nimport { useState } from \"react\";\n\nimport { simulateUpload } from \"../../uploading\";\n\nexport default function DropzoneOverviewExample() {\n  const uploads = useUploadStore({ upload: simulateUpload });\n  const ids = useUploadIds(uploads);\n  const [rejected, setRejected] = useState<string[]>([]);\n\n  return (\n    <div className=\"flex w-full max-w-md flex-col gap-related\">\n      <Dropzone\n        accept=\"image/*,.pdf\"\n        maxSize={10_000_000}\n        onFiles={(files, details) => {\n          uploads.add(files);\n          setRejected(details.rejected.map(({ file }) => file.name));\n        }}\n      >\n        <DropzoneArea>\n          <DropzoneTitle>Drop files or click to upload</DropzoneTitle>\n          <DropzoneDescription>Images or PDF, up to 10 MB</DropzoneDescription>\n        </DropzoneArea>\n      </Dropzone>\n      {/* Mounted while empty, so screen readers announce what was left out. */}\n      <output className=\"block text-metadata text-error empty:hidden\">\n        {rejected.length > 0 && `Not added: ${rejected.join(\", \")}`}\n      </output>\n      {ids.map((id) => (\n        <UploadAttachment key={id} store={uploads} id={id} className=\"w-full\" />\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/dropzone/variants/overview.tsx",
+      "target": "@components/showcase/dropzone/variants/overview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import type { UploadContext } from \"@erbium-ui/react/upload\";\n\n/*\n * A stand-in for sending a file to storage, so upload examples show progress, processing and the\n * result. In an app the handler sends the file to a presigned URL and resolves once the server has\n * verified the stored object; the UI only needs the progress and the result.\n */\n\nconst pause = async (milliseconds: number, signal: AbortSignal) => {\n  // oxlint-disable-next-line promise/avoid-new -- wraps a timer that the upload's signal can stop.\n  await new Promise<void>((resolve, reject) => {\n    const timer = setTimeout(resolve, milliseconds);\n\n    signal.addEventListener(\n      \"abort\",\n      () => {\n        clearTimeout(timer);\n        reject(new Error(\"The upload was canceled.\"));\n      },\n      { once: true }\n    );\n  });\n};\n\n/** Reports progress over about two seconds, then holds in processing before it resolves. */\nconst simulateUpload = async (\n  file: File,\n  { signal, onProgress }: UploadContext\n) => {\n  const steps = 16;\n\n  for (let step = 1; step <= steps; step += 1) {\n    // oxlint-disable-next-line eslint/no-await-in-loop -- progress arrives in order, one step after another.\n    await pause(110, signal);\n    onProgress(Math.round((file.size * step) / steps));\n  }\n\n  await pause(600, signal);\n\n  return { key: `uploads/${file.name}` };\n};\n\nexport { simulateUpload };\n",
+      "path": "src/uploading.ts",
+      "target": "@components/showcase/uploading.ts",
+      "type": "registry:component"
+    }
+  ]
+}

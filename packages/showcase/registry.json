@@ -11497,6 +11497,148 @@
       ]
     },
     {
+      "name": "dropzone-composer",
+      "type": "registry:block",
+      "title": "Dropzone: Composer",
+      "description": "Drag images anywhere on the page: the composer shows its overlay and attaches them in one Undo step. Type `@` to mention an attachment, and hover the mention to see its progress or preview. Remove a card and press Undo to bring it back and resume its upload.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/attachment",
+        "@erbium/button",
+        "@erbium/dropzone",
+        "@erbium/editor",
+        "@erbium/editor-dropzone",
+        "@erbium/editor-reference",
+        "@erbium/editor-suggestion-menu",
+        "@erbium/reference-preview",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/dropzone/variants/composer.tsx",
+          "target": "@components/showcase/dropzone/variants/composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dropzone-dialog",
+      "type": "registry:block",
+      "title": "Dropzone: Dialog",
+      "description": "A dialog with its own page dropzone takes files dropped anywhere while it is open. Close it, and the composer takes page drops again.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dialog",
+        "@erbium/dropzone",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/dropzone/variants/dialog.tsx",
+          "target": "@components/showcase/dropzone/variants/dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All dropzone examples.",
+      "name": "dropzone-examples",
+      "registryDependencies": [
+        "@erbium-examples/dropzone-overview",
+        "@erbium-examples/dropzone-composer",
+        "@erbium-examples/dropzone-dialog"
+      ],
+      "title": "Dropzone examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "dropzone-overview",
+      "type": "registry:block",
+      "title": "Dropzone: Overview",
+      "description": "A dashed area with its text centered. Drop files on it, or click it to choose files. Each accepted file uploads as an attachment card, and files that break the rules are listed below the area.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": ["@erbium/dropzone", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/dropzone/variants/overview.tsx",
+          "target": "@components/showcase/dropzone/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dropzone-stories",
+      "type": "registry:item",
+      "title": "Dropzone stories",
+      "description": "All dropzone variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/attachment",
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/dialog",
+        "@erbium/dropzone",
+        "@erbium/editor",
+        "@erbium/editor-dropzone",
+        "@erbium/editor-reference",
+        "@erbium/editor-suggestion-menu",
+        "@erbium/reference-preview",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/dropzone/dropzone.stories.tsx",
+          "target": "@components/showcase/dropzone/dropzone.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/dropzone/variants/composer.tsx",
+          "target": "@components/showcase/dropzone/variants/composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/dropzone/variants/dialog.tsx",
+          "target": "@components/showcase/dropzone/variants/dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/dropzone/variants/overview.tsx",
+          "target": "@components/showcase/dropzone/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "editable-demo",
       "type": "registry:component",
       "title": "editable demo",

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All dropzone examples.",
+  "name": "dropzone-examples",
+  "registryDependencies": [
+    "@erbium-examples/dropzone-overview",
+    "@erbium-examples/dropzone-composer",
+    "@erbium-examples/dropzone-dialog"
+  ],
+  "title": "Dropzone examples",
+  "type": "registry:item"
+}

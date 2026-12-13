@@ -1069,6 +1069,26 @@
       ]
     },
     {
+      "name": "dropzone",
+      "type": "registry:block",
+      "title": "Dropzone",
+      "description": "Erbium dropzone block.",
+      "dependencies": ["@erbium-ui/react@^0.7.3"],
+      "registryDependencies": [
+        "@erbium/attachment",
+        "@erbium/icon",
+        "@erbium/spinner",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/dropzone.tsx",
+          "target": "@blocks/dropzone.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "editable",
       "type": "registry:ui",
       "title": "Editable",
@@ -1189,6 +1209,29 @@
         {
           "path": "src/editor/editor-code-block.tsx",
           "target": "@editor/editor-code-block.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-dropzone",
+      "type": "registry:component",
+      "title": "Editor Dropzone",
+      "description": "Erbium editor dropzone component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.3",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-dropzone.tsx",
+          "target": "@editor/editor-dropzone.tsx",
           "type": "registry:component"
         }
       ]

@@ -18,8 +18,10 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
+| `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
+| `@erbium-ui/react/dropzone` | `Dropzone` and hooks | `checkFiles` |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts and hooks | Command helpers |
 | `@erbium-ui/react/editor/schema` | — | Server-side block document parsing |
@@ -41,10 +43,23 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/table-of-contents` | `TableOfContents`, sources and hooks | Active entry and nesting levels |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` | Splitting and validating tags |
 | `@erbium-ui/react/truncate` | `Truncate.Root` | Overflow checks and middle splits |
+| `@erbium-ui/react/upload` | `useUploadStore` and hooks | `createUploadStore` |
 | `@erbium-ui/react/video-player` | `VideoPlayer` and hooks | — |
 | `@erbium-ui/react/video-player/hls` | `HlsVideo` | — |
 
 In React Server Components, compose interactive parts and hooks in a client component. You can call the helpers in the last column directly in server code.
+
+## Attachment Manager
+
+Use `useAttachmentManager({ scope, upload })` from `@erbium-ui/react/attachment-manager` for one draft. Read the ordered list with `useAttachments(manager)`. Call `manager.sync(references)` after editor changes so Undo can restore detached files. Check `manager.blockers()` before sending and call `release()` only when Undo can no longer restore those files.
+
+## Dropzone
+
+Wrap a `Dropzone.Trigger` in `Dropzone.Root` from `@erbium-ui/react/dropzone`. Set `target="page"` for a fallback destination outside local zones. The `onFiles(files, details)` callback receives accepted files and reports individual rejections in `details.rejected`. Use `checkFiles` for the same validation outside React.
+
+## Upload
+
+Use `useUploadStore({ upload })` from `@erbium-ui/react/upload` with a host-provided handler. Call `store.add(files)` and render one card per id from `useUploadIds(store)`. Subscribe inside each card with `useUpload(store, id)` to isolate progress updates. The handler should honor cancellation and resolve only when the file is ready.
 
 ## Editor
 

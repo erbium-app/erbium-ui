@@ -132,6 +132,7 @@
       "code-block",
       "block-editor",
       "copy-button",
+      "dropzone",
       "diff-view",
       "file-view",
       "file-tree",
@@ -195,7 +196,10 @@
       "table-of-contents",
       "tag-creation",
       "truncate",
-      "video-player"
+      "video-player",
+      "dropzone",
+      "upload",
+      "attachment-manager"
     ]
   }
 ]
