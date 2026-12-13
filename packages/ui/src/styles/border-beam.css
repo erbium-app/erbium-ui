@@ -9,8 +9,8 @@
  *
  * Each trail is a streak of light that rides the host's box on a CSS motion path from the top
  * centre. The rim mask carves the exact curve, so the path only needs gently rounded corners.
- * The twin sweep runs one clockwise and one counter-clockwise trail halfway round, so they
- * meet at the bottom centre; the orbit runs one trail all the way round.
+ * The twin sweep runs two trails from opposite ends, each half way round, twice; the orbit
+ * runs one trail all the way round. Both follow Elavie's easing and timing.
  *
  * Settings, all optional:
  *   --border-beam-color      hue of the light and its glow (default --ring); set it from a
@@ -18,7 +18,7 @@
  *   --border-beam-width      thickness of the lit rim (default 1px)
  *   --border-beam-length     length of a trail (default 11.25rem, at most half the host's
  *                            longer side)
- *   --border-beam-duration   one sweep or one lap (default 2s for sweep, 2.4s for orbit)
+ *   --border-beam-duration   one sweep or one lap (default 2s for sweep, 1.6s for orbit)
  *   --border-beam-inset      where the beam's outer edge sits, from the host's padding box
  *                            (default: the host's border plus the 1px rim, outwards)
  */
@@ -110,27 +110,30 @@
     mask-origin: padding-box, padding-box, padding-box, border-box;
   }
 
-  /* A trail: a streak of light, brightest at its core, that lies along the motion path and
-     turns with it. It is at most a few rem across, so on a short host it never reaches the
-     opposite edge. The core mixes toward the text colour, so it reads hotter in dark mode and
-     deeper in light. The path rounds its corners, so the streak turns smoothly. */
+  /* A trail, as in Elavie's composer: a square of light whose gradient runs along the motion
+     path and turns with it. It is never taller than the host's shorter side, so on a short
+     host it lights one edge, not both. The core mixes toward the text colour, so it reads
+     hotter in dark mode and deeper in light. The path rounds its corners, so the trail turns
+     smoothly. */
   [data-slot="border-beam-trail"] {
     --border-beam-turn: 0.75rem;
+    --border-beam-from: 0%;
 
     position: absolute;
     top: 0;
     left: 0;
     width: min(var(--border-beam-length, 11.25rem), 50cqmax);
-    height: min(2.5rem, 90cqmin);
-    background: radial-gradient(
-      closest-side,
-      color-mix(in oklab, var(--border-beam-tone), var(--foreground) 30%),
-      var(--border-beam-tone) 30%,
-      color-mix(in oklab, var(--border-beam-tone) 40%, transparent) 65%,
+    height: min(var(--border-beam-length, 11.25rem), 100cqmin);
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--border-beam-tone) 40%,
+      color-mix(in oklab, var(--border-beam-tone), var(--foreground) 30%) 50%,
+      var(--border-beam-tone) 60%,
       transparent
     );
     offset-anchor: center;
-    offset-distance: 0%;
+    offset-distance: var(--border-beam-from);
     offset-path: polygon(
       50% 0,
       calc(100% - var(--border-beam-turn)) 0,
@@ -169,47 +172,13 @@
     offset-rotate: auto;
     opacity: 0;
 
-    &[data-direction="counterclockwise"] {
-      offset-path: polygon(
-        50% 0,
-        var(--border-beam-turn) 0,
-        calc(0.6173 * var(--border-beam-turn))
-          calc(0.0761 * var(--border-beam-turn)),
-        calc(0.2929 * var(--border-beam-turn))
-          calc(0.2929 * var(--border-beam-turn)),
-        calc(0.0761 * var(--border-beam-turn))
-          calc(0.6173 * var(--border-beam-turn)),
-        0 var(--border-beam-turn),
-        0 calc(100% - var(--border-beam-turn)),
-        calc(0.0761 * var(--border-beam-turn))
-          calc(100% - 0.6173 * var(--border-beam-turn)),
-        calc(0.2929 * var(--border-beam-turn))
-          calc(100% - 0.2929 * var(--border-beam-turn)),
-        calc(0.6173 * var(--border-beam-turn))
-          calc(100% - 0.0761 * var(--border-beam-turn)),
-        var(--border-beam-turn) 100%,
-        calc(100% - var(--border-beam-turn)) 100%,
-        calc(100% - 0.6173 * var(--border-beam-turn))
-          calc(100% - 0.0761 * var(--border-beam-turn)),
-        calc(100% - 0.2929 * var(--border-beam-turn))
-          calc(100% - 0.2929 * var(--border-beam-turn)),
-        calc(100% - 0.0761 * var(--border-beam-turn))
-          calc(100% - 0.6173 * var(--border-beam-turn)),
-        100% calc(100% - var(--border-beam-turn)),
-        100% var(--border-beam-turn),
-        calc(100% - 0.0761 * var(--border-beam-turn))
-          calc(0.6173 * var(--border-beam-turn)),
-        calc(100% - 0.2929 * var(--border-beam-turn))
-          calc(0.2929 * var(--border-beam-turn)),
-        calc(100% - 0.6173 * var(--border-beam-turn))
-          calc(0.0761 * var(--border-beam-turn)),
-        calc(100% - var(--border-beam-turn)) 0
-      );
+    &[data-start="bottom"] {
+      --border-beam-from: 50%;
     }
   }
 
-  /* The orbit turns with the reading direction. */
-  [data-slot="border-beam"][data-effect="orbit"]:where(:dir(rtl), [dir="rtl"] *)
+  /* The light turns with the reading direction: clockwise, or counter-clockwise in RTL. */
+  [data-slot="border-beam"]:where(:dir(rtl), [dir="rtl"] *)
     [data-slot="border-beam-trail"] {
     offset-path: polygon(
       50% 0,
@@ -248,28 +217,32 @@
     );
   }
 
-  /* Twin sweep: both trails leave the top centre together and meet at the bottom centre.
-     One run sweeps twice, fading as the trails meet, then rests. */
+  /* Twin sweep, as Elavie's flourish: two trails start at opposite ends, the top and bottom
+     centres, and each sweeps half the rim, easing out of one centre and into the other. The
+     sweep plays twice; each trail then starts where the other ended, so the light circles
+     the rim once without a jump, and comes to rest. */
   [data-slot="border-beam"][data-effect="sweep"]
     [data-slot="border-beam-trail"] {
     --border-beam-run: var(--border-beam-duration, 2s);
 
     animation:
       border-beam-half var(--border-beam-run) var(--border-beam-ease) 2 both,
-      border-beam-cycle var(--border-beam-run) linear 2 both;
+      border-beam-appear 120ms ease-out both,
+      border-beam-rest 300ms ease-out calc(var(--border-beam-run) * 2) forwards;
   }
 
   [data-slot="border-beam"][data-effect="sweep"][data-playback="loop"]
     [data-slot="border-beam-trail"] {
     animation:
       border-beam-half var(--border-beam-run) var(--border-beam-ease) infinite,
-      border-beam-cycle var(--border-beam-run) linear infinite;
+      border-beam-appear 120ms ease-out both;
   }
 
-  /* Orbit: one trail laps the whole rim at a steady pace. A single lap eases in and out. */
+  /* Orbit, as Elavie's loading beam: one trail laps the rim, easing out of the top centre
+     and back into it. */
   [data-slot="border-beam"][data-effect="orbit"]
     [data-slot="border-beam-trail"] {
-    --border-beam-run: var(--border-beam-duration, 2.4s);
+    --border-beam-run: var(--border-beam-duration, 1.6s);
 
     animation:
       border-beam-lap var(--border-beam-run) var(--border-beam-ease) both,
@@ -280,7 +253,7 @@
   [data-slot="border-beam"][data-effect="orbit"][data-playback="loop"]
     [data-slot="border-beam-trail"] {
     animation:
-      border-beam-lap var(--border-beam-run) linear infinite,
+      border-beam-lap var(--border-beam-run) var(--border-beam-ease) infinite,
       border-beam-appear 120ms ease-out both;
   }
 
@@ -350,11 +323,11 @@
 
 @keyframes border-beam-half {
   from {
-    offset-distance: 0%;
+    offset-distance: var(--border-beam-from);
   }
 
   to {
-    offset-distance: 50%;
+    offset-distance: calc(var(--border-beam-from) + 50%);
   }
 }
 
@@ -384,22 +357,6 @@
   }
 
   to {
-    opacity: 0;
-  }
-}
-
-/* A looping sweep fades as the trails meet, so the next one starts from the top unseen. */
-@keyframes border-beam-cycle {
-  0% {
-    opacity: 0;
-  }
-
-  6%,
-  85% {
-    opacity: 1;
-  }
-
-  100% {
     opacity: 0;
   }
 }

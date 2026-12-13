@@ -105,8 +105,8 @@ describe(BorderBeam, () => {
       playback: "once",
     });
     expect(
-      trailsOf(container).map((trail) => trail.dataset.direction)
-    ).toStrictEqual(["clockwise", "counterclockwise"]);
+      trailsOf(container).map((trail) => trail.dataset.start)
+    ).toStrictEqual(["top", "bottom"]);
 
     rerender(<Host effect="orbit" playback="loop" />);
 

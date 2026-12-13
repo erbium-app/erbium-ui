@@ -11,8 +11,8 @@ type BorderBeamPlayback = "once" | "loop" | "stopped";
 
 type BorderBeamProps = Omit<React.ComponentProps<"span">, "children"> & {
   /**
-   * `sweep` starts two trails together at the top centre, runs them down opposite sides
-   * and meets them at the bottom centre. `orbit` runs one trail round the whole rim.
+   * `sweep` starts two trails at the top and bottom centres and runs each half way round,
+   * twice, so the light circles the rim once. `orbit` runs one trail round the whole rim.
    * @default "sweep"
    */
   effect?: BorderBeamEffect;
@@ -85,17 +85,14 @@ const BorderBeam = ({
       <span data-slot="border-beam-light">
         {effect === "sweep" ? (
           <React.Fragment key={`sweep-${run}`}>
-            <span data-slot="border-beam-trail" data-direction="clockwise" />
-            <span
-              data-slot="border-beam-trail"
-              data-direction="counterclockwise"
-            />
+            <span data-slot="border-beam-trail" data-start="top" />
+            <span data-slot="border-beam-trail" data-start="bottom" />
           </React.Fragment>
         ) : (
           <span
             key={`orbit-${run}`}
             data-slot="border-beam-trail"
-            data-direction="clockwise"
+            data-start="top"
           />
         )}
       </span>
