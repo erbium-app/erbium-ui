@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-overview",
+  "type": "registry:component",
+  "title": "Chip: Overview",
+  "description": "",
+  "registryDependencies": ["@erbium/chip", "@erbium/icon", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Chip,\n  ChipIndicator,\n  ChipLabel,\n  ChipMedia,\n  ChipRemove,\n} from \"@/registry/erbium/ui/chip\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { useState } from \"react\";\n\nexport default function ChipOverviewExample() {\n  const [tags, setTags] = useState([\"TypeScript\", \"Design system components\"]);\n\n  return (\n    <div className=\"flex flex-wrap items-center gap-related\">\n      <Chip size=\"lg\">\n        <ChipMedia>\n          <Icon name=\"app-window\" />\n        </ChipMedia>\n        <ChipLabel>Erbium UI roadmap</ChipLabel>\n      </Chip>\n      <Chip radius=\"pill\" variant=\"tag-green\">\n        <ChipIndicator aria-hidden />\n        <ChipLabel>Connected</ChipLabel>\n      </Chip>\n      {tags.map((tag) => (\n        <Chip key={tag} variant=\"tag-blue\" size=\"sm\">\n          <ChipLabel>{tag}</ChipLabel>\n          <ChipRemove\n            visibility={tag === \"TypeScript\" ? \"always\" : \"hover\"}\n            aria-label={`Remove ${tag}`}\n            onClick={() => {\n              setTags(tags.filter((value) => value !== tag));\n            }}\n          />\n        </Chip>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/chip/variants/overview.tsx",
+      "target": "@components/showcase/chip/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "Chip",
+  "description": "Erbium chip component.",
+  "dependencies": ["@base-ui/react"],
+  "registryDependencies": [
+    "@erbium/badge",
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/skeleton-hints",
+    "@erbium/truncate",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/components/chip.tsx",
+      "target": "@ui/chip.tsx",
+      "type": "registry:ui",
+      "content": "import { mergeProps } from \"@base-ui/react/merge-props\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport type { ComponentProps } from \"react\";\n\nimport { skeletonBlock } from \"@/registry/erbium/lib/skeleton-hints\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { badgeTones } from \"@/registry/erbium/ui/badge\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Truncate } from \"@/registry/erbium/ui/truncate\";\n\nconst sizes = {\n  xs: \"min-h-control-xs gap-joined px-1.5 text-metadata [--chip-media:--spacing(3)]\",\n  sm: \"min-h-control-xs px-2 text-control-sm [--chip-media:--spacing(3.5)]\",\n  default: \"min-h-6 px-2 text-control [--chip-media:--spacing(4)]\",\n  lg: \"min-h-control px-control-inset text-control [--chip-media:--spacing(5)]\",\n};\n\ntype ChipVariant = keyof typeof badgeTones | \"soft\" | \"subtle\";\n\ninterface ChipProps extends useRender.ComponentProps<\"span\"> {\n  size?: keyof typeof sizes;\n  radius?: \"rounded\" | \"pill\";\n  variant?: ChipVariant;\n}\n\nconst Chip = ({\n  className,\n  render,\n  variant = \"secondary\",\n  size = \"default\",\n  radius = \"rounded\",\n  ...props\n}: ChipProps) => {\n  const tone = variant === \"soft\" || variant === \"subtle\" ? \"ghost\" : variant;\n\n  return useRender({\n    render,\n    defaultTagName: \"span\",\n    state: { slot: \"chip\", size, radius, variant },\n    props: mergeProps<\"span\">(\n      {\n        ...skeletonBlock,\n        className: cn(\n          badgeTones[tone],\n          \"group/chip inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0\",\n          sizes[size],\n          radius === \"pill\" ? \"rounded-full\" : \"rounded-md\",\n          variant === \"soft\" && \"bg-accent-selected text-link\",\n          variant === \"subtle\" && \"text-muted-foreground hover:bg-accent\",\n          className\n        ),\n      },\n      props\n    ),\n  });\n};\n\nconst ChipMedia = ({ className, ...props }: ComponentProps<\"span\">) => (\n  <span\n    data-slot=\"chip-media\"\n    className={cn(\n      \"inline-flex size-(--chip-media) shrink-0 items-center justify-center overflow-hidden rounded-sm *:size-full *:object-cover\",\n      className\n    )}\n    {...props}\n  />\n);\n\nconst ChipIndicator = ({ className, ...props }: ComponentProps<\"span\">) => (\n  <span\n    data-slot=\"chip-indicator\"\n    className={cn(\"size-1.5 shrink-0 rounded-full bg-current\", className)}\n    {...props}\n  />\n);\n\nconst ChipLabel = ({\n  variant = \"fade\",\n  tooltip = true,\n  ...props\n}: ComponentProps<typeof Truncate>) => (\n  <Truncate\n    data-slot=\"chip-label\"\n    variant={variant}\n    tooltip={tooltip}\n    {...props}\n  />\n);\n\ninterface ChipRemoveProps extends ComponentProps<typeof Button> {\n  visibility?: \"always\" | \"hover\";\n}\n\nconst ChipRemove = ({\n  className,\n  visibility = \"always\",\n  children,\n  ...props\n}: ChipRemoveProps) => (\n  <Button\n    data-slot=\"chip-remove\"\n    data-visibility={visibility}\n    variant=\"ghost\"\n    size=\"icon-xs\"\n    className={cn(\n      \"-ms-0.5 shrink-0 rounded-full opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none\",\n      visibility === \"hover\" &&\n        \"hover-capable:opacity-0 hover-capable:group-focus-within/chip:opacity-100 hover-capable:group-hover/chip:opacity-100\",\n      className\n    )}\n    {...props}\n  >\n    {children ?? <Icon name=\"x\" className=\"pointer-events-none\" />}\n  </Button>\n);\n\nexport { Chip, ChipIndicator, ChipLabel, ChipMedia, ChipRemove };\n\nexport type { ChipProps, ChipRemoveProps, ChipVariant };\n"
+    }
+  ]
+}

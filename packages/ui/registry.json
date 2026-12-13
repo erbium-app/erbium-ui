@@ -554,6 +554,28 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "Erbium chip component.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/truncate",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/chip.tsx",
+          "target": "@ui/chip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "choice-classes",
       "type": "registry:lib",
       "title": "Choice Classes",

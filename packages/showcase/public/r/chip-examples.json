@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All chip examples.",
+  "name": "chip-examples",
+  "registryDependencies": ["@erbium-examples/chip-overview"],
+  "title": "Chip examples",
+  "type": "registry:item"
+}

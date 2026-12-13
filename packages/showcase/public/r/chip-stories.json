@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-stories",
+  "type": "registry:item",
+  "title": "Chip stories",
+  "description": "All chip variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/chip",
+    "@erbium/csp-provider",
+    "@erbium/icon",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport OverviewExample from \"./variants/overview\";\n\n\nconst meta = {\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nUse a chip for an item such as a selected tag, file or workspace. Use a [Badge](/docs/components/badge) for standalone status.\\n\\n```tsx\\nimport {\\n  Chip,\\n  ChipLabel,\\n  ChipMedia,\\n  ChipRemove,\\n} from \\\"@/registry/erbium/ui/chip\\\";\\n\\n<Chip radius=\\\"pill\\\" variant=\\\"tag-blue\\\">\\n  <ChipMedia>\\n    <img src={avatar} alt=\\\"\\\" />\\n  </ChipMedia>\\n  <ChipLabel>{name}</ChipLabel>\\n  <ChipRemove\\n    aria-label={`Remove ${name}`}\\n    visibility=\\\"hover\\\"\\n    onClick={remove}\\n  />\\n</Chip>;\\n```\\n\\n## Parts\\n\\n- `Chip` renders a span. Use `render` to compose a trigger. Keep the primary trigger and remove button as siblings when both are interactive.\\n- `ChipMedia` reserves a fixed square for an avatar, thumbnail or icon. `ChipIndicator` adds a dot. Supply an accessible name if the dot communicates status.\\n- `ChipLabel` uses [Truncate](/docs/components/truncate) to fade long labels and show their full text in a tooltip only when clipped. Set `variant=\\\"ellipsis\\\"` for dots or `tooltip={false}` when a richer preview is available.\\n- `ChipRemove` is a button. Give it a specific accessible name. Its default visibility is `always`. With `visibility=\\\"hover\\\"`, it retains its space and appears on hover or keyboard focus. Touch devices keep it visible.\\n\\n## Sizing and appearance\\n\\nUse `size=\\\"xs\\\" | \\\"sm\\\" | \\\"default\\\" | \\\"lg\\\"` and `radius=\\\"rounded\\\" | \\\"pill\\\"`. The default is rounded with a secondary surface. Use Badge colors, `soft` or `subtle`. Chips fit their content up to 12rem or their container width. Override the limit with a `max-w-*` class. Only the label shrinks.\" },\n    },\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Components/Chip\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import {\\n  Chip,\\n  ChipIndicator,\\n  ChipLabel,\\n  ChipMedia,\\n  ChipRemove,\\n} from \\\"@/registry/erbium/ui/chip\\\";\\nimport { Icon } from \\\"@/registry/erbium/ui/icon.jsx\\\";\\nimport { useState } from \\\"react\\\";\\n\\nexport default function ChipOverviewExample() {\\n  const [tags, setTags] = useState([\\\"TypeScript\\\", \\\"Design system components\\\"]);\\n\\n  return (\\n    <div className=\\\"flex flex-wrap items-center gap-related\\\">\\n      <Chip size=\\\"lg\\\">\\n        <ChipMedia>\\n          <Icon name=\\\"app-window\\\" />\\n        </ChipMedia>\\n        <ChipLabel>Erbium UI roadmap</ChipLabel>\\n      </Chip>\\n      <Chip radius=\\\"pill\\\" variant=\\\"tag-green\\\">\\n        <ChipIndicator aria-hidden />\\n        <ChipLabel>Connected</ChipLabel>\\n      </Chip>\\n      {tags.map((tag) => (\\n        <Chip key={tag} variant=\\\"tag-blue\\\" size=\\\"sm\\\">\\n          <ChipLabel>{tag}</ChipLabel>\\n          <ChipRemove\\n            visibility={tag === \\\"TypeScript\\\" ? \\\"always\\\" : \\\"hover\\\"}\\n            aria-label={`Remove ${tag}`}\\n            onClick={() => {\\n              setTags(tags.filter((value) => value !== tag));\\n            }}\\n          />\\n        </Chip>\\n      ))}\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+      "path": "src/chip/chip.stories.tsx",
+      "target": "@components/showcase/chip/chip.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import {\n  Chip,\n  ChipIndicator,\n  ChipLabel,\n  ChipMedia,\n  ChipRemove,\n} from \"@/registry/erbium/ui/chip\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { useState } from \"react\";\n\nexport default function ChipOverviewExample() {\n  const [tags, setTags] = useState([\"TypeScript\", \"Design system components\"]);\n\n  return (\n    <div className=\"flex flex-wrap items-center gap-related\">\n      <Chip size=\"lg\">\n        <ChipMedia>\n          <Icon name=\"app-window\" />\n        </ChipMedia>\n        <ChipLabel>Erbium UI roadmap</ChipLabel>\n      </Chip>\n      <Chip radius=\"pill\" variant=\"tag-green\">\n        <ChipIndicator aria-hidden />\n        <ChipLabel>Connected</ChipLabel>\n      </Chip>\n      {tags.map((tag) => (\n        <Chip key={tag} variant=\"tag-blue\" size=\"sm\">\n          <ChipLabel>{tag}</ChipLabel>\n          <ChipRemove\n            visibility={tag === \"TypeScript\" ? \"always\" : \"hover\"}\n            aria-label={`Remove ${tag}`}\n            onClick={() => {\n              setTags(tags.filter((value) => value !== tag));\n            }}\n          />\n        </Chip>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/chip/variants/overview.tsx",
+      "target": "@components/showcase/chip/variants/overview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      {children}\n      {toast && <Toaster />}\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

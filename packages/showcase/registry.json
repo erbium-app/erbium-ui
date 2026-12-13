@@ -7145,6 +7145,64 @@
       ]
     },
     {
+      "description": "All chip examples.",
+      "name": "chip-examples",
+      "registryDependencies": ["@erbium-examples/chip-overview"],
+      "title": "Chip examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "chip-overview",
+      "type": "registry:component",
+      "title": "Chip: Overview",
+      "description": "",
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/chip/variants/overview.tsx",
+          "target": "@components/showcase/chip/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "chip-stories",
+      "type": "registry:item",
+      "title": "Chip stories",
+      "description": "All chip variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/chip/chip.stories.tsx",
+          "target": "@components/showcase/chip/chip.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/chip/variants/overview.tsx",
+          "target": "@components/showcase/chip/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "code-block-changing-source",
       "type": "registry:component",
       "title": "Code Block: Changing Source",

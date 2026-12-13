@@ -1521,6 +1521,19 @@
     ]
   },
   {
+    "name": "chip",
+    "title": "Components/Chip",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/chip/variants/overview.tsx",
+        "usage": ["src/chip/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "code-block",
     "title": "Blocks/Code Block",
     "variants": [
