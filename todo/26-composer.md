@@ -1,6 +1,6 @@
 # Editor API for pages and an agentic composer
 
-The shared editor foundations are in place. See the [headless state model](#headless-state-model) for API boundaries and [prompt preferences](#prompt-preferences-and-constraints) for configurable behavior. Start with the [standalone border beam and foundation phases](#foundation-and-delivery-order). Complete the [editor integration checks](#editor-work-in-commit-order) alongside the first text fixture. The website prompt still sends strings. The inline reference exists only in tests.
+The shared editor foundations are in place. See the [headless state model](#headless-state-model) for API boundaries and [prompt preferences](#prompt-preferences-and-constraints) for configurable behavior. Start with the [standalone border beam and foundation phases](#foundation-and-delivery-order). Complete the [editor integration checks](#editor-work-in-commit-order) alongside the first text fixture. The website prompt still sends strings. Inline references ship as an opt-in [editor entry](../packages/content/react/editor.md#inline-references) and the [Reference Preview](../packages/content/components/reference-preview/index.md) block. No app uses them yet.
 
 ## What the local references teach us
 
@@ -58,15 +58,18 @@ The [plugin](../packages/react/src/editor/suggestion/plugin.ts) and [headless me
 
 ### E5. Prove an optional inline reference and clipboard policy
 
-The [reference fixture](../packages/react/src/editor/suggestion/reference.test.tsx) keeps identity in JSON and exposes readable labels on copy. The page schema rejects the custom atom. File paste and drop can be handed to the host independently of Markdown text.
+Done 2026-12-13. `@erbium-ui/react/editor/reference` stores `{ scope, id, kind, label }` in an atomic node. Nothing parses one from HTML or Markdown, and copy writes labels only. The [tests](../packages/react/src/editor/reference/reference.test.tsx) cover `@` insertion by keyboard and pointer, adjacent and repeated atoms, single-occurrence deletion, marks, pasting its own copied HTML, forged markup and restore. Attachments are a history-tracked document attribute. `detachEditorReference` removes an attachment and all its mentions in one Undo step. The styled [Reference Preview](../packages/ui/src/blocks/reference-preview.tsx) shares one hover card and one popover per surface.
 
-- [ ] Test cross-application HTML, image plus text, adjacent tokens, deletion and restore with real clipboard data. Treat external labels as ordinary text. Validate version, kind, scope and permissions before restoring a structured reference.
+- [ ] Test real clipboard data, cross-application HTML, image plus text and native caret Backspace in a browser. jsdom covers ProseMirror's handlers only.
+- [ ] Restore a structured reference on same-editor paste after rechecking `accept`. Paste now produces readable text.
+- [ ] Coordinate host retention for detached resources. Keep them while Undo can restore them, release after the draft resets or is accepted, and recheck access on Undo.
 
 ### E6. Prove snapshot and restore boundaries
 
 The [scratchpad](../apps/website/src/components/scratchpad.tsx) sends selection snapshots to an opted-in receiver. The website tracks document and quote changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
 
-- [ ] Extend projection to complete blocks, nested lists and adjacent marks. Compare preview with outgoing parts. Keep attachments and quotes separate. Never send live references through a string-only route.
+- [x] Project references in order with Markdown text parts and a deduplicated manifest. A fake host resolves each key to media and refuses unresolved or string-only sends.
+- [ ] Compare the preview with outgoing parts in an app. Keep attachments and quotes separate. Wire a real transport only through the TanStack AI adapter.
 - [ ] Track scope, draft generation, attachment changes and tool settings through delayed validation and receipt. Test navigation, rejected sends and Undo after successful submission. Use a fresh keyed history for a new draft.
 
 ## Foundation and delivery order
