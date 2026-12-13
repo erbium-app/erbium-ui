@@ -13,12 +13,44 @@ import { Form, useAppForm } from "#components/form";
 import { StatefulButton } from "#components/stateful-button";
 import type { StatefulButtonProps } from "#components/stateful-button";
 
+const anyEmail = Schema.toStandardSchemaV1(
+  Schema.Struct({ email: Schema.String })
+);
+
+const requiredEmail = Schema.toStandardSchemaV1(
+  Schema.Struct({ email: Schema.NonEmptyString })
+);
+
 const status = () => screen.getByRole("status").textContent;
 
 const settle = async () => {
   await act(async () => {
     await Promise.resolve();
   });
+};
+
+const RequiredEmail = () => {
+  const form = useAppForm({
+    defaultValues: { email: "" },
+    onSubmit: () => {},
+    validators: {
+      onDynamic: requiredEmail,
+    },
+  });
+
+  return (
+    <Form form={form}>
+      <form.SubmitButton>Subscribe</form.SubmitButton>
+      <button
+        type="button"
+        onClick={() => {
+          form.setFieldValue("email", "ada@example.com");
+        }}
+      >
+        Fill
+      </button>
+    </Form>
+  );
 };
 
 describe(StatefulButton, () => {
@@ -139,9 +171,7 @@ describe(StatefulButton, () => {
           }
         },
         validators: {
-          onDynamic: Schema.toStandardSchemaV1(
-            Schema.Struct({ email: Schema.String })
-          ),
+          onDynamic: anyEmail,
         },
       });
 
@@ -177,9 +207,7 @@ describe(StatefulButton, () => {
         defaultValues: { email: "" },
         onSubmit: submitted,
         validators: {
-          onDynamic: Schema.toStandardSchemaV1(
-            Schema.Struct({ email: Schema.NonEmptyString })
-          ),
+          onDynamic: requiredEmail,
         },
       });
 
@@ -197,6 +225,88 @@ describe(StatefulButton, () => {
     await settle();
 
     expect(submitted).not.toHaveBeenCalled();
+    expect(button.dataset.state).toBe("idle");
+  });
+
+  it("resets after the default success and error durations", async () => {
+    const onClick = vi
+      .fn<() => Promise<void>>()
+      .mockResolvedValueOnce()
+      .mockRejectedValueOnce(new Error("offline"));
+
+    vi.stubGlobal("reportError", vi.fn<typeof globalThis.reportError>());
+
+    render(<StatefulButton onClick={onClick}>Save</StatefulButton>);
+    const button = screen.getByRole("button", { name: "Save" });
+    const phases: (string | undefined)[] = [];
+    fireEvent.click(button);
+    await settle();
+    act(() => {
+      vi.advanceTimersByTime(1499);
+    });
+    phases.push(button.dataset.state);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    phases.push(button.dataset.state);
+    fireEvent.click(button);
+    await settle();
+    act(() => {
+      vi.advanceTimersByTime(2999);
+    });
+    phases.push(button.dataset.state);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    phases.push(button.dataset.state);
+
+    expect(phases).toStrictEqual(["success", "idle", "error", "idle"]);
+  });
+
+  it("stays locked while loading even with disabled set to false", () => {
+    const onClick = vi.fn<() => Promise<void>>().mockResolvedValue();
+
+    render(
+      <StatefulButton disabled={false} onClick={onClick}>
+        Save
+      </StatefulButton>
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("reports a rejection that settles after unmount", async () => {
+    const report = vi.fn<typeof globalThis.reportError>();
+    vi.stubGlobal("reportError", report);
+    const failure = new Error("offline");
+    const onClick = vi.fn<() => Promise<void>>().mockRejectedValue(failure);
+
+    const { unmount } = render(
+      <StatefulButton onClick={onClick}>Save</StatefulButton>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    unmount();
+    await settle();
+
+    expect(report).toHaveBeenCalledExactlyOnceWith(failure);
+  });
+
+  it("keeps a failed validation idle after the field is edited", async () => {
+    vi.useRealTimers();
+
+    render(<RequiredEmail />);
+    const button = screen.getByRole("button", { name: "Subscribe" });
+    fireEvent.click(button);
+    await settle();
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Fill" }));
+    await settle();
+
     expect(button.dataset.state).toBe("idle");
   });
 });
