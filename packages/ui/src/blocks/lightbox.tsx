@@ -552,4 +552,6 @@ export {
   LightboxZoomOut,
 };
 
+export { useLightboxPayload } from "@ramka/react";
+
 export type { LightboxHandle, LightboxStepIndicatorProps };

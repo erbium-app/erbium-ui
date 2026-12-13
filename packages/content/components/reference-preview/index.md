@@ -1,9 +1,9 @@
 ---
 title: "Reference Preview"
-description: "Inline mentions of images and other resources, with a shared quick look and details."
+description: "Inline mentions of images and other resources, with a shared quick look and lightbox."
 ---
 
-A reference names a resource the host owns, such as an attached image or one from earlier in the chat. `ReferenceMention` shows it in running text. `ReferencePreview` gives every mention and thumbnail inside it one quick look and one details popover. The editor binding draws the same mentions in a prompt.
+A reference names a resource the host owns, such as an attached image or one from earlier in the chat. `ReferenceMention` shows it in running text. `ReferencePreview` gives every mention and thumbnail inside it one quick look and one [Lightbox](/docs/blocks/lightbox). The editor binding draws the same mentions in a prompt.
 
 **Import:** `@erbium/ui/blocks/reference-preview`, `@erbium/ui/components/inline-reference` and `@erbium/ui/editor/editor-reference`
 
@@ -35,7 +35,7 @@ import {
 </ReferencePreview>;
 ```
 
-`resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload. `progress` from 0 to 1 labels a loading upload.
+`resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, full?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload, and optionally a larger `full` image with its `width` and `height` for the lightbox. The lightbox loads it only when it opens and falls back to `image`. `progress` from 0 to 1 labels a loading upload.
 
 `renderActions` adds optional host actions such as Save as Element only while the resource is ready. Recheck authorization when executing an action. A thumbnail download failure shows a fallback and leaves the resource status with the host. The block calls nothing itself and needs no backend.
 
@@ -50,17 +50,18 @@ ReferencePreview
 │   └── InlineReferencePreview
 │       └── InlineReferencePreviewMedia
 │           └── InlineReferencePreviewLabel
-└── (one shared Popover)
-    └── InlineReferencePreview
-        ├── InlineReferencePreviewMedia
-        └── InlineReferencePreviewActions
+└── (one shared Lightbox)
+    ├── LightboxZoom, or the status card when not ready
+    └── LightboxFooter
+        ├── LightboxCaption
+        └── actions
 ```
 
 `ReferencePreviewTrigger` turns any button into a trigger for a reference, including a thumbnail in an attachment strip. Use `<AttachmentTrigger render={<ReferencePreviewTrigger reference={image} />}>` around `AttachmentMedia variant="image"` to preserve the attachment’s flush media styling. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
 
 ## Interaction
 
-Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter pins the same image and overlaid title. Optional host actions appear below the image. Escape there closes the details only, and is marked as handled, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the details directly.
+Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the image in the lightbox, with its name and optional host actions below. A reference that is not ready shows its state there instead. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
 
 ## In the editor
 
@@ -74,7 +75,7 @@ const extensions = createComposerExtensions({
 });
 ```
 
-In the editor, the caret moves past a mention and it stays out of the Tab order. Select it and press Enter to open its details. Prompt submission is suppressed while it is selected. In a read-only editor or message, Tab reaches each mention.
+In the editor, the caret moves past a mention and it stays out of the Tab order. Select it and press Enter to open it in the lightbox. Prompt submission is suppressed while it is selected. In a read-only editor or message, Tab reaches each mention.
 
 ## Attachments and access
 

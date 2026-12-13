@@ -42,6 +42,11 @@ const resolve: ReferencePreviewResolver = (reference) => {
           src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&h=360&q=75`,
           alt: reference.label,
         },
+        full: {
+          src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&h=1200&q=80`,
+          width: 1600,
+          height: 1200,
+        },
       };
 };
 

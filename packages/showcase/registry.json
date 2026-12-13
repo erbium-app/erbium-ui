@@ -21794,7 +21794,7 @@
       "name": "reference-preview-composer",
       "type": "registry:block",
       "title": "Reference Preview: Composer",
-      "description": "Type `@` to choose an attached image or one from an earlier message. The inline thumbnail keeps each reference identifiable even when names match. Hover for a quick look or activate a chip for details. Remove a thumbnail from the strip and Undo to restore it and its mentions.",
+      "description": "Type `@` to choose an attached image or one from an earlier message. The inline thumbnail keeps each reference identifiable even when names match. Hover for a quick look or activate a chip to open the image in the lightbox. Remove a thumbnail from the strip and Undo to restore it and its mentions.",
       "dependencies": ["@erbium-ui/react@^0.7.4"],
       "registryDependencies": [
         "@erbium/attachment",

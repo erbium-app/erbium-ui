@@ -31,6 +31,11 @@ const states = new Map<string, ReferencePreviewResolution>([
         src: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=480&h=360&q=75",
         alt: "A portrait in soft window light",
       },
+      full: {
+        src: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1600&h=1200&q=80",
+        width: 1600,
+        height: 1200,
+      },
     },
   ],
   ["uploading", { status: "loading", source: "Attached", progress: 0.4 }],

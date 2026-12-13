@@ -2350,7 +2350,7 @@
         "@erbium/hover-card",
         "@erbium/icon",
         "@erbium/inline-reference",
-        "@erbium/popover",
+        "@erbium/lightbox",
         "@erbium/spinner"
       ],
       "files": [

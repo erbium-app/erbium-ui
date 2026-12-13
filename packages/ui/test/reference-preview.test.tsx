@@ -51,6 +51,11 @@ const resolve: ReferencePreviewResolver = (reference) => {
       source: "Attached",
       thumbnail: "https://cdn.test/pose-48.jpg",
       image: { src: "https://cdn.test/pose-512.jpg", alt: "A dancer mid-turn" },
+      full: {
+        src: "https://cdn.test/pose-2048.jpg",
+        width: 2048,
+        height: 1536,
+      },
     };
   }
 
@@ -66,6 +71,9 @@ Object.assign(Range.prototype, {
   getBoundingClientRect: () => layout.getBoundingClientRect(),
   getClientRects: () => layout.getClientRects(),
 });
+
+// The lightbox waits for running animations before it settles; jsdom has none.
+Object.assign(Element.prototype, { getAnimations: () => [] });
 
 type EditorInstance = NonNullable<ReturnType<typeof useEditorInstance>>;
 
@@ -212,7 +220,7 @@ describe("reference preview", () => {
     expect(surface.outerHTML).not.toMatch(/upload-a|draft-1|message-4|chat-2/u);
   });
 
-  it("opens details from a mention, keeps Escape from the chat and returns focus", async () => {
+  it("opens the lightbox from a mention, keeps Escape from the chat and returns focus", async () => {
     const { editor, onChatKey, save, surface } = await setup();
 
     act(() => {
@@ -225,15 +233,19 @@ describe("reference preview", () => {
     fireEvent.mouseDown(mention);
     fireEvent.click(mention);
 
-    const details = await screen.findByRole("dialog");
+    const viewer = await screen.findByRole("dialog");
 
-    expect(details.textContent).not.toContain("Attached");
+    expect(viewer.textContent).not.toContain("Attached");
 
     fireEvent.click(screen.getByRole("button", { name: "Save as Element" }));
-    fireEvent.keyDown(details, { key: "Escape" });
+    fireEvent.keyDown(viewer, { key: "Escape" });
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    // The lightbox returns focus a frame after it closes.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(surface);
     });
     expect({
       saved: save.mock.calls.map(([reference]) => reference.id),
@@ -304,7 +316,7 @@ describe("reference preview", () => {
     ).toBeNull();
   });
 
-  it("pins the same image and single title shown on hover", async () => {
+  it("loads the full image only when the lightbox opens", async () => {
     render(
       <ReferencePreview resolve={resolve}>
         <ReferenceMention reference={pose} />
@@ -316,16 +328,27 @@ describe("reference preview", () => {
     });
     const preview = await screen.findByText("Image 1", {}, { timeout: 2000 });
     const hover = preview.closest("[data-slot=reference-preview-hover]");
-    expect(hover?.textContent).toBe("Image 1");
-    const src = hover?.querySelector("img")?.src;
+    const quickLook = hover?.querySelector("img")?.getAttribute("src");
     fireEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog", { name: "Image 1" });
-    expect(dialog.textContent).toBe("Image 1");
-    expect(dialog.querySelector("img")?.src).toBe(src);
-    expect(dialog.classList.contains("p-0")).toBeTruthy();
+    const viewer = await screen.findByRole("dialog", { name: "Image 1" });
+    expect({
+      quickLook,
+      viewer: viewer.querySelector("img")?.getAttribute("src"),
+      caption: viewer.querySelector("[data-slot=lightbox-caption]")
+        ?.textContent,
+      hover:
+        document.querySelector<HTMLElement>(
+          "[data-slot=reference-preview-hover]"
+        )?.dataset.open ?? "closing",
+    }).toStrictEqual({
+      quickLook: "https://cdn.test/pose-512.jpg",
+      viewer: "https://cdn.test/pose-2048.jpg",
+      caption: "Image 1",
+      hover: "closing",
+    });
   });
 
-  it("shares the details with attachment thumbnails", async () => {
+  it("shares the lightbox with attachment thumbnails", async () => {
     await setup();
 
     const trigger = screen.getByRole("button", { name: "Image 1, attached" });
@@ -340,7 +363,7 @@ describe("reference preview", () => {
     const details = await screen.findByRole("dialog");
 
     expect(details.querySelector("img")?.getAttribute("src")).toBe(
-      "https://cdn.test/pose-512.jpg"
+      "https://cdn.test/pose-2048.jpg"
     );
   });
 

@@ -1,4 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { mergeProps } from "@base-ui/react/merge-props";
 import type { useRender } from "@base-ui/react/use-render";
 import {
   createContext,
@@ -8,8 +9,24 @@ import {
   useRef,
   useState,
 } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import {
+  createLightboxHandle,
+  Lightbox,
+  LightboxCaption,
+  LightboxClose,
+  LightboxContent,
+  LightboxFooter,
+  LightboxHeader,
+  LightboxItem,
+  LightboxMedia,
+  LightboxSlide,
+  LightboxSlides,
+  LightboxTrigger,
+  LightboxZoom,
+  useLightboxPayload,
+} from "#blocks/lightbox";
 import {
   createHoverCardHandle,
   HoverCard,
@@ -20,18 +37,10 @@ import { Icon } from "#components/icon";
 import {
   InlineReference,
   InlineReferencePreview,
-  InlineReferencePreviewActions,
   InlineReferencePreviewLabel,
   InlineReferencePreviewMedia,
 } from "#components/inline-reference";
 import type { InlineReferenceState } from "#components/inline-reference";
-import {
-  createPopoverHandle,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "#components/popover";
-import type { PopoverHandle } from "#components/popover";
 import { Spinner } from "#components/spinner";
 
 /**
@@ -57,6 +66,11 @@ interface ReferencePreviewResolution {
   source?: string;
   /** A preview-sized image. Not the original upload. */
   image?: { src: string; alt: string };
+  /**
+   * A larger image the lightbox loads when it opens, with its pixel size. Falls back to `image`.
+   * Never fetched for the inline mention or the quick look.
+   */
+  full?: { src: string; width?: number; height?: number };
   /** Optional small thumbnail for the inline chip, separate from the preview image. */
   thumbnail?: string;
   /** Upload or processing progress from 0 to 1 while loading. */
@@ -106,8 +120,12 @@ const PreviewImage = ({
 
 interface ReferencePreviewContextValue {
   hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;
-  details: PopoverHandle<ReferencePreviewItem>;
+  viewer: ReturnType<typeof createLightboxHandle<ReferencePreviewItem>>;
   resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;
+  /** Remembers the trigger that opens the lightbox. */
+  track: (trigger: Element) => void;
+  /** Passes focus returning to a trigger inside an editor on to the text and its selection. */
+  handOff: (trigger: HTMLElement) => void;
 }
 
 const ReferencePreviewContext =
@@ -167,19 +185,89 @@ const ReferencePreviewCard = ({
   );
 };
 
-const stopEscape = (event: KeyboardEvent<HTMLElement>, close: () => void) => {
-  if (event.key === "Escape") {
-    // Close this preview only. A chat's own Escape, such as stopping a run, never sees the key.
-    event.preventDefault();
-    event.stopPropagation();
-    close();
+const referenceKey = (reference: ReferencePreviewItem) =>
+  JSON.stringify([reference.scope, reference.id]);
+
+/** The lightbox for the reference whose trigger opened it, with any host actions. */
+const ReferenceViewer = ({
+  resolve,
+  renderActions,
+}: Pick<ReferencePreviewContextValue, "resolve"> &
+  Pick<ReferencePreviewProps, "renderActions">) => {
+  const reference = useLightboxPayload<ReferencePreviewItem>();
+
+  if (!reference) {
+    return null;
   }
+
+  const resolution = resolve(reference);
+  const label = resolution.label ?? reference.label;
+
+  const full: ReferencePreviewResolution["full"] =
+    resolution.full ?? resolution.image;
+
+  const ready = resolution.status === "ready" && full !== undefined;
+
+  return (
+    <LightboxContent
+      aria-label={label}
+      data-slot="reference-preview-viewer"
+      onKeyDown={(event) => {
+        // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.
+        if (event.key === "Escape") {
+          event.stopPropagation();
+        }
+      }}
+    >
+      <LightboxSlides aria-label={label}>
+        <LightboxSlide>
+          <LightboxItem
+            caption={label}
+            index={0}
+            itemId={referenceKey(reference)}
+          >
+            {ready ? (
+              <LightboxZoom>
+                <LightboxMedia width={full.width} height={full.height}>
+                  <PreviewImage
+                    key={JSON.stringify([referenceKey(reference), full.src])}
+                    src={full.src}
+                    alt={resolution.image?.alt ?? label}
+                  />
+                </LightboxMedia>
+              </LightboxZoom>
+            ) : (
+              <div className="grid h-full place-items-center">
+                <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover [&_[data-slot=inline-reference-preview-media]]:rounded-none">
+                  <ReferencePreviewCard
+                    reference={reference}
+                    resolution={resolution}
+                  />
+                </InlineReferencePreview>
+              </div>
+            )}
+          </LightboxItem>
+        </LightboxSlide>
+      </LightboxSlides>
+      <LightboxHeader className="flex justify-end">
+        <LightboxClose />
+      </LightboxHeader>
+      <LightboxFooter className="flex items-center justify-between gap-related">
+        <LightboxCaption />
+        {resolution.status === "ready" && renderActions ? (
+          <div className="flex items-center gap-related">
+            {renderActions(reference, resolution)}
+          </div>
+        ) : null}
+      </LightboxFooter>
+    </LightboxContent>
+  );
 };
 
 interface ReferencePreviewProps {
   /** Looks up the current state of a reference. Return `undefined` for anything unknown. */
   resolve: ReferencePreviewResolver;
-  /** Host actions in the details, such as saving the image elsewhere. */
+  /** Host actions in the lightbox, such as saving the image elsewhere. */
   renderActions?: (
     reference: ReferencePreviewItem,
     resolution: ReferencePreviewResolution
@@ -188,9 +276,9 @@ interface ReferencePreviewProps {
 }
 
 /**
- * One hover preview and one details popover shared by every reference trigger inside, such as the
+ * One hover preview and one lightbox shared by every reference trigger inside, such as the
  * mentions in a prompt or message and the thumbnails of its attachments. Hover or focus shows a
- * quick look; a click, tap or Enter opens the details.
+ * quick look; a click, tap or Enter opens the image in the lightbox.
  */
 const ReferencePreview = ({
   resolve: resolveProp,
@@ -202,22 +290,36 @@ const ReferencePreview = ({
     []
   );
 
-  const details = useMemo(
-    () => createPopoverHandle<ReferencePreviewItem>(),
+  const viewer = useMemo(
+    () => createLightboxHandle<ReferencePreviewItem>(),
     []
   );
 
   const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);
   const opener = useRef<Element | null>(null);
+  const restoring = useRef<Element | null>(null);
 
   const context = useMemo(
     () => ({
       hover,
-      details,
+      viewer,
+      track: (trigger: Element) => {
+        opener.current = trigger;
+      },
+      handOff: (trigger: HTMLElement) => {
+        if (restoring.current !== trigger) {
+          return;
+        }
+
+        restoring.current = null;
+        trigger
+          .closest<HTMLElement>("[contenteditable='true']")
+          ?.focus({ preventScroll: true });
+      },
       resolve: (reference: ReferencePreviewItem) =>
         resolveProp(reference) ?? unresolved,
     }),
-    [hover, details, resolveProp]
+    [hover, viewer, resolveProp]
   );
 
   // Capture before the editor handles Escape, but leave unrelated surfaces alone.
@@ -264,7 +366,7 @@ const ReferencePreview = ({
       <HoverCard
         handle={hover}
         onOpenChange={(open, eventDetails) => {
-          if (open && details.isOpen) {
+          if (open && viewer.isOpen) {
             eventDetails.cancel();
 
             return;
@@ -291,56 +393,25 @@ const ReferencePreview = ({
           ) : null
         }
       </HoverCard>
-      <Popover
-        handle={details}
-        onOpenChange={(open, eventDetails) => {
+      <Lightbox
+        handle={viewer}
+        onOpenChange={(open) => {
           if (open) {
             hover.close();
-            opener.current = eventDetails.trigger ?? null;
+            restoring.current = null;
+          } else if (
+            opener.current?.closest("[contenteditable='true']") !== null
+          ) {
+            // Focus returns to the trigger, which passes it on to the text and its selection.
+            restoring.current = opener.current;
           }
         }}
       >
-        {({ payload }) => {
-          if (!payload) {
-            return null;
-          }
-
-          const resolution = context.resolve(payload);
-
-          return (
-            <PopoverContent
-              side="top"
-              sideOffset={6}
-              className={previewFrame}
-              aria-label={resolution.label ?? payload.label}
-              data-slot="reference-preview-details"
-              // From an editable surface, focus returns to the text and its selection.
-              finalFocus={() =>
-                opener.current?.closest<HTMLElement>(
-                  "[contenteditable='true']"
-                ) ?? true
-              }
-              onKeyDown={(event) => {
-                stopEscape(event, () => {
-                  details.close();
-                });
-              }}
-            >
-              <InlineReferencePreview>
-                <ReferencePreviewCard
-                  reference={payload}
-                  resolution={resolution}
-                />
-                {resolution.status === "ready" && renderActions ? (
-                  <InlineReferencePreviewActions className="px-2 pb-2">
-                    {renderActions(payload, resolution)}
-                  </InlineReferencePreviewActions>
-                ) : null}
-              </InlineReferencePreview>
-            </PopoverContent>
-          );
-        }}
-      </Popover>
+        <ReferenceViewer
+          resolve={context.resolve}
+          renderActions={renderActions}
+        />
+      </Lightbox>
     </ReferencePreviewContext>
   );
 };
@@ -350,7 +421,7 @@ interface ReferencePreviewTriggerProps extends useRender.ComponentProps<"button"
 }
 
 /**
- * Opens the shared quick look on hover or focus and the details on activation. Render it as any
+ * Opens the shared quick look on hover or focus and the lightbox on activation. Render it as any
  * button, such as an `AttachmentTrigger` or an `InlineReference`.
  */
 const ReferencePreviewTrigger = ({
@@ -358,18 +429,28 @@ const ReferencePreviewTrigger = ({
   render,
   ...props
 }: ReferencePreviewTriggerProps) => {
-  const { hover, details } = useReferencePreview("ReferencePreviewTrigger");
+  const { hover, viewer, track, handOff } = useReferencePreview(
+    "ReferencePreviewTrigger"
+  );
 
   return (
     <HoverCardTrigger
       handle={hover}
       payload={reference}
       render={
-        <PopoverTrigger
-          handle={details}
+        <LightboxTrigger
+          handle={viewer}
+          itemId={referenceKey(reference)}
           payload={reference}
           render={render}
-          {...props}
+          {...mergeProps<"button">(props, {
+            onClick: (event) => {
+              track(event.currentTarget);
+            },
+            onFocus: (event) => {
+              handOff(event.currentTarget);
+            },
+          })}
         />
       }
     />

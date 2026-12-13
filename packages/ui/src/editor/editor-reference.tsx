@@ -28,7 +28,7 @@ const view = createEditorReferenceView(EditorReferenceMention);
 /**
  * Inline references drawn as mentions with Erbium's preview. Pass them to the composer preset's
  * `extensions`, and wrap the editor in a `ReferencePreview` that resolves them. Enter on a
- * selected mention opens its details.
+ * selected mention opens it in the lightbox.
  */
 const createEditorReferenceExtensions = () => createReferencePreset(view);
 

@@ -165,6 +165,8 @@ const resolve: ReferencePreviewResolver = (reference) => {
       source: item.source,
       thumbnail: photo(item.photo, 48),
       image: { src: photo(item.photo, 480), alt: item.alt },
+      // Loaded only when the lightbox opens.
+      full: { src: photo(item.photo, 1600), width: 1600, height: 1200 },
     }
   );
 };
