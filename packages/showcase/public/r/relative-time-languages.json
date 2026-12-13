@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Relative Time: Languages",
   "description": "`locale` picks the words, digits, plurals and direction.",
-  "dependencies": ["@erbium-ui/react@^0.7.3"],
+  "dependencies": ["@erbium-ui/react@^0.7.4"],
   "registryDependencies": ["@erbium/relative-time", "@erbium/styles"],
   "files": [
     {

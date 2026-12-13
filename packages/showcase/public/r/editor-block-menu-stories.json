@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Block Menu stories",
   "description": "All editor-block-menu variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.7.3"],
+  "dependencies": ["@erbium-ui/react@^0.7.4"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/csp-provider",
