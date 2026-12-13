@@ -31,18 +31,21 @@ const InlineReference = ({
     variant="soft"
     size="xs"
     className={cn(
-      "mx-px min-h-0 gap-joined rounded-sm px-1 align-middle text-control [--chip-media:1em]",
+      "mx-px min-h-0 gap-joined rounded-sm px-1 align-baseline text-control [--chip-media:1em]",
       "data-[state=loading]:shimmer",
       "data-[state=denied]:bg-muted data-[state=denied]:text-muted-foreground data-[state=unavailable]:bg-muted data-[state=unavailable]:text-muted-foreground",
       "data-[state=failed]:bg-error/10 data-[state=failed]:text-error",
       "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",
-      "[button&]:cursor-default [button&]:hover:bg-accent-pressed [button&]:data-popup-open:bg-accent-pressed",
+      "[button&]:cursor-default [button&]:hover:bg-current/15 [button&]:data-popup-open:bg-current/15",
       className
     )}
     {...props}
   >
     {media !== undefined && media !== null && <ChipMedia>{media}</ChipMedia>}
-    <ChipLabel tooltip={false}>{children}</ChipLabel>
+    {/* The label supplies the inline flex baseline even when a thumbnail comes first. */}
+    <ChipLabel className="self-baseline" tooltip={false}>
+      {children}
+    </ChipLabel>
   </Chip>
 );
 

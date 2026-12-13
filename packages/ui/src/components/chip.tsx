@@ -35,7 +35,7 @@ const Chip = ({
   radius = "rounded",
   ...props
 }: ChipProps) => {
-  const tone = variant === "soft" || variant === "subtle" ? "ghost" : variant;
+  const tone = variant === "subtle" ? "ghost" : variant;
 
   return useRender({
     render,
@@ -45,11 +45,10 @@ const Chip = ({
       {
         ...skeletonBlock,
         className: cn(
-          badgeTones[tone],
+          tone === "soft" ? "bg-current/10 text-link" : badgeTones[tone],
           "group/chip inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
           sizes[size],
           radius === "pill" ? "rounded-full" : "rounded-md",
-          variant === "soft" && "bg-accent-selected text-link",
           variant === "subtle" && "text-muted-foreground hover:bg-accent",
           className
         ),
