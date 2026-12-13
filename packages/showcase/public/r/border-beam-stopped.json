@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam-stopped",
+  "type": "registry:block",
+  "title": "Border Beam: Stopped",
+  "description": "The beam rests until the button starts a job. `Button loading` shows the status; the beam only adds motion.",
+  "registryDependencies": [
+    "@erbium/border-beam",
+    "@erbium/button",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useEffect, useState } from \"react\";\n\n/** How long the example job takes, in milliseconds. */\nconst jobLength = 2400;\n\nexport default function BorderBeamStoppedExample() {\n  const [generating, setGenerating] = useState(false);\n\n  useEffect(() => {\n    // A job ends after `jobLength`; while idle the timer only confirms the idle state.\n    const timer = setTimeout(\n      () => {\n        setGenerating(false);\n      },\n      generating ? jobLength : 0\n    );\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [generating]);\n\n  return (\n    <Button\n      variant=\"outline\"\n      className=\"relative\"\n      loading={generating}\n      onClick={() => {\n        setGenerating(true);\n      }}\n    >\n      Generate summary\n      <BorderBeam effect=\"orbit\" playback={generating ? \"loop\" : \"stopped\"} />\n    </Button>\n  );\n}\n",
+      "path": "src/border-beam/examples/border-beam-stopped.tsx",
+      "target": "@components/showcase/border-beam/examples/border-beam-stopped.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import ExampleBorderBeamStopped from \"../examples/border-beam-stopped\";\n\nconst Example = () => (\n  <div className=\"flex w-full max-w-2xl min-w-72 justify-center p-4\">\n    <ExampleBorderBeamStopped />\n  </div>\n);\n\nexport default Example;\n",
+      "path": "src/border-beam/variants/stopped.tsx",
+      "target": "@components/showcase/border-beam/variants/stopped.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

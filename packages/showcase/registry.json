@@ -3002,6 +3002,199 @@
       ]
     },
     {
+      "name": "border-beam-card",
+      "type": "registry:block",
+      "title": "Border Beam: Card",
+      "description": "A twin sweep confirms a save. The card clips its content, so the beam sits beside it in a wrapper with the same radius. Replay changes the beam's `key`.",
+      "registryDependencies": [
+        "@erbium/border-beam",
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/border-beam/examples/border-beam-card.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/card.tsx",
+          "target": "@components/showcase/border-beam/variants/card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All border-beam examples.",
+      "name": "border-beam-examples",
+      "registryDependencies": [
+        "@erbium-examples/border-beam-playground",
+        "@erbium-examples/border-beam-card",
+        "@erbium-examples/border-beam-input",
+        "@erbium-examples/border-beam-stopped",
+        "@erbium-examples/border-beam-tones"
+      ],
+      "title": "Border Beam examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "border-beam-input",
+      "type": "registry:block",
+      "title": "Border Beam: Input Frame",
+      "description": "An orbit loops on an input group while work is in flight, and fades out when it stops.",
+      "registryDependencies": [
+        "@erbium/border-beam",
+        "@erbium/input-group",
+        "@erbium/styles",
+        "@erbium/toggle"
+      ],
+      "files": [
+        {
+          "path": "src/border-beam/examples/border-beam-input.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/input.tsx",
+          "target": "@components/showcase/border-beam/variants/input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "border-beam-playground",
+      "type": "registry:component",
+      "title": "Border Beam: Playground",
+      "description": "",
+      "registryDependencies": ["@erbium/border-beam", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/border-beam/variants/playground.tsx",
+          "target": "@components/showcase/border-beam/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "border-beam-stopped",
+      "type": "registry:block",
+      "title": "Border Beam: Stopped",
+      "description": "The beam rests until the button starts a job. `Button loading` shows the status; the beam only adds motion.",
+      "registryDependencies": [
+        "@erbium/border-beam",
+        "@erbium/button",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/border-beam/examples/border-beam-stopped.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-stopped.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/stopped.tsx",
+          "target": "@components/showcase/border-beam/variants/stopped.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "border-beam-stories",
+      "type": "registry:item",
+      "title": "Border Beam stories",
+      "description": "All border-beam variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/border-beam",
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/csp-provider",
+        "@erbium/input-group",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/toggle",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/border-beam/border-beam.stories.tsx",
+          "target": "@components/showcase/border-beam/border-beam.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/border-beam/examples/border-beam-card.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/examples/border-beam-input.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/examples/border-beam-stopped.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-stopped.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/examples/border-beam-tones.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-tones.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/card.tsx",
+          "target": "@components/showcase/border-beam/variants/card.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/input.tsx",
+          "target": "@components/showcase/border-beam/variants/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/playground.tsx",
+          "target": "@components/showcase/border-beam/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/stopped.tsx",
+          "target": "@components/showcase/border-beam/variants/stopped.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/tones.tsx",
+          "target": "@components/showcase/border-beam/variants/tones.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "border-beam-tones",
+      "type": "registry:block",
+      "title": "Border Beam: Tones",
+      "description": "`border-beam-{color}` takes any theme colour. The glow follows the same hue.",
+      "registryDependencies": ["@erbium/border-beam", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/border-beam/examples/border-beam-tones.tsx",
+          "target": "@components/showcase/border-beam/examples/border-beam-tones.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/border-beam/variants/tones.tsx",
+          "target": "@components/showcase/border-beam/variants/tones.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "breadcrumb-basic",
       "type": "registry:block",
       "title": "Breadcrumb: Basic",

@@ -683,6 +683,47 @@
     ]
   },
   {
+    "name": "border-beam",
+    "title": "Blocks/Border Beam",
+    "variants": [
+      {
+        "exportName": "Playground",
+        "slug": "playground",
+        "source": "src/border-beam/variants/playground.tsx",
+        "usage": ["src/border-beam/variants/playground.tsx"],
+        "title": "Playground"
+      },
+      {
+        "exportName": "Card",
+        "slug": "card",
+        "source": "src/border-beam/variants/card.tsx",
+        "usage": ["src/border-beam/examples/border-beam-card.tsx"],
+        "title": "Card"
+      },
+      {
+        "exportName": "Input",
+        "slug": "input",
+        "source": "src/border-beam/variants/input.tsx",
+        "usage": ["src/border-beam/examples/border-beam-input.tsx"],
+        "title": "Input Frame"
+      },
+      {
+        "exportName": "Stopped",
+        "slug": "stopped",
+        "source": "src/border-beam/variants/stopped.tsx",
+        "usage": ["src/border-beam/examples/border-beam-stopped.tsx"],
+        "title": "Stopped"
+      },
+      {
+        "exportName": "Tones",
+        "slug": "tones",
+        "source": "src/border-beam/variants/tones.tsx",
+        "usage": ["src/border-beam/examples/border-beam-tones.tsx"],
+        "title": "Tones"
+      }
+    ]
+  },
+  {
     "name": "breadcrumb",
     "title": "Components/Breadcrumb",
     "variants": [

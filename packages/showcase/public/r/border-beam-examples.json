@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All border-beam examples.",
+  "name": "border-beam-examples",
+  "registryDependencies": [
+    "@erbium-examples/border-beam-playground",
+    "@erbium-examples/border-beam-card",
+    "@erbium-examples/border-beam-input",
+    "@erbium-examples/border-beam-stopped",
+    "@erbium-examples/border-beam-tones"
+  ],
+  "title": "Border Beam examples",
+  "type": "registry:item"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam-card",
+  "type": "registry:block",
+  "title": "Border Beam: Card",
+  "description": "A twin sweep confirms a save. The card clips its content, so the beam sits beside it in a wrapper with the same radius. Replay changes the beam's `key`.",
+  "registryDependencies": [
+    "@erbium/border-beam",
+    "@erbium/button",
+    "@erbium/card",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/erbium/ui/card\";\nimport { useState } from \"react\";\n\nexport default function BorderBeamCardExample() {\n  const [saves, setSaves] = useState(0);\n\n  return (\n    <div className=\"flex w-full max-w-sm flex-col items-center gap-group\">\n      {/* Card clips its content, so the beam sits beside it in a wrapper with the same radius. */}\n      <div className=\"relative w-full rounded-xl\">\n        <Card>\n          <CardHeader>\n            <CardTitle>Weekly report</CardTitle>\n            <CardDescription>Saved to Reports.</CardDescription>\n          </CardHeader>\n        </Card>\n        <BorderBeam key={saves} className=\"border-beam-success\" />\n      </div>\n      <Button\n        variant=\"outline\"\n        onClick={() => {\n          setSaves((count) => count + 1);\n        }}\n      >\n        Replay\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/border-beam/examples/border-beam-card.tsx",
+      "target": "@components/showcase/border-beam/examples/border-beam-card.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import ExampleBorderBeamCard from \"../examples/border-beam-card\";\n\nconst Example = () => (\n  <div className=\"flex w-full max-w-2xl min-w-72 justify-center p-4\">\n    <ExampleBorderBeamCard />\n  </div>\n);\n\nexport default Example;\n",
+      "path": "src/border-beam/variants/card.tsx",
+      "target": "@components/showcase/border-beam/variants/card.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

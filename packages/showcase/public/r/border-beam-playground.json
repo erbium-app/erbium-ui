@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam-playground",
+  "type": "registry:component",
+  "title": "Border Beam: Playground",
+  "description": "",
+  "registryDependencies": ["@erbium/border-beam", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\nimport type * as React from \"react\";\n\nexport const defaultProps = {\n  effect: \"sweep\",\n  playback: \"loop\",\n} satisfies React.ComponentProps<typeof BorderBeam>;\n\nexport default function BorderBeamPlaygroundExample(\n  args: React.ComponentProps<typeof BorderBeam> = defaultProps\n) {\n  return (\n    <div className=\"relative w-72 rounded-xl surface-panel p-panel text-caption\">\n      Draft saved\n      <BorderBeam {...args} />\n    </div>\n  );\n}\n",
+      "path": "src/border-beam/variants/playground.tsx",
+      "target": "@components/showcase/border-beam/variants/playground.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -126,6 +126,7 @@
     "kind": "block",
     "names": [
       "app-shell",
+      "border-beam",
       "code-block",
       "block-editor",
       "copy-button",

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam-tones",
+  "type": "registry:block",
+  "title": "Border Beam: Tones",
+  "description": "`border-beam-{color}` takes any theme colour. The glow follows the same hue.",
+  "registryDependencies": ["@erbium/border-beam", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { BorderBeam } from \"@/registry/erbium/components/blocks/border-beam\";\n\nconst tones = [\n  { className: \"\", label: \"Ring\" },\n  { className: \"border-beam-success\", label: \"Success\" },\n  { className: \"border-beam-info\", label: \"Info\" },\n  { className: \"border-beam-warning\", label: \"Warning\" },\n  { className: \"border-beam-error\", label: \"Error\" },\n];\n\nexport default function BorderBeamTonesExample() {\n  return (\n    <div className=\"grid w-full max-w-2xl grid-cols-2 gap-group sm:grid-cols-3\">\n      {tones.map(({ className, label }) => (\n        <div\n          key={label}\n          className=\"relative rounded-lg surface-panel p-panel text-caption\"\n        >\n          {label}\n          <BorderBeam className={className} playback=\"loop\" />\n        </div>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/border-beam/examples/border-beam-tones.tsx",
+      "target": "@components/showcase/border-beam/examples/border-beam-tones.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import ExampleBorderBeamTones from \"../examples/border-beam-tones\";\n\nconst Example = () => (\n  <div className=\"flex w-full max-w-2xl min-w-72 justify-center p-4\">\n    <ExampleBorderBeamTones />\n  </div>\n);\n\nexport default Example;\n",
+      "path": "src/border-beam/variants/tones.tsx",
+      "target": "@components/showcase/border-beam/variants/tones.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
