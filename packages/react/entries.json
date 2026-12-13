@@ -10,6 +10,7 @@
     "editor/markdown/index",
     "editor/schema/index",
     "editor/presets/composer",
+    "editor/reference/index",
     "streaming-response/index"
   ],
   "facades": {

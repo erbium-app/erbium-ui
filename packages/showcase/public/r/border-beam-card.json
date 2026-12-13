@@ -3,7 +3,7 @@
   "name": "border-beam-card",
   "type": "registry:block",
   "title": "Border Beam: Card",
-  "description": "A twin sweep, played twice, confirms a save. The card clips its content, so the beam sits beside it in a wrapper with the same radius. Replay changes the beam's `key`.",
+  "description": "A twin sweep confirms a save. The card clips its content, so the beam sits beside it in a wrapper with the same radius. Replay changes the beam's `key`.",
   "registryDependencies": [
     "@erbium/border-beam",
     "@erbium/button",

@@ -49,6 +49,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts, commands and hooks | — |
 | `@erbium-ui/react/editor/presets/block` | Block editor preset | — |
+| `@erbium-ui/react/editor/reference` | — | Inline references, attachments and agent projection |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
 | `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
 | `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |

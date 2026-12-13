@@ -211,6 +211,60 @@ Both presets support headings 1–3, paragraphs, hard breaks, inline marks, link
 
 Both presets accept `clipboard.onFiles(files, { editor, origin })`. Return true synchronously to claim a file batch from paste or drop. Mixed text still follows normal editing rules. The host handles validation and uploads. For custom nodes, pass `createMarkdownSerializer([extension])` from the Markdown entry as `clipboard.serialize`. This adds export renderers only. Keep private reference IDs out of clipboard HTML and Markdown.
 
+### Inline references
+
+Opt in to inline references for prompts that mention attached images, earlier chat media or other host resources. Pass `createEditorReferenceExtensions()` from `@erbium-ui/react/editor/reference` to the composer preset's `extensions`. The page schema and the default composer stay unchanged.
+
+```tsx
+import { EditorSuggestionMenu as Menu } from "@erbium-ui/react/editor";
+import { createComposerExtensions } from "@erbium-ui/react/editor/presets/composer";
+import {
+  createEditorReferenceExtensions,
+  editorReferenceItem,
+} from "@erbium-ui/react/editor/reference";
+
+const extensions = createComposerExtensions({
+  extensions: createEditorReferenceExtensions(),
+});
+
+<Menu.Root
+  scopeKey="chat-3"
+  sources={{
+    "@": {
+      allowSpaces: true,
+      items: permitted.map((reference) => editorReferenceItem(reference)),
+    },
+  }}
+>
+  …
+</Menu.Root>;
+```
+
+A reference is an atomic inline node storing `{ scope, id, kind, label }`. Scope and ID are its identity; the label is a readable fallback for copy and missing resources. Keep bytes, signed URLs, upload progress and callbacks in the host. Nothing parses a reference from HTML or Markdown, so paste and drop produce plain text. Copy writes `@Label` only.
+
+| Helper | Purpose |
+| --- | --- |
+| `editorReferenceItem(reference, options?)` | An `@` suggestion row that inserts the reference and a space as its own Undo step. Offer only permitted resources. Pass a `label` such as “Image 1, earlier in chat” to tell same-named sources apart. |
+| `insertEditorReference(reference)` | The insertion command behind each row. |
+| `attachEditorReference(reference)`, `moveEditorAttachment(reference, index)` | Add a resource to the draft's attachment list or reorder it. Mentions stay as they are. |
+| `detachEditorReference(reference)` | Remove an attachment and every mention of it as one Undo step. Undo restores all of them in place. Other resources, even with the same label, stay. |
+| `readEditorAttachments(doc)`, `readEditorReferences(doc)` | Read the attachment list or every mention in order from a live document or its JSON. |
+| `restoreEditorReferences(json, accept)` | Validate stored or received JSON before loading it. Rejected or malformed references become text, and rejected attachments are dropped. |
+| `projectEditorReferences(json)` | Project a captured draft into Markdown text parts and reference keys, with a deduplicated manifest. |
+| `editorReferenceKey(reference)` | A string equal for two references exactly when they name the same resource. |
+
+The attachment list is a draft attribute, so explicit removal shares the editor's single Undo history. When the host revokes access, leave the document alone and resolve the reference as unavailable. On removal, retain the host resource while Undo can restore it, and re-check access when it does.
+
+`createEditorReferenceExtensions({ nodeView, onActivate })` draws references with your node view. Enter on a selected reference calls `onActivate` instead of sending. Return true when it opened something. The registry's [styled binding](/docs/editor/rich-text-editor) supplies both.
+
+Before sending, resolve every manifest entry to an authorized input. Send nothing if one fails. A route that carries only text must reject a projection with references.
+
+```ts
+const { parts, references } = projectEditorReferences(snapshot);
+// parts: [{ type: "text", text: "Use " }, { type: "reference", key: "r1" }, …]
+// references: [{ key: "r1", scope, id, kind, label, mentioned, attached }, …]
+```
+
 ### Preset and instance
 
 Use the composer preset for a multiline Markdown prompt with its own undo history. Pass extra Tiptap extensions in `extensions` or as an array. With `onSubmit`, plain Enter requests submission after suggestions handle the key. Shift+Enter stays available for line breaks. Without the callback, Enter retains its editing behavior.

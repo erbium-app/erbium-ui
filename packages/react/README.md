@@ -26,6 +26,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/editor/markdown` | — | Markdown serialization |
 | `@erbium-ui/react/editor/presets/block` | Block editor preset | — |
 | `@erbium-ui/react/editor/presets/composer` | — | Composer preset |
+| `@erbium-ui/react/editor/reference` | — | Inline references, attachments and agent projection |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
 | `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
 | `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |
@@ -49,7 +50,7 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 Compose a Tiptap editing surface with `Editor`, `EditorToolbar`, `EditorSelectionPopover`, `EditorLink`, `EditorSlashMenu`, and `EditorBlockMenu`, each named with Base UI's parts. `EditorSelectionPopover.Root` follows the editor's selection with the [Selection Popover](#selection-popover) parts. Use the block preset for a managed instance or pass an existing editor to Root. Install Tiptap Core, React, PM, Suggestion, `@tiptap/extension-node-range`, and the Drag Handle extensions (including the React Drag Handle) for the editor entry. The block preset also requires `@tiptap/extension-code-block` for its optional code frame. Both presets use Starter Kit, List, Highlight, `@tiptap/markdown` and `marked` for their shared Markdown clipboard dialect.
 
-For multiline prompts, import `createComposerExtensions` from `@erbium-ui/react/editor/presets/composer`. Each editor keeps its own history. Import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call `serializeMarkdown(editor.getJSON())` when submitting a prompt.
+For multiline prompts, import `createComposerExtensions` from `@erbium-ui/react/editor/presets/composer`. Each editor keeps its own history. Import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call `serializeMarkdown(editor.getJSON())` when submitting a prompt. For prompts that mention images or other host resources, add `createEditorReferenceExtensions()` from `@erbium-ui/react/editor/reference` and submit `projectEditorReferences(snapshot)` instead.
 
 See the [Editor docs](https://ui.erbium.app/docs/react/editor) for usage.
 

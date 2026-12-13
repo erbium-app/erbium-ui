@@ -71,6 +71,7 @@
     "./editor/schema": "./src/editor/schema/index.ts",
     "./editor/presets/block": "./src/editor/presets/block.ts",
     "./editor/presets/composer": "./src/editor/presets/composer.ts",
+    "./editor/reference": "./src/editor/reference/index.ts",
     "./filters": "./src/filters/index.ts",
     "./image": "./src/image/index.ts",
     "./pagination": "./src/pagination/index.ts",
@@ -122,6 +123,10 @@
       "./editor/presets/composer": {
         "types": "./dist/editor/presets/composer.d.ts",
         "default": "./dist/editor/presets/composer.js"
+      },
+      "./editor/reference": {
+        "types": "./dist/editor/reference/index.d.ts",
+        "default": "./dist/editor/reference/index.js"
       },
       "./filters": {
         "types": "./dist/filters/index.d.ts",
