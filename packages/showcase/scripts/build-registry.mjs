@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import reactPackage from "@erbium-ui/react/package.json" with { type: "json" };
 import uiRegistry from "@erbium/ui/registry.json" with { type: "json" };
 
 import { isLocalImport, withRelativeImports } from "#docs/local-imports";
@@ -87,6 +88,11 @@ const dependencyVersion = (name) => {
 
   if (version === undefined || version === "") {
     throw new Error(`Undeclared showcase dependency: ${name}`);
+  }
+
+  // Consumers install the published primitive package outside this workspace.
+  if (name === reactPackage.name && version.startsWith("workspace:")) {
+    return `^${reactPackage.version}`;
   }
 
   if (!version.startsWith("catalog:")) {

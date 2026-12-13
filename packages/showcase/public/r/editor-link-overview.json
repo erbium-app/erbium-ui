@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Link: Overview",
   "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
-  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "dependencies": ["@erbium-ui/react@^0.7.3"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/editor",

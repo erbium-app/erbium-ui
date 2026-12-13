@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Reference Preview: Message",
   "description": "The captured draft in a sent message, rendered by a read-only editor. Tab reaches each mention, and focus shows its quick look.",
-  "dependencies": ["@erbium-ui/react@workspace:*"],
+  "dependencies": ["@erbium-ui/react@^0.7.3"],
   "registryDependencies": [
     "@erbium/bubble",
     "@erbium/editor",
