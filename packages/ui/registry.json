@@ -1209,6 +1209,30 @@
       ]
     },
     {
+      "name": "editor-reference",
+      "type": "registry:component",
+      "title": "Editor Reference",
+      "description": "Erbium editor reference component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.3",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/reference-preview"],
+      "files": [
+        {
+          "path": "src/editor/editor-reference.tsx",
+          "target": "@editor/editor-reference.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "editor-selection-popover",
       "type": "registry:component",
       "title": "Editor Selection Popover",
@@ -1610,6 +1634,21 @@
         {
           "path": "src/components/icon-sprite.tsx",
           "target": "@ui/icon-sprite.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-reference",
+      "type": "registry:ui",
+      "title": "Inline Reference",
+      "description": "Erbium inline reference component.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/inline-reference.tsx",
+          "target": "@ui/inline-reference.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2240,6 +2279,27 @@
           "path": "src/classes/radio-group.ts",
           "target": "@lib/classes/radio-group.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "reference-preview",
+      "type": "registry:block",
+      "title": "Reference Preview",
+      "description": "Erbium reference preview block.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@erbium/hover-card",
+        "@erbium/icon",
+        "@erbium/inline-reference",
+        "@erbium/popover",
+        "@erbium/spinner"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/reference-preview.tsx",
+          "target": "@blocks/reference-preview.tsx",
+          "type": "registry:block"
         }
       ]
     },

@@ -21565,6 +21565,157 @@
       ]
     },
     {
+      "name": "reference-preview-composer",
+      "type": "registry:block",
+      "title": "Reference Preview: Composer",
+      "description": "A prompt with a thumbnail strip. Image 2 sets the lighting and Image 1 the pose. Image 1 is mentioned three times, once next to Image 2. A chat image shares Image 1's label, so the `@` menu shows where each comes from. Attach an image to watch its upload in the quick look without changing the draft. Remove one from the strip, then Undo to restore it and its mentions.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/attachment",
+        "@erbium/button",
+        "@erbium/editor",
+        "@erbium/editor-reference",
+        "@erbium/editor-suggestion-menu",
+        "@erbium/icon",
+        "@erbium/reference-preview",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/reference-preview/examples/reference-preview-composer.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/variants/composer.tsx",
+          "target": "@components/showcase/reference-preview/variants/composer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All reference-preview examples.",
+      "name": "reference-preview-examples",
+      "registryDependencies": [
+        "@erbium-examples/reference-preview-composer",
+        "@erbium-examples/reference-preview-message",
+        "@erbium-examples/reference-preview-states"
+      ],
+      "title": "Reference Preview examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "reference-preview-message",
+      "type": "registry:block",
+      "title": "Reference Preview: Message",
+      "description": "The captured draft in a sent message, rendered by a read-only editor. Tab reaches each mention, and focus shows its quick look.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "registryDependencies": [
+        "@erbium/bubble",
+        "@erbium/editor",
+        "@erbium/editor-reference",
+        "@erbium/reference-preview",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/reference-preview/examples/reference-preview-message.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-message.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/variants/message.tsx",
+          "target": "@components/showcase/reference-preview/variants/message.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "reference-preview-states",
+      "type": "registry:block",
+      "title": "Reference Preview: States",
+      "description": "Mentions outside an editor, resolved as ready, uploading, removed, denied and failed. Only the ready one shows its image. The uploading shimmer stops under reduced motion. Outside a `ReferencePreview`, a mention shows its stored label.",
+      "registryDependencies": ["@erbium/reference-preview", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/reference-preview/examples/reference-preview-states.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-states.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/variants/states.tsx",
+          "target": "@components/showcase/reference-preview/variants/states.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "reference-preview-stories",
+      "type": "registry:item",
+      "title": "Reference Preview stories",
+      "description": "All reference-preview variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@workspace:*"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/attachment",
+        "@erbium/bubble",
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/editor-reference",
+        "@erbium/editor-suggestion-menu",
+        "@erbium/icon",
+        "@erbium/inline-reference",
+        "@erbium/reference-preview",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/examples/reference-preview-composer.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/examples/reference-preview-message.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-message.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/examples/reference-preview-states.tsx",
+          "target": "@components/showcase/reference-preview/examples/reference-preview-states.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/reference-preview.stories.tsx",
+          "target": "@components/showcase/reference-preview/reference-preview.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/reference-preview/variants/composer.tsx",
+          "target": "@components/showcase/reference-preview/variants/composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/variants/message.tsx",
+          "target": "@components/showcase/reference-preview/variants/message.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/reference-preview/variants/states.tsx",
+          "target": "@components/showcase/reference-preview/variants/states.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "relative-time-card",
       "type": "registry:block",
       "title": "Relative Time: Card",

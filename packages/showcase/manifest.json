@@ -4646,6 +4646,39 @@
     ]
   },
   {
+    "name": "reference-preview",
+    "title": "Blocks/Reference Preview",
+    "variants": [
+      {
+        "exportName": "Composer",
+        "slug": "composer",
+        "source": "src/reference-preview/variants/composer.tsx",
+        "usage": [
+          "src/reference-preview/examples/reference-preview-composer.tsx"
+        ],
+        "title": "Composer"
+      },
+      {
+        "exportName": "Message",
+        "slug": "message",
+        "source": "src/reference-preview/variants/message.tsx",
+        "usage": [
+          "src/reference-preview/examples/reference-preview-message.tsx"
+        ],
+        "title": "Message"
+      },
+      {
+        "exportName": "States",
+        "slug": "states",
+        "source": "src/reference-preview/variants/states.tsx",
+        "usage": [
+          "src/reference-preview/examples/reference-preview-states.tsx"
+        ],
+        "title": "States"
+      }
+    ]
+  },
+  {
     "name": "relative-time",
     "title": "Components/Relative Time",
     "variants": [

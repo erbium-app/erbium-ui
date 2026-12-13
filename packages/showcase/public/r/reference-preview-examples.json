@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All reference-preview examples.",
+  "name": "reference-preview-examples",
+  "registryDependencies": [
+    "@erbium-examples/reference-preview-composer",
+    "@erbium-examples/reference-preview-message",
+    "@erbium-examples/reference-preview-states"
+  ],
+  "title": "Reference Preview examples",
+  "type": "registry:item"
+}

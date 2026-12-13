@@ -1,0 +1,333 @@
+import type { EditorReference } from "@erbium-ui/react/editor/reference";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import {
+  ReferenceMention,
+  ReferencePreview,
+  ReferencePreviewTrigger,
+} from "#blocks/reference-preview";
+import type { ReferencePreviewResolver } from "#blocks/reference-preview";
+import {
+  Attachment,
+  AttachmentMedia,
+  AttachmentTrigger,
+} from "#components/attachment";
+import { Button } from "#components/button";
+import {
+  createComposerExtensions,
+  Editor,
+  EditorContent,
+  useEditorInstance,
+} from "#editor/editor";
+import { createEditorReferenceExtensions } from "#editor/editor-reference";
+
+const pose: EditorReference = {
+  scope: "draft-1",
+  id: "upload-a",
+  kind: "image",
+  label: "Image 1",
+};
+
+const revoked: EditorReference = {
+  scope: "chat-2",
+  id: "message-4/image-0",
+  kind: "image",
+  label: "Image 1",
+};
+
+const resolve: ReferencePreviewResolver = (reference) => {
+  if (reference.id === pose.id && reference.scope === pose.scope) {
+    return {
+      status: "ready",
+      label: "Image 1",
+      source: "Attached",
+      image: { src: "https://cdn.test/pose-512.jpg", alt: "A dancer mid-turn" },
+    };
+  }
+
+  return reference.scope === "chat-2"
+    ? { status: "denied", label: "Image 1", source: "Earlier in chat" }
+    : undefined;
+};
+
+// Returning focus scrolls the editor's selection into view; jsdom ranges have no layout.
+const layout = document.createElement("span");
+
+Object.assign(Range.prototype, {
+  getBoundingClientRect: () => layout.getBoundingClientRect(),
+  getClientRects: () => layout.getClientRects(),
+});
+
+type EditorInstance = NonNullable<ReturnType<typeof useEditorInstance>>;
+
+const Capture = ({
+  onEditor,
+}: {
+  onEditor: (editor: EditorInstance) => void;
+}) => {
+  const editor = useEditorInstance();
+
+  useEffect(() => {
+    if (editor) {
+      onEditor(editor);
+    }
+  }, [editor, onEditor]);
+
+  return null;
+};
+
+const saveAction = (save: (reference: { id: string }) => void) =>
+  function renderSave(reference: { id: string }) {
+    return (
+      <Button
+        size="xs"
+        variant="secondary"
+        onClick={() => {
+          save(reference);
+        }}
+      >
+        Save as Element
+      </Button>
+    );
+  };
+
+const Composer = ({
+  onChatKey,
+  onSend,
+  save,
+  onEditor,
+}: {
+  onChatKey: () => void;
+  onSend: () => void;
+  save: (reference: { id: string }) => void;
+  onEditor: (editor: EditorInstance) => void;
+}) => (
+  // The chat stops a run on Escape unless something inside handled the key.
+  // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the test stands in for a chat's key handling.
+  <div
+    onKeyDown={(event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        onChatKey();
+      }
+    }}
+  >
+    <ReferencePreview resolve={resolve} renderActions={saveAction(save)}>
+      <Attachment orientation="vertical" size="xs">
+        <ReferencePreviewTrigger
+          aria-label="Image 1, attached"
+          reference={pose}
+          render={<AttachmentTrigger />}
+        >
+          <AttachmentMedia variant="image">
+            <img alt="" src="https://cdn.test/pose-96.jpg" />
+          </AttachmentMedia>
+        </ReferencePreviewTrigger>
+      </Attachment>
+      <Editor
+        label="Prompt"
+        extensions={createComposerExtensions({
+          extensions: createEditorReferenceExtensions(),
+          onSubmit: onSend,
+        })}
+        defaultValue={{
+          type: "doc",
+          attrs: { attachments: [pose] },
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                { type: "text", text: "Pose from " },
+                { type: "reference", attrs: pose },
+                { type: "text", text: ", not " },
+                { type: "reference", attrs: revoked },
+              ],
+            },
+          ],
+        }}
+      >
+        <EditorContent />
+        <Capture onEditor={onEditor} />
+      </Editor>
+    </ReferencePreview>
+  </div>
+);
+
+const setup = async () => {
+  const onChatKey = vi.fn<() => void>();
+  const onSend = vi.fn<() => void>();
+  const save = vi.fn<(reference: { id: string }) => void>();
+
+  const mounted = new Map<"editor", EditorInstance>();
+
+  render(
+    <Composer
+      onChatKey={onChatKey}
+      onSend={onSend}
+      save={save}
+      onEditor={(instance) => {
+        mounted.set("editor", instance);
+      }}
+    />
+  );
+
+  const surface = await screen.findByRole("textbox", { name: "Prompt" });
+
+  const editor = mounted.get("editor");
+
+  if (editor === undefined) {
+    throw new Error("The editor did not mount.");
+  }
+
+  return { editor, onChatKey, onSend, save, surface };
+};
+
+describe("reference preview", () => {
+  it("draws mentions from the host's resolution without leaking identity", async () => {
+    const { surface } = await setup();
+
+    const mentions = await screen.findAllByRole("button", {
+      name: /^Image 1/u,
+    });
+
+    expect(
+      mentions.map((mention) => mention.getAttribute("aria-label"))
+    ).toStrictEqual([
+      "Image 1, attached",
+      "Image 1",
+      "Image 1, You don’t have access to this",
+    ]);
+    expect(surface.textContent).toBe("Pose from @Image 1, not @Image 1");
+    expect(surface.outerHTML).not.toMatch(/upload-a|draft-1|message-4|chat-2/u);
+  });
+
+  it("opens details from a mention, keeps Escape from the chat and returns focus", async () => {
+    const { editor, onChatKey, save, surface } = await setup();
+
+    act(() => {
+      surface.focus();
+      editor.commands.setTextSelection(3);
+    });
+
+    const [, mention] = screen.getAllByRole("button", { name: /^Image 1/u });
+
+    fireEvent.mouseDown(mention);
+    fireEvent.click(mention);
+
+    const details = await screen.findByRole("dialog");
+
+    expect(details.textContent).toContain("Attached");
+
+    fireEvent.click(screen.getByRole("button", { name: "Save as Element" }));
+    fireEvent.keyDown(details, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect({
+      saved: save.mock.calls.map(([reference]) => reference.id),
+      chat: onChatKey.mock.calls.length,
+      focus: document.activeElement === surface,
+      selection: editor.state.selection.from,
+    }).toStrictEqual({ saved: [pose.id], chat: 0, focus: true, selection: 3 });
+  });
+
+  it("opens a selected mention with Enter instead of sending, without stale media", async () => {
+    const { editor, onSend, surface } = await setup();
+
+    let position = -1;
+
+    editor.state.doc.descendants((node, offset) => {
+      if (node.type.name === "reference" && node.attrs.scope === "chat-2") {
+        position = offset;
+      }
+    });
+
+    act(() => {
+      surface.focus();
+      editor.commands.setNodeSelection(position);
+    });
+    fireEvent.keyDown(surface, { key: "Enter" });
+
+    const details = await screen.findByRole("dialog");
+
+    expect({
+      sent: onSend.mock.calls.length,
+      text: details.textContent,
+      images: details.querySelectorAll("img").length,
+      actions: screen.queryAllByRole("button", { name: "Save as Element" })
+        .length,
+    }).toStrictEqual({
+      sent: 0,
+      text: "Image 1Image 1Earlier in chat · You don’t have access to thisSave as Element",
+      images: 0,
+      actions: 1,
+    });
+  });
+
+  it("shares the details with attachment thumbnails", async () => {
+    await setup();
+
+    fireEvent.click(screen.getByRole("button", { name: "Image 1, attached" }));
+
+    const details = await screen.findByRole("dialog");
+
+    expect(details.querySelector("img")?.getAttribute("src")).toBe(
+      "https://cdn.test/pose-512.jpg"
+    );
+  });
+
+  it("shows a quick look on focus that Escape closes without reaching the chat", async () => {
+    const onChatKey = vi.fn<() => void>();
+
+    render(
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the test stands in for a chat's key handling.
+      <div
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            onChatKey();
+          }
+        }}
+      >
+        <ReferencePreview resolve={resolve}>
+          <p>
+            Matched <ReferenceMention reference={pose} /> as asked.
+          </p>
+        </ReferencePreview>
+      </div>
+    );
+
+    const mention = screen.getByRole("button", { name: "Image 1" });
+
+    act(() => {
+      mention.focus();
+    });
+
+    await waitFor(
+      () => {
+        expect(
+          document.querySelector("[data-slot=reference-preview-hover]")
+        ).not.toBeNull();
+      },
+      { timeout: 2000 }
+    );
+    fireEvent.keyDown(mention, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(
+        document.querySelector("[data-slot=reference-preview-hover]")
+      ).toBeNull();
+    });
+    expect([
+      onChatKey.mock.calls.length,
+      document.activeElement === mention,
+    ]).toStrictEqual([0, true]);
+  });
+});

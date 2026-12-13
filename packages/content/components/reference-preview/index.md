@@ -1,0 +1,81 @@
+---
+title: "Reference Preview"
+description: "Inline mentions of images and other resources, with a shared quick look and details."
+---
+
+A reference names a resource the host owns, such as an attached image or one from earlier in the chat. `ReferenceMention` shows it in running text. `ReferencePreview` gives every mention and thumbnail inside it one quick look and one details popover. The editor binding draws the same mentions in a prompt.
+
+**Import:** `@erbium/ui/blocks/reference-preview`, `@erbium/ui/components/inline-reference` and `@erbium/ui/editor/editor-reference`
+
+## Usage
+
+Wrap the surface in `ReferencePreview` and resolve each reference from host state. Labels never identify anything: resolve by `scope` and `id`.
+
+```tsx
+import {
+  ReferenceMention,
+  ReferencePreview,
+} from "@erbium/ui/blocks/reference-preview";
+
+<ReferencePreview
+  resolve={(reference) => media.status(reference.scope, reference.id)}
+  renderActions={(reference) => (
+    <Button
+      size="xs"
+      variant="secondary"
+      onClick={() => saveAsElement(reference)}
+    >
+      Save as Element
+    </Button>
+  )}
+>
+  <p>
+    Use <ReferenceMention reference={lighting} /> for lighting.
+  </p>
+</ReferencePreview>;
+```
+
+`resolve(reference)` returns `{ status, label?, source?, image?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Return a preview-sized `image`, not the original upload. `progress` from 0 to 1 labels a loading upload.
+
+`renderActions` adds optional host actions under the details, such as Save as Element. The block calls nothing itself and needs no backend.
+
+## Composition
+
+```text
+ReferencePreview
+├── ReferenceMention
+├── ReferencePreviewTrigger
+│   └── AttachmentTrigger, or any button
+├── (one shared HoverCard)
+│   └── InlineReferencePreview
+│       └── InlineReferencePreviewMedia
+│           └── InlineReferencePreviewLabel
+└── (one shared Popover)
+    └── InlineReferencePreview
+        ├── InlineReferencePreviewMedia
+        └── InlineReferencePreviewActions
+```
+
+`ReferencePreviewTrigger` turns any button into a trigger for a reference, such as an `AttachmentTrigger` in a thumbnail strip. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
+
+## Interaction
+
+Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap, or Enter opens the details, which hold the actions. Escape there closes the details only, and is marked as handled, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the details directly.
+
+## In the editor
+
+Add the binding to the composer preset, wrap the editor in `ReferencePreview`, and offer permitted resources from the `@` menu with `editorReferenceItem`. See [inline references](/docs/react/editor#inline-references) for the document model, attachment commands and agent projection.
+
+```tsx
+import { createEditorReferenceExtensions } from "@erbium/ui/editor/editor-reference";
+
+const extensions = createComposerExtensions({
+  extensions: createEditorReferenceExtensions(),
+});
+```
+
+In the editor, the caret moves past a mention and it stays out of the Tab order. Select it and press Enter to open its details. Prompt submission is suppressed while it is selected. In a read-only editor or message, Tab reaches each mention.
+
+## Attachments and access
+
+Removing an attachment with `detachEditorReference` removes every mention of it in one Undo step. Undo brings back the attachment and its mentions together. Keep the host resource while Undo can restore it, and check access again when it does. When access is lost from outside, leave the draft alone and resolve the reference as `unavailable` or `denied`. Never delete the host asset from the editor.
