@@ -60,7 +60,7 @@ ReferencePreview
 
 ## Interaction
 
-Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap, or Enter opens the details, which hold the actions. Escape there closes the details only, and is marked as handled, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the details directly.
+Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter pins the same image and overlaid title. Optional host actions appear below the image. Escape there closes the details only, and is marked as handled, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the details directly.
 
 ## In the editor
 

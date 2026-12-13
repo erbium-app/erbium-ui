@@ -227,7 +227,7 @@ describe("reference preview", () => {
 
     const details = await screen.findByRole("dialog");
 
-    expect(details.textContent).toContain("Attached");
+    expect(details.textContent).not.toContain("Attached");
 
     fireEvent.click(screen.getByRole("button", { name: "Save as Element" }));
     fireEvent.keyDown(details, { key: "Escape" });
@@ -302,6 +302,27 @@ describe("reference preview", () => {
     expect(
       screen.queryByRole("button", { name: "Save as Element" })
     ).toBeNull();
+  });
+
+  it("pins the same image and single title shown on hover", async () => {
+    render(
+      <ReferencePreview resolve={resolve}>
+        <ReferenceMention reference={pose} />
+      </ReferencePreview>
+    );
+    const trigger = screen.getByRole("button", { name: "Image 1" });
+    act(() => {
+      trigger.focus();
+    });
+    const preview = await screen.findByText("Image 1", {}, { timeout: 2000 });
+    const hover = preview.closest("[data-slot=reference-preview-hover]");
+    expect(hover?.textContent).toBe("Image 1");
+    const src = hover?.querySelector("img")?.src;
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Image 1" });
+    expect(dialog.textContent).toBe("Image 1");
+    expect(dialog.querySelector("img")?.src).toBe(src);
+    expect(dialog.classList.contains("p-0")).toBeTruthy();
   });
 
   it("shares the details with attachment thumbnails", async () => {

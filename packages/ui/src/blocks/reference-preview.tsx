@@ -29,8 +29,6 @@ import {
   createPopoverHandle,
   Popover,
   PopoverContent,
-  PopoverDescription,
-  PopoverTitle,
   PopoverTrigger,
 } from "#components/popover";
 import type { PopoverHandle } from "#components/popover";
@@ -125,6 +123,9 @@ const useReferencePreview = (part: string) => {
   return context;
 };
 
+const previewFrame =
+  "w-auto max-w-(--available-width) overflow-hidden p-0 [&_[data-slot=inline-reference-preview-media]]:rounded-none";
+
 /** The image, or the state that stands in for it, with the name over its lower edge. */
 const ReferencePreviewCard = ({
   reference,
@@ -136,6 +137,7 @@ const ReferencePreviewCard = ({
   const { status, image } = resolution;
   const label = resolution.label ?? reference.label;
 
+  const message = statusMessage(resolution);
   let media: ReactNode = <Icon name="image-01" />;
 
   if (status === "ready" && image) {
@@ -155,6 +157,11 @@ const ReferencePreviewCard = ({
   return (
     <InlineReferencePreviewMedia data-state={status}>
       {media}
+      {message === null ? null : (
+        <span className="absolute inset-x-2 top-2 text-center text-metadata">
+          {message}
+        </span>
+      )}
       <InlineReferencePreviewLabel>{label}</InlineReferencePreviewLabel>
     </InlineReferencePreviewMedia>
   );
@@ -271,7 +278,7 @@ const ReferencePreview = ({
             <HoverCardContent
               side="top"
               sideOffset={6}
-              className="w-auto max-w-(--available-width) overflow-hidden p-0 [&_[data-slot=inline-reference-preview-media]]:rounded-none"
+              className={previewFrame}
               data-slot="reference-preview-hover"
             >
               <InlineReferencePreview>
@@ -299,13 +306,13 @@ const ReferencePreview = ({
           }
 
           const resolution = context.resolve(payload);
-          const message = statusMessage(resolution);
 
           return (
             <PopoverContent
               side="top"
               sideOffset={6}
-              className="w-auto"
+              className={previewFrame}
+              aria-label={resolution.label ?? payload.label}
               data-slot="reference-preview-details"
               // From an editable surface, focus returns to the text and its selection.
               finalFocus={() =>
@@ -324,18 +331,8 @@ const ReferencePreview = ({
                   reference={payload}
                   resolution={resolution}
                 />
-                <div className="flex min-w-0 flex-col gap-joined">
-                  <PopoverTitle className="truncate text-caption font-medium">
-                    {resolution.label ?? payload.label}
-                  </PopoverTitle>
-                  {resolution.source !== undefined || message !== null ? (
-                    <PopoverDescription className="text-metadata text-muted-foreground">
-                      {[resolution.source, message].filter(Boolean).join(" · ")}
-                    </PopoverDescription>
-                  ) : null}
-                </div>
                 {resolution.status === "ready" && renderActions ? (
-                  <InlineReferencePreviewActions>
+                  <InlineReferencePreviewActions className="px-2 pb-2">
                     {renderActions(payload, resolution)}
                   </InlineReferencePreviewActions>
                 ) : null}
