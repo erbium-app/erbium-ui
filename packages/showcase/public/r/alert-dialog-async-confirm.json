@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert-dialog-async-confirm",
+  "type": "registry:block",
+  "title": "Alert Dialog: Async Confirm",
+  "description": "The delete runs a request that fails the first time. While it runs, the button shows a spinner and Escape and Cancel leave the dialog open. The failure stays in the dialog, the button shows \"Not deleted\", and Delete retries at once. On success the dialog closes and focus returns to the trigger.",
+  "dependencies": ["effect@4.2.1"],
+  "registryDependencies": [
+    "@erbium/alert-dialog",
+    "@erbium/button",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/registry/erbium/ui/alert-dialog\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Effect } from \"effect\";\nimport { useId, useRef, useState } from \"react\";\n\nexport default function AlertDialogAsyncConfirmExample() {\n  const errorId = useId();\n  const [open, setOpen] = useState(false);\n  const [pending, setPending] = useState(false);\n  const [message, setMessage] = useState(\"\");\n  const attempts = useRef(0);\n\n  // Stands in for a request that fails the first time and succeeds on retry.\n  const deleteDraft = async () => {\n    attempts.current += 1;\n    await Effect.runPromise(Effect.sleep(\"1200 millis\"));\n\n    if (attempts.current === 1) {\n      throw new Error(\"The server did not respond.\");\n    }\n  };\n\n  return (\n    <AlertDialog\n      open={open}\n      onOpenChange={(next) => {\n        // A pending delete keeps the dialog open, whether by Escape or Cancel.\n        if (!pending) {\n          setMessage(\"\");\n          setOpen(next);\n        }\n      }}\n    >\n      <AlertDialogTrigger render={<Button variant=\"outline\" />}>\n        Delete draft\n      </AlertDialogTrigger>\n      <AlertDialogContent size=\"sm\">\n        <AlertDialogHeader>\n          <AlertDialogTitle>Delete draft?</AlertDialogTitle>\n          <AlertDialogDescription>\n            The draft and its comments are removed for everyone.\n          </AlertDialogDescription>\n        </AlertDialogHeader>\n        {message && (\n          <p id={errorId} className=\"text-caption text-error\">\n            {message}\n          </p>\n        )}\n        <AlertDialogFooter>\n          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>\n          <Button\n            variant=\"error\"\n            errorLabel=\"Not deleted\"\n            aria-describedby={message ? errorId : undefined}\n            onStateChange={(state) => {\n              setPending(state === \"loading\");\n            }}\n            onActionError={() => {\n              setMessage(\n                \"Couldn’t delete the draft. Check your connection and try again.\"\n              );\n            }}\n            onClick={async () => {\n              setMessage(\"\");\n              await deleteDraft();\n              setOpen(false);\n            }}\n          >\n            Delete\n          </Button>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  );\n}\n",
+      "path": "src/alert-dialog/examples/alert-dialog-async-confirm.tsx",
+      "target": "@components/showcase/alert-dialog/examples/alert-dialog-async-confirm.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import AlertDialogAsyncConfirmExample from \"../examples/alert-dialog-async-confirm\";\n\nconst Example = () => <AlertDialogAsyncConfirmExample />;\n\nexport default Example;\n",
+      "path": "src/alert-dialog/variants/async-confirm.tsx",
+      "target": "@components/showcase/alert-dialog/variants/async-confirm.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

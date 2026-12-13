@@ -1,7 +1,6 @@
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -65,9 +64,9 @@ export default function AlertDialogErrorExample() {
         </Field>
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
-          <AlertDialogAction disabled={value !== confirmation} variant="error">
+          <Button disabled={value !== confirmation} variant="error">
             Delete
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

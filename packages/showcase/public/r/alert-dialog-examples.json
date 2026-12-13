@@ -9,7 +9,8 @@
     "@erbium-examples/alert-dialog-small",
     "@erbium-examples/alert-dialog-media",
     "@erbium-examples/alert-dialog-small-media",
-    "@erbium-examples/alert-dialog-error-variant"
+    "@erbium-examples/alert-dialog-error-variant",
+    "@erbium-examples/alert-dialog-async-confirm"
   ],
   "title": "Alert Dialog examples",
   "type": "registry:item"

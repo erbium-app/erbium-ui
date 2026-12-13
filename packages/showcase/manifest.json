@@ -194,6 +194,13 @@
         "source": "src/alert-dialog/variants/error-variant.tsx",
         "usage": ["src/alert-dialog/examples/alert-dialog-error.tsx"],
         "title": "Error"
+      },
+      {
+        "exportName": "AsyncConfirm",
+        "slug": "async-confirm",
+        "source": "src/alert-dialog/variants/async-confirm.tsx",
+        "usage": ["src/alert-dialog/examples/alert-dialog-async-confirm.tsx"],
+        "title": "Async Confirm"
       }
     ]
   },

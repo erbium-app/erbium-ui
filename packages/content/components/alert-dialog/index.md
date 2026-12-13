@@ -14,7 +14,6 @@ Use a modal dialog to interrupt the current task with important content that req
 ```tsx
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -41,7 +40,7 @@ import {{ Button }} from "@erbium/ui/components/button"
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
-      <AlertDialogAction>Continue</AlertDialogAction>
+      <Button>Continue</Button>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>
@@ -61,8 +60,51 @@ AlertDialog
     │   └── AlertDialogDescription
     └── AlertDialogFooter
         ├── AlertDialogCancel
-        └── AlertDialogAction
+        └── Button
 ```
+
+Put the confirming action in the footer as a [Button](/docs/components/button). `AlertDialogCancel` closes the dialog; the action closes it when its work is done.
+
+## Async confirmation
+
+When the action runs a request, control `open` and return the request's promise from the action's `onClick`. The button shows the spinner, and `onStateChange` tells the dialog the request is pending, so Escape and Cancel cannot close it underneath the request. On success, close the dialog and focus returns to the trigger. On failure, keep it open: the button shows the error, `onActionError` writes the reason into the dialog, and the action can be retried at once.
+
+```tsx
+<AlertDialog
+  open={open}
+  onOpenChange={(next) => {
+    if (!pending) {
+      setMessage("");
+      setOpen(next);
+    }
+  }}
+>
+  <AlertDialogContent>
+    {/* Header… */}
+    {message && <p id={errorId}>{message}</p>}
+    <AlertDialogFooter>
+      <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+      <Button
+        variant="error"
+        aria-describedby={message ? errorId : undefined}
+        onStateChange={(state) => setPending(state === "loading")}
+        onActionError={() =>
+          setMessage("Couldn’t delete the draft. Try again.")
+        }
+        onClick={async () => {
+          setMessage("");
+          await deleteDraft();
+          setOpen(false);
+        }}
+      >
+        Delete
+      </Button>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+Block dismissal only for short work that cannot be cancelled. For a long request, give Cancel and Escape a real cancellation path: abort the request, then close. If it cannot be cancelled, let the dialog close and show the outcome outside it.
 
 ## Interaction ownership
 

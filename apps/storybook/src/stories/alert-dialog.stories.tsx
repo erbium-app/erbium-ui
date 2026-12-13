@@ -16,3 +16,8 @@ export const Media = { ...showcases.Media, name: "Media" };
 export const SmallMedia = { ...showcases.SmallMedia, name: "Small with Media" };
 
 export const ErrorVariant = { ...showcases.ErrorVariant, name: "Error" };
+
+export const AsyncConfirm = {
+  ...showcases.AsyncConfirm,
+  name: "Async Confirm",
+};

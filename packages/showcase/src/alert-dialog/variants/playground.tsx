@@ -6,7 +6,6 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogAction,
   AlertDialogCancel,
 } from "@erbium/ui/components/alert-dialog";
 import { Button } from "@erbium/ui/components/button";
@@ -33,7 +32,7 @@ export default function AlertDialogPlaygroundExample(
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction>Continue</AlertDialogAction>
+          <Button>Continue</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

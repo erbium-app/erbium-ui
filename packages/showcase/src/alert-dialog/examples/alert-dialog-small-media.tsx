@@ -1,6 +1,5 @@
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -32,7 +31,7 @@ export default function AlertDialogSmallWithMediaExample() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Don&apos;t allow</AlertDialogCancel>
-          <AlertDialogAction>Allow</AlertDialogAction>
+          <Button>Allow</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -6,12 +6,14 @@ import { AlertDialog } from "@erbium/ui/components/alert-dialog";
 
 import type { Meta, StoryObj } from "#types";
 
+import AsyncConfirmSource from "./examples/alert-dialog-async-confirm.tsx?raw";
 import BasicSource from "./examples/alert-dialog-basic.tsx?raw";
 import OverviewSource from "./examples/alert-dialog-demo.tsx?raw";
 import ErrorVariantSource from "./examples/alert-dialog-error.tsx?raw";
 import MediaSource from "./examples/alert-dialog-media.tsx?raw";
 import SmallMediaSource from "./examples/alert-dialog-small-media.tsx?raw";
 import SmallSource from "./examples/alert-dialog-small.tsx?raw";
+import AsyncConfirmExample from "./variants/async-confirm";
 import BasicExample from "./variants/basic";
 import ErrorVariantExample from "./variants/error-variant";
 import MediaExample from "./variants/media";
@@ -126,4 +128,16 @@ export const ErrorVariant: Story = {
     },
   },
   render: ErrorVariantExample,
+};
+
+export const AsyncConfirm: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation(componentName, "async-confirm"),
+      },
+      source: { code: AsyncConfirmSource },
+    },
+  },
+  render: AsyncConfirmExample,
 };
