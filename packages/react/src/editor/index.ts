@@ -12,6 +12,7 @@ export {
   useEditorInstance,
   useEditorSelectionSource,
   useEditorSelectionText,
+  createEditorReferenceView,
 } from "./client";
 
 export {
@@ -35,6 +36,11 @@ export type {
   EditorRootState,
   EditorDocumentChangeDetails,
 } from "./parts";
+
+export type {
+  EditorReferenceView,
+  EditorReferenceViewProps,
+} from "./reference/view";
 
 export type { EditorSelectionPopoverRootProps } from "./selection-popover/parts";
 

@@ -255,7 +255,7 @@ A reference is an atomic inline node storing `{ scope, id, kind, label }`. Scope
 
 The attachment list is a draft attribute, so explicit removal shares the editor's single Undo history. When the host revokes access, leave the document alone and resolve the reference as unavailable. On removal, retain the host resource while Undo can restore it, and re-check access when it does.
 
-`createEditorReferenceExtensions({ nodeView, onActivate })` draws references with your node view. Enter on a selected reference calls `onActivate` instead of sending. Return true when it opened something. The registry's [styled binding](/docs/editor/rich-text-editor) supplies both.
+To draw references with React, pass `createEditorReferenceView(Mention)` from `@erbium-ui/react/editor` to `createEditorReferenceExtensions`. `Mention` receives `reference` (or `null` when stored attributes are invalid), `editable` and `selected`. Render a `button` to make it activatable. Pressing it keeps focus and the selection in the text. Enter on a selected reference clicks it instead of sending. Keep editable mentions out of the Tab order with `tabIndex={-1}`, since the caret moves past them.
 
 Before sending, resolve every manifest entry to an authorized input. Send nothing if one fails. A route that carries only text must reject a projection with references.
 
