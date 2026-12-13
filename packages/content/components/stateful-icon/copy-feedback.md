@@ -3,4 +3,4 @@ title: "Copy Feedback"
 story: CopyFeedback
 ---
 
-`CopyButton` uses StatefulIcon internally for copy, success, and failure feedback. Use the block for copy actions instead of managing clipboard state and switching icons in the caller.
+A toggle crossfades between two icons as it is pressed. For copy actions, use `CopyButton`: Button shows its spinner, check and error icon in place of the copy icon, so the caller manages no clipboard state.

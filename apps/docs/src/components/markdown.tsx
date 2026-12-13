@@ -1,12 +1,5 @@
 import { CodeBlock as UICodeBlock } from "@erbium/ui/blocks/code-block";
-import {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelIdle,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-} from "@erbium/ui/blocks/copy-button";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Link } from "@erbium/ui/components/link";
 import {
   Steps,
@@ -178,12 +171,7 @@ export const CopyPageButton = ({ path }: { path: string }) => {
       size="xs"
       aria-label="Copy page as Markdown"
     >
-      <CopyButtonIcon />
-      <CopyButtonLabel>
-        <CopyButtonLabelIdle>Copy Markdown</CopyButtonLabelIdle>
-        <CopyButtonLabelCopied>Copied</CopyButtonLabelCopied>
-        <CopyButtonLabelError>Failed</CopyButtonLabelError>
-      </CopyButtonLabel>
+      Copy Markdown
     </CopyButton>
   );
 };

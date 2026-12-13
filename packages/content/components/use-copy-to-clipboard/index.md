@@ -5,7 +5,7 @@ description: "Shared clipboard behavior with pending protection and temporary fe
 
 ## Recommended usage
 
-Use `CopyButton` from `@erbium/ui/blocks/copy-button` for a complete copy control. It combines this hook with the shared Button, animated CopyButtonIcon, and accessible success and failure announcements.
+Use `CopyButton` from `@erbium/ui/blocks/copy-button` for a complete copy control. It drives the shared Button's loading, success and error feedback from this hook, including the announcements. In a menu, use `CopyMenuItem`.
 
 ```tsx
 <CopyButton value={command} aria-label="Copy installation command" />
@@ -43,7 +43,7 @@ The hook also returns:
 
 Feedback clears after `timeout` milliseconds, 2000 by default. With `timeout: 0` it stays until the next copy or `reset()`. Unmounting cancels the timer.
 
-The block supplies an accessible name, animated stateful icon, and a live status region. Clipboard access requires a secure browser context. Unsupported access is reported through `error` and `onError`.
+The block supplies an accessible name, the copy icon, and Button's feedback and status. Clipboard access requires a secure browser context. Unsupported access is reported through `error` and `onError`.
 
 ## Plain JavaScript
 

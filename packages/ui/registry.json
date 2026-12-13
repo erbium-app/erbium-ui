@@ -796,9 +796,10 @@
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/copy-to-clipboard",
         "@erbium/icon",
-        "@erbium/spinner",
-        "@erbium/stateful-icon",
+        "@erbium/menu",
+        "@erbium/toast",
         "@erbium/use-copy-to-clipboard"
       ],
       "files": [

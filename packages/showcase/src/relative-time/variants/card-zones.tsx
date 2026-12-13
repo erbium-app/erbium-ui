@@ -1,8 +1,4 @@
-import {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-} from "@erbium/ui/blocks/copy-button";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import {
   RelativeTime,
@@ -35,8 +31,7 @@ export default function RelativeTimeCardZonesExample() {
           <RelativeTimeZone timeZone="Asia/Tokyo" label="Tokyo" />
         </RelativeTimeZoneList>
         <CopyButton value={date.toISOString()} size="sm" variant="outline">
-          <CopyButtonIcon data-icon="inline-start" />
-          <CopyButtonLabel>Copy ISO time</CopyButtonLabel>
+          Copy ISO time
         </CopyButton>
       </RelativeTimeCardContent>
     </RelativeTimeCard>

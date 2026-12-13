@@ -6,13 +6,6 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from "@erbium/ui/blocks/code-block";
-import {
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-  CopyButtonLabelIdle,
-} from "@erbium/ui/blocks/copy-button";
 
 /** A prompt for a coding agent, composed as in the Code Block prompt example. */
 export const PromptBlock = ({
@@ -28,12 +21,7 @@ export const PromptBlock = ({
     </CodeBlockHeader>
     <CodeBlockActions>
       <CodeBlockCopyButton aria-label="Copy prompt">
-        <CopyButtonIcon data-icon="inline-start" />
-        <CopyButtonLabel>
-          <CopyButtonLabelIdle>Copy prompt</CopyButtonLabelIdle>
-          <CopyButtonLabelCopied>Copied</CopyButtonLabelCopied>
-          <CopyButtonLabelError>Failed</CopyButtonLabelError>
-        </CopyButtonLabel>
+        Copy prompt
       </CodeBlockCopyButton>
     </CodeBlockActions>
     <CodeBlockContent />

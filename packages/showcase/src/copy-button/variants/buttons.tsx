@@ -1,11 +1,4 @@
-import {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelIdle,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-} from "@erbium/ui/blocks/copy-button";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 
 export default function CopyButtonButtonsExample() {
   return (
@@ -14,16 +7,16 @@ export default function CopyButtonButtonsExample() {
       <CopyButton value="Medium" size="icon-sm" variant="secondary" />
       <CopyButton value="Large" size="icon-lg" />
       <CopyButton value="Erbium UI" size="sm" variant="outline">
-        <CopyButtonIcon data-icon="inline-start" />
-        <CopyButtonLabel />
+        Copy
       </CopyButton>
-      <CopyButton value="Erbium UI" size="sm" variant="outline">
-        <CopyButtonIcon data-icon="inline-start" />
-        <CopyButtonLabel>
-          <CopyButtonLabelIdle>Copy project name</CopyButtonLabelIdle>
-          <CopyButtonLabelCopied>Name copied!</CopyButtonLabelCopied>
-          <CopyButtonLabelError>Try again</CopyButtonLabelError>
-        </CopyButtonLabel>
+      <CopyButton
+        value="Erbium UI"
+        size="sm"
+        variant="outline"
+        successLabel="Name copied!"
+        errorLabel="Try again"
+      >
+        Copy project name
       </CopyButton>
     </div>
   );

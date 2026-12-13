@@ -1,4 +1,4 @@
-import { CopyButton } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import {
   Menu,
@@ -45,15 +45,15 @@ export default function SearchableExample() {
                   </MenuItem>
                 )
               )}
-              <CopyButton
+              <CopyMenuItem
                 value="https://erbium.app/projects/erbium"
-                render={<MenuItem label="Copy project link" />}
+                label="Copy project link"
                 onClick={() => {
                   setAction("Copy project link");
                 }}
               >
                 Copy project link
-              </CopyButton>
+              </CopyMenuItem>
             </MenuGroup>
             <MenuSub searchable>
               <MenuSubTrigger label="Move to folder">

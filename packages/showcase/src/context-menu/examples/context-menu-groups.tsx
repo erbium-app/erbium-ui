@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -59,11 +59,10 @@ export default function ContextMenuGroupsExample() {
               Cut
               <MenuShortcut hotkey="Mod+X" />
             </MenuItem>
-            <CopyButton value="Erbium UI" render={<MenuItem />}>
-              <CopyButtonIcon />
+            <CopyMenuItem value="Erbium UI">
               <span>Copy</span>
               <MenuShortcut hotkey="Mod+C" />
-            </CopyButton>
+            </CopyMenuItem>
             <MenuItem>
               Paste
               <MenuShortcut hotkey="Mod+V" />

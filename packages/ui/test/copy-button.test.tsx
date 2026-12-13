@@ -8,9 +8,11 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { CopyButton } from "#blocks/copy-button";
+import { CopyButton, CopyMenuItem } from "#blocks/copy-button";
 import type { CopyButtonProps } from "#blocks/copy-button";
 import { InputGroup, InputGroupButton } from "#components/input-group";
+import { Menu, MenuContent, MenuList, MenuTrigger } from "#components/menu";
+import { toast } from "#components/toast";
 
 const settle = async () => {
   await act(async () => {
@@ -162,5 +164,55 @@ describe(CopyButton, () => {
 
     expect(button.dataset.size).toBe("icon-xs");
     expect(writeText).toHaveBeenCalledExactlyOnceWith("token");
+  });
+});
+
+describe("CopyButton feedback", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("announces through the button's one status", async () => {
+    stubClipboard();
+
+    render(<CopyButton value="token">Copy token</CopyButton>);
+    const button = screen.getByRole("button", { name: "Copy token" });
+    fireEvent.click(button);
+    await settle();
+
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status").parentElement).toBe(button);
+    expect(announced()).toBe("Copied");
+    expect(button.dataset.buttonState).toBe("success");
+  });
+});
+
+describe(CopyMenuItem, () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("copies on select and reports the result in a toast after the menu closes", async () => {
+    const writeText = stubClipboard();
+    const add = vi.spyOn(toast, "add");
+
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuList>
+            <CopyMenuItem value="https://erbium.app">Copy link</CopyMenuItem>
+          </MenuList>
+        </MenuContent>
+      </Menu>
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Copy link" }));
+    await settle();
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("https://erbium.app");
+    expect(add).toHaveBeenCalledExactlyOnceWith({
+      title: "Copied",
+      type: "success",
+    });
   });
 });

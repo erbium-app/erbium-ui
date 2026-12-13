@@ -11,33 +11,33 @@ Import from `@erbium/ui/blocks/copy-button`. The default is a ghost icon button 
 <CopyButton value={command} aria-label="Copy installation command" />
 ```
 
-The registry installs the block in your blocks directory with the shared clipboard hook and controller, Button, and StatefulIcon dependencies.
+The registry installs the block in your blocks directory with the shared clipboard hook and controller, Button, Menu and Toast dependencies.
 
-## Labels with defaults
-
-```tsx
-<CopyButton value={code} variant="outline">
-  <CopyButtonIcon data-icon="inline-start" />
-  <CopyButtonLabel />
-</CopyButton>
-```
-
-CopyButtonLabel includes Copy, Copied, and Failed states by default. All labels remain mounted in one grid cell, reserving the widest label's space. Transitions respect reduced motion. Children automatically select a normal button size; icon-only defaults use the icon size. Icons inherit the button's SVG sizing.
-
-## Custom labels
+## Labels
 
 ```tsx
 <CopyButton value={code} size="sm" variant="outline">
-  <CopyButtonIcon data-icon="inline-start" />
-  <CopyButtonLabel>
-    <CopyButtonLabelIdle>Copy code</CopyButtonLabelIdle>
-    <CopyButtonLabelCopied>Code copied!</CopyButtonLabelCopied>
-    <CopyButtonLabelError>Try again</CopyButtonLabelError>
-  </CopyButtonLabel>
+  Copy code
 </CopyButton>
 ```
 
-The content components consume internal copy state. Developers do not pass copied flags or reproduce animation markup. Include all three label states when replacing the defaults. Static text alongside CopyButtonIcon is also supported when the action label should remain unchanged.
+Children are the label, shown after the copy icon. CopyButton drives [Button](/docs/components/button)'s `state` from the clipboard: a spinner while the value is fetched or written, then a check or the error icon in place of the label, so the button keeps its width. `successLabel` and `errorLabel` show beside those icons and are announced; they default to "Copied" and "Failed". Icon-only buttons show only the icon. Children automatically select a normal button size; icon-only defaults use the icon size.
+
+```tsx
+<CopyButton value={code} successLabel="Code copied!" errorLabel="Try again">
+  Copy code
+</CopyButton>
+```
+
+## Menus
+
+A menu closes when a row is chosen, so a copy row reports its result in a toast instead. Use `CopyMenuItem` in place of a `MenuItem`; it shows the copy icon before its children and needs a `Toaster` mounted. `successLabel` and `errorLabel` set the toast titles.
+
+```tsx
+<MenuList>
+  <CopyMenuItem value={link}>Copy link</CopyMenuItem>
+</MenuList>
+```
 
 ## Existing buttons
 
@@ -58,15 +58,15 @@ Place the action in `InputGroupAddon align="inline-end"` after the input. Pass t
 
 For a display-only value, pair selectable text with a named CopyButton. Use the full string as the copy value even when the display is truncated.
 
-Explicit props on the rendered element have precedence. Keep the rendered element a button-compatible component and forward the supplied props and ref. A render callback receives copied, pending, status, and revision, but normal compositions use the content components directly.
+Explicit props on the rendered element have precedence. Keep the rendered element a Button, or a component that forwards Button's props, such as `InputGroupButton`, and pass the ref on. A render callback receives copied, pending, status, and revision.
 
 ## Behavior
 
-The shared controller synchronously blocks overlapping writes, including clicks before React rerenders. Pending repeat writes preserve previous feedback. Each successful or failed attempt increments a revision to refresh feedback; the timeout starts when that attempt settles. Old timers and disposed operations cannot overwrite newer feedback.
+The shared controller synchronously blocks overlapping writes, including clicks before React rerenders. The button stays clickable while a result shows, so the value can be copied again at once. Each successful or failed attempt increments a revision to refresh feedback; the timeout starts when that attempt settles. Old timers and disposed operations cannot overwrite newer feedback.
 
-`timeout` defaults to 2000 milliseconds; zero keeps confirmation visible. `onCopied` fires after a successful write and `onError` receives failures. Empty strings are valid. Clipboard access requires a secure browser context. Consumer click handlers can cancel with preventDefault(). Disabled and loading buttons cannot start copying.
+`timeout` defaults to 2000 milliseconds; zero keeps confirmation visible. `onCopied` fires after a successful write and `onError` receives failures; without it, failures go to `reportError`. Empty strings are valid. Clipboard access requires a secure browser context. Consumer click handlers can cancel with preventDefault(). A disabled button cannot start copying.
 
-`data-copied`, `data-pending`, and `data-status` expose presentation state. A separate persistent status region announces successMessage and errorMessage, which can be translated. Provide a specific aria-label for icon-only buttons. Custom label text determines a labeled button's name unless overridden.
+`data-button-state` exposes the phase. Button's status announces the success and error labels, which can be translated. Provide a specific aria-label for icon-only buttons. Custom label text determines a labeled button's name unless overridden.
 
 Code blocks own their active source text and supply it through value. Tooltips remain normal Base UI composition; CopyButton does not force a popup open after every click.
 

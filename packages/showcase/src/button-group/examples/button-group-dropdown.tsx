@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import { Button } from "@erbium/ui/components/button";
 import { ButtonGroup } from "@erbium/ui/components/button-group";
 import { Icon } from "@erbium/ui/components/icon";
@@ -48,10 +48,9 @@ export default function ButtonGroupDropdownExample() {
                 <Icon name="share-01" />
                 Share Conversation
               </MenuItem>
-              <CopyButton value="Conversation with Alex" render={<MenuItem />}>
-                <CopyButtonIcon />
+              <CopyMenuItem value="Conversation with Alex">
                 <span>Copy Conversation</span>
-              </CopyButton>
+              </CopyMenuItem>
             </MenuGroup>
             <MenuSeparator />
             <MenuGroup>

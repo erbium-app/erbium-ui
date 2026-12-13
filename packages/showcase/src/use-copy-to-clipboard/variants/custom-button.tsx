@@ -1,8 +1,4 @@
-import {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-} from "@erbium/ui/blocks/copy-button";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -22,8 +18,7 @@ export default function UseCopyToClipboardCustomButtonExample() {
           render={<InputGroupButton variant="embedded" size="xs" />}
           value={url}
         >
-          <CopyButtonIcon data-icon="inline-start" />
-          <CopyButtonLabel />
+          Copy
         </CopyButton>
       </InputGroupAddon>
     </InputGroup>

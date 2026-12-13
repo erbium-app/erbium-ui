@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -30,10 +30,9 @@ export default function ContextMenuPlaygroundExample(
       </ContextMenuTrigger>
       <ContextMenuContent side={args.side} align={args.align}>
         <MenuList>
-          <CopyButton value="Erbium UI" render={<MenuItem />}>
-            <CopyButtonIcon />
+          <CopyMenuItem value="Erbium UI">
             <span>Copy</span>
-          </CopyButton>
+          </CopyMenuItem>
           <MenuItem>Paste</MenuItem>
         </MenuList>
       </ContextMenuContent>

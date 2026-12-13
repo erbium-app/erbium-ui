@@ -3,11 +3,16 @@
   "name": "stateful-icon-copy-feedback",
   "type": "registry:block",
   "title": "Stateful Icon: Copy Feedback",
-  "description": "`CopyButton` uses StatefulIcon internally for copy, success, and failure feedback. Use the block for copy actions instead of managing clipboard state and switching icons in the caller.",
-  "registryDependencies": ["@erbium/copy-button", "@erbium/styles"],
+  "description": "A toggle crossfades between two icons as it is pressed. For copy actions, use `CopyButton`: Button shows its spinner, check and error icon in place of the copy icon, so the caller manages no clipboard state.",
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/stateful-icon",
+    "@erbium/styles",
+    "@erbium/toggle"
+  ],
   "files": [
     {
-      "content": "import { CopyButton } from \"@/registry/erbium/components/blocks/copy-button\";\n\nexport default function StatefulIconExample() {\n  return (\n    <CopyButton\n      value=\"Stateful icons animate between states.\"\n      aria-label=\"Copy example text\"\n      variant=\"outline\"\n      timeout={1200}\n    />\n  );\n}\n",
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { StatefulIcon } from \"@/registry/erbium/ui/stateful-icon.jsx\";\nimport { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\nimport { useState } from \"react\";\n\nexport default function StatefulIconExample() {\n  const [visible, setVisible] = useState(true);\n\n  return (\n    <Toggle\n      aria-label=\"Show password\"\n      pressed={visible}\n      onPressedChange={setVisible}\n      variant=\"outline\"\n    >\n      <StatefulIcon\n        state={visible ? \"shown\" : \"hidden\"}\n        icons={{\n          hidden: <Icon name=\"eye-off\" />,\n          shown: <Icon name=\"eye\" />,\n        }}\n      />\n    </Toggle>\n  );\n}\n",
       "path": "src/stateful-icon/examples/stateful-icon-demo.tsx",
       "target": "@components/showcase/stateful-icon/examples/stateful-icon-demo.tsx",
       "type": "registry:component"

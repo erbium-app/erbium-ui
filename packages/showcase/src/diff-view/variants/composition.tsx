@@ -1,4 +1,3 @@
-import { CopyButtonIcon, CopyButtonLabel } from "@erbium/ui/blocks/copy-button";
 import {
   DiffView,
   DiffViewHeader,
@@ -32,14 +31,8 @@ export default function DiffViewCompositionExample() {
           <Toggle pressed={unified} onPressedChange={setUnified} size="sm">
             Unified
           </Toggle>
-          <DiffViewCopyButton side="old">
-            <CopyButtonIcon />
-            <CopyButtonLabel>Copy before</CopyButtonLabel>
-          </DiffViewCopyButton>
-          <DiffViewCopyButton>
-            <CopyButtonIcon />
-            <CopyButtonLabel>Copy after</CopyButtonLabel>
-          </DiffViewCopyButton>
+          <DiffViewCopyButton side="old">Copy before</DiffViewCopyButton>
+          <DiffViewCopyButton>Copy after</DiffViewCopyButton>
         </DiffViewActions>
       </DiffViewHeader>
       <DiffViewContent className="max-h-80" />

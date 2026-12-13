@@ -5,13 +5,13 @@ import {
   AppShellContent,
   AppShellHeader,
 } from "@erbium/ui/blocks/app-shell";
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import { ThemeToggle } from "@erbium/ui/blocks/theme-toggle";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
-import { MenuItem, MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
+import { MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
 import {
   SidebarFooter,
   SidebarHeader,
@@ -68,7 +68,7 @@ const Brand = () => {
 };
 
 // The absolute address, read on click: the page's origin is unknown while rendering on the
-// server, and CopyButton reads a value computed late through a function returning a promise.
+// server, and CopyMenuItem reads a value computed late through a function returning a promise.
 // oxlint-disable-next-line eslint/require-await -- the address is ready at once; only the signature is async.
 const copyLink = (href: string) => async () =>
   new URL(href, location.href).href;
@@ -98,10 +98,7 @@ const ChatRow = ({ chat }: ChatRowProps) => {
             <Icon name="external-link" aria-hidden="true" />
             Open in new tab
           </MenuLinkItem>
-          <CopyButton value={copyLink(href)} render={<MenuItem />}>
-            <CopyButtonIcon />
-            Copy link
-          </CopyButton>
+          <CopyMenuItem value={copyLink(href)}>Copy link</CopyMenuItem>
         </MenuList>
       </SidebarItemMenu>
     </SidebarItem>

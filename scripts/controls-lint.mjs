@@ -255,7 +255,7 @@ const useCopyButton = defineRule({
         context.report({
           node,
           message:
-            'The copy icon belongs to CopyButton. Use CopyButton from "@erbium/ui/blocks/copy-button" (with CopyButtonIcon in labelled buttons and menu items), or pick another icon for a different action.',
+            'The copy icon belongs to CopyButton. Use CopyButton from "@erbium/ui/blocks/copy-button", which shows it before any label, or CopyMenuItem in a menu, or pick another icon for a different action.',
         });
       }
     },

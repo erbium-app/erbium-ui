@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import {
   MenuCheckboxItem,
   MenuGroup,
@@ -76,10 +76,9 @@ export default function MenubarExample() {
             </MenuSub>
             <MenuSeparator />
             <MenuItem>Cut</MenuItem>
-            <CopyButton value="Erbium UI" render={<MenuItem />}>
-              <CopyButtonIcon />
+            <CopyMenuItem value="Erbium UI">
               <span>Copy</span>
-            </CopyButton>
+            </CopyMenuItem>
             <MenuItem>Paste</MenuItem>
           </MenuList>
         </MenubarContent>

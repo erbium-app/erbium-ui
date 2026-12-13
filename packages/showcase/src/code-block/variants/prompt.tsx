@@ -6,13 +6,6 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from "@erbium/ui/blocks/code-block";
-import {
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-  CopyButtonLabelIdle,
-} from "@erbium/ui/blocks/copy-button";
 
 const prompt = `Build a settings form with Erbium UI: a name field, an email field, and a switch for email notifications.
 
@@ -29,12 +22,7 @@ export default function CodeBlockPromptExample() {
       </CodeBlockHeader>
       <CodeBlockActions>
         <CodeBlockCopyButton aria-label="Copy prompt">
-          <CopyButtonIcon data-icon="inline-start" />
-          <CopyButtonLabel>
-            <CopyButtonLabelIdle>Copy prompt</CopyButtonLabelIdle>
-            <CopyButtonLabelCopied>Copied</CopyButtonLabelCopied>
-            <CopyButtonLabelError>Failed</CopyButtonLabelError>
-          </CopyButtonLabel>
+          Copy prompt
         </CodeBlockCopyButton>
       </CodeBlockActions>
       <CodeBlockContent />

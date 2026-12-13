@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroup,
@@ -36,13 +36,9 @@ export default function InputGroupDropdownExample() {
             <MenuContent align="end">
               <MenuList>
                 <MenuItem>Settings</MenuItem>
-                <CopyButton
-                  value="/projects/erbium/script.js"
-                  render={<MenuItem />}
-                >
-                  <CopyButtonIcon />
+                <CopyMenuItem value="/projects/erbium/script.js">
                   <span>Copy path</span>
-                </CopyButton>
+                </CopyMenuItem>
                 <MenuItem>Open location</MenuItem>
               </MenuList>
             </MenuContent>

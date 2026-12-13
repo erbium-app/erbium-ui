@@ -1,4 +1,4 @@
-import { CopyButton, CopyButtonIcon } from "@erbium/ui/blocks/copy-button";
+import { CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -26,10 +26,9 @@ export default function ContextMenuIconsExample() {
       <ContextMenuContent>
         <MenuList>
           <MenuGroup>
-            <CopyButton value="Erbium UI" render={<MenuItem />}>
-              <CopyButtonIcon />
+            <CopyMenuItem value="Erbium UI">
               <span>Copy</span>
-            </CopyButton>
+            </CopyMenuItem>
             <MenuItem>
               <Icon name="scissors" />
               Cut

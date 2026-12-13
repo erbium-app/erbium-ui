@@ -4,10 +4,15 @@
   "type": "registry:component",
   "title": "stateful icon demo",
   "description": "Erbium stateful icon demo example.",
-  "registryDependencies": ["@erbium/copy-button", "@erbium/styles"],
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/stateful-icon",
+    "@erbium/styles",
+    "@erbium/toggle"
+  ],
   "files": [
     {
-      "content": "import { CopyButton } from \"@/registry/erbium/components/blocks/copy-button\";\n\nexport default function StatefulIconExample() {\n  return (\n    <CopyButton\n      value=\"Stateful icons animate between states.\"\n      aria-label=\"Copy example text\"\n      variant=\"outline\"\n      timeout={1200}\n    />\n  );\n}\n",
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { StatefulIcon } from \"@/registry/erbium/ui/stateful-icon.jsx\";\nimport { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\nimport { useState } from \"react\";\n\nexport default function StatefulIconExample() {\n  const [visible, setVisible] = useState(true);\n\n  return (\n    <Toggle\n      aria-label=\"Show password\"\n      pressed={visible}\n      onPressedChange={setVisible}\n      variant=\"outline\"\n    >\n      <StatefulIcon\n        state={visible ? \"shown\" : \"hidden\"}\n        icons={{\n          hidden: <Icon name=\"eye-off\" />,\n          shown: <Icon name=\"eye\" />,\n        }}\n      />\n    </Toggle>\n  );\n}\n",
       "path": "src/stateful-icon/examples/stateful-icon-demo.tsx",
       "target": "@components/showcase/stateful-icon/examples/stateful-icon-demo.tsx",
       "type": "registry:component"

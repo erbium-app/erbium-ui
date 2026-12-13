@@ -7542,11 +7542,7 @@
       "type": "registry:component",
       "title": "Code Block: Prompt",
       "description": "A prompt for a coding agent is a code block of plain text. `wrap` keeps long instructions readable without horizontal scrolling, the title names the content, and a labelled copy button says what is copied. The header reserves room for the wider action.",
-      "registryDependencies": [
-        "@erbium/code-block",
-        "@erbium/copy-button",
-        "@erbium/styles"
-      ],
+      "registryDependencies": ["@erbium/code-block", "@erbium/styles"],
       "files": [
         {
           "path": "src/code-block/variants/prompt.tsx",
@@ -7578,7 +7574,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/code-block",
-        "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/icon",
@@ -10896,7 +10891,6 @@
       "title": "Diff View: Composition",
       "description": "Compose the header, preferences, stats, and copy actions for both versions.",
       "registryDependencies": [
-        "@erbium/copy-button",
         "@erbium/diff-view",
         "@erbium/styles",
         "@erbium/toggle"
@@ -11052,7 +11046,6 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/diff-view",
         "@erbium/skeleton",
@@ -25941,8 +25934,13 @@
       "name": "stateful-icon-copy-feedback",
       "type": "registry:block",
       "title": "Stateful Icon: Copy Feedback",
-      "description": "`CopyButton` uses StatefulIcon internally for copy, success, and failure feedback. Use the block for copy actions instead of managing clipboard state and switching icons in the caller.",
-      "registryDependencies": ["@erbium/copy-button", "@erbium/styles"],
+      "description": "A toggle crossfades between two icons as it is pressed. For copy actions, use `CopyButton`: Button shows its spinner, check and error icon in place of the copy icon, so the caller manages no clipboard state.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/toggle"
+      ],
       "files": [
         {
           "path": "src/stateful-icon/examples/stateful-icon-demo.tsx",
@@ -25961,7 +25959,12 @@
       "type": "registry:component",
       "title": "stateful icon demo",
       "description": "Erbium stateful icon demo example.",
-      "registryDependencies": ["@erbium/copy-button", "@erbium/styles"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/toggle"
+      ],
       "files": [
         {
           "path": "src/stateful-icon/examples/stateful-icon-demo.tsx",
@@ -26010,15 +26013,16 @@
         "@erbium/checkbox",
         "@erbium/collapsible",
         "@erbium/context-menu",
-        "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/icon",
         "@erbium/menu",
         "@erbium/menubar",
         "@erbium/skeleton",
         "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/toggle",
         "@erbium/utils"
       ],
       "files": [

@@ -86,7 +86,7 @@ Providing children replaces the default layout. Place `CodeBlockActions` directl
 
 `CodeBlockCopyButton` wraps the existing CopyButton and reads the active source from context. It accepts CopyButton props, including custom labels, `render`, callbacks, and translated announcements. An explicit `value` overrides copied text. Source changes reset copy feedback without remounting the button. The button appears when focus enters the block and stays shown on touch screens. It is a ghost button in every block, with or without a label.
 
-Keep the copy action icon-only when it copies the block’s source, as in the default layout and the composition above: a visible “Copy” label repeats what the icon and the block already say. Give the button a specific `aria-label` instead, such as “Copy project configuration”. Show a label only when it names something the icon cannot, such as “Copy prompt” on a [prompt](#prompts); compose it from the existing CopyButtonIcon and CopyButtonLabel parts and reserve room for it in the header.
+Keep the copy action icon-only when it copies the block’s source, as in the default layout and the composition above: a visible “Copy” label repeats what the icon and the block already say. Give the button a specific `aria-label` instead, such as “Copy project configuration”. Show a label only when it names something the icon cannot, such as “Copy prompt” on a [prompt](#prompts); pass it as the copy button's children and reserve room for it in the header.
 
 ## Prompts
 
@@ -99,12 +99,7 @@ A prompt for a coding agent is a plain-text block with `wrap`, a `Prompt` title,
   </CodeBlockHeader>
   <CodeBlockActions>
     <CodeBlockCopyButton aria-label="Copy prompt">
-      <CopyButtonIcon data-icon="inline-start" />
-      <CopyButtonLabel>
-        <CopyButtonLabelIdle>Copy prompt</CopyButtonLabelIdle>
-        <CopyButtonLabelCopied>Copied</CopyButtonLabelCopied>
-        <CopyButtonLabelError>Failed</CopyButtonLabelError>
-      </CopyButtonLabel>
+      Copy prompt
     </CodeBlockCopyButton>
   </CodeBlockActions>
   <CodeBlockContent />
