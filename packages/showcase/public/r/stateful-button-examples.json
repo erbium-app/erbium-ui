@@ -4,7 +4,9 @@
   "name": "stateful-button-examples",
   "registryDependencies": [
     "@erbium-examples/stateful-button-async-action",
+    "@erbium-examples/stateful-button-failure",
     "@erbium-examples/stateful-button-tan-stack-form",
+    "@erbium-examples/stateful-button-form-error",
     "@erbium-examples/stateful-button-directions"
   ],
   "title": "Stateful Button examples",

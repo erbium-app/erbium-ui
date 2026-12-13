@@ -643,8 +643,10 @@ const FormOTPField = ({
 
 /**
  * A submit `StatefulButton` that follows the form: loading while submitting,
- * success after a submit that passed validation, idle again after
- * `successDuration`.
+ * success after a submit that passed validation, error after one whose
+ * `onSubmit` threw or rejected, and idle again after `successDuration` or
+ * `errorDuration`. A submit that fails validation returns to idle; the fields
+ * show why. The failure's message is yours to show, in a toast or an alert.
  */
 const SubmitButton = ({
   children,
@@ -658,28 +660,34 @@ const SubmitButton = ({
     (state) => state.isSubmitSuccessful
   );
 
-  const submissionAttempts = useSelector(
-    form.store,
-    (state) => state.submissionAttempts
-  );
+  const isValid = useSelector(form.store, (state) => state.isValid);
+  const [wasSubmitting, setWasSubmitting] = React.useState(isSubmitting);
 
-  const [dismissedAttempt, setDismissedAttempt] = React.useState(0);
+  const [outcome, setOutcome] = React.useState<
+    Extract<StatefulButtonState, "error" | "success"> | undefined
+  >();
 
-  let state: StatefulButtonState = "idle";
+  // Read the result when a submit settles: a valid form that did not succeed means `onSubmit`
+  // failed. Deciding only then keeps later edits from turning a failed validation into an error.
+  if (wasSubmitting !== isSubmitting) {
+    setWasSubmitting(isSubmitting);
 
-  if (isSubmitting) {
-    state = "loading";
-  } else if (isSubmitSuccessful && submissionAttempts !== dismissedAttempt) {
-    state = "success";
+    if (isSubmitting) {
+      setOutcome(undefined);
+    } else if (isSubmitSuccessful) {
+      setOutcome("success");
+    } else if (isValid) {
+      setOutcome("error");
+    }
   }
 
   return (
     <StatefulButton
       type="submit"
-      state={state}
+      state={isSubmitting ? "loading" : (outcome ?? "idle")}
       onStateChange={(nextState) => {
         if (nextState === "idle") {
-          setDismissedAttempt(submissionAttempts);
+          setOutcome(undefined);
         }
       }}
       {...props}
@@ -719,6 +727,16 @@ const {
 const useAppForm: typeof useBaseAppForm = (options) =>
   useBaseAppForm({ validationLogic: revalidateLogic(), ...options });
 
+// A rejected `onSubmit` reaches global error handlers, as with StatefulButton; SubmitButton
+// shows the failure and the consumer shows the message.
+const submitForm = async (form: AnyFormApi) => {
+  try {
+    await form.handleSubmit();
+  } catch (error) {
+    reportError(error);
+  }
+};
+
 /**
  * A native `<form>` that submits through TanStack Form. It provides the form to
  * `form.SubmitButton` and other form components, sets `noValidate` so the
@@ -737,7 +755,7 @@ const Form = ({
         event.preventDefault();
         event.stopPropagation();
         onSubmit?.(event);
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       {...props}
     />

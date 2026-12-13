@@ -1,5 +1,5 @@
 import { useTimeout } from "@base-ui/utils/useTimeout";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { useControllableState } from "#lib/use-controllable-state";
@@ -9,27 +9,47 @@ import { Button } from "./button";
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
 
-type StatefulButtonState = "idle" | "loading" | "success";
+type StatefulButtonState = "idle" | "loading" | "success" | "error";
 
 type StatefulButtonProps = Omit<
   React.ComponentProps<typeof Button>,
-  "children" | "loading" | "nativeButton" | "onClick" | "render"
+  "children" | "loading" | "nativeButton" | "onClick" | "onError" | "render"
 > & {
   children: ReactNode;
+  /** Shown and announced when the action fails. @default "Failed", for screen readers only */
+  errorLabel?: ReactNode;
+  /** How long the error state stays before returning to idle, in milliseconds. @default 3000 */
+  errorDuration?: number;
   /** An async click handler drives the state when `state` is uncontrolled. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<void>;
+  /**
+   * Receives the rejection of an async `onClick`. Without it, the error goes to `reportError`, so
+   * global error handlers still see it.
+   */
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the rejection reason of the caller's own onClick promise is passed back to the caller unchanged; the button never reads it.
   onError?: (error: unknown) => void;
   onStateChange?: (state: StatefulButtonState) => void;
   state?: StatefulButtonState;
+  /** How long the success state stays before returning to idle, in milliseconds. @default 1500 */
   successDuration?: number;
+  /** Shown and announced when the action succeeds. @default "Success", for screen readers only */
   successLabel?: ReactNode;
 };
 
+const layer =
+  "pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 motion-reduce:transition-none";
+
+/**
+ * A button that shows loading, success and error feedback for an async action. The spinner,
+ * check and error icon replace the label in place, so the button keeps its width. One polite
+ * live region announces each change, and the button's accessible name stays the idle label.
+ */
 const StatefulButton = ({
   children,
   className,
   disabled,
+  errorDuration = 3000,
+  errorLabel,
   focusableWhenDisabled,
   onClick,
   onError,
@@ -45,8 +65,8 @@ const StatefulButton = ({
     onStateChange
   );
 
+  const labelId = useId();
   const inFlight = useRef(false);
-
   const timer = useTimeout();
 
   const reset = useEffectEvent(() => {
@@ -56,10 +76,12 @@ const StatefulButton = ({
   useEffect(() => {
     if (state === "success") {
       timer.start(successDuration, reset);
+    } else if (state === "error") {
+      timer.start(errorDuration, reset);
     }
 
     return timer.clear;
-  }, [state, successDuration, timer]);
+  }, [state, successDuration, errorDuration, timer]);
 
   // Awaits the click handler's promise. The success branch stays outside `try`, as with
   // `then(onFulfilled, onRejected)`, so an error thrown while entering success is not reported
@@ -69,8 +91,13 @@ const StatefulButton = ({
       await pending;
     } catch (error) {
       inFlight.current = false;
-      changeState("idle");
-      onError?.(error);
+      changeState("error");
+
+      if (onError) {
+        onError(error);
+      } else {
+        reportError(error);
+      }
 
       return;
     }
@@ -79,8 +106,11 @@ const StatefulButton = ({
     changeState("success");
   };
 
+  // An error stays clickable so the action can be retried at once.
+  const busy = state === "loading" || state === "success";
+
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (state !== "idle" || inFlight.current) {
+    if (busy || inFlight.current) {
       event.preventDefault();
 
       return;
@@ -106,10 +136,16 @@ const StatefulButton = ({
     void settle(result);
   };
 
-  const busy = state !== "idle";
+  const status = {
+    error: errorLabel ?? "Failed",
+    idle: null,
+    loading: "Loading",
+    success: successLabel ?? "Success",
+  }[state];
 
   return (
     <Button
+      aria-labelledby={props["aria-label"] === undefined ? labelId : undefined}
       {...props}
       data-state={state}
       aria-busy={state === "loading"}
@@ -122,32 +158,44 @@ const StatefulButton = ({
       )}
     >
       <span className="grid items-center justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:items-center *:justify-center *:gap-[inherit]">
+        {/* Names the button in every state, so it is never hidden from assistive technology. */}
         <span
-          aria-hidden={state !== "idle"}
+          id={labelId}
           className="pointer-events-none -translate-y-1 opacity-0 transition-[opacity,translate] duration-150 group-data-[state=idle]/stateful-button:translate-y-0 group-data-[state=idle]/stateful-button:opacity-100 motion-reduce:transition-none"
         >
           {children}
         </span>
-        <output
-          aria-hidden={state !== "loading"}
-          aria-label="Loading"
-          className="pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 group-data-[state=loading]/stateful-button:translate-y-0 group-data-[state=loading]/stateful-button:opacity-100 motion-reduce:transition-none"
+        <span
+          aria-hidden
+          className={cn(
+            layer,
+            "group-data-[state=loading]/stateful-button:translate-y-0 group-data-[state=loading]/stateful-button:opacity-100"
+          )}
         >
-          <Spinner aria-hidden />
-          <span className="sr-only">Loading</span>
-        </output>
-        <output
-          aria-hidden={state !== "success"}
-          aria-label={
-            // oxlint-disable-next-line anti-slop/no-runtime-typeof -- successLabel is a ReactNode; only a plain string can serve as the accessible name.
-            typeof successLabel === "string" ? successLabel : "Success"
-          }
-          className="pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 group-data-[state=success]/stateful-button:translate-y-0 group-data-[state=success]/stateful-button:opacity-100 motion-reduce:transition-none"
+          <Spinner />
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            layer,
+            "group-data-[state=success]/stateful-button:translate-y-0 group-data-[state=success]/stateful-button:opacity-100"
+          )}
         >
-          <Icon name="check" aria-hidden />
-          {successLabel ?? <span className="sr-only">Success</span>}
-        </output>
+          <Icon name="check" />
+          {successLabel}
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            layer,
+            "group-data-[state=error]/stateful-button:translate-y-0 group-data-[state=error]/stateful-button:opacity-100"
+          )}
+        >
+          <Icon name="alert-01" className="text-error" />
+          {errorLabel}
+        </span>
       </span>
+      <output className="sr-only">{status}</output>
     </Button>
   );
 };

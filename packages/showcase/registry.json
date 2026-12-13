@@ -25844,11 +25844,33 @@
       "name": "stateful-button-examples",
       "registryDependencies": [
         "@erbium-examples/stateful-button-async-action",
+        "@erbium-examples/stateful-button-failure",
         "@erbium-examples/stateful-button-tan-stack-form",
+        "@erbium-examples/stateful-button-form-error",
         "@erbium-examples/stateful-button-directions"
       ],
       "title": "Stateful Button examples",
       "type": "registry:item"
+    },
+    {
+      "name": "stateful-button-failure",
+      "type": "registry:block",
+      "title": "Stateful Button: Failure",
+      "description": "The action fails, so the button shows `errorLabel` and `onError` writes the reason in a message the button describes itself with. Clicking again retries.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "registryDependencies": ["@erbium/stateful-button", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/stateful-button/examples/stateful-button-failure.tsx",
+          "target": "@components/showcase/stateful-button/examples/stateful-button-failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/variants/failure.tsx",
+          "target": "@components/showcase/stateful-button/variants/failure.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "stateful-button-form",
@@ -25866,6 +25888,31 @@
         {
           "path": "src/stateful-button/examples/stateful-button-form.tsx",
           "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "stateful-button-form-error",
+      "type": "registry:block",
+      "title": "Stateful Button: Form Error",
+      "description": "`form.SubmitButton` shows the error state when `onSubmit` throws or rejects. A submit that fails validation returns to idle, because the fields show what to fix. The form owns the failure message.",
+      "dependencies": ["effect@4.2.1"],
+      "registryDependencies": ["@erbium/form", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/examples/stateful-button-form-error.tsx",
+          "target": "@components/showcase/stateful-button/examples/stateful-button-form-error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/variants/form-error.tsx",
+          "target": "@components/showcase/stateful-button/variants/form-error.tsx",
           "type": "registry:component"
         }
       ]
@@ -25905,6 +25952,16 @@
           "type": "registry:component"
         },
         {
+          "path": "src/stateful-button/examples/stateful-button-failure.tsx",
+          "target": "@components/showcase/stateful-button/examples/stateful-button-failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/examples/stateful-button-form-error.tsx",
+          "target": "@components/showcase/stateful-button/examples/stateful-button-form-error.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/stateful-button/examples/stateful-button-form.tsx",
           "target": "@components/showcase/stateful-button/examples/stateful-button-form.tsx",
           "type": "registry:component"
@@ -25922,6 +25979,16 @@
         {
           "path": "src/stateful-button/variants/directions.tsx",
           "target": "@components/showcase/stateful-button/variants/directions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/variants/failure.tsx",
+          "target": "@components/showcase/stateful-button/variants/failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/stateful-button/variants/form-error.tsx",
+          "target": "@components/showcase/stateful-button/variants/form-error.tsx",
           "type": "registry:component"
         },
         {

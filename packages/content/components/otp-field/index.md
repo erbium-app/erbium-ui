@@ -68,4 +68,4 @@ const CompleteCode = Schema.toStandardSchemaV1(
 </form.AppField>;
 ```
 
-Create the form with `useAppForm` and render it in `Form`. `field.Field` binds `invalid`, `touched`, and `dirty` to the field, and `field.FieldError` shows its messages once it is touched. The blur handler marks the field touched only when focus leaves the whole OTP group. `form.SubmitButton` follows `isSubmitting` and `isSubmitSuccessful`; read other submission state through `form.Subscribe`. A valid field is separate from a successfully submitted form.
+Create the form with `useAppForm` and render it in `Form`. `field.Field` binds `invalid`, `touched`, and `dirty` to the field, and `field.FieldError` shows its messages once it is touched. The blur handler marks the field touched only when focus leaves the whole OTP group. `form.SubmitButton` follows `isSubmitting` and `isSubmitSuccessful`, and shows an error when `onSubmit` fails; read other submission state through `form.Subscribe`. A valid field is separate from a successfully submitted form.

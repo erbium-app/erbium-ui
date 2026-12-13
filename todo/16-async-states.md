@@ -1,6 +1,6 @@
 # 16 — Async states
 
-Reviewed 2026-11-18; rechecked 2026-12-11: StatefulButton has no error state, Progress always appends its default track, and the Storybook test setup does not exist. Covers loading, empty, error and success states in the Base UI integrations that run async work: button, stateful button, form submit, dialog, toast, avatar, progress, combobox and autocomplete. Replaces the root `ASYNC-STATE-AUDIT-TODO.md`.
+Reviewed 2026-11-18; rechecked 2026-12-11; StatefulButton error state, live region and SubmitButton mapping landed 2026-12-13. Progress always appends its default track, and the Storybook test setup does not exist. Covers loading, empty, error and success states in the Base UI integrations that run async work: button, stateful button, form submit, dialog, toast, avatar, progress, combobox and autocomplete. Replaces the root `ASYNC-STATE-AUDIT-TODO.md`.
 
 The reference is the local Base UI checkout at `/Volumes/AlirezaDev/Codes/Packages/base-ui` (`@base-ui/react` ^1.9.0 in `packages/ui`). Its async demos live in `docs/src/app/(docs)/react/components/{autocomplete,combobox}/demos/async*`.
 
@@ -40,14 +40,13 @@ Recorded 2026-11-18. Implement these; do not reopen them without the owner.
 
 ### StatefulButton (`packages/ui/src/components/stateful-button.tsx`)
 
-- A rejected promise returns to `idle` and only calls the optional `onError` (the `catch` branch of the `settle` helper). Without `onError` the failure is lost. Fixed by decisions 1-2.
+- Done 2026-12-13: a rejection now shows `error` and goes to `onError` or `reportError`. The error state stays clickable for an immediate retry. The name comes from the idle label through `aria-labelledby` (unless `aria-label` is passed), and one sr-only `<output>` holds the status text. `Form` reports a rejected `onSubmit` through `reportError` instead of leaving an unhandled rejection. Still to verify with VoiceOver (step 10).
 - Lint fix already landed (`fix(ui): handle stateful button promise errors with catch`). The click promise used to settle through `then(onFulfilled, onRejected)`, which `promise/prefer-catch`, `promise/prefer-await-to-callbacks` and `promise/always-return` reject. It now goes through an async `settle` helper. Keep these properties when adding the error state:
   - `handleClick` stays synchronous up to `changeState("loading")`, so the loading state and `inFlight` are set during the click.
   - The success branch sits after the `try`/`catch`, not inside the `try`, matching the old two-argument `then`: an error thrown while entering success is not routed to `onError`, and an error thrown by `onError` still rejects the helper's promise (unhandled, as before). Decision 1's `"error"` transition and `reportError` fallback go in the `catch` branch.
   - A non-native thenable now has its `then` called a microtask later than before, because `await` adopts it in a job. Native promises settle on the same microtask as before.
 - Three disable comments in the file carry their reasons; revisit them with this work: `anti-slop/no-unknown-parameters` on the `onError` prop (the rejection reason is passed through unread), `anti-slop/no-runtime-typeof` on the thenable check (`instanceof Promise` would miss cross-realm promises and thenables), and `anti-slop/no-runtime-typeof` on the success `aria-label` (goes away with decision 2).
 - `disabled` is combined as `disabled === true || busy`. Do not change it to `disabled ?? busy`: an explicit `disabled={false}` would then stop the busy button from disabling.
-- The status spans never change text; they only flip `aria-hidden`. Screen readers announce that inconsistently.
 - Focus retention works: `focusableWhenDisabled` is set while busy. Keep it.
 
 ### Form
@@ -87,8 +86,8 @@ Recorded 2026-11-18. Implement these; do not reopen them without the owner.
 
 Each step: edit, run `vp check <edited files>` (and `vp exec stylelint` on edited CSS) until clean, then regenerate registries.
 
-1. [ ] StatefulButton error state and single live region (decisions 1-2). Update its docs and add an error example in `packages/showcase/src/stateful-button`.
-2. [ ] SubmitButton error mapping (decision 3) plus a form example whose submit fails.
+1. [x] StatefulButton error state and single live region (decisions 1-2). Update its docs and add an error example in `packages/showcase/src/stateful-button`.
+2. [x] SubmitButton error mapping (decision 3) plus a form example whose submit fails.
 3. [ ] Progress track detection, docs and custom-track example (decision 4).
 4. [ ] Button icon-only loading name: verify, fix if needed.
 5. [ ] Rewrite both async search examples (decision 5). Add an "Async search" section to the autocomplete and combobox docs in `packages/content/components/` covering failures, retries, cancellation, stale responses, status messages, and what the consumer owns.

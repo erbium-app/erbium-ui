@@ -5631,6 +5631,13 @@
         "title": "Async Action"
       },
       {
+        "exportName": "Failure",
+        "slug": "failure",
+        "source": "src/stateful-button/variants/failure.tsx",
+        "usage": ["src/stateful-button/examples/stateful-button-failure.tsx"],
+        "title": "Failure"
+      },
+      {
         "exportName": "TanStackForm",
         "slug": "tan-stack-form",
         "source": "src/stateful-button/variants/tan-stack-form.tsx",
@@ -5639,6 +5646,16 @@
           "src/lib/email-validation.ts"
         ],
         "title": "Tan Stack Form"
+      },
+      {
+        "exportName": "FormError",
+        "slug": "form-error",
+        "source": "src/stateful-button/variants/form-error.tsx",
+        "usage": [
+          "src/stateful-button/examples/stateful-button-form-error.tsx",
+          "src/lib/email-validation.ts"
+        ],
+        "title": "Form Error"
       },
       {
         "exportName": "Directions",

@@ -924,13 +924,20 @@ const QuestionnaireSubmit = ({
   state,
   successLabel,
   successDuration,
+  errorLabel,
+  errorDuration,
   onStateChange,
   ...props
 }: Omit<React.ComponentProps<typeof QuestionnairePrimitive.Submit>, "render"> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant"> &
   Pick<
     StatefulButtonProps,
-    "state" | "successLabel" | "successDuration" | "onStateChange"
+    | "state"
+    | "successLabel"
+    | "successDuration"
+    | "errorLabel"
+    | "errorDuration"
+    | "onStateChange"
   >) => {
   const flow = useQuestionnaireFlow("QuestionnaireSubmit");
 
@@ -953,6 +960,8 @@ const QuestionnaireSubmit = ({
           state={state}
           successLabel={successLabel}
           successDuration={successDuration}
+          errorLabel={errorLabel}
+          errorDuration={errorDuration}
           onStateChange={onStateChange}
         >
           {children ?? "Submit"}
