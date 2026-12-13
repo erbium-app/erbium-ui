@@ -28,7 +28,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
-| Composer | Website composition on `Form` and `InputGroup`; not shared yet |
+| Composer | Website uses Tiptap, Form, InputGroup and local text attachments. [Shared composer parts](./26-composer.md#primitives-to-build-in-order) remain planned. |
 | Question, permission and queue docks | Missing as compositions |
 
 ## Message Scroller defects
@@ -298,7 +298,11 @@ The `trace` block ships; what remains:
 
 ### 4. Composer
 
-Follow [the editor API and composer checklist](./26-composer.md). Prove the editor interactions first. The future composer owns draft and attachment state. The chat host supplies delivery, scope, providers and permissions.
+Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
+
+- [ ] Replace the website form with the shared text variant after confirming preview parity, rejection recovery, Stop and mid-send edits on both routes.
+- [ ] Let transcript suggestions fill the current draft without submitting. Keep the same editor mounted when moving from the empty page to the bottom dock.
+- [ ] Exercise queue, question and approval docks against one scoped provider. Keep attachment ownership with the suspended draft when an answer takes focus.
 
 ### 5. Docks and navigation
 

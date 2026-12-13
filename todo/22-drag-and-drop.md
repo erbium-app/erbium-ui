@@ -4,6 +4,14 @@ Reviewed 2026-12-03.
 
 Scope: sortable lists, reordering between containers, and swapping or replacing items. Docking panels and user-arranged layouts are out of scope for now; `react-resizable-panels` keeps covering fixed resizable splits.
 
+## Composer interactions
+
+External file intake already uses the [Dropzone router](../packages/react/src/dropzone/router.ts). Keep its native file detection and page fallback separate from pointer and keyboard sorting. See the [composer inventory](./26-composer.md#current-implementation).
+
+- [ ] Test dragging a file into the page from outside the window, leaving or canceling, and dropping with a modal open. Check the overlay in both themes. Confirm a single recipient and no focus change.
+- [ ] Use the queued prompt list to prove reorder by stable ID, keyboard move actions, focus recovery and position announcements. Keep order and rollback in the queue owner.
+- [ ] Verify that moving a queue row, an attachment or an editor block never activates file intake. Moving an attachment must preserve its inline mentions and upload attempt.
+
 ## Decision
 
 Use `@dnd-kit/react` (the rewrite on `@dnd-kit/dom`, not the legacy `@dnd-kit/core`). It drags with pointer events, so the overlay, placeholder and drop states are our own markup and tokens, and it ships keyboard dragging, screen-reader announcements and live sorting. It is still 0.x (0.5.3 at review), so pin an exact version until 1.0.

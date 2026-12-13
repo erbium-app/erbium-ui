@@ -1,6 +1,26 @@
-# Editor API for pages and an agentic composer
+# Composer primitives and delivery plan
 
-The shared editor foundations are in place. See the [headless state model](#headless-state-model) for API boundaries and [prompt preferences](#prompt-preferences-and-constraints) for configurable behavior. Start with the [standalone border beam and foundation phases](#foundation-and-delivery-order). Complete the [editor integration checks](#editor-work-in-commit-order) alongside the first text fixture. The website prompt still sends strings. Inline references ship as an opt-in [editor entry](../packages/content/react/editor.md#inline-references) and the [Reference Preview](../packages/content/components/reference-preview/index.md) block. No app uses them yet.
+**Next commit.** Start with the pure draft and submission decisions in [P1](#primitives-to-build-in-order). Exercise them with a fake host before publishing React parts. The shared composer is still planned. The [website implementation](../apps/website/src/components/composer.tsx) and [image showcase](../packages/showcase/src/dropzone/variants/composer.tsx) prove different parts of the design.
+
+## Current implementation
+
+Source checkpoint on 2026-12-13 through `9aacf283`. The table lists existing code to reuse. Availability in the workspace does not imply an npm release.
+
+| Existing piece | What works | Integration boundary |
+| --- | --- | --- |
+| [Composer preset](../packages/react/src/editor/presets/composer.ts) and [suggestion menu](../packages/ui/src/editor/editor-suggestion-menu.tsx) | Markdown clipboard, configurable extensions, suggestion selection before Enter, Shift+Enter and IME guards | Keep one editable surface. Supply scoped providers for files, context, skills and slash actions. |
+| [Editor references](../packages/react/src/editor/reference/index.ts), [Chip](../packages/ui/src/components/chip.tsx) and [Reference Preview](../packages/ui/src/blocks/reference-preview.tsx) | Atomic mentions, ordered attachment identities, batch attach, detach with all mentions in one Undo step, hover and pinned preview, ordered projection and deduplicated manifest | A chip draws a label. Resolve access and content from scope and ID. Copy exports readable labels. |
+| [Dropzone](../packages/content/react/dropzone.md) and [styled block](../packages/ui/src/blocks/dropzone.tsx) | Local and page routing, picker, paste outside editable controls, validation with partial acceptance, dashed area and overlay | A local zone wins. The latest eligible page zone is the fallback. Hidden and inert destinations are excluded. Explicitly scope simultaneous composers. |
+| [Upload](../packages/content/react/upload.md) and [Attachment Manager](../packages/content/react/attachment-manager.md) | Concurrent attempts, progress, retry, cancellation, preview URLs, duplicate policy, scoped resources, readiness and Undo retention | The host supplies the handler. Subscribe per card with `useUpload` and per list with `useAttachments`. |
+| [Editor dropzone](../packages/ui/src/editor/editor-dropzone.tsx) and `UploadAttachment` | Editor clipboard, picker and page drops use the same rules. Cards show preview, status, Retry and Remove. | Pass `clipboard` to the preset and `onDocumentChange` to Editor. Pass the same rules to Dropzone and call `attach(editor, files, details)`. |
+| [BorderBeam](../packages/ui/src/blocks/border-beam.tsx) | Decorative `sweep` and `orbit` effects with `once`, `loop` and `stopped` playback | Map run states and accessible status text in the composer frame. |
+| [Questionnaire](../packages/ui/src/components/questionnaire.tsx), InputGroup, Combobox, Menu, Toggle, Kbd, Tooltip, Progress and Skeleton | Existing interaction and presentation parts | Compose these before extracting additional generic controls. |
+
+### What the examples prove
+
+- **Website.** Both chat routes accept a nonblank prompt string. The draft reads `.txt`, `.md` and `.markdown` locally up to 64,000 bytes each. Preview and submit append quoted text from files and the editable scratchpad selection. Unfinished or failed reads block send. A confirmed unchanged draft remounts with fresh history. [Tests](../apps/website/src/components/composer.test.tsx) cover partial rejection, preview, blocked submit, removal and retry. The local scope `prompt` is a fixture choice. Replace it with a real draft identity before sharing or persisting resources.
+- **Showcase.** The [form](../packages/showcase/src/dropzone/variants/overview.tsx), [dialog](../packages/showcase/src/dropzone/variants/dialog.tsx) and [image composer](../packages/showcase/src/dropzone/variants/composer.tsx) use [simulated uploads](../packages/showcase/src/uploading.ts). The composer allows images up to 20 MB, offers attached images through `@`, and restores removed references on Undo. It has no real send path. Keep these limits and simulated keys out of the shared API.
+- **Still unverified.** Review the light and dark overlay with real external drags, cancellation, nested dialogs, touch picker and mixed clipboard data. The source checkpoint passed React and website tests, registry verification and a separate build. Repository-wide lint remains blocked by unrelated diagnostics.
 
 ## What the local references teach us
 
@@ -29,7 +49,7 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 
 **Keep the working contracts.** [Editor.Root](../packages/react/src/editor/parts.tsx) already supports managed and externally owned instances. Keep `defaultValue` initial-only, `onDocumentChange(doc, details)` immutable and `useEditorInstance()` available for integration. Do not feed JSON back on each edit. Keep the existing [EditorCommand](../packages/react/src/editor/core.ts) synchronous and safe to probe. A capability check must never fetch, upload, run a plugin or send a message.
 
-**State has three lifetimes.** Store authored content and inline reference identities in the editor document. Store removable quotes, attachment records and selections such as the active model alongside the draft. Keep active menu rows, search results, upload controllers, object URLs, partial dictation and streaming replies transient. Derive plain text, Markdown and submission parts on demand. A saved page and a submitted message have different schemas.
+**State has three lifetimes.** Store authored content, ordered attachment identities and inline reference identities in the editor document. Store removable quotes, attachment records and selections such as the active model alongside the draft. Keep active menu rows, search results, upload controllers, object URLs, partial dictation and streaming replies transient. Derive plain text, Markdown and submission parts on demand. A saved page and a submitted message have different schemas.
 
 ## Editor work in commit order
 
@@ -62,7 +82,8 @@ Done 2026-12-13. `@erbium-ui/react/editor/reference` stores `{ scope, id, kind, 
 
 - [ ] Test real clipboard data, cross-application HTML, image plus text and native caret Backspace in a browser. jsdom covers ProseMirror's handlers only.
 - [ ] Restore a structured reference on same-editor paste after rechecking `accept`. Paste now produces readable text.
-- [ ] Coordinate host retention for detached resources. Keep them while Undo can restore them, release after the draft resets or is accepted, and recheck access on Undo.
+- [x] Retain detached files in the manager for Undo. Detach cancels an active attempt and restoring the reference retries a canceled upload.
+- [ ] Define retention across navigation and queue handoff. Recheck access on Undo. Call `release()` only when detached files cannot return and `clear()` when the entire owner can be disposed.
 
 ### E6. Prove snapshot and restore boundaries
 
@@ -76,21 +97,25 @@ The [scratchpad](../apps/website/src/components/scratchpad.tsx) sends selection 
 
 Reviewed 2026-12-13. Elavie’s Storybook exports in `apps/storybook/stories/composer` provide the feature inventory. Use `BorderBeam`, `SuccessSweep`, `SubmitStates`, `Voice`, `QuestionnaireTransition`, model comparison, filtered suggestions and queue lifecycle as review scenarios. Keep Elavie implementation details out of the design.
 
-The building-components and Vercel composition guides inform the boundaries below. Each phase should produce an independently testable example. Names are provisional. The first implementation commit should cover the beam alone.
+### Primitives to build in order
 
-| Phase | Deliverable | Exit check |
+These are proposed responsibilities. Only promote an independent package entry when another consumer needs the same behavior. Each row should produce a small, testable change. P1–P4 are sufficient for the first reusable composer.
+
+| Step | Build and owner | Acceptance check |
 | --- | --- | --- |
-| 1 | Standalone border beam, then verify existing UI parts | Demonstrate a generic card and an input frame without importing editor or chat code. |
-| 2 | [Headless draft and delivery decisions](#headless-state-model), then the optional ordered queue | Exercise state transitions with a fake host, including navigation during send. |
-| 3 | Minimal text composer, scoped hotkeys and draft persistence | Two prompts can coexist. Leaving and returning restores the correct draft without sending anything. |
-| 4 | Context, attachments, model, permissions and skills | A host can supply only the controls it supports, including a [destination picker](#execution-destination-and-scope). Invalid items have an actionable explanation. |
-| 5 | Questions, approvals, queue controls, history and follow-ups | Run the interrupted-turn scenario below using fake events before connecting a transport. |
-| 6 | Full session layout, skeletons, audio states and adapter | Verify empty and active layouts, delayed data and failure recovery. Wire TanStack AI in the app only after the fixture passes. |
-| 7 | Image and video generation controls | Add a media variant without changing the text composer contract. |
+| P1 | **Draft and delivery decisions** in `packages/react/src/composer/core.ts`. Implement the [snapshot and receipt contract](#proposed-integration-contract) and derive eligible actions from host facts, preferences and operation-specific blockers. | Pure tests for empty content, busy versus read-only, file failures, duplicate Enter, rejection, uncertain receipt, edits during send and A → B → A. Only the exact accepted revision clears. |
+| P2 | **Scoped provider and selectors** in React. Expose capture, submit, restore and reset. Connect one editor and an optional existing attachment manager per draft. | Two simultaneous prompts have independent histories and resources. A delayed result reaches its original draft. Progress and streaming leave the input and action bar stable. |
+| P3 | **Composer frame and actions** in `packages/ui/src/blocks/composer.tsx`. Compose input, context, attachment strip, toolbar, submit, Stop, status, beam and skeleton. Route TanStack Hotkeys and buttons through the same decisions. | Prove text-only and attachment variants with a fake host. Test menu precedence, IME, configurable Enter, disabled reasons, focus return and reduced motion. |
+| P4 | **Draft persistence adapter** in the host. Add versioned restore, Pacer saves and a flush on navigation. Keep browser storage opt-in. | Restore the correct unsent draft after route changes. A stale write cannot replace a newer draft. Missing local files offer reattachment. |
+| P5 | **Context and command sources** using the editor menu. Add scoped search, prefetch, cancellation, submenus and approval boundaries. Compose model, permission, skill, context budget and execution destination pickers in UI. | Mention a file twice, add a host source, preview the ordered outgoing parts, then change project or sandbox. Reject stale or unauthorized items before dispatch. |
+| P6 | **Queue and recall** as optional state with a styled queue dock. Reuse [sorting work](./22-drag-and-drop.md) for movement. | Arrow-key edit and reorder preserve the unsent draft. Distinguish queue, steer, interrupt and history. Handle rejection and concurrent changes by item ID and revision. |
+| P7 | **Question and approval flow** keyed by request ID. Compose Questionnaire and permission actions in the same frame. | A request arriving mid-typing cannot consume the next keystroke. Preserve the suspended draft and its Undo history. Test expiry, reconnect and independent answer submission. |
+| P8 | **Session integration** in the app. Add the structured TanStack AI adapter, replay, transcript follow-ups and empty-to-docked layout. | Run the [acceptance scenario](#acceptance-scenario) on new and existing chats. Compare preview, submitted parts and replay. Verify exact-size loading states. |
+| Later | **Voice and media variants** through host adapters and typed draft settings. Keep storage transport independent. | Final dictation inserts once at a valid range. Changing model revalidates image and video settings. Plain text works without either variant. |
 
 ### Build or reuse first
 
-- [ ] Create a standalone styled `BorderBeam` registry component. The parent supplies the frame and radius. The overlay follows the perimeter without consuming layout space, intercepting input, clipping menus or covering the focus ring. Expose visual controls for color, thickness, trail length and duration through tokens or CSS variables. Keep the public playback options small, with stopped, looping and one-shot examples. Keep chat states outside this component.
+- [x] Reuse the standalone BorderBeam, Chip, Attachment, Reference Preview, Dropzone, Upload and Attachment Manager listed in the [inventory](#current-implementation).
 - [ ] Show loading as a traveling beam, thinking as a quieter repeating border and acceptance as an optional single sweep. Map visual recipes in the block. Stop on completion, failure, cancellation and unmount. Avoid restarting on every token. Use CSS motion, a static reduced-motion treatment and a visible status label independent of color or animation. Check light, dark, forced colors, narrow frames and changing height.
 - [ ] Verify [Questionnaire](../packages/ui/src/components/questionnaire.tsx), [Attachment](../packages/ui/src/components/attachment.tsx), InputGroup, Combobox, Menu, Button, Toggle, Kbd, Tooltip, Progress and Skeleton in isolation. Extend the existing primitive first if an interaction is missing. Build keyboard reorder behavior before queue rows. Promote it to a general primitive only if another ordered list shares its semantics.
 - [ ] Separate pure draft transitions, queue ordering and submit eligibility from the React parts. Test each before styling. Keep audio capture, storage, search, permission enforcement and transport in adapters. A simulated provider must be sufficient to run every visual state.
@@ -204,7 +229,8 @@ type Receipt =
 
 ### Uploads and context
 
-- [ ] Model each intake item as selected → validating → preparing → uploading → processing → ready, skipping unneeded stages. Distinguish policy rejection, retryable failure, cancellation, missing bytes and expired remote handles. Removal detaches the item. Ignore completions from a superseded attempt. Keep batch acceptance separate from individual failures.
+- [x] Keep validation separate from upload attempts. The store exposes `queued`, `uploading`, `processing`, `done`, `error` and `canceled`. The manager maps them to `pending`, `ready`, `failed` or `missing` and exposes `blockers()`. Ignore stale and post-completion progress.
+- [ ] Add host checks for expired or forbidden resources and distinguish retryable failures from terminal ones. Preserve the existing upload statuses for transport state.
 - [ ] Track local preview, remote usability and lifetime independently. A thumbnail may fail while a file remains usable. A reference can resolve without uploading. Aggregate blockers per intended operation and show which item needs action. Recheck expiry on restore and dequeue. Only allow offline staging with durable resources and host consent.
 - [ ] Context references can be resolving, resolved, stale, unavailable or forbidden. Compaction has its own pending, running, failed and complete states tied to a context revision. Keep pinned sources visible and reject results for replaced context. Avoid blocking unrelated answer submissions.
 
@@ -332,8 +358,9 @@ Use these implementation details alongside the phases above.
 
 ### Attachments and context
 
-- [ ] Unify picker, pasted images and local drop. Apply size, type, count, duplicate and partial-batch rules once. Provide preview, progress, retry, cancel, remove and reattach. A referenced existing file and an upload are distinct. Decide whether a file-only send is valid for each host.
-- [ ] Give each [upload record](#uploads-and-context) a stable local ID. Keep File objects and preview URLs in a draft-scoped resource owner. Release them after removal, Undo retention expiry or teardown. Ignore late completions after removal or scope change. Block unresolved sends and expose the reason.
+- [x] Share intake across picker, paste and drop. Validate per batch and report duplicates separately. Keep progress and preview URLs in the upload store.
+- [ ] Expose localized rejection reasons through the editor integration, which currently returns filenames. Check draft-wide count and byte limits across repeated batches. Add explicit Cancel and Reattach actions, a thumbnail fallback and accessible recovery for missing resources. Decide file-only eligibility per host.
+- [ ] Keep direct R2 upload in a separate host milestone. Authorize a scoped object, upload with progress and abort, verify completion on the server and return a durable handle. Reconcile retries and clean up abandoned objects. Test with a fake adapter first. Never persist signed URLs in editor JSON.
 - [ ] Keep quotes editable and removable. Support file paths, selected code and line ranges, terminal snapshots, document links, plugin references and future project context. Show source and scope. Recheck access, size and availability before sending.
 
 ### Drafts, prefetch and coding agents

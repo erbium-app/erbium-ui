@@ -1,6 +1,6 @@
 # Erbium editor and agentic composer
 
-Reviewed on 2026-12-12. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
+Reviewed on 2026-12-13. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
 
 **Next priority.** Continue everyday editing and [verify the shared prompt interactions](./26-composer.md#editor-work-in-commit-order) before extracting the composer block. The table below groups ongoing work. Turbopuffer and dedicated performance work stay deferred.
 
@@ -8,7 +8,7 @@ Reviewed on 2026-12-12. This file tracks open work. Remove a task once its behav
 | --- | --- | --- |
 | 1 | [Everyday editing](#1-everyday-editing) | Keyboard, clipboard and menu actions agree on their targets. |
 | 2 | [Block manipulation](#2-block-manipulation) | Users can move a range of siblings and undo it without losing children. |
-| 3 | [Contextual composer](#3-contextual-composer) | A user can inspect, edit, remove and send a selection with a prompt. |
+| 3 | [Contextual composer](#3-contextual-composer) | An attachment batch and its mentions survive Undo, scope changes and submission without leaking into another draft. |
 | 4 | [Persistence and retrieval](#4-persistence-and-retrieval) | A saved revision can be recovered, indexed, cited and revoked safely. |
 | 5 | [Agent edits](#5-agent-edits) | A user can review and undo a rewrite without losing other edits. |
 | 6 | [Extensions](#6-extensions) | Each enabled extension works through editing, storage, reading and retrieval. |
@@ -78,7 +78,10 @@ The current [conversion code](../packages/react/src/editor/block-type/convert.ts
 
 Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior. Keep the page slash palette and prompt results on the same interaction path. The reusable composer block and agent integrations remain separate work.
 
-The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website sends strings and does not resolve live references.
+The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website reads text and Markdown attachments locally and appends their contents as quoted text. The [image example](../packages/showcase/src/dropzone/variants/composer.tsx) demonstrates mentions with simulated uploads. See the [composer inventory](./26-composer.md#current-implementation) for the exact limits and remaining transport work.
+
+- [ ] Keep [useEditorDropzone](../packages/ui/src/editor/editor-dropzone.tsx) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
+- [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
 - [ ] Complete the [remaining integration checks](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
 - [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the TanStack AI adapter.
@@ -122,7 +125,7 @@ Ship one extension per slice. Confirm which presets need it. Add commands, menu 
 ### High priority
 
 - [ ] **Code highlighting.** Keep the editable code node and Erbium CodePanel. Load languages on demand, use plain text for unknown languages and discard stale results after code or language changes. Verify exact source copying and fence export.
-- [ ] **Images.** Define approved sources, alt text and the host upload lifecycle. Cover pending, retry, cancellation, deletion during upload and lost access. Store a durable reference and render a useful missing-image state.
+- [ ] **Images.** Reuse the upload store and scoped resources. Insert a page block at the drop position and keep progress outside document history. Define approved sources, alt text and the host upload lifecycle. Cover pending, retry, cancellation, deletion during upload and lost access. Store a durable reference and render a useful missing-image state.
 - [ ] **Tables.** Evaluate [TableKit](https://tiptap.dev/docs/editor/extensions/nodes/table-kit). Test cell navigation, row and column actions, rectangular copy and paste, headers, mobile overflow and reader fidelity. Specify how complex tables export and index.
 - [ ] **Toggles and collapsible blocks.** Define title and child content, keyboard expand/collapse, caret recovery and nested movement. Decide whether expansion is per viewer. Preserve hidden children through saves and define their search behavior.
 
