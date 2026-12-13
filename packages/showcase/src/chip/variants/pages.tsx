@@ -52,7 +52,7 @@ export default function ChipPagesExample() {
           <Chip
             key={page.id}
             size="lg"
-            variant={page === current ? "secondary" : "subtle"}
+            variant={page === current ? "outline" : "subtle"}
             className="max-w-56 min-w-24 flex-1 gap-0"
           >
             <ChipTrigger

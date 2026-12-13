@@ -14,8 +14,9 @@ import { Truncate } from "./truncate";
 const sizes = {
   xs: "min-h-control-xs gap-joined px-1.5 text-metadata [--chip-media:--spacing(3)]",
   sm: "min-h-control-xs px-2 text-control-sm [--chip-media:--spacing(3.5)]",
-  default: "min-h-6 px-2 text-control [--chip-media:--spacing(4)]",
-  lg: "min-h-control px-control-inset text-control [--chip-media:--spacing(5)]",
+  default:
+    "min-h-control-sm px-2 text-control-sm [--chip-media:--spacing(3.5)]",
+  lg: "min-h-control gap-related px-2 text-control-sm [--chip-media:--spacing(4)]",
 };
 
 type ChipVariant = keyof typeof badgeTones | "soft" | "subtle";
@@ -29,7 +30,7 @@ interface ChipProps extends useRender.ComponentProps<"span"> {
 const Chip = ({
   className,
   render,
-  variant = "secondary",
+  variant = "outline",
   size = "default",
   radius = "rounded",
   ...props
@@ -63,7 +64,7 @@ const ChipTrigger = ({ className, ...props }: ButtonPrimitive.Props) => (
   <ButtonPrimitive
     data-slot="chip-trigger"
     className={cn(
-      "inline-flex min-w-0 flex-1 items-center gap-tight self-stretch rounded-[inherit] px-2 focus-inset",
+      "inline-flex min-w-0 flex-1 items-center gap-tight self-stretch rounded-[inherit] px-2 focus-inset group-has-data-[slot=chip-remove]/chip:pe-1 group-data-[size=lg]/chip:gap-related",
       className
     )}
     {...props}
@@ -74,7 +75,7 @@ const ChipMedia = ({ className, ...props }: ComponentProps<"span">) => (
   <span
     data-slot="chip-media"
     className={cn(
-      "inline-flex size-(--chip-media) shrink-0 items-center justify-center overflow-hidden rounded-sm *:size-full *:object-cover",
+      "inline-flex size-(--chip-media) shrink-0 items-center justify-center *:size-full *:object-cover [&>img]:rounded-sm",
       className
     )}
     {...props}
@@ -106,6 +107,7 @@ interface ChipRemoveProps extends ComponentProps<typeof Button> {
   visibility?: "always" | "hover";
 }
 
+// Match the trailing inset to the space above and below the embedded control.
 const ChipRemove = ({
   className,
   visibility = "always",
@@ -118,14 +120,19 @@ const ChipRemove = ({
     variant="ghost"
     size="icon-xs"
     className={cn(
-      "-ms-0.5 shrink-0 rounded-full opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none",
+      "shrink-0 self-center rounded-md opacity-70 transition-opacity group-data-[radius=pill]/chip:rounded-full group-data-[size=default]/chip:me-0.5 group-data-[size=lg]/chip:me-1 hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none",
       visibility === "hover" &&
         "hover-capable:opacity-0 hover-capable:group-focus-within/chip:opacity-100 hover-capable:group-hover/chip:opacity-100",
       className
     )}
     {...props}
   >
-    {children ?? <Icon name="x" className="pointer-events-none" />}
+    {children ?? (
+      <Icon
+        name="x"
+        className="pointer-events-none size-control-icon-sm group-data-[size=lg]/chip:size-control-icon"
+      />
+    )}
   </Button>
 );
 

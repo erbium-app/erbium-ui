@@ -37,4 +37,4 @@ import {
 
 ## Sizing and appearance
 
-Use `size="xs" | "sm" | "default" | "lg"` and `radius="rounded" | "pill"`. The default is rounded with a secondary surface. Use Badge colors, `soft` or `subtle`. Chips fit their content up to 12rem or their container width. Override the limit with a `max-w-*` class. Only the label shrinks.
+Use `size="xs" | "sm" | "default" | "lg"` and `radius="rounded" | "pill"`. The default is rounded with the same raised surface as an outline button. Use `secondary` for a flat fill. Use Badge colors, `soft` or `subtle`. Chips fit their content up to 12rem or their container width. Override the limit with a `max-w-*` class. Only the label shrinks.
