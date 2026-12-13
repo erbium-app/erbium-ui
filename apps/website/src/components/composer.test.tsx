@@ -67,6 +67,11 @@ const attachSelection = async (
 describe(Composer, () => {
   beforeEach(() => {
     // jsdom has no layout for ProseMirror to measure when focus moves between editors.
+    // The attachment strip measures active animations, which jsdom does not implement.
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
     Object.defineProperties(Range.prototype, {
       getClientRects: { configurable: true, value: () => [] },
       getBoundingClientRect: { configurable: true, value: () => new DOMRect() },
@@ -82,9 +87,77 @@ describe(Composer, () => {
   });
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(Element.prototype, "getAnimations");
     Reflect.deleteProperty(Range.prototype, "getClientRects");
     Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
     vi.unstubAllGlobals();
+  });
+
+  it("previews and sends only accepted page drops with the prompt", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    render(<Composer onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    paste(surface, "Review");
+    const file = new File(["Hello"], "notes.md");
+    Object.defineProperty(file, "text", {
+      value: vi.fn<File["text"]>().mockResolvedValue("Hello"),
+    });
+    fireEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: [file, new File(["x"], "photo.png")],
+      },
+    });
+    await screen.findByText(/Not added: photo.png/u);
+
+    const preview = await screen.findByRole("button", {
+      name: "Preview message",
+    });
+
+    await waitFor(() => {
+      expect(preview.hasAttribute("disabled")).toBeFalsy();
+    });
+    fireEvent.click(preview);
+    const message = "Review\n\n> notes.md\n>\n> Hello";
+    expect(screen.getByLabelText("Message preview")).toHaveProperty(
+      "value",
+      message
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(message);
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("notes.md")).toBeNull();
+    });
+  });
+
+  it("blocks submission while a file is being read and allows removal", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    render(<Composer onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    paste(surface, "Review");
+    const file = new File(["x"], "notes.txt");
+    Object.defineProperty(file, "text", {
+      value: vi.fn<File["text"]>().mockResolvedValue(""),
+    });
+    fireEvent.paste(surface, {
+      clipboardData: { files: [file], types: ["Files"], getData: () => "" },
+    });
+    fireEvent.keyDown(surface, { key: "Enter" });
+
+    const remove = await screen.findByRole("button", {
+      name: "Remove notes.txt",
+    });
+
+    await screen.findByRole("button", { name: "Retry notes.txt" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(remove);
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith("Review");
+    });
   });
 
   it("routes a snapshot only to the designated prompt and keeps later quote edits", async () => {
