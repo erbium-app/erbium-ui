@@ -81,7 +81,7 @@
   /* The lit band on the rim, plus a falloff that lights the face just inside it. The
      falloff layers add up in the corners, where the light gathers. */
   [data-slot="border-beam-light"] {
-    --border-beam-depth: min(1.25rem, 35%);
+    --border-beam-depth: min(0.75rem, 25%);
 
     position: absolute;
     border: var(--border-beam-width, 1px) solid transparent;
@@ -110,9 +110,10 @@
     mask-origin: padding-box, padding-box, padding-box, border-box;
   }
 
-  /* A trail, as in Elavie's composer: a square of light whose gradient runs along the motion
-     path and turns with it. It is never taller than the host's shorter side, so on a short
-     host it lights one edge, not both. The core mixes toward the text colour, so it reads
+  /* A trail, as in Elavie's composer: a block of light that lies along the motion path and
+     turns with it. Its glow fades both along the path and away from the edge, so the light
+     inside the face stays close to the rim on every side. It is never taller than the host's
+     shorter side, so on a short host it lights one edge, not both. The core mixes toward the text colour, so it reads
      hotter in dark mode and deeper in light. The path rounds its corners, so the trail turns
      smoothly. */
   [data-slot="border-beam-trail"] {
@@ -124,12 +125,11 @@
     left: 0;
     width: min(var(--border-beam-length, 11.25rem), 50cqmax);
     height: min(var(--border-beam-length, 11.25rem), 100cqmin);
-    background: linear-gradient(
-      to right,
-      transparent,
-      var(--border-beam-tone) 40%,
-      color-mix(in oklab, var(--border-beam-tone), var(--foreground) 30%) 50%,
-      var(--border-beam-tone) 60%,
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--border-beam-tone), var(--foreground) 30%),
+      var(--border-beam-tone) 25%,
+      color-mix(in oklab, var(--border-beam-tone) 35%, transparent) 60%,
       transparent
     );
     offset-anchor: center;
