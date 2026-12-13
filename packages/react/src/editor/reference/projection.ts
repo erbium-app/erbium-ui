@@ -35,7 +35,13 @@ interface EditorReferenceProjection {
 
 // A per-load marker the serializer writes for each reference. Typed text cannot contain it
 // without guessing the random part.
-const marker = `${globalThis.crypto.randomUUID()}`;
+// `getRandomValues` also works outside secure contexts, unlike `randomUUID`.
+const nonce = Array.from(
+  globalThis.crypto.getRandomValues(new Uint32Array(4)),
+  (part) => part.toString(36)
+).join("");
+
+const marker = `\uE000${nonce}\uE001`;
 
 let serialize: ((doc: JSONContent) => string) | undefined;
 

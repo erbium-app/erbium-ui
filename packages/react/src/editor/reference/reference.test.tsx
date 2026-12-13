@@ -676,11 +676,11 @@ describe("agent grounding", () => {
 
   it("lists unmentioned attachments and ignores markers typed into text", () => {
     const projection = projectEditorReferences(
-      doc([paragraph(text("fake "), ref(image1))])
+      doc([paragraph(text("\uE000fake\uE001 "), ref(image1))])
     );
 
     expect(projection.parts).toStrictEqual([
-      { type: "text", text: "fake " },
+      { type: "text", text: "\uE000fake\uE001 " },
       { type: "reference", key: "r1" },
     ]);
     expect(

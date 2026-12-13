@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
-import { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 
 /**
  * A resource the draft points at. `scope` and `id` together are its identity: the host issues
@@ -100,11 +100,15 @@ const visit = (node: JSONContent, enter: (node: JSONContent) => void) => {
   }
 };
 
+// A live node, even from another copy of ProseMirror. JSON has no `nodeSize`.
+const isLiveNode = (doc: EditorReferenceDocument): doc is ProseMirrorNode =>
+  "nodeSize" in doc;
+
 /** The attributes of every reference node, in document order. */
 const occurrences = (doc: EditorReferenceDocument) => {
   const found: unknown[] = [];
 
-  if (doc instanceof ProseMirrorNode) {
+  if (isLiveNode(doc)) {
     doc.descendants((node) => {
       if (node.type.name === referenceNodeName) {
         found.push(node.attrs);
