@@ -1,10 +1,14 @@
-import type { Editor } from "@tiptap/core";
+import type { Editor, Extensions } from "@tiptap/core";
 import { Extension } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import type { ResolvedPos } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 
-import { parseMarkdown, serializeMarkdown } from "./core";
+import {
+  createMarkdownSerializer,
+  parseMarkdown,
+  serializeMarkdown,
+} from "./core";
 
 const literalText = (text: string, context: ResolvedPos) => {
   const { schema } = context.doc.type;
@@ -95,6 +99,27 @@ const markdownClipboard = Extension.create<EditorClipboardOptions>({
   },
 });
 
-export { markdownClipboard };
+// Use the same renderers as the extra nodes in the preset. Build the writer only on first copy.
+const createMarkdownClipboard = (
+  options: EditorClipboardOptions | undefined,
+  extensions: Extensions
+) => {
+  if (options?.serialize || extensions.length === 0) {
+    return markdownClipboard.configure(options);
+  }
+
+  let writer: typeof serializeMarkdown | undefined;
+
+  return markdownClipboard.configure({
+    ...options,
+    serialize: (doc) => {
+      writer ??= createMarkdownSerializer(extensions);
+
+      return writer(doc);
+    },
+  });
+};
+
+export { createMarkdownClipboard };
 
 export type { EditorClipboardOptions };

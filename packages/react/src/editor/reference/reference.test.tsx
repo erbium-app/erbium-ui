@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { runEditorCommand } from "#editor/core";
 import { Editor, EditorSuggestionMenu as Menu } from "#editor/index";
-import { createMarkdownSerializer } from "#editor/markdown/index";
 import { createComposerExtensions } from "#editor/presets/composer";
 import { readBlockDocument } from "#editor/schema/index";
 
@@ -16,6 +15,7 @@ import {
   detachEditorReference,
   editorReferenceItem,
   editorReferenceKey,
+  insertEditorReference,
   moveEditorAttachment,
   projectEditorReferences,
   readEditorAttachments,
@@ -71,9 +71,6 @@ const doc = (
   attachments: EditorReference[] = [image1, image2]
 ): JSONContent => ({ type: "doc", attrs: { attachments }, content });
 
-const references = createEditorReferenceExtensions();
-const serialize = createMarkdownSerializer(references);
-
 const createEditor = (
   content?: JSONContent,
   options: EditorReferenceOptions & { onSubmit?: () => void } = {}
@@ -83,7 +80,6 @@ const createEditor = (
   return new TiptapEditor({
     extensions: createComposerExtensions({
       extensions: createEditorReferenceExtensions(referenceOptions),
-      clipboard: { serialize },
       onSubmit,
     }),
     content,
@@ -489,6 +485,51 @@ describe("removing an attachment", () => {
         before,
         original,
       ]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps duplicate attachments and unchanged moves out of Undo", () => {
+    const editor = createEditor(draft());
+
+    try {
+      runEditorCommand(editor, attachEditorReference(earlier));
+      runEditorCommand(editor, attachEditorReference(earlier));
+      runEditorCommand(editor, moveEditorAttachment(earlier, 2));
+      editor.commands.undo();
+      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([
+        image1,
+        image2,
+      ]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("rejects attachment commands without the draft extension", () => {
+    const editor = new TiptapEditor({ extensions: createComposerExtensions() });
+
+    try {
+      expect(
+        runEditorCommand(editor, attachEditorReference(image1))
+      ).toBeFalsy();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("does not replace code with an invalid reference", () => {
+    const editor = createEditor(
+      doc([{ type: "codeBlock", content: [text("keep")] }])
+    );
+
+    try {
+      editor.commands.setTextSelection({ from: 1, to: 5 });
+      expect(
+        runEditorCommand(editor, insertEditorReference(image1))
+      ).toBeFalsy();
+      expect(editor.getText()).toBe("keep");
     } finally {
       editor.destroy();
     }

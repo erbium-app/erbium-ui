@@ -30,6 +30,14 @@ const insertEditorReference = (reference: EditorReference): EditorCommand => ({
     }
 
     return chain.command(({ tr }) => {
+      if (
+        !tr.selection.$from.parent
+          .contentMatchAt(tr.selection.$from.index())
+          .matchType(type)
+      ) {
+        return false;
+      }
+
       // Undo returns to the typed query, and typing afterwards is a new step.
       closeHistory(tr);
       tr.setMeta(boundaryKey, true);
@@ -72,13 +80,24 @@ const setAttachments = (
   update: (attachments: EditorReference[]) => EditorReference[] | null
 ) =>
   chain.command(({ tr }) => {
-    const next = update(readEditorAttachments(tr.doc));
+    if (!Object.hasOwn(tr.doc.attrs, "attachments")) {
+      return false;
+    }
+
+    const current = readEditorAttachments(tr.doc);
+    const next = update(current);
 
     if (!next) {
       return false;
     }
 
+    if (next === current) {
+      return true;
+    }
+
+    closeHistory(tr);
     tr.setDocAttribute("attachments", next);
+    tr.setMeta(boundaryKey, true);
 
     return true;
   });
@@ -115,11 +134,18 @@ const moveEditorAttachment = (
 
       const moved = attachments[from];
 
-      if (moved === undefined || index < 0 || index >= attachments.length) {
+      if (
+        moved === undefined ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= attachments.length
+      ) {
         return null;
       }
 
-      return attachments.toSpliced(from, 1).toSpliced(index, 0, moved);
+      return from === index
+        ? attachments
+        : attachments.toSpliced(from, 1).toSpliced(index, 0, moved);
     }),
 });
 

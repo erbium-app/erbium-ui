@@ -3,7 +3,7 @@ import type { Editor, Extensions } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 
 import type { EditorClipboardOptions } from "#editor/markdown/clipboard";
-import { markdownClipboard } from "#editor/markdown/clipboard";
+import { createMarkdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import type { blockTaskItem } from "#editor/schema/block";
 
@@ -70,7 +70,7 @@ const createComposerExtensions = (
 
   return [
     ...createBlockSchema(blockStarterKit.configure({ undoRedo: {} }), taskItem),
-    markdownClipboard.configure(clipboard),
+    createMarkdownClipboard(clipboard, extensions),
     ...(onSubmit ? [submitKey(onSubmit)] : []),
     ...extensions,
   ];

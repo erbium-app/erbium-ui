@@ -5,7 +5,7 @@ import { blockSelection } from "#editor/block-menu/selection";
 import { createCodeBlock } from "#editor/code-block/view";
 import type { EditorCodeBlockProps } from "#editor/code-block/view";
 import type { EditorClipboardOptions } from "#editor/markdown/clipboard";
-import { markdownClipboard } from "#editor/markdown/clipboard";
+import { createMarkdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import { createTaskItem } from "#editor/task-item/view";
 import type { EditorTaskCheckbox } from "#editor/task-item/view";
@@ -39,7 +39,7 @@ const createBlockEditorExtensions = ({
   ),
   ...(codeBlock ? [createCodeBlock(codeBlock)] : []),
   ...(selectBlocks ? [blockSelection] : []),
-  markdownClipboard.configure(clipboard),
+  createMarkdownClipboard(clipboard, extensions),
   ...extensions,
 ];
 

@@ -209,7 +209,7 @@ Use `readBlockDocument(json)` from `@erbium-ui/react/editor/schema` on the serve
 
 Both presets support headings 1–3, paragraphs, hard breaks, inline marks, links, lists, tasks, blockquotes, dividers and fenced code. Tables and images have no corresponding nodes. Keep the original JSON for storage. For model input, import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call it with `editor.getJSON()` on submit.
 
-Both presets accept `clipboard.onFiles(files, { editor, origin })`. Return true synchronously to claim a file batch from paste or drop. Mixed text still follows normal editing rules. The host handles validation and uploads. For custom nodes, pass `createMarkdownSerializer([extension])` from the Markdown entry as `clipboard.serialize`. This adds export renderers only. Keep private reference IDs out of clipboard HTML and Markdown.
+Both presets accept `clipboard.onFiles(files, { editor, origin })`. Return true synchronously to claim a file batch from paste or drop. Mixed text still follows normal editing rules. The host handles validation and uploads. Both presets use the Markdown renderers from their extra extensions on copy. For a different export policy, override `clipboard.serialize` with a custom serializer. Use `createMarkdownSerializer([extension])` for standalone exports. Keep private reference IDs out of clipboard HTML and Markdown.
 
 ### Inline references
 
