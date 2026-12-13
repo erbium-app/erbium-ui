@@ -1,6 +1,6 @@
 # Editor API for pages and an agentic composer
 
-The shared editor foundations are in place. Start with the [standalone border beam and foundation phases](#foundation-and-delivery-order). Complete the [editor integration checks](#editor-work-in-commit-order) alongside the first text fixture. The website prompt still sends strings. The inline reference exists only in tests.
+The shared editor foundations are in place. See the [headless state model](#headless-state-model) for API boundaries and [prompt preferences](#prompt-preferences-and-constraints) for configurable behavior. Start with the [standalone border beam and foundation phases](#foundation-and-delivery-order). Complete the [editor integration checks](#editor-work-in-commit-order) alongside the first text fixture. The website prompt still sends strings. The inline reference exists only in tests.
 
 ## What the local references teach us
 
@@ -23,7 +23,7 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 | Owner | Owns | Boundary |
 | --- | --- | --- |
 | `packages/react/src/editor` | Tiptap instance lifetime, schema, document, mapped selection, history, input order, suggestion interaction and clipboard conversion | Knows no chat, filesystem, provider, upload client, storage key or agent SDK. |
-| Future `@erbium-ui/react/composer` | One draft per scope, attachment state transitions, active controls, pending send, generation, cancellation and retention rules | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
+| Future `@erbium-ui/react/composer` | Scoped draft identity, revisions, submission decisions and receipts. Optional parts handle resources, recall and queue ordering | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
 | Future `packages/ui/src/blocks/composer.tsx` | Ready-to-use styled block with composable context, attachments, input, actions, status and submit regions | Uses Erbium controls and tokens, RTL, focus and reduced motion. No transport decisions in the block. |
 | Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage adapter, upload execution, speech and TanStack AI | Resolves IDs at send time. Owns the final allowed tools, request routing and acknowledgement. |
 
@@ -78,9 +78,9 @@ The building-components and Vercel composition guides inform the boundaries belo
 | Phase | Deliverable | Exit check |
 | --- | --- | --- |
 | 1 | Standalone border beam, then verify existing UI parts | Demonstrate a generic card and an input frame without importing editor or chat code. |
-| 2 | Headless draft, delivery decisions and ordered queue | Exercise state transitions with a fake host, including navigation during send. |
+| 2 | [Headless draft and delivery decisions](#headless-state-model), then the optional ordered queue | Exercise state transitions with a fake host, including navigation during send. |
 | 3 | Minimal text composer, scoped hotkeys and draft persistence | Two prompts can coexist. Leaving and returning restores the correct draft without sending anything. |
-| 4 | Context, attachments, model, permissions and skills | A host can supply only the controls it supports. Invalid items have an actionable explanation. |
+| 4 | Context, attachments, model, permissions and skills | A host can supply only the controls it supports, including a [destination picker](#execution-destination-and-scope). Invalid items have an actionable explanation. |
 | 5 | Questions, approvals, queue controls, history and follow-ups | Run the interrupted-turn scenario below using fake events before connecting a transport. |
 | 6 | Full session layout, skeletons, audio states and adapter | Verify empty and active layouts, delayed data and failure recovery. Wire TanStack AI in the app only after the fixture passes. |
 | 7 | Image and video generation controls | Add a media variant without changing the text composer contract. |
@@ -120,6 +120,135 @@ Proposed anatomy for the styled block, with host-specific controls supplied as c
 - [ ] Keep the provider independent of this layout. Give the draft explicit reset, restore and submit transitions. Offer explicit text, question, approval and later media compositions. Replace the active body within the same frame. Keep the draft and editor history alive while hidden, remove inactive controls from focus and accessibility navigation, and avoid nested forms. An app can omit any optional control without setting feature flags or supplying empty callbacks.
 - [ ] Demonstrate a text-only variant, a coding agent with queue and permissions, and a question body using the same controller. Route toolbar actions, shortcuts and transcript suggestions through the same named operations. Expose stable slots and data attributes for appearance. Keep layout classes and skeleton hints in UI. Place quotes and attachments above the input, picker actions at the leading edge and voice and send at the trailing edge. Support compact layouts and scroll within a bounded input height. Keep the queue and task list in sibling docks.
 
+## Headless state model
+
+Design proposal for phase 2, reviewed 2026-12-13. Build the first slice with a text draft and a fake host. The state inventory below specifies behavior across the system. Only the rows marked core belong in the required headless controller.
+
+### Evidence and decisions
+
+Sources are relative to the checkouts above. T3 paths below use `apps/web/src` unless qualified. The execution picker and generative media model are Erbium requirements extrapolated from the observed boundaries.
+
+| Observed explicit state | Implicit state and consequence |
+| --- | --- |
+| T3 `components/chat/composerSubmission.ts` distinguishes a provider turn from a pending answer. `ComposerPrimaryActions.tsx` includes last step, responding, held send, worktree preparation and pending stop. | A missing model can block a new turn while an answer is still valid. Validate each operation against its own destination. Progress to the next step is local. Stop can be pending while the run is still active. |
+| T3 `docs/user/composer.md`, `lib/composerDraftUploads.ts` and `apps/mobile/src/lib/composerAttachmentUploadQueue.ts` distinguish environment-local paths, uploads, interrupted files and durable mobile intake. | A preview does not guarantee delivery. A ready file on machine A may be unusable on B. Offline queueing requires durable bytes and an explicit host guarantee. |
+| T3 `components/chat/useComposerTriggerState.ts` remembers dismissed triggers. `components/chat/OpenInPicker.tsx` nests an editor submenu in a controlled menu. | Closed can mean dismissed at an unchanged range. A child popup may own focus while its parent remains open. Focus leaving the input alone cannot mean the session ended. |
+| T3 `apps/mobile/src/lib/composerEnterBehavior.ts` has send and newline preferences. Its user guide describes queue versus steer, an alternate shortcut, environment-specific prediction, stash and history recall. | The same key has different meanings by focus, capability, caret and preference. A recalled prompt can become a new draft. A prediction is never authored content until accepted. |
+| Fluid `registry/default/input-message.tsx` groups submitted and streaming as busy, checks queue support and content, and tracks the prior busy or error state. | Empty while busy may show Stop. A valid follow-up can show Queue. An error must hold the queue. Require an explicit host readiness signal before release because an idle render can also mean reconnect or initial mount. |
+| Fluid’s same component retains scratch text, history index, suggestion highlight, drag and focus state. `app/docs/input-message/queued-chat-demo.tsx` carries attachments and a stable queued ID into the transcript. | Recall, hover, animation and queue ownership have different lifetimes. Transfer resource ownership on acceptance. Never use an animation callback as an acknowledgement. |
+
+### Ownership and lifetime
+
+| Owner | Explicit facts and transitions | Derive or discard |
+| --- | --- | --- |
+| Core draft | Opaque scope key, draft ID, generation, content revision, immutable editor snapshot and optional typed draft data. Reset or restore starts a fresh generation. User edits increment revision. | Derive content presence from meaningful nodes plus allowed payloads. Selection, hover, progress and streaming never dirty the draft. |
+| Core operation | A captured intent has an operation ID and snapshot key. Checking → awaiting receipt → accepted, rejected or uncertain. Cancel before dispatch, reconcile after dispatch. | Derive pending and duplicate protection per intent and snapshot. Clear only the exact accepted revision. A late outcome must still reach its original owner. |
+| Core decision | Read the current intent, draft summary, granted operations, applicable blockers and preference. | Compute the primary action, alternatives, disabled reason and recovery action together. Never store separate copies of button mode, canSend and isBusy. |
+| Editor | Document, selection, Undo, focus, IME, active trigger range and pending suggestion acceptance. | Read a summary for controls. Serialize only for capture, persistence or export. Share the immutable document until projection is required. |
+| Host session | Scope loading, ready, unavailable, reconnecting or read-only. Independent run ID, phase, stop receipt, readiness for another turn and capabilities. | A host can allow local editing while disconnected. Neither a disconnected run nor an unobserved one counts as idle. |
+| Optional draft storage | Unhydrated, restoring, clean, dirty, saving, conflict or failed. Track last saved revision per key. | Saving revision N while editing N+1 leaves the newer draft dirty. Storage errors never imply a failed send. |
+| Optional queue and recall | Queue snapshots by ID and revision. Separate browse cursor, scratch draft, edit target and pending reorder. | Derive position and move availability. Discard cursors on exit. Persist accepted queue order only in its authoritative owner. |
+| Optional response flow | Request ID, kind, step, answer drafts, validation, expiry and response receipt. | Derive completion and next action from the current step. Retain the suspended ordinary draft independently. |
+| Optional resource adapters | File intake, reference resolution, context compaction, audio and media jobs each have independent IDs and attempts. | Emit only relevant submission constraints and stable references. Keep progress, controllers, bytes and previews outside draft history. |
+| Local interaction parts | Popup nesting, highlighted item, search text, pointer versus keyboard input, drag depth, scroll, expansion and focus return. | Dispose on dismissal or scope change. Never persist these or couple them to the session phase. |
+| App domain | Computer, VPS, sandbox, account, model, tools, billing, project, branch, environment permissions and generation settings. | Supply typed draft data, capabilities and validation. Keep credentials, SDK objects and policy enforcement in the host. |
+
+### Proposed integration contract
+
+Use a typed draft payload for downstream choices. A plain text consumer needs no payload, queue, network client or machine catalog. This sketch describes the boundary to test before committing public names.
+
+```ts
+type Stamp = {
+  scopeKey: string;
+  draftId: string;
+  generation: number;
+  revision: number;
+};
+
+type Snapshot<Data> = Readonly<{
+  stamp: Readonly<Stamp>;
+  doc: EditorDocument;
+  data: Data;
+}>;
+
+type Intent =
+  | { kind: "send" | "queue" | "steer" }
+  | { kind: "saveEdit"; itemId: string; expectedRevision: number }
+  | { kind: "respond"; requestId: string };
+
+type Decision =
+  | { kind: "available"; intent: Intent }
+  | { kind: "blocked"; reason: string; recovery?: string };
+
+type Receipt =
+  | { kind: "accepted"; operationId: string }
+  | { kind: "rejected"; operationId: string; reason: string }
+  | { kind: "uncertain"; operationId: string };
+```
+
+- [ ] Prototype a pure decision function and a small provider exposing **state, actions and metadata** through selectors. Supply one initial draft, current host facts and a submit handler. Keep document types aligned with the editor. Treat the sketch’s `EditorDocument` as a placeholder for its immutable snapshot. No global current composer.
+- [ ] Let consumers update typed payload data atomically alongside document changes, capture a snapshot and restore or reset explicitly. Treat payloads as immutable values. Validate data at restore. Store versioned projections through a host codec. Keep opaque request metadata separate from authored data. Do not introduce an untyped feature registry.
+- [ ] Derive each action from supported capabilities and scoped reasons. Stable reason codes drive localized copy and recovery. Hide unsupported actions, disable temporarily blocked ones. Recheck capability, destination and operation identity after asynchronous validation. If the active scope changed before dispatch, cancel and retain the draft. Never read a replacement destination from live UI after capture.
+- [ ] Have submit receive the captured snapshot, intent, operation ID and cancellation signal and return a correlated receipt. Acceptance means ownership transferred, independently of response completion. A lost receipt triggers reconciliation using the same operation ID. Stop, approve and retry require explicit actions. Enter never implicitly stops a run or grants permission.
+- [ ] Keep optional behavior composable. The queue owns editing and ordering. The response flow supplies its own answer snapshot and request ID. The execution selector supplies a destination reference. The upload owner supplies eligible resource IDs. The core sees the same capture and decision contract. Prove a minimal text consumer and a remote coding consumer without adding domain fields to Root.
+
+### Execution destination and scope
+
+- [ ] Allow the host to omit the picker, lock a thread to a known destination, or offer local computer, named remote computer, VPS and managed sandbox. Show the effective destination near Send and on queued items. Distinguish a machine mentioned in the prompt from the machine that will execute it.
+- [ ] Keep catalog state (loading, empty, ready, failed), candidate selection and committed binding separate. Host resolves account, environment ID, workspace or worktree and a binding revision. A sandbox lease may expire even when its label is unchanged. Show connecting, preparing, ready, offline, access denied, expired and removed with appropriate retry, reconnect or choose-another actions. Keep transport and provisioning out of core.
+- [ ] On switch, save the old draft, invalidate searches and preview conflicts before committing. For a pinned thread offer a new scoped draft. For portable drafts require explicit transfer of text and compatible settings. Reauthorize files, context, skills, models and tools. Do not copy secrets, forward local paths, reupload private files or silently fall back to another machine. Cancellation restores the old binding.
+- [ ] Pin the binding to uploads, queue items, stashes, pending questions and requests. A changed binding invalidates readiness. Pause affected dispatch until revalidated. Late results belong to the old scope. Retargeting a queued item requires an explicit edit and new revision. Validate the actual destination server-side before execution.
+
+### Uploads and context
+
+- [ ] Model each intake item as selected → validating → preparing → uploading → processing → ready, skipping unneeded stages. Distinguish policy rejection, retryable failure, cancellation, missing bytes and expired remote handles. Removal detaches the item. Ignore completions from a superseded attempt. Keep batch acceptance separate from individual failures.
+- [ ] Track local preview, remote usability and lifetime independently. A thumbnail may fail while a file remains usable. A reference can resolve without uploading. Aggregate blockers per intended operation and show which item needs action. Recheck expiry on restore and dequeue. Only allow offline staging with durable resources and host consent.
+- [ ] Context references can be resolving, resolved, stale, unavailable or forbidden. Compaction has its own pending, running, failed and complete states tied to a context revision. Keep pinned sources visible and reject results for replaced context. Avoid blocking unrelated answer submissions.
+
+### Menus and submenus
+
+- [ ] Use Base UI for picker trees and Tiptap for inline queries. Keep one active interaction owner per event. Represent nested navigation by the open ancestor path and active item per level where coordination is needed. Let the menu primitive own ordinary focus movement. Distinguish highlight, provisional choice and committed setting.
+- [ ] Handle query loading, refreshing with previous results, ready, empty, error and pending selection per level. Scope requests by destination, parent choice and query generation. Closing a parent cancels descendants. Switching model invalidates the old effort submenu. Ignore late responses and retain highlights by stable ID only when valid.
+- [ ] Test portal focus, RTL open and close keys, disabled rows, touch back, outside click, Escape closing one level and focus returning to the trigger. Dismissing an inline query suppresses reopening on caret movement at the same match. Never let a submenu key also select a suggestion or submit.
+
+### Prompt preferences and constraints
+
+Resolve application defaults, saved user preferences and per-surface overrides in that order. Intersect the result with host policy and current capabilities. Explain unavailable choices. Persist personal preferences separately from per-request settings. Resolve the effective preference at the key event, then freeze the chosen intent.
+
+| Setting | Proposed default and alternatives | Owner |
+| --- | --- | --- |
+| Submit shortcut | Enter sends, Shift+Enter breaks. Offer Mod+Enter to send with plain Enter for newline, or button-only with no keyboard submit chord. Preserve accessible button activation. | Editor preset and scoped hotkeys |
+| Busy follow-up | Queue when supported, otherwise wait. Allow explicit steer or always wait. Offer a configurable alternate shortcut only if unambiguous. Never silently steer. | Host preference and decision function |
+| Editing and paste | Markdown enabled, literal paste available, optional large-paste conversion with a visible choice. Preserve code indentation and block-specific keys. | Editor policy and intake adapter |
+| Recall and suggestions | Configurable history, queued-edit shortcut, prediction, completion key, mentions and slash sources. Preserve Tab traversal unless an offered completion is active and enabled. | Interaction parts |
+| Files and context | Accepted kinds, per-file and aggregate limits, attachment-only eligibility, upload timing, clipboard and drop scope, automatic context inclusion. | Host policy |
+| Persistence and privacy | Draft recovery, retention, private spaces, cross-tab conflict handling and permitted history. Honor the strictest applicable restriction. | Storage adapter |
+| Presentation | Min and max rows, compact controls, autofocus, click-to-focus, dynamic placeholder, queue expansion, hints, motion and status announcements. | Styled composition and accessibility preferences |
+| Request settings | Destination, provider, model, effort, permission mode, tools, skills, context and media options. Include effective choices in the request snapshot. | Typed host payload |
+
+- [ ] Extend the current plain-Enter preset only when wiring phase 3. Test changing the shortcut without rebuilding the editor or resetting Undo. IME and popup handling take priority. In code blocks preserve ordinary Enter. Offer a visible send control on touch. Rebind conflicting alternate-send chords and update hints from the active binding.
+- [ ] Test two prompts with different settings, preference changes during queue edit and a denied host override. Never reinterpret already queued intent when defaults change.
+
+### Media creation state
+
+- [ ] Keep output mode (text, image, video) separate from attached media types. Query capabilities by destination, provider and model. Represent unresolved, unsupported, valid and conflicting options. Keep candidate edits distinct from committed settings. On a model change preserve compatible values and review losses before applying defaults.
+- [ ] Separate input readiness (reference images, masks, first or last frame, source video), settings validation, optional cost estimate or quota confirmation and job lifecycle. Invalidate estimates on relevant edits. A job may be queued, generating, preparing previews, partially complete, complete, cancelled or failed. Track outputs by job and artifact ID. A failed preview need not fail the job.
+- [ ] Allow multiple jobs only through host capabilities. The app maps job capacity to allowed operations. A generating image does not automatically block a text draft. Editing a prior generation copies its settings into a new draft. Never mutate the running job.
+
+### State transition tests
+
+| Given and event | Expected invariant |
+| --- | --- |
+| Prompt upload fails while an unrelated question opens | Valid answer can submit with its own attachments. Suspended prompt retains the failed file. |
+| A sandbox expires after validation or while queued | Dispatch pauses and identifies the stale destination. No implicit local fallback. |
+| A → B → A while the first upload or lookup is pending | A matching label or scope alone cannot admit the stale attempt. |
+| A question expires during answer submission | Preserve recoverable answer content. Never route it to a new question or regular send. |
+| Queue edit, active run ends and a second client reorders | Hold the edited item, reconcile revisions and preserve scratch content. |
+| Empty busy draft, invalid busy draft, then valid busy draft | Stop stays explicit. Show the blocking reason or available queue or steer action without coercion. |
+| Streaming starts before acceptance, then a late receipt arrives | Clear only the matching generation once. Do not release another item until authoritative readiness. |
+| Settings submenu open during model refresh and IME confirmation | No parent action or submission. Close invalid descendants and return focus safely. |
+| Image job running, next draft changes to video | Keep the image settings pinned. Validate video duration, audio and cost against the new model only. |
+
 ## Chat state and delivery
 
 The host publishes a scoped run snapshot with a request ID, phase, available actions and pending interactions. Derive a single primary action, explanation, placeholder and accessible status from this snapshot plus draft validity. Keep run phase, pending send, queue, active question and audio capture independent. A chat may be thinking while the user records a follow-up.
@@ -134,7 +263,7 @@ The host publishes a scoped run snapshot with a request ID, phase, available act
 | Stopping | Wait | Do not assume cancellation succeeded. Reconcile outstanding items before resuming. |
 | Failed or interrupted | Review or retry | Preserve unsent work. Distinguish delivery failure from a failed response to an accepted prompt. |
 
-- [ ] Validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
+- [ ] For a new turn, validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
 - [ ] Allow host-supplied localized placeholders for empty chat, follow-up, queued follow-up, waiting, missing context, listening and transcription. Provide a persistent accessible label and announce meaningful transitions once. Never replace typed content or announce each stream token.
 - [ ] After a response, choosing a suggested answer fills the draft as one undoable edit and returns focus. If a draft exists offer insert, replace or cancel. Preserve context unless explicitly removed. A suggestion never submits or answers a pending questionnaire implicitly.
 
@@ -146,6 +275,8 @@ The host publishes a scoped run snapshot with a request ID, phase, available act
 
 ### Questions and permissions
 
+Track each request independently. An incoming request can be deferred during typing, presented, collapsed, responding, resolved, expired or withdrawn. Each step retains untouched, incomplete, invalid or valid input and any answer-specific attachments. A rejected response returns to the same step with errors. Approval decisions use the host’s dedicated authorization path. Never serialize an approval as ordinary prompt text.
+
 - [ ] Present a question inside the composer frame, switching to the requested single choice, multiple choice, free text or mixed flow. Use QuestionnaireForm, its field errors and one step indicator. Respect required, optional, custom answer, back, skip and final review rules. Single-choice selection may advance, with final submission explicit.
 - [ ] If a question arrives mid-composition, announce it and defer the switch until input composition finishes and typing pauses. Preserve draft, selection, files and unfinished answers by interaction ID. Order concurrent requests deterministically. Handle expiry, cancellation, rejection and resolution in another tab without applying an answer to a later question.
 - [ ] Show requested tool, target, impact and allowed decisions in a separate approval body. Changing the default permission mode never approves a pending request. Resume the previous draft and focus after resolution. Keep collapsed requests discoverable and block unintended prompt submission.
@@ -156,7 +287,7 @@ Reviewed `Packages/hotkeys` at `a3fc3ae3`, its React provider and scope guide, t
 
 | Key or gesture | Web behavior |
 | --- | --- |
-| Enter / Shift+Enter | Tiptap accepts an active suggestion first. Otherwise request the current permitted primary action or insert a break. Questionnaire controls retain native keys. |
+| Enter / Shift+Enter | Tiptap accepts an active suggestion first. Otherwise follow the [submit preference](#prompt-preferences-and-constraints) and block editing rules. Questionnaire controls retain native keys. |
 | `@` + path / `/` | Editor suggestions for files, directories, context, skills and commands. Preserve literal text, code and paths. |
 | Up / Down | With a collapsed caret at the start or end and no popup, browse queued edits first from an empty prompt. Up starts at the newest. Down past the newest restores the scratch draft. With no queue, recall sent history. Keep ordinary multiline movement and selection intact. |
 | Queue focus + Up / Down, Enter, Alt+Up / Down | Move focus, edit the selected item, or reorder it. Offer the same actions through buttons. Never discard an unsaved queue edit when moving. |
@@ -199,7 +330,7 @@ Use these implementation details alongside the phases above.
 ### Attachments and context
 
 - [ ] Unify picker, pasted images and local drop. Apply size, type, count, duplicate and partial-batch rules once. Provide preview, progress, retry, cancel, remove and reattach. A referenced existing file and an upload are distinct. Decide whether a file-only send is valid for each host.
-- [ ] Model pending, uploading, ready, failed and needs-reattach records with stable local IDs. Keep File objects and preview URLs in a draft-scoped resource owner. Release them after removal, Undo retention expiry or teardown. Ignore late completions after removal or scope change. Block unresolved sends and expose the reason.
+- [ ] Give each [upload record](#uploads-and-context) a stable local ID. Keep File objects and preview URLs in a draft-scoped resource owner. Release them after removal, Undo retention expiry or teardown. Ignore late completions after removal or scope change. Block unresolved sends and expose the reason.
 - [ ] Keep quotes editable and removable. Support file paths, selected code and line ranges, terminal snapshots, document links, plugin references and future project context. Show source and scope. Recheck access, size and availability before sending.
 
 ### Drafts, prefetch and coding agents
