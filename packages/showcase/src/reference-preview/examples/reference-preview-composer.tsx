@@ -1,6 +1,5 @@
 import { runEditorCommand } from "@erbium-ui/react/editor";
 import {
-  attachEditorReference,
   detachEditorReference,
   editorReferenceItem,
   editorReferenceKey,
@@ -19,7 +18,6 @@ import {
   AttachmentRemove,
   AttachmentTrigger,
 } from "@erbium/ui/components/attachment";
-import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   createComposerExtensions,
@@ -29,7 +27,7 @@ import {
 } from "@erbium/ui/editor/editor";
 import { createEditorReferenceExtensions } from "@erbium/ui/editor/editor-reference";
 import { EditorSuggestionMenu } from "@erbium/ui/editor/editor-suggestion-menu";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 // The host owns media. The draft stores only scoped identities.
 const draft = "draft-1";
@@ -69,14 +67,6 @@ const media = new Map<string, Media>([
       source: "Earlier in chat",
     },
   ],
-  [
-    editorReferenceKey({ scope: draft, id: "upload-3" }),
-    {
-      photo: "photo-1469474968028-56623f02e42e",
-      alt: "Sunlight through a forest",
-      source: "Attached",
-    },
-  ],
 ]);
 
 const image = (scope: string, id: string, label: string): EditorReference => ({
@@ -89,7 +79,6 @@ const image = (scope: string, id: string, label: string): EditorReference => ({
 const pose = image(draft, "upload-1", "Image 1");
 const lighting = image(draft, "upload-2", "Image 2");
 const lake = image(chat, "message-4/image-1", "Image 1");
-const forest = image(draft, "upload-3", "Image 3");
 
 // Earlier chat images the user may still mention. Not an asset library.
 const context = [lake];
@@ -112,10 +101,7 @@ const initialDraft = {
         mention(lighting),
         text(" for lighting and "),
         mention(pose),
-        text(" for pose. Keep "),
-        mention(pose),
-        mention(lighting),
-        text(" together, framed like "),
+        text(" for the pose. Match the framing of "),
         mention(lake),
         text("."),
       ],
@@ -125,15 +111,13 @@ const initialDraft = {
 
 const AttachmentStrip = ({
   attachments,
-  onAttach,
 }: {
   attachments: EditorReference[];
-  onAttach: () => void;
 }) => {
   const editor = useEditorInstance();
 
   return (
-    <div className="flex items-center gap-related px-2 pt-2">
+    <div className="px-3 pt-2">
       <AttachmentGroup aria-label="Attached images">
         {attachments.map((reference) => {
           const item = media.get(editorReferenceKey(reference));
@@ -145,10 +129,9 @@ const AttachmentStrip = ({
               size="xs"
               className="w-14"
             >
-              <ReferencePreviewTrigger
+              <AttachmentTrigger
                 aria-label={`${reference.label}, attached`}
-                reference={reference}
-                render={<AttachmentTrigger />}
+                render={<ReferencePreviewTrigger reference={reference} />}
               >
                 <AttachmentMedia variant="image">
                   {item ? (
@@ -157,7 +140,7 @@ const AttachmentStrip = ({
                     <Icon name="image-01" />
                   )}
                 </AttachmentMedia>
-              </ReferencePreviewTrigger>
+              </AttachmentTrigger>
               {/* One Undo restores the image and every mention of it. */}
               <AttachmentRemove
                 aria-label={`Remove ${reference.label}`}
@@ -169,67 +152,31 @@ const AttachmentStrip = ({
           );
         })}
       </AttachmentGroup>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label="Attach an image"
-        disabled={attachments.some((reference) => reference.id === forest.id)}
-        onClick={() => {
-          runEditorCommand(editor, attachEditorReference(forest));
-          onAttach();
-        }}
-      >
-        <Icon name="image-plus" />
-      </Button>
     </div>
   );
 };
 
-// The host owns the upload independently of the editor and its Undo history.
-const simulateUpload = (report: (progress: number) => void) => {
-  let tick = 0;
+const resolve: ReferencePreviewResolver = (reference) => {
+  const item = media.get(editorReferenceKey(reference));
 
-  const timer = setInterval(() => {
-    tick += 1;
-    report(Math.min(1, tick / 5));
-  }, 400);
-
-  return () => {
-    clearInterval(timer);
-  };
+  return (
+    item && {
+      status: "ready",
+      source: item.source,
+      thumbnail: photo(item.photo, 48),
+      image: { src: photo(item.photo, 480), alt: item.alt },
+    }
+  );
 };
+
+const extensions = createComposerExtensions({
+  extensions: createEditorReferenceExtensions(),
+});
 
 export default function ReferencePreviewComposerExample() {
   const [attachments, setAttachments] = useState(() =>
     readEditorAttachments(initialDraft)
   );
-
-  // Upload progress lives with the host, never in the document.
-  const [progress, setProgress] = useState<number | null>(null);
-  const [saved, setSaved] = useState<string[]>([]);
-
-  const uploading = progress !== null && progress < 1;
-
-  useEffect(
-    () => (uploading ? simulateUpload(setProgress) : undefined),
-    [uploading]
-  );
-
-  const resolve: ReferencePreviewResolver = (reference) => {
-    const item = media.get(editorReferenceKey(reference));
-
-    if (item && reference.id === forest.id && uploading) {
-      return { status: "loading", source: item.source, progress };
-    }
-
-    return (
-      item && {
-        status: "ready",
-        source: item.source,
-        image: { src: photo(item.photo, 480), alt: item.alt },
-      }
-    );
-  };
 
   const items = [...attachments, ...context].map((reference) =>
     editorReferenceItem(reference, {
@@ -239,46 +186,26 @@ export default function ReferencePreviewComposerExample() {
   );
 
   return (
-    <ReferencePreview
-      resolve={resolve}
-      renderActions={(reference) => {
-        const key = editorReferenceKey(reference);
-
-        return (
-          <Button
-            size="xs"
-            variant="secondary"
-            disabled={saved.includes(key)}
-            onClick={() => {
-              setSaved((keys) => [...keys, key]);
-            }}
-          >
-            {saved.includes(key) ? "Saved" : "Save as Element"}
-          </Button>
-        );
-      }}
-    >
+    <ReferencePreview resolve={resolve}>
       <Editor
         label="Prompt"
-        className="w-full max-w-lg rounded-xl border border-border"
-        extensions={createComposerExtensions({
-          extensions: createEditorReferenceExtensions(),
-        })}
+        className="w-full max-w-lg rounded-xl surface-field"
+        extensions={extensions}
         defaultValue={initialDraft}
         onDocumentChange={(doc) => {
           setAttachments(readEditorAttachments(doc));
         }}
       >
-        <AttachmentStrip
-          attachments={attachments}
-          onAttach={() => {
-            setProgress(0);
-          }}
-        />
+        {attachments.length > 0 && (
+          <AttachmentStrip attachments={attachments} />
+        )}
         <EditorContent className="[&_.tiptap]:min-h-20 [&_.tiptap]:p-3" />
         <EditorSuggestionMenu
           label="Images"
-          scopeKey={draft}
+          scopeKey={JSON.stringify([
+            draft,
+            ...attachments.map(editorReferenceKey),
+          ])}
           sources={{ "@": { allowSpaces: true, items } }}
         >
           {(item) => (

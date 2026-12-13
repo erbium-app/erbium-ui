@@ -59,6 +59,8 @@ interface ReferencePreviewResolution {
   source?: string;
   /** A preview-sized image. Not the original upload. */
   image?: { src: string; alt: string };
+  /** Optional small thumbnail for the inline chip, separate from the preview image. */
+  thumbnail?: string;
   /** Upload or processing progress from 0 to 1 while loading. */
   progress?: number;
 }
@@ -269,7 +271,7 @@ const ReferencePreview = ({
             <HoverCardContent
               side="top"
               sideOffset={6}
-              className="w-auto"
+              className="w-auto max-w-(--available-width) overflow-hidden p-0 [&_[data-slot=inline-reference-preview-media]]:rounded-none"
               data-slot="reference-preview-hover"
             >
               <InlineReferencePreview>
@@ -406,6 +408,23 @@ const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
       render={
         <InlineReference
           state={resolution.status}
+          media={
+            resolution.status === "ready" &&
+            resolution.thumbnail !== undefined &&
+            resolution.thumbnail !== "" ? (
+              <img
+                key={resolution.thumbnail}
+                src={resolution.thumbnail}
+                alt=""
+                decoding="async"
+              />
+            ) : (
+              <Icon
+                name={resolution.status === "denied" ? "lock" : "image-01"}
+                aria-hidden
+              />
+            )
+          }
           render={<ButtonPrimitive />}
         />
       }

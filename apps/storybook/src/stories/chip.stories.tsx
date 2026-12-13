@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/chip";
 export default { ...meta, title: "Components/Chip" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
+
+export const Pages = { ...showcases.Pages, name: "Open pages" };

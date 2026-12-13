@@ -114,6 +114,7 @@
     "kind": "editor",
     "names": [
       "rich-text-editor",
+      "reference-preview",
       "editor-selection-popover",
       "editor-link",
       "editor-slash-menu",
@@ -135,7 +136,6 @@
       "file-view",
       "file-tree",
       "lightbox",
-      "reference-preview",
       "step-indicator",
       "data-table",
       "filters",

@@ -37,6 +37,7 @@ const resolve: ReferencePreviewResolver = (reference) => {
     : {
         status: "ready",
         source: "Sent with this message",
+        thumbnail: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=48&h=48`,
         image: {
           src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&h=360&q=75`,
           alt: reference.label,

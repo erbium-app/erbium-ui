@@ -7147,7 +7147,10 @@
     {
       "description": "All chip examples.",
       "name": "chip-examples",
-      "registryDependencies": ["@erbium-examples/chip-overview"],
+      "registryDependencies": [
+        "@erbium-examples/chip-overview",
+        "@erbium-examples/chip-pages"
+      ],
       "title": "Chip examples",
       "type": "registry:item"
     },
@@ -7165,6 +7168,24 @@
         {
           "path": "src/chip/variants/overview.tsx",
           "target": "@components/showcase/chip/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "chip-pages",
+      "type": "registry:component",
+      "title": "Chip: Open pages",
+      "description": "Each page has a separate activation target and close button. The current page keeps its close button visible. Closing another page leaves the current page open. When you close the current page, focus moves to its next neighbor or the preceding page at the end of the strip.",
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/chip/variants/pages.tsx",
+          "target": "@components/showcase/chip/variants/pages.tsx",
           "type": "registry:component"
         }
       ]
@@ -7193,6 +7214,11 @@
         {
           "path": "src/chip/variants/overview.tsx",
           "target": "@components/showcase/chip/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/chip/variants/pages.tsx",
+          "target": "@components/showcase/chip/variants/pages.tsx",
           "type": "registry:component"
         },
         {
@@ -21626,11 +21652,10 @@
       "name": "reference-preview-composer",
       "type": "registry:block",
       "title": "Reference Preview: Composer",
-      "description": "A prompt with a thumbnail strip. Image 2 sets the lighting and Image 1 the pose. Image 1 is mentioned three times, once next to Image 2. A chat image shares Image 1's label, so the `@` menu shows where each comes from. Attach an image to watch its upload in the quick look without changing the draft. Remove one from the strip, then Undo to restore it and its mentions.",
+      "description": "Type `@` to choose an attached image or one from an earlier message. The inline thumbnail keeps each reference identifiable even when names match. Hover for a quick look or activate a chip for details. Remove a thumbnail from the strip and Undo to restore it and its mentions.",
       "dependencies": ["@erbium-ui/react@workspace:*"],
       "registryDependencies": [
         "@erbium/attachment",
-        "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-reference",
         "@erbium/editor-suggestion-menu",
@@ -21717,7 +21742,6 @@
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/bubble",
-        "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/editor",
         "@erbium/editor-reference",
@@ -27845,25 +27869,6 @@
       ]
     },
     {
-      "name": "tabs-chips",
-      "type": "registry:component",
-      "title": "Tabs: Chip tabs",
-      "description": "Use `TabsList variant=\"chips\"` with `TabsChip` for compact navigation. Choose `radius=\"pill\"` for rounded tabs. A workspace tab accepts `media` and a sibling `close` action. The label fades when space runs out. Keep the active value and focus on a remaining tab after closing.",
-      "registryDependencies": [
-        "@erbium/chip",
-        "@erbium/icon",
-        "@erbium/styles",
-        "@erbium/tabs"
-      ],
-      "files": [
-        {
-          "path": "src/tabs/variants/chips.tsx",
-          "target": "@components/showcase/tabs/variants/chips.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "tabs-demo",
       "type": "registry:component",
       "title": "tabs demo",
@@ -27913,8 +27918,7 @@
         "@erbium-examples/tabs-selection",
         "@erbium-examples/tabs-vertical",
         "@erbium-examples/tabs-disabled",
-        "@erbium-examples/tabs-icons",
-        "@erbium-examples/tabs-chips"
+        "@erbium-examples/tabs-icons"
       ],
       "title": "Tabs examples",
       "type": "registry:item"
@@ -28006,7 +28010,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
-        "@erbium/chip",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/icon",
@@ -28048,11 +28051,6 @@
           "path": "src/tabs/tabs.stories.tsx",
           "target": "@components/showcase/tabs/tabs.stories.tsx",
           "type": "registry:file"
-        },
-        {
-          "path": "src/tabs/variants/chips.tsx",
-          "target": "@components/showcase/tabs/variants/chips.tsx",
-          "type": "registry:component"
         },
         {
           "path": "src/tabs/variants/disabled.tsx",

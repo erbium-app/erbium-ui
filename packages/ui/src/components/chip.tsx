@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps } from "react";
@@ -44,7 +45,7 @@ const Chip = ({
         ...skeletonBlock,
         className: cn(
           badgeTones[tone],
-          "group/chip inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0",
+          "group/chip inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
           sizes[size],
           radius === "pill" ? "rounded-full" : "rounded-md",
           variant === "soft" && "bg-accent-selected text-link",
@@ -56,6 +57,18 @@ const Chip = ({
     ),
   });
 };
+
+/** The main action when a chip also has an independent remove button. */
+const ChipTrigger = ({ className, ...props }: ButtonPrimitive.Props) => (
+  <ButtonPrimitive
+    data-slot="chip-trigger"
+    className={cn(
+      "inline-flex min-w-0 flex-1 items-center gap-tight self-stretch rounded-[inherit] px-2 focus-inset",
+      className
+    )}
+    {...props}
+  />
+);
 
 const ChipMedia = ({ className, ...props }: ComponentProps<"span">) => (
   <span
@@ -116,6 +129,6 @@ const ChipRemove = ({
   </Button>
 );
 
-export { Chip, ChipIndicator, ChipLabel, ChipMedia, ChipRemove };
+export { Chip, ChipIndicator, ChipLabel, ChipMedia, ChipRemove, ChipTrigger };
 
 export type { ChipProps, ChipRemoveProps, ChipVariant };

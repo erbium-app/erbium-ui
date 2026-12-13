@@ -1659,8 +1659,7 @@
       "type": "registry:ui",
       "title": "Inline Reference",
       "description": "Erbium inline reference component.",
-      "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@erbium/utils"],
+      "registryDependencies": ["@erbium/chip", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/inline-reference.tsx",
@@ -3029,11 +3028,7 @@
       "title": "Tabs",
       "description": "Erbium tabs component.",
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": [
-        "@erbium/chip",
-        "@erbium/segmented-control",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/segmented-control", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/tabs.tsx",

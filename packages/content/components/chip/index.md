@@ -30,7 +30,7 @@ import {
 
 ## Parts
 
-- `Chip` renders a span. Use `render` to compose a trigger. Keep the primary trigger and remove button as siblings when both are interactive.
+- `Chip` renders a span. Use `render` to compose a trigger. For a page with two actions, wrap the media and label in `ChipTrigger` and place `ChipRemove` alongside it. The page owner controls navigation, focus and closing.
 - `ChipMedia` reserves a fixed square for an avatar, thumbnail or icon. `ChipIndicator` adds a dot. Supply an accessible name if the dot communicates status.
 - `ChipLabel` uses [Truncate](/docs/components/truncate) to fade long labels and show their full text in a tooltip only when clipped. Set `variant="ellipsis"` for dots or `tooltip={false}` when a richer preview is available.
 - `ChipRemove` is a button. Give it a specific accessible name. Its default visibility is `always`. With `visibility="hover"`, it retains its space and appears on hover or keyboard focus. Touch devices keep it visible.

@@ -1,8 +1,9 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import type * as React from "react";
 
 import { cn } from "#lib/utils";
+
+import { Chip, ChipLabel, ChipMedia } from "./chip";
+import type { ChipProps } from "./chip";
 
 /** What the host can say about a referenced resource right now. */
 type InlineReferenceState =
@@ -12,36 +13,38 @@ type InlineReferenceState =
   | "denied"
   | "failed";
 
-/* A mention set in running text. It keeps the line's height and baseline: the tint sits behind
-   the glyphs with horizontal padding only, and clones across a line break. */
-const inlineReferenceClassName = cn(
-  "rounded-sm bg-accent-selected [box-decoration-break:clone] px-0.5 font-medium text-link",
-  "transition-colors duration-150 motion-reduce:transition-none",
-  "data-[state=loading]:shimmer",
-  "data-[state=denied]:bg-muted data-[state=denied]:text-muted-foreground data-[state=unavailable]:bg-muted data-[state=unavailable]:text-muted-foreground",
-  "data-[state=failed]:bg-error/10 data-[state=failed]:text-error",
-  // Rendered as a button, it is still text: no button box, and press and open states tint it.
-  // The selected node in an editor.
-  "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",
-  "[button&]:cursor-default [button&]:align-baseline [button&]:hover:bg-accent-pressed [button&]:data-popup-open:bg-accent-pressed"
-);
-
-/** Inline text for a referenced resource. Render it as a trigger with `render`. */
+/** Inline mentions keep their own preview instead of opening a second tooltip. */
 const InlineReference = ({
   className,
   state = "ready",
-  render,
+  media,
+  children,
   ...props
-}: useRender.ComponentProps<"span"> & { state?: InlineReferenceState }) =>
-  useRender({
-    render,
-    defaultTagName: "span",
-    props: mergeProps<"span">(
-      { className: cn(inlineReferenceClassName, className) },
-      props
-    ),
-    state: { slot: "inline-reference", state },
-  });
+}: Omit<ChipProps, "variant" | "size" | "radius"> & {
+  state?: InlineReferenceState;
+  media?: React.ReactNode;
+}) => (
+  <Chip
+    data-slot="inline-reference"
+    data-state={state}
+    data-not-typeset=""
+    variant="soft"
+    size="xs"
+    className={cn(
+      "mx-px min-h-0 gap-joined rounded-sm px-1 align-middle text-control [--chip-media:1em]",
+      "data-[state=loading]:shimmer",
+      "data-[state=denied]:bg-muted data-[state=denied]:text-muted-foreground data-[state=unavailable]:bg-muted data-[state=unavailable]:text-muted-foreground",
+      "data-[state=failed]:bg-error/10 data-[state=failed]:text-error",
+      "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",
+      "[button&]:cursor-default [button&]:hover:bg-accent-pressed [button&]:data-popup-open:bg-accent-pressed",
+      className
+    )}
+    {...props}
+  >
+    {media !== undefined && media !== null && <ChipMedia>{media}</ChipMedia>}
+    <ChipLabel tooltip={false}>{children}</ChipLabel>
+  </Chip>
+);
 
 /** The preview of a referenced resource, sized for a hover card or popover. */
 const InlineReferencePreview = ({
@@ -55,7 +58,7 @@ const InlineReferencePreview = ({
   />
 );
 
-/* The image inset in the card. Its box is fixed, so loading, failing or swapping the image never
+/* The card supplies the only rim around the image. Its box is fixed, so loading, failing or swapping the image never
    moves the card. Text without an image centers in it. */
 const InlineReferencePreviewMedia = ({
   className,
@@ -64,7 +67,7 @@ const InlineReferencePreviewMedia = ({
   <div
     data-slot="inline-reference-preview-media"
     className={cn(
-      "image-hairline relative isolate flex aspect-4/3 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground [&_svg:not([class*='size-'])]:size-5 *:[img]:absolute *:[img]:inset-0 *:[img]:size-full *:[img]:object-cover",
+      "relative isolate flex aspect-4/3 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground [&_svg:not([class*='size-'])]:size-5 *:[img]:absolute *:[img]:inset-0 *:[img]:size-full *:[img]:object-cover",
       className
     )}
     {...props}

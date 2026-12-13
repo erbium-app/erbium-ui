@@ -49,6 +49,7 @@ const resolve: ReferencePreviewResolver = (reference) => {
       status: "ready",
       label: "Image 1",
       source: "Attached",
+      thumbnail: "https://cdn.test/pose-48.jpg",
       image: { src: "https://cdn.test/pose-512.jpg", alt: "A dancer mid-turn" },
     };
   }
@@ -121,15 +122,14 @@ const Composer = ({
   >
     <ReferencePreview resolve={resolve} renderActions={saveAction(save)}>
       <Attachment orientation="vertical" size="xs">
-        <ReferencePreviewTrigger
+        <AttachmentTrigger
           aria-label="Image 1, attached"
-          reference={pose}
-          render={<AttachmentTrigger />}
+          render={<ReferencePreviewTrigger reference={pose} />}
         >
           <AttachmentMedia variant="image">
             <img alt="" src="https://cdn.test/pose-96.jpg" />
           </AttachmentMedia>
-        </ReferencePreviewTrigger>
+        </AttachmentTrigger>
       </Attachment>
       <Editor
         label="Prompt"
@@ -205,6 +205,10 @@ describe("reference preview", () => {
       "Image 1, You don’t have access to this",
     ]);
     expect(surface.textContent).toBe("Pose from @Image 1, not @Image 1");
+    expect(
+      surface.querySelector("[data-slot=chip-media] img")?.getAttribute("src")
+    ).toBe("https://cdn.test/pose-48.jpg");
+    expect(surface.querySelectorAll("[data-slot=chip-label]")).toHaveLength(2);
     expect(surface.outerHTML).not.toMatch(/upload-a|draft-1|message-4|chat-2/u);
   });
 
@@ -303,7 +307,14 @@ describe("reference preview", () => {
   it("shares the details with attachment thumbnails", async () => {
     await setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "Image 1, attached" }));
+    const trigger = screen.getByRole("button", { name: "Image 1, attached" });
+    expect(trigger.dataset.slot).toBe("attachment-trigger");
+    expect(
+      trigger.querySelector<HTMLElement>(
+        ":scope > [data-slot=attachment-media]"
+      )?.dataset.variant
+    ).toBe("image");
+    fireEvent.click(trigger);
 
     const details = await screen.findByRole("dialog");
 

@@ -1530,6 +1530,13 @@
         "source": "src/chip/variants/overview.tsx",
         "usage": ["src/chip/variants/overview.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "Pages",
+        "slug": "pages",
+        "source": "src/chip/variants/pages.tsx",
+        "usage": ["src/chip/variants/pages.tsx"],
+        "title": "Open pages"
       }
     ]
   },
@@ -4660,7 +4667,7 @@
   },
   {
     "name": "reference-preview",
-    "title": "Blocks/Reference Preview",
+    "title": "Editor/Reference Preview",
     "variants": [
       {
         "exportName": "Composer",
@@ -6175,13 +6182,6 @@
         "source": "src/tabs/variants/icons.tsx",
         "usage": ["src/tabs/examples/tabs-icons.tsx"],
         "title": "Icons"
-      },
-      {
-        "exportName": "Chips",
-        "slug": "chips",
-        "source": "src/tabs/variants/chips.tsx",
-        "usage": ["src/tabs/variants/chips.tsx"],
-        "title": "Chip tabs"
       }
     ]
   },

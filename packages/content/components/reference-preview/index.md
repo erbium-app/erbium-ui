@@ -35,7 +35,7 @@ import {
 </ReferencePreview>;
 ```
 
-`resolve(reference)` returns `{ status, label?, source?, image?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Return a preview-sized `image`, not the original upload. `progress` from 0 to 1 labels a loading upload.
+`resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload. `progress` from 0 to 1 labels a loading upload.
 
 `renderActions` adds optional host actions such as Save as Element only while the resource is ready. Recheck authorization when executing an action. A thumbnail download failure shows a fallback and leaves the resource status with the host. The block calls nothing itself and needs no backend.
 
@@ -56,7 +56,7 @@ ReferencePreview
         └── InlineReferencePreviewActions
 ```
 
-`ReferencePreviewTrigger` turns any button into a trigger for a reference, such as an `AttachmentTrigger` in a thumbnail strip. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
+`ReferencePreviewTrigger` turns any button into a trigger for a reference, including a thumbnail in an attachment strip. Use `<AttachmentTrigger render={<ReferencePreviewTrigger reference={image} />}>` around `AttachmentMedia variant="image"` to preserve the attachment’s flush media styling. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
 
 ## Interaction
 

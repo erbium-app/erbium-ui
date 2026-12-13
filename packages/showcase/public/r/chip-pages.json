@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-pages",
+  "type": "registry:component",
+  "title": "Chip: Open pages",
+  "description": "Each page has a separate activation target and close button. The current page keeps its close button visible. Closing another page leaves the current page open. When you close the current page, focus moves to its next neighbor or the preceding page at the end of the strip.",
+  "registryDependencies": ["@erbium/chip", "@erbium/icon", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Chip,\n  ChipLabel,\n  ChipMedia,\n  ChipRemove,\n  ChipTrigger,\n} from \"@/registry/erbium/ui/chip\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { useRef, useState } from \"react\";\n\nconst initialPages = [\n  { id: \"roadmap\", title: \"Erbium UI roadmap\", icon: \"app-window\" },\n  {\n    id: \"menu\",\n    title: \"Moving status menu to the project settings\",\n    icon: \"code\",\n  },\n  { id: \"avatar\", title: \"Project avatar test\", icon: \"image-01\" },\n] as const;\n\ntype Page = (typeof initialPages)[number];\n\nexport default function ChipPagesExample() {\n  const [pages, setPages] = useState<readonly Page[]>(initialPages);\n  const [current, setCurrent] = useState<Page>(initialPages[1]);\n  const strip = useRef<HTMLElement>(null);\n\n  const close = (page: Page) => {\n    const index = pages.indexOf(page);\n    const next = pages.at(index + 1) ?? pages.at(index - 1);\n\n    if (!next) {\n      return;\n    }\n\n    const target = page === current ? next : current;\n    strip.current\n      ?.querySelector<HTMLButtonElement>(`[data-page=\"${target.id}\"]`)\n      ?.focus();\n    setCurrent(target);\n    setPages(pages.filter((item) => item !== page));\n  };\n\n  return (\n    <div className=\"w-full max-w-2xl min-w-0\">\n      <nav\n        ref={strip}\n        aria-label=\"Open pages\"\n        className=\"flex items-center gap-tight overflow-x-auto p-1\"\n      >\n        {pages.map((page) => (\n          <Chip\n            key={page.id}\n            size=\"lg\"\n            variant={page === current ? \"secondary\" : \"subtle\"}\n            className=\"max-w-56 min-w-24 flex-1 gap-0\"\n          >\n            <ChipTrigger\n              data-page={page.id}\n              aria-current={page === current ? \"page\" : undefined}\n              onClick={() => {\n                setCurrent(page);\n              }}\n            >\n              <ChipMedia>\n                <Icon name={page.icon} />\n              </ChipMedia>\n              <ChipLabel>{page.title}</ChipLabel>\n            </ChipTrigger>\n            {pages.length > 1 && (\n              <ChipRemove\n                visibility={page === current ? \"always\" : \"hover\"}\n                aria-label={`Close ${page.title}`}\n                onClick={() => {\n                  close(page);\n                }}\n              />\n            )}\n          </Chip>\n        ))}\n      </nav>\n      <div className=\"border-t p-panel text-subtitle\">{current.title}</div>\n    </div>\n  );\n}\n",
+      "path": "src/chip/variants/pages.tsx",
+      "target": "@components/showcase/chip/variants/pages.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

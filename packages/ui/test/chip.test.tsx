@@ -1,7 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { Chip, ChipLabel, ChipMedia, ChipRemove } from "#components/chip";
+import {
+  Chip,
+  ChipLabel,
+  ChipMedia,
+  ChipRemove,
+  ChipTrigger,
+} from "#components/chip";
 import {
   Combobox,
   ComboboxChips,
@@ -9,7 +15,6 @@ import {
   ComboboxChipsInput,
   ComboboxValue,
 } from "#components/combobox";
-import { Tabs, TabsChip, TabsList } from "#components/tabs";
 
 describe("chip", () => {
   it("keeps the full label and remove control separate from the media", () => {
@@ -35,6 +40,26 @@ describe("chip", () => {
 });
 
 describe("chip integrations", () => {
+  it("keeps page activation separate from closing a chip", () => {
+    const activate = vi.fn<() => void>();
+    const close = vi.fn<() => void>();
+    render(
+      <Chip>
+        <ChipTrigger onClick={activate}>
+          <ChipLabel>Roadmap</ChipLabel>
+        </ChipTrigger>
+        <ChipRemove aria-label="Close roadmap" onClick={close} />
+      </Chip>
+    );
+    const remove = screen.getByRole("button", { name: "Close roadmap" });
+    expect(remove.dataset.visibility).toBe("always");
+    fireEvent.click(remove);
+    expect(close).toHaveBeenCalledOnce();
+    expect(activate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Roadmap" }));
+    expect(activate).toHaveBeenCalledOnce();
+  });
+
   it("removes a value through the combobox and leaves the field focused", () => {
     render(
       <Combobox multiple items={["Design"]} defaultValue={["Design"]}>
@@ -58,33 +83,5 @@ describe("chip integrations", () => {
     fireEvent.click(remove);
     expect(screen.queryByText("Design")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("combobox"));
-  });
-
-  it("keeps a workspace close button outside the tab", () => {
-    const close = vi.fn<() => void>();
-    render(
-      <Tabs defaultValue="one">
-        <TabsList variant="chips">
-          <TabsChip value="one">First</TabsChip>
-          <TabsChip
-            value="two"
-            close={<ChipRemove aria-label="Close second" onClick={close} />}
-          >
-            Second
-          </TabsChip>
-        </TabsList>
-      </Tabs>
-    );
-    const button = screen.getByRole("button", { name: "Close second" });
-    expect(button.closest("[role=tab]")).toBeNull();
-    fireEvent.click(button);
-    expect(close).toHaveBeenCalledOnce();
-    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
-      "First"
-    );
-    fireEvent.click(screen.getByRole("tab", { name: "Second" }));
-    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
-      "Second"
-    );
   });
 });

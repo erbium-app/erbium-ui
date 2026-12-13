@@ -14,5 +14,3 @@ export const Vertical = { ...showcases.Vertical, name: "Vertical" };
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
 export const Icons = { ...showcases.Icons, name: "Icons" };
-
-export const Chips = { ...showcases.Chips, name: "Chip tabs" };
