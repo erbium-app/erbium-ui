@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Control",
   "description": "Erbium control component.",
-  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.6", "motion"],
+  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.7", "motion"],
   "registryDependencies": [
     "@erbium/collapsible",
     "@erbium/icon",

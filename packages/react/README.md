@@ -317,7 +317,7 @@ export const Transcript = ({ children }: { children: ReactNode }) => {
 };
 ```
 
-Open other views with `useSelectionPopover().setView(name)`, and anchor them to `anchors.block` for panels as wide as the selected block. Style a held selection with `::highlight(selection-popover)`. In a Tiptap editor, use `EditorSelectionPopover.Root` from the editor entry.
+Open other views with `useSelectionPopover().setView(name)`, and anchor them to `anchors.block` for panels as wide as the selected block. Style a held selection with `::highlight(selection-popover)`. In a Tiptap editor, use `EditorSelectionPopover.Root` from the editor entry. `useEditorSelectionTarget()` keeps a draft attached to its original selection through edits. For an existing thread, pass a selection reader to `createEditorSelectionAnchor(editor, readSelection)` and anchor a popover without moving the caret.
 
 ## Slider
 

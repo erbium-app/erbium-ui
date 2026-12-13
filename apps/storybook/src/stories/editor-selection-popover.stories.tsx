@@ -6,3 +6,5 @@ export default { ...meta, title: "Editor/Selection Popover" };
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Ask = { ...showcases.Ask, name: "Ask AI" };
+
+export const Comment = { ...showcases.Comment, name: "Comment" };

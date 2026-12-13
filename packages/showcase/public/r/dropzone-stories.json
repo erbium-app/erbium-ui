@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Dropzone stories",
   "description": "All dropzone variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.7.6"],
+  "dependencies": ["@erbium-ui/react@^0.7.7"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/attachment",

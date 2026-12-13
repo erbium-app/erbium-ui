@@ -15,9 +15,12 @@ import {
   EditorLink,
   EditorSelectionPopover,
   EditorToolbar,
+  createEditorSelectionAnchor,
   editorCommands,
   useEditorInstance,
+  useEditorSelectionTarget,
 } from "#editor/index";
+import type { EditorSelectionTarget } from "#editor/index";
 import { createBlockEditorExtensions } from "#editor/presets/block";
 import {
   SelectionPopover,
@@ -27,16 +30,33 @@ import type { SelectionAnchors } from "#selection-popover/index";
 
 const extensions = createBlockEditorExtensions();
 
+const TargetProbe = ({
+  onTarget,
+}: {
+  onTarget: (value: EditorSelectionTarget | null) => void;
+}) => {
+  const target = useEditorSelectionTarget();
+
+  useEffect(() => {
+    onTarget(target);
+  }, [onTarget, target]);
+
+  return null;
+};
+
 const PopoverEditor = ({
   editor,
   onAnchors,
+  onTarget,
 }: {
+  onTarget?: (value: EditorSelectionTarget | null) => void;
   editor: TiptapEditor;
   onAnchors?: (anchors: SelectionAnchors | null) => void;
 }) => (
   <Editor.Root editor={editor}>
     <Editor.Content />
     <EditorSelectionPopover.Root>
+      {onTarget && <TargetProbe onTarget={onTarget} />}
       {onAnchors && <AnchorProbe onAnchors={onAnchors} />}
       <SelectionPopover.View value="toolbar">
         <SelectionPopover.Portal>
@@ -152,6 +172,28 @@ const mount = (
     right: 90,
     top: 0,
   });
+};
+
+const openDraft = (editor: TiptapEditor, from = 1, to = 6) => {
+  const seen: (EditorSelectionTarget | null)[] = [];
+  render(
+    <PopoverEditor
+      editor={editor}
+      onTarget={(value) => {
+        seen.push(value);
+      }}
+    />
+  );
+  vi.spyOn(editor.view, "coordsAtPos").mockImplementation((pos) => ({
+    bottom: 20,
+    left: pos * 10,
+    right: pos * 10,
+    top: 0,
+  }));
+  select(editor, from, to);
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+
+  return () => seen.at(-1);
 };
 
 const select = (editor: TiptapEditor, from: number, to: number) => {
@@ -345,6 +387,134 @@ describe(EditorSelectionPopover.Root, () => {
         editor.state.selection.from,
         editor.state.selection.to,
       ]).toStrictEqual([1, 6]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("measures a saved thread without changing the live selection and rejects stale positions", () => {
+    const editor = createEditor();
+
+    try {
+      mount(editor);
+      select(editor, 1, 6);
+      const thread = editor.state.selection;
+      const anchor = createEditorSelectionAnchor(editor, () => thread);
+      select(editor, 8, 8);
+      expect(anchor.getClientRects()).toHaveLength(1);
+      expect(editor.state.selection.from).toBe(8);
+      act(() => {
+        editor.view.dispatch(editor.state.tr.insertText("New ", 1));
+      });
+      expect(anchor.getClientRects()).toHaveLength(0);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps a selected node as the draft target and invalidates it on removal", () => {
+    const editor = createEditor("<p>First</p><p>Second</p>");
+    const seen: (EditorSelectionTarget | null)[] = [];
+
+    try {
+      render(
+        <PopoverEditor
+          editor={editor}
+          onTarget={(value) => {
+            seen.push(value);
+          }}
+        />
+      );
+      act(() => {
+        editor.view.dom.focus();
+        editor.commands.setNodeSelection(7);
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      const initial = seen.at(-1);
+
+      act(() => {
+        editor.view.dispatch(editor.state.tr.insertText("New ", 1));
+      });
+      expect(initial?.getSelection()?.toJSON()).toStrictEqual({
+        type: "node",
+        anchor: 11,
+      });
+      act(() => {
+        editor.commands.deleteSelection();
+      });
+      expect(initial?.getSelection()).toBeNull();
+      expect(seen.at(-1)).toBeNull();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("pins a draft to the highlighted range through edits and caret movement", () => {
+    const editor = createEditor();
+
+    try {
+      const current = openDraft(editor, 6, 1);
+      const initial = current();
+
+      act(() => {
+        editor.view.dispatch(editor.state.tr.insertText("New ", 1));
+        editor.commands.setTextSelection(14);
+      });
+
+      expect(initial?.getSelection()?.from).toBe(5);
+      expect(current()?.selection.anchor).toBe(10);
+      expect(current()?.selection.head).toBe(5);
+      expect(current()?.anchor.getBoundingClientRect().left).toBe(50);
+      expect(
+        editor.view.dom.querySelector("[data-selection-held]")?.textContent
+      ).toBe("First");
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("invalidates the target when the selected text is replaced and never retargets a stale save", () => {
+    const editor = createEditor();
+
+    try {
+      const current = openDraft(editor);
+      const initial = current();
+
+      expect(initial?.selection.to).toBe(6);
+      act(() => {
+        editor.view.dispatch(editor.state.tr.insertText("Other", 1, 6));
+      });
+      expect(current()).toBeNull();
+      expect(initial?.getSelection()).toBeNull();
+      fireEvent.keyDown(screen.getByRole("textbox", { name: "Prompt" }), {
+        key: "Escape",
+      });
+      select(editor, 7, 12);
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      expect(current()?.selection.from).toBe(7);
+      expect(initial?.getSelection()).toBeNull();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("restores the original range on Escape and retires the draft reader", () => {
+    const editor = createEditor();
+
+    try {
+      const current = openDraft(editor);
+      const initial = current();
+
+      act(() => {
+        editor.commands.setTextSelection(10);
+      });
+      fireEvent.keyDown(screen.getByRole("textbox", { name: "Prompt" }), {
+        key: "Escape",
+      });
+      expect(editor.state.selection.from).toBe(1);
+      expect(editor.state.selection.to).toBe(6);
+      expect(initial?.getSelection()).toBeNull();
+      expect(current()).toBeNull();
     } finally {
       editor.destroy();
     }

@@ -11,8 +11,10 @@ export {
   useEditorHeadingsSource,
   useEditorInstance,
   useEditorSelectionSource,
+  useEditorSelectionTarget,
   useEditorSelectionText,
   createEditorReferenceView,
+  createEditorSelectionAnchor,
 } from "./client";
 
 export {
@@ -41,6 +43,10 @@ export type {
   EditorReferenceView,
   EditorReferenceViewProps,
 } from "./reference/view";
+
+export type { EditorSelectionTarget } from "./selection-popover/target";
+
+export type { EditorSelectionSource } from "./selection-popover/source";
 
 export type { EditorSelectionPopoverRootProps } from "./selection-popover/parts";
 

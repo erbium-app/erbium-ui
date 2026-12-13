@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Combobox: Tag duplicates",
   "description": "`allowDuplicates` keeps a tag that is already there, for ordered lists such as pipeline steps. Key repeated chips by their occurrence rather than their index, so removing one keeps the others in place.\n\n`blurBehavior=\"commit\"` adds the unfinished text when focus leaves the field. The default, `keep`, leaves it in the input, and `discard` clears it.",
-  "dependencies": ["@erbium-ui/react@^0.7.6"],
+  "dependencies": ["@erbium-ui/react@^0.7.7"],
   "registryDependencies": [
     "@erbium/combobox",
     "@erbium/field",

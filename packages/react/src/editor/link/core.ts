@@ -5,6 +5,7 @@ import type { EditorState } from "@tiptap/pm/state";
 import type { Mapping } from "@tiptap/pm/transform";
 
 import { isEditorEditable } from "#editor/core";
+import { mapEditorRange } from "#editor/map-range";
 
 /** The text a link form edits, captured when the form opens. */
 interface LinkTarget {
@@ -104,18 +105,12 @@ const canEditLink = (editor: Editor | null) =>
 
 /** Maps a target through a change, or returns null when its text is gone. */
 const mapLinkTarget = (target: LinkTarget, mapping: Mapping) => {
-  const from = mapping.mapResult(target.from, 1);
-  const to = mapping.mapResult(target.to, -1);
+  const range = mapEditorRange(target, mapping);
 
-  if (from.deleted && to.deleted) {
-    return null;
-  }
-
-  return from.pos < to.pos
+  return range
     ? {
         ...target,
-        from: from.pos,
-        to: to.pos,
+        ...range,
         anchor: mapping.map(target.anchor),
         head: mapping.map(target.head),
       }

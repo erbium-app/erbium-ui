@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Dropzone: Overview",
   "description": "A dashed area with its text centered. Drop files on it, or click it to choose files. Each accepted file uploads as an attachment card, and files that break the rules are listed below the area.",
-  "dependencies": ["@erbium-ui/react@^0.7.6"],
+  "dependencies": ["@erbium-ui/react@^0.7.7"],
   "registryDependencies": ["@erbium/dropzone", "@erbium/styles"],
   "files": [
     {

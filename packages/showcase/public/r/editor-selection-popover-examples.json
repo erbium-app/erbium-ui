@@ -4,7 +4,8 @@
   "name": "editor-selection-popover-examples",
   "registryDependencies": [
     "@erbium-examples/editor-selection-popover-overview",
-    "@erbium-examples/editor-selection-popover-ask"
+    "@erbium-examples/editor-selection-popover-ask",
+    "@erbium-examples/editor-selection-popover-comment"
   ],
   "title": "Selection Popover examples",
   "type": "registry:item"

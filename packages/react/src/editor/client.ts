@@ -121,6 +121,10 @@ export {
   EditorToolbar,
 };
 
+export { createEditorSelectionAnchor } from "./selection-popover/target";
+
+export { useEditorSelectionTarget } from "./selection-popover/parts";
+
 export { useEditorSelectionSource } from "./selection-popover/source";
 
 export { useEditorHeadingsSource } from "./table-of-contents/source";

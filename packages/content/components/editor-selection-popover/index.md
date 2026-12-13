@@ -82,6 +82,48 @@ Clear the query when generation starts so the review actions are visible when th
 
 Import `EditorSelectionPreview` from the same module as `EditorSelectionPopover`. Pass streamed text as children. The preview wraps inside the editor and the menu follows the block as it grows. For output rendered elsewhere, pass its element to the menu's `anchor`.
 
+## Comments
+
+A comment belongs to the passage selected when the composer opened. Place a `SelectionPopoverTrigger view="comment"` in the same toolbar as your formatting and AI actions. Inside `EditorSelectionPopover`, read the held target and pass its anchor to a regular panel.
+
+```tsx
+import { useEditorSelectionTarget } from "@erbium-ui/react/editor";
+import { useSelectionPopover } from "@erbium-ui/react/selection-popover";
+import { SelectionPopoverPanel } from "@erbium/ui/components/selection-popover";
+
+function CommentPanel() {
+  const target = useEditorSelectionTarget();
+  const { back, dismiss } = useSelectionPopover();
+
+  return (
+    <SelectionPopoverPanel
+      value="comment"
+      aria-label="Comment"
+      anchor={target?.anchor}
+      className="w-80"
+    >
+      <CommentComposer
+        disabled={!target}
+        onCancel={back}
+        onPost={(body) => {
+          const selection = target?.getSelection();
+          if (!selection) return;
+
+          addThread({ body, selection });
+          dismiss();
+        }}
+      />
+    </SelectionPopoverPanel>
+  );
+}
+```
+
+Here `CommentComposer` and `addThread` belong to the app. The example uses an input group and keeps quotes in memory. A rich text composer can use a separate `Editor` with `createComposerExtensions`. The selection target still belongs to the outer document.
+
+- **Draft** — ProseMirror maps the held text or node through edits. Moving the caret does not change the target. When the passage disappears, keep the draft available to copy and disable posting.
+- **Save** — Pass the native selection to the thread provider. If saving involves a wait, read `target.getSelection()` again before applying a mark or closing the panel. A missing target means the original draft can no longer attach. Keep the composer open on failure.
+- **Saved thread** — Let the provider own thread IDs, replies, permissions, and resolution. Resolve the saved range against the current document. Use `createEditorSelectionAnchor(editor, readSelection)` from `@erbium-ui/react/editor` as the `anchor` of a regular [Popover](/docs/components/popover) to open the thread without selecting its text. Close the popover when the provider loses the range.
+
 ## Behavior
 
 - The toolbar appears above a text selection once the pointer is released, in an editable, focused editor, and above a caret inside a link so the link can be edited. It stays closed inside code blocks and for selections made while the editor has no focus, such as a block menu selecting its block.

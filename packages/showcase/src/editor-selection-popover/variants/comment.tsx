@@ -1,0 +1,159 @@
+import {
+  useEditorSelectionTarget,
+  useEditorSelectionText,
+} from "@erbium-ui/react/editor";
+import type { EditorSelectionTarget } from "@erbium-ui/react/editor";
+import { useSelectionPopover } from "@erbium-ui/react/selection-popover";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@erbium/ui/components/input-group";
+import {
+  SelectionPopoverPanel,
+  SelectionPopoverToolbar,
+  SelectionPopoverTrigger,
+} from "@erbium/ui/components/selection-popover";
+import {
+  createEditorExtensions,
+  Editor,
+  EditorContent,
+  useEditorInstance,
+} from "@erbium/ui/editor/editor";
+import { EditorSelectionPopover } from "@erbium/ui/editor/editor-selection-popover";
+import { useState } from "react";
+
+const extensions = createEditorExtensions();
+
+interface Draft {
+  body: string;
+  selection: EditorSelectionTarget["selection"];
+}
+
+const CommentComposer = ({ onPost }: { onPost: (draft: Draft) => void }) => {
+  const editor = useEditorInstance();
+  const target = useEditorSelectionTarget();
+  const { back, dismiss } = useSelectionPopover();
+  const [body, setBody] = useState("");
+
+  const post = () => {
+    const selection = target?.getSelection();
+
+    if (!selection || !body.trim()) {
+      return;
+    }
+
+    onPost({ body: body.trim(), selection });
+    dismiss();
+    editor?.commands.focus();
+  };
+
+  return (
+    <InputGroup>
+      <InputGroupTextarea
+        aria-label="Comment"
+        placeholder="Add a comment…"
+        value={body}
+        onChange={(event) => {
+          setBody(event.target.value);
+        }}
+      />
+      <InputGroupAddon align="block-end">
+        {!target && <output>The selected text was removed.</output>}
+        <InputGroupButton
+          className="ms-auto"
+          onClick={() => {
+            back();
+          }}
+        >
+          Cancel
+        </InputGroupButton>
+        <InputGroupButton
+          variant="default"
+          disabled={!target || !body.trim()}
+          onClick={post}
+        >
+          Post
+        </InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+};
+
+const CommentTools = ({ onPost }: { onPost: (draft: Draft) => void }) => {
+  const text = useEditorSelectionText();
+  const target = useEditorSelectionTarget();
+
+  return (
+    <>
+      {text && (
+        <SelectionPopoverToolbar aria-label="Selection">
+          <SelectionPopoverTrigger view="comment">
+            <Icon name="message-square" />
+            Comment
+          </SelectionPopoverTrigger>
+        </SelectionPopoverToolbar>
+      )}
+      <SelectionPopoverPanel
+        value="comment"
+        anchor={target?.anchor}
+        aria-label="Add a comment"
+        className="w-80 p-0"
+      >
+        <CommentComposer onPost={onPost} />
+      </SelectionPopoverPanel>
+    </>
+  );
+};
+
+interface CommentEntry {
+  id: string;
+  quote: string;
+  body: string;
+}
+
+export default function CommentExample() {
+  const [comments, setComments] = useState<CommentEntry[]>([]);
+
+  // A thread provider would attach its ID to the native selection here.
+  // This local example only keeps a quote and the comment.
+  const post = ({ body, selection }: Draft) => {
+    const quote = selection.$from.doc.textBetween(
+      selection.from,
+      selection.to,
+      " "
+    );
+
+    const entry = { body, quote, id: crypto.randomUUID() };
+
+    setComments((previous) => [...previous, entry]);
+  };
+
+  return (
+    <div className="grid w-full max-w-lg gap-group">
+      <Editor
+        className="rounded-lg border border-border"
+        extensions={extensions}
+        label="Draft"
+        defaultValue="<p>We plan to publish the first draft on Friday. The review period will last two days.</p>"
+      >
+        <EditorContent className="[&_.tiptap]:min-h-32 [&_.tiptap]:p-3" />
+        <EditorSelectionPopover>
+          <CommentTools onPost={post} />
+        </EditorSelectionPopover>
+      </Editor>
+      <div aria-live="polite" className="grid gap-related empty:hidden">
+        {comments.map(({ id, quote, body }) => (
+          <div key={id} className="grid gap-tight text-body">
+            <blockquote className="border-s-2 border-primary ps-2 text-caption text-muted-foreground">
+              {quote}
+            </blockquote>
+            <p className="whitespace-pre-wrap">{body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

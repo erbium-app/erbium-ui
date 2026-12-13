@@ -1,13 +1,9 @@
-import { posToDOMRect } from "@tiptap/core";
 import type { Editor, EditorEvents } from "@tiptap/core";
-import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
+import { PluginKey } from "@tiptap/pm/state";
 import type { Selection } from "@tiptap/pm/state";
-import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useMemo } from "react";
 
 import { isEditorEditable } from "#editor/core";
-import { createSelectionAnchor } from "#selection-popover/core";
-import type { SelectionAnchor } from "#selection-popover/core";
 import { createSelectionPointer } from "#selection-popover/pointer";
 import {
   createSelectionStore,
@@ -19,43 +15,12 @@ import type {
 } from "#selection-popover/source";
 
 import { isSelectionActionable } from "./core";
+import { createHeldPlugin, createEditorSelectionAnchor } from "./target";
+import type { EditorSelectionTarget } from "./target";
 
-/** Marks text a panel holds while focus is in the panel. Style it with `[data-selection-held]`. */
-const HELD_ATTRIBUTE = "data-selection-held";
-
-// Paints the held selection as a decoration, mapped through edits until it is released.
-const createHeldPlugin = (key: PluginKey<DecorationSet>) =>
-  new Plugin<DecorationSet>({
-    key,
-    state: {
-      init: () => DecorationSet.empty,
-      apply: (tr, set) => {
-        const meta: unknown = tr.getMeta(key);
-
-        if (meta === "release") {
-          return DecorationSet.empty;
-        }
-
-        if (meta === "hold") {
-          const { selection, doc } = tr;
-          const attrs = { [HELD_ATTRIBUTE]: "" };
-
-          const decoration =
-            selection instanceof NodeSelection
-              ? Decoration.node(selection.from, selection.to, attrs)
-              : Decoration.inline(selection.from, selection.to, attrs);
-
-          return DecorationSet.create(doc, [decoration]);
-        }
-
-        // oxlint-disable-next-line unicorn/no-array-method-this-argument -- DecorationSet.map takes a mapping and a document, not a callback.
-        return set.map(tr.mapping, tr.doc);
-      },
-    },
-    props: {
-      decorations: (state) => key.getState(state),
-    },
-  });
+interface EditorSelectionSource extends SelectionSource {
+  getTarget: () => EditorSelectionTarget | null;
+}
 
 // The editing element, or null before the editor is mounted: Tiptap's placeholder view throws.
 const domOf = (editor: Editor): HTMLElement | null => {
@@ -64,23 +29,6 @@ const domOf = (editor: Editor): HTMLElement | null => {
   } catch {
     return null;
   }
-};
-
-// The live selection's rectangles, read when the positioner measures.
-const measureSelection = (editor: Editor) => {
-  if (editor.isDestroyed) {
-    return [];
-  }
-
-  const { view } = editor;
-  const { selection } = editor.state;
-
-  const selected =
-    selection instanceof NodeSelection ? view.nodeDOM(selection.from) : null;
-
-  return selected instanceof Element
-    ? [selected.getBoundingClientRect()]
-    : [posToDOMRect(view, selection.from, selection.to)];
 };
 
 // The top-level block that holds the end of the selection.
@@ -96,19 +44,19 @@ const blockOf = (editor: Editor): Element | null => {
 };
 
 const anchorsOf = (editor: Editor, block: Element | null): SelectionAnchors => {
-  const anchor: SelectionAnchor = createSelectionAnchor(
-    () => measureSelection(editor),
-    editor.view.dom
-  );
+  const anchor = createEditorSelectionAnchor(editor);
 
   return { selection: anchor, block: block ?? anchor };
 };
 
 const createEditorSelectionSource = (
   editor: Editor | null
-): SelectionSource => {
+): EditorSelectionSource => {
   const store = createSelectionStore();
-  const key = new PluginKey<DecorationSet>("selectionPopoverHeld");
+
+  const key = new PluginKey<EditorSelectionTarget | null>(
+    "selectionPopoverHeld"
+  );
 
   let dismissed: Selection | null = null;
   let shown: Selection | null = null;
@@ -117,6 +65,12 @@ const createEditorSelectionSource = (
   let held = false;
 
   const live = () => (editor !== null && !editor.isDestroyed ? editor : null);
+
+  const getTarget = () => {
+    const current = live();
+
+    return current ? (key.getState(current.state) ?? null) : null;
+  };
 
   const close = () => {
     shown = null;
@@ -208,10 +162,11 @@ const createEditorSelectionSource = (
 
   return {
     getElement,
+    getTarget,
     connect: () => {
       const current = live();
 
-      current?.registerPlugin(createHeldPlugin(key));
+      current?.registerPlugin(createHeldPlugin(current, key));
       current?.on("transaction", onTransaction);
       current?.on("focus", evaluate);
       current?.on("update", evaluate);
@@ -241,7 +196,14 @@ const createEditorSelectionSource = (
       evaluate();
     },
     restore: () => {
-      live()?.commands.focus();
+      const current = live();
+      const selection = getTarget()?.selection;
+
+      if (current && selection && !selection.eq(current.state.selection)) {
+        current.view.dispatch(current.state.tr.setSelection(selection));
+      }
+
+      current?.commands.focus();
     },
     dismiss: () => {
       dismissed = live()?.state.selection ?? null;
@@ -255,7 +217,11 @@ const createEditorSelectionSource = (
  * link. A selection opens once the pointer is released and while the editor has focus. Holding
  * marks the selected text with `data-selection-held` while a panel has focus.
  */
-const useEditorSelectionSource = (editor: Editor | null): SelectionSource =>
+const useEditorSelectionSource = (
+  editor: Editor | null
+): EditorSelectionSource =>
   useMemo(() => createEditorSelectionSource(editor), [editor]);
 
 export { useEditorSelectionSource };
+
+export type { EditorSelectionSource };

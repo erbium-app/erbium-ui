@@ -2669,6 +2669,13 @@
           "src/streaming.ts"
         ],
         "title": "Ask AI"
+      },
+      {
+        "exportName": "Comment",
+        "slug": "comment",
+        "source": "src/editor-selection-popover/variants/comment.tsx",
+        "usage": ["src/editor-selection-popover/variants/comment.tsx"],
+        "title": "Comment"
       }
     ]
   },
