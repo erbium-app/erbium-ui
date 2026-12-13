@@ -957,6 +957,7 @@ const QuestionnaireSubmit = ({
           size={size}
           variant={variant}
           state={state}
+          // Like form.SubmitButton, a shown success blocks a second submit.
           disabled={state === "success"}
           focusableWhenDisabled={state === "success"}
           successLabel={successLabel}

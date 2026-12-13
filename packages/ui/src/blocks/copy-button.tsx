@@ -45,6 +45,12 @@ type CopyButtonProps = Omit<
     render?: useRender.RenderProp<CopyButtonState>;
   };
 
+const buttonStates = {
+  copied: "success",
+  error: "error",
+  idle: "idle",
+} as const satisfies Record<CopyButtonState["status"], ButtonState>;
+
 /**
  * Copies a value and shows the result through `Button`: a spinner while the value is fetched or
  * written, then a check or the error icon until `timeout` passes. Clicking during a result copies
@@ -60,8 +66,6 @@ const CopyButton = ({
   render,
   children,
   onClick,
-  disabled,
-  focusableWhenDisabled,
   ...props
 }: CopyButtonProps) => {
   const clipboard = useCopyToClipboard({
@@ -72,7 +76,9 @@ const CopyButton = ({
 
   const { isCopied, isPending, reset, revision, status } = clipboard;
   const iconOnly = children === null || children === undefined;
+  // A new value clears the result shown for the old one.
   const previousValue = useRef(value);
+
   useEffect(() => {
     if (previousValue.current !== value) {
       previousValue.current = value;
@@ -86,13 +92,7 @@ const CopyButton = ({
   );
 
   // The clipboard owns the result and its timeout; the button only shows it.
-  const phase: ButtonState = isPending
-    ? "loading"
-    : {
-        copied: "success" as const,
-        error: "error" as const,
-        idle: "idle" as const,
-      }[status];
+  const phase = isPending ? "loading" : buttonStates[status];
 
   const defaultSize = iconOnly ? "icon" : "default";
 
@@ -117,9 +117,7 @@ const CopyButton = ({
         },
         { ...props, onClick }
       ),
-      disabled,
       errorLabel,
-      focusableWhenDisabled,
       size: render ? props.size : (props.size ?? defaultSize),
       state: phase,
       successLabel,

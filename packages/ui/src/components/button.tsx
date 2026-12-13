@@ -107,49 +107,78 @@ type ButtonProps = Omit<ButtonPrimitive.Props, "onClick"> &
 type ButtonLinkProps = (AnyLinkTargetProps | HrefTargetProps) &
   ButtonOwnProps & { children?: React.ReactNode };
 
-/* Clicks the control on its hotkey while it is enabled, and names the registration for
-   devtools and shortcut lists. */
-const useButtonHotkey = (
-  hotkey: RegisterableHotkey | undefined,
-  enabled: boolean,
-  name: string | undefined
-) => {
-  const ref = React.useRef<HTMLElement>(null);
+const hotkeyClassName =
+  "relative has-data-[slot=button-shortcut]:*:data-[slot=kbd-hint-anchor]:hidden";
+
+type HotkeyAttributes = Pick<React.AriaAttributes, "aria-keyshortcuts">;
+
+interface HotkeyScopeProps<Element extends HTMLElement> {
+  hotkey: RegisterableHotkey | undefined;
+  enabled: boolean;
+  name: string | undefined;
+  forwardedRef: React.Ref<Element> | undefined;
+  ariaKeyShortcuts: string | undefined;
+  children: (
+    binding: HotkeyAttributes & { ref: React.Ref<Element> }
+  ) => React.ReactElement;
+}
+
+/* Clicks the element on its hotkey while it is enabled, which runs its onClick, submits its form
+   or follows its link. The registration is named for devtools and shortcut lists. Only an element
+   given `hotkey` renders this, so the others never re-render for shortcuts. */
+const HotkeyScope = <Element extends HTMLElement>({
+  hotkey,
+  enabled,
+  name,
+  forwardedRef,
+  ariaKeyShortcuts,
+  children,
+}: HotkeyScopeProps<Element>) => {
+  const element = React.useRef<Element>(null);
   const formatForAria = useFormatForAria();
 
-  // Clicking the element runs the consumer's onClick, a form submit, or the link.
   useHotkey(
     hotkey,
     () => {
-      ref.current?.click();
+      element.current?.click();
     },
     { enabled, meta: name === undefined ? undefined : { name } }
   );
 
-  // The formatter also announces keys that another control holds, so check this one is enabled.
-  return { ariaKeyShortcuts: enabled ? formatForAria(hotkey) : undefined, ref };
+  return (
+    <ButtonHotkeyContext.Provider value={hotkey}>
+      {children({
+        // The formatter omits a shortcut that cannot fire, such as this one while disabled.
+        "aria-keyshortcuts": ariaKeyShortcuts ?? formatForAria(hotkey),
+        ref: useMergedRefs(forwardedRef, element),
+      })}
+    </ButtonHotkeyContext.Provider>
+  );
 };
 
-const hotkeyClassName =
-  "relative has-data-[slot=button-shortcut]:*:data-[slot=kbd-hint-anchor]:hidden";
+// Testing the prop's presence keeps the element mounted while its value comes and goes.
+const isBound = (props: ButtonOwnProps) => "hotkey" in props;
 
 /**
  * A link that looks like a button. It keeps the link role, which a Base UI `Button` would
  * replace with `role="button"`.
  */
-const ButtonLink = ({
-  className,
-  hotkey,
-  hotkeyContainer,
-  variant = "default",
-  size: itemSize,
-  children,
-  ...target
-}: ButtonLinkProps) => {
-  const inheritedSize = React.useContext(ButtonGroupSizeContext);
-  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
+const ButtonLink = (props: ButtonLinkProps) => {
+  const {
+    className,
+    hotkey,
+    hotkeyContainer,
+    variant = "default",
+    size: itemSize,
+    children,
+    "aria-keyshortcuts": ariaKeyShortcuts,
+    ref,
+    ...target
+  } = props;
 
-  return (
+  const size = useButtonSize(itemSize);
+
+  const link = (binding?: HotkeyAttributes) => (
     <TargetLink
       data-slot="button"
       data-size={size}
@@ -160,6 +189,9 @@ const ButtonLink = ({
         className
       )}
       {...target}
+      aria-keyshortcuts={ariaKeyShortcuts}
+      ref={ref}
+      {...binding}
     >
       {children}
       {hotkey !== undefined && (
@@ -167,28 +199,26 @@ const ButtonLink = ({
       )}
     </TargetLink>
   );
+
+  return isBound(props) ? (
+    <HotkeyScope
+      hotkey={hotkey}
+      enabled={!("disabled" in props && props.disabled === true)}
+      name={props["aria-label"] ?? props.title}
+      forwardedRef={ref}
+      ariaKeyShortcuts={ariaKeyShortcuts}
+    >
+      {link}
+    </HotkeyScope>
+  ) : (
+    link()
+  );
 };
 
-const HotkeyButtonLink = ({
-  "aria-keyshortcuts": ariaKeyShortcuts,
-  ref,
-  ...props
-}: ButtonLinkProps) => {
-  const binding = useButtonHotkey(
-    props.hotkey,
-    !("disabled" in props && props.disabled === true),
-    props["aria-label"] ?? props.title
-  );
+const useButtonSize = (size: ButtonOwnProps["size"]) => {
+  const inherited = React.useContext(ButtonGroupSizeContext);
 
-  return (
-    <ButtonHotkeyContext.Provider value={props.hotkey}>
-      <ButtonLink
-        {...props}
-        aria-keyshortcuts={ariaKeyShortcuts ?? binding.ariaKeyShortcuts}
-        ref={useMergedRefs(ref, binding.ref)}
-      />
-    </ButtonHotkeyContext.Provider>
-  );
+  return size === undefined ? (inherited ?? "default") : size;
 };
 
 // A thenable is identified by its callable `then`, the Promises/A+ contract, which also accepts
@@ -202,53 +232,30 @@ const isThenable = (value: unknown): value is PromiseLike<unknown> =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above.
   typeof value.then === "function";
 
-/* A text label slides out as the result slides in. An icon button swaps glyphs in place with
-   StatefulIcon's morph, so its icon changes the way other stateful icons do. */
-const feedbackLayerClassName = (
-  phase: ButtonState,
-  state: ButtonState,
-  iconOnly: boolean
-) => {
-  const active = phase === state;
-
-  // The label spans the button and keeps its distribution; results sit centered over it.
-  const placement =
-    phase === "idle"
-      ? "[justify-content:inherit] justify-self-stretch"
-      : "justify-center";
-
-  if (iconOnly) {
-    return cn(
-      "pointer-events-none transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none",
-      placement,
-      statefulIconStateClassNames[active ? "active" : "inactive"]
-    );
-  }
-
-  return cn(
-    "pointer-events-none transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none",
-    placement,
-    active && "translate-y-0 opacity-100",
-    !active &&
-      (phase === "idle"
-        ? "-translate-y-1 opacity-0"
-        : "translate-y-1 opacity-0")
-  );
-};
-
-/* Runs the click and follows a returned promise. Uncontrolled, it owns the phase and locks the
-   button while loading and briefly on success. Controlled, it shows the given phase and only
-   reports a rejection. */
-const useButtonFeedback = ({
-  errorDuration = 3000,
-  onActionError,
-  onClick,
-  onStateChange,
+/*
+ * Runs the click and follows a returned promise.
+ *
+ * Uncontrolled, the button owns the phase: loading while the promise is pending, then success or
+ * error, then idle after the result's duration. It ignores clicks while loading and on success.
+ * Controlled, it shows `state` as given, only reports a rejection, and asks for idle through
+ * `onStateChange` once a result has shown long enough.
+ */
+const useButtonAction = ({
   state: stateProp,
+  onStateChange,
+  onClick,
+  onActionError,
   successDuration = 1500,
-  ...props
-}: ButtonProps) => {
-  const { disabled, focusableWhenDisabled } = props;
+  errorDuration = 3000,
+}: Pick<
+  ButtonProps,
+  | "errorDuration"
+  | "onActionError"
+  | "onClick"
+  | "onStateChange"
+  | "state"
+  | "successDuration"
+>) => {
   const controlled = stateProp !== undefined;
 
   const [state, changeState] = useControllableState<ButtonState>(
@@ -257,46 +264,26 @@ const useButtonFeedback = ({
     onStateChange
   );
 
+  // Held from the click until its promise settles, before React has re-rendered.
   const running = React.useRef(false);
-  const mounted = React.useRef(true);
-  const timer = useTimeout();
+  // Read when the promise settles, which may follow a re-render or unmount.
+  const enter = useStableCallback(changeState);
 
-  React.useEffect(() => {
-    mounted.current = true;
-
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  // Each rejection reaches one handler, even after the button unmounts.
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the reason goes back to the caller unchanged.
-  const deliver = useStableCallback((reason: unknown) => {
-    if (onActionError) {
-      onActionError(reason);
-    } else {
-      reportError(reason);
-    }
-  });
-
-  // After unmount only the owner hears the phase, so a parent's pending flag still clears.
-  const enter = useStableCallback((next: ButtonState) => {
-    if (mounted.current) {
-      changeState(next);
-    } else {
-      onStateChange?.(next);
-    }
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the rejection goes back to the caller unchanged.
+  const report = useStableCallback((reason: unknown) => {
+    (onActionError ?? reportError)(reason);
   });
 
   const reset = React.useEffectEvent(() => {
     changeState("idle");
   });
 
-  const resets = !controlled || onStateChange !== undefined;
+  const timer = useTimeout();
   const result = state === "success" || state === "error" ? state : undefined;
+  const resets = !controlled || onStateChange !== undefined;
 
   React.useEffect(() => {
-    if (resets && result !== undefined) {
+    if (result !== undefined && resets) {
       timer.start(
         result === "success" ? successDuration : errorDuration,
         reset
@@ -306,61 +293,39 @@ const useButtonFeedback = ({
     return timer.clear;
   }, [errorDuration, resets, result, successDuration, timer]);
 
-  const locked = state === "loading" || (!controlled && state === "success");
+  // The rejection is reported before the phase changes, so a throwing observer cannot hide it.
+  const follow = async (operation: PromiseLike<unknown>) => {
+    let failed = false;
 
-  // Reports a rejection only; the owner of a controlled phase decides what it shows.
-  const observe = async (operation: PromiseLike<unknown>) => {
     try {
       await operation;
     } catch (error) {
-      deliver(error);
-    }
-  };
-
-  // Success is entered outside `try`, so an error thrown by an observer is not reported as the
-  // action's own failure.
-  const settle = async (operation: PromiseLike<unknown>) => {
-    try {
-      await operation;
-    } catch (error) {
-      running.current = false;
-      deliver(error);
-      enter("error");
-
-      return;
+      failed = true;
+      report(error);
     }
 
     running.current = false;
-    enter("success");
+
+    if (!controlled) {
+      enter(failed ? "error" : "success");
+    }
   };
 
+  const locked = state === "loading" || (!controlled && state === "success");
+
   const handleClick = (event: ButtonClickEvent) => {
-    if (locked || (!controlled && running.current)) {
+    if (locked || running.current) {
       event.preventDefault();
 
       return;
     }
 
-    if (!onClick) {
-      return;
-    }
-
-    if (controlled) {
-      const operation = onClick(event);
-
-      if (isThenable(operation)) {
-        void observe(operation);
-      }
-
-      return;
-    }
-
     // Held before the handler runs, so a click it causes cannot start a second operation.
-    running.current = true;
+    running.current = !controlled;
     let operation: unknown;
 
     try {
-      operation = onClick(event);
+      operation = onClick?.(event);
     } catch (error) {
       running.current = false;
       throw error;
@@ -372,70 +337,141 @@ const useButtonFeedback = ({
       return;
     }
 
-    enter("loading");
-    void settle(operation);
+    if (!controlled) {
+      enter("loading");
+    }
+
+    void follow(operation);
   };
 
   return {
-    feedback: {
-      disabled: disabled === true || locked,
-      focusableWhenDisabled: locked || focusableWhenDisabled === true,
-      shown: controlled || onClick !== undefined,
-      handleClick,
-      state,
-    },
-    props,
+    handleClick,
+    state,
+    locked,
+    // A button that can run an action reserves room for its results from the first paint.
+    shown: controlled || onClick !== undefined,
   };
 };
 
-const ButtonElement = ({
-  children,
-  className,
-  hotkey,
-  hotkeyContainer,
-  variant = "default",
-  size: itemSize,
-  feedback,
-  loadingLabel,
-  successLabel,
-  errorLabel,
-  "aria-busy": ariaBusy,
-  "aria-labelledby": ariaLabelledBy,
-  ...props
-}: ReturnType<typeof useButtonFeedback>["props"] & {
-  feedback: ReturnType<typeof useButtonFeedback>["feedback"];
-}) => {
-  const inheritedSize = React.useContext(ButtonGroupSizeContext);
-  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
+const resultIcons = {
+  error: <Icon name="alert-01" className="text-error" />,
+  success: <Icon name="check" />,
+};
+
+const announcements = {
+  error: "Failed",
+  loading: "Loading",
+  success: "Success",
+} as const;
+
+const results = ["loading", "success", "error"] as const;
+
+/*
+ * The label and the three results stack in one grid cell, so the button keeps the widest one's
+ * width. The grid fills the button and passes its distribution on, so a caller's justify-*, gap
+ * and growing children lay out the label as if it were the button's own; results sit centered.
+ */
+const feedbackGridClassName =
+  "grid min-w-0 grow grid-cols-[minmax(0,1fr)] items-center [justify-content:inherit] justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:min-w-0 *:items-center *:gap-[inherit] *:pointer-events-none";
+
+/* A text label slides out as the result slides in. An icon button swaps glyphs in place with
+   StatefulIcon's morph, so its icon changes the way other stateful icons do. */
+const textMotion =
+  "transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none";
+
+const iconMotion =
+  "transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none";
+
+const textPosition = (phase: ButtonState, state: ButtonState) => {
+  if (phase === state) {
+    return "translate-y-0 opacity-100";
+  }
+
+  return phase === "idle"
+    ? "-translate-y-1 opacity-0"
+    : "translate-y-1 opacity-0";
+};
+
+const layerClassName = (
+  phase: ButtonState,
+  state: ButtonState,
+  iconOnly: boolean
+) =>
+  cn(
+    // The label spans the button with its distribution; results sit centered over it.
+    phase === "idle"
+      ? "[justify-content:inherit] justify-self-stretch"
+      : "justify-center",
+    iconOnly
+      ? [
+          iconMotion,
+          statefulIconStateClassNames[phase === state ? "active" : "inactive"],
+        ]
+      : [textMotion, textPosition(phase, state)]
+  );
+
+const ButtonAction = (props: ButtonProps) => {
+  const {
+    children,
+    className,
+    disabled,
+    focusableWhenDisabled,
+    hotkey,
+    hotkeyContainer,
+    variant = "default",
+    size: itemSize,
+    state: stateProp,
+    onStateChange,
+    onClick,
+    onActionError,
+    successDuration,
+    errorDuration,
+    loadingLabel,
+    successLabel,
+    errorLabel,
+    "aria-busy": ariaBusy,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-keyshortcuts": ariaKeyShortcuts,
+    ref,
+    ...rest
+  } = props;
+
+  const action = useButtonAction({
+    errorDuration,
+    onActionError,
+    onClick,
+    onStateChange,
+    successDuration,
+    state: stateProp,
+  });
+
+  const size = useButtonSize(itemSize);
   const iconOnly = size?.startsWith("icon") ?? false;
-  const spinnerSize = size === null ? "default" : spinnerSizes[size];
   const labelId = React.useId();
-  const { state } = feedback;
+  const { state } = action;
 
-  // While a result shows, the idle label keeps naming the button.
-  const labelledBy =
-    feedback.shown && state !== "idle" && props["aria-label"] === undefined
-      ? labelId
-      : undefined;
+  const labels = {
+    error: errorLabel,
+    loading: loadingLabel,
+    success: successLabel,
+  };
 
-  // Visible text beside the glyph, on buttons wide enough for it.
-  const text = (label: string | undefined) => (iconOnly ? null : label);
+  const blocked = disabled === true || action.locked;
 
-  const status = {
-    error: errorLabel ?? "Failed",
-    idle: "",
-    loading: loadingLabel ?? "Loading",
-    success: successLabel ?? "Success",
-  }[state];
-
-  return (
+  const button = (binding?: HotkeyAttributes) => (
     <ButtonPrimitive
       data-slot="button"
       {...skeletonBlock}
       data-size={size}
       data-variant={variant}
-      data-button-state={feedback.shown ? state : undefined}
-      aria-labelledby={ariaLabelledBy ?? labelledBy}
+      data-button-state={action.shown ? state : undefined}
+      // While a result shows, the idle label keeps naming the button.
+      aria-labelledby={
+        ariaLabelledBy ??
+        (state === "idle" || rest["aria-label"] !== undefined
+          ? undefined
+          : labelId)
+      }
       aria-busy={state === "loading" || ariaBusy === true}
       className={cn(
         buttonVariants({ size, variant }),
@@ -443,45 +479,44 @@ const ButtonElement = ({
         hotkey !== undefined && hotkeyClassName,
         className
       )}
-      {...props}
-      disabled={feedback.disabled}
-      focusableWhenDisabled={feedback.focusableWhenDisabled}
-      onClick={feedback.handleClick}
+      {...rest}
+      aria-keyshortcuts={ariaKeyShortcuts}
+      ref={ref}
+      {...binding}
+      disabled={blocked}
+      focusableWhenDisabled={action.locked || focusableWhenDisabled === true}
+      onClick={action.handleClick}
     >
-      {feedback.shown ? (
+      {action.shown ? (
         <>
-          {/* The grid fills the button and passes its distribution on, so a caller's justify-*,
-              gap and growing children lay out the label as if it were the button's own. */}
-          <span className="grid min-w-0 grow grid-cols-[minmax(0,1fr)] items-center [justify-content:inherit] justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:min-w-0 *:items-center *:gap-[inherit]">
+          <span className={feedbackGridClassName}>
             <span
               id={labelId}
-              className={feedbackLayerClassName("idle", state, iconOnly)}
+              className={layerClassName("idle", state, iconOnly)}
             >
               {children}
             </span>
-            <span
-              aria-hidden
-              className={feedbackLayerClassName("loading", state, iconOnly)}
-            >
-              <Spinner size={spinnerSize} />
-              {text(loadingLabel)}
-            </span>
-            <span
-              aria-hidden
-              className={feedbackLayerClassName("success", state, iconOnly)}
-            >
-              <Icon name="check" />
-              {text(successLabel)}
-            </span>
-            <span
-              aria-hidden
-              className={feedbackLayerClassName("error", state, iconOnly)}
-            >
-              <Icon name="alert-01" className="text-error" />
-              {text(errorLabel)}
-            </span>
+            {results.map((phase) => (
+              <span
+                key={phase}
+                aria-hidden
+                className={layerClassName(phase, state, iconOnly)}
+              >
+                {phase === "loading" ? (
+                  <Spinner
+                    size={size === null ? "default" : spinnerSizes[size]}
+                  />
+                ) : (
+                  resultIcons[phase]
+                )}
+                {/* Icon buttons only announce their labels. */}
+                {!iconOnly && labels[phase]}
+              </span>
+            ))}
           </span>
-          <output className="sr-only">{status}</output>
+          <output className="sr-only">
+            {state === "idle" ? "" : (labels[state] ?? announcements[state])}
+          </output>
         </>
       ) : (
         children
@@ -491,36 +526,19 @@ const ButtonElement = ({
       )}
     </ButtonPrimitive>
   );
-};
 
-const ActionButton = (buttonProps: ButtonProps) => {
-  const { feedback, props } = useButtonFeedback(buttonProps);
-
-  return <ButtonElement {...props} feedback={feedback} />;
-};
-
-const HotkeyActionButton = ({
-  "aria-keyshortcuts": ariaKeyShortcuts,
-  ref,
-  ...buttonProps
-}: ButtonProps) => {
-  const { feedback, props } = useButtonFeedback(buttonProps);
-
-  const binding = useButtonHotkey(
-    props.hotkey,
-    !feedback.disabled,
-    props["aria-label"] ?? props.title
-  );
-
-  return (
-    <ButtonHotkeyContext.Provider value={props.hotkey}>
-      <ButtonElement
-        {...props}
-        feedback={feedback}
-        aria-keyshortcuts={ariaKeyShortcuts ?? binding.ariaKeyShortcuts}
-        ref={useMergedRefs(ref, binding.ref)}
-      />
-    </ButtonHotkeyContext.Provider>
+  return isBound(props) ? (
+    <HotkeyScope
+      hotkey={hotkey}
+      enabled={!blocked}
+      name={rest["aria-label"] ?? rest.title}
+      forwardedRef={ref}
+      ariaKeyShortcuts={ariaKeyShortcuts}
+    >
+      {button}
+    </HotkeyScope>
+  ) : (
+    button()
   );
 };
 
@@ -552,18 +570,10 @@ function Button<
 function Button(props: ButtonProps): React.ReactElement;
 
 function Button(props: ButtonProps | ButtonLinkProps) {
-  // Only a button given `hotkey` registers and follows shortcuts, so the others never re-render
-  // for them. Testing the prop's presence keeps the element mounted while its value comes and goes.
-  const bound = "hotkey" in props;
-
-  if (hasLinkTarget(props)) {
-    return bound ? <HotkeyButtonLink {...props} /> : <ButtonLink {...props} />;
-  }
-
-  return bound ? (
-    <HotkeyActionButton {...props} />
+  return hasLinkTarget(props) ? (
+    <ButtonLink {...props} />
   ) : (
-    <ActionButton {...props} />
+    <ButtonAction {...props} />
   );
 }
 

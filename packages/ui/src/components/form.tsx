@@ -679,15 +679,17 @@ const SubmitButton = ({
     }
   }
 
-  const succeeded = outcome === "success" && !isSubmitting;
+  const state = isSubmitting ? "loading" : (outcome ?? "idle");
+  // A controlled Button stays clickable on success; a form should not submit twice.
+  const locked = state === "success";
 
   return (
     <Button
       {...props}
       type="submit"
-      disabled={disabled === true || succeeded}
-      focusableWhenDisabled={focusableWhenDisabled === true || succeeded}
-      state={isSubmitting ? "loading" : (outcome ?? "idle")}
+      disabled={disabled === true || locked}
+      focusableWhenDisabled={focusableWhenDisabled === true || locked}
+      state={state}
       onStateChange={(nextState) => {
         if (nextState === "idle") {
           setOutcome(undefined);
