@@ -74,11 +74,7 @@ const createEditorReferenceView = (
     }
   ),
   onActivate: ({ element }) => {
-    const control = element?.querySelector<HTMLElement>(controlSelector);
-
-    control?.click();
-
-    return control !== null && control !== undefined;
+    element?.querySelector<HTMLElement>(controlSelector)?.click();
   },
 });
 

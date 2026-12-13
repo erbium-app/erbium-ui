@@ -2,14 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 
 import { createMarkdownSerializer } from "#editor/markdown/core";
 
-import {
-  editorReferenceKey,
-  editorReferenceText,
-  fallbackLabel,
-  occurrences,
-  readEditorAttachments,
-  readEditorReference,
-} from "./core";
+import { editorReferenceKey, occurrences, readEditorReference } from "./core";
 import type { EditorReference } from "./core";
 import { projectionNode } from "./node";
 
@@ -56,20 +49,14 @@ const projectEditorReferences = (
 ): EditorReferenceProjection => {
   serialize ??= createMarkdownSerializer([projectionNode(marker)]);
 
-  const attached = new Map(
-    readEditorAttachments(doc).map((reference) => [
-      editorReferenceKey(reference),
-      reference,
-    ])
-  );
+  const attachments: unknown = doc.attrs?.attachments ?? [];
 
-  const mentions: (EditorReference | null)[] = occurrences(doc).map((attrs) =>
-    readEditorReference(attrs)
-  );
+  if (!Array.isArray(attachments)) {
+    throw new TypeError("Invalid draft attachments.");
+  }
 
-  const markdown = serialize(doc);
-
-  const pieces = markdown.split(marker);
+  const mentions = occurrences(doc);
+  const pieces = serialize(doc).split(marker);
 
   if (pieces.length !== mentions.length + 1) {
     throw new Error("The draft's references could not be projected in order.");
@@ -78,44 +65,47 @@ const projectEditorReferences = (
   const manifest = new Map<string, EditorReferenceManifestEntry>();
   const parts: EditorReferencePart[] = [];
 
-  const entryFor = (reference: EditorReference, mentioned: boolean) => {
+  const register = (reference: EditorReference | null, attached: boolean) => {
+    if (!reference) {
+      throw new Error("Invalid draft reference.");
+    }
+
     const id = editorReferenceKey(reference);
-    let entry = manifest.get(id);
+    const previous = manifest.get(id);
 
-    if (!entry) {
-      entry = {
-        ...(attached.get(id) ?? reference),
-        key: `r${manifest.size + 1}`,
-        mentioned,
-        attached: attached.has(id),
-      };
-      manifest.set(id, entry);
+    if (previous && previous.kind !== reference.kind) {
+      throw new Error("Conflicting kinds for the same draft reference.");
     }
 
-    return entry;
-  };
+    if (previous) {
+      // Prefer the attachment's current label over a stored mention fallback.
+      if (attached && !previous.attached) {
+        previous.attached = true;
+        previous.label = reference.label;
+      }
 
-  const pushText = (text: string) => {
-    if (text) {
-      parts.push({ type: "text", text });
+      return previous.key;
     }
+
+    const key = `r${manifest.size + 1}`;
+    manifest.set(id, { ...reference, key, mentioned: !attached, attached });
+
+    return key;
   };
 
   for (const [index, piece] of pieces.entries()) {
-    pushText(piece);
+    if (piece) {
+      parts.push({ type: "text", text: piece });
+    }
 
-    const reference = mentions[index];
-
-    if (reference) {
-      parts.push({ type: "reference", key: entryFor(reference, true).key });
-    } else if (index < mentions.length) {
-      // A malformed atom keeps its place as readable text and never reaches the manifest.
-      pushText(editorReferenceText(fallbackLabel));
+    if (index < mentions.length) {
+      const key = register(readEditorReference(mentions[index]), false);
+      parts.push({ type: "reference", key });
     }
   }
 
-  for (const reference of attached.values()) {
-    entryFor(reference, false);
+  for (const attrs of attachments) {
+    register(readEditorReference(attrs), true);
   }
 
   return { parts, references: [...manifest.values()] };

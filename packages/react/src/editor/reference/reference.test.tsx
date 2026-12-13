@@ -373,12 +373,25 @@ describe("inline reference", () => {
     }
   });
 
+  it("never submits a selected reference without a usable preview", () => {
+    const onSubmit = vi.fn<() => void>();
+    const editor = createEditor(doc([paragraph(ref(image1))]), { onSubmit });
+
+    try {
+      editor.commands.setNodeSelection(1);
+      fireEvent.keyDown(editor.view.dom, { key: "Enter" });
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(keys(editor)).toStrictEqual([editorReferenceKey(image1)]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("activates a selected reference with Enter instead of sending", () => {
     const onSubmit = vi.fn<() => void>();
 
-    const onActivate = vi.fn<NonNullable<EditorReferenceOptions["onActivate"]>>(
-      () => true
-    );
+    const onActivate =
+      vi.fn<NonNullable<EditorReferenceOptions["onActivate"]>>();
 
     const editor = createEditor(doc([paragraph(text("x"), ref(image2))]), {
       onSubmit,
@@ -636,6 +649,23 @@ const sendText = (projection: EditorReferenceProjection) => {
 };
 
 describe("agent grounding", () => {
+  it("rejects malformed or contradictory resource identities before sending", () => {
+    const otherKind = { ...image1, kind: "video" };
+    const invalid = { ...image1, id: "" };
+
+    for (const invalidDraft of [
+      doc([paragraph(ref(invalid))]),
+      doc([paragraph()], [invalid]),
+      doc([paragraph(ref(otherKind))]),
+      doc([paragraph(ref(image1), ref(otherKind))], []),
+      doc([paragraph()], [image1, otherKind]),
+    ]) {
+      expect(() => projectEditorReferences(invalidDraft)).toThrow(
+        /reference|attachment/iu
+      );
+    }
+  });
+
   it("projects mentions by identity after reordering, with repeated labels in place", () => {
     const editor = createEditor(doc([paragraph()]));
 

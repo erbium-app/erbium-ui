@@ -2,7 +2,7 @@ import { Extension, Node } from "@tiptap/core";
 import type { Editor, Extensions, NodeViewRenderer } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 
 import {
@@ -23,10 +23,9 @@ interface EditorReferenceOptions {
   /** Draws each reference, usually a React node view. Defaults to its readable text. */
   nodeView?: NodeViewRenderer;
   /**
-   * Enter on a selected reference calls this instead of sending or splitting the line. Return
-   * true when it opened something, such as the reference's details.
+   * Enter on a selected reference calls this instead of sending or splitting the line.
    */
-  onActivate?: (details: EditorReferenceActivateDetails) => boolean;
+  onActivate?: (details: EditorReferenceActivateDetails) => void;
 }
 
 // Only the editor's own JSON can create a reference. Nothing parses one from HTML or Markdown,
@@ -75,17 +74,13 @@ const hasModifier = (event: KeyboardEvent) =>
 const isPlainEnter = (event: KeyboardEvent) =>
   event.key === "Enter" && !hasModifier(event);
 
-/** The reference a plain Enter activates: a selected reference outside composition. */
-const selectedReference = (view: EditorView, event: KeyboardEvent) => {
+// Structural check also works when the host and editor load separate ProseMirror copies.
+const selectedReference = (view: EditorView) => {
   const { selection } = view.state;
+  const node = selection.$from.nodeAfter;
 
-  if (!isPlainEnter(event) || event.isComposing || view.composing) {
-    return null;
-  }
-
-  return selection instanceof NodeSelection &&
-    selection.node.type.name === referenceNodeName
-    ? readEditorReference(selection.node.attrs)
+  return "node" in selection && node?.type.name === referenceNodeName
+    ? node
     : null;
 };
 
@@ -115,19 +110,29 @@ const draftExtension = (onActivate: EditorReferenceOptions["onActivate"]) =>
               : null,
           props: {
             handleKeyDown: (view, event) => {
-              const reference = selectedReference(view, event);
-
-              if (!onActivate || reference === null) {
+              if (!isPlainEnter(event) || event.isComposing || view.composing) {
                 return false;
               }
 
-              const element = view.nodeDOM(view.state.selection.from);
+              const node = selectedReference(view);
 
-              return onActivate({
-                editor,
-                reference,
-                element: element instanceof HTMLElement ? element : null,
-              });
+              if (!node) {
+                return false;
+              }
+
+              const reference = readEditorReference(node.attrs);
+
+              if (onActivate && reference && !event.repeat) {
+                const element = view.nodeDOM(view.state.selection.from);
+                onActivate({
+                  editor,
+                  reference,
+                  element: element instanceof HTMLElement ? element : null,
+                });
+              }
+
+              // Never fall through to submission, even if the preview is unavailable.
+              return true;
             },
           },
         }),
