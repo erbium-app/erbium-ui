@@ -10,3 +10,20 @@ const EditorSelectionPopover = (props: EditorSelectionPopoverRootProps) => (
 );
 
 export { EditorSelectionPopover };
+
+const EditorSelectionPreview = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => (
+  <EditorSelectionPopoverPrimitive.Preview>
+    <span
+      data-slot="editor-selection-preview"
+      className="bg-primary/10 text-primary underline decoration-primary/30 underline-offset-4"
+    >
+      {children}
+    </span>
+  </EditorSelectionPopoverPrimitive.Preview>
+);
+
+export { EditorSelectionPreview };

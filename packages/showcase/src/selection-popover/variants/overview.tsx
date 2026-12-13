@@ -1,32 +1,14 @@
 import { Input } from "@base-ui/react/input";
-import {
-  useDomSelectionSource,
-  useSelectionPopover,
-} from "@erbium-ui/react/selection-popover";
+import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { searchInputClassName } from "@erbium/ui/classes/menu-search";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   SelectionPopover,
   SelectionPopoverPanel,
   SelectionPopoverToolbar,
+  SelectionPopoverTrigger,
 } from "@erbium/ui/components/selection-popover";
-import { ToolbarButton } from "@erbium/ui/components/toolbar";
 import { useRef } from "react";
-
-const AskButton = () => {
-  const { setView } = useSelectionPopover();
-
-  return (
-    <ToolbarButton
-      onClick={() => {
-        setView("ask");
-      }}
-    >
-      <Icon name="sparkles" />
-      Ask
-    </ToolbarButton>
-  );
-};
 
 export default function SelectionPopoverExample() {
   const container = useRef<HTMLDivElement>(null);
@@ -40,7 +22,10 @@ export default function SelectionPopoverExample() {
       </p>
       <SelectionPopover source={source}>
         <SelectionPopoverToolbar aria-label="Selection">
-          <AskButton />
+          <SelectionPopoverTrigger view="ask">
+            <Icon name="sparkles" />
+            Ask
+          </SelectionPopoverTrigger>
         </SelectionPopoverToolbar>
         <SelectionPopoverPanel
           aria-label="Ask about the selection"

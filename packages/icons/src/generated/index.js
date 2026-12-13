@@ -10,6 +10,7 @@ export const iconNames = [
   "arrow-left-01",
   "arrow-right-01",
   "arrow-shrink-01",
+  "arrow-up",
   "arrow-up-01",
   "arrow-up-down",
   "arrow-up-right-01",
@@ -249,6 +250,7 @@ export const iconGroups = {
     "arrow-left-01",
     "arrow-right-01",
     "arrow-shrink-01",
+    "arrow-up",
     "arrow-up-01",
     "arrow-up-down",
     "arrow-up-right-01",
@@ -402,6 +404,7 @@ export const iconDefinitions = {
     id: "erbium-icon-arrow-shrink-01",
     viewBox: "0 0 24 24",
   },
+  "arrow-up": { id: "erbium-icon-arrow-up", viewBox: "0 0 24 24" },
   "arrow-up-01": { id: "erbium-icon-arrow-up-01", viewBox: "0 0 24 24" },
   "arrow-up-down": { id: "erbium-icon-arrow-up-down", viewBox: "0 0 24 24" },
   "arrow-up-right-01": {

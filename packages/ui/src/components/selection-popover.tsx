@@ -1,7 +1,5 @@
-import {
-  SelectionPopover as SelectionPopoverPrimitive,
-  useSelectionPopover,
-} from "@erbium-ui/react/selection-popover";
+import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
+import { SelectionPopover as SelectionPopoverPrimitive } from "@erbium-ui/react/selection-popover";
 import type {
   SelectionPopoverPopupProps,
   SelectionPopoverPositionerProps,
@@ -10,13 +8,14 @@ import type {
 } from "@erbium-ui/react/selection-popover";
 import type { ComponentProps } from "react";
 
+import { menuPopupClassName, menuItemClassName } from "#classes/menu";
 import {
   popoverMotionClassName,
   popoverPopupClassName,
 } from "#classes/popover";
 import { cn } from "#lib/utils";
 
-import { Toolbar } from "./toolbar";
+import { Toolbar, ToolbarButton } from "./toolbar";
 
 // Unlike popovers that move between triggers, a view does not transition its position: Base UI
 // places it at the page's origin before measuring, and only trigger opens disable the transition.
@@ -71,7 +70,7 @@ const SelectionPopoverToolbar = ({
 
 type SelectionPopoverPanelProps = SelectionPopoverPopupProps &
   PlacementProps &
-  Pick<SelectionPopoverViewProps, "value">;
+  Pick<SelectionPopoverViewProps, "value"> & { layout?: "panel" | "stack" };
 
 /**
  * A panel below the selection's block, as wide as the block. It takes focus and holds the
@@ -79,41 +78,85 @@ type SelectionPopoverPanelProps = SelectionPopoverPopupProps &
  */
 const SelectionPopoverPanel = ({
   value,
+  layout = "panel",
   align = "start",
   alignOffset,
-  anchor,
+  anchor = "block",
   side = "bottom",
   sideOffset = 8,
   className,
   ...props
-}: SelectionPopoverPanelProps) => {
-  const { anchors } = useSelectionPopover();
+}: SelectionPopoverPanelProps) => (
+  <SelectionPopoverPrimitive.View value={value}>
+    <SelectionPopoverPrimitive.Portal>
+      <SelectionPopoverPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        anchor={anchor}
+        className={positionerClassName}
+        side={side}
+        sideOffset={sideOffset}
+      >
+        <SelectionPopoverPrimitive.Popup
+          data-slot="selection-popover-panel"
+          data-not-typeset=""
+          className={cn(
+            layout === "stack"
+              ? cn(
+                  popoverMotionClassName,
+                  "flex flex-col gap-tight text-caption text-popover-foreground"
+                )
+              : popoverPopupClassName,
+            "w-(--anchor-width) max-w-(--available-width)",
+            className
+          )}
+          {...props}
+        />
+      </SelectionPopoverPrimitive.Positioner>
+    </SelectionPopoverPrimitive.Portal>
+  </SelectionPopoverPrimitive.View>
+);
 
-  return (
-    <SelectionPopoverPrimitive.View value={value}>
-      <SelectionPopoverPrimitive.Portal>
-        <SelectionPopoverPrimitive.Positioner
-          align={align}
-          alignOffset={alignOffset}
-          anchor={anchor ?? anchors?.block}
-          className={positionerClassName}
-          side={side}
-          sideOffset={sideOffset}
-        >
-          <SelectionPopoverPrimitive.Popup
-            data-slot="selection-popover-panel"
-            data-not-typeset=""
-            className={cn(
-              popoverPopupClassName,
-              "w-(--anchor-width) max-w-(--available-width)",
-              className
-            )}
-            {...props}
-          />
-        </SelectionPopoverPrimitive.Positioner>
-      </SelectionPopoverPrimitive.Portal>
-    </SelectionPopoverPrimitive.View>
-  );
+/** A toolbar button that opens a named selection view. */
+const SelectionPopoverTrigger = ({
+  view,
+  ...props
+}: ComponentProps<typeof ToolbarButton> & { view: string }) => (
+  <SelectionPopoverPrimitive.Trigger
+    view={view}
+    render={<ToolbarButton {...props} />}
+  />
+);
+
+/** Keep the prompt focused until Tab enters the vertical action list. */
+const SelectionPopoverActions = ({
+  className,
+  ...props
+}: ToolbarPrimitive.Root.Props) => (
+  <ToolbarPrimitive.Root
+    {...props}
+    orientation="vertical"
+    data-slot="selection-popover-actions"
+    className={cn(menuPopupClassName, "w-56 max-w-full", className)}
+  />
+);
+
+const SelectionPopoverAction = ({
+  className,
+  ...props
+}: ToolbarPrimitive.Button.Props) => (
+  <ToolbarPrimitive.Button
+    data-slot="selection-popover-action"
+    className={cn(menuItemClassName, className)}
+    {...props}
+  />
+);
+
+export {
+  SelectionPopover,
+  SelectionPopoverPanel,
+  SelectionPopoverToolbar,
+  SelectionPopoverTrigger,
+  SelectionPopoverAction,
+  SelectionPopoverActions,
 };
-
-export { SelectionPopover, SelectionPopoverPanel, SelectionPopoverToolbar };

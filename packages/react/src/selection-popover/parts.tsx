@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 
 import { createChangeDetails } from "#internal/change-details";
 import type { ChangeDetails } from "#internal/change-details";
@@ -21,8 +21,11 @@ import { useControlledState } from "#internal/use-controlled-state";
 import { inactiveSnapshot } from "./source";
 import type { SelectionSnapshot, SelectionSource } from "./source";
 
+const imperativeAction = "imperative-action";
+
 type SelectionPopoverViewChangeReason =
-  | "imperative-action"
+  | typeof imperativeAction
+  | "trigger-press"
   | "escape-key"
   | "outside-press"
   | "focus-out"
@@ -40,7 +43,7 @@ interface SelectionPopoverContextValue {
     view: string,
     reason: SelectionPopoverViewChangeReason,
     event?: Event
-  ) => void;
+  ) => boolean;
   /** Registers an open popup, so focus moving into it keeps the selection's session. */
   register: (element: Element) => () => void;
 }
@@ -160,6 +163,8 @@ const SelectionPopoverRoot = ({
       if (!details.isCanceled) {
         setUncontrolledView(next);
       }
+
+      return !details.isCanceled;
     },
     [onViewChange, setUncontrolledView]
   );
@@ -174,9 +179,10 @@ const SelectionPopoverRoot = ({
   useEffect(() => source.connect(), [source]);
 
   // Views other than the default hold the selection while focus is in their popup.
+  const holding = snapshot.active && view !== defaultView;
   useLayoutEffect(
-    () => (view === defaultView ? undefined : holdSelection(source)),
-    [defaultView, source, view]
+    () => (holding ? holdSelection(source) : undefined),
+    [holding, source]
   );
 
   // Focus leaving the content for anything but the popover ends the default view.
@@ -247,21 +253,20 @@ const closeView = (
   if (reason === "escape-key" || reason === "close-press") {
     if (primary) {
       source.dismiss();
-    } else {
-      setView(defaultView, reason, event);
+    } else if (setView(defaultView, reason, event)) {
       source.restore();
     }
   } else if (reason === "outside-press" || reason === "focus-out") {
     // The content's own presses and focus are the selection's to handle.
-    if (!primary) {
-      setView(defaultView, reason, event);
+    if (!primary && !setView(defaultView, reason, event)) {
+      return;
     }
 
     if (!inContent) {
       source.dismiss();
     }
   } else if (!primary) {
-    setView(defaultView, "imperative-action", event);
+    setView(defaultView, imperativeAction, event);
   }
 };
 
@@ -357,7 +362,42 @@ const SelectionPopoverPortal = ({
   );
 };
 
-type SelectionPopoverPositionerProps = Popover.Positioner.Props;
+type SelectionPopoverTriggerProps = useRender.ComponentProps<"button"> & {
+  /** The view to open when the button is pressed. */
+  view: string;
+};
+
+const SelectionPopoverTrigger = ({
+  view,
+  render,
+  onClick,
+  ...props
+}: SelectionPopoverTriggerProps) => {
+  const { setView } = useSelectionPopoverContext("SelectionPopover.Trigger");
+
+  return useRender({
+    render,
+    defaultTagName: "button",
+    props: {
+      type: "button" as const,
+      ...props,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          setView(view, "trigger-press", event.nativeEvent);
+        }
+      },
+    },
+  });
+};
+
+type SelectionPopoverPositionerProps = Omit<
+  Popover.Positioner.Props,
+  "anchor"
+> & {
+  anchor?: "selection" | "block" | Popover.Positioner.Props["anchor"];
+};
 
 /** Positions the view. It anchors to the selection unless given another anchor, such as the block. */
 const SelectionPopoverPositioner = ({
@@ -370,7 +410,11 @@ const SelectionPopoverPositioner = ({
 
   return (
     <Popover.Positioner
-      anchor={anchor ?? snapshot.anchors?.selection}
+      anchor={
+        anchor === "block" || anchor === "selection"
+          ? snapshot.anchors?.[anchor]
+          : (anchor ?? snapshot.anchors?.selection)
+      }
       {...props}
     />
   );
@@ -439,26 +483,42 @@ interface UseSelectionPopoverReturn {
   view: string;
   /** Opens a view. A view other than the default holds the selection. */
   setView: (view: string, event?: Event) => void;
+  /** Returns to the default view and restores the selection. */
+  back: (event?: Event) => void;
+  /** Ends the session until the selection changes. */
+  dismiss: (event?: Event) => void;
   /** Where views can anchor, while a selection is active. */
   anchors: SelectionSnapshot["anchors"];
 }
 
 /** The popover's view and anchors, for buttons that open a panel and for shortcuts. */
 const useSelectionPopover = (): UseSelectionPopoverReturn => {
-  const { snapshot, view, setView } = useSelectionPopoverContext(
-    "useSelectionPopover"
-  );
+  const { snapshot, view, setView, defaultView, source } =
+    useSelectionPopoverContext("useSelectionPopover");
 
   return useMemo(
     () => ({
       view,
       active: snapshot.active,
       anchors: snapshot.anchors,
+      back: (event?: Event) => {
+        if (setView(defaultView, imperativeAction, event)) {
+          source.restore();
+        }
+      },
+      dismiss: (event?: Event) => {
+        if (
+          view === defaultView ||
+          setView(defaultView, imperativeAction, event)
+        ) {
+          source.dismiss();
+        }
+      },
       setView: (next: string, event?: Event) => {
-        setView(next, "imperative-action", event);
+        setView(next, imperativeAction, event);
       },
     }),
-    [setView, snapshot, view]
+    [defaultView, setView, snapshot, source, view]
   );
 };
 
@@ -468,6 +528,7 @@ export {
   SelectionPopoverPortal,
   SelectionPopoverPositioner,
   SelectionPopoverRoot,
+  SelectionPopoverTrigger,
   SelectionPopoverView,
   useSelectionPopover,
   useSelectionPopoverPopupElement,
@@ -480,6 +541,7 @@ export type {
   SelectionPopoverRootProps,
   SelectionPopoverViewChangeDetails,
   SelectionPopoverViewChangeReason,
+  SelectionPopoverTriggerProps,
   SelectionPopoverViewProps,
   UseSelectionPopoverReturn,
 };

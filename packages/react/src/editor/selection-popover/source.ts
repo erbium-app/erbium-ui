@@ -131,6 +131,18 @@ const createEditorSelectionSource = (
     (store.getSnapshot().active ||
       (domOf(current) !== null && current.view.hasFocus()));
 
+  // Keep the anchors stable across formatting changes.
+  const publishSelection = (current: Editor) => {
+    const { selection } = current.state;
+    const block = blockOf(current);
+
+    if (shown?.eq(selection) !== true || block !== shownBlock) {
+      shown = selection;
+      shownBlock = block;
+      store.publish({ active: true, anchors: anchorsOf(current, block) });
+    }
+  };
+
   const evaluate = () => {
     if (held) {
       return;
@@ -157,16 +169,7 @@ const createEditorSelectionSource = (
     ) {
       close();
     } else {
-      // New anchors make the positioner measure again, so they change only with the selection's
-      // range or its block. Formatting keeps both, and the popover stays where it is, as Tiptap's
-      // own menus do; layout changes still move it through the positioner's own tracking.
-      const block = blockOf(current);
-
-      if (shown?.eq(selection) !== true || block !== shownBlock) {
-        shown = selection;
-        shownBlock = block;
-        store.publish({ active: true, anchors: anchorsOf(current, block) });
-      }
+      publishSelection(current);
     }
   };
 
@@ -177,7 +180,17 @@ const createEditorSelectionSource = (
   };
 
   const onTransaction = ({ transaction }: EditorEvents["transaction"]) => {
-    if (transaction.docChanged || transaction.selectionSet) {
+    if (!transaction.docChanged && !transaction.selectionSet) {
+      return;
+    }
+
+    // A generation may replace the block or advance to another one with a collapsed
+    // caret. Keep the session open and let Base UI observe the new block's size.
+    const current = live();
+
+    if (held && current && store.getSnapshot().active) {
+      publishSelection(current);
+    } else {
       evaluate();
     }
   };

@@ -10,17 +10,14 @@ Use a selection popover for actions on selected text, such as quoting part of a 
 ## Usage
 
 ```tsx
-import {
-  useDomSelectionSource,
-  useSelectionPopover,
-} from "@erbium-ui/react/selection-popover";
+import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { Input } from "@erbium/ui/components/input";
 import {
   SelectionPopover,
   SelectionPopoverPanel,
   SelectionPopoverToolbar,
+  SelectionPopoverTrigger,
 } from "@erbium/ui/components/selection-popover";
-import { ToolbarButton } from "@erbium/ui/components/toolbar";
 ```
 
 ```tsx
@@ -33,18 +30,12 @@ const source = useDomSelectionSource(container);
 
 <SelectionPopover source={source}>
   <SelectionPopoverToolbar aria-label="Selection">
-    <AskButton />
+    <SelectionPopoverTrigger view="ask">Ask</SelectionPopoverTrigger>
   </SelectionPopoverToolbar>
   <SelectionPopoverPanel value="ask" aria-label="Ask about the selection">
     <Input aria-label="Question" placeholder="Ask about this" />
   </SelectionPopoverPanel>
 </SelectionPopover>;
-
-const AskButton = () => {
-  const { setView } = useSelectionPopover();
-
-  return <ToolbarButton onClick={() => setView("ask")}>Ask</ToolbarButton>;
-};
 ```
 
 Mark the blocks a panel should align with, such as messages or paragraphs, with `data-selection-block`. Without one, the panel spans the container. In an editor, use [`EditorSelectionPopover`](/docs/editor/editor-selection-popover) in place of `SelectionPopover`.
@@ -61,4 +52,7 @@ Mark the blocks a panel should align with, such as messages or paragraphs, with 
 | --- | --- |
 | `SelectionPopover` | `source`, and the optional `view`, `defaultView`, and `onViewChange`. |
 | `SelectionPopoverToolbar` | [Toolbar](/docs/components/toolbar) props, placement props (`side`, defaulting to `top`, `align`, `sideOffset`, `anchor`), and `value`, defaulting to `"toolbar"`. |
-| `SelectionPopoverPanel` | `value`, popup props, and placement props. It defaults to `side="bottom"`, `align="start"`, and the selection's block as its anchor. |
+| `SelectionPopoverTrigger` | A toolbar button with a `view` matching the target panel's `value`. |
+| `SelectionPopoverActions` | A vertical toolbar with the menu popup styles. Give it an accessible name. |
+| `SelectionPopoverAction` | A toolbar button with the menu item styles. Pass `render={<MenuTrigger />}` to open a nested menu. |
+| `SelectionPopoverPanel` | Set `layout="stack"` to stack separate surfaces such as a prompt and actions. The default `"panel"` gives them one shared surface. Accepts `value`, popup props, and placement props. It defaults to `side="bottom"`, `align="start"`, and the selection's block as its anchor. |

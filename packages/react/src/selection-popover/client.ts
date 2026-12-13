@@ -5,6 +5,7 @@ import {
   SelectionPopoverPortal,
   SelectionPopoverPositioner,
   SelectionPopoverRoot,
+  SelectionPopoverTrigger,
   SelectionPopoverView,
 } from "./parts";
 
@@ -20,6 +21,7 @@ const SelectionPopover = {
   Portal: SelectionPopoverPortal,
   Positioner: SelectionPopoverPositioner,
   Root: SelectionPopoverRoot,
+  Trigger: SelectionPopoverTrigger,
   View: SelectionPopoverView,
 };
 

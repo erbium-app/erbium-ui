@@ -2659,6 +2659,16 @@
         "source": "src/editor-selection-popover/variants/overview.tsx",
         "usage": ["src/editor-selection-popover/variants/overview.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "Ask",
+        "slug": "ask",
+        "source": "src/editor-selection-popover/variants/ask.tsx",
+        "usage": [
+          "src/editor-selection-popover/variants/ask.tsx",
+          "src/streaming.ts"
+        ],
+        "title": "Ask AI"
       }
     ]
   },

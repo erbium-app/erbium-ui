@@ -14,6 +14,7 @@ export type {
   SelectionPopoverRootProps,
   SelectionPopoverViewChangeDetails,
   SelectionPopoverViewChangeReason,
+  SelectionPopoverTriggerProps,
   SelectionPopoverViewProps,
   UseSelectionPopoverReturn,
 } from "./parts";

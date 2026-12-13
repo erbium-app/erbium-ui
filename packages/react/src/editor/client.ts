@@ -19,6 +19,7 @@ import {
 } from "./link/parts";
 import { EditorRoot, EditorRootContent } from "./parts";
 import { EditorSelectionPopoverRoot } from "./selection-popover/parts";
+import { EditorSelectionPreview } from "./selection-popover/preview";
 import {
   EditorSlashMenuItem,
   EditorSlashMenuList,
@@ -55,6 +56,7 @@ const EditorToolbar = {
  */
 const EditorSelectionPopover = {
   Root: EditorSelectionPopoverRoot,
+  Preview: EditorSelectionPreview,
 };
 
 /** A link form for the selection or the link around a caret. */

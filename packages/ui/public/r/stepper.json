@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Stepper",
   "description": "Erbium stepper component.",
-  "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.7.4"],
+  "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.7.5"],
   "registryDependencies": [
     "@erbium/animate-layout",
     "@erbium/button",

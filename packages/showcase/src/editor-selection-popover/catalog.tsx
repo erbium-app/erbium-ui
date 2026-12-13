@@ -5,6 +5,8 @@ import {
 
 import type { Meta, StoryObj } from "#types";
 
+import AskExample from "./variants/ask";
+import AskSource from "./variants/ask.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 
@@ -30,4 +32,14 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Ask: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "ask") },
+      source: { code: AskSource },
+    },
+  },
+  render: AskExample,
 };

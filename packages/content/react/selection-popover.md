@@ -14,12 +14,11 @@ Use the [styled Selection Popover](/docs/components/selection-popover) for Erbiu
 ## Anatomy
 
 ```tsx
+import { Toolbar } from "@base-ui/react/toolbar";
 import {
   SelectionPopover,
   useDomSelectionSource,
-  useSelectionPopover,
 } from "@erbium-ui/react/selection-popover";
-import type { SelectionPopoverPositionerProps } from "@erbium-ui/react/selection-popover";
 
 const Transcript = () => {
   const container = useRef<HTMLDivElement>(null);
@@ -35,7 +34,12 @@ const Transcript = () => {
             <SelectionPopover.Positioner side="top" sideOffset={8}>
               <SelectionPopover.Popup>
                 <Toolbar.Root aria-label="Selection">
-                  <AskButton />
+                  <SelectionPopover.Trigger
+                    view="ask"
+                    render={<Toolbar.Button />}
+                  >
+                    Ask
+                  </SelectionPopover.Trigger>
                 </Toolbar.Root>
               </SelectionPopover.Popup>
             </SelectionPopover.Positioner>
@@ -44,35 +48,19 @@ const Transcript = () => {
 
         <SelectionPopover.View value="ask">
           <SelectionPopover.Portal>
-            <AskPositioner>
+            <SelectionPopover.Positioner
+              anchor="block"
+              side="bottom"
+              align="start"
+            >
               <SelectionPopover.Popup aria-label="Ask about the selection">
                 <input aria-label="Question" />
               </SelectionPopover.Popup>
-            </AskPositioner>
+            </SelectionPopover.Positioner>
           </SelectionPopover.Portal>
         </SelectionPopover.View>
       </SelectionPopover.Root>
     </>
-  );
-};
-
-const AskButton = () => {
-  const { setView } = useSelectionPopover();
-
-  return <Toolbar.Button onClick={() => setView("ask")}>Ask</Toolbar.Button>;
-};
-
-// Panels anchor to the block that holds the selection, as wide as the block.
-const AskPositioner = (props: SelectionPopoverPositionerProps) => {
-  const { anchors } = useSelectionPopover();
-
-  return (
-    <SelectionPopover.Positioner
-      anchor={anchors?.block}
-      side="bottom"
-      align="start"
-      {...props}
-    />
   );
 };
 ```
@@ -82,7 +70,7 @@ const AskPositioner = (props: SelectionPopoverPositionerProps) => {
 | View | Opens | Focus | Selection |
 | --- | --- | --- | --- |
 | The default view, `defaultView` | When a selection is made, after the pointer is released | Stays in the content. A press inside it keeps the selection. | Live: it follows the selection. |
-| Any other view | With `setView` from `useSelectionPopover` | Moves into the popup, like any popover | Held: painted while focus is in the popup, and restored on Escape |
+| Any other view | With `Trigger` or `setView` from `useSelectionPopover` | Moves into the popup, like any popover | Held: painted while focus is in the popup, and restored on Escape |
 
 Closing a view:
 
@@ -101,11 +89,15 @@ Holds the selection's session and the open view. It renders no element.
 | `source` | `SelectionSource` | The selection to follow. |
 | `view` | `string` | The open view, to control it. |
 | `defaultView` | `string` | The view a new selection opens. Defaults to `"toolbar"`. |
-| `onViewChange` | `(view, details) => void` | Called when the view changes. `details.reason` is `imperative-action`, `escape-key`, `outside-press`, `focus-out`, or `close-press`; `details.cancel()` keeps the current view. |
+| `onViewChange` | `(view, details) => void` | Called when the view changes. `details.reason` is `trigger-press`, `imperative-action`, `escape-key`, `outside-press`, `focus-out`, or `close-press`; `details.cancel()` keeps the current view. |
 
 ### View
 
 A Base UI `Popover.Root`, open while it is the root's view and the selection is active. It takes `value` and the popover's `modal`, `actionsRef`, `onOpenChange`, and `onOpenChangeComplete`. `onOpenChange` runs before the view reacts, and `details.cancel()` stops it from reacting.
+
+### Trigger
+
+`SelectionPopover.Trigger` opens the view named by `view`. It renders a button by default. Pass `render={<Toolbar.Button />}` to join a Base UI toolbar. Prevent the click default or cancel the root's `trigger-press` change to keep the current view.
 
 ### Portal, Positioner, Popup
 
@@ -114,14 +106,16 @@ Base UI's popover parts with these defaults:
 | Part | Default |
 | --- | --- |
 | `Portal` | Renders beside the content, so Tab moves from the content into the default view. Pass `container` to render elsewhere. |
-| `Positioner` | Anchors to the selection. Pass `anchor` for another anchor, such as `anchors.block`. The positioner sets `--anchor-width` for panels as wide as their anchor. |
+| `Positioner` | Use `anchor="selection"` (default), `anchor="block"`, or a custom Base UI anchor. The positioner sets `--anchor-width` for panels as wide as their anchor. |
 | `Popup` | The default view's popup does not take focus, and a press inside it, other than in a field, keeps the selection. Other views take focus. Nested popups can portal into it with `useSelectionPopoverPopupElement()`, so focus in them stays inside the view. |
 
 `Arrow` and `Close` are Base UI's popover parts.
 
 ### useSelectionPopover
 
-Returns `{ active, view, setView, anchors }` inside the root. `anchors.selection` is the selected text and `anchors.block` the block that holds the end of the selection.
+Returns `{ active, view, setView, back, dismiss, anchors }` inside the root. `anchors.selection` is the selected text and `anchors.block` the block that holds the end of the selection.
+
+Call `back()` to restore the selection and return to the default view, or `dismiss()` to end the session until the selection changes. Both respect cancellation in `onViewChange` when leaving a panel. Switching directly between panels keeps the same hold.
 
 ### useDomSelectionSource
 

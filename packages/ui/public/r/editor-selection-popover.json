@@ -5,7 +5,7 @@
   "title": "Editor Selection Popover",
   "description": "Erbium editor selection popover component.",
   "dependencies": [
-    "@erbium-ui/react@^0.7.4",
+    "@erbium-ui/react@^0.7.5",
     "@tiptap/core@~3.35.2",
     "@tiptap/extension-drag-handle-react@~3.35.2",
     "@tiptap/extension-drag-handle@~3.35.2",
@@ -19,7 +19,7 @@
       "path": "src/editor/editor-selection-popover.tsx",
       "target": "@editor/editor-selection-popover.tsx",
       "type": "registry:component",
-      "content": "import { EditorSelectionPopover as EditorSelectionPopoverPrimitive } from \"@erbium-ui/react/editor\";\nimport type { EditorSelectionPopoverRootProps } from \"@erbium-ui/react/editor\";\n\n/**\n * A selection popover that follows the editor's selection. Fill it with `SelectionPopoverToolbar`\n * and `SelectionPopoverPanel`.\n */\nconst EditorSelectionPopover = (props: EditorSelectionPopoverRootProps) => (\n  <EditorSelectionPopoverPrimitive.Root {...props} />\n);\n\nexport { EditorSelectionPopover };\n"
+      "content": "import { EditorSelectionPopover as EditorSelectionPopoverPrimitive } from \"@erbium-ui/react/editor\";\nimport type { EditorSelectionPopoverRootProps } from \"@erbium-ui/react/editor\";\n\n/**\n * A selection popover that follows the editor's selection. Fill it with `SelectionPopoverToolbar`\n * and `SelectionPopoverPanel`.\n */\nconst EditorSelectionPopover = (props: EditorSelectionPopoverRootProps) => (\n  <EditorSelectionPopoverPrimitive.Root {...props} />\n);\n\nexport { EditorSelectionPopover };\n\nconst EditorSelectionPreview = ({\n  children,\n}: {\n  children: React.ReactNode;\n}) => (\n  <EditorSelectionPopoverPrimitive.Preview>\n    <span\n      data-slot=\"editor-selection-preview\"\n      className=\"bg-primary/10 text-primary underline decoration-primary/30 underline-offset-4\"\n    >\n      {children}\n    </span>\n  </EditorSelectionPopoverPrimitive.Preview>\n);\n\nexport { EditorSelectionPreview };\n"
     }
   ]
 }

@@ -14,22 +14,32 @@ import {
   useSelectionPopover,
 } from "./index";
 
-const QuoteButton = () => {
-  const { setView } = useSelectionPopover();
+const PanelActions = () => {
+  const { back, dismiss } = useSelectionPopover();
 
   return (
-    <button
-      onClick={() => {
-        setView("ask");
-      }}
-      type="button"
-    >
-      Ask
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          back();
+        }}
+      >
+        Back
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          dismiss();
+        }}
+      >
+        Dismiss
+      </button>
+    </>
   );
 };
 
-const Transcript = () => {
+const Transcript = ({ cancelBack = false }: { cancelBack?: boolean }) => {
   const container = useRef<HTMLDivElement>(null);
   const source = useDomSelectionSource(container);
 
@@ -41,21 +51,31 @@ const Transcript = () => {
         </p>
       </div>
       <p data-testid="outside">Outside text</p>
-      <SelectionPopover.Root source={source}>
+      <SelectionPopover.Root
+        source={source}
+        onViewChange={(view, details) => {
+          if (cancelBack && view === "toolbar") {
+            details.cancel();
+          }
+        }}
+      >
         <SelectionPopover.View value="toolbar">
           <SelectionPopover.Portal>
             <SelectionPopover.Positioner>
               <SelectionPopover.Popup aria-label="Selection actions">
-                <QuoteButton />
+                <SelectionPopover.Trigger view="ask">
+                  Ask
+                </SelectionPopover.Trigger>
               </SelectionPopover.Popup>
             </SelectionPopover.Positioner>
           </SelectionPopover.Portal>
         </SelectionPopover.View>
         <SelectionPopover.View value="ask">
           <SelectionPopover.Portal>
-            <SelectionPopover.Positioner side="bottom">
+            <SelectionPopover.Positioner anchor="block" side="bottom">
               <SelectionPopover.Popup aria-label="Ask">
                 <input aria-label="Prompt" />
+                <PanelActions />
               </SelectionPopover.Popup>
             </SelectionPopover.Positioner>
           </SelectionPopover.Portal>
@@ -166,8 +186,8 @@ const stubHighlights = () => {
   return { set, remove };
 };
 
-const openPanel = async () => {
-  render(<Transcript />);
+const openPanel = async (cancelBack = false) => {
+  render(<Transcript cancelBack={cancelBack} />);
   selectText(screen.getByTestId("reply"), 4, 10);
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
 
@@ -286,6 +306,25 @@ describe("SelectionPopover with a DOM source", () => {
       "selection-popover",
       expect.any(TestHighlight)
     );
+  });
+
+  it("keeps the panel focused when returning is canceled", async () => {
+    const prompt = await openPanel(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.keyDown(prompt, { key: "Escape" });
+    expect(document.activeElement).toBe(prompt);
+    expect(document.getSelection()?.toString()).toBe("");
+  });
+
+  it("ends the session without reopening the toolbar on dismiss", async () => {
+    const prompt = await openPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => {
+      expect(prompt.isConnected).toBeFalsy();
+    });
+    expect(actions()).toBeNull();
   });
 
   it("restores the selection and the toolbar on Escape from a panel", async () => {

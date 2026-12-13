@@ -27,25 +27,17 @@ import type { SelectionAnchors } from "#selection-popover/index";
 
 const extensions = createBlockEditorExtensions();
 
-const AskButton = () => {
-  const { setView } = useSelectionPopover();
-
-  return (
-    <Toolbar.Button
-      onClick={() => {
-        setView("ask");
-      }}
-      type="button"
-    >
-      Ask
-    </Toolbar.Button>
-  );
-};
-
-const PopoverEditor = ({ editor }: { editor: TiptapEditor }) => (
+const PopoverEditor = ({
+  editor,
+  onAnchors,
+}: {
+  editor: TiptapEditor;
+  onAnchors?: (anchors: SelectionAnchors | null) => void;
+}) => (
   <Editor.Root editor={editor}>
     <Editor.Content />
     <EditorSelectionPopover.Root>
+      {onAnchors && <AnchorProbe onAnchors={onAnchors} />}
       <SelectionPopover.View value="toolbar">
         <SelectionPopover.Portal>
           <SelectionPopover.Positioner>
@@ -54,7 +46,10 @@ const PopoverEditor = ({ editor }: { editor: TiptapEditor }) => (
                 <EditorToolbar.Button command={editorCommands.bold}>
                   Bold
                 </EditorToolbar.Button>
-                <AskButton />
+                <SelectionPopover.Trigger
+                  view="ask"
+                  render={<Toolbar.Button>Ask</Toolbar.Button>}
+                />
                 <EditorLink.Root>
                   <EditorLink.Trigger aria-label="Link" />
                   <EditorLink.Portal>
@@ -74,9 +69,12 @@ const PopoverEditor = ({ editor }: { editor: TiptapEditor }) => (
       </SelectionPopover.View>
       <SelectionPopover.View value="ask">
         <SelectionPopover.Portal>
-          <SelectionPopover.Positioner side="bottom">
+          <SelectionPopover.Positioner anchor="block" side="bottom">
             <SelectionPopover.Popup aria-label="Ask">
               <input aria-label="Prompt" />
+              <EditorSelectionPopover.Preview>
+                Proposed text
+              </EditorSelectionPopover.Preview>
             </SelectionPopover.Popup>
           </SelectionPopover.Positioner>
         </SelectionPopover.Portal>
@@ -142,8 +140,11 @@ const AnchorProbe = ({
 const createEditor = (content = "<p>First block</p>") =>
   new TiptapEditor({ content, extensions });
 
-const mount = (editor: TiptapEditor) => {
-  render(<PopoverEditor editor={editor} />);
+const mount = (
+  editor: TiptapEditor,
+  onAnchors?: (anchors: SelectionAnchors | null) => void
+) => {
+  render(<PopoverEditor editor={editor} onAnchors={onAnchors} />);
 
   vi.spyOn(editor.view, "coordsAtPos").mockReturnValue({
     bottom: 20,
@@ -344,6 +345,52 @@ describe(EditorSelectionPopover.Root, () => {
         editor.state.selection.from,
         editor.state.selection.to,
       ]).toStrictEqual([1, 6]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("follows a new output block while the prompt holds focus", async () => {
+    const editor = createEditor("<p>First</p><p>Next</p>");
+    const seen: (SelectionAnchors | null)[] = [];
+
+    try {
+      mount(editor, (anchors) => {
+        seen.push(anchors);
+      });
+      select(editor, 1, 6);
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      const prompt = await screen.findByRole("textbox", { name: "Prompt" });
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(prompt);
+      });
+      expect(seen.at(-1)?.block).toBe(editor.view.dom.firstElementChild);
+      act(() => {
+        editor.commands.setTextSelection(10);
+      });
+      expect(seen.at(-1)?.block).toBe(editor.view.dom.lastElementChild);
+      expect(document.activeElement).toBe(prompt);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("previews inline without changing the document and removes the widget on Escape", async () => {
+    const editor = createEditor();
+
+    try {
+      mount(editor);
+      select(editor, 1, 6);
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      const prompt = await screen.findByRole("textbox", { name: "Prompt" });
+
+      expect(editor.view.dom.textContent).toBe("FirstProposed text block");
+      expect(editor.getHTML()).toBe("<p>First block</p>");
+      fireEvent.keyDown(prompt, { key: "Escape" });
+      await waitFor(() => {
+        expect(editor.view.dom.textContent).toBe("First block");
+      });
     } finally {
       editor.destroy();
     }

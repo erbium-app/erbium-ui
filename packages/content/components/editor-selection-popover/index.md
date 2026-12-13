@@ -32,6 +32,29 @@ import { EditorSelectionPopover } from "@erbium/ui/editor/editor-selection-popov
 
 Place `EditorSelectionPopover` anywhere inside `Editor`. Fill its toolbar with the same parts as a static toolbar: `EditorToolbarButton`, [Toolbar](/docs/components/toolbar)'s `ToolbarGroup` and `ToolbarSeparator`, and the [link](/docs/editor/editor-link) trigger. Add a `SelectionPopoverPanel` for a panel that holds the selection, such as a prompt.
 
+## Ask AI
+
+Use a single panel for the whole request. Keep the input mounted and swap the action list for a loading indicator and then review controls. The example uses simulated replies.
+
+```tsx
+<EditorSelectionPopover>
+  <SelectionPopoverToolbar aria-label="Selection">
+    <SelectionPopoverTrigger view="ask">Ask AI</SelectionPopoverTrigger>
+  </SelectionPopoverToolbar>
+  <SelectionPopoverPanel value="ask" layout="stack" aria-label="Ask AI">
+    <Prompt />
+    {draft && <EditorSelectionPreview>{draft}</EditorSelectionPreview>}
+    <SelectionPopoverActions aria-label="Writing tools">
+      {draft ? <ReviewActions /> : <WritingActions />}
+    </SelectionPopoverActions>
+  </SelectionPopoverPanel>
+</EditorSelectionPopover>
+```
+
+Import `EditorSelectionPreview` from the same module as `EditorSelectionPopover`. Pass streamed text as children. The preview wraps inside the editor and the panel follows the block as it grows. For output rendered elsewhere, pass its element to the panel's `anchor`.
+
+Inside the panel, pass `useSelectionPopoverPopupElement()` to the `container` of both `MenuContent` and `MenuSubContent`. This keeps focus inside the panel while Base UI handles submenu navigation. Call `back()` from `useSelectionPopover()` to discard, or apply the edit and call `dismiss()` to finish.
+
 ## Behavior
 
 - The toolbar appears above a text selection once the pointer is released, in an editable, focused editor, and above a caret inside a link so the link can be edited. It stays closed inside code blocks and for selections made while the editor has no focus, such as a block menu selecting its block.

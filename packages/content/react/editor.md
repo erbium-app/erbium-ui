@@ -131,6 +131,7 @@ Outside a part, `canRunEditorCommand(editor, command)` checks a command and `run
 | `EditorToolbar.Root`, `.Group`, `.Separator` | Base UI Toolbar parts for a static toolbar. |
 | `EditorToolbar.Button` | A Base UI toolbar button that runs its `command`. Disabled while the command cannot run, and pressed while it is active, with `aria-pressed` and `data-pressed`. A pointer press returns focus to the text; a keyboard press keeps it in the toolbar. |
 | `EditorSelectionPopover.Root` | A [Selection Popover](/docs/react/selection-popover) root bound to the editor’s selection: text with content outside code blocks, a selected node, or a caret inside a link. A selection opens once the pointer is released in the focused editor. A view other than the default marks the held text with `data-selection-held`. Compose its views with the `SelectionPopover` parts. `useEditorSelectionSource(editor)` returns the same source for a root of your own. |
+| `EditorSelectionPopover.Preview` | Renders inline children at the selection end through a ProseMirror widget. Changing the children updates the preview without editing the document. Unmount to discard. While a panel is open, its block anchor follows the editor selection even when generation moves the caret into a new block. |
 
 ### EditorLink
 

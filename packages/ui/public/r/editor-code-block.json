@@ -5,7 +5,7 @@
   "title": "Editor Code Block",
   "description": "Erbium editor code block component.",
   "dependencies": [
-    "@erbium-ui/react@^0.7.4",
+    "@erbium-ui/react@^0.7.5",
     "@tiptap/core@~3.35.2",
     "@tiptap/extension-code-block@~3.35.2",
     "@tiptap/extension-highlight@~3.35.2",
