@@ -14,7 +14,9 @@
     "streaming-response/index"
   ],
   "facades": {
+    "attachment-manager/index": "attachment-manager/client",
     "carousel/index": "carousel/client",
+    "dropzone/index": "dropzone/client",
     "editor/index": "editor/client",
     "filters/index": "filters/client",
     "image/index": "image/client",
@@ -28,6 +30,7 @@
     "stepper/index": "stepper/client",
     "table-of-contents/index": "table-of-contents/client",
     "tag-creation/index": "tag-creation/client",
-    "truncate/index": "truncate/client"
+    "truncate/index": "truncate/client",
+    "upload/index": "upload/client"
   }
 }

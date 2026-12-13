@@ -63,8 +63,10 @@
     "#package.json": "./package.json"
   },
   "exports": {
+    "./attachment-manager": "./src/attachment-manager/index.ts",
     "./carousel": "./src/carousel/index.ts",
     "./cascader": "./src/cascader/index.ts",
+    "./dropzone": "./src/dropzone/index.ts",
     "./editable": "./src/editable/index.ts",
     "./editor": "./src/editor/index.ts",
     "./editor/markdown": "./src/editor/markdown/index.ts",
@@ -86,12 +88,17 @@
     "./table-of-contents": "./src/table-of-contents/index.ts",
     "./tag-creation": "./src/tag-creation/index.ts",
     "./truncate": "./src/truncate/index.ts",
+    "./upload": "./src/upload/index.ts",
     "./video-player": "./src/video-player/index.ts",
     "./video-player/hls": "./src/video-player/hls.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
+      "./attachment-manager": {
+        "types": "./dist/attachment-manager/index.d.ts",
+        "default": "./dist/attachment-manager/index.js"
+      },
       "./carousel": {
         "types": "./dist/carousel/index.d.ts",
         "default": "./dist/carousel/index.js"
@@ -99,6 +106,10 @@
       "./cascader": {
         "types": "./dist/cascader/index.d.ts",
         "default": "./dist/cascader/index.js"
+      },
+      "./dropzone": {
+        "types": "./dist/dropzone/index.d.ts",
+        "default": "./dist/dropzone/index.js"
       },
       "./editable": {
         "types": "./dist/editable/index.d.ts",
@@ -183,6 +194,10 @@
       "./truncate": {
         "types": "./dist/truncate/index.d.ts",
         "default": "./dist/truncate/index.js"
+      },
+      "./upload": {
+        "types": "./dist/upload/index.d.ts",
+        "default": "./dist/upload/index.js"
       },
       "./video-player": {
         "types": "./dist/video-player/index.d.ts",
