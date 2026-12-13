@@ -47,8 +47,9 @@
     100% 1lh;
 }
 
-/* The hand-written easing keeps the shade dark farther up behind the controls. */
-@utility video-player-scrim {
+/* Keep the lower edge dark behind media labels and controls, then ease to transparent.
+   The overlay box sets the height of the fade. */
+@utility media-scrim {
   background-image: linear-gradient(
     to top,
     var(--overlay-base),
@@ -124,10 +125,7 @@
     animation-direction: reverse;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    background-image: none;
-  }
+  @apply motion-reduce:animate-none motion-reduce:bg-none;
 }
 
 /*

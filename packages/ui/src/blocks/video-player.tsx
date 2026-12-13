@@ -58,8 +58,6 @@ const thumbClassName =
 const sliderClassName =
   "relative flex cursor-pointer touch-none select-none data-disabled:pointer-events-none data-disabled:opacity-50";
 
-const scrimClassName = "before:video-player-scrim";
-
 /**
  * Where a popup of the player goes, and the language and direction it reads in. A portaled popup
  * does not inherit them from the elements around the player.
@@ -194,8 +192,7 @@ const VideoPlayerControls = ({
     <VideoPlayerPrimitive.Controls.Content
       data-slot="video-player-controls"
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 flex flex-col px-2 pb-2 transition-opacity duration-200 not-data-visible:pointer-events-none not-data-visible:opacity-0 before:pointer-events-none before:absolute before:inset-x-0 before:-top-32 before:bottom-0 before:-z-10 motion-reduce:transition-none",
-        scrimClassName,
+        "absolute inset-x-0 bottom-0 z-10 flex flex-col px-2 pb-2 transition-opacity duration-200 not-data-visible:pointer-events-none not-data-visible:opacity-0 before:pointer-events-none before:absolute before:inset-x-0 before:-top-32 before:bottom-0 before:-z-10 before:media-scrim motion-reduce:transition-none",
         className
       )}
       {...props}

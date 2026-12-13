@@ -83,7 +83,7 @@ const InlineReferencePreviewLabel = ({
   <span
     data-slot="inline-reference-preview-label"
     className={cn(
-      "dark absolute inset-x-0 bottom-0 z-10 truncate bg-linear-to-t from-overlay-base/70 to-transparent px-2 pt-5 pb-1.5 text-caption font-medium text-foreground subpixel-antialiased",
+      "dark absolute inset-x-0 bottom-0 z-10 truncate media-scrim px-2 pt-8 pb-1.5 text-caption font-medium text-foreground subpixel-antialiased",
       className
     )}
     {...props}
