@@ -9,6 +9,7 @@ import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { buttonVariants } from "#classes/button";
+import { statefulIconStateClassNames } from "#classes/stateful-icon";
 import { ButtonGroupSizeContext } from "#lib/button-group-size";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { useControllableState } from "#lib/use-controllable-state";
@@ -201,8 +202,31 @@ const isThenable = (value: unknown): value is PromiseLike<unknown> =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above.
   typeof value.then === "function";
 
-const feedbackLayer =
-  "pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none";
+/* A text label slides out as the result slides in. An icon button swaps glyphs in place with
+   StatefulIcon's morph, so its icon changes the way other stateful icons do. */
+const feedbackLayerClassName = (
+  phase: ButtonState,
+  state: ButtonState,
+  iconOnly: boolean
+) => {
+  const active = phase === state;
+
+  if (iconOnly) {
+    return cn(
+      "pointer-events-none transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none",
+      statefulIconStateClassNames[active ? "active" : "inactive"]
+    );
+  }
+
+  return cn(
+    "pointer-events-none transition-[opacity,translate] duration-150 motion-reduce:translate-y-0 motion-reduce:transition-none",
+    active && "translate-y-0 opacity-100",
+    !active &&
+      (phase === "idle"
+        ? "-translate-y-1 opacity-0"
+        : "translate-y-1 opacity-0")
+  );
+};
 
 /* Runs the click and follows a returned promise. Uncontrolled, it owns the phase and locks the
    button while loading and briefly on success. Controlled, it shows the given phase and only
@@ -421,39 +445,27 @@ const ButtonElement = ({
           <span className="grid items-center justify-items-center gap-[inherit] *:col-start-1 *:row-start-1 *:flex *:items-center *:justify-center *:gap-[inherit]">
             <span
               id={labelId}
-              className={cn(
-                feedbackLayer,
-                "-translate-y-1 group-data-[button-state=idle]/button:translate-y-0 group-data-[button-state=idle]/button:opacity-100"
-              )}
+              className={feedbackLayerClassName("idle", state, iconOnly)}
             >
               {children}
             </span>
             <span
               aria-hidden
-              className={cn(
-                feedbackLayer,
-                "group-data-[button-state=loading]/button:translate-y-0 group-data-[button-state=loading]/button:opacity-100"
-              )}
+              className={feedbackLayerClassName("loading", state, iconOnly)}
             >
               <Spinner size={spinnerSize} />
               {text(loadingLabel)}
             </span>
             <span
               aria-hidden
-              className={cn(
-                feedbackLayer,
-                "group-data-[button-state=success]/button:translate-y-0 group-data-[button-state=success]/button:opacity-100"
-              )}
+              className={feedbackLayerClassName("success", state, iconOnly)}
             >
               <Icon name="check" />
               {text(successLabel)}
             </span>
             <span
               aria-hidden
-              className={cn(
-                feedbackLayer,
-                "group-data-[button-state=error]/button:translate-y-0 group-data-[button-state=error]/button:opacity-100"
-              )}
+              className={feedbackLayerClassName("error", state, iconOnly)}
             >
               <Icon name="alert-01" className="text-error" />
               {text(errorLabel)}

@@ -679,6 +679,36 @@ describe("Button actions", () => {
   });
 });
 
+// The feedback grid holds the idle, loading, success and error layers in order.
+const feedbackLayers = (name: string) => [
+  ...(screen.getByRole("button", { name }).firstElementChild?.children ?? []),
+];
+
+describe("Button feedback motion", () => {
+  it("morphs an icon button's glyphs in place and slides a text label", () => {
+    render(
+      <>
+        <Button size="icon" state="success" aria-label="Copy">
+          <svg aria-hidden />
+        </Button>
+        <Button state="success">Save</Button>
+      </>
+    );
+
+    const [iconIdle, , iconSuccess] = feedbackLayers("Copy");
+    const [textIdle, , textSuccess] = feedbackLayers("Save");
+
+    expect([iconIdle?.className, iconSuccess?.className]).toStrictEqual([
+      expect.stringContaining("scale-50"),
+      expect.stringContaining("scale-100"),
+    ]);
+    expect([textIdle?.className, textSuccess?.className]).toStrictEqual([
+      expect.stringContaining("-translate-y-1"),
+      expect.stringContaining("translate-y-0"),
+    ]);
+  });
+});
+
 describe("Button types", () => {
   it("rejects element labels and action props on links", () => {
     const element = (

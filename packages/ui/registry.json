@@ -343,6 +343,7 @@
         "@erbium/link",
         "@erbium/skeleton-hints",
         "@erbium/spinner",
+        "@erbium/stateful-icon-classes",
         "@erbium/use-controllable-state",
         "@erbium/utils"
       ],
