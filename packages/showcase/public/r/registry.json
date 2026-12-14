@@ -6088,7 +6088,7 @@
       "type": "registry:block",
       "title": "Calendar: Persian (Jalali) Calendar",
       "description": "Install `@daypicker/persian` and pass its date library and locale to `Calendar`. The add-on sets the Jalali months and Persian numerals; `Calendar` keeps the library styling and lays out right to left with `dir=\"rtl\"`. The Hijri, Hebrew, Buddhist, and Ethiopic add-ons work the same way.",
-      "dependencies": ["@daypicker/persian@^10.0.2"],
+      "dependencies": ["@daypicker/persian@^10.0.3"],
       "registryDependencies": ["@erbium/calendar", "@erbium/styles"],
       "files": [
         {
@@ -6217,7 +6217,7 @@
       "type": "registry:item",
       "title": "Calendar stories",
       "description": "All calendar variants as portable React CSF stories.",
-      "dependencies": ["@daypicker/persian@^10.0.2"],
+      "dependencies": ["@daypicker/persian@^10.0.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -11363,7 +11363,7 @@
       "type": "registry:component",
       "title": "Date Picker: Form",
       "description": "Bind the date range through `form.AppField`. Validate that both dates are present, then format the selected range as an ISO interval.",
-      "dependencies": ["@daypicker/react@^10.0.2"],
+      "dependencies": ["@daypicker/react@^10.0.3"],
       "registryDependencies": [
         "@erbium/date",
         "@erbium/date-picker",
@@ -11385,7 +11385,7 @@
       "type": "registry:component",
       "title": "Date Picker: Localized",
       "description": "Set `locale` on `DatePicker` to format and parse typed dates, and pass a DayPicker locale to `DatePickerCalendar` for month names and the first day of the week.",
-      "dependencies": ["@daypicker/react@^10.0.2"],
+      "dependencies": ["@daypicker/react@^10.0.3"],
       "registryDependencies": [
         "@erbium/date-picker",
         "@erbium/field",
@@ -11486,7 +11486,7 @@
       "type": "registry:item",
       "title": "Date Picker stories",
       "description": "All date-picker variants as portable React CSF stories.",
-      "dependencies": ["@daypicker/react@^10.0.2"],
+      "dependencies": ["@daypicker/react@^10.0.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

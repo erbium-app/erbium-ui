@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Calendar stories",
   "description": "All calendar variants as portable React CSF stories.",
-  "dependencies": ["@daypicker/persian@^10.0.2"],
+  "dependencies": ["@daypicker/persian@^10.0.3"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/button",
