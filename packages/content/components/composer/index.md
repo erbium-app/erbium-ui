@@ -44,6 +44,6 @@ Provide `preset.completion.complete({ state, signal })` to suggest a literal suf
 
 ## Files
 
-Pass one [attachment manager](/docs/react/attachment-manager) per draft to `Composer.Root` as `attachments` and to `Composer.Attachments` as `manager`. Set `rules` for the picker, paste and drop. Use `target="page"` for page drops, `Composer.DropOverlay` for feedback and `Composer.Attach` in the toolbar. Wrap the root in Reference Preview to resolve mentions. Transfer durable resource IDs before accepting a draft. The composer clears its local uploads on acceptance of an unchanged draft.
+Pass one [attachment manager](/docs/react/attachment-manager) per draft to `Composer.Root` as `attachments` and to `Composer.Attachments` as `manager`. Set `rules` for the picker, paste and drop. Use `target="page"` for page drops, `Composer.DropOverlay` for feedback and `Composer.Attach` in the toolbar. The file-enabled composer supplies one Reference Preview for upload cards, inline mentions and filled image fields. Hover to preview and click to open the image gallery. Supply additional resources as `context` and their preview lookup as `resolve`. Keep their scope distinct from the upload manager’s scope. Transfer durable resource IDs before accepting a draft. The composer clears its local uploads on acceptance of an unchanged draft.
 
 See the [Dropzone composer example](/docs/blocks/dropzone) for simulated image uploads, previews and Undo.

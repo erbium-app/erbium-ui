@@ -125,12 +125,7 @@ const FileDraft = <Data, Intent>({
         blocked={blocked || waiting}
         preset={{
           ...preset,
-          taskItem,
           clipboard: { ...preset?.clipboard, ...intake.clipboard },
-          extensions: [
-            ...createEditorReferenceExtensions(),
-            ...(preset?.extensions ?? []),
-          ],
         }}
         onDocumentChange={(doc, details) => {
           intake.onDocumentChange(doc);
@@ -167,10 +162,21 @@ const Root = <Data, Intent>({
   target,
   ...props
 }: ComposerRootProps<Data, Intent> & Partial<Files>) => {
+  const preset = { ...props.preset, taskItem };
+
+  if (attachments || context) {
+    preset.extensions = [
+      ...createEditorReferenceExtensions(),
+      ...(preset.extensions ?? []),
+    ];
+  }
+
+  const draft = { ...props, preset };
+
   if (attachments) {
     return (
       <FileDraft
-        {...props}
+        {...draft}
         key={props.scopeKey}
         context={context}
         resolve={resolve}
@@ -181,24 +187,14 @@ const Root = <Data, Intent>({
     );
   }
 
+  const editor = <Primitive.Root {...draft} />;
+
   return context && resolve ? (
     <References value={context}>
-      <ReferencePreview resolve={resolve}>
-        <Primitive.Root
-          {...props}
-          preset={{
-            ...props.preset,
-            taskItem,
-            extensions: [
-              ...createEditorReferenceExtensions(),
-              ...(props.preset?.extensions ?? []),
-            ],
-          }}
-        />
-      </ReferencePreview>
+      <ReferencePreview resolve={resolve}>{editor}</ReferencePreview>
     </References>
   ) : (
-    <Primitive.Root {...props} preset={{ ...props.preset, taskItem }} />
+    editor
   );
 };
 

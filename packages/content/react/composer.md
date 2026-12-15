@@ -53,8 +53,8 @@ const { preset, sources } = composeComposerPlugins([
     },
   },
   {
-    id: "templates",
-    label: "Templates",
+    id: "commands",
+    label: "Commands",
     commands: {
       items: [{ id: "plan", label: "Plan", text: "Make a plan for " }],
     },

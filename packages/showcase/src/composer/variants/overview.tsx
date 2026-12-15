@@ -1,19 +1,18 @@
 import { useAttachmentManager } from "@erbium-ui/react/attachment-manager";
 import { composeComposerPlugins } from "@erbium-ui/react/composer";
-import { readEditorAttachments } from "@erbium-ui/react/editor/reference";
+import { projectEditorReferences } from "@erbium-ui/react/editor/reference";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { Icon } from "@erbium/ui/components/icon";
 import { InputGroupText } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
-import { serializeMarkdown } from "@erbium/ui/editor/editor";
 import { useState } from "react";
 
 import { simulateUpload } from "#uploading";
 
 const { preset, sources } = composeComposerPlugins([
   {
-    id: "templates",
-    label: "Templates",
+    id: "commands",
+    label: "Commands",
     commands: {
       items: [
         {
@@ -34,7 +33,7 @@ const { preset, sources } = composeComposerPlugins([
     label: "Follow-up",
     completion: {
       complete: ({ state }) =>
-        state.doc.textContent === ""
+        state.doc.childCount === 1 && state.doc.firstChild?.content.size === 0
           ? "Write a test plan for this change"
           : null,
     },
@@ -59,10 +58,25 @@ export default function ComposerExample() {
         label="Prompt"
         preset={preset}
         onSubmit={({ operationId, snapshot }) => {
-          const files = readEditorAttachments(snapshot.document);
-          const markdown = serializeMarkdown(snapshot.document);
+          const { parts, references } = projectEditorReferences(
+            snapshot.document
+          );
+
+          const markdown = parts
+            .map((part) =>
+              part.type === "text"
+                ? part.text
+                : `@${references.find((ref) => ref.key === part.key)?.label}`
+            )
+            .join("");
+
           setSent(
-            [markdown, ...files.map((file) => file.label)]
+            [
+              markdown,
+              ...references.flatMap((item) =>
+                item.mentioned ? [] : [item.label]
+              ),
+            ]
               .filter(Boolean)
               .join("\n")
           );
@@ -74,7 +88,10 @@ export default function ComposerExample() {
           <Composer.Status />
           <Composer.Attachments manager={manager} />
           <Composer.Input placeholder="Ask anything or type / for commands" />
-          <Composer.Suggestions label="Templates" sources={sources} />
+          <Composer.Suggestions
+            label="Commands and context"
+            sources={sources}
+          />
           <Composer.Toolbar>
             <Composer.Attach>
               <Icon name="plus" />
