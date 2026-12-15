@@ -61,6 +61,10 @@ export default {
     { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
     { name: "erbium-typography", specifier: "./scripts/typography-lint.mjs" },
     { name: "erbium-sizing", specifier: "./scripts/sizing-lint.mjs" },
+    {
+      name: "better-tailwindcss",
+      specifier: "eslint-plugin-better-tailwindcss",
+    },
     { name: "erbium-controls", specifier: "./scripts/controls-lint.mjs" },
   ],
   overrides: [
@@ -198,6 +202,12 @@ export default {
     // surfaces in review without failing the gate.
     "no-console": "warn",
     "no-debugger": "error",
+    // Matches Tailwind IntelliSense's suggestCanonicalClasses. Collapsing `h-4 w-4` is
+    // left out, and logical properties stay logical to preserve RTL.
+    "better-tailwindcss/enforce-canonical-classes": [
+      "error",
+      { collapse: false, logical: false },
+    ],
     // Imports never climb with `../`: a package uses the `#` aliases in its package.json, an app
     // uses `@/`, and another package is imported by name.
     "import/no-relative-parent-imports": "error",
@@ -231,6 +241,22 @@ export default {
     // config applies the js-plugins settings itself (React Doctor's curated
     // mode for ported rules such as only-export-components).
     ...jsPluginSettings,
+    "better-tailwindcss": {
+      cwd: "packages/ui",
+      entryPoint: "src/styles/globals.css",
+      // Components pass classes through `viewportClassName`-style props and keep them in
+      // `…ClassName` constants and maps, beyond the plugin's `className` defaults.
+      selectors: {
+        extends: [
+          { kind: "attribute", name: ".*ClassName" },
+          {
+            kind: "variable",
+            name: ".*ClassName",
+            match: [{ type: "strings" }, { type: "objectValues" }],
+          },
+        ],
+      },
+    },
     shadcn: {
       ui: ["@erbium/ui/components", "@erbium/ui/blocks"],
       // `buttonVariants` is a cva function, so its calls produce design-system classes the
