@@ -145,6 +145,104 @@ describe(Composer, () => {
     expect(wheel(40)).toBeTruthy();
   });
 
+  it("plays one sweep on mount and keeps it through edits", async () => {
+    const { container } = render(
+      <SharedComposer.Root
+        scopeKey="beam"
+        label="Draft"
+        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
+      >
+        <SharedComposer.Frame>
+          <SharedComposer.Status />
+          <SharedComposer.Input />
+        </SharedComposer.Frame>
+      </SharedComposer.Root>
+    );
+
+    const surface = await screen.findByRole("textbox");
+
+    const beam = container.querySelector<HTMLElement>(
+      '[data-slot="border-beam"]'
+    );
+
+    expect(beam?.dataset.effect).toBe("sweep");
+    expect(beam?.dataset.playback).toBe("once");
+    paste(surface, "Hello");
+    expect(container.querySelector('[data-slot="border-beam"]')).toBe(beam);
+  });
+
+  it("mentions an uploaded image and anchors the gallery to its thumbnail", async () => {
+    vi.stubGlobal("URL", {
+      createObjectURL: () => "blob:photo",
+      revokeObjectURL: vi.fn<typeof URL.revokeObjectURL>(),
+    });
+
+    const manager = createAttachmentManager({
+      scope: "pictures",
+      upload: async (file) => await Promise.resolve(file.name),
+    });
+
+    render(
+      <SharedComposer.Root
+        scopeKey={manager.scope}
+        label="Draft"
+        attachments={manager}
+        target="page"
+        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
+      >
+        <SharedComposer.Frame>
+          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Input />
+          <SharedComposer.Suggestions />
+        </SharedComposer.Frame>
+      </SharedComposer.Root>
+    );
+
+    const surface = await screen.findByRole("textbox");
+    fireEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: [new File(["x"], "photo.png", { type: "image/png" })],
+      },
+    });
+
+    const trigger = await screen.findByRole("button", {
+      name: "Preview photo.png",
+    });
+
+    expect(
+      trigger.closest<HTMLElement>('[data-slot="attachment"]')?.dataset
+        .orientation
+    ).toBe("vertical");
+    expect(
+      trigger.querySelector('[data-variant="image"] img')?.getAttribute("src")
+    ).toBe("blob:photo");
+    expect(screen.queryByText("photo.png")).toBeNull();
+    fireEvent.click(trigger);
+
+    const viewer = await screen.findByRole("dialog", {
+      name: "Referenced images",
+    });
+
+    fireEvent.keyDown(viewer, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    surface.focus();
+    paste(surface, "@");
+    await screen.findByRole("option", { name: /photo.png/u });
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(surface.textContent).toContain("@photo.png");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove photo.png" }));
+    await waitFor(() => {
+      expect(surface.textContent?.trim()).toBe("");
+    });
+  });
+
   it("combines picker and page drops in one attachment-only draft", async () => {
     const manager = createAttachmentManager({
       scope: "test",
@@ -221,6 +319,31 @@ describe(Composer, () => {
       expect(manager.attachments()).toHaveLength(0);
     });
     expect(screen.queryByText("report.md")).toBeNull();
+  });
+
+  it("sends a selected attachment mention with its text context once", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    render(<Composer onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    const file = new File(["Hello"], "notes.md");
+    Object.defineProperty(file, "text", {
+      value: vi.fn<File["text"]>().mockResolvedValue("Hello"),
+    });
+    fireEvent.drop(document.body, {
+      dataTransfer: { types: ["Files"], items: [], files: [file] },
+    });
+    await screen.findByText("notes.md");
+    surface.focus();
+    paste(surface, "@not");
+    await screen.findByRole("option", { name: "notes.md" });
+    fireEvent.keyDown(surface, { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        "@notes.md\n\n> notes.md\n>\n> Hello"
+      );
+    });
   });
 
   it("previews and sends only accepted page drops with the prompt", async () => {

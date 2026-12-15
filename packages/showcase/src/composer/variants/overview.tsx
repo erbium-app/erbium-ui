@@ -87,7 +87,7 @@ export default function ComposerExample() {
         <Composer.Frame>
           <Composer.Status />
           <Composer.Attachments manager={manager} />
-          <Composer.Input placeholder="Ask anything or type / for commands" />
+          <Composer.Input placeholder="Ask anything, @ for attachments, / for commands" />
           <Composer.Suggestions
             label="Commands and context"
             sources={sources}

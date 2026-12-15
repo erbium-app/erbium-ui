@@ -4,7 +4,12 @@ import {
 } from "@erbium-ui/react/attachment-manager";
 import type { AttachmentManager } from "@erbium-ui/react/attachment-manager";
 import { Dropzone as Primitive } from "@erbium-ui/react/dropzone";
-import { createEditorReferenceExtensions } from "@erbium-ui/react/editor/reference";
+import { createMarkdownSerializer } from "@erbium-ui/react/editor/markdown";
+import {
+  createEditorReferenceExtensions,
+  editorReferenceItem,
+} from "@erbium-ui/react/editor/reference";
+import { BorderBeam } from "@erbium/ui/blocks/border-beam";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
 import { Dropzone, DropzoneOverlay } from "@erbium/ui/blocks/dropzone";
 import { Button } from "@erbium/ui/components/button";
@@ -19,10 +24,10 @@ import { Textarea } from "@erbium/ui/components/textarea";
 import {
   createComposerExtensions,
   Editor,
-  serializeMarkdown,
   useEditorInstance,
 } from "@erbium/ui/editor/editor";
 import { useEditorDropzone } from "@erbium/ui/editor/editor-dropzone";
+import { EditorSuggestionMenu } from "@erbium/ui/editor/editor-suggestion-menu";
 import { Schema } from "effect";
 import {
   useCallback,
@@ -37,6 +42,10 @@ import { Prompt } from "@/chat/schema";
 
 import { useSelectionReceiver } from "./scratchpad";
 import type { Quote } from "./scratchpad";
+
+const serializeMarkdown = createMarkdownSerializer(
+  createEditorReferenceExtensions()
+);
 
 const messageText = (prompt: string, quote: Quote | null) => {
   if (!quote || !quote.text.trim()) {
@@ -294,6 +303,19 @@ const PromptForm = ({
               }}
             >
               <PromptComposer.Frame>
+                <BorderBeam />
+                {files.length > 0 && (
+                  <EditorSuggestionMenu
+                    label="Attachments"
+                    scopeKey={JSON.stringify(files.map((file) => file.id))}
+                    sources={{
+                      "@": {
+                        allowSpaces: true,
+                        items: files.map((file) => editorReferenceItem(file)),
+                      },
+                    }}
+                  />
+                )}
                 <PromptComposer.Attachments
                   manager={manager}
                   label="Attached text files"

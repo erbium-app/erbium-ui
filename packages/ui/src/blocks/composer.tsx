@@ -17,10 +17,14 @@ import {
   editorReferenceKey,
   readEditorAttachments,
 } from "@erbium-ui/react/editor/reference";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { AttachmentGroup, AttachmentTrigger } from "#components/attachment";
+import {
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTrigger,
+} from "#components/attachment";
 import { Checkbox } from "#components/checkbox";
 import { Icon } from "#components/icon";
 import {
@@ -43,7 +47,11 @@ import {
   referenceScope,
 } from "./composer-references";
 import { Dropzone, DropzoneOverlay, UploadAttachment } from "./dropzone";
-import { ReferencePreview, ReferencePreviewTrigger } from "./reference-preview";
+import {
+  ReferencePreview,
+  ReferencePreviewImage,
+  ReferencePreviewTrigger,
+} from "./reference-preview";
 import type {
   ReferencePreviewResolver,
   ReferencePreviewItem,
@@ -90,6 +98,7 @@ const FileZone = ({
   );
 };
 
+const unavailable: ReferencePreviewResolver = () => ({ status: "unavailable" });
 const defaultRules: FileRules = {};
 const taskItem = createTaskItem(Checkbox);
 
@@ -189,9 +198,11 @@ const Root = <Data, Intent>({
 
   const editor = <Primitive.Root {...draft} />;
 
-  return context && resolve ? (
+  return context ? (
     <References value={context}>
-      <ReferencePreview resolve={resolve}>{editor}</ReferencePreview>
+      <ReferencePreview resolve={resolve ?? unavailable}>
+        {editor}
+      </ReferencePreview>
     </References>
   ) : (
     editor
@@ -253,6 +264,12 @@ const Submit = ({
 
 const Status = ({ activity }: { activity?: string }) => {
   const state = useComposerSubmission();
+  const active = state.kind === "submitting" || activity !== undefined;
+  const [initial, setInitial] = useState(!active);
+
+  if (initial && (active || state.kind !== "idle")) {
+    setInitial(false);
+  }
 
   if (state.kind === "rejected" || state.kind === "uncertain") {
     return (
@@ -269,10 +286,11 @@ const Status = ({ activity }: { activity?: string }) => {
   return (
     <>
       <output className="sr-only">{submitting ? "Sending" : activity}</output>
-      {submitting || activity !== undefined ? (
+      {initial || active ? (
         <BorderBeam
-          effect={submitting ? "sweep" : "orbit"}
-          playback={submitting ? "once" : "loop"}
+          key={submitting ? state.operationId : "status"}
+          effect={initial || submitting ? "sweep" : "orbit"}
+          playback={initial || submitting ? "once" : "loop"}
         />
       ) : null}
     </>
@@ -320,12 +338,16 @@ const Attachments = ({
         {files.map((reference) => (
           <UploadAttachment
             key={editorReferenceKey(reference)}
-            trigger={
+            renderImage={(src) => (
               <AttachmentTrigger
                 aria-label={`Preview ${reference.label}`}
                 render={<ReferencePreviewTrigger reference={reference} />}
-              />
-            }
+              >
+                <AttachmentMedia variant="image">
+                  <ReferencePreviewImage alt="" src={src} />
+                </AttachmentMedia>
+              </AttachmentTrigger>
+            )}
             store={manager.uploads}
             id={reference.id}
             size="sm"

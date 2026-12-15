@@ -27,6 +27,7 @@ const manager = useAttachmentManager({ scope: threadId, upload });
     <Composer.Status />
     <Composer.Attachments manager={manager} />
     <Composer.Input placeholder="Ask anything" />
+    <Composer.Suggestions />
     <Composer.Toolbar>
       <Composer.Attach>Attach files</Composer.Attach>
       <Composer.Submit />
@@ -36,7 +37,7 @@ const manager = useAttachmentManager({ scope: threadId, upload });
 </Composer.Root>;
 ```
 
-Return an object with `kind: "accepted"` and the original `operationId` when the host takes ownership. Keep the agent run separate. Set `blocked` while the host cannot receive more prompts and pass an activity label such as "Thinking" to `Composer.Status`. Place a Stop button in the toolbar when the host can interrupt the run.
+`Composer.Status` plays a single border sweep when the prompt mounts. Return an object with `kind: "accepted"` and the original `operationId` when the host takes ownership. Keep the agent run separate. Set `blocked` while the host cannot receive more prompts and pass an activity label such as "Thinking" to `Composer.Status`. Place a Stop button in the toolbar when the host can interrupt the run.
 
 ## Suggestions
 
@@ -44,6 +45,6 @@ Provide `preset.completion.complete({ state, signal })` to suggest a literal suf
 
 ## Files
 
-Pass one [attachment manager](/docs/react/attachment-manager) per draft to `Composer.Root` as `attachments` and to `Composer.Attachments` as `manager`. Set `rules` for the picker, paste and drop. Use `target="page"` for page drops, `Composer.DropOverlay` for feedback and `Composer.Attach` in the toolbar. The file-enabled composer supplies one Reference Preview for upload cards, inline mentions and filled image fields. Hover to preview and click to open the image gallery. Supply additional resources as `context` and their preview lookup as `resolve`. Keep their scope distinct from the upload manager’s scope. Transfer durable resource IDs before accepting a draft. The composer clears its local uploads on acceptance of an unchanged draft.
+Pass one [attachment manager](/docs/react/attachment-manager) per draft to `Composer.Root` as `attachments` and to `Composer.Attachments` as `manager`. Set `rules` for the picker, paste and drop. Use `target="page"` for page drops, `Composer.DropOverlay` for feedback and `Composer.Attach` in the toolbar. Mount `Composer.Suggestions` to let users type `@` and select attached files by name. Completed images appear as square thumbnails. The thumbnails and inline mentions share one Reference Preview. Hover to preview and click to open the image gallery. Supply additional resources as `context` and their preview lookup as `resolve`. Keep their scope distinct from the upload manager’s scope. Transfer durable resource IDs before accepting a draft. The composer clears its local uploads on acceptance of an unchanged draft.
 
 See the [Dropzone composer example](/docs/blocks/dropzone) for simulated image uploads, previews and Undo.

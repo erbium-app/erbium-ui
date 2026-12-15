@@ -132,7 +132,8 @@ type UploadAttachmentProps = Omit<
   React.ComponentProps<typeof Attachment>,
   "state" | "children"
 > & {
-  trigger?: React.ReactNode;
+  /** Use a square thumbnail for images and render its interactive media once uploaded. */
+  renderImage?: (src: string) => React.ReactElement;
   store: UploadStore;
   id: string;
   /** Called by the remove badge. Defaults to removing the upload from the store. */
@@ -142,7 +143,7 @@ type UploadAttachmentProps = Omit<
 /* One upload as an attachment card. It follows that upload alone, so progress re-renders this
    card and nothing else. Images show their local preview, dimmed until the upload is done. */
 const UploadAttachment = ({
-  trigger,
+  renderImage,
   store,
   id,
   onRemove,
@@ -158,20 +159,39 @@ const UploadAttachment = ({
   const preview = file.type.startsWith("image/") ? store.previewUrl(id) : null;
   const failed = status === "error" || status === "canceled";
 
+  const compact = renderImage !== undefined && preview !== null && !failed;
+
+  const media = (
+    <AttachmentMedia variant={preview === null ? "icon" : "image"}>
+      {preview === null ? (
+        <UploadIcon upload={upload} />
+      ) : (
+        <img alt="" src={preview} />
+      )}
+    </AttachmentMedia>
+  );
+
   return (
-    <Attachment state={STATE[status]} {...props}>
-      <AttachmentMedia variant={preview === null ? "icon" : "image"}>
-        {preview === null ? (
-          <UploadIcon upload={upload} />
-        ) : (
-          <img alt="" src={preview} />
-        )}
-      </AttachmentMedia>
-      {status === "done" && preview !== null && trigger}
-      <AttachmentContent>
-        <AttachmentTitle>{file.name}</AttachmentTitle>
-        <AttachmentDescription>{describe(upload)}</AttachmentDescription>
-      </AttachmentContent>
+    <Attachment
+      state={STATE[status]}
+      {...props}
+      orientation={compact ? "vertical" : props.orientation}
+      size={compact ? "xs" : props.size}
+      className={cn(props.className, compact && "w-14")}
+    >
+      {compact && status === "done" ? renderImage(preview) : media}
+      {compact ? (
+        status !== "done" && (
+          <span className="sr-only">
+            {file.name} {describe(upload)}
+          </span>
+        )
+      ) : (
+        <AttachmentContent>
+          <AttachmentTitle>{file.name}</AttachmentTitle>
+          <AttachmentDescription>{describe(upload)}</AttachmentDescription>
+        </AttachmentContent>
+      )}
       {failed && (
         <AttachmentActions>
           <AttachmentAction
