@@ -67,3 +67,97 @@ describe("composer preset", () => {
     }
   });
 });
+
+describe("prompt interactions", () => {
+  it("uses modified Enter on demand", () => {
+    const onSubmit = vi.fn<(editor: Editor) => void>();
+
+    const editor = new Editor({
+      extensions: createComposerExtensions({ submitOn: "mod-enter", onSubmit }),
+    });
+
+    try {
+      editor.view.dom.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter" })
+      );
+      expect(editor.state.doc.childCount).toBe(2);
+      expect(onSubmit).not.toHaveBeenCalled();
+      editor.view.dom.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true })
+      );
+      expect(onSubmit).toHaveBeenCalledOnce();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps the hint outside content, dismisses and accepts literal text", async () => {
+    const editor = new Editor({
+      extensions: createComposerExtensions({
+        completion: { complete: () => "<test>" },
+      }),
+    });
+
+    document.body.append(editor.view.dom);
+
+    try {
+      const press = (key: string) =>
+        editor.view.dom.dispatchEvent(
+          new KeyboardEvent("keydown", { key, cancelable: true })
+        );
+
+      editor.view.dom.focus();
+      await Promise.resolve();
+      expect(
+        editor.view.dom.querySelector("[data-editor-completion]")?.textContent
+      ).toBe("<test>");
+      expect(editor.isEmpty).toBeTruthy();
+      press("Escape");
+      expect(
+        editor.view.dom.querySelector("[data-editor-completion]")
+      ).toBeNull();
+      expect(press("Tab")).toBeTruthy();
+      editor.commands.insertContent("a");
+      await Promise.resolve();
+      vi.spyOn(editor.view, "coordsAtPos").mockReturnValue(new DOMRect());
+      press("Tab");
+      expect(editor.getText()).toBe("a<test>");
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("discards late results after edits and aborts on blur", async () => {
+    const signals: AbortSignal[] = [];
+
+    const editor = new Editor({
+      extensions: createComposerExtensions({
+        completion: {
+          complete: ({ signal }) => {
+            signals.push(signal);
+
+            return signals.length === 1 ? "stale" : "valid";
+          },
+        },
+      }),
+    });
+
+    document.body.append(editor.view.dom);
+
+    try {
+      editor.view.dom.focus();
+      editor.commands.insertContent("a");
+      await Promise.resolve();
+      expect(signals[0]?.aborted).toBeTruthy();
+      expect(editor.view.dom.textContent).toBe("avalid");
+      const button = document.createElement("button");
+      document.body.append(button);
+      button.focus();
+      button.remove();
+      expect(signals.at(-1)?.aborted).toBeTruthy();
+      expect(editor.view.dom.textContent).toBe("a");
+    } finally {
+      editor.destroy();
+    }
+  });
+});

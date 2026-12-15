@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Table Of Contents",
   "description": "Erbium table of contents component.",
-  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.7", "motion"],
+  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.7.8", "motion"],
   "registryDependencies": [
     "@erbium/tooltip",
     "@erbium/use-reduced-motion",

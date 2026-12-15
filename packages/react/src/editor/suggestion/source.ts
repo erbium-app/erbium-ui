@@ -11,6 +11,7 @@ interface EditorSuggestionQuery {
 interface Option {
   id: string;
   label: string;
+  group?: string;
   keywords?: readonly string[];
   disabled?: boolean;
 }
@@ -22,7 +23,7 @@ type EditorSuggestionItem = Option &
     | { action: () => boolean | Promise<boolean> }
   );
 
-type EditorSuggestionSource = { allowSpaces?: boolean } & (
+type Provider =
   | { items: readonly EditorSuggestionItem[] }
   | {
       load: (
@@ -30,8 +31,55 @@ type EditorSuggestionSource = { allowSpaces?: boolean } & (
       ) =>
         | readonly EditorSuggestionItem[]
         | Promise<readonly EditorSuggestionItem[]>;
+    };
+
+type EditorSuggestionSource = { allowSpaces?: boolean } & (
+  | Provider
+  | {
+      providers: readonly (Provider & { id: string; label: string })[];
     }
 );
+
+const searchSource = async (
+  source: EditorSuggestionSource,
+  request: EditorSuggestionQuery,
+  contains: (label: string, query: string) => boolean
+) => {
+  const search = async (provider: Provider) =>
+    "load" in provider
+      ? await provider.load(request)
+      : provider.items.filter((item) =>
+          [item.label, ...(item.keywords ?? [])].some((label) =>
+            contains(label, request.query.trim())
+          )
+        );
+
+  if (!("providers" in source)) {
+    return await search(source);
+  }
+
+  const groups = await Promise.allSettled(
+    source.providers.map(async (provider) => {
+      const items = await search(provider);
+
+      return items.map((item) => ({
+        ...item,
+        id: JSON.stringify([provider.id, item.id]),
+        group: provider.label,
+      }));
+    })
+  );
+
+  const items = groups.flatMap((group) =>
+    group.status === "fulfilled" ? group.value : []
+  );
+
+  if (!items.length && groups.some((group) => group.status === "rejected")) {
+    throw new Error("Suggestion provider unavailable");
+  }
+
+  return items;
+};
 
 type EditorSuggestionSources = Partial<
   Record<"@" | "/", EditorSuggestionSource>
@@ -85,7 +133,7 @@ const nextEnabled = (
   return -1;
 };
 
-export { matchTrigger, sourceFor, nextEnabled };
+export { searchSource, matchTrigger, sourceFor, nextEnabled };
 
 export type {
   EditorSuggestionQuery,

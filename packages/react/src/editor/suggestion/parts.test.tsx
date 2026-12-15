@@ -92,6 +92,33 @@ describe("editor suggestions", () => {
     expect(send).toHaveBeenCalledOnce();
   });
 
+  it("groups matching local and remote items and selects with Tab", async () => {
+    render(
+      fixture({
+        "@": {
+          providers: [
+            {
+              id: "local",
+              label: "Attachments",
+              items: [{ id: "1", label: "Test", text: "local" }],
+            },
+            {
+              id: "remote",
+              label: "Files",
+              load: () => [{ id: "1", label: "Test file", text: "remote" }],
+            },
+          ],
+        },
+      })
+    );
+    type("@test");
+    await expect(screen.findAllByRole("option")).resolves.toHaveLength(2);
+    key("ArrowDown");
+    key("Tab");
+    expect(editor.getText()).toBe("remote");
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("keeps a path in the mention query and discards stale results", async () => {
     const old = deferred<EditorSuggestionItem[]>();
 

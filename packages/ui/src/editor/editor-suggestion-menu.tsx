@@ -53,7 +53,16 @@ const EditorSuggestionMenu = ({
               "w-full text-start disabled:opacity-50"
             )}
           >
-            {children?.(item) ?? item.label}
+            {children?.(item) ?? (
+              <>
+                {item.label}
+                {item.group !== undefined && (
+                  <span className="ms-auto text-metadata text-muted-foreground">
+                    {item.group}
+                  </span>
+                )}
+              </>
+            )}
           </Menu.Item>
         )}
       </Menu.List>

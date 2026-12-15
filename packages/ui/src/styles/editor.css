@@ -24,6 +24,12 @@
       margin-block-start: 0;
     }
 
+    & :where([data-editor-completion]) {
+      color: var(--color-muted-foreground);
+      pointer-events: none;
+      user-select: none;
+    }
+
     &[data-placeholder]:has(.tiptap > p:only-child > br:only-child)::before {
       position: absolute;
       color: var(--color-muted-foreground);

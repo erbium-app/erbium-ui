@@ -6,7 +6,7 @@ import type { SuggestionProps } from "@tiptap/suggestion";
 import { isEditorEditable } from "#editor/core";
 
 import { applyChoice, canChoose } from "./commands";
-import { matchTrigger, nextEnabled, sourceFor } from "./source";
+import { searchSource, matchTrigger, nextEnabled, sourceFor } from "./source";
 import type {
   EditorSuggestionItem as Item,
   EditorSuggestionSources,
@@ -200,14 +200,11 @@ const registerSuggestions = (editor: Editor, options: Options) => {
       }
 
       try {
-        const results =
-          "load" in source
-            ? await source.load({ scopeKey, query, signal })
-            : source.items.filter((item) =>
-                [item.label, ...(item.keywords ?? [])].some((label) =>
-                  contains(label, query.trim())
-                )
-              );
+        const results = await searchSource(
+          source,
+          { scopeKey, query, signal },
+          contains
+        );
 
         if (signal.aborted || !isEditorEditable(editor)) {
           return [];
@@ -270,7 +267,12 @@ const registerSuggestions = (editor: Editor, options: Options) => {
           return false;
         }
 
-        if (event.key === "Enter") {
+        const modified =
+          event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
+
+        const acceptTab = event.key === "Tab" && !modified && active >= 0;
+
+        if (event.key === "Enter" || acceptTab) {
           if (!event.repeat) {
             choose(current, active);
           }

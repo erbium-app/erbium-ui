@@ -7,15 +7,23 @@ import { createMarkdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import type { blockTaskItem } from "#editor/schema/block";
 
+import { createCompletion } from "./completion";
+import type { EditorCompletionOptions } from "./completion";
+
 interface ComposerPresetOptions {
+  completion?: EditorCompletionOptions;
+  submitOn?: "enter" | "mod-enter";
   clipboard?: EditorClipboardOptions;
   extensions?: Extensions;
   taskItem?: typeof blockTaskItem;
-  /** Plain Enter requests submission after active suggestions handle the key. */
+  /** The configured Enter shortcut requests submission after active suggestions handle the key. */
   onSubmit?: (editor: Editor) => void;
 }
 
-const submitKey = (submit: (editor: Editor) => void) =>
+const submitKey = (
+  submit: (editor: Editor) => void,
+  submitOn: ComposerPresetOptions["submitOn"]
+) =>
   Extension.create({
     name: "promptSubmit",
     priority: 1100,
@@ -30,11 +38,21 @@ const submitKey = (submit: (editor: Editor) => void) =>
                 return false;
               }
 
+              if (event.shiftKey || event.altKey) {
+                return false;
+              }
+
               if (
-                event.shiftKey ||
-                event.altKey ||
-                event.metaKey ||
-                event.ctrlKey
+                (event.metaKey || event.ctrlKey) !==
+                  (submitOn === "mod-enter") ||
+                (event.metaKey && event.ctrlKey)
+              ) {
+                return false;
+              }
+
+              if (
+                submitOn !== "mod-enter" &&
+                editor.state.selection.$from.parent.type.spec.code === true
               ) {
                 return false;
               }
@@ -61,6 +79,8 @@ const createComposerExtensions = (
 ): Extensions => {
   const {
     clipboard,
+    completion,
+    submitOn,
     extensions = [],
     taskItem,
     onSubmit,
@@ -71,7 +91,8 @@ const createComposerExtensions = (
   return [
     ...createBlockSchema(blockStarterKit.configure({ undoRedo: {} }), taskItem),
     createMarkdownClipboard(clipboard, extensions),
-    ...(onSubmit ? [submitKey(onSubmit)] : []),
+    ...(completion ? [createCompletion(completion)] : []),
+    ...(onSubmit ? [submitKey(onSubmit, submitOn)] : []),
     ...extensions,
   ];
 };
@@ -79,3 +100,5 @@ const createComposerExtensions = (
 export { createComposerExtensions };
 
 export type { ComposerPresetOptions };
+
+export type { EditorCompletionOptions } from "./completion";
