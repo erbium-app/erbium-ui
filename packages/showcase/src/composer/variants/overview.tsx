@@ -1,8 +1,40 @@
+import { composeComposerPlugins } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { InputGroupText } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { serializeMarkdown } from "@erbium/ui/editor/editor";
 import { useState } from "react";
+
+const { preset, sources } = composeComposerPlugins([
+  {
+    id: "templates",
+    label: "Templates",
+    commands: {
+      items: [
+        {
+          id: "review",
+          label: "Review changes",
+          text: "Review my latest changes for ",
+        },
+        {
+          id: "plan",
+          label: "Plan",
+          text: "Create an implementation plan for ",
+        },
+      ],
+    },
+  },
+  {
+    id: "follow-up",
+    label: "Follow-up",
+    completion: {
+      complete: ({ state }) =>
+        state.doc.textContent === ""
+          ? "Write a test plan for this change"
+          : null,
+    },
+  },
+]);
 
 export default function ComposerExample() {
   const [sent, setSent] = useState("");
@@ -12,14 +44,7 @@ export default function ComposerExample() {
       <Composer.Root
         scopeKey="overview"
         label="Prompt"
-        preset={{
-          completion: {
-            complete: ({ state }) =>
-              state.doc.textContent === ""
-                ? "Write a test plan for this change"
-                : null,
-          },
-        }}
+        preset={preset}
         onSubmit={({ operationId, snapshot }) => {
           setSent(serializeMarkdown(snapshot.document));
 
@@ -29,25 +54,7 @@ export default function ComposerExample() {
         <Composer.Frame>
           <Composer.Status />
           <Composer.Input placeholder="Ask anything or type / for commands" />
-          <Composer.Suggestions
-            label="Templates"
-            sources={{
-              "/": {
-                items: [
-                  {
-                    id: "review",
-                    label: "Review changes",
-                    text: "Review my latest changes for ",
-                  },
-                  {
-                    id: "plan",
-                    label: "Plan",
-                    text: "Create an implementation plan for ",
-                  },
-                ],
-              },
-            }}
-          />
+          <Composer.Suggestions label="Templates" sources={sources} />
           <Composer.Toolbar>
             <InputGroupText>
               <Kbd>Tab</Kbd> Accept suggestion

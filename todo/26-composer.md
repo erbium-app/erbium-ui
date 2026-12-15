@@ -1,10 +1,19 @@
 # Composer primitives and delivery plan
 
-**Next commit.** Start with the pure draft and submission decisions in [P1](#primitives-to-build-in-order). Exercise them with a fake host before publishing React parts. The shared composer is still planned. The [website implementation](../apps/website/src/components/composer.tsx) and [image showcase](../packages/showcase/src/dropzone/variants/composer.tsx) prove different parts of the design.
+**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the shared frame, input, toolbar and attachment strip. Its form still owns validation, scratchpad context, sending and reset.
+
+**Next commit.** Prove the compact reply and edit flows with the same controller. Finish integrating the website's delivery path without losing empty-field validation, quote versioning or Stop. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
+
+- [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
+- [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
+- [x] Compose page drops, attachment cards, inline references, status and submit controls. Keep the upload transport in the host.
+- [ ] Add host draft capture and restore actions, versioned storage with a navigation flush, missing-file recovery and new-chat handoff. Changing scope currently remounts the editor.
+- [ ] Add submenu navigation, source prefetch, large text paste policy, remappable shortcuts and live preference updates. Preset extensions currently initialize on mount.
+- [ ] Prove the remaining agent controls, queue, recall, suspended question flow, permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
 
 ## Composer surfaces
 
-Build one rich input with Tiptap included. The styled block composes `Editor.Root` and `createComposerExtensions` by default. A host can supply an existing composer editor through the same editor contract. Each active draft has one editor, one Undo history and an optional attachment manager. The surrounding surface supplies the destination, allowed actions and layout.
+Build one rich input with Tiptap included. The styled block composes `Editor.Root` and `createComposerExtensions` by default. An external editor owner remains a future integration. Each active draft has one editor, one Undo history and an optional attachment manager. The surrounding surface supplies the destination, allowed actions and layout.
 
 | Surface | Reuse the composer for | Host responsibilities |
 | --- | --- | --- |
@@ -62,8 +71,8 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 | Owner | Owns | Boundary |
 | --- | --- | --- |
 | `packages/react/src/editor` | Tiptap instance lifetime, schema, document, mapped selection, history, input order, suggestion interaction and clipboard conversion | Knows no chat, filesystem, provider, upload client, storage key or agent SDK. |
-| Future `@erbium-ui/react/composer` | Scoped draft identity, revisions, submission decisions and receipts. Optional parts handle resources, recall and queue ordering | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
-| Future `packages/ui/src/blocks/composer.tsx` | Ready-to-use styled block with composable context, attachments, input, actions, status and submit regions | Uses Erbium controls and tokens, RTL, focus and reduced motion. No transport decisions in the block. |
+| `@erbium-ui/react/composer` | Scoped draft identity, revisions, submission decisions and receipts. Optional parts handle resources, recall and queue ordering | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
+| `packages/ui/src/blocks/composer.tsx` | Ready-to-use styled block with composable context, attachments, input, actions, status and submit regions | Uses Erbium controls and tokens, RTL, focus and reduced motion. No transport decisions in the block. |
 | Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage adapter, upload execution, speech and TanStack AI | Resolves IDs at send time. Owns the final allowed tools, request routing and acknowledgement. |
 
 **Keep the working contracts.** [Editor.Root](../packages/react/src/editor/parts.tsx) already supports managed and externally owned instances. Keep `defaultValue` initial-only, `onDocumentChange(doc, details)` immutable and `useEditorInstance()` available for integration. Do not feed JSON back on each edit. Keep the existing [EditorCommand](../packages/react/src/editor/core.ts) synchronous and safe to probe. A capability check must never fetch, upload, run a plugin or send a message.

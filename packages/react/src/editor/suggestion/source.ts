@@ -136,6 +136,7 @@ const nextEnabled = (
 export { searchSource, matchTrigger, sourceFor, nextEnabled };
 
 export type {
+  Provider,
   EditorSuggestionQuery,
   EditorSuggestionItem,
   EditorSuggestionSource,

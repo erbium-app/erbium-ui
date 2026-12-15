@@ -37,3 +37,29 @@ Use `preset` for editor extensions, clipboard handling, completion and `submitOn
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
 
 Return `accepted` once the host owns the prompt. A matching acceptance clears only an unchanged draft and calls `onClear`. Return `rejected` with a reason when retrying is safe. A thrown error, mismatched ID or explicit `uncertain` receipt locks resubmission. Look up the original operation in the host and pass its confirmed receipt to `reconcile`.
+
+## Plugins
+
+Use `composeComposerPlugins` to combine independent contributions. Pass the resulting `preset` to the root and `sources` to one editor suggestion menu inside it. Give plugins unique IDs. One provider may own inline completion. Each plugin can add Tiptap `extensions`, `commands` for slash queries and `mentions` for context. A provider can supply local `items` or an asynchronous `load` function.
+
+```tsx
+const { preset, sources } = composeComposerPlugins([
+  {
+    id: "project",
+    label: "Files",
+    mentions: {
+      load: ({ query, scopeKey, signal }) =>
+        searchFiles(scopeKey, query, signal),
+    },
+  },
+  {
+    id: "templates",
+    label: "Templates",
+    commands: {
+      items: [{ id: "plan", label: "Plan", text: "Make a plan for " }],
+    },
+  },
+]);
+```
+
+Search results keep registration order. Each provider has its own item ID namespace. When one provider fails, matches from the others stay available. Authorize referenced resources again in the host before delivery.

@@ -8878,6 +8878,7 @@
       "type": "registry:component",
       "title": "Composer: Overview",
       "description": "Focus the input and press Tab to accept the suggested prompt, or type `/` to choose a template. Send to see the Markdown this example captured locally.",
+      "dependencies": ["@erbium-ui/react@^0.7.8"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/editor",
@@ -8898,6 +8899,7 @@
       "type": "registry:item",
       "title": "Composer stories",
       "description": "All composer variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@^0.7.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/composer",
