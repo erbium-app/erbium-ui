@@ -85,11 +85,15 @@ Text, links and content dragged within the page are left alone, and so is a drop
 
 ## In a composer
 
+The [Composer](/docs/blocks/composer) wires up file intake and editor history. Configure `attachments={{ upload, target: "page" }}` on its root. Use `Composer.Attachments` to present uploaded images as thumbnails and other files as cards.
+
+## In a standalone editor
+
 ```tsx
 const manager = useAttachmentManager({ scope: draftId, upload: sendFile });
 
 const rules = { accept: "image/*", maxSize: 20_000_000 };
-const { attach, clipboard, onDocumentChange, rejected } = useEditorDropzone(
+const { attach, clipboard, onDocumentChange, rejected } = useEditorAttachments(
   manager,
   rules
 );
@@ -111,7 +115,7 @@ const extensions = useMemo(
 </Editor>;
 ```
 
-Use `useEditorDropzone` from the `editor-dropzone` registry item. Inside `PromptDropzone`, get the editor with `useEditorInstance()` and pass the same rules to `Dropzone` with `onFiles={(files, details) => attach(editor, files, details)}`. Display `rejected` in a live region. The clipboard handles file paste inside the editor. Each batch attaches in one Undo step without moving focus.
+Use `useEditorAttachments` from `@erbium-ui/react/editor`. Inside `PromptDropzone`, get the editor with `useEditorInstance()` and pass the same rules to `Dropzone` with `onFiles={(files, details) => attach(editor, files, details)}`. Display the file names and reasons from `rejected` in a live region. The clipboard handles file paste inside the editor. Each batch attaches in one Undo step without moving focus.
 
 The editor is the source of truth for what is attached. Removing an attachment with `detachEditorReference` cancels its upload but keeps the file. Undo brings back the reference, and the upload resumes. Identical files are skipped and returned as `duplicates`; pass `duplicates: "allow"` to keep them. A new `scope` starts a new manager, so files never move between drafts.
 

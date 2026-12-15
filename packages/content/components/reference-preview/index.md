@@ -7,6 +7,8 @@ A reference names a resource the host owns, such as an attached image or one fro
 
 **Import:** `@erbium/ui/blocks/reference-preview`, `@erbium/ui/components/inline-reference` and `@erbium/ui/editor/editor-reference`
 
+Use the [headless Reference Preview](/docs/react/reference-preview) for a custom gallery.
+
 ## Usage
 
 Wrap the surface in `ReferencePreview` and resolve each reference from host state. Labels never identify anything: resolve by `scope` and `id`.

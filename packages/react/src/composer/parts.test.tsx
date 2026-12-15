@@ -57,7 +57,11 @@ const fixture = (
   onSubmit: (request: Request) => Promise<ComposerReceipt> | ComposerReceipt,
   scopeKey = "A"
 ) => (
-  <Composer.Root scopeKey={scopeKey} label="Prompt" onSubmit={onSubmit}>
+  <Composer.Root
+    scopeKey={scopeKey}
+    label="Prompt"
+    delivery={{ submit: onSubmit }}
+  >
     <Controls />
   </Composer.Root>
 );

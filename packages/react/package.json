@@ -80,6 +80,7 @@
     "./pagination": "./src/pagination/index.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./reduced-motion": "./src/reduced-motion/index.ts",
+    "./reference-preview": "./src/reference-preview/index.ts",
     "./relative-time": "./src/relative-time/index.ts",
     "./segmented-control": "./src/segmented-control/index.ts",
     "./selection-popover": "./src/selection-popover/index.ts",
@@ -163,6 +164,10 @@
       "./reduced-motion": {
         "types": "./dist/reduced-motion/index.d.ts",
         "default": "./dist/reduced-motion/index.js"
+      },
+      "./reference-preview": {
+        "types": "./dist/reference-preview/index.d.ts",
+        "default": "./dist/reference-preview/index.js"
       },
       "./relative-time": {
         "types": "./dist/relative-time/index.d.ts",

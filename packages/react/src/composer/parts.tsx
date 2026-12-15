@@ -1,139 +1,159 @@
+import { Button } from "@base-ui/react/button";
 import type { Content, Editor } from "@tiptap/core";
-import {
-  createContext,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-import { useEditorInstance } from "#editor/context";
-import { isEditorEditable } from "#editor/core";
+import { useAttachmentManager } from "#attachment-manager/client";
+import type {
+  AttachmentManager,
+  AttachmentManagerOptions,
+} from "#attachment-manager/core";
+import { DropzoneTrigger } from "#dropzone/parts";
 import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
-import {
-  readEditorReferences,
-  readEditorAttachments,
-} from "#editor/reference/core";
-import { missingContext } from "#internal/dom";
+import type { EditorReference } from "#editor/reference/core";
+import { createEditorReferenceExtensions } from "#editor/reference/node";
+import type { EditorReferenceOptions } from "#editor/reference/node";
+import { EditorSuggestionMenuRoot } from "#editor/suggestion/parts";
+import { createRandomId } from "#internal/random-id";
 import { useStableCallback } from "#internal/use-stable-callback";
-import { createUploadId } from "#upload/core";
 
-import { canSubmit, createComposerDelivery } from "./core";
-import type { ComposerRequest, ComposerReceipt } from "./core";
+import { Files, ComposerZone, useDraftFiles } from "./attachments";
+import type { ComposerFiles } from "./attachments";
+import {
+  Context,
+  availability,
+  contentState,
+  useControls,
+  useComposerAvailability,
+  useComposerActions,
+  useComposerSuggestions,
+} from "./controls";
+import { createComposerDelivery, acceptSubmission } from "./core";
+import type { ComposerMessage, ComposerRequest, ComposerReceipt } from "./core";
+import { captureMessage } from "./message";
+import { composeComposerPlugins } from "./plugins";
+import type { ComposerPlugin } from "./plugins";
 
-interface ComposerRootProps<Data = undefined, Intent = "send"> {
+type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   children: ReactNode;
   scopeKey: string;
   label: string;
+  className?: string;
   defaultValue?: Content;
   data?: Data;
   intent?: Intent;
-  preset?: Omit<ComposerPresetOptions, "onSubmit">;
+  plugins?: readonly ComposerPlugin[];
+  context?: readonly EditorReference[];
+  attachments?: ComposerFiles<Result>;
+  submitOn?: ComposerPresetOptions["submitOn"];
+  taskItem?: ComposerPresetOptions["taskItem"];
+  referenceView?: EditorReferenceOptions;
   readOnly?: boolean;
   blocked?: boolean;
   allowAttachmentsOnly?: boolean;
   onDocumentChange?: EditorRootProps["onDocumentChange"];
-  onSubmit: (
-    request: ComposerRequest<Data | undefined, Intent | "send">
-  ) => ComposerReceipt | Promise<ComposerReceipt>;
   onClear?: () => void;
-}
-
-interface Controls {
-  delivery: ReturnType<typeof createComposerDelivery>;
-  submit: (editor: Editor) => void;
-  blocked: boolean;
-  scopeKey: string;
-  allowAttachmentsOnly: boolean;
-}
-
-const Context = createContext<Controls | null>(null);
-
-const useControls = () =>
-  use(Context) ?? missingContext("Composer parts", "<Composer.Root>");
-
-const hasContent = (editor: Editor, allowFiles: boolean) => {
-  const { doc } = editor.state;
-
-  if (doc.textContent.trim() || readEditorReferences(doc).length > 0) {
-    return true;
-  }
-
-  return allowFiles && readEditorAttachments(doc).length > 0;
-};
-
-const useComposerScopeKey = () => useControls().scopeKey;
-
-const useComposerSubmission = () => {
-  const { delivery } = useControls();
-
-  return useSyncExternalStore(
-    delivery.subscribe,
-    delivery.getSnapshot,
-    delivery.getSnapshot
-  );
-};
-
-const useComposerActions = () => {
-  const editor = useEditorInstance();
-  const { submit, delivery } = useControls();
-
-  return {
-    submit: () => {
-      if (editor) {
-        submit(editor);
-      }
-    },
-    reconcile: delivery.reconcile,
-    focus: () => editor?.commands.focus(),
-  };
-};
-
-const useComposerCanSubmit = () => {
-  const editor = useEditorInstance();
-  const { blocked, allowAttachmentsOnly } = useControls();
-  const status = useComposerSubmission();
-
-  const ready = useSyncExternalStore(
-    (listener) => {
-      editor?.on("update", listener);
-
-      return () => {
-        editor?.off("update", listener);
+  onEmpty?: () => void;
+} & (
+  | {
+      onSubmit: (
+        message: ComposerMessage<Data | undefined, Result>
+      ) => void | Promise<void>;
+      delivery?: never;
+    }
+  | {
+      onSubmit?: never;
+      delivery: {
+        submit: (
+          request: ComposerRequest<Data | undefined, Intent | "send", Result>
+        ) => ComposerReceipt | Promise<ComposerReceipt>;
       };
-    },
-    () => isEditorEditable(editor) && hasContent(editor, allowAttachmentsOnly),
-    () => false
-  );
+    }
+);
 
-  return ready && !blocked && canSubmit(status);
+const Suggestions = ({ children }: { children: ReactNode }) => (
+  <EditorSuggestionMenuRoot {...useComposerSuggestions()}>
+    {children}
+  </EditorSuggestionMenuRoot>
+);
+
+const Submit = ({
+  disabled,
+  onClick,
+  ...props
+}: ComponentProps<typeof Button>) => {
+  const { submit } = useComposerActions();
+  const { validateEmpty } = useControls();
+  const reason = useComposerAvailability();
+  const ready = reason === "ready" || (validateEmpty && reason === "empty");
+
+  return (
+    <Button
+      {...props}
+      disabled={disabled === true || !ready}
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          submit();
+        }
+      }}
+    />
+  );
 };
 
-const Draft = <Data, Intent>({
-  scopeKey,
-  children,
-  preset,
-  label,
-  defaultValue,
-  readOnly = false,
-  blocked = false,
-  allowAttachmentsOnly = false,
-  onDocumentChange,
-  onSubmit,
-  onClear,
-  intent,
-  data,
-}: ComposerRootProps<Data, Intent>) => {
+const noPlugins: readonly ComposerPlugin[] = [];
+
+const Draft = <Data, Intent, Result>(
+  props: ComposerRootProps<Data, Intent, Result> & {
+    manager?: AttachmentManager<Result>;
+  }
+) => {
+  const {
+    manager,
+    scopeKey,
+    children,
+    label,
+    defaultValue,
+    readOnly = false,
+    blocked = false,
+    allowAttachmentsOnly = false,
+    onDocumentChange,
+    onClear,
+    intent,
+    data,
+    plugins = noPlugins,
+    context,
+    submitOn,
+    taskItem,
+    referenceView,
+  } = props;
+
+  const { preset, sources } = useMemo(
+    () => composeComposerPlugins(plugins),
+    [plugins]
+  );
+
+  const files = useDraftFiles(manager, props.attachments);
+
   const delivery = useMemo(() => createComposerDelivery(), []);
   const [generation, setGeneration] = useState(0);
   const revision = useRef(0);
   useEffect(() => delivery.dispose, [delivery]);
+
+  const snapshot = useStableCallback((editor: Editor) =>
+    captureMessage(
+      editor,
+      scopeKey,
+      revision.current,
+      data,
+      manager,
+      preset.extensions
+    )
+  );
 
   const clear = useStableCallback(
     (editor: Editor, stamp: number, payload: Data | undefined) => {
@@ -142,6 +162,8 @@ const Draft = <Data, Intent>({
         data === payload &&
         !editor.isDestroyed
       ) {
+        manager?.clear();
+        files?.intake.reset();
         setGeneration((value) => value + 1);
         onClear?.();
       }
@@ -149,78 +171,167 @@ const Draft = <Data, Intent>({
   );
 
   const submit = useStableCallback((editor: Editor) => {
-    if (
-      blocked ||
-      !isEditorEditable(editor) ||
-      !canSubmit(delivery.getSnapshot()) ||
-      !hasContent(editor, allowAttachmentsOnly)
-    ) {
+    const reason = availability(
+      contentState(editor, allowAttachmentsOnly, manager?.scope),
+      blocked || readOnly,
+      manager?.blockers()[0]?.status,
+      delivery.getSnapshot()
+    );
+
+    if (reason === "empty") {
+      props.onEmpty?.();
+    }
+
+    if (reason !== "ready") {
       return;
     }
 
-    const snapshot = {
-      scopeKey,
-      data,
-      revision: revision.current,
-      document: editor.getJSON(),
-    };
+    const operationId = createRandomId();
+    let message: ComposerMessage<Data | undefined, Result>;
+
+    try {
+      message = snapshot(editor);
+    } catch {
+      delivery.reject(
+        operationId,
+        "The draft contains an unavailable or invalid reference."
+      );
+
+      return;
+    }
+
+    const send = props.delivery
+      ? props.delivery.submit
+      : acceptSubmission(props.onSubmit);
 
     void delivery.submit(
-      { snapshot, operationId: createUploadId(), intent: intent ?? "send" },
-      onSubmit,
+      {
+        operationId,
+        snapshot: message,
+        intent: intent ?? "send",
+      },
+      send,
       () => {
-        clear(editor, snapshot.revision, data);
+        clear(editor, message.revision, data);
       }
     );
   });
 
-  const extensions = useMemo(
-    () => createComposerExtensions({ ...preset, onSubmit: submit }),
-    [preset, submit]
+  const paste = useStableCallback(
+    (batch: readonly File[], details: { editor: Editor }) =>
+      files?.intake.clipboard.onFiles(batch, details) ?? false
   );
+
+  const uploads = Boolean(files);
+
+  const extensions = useMemo(
+    () =>
+      createComposerExtensions({
+        ...preset,
+        submitOn,
+        taskItem,
+        onSubmit: submit,
+        clipboard: uploads ? { onFiles: paste } : undefined,
+        extensions: [
+          ...createEditorReferenceExtensions(referenceView),
+          ...(preset.extensions ?? []),
+        ],
+      }),
+    [preset, submitOn, taskItem, submit, uploads, paste, referenceView]
+  );
+
+  const validateEmpty = Boolean(props.onEmpty);
 
   const controls = useMemo(
     () => ({
       delivery,
+      validateEmpty,
       scopeKey,
       submit,
+      snapshot,
       allowAttachmentsOnly,
+      sources,
+      context,
       blocked: blocked || readOnly,
     }),
-    [delivery, scopeKey, blocked, readOnly, submit, allowAttachmentsOnly]
+    [
+      delivery,
+      validateEmpty,
+      scopeKey,
+      submit,
+      snapshot,
+      allowAttachmentsOnly,
+      blocked,
+      readOnly,
+      sources,
+      context,
+    ]
   );
 
   return (
     <Context value={controls}>
       <ManagedEditorRoot
         resetKey={generation}
+        className={props.className}
         extensions={extensions}
         label={label}
         defaultValue={generation === 0 ? defaultValue : undefined}
         readOnly={readOnly}
         onDocumentChange={(doc, details) => {
           revision.current += 1;
+          files?.intake.onDocumentChange(doc);
           onDocumentChange?.(doc, details);
         }}
       >
-        {children}
+        <Files value={files}>
+          {files ? <ComposerZone>{children}</ComposerZone> : children}
+        </Files>
       </ManagedEditorRoot>
     </Context>
   );
 };
 
-const ComposerRoot = <Data, Intent>(props: ComposerRootProps<Data, Intent>) => (
-  <Draft key={props.scopeKey} {...props} />
-);
+const ManagedDraft = <Data, Intent, Result>(
+  props: ComposerRootProps<Data, Intent, Result> & {
+    attachments: Omit<AttachmentManagerOptions<Result>, "scope">;
+  }
+) => {
+  const manager = useAttachmentManager({
+    ...props.attachments,
+    scope: props.scopeKey,
+  });
 
-const Composer = { Root: ComposerRoot, Input: EditorRootContent };
-
-export {
-  Composer,
-  useComposerActions,
-  useComposerCanSubmit,
-  useComposerScopeKey,
-  useComposerSubmission,
+  return <Draft {...props} manager={manager} />;
 };
+
+const ComposerRoot = <Data, Intent, Result>(
+  props: ComposerRootProps<Data, Intent, Result>
+) => {
+  const { scopeKey, attachments } = props;
+
+  if (attachments && !attachments.manager) {
+    return <ManagedDraft key={scopeKey} {...props} attachments={attachments} />;
+  }
+
+  const manager = attachments?.manager;
+
+  if (manager && manager.scope !== scopeKey) {
+    throw new Error(
+      "The attachment manager must belong to this composer scope."
+    );
+  }
+
+  return <Draft key={scopeKey} {...props} manager={manager} />;
+};
+
+const Composer = {
+  Root: ComposerRoot,
+  Input: EditorRootContent,
+  Attach: DropzoneTrigger,
+  Submit,
+  Suggestions,
+};
+
+export { Composer };
 
 export type { ComposerRootProps };

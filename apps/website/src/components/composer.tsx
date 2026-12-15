@@ -1,51 +1,26 @@
 import {
-  useAttachmentManager,
-  useAttachments,
-} from "@erbium-ui/react/attachment-manager";
-import type { AttachmentManager } from "@erbium-ui/react/attachment-manager";
-import { Dropzone as Primitive } from "@erbium-ui/react/dropzone";
-import { createMarkdownSerializer } from "@erbium-ui/react/editor/markdown";
-import {
-  createEditorReferenceExtensions,
-  editorReferenceItem,
-} from "@erbium-ui/react/editor/reference";
-import { BorderBeam } from "@erbium/ui/blocks/border-beam";
+  useComposerActions,
+  useComposerAttachments,
+  useComposerAvailability,
+} from "@erbium-ui/react/composer";
+import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
-import { Dropzone, DropzoneOverlay } from "@erbium/ui/blocks/dropzone";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroupButton,
   InputGroupText,
 } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
-import {
-  createComposerExtensions,
-  Editor,
-  useEditorInstance,
-} from "@erbium/ui/editor/editor";
-import { useEditorDropzone } from "@erbium/ui/editor/editor-dropzone";
-import { EditorSuggestionMenu } from "@erbium/ui/editor/editor-suggestion-menu";
+import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Prompt } from "@/chat/schema";
 
 import { useSelectionReceiver } from "./scratchpad";
 import type { Quote } from "./scratchpad";
-
-const serializeMarkdown = createMarkdownSerializer(
-  createEditorReferenceExtensions()
-);
 
 const messageText = (prompt: string, quote: Quote | null) => {
   if (!quote || !quote.text.trim()) {
@@ -78,13 +53,18 @@ const readText = async (file: File) => {
   return text;
 };
 
-const fileContext = (manager: AttachmentManager<string>) =>
-  manager
-    .attachments()
-    .map((ref) =>
+const attachments = { ...rules, upload: readText, target: "page" as const };
+
+const formatMessage = (
+  { markdown, attachments: files }: ComposerMessage<unknown>,
+  quote: Quote | null
+) =>
+  messageText(markdown, quote) +
+  files
+    .map((file) =>
       messageText("", {
-        source: ref.label,
-        text: manager.uploads.get(ref.id)?.result ?? "",
+        source: file.label,
+        text: Schema.is(Schema.String)(file.result) ? file.result : "",
       })
     )
     .join("");
@@ -102,52 +82,35 @@ interface ComposerProps {
   className?: string;
 }
 
-/**
- * The prompt box. Enter sends and Shift+Enter starts a new line; an empty prompt is rejected by
- * the form, which shakes the box. While a reply streams, the send button stops it instead.
- */
 const PromptForm = ({
-  onSent,
-  manager,
-  intake,
+  form,
+  quote,
+  changeQuote,
+  preview,
+  setPreview,
   receiveSelection = false,
-  onSubmit,
-  busy = false,
-  onStop,
-  placeholder = "Ask the agent…",
-  autoFocus = false,
-}: ComposerProps & {
-  onSent: () => void;
-  manager: AttachmentManager<string>;
-  intake: ReturnType<typeof useEditorDropzone>;
+  autoFocus,
+  children,
+}: {
+  form: React.ComponentProps<typeof Form>["form"];
+  quote: Quote | null;
+  changeQuote: (quote: Quote | null) => void;
+  preview: string | null;
+  setPreview: (value: string | null) => void;
+  receiveSelection?: boolean;
+  autoFocus?: boolean;
+  children: React.ReactNode;
 }) => {
   const editor = useEditorInstance();
-
-  const files = useAttachments(manager);
-
-  const blocked = useSyncExternalStore(
-    manager.subscribe,
-    () => manager.blockers().length > 0,
-    () => false
-  );
-
-  const [quote, setQuote] = useState<Quote | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const version = useRef(0);
-
-  // Snapshot before asynchronous validation can race edits to the prompt or quote.
-  const pending = useRef<{
-    doc: NonNullable<typeof editor>["state"]["doc"];
-    context: string;
-    version: number;
-  } | null>(null);
-
-  const changeQuote = useCallback((next: Quote | null) => {
-    version.current += 1;
-    setQuote(next);
-    setPreview(null);
-  }, []);
-
+  const { submit, snapshot } = useComposerActions();
+  const { files } = useComposerAttachments();
+  const availability = useComposerAvailability();
+  const blocked = availability !== "ready" && availability !== "empty";
+  useEffect(() => {
+    if (autoFocus === true) {
+      editor?.commands.focus();
+    }
+  }, [autoFocus, editor]);
   useSelectionReceiver(
     receiveSelection,
     useCallback(
@@ -159,85 +122,14 @@ const PromptForm = ({
     )
   );
 
-  useEffect(() => {
-    const invalidate = () => {
-      setPreview(null);
-    };
-
-    if (preview !== null) {
-      editor?.on("update", invalidate);
-    }
-
-    return () => {
-      editor?.off("update", invalidate);
-    };
-  }, [editor, preview]);
-
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (autoFocus) {
-      editor?.commands.focus();
-    }
-  }, [autoFocus, editor]);
-
-  const form = useAppForm({
-    defaultValues: { prompt: "" },
-    onSubmit: async ({ value }) => {
-      if (busy) {
-        return;
-      }
-
-      const submitted = pending.current;
-
-      if (!submitted) {
-        return;
-      }
-
-      setFailed(false);
-
-      try {
-        await onSubmit(value.prompt.trim() + submitted.context);
-      } catch {
-        setFailed(true);
-
-        return;
-      }
-
-      if (
-        editor &&
-        !editor.isDestroyed &&
-        editor.state.doc === submitted.doc &&
-        version.current === submitted.version
-      ) {
-        onSent();
-      }
-    },
-    validators: { onDynamic: ComposerValues },
-  });
-
   return (
     <Form
       form={form}
-      onSubmitCapture={(event) => {
-        if (busy || manager.blockers().length > 0 || form.state.isSubmitting) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-      }}
       aria-label="Message the agent"
-      onSubmit={() => {
-        pending.current = editor
-          ? {
-              context: messageText("", quote) + fileContext(manager),
-              doc: editor.state.doc,
-              version: version.current,
-            }
-          : null;
-        form.setFieldValue(
-          "prompt",
-          editor ? serializeMarkdown(editor.getJSON()) : ""
-        );
+      onSubmitCapture={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        submit();
       }}
     >
       {quote && (
@@ -272,12 +164,8 @@ const PromptForm = ({
             disabled={blocked}
             variant="ghost"
             onClick={() => {
-              setPreview(
-                preview === null && editor
-                  ? messageText(serializeMarkdown(editor.getJSON()), quote) +
-                      fileContext(manager)
-                  : null
-              );
+              const message = preview === null ? snapshot() : null;
+              setPreview(message ? formatMessage(message, quote) : null);
             }}
           >
             {preview === null ? "Preview message" : "Hide preview"}
@@ -292,50 +180,109 @@ const PromptForm = ({
           )}
         </div>
       )}
-      <form.AppField name="prompt">
-        {(field) => (
-          <field.Field>
-            <Dropzone
-              {...rules}
-              target="page"
-              onFiles={(batch, details) => {
-                intake.attach(editor, batch, details);
-              }}
-            >
+
+      {children}
+    </Form>
+  );
+};
+
+export const Composer = ({
+  className,
+  busy = false,
+  onStop,
+  onSubmit,
+  placeholder = "Ask the agent…",
+  autoFocus = false,
+  receiveSelection,
+}: ComposerProps) => {
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [focus, setFocus] = useState(autoFocus);
+
+  const changeQuote = useCallback((value: Quote | null) => {
+    setQuote(value);
+    setPreview(null);
+  }, []);
+
+  const form = useAppForm({
+    defaultValues: { prompt: "" },
+    validators: { onDynamic: ComposerValues },
+  });
+
+  const validate = async (prompt: string) => {
+    form.setFieldValue("prompt", prompt);
+    await form.handleSubmit();
+
+    return form.state.isValid;
+  };
+
+  return (
+    <PromptComposer.Root
+      scopeKey="prompt"
+      label="Prompt"
+      className={className}
+      attachments={attachments}
+      data={quote}
+      blocked={busy}
+      onEmpty={() => {
+        void validate("");
+      }}
+      onDocumentChange={() => {
+        setPreview(null);
+      }}
+      onClear={() => {
+        changeQuote(null);
+        form.reset();
+        setFocus(true);
+      }}
+      delivery={{
+        submit: async ({ operationId, snapshot }) => {
+          if (!(await validate(snapshot.markdown))) {
+            return { operationId, kind: "rejected", reason: "" };
+          }
+
+          try {
+            await onSubmit(formatMessage(snapshot, snapshot.data ?? null));
+
+            return { operationId, kind: "accepted" };
+          } catch {
+            return {
+              operationId,
+              kind: "rejected",
+              reason:
+                "Send unconfirmed. Check the conversation before retrying.",
+            };
+          }
+        },
+      }}
+    >
+      <PromptForm
+        form={form}
+        quote={quote}
+        changeQuote={changeQuote}
+        preview={preview}
+        setPreview={setPreview}
+        receiveSelection={receiveSelection}
+        autoFocus={focus}
+      >
+        <form.AppField name="prompt">
+          {(field) => (
+            <field.Field>
               <PromptComposer.Frame>
-                <BorderBeam />
-                {files.length > 0 && (
-                  <EditorSuggestionMenu
-                    label="Attachments"
-                    scopeKey={JSON.stringify(files.map((file) => file.id))}
-                    sources={{
-                      "@": {
-                        allowSpaces: true,
-                        items: files.map((file) => editorReferenceItem(file)),
-                      },
-                    }}
-                  />
-                )}
-                <PromptComposer.Attachments
-                  manager={manager}
-                  label="Attached text files"
-                />
-                <DropzoneOverlay className="rounded-lg">
+                <PromptComposer.Beam />
+                <PromptComposer.Status />
+                <PromptComposer.Suggestions label="Attachments" />
+                <PromptComposer.Attachments label="Attached text files" />
+                <PromptComposer.DropOverlay className="rounded-lg">
                   Drop text or Markdown files
-                </DropzoneOverlay>
+                </PromptComposer.DropOverlay>
                 <PromptComposer.Input
                   placeholder={placeholder}
                   aria-invalid={!field.state.meta.isValid}
                   onBlur={field.handleBlur}
                 />
                 <PromptComposer.Toolbar>
-                  <Primitive.Trigger
-                    render={
-                      <InputGroupButton aria-label="Attach text or Markdown files" />
-                    }
-                  >
-                    Attach
-                  </Primitive.Trigger>
+                  <PromptComposer.Attach aria-label="Attach text or Markdown files" />
                   <InputGroupText className="hidden sm:flex">
                     <Kbd>Shift</Kbd>
                     <Kbd>Enter</Kbd>
@@ -351,87 +298,17 @@ const PromptForm = ({
                       Stop
                     </InputGroupButton>
                   ) : (
-                    <InputGroupButton
-                      type="submit"
-                      size="icon-sm"
-                      variant="default"
-                      className="ms-auto"
-                      disabled={blocked}
-                      aria-label="Send"
-                    >
-                      <Icon name="send" />
-                    </InputGroupButton>
+                    <PromptComposer.Submit />
                   )}
                 </PromptComposer.Toolbar>
               </PromptComposer.Frame>
-            </Dropzone>
-            <output className="block text-metadata text-error empty:hidden">
-              {intake.rejected.length > 0 &&
-                `Not added: ${intake.rejected.join(", ")}. Choose distinct text or Markdown files up to 64 KB each.`}
-            </output>
-            <field.FieldError />
-            {failed && (
-              <p role="alert" className="text-caption">
-                Send unconfirmed. Check the conversation before retrying.
-              </p>
-            )}
-          </field.Field>
-        )}
-      </form.AppField>
-    </Form>
-  );
-};
-
-const Draft = ({
-  className,
-  onSent,
-  ...props
-}: ComposerProps & { onSent: () => void }) => {
-  const manager = useAttachmentManager({ scope: "prompt", upload: readText });
-  const intake = useEditorDropzone(manager, rules);
-  const { clipboard, onDocumentChange: handleDocumentChange } = intake;
-
-  const extensions = useMemo(
-    () =>
-      createComposerExtensions({
-        clipboard,
-        extensions: createEditorReferenceExtensions(),
-        onSubmit(editor) {
-          editor.view.dom.closest("form")?.requestSubmit();
-        },
-      }),
-    [clipboard]
-  );
-
-  return (
-    <Editor
-      label="Prompt"
-      extensions={extensions}
-      onDocumentChange={handleDocumentChange}
-      className={className}
-    >
-      <PromptForm
-        {...props}
-        manager={manager}
-        intake={intake}
-        onSent={onSent}
-      />
-    </Editor>
-  );
-};
-
-// A confirmed send releases local files and starts a fresh Undo history.
-export const Composer = (props: ComposerProps) => {
-  const [generation, setGeneration] = useState(0);
-
-  return (
-    <Draft
-      {...props}
-      key={generation}
-      autoFocus={props.autoFocus === true || generation > 0}
-      onSent={() => {
-        setGeneration((current) => current + 1);
-      }}
-    />
+              <PromptComposer.FileErrors />
+              <field.FieldError />
+              <PromptComposer.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+      </PromptForm>
+    </PromptComposer.Root>
   );
 };

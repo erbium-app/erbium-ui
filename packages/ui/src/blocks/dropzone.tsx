@@ -132,7 +132,9 @@ type UploadAttachmentProps = Omit<
   React.ComponentProps<typeof Attachment>,
   "state" | "children"
 > & {
-  /** Use a square thumbnail for images and render its interactive media once uploaded. */
+  imageLayout?: "thumbnail" | "card";
+  disabled?: boolean;
+  /** Interactive media for a completed thumbnail. */
   renderImage?: (src: string) => React.ReactElement;
   store: UploadStore;
   id: string;
@@ -144,6 +146,8 @@ type UploadAttachmentProps = Omit<
    card and nothing else. Images show their local preview, dimmed until the upload is done. */
 const UploadAttachment = ({
   renderImage,
+  imageLayout = "card",
+  disabled,
   store,
   id,
   onRemove,
@@ -159,7 +163,7 @@ const UploadAttachment = ({
   const preview = file.type.startsWith("image/") ? store.previewUrl(id) : null;
   const failed = status === "error" || status === "canceled";
 
-  const compact = renderImage !== undefined && preview !== null && !failed;
+  const compact = imageLayout === "thumbnail" && preview !== null && !failed;
 
   const media = (
     <AttachmentMedia variant={preview === null ? "icon" : "image"}>
@@ -179,7 +183,9 @@ const UploadAttachment = ({
       size={compact ? "xs" : props.size}
       className={cn(props.className, compact && "w-14")}
     >
-      {compact && status === "done" ? renderImage(preview) : media}
+      {compact && status === "done" && renderImage
+        ? renderImage(preview)
+        : media}
       {compact ? (
         status !== "done" && (
           <span className="sr-only">
@@ -195,6 +201,7 @@ const UploadAttachment = ({
       {failed && (
         <AttachmentActions>
           <AttachmentAction
+            disabled={disabled}
             aria-label={`Retry ${file.name}`}
             onClick={() => {
               store.retry(id);
@@ -205,6 +212,7 @@ const UploadAttachment = ({
         </AttachmentActions>
       )}
       <AttachmentRemove
+        disabled={disabled}
         aria-label={`Remove ${file.name}`}
         onClick={
           onRemove ??

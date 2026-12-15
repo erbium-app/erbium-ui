@@ -1,7 +1,21 @@
-import { useCallback, useState } from "react";
+/**
+ * A resource the draft points at. `scope` and `id` together are its identity: the host issues
+ * both, and the same `id` in another scope is a different resource. `kind` says what it is, such
+ * as `"image"`. `label` is a readable fallback for copy, export and missing resources only; it
+ * never identifies anything.
+ */
+interface ReferencePreviewItem {
+  scope: string;
+  id: string;
+  kind: string;
+  label: string;
+}
 
-import { editorReferenceKey as referenceKey } from "./core";
-import type { EditorReference as ReferencePreviewItem } from "./core";
+/** A string that is equal for two references exactly when they name the same resource. */
+const referenceKey = ({
+  scope,
+  id,
+}: Pick<ReferencePreviewItem, "scope" | "id">) => JSON.stringify([scope, id]);
 
 type ReferenceStatus =
   | "ready"
@@ -53,20 +67,6 @@ const precedes = (a: Element, b: Element) => {
   return a.compareDocumentPosition(b) & a.DOCUMENT_POSITION_PRECEDING ? 1 : -1;
 };
 
-const withTrigger =
-  (trigger: Element, reference: ReferencePreviewItem) =>
-  (current: ReadonlyMap<Element, ReferencePreviewItem>) =>
-    new Map(current).set(trigger, reference);
-
-const withoutTrigger =
-  (trigger: Element) =>
-  (current: ReadonlyMap<Element, ReferencePreviewItem>) => {
-    const next = new Map(current);
-    next.delete(trigger);
-
-    return next;
-  };
-
 /**
  * Every distinct reference whose triggers are mounted, in document order. Repeated mentions and a
  * thumbnail of the same image share one slide. Only ready images join, plus the opened reference
@@ -85,13 +85,18 @@ const collectGallery = (
     precedes(a, b)
   )) {
     const key = referenceKey(reference);
+
+    if (seen.has(key)) {
+      continue;
+    }
+
     const resolution = resolve(reference);
 
     const viewable =
       resolution.status === "ready" &&
       (resolution.full ?? resolution.image) !== undefined;
 
-    if (!seen.has(key) && (viewable || key === openedKey)) {
+    if (viewable || key === openedKey) {
       seen.add(key);
       gallery.push({ key, reference, resolution });
     }
@@ -108,29 +113,11 @@ const collectGallery = (
   return gallery;
 };
 
-const useReferenceGallery = () => {
-  const [triggers, setTriggers] = useState<
-    ReadonlyMap<Element, ReferencePreviewItem>
-  >(() => new Map());
-
-  const register = useCallback(
-    (trigger: Element, reference: ReferencePreviewItem) => {
-      setTriggers(withTrigger(trigger, reference));
-
-      return () => {
-        setTriggers(withoutTrigger(trigger));
-      };
-    },
-    []
-  );
-
-  return { register, triggers };
-};
-
-export { collectGallery, useReferenceGallery };
+export { collectGallery, referenceKey };
 
 export type {
   GalleryEntry,
+  ReferencePreviewItem,
   ReferencePreviewResolution,
   ReferencePreviewResolver,
 };

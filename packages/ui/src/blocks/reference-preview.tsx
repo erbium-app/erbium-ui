@@ -3,13 +3,17 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import type { useRender } from "@base-ui/react/use-render";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
-  createContext,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+  useReferenceGallery,
+  collectGallery,
+  referenceKey,
+} from "@erbium-ui/react/reference-preview";
+import type {
+  GalleryEntry,
+  ReferencePreviewItem,
+  ReferencePreviewResolution,
+  ReferencePreviewResolver,
+} from "@erbium-ui/react/reference-preview";
+import { createContext, use, useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import {
@@ -48,44 +52,6 @@ import {
 } from "#components/inline-reference";
 import type { InlineReferenceState } from "#components/inline-reference";
 import { Spinner } from "#components/spinner";
-
-/**
- * The identity a mention or thumbnail points at. Matches `EditorReference` from
- * `@erbium-ui/react/editor/reference`, so the same values work in and out of an editor.
- */
-interface ReferencePreviewItem {
-  scope: string;
-  id: string;
-  kind: string;
-  label: string;
-}
-
-/**
- * What the host knows about a reference now. Only a `ready` resolution shows its image, so a
- * stale, revoked or failed preview never shows old media.
- */
-interface ReferencePreviewResolution {
-  status: InlineReferenceState;
-  /** The current name, such as "Image 2". Falls back to the stored label. */
-  label?: string;
-  /** Where it comes from, such as "Attached" or "Earlier in chat". */
-  source?: string;
-  /** A preview-sized image. Not the original upload. */
-  image?: { src: string; alt: string };
-  /**
-   * A larger image the lightbox loads when it opens, with its pixel size. Falls back to `image`.
-   * Never fetched for the inline mention or the quick look.
-   */
-  full?: { src: string; width?: number; height?: number };
-  /** Optional small thumbnail for the inline chip, separate from the preview image. */
-  thumbnail?: string;
-  /** Upload or processing progress from 0 to 1 while loading. */
-  progress?: number;
-}
-
-type ReferencePreviewResolver = (
-  reference: ReferencePreviewItem
-) => ReferencePreviewResolution | undefined;
 
 const unresolved: ReferencePreviewResolution = { status: "unavailable" };
 
@@ -191,82 +157,6 @@ const ReferencePreviewCard = ({
       <InlineReferencePreviewLabel>{label}</InlineReferencePreviewLabel>
     </InlineReferencePreviewMedia>
   );
-};
-
-const referenceKey = (reference: ReferencePreviewItem) =>
-  JSON.stringify([reference.scope, reference.id]);
-
-interface GalleryEntry {
-  key: string;
-  reference: ReferencePreviewItem;
-  resolution: ReferencePreviewResolution;
-}
-
-// Sorts triggers in document order. The position is a bit mask, so it needs a bitwise test.
-const precedes = (a: Element, b: Element) => {
-  if (a === b) {
-    return 0;
-  }
-
-  // oxlint-disable-next-line eslint/no-bitwise, sonarjs/bitwise-operators -- compareDocumentPosition returns flags.
-  return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING
-    ? 1
-    : -1;
-};
-
-const withTrigger =
-  (trigger: Element, reference: ReferencePreviewItem) =>
-  (current: ReadonlyMap<Element, ReferencePreviewItem>) =>
-    new Map(current).set(trigger, reference);
-
-const withoutTrigger =
-  (trigger: Element) =>
-  (current: ReadonlyMap<Element, ReferencePreviewItem>) => {
-    const next = new Map(current);
-    next.delete(trigger);
-
-    return next;
-  };
-
-/**
- * Every distinct reference whose triggers are mounted, in document order. Repeated mentions and a
- * thumbnail of the same image share one slide. Only ready images join, plus the opened reference
- * so its state shows even when it has no image.
- */
-const collectGallery = (
-  triggers: ReadonlyMap<Element, ReferencePreviewItem>,
-  opened: ReferencePreviewItem,
-  resolve: ReferencePreviewContextValue["resolve"]
-) => {
-  const openedKey = referenceKey(opened);
-  const gallery: GalleryEntry[] = [];
-  const seen = new Set<string>();
-
-  for (const [, reference] of [...triggers].toSorted(([a], [b]) =>
-    precedes(a, b)
-  )) {
-    const key = referenceKey(reference);
-    const resolution = resolve(reference);
-
-    const viewable =
-      resolution.status === "ready" &&
-      (resolution.full ?? resolution.image) !== undefined;
-
-    if (!seen.has(key) && (viewable || key === openedKey)) {
-      seen.add(key);
-      gallery.push({ key, reference, resolution });
-    }
-  }
-
-  if (!seen.has(openedKey)) {
-    gallery.push({
-      key: openedKey,
-      reference: opened,
-      resolution: resolve(opened),
-    });
-  }
-
-  return gallery;
 };
 
 const ReferenceSlide = ({
@@ -423,41 +313,19 @@ const ReferencePreview = ({
   );
 
   const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);
-  const opener = useRef<Element | null>(null);
-  const restoring = useRef<Element | null>(null);
-
-  const [triggers, setTriggers] = useState<
-    ReadonlyMap<Element, ReferencePreviewItem>
-  >(() => new Map());
+  const { triggers, register, focus } = useReferenceGallery();
 
   const context = useMemo(
     () => ({
       hover,
       viewer,
-      register: (trigger: Element, reference: ReferencePreviewItem) => {
-        setTriggers(withTrigger(trigger, reference));
-
-        return () => {
-          setTriggers(withoutTrigger(trigger));
-        };
-      },
-      track: (trigger: Element) => {
-        opener.current = trigger;
-      },
-      handOff: (trigger: HTMLElement) => {
-        if (restoring.current !== trigger) {
-          return;
-        }
-
-        restoring.current = null;
-        trigger
-          .closest<HTMLElement>("[contenteditable='true']")
-          ?.focus({ preventScroll: true });
-      },
+      register,
+      track: focus.track,
+      handOff: focus.handOff,
       resolve: (reference: ReferencePreviewItem) =>
         resolveProp(reference) ?? unresolved,
     }),
-    [hover, viewer, resolveProp]
+    [hover, viewer, resolveProp, register, focus]
   );
 
   // Capture before the editor handles Escape, but leave unrelated surfaces alone.
@@ -536,13 +404,9 @@ const ReferencePreview = ({
         onOpenChange={(open) => {
           if (open) {
             hover.close();
-            restoring.current = null;
-          } else if (
-            opener.current?.closest("[contenteditable='true']") !== null
-          ) {
-            // Focus returns to the trigger, which passes it on to the text and its selection.
-            restoring.current = opener.current;
           }
+
+          focus.onOpenChange(open);
         }}
       >
         <ReferenceViewer
@@ -707,9 +571,12 @@ export {
 
 export type {
   ReferenceMentionProps,
-  ReferencePreviewItem,
   ReferencePreviewProps,
-  ReferencePreviewResolution,
-  ReferencePreviewResolver,
   ReferencePreviewTriggerProps,
 };
+
+export type {
+  ReferencePreviewItem,
+  ReferencePreviewResolution,
+  ReferencePreviewResolver,
+} from "@erbium-ui/react/reference-preview";

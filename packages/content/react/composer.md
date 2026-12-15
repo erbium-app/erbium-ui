@@ -15,35 +15,66 @@ import { Composer } from "@erbium-ui/react/composer";
 <Composer.Root
   label="Prompt"
   scopeKey={threadId}
-  onSubmit={async ({ snapshot, operationId, signal }) => {
-    await enqueue(snapshot.document, { operationId, signal });
-    return { kind: "accepted", operationId };
+  attachments={{ upload, target: "page" }}
+  onSubmit={async (message) => {
+    await enqueue(message);
   }}
 >
   <Composer.Input />
+  <Composer.Attach>Attach files</Composer.Attach>
+  <Composer.Submit>Send</Composer.Submit>
 </Composer.Root>;
 ```
 
 ## API
 
-Supply a unique `scopeKey` per active draft. Changing it destroys the old editor and aborts its pending request. Save drafts in the host with `onDocumentChange` and restore with `defaultValue` on mount. Keep `data` immutable and stable across renders. `intent` defaults to `"send"`. The snapshot captures the document, scope, revision and data before calling the host.
+Supply a unique `scopeKey` per active draft. Changing it destroys the editor and aborts its pending request. Use `defaultValue` for initial content and `onDocumentChange` to capture immutable ProseMirror documents. Keep host `data` immutable and stable across renders. An accepted send resets history and calls `onClear` only if both the revision and the data are unchanged. The surrounding controls stay mounted.
 
-Use `preset` for editor extensions, clipboard handling, completion and `submitOn` (`"enter"` or `"mod-enter"`). Configure extensions at mount. Set `readOnly` to prevent edits, or `blocked` to prevent submission while allowing edits. Enable `allowAttachmentsOnly` when the host accepts files without text.
+Configure `submitOn` as `"enter"` or `"mod-enter"` at mount. Shift+Enter inserts a break. Open suggestions handle Enter and Tab first. Set `readOnly` to prevent edits, or `blocked` to prevent sending while allowing edits. Set `allowAttachmentsOnly` when the host accepts files without text. Pass `onEmpty` to run form validation when the user tries to send an empty draft.
 
-- `useComposerCanSubmit()` checks content, editability and delivery state.
-- `useComposerActions()` exposes `focus`, `submit` and `reconcile`.
+- `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
+- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `submit`, `snapshot` and `reconcile`. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
 
-Return `accepted` once the host owns the prompt. A matching acceptance clears only an unchanged draft and calls `onClear`. Return `rejected` with a reason when retrying is safe. A thrown error, mismatched ID or explicit `uncertain` receipt locks resubmission. Look up the original operation in the host and pass its confirmed receipt to `reconcile`.
+## Messages and delivery
+
+`onSubmit(message)` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry.
+
+For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
+
+```tsx
+<Composer.Root
+  scopeKey={threadId}
+  label="Prompt"
+  intent="queue"
+  delivery={{
+    submit: async ({ snapshot, operationId, intent, signal }) => {
+      await enqueue(snapshot, { operationId, intent, signal });
+      return { kind: "accepted", operationId };
+    },
+  }}
+>
+  <Composer.Input />
+  <Composer.Submit>Queue</Composer.Submit>
+</Composer.Root>
+```
+
+Return `rejected` with a reason when retrying is safe. A thrown error, mismatched operation ID or explicit `uncertain` receipt locks resubmission. Look up the original operation and pass the confirmed receipt to `reconcile`.
+
+## Files and references
+
+Pass `attachments={{ upload, accept, maxFiles, maxSize, target }}` to own one [attachment manager](/docs/react/attachment-manager) per scope. The [dropzone](/docs/react/dropzone) rules apply to each batch. Alternatively pass `attachments={{ manager }}` with a dedicated manager whose scope matches the draft. The document determines membership. Acceptance clears the manager for an unchanged draft. The host owns cleanup on unmount for an external manager.
+
+Inside a file-enabled root, `useComposerAttachments()` exposes `files`, `uploads`, `openPicker`, `addFiles`, `remove`, `retry`, `disabled` and structured `rejected` entries. Removing a file and its mentions takes one Undo step. Pass static references via `context`. For custom previews, `useComposerResolver(resolve)` resolves attachments and delegates other scopes to your lookup. Use `referenceView` for custom editor node views.
 
 ## Plugins
 
-Use `composeComposerPlugins` to combine independent contributions. Pass the resulting `preset` to the root and `sources` to one editor suggestion menu inside it. Give plugins unique IDs. One provider may own inline completion. Each plugin can add Tiptap `extensions`, `commands` for slash queries and `mentions` for context. A provider can supply local `items` or an asynchronous `load` function.
+Register `plugins` on the root. Give each plugin a unique ID. One plugin may own inline completion. Configure Tiptap `extensions` at mount. Each plugin can supply local or asynchronous `commands` and `mentions`. Compose `EditorSuggestionMenu.Popup` and `EditorSuggestionMenu.List` inside `Composer.Suggestions`, or pass `useComposerSuggestions()` to an existing editor suggestion menu. The styled block includes the popup and list.
 
 ```tsx
-const { preset, sources } = composeComposerPlugins([
+const plugins = [
   {
     id: "project",
     label: "Files",
@@ -59,7 +90,7 @@ const { preset, sources } = composeComposerPlugins([
       items: [{ id: "plan", label: "Plan", text: "Make a plan for " }],
     },
   },
-]);
+];
 ```
 
 Search results keep registration order. Each provider has its own item ID namespace. When one provider fails, matches from the others stay available. Authorize referenced resources again in the host before delivery.

@@ -1,6 +1,17 @@
 import type { JSONContent } from "@tiptap/core";
 
-interface ComposerSnapshot<Data> {
+import type { EditorReference } from "#editor/reference/core";
+import type { EditorReferenceProjection } from "#editor/reference/projection";
+
+interface ComposerMessage<
+  Data = undefined,
+  Result = unknown,
+> extends EditorReferenceProjection {
+  readonly markdown: string;
+  readonly text: string;
+  readonly attachments: readonly (EditorReference & {
+    result: Result | null;
+  })[];
   readonly scopeKey: string;
   readonly revision: number;
   readonly document: JSONContent;
@@ -17,9 +28,9 @@ type ComposerSubmission =
   | { kind: "idle" }
   | { kind: "submitting"; operationId: string };
 
-interface ComposerRequest<Data, Intent> {
+interface ComposerRequest<Data, Intent, Result = unknown> {
   operationId: string;
-  snapshot: ComposerSnapshot<Data>;
+  snapshot: ComposerMessage<Data, Result>;
   intent: Intent;
   signal: AbortSignal;
 }
@@ -71,6 +82,11 @@ const createComposerDelivery = () => {
 
   return {
     reconcile,
+    reject(operationId: string, reason: string) {
+      if (canSubmit(state)) {
+        publish({ operationId, reason, kind: "rejected" });
+      }
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener);
 
@@ -79,10 +95,10 @@ const createComposerDelivery = () => {
       };
     },
     getSnapshot: () => state,
-    async submit<Data, Intent>(
-      request: Omit<ComposerRequest<Data, Intent>, "signal">,
+    async submit<Data, Intent, Result>(
+      request: Omit<ComposerRequest<Data, Intent, Result>, "signal">,
       send: (
-        value: ComposerRequest<Data, Intent>
+        value: ComposerRequest<Data, Intent, Result>
       ) => ComposerReceipt | Promise<ComposerReceipt>,
       accept: () => void
     ) {
@@ -118,10 +134,32 @@ const createComposerDelivery = () => {
   };
 };
 
-export { canSubmit, createComposerDelivery };
+// A simple sender rejects only when it is safe to retry. Uncertain transports use receipts.
+const acceptSubmission =
+  <Data, Result>(
+    send: (message: ComposerMessage<Data, Result>) => void | Promise<void>
+  ) =>
+  async ({
+    snapshot,
+    operationId,
+  }: ComposerRequest<Data, unknown, Result>): Promise<ComposerReceipt> => {
+    try {
+      await send(snapshot);
+
+      return { operationId, kind: "accepted" };
+    } catch (error) {
+      return {
+        operationId,
+        kind: "rejected",
+        reason: error instanceof Error ? error.message : "Send failed.",
+      };
+    }
+  };
+
+export { canSubmit, createComposerDelivery, acceptSubmission };
 
 export type {
-  ComposerSnapshot,
+  ComposerMessage,
   ComposerRequest,
   ComposerReceipt,
   ComposerSubmission,

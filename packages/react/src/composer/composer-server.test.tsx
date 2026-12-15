@@ -7,11 +7,7 @@ import { Composer } from "./index";
 describe("Composer on the server", () => {
   it("renders a shell without accessing the editor DOM", () => {
     const html = renderToString(
-      <Composer.Root
-        scopeKey="new"
-        label="Prompt"
-        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
-      >
+      <Composer.Root scopeKey="new" label="Prompt" onSubmit={() => {}}>
         <Composer.Input />
         <button type="button">Send</button>
       </Composer.Root>

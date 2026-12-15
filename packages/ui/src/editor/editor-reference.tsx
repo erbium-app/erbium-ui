@@ -32,4 +32,4 @@ const view = createEditorReferenceView(EditorReferenceMention);
  */
 const createEditorReferenceExtensions = () => createReferencePreset(view);
 
-export { createEditorReferenceExtensions };
+export { createEditorReferenceExtensions, view as editorReferenceView };

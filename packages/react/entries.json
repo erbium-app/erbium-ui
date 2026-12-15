@@ -24,6 +24,7 @@
     "pagination/index": "pagination/client",
     "qr-code/index": "qr-code/client",
     "reduced-motion/index": "reduced-motion/client",
+    "reference-preview/index": "reference-preview/client",
     "relative-time/index": "relative-time/client",
     "segmented-control/index": "segmented-control/client",
     "selection-popover/index": "selection-popover/client",

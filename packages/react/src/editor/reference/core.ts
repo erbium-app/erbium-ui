@@ -1,18 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 
-/**
- * A resource the draft points at. `scope` and `id` together are its identity: the host issues
- * both, and the same `id` in another scope is a different resource. `kind` says what it is, such
- * as `"image"`. `label` is a readable fallback for copy, export and missing resources only; it
- * never identifies anything.
- */
-interface EditorReference {
-  scope: string;
-  id: string;
-  kind: string;
-  label: string;
-}
+import { referenceKey as editorReferenceKey } from "#reference-preview/core";
+import type { ReferencePreviewItem as EditorReference } from "#reference-preview/core";
 
 /** A live document or its JSON. */
 type EditorReferenceDocument = ProseMirrorNode | JSONContent;
@@ -79,12 +69,6 @@ const readEditorReference = (value: unknown): EditorReference | null => {
     label: safeLabel(label),
   };
 };
-
-/** A string that is equal for two references exactly when they name the same resource. */
-const editorReferenceKey = ({
-  scope,
-  id,
-}: Pick<EditorReference, "scope" | "id">) => JSON.stringify([scope, id]);
 
 /** The text a reference becomes when it leaves the editor. */
 const editorReferenceText = (label: string | undefined) =>
@@ -198,7 +182,6 @@ const restoreEditorReferences = (
 };
 
 export {
-  editorReferenceKey,
   editorReferenceText,
   fallbackLabel,
   occurrences,
@@ -209,4 +192,8 @@ export {
   restoreEditorReferences,
 };
 
-export type { EditorReference, EditorReferenceDocument };
+export type { EditorReferenceDocument };
+
+export { referenceKey as editorReferenceKey } from "#reference-preview/core";
+
+export type { ReferencePreviewItem as EditorReference } from "#reference-preview/core";

@@ -138,5 +138,3 @@ export { useEditorSelectionText } from "./use-selection-text";
 export { createEditorReferenceView } from "./reference/view";
 
 export { useEditorAttachments } from "./attachments";
-
-export { useReferenceGallery, collectGallery } from "./reference/gallery";

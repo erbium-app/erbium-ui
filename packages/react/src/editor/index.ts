@@ -11,8 +11,6 @@ export {
   useEditorHeadingsSource,
   useEditorInstance,
   useEditorAttachments,
-  useReferenceGallery,
-  collectGallery,
   useEditorSelectionSource,
   useEditorSelectionTarget,
   useEditorSelectionText,
@@ -101,9 +99,3 @@ export type {
 } from "./suggestion/parts";
 
 export type { EditorFileRejection } from "./attachments";
-
-export type {
-  GalleryEntry,
-  ReferencePreviewResolution,
-  ReferencePreviewResolver,
-} from "./reference/gallery";

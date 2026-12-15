@@ -80,7 +80,7 @@ Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and asyn
 
 The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website reads text and Markdown attachments locally and appends their contents as quoted text. The [image example](../packages/showcase/src/dropzone/variants/composer.tsx) demonstrates mentions with simulated uploads. See the [composer inventory](./26-composer.md#current-implementation) for the exact limits and remaining transport work.
 
-- [ ] Keep [useEditorDropzone](../packages/ui/src/editor/editor-dropzone.tsx) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
+- [ ] Keep [useEditorAttachments](../packages/react/src/editor/attachments.ts) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
 - [ ] Complete the [remaining integration checks](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.

@@ -1,8 +1,8 @@
 # Composer primitives and delivery plan
 
-**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the shared frame, input, toolbar and attachment strip. Its form still owns validation, scratchpad context, sending and reset.
+**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, scratchpad context, Stop and text-only transport.
 
-**Next commit.** Prove the compact reply and edit flows with the same controller. Finish integrating the website's delivery path without losing empty-field validation, quote versioning or Stop. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
+**Next commit.** Prove the compact reply and edit flows with the same controller. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
@@ -13,7 +13,7 @@
 
 ## Composer surfaces
 
-Build one rich input with Tiptap included. The styled block composes `Editor.Root` and `createComposerExtensions` by default. An external editor owner remains a future integration. Each active draft has one editor, one Undo history and an optional attachment manager. The surrounding surface supplies the destination, allowed actions and layout.
+Build one rich input with Tiptap included. The styled block wraps the headless composer. Register plugins and attachment handling on the root. An external editor owner remains a future integration. Each active draft has one editor, one Undo history and an optional attachment manager. The surrounding surface supplies the destination, allowed actions and layout.
 
 | Surface | Reuse the composer for | Host responsibilities |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Build one rich input with Tiptap included. The styled block composes `Editor.Roo
 
 ## Current implementation
 
-Source checkpoint on 2026-12-13 through `9aacf283`. The table lists existing code to reuse. Availability in the workspace does not imply an npm release.
+Source checkpoint for the 0.8.0 composer migration. The table lists existing code to reuse. Availability in the workspace does not imply an npm release.
 
 | Existing piece | What works | Integration boundary |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Source checkpoint on 2026-12-13 through `9aacf283`. The table lists existing cod
 | [Editor references](../packages/react/src/editor/reference/index.ts), [Chip](../packages/ui/src/components/chip.tsx) and [Reference Preview](../packages/ui/src/blocks/reference-preview.tsx) | Atomic mentions, ordered attachment identities, batch attach, detach with all mentions in one Undo step, hover and pinned preview, ordered projection and deduplicated manifest | A chip draws a label. Resolve access and content from scope and ID. Copy exports readable labels. |
 | [Dropzone](../packages/content/react/dropzone.md) and [styled block](../packages/ui/src/blocks/dropzone.tsx) | Local and page routing, picker, paste outside editable controls, validation with partial acceptance, dashed area and overlay | A local zone wins. The latest eligible page zone is the fallback. Hidden and inert destinations are excluded. Explicitly scope simultaneous composers. |
 | [Upload](../packages/content/react/upload.md) and [Attachment Manager](../packages/content/react/attachment-manager.md) | Concurrent attempts, progress, retry, cancellation, preview URLs, duplicate policy, scoped resources, readiness and Undo retention | The host supplies the handler. Subscribe per card with `useUpload` and per list with `useAttachments`. |
-| [Editor dropzone](../packages/ui/src/editor/editor-dropzone.tsx) and `UploadAttachment` | Editor clipboard, picker and page drops use the same rules. Cards show preview, status, Retry and Remove. | Pass `clipboard` to the preset and `onDocumentChange` to Editor. Pass the same rules to Dropzone and call `attach(editor, files, details)`. |
+| [Editor dropzone](../packages/react/src/editor/attachments.ts) and `UploadAttachment` | Editor clipboard, picker and page drops use the same rules. Cards show preview, status, Retry and Remove. | Pass `clipboard` to the preset and `onDocumentChange` to Editor. Pass the same rules to Dropzone and call `attach(editor, files, details)`. |
 | [BorderBeam](../packages/ui/src/blocks/border-beam.tsx) | Decorative `sweep` and `orbit` effects with `once`, `loop` and `stopped` playback | Map run states and accessible status text in the composer frame. |
 | [Questionnaire](../packages/ui/src/components/questionnaire.tsx), InputGroup, Combobox, Menu, Toggle, Kbd, Tooltip, Progress and Skeleton | Existing interaction and presentation parts | Compose these before extracting additional generic controls. |
 

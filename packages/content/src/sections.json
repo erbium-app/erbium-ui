@@ -200,6 +200,7 @@
       "composer",
       "dropzone",
       "upload",
+      "reference-preview",
       "attachment-manager"
     ]
   }

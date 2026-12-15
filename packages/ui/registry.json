@@ -764,8 +764,6 @@
         "@erbium-ui/react@^0.8.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-code-block@~3.35.2",
-        "@tiptap/extension-drag-handle-react@~3.35.2",
-        "@tiptap/extension-drag-handle@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
         "@tiptap/extension-list@~3.35.2",
         "@tiptap/extension-node-range@~3.35.2",
@@ -780,10 +778,8 @@
         "@erbium/attachment",
         "@erbium/border-beam",
         "@erbium/checkbox",
-        "@erbium/composer-references",
         "@erbium/dropzone",
         "@erbium/editor",
-        "@erbium/editor-dropzone",
         "@erbium/editor-reference",
         "@erbium/editor-suggestion-menu",
         "@erbium/icon",
@@ -795,30 +791,6 @@
         {
           "path": "src/blocks/composer.tsx",
           "target": "@blocks/composer.tsx",
-          "type": "registry:block"
-        }
-      ]
-    },
-    {
-      "name": "composer-references",
-      "type": "registry:block",
-      "title": "Composer References",
-      "description": "Erbium composer references block.",
-      "dependencies": [
-        "@erbium-ui/react@^0.8.0",
-        "@tiptap/core@~3.35.2",
-        "@tiptap/extension-drag-handle-react@~3.35.2",
-        "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-node-range@~3.35.2",
-        "@tiptap/pm@~3.35.2",
-        "@tiptap/react@~3.35.2",
-        "@tiptap/suggestion@~3.35.2"
-      ],
-      "registryDependencies": ["@erbium/reference-preview"],
-      "files": [
-        {
-          "path": "src/blocks/composer-references.tsx",
-          "target": "@blocks/composer-references.tsx",
           "type": "registry:block"
         }
       ]
@@ -1286,29 +1258,6 @@
         {
           "path": "src/editor/editor-code-block.tsx",
           "target": "@editor/editor-code-block.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editor-dropzone",
-      "type": "registry:component",
-      "title": "Editor Dropzone",
-      "description": "Erbium editor dropzone component.",
-      "dependencies": [
-        "@erbium-ui/react@^0.8.0",
-        "@tiptap/core@~3.35.2",
-        "@tiptap/extension-drag-handle-react@~3.35.2",
-        "@tiptap/extension-drag-handle@~3.35.2",
-        "@tiptap/extension-node-range@~3.35.2",
-        "@tiptap/pm@~3.35.2",
-        "@tiptap/react@~3.35.2",
-        "@tiptap/suggestion@~3.35.2"
-      ],
-      "files": [
-        {
-          "path": "src/editor/editor-dropzone.tsx",
-          "target": "@editor/editor-dropzone.tsx",
           "type": "registry:component"
         }
       ]
@@ -2421,7 +2370,11 @@
       "type": "registry:block",
       "title": "Reference Preview",
       "description": "Erbium reference preview block.",
-      "dependencies": ["@base-ui/react", "@base-ui/utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "@erbium-ui/react@^0.8.0"
+      ],
       "registryDependencies": [
         "@erbium/hover-card",
         "@erbium/icon",

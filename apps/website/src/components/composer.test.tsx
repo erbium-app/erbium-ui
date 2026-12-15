@@ -106,12 +106,11 @@ describe(Composer, () => {
       <SharedComposer.Root
         scopeKey="many"
         label="Draft"
-        attachments={manager}
-        target="page"
-        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
+        attachments={{ manager, target: "page" }}
+        onSubmit={() => {}}
       >
         <SharedComposer.Frame>
-          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Attachments />
           <SharedComposer.Input />
         </SharedComposer.Frame>
       </SharedComposer.Root>
@@ -147,13 +146,9 @@ describe(Composer, () => {
 
   it("plays one sweep on mount and keeps it through edits", async () => {
     const { container } = render(
-      <SharedComposer.Root
-        scopeKey="beam"
-        label="Draft"
-        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
-      >
+      <SharedComposer.Root scopeKey="beam" label="Draft" onSubmit={() => {}}>
         <SharedComposer.Frame>
-          <SharedComposer.Status />
+          <SharedComposer.Beam />
           <SharedComposer.Input />
         </SharedComposer.Frame>
       </SharedComposer.Root>
@@ -186,12 +181,11 @@ describe(Composer, () => {
       <SharedComposer.Root
         scopeKey={manager.scope}
         label="Draft"
-        attachments={manager}
-        target="page"
-        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
+        attachments={{ manager, target: "page" }}
+        onSubmit={() => {}}
       >
         <SharedComposer.Frame>
-          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Attachments />
           <SharedComposer.Input />
           <SharedComposer.Suggestions />
         </SharedComposer.Frame>
@@ -254,19 +248,16 @@ describe(Composer, () => {
       <SharedComposer.Root
         scopeKey={manager.scope}
         label="Draft"
-        attachments={manager}
-        target="page"
+        attachments={{ manager, target: "page" }}
         allowAttachmentsOnly
-        onSubmit={({ operationId, snapshot }) => {
+        onSubmit={(snapshot) => {
           accepted(
             readEditorAttachments(snapshot.document).map((file) => file.label)
           );
-
-          return { kind: "accepted", operationId };
         }}
       >
         <SharedComposer.Frame>
-          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Attachments />
           <SharedComposer.Input />
           <SharedComposer.Toolbar>
             <SharedComposer.Attach />

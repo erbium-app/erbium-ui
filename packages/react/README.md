@@ -19,6 +19,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | Import | Client | Server or client |
 | --- | --- | --- |
 | `@erbium-ui/react/composer` | `Composer` and submission hooks | `createComposerDelivery`, `canSubmit` |
+| `@erbium-ui/react/reference-preview` | `useReferenceGallery` | `referenceKey`, `collectGallery` |
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
@@ -52,7 +53,11 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 ## Composer
 
-Use `Composer.Root` and `Composer.Input` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Submit with `useComposerActions().submit` and derive button availability with `useComposerCanSubmit()`. Return a receipt with the original operation ID. Only acceptance of an unchanged draft starts a fresh editor. Read `useComposerSubmission()` for rejected or uncertain deliveries.
+Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` and `useComposerAttachments()` for custom controls. Resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
+
+## Reference Preview
+
+Use `useReferenceGallery()` from `@erbium-ui/react/reference-preview` to register triggers and return focus. Call `collectGallery` with the triggers, opened reference and resolver for one ordered slide per resource. This entry works without Tiptap.
 
 ## Attachment Manager
 

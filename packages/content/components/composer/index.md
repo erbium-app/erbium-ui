@@ -10,22 +10,19 @@ Use Composer for a prompt or a short discussion reply. The [headless Composer](/
 ## Usage
 
 ```tsx
-import { useAttachmentManager } from "@erbium-ui/react/attachment-manager";
 import { Composer } from "@erbium/ui/blocks/composer";
 
-const manager = useAttachmentManager({ scope: threadId, upload });
-
 <Composer.Root
-  scopeKey={manager.scope}
+  scopeKey={threadId}
   label="Prompt"
-  attachments={manager}
-  target="page"
+  attachments={{ upload, target: "page" }}
   allowAttachmentsOnly
   onSubmit={send}
 >
   <Composer.Frame>
+    <Composer.Beam />
     <Composer.Status />
-    <Composer.Attachments manager={manager} />
+    <Composer.Attachments />
     <Composer.Input placeholder="Ask anything" />
     <Composer.Suggestions />
     <Composer.Toolbar>
@@ -34,17 +31,21 @@ const manager = useAttachmentManager({ scope: threadId, upload });
     </Composer.Toolbar>
     <Composer.DropOverlay />
   </Composer.Frame>
+  <Composer.FileErrors />
+  <Composer.Error />
 </Composer.Root>;
 ```
 
-`Composer.Status` plays a single border sweep when the prompt mounts. Return an object with `kind: "accepted"` and the original `operationId` when the host takes ownership. Keep the agent run separate. Set `blocked` while the host cannot receive more prompts and pass an activity label such as "Thinking" to `Composer.Status`. Place a Stop button in the toolbar when the host can interrupt the run.
+`onSubmit` receives the captured message, including Markdown, ordered reference parts and upload results. Resolve to accept the draft or reject when the user can safely retry. Use [delivery receipts](/docs/react/composer#messages-and-delivery) for ambiguous outcomes.
+
+`Composer.Beam` sweeps once on mount and again on submission. Pass `active` to orbit while an agent is working. Announce activity with `Composer.Status`, for example `activity="Thinking"`. Set `blocked` if the host cannot accept another message and place a Stop button in the toolbar when the agent can be interrupted.
 
 ## Suggestions
 
-Provide `preset.completion.complete({ state, signal })` to suggest a literal suffix at the end of a paragraph. Cancel pending work on abort. Tab accepts the suffix and Escape dismisses it. Unaccepted hints stay outside the document. Use `Composer.Suggestions` with `label` and `sources` to offer commands and references. Each trigger accepts local items, an async loader or a list of named providers. The menu takes priority over completion.
+Pass `plugins` to the root and mount `Composer.Suggestions` once. The menu automatically includes attachments and host `context` under `@`. Plugins can add commands, mention providers, Tiptap extensions and one inline completion provider. Tab accepts the highlighted option or a completion when the menu is closed. Escape dismisses the active suggestion.
 
 ## Files
 
-Pass one [attachment manager](/docs/react/attachment-manager) per draft to `Composer.Root` as `attachments` and to `Composer.Attachments` as `manager`. Set `rules` for the picker, paste and drop. Use `target="page"` for page drops, `Composer.DropOverlay` for feedback and `Composer.Attach` in the toolbar. Mount `Composer.Suggestions` to let users type `@` and select attached files by name. Completed images appear as square thumbnails. The thumbnails and inline mentions share one Reference Preview. Hover to preview and click to open the image gallery. Supply additional resources as `context` and their preview lookup as `resolve`. Keep their scope distinct from the upload manager’s scope. Transfer durable resource IDs before accepting a draft. The composer clears its local uploads on acceptance of an unchanged draft.
+Configure `attachments` once on the root. The [dropzone](/docs/blocks/dropzone) accepts `accept`, `maxSize`, and `maxFiles` per batch. With `target: "page"`, files dropped anywhere on the page reach the active destination. Render `Composer.FileErrors` to announce rejected files.
 
-See the [Dropzone composer example](/docs/blocks/dropzone) for simulated image uploads, previews and Undo.
+Images appear as square thumbnails. Hover a thumbnail or inline mention to preview it and click to open the shared gallery. Use `resolve` for host references with a scope distinct from the draft. Keep durable resource IDs before accepting a message. The composer clears its uploads on acceptance of an unchanged draft.

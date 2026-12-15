@@ -194,7 +194,10 @@ const optionalPeersByEntry = new Map([
       tiptapReact,
     ],
   ],
-  ["@erbium-ui/react/composer", [...markdownPeers, tiptapReact]],
+  [
+    "@erbium-ui/react/composer",
+    [...markdownPeers, tiptapReact, "@tiptap/suggestion"],
+  ],
   ["@erbium-ui/react/editor/markdown", markdownPeers],
   ["@erbium-ui/react/editor/presets/composer", markdownPeers],
   [
