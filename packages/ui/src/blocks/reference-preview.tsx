@@ -150,7 +150,7 @@ const useReferencePreview = (part: string) => {
 };
 
 const previewFrame =
-  "w-auto max-w-(--available-width) overflow-hidden p-0 [&_[data-slot=inline-reference-preview-media]]:rounded-none";
+  "w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none";
 
 /** The image, or the state that stands in for it, with the name over its lower edge. */
 const ReferencePreviewCard = ({
@@ -291,7 +291,7 @@ const ReferenceSlide = ({
     </LightboxZoom>
   ) : (
     <div className="grid h-full place-items-center">
-      <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover [&_[data-slot=inline-reference-preview-media]]:rounded-none">
+      <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
         <ReferencePreviewCard reference={reference} resolution={resolution} />
       </InlineReferencePreview>
     </div>

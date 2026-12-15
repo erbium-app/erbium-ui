@@ -1201,7 +1201,7 @@ const SidebarNav = ({
       className="min-h-0 flex-1"
       // The scroll padding is as deep as the fade, so a row scrolled to by a navigation or by
       // keyboard focus stops clear of it. A fixed depth resolves to pixels for `revealRow`.
-      viewportClassName="overflow-x-hidden! [--scroll-fade-size:--spacing(10)] scroll-py-(--scroll-fade-size)"
+      viewportClassName="overflow-x-hidden! scroll-fade-10 scroll-py-(--scroll-fade-size)"
       viewportRender={
         <div
           data-slot="sidebar-nav-viewport"
@@ -1333,7 +1333,7 @@ const SidebarSectionAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+--spacing(1))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+(--spacing(1)))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
         type: "button",
@@ -1669,7 +1669,7 @@ const SidebarItem = ({
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
-const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
+const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -1715,7 +1715,7 @@ const sidebarPrimarySizeClassName = {
   default: "",
   // An even inset around the mark, which eases to none in a collapsed icon panel, where the
   // mark fills the row's square.
-  lg: "p-1 transition-[padding] duration-panel ease-ui-out group-data-[collapsible=icon]/sidebar:p-0 motion-reduce:transition-none [&>[data-slot=avatar]]:size-8",
+  lg: "p-1 transition-step duration-panel ease-ui-out group-data-[collapsible=icon]/sidebar:p-0 motion-reduce:transition-none *:data-[slot=avatar]:size-8",
 } as const;
 
 type SidebarItemLinkProps = HrefTargetProps &

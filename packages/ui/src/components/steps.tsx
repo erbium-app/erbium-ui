@@ -69,7 +69,7 @@ const StepsLine = ({ filled }: { filled: boolean }) => {
         "pointer-events-none overflow-hidden rounded-full [li:last-child>&]:hidden",
         orientation === "horizontal"
           ? "mt-[calc(var(--steps-marker)/2-1px)] h-0.5 min-w-4 flex-1 carve-top"
-          : "absolute start-[calc(var(--steps-marker)/2-1px)] top-[calc(var(--steps-marker)+var(--space-tight))] bottom-(--space-tight) w-0.5 carve-start"
+          : "absolute inset-s-[calc(var(--steps-marker)/2-1px)] top-[calc(var(--steps-marker)+var(--space-tight))] bottom-(--space-tight) w-0.5 carve-start"
       )}
     >
       <span

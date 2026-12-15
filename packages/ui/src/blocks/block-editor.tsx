@@ -337,7 +337,7 @@ const BlockEditor = ({
       data-placeholder={
         readOnly ? undefined : "Start writing or type / for commands"
       }
-      className="before:start-16 before:top-4 [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-16 [&_.tiptap]:pe-4"
+      className="before:inset-s-16 before:top-4 [&_.tiptap]:min-h-32 [&_.tiptap]:py-4 [&_.tiptap]:ps-16 [&_.tiptap]:pe-4"
     />
     {readOnly ? null : (
       <EditorSlashMenu items={insertItems}>

@@ -43,7 +43,7 @@ const ShowcaseThumbnail = ({ path }: { path: string }) => {
       className="grid size-full min-w-0 place-items-center overflow-hidden"
     >
       <ShowcaseProviders>
-        <div className="relative isolate flex w-full min-w-0 [zoom:0.65] items-center justify-center p-2">
+        <div className="relative isolate flex w-full min-w-0 zoom-[0.65] items-center justify-center p-2">
           <Example {...args} />
         </div>
       </ShowcaseProviders>
