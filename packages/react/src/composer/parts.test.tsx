@@ -129,6 +129,20 @@ describe("composer", () => {
     });
   });
 
+  it("resets Tiptap history without remounting controls", async () => {
+    render(fixture(({ operationId }) => ({ kind: "accepted", operationId })));
+    await screen.findByRole("textbox");
+    const control = screen.getByRole("button", { name: "Type" });
+    click("Type");
+    click("Send");
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toBe("");
+    });
+    expect(screen.getByRole("button", { name: "Type" })).toBe(control);
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "z", ctrlKey: true });
+    expect(screen.getByRole("textbox").textContent).toBe("");
+  });
+
   it("isolates pending receipts across A to B to A", async () => {
     const send = vi.fn<(request: Request) => ComposerReceipt>(
       ({ operationId }) => ({ kind: "uncertain", operationId })

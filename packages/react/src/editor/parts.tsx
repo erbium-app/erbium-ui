@@ -134,26 +134,30 @@ const EditorProvider = ({
 };
 
 const ManagedEditorRoot = ({
+  resetKey,
   defaultValue,
   extensions,
   label,
   readOnly = false,
   ...props
-}: ManagedEditorRootProps) => {
-  const editor = useEditor({
-    content: defaultValue,
-    editable: !readOnly,
-    editorProps: {
-      attributes: {
-        "aria-label": label,
-        role: "textbox",
-        "aria-multiline": "true",
+}: ManagedEditorRootProps & { resetKey?: number }) => {
+  const editor = useEditor(
+    {
+      content: defaultValue,
+      editable: !readOnly,
+      editorProps: {
+        attributes: {
+          "aria-label": label,
+          role: "textbox",
+          "aria-multiline": "true",
+        },
       },
+      immediatelyRender: false,
+      shouldRerenderOnTransaction: false,
+      extensions,
     },
-    immediatelyRender: false,
-    shouldRerenderOnTransaction: false,
-    extensions,
-  });
+    resetKey === undefined ? [] : [resetKey]
+  );
 
   useEffect(() => {
     if (editor && editor.isEditable === readOnly) {
@@ -184,7 +188,7 @@ const EditorRootContent = (props: EditorContentProps) => {
   return <EditorContent {...props} editor={editor} />;
 };
 
-export { EditorRoot, EditorRootContent };
+export { EditorRoot, EditorRootContent, ManagedEditorRoot };
 
 export type {
   EditorContentProps,

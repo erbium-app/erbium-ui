@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 
 import { useEditorInstance } from "#editor/context";
 import { isEditorEditable } from "#editor/core";
-import { EditorRoot, EditorRootContent } from "#editor/parts";
+import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
@@ -192,8 +192,8 @@ const Draft = <Data, Intent>({
 
   return (
     <Context value={controls}>
-      <EditorRoot
-        key={generation}
+      <ManagedEditorRoot
+        resetKey={generation}
         extensions={extensions}
         label={label}
         defaultValue={generation === 0 ? defaultValue : undefined}
@@ -204,7 +204,7 @@ const Draft = <Data, Intent>({
         }}
       >
         {children}
-      </EditorRoot>
+      </ManagedEditorRoot>
     </Context>
   );
 };
