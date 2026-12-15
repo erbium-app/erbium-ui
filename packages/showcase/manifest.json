@@ -1913,7 +1913,7 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/composer/variants/overview.tsx",
-        "usage": ["src/composer/variants/overview.tsx"],
+        "usage": ["src/composer/variants/overview.tsx", "src/uploading.ts"],
         "title": "Overview"
       }
     ]

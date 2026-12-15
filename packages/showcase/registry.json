@@ -8875,13 +8875,14 @@
     },
     {
       "name": "composer-overview",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Composer: Overview",
-      "description": "Focus the input and press Tab to accept the suggested prompt, or type `/` to choose a template. Send to see the Markdown this example captured locally.",
+      "description": "Focus the input and press Tab to accept the suggested prompt, or type `/` to choose a template. Choose **Attach files** or drop files anywhere on the page. The composer simulates uploads locally. Send to see the Markdown and attached filenames.",
       "dependencies": ["@erbium-ui/react@^0.7.8"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/editor",
+        "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
         "@erbium/styles"
@@ -8890,6 +8891,11 @@
         {
           "path": "src/composer/variants/overview.tsx",
           "target": "@components/showcase/composer/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
           "type": "registry:component"
         }
       ]
@@ -8905,6 +8911,7 @@
         "@erbium/composer",
         "@erbium/csp-provider",
         "@erbium/editor",
+        "@erbium/icon",
         "@erbium/input-group",
         "@erbium/kbd",
         "@erbium/skeleton",
@@ -8926,6 +8933,11 @@
         {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
           "type": "registry:component"
         }
       ]

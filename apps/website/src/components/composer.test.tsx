@@ -96,7 +96,7 @@ describe(Composer, () => {
     vi.unstubAllGlobals();
   });
 
-  it("transfers attachment-only drafts through the shared composer and resets the strip", async () => {
+  it("combines picker and page drops in one attachment-only draft", async () => {
     const manager = createAttachmentManager({
       scope: "test",
       upload: async (file) => await Promise.resolve(file.name),
@@ -125,12 +125,31 @@ describe(Composer, () => {
             <SharedComposer.Attach />
             <SharedComposer.Submit />
           </SharedComposer.Toolbar>
+          <SharedComposer.DropOverlay />
         </SharedComposer.Frame>
       </SharedComposer.Root>
     );
     await screen.findByRole("textbox", { name: "Draft" });
     const send = screen.getByRole("button", { name: "Send" });
     expect(send.hasAttribute("disabled")).toBeTruthy();
+    const trigger = screen.getByRole("button", { name: "Attach" });
+    const zone = trigger.closest<HTMLElement>('[data-slot="dropzone"]');
+    const picker = zone?.querySelector("input[type=file]");
+
+    if (!(picker instanceof HTMLInputElement)) {
+      throw new TypeError("Missing file picker");
+    }
+
+    const open = vi.spyOn(picker, "click");
+    fireEvent.click(trigger);
+    expect(open).toHaveBeenCalledOnce();
+    fireEvent.change(picker, {
+      target: { files: [new File(["notes"], "notes.txt")] },
+    });
+    fireEvent.dragOver(document.body, {
+      dataTransfer: { types: ["Files"], items: [], files: [] },
+    });
+    expect(zone?.dataset.dragging).toBeDefined();
     fireEvent.drop(document.body, {
       dataTransfer: {
         types: ["Files"],
@@ -138,12 +157,16 @@ describe(Composer, () => {
         files: [new File(["draft"], "report.md")],
       },
     });
+    expect(zone?.dataset.dragging).toBeUndefined();
     await waitFor(() => {
       expect(send.hasAttribute("disabled")).toBeFalsy();
     });
     fireEvent.click(send);
     await waitFor(() => {
-      expect(accepted).toHaveBeenCalledExactlyOnceWith(["report.md"]);
+      expect(accepted).toHaveBeenCalledExactlyOnceWith([
+        "notes.txt",
+        "report.md",
+      ]);
     });
     await waitFor(() => {
       expect(manager.attachments()).toHaveLength(0);

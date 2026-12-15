@@ -10,15 +10,28 @@ Use Composer for a prompt or a short discussion reply. The [headless Composer](/
 ## Usage
 
 ```tsx
+import { useAttachmentManager } from "@erbium-ui/react/attachment-manager";
 import { Composer } from "@erbium/ui/blocks/composer";
 
-<Composer.Root scopeKey={threadId} label="Prompt" onSubmit={send}>
+const manager = useAttachmentManager({ scope: threadId, upload });
+
+<Composer.Root
+  scopeKey={manager.scope}
+  label="Prompt"
+  attachments={manager}
+  target="page"
+  allowAttachmentsOnly
+  onSubmit={send}
+>
   <Composer.Frame>
     <Composer.Status />
+    <Composer.Attachments manager={manager} />
     <Composer.Input placeholder="Ask anything" />
     <Composer.Toolbar>
+      <Composer.Attach>Attach files</Composer.Attach>
       <Composer.Submit />
     </Composer.Toolbar>
+    <Composer.DropOverlay />
   </Composer.Frame>
 </Composer.Root>;
 ```
