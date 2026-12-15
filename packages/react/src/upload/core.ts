@@ -1,3 +1,5 @@
+import { createRandomId as createUploadId } from "#internal/random-id";
+
 /**
  * Where an upload is. `processing` means every byte was sent and the host has not confirmed it
  * yet, such as while a server verifies the stored object.
@@ -71,12 +73,6 @@ interface UploadStore<Result = unknown> {
 }
 
 const ACTIVE = new Set<UploadStatus>(["uploading", "processing"]);
-
-/** A random id. `getRandomValues` also works outside secure contexts, unlike `randomUUID`. */
-const createUploadId = () =>
-  Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), (part) =>
-    part.toString(36)
-  ).join("");
 
 /**
  * Keeps the state of file uploads outside any component or editor: queueing, progress,
@@ -329,7 +325,9 @@ const createUploadStore = <Result = unknown>({
   return store;
 };
 
-export { createUploadId, createUploadStore };
+export { createRandomId as createUploadId } from "#internal/random-id";
+
+export { createUploadStore };
 
 export type {
   Upload,

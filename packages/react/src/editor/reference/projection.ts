@@ -1,6 +1,7 @@
-import type { JSONContent } from "@tiptap/core";
+import type { Extensions, JSONContent } from "@tiptap/core";
 
 import { createMarkdownSerializer } from "#editor/markdown/core";
+import { createRandomId } from "#internal/random-id";
 
 import { editorReferenceKey, occurrences, readEditorReference } from "./core";
 import type { EditorReference } from "./core";
@@ -26,17 +27,22 @@ interface EditorReferenceProjection {
   references: EditorReferenceManifestEntry[];
 }
 
-// A per-load marker the serializer writes for each reference. Typed text cannot contain it
-// without guessing the random part.
-// `getRandomValues` also works outside secure contexts, unlike `randomUUID`.
-const nonce = Array.from(
-  globalThis.crypto.getRandomValues(new Uint32Array(4)),
-  (part) => part.toString(36)
-).join("");
+// Build lazily so loading the editor during server rendering needs no randomness.
+// Custom nodes use the same Markdown renderers as the clipboard.
+const createWriter = (extensions: Extensions) => {
+  const marker = `\uE000${createRandomId()}\uE001`;
 
-const marker = `\uE000${nonce}\uE001`;
+  return {
+    marker,
+    serialize: createMarkdownSerializer([
+      ...extensions,
+      projectionNode(marker),
+    ]),
+  };
+};
 
-let serialize: ((doc: JSONContent) => string) | undefined;
+const defaults: Extensions = [];
+const writers = new WeakMap<Extensions, ReturnType<typeof createWriter>>();
 
 /**
  * Projects a captured draft for an agent. Text keeps its Markdown, including marks around
@@ -45,9 +51,18 @@ let serialize: ((doc: JSONContent) => string) | undefined;
  * projected faithfully.
  */
 const projectEditorReferences = (
-  doc: JSONContent
+  doc: JSONContent,
+  extensions: Extensions = defaults
 ): EditorReferenceProjection => {
-  serialize ??= createMarkdownSerializer([projectionNode(marker)]);
+  const schema = extensions.length ? extensions : defaults;
+  let writer = writers.get(schema);
+
+  if (!writer) {
+    writer = createWriter(schema);
+    writers.set(schema, writer);
+  }
+
+  const { serialize, marker } = writer;
 
   const attachments: unknown = doc.attrs?.attachments ?? [];
 

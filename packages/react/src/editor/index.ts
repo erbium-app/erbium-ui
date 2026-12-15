@@ -10,6 +10,9 @@ export {
   useEditorBlockType,
   useEditorHeadingsSource,
   useEditorInstance,
+  useEditorAttachments,
+  useReferenceGallery,
+  collectGallery,
   useEditorSelectionSource,
   useEditorSelectionTarget,
   useEditorSelectionText,
@@ -96,3 +99,11 @@ export type {
   EditorSuggestionMenuItemState,
   EditorSuggestionMenuPopupProps,
 } from "./suggestion/parts";
+
+export type { EditorFileRejection } from "./attachments";
+
+export type {
+  GalleryEntry,
+  ReferencePreviewResolution,
+  ReferencePreviewResolver,
+} from "./reference/gallery";
