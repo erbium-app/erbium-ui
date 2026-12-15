@@ -7,6 +7,7 @@ import {
   useEffectEvent,
   useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
@@ -55,8 +56,13 @@ const EditorSuggestionMenuRoot = ({
   const getSources = useEffectEvent(() => sources);
   const { contains } = Autocomplete.useFilter({ sensitivity: "base" });
   const triggers = readOnly ? "" : Object.keys(sources).toSorted().join("");
-  useEffect(
-    () =>
+
+  const registration = useRef<ReturnType<typeof registerSuggestions> | null>(
+    null
+  );
+
+  useEffect(() => {
+    const instance =
       editor && !editor.isDestroyed && triggers.length > 0
         ? registerSuggestions(editor, {
             id,
@@ -66,9 +72,21 @@ const EditorSuggestionMenuRoot = ({
             setPopup,
             sources: () => getSources(),
           })
-        : undefined,
-    [editor, id, scopeKey, hideEmpty, contains, triggers]
-  );
+        : null;
+
+    registration.current = instance;
+
+    return () => {
+      registration.current = null;
+      instance?.dispose();
+    };
+  }, [editor, id, scopeKey, hideEmpty, contains, triggers]);
+
+  const mentions = sources["@"]?.local;
+  const commands = sources["/"]?.local;
+  useEffect(() => {
+    registration.current?.refresh({ "@": mentions, "/": commands });
+  }, [mentions, commands]);
 
   const menu = useMemo(() => ({ id, popup }), [id, popup]);
 

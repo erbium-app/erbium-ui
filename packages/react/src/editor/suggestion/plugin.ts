@@ -6,7 +6,13 @@ import type { SuggestionProps } from "@tiptap/suggestion";
 import { isEditorEditable } from "#editor/core";
 
 import { applyChoice, canChoose } from "./commands";
-import { searchSource, matchTrigger, nextEnabled, sourceFor } from "./source";
+import {
+  filterItems,
+  searchSource,
+  matchTrigger,
+  nextEnabled,
+  sourceFor,
+} from "./source";
 import type {
   EditorSuggestionItem as Item,
   EditorSuggestionSources,
@@ -50,6 +56,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
   );
 
   let current: Match | null = null;
+  let results: Item[] = [];
   let active = -1;
   let failed = false;
   let pending = false;
@@ -71,6 +78,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
     unmount?.();
     unmount = null;
     current = null;
+    results = [];
     active = -1;
     pending = false;
     hide();
@@ -95,7 +103,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
   };
 
   const choose = (match: Match, index: number) => {
-    const item = match.items[index];
+    const item = results[index];
 
     if (item && item.disabled !== true && !pending && isLive(match)) {
       match.command(item);
@@ -105,7 +113,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
   const publish = () => {
     const match = current;
 
-    if (!match || (hideEmpty && !match.items.length)) {
+    if (!match || (hideEmpty && !results.length)) {
       hide();
 
       return;
@@ -119,7 +127,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
       editable.setAttribute(descendant, `${id}-${active}`);
     }
 
-    let status: Popup["status"] = match.items.length ? "ready" : "empty";
+    let status: Popup["status"] = results.length ? "ready" : "empty";
 
     if (match.loading) {
       status = "loading";
@@ -137,19 +145,54 @@ const registerSuggestions = (editor: Editor, options: Options) => {
       host,
       active,
       status,
-      items: match.items,
+      items: results,
       choose: (index) => {
         choose(match, index);
       },
     });
   };
 
-  const update = (match: Match) => {
-    current = match;
-    pending = false;
-    failed = false;
-    active = nextEnabled(match.items, -1, 1);
+  // Tiptap owns the query and request lifecycle. Keep live results separate so updating
+  // a local collection does not restart the remote search or recreate the popup.
+  const refresh = (live?: Record<"@" | "/", readonly Item[] | undefined>) => {
+    if (!current || pending || !isLive(current)) {
+      return;
+    }
+
+    const match = current;
+
+    const local = live
+      ? live[match.text.startsWith("@") ? "@" : "/"]
+      : sourceFor(sources(), match.text)?.local;
+
+    const localItems = local
+      ? filterItems(local, match.query, contains).filter(
+          (item) =>
+            !("command" in item) || canChoose(editor, match.range, item.command)
+        )
+      : [];
+
+    const selected = results[active]?.id;
+    results = [...localItems, ...match.items];
+
+    const index = results.findIndex(
+      (item) => item.id === selected && item.disabled !== true
+    );
+
+    active = index === -1 ? nextEnabled(results, -1, 1) : index;
     publish();
+  };
+
+  const update = (match: Match) => {
+    if (current?.text !== match.text) {
+      active = -1;
+      failed = false;
+    }
+
+    current = match;
+
+    pending = false;
+    refresh();
   };
 
   const runAction = async (
@@ -204,7 +247,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
       }
 
       try {
-        const results = await searchSource(
+        const matches = await searchSource(
           source,
           { scopeKey, query, signal },
           contains
@@ -214,7 +257,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
           return [];
         }
 
-        return results.filter(
+        return matches.filter(
           (item) =>
             !("command" in item) || canChoose(editor, match.range, item.command)
         );
@@ -263,24 +306,14 @@ const registerSuggestions = (editor: Editor, options: Options) => {
         unmount = match.mount(host);
         update(match);
       },
-      onUpdate: (match) => {
-        if (match.loading) {
-          update(match);
-
-          return;
-        }
-
-        current = match;
-        active = nextEnabled(match.items, -1, 1);
-        publish();
-      },
+      onUpdate: update,
       onExit: close,
       onKeyDown: ({ event, view }) => {
         if (event.isComposing || view.composing || !current) {
           return false;
         }
 
-        if (hideEmpty && !current.items.length && !current.loading) {
+        if (hideEmpty && !results.length && !current.loading) {
           return false;
         }
 
@@ -302,7 +335,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
         }
 
         active = nextEnabled(
-          current.items,
+          results,
           active,
           event.key === "ArrowDown" ? 1 : -1
         );
@@ -315,12 +348,15 @@ const registerSuggestions = (editor: Editor, options: Options) => {
 
   editor.registerPlugin(plugin, (next, plugins) => [next, ...plugins]);
 
-  return () => {
-    close();
+  return {
+    refresh,
+    dispose: () => {
+      close();
 
-    if (!editor.isDestroyed) {
-      editor.unregisterPlugin(key);
-    }
+      if (!editor.isDestroyed) {
+        editor.unregisterPlugin(key);
+      }
+    },
   };
 };
 

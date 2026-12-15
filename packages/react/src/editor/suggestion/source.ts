@@ -33,12 +33,27 @@ type Provider =
         | Promise<readonly EditorSuggestionItem[]>;
     };
 
-type EditorSuggestionSource = { allowSpaces?: boolean } & (
+type EditorSuggestionSource = {
+  allowSpaces?: boolean;
+  /** Live items displayed before provider results, even while remote data loads. */
+  local?: readonly EditorSuggestionItem[];
+} & (
   | Provider
   | {
       providers: readonly (Provider & { id: string; label: string })[];
     }
 );
+
+const filterItems = (
+  items: readonly EditorSuggestionItem[],
+  query: string,
+  contains: (label: string, query: string) => boolean
+) =>
+  items.filter((item) =>
+    [item.label, ...(item.keywords ?? [])].some((label) =>
+      contains(label, query.trim())
+    )
+  );
 
 const searchSource = async (
   source: EditorSuggestionSource,
@@ -48,11 +63,7 @@ const searchSource = async (
   const search = async (provider: Provider) =>
     "load" in provider
       ? await provider.load(request)
-      : provider.items.filter((item) =>
-          [item.label, ...(item.keywords ?? [])].some((label) =>
-            contains(label, request.query.trim())
-          )
-        );
+      : filterItems(provider.items, request.query, contains);
 
   if (!("providers" in source)) {
     return await search(source);
@@ -133,7 +144,7 @@ const nextEnabled = (
   return -1;
 };
 
-export { searchSource, matchTrigger, sourceFor, nextEnabled };
+export { filterItems, searchSource, matchTrigger, sourceFor, nextEnabled };
 
 export type {
   Provider,
