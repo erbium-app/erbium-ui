@@ -14,6 +14,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Browse a sequence of slides | [Unstyled Carousel](/docs/react/carousel) | [Styled Carousel](/docs/components/carousel) |
 | Take files by drop, paste or picker | [Unstyled Dropzone](/docs/react/dropzone) | [Styled Dropzone](/docs/blocks/dropzone) |
 | Upload files with progress | [Unstyled Upload](/docs/react/upload) | [Styled Dropzone](/docs/blocks/dropzone) |
+| Compose and send a prompt | [Unstyled Composer](/docs/react/composer) | [Styled Composer](/docs/blocks/composer) |
 | Attach uploads to a draft | [Unstyled Attachment Manager](/docs/react/attachment-manager) | [Styled Dropzone](/docs/blocks/dropzone) |
 | Pick from a tree of options | [Unstyled Cascader](/docs/react/cascader) | [Styled Cascader](/docs/components/cascader) |
 | Filter a list or table | [Unstyled Filters](/docs/react/filters) | [Styled Filters](/docs/blocks/filters) |
@@ -47,6 +48,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
+| `@erbium-ui/react/composer` | `Composer` and submission hooks | `createComposerDelivery`, `canSubmit` |
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |

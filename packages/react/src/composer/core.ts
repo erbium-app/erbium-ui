@@ -1,9 +1,9 @@
-import type { Node } from "@tiptap/pm/model";
+import type { JSONContent } from "@tiptap/core";
 
 interface ComposerSnapshot<Data> {
   readonly scopeKey: string;
   readonly revision: number;
-  readonly document: Node;
+  readonly document: JSONContent;
   readonly data: Data;
 }
 

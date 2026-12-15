@@ -93,7 +93,9 @@ describe("composer", () => {
       await Promise.resolve();
     });
     expect(send).toHaveBeenCalledOnce();
-    expect(send.mock.calls[0]?.[0].snapshot.document.textContent).toBe("x");
+    expect(
+      send.mock.calls[0]?.[0].snapshot.document.content?.[0]?.content?.[0]?.text
+    ).toBe("x");
     expect(input.textContent).toBe("xx");
   });
 

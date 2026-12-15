@@ -162,7 +162,7 @@ const Draft = <Data, Intent>({
       scopeKey,
       data,
       revision: revision.current,
-      document: editor.state.doc,
+      document: editor.getJSON(),
     };
 
     void delivery.submit(

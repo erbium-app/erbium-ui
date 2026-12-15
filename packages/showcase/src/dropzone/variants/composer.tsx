@@ -3,37 +3,18 @@ import {
   useAttachments,
 } from "@erbium-ui/react/attachment-manager";
 import type { AttachmentManager } from "@erbium-ui/react/attachment-manager";
-import { Dropzone as Primitive } from "@erbium-ui/react/dropzone";
-import { runEditorCommand } from "@erbium-ui/react/editor";
 import {
-  detachEditorReference,
   editorReferenceItem,
   editorReferenceKey,
 } from "@erbium-ui/react/editor/reference";
 import type { Upload } from "@erbium-ui/react/upload";
-import {
-  Dropzone,
-  DropzoneOverlay,
-  UploadAttachment,
-} from "@erbium/ui/blocks/dropzone";
+import { Composer } from "@erbium/ui/blocks/composer";
 import { ReferencePreview } from "@erbium/ui/blocks/reference-preview";
 import type {
   ReferencePreviewResolution,
   ReferencePreviewResolver,
 } from "@erbium/ui/blocks/reference-preview";
-import { AttachmentGroup } from "@erbium/ui/components/attachment";
-import { Button } from "@erbium/ui/components/button";
-import {
-  createComposerExtensions,
-  Editor,
-  EditorContent,
-  useEditorInstance,
-} from "@erbium/ui/editor/editor";
-import { useEditorDropzone } from "@erbium/ui/editor/editor-dropzone";
-import { createEditorReferenceExtensions } from "@erbium/ui/editor/editor-reference";
-import { EditorSuggestionMenu } from "@erbium/ui/editor/editor-suggestion-menu";
-import type * as React from "react";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, useState } from "react";
 
 import { simulateUpload } from "#uploading";
 
@@ -86,72 +67,13 @@ const useUploadPreviews = (manager: AttachmentManager) => {
   }, [manager, revision]).resolve;
 };
 
-const ComposerDropzone = ({
-  attach,
-  children,
-}: {
-  attach: ReturnType<typeof useEditorDropzone>["attach"];
-  children: React.ReactNode;
-}) => {
-  const editor = useEditorInstance();
-
-  return (
-    <Dropzone
-      target="page"
-      {...rules}
-      onFiles={(files, details) => {
-        attach(editor, files, details);
-      }}
-    >
-      {children}
-      <Primitive.Trigger
-        render={
-          <Button type="button" className="m-2" size="sm" variant="ghost" />
-        }
-      >
-        Attach images
-      </Primitive.Trigger>
-      <DropzoneOverlay>Drop images to attach</DropzoneOverlay>
-    </Dropzone>
-  );
-};
-
-const AttachmentStrip = ({ manager }: { manager: AttachmentManager }) => {
-  const editor = useEditorInstance();
-  const attachments = useAttachments(manager);
-
-  if (attachments.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="px-3 pt-2">
-      <AttachmentGroup aria-label="Attached images">
-        {attachments.map((reference) => (
-          <UploadAttachment
-            key={editorReferenceKey(reference)}
-            store={manager.uploads}
-            id={reference.id}
-            size="sm"
-            className="max-w-48"
-            // One Undo restores the image and every mention of it.
-            onRemove={() => {
-              runEditorCommand(editor, detachEditorReference(reference));
-            }}
-          />
-        ))}
-      </AttachmentGroup>
-    </div>
-  );
-};
-
 const MentionMenu = ({ manager }: { manager: AttachmentManager }) => {
   const attachments = useAttachments(manager);
 
   return (
-    <EditorSuggestionMenu
+    <Composer.Suggestions
       label="Images"
-      scopeKey={JSON.stringify(attachments.map(editorReferenceKey))}
+      key={JSON.stringify(attachments.map(editorReferenceKey))}
       sources={{
         "@": {
           allowSpaces: true,
@@ -172,39 +94,39 @@ export default function DropzoneComposerExample() {
 
   const resolve = useUploadPreviews(manager);
 
-  const { attach, clipboard, rejected, onDocumentChange } = useEditorDropzone(
-    manager,
-    rules
-  );
-
-  const extensions = useMemo(
-    () =>
-      createComposerExtensions({
-        clipboard,
-        extensions: createEditorReferenceExtensions(),
-      }),
-    [clipboard]
-  );
+  const [sent, setSent] = useState(0);
 
   return (
     <div className="flex w-full max-w-lg flex-col gap-related">
       <ReferencePreview resolve={resolve}>
-        <Editor
+        <Composer.Root
+          scopeKey={manager.scope}
           label="Prompt"
-          className="w-full rounded-xl surface-field"
-          extensions={extensions}
-          onDocumentChange={onDocumentChange}
+          attachments={manager}
+          target="page"
+          rules={rules}
+          allowAttachmentsOnly
+          onSubmit={({ operationId }) => {
+            setSent((count) => count + 1);
+
+            return { kind: "accepted", operationId };
+          }}
         >
-          <ComposerDropzone attach={attach}>
-            <AttachmentStrip manager={manager} />
-            <EditorContent className="[&_.tiptap]:min-h-20 [&_.tiptap]:p-3" />
+          <Composer.Frame>
+            <Composer.Status />
+            <Composer.Attachments manager={manager} />
+            <Composer.Input placeholder="Drop an image, then type @ to mention it" />
             <MentionMenu manager={manager} />
-          </ComposerDropzone>
-        </Editor>
+            <Composer.Toolbar>
+              <Composer.Attach>Attach images</Composer.Attach>
+              <Composer.Submit />
+            </Composer.Toolbar>
+            <Composer.DropOverlay>Drop images to attach</Composer.DropOverlay>
+          </Composer.Frame>
+        </Composer.Root>
       </ReferencePreview>
-      {/* Mounted while empty, so screen readers announce what was left out. */}
-      <output className="block text-metadata text-error empty:hidden">
-        {rejected.length > 0 && `Not added: ${rejected.join(", ")}`}
+      <output className="text-metadata text-muted-foreground">
+        {sent > 0 && `Simulated sends: ${sent}`}
       </output>
     </div>
   );

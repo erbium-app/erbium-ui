@@ -1906,6 +1906,19 @@
     ]
   },
   {
+    "name": "composer",
+    "title": "Blocks/Composer",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/composer/variants/overview.tsx",
+        "usage": ["src/composer/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "context-menu",
     "title": "Components/Context Menu",
     "variants": [

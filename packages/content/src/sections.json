@@ -131,6 +131,7 @@
       "code-block",
       "block-editor",
       "copy-button",
+      "composer",
       "dropzone",
       "diff-view",
       "file-view",
@@ -196,6 +197,7 @@
       "tag-creation",
       "truncate",
       "video-player",
+      "composer",
       "dropzone",
       "upload",
       "attachment-manager"

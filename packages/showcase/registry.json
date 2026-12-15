@@ -8867,6 +8867,68 @@
       ]
     },
     {
+      "description": "All composer examples.",
+      "name": "composer-examples",
+      "registryDependencies": ["@erbium-examples/composer-overview"],
+      "title": "Composer examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "composer-overview",
+      "type": "registry:component",
+      "title": "Composer: Overview",
+      "description": "Focus the input and press Tab to accept the suggested prompt, or type `/` to choose a template. Send to see the Markdown this example captured locally.",
+      "registryDependencies": [
+        "@erbium/composer",
+        "@erbium/editor",
+        "@erbium/input-group",
+        "@erbium/kbd",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/overview.tsx",
+          "target": "@components/showcase/composer/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "composer-stories",
+      "type": "registry:item",
+      "title": "Composer stories",
+      "description": "All composer variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/composer",
+        "@erbium/csp-provider",
+        "@erbium/editor",
+        "@erbium/input-group",
+        "@erbium/kbd",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/composer/composer.stories.tsx",
+          "target": "@components/showcase/composer/composer.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/composer/variants/overview.tsx",
+          "target": "@components/showcase/composer/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "context-menu-basic",
       "type": "registry:block",
       "title": "Context Menu: Basic",
@@ -11672,13 +11734,7 @@
       "description": "Drag images anywhere on the page: the composer shows its overlay and attaches them in one Undo step. Type `@` to mention an attachment, and hover the mention to see its progress or preview. Remove a card and press Undo to bring it back and resume its upload.",
       "dependencies": ["@erbium-ui/react@^0.7.8"],
       "registryDependencies": [
-        "@erbium/attachment",
-        "@erbium/button",
-        "@erbium/dropzone",
-        "@erbium/editor",
-        "@erbium/editor-dropzone",
-        "@erbium/editor-reference",
-        "@erbium/editor-suggestion-menu",
+        "@erbium/composer",
         "@erbium/reference-preview",
         "@erbium/styles"
       ],
@@ -11759,15 +11815,11 @@
       "dependencies": ["@erbium-ui/react@^0.7.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
-        "@erbium/attachment",
         "@erbium/button",
+        "@erbium/composer",
         "@erbium/csp-provider",
         "@erbium/dialog",
         "@erbium/dropzone",
-        "@erbium/editor",
-        "@erbium/editor-dropzone",
-        "@erbium/editor-reference",
-        "@erbium/editor-suggestion-menu",
         "@erbium/reference-preview",
         "@erbium/skeleton",
         "@erbium/styles",
