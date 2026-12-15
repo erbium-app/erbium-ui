@@ -2,6 +2,9 @@ name: Checks and builds
 
 on:
   pull_request:
+  # Pushes to main deploy, so the same checks run on them.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -47,6 +50,10 @@ jobs:
         run: vp test run apps/docs
       - name: Verify the committed registry is current
         run: vp run registry:check
+      - name: Verify generated Storybook adapters are current
+        run: |
+          vp run --filter ./packages/showcase generate
+          git diff --exit-code -- apps/storybook
       - name: Validate and build applications
         run: vp run ready
       - name: Typecheck infrastructure

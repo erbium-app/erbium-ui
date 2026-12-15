@@ -50,6 +50,10 @@ export default {
     ...(core.ignorePatterns ?? []),
     "**/dist-ssr",
     "packages/ui/.registry-build",
+    // Vendored agent skills are third-party and update from their source (oxfmt skips
+    // them for the same reason). `.claude/skills` mirrors `.agents/skills`.
+    ".agents/skills/**",
+    ".claude/skills/**",
   ],
   jsPlugins: [
     // Re-declared on the root config so dependency analyzers (Knip) can see
@@ -108,6 +112,8 @@ export default {
       // Oxlint 1.97.0 crashes this rule on a `declare module`, `declare global` or `namespace`
       // block: https://github.com/oxc-project/oxc/issues/30960. Drop this once it is fixed.
       files: [
+        "**/*.d.ts",
+        "apps/website/src/chat/*.server.ts",
         "packages/ui/src/blocks/app-shell.tsx",
         "packages/ui/src/components/skeleton.tsx",
       ],
@@ -208,6 +214,10 @@ export default {
       "error",
       { collapse: false, logical: false },
     ],
+    "better-tailwindcss/no-conflicting-classes": "error",
+    "better-tailwindcss/no-deprecated-classes": "error",
+    "better-tailwindcss/no-duplicate-classes": "error",
+    "better-tailwindcss/no-unnecessary-whitespace": "error",
     // Imports never climb with `../`: a package uses the `#` aliases in its package.json, an app
     // uses `@/`, and another package is imported by name.
     "import/no-relative-parent-imports": "error",
