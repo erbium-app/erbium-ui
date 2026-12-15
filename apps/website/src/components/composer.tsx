@@ -4,23 +4,13 @@ import {
 } from "@erbium-ui/react/attachment-manager";
 import type { AttachmentManager } from "@erbium-ui/react/attachment-manager";
 import { Dropzone as Primitive } from "@erbium-ui/react/dropzone";
-import { runEditorCommand } from "@erbium-ui/react/editor";
-import {
-  createEditorReferenceExtensions,
-  detachEditorReference,
-} from "@erbium-ui/react/editor/reference";
-import {
-  Dropzone,
-  DropzoneOverlay,
-  UploadAttachment,
-} from "@erbium/ui/blocks/dropzone";
-import { AttachmentGroup } from "@erbium/ui/components/attachment";
+import { createEditorReferenceExtensions } from "@erbium-ui/react/editor/reference";
+import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
+import { Dropzone, DropzoneOverlay } from "@erbium/ui/blocks/dropzone";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Icon } from "@erbium/ui/components/icon";
 import {
-  InputGroup,
-  InputGroupAddon,
   InputGroupButton,
   InputGroupText,
 } from "@erbium/ui/components/input-group";
@@ -29,7 +19,6 @@ import { Textarea } from "@erbium/ui/components/textarea";
 import {
   createComposerExtensions,
   Editor,
-  EditorContent,
   serializeMarkdown,
   useEditorInstance,
 } from "@erbium/ui/editor/editor";
@@ -304,38 +293,20 @@ const PromptForm = ({
                 intake.attach(editor, batch, details);
               }}
             >
-              <InputGroup>
-                {files.length > 0 && (
-                  <div className="w-full px-3 pt-2">
-                    <AttachmentGroup aria-label="Attached text files">
-                      {files.map((ref) => (
-                        <UploadAttachment
-                          key={ref.id}
-                          id={ref.id}
-                          store={manager.uploads}
-                          size="sm"
-                          className="max-w-48"
-                          onRemove={() => {
-                            runEditorCommand(
-                              editor,
-                              detachEditorReference(ref)
-                            );
-                          }}
-                        />
-                      ))}
-                    </AttachmentGroup>
-                  </div>
-                )}
+              <PromptComposer.Frame>
+                <PromptComposer.Attachments
+                  manager={manager}
+                  label="Attached text files"
+                />
                 <DropzoneOverlay className="rounded-lg">
                   Drop text or Markdown files
                 </DropzoneOverlay>
-                <EditorContent
-                  className="relative max-h-48 min-h-16 w-full overflow-y-auto px-3 py-2 [&_.tiptap]:min-h-12 [&_.tiptap:focus-visible]:ring-0"
-                  data-placeholder={placeholder}
+                <PromptComposer.Input
+                  placeholder={placeholder}
                   aria-invalid={!field.state.meta.isValid}
                   onBlur={field.handleBlur}
                 />
-                <InputGroupAddon align="block-end">
+                <PromptComposer.Toolbar>
                   <Primitive.Trigger
                     render={
                       <InputGroupButton aria-label="Attach text or Markdown files" />
@@ -369,8 +340,8 @@ const PromptForm = ({
                       <Icon name="send" />
                     </InputGroupButton>
                   )}
-                </InputGroupAddon>
-              </InputGroup>
+                </PromptComposer.Toolbar>
+              </PromptComposer.Frame>
             </Dropzone>
             <output className="block text-metadata text-error empty:hidden">
               {intake.rejected.length > 0 &&
