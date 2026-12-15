@@ -69,6 +69,46 @@ describe("editor suggestions", () => {
   const key = (name: string) =>
     fireEvent.keyDown(editor.view.dom, { key: name });
 
+  it.each(["/", "@"] as const)(
+    "portals %s outside the scrollable editor and cleans up on dismissal",
+    async (trigger) => {
+      const { container } = render(
+        <div dir="rtl" lang="fa">
+          {fixture({
+            [trigger]: { items: [{ id: "one", label: "One", text: "first" }] },
+          })}
+        </div>
+      );
+
+      type(trigger);
+      const list = await screen.findByRole("listbox");
+      expect(container.contains(list)).toBeFalsy();
+      expect(list.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
+      expect(list.closest("[lang]")?.getAttribute("lang")).toBe("fa");
+      expect(document.activeElement).toBe(editor.view.dom);
+      key("Escape");
+      await waitFor(() => {
+        expect(list.isConnected).toBeFalsy();
+      });
+    }
+  );
+
+  it("keeps suggestions in the owning overlay outside its clipped panel", async () => {
+    render(
+      <div data-base-ui-portal="" data-testid="portal">
+        <div data-testid="panel">
+          {fixture({
+            "/": { items: [{ id: "one", label: "One", text: "first" }] },
+          })}
+        </div>
+      </div>
+    );
+    type("/");
+    const list = await screen.findByRole("listbox");
+    expect(screen.getByTestId("portal").contains(list)).toBeTruthy();
+    expect(screen.getByTestId("panel").contains(list)).toBeFalsy();
+  });
+
   it("uses Base UI filtering, skips disabled rows and sends only on the next Enter", async () => {
     render(
       fixture({

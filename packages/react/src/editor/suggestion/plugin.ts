@@ -182,7 +182,11 @@ const registerSuggestions = (editor: Editor, options: Options) => {
     pluginKey: key,
     findSuggestionMatch: (config) => matchTrigger(sources(), config),
     dismissOnOutsideClick: true,
-    container: editable.parentElement ?? undefined,
+    // Editor.Content can scroll and clip. Mount beside the panel in its
+    // overlay layer so modal isolation still includes the listbox.
+    container:
+      editable.closest<HTMLElement>("[data-base-ui-portal], dialog[open]") ??
+      editable.ownerDocument.body,
     allow: ({ state }) =>
       state.selection.$from.parent.type.spec.code !== true &&
       !editor.isActive("code"),
@@ -243,6 +247,19 @@ const registerSuggestions = (editor: Editor, options: Options) => {
     },
     render: () => ({
       onStart: (match) => {
+        // The portal no longer inherits the editor's local language and direction.
+        for (const attribute of ["dir", "lang"]) {
+          const value = editable
+            .closest(`[${attribute}]`)
+            ?.getAttribute(attribute);
+
+          if (value === undefined || value === null) {
+            host.removeAttribute(attribute);
+          } else {
+            host.setAttribute(attribute, value);
+          }
+        }
+
         unmount = match.mount(host);
         update(match);
       },
