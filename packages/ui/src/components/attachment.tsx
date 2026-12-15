@@ -1,10 +1,12 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { notchBadgeClassName } from "#classes/notch";
+import { useEventListener } from "#hooks/use-event-listener";
 import { animateLayout } from "#lib/animate-layout";
 import { cn } from "#lib/utils";
 
@@ -221,35 +223,82 @@ const AttachmentRemove = ({
 // Attachments scale in and out as they are added and removed.
 const animateAttachments = animateLayout({ items: "pop" });
 
+// A vertical wheel can move the strip, but native horizontal gestures, zoom
+// and scrolling beyond either end still belong to the browser.
+const scrollAttachments = (event: WheelEvent) => {
+  const viewport = event.currentTarget;
+
+  if (
+    !(viewport instanceof HTMLElement) ||
+    event.defaultPrevented ||
+    !event.cancelable
+  ) {
+    return;
+  }
+
+  if (event.ctrlKey || event.shiftKey || event.deltaX !== 0 || !event.deltaY) {
+    return;
+  }
+
+  const max = viewport.scrollWidth - viewport.clientWidth;
+  const position = Math.abs(viewport.scrollLeft);
+
+  if (max <= 0 || (event.deltaY < 0 ? position <= 0 : position >= max - 0.5)) {
+    return;
+  }
+
+  const style = getComputedStyle(viewport);
+  let distance = event.deltaY;
+
+  if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+    distance *= Number(style.lineHeight.replace("px", "")) || 16;
+  } else if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+    distance *= viewport.clientWidth;
+  }
+
+  event.preventDefault();
+  viewport.scrollLeft += style.direction === "rtl" ? -distance : distance;
+};
+
 /* A scroller clips at its edges, and a card's rim and shadow draw outside its box. The content
    is padded to make room for them, and the negative margin gives the sides back, so the cards
    still line up with what is around the group. */
 const AttachmentGroup = ({
+  ref,
   className,
   children,
   ...props
-}: React.ComponentProps<"div">) => (
-  <ScrollArea
-    className="-mx-1 min-w-0"
-    fade="horizontal"
-    scrollbar="none"
-    viewportClassName="overflow-y-hidden!"
-    contentRef={animateAttachments}
-    viewportRender={
-      <div
-        data-slot="attachment-group"
-        className={cn(
-          "snap-x snap-mandatory scroll-px-1 overscroll-x-contain",
-          className
-        )}
-        {...props}
-      />
-    }
-    contentClassName="flex min-w-full gap-related p-1 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
-  >
-    {children}
-  </ScrollArea>
-);
+}: React.ComponentProps<"div">) => {
+  const viewport = React.useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(viewport, ref);
+  useEventListener(() => viewport.current, "wheel", scrollAttachments);
+
+  return (
+    <ScrollArea
+      className="-mx-1 min-w-0"
+      fade="horizontal"
+      orientation="horizontal"
+      viewportRole="group"
+      scrollbarVisibility="hover"
+      viewportClassName="overflow-y-hidden!"
+      contentRef={animateAttachments}
+      viewportRender={
+        <div
+          data-slot="attachment-group"
+          ref={mergedRef}
+          className={cn(
+            "snap-x snap-proximity scroll-px-1 overscroll-x-contain",
+            className
+          )}
+          {...props}
+        />
+      }
+      contentClassName="flex w-max min-w-full gap-related p-1 pb-2 has-data-[slot=attachment-remove]:pt-2 has-data-[slot=attachment-remove]:pe-2 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start"
+    >
+      {children}
+    </ScrollArea>
+  );
+};
 
 export {
   Attachment,

@@ -141,13 +141,18 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "Erbium attachment component.",
-      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/icon",
         "@erbium/notch-classes",
         "@erbium/scroll-area",
+        "@erbium/use-event-listener",
         "@erbium/utils"
       ],
       "files": [

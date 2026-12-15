@@ -319,7 +319,7 @@ const Attachments = ({
   const files = useAttachments(manager);
 
   return files.length > 0 ? (
-    <div className="w-full px-3 pt-2">
+    <div className="w-full min-w-0 px-3 pt-2 contain-[inline-size]">
       <AttachmentGroup aria-label={label}>
         {files.map((reference) => (
           <UploadAttachment

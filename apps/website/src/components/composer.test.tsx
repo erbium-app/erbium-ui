@@ -96,6 +96,55 @@ describe(Composer, () => {
     vi.unstubAllGlobals();
   });
 
+  it("scrolls long attachment rows independently and releases the wheel at the edges", async () => {
+    const manager = createAttachmentManager({
+      scope: "many",
+      upload: async (file) => await Promise.resolve(file.name),
+    });
+
+    render(
+      <SharedComposer.Root
+        scopeKey="many"
+        label="Draft"
+        attachments={manager}
+        target="page"
+        onSubmit={({ operationId }) => ({ kind: "accepted", operationId })}
+      >
+        <SharedComposer.Frame>
+          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Input />
+        </SharedComposer.Frame>
+      </SharedComposer.Root>
+    );
+    await screen.findByRole("textbox", { name: "Draft" });
+    fireEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: Array.from(
+          { length: 10 },
+          (_, i) => new File(["data"], `doc-${i}.txt`)
+        ),
+      },
+    });
+    const strip = await screen.findByLabelText("Attachments");
+    // jsdom has no layout or native scroll bounds.
+    Object.defineProperties(strip, {
+      clientWidth: { value: 300 },
+      scrollWidth: { value: 1600 },
+    });
+
+    const wheel = (deltaY: number, deltaX = 0) =>
+      fireEvent.wheel(strip, { deltaY, deltaX, cancelable: true });
+
+    expect(wheel(-40)).toBeTruthy();
+    expect(wheel(40)).toBeFalsy();
+    expect(strip.scrollLeft).toBe(40);
+    expect(wheel(40, 20)).toBeTruthy();
+    strip.scrollLeft = 1300;
+    expect(wheel(40)).toBeTruthy();
+  });
+
   it("combines picker and page drops in one attachment-only draft", async () => {
     const manager = createAttachmentManager({
       scope: "test",
