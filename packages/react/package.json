@@ -65,6 +65,7 @@
   "exports": {
     "./attachment-manager": "./src/attachment-manager/index.ts",
     "./carousel": "./src/carousel/index.ts",
+    "./composer": "./src/composer/index.ts",
     "./cascader": "./src/cascader/index.ts",
     "./dropzone": "./src/dropzone/index.ts",
     "./editable": "./src/editable/index.ts",
@@ -102,6 +103,10 @@
       "./carousel": {
         "types": "./dist/carousel/index.d.ts",
         "default": "./dist/carousel/index.js"
+      },
+      "./composer": {
+        "types": "./dist/composer/index.d.ts",
+        "default": "./dist/composer/index.js"
       },
       "./cascader": {
         "types": "./dist/cascader/index.d.ts",

@@ -157,6 +157,7 @@ const reactPackageJson = JSON.parse(
   await readFile(path.join(packageRoot, "../react/package.json"), "utf-8")
 );
 
+const tiptapReact = "@tiptap/react";
 const editorPeers = ["@tiptap/core", "@tiptap/pm"];
 
 const markdownPeers = [
@@ -180,7 +181,7 @@ const optionalPeersByEntry = new Map([
       "@tiptap/extension-drag-handle",
       "@tiptap/extension-drag-handle-react",
       "@tiptap/extension-node-range",
-      "@tiptap/react",
+      tiptapReact,
       "@tiptap/suggestion",
     ],
   ],
@@ -190,9 +191,10 @@ const optionalPeersByEntry = new Map([
       ...markdownPeers,
       "@tiptap/extension-code-block",
       "@tiptap/extension-node-range",
-      "@tiptap/react",
+      tiptapReact,
     ],
   ],
+  ["@erbium-ui/react/composer", [...markdownPeers, tiptapReact]],
   ["@erbium-ui/react/editor/markdown", markdownPeers],
   ["@erbium-ui/react/editor/presets/composer", markdownPeers],
   [

@@ -18,6 +18,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
+| `@erbium-ui/react/composer` | `Composer` and submission hooks | `createComposerDelivery`, `canSubmit` |
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
@@ -48,6 +49,10 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/video-player/hls` | `HlsVideo` | — |
 
 In React Server Components, compose interactive parts and hooks in a client component. You can call the helpers in the last column directly in server code.
+
+## Composer
+
+Use `Composer.Root` and `Composer.Input` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Submit with `useComposerActions().submit` and derive button availability with `useComposerCanSubmit()`. Return a receipt with the original operation ID. Only acceptance of an unchanged draft starts a fresh editor. Read `useComposerSubmission()` for rejected or uncertain deliveries.
 
 ## Attachment Manager
 
