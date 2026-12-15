@@ -775,6 +775,7 @@
         "@erbium/attachment",
         "@erbium/border-beam",
         "@erbium/checkbox",
+        "@erbium/composer-references",
         "@erbium/dropzone",
         "@erbium/editor",
         "@erbium/editor-dropzone",
@@ -782,12 +783,37 @@
         "@erbium/editor-suggestion-menu",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/reference-preview",
         "@erbium/utils"
       ],
       "files": [
         {
           "path": "src/blocks/composer.tsx",
           "target": "@blocks/composer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "composer-references",
+      "type": "registry:block",
+      "title": "Composer References",
+      "description": "Erbium composer references block.",
+      "dependencies": [
+        "@erbium-ui/react@^0.7.8",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-drag-handle-react@~3.35.2",
+        "@tiptap/extension-drag-handle@~3.35.2",
+        "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/suggestion@~3.35.2"
+      ],
+      "registryDependencies": ["@erbium/reference-preview"],
+      "files": [
+        {
+          "path": "src/blocks/composer-references.tsx",
+          "target": "@blocks/composer-references.tsx",
           "type": "registry:block"
         }
       ]

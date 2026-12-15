@@ -20,7 +20,7 @@ import {
 import { useEffect, useSyncExternalStore } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { AttachmentGroup } from "#components/attachment";
+import { AttachmentGroup, AttachmentTrigger } from "#components/attachment";
 import { Checkbox } from "#components/checkbox";
 import { Icon } from "#components/icon";
 import {
@@ -35,9 +35,23 @@ import { EditorSuggestionMenu } from "#editor/editor-suggestion-menu";
 import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
+import {
+  References,
+  ComposerReferences,
+  useComposerReferences,
+  withReferences,
+  referenceScope,
+} from "./composer-references";
 import { Dropzone, DropzoneOverlay, UploadAttachment } from "./dropzone";
+import { ReferencePreview, ReferencePreviewTrigger } from "./reference-preview";
+import type {
+  ReferencePreviewResolver,
+  ReferencePreviewItem,
+} from "./reference-preview";
 
 interface Files {
+  context?: readonly ReferencePreviewItem[];
+  resolve?: ReferencePreviewResolver;
   attachments: AttachmentManager;
   rules?: FileRules;
   target?: DropzoneRootProps["target"];
@@ -81,6 +95,8 @@ const taskItem = createTaskItem(Checkbox);
 
 const FileDraft = <Data, Intent>({
   attachments,
+  context,
+  resolve,
   rules = defaultRules,
   target,
   children,
@@ -99,61 +115,92 @@ const FileDraft = <Data, Intent>({
   );
 
   return (
-    <Primitive.Root
-      {...props}
-      blocked={blocked || waiting}
-      preset={{
-        ...preset,
-        taskItem,
-        clipboard: { ...preset?.clipboard, ...intake.clipboard },
-        extensions: [
-          ...createEditorReferenceExtensions(),
-          ...(preset?.extensions ?? []),
-        ],
-      }}
-      onDocumentChange={(doc, details) => {
-        intake.onDocumentChange(doc);
-        onDocumentChange?.(doc, details);
-      }}
-      onClear={() => {
-        attachments.clear();
-        onClear?.();
-      }}
+    <ComposerReferences
+      manager={attachments}
+      context={context}
+      resolve={resolve}
     >
-      <FileZone
-        attachments={attachments}
-        rules={rules}
-        target={target}
-        attach={intake.attach}
-        disabled={props.readOnly}
+      <Primitive.Root
+        {...props}
+        blocked={blocked || waiting}
+        preset={{
+          ...preset,
+          taskItem,
+          clipboard: { ...preset?.clipboard, ...intake.clipboard },
+          extensions: [
+            ...createEditorReferenceExtensions(),
+            ...(preset?.extensions ?? []),
+          ],
+        }}
+        onDocumentChange={(doc, details) => {
+          intake.onDocumentChange(doc);
+          onDocumentChange?.(doc, details);
+        }}
+        onClear={() => {
+          attachments.clear();
+          onClear?.();
+        }}
       >
-        {children}
-      </FileZone>
-      <output className="block text-metadata text-error empty:hidden">
-        {intake.rejected.length > 0 &&
-          `Not added: ${intake.rejected.join(", ")}`}
-      </output>
-    </Primitive.Root>
+        <FileZone
+          attachments={attachments}
+          rules={rules}
+          target={target}
+          attach={intake.attach}
+          disabled={props.readOnly}
+        >
+          {children}
+        </FileZone>
+        <output className="block text-metadata text-error empty:hidden">
+          {intake.rejected.length > 0 &&
+            `Not added: ${intake.rejected.join(", ")}`}
+        </output>
+      </Primitive.Root>
+    </ComposerReferences>
   );
 };
 
 const Root = <Data, Intent>({
   attachments,
+  context,
+  resolve,
   rules,
   target,
   ...props
-}: ComposerRootProps<Data, Intent> & Partial<Files>) =>
-  attachments ? (
-    <FileDraft
-      {...props}
-      key={props.scopeKey}
-      attachments={attachments}
-      rules={rules}
-      target={target}
-    />
+}: ComposerRootProps<Data, Intent> & Partial<Files>) => {
+  if (attachments) {
+    return (
+      <FileDraft
+        {...props}
+        key={props.scopeKey}
+        context={context}
+        resolve={resolve}
+        attachments={attachments}
+        rules={rules}
+        target={target}
+      />
+    );
+  }
+
+  return context && resolve ? (
+    <References value={context}>
+      <ReferencePreview resolve={resolve}>
+        <Primitive.Root
+          {...props}
+          preset={{
+            ...props.preset,
+            taskItem,
+            extensions: [
+              ...createEditorReferenceExtensions(),
+              ...(props.preset?.extensions ?? []),
+            ],
+          }}
+        />
+      </ReferencePreview>
+    </References>
   ) : (
     <Primitive.Root {...props} preset={{ ...props.preset, taskItem }} />
   );
+};
 
 const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   <InputGroup
@@ -236,9 +283,26 @@ const Status = ({ activity }: { activity?: string }) => {
   );
 };
 
-const Suggestions = (
-  props: Omit<ComponentProps<typeof EditorSuggestionMenu>, "scopeKey">
-) => <EditorSuggestionMenu scopeKey={useComposerScopeKey()} {...props} />;
+const defaultSources = {};
+
+const Suggestions = ({
+  sources = defaultSources,
+  label = "Suggestions",
+  ...props
+}: Partial<Omit<ComponentProps<typeof EditorSuggestionMenu>, "scopeKey">>) => {
+  const references = useComposerReferences();
+  const scope = useComposerScopeKey();
+
+  return (
+    <EditorSuggestionMenu
+      label={label}
+      key={referenceScope(scope, references)}
+      scopeKey={scope}
+      sources={withReferences(sources, references)}
+      {...props}
+    />
+  );
+};
 
 const Attach = ({ children = "Attach" }: { children?: ReactNode }) => (
   <Intake.Trigger render={<InputGroupButton />}>{children}</Intake.Trigger>
@@ -260,6 +324,12 @@ const Attachments = ({
         {files.map((reference) => (
           <UploadAttachment
             key={editorReferenceKey(reference)}
+            trigger={
+              <AttachmentTrigger
+                aria-label={`Preview ${reference.label}`}
+                render={<ReferencePreviewTrigger reference={reference} />}
+              />
+            }
             store={manager.uploads}
             id={reference.id}
             size="sm"

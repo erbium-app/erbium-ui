@@ -132,6 +132,7 @@ type UploadAttachmentProps = Omit<
   React.ComponentProps<typeof Attachment>,
   "state" | "children"
 > & {
+  trigger?: React.ReactNode;
   store: UploadStore;
   id: string;
   /** Called by the remove badge. Defaults to removing the upload from the store. */
@@ -141,6 +142,7 @@ type UploadAttachmentProps = Omit<
 /* One upload as an attachment card. It follows that upload alone, so progress re-renders this
    card and nothing else. Images show their local preview, dimmed until the upload is done. */
 const UploadAttachment = ({
+  trigger,
   store,
   id,
   onRemove,
@@ -165,6 +167,7 @@ const UploadAttachment = ({
           <img alt="" src={preview} />
         )}
       </AttachmentMedia>
+      {status === "done" && preview !== null && trigger}
       <AttachmentContent>
         <AttachmentTitle>{file.name}</AttachmentTitle>
         <AttachmentDescription>{describe(upload)}</AttachmentDescription>
