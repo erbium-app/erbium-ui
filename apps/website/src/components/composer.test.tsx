@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { createAttachmentManager } from "@erbium-ui/react/attachment-manager";
+import { readEditorAttachments } from "@erbium-ui/react/editor/reference";
+import { Composer as SharedComposer } from "@erbium/ui/blocks/composer";
 import {
   cleanup,
   fireEvent,
@@ -91,6 +94,61 @@ describe(Composer, () => {
     Reflect.deleteProperty(Range.prototype, "getClientRects");
     Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
     vi.unstubAllGlobals();
+  });
+
+  it("transfers attachment-only drafts through the shared composer and resets the strip", async () => {
+    const manager = createAttachmentManager({
+      scope: "test",
+      upload: async (file) => await Promise.resolve(file.name),
+    });
+
+    const accepted = vi.fn<(labels: string[]) => void>();
+    render(
+      <SharedComposer.Root
+        scopeKey={manager.scope}
+        label="Draft"
+        attachments={manager}
+        target="page"
+        allowAttachmentsOnly
+        onSubmit={({ operationId, snapshot }) => {
+          accepted(
+            readEditorAttachments(snapshot.document).map((file) => file.label)
+          );
+
+          return { kind: "accepted", operationId };
+        }}
+      >
+        <SharedComposer.Frame>
+          <SharedComposer.Attachments manager={manager} />
+          <SharedComposer.Input />
+          <SharedComposer.Toolbar>
+            <SharedComposer.Attach />
+            <SharedComposer.Submit />
+          </SharedComposer.Toolbar>
+        </SharedComposer.Frame>
+      </SharedComposer.Root>
+    );
+    await screen.findByRole("textbox", { name: "Draft" });
+    const send = screen.getByRole("button", { name: "Send" });
+    expect(send.hasAttribute("disabled")).toBeTruthy();
+    fireEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: [new File(["draft"], "report.md")],
+      },
+    });
+    await waitFor(() => {
+      expect(send.hasAttribute("disabled")).toBeFalsy();
+    });
+    fireEvent.click(send);
+    await waitFor(() => {
+      expect(accepted).toHaveBeenCalledExactlyOnceWith(["report.md"]);
+    });
+    await waitFor(() => {
+      expect(manager.attachments()).toHaveLength(0);
+    });
+    expect(screen.queryByText("report.md")).toBeNull();
   });
 
   it("previews and sends only accepted page drops with the prompt", async () => {
