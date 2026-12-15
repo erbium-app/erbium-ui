@@ -305,9 +305,15 @@ const manifest: Catalog[] = plans.map((plan, index) => {
   };
 });
 
-/** Re-exports one showcase variant under its display title. */
+/**
+ * Re-exports one showcase variant under its display title. A variant named like a global
+ * (`Promise`) is declared under another name and exported as the global's name, so the
+ * adapter module never shadows the global.
+ */
 const adapterStory = ({ exportName, title }: Variant): string =>
-  `export const ${exportName} = { ...showcases.${exportName}, name: ${JSON.stringify(title)} };`;
+  exportName in globalThis
+    ? `const ${exportName}Story = { ...showcases.${exportName}, name: ${JSON.stringify(title)} };\nexport { ${exportName}Story as ${exportName} };`
+    : `export const ${exportName} = { ...showcases.${exportName}, name: ${JSON.stringify(title)} };`;
 
 await Promise.all(
   manifest.map(async (catalog) => {

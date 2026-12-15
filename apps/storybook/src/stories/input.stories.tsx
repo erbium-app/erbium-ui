@@ -18,7 +18,9 @@ export const FileControl = { ...showcases.FileControl, name: "File Control" };
 
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
-export const File = { ...showcases.File, name: "File" };
+const FileStory = { ...showcases.File, name: "File" };
+
+export { FileStory as File };
 
 export const Basic = { ...showcases.Basic, name: "Basic" };
 

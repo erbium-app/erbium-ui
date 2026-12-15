@@ -5,7 +5,7 @@ const sources = import.meta.glob<string>("./**/*.{tsx,ts}", {
 });
 
 export const showcaseSource = (path: string) => {
-  const source = sources[`./${path.replace(/^src\//, "")}`];
+  const source = sources[`./${path.replace(/^src\//u, "")}`];
 
   if (!source) {
     throw new Error(`Missing showcase source: ${path}`);

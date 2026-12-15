@@ -4,6 +4,8 @@
  * lengths; their text is never shown.
  */
 
+const sampleAuthor = "Maya Okafor";
+
 interface Profile {
   name: string;
   handle: string;
@@ -17,7 +19,7 @@ const profile: Profile = {
     "https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop",
   bio: "Designs interfaces for tools that agents and people share. Previously built editors and design systems.",
   handle: "@maya",
-  name: "Maya Okafor",
+  name: sampleAuthor,
   role: "Design engineer",
 };
 
@@ -39,7 +41,7 @@ interface Article {
 }
 
 const article: Article = {
-  author: "Maya Okafor",
+  author: sampleAuthor,
   date: "Nov 12",
   excerpt:
     "A skeleton that guesses the layout moves the page twice: once when it appears and again when the content replaces it. Measuring the content itself removes both.",
@@ -82,7 +84,7 @@ const members: Member[] = [
       "https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=256&h=256&fit=crop",
     email: "maya@example.com",
     id: "1",
-    name: "Maya Okafor",
+    name: sampleAuthor,
     role: "Owner",
   },
   {
@@ -120,7 +122,7 @@ interface Preferences {
 }
 
 const preferences: Preferences = {
-  displayName: "Maya Okafor",
+  displayName: sampleAuthor,
   email: "maya@example.com",
   language: "en",
   mentions: false,

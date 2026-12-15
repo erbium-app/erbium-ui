@@ -1,3 +1,4 @@
+/* oxlint-disable anti-slop/no-unsafe-dictionary-type -- These mirror Storybook's open-ended `parameters` and `argTypes` bags, which carry any addon's keys. */
 import type { ComponentType, ReactNode } from "react";
 
 type StoryArgs<T> = T extends { component: infer C }

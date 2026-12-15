@@ -9,7 +9,9 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Types = { ...showcases.Types, name: "Types" };
 
-export const Promise = { ...showcases.Promise, name: "Promise" };
+const PromiseStory = { ...showcases.Promise, name: "Promise" };
+
+export { PromiseStory as Promise };
 
 export const Action = { ...showcases.Action, name: "Action" };
 

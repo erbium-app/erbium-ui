@@ -5,6 +5,8 @@ export default { ...meta, title: "Components/Logo Loader" };
 
 export const Playground = { ...showcases.Playground, name: "Playground" };
 
-export const Request = { ...showcases.Request, name: "Request" };
+const RequestStory = { ...showcases.Request, name: "Request" };
+
+export { RequestStory as Request };
 
 export const Replay = { ...showcases.Replay, name: "Replay" };
