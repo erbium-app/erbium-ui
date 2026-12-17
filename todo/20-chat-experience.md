@@ -1,6 +1,6 @@
 # 20 — Chat experience: scrolling and rendering
 
-Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
+Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The order of work is in [28](./28-agent-experience.md). The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
 
 ## References
 
@@ -28,7 +28,8 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The goal is a
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
-| Composer | Website uses Tiptap, Form, InputGroup and local text attachments. [Shared composer parts](./26-composer.md#primitives-to-build-in-order) remain planned. |
+| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. Drafts, queue and requests are [open](./28-agent-experience.md). |
+| Loading, message actions, retry | Missing in the website ([28](./28-agent-experience.md): B, C) |
 | Question, permission and queue docks | Missing as compositions |
 
 ## Message Scroller defects
@@ -300,8 +301,7 @@ The `trace` block ships; what remains:
 
 Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). Use the same [Tiptap composer as task and document comments](./26-composer.md#composer-surfaces). Add agent controls in the chat dock. The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
 
-- [ ] Replace the website form with the shared text variant after confirming preview parity, rejection recovery, Stop and mid-send edits on both routes.
-- [ ] Let transcript suggestions fill the current draft without submitting. Keep the same editor mounted when moving from the empty page to the bottom dock.
+- [ ] Let transcript suggestions fill the current draft without submitting.
 - [ ] Exercise queue, question and approval docks against one scoped provider. Keep attachment ownership with the suspended draft when an answer takes focus.
 
 ### 5. Docks and navigation

@@ -4,6 +4,8 @@ Track remaining work here. Remove completed tasks; source and documentation reco
 
 ## Work areas
 
+For the chat and agent experience, start with the [delivery order](./28-agent-experience.md).
+
 Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](https://linear.app/erbium/project/erbium-ui-roadmap-b4203c462578) (issues ALI-5 to ALI-49). Each issue names its source file.
 
 1. [Base UI APIs](./02-base-ui-api.md)
@@ -28,4 +30,4 @@ Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](htt
 20. [Editor and agentic composer](./25-editor.md)
 21. [Tiptap composer for chat, comments and reviews, implementation status and delivery order](./26-composer.md)
 
-Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity.
+Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity. 22. [Agent experience: delivery order](./28-agent-experience.md)

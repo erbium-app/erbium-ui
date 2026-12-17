@@ -2,7 +2,7 @@
 
 **Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, Stop and text-only transport.
 
-**Next commit.** Prove the compact reply and edit flows with the same controller. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
+**Next for the website** is in [28](./28-agent-experience.md): drafts, keys, touch and queue. **Next for the library:** prove the compact reply and edit flows with the same controller. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
@@ -89,7 +89,8 @@ The [prompt preset](../packages/react/src/editor/presets/composer.ts) accepts ex
 
 Suggestions handle Enter before the preset requests submission. The [website prompt](../apps/website/src/components/composer.tsx) uses form validation. Shift+Enter stays available for breaks.
 
-- [ ] Verify real IME confirmation, mobile return keys, screen reader announcements, RTL positioning and reduced motion. Select a file with Enter while a page editor is mounted. Confirm focus stays in the prompt, no message sends and Undo leaves the page untouched.
+- [ ] Make the return key insert a line on touch devices ([28 D1](./28-agent-experience.md#4-keyboard-and-touch)). The preset picks Enter or Mod+Enter only.
+- [ ] Verify real IME confirmation, screen reader announcements, RTL positioning and reduced motion. Select a file with Enter while a page editor is mounted. Confirm focus stays in the prompt, no message sends and Undo leaves the page untouched.
 
 ### E3. Share suggestion interaction
 
@@ -364,7 +365,7 @@ Reviewed `Packages/hotkeys` at `a3fc3ae3`, its React provider and scope guide, t
 
 ## Persistence and navigation
 
-- [ ] Enable draft recovery in the app for permitted scopes. Keep browser storage opt-in in the library. Save through Pacer during edits and flush the latest immutable snapshot **before** route or scope changes, including back/forward and a transition from a new chat to its assigned ID. Use visibility and page-hide as best-effort fallbacks. Do not depend on unmount or a network request during unload.
+- [ ] Enable draft recovery in the app for permitted scopes ([28 A1](./28-agent-experience.md#1-never-lose-what-was-typed); today switching chats loses the text). Keep browser storage opt-in in the library. Save through Pacer during edits and flush the latest immutable snapshot **before** route or scope changes, including back/forward and a transition from a new chat to its assigned ID. Use visibility and page-hide as best-effort fallbacks. Do not depend on unmount or a network request during unload.
 - [ ] Persist versioned editor JSON, safe context, durable attachment IDs, permitted settings and partial answers separately by identity. Restore after hydration only if the user has not already edited. Cancel stale writes, protect newer revisions across tabs and retain a deletion marker after accepted sends so old timers cannot resurrect drafts. Reconcile queued requests with the host separately.
 - [ ] Test typing then navigating before debounce, A → B → A, refresh, sign-out, private sessions, denied storage, stale schema, missing files and a late receipt for the previous page. Indicate unsaved work and provide recovery on failure. Never persist raw audio, temporary transcripts or privileged approvals.
 
