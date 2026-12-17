@@ -5,7 +5,8 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * design system moves the same way. Two ref callbacks share one engine:
  *
  * - `animateHeight` eases an element's size when anything inside it changes it, clipping what has
- *   not been revealed yet: a field growing an error, a form changing step.
+ *   not been revealed yet: a field growing an error, a form changing step. A control inside it that
+ *   changes size itself, such as a textarea taking another line, lands at once.
  * - `animateItems` animates the element's own children as they come and go. An added child fades
  *   in where it lands, a removed one fades out where it was, the others slide to their new places,
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
@@ -145,6 +146,31 @@ const marginsOf = (element: Element): Point => {
   };
 };
 
+// Controls that size themselves to what is put in them. A frame around one, with a toolbar or chips,
+// marks itself with `data-self-sizing` so it counts as a whole.
+const selfSizing = "textarea, [contenteditable], [data-self-sizing]";
+
+// The outermost self-sizing controls on show inside the element, with their sizes.
+const controlsOf = (element: Element) => {
+  const controls = new Map<Element, Size>();
+
+  for (const control of element.querySelectorAll(selfSizing)) {
+    const outer = control.parentElement?.closest(selfSizing) ?? element;
+    const size = sizeOf(control);
+
+    // One shown or hidden as a whole is the element's change, not the control's.
+    if ((outer === element || !element.contains(outer)) && size.height !== 0) {
+      controls.set(control, size);
+    }
+  }
+
+  return controls;
+};
+
+// The part of `change` that `own` accounts for: never more than it, nor against it.
+const shareOf = (change: number, own: number) =>
+  Math.min(Math.max(own, Math.min(change, 0)), Math.max(change, 0));
+
 const isChild = (node: Node): node is Child =>
   node instanceof HTMLElement || node instanceof SVGElement;
 
@@ -247,6 +273,8 @@ class Layout {
   measured = false;
   size: Size = { height: 0, width: 0 };
   places = new Map<Element, Place>();
+  // Measured together with `size`, so the two always describe the same moment.
+  controls = new Map<Element, Size>();
   resizing: Animation[] = [];
   readonly moving = new Map<Element, Animation>();
   readonly entering = new Map<Element, Animation>();
@@ -360,7 +388,9 @@ class Layout {
     this.measured = true;
     this.size = sizeOf(this.element);
 
-    if (this.items !== undefined) {
+    if (this.items === undefined) {
+      this.controls = controlsOf(this.element);
+    } else {
       this.places = this.placesOf();
     }
 
@@ -441,12 +471,23 @@ class Layout {
     const to = sizeOf(this.element);
 
     if (this.items === undefined) {
+      const controls = controlsOf(this.element);
+
       // A field shown or hidden as a whole appears at once, like any other element.
       if (from.height !== 0 && to.height !== 0) {
-        this.resize(from, to);
+        const landed = this.landedBy(controls, to);
+
+        this.resize(
+          {
+            height: from.height + landed.height,
+            width: from.width + landed.width,
+          },
+          to
+        );
       }
 
       this.size = to;
+      this.controls = controls;
 
       return;
     }
@@ -467,6 +508,27 @@ class Layout {
     if (!this.isBusy()) {
       this.resumeSnapping();
     }
+  }
+
+  // How much of the change in size since the last measurement the controls made themselves. Easing
+  // that would clip what sits at a control's end, such as a composer's toolbar, and move the
+  // control after the text in it.
+  landedBy(controls: Map<Element, Size>, to: Size): Size {
+    const own = { height: 0, width: 0 };
+
+    for (const [control, size] of controls) {
+      const before = this.controls.get(control);
+
+      if (before) {
+        own.height += size.height - before.height;
+        own.width += size.width - before.width;
+      }
+    }
+
+    return {
+      height: shareOf(to.height - this.size.height, own.height),
+      width: shareOf(to.width - this.size.width, own.width),
+    };
   }
 
   fadeIn(records: MutationRecord[]) {
