@@ -28,7 +28,7 @@ For any other action, register the behavior with `useHotkey` from `@tanstack/rea
 
 A shortcut repeats while its keys are held. Pass `requireReset: true` for one that toggles something, as `SidebarRoot` does, so it runs once per press.
 
-A disabled or busy button still keeps its `Ctrl` or `Cmd` shortcut from the browser, so a disabled `Mod+S` does not open the save dialog. Editing shortcuts, such as `Mod+C` and `Mod+Z`, and keys without `Ctrl` or `Cmd` stay with the browser.
+A disabled or busy button, or one paused behind a dialog, still keeps its `Ctrl` or `Cmd` shortcut from the browser, so a disabled `Mod+S` does not open the save dialog. Editing shortcuts, such as `Mod+C` and `Mod+Z`, and keys without `Ctrl` or `Cmd` stay with the browser.
 
 ## Announcing shortcuts
 
@@ -54,7 +54,18 @@ While suspended, those shortcuts do not fire, their `KbdHint` stays hidden, and 
 
 ## Shortcut hints
 
-A control whose shortcut has no visible label can reveal it on demand. `KbdHint` renders the shortcut in a `Badge` above its container while the user holds a modifier of a shortcut that can fire right now. It stays hidden for shortcuts that nothing registers, shortcuts in a suspended scope (such as page shortcuts behind an open dialog), and shortcuts without a modifier. Pass `exact` to require every modifier.
+A control whose shortcut has no visible label can reveal it on demand. `KbdHint` renders the shortcut in a `Badge` above its container while the user holds a modifier of a shortcut that can fire right now, or is partway through its sequence. It waits a moment first, so a shortcut pressed at full speed shows nothing. By default it stays hidden for shortcuts that nothing registers, shortcuts in a suspended scope (such as page shortcuts behind an open dialog), and single keys. Pass `exact` to require every modifier.
+
+`HotkeysProvider` sets this for the whole app. `defaultOptions.hotkeyHint` changes `delay` and `exact`, and `hotkeyHintMode` shows hints at all times or never:
+
+```tsx
+<HotkeysProvider
+  defaultOptions={{ hotkeyHint: { delay: 400 } }}
+  hotkeyHintMode={settings.hintMode}
+>
+  <App />
+</HotkeysProvider>
+```
 
 `Button` renders the hint for its `hotkey` unless a `ButtonShortcut` already labels it, and `SidebarTrigger` renders the hint for `Mod+B`. For other controls, render `KbdHint` inside a `relative` container:
 
@@ -68,6 +79,8 @@ A control whose shortcut has no visible label can reveal it on demand. `KbdHint`
 The badge is anchored with Base UI's positioner, the same one tooltips use, so it never covers its own control. It renders in a portal, so `overflow: hidden` ancestors such as button groups do not clip it, and it flips below the control at the top of the viewport. It is centred by default, so the badges of adjacent controls do not run into each other. `side` and `align` are logical and follow the reading direction: `align="end"` puts the badge over the top right corner in LTR and the top left corner in RTL. Leave room above a row of controls, or pass `side="bottom"` when the space above is taken, because the badge covers whatever sits there while the modifier is held.
 
 ## Server rendering
+
+`defaultOptions.formatForDisplay` on a provider sets `useSymbols`, `keyLabels` and separators for every label, and a `useSymbols` prop overrides it.
 
 Labels use the platform of the nearest `HotkeysProvider` from `@tanstack/react-hotkeys`, or the browser's platform after hydration. Without a provider, server-rendered HTML shows Windows and Linux labels, and macOS users see them switch to `⌘` when the page hydrates. Server-rendered apps can avoid that by passing `detectPlatform(userAgent)` from the request's `User-Agent` header to `<HotkeysProvider defaultOptions={{ platform }}>`. Prerendered pages have no request, so they keep the switch.
 

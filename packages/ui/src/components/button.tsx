@@ -59,9 +59,8 @@ const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(
 
 interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
   /**
-   * A shortcut that clicks the button while it is mounted, enabled and not busy. While the
-   * user holds one of its modifiers, a badge shows it above the button,
-   * unless a `ButtonShortcut` already labels it. Sets `aria-keyshortcuts` while the
+   * A shortcut that clicks the button while it is mounted, enabled and not busy. A `KbdHint`
+   * badge reveals it above the button, unless a `ButtonShortcut` already labels it. Sets `aria-keyshortcuts` while the
    * shortcut can fire.
    */
   hotkey?: RegisterableHotkey;
