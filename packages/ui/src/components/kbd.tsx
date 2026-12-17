@@ -14,6 +14,7 @@ import { Badge } from "./badge";
 
 type KbdProps = React.ComponentProps<"kbd"> & {
   hotkey?: DisplayHotkey;
+  /** Overrides the `HotkeysProvider` setting. Symbols by default. */
   useSymbols?: boolean;
 };
 
@@ -24,7 +25,7 @@ const isShortcutText = (
 const Kbd = ({
   className,
   hotkey,
-  useSymbols = true,
+  useSymbols,
   children,
   ...props
 }: KbdProps) => {
@@ -60,6 +61,7 @@ type KbdHintProps = Pick<
     hotkey: RegisterableHotkey | null | undefined;
     /** Show only while every modifier of the hotkey is held, not any one of them. */
     exact?: boolean;
+    /** Overrides the `HotkeysProvider` setting. Symbols by default. */
     useSymbols?: boolean;
   };
 
@@ -78,12 +80,12 @@ type KbdHintProps = Pick<
 const KbdHint = ({
   className,
   hotkey,
-  exact = false,
+  exact,
   side = "top",
   align = "center",
   sideOffset = 4,
   alignOffset = 0,
-  useSymbols = true,
+  useSymbols,
   container,
 }: KbdHintProps) => {
   const visible = useHotkeyHint(hotkey, { exact });
