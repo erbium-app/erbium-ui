@@ -64,7 +64,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 - [ ] **E1. Queue follow-ups.** Use `useChat`'s `queue` and `cancelQueued` (`docs/chat/queueing.md` in the TanStack AI checkout). `ChatSurface.send` waits for the next `RUN_STARTED`, which would acknowledge the wrong message once sends queue; correlate by id first.
   - Done when: Send stays available while streaming, queued prompts are listed above the composer and can be edited, removed or sent now; Stop does not drain the queue; a failed item stays with Retry; switching chats never sends into the wrong one ([26 queue](./26-composer.md#queue-and-history)).
-- [ ] **E2. Know when a background chat finishes.** Mark a chat in the sidebar while it runs and when it has an unread reply. Done when the mark clears on open and survives a reload.
+- [ ] **E2. Know when a background chat finishes.** Mark a chat in the sidebar while it runs and when it has an unread reply. Lead each row with a [Matrix](../packages/content/components/matrix/index.md), at rest when idle, as in its sidebar example; the chats API has to report live runs first. Safari does not composite animations on SVG children, so check a long list there. Done when the mark clears on open and survives a reload.
 
 ## 6. Start and continue faster
 
