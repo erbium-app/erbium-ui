@@ -19,6 +19,6 @@ Rebuilt on 2026-12-17 as a block, `packages/ui/src/blocks/matrix.tsx`, on the `f
 
 ## Left
 
-- The website's sidebar shows no agent state yet: its chat list does not say whether a run is live. Add that to the chats API, then show a `Matrix` in `SidebarItemBadge`, as in the sidebar example.
+- The website's sidebar shows no agent state yet: its chat list does not say whether a run is live. Add that to the chats API, then lead each chat's row with a `Matrix`, before its label, as in the sidebar example.
 - Use it for sync status once TanStack DB is in.
 - Safari does not composite animations on SVG children, so check a long list there.

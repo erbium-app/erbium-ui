@@ -409,8 +409,8 @@ const resolveMotion = (
     : { source: motion };
 
 /**
- * A grid of dots in motion. It takes the text color and is 16px unless a class sizes it. CSS
- * alone animates it, on opacity and transform. It is decorative, and hidden from assistive
+ * A grid of dots in motion. It takes the text color. It is 16px, or the size of the
+ * icon slot it is in, unless a class sizes it. CSS alone animates it, on opacity and transform. It is decorative, and hidden from assistive
  * technology, until it has an `aria-label` or `aria-labelledby`.
  */
 const Matrix = ({
@@ -445,10 +445,13 @@ const Matrix = ({
       {...skeletonIgnore}
       aria-hidden={named ? undefined : true}
       role={named ? "img" : undefined}
+      // Attributes, not a class, so a slot that sizes its icon sizes the matrix too.
+      width={16}
+      height={16}
       viewBox="0 0 16 16"
       // The glow of an outer dot reaches past the grid.
       overflow="visible"
-      className={cn("size-4 shrink-0 rtl:-scale-x-100", className)}
+      className={cn("shrink-0 rtl:-scale-x-100", className)}
       // oxlint-disable-next-line shadcn/no-inline-styles -- The motion is data for the stylesheet, not styling.
       style={rootStyle}
       {...props}

@@ -2,7 +2,6 @@ import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixProps } from "@erbium/ui/blocks/matrix";
 import {
   SidebarItem,
-  SidebarItemBadge,
   SidebarItemButton,
   SidebarItemLabel,
   SidebarList,
@@ -14,7 +13,13 @@ import {
 } from "@erbium/ui/components/sidebar";
 import { useState } from "react";
 
-type AgentState = "thinking" | "working" | "waiting" | "done" | "failed";
+type AgentState =
+  | "idle"
+  | "thinking"
+  | "working"
+  | "waiting"
+  | "done"
+  | "failed";
 
 // What an agent's state looks like belongs to the app, beside the state itself.
 const stateMatrix: Record<AgentState, MatrixProps> = {
@@ -30,6 +35,12 @@ const stateMatrix: Record<AgentState, MatrixProps> = {
     motion: "stutter",
     playback: "once",
   },
+  // At rest, it still holds the icon column, so every title starts at the same place.
+  idle: {
+    className: "text-muted-foreground",
+    motion: "breathe",
+    playback: "stopped",
+  },
   thinking: { "aria-label": "Thinking", motion: "spiral" },
   waiting: {
     "aria-label": "Needs approval",
@@ -39,13 +50,13 @@ const stateMatrix: Record<AgentState, MatrixProps> = {
   working: { "aria-label": "Working", motion: "columns" },
 };
 
-const agents: { title: string; state?: AgentState }[] = [
+const agents: { title: string; state: AgentState }[] = [
   { state: "thinking", title: "Plan the billing migration" },
   { state: "working", title: "Fix the sign-in redirect" },
   { state: "waiting", title: "Push the release branch" },
   { state: "done", title: "Update the changelog" },
   { state: "failed", title: "Upgrade the test runner" },
-  { title: "Rename the settings page" },
+  { state: "idle", title: "Rename the settings page" },
 ];
 
 export default function MatrixSidebarExample() {
@@ -66,13 +77,9 @@ export default function MatrixSidebarExample() {
                       setCurrent(title);
                     }}
                   >
+                    <Matrix {...stateMatrix[state]} />
                     <SidebarItemLabel>{title}</SidebarItemLabel>
                   </SidebarItemButton>
-                  {state === undefined ? null : (
-                    <SidebarItemBadge>
-                      <Matrix {...stateMatrix[state]} />
-                    </SidebarItemBadge>
-                  )}
                 </SidebarItem>
               ))}
             </SidebarList>

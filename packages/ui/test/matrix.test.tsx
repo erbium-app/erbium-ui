@@ -58,6 +58,15 @@ describe(Matrix, () => {
     }
   );
 
+  it("leaves its size to the slot it is in", () => {
+    const { container } = render(<Matrix />);
+    const matrix = matrixOf(container);
+
+    // Icon slots size an svg only while its class names no size.
+    expect(matrix.getAttribute("width")).toBe("16");
+    expect(matrix.getAttribute("class")).not.toContain("size-");
+  });
+
   it("plays a motion of your own", () => {
     const { container } = render(<Matrix motion={column} />);
     const { style } = matrixOf(container);

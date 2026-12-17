@@ -46,7 +46,7 @@ Changing `motion` or `playback` starts from the beginning. Rendering again does 
 
 ## Color, size and speed
 
-The dots and their glow take the text color, so any motion works in any color. The matrix is 16px; change it with a size class. Set the length of a cycle with `--matrix-duration`.
+The dots and their glow take the text color, so any motion works in any color. The matrix is 16px, and takes the size of an icon slot it is in, such as a [Sidebar](/docs/components/sidebar) row's. Change it with a size class. Set the length of a cycle with `--matrix-duration`.
 
 ```tsx
 <Matrix motion="knock" className="size-6 text-warning [--matrix-duration:2s]" />

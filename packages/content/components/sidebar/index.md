@@ -115,8 +115,9 @@ A row is a `SidebarItem` holding one main control and optional trailing parts.
 
 - `SidebarItemLink` takes TanStack Router's link options: `to`, `params`, `search`, `hash` and `activeOptions` type against your routes, the route preloads before the click, and Router marks the current page with `aria-current="page"`. `href` takes a fully built or external URL.
 - `SidebarItemButton` runs an action or selects a pane. `active` marks it as the current row.
+- An icon goes inside the main control, before the label. It says what the row is, or with a [Matrix](/docs/blocks/matrix), what it is doing, and it stays visible in a collapsed icon panel. In a list, give every row an icon or none, so the labels line up.
 - `SidebarItemLabel` fades out where it runs out of room and shows the whole label in a tooltip.
-- `SidebarItemBadge` shows passive metadata, such as a count.
+- `SidebarItemBadge` shows passive metadata at the row's end, such as a count.
 
 The main control's hit area covers the whole row, so a press anywhere on the row activates it, and the row shows the focus ring. Its trailing controls sit above it.
 

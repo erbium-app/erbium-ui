@@ -17045,7 +17045,7 @@
       "name": "matrix-sidebar",
       "type": "registry:component",
       "title": "Matrix: In a sidebar",
-      "description": "Agents at work in a list. The finished and failed ones play once, then rest.",
+      "description": "Agents at work in a list. The matrix takes the place of the row's icon, and an idle agent keeps one at rest so the titles line up. The finished and failed ones play once, then rest.",
       "registryDependencies": [
         "@erbium/matrix",
         "@erbium/sidebar",
