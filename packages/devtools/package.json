@@ -1,0 +1,26 @@
+{
+  "name": "@erbium/devtools",
+  "private": true,
+  "description": "Development-only tools shared by the apps: Agentation and click-to-source.",
+  "type": "module",
+  "exports": {
+    "./feedback": "./src/feedback.tsx",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "@tanstack/devtools-vite": "catalog:",
+    "@tanstack/react-devtools": "catalog:",
+    "agentation": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

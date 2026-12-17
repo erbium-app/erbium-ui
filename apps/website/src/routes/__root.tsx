@@ -1,3 +1,4 @@
+import { Feedback } from "@erbium/devtools/feedback";
 import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
@@ -55,6 +56,7 @@ const Root = () => {
             </SkeletonProvider>
           </IconSpriteProvider>
         </HotkeysProvider>
+        <Feedback appName="Website" />
         <Scripts />
       </body>
     </html>

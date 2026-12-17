@@ -3,6 +3,7 @@ import { cp } from "node:fs/promises";
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
 import { publishRevisions } from "@erbium-ui/cli/src/publish";
+import { sourceInspector } from "@erbium/devtools/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -26,6 +27,7 @@ export default defineConfig(({ isPreview }) => ({
     ssr: { build: { rolldownOptions: { checks: { sourcemapBroken: false } } } },
   },
   plugins: [
+    sourceInspector(),
     // Alchemy injects its own Cloudflare plugin into deploy builds. Start's
     // prerender preview reopens this file without it, so preview keeps ours.
     process.env.ALCHEMY_CLOUDFLARE_VITE_INJECTED === "1" && isPreview !== true

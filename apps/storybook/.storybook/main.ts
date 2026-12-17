@@ -1,3 +1,4 @@
+import { sourceInspector } from "@erbium/devtools/vite";
 import type { StorybookConfig } from "@storybook/tanstack-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -12,6 +13,8 @@ const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
   viteFinal: (viteConfig) => {
     viteConfig.plugins = [
+      // SAFETY: As for Tailwind below, the cast only bridges two copies of the Vite types.
+      sourceInspector() as NonNullable<typeof viteConfig.plugins>[number],
       ...(viteConfig.plugins ?? []),
       // SAFETY: Vite flattens nested plugin arrays, so the Tailwind plugins are one valid entry.
       // The cast only bridges the Vite types of Tailwind and Storybook.

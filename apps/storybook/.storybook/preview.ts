@@ -1,13 +1,25 @@
-// @ts-expect-error Vite resolves CSS asset imports at runtime.
+/// <reference types="vite/client" />
 import "#styles.css";
+import { Feedback } from "@erbium/devtools/feedback";
 import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
 import { DrawerIndent } from "@erbium/ui/components/drawer";
 import { IconSprite } from "@erbium/ui/components/icon-sprite";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/tanstack-react";
 import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 
 import { ThemeAwareDocsContainer } from "./docs-container";
+
+// Its own root, so the toolbar appears once per frame, not once per story on a docs page.
+if (import.meta.env.DEV && !document.querySelector("#erbium-feedback")) {
+  const container = document.createElement("div");
+  document.body.append(container);
+  container.id = "erbium-feedback";
+  createRoot(container).render(
+    createElement(Feedback, { appName: "Storybook" })
+  );
+}
 
 const preview: Preview = {
   decorators: [

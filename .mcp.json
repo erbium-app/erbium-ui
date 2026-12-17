@@ -1,5 +1,10 @@
 {
   "mcpServers": {
+    "agentation": {
+      "command": "vp",
+      "args": ["dlx", "--silent", "agentation-mcp", "server"],
+      "type": "stdio"
+    },
     "context7": {
       "command": "vp",
       "args": ["dlx", "--silent", "@upstash/context7-mcp"],
