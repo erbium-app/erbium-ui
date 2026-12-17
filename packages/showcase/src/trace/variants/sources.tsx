@@ -31,9 +31,6 @@ export default function TraceSourcesExample() {
       <TraceCollapsible defaultOpen>
         <TraceCollapsibleTrigger>
           <TraceLine>
-            <TraceIcon>
-              <Icon name="globe" />
-            </TraceIcon>
             <TraceTitle>Used {sources.length} sources</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -42,9 +39,6 @@ export default function TraceSourcesExample() {
             {sources.map((source) => (
               <Link key={source.href} to={source.href}>
                 <TraceLine>
-                  <TraceIcon>
-                    <Icon name="globe" />
-                  </TraceIcon>
                   <TraceTitle>{source.title}</TraceTitle>
                   <TraceIcon>
                     <Icon

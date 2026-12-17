@@ -5,16 +5,13 @@ description: "Rows for the steps an agent takes: reasoning, tool calls, sources,
 
 ## Usage
 
-`Trace` is a list of lines. Each line has an icon, a title, and an optional description and status. A line can expand to show more detail, link to a page, or open a dialog or sheet. Every line has the same shape, so reasoning, tool calls, sources and plans built from it look and behave the same. Lines added as the work goes on fade in, and the list grows smoothly with them.
+`Trace` is a list of lines. Each line has a title, an optional description and status, and a [Matrix](/docs/components/matrix) while its work runs. When the work finishes, take the matrix away and the title slides into its place; keep the row mounted so it can. A line can expand to show more detail, link to a page, or open a dialog or sheet. Every line has the same shape, so reasoning, tool calls, sources and plans built from it look and behave the same. Lines added as the work goes on fade in, and the list grows smoothly with them.
 
 Use `Trace` for the steps an agent takes, such as calling a tool, running a subagent or editing a file. For a sequence that is known up front, such as instructions or an order's progress, use [Steps](/docs/components/steps). Use [Streaming Response](/docs/blocks/streaming-response) for its reply, and [Marker](/docs/components/marker) for notes and dividers between turns.
 
 ```tsx
 <Trace>
   <TraceLine>
-    <TraceIcon>
-      <Icon name="search-01" />
-    </TraceIcon>
     <TraceTitle>Searched for minimumReleaseAge</TraceTitle>
   </TraceLine>
 </Trace>
@@ -27,9 +24,6 @@ Wrap the line in a `TraceCollapsible` to show more detail when it opens:
   <TraceCollapsible>
     <TraceCollapsibleTrigger>
       <TraceLine>
-        <TraceIcon>
-          <Icon name="code" />
-        </TraceIcon>
         <TraceTitle>Ran node --version</TraceTitle>
       </TraceLine>
     </TraceCollapsibleTrigger>
@@ -65,7 +59,7 @@ Trace
 | --- | --- |
 | `Trace` | A list of rows. |
 | `TraceLine` | One row, a `span`. `status` is a TanStack AI part state; see Status. |
-| `TraceIcon` | A decorative icon slot. Before the title it names the action; after it, it is the indicator. |
+| `TraceIcon` | A decorative slot. Before the title it holds the matrix while the row works; after it, an indicator such as a chevron. |
 | `TraceTitle` | One sentence on one line. It truncates, and shimmers while the row is at work. |
 | `TraceDescription` | Secondary text after the title, such as a count or a duration. It does not truncate. |
 | `TraceCollapsible` | A row that opens. Takes the props of [Collapsible](/docs/components/collapsible). |

@@ -8,8 +8,8 @@ import {
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import { Badge } from "@erbium/ui/components/badge";
-import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
+import { Matrix } from "@erbium/ui/components/matrix";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function TraceStepsExample() {
@@ -26,9 +26,6 @@ export default function TraceStepsExample() {
             <TraceCollapsible>
               <TraceCollapsibleTrigger>
                 <TraceLine>
-                  <TraceIcon>
-                    <Icon name="search-01" />
-                  </TraceIcon>
                   <TraceTitle>Searched for the build log</TraceTitle>
                 </TraceLine>
               </TraceCollapsibleTrigger>
@@ -39,9 +36,6 @@ export default function TraceStepsExample() {
             </TraceCollapsible>
             <Link to="." hash="usage">
               <TraceLine>
-                <TraceIcon>
-                  <Icon name="file-text" />
-                </TraceIcon>
                 <TraceTitle>Read the last twelve deploys</TraceTitle>
                 <TraceIcon>
                   <RotatingChevron direction="inline-end" />
@@ -50,7 +44,7 @@ export default function TraceStepsExample() {
             </Link>
             <TraceLine status="streaming">
               <TraceIcon>
-                <Icon name="search-01" />
+                <Matrix status="streaming" />
               </TraceIcon>
               <TraceTitle>Searching for the cache key</TraceTitle>
             </TraceLine>

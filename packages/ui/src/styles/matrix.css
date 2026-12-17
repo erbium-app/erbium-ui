@@ -1,0 +1,636 @@
+/*
+ * Matrix motion.
+ *
+ * Every motion is one keyframe shared by the dots, offset by each dot's
+ * `--matrix-phase`. Only opacity and transform animate. The glow is a gradient
+ * drawn once that fades with its dot; a shadow or a filter would repaint every
+ * frame.
+ */
+
+@layer components {
+  [data-slot="matrix"] > g {
+    --matrix-duration: 1.4s;
+
+    animation: matrix-trail var(--matrix-duration) linear infinite;
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    opacity: 0.15;
+    transform: scale(0.8);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  [data-slot="matrix"][data-status="submitted"] > g {
+    --matrix-duration: 1.4s;
+
+    animation-name: matrix-wave;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-status="streaming"] > g {
+    --matrix-duration: 1.6s;
+  }
+
+  [data-slot="matrix"][data-status="input-streaming"] > g {
+    --matrix-duration: 1.2s;
+
+    animation-name: matrix-fill;
+  }
+
+  [data-slot="matrix"][data-status="approval-requested"] > g {
+    --matrix-duration: 1.6s;
+
+    animation-delay: calc(var(--matrix-phase, 0) * var(--matrix-duration));
+    animation-name: matrix-knock;
+    animation-timing-function: ease-out;
+  }
+
+  [data-slot="matrix"][data-status="awaiting-input"] > g {
+    --matrix-duration: 1.6s;
+
+    animation-name: matrix-bubble;
+    animation-timing-function: ease-in-out;
+  }
+
+  /*
+   * A result plays, rests and plays again. The delay is positive here, so
+   * every dot starts dim and takes its turn.
+   */
+  [data-slot="matrix"][data-status="complete"] > g {
+    --matrix-duration: 2.4s;
+
+    animation-delay: calc(var(--matrix-phase, 0) * 0.6s);
+    animation-fill-mode: backwards;
+    animation-name: matrix-bloom;
+    animation-timing-function: ease-out;
+  }
+
+  [data-slot="matrix"][data-status="error"] > g {
+    --matrix-duration: 2.4s;
+
+    animation-name: matrix-stutter-off;
+  }
+
+  [data-slot="matrix"][data-status="error"] > g[data-lit] {
+    animation-name: matrix-stutter;
+  }
+
+  /* Activities and sync states. A dot's phase places it on a path; the keyframes shape the light that passes. */
+  [data-slot="matrix"][data-activity="read"] > g {
+    --matrix-duration: 1.5s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"]:is([data-activity="search"], [data-activity="edit"])
+    > g {
+    --matrix-duration: 1.8s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"]:is([data-activity="command"], [data-activity="connect"])
+    > g {
+    --matrix-duration: 1s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"][data-activity="web"] > g {
+    --matrix-duration: 1.6s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"][data-activity="image"] > g {
+    --matrix-duration: 1.6s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-band;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-activity="compact"] > g {
+    --matrix-duration: 1.6s;
+
+    animation-delay: 0s;
+    animation-fill-mode: none;
+    animation-name: matrix-compact;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-activity="plan"] > g {
+    --matrix-duration: 2s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-stack;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="loading"] > g {
+    --matrix-duration: 1.3s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"]:is([data-sync="receiving"], [data-sync="persisting"])
+    > g {
+    --matrix-duration: 1.3s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-band;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="reloading"] > g {
+    --matrix-duration: 1.4s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-band;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="retrying"] > g {
+    --matrix-duration: 1.2s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-band;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="rolled-back"] > g {
+    --matrix-duration: 1.2s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-comet;
+    animation-timing-function: linear;
+  }
+
+  [data-slot="matrix"][data-sync="ready"] > g {
+    --matrix-duration: 2.4s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-band;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="offline"] > g {
+    --matrix-duration: 3.2s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-crescent;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="queued"] > g {
+    --matrix-duration: 2.4s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-drop-flash;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="idle"] > g {
+    --matrix-duration: 3.2s;
+
+    animation-delay: calc(
+      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
+    );
+    animation-fill-mode: none;
+    animation-name: matrix-breathe;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-activity="subagent"] > g {
+    --matrix-duration: 1.8s;
+
+    animation-delay: 0s;
+    animation-fill-mode: none;
+    animation-name: matrix-fork;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* The calm center of a motion that turns around it. */
+  [data-slot="matrix"]:is([data-activity], [data-sync]) > g[data-core] {
+    animation-delay: 0s;
+    animation-name: matrix-core;
+    animation-timing-function: ease-in-out;
+  }
+
+  [data-slot="matrix"][data-sync="error"] > g {
+    --matrix-duration: 2.4s;
+
+    animation-name: matrix-stutter-off;
+  }
+
+  [data-slot="matrix"][data-sync="error"] > g[data-lit] {
+    animation-name: matrix-stutter;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg[data-slot="matrix"][data-slot],
+    svg[data-slot="matrix"][data-slot] > g {
+      animation: none;
+    }
+
+    svg[data-slot="matrix"][data-slot] > g[data-lit] {
+      /* Repeated here to outrank the motions above. */
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@keyframes matrix-trail {
+  0% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  35%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes matrix-fill {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  75%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes matrix-breathe {
+  0%,
+  70%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* The edge swells as it passes and leaves a surface that thins out behind it. */
+@keyframes matrix-bubble {
+  0%,
+  60%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  15% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  35% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes matrix-wave {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0.8px) scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-0.8px) scale(1.15);
+  }
+}
+
+@keyframes matrix-knock {
+  0%,
+  45%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  18% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  26% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes matrix-bloom {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  10% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  22%,
+  78% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+/* Two hard flickers, then this half stays lit while the other goes dark. */
+@keyframes matrix-stutter {
+  0%,
+  9%,
+  20%,
+  29% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  10%,
+  19%,
+  30%,
+  39% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  40%,
+  80% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes matrix-stutter-off {
+  0%,
+  9%,
+  20%,
+  29%,
+  40%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  10%,
+  19%,
+  30%,
+  39% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* A sharp head and a tail that fades by steps. */
+@keyframes matrix-comet {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  30% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  60%,
+  78% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+}
+
+/* A soft band that rises and falls as it passes. */
+@keyframes matrix-band {
+  0%,
+  60%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* A dot lands, stays in the stack, and leaves with it. */
+@keyframes matrix-stack {
+  0%,
+  70%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+
+  6% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  16%,
+  58% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+/* A row lands, waits, and flashes twice with the rest. */
+@keyframes matrix-drop-flash {
+  0%,
+  90%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  18%,
+  50% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  58%,
+  74% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+
+  66%,
+  82% {
+    opacity: 0.3;
+    transform: scale(0.95);
+  }
+}
+
+/* A broad lit side with a soft edge, then dark. */
+@keyframes matrix-crescent {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+
+  18%,
+  35% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+
+  55%,
+  85% {
+    opacity: 0.1;
+    transform: scale(0.75);
+  }
+}
+
+/* A steady dot that only breathes. */
+@keyframes matrix-core {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+}
+
+/* Each step from the center is half a pitch, so the outer dots close in by one. */
+@keyframes matrix-compact {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translate(0, 0) scale(0.9);
+  }
+
+  45%,
+  60% {
+    opacity: 1;
+    transform: translate(
+        calc(var(--matrix-x, 0) * -1.6px),
+        calc(var(--matrix-y, 0) * -1.6px)
+      )
+      scale(0.8);
+  }
+}
+
+/* Each corner cluster leaves along its diagonal. The cross has no x or no y, so it stays. */
+@keyframes matrix-fork {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(0, 0) scale(0.9);
+  }
+
+  40%,
+  65% {
+    opacity: 1;
+    transform: translate(
+        calc(
+          clamp(-1, var(--matrix-x, 0), 1) *
+            min(1, var(--matrix-y, 0) * var(--matrix-y, 0)) * 1.6px
+        ),
+        calc(
+          clamp(-1, var(--matrix-y, 0), 1) *
+            min(1, var(--matrix-x, 0) * var(--matrix-x, 0)) * 1.6px
+        )
+      )
+      scale(1.05);
+  }
+}

@@ -4,10 +4,10 @@
   "type": "registry:component",
   "title": "Trace: Trace Line",
   "description": "A `TraceLine` on its own reads as plain text. It is not a button or a tab stop.",
-  "registryDependencies": ["@erbium/icon", "@erbium/styles", "@erbium/trace"],
+  "registryDependencies": ["@erbium/styles", "@erbium/trace"],
   "files": [
     {
-      "content": "import {\n  Trace,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/components/blocks/trace\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function TraceLineExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"git-branch\" />\n        </TraceIcon>\n        <TraceTitle>Created branch fix/frozen-lockfile</TraceTitle>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
+      "content": "import { Trace, TraceLine, TraceTitle } from \"@/registry/erbium/components/blocks/trace\";\n\nexport default function TraceLineExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceTitle>Created branch fix/frozen-lockfile</TraceTitle>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
       "path": "src/trace/variants/line.tsx",
       "target": "@components/showcase/trace/variants/line.tsx",
       "type": "registry:component"

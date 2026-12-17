@@ -56,12 +56,15 @@ const Trace = ({ className, ref, ...props }: ComponentProps<"div">) => (
 const TraceLine = ({
   className,
   status,
+  ref,
   ...props
 }: ComponentProps<"span"> & {
   /** The state of the work the row reports. */
   status?: TraceStatus;
 }) => (
   <span
+    // A leading indicator that goes away fades where it was, and the title slides into its place.
+    ref={useMergedRefs(ref, animateItems)}
     data-slot="trace-line"
     data-status={status}
     data-working={working.has(status) ? "" : undefined}
@@ -136,7 +139,7 @@ const TraceCollapsibleTrigger = ({
   <CollapsibleTrigger
     data-slot="trace-collapsible-trigger"
     className={cn(
-      "flex w-fit max-w-full min-w-0 items-center gap-tight rounded-sm text-start text-muted-foreground transition-colors duration-ui-fast hover:text-foreground has-data-[status=error]:text-error motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50",
+      "flex w-fit max-w-full min-w-0 items-center gap-tight rounded-sm text-start text-muted-foreground transition-colors duration-ui-fast hover:text-foreground has-data-[status=error]:text-error motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 data-disabled:has-data-working:opacity-100 data-disabled:*:data-[slot=trace-icon]:invisible",
       className
     )}
     {...props}

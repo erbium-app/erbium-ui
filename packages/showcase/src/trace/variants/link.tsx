@@ -13,9 +13,6 @@ export default function TraceLinkExample() {
     <Trace className="max-w-sm">
       <Link to="." hash="usage">
         <TraceLine>
-          <TraceIcon>
-            <Icon name="file-text" />
-          </TraceIcon>
           <TraceTitle>Read src/lib/docs.ts</TraceTitle>
           <TraceIcon>
             <RotatingChevron direction="inline-end" />
@@ -24,9 +21,6 @@ export default function TraceLinkExample() {
       </Link>
       <Link to="https://docs.astro.build/en/install-and-setup/">
         <TraceLine>
-          <TraceIcon>
-            <Icon name="globe" />
-          </TraceIcon>
           <TraceTitle>Install Astro</TraceTitle>
           <TraceIcon>
             <Icon name="arrow-up-right-01" className="rtl:-scale-x-100" />

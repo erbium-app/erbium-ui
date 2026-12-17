@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-agent",
+  "type": "registry:block",
+  "title": "Matrix: Agent app",
+  "description": "A support agent that connects, browses, draws, delegates and asks before it refunds.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/matrix",
+    "@erbium/styles",
+    "@erbium/trace"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Trace,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/components/blocks/trace\";\nimport type { TraceStatus } from \"@/registry/erbium/components/blocks/trace\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Matrix } from \"@/registry/erbium/ui/matrix\";\nimport type { MatrixActivity } from \"@/registry/erbium/ui/matrix\";\n\nimport { useScriptedRun } from \"../../trace/run\";\n\ninterface Step {\n  activity?: MatrixActivity;\n  /** Waits for the reader's approval before it runs. */\n  approval?: string;\n  running: string;\n  done: string;\n  failed?: boolean;\n}\n\nconst steps: Step[] = [\n  {\n    activity: \"connect\",\n    running: \"Connecting to your workspace\",\n    done: \"Connected to your workspace\",\n  },\n  {\n    running: \"Looking up your orders\",\n    done: \"Found 2 orders\",\n  },\n  {\n    activity: \"web\",\n    running: \"Searching the web\",\n    done: \"Searched the web\",\n  },\n  {\n    activity: \"read\",\n    running: \"Reading the return policy\",\n    done: \"Read the return policy\",\n  },\n  {\n    activity: \"image\",\n    running: \"Drawing the return label\",\n    done: \"Drew the return label\",\n  },\n  {\n    activity: \"subagent\",\n    running: \"Asking the billing agent\",\n    done: \"Heard from the billing agent\",\n  },\n  {\n    activity: \"edit\",\n    running: \"Writing the reply\",\n    done: \"Wrote the reply\",\n  },\n  {\n    approval: \"Refund $42.00?\",\n    running: \"Sending the refund\",\n    done: \"Refund sent\",\n  },\n];\n\n// Each step is a beat, and one that needs approval has two.\nconst beats = steps.flatMap((step) =>\n  step.approval === undefined\n    ? [{ step, status: \"input-complete\" as const }]\n    : [\n        { step, status: \"approval-requested\" as const },\n        { step, status: \"input-complete\" as const },\n      ]\n);\n\nconst delays = beats.map(() => 2400);\n\nexport default function MatrixAgentAppExample() {\n  const { done, replay, run, step: beat } = useScriptedRun(delays);\n  const current = beats[beat];\n\n  const shown =\n    current === undefined ? steps.length : steps.indexOf(current.step) + 1;\n\n  return (\n    <div className=\"flex w-full max-w-sm flex-col items-start gap-group\">\n      <Trace key={run}>\n        {steps.slice(0, shown).map((step) => {\n          const live = current?.step === step;\n          let status: TraceStatus = step.failed === true ? \"error\" : \"complete\";\n          let title = step.done;\n\n          if (live) {\n            ({ status } = current);\n            title =\n              status === \"approval-requested\"\n                ? (step.approval ?? step.running)\n                : step.running;\n          }\n\n          return (\n            <TraceLine key={step.running} status={status}>\n              {live ? (\n                <TraceIcon>\n                  <Matrix status={status} activity={step.activity} />\n                </TraceIcon>\n              ) : null}\n              <TraceTitle>{title}</TraceTitle>\n            </TraceLine>\n          );\n        })}\n      </Trace>\n      {done ? (\n        <div className=\"flex items-center gap-related text-caption\">\n          <Matrix status=\"complete\" />\n          Your return is on its way\n        </div>\n      ) : null}\n      <Button variant=\"outline\" size=\"sm\" onClick={replay}>\n        Replay\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/agent.tsx",
+      "target": "@components/showcase/matrix/variants/agent.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useCallback, useEffect, useState } from \"react\";\n\n/*\n * A stand-in for an agent run, so trace examples play without a server. Each delay is how long\n * one step takes before the next starts. In an app the steps come from your agent's events.\n */\nconst useScriptedRun = (delays: readonly number[]) => {\n  // Each replay is a new run, so rows remount and drop the open state the reader gave them.\n  const [run, setRun] = useState(0);\n  const [step, setStep] = useState(0);\n  const done = step >= delays.length;\n\n  useEffect(() => {\n    // After the last step this sets the same value, which React skips.\n    const timer = setTimeout(() => {\n      setStep((current) => Math.min(current + 1, delays.length));\n    }, delays[step] ?? 0);\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [delays, step]);\n\n  const replay = useCallback(() => {\n    setStep(0);\n    setRun((current) => current + 1);\n  }, []);\n\n  return { done, replay, run, step };\n};\n\nexport { useScriptedRun };\n",
+      "path": "src/trace/run.ts",
+      "target": "@components/showcase/trace/run.ts",
+      "type": "registry:component"
+    }
+  ]
+}

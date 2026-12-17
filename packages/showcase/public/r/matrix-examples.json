@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All matrix examples.",
+  "name": "matrix-examples",
+  "registryDependencies": [
+    "@erbium-examples/matrix-overview",
+    "@erbium-examples/matrix-statuses",
+    "@erbium-examples/matrix-trace",
+    "@erbium-examples/matrix-activities",
+    "@erbium-examples/matrix-coding",
+    "@erbium-examples/matrix-agent",
+    "@erbium-examples/matrix-sync",
+    "@erbium-examples/matrix-offline-write"
+  ],
+  "title": "Matrix examples",
+  "type": "registry:item"
+}

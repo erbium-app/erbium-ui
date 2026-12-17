@@ -205,7 +205,7 @@ Read from source on 2026-12-03; the app was not run. Elavie's chat is built on i
 | Disclosure that opens while a call runs and yields once the reader toggles it | `ToolPart`, `ReasoningPart` | Keep as one rule shared by every step |
 | Tool, ToolGroup with counts, ToolErrorCard, Reasoning, ChainOfThought, Task, Plan, ResearchProgress | `ai-elements` | Five overlapping shapes for one idea. Build one Trace instead |
 | Approval card | `ToolApprovalCard` | Keep. Its warning colours are ad hoc; use tokens |
-| Turn activity: connecting, waiting, thinking, streaming, settling, complete, error; "Responded in 4.2s" | `turn-activity.tsx` | Keep the statuses and the elapsed label. Skip the seven Matrix loaders |
+| Turn activity: connecting, waiting, thinking, streaming, settling, complete, error; "Responded in 4.2s" | `turn-activity.tsx` | Keep the statuses and the elapsed label. The stages are shown by `Matrix`, built from zero |
 | Message actions (retry, edit, copy, download) shown once a reply finishes; branch navigator "2 / 3" | `message-actions.tsx`, `session-branch-navigator.tsx` | Keep |
 | Follow-up suggestions | `follow-ups.tsx` | Keep |
 | Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Keep the model, later; see Composer docks |

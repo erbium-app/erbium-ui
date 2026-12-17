@@ -13,7 +13,8 @@ import {
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
-import { Icon } from "@erbium/ui/components/icon";
+import { Matrix } from "@erbium/ui/components/matrix";
+import type { MatrixActivity } from "@erbium/ui/components/matrix";
 import { Message, MessageContent } from "@erbium/ui/components/message";
 import {
   MessageScroller,
@@ -30,7 +31,7 @@ import {
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { Schema } from "effect";
 import { Fragment, useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { ReadFileInput } from "@/chat/tools";
 import type { AgentMessage } from "@/chat/tools";
@@ -75,9 +76,11 @@ const ThinkingStep = ({
     <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>
         <TraceLine status={running ? "streaming" : "complete"}>
-          <TraceIcon>
-            <Icon name="sparkles" />
-          </TraceIcon>
+          {running ? (
+            <TraceIcon>
+              <Matrix status="streaming" />
+            </TraceIcon>
+          ) : null}
           <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
@@ -89,7 +92,7 @@ const ThinkingStep = ({
 };
 
 interface ToolView {
-  icon: ComponentProps<typeof Icon>["name"];
+  activity: MatrixActivity;
   title: string;
   description?: string;
   output?: ReactNode;
@@ -115,9 +118,9 @@ const describeTool = (
     const paths = done ? call.output?.paths : undefined;
 
     return {
+      activity: "search",
       description:
         paths === undefined ? undefined : `${String(paths.length)} files`,
-      icon: "folder-search",
       output:
         paths === undefined ? undefined : (
           <CodeBlock code={paths.join("\n")} language="text" />
@@ -137,7 +140,7 @@ const describeTool = (
   }
 
   return {
-    icon: "file-search",
+    activity: "read",
     output:
       content === undefined ? undefined : (
         <CodeBlock code={content} language="ts" />
@@ -164,9 +167,11 @@ const ToolStep = ({
 
   const line = (
     <TraceLine status={status}>
-      <TraceIcon>
-        <Icon name={view.icon} />
-      </TraceIcon>
+      {running ? (
+        <TraceIcon>
+          <Matrix activity={view.activity} status={call.state} />
+        </TraceIcon>
+      ) : null}
       <TraceTitle>{view.title}</TraceTitle>
       {view.description === undefined ? null : (
         <TraceDescription>{view.description}</TraceDescription>
@@ -177,12 +182,9 @@ const ToolStep = ({
   // The result part carries a failed call's error as text.
   const detail = failed ? result?.error : view.output;
 
-  if (detail === undefined) {
-    return line;
-  }
-
+  // Always a collapsible, so the row stays mounted and its title can slide when it settles.
   return (
-    <TraceCollapsible>
+    <TraceCollapsible disabled={detail === undefined}>
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
       <TraceCollapsibleContent>{detail}</TraceCollapsibleContent>
     </TraceCollapsible>
@@ -261,7 +263,20 @@ const ReplyTurn = ({
     )
   );
 
-  const lastStep = segments.at(-1)?.kind === "steps" ? parts.at(-1) : undefined;
+  const last = segments.at(-1);
+  const lastStep = last?.kind === "steps" ? parts.at(-1) : undefined;
+
+  // Every step has finished and the model has not sent what comes next.
+  const between =
+    lastStep !== undefined &&
+    lastStep.type !== "thinking" &&
+    last?.kind === "steps" &&
+    last.steps.every(
+      ({ part }) =>
+        part.type === "thinking" ||
+        part.state === "complete" ||
+        part.state === "error"
+    );
 
   return (
     <Message>
@@ -300,8 +315,8 @@ const ReplyTurn = ({
             </Trace>
           );
         })}
-        {segments.length === 0 && live ? (
-          <StreamingResponse status={status} />
+        {live && (segments.length === 0 || between) ? (
+          <StreamingResponse status="submitted" />
         ) : null}
         {status === "error" ? (
           <StreamingResponse status="error" error={error} />

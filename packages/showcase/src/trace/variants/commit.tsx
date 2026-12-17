@@ -9,7 +9,6 @@ import {
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
-import { Icon } from "@erbium/ui/components/icon";
 import {
   Sheet,
   SheetContent,
@@ -52,9 +51,6 @@ export default function TraceCommitExample() {
       <TraceCollapsible defaultOpen>
         <TraceCollapsibleTrigger>
           <TraceLine>
-            <TraceIcon>
-              <Icon name="git-branch" />
-            </TraceIcon>
             <TraceTitle>Committed a1b2c3: Fix the login redirect</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -64,9 +60,6 @@ export default function TraceCommitExample() {
               <Sheet key={file.path}>
                 <SheetTrigger>
                   <TraceLine>
-                    <TraceIcon>
-                      <Icon name={file.added ? "plus" : "pencil"} />
-                    </TraceIcon>
                     <TraceTitle>
                       {file.added ? "Added" : "Edited"} {file.path}
                     </TraceTitle>

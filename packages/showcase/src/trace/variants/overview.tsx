@@ -7,12 +7,13 @@ import {
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
+import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
+import { Matrix } from "@erbium/ui/components/matrix";
 import { Message, MessageContent } from "@erbium/ui/components/message";
-import { Spinner } from "@erbium/ui/components/spinner";
 import { useState } from "react";
 
 import { useScriptedRun } from "#trace/run";
@@ -50,9 +51,11 @@ const ThinkingRow = ({ running }: { running: boolean }) => {
     <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
       <TraceCollapsibleTrigger>
         <TraceLine status={running ? "streaming" : "complete"}>
-          <TraceIcon>
-            {running ? <Spinner /> : <Icon name="circle-check" />}
-          </TraceIcon>
+          {running ? (
+            <TraceIcon>
+              <Matrix status="streaming" />
+            </TraceIcon>
+          ) : null}
           <TraceTitle>{running ? "Thinking" : "Thought for 2s"}</TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
@@ -67,26 +70,28 @@ const CommandRow = ({
   error,
   running,
 }: (typeof commands)[number] & { running: boolean }) => {
+  let status: TraceStatus = "complete";
+  let verb = "Ran";
+
   if (running) {
-    return (
-      <TraceLine status="input-complete">
-        <TraceIcon>
-          <Spinner />
-        </TraceIcon>
-        <TraceTitle>Running {command}</TraceTitle>
-      </TraceLine>
-    );
+    status = "input-complete";
+    verb = "Running";
+  } else if (error !== undefined) {
+    status = "error";
+    verb = "Failed to run";
   }
 
   return (
-    <TraceCollapsible>
+    <TraceCollapsible disabled={running}>
       <TraceCollapsibleTrigger>
-        <TraceLine status={error === undefined ? undefined : "error"}>
-          <TraceIcon>
-            <Icon name={error === undefined ? "circle-check" : "alert-01"} />
-          </TraceIcon>
+        <TraceLine status={status}>
+          {running ? (
+            <TraceIcon>
+              <Matrix status="input-complete" />
+            </TraceIcon>
+          ) : null}
           <TraceTitle>
-            {error === undefined ? "Ran" : "Failed to run"} {command}
+            {verb} {command}
           </TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
@@ -125,9 +130,11 @@ export default function TraceOverviewExample() {
               <TraceCollapsible>
                 <TraceCollapsibleTrigger>
                   <TraceLine status={done ? "complete" : "streaming"}>
-                    <TraceIcon>
-                      {done ? <Icon name="globe" /> : <Spinner />}
-                    </TraceIcon>
+                    {done ? null : (
+                      <TraceIcon>
+                        <Matrix status="input-complete" />
+                      </TraceIcon>
+                    )}
                     <TraceTitle>
                       {done ? "Used" : "Using"} {sources.length} sources
                     </TraceTitle>
@@ -138,9 +145,6 @@ export default function TraceOverviewExample() {
                     {sources.map((source) => (
                       <Link key={source.url} to={source.url}>
                         <TraceLine>
-                          <TraceIcon>
-                            <Icon name="globe" />
-                          </TraceIcon>
                           <TraceTitle>{source.title}</TraceTitle>
                           <TraceIcon>
                             <Icon

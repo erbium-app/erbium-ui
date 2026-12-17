@@ -16952,6 +16952,247 @@
       ]
     },
     {
+      "name": "matrix-activities",
+      "type": "registry:component",
+      "title": "Matrix: Activities",
+      "description": "Each kind of work has its own motion. Pass `activity` with a tool call's `state`.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/matrix/variants/activities.tsx",
+          "target": "@components/showcase/matrix/variants/activities.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-agent",
+      "type": "registry:block",
+      "title": "Matrix: Agent app",
+      "description": "A support agent that connects, browses, draws, delegates and asks before it refunds.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/variants/agent.tsx",
+          "target": "@components/showcase/matrix/variants/agent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-coding",
+      "type": "registry:block",
+      "title": "Matrix: Coding agent",
+      "description": "A run that plans, searches, reads, edits, tests, delegates and asks before it pushes.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/variants/coding.tsx",
+          "target": "@components/showcase/matrix/variants/coding.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All matrix examples.",
+      "name": "matrix-examples",
+      "registryDependencies": [
+        "@erbium-examples/matrix-overview",
+        "@erbium-examples/matrix-statuses",
+        "@erbium-examples/matrix-trace",
+        "@erbium-examples/matrix-activities",
+        "@erbium-examples/matrix-coding",
+        "@erbium-examples/matrix-agent",
+        "@erbium-examples/matrix-sync",
+        "@erbium-examples/matrix-offline-write"
+      ],
+      "title": "Matrix examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "matrix-offline-write",
+      "type": "registry:block",
+      "title": "Matrix: A write while offline",
+      "description": "The connection drops, the change waits, and it is saved when the connection returns.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/variants/offline-write.tsx",
+          "target": "@components/showcase/matrix/variants/offline-write.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-overview",
+      "type": "registry:component",
+      "title": "Matrix: Overview",
+      "description": "A matrix beside the text that names the work.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/matrix/variants/overview.tsx",
+          "target": "@components/showcase/matrix/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-statuses",
+      "type": "registry:component",
+      "title": "Matrix: Statuses",
+      "description": "Each status has its own motion. `approval-responded` moves like `input-complete`, since both mean the call is running. A result repeats every few seconds: `complete` fills in rings from the center, and `error` stutters as a checkerboard. `awaiting-input` swells like a bubble from the center to the edges.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/matrix/variants/statuses.tsx",
+          "target": "@components/showcase/matrix/variants/statuses.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-stories",
+      "type": "registry:item",
+      "title": "Matrix stories",
+      "description": "All matrix variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/matrix",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/trace",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/matrix.stories.tsx",
+          "target": "@components/showcase/matrix/matrix.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/matrix/variants/activities.tsx",
+          "target": "@components/showcase/matrix/variants/activities.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/agent.tsx",
+          "target": "@components/showcase/matrix/variants/agent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/coding.tsx",
+          "target": "@components/showcase/matrix/variants/coding.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/offline-write.tsx",
+          "target": "@components/showcase/matrix/variants/offline-write.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/overview.tsx",
+          "target": "@components/showcase/matrix/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/statuses.tsx",
+          "target": "@components/showcase/matrix/variants/statuses.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/sync.tsx",
+          "target": "@components/showcase/matrix/variants/sync.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/trace.tsx",
+          "target": "@components/showcase/matrix/variants/trace.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-sync",
+      "type": "registry:component",
+      "title": "Matrix: Sync states",
+      "description": "Where data stands between the client and the server.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/matrix/variants/sync.tsx",
+          "target": "@components/showcase/matrix/variants/sync.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-trace",
+      "type": "registry:block",
+      "title": "Matrix: In a trace",
+      "description": "A tool call passes through its states in the icon slot, then shows the tool's icon.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles",
+        "@erbium/trace"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/variants/trace.tsx",
+          "target": "@components/showcase/matrix/variants/trace.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "menu-avatar",
       "type": "registry:block",
       "title": "Menu: Avatar",
@@ -30165,7 +30406,6 @@
       "description": "Put the `TraceLine` inside `TraceCollapsibleTrigger` and the detail in `TraceCollapsibleContent`. A failed row colors its chevron too.",
       "registryDependencies": [
         "@erbium/code-block",
-        "@erbium/icon",
         "@erbium/styles",
         "@erbium/trace"
       ],
@@ -30184,7 +30424,6 @@
       "description": "Say what changed in each title, Added, Edited or Deleted, and put the line counts in the description. Each file opens its diff in a Sheet.",
       "registryDependencies": [
         "@erbium/code-block",
-        "@erbium/icon",
         "@erbium/sheet",
         "@erbium/stateful-icon",
         "@erbium/styles",
@@ -30203,11 +30442,7 @@
       "type": "registry:component",
       "title": "Trace: Description",
       "description": "Put secondary text in a `TraceDescription` after the `TraceTitle`. The title truncates first; the description does not.",
-      "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/styles",
-        "@erbium/trace"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/trace"],
       "files": [
         {
           "path": "src/trace/variants/description.tsx",
@@ -30266,11 +30501,7 @@
       "type": "registry:component",
       "title": "Trace: Group",
       "description": "Put rows that sit together in one `Trace`. It also lays out any trigger or link that wraps a `TraceLine`.",
-      "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/styles",
-        "@erbium/trace"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/trace"],
       "files": [
         {
           "path": "src/trace/variants/group.tsx",
@@ -30284,11 +30515,7 @@
       "type": "registry:component",
       "title": "Trace: Trace Line",
       "description": "A `TraceLine` on its own reads as plain text. It is not a button or a tab stop.",
-      "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/styles",
-        "@erbium/trace"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/trace"],
       "files": [
         {
           "path": "src/trace/variants/line.tsx",
@@ -30325,7 +30552,6 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/code-block",
-        "@erbium/icon",
         "@erbium/styles",
         "@erbium/trace"
       ],
@@ -30347,8 +30573,8 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/matrix",
         "@erbium/message",
-        "@erbium/spinner",
         "@erbium/styles",
         "@erbium/trace"
       ],
@@ -30371,7 +30597,6 @@
       "title": "Trace: Sheet",
       "description": "The same shape as the dialog. Drawer and Popover triggers work the same way.",
       "registryDependencies": [
-        "@erbium/icon",
         "@erbium/sheet",
         "@erbium/stateful-icon",
         "@erbium/styles",
@@ -30410,8 +30635,7 @@
       "title": "Trace: Status",
       "description": "Set `status` on `TraceLine`. A title at work shimmers, a failed row takes the error color and a row awaiting input is dimmed. Say the status in the title as well.",
       "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/spinner",
+        "@erbium/matrix",
         "@erbium/styles",
         "@erbium/trace"
       ],
@@ -30430,8 +30654,8 @@
       "description": "A row with step rows inside. Set the summary's status and title from its steps, and pass `keepMounted` so nested rows keep their open state.",
       "registryDependencies": [
         "@erbium/badge",
-        "@erbium/icon",
         "@erbium/link",
+        "@erbium/matrix",
         "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/trace"
@@ -30459,10 +30683,10 @@
         "@erbium/dialog",
         "@erbium/icon",
         "@erbium/link",
+        "@erbium/matrix",
         "@erbium/message",
         "@erbium/sheet",
         "@erbium/skeleton",
-        "@erbium/spinner",
         "@erbium/stateful-icon",
         "@erbium/streaming-response",
         "@erbium/styles",
@@ -30580,7 +30804,7 @@
       "description": "The row is a `TraceLine` until the first text arrives, then a collapsible that is open while it streams. Pass `open ?? running` so the reader's click wins.",
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/icon",
+        "@erbium/matrix",
         "@erbium/streaming-response",
         "@erbium/styles",
         "@erbium/trace"
@@ -30606,7 +30830,7 @@
       "registryDependencies": [
         "@erbium/button",
         "@erbium/code-block",
-        "@erbium/icon",
+        "@erbium/matrix",
         "@erbium/styles",
         "@erbium/trace"
       ],
@@ -30630,7 +30854,6 @@
       "description": "Three levels: the turn, a summary, and the rows. Text between steps sits between two `Trace` lists.",
       "registryDependencies": [
         "@erbium/code-block",
-        "@erbium/icon",
         "@erbium/link",
         "@erbium/stateful-icon",
         "@erbium/styles",

@@ -8,8 +8,9 @@ import {
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
+import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { Icon } from "@erbium/ui/components/icon";
+import { Matrix } from "@erbium/ui/components/matrix";
 
 import { useScriptedRun } from "#trace/run";
 
@@ -32,26 +33,28 @@ const calls: ToolCall[] = [
 const delays = [900, 900, 900] as const;
 
 const ToolRow = ({ call, running }: { call: ToolCall; running: boolean }) => {
+  let status: TraceStatus = "complete";
+  let verb = "Ran";
+
   if (running) {
-    return (
-      <TraceLine status="input-complete">
-        <TraceIcon>
-          <Icon name="code" />
-        </TraceIcon>
-        <TraceTitle>Running {call.command}</TraceTitle>
-      </TraceLine>
-    );
+    status = "input-complete";
+    verb = "Running";
+  } else if (call.failed === true) {
+    status = "error";
+    verb = "Failed to run";
   }
 
   return (
-    <TraceCollapsible>
+    <TraceCollapsible disabled={running}>
       <TraceCollapsibleTrigger>
-        <TraceLine status={call.failed === true ? "error" : "complete"}>
-          <TraceIcon>
-            <Icon name="code" />
-          </TraceIcon>
+        <TraceLine status={status}>
+          {running ? (
+            <TraceIcon>
+              <Matrix status="input-complete" />
+            </TraceIcon>
+          ) : null}
           <TraceTitle>
-            {call.failed === true ? "Failed to run" : "Ran"} {call.command}
+            {verb} {call.command}
           </TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>

@@ -3670,6 +3670,68 @@
     ]
   },
   {
+    "name": "matrix",
+    "title": "Components/Matrix",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/matrix/variants/overview.tsx",
+        "usage": ["src/matrix/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Statuses",
+        "slug": "statuses",
+        "source": "src/matrix/variants/statuses.tsx",
+        "usage": ["src/matrix/variants/statuses.tsx"],
+        "title": "Statuses"
+      },
+      {
+        "exportName": "Trace",
+        "slug": "trace",
+        "source": "src/matrix/variants/trace.tsx",
+        "usage": ["src/matrix/variants/trace.tsx", "src/trace/run.ts"],
+        "title": "In a trace"
+      },
+      {
+        "exportName": "Activities",
+        "slug": "activities",
+        "source": "src/matrix/variants/activities.tsx",
+        "usage": ["src/matrix/variants/activities.tsx"],
+        "title": "Activities"
+      },
+      {
+        "exportName": "CodingAgent",
+        "slug": "coding",
+        "source": "src/matrix/variants/coding.tsx",
+        "usage": ["src/matrix/variants/coding.tsx", "src/trace/run.ts"],
+        "title": "Coding agent"
+      },
+      {
+        "exportName": "AgentApp",
+        "slug": "agent",
+        "source": "src/matrix/variants/agent.tsx",
+        "usage": ["src/matrix/variants/agent.tsx", "src/trace/run.ts"],
+        "title": "Agent app"
+      },
+      {
+        "exportName": "Sync",
+        "slug": "sync",
+        "source": "src/matrix/variants/sync.tsx",
+        "usage": ["src/matrix/variants/sync.tsx"],
+        "title": "Sync states"
+      },
+      {
+        "exportName": "OfflineWrite",
+        "slug": "offline-write",
+        "source": "src/matrix/variants/offline-write.tsx",
+        "usage": ["src/matrix/variants/offline-write.tsx", "src/trace/run.ts"],
+        "title": "A write while offline"
+      }
+    ]
+  },
+  {
     "name": "menu",
     "title": "Components/Menu",
     "variants": [

@@ -21,7 +21,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Alert, AlertDescription } from "#components/alert";
 import { useIconSpriteHref } from "#components/icon";
 import { Marker, MarkerContent, MarkerIcon } from "#components/marker";
-import { Spinner } from "#components/spinner";
+import { Matrix } from "#components/matrix";
 import { useCopyToClipboard } from "#hooks/use-copy-to-clipboard";
 import {
   createResponseElementHooks,
@@ -298,7 +298,7 @@ const StreamingResponsePending = ({
       data-slot="streaming-response-pending"
     >
       <MarkerIcon>
-        <Spinner />
+        <Matrix status="submitted" />
       </MarkerIcon>
       <MarkerContent className="shimmer">{children}</MarkerContent>
     </Marker>

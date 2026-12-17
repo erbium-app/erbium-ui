@@ -35,9 +35,6 @@ export default function TraceDialogExample() {
       <Dialog>
         <DialogTrigger>
           <TraceLine>
-            <TraceIcon>
-              <Icon name="globe" />
-            </TraceIcon>
             <TraceTitle>Searched the web for cache keys</TraceTitle>
             <TraceIcon>
               <RotatingChevron direction="inline-end" />
@@ -56,9 +53,6 @@ export default function TraceDialogExample() {
               {results.map((result) => (
                 <Link key={result.url} to={result.url}>
                   <TraceLine>
-                    <TraceIcon>
-                      <Icon name="globe" />
-                    </TraceIcon>
                     <TraceTitle>{result.title}</TraceTitle>
                     <TraceIcon>
                       <Icon

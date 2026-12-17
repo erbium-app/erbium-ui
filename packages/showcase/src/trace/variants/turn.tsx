@@ -9,7 +9,6 @@ import {
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
-import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
@@ -30,9 +29,6 @@ export default function TraceTurnExample() {
             <TraceCollapsible>
               <TraceCollapsibleTrigger>
                 <TraceLine>
-                  <TraceIcon>
-                    <Icon name="sparkles" />
-                  </TraceIcon>
                   <TraceTitle>Thought</TraceTitle>
                   <TraceDescription>12s</TraceDescription>
                 </TraceLine>
@@ -44,26 +40,17 @@ export default function TraceTurnExample() {
             <TraceCollapsible defaultOpen>
               <TraceCollapsibleTrigger>
                 <TraceLine status="error">
-                  <TraceIcon>
-                    <Icon name="code" />
-                  </TraceIcon>
                   <TraceTitle>Ran 2 commands, 1 failed</TraceTitle>
                 </TraceLine>
               </TraceCollapsibleTrigger>
               <TraceCollapsibleContent keepMounted>
                 <Trace>
                   <TraceLine>
-                    <TraceIcon>
-                      <Icon name="code" />
-                    </TraceIcon>
                     <TraceTitle>Ran node --version</TraceTitle>
                   </TraceLine>
                   <TraceCollapsible>
                     <TraceCollapsibleTrigger>
                       <TraceLine status="error">
-                        <TraceIcon>
-                          <Icon name="code" />
-                        </TraceIcon>
                         <TraceTitle>Failed to run pnpm --version</TraceTitle>
                       </TraceLine>
                     </TraceCollapsibleTrigger>
@@ -84,9 +71,6 @@ export default function TraceTurnExample() {
           <Trace>
             <Link to="." hash="usage">
               <TraceLine>
-                <TraceIcon>
-                  <Icon name="file-text" />
-                </TraceIcon>
                 <TraceTitle>Read src/lib/docs.ts</TraceTitle>
                 <TraceIcon>
                   <RotatingChevron direction="inline-end" />

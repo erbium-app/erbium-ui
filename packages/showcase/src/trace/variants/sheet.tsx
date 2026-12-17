@@ -4,7 +4,6 @@ import {
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
-import { Icon } from "@erbium/ui/components/icon";
 import {
   Sheet,
   SheetContent,
@@ -29,9 +28,6 @@ export default function TraceSheetExample() {
       <Sheet>
         <SheetTrigger>
           <TraceLine>
-            <TraceIcon>
-              <Icon name="folder-search" />
-            </TraceIcon>
             <TraceTitle>Explored {files.length} files</TraceTitle>
             <TraceIcon>
               <RotatingChevron direction="inline-end" />
@@ -47,9 +43,6 @@ export default function TraceSheetExample() {
             <Trace>
               {files.map((file) => (
                 <TraceLine key={file}>
-                  <TraceIcon>
-                    <Icon name="file-text" />
-                  </TraceIcon>
                   <TraceTitle className="font-mono">{file}</TraceTitle>
                 </TraceLine>
               ))}

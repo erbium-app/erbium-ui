@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-offline-write",
+  "type": "registry:block",
+  "title": "Matrix: A write while offline",
+  "description": "The connection drops, the change waits, and it is saved when the connection returns.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/matrix",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Matrix } from \"@/registry/erbium/ui/matrix\";\nimport type { MatrixSync } from \"@/registry/erbium/ui/matrix\";\n\nimport { useScriptedRun } from \"../../trace/run\";\n\nconst settled: [MatrixSync, string] = [\"ready\", \"Up to date\"];\n\n// A write made while the connection drops and comes back.\nconst beats: [MatrixSync, string][] = [\n  [\"loading\", \"Loading tasks\"],\n  settled,\n  [\"offline\", \"You are offline\"],\n  [\"queued\", \"1 change waiting\"],\n  [\"retrying\", \"Reconnecting\"],\n  [\"persisting\", \"Saving your change\"],\n  [\"receiving\", \"Getting new changes\"],\n  settled,\n];\n\nconst delays = [2200, 2200, 2200, 2200, 2200, 2200, 2200];\n\nexport default function MatrixOfflineWriteExample() {\n  const { replay, step } = useScriptedRun(delays);\n  // One delay fewer than beats, so the run stops on the last one.\n  const [sync, text] = beats[step] ?? settled;\n\n  return (\n    <div className=\"flex flex-col items-start gap-group\">\n      <output className=\"flex items-center gap-related text-caption\">\n        <Matrix sync={sync} />\n        {text}\n      </output>\n      <Button variant=\"outline\" size=\"sm\" onClick={replay}>\n        Replay\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/offline-write.tsx",
+      "target": "@components/showcase/matrix/variants/offline-write.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useCallback, useEffect, useState } from \"react\";\n\n/*\n * A stand-in for an agent run, so trace examples play without a server. Each delay is how long\n * one step takes before the next starts. In an app the steps come from your agent's events.\n */\nconst useScriptedRun = (delays: readonly number[]) => {\n  // Each replay is a new run, so rows remount and drop the open state the reader gave them.\n  const [run, setRun] = useState(0);\n  const [step, setStep] = useState(0);\n  const done = step >= delays.length;\n\n  useEffect(() => {\n    // After the last step this sets the same value, which React skips.\n    const timer = setTimeout(() => {\n      setStep((current) => Math.min(current + 1, delays.length));\n    }, delays[step] ?? 0);\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [delays, step]);\n\n  const replay = useCallback(() => {\n    setStep(0);\n    setRun((current) => current + 1);\n  }, []);\n\n  return { done, replay, run, step };\n};\n\nexport { useScriptedRun };\n",
+      "path": "src/trace/run.ts",
+      "target": "@components/showcase/trace/run.ts",
+      "type": "registry:component"
+    }
+  ]
+}

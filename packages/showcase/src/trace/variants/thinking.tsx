@@ -8,7 +8,7 @@ import {
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { Icon } from "@erbium/ui/components/icon";
+import { Matrix } from "@erbium/ui/components/matrix";
 import { useCallback, useEffect, useState } from "react";
 
 import { useSimulatedReply } from "#streaming";
@@ -29,28 +29,28 @@ export default function TraceThinkingExample() {
     think();
   }, [think]);
 
-  const line = (
-    <TraceLine status={running ? "streaming" : "complete"}>
-      <TraceIcon>
-        <Icon name="sparkles" />
-      </TraceIcon>
-      <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
-    </TraceLine>
-  );
-
   return (
     <div className="flex w-full max-w-sm flex-col gap-group">
       <Trace>
-        {text.length === 0 ? (
-          line
-        ) : (
-          <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
-            <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-            <TraceCollapsibleContent className="whitespace-pre-wrap">
-              {text}
-            </TraceCollapsibleContent>
-          </TraceCollapsible>
-        )}
+        <TraceCollapsible
+          disabled={text.length === 0}
+          open={open ?? running}
+          onOpenChange={setOpen}
+        >
+          <TraceCollapsibleTrigger>
+            <TraceLine status={running ? "streaming" : "complete"}>
+              {running ? (
+                <TraceIcon>
+                  <Matrix status="streaming" />
+                </TraceIcon>
+              ) : null}
+              <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
+            </TraceLine>
+          </TraceCollapsibleTrigger>
+          <TraceCollapsibleContent className="whitespace-pre-wrap">
+            {text}
+          </TraceCollapsibleContent>
+        </TraceCollapsible>
       </Trace>
       {status === "ready" && text !== "" ? (
         <>

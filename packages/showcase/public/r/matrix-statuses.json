@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-statuses",
+  "type": "registry:component",
+  "title": "Matrix: Statuses",
+  "description": "Each status has its own motion. `approval-responded` moves like `input-complete`, since both mean the call is running. A result repeats every few seconds: `complete` fills in rings from the center, and `error` stutters as a checkerboard. `awaiting-input` swells like a bubble from the center to the edges.",
+  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Matrix } from \"@/registry/erbium/ui/matrix\";\nimport type { MatrixStatus } from \"@/registry/erbium/ui/matrix\";\n\nconst statuses: [MatrixStatus, string][] = [\n  [\"submitted\", \"Waiting for the model\"],\n  [\"streaming\", \"Thinking\"],\n  [\"awaiting-input\", \"Call started\"],\n  [\"input-streaming\", \"Receiving input\"],\n  [\"input-complete\", \"Running\"],\n  [\"approval-requested\", \"Needs approval\"],\n  [\"complete\", \"Done\"],\n  [\"error\", \"Failed\"],\n];\n\nexport default function MatrixStatusesExample() {\n  return (\n    <ul className=\"grid grid-cols-2 gap-group text-caption sm:grid-cols-4\">\n      {statuses.map(([status, name]) => (\n        <li key={status} className=\"flex flex-col items-center gap-related\">\n          <Matrix status={status} className=\"size-8\" />\n          <span className=\"text-muted-foreground\">{name}</span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/matrix/variants/statuses.tsx",
+      "target": "@components/showcase/matrix/variants/statuses.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -4,10 +4,10 @@
   "type": "registry:component",
   "title": "Trace: Group",
   "description": "Put rows that sit together in one `Trace`. It also lays out any trigger or link that wraps a `TraceLine`.",
-  "registryDependencies": ["@erbium/icon", "@erbium/styles", "@erbium/trace"],
+  "registryDependencies": ["@erbium/styles", "@erbium/trace"],
   "files": [
     {
-      "content": "import {\n  Trace,\n  TraceIcon,\n  TraceLine,\n  TraceTitle,\n} from \"@/registry/erbium/components/blocks/trace\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function TraceGroupExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"search-01\" />\n        </TraceIcon>\n        <TraceTitle>Searched for minimumReleaseAge</TraceTitle>\n      </TraceLine>\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"file-text\" />\n        </TraceIcon>\n        <TraceTitle>Read pnpm-workspace.yaml</TraceTitle>\n      </TraceLine>\n      <TraceLine>\n        <TraceIcon>\n          <Icon name=\"code\" />\n        </TraceIcon>\n        <TraceTitle>Ran pnpm install</TraceTitle>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
+      "content": "import { Trace, TraceLine, TraceTitle } from \"@/registry/erbium/components/blocks/trace\";\n\nexport default function TraceGroupExample() {\n  return (\n    <Trace className=\"max-w-sm\">\n      <TraceLine>\n        <TraceTitle>Searched for minimumReleaseAge</TraceTitle>\n      </TraceLine>\n      <TraceLine>\n        <TraceTitle>Read pnpm-workspace.yaml</TraceTitle>\n      </TraceLine>\n      <TraceLine>\n        <TraceTitle>Ran pnpm install</TraceTitle>\n      </TraceLine>\n    </Trace>\n  );\n}\n",
       "path": "src/trace/variants/group.tsx",
       "target": "@components/showcase/trace/variants/group.tsx",
       "type": "registry:component"

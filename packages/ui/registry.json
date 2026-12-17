@@ -1948,6 +1948,20 @@
       ]
     },
     {
+      "name": "matrix",
+      "type": "registry:ui",
+      "title": "Matrix",
+      "description": "Erbium matrix component.",
+      "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
+      "files": [
+        {
+          "path": "src/components/matrix.tsx",
+          "target": "@ui/matrix.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "menu",
       "type": "registry:ui",
       "title": "Menu",
@@ -2815,7 +2829,7 @@
         "@erbium/alert",
         "@erbium/icon",
         "@erbium/marker",
-        "@erbium/spinner",
+        "@erbium/matrix",
         "@erbium/streaming-response-markup",
         "@erbium/use-copy-to-clipboard",
         "@erbium/utils"
@@ -2911,6 +2925,11 @@
         {
           "path": "src/styles/globals.css",
           "target": "~/src/styles/globals.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/matrix.css",
+          "target": "~/src/styles/matrix.css",
           "type": "registry:file"
         },
         {

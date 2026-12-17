@@ -4,12 +4,10 @@ import {
   TraceCollapsible,
   TraceCollapsibleContent,
   TraceCollapsibleTrigger,
-  TraceIcon,
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { Icon } from "@erbium/ui/components/icon";
 import { useState } from "react";
 
 export default function TraceOpenStateExample() {
@@ -21,9 +19,6 @@ export default function TraceOpenStateExample() {
         <TraceCollapsible defaultOpen>
           <TraceCollapsibleTrigger>
             <TraceLine>
-              <TraceIcon>
-                <Icon name="code" />
-              </TraceIcon>
               <TraceTitle>Ran node --version</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
@@ -34,9 +29,6 @@ export default function TraceOpenStateExample() {
         <TraceCollapsible open={open} onOpenChange={setOpen}>
           <TraceCollapsibleTrigger>
             <TraceLine>
-              <TraceIcon>
-                <Icon name="code" />
-              </TraceIcon>
               <TraceTitle>Ran pnpm --version</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-sync",
+  "type": "registry:component",
+  "title": "Matrix: Sync states",
+  "description": "Where data stands between the client and the server.",
+  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Matrix } from \"@/registry/erbium/ui/matrix\";\nimport type { MatrixSync } from \"@/registry/erbium/ui/matrix\";\n\nconst states: [MatrixSync, string][] = [\n  [\"idle\", \"Not started\"],\n  [\"loading\", \"First load\"],\n  [\"ready\", \"Up to date\"],\n  [\"receiving\", \"Receiving\"],\n  [\"persisting\", \"Saving\"],\n  [\"queued\", \"Queued\"],\n  [\"offline\", \"Offline\"],\n  [\"retrying\", \"Retrying\"],\n  [\"reloading\", \"Reloading\"],\n  [\"rolled-back\", \"Rolled back\"],\n  [\"error\", \"Failed\"],\n];\n\nexport default function MatrixSyncExample() {\n  return (\n    <ul className=\"grid grid-cols-2 gap-group text-caption sm:grid-cols-4\">\n      {states.map(([sync, name]) => (\n        <li key={sync} className=\"flex flex-col items-center gap-related\">\n          <Matrix sync={sync} className=\"size-8\" />\n          <span className=\"text-muted-foreground\">{name}</span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/matrix/variants/sync.tsx",
+      "target": "@components/showcase/matrix/variants/sync.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
