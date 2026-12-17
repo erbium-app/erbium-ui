@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "use autoplay progress demo",
   "description": "Erbium use autoplay progress demo example.",
-  "dependencies": ["motion@^15.0.2"],
+  "dependencies": ["motion@^15.0.3"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/styles",

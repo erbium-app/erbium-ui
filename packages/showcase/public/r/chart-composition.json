@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Chart: Composition",
   "description": "A custom definition rendered with `Chart`: monthly revenue bars with a dashed target line. `chartTheme` and `chartTooltip` give it the same colors and tooltip as the chart types, and `ChartLegend` explains both marks.\n\n```tsx\nimport {\n  Chart,\n  ChartLegend,\n  chartTheme,\n  chartTooltip,\n  resolveChartSeries,\n} from \"@erbium/ui/charts/chart\";\nimport { barY, defineChart, ruleY } from \"@tanstack/charts\";\n\nconst definition = defineChart({\n  marks: [\n    barY(revenue, { x: \"month\", y: \"revenue\", fill: \"var(--chart-1)\" }),\n    ruleY([target]),\n  ],\n  scales,\n  theme: chartTheme,\n  tooltip: chartTooltip,\n});\n```",
-  "dependencies": ["@tanstack/charts@1.5.0"],
+  "dependencies": ["@tanstack/charts@1.5.1"],
   "registryDependencies": ["@erbium/chart", "@erbium/styles"],
   "files": [
     {

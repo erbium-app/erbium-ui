@@ -1086,7 +1086,7 @@
       "type": "registry:block",
       "title": "Area Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1110,7 +1110,7 @@
       "type": "registry:block",
       "title": "Area Chart: Stacked",
       "description": "Stacked areas keep the total on the top edge and give each series a layer of its own thickness.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1134,7 +1134,7 @@
       "type": "registry:item",
       "title": "Area Chart stories",
       "description": "All area-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -2868,7 +2868,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Horizontal",
       "description": "Horizontal bars list categories down the side, which leaves room for longer names. A single series hides the legend by default.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2892,7 +2892,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2916,7 +2916,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Stacked",
       "description": "Stacked bars show each month's total and how desktop and mobile divide it. Only the outer end of each stack is rounded.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2940,7 +2940,7 @@
       "type": "registry:item",
       "title": "Bar Chart stories",
       "description": "All bar-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
@@ -6729,7 +6729,7 @@
       "type": "registry:component",
       "title": "Chart: Composition",
       "description": "A custom definition rendered with `Chart`: monthly revenue bars with a dashed target line. `chartTheme` and `chartTooltip` give it the same colors and tooltip as the chart types, and `ChartLegend` explains both marks.\n\n```tsx\nimport {\n  Chart,\n  ChartLegend,\n  chartTheme,\n  chartTooltip,\n  resolveChartSeries,\n} from \"@erbium/ui/charts/chart\";\nimport { barY, defineChart, ruleY } from \"@tanstack/charts\";\n\nconst definition = defineChart({\n  marks: [\n    barY(revenue, { x: \"month\", y: \"revenue\", fill: \"var(--chart-1)\" }),\n    ruleY([target]),\n  ],\n  scales,\n  theme: chartTheme,\n  tooltip: chartTooltip,\n});\n```",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": ["@erbium/chart", "@erbium/styles"],
       "files": [
         {
@@ -6754,7 +6754,7 @@
       "type": "registry:block",
       "title": "Chart: Overview",
       "description": "Each chart type with its default settings.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/bar-chart",
@@ -6781,7 +6781,7 @@
       "type": "registry:item",
       "title": "Chart stories",
       "description": "All chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -16317,7 +16317,7 @@
       "type": "registry:block",
       "title": "Line Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "registryDependencies": [
         "@erbium/chart",
         "@erbium/line-chart",
@@ -16341,7 +16341,7 @@
       "type": "registry:item",
       "title": "Line Chart stories",
       "description": "All line-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.0"],
+      "dependencies": ["@tanstack/charts@1.5.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chart",
@@ -31034,7 +31034,7 @@
       "type": "registry:component",
       "title": "use autoplay progress demo",
       "description": "Erbium use autoplay progress demo example.",
-      "dependencies": ["motion@^15.0.2"],
+      "dependencies": ["motion@^15.0.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
@@ -31063,7 +31063,7 @@
       "type": "registry:block",
       "title": "Use Autoplay Progress: Overview",
       "description": "The bar shows the time left on each tip. Point at the tip or focus a button to hold it, pause it with the button, or move on yourself and the bar starts over.",
-      "dependencies": ["motion@^15.0.2"],
+      "dependencies": ["motion@^15.0.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
@@ -31088,7 +31088,7 @@
       "type": "registry:item",
       "title": "Use Autoplay Progress stories",
       "description": "All use-autoplay-progress variants as portable React CSF stories.",
-      "dependencies": ["motion@^15.0.2"],
+      "dependencies": ["motion@^15.0.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

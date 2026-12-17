@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Line Chart: Playground",
   "description": "",
-  "dependencies": ["@tanstack/charts@1.5.0"],
+  "dependencies": ["@tanstack/charts@1.5.1"],
   "registryDependencies": [
     "@erbium/chart",
     "@erbium/line-chart",
