@@ -1,27 +1,27 @@
 # 12 — Keyboard shortcuts
 
-Reviewed 2026-12-11. None of the hooks below are used in the repo yet; the sidebar and command dialog use shared hotkey scopes only.
+Reviewed 2026-12-17. None of the hooks below are used in the repo yet; the sidebar and command dialog use shared hotkey scopes only.
 
-The repository installs `@tanstack/react-hotkeys` `^0.29.0`, which matches the local TanStack Hotkeys checkout at `/Volumes/AlirezaDev/Codes/Packages/hotkeys`. Load `vp exec intent load @tanstack/react-hotkeys#react-hotkeys` and `@tanstack/hotkeys#app-hotkeys` before working on this file.
+The TanStack Hotkeys source is checked out at `/Volumes/AlirezaDev/Codes/Packages/hotkeys`; the installed version is in the root `package.json`. Load `vp exec intent load @tanstack/react-hotkeys#react-hotkeys` and `@tanstack/hotkeys#app-hotkeys` before working on this file.
 
 ## Remaining work
 
 ### Shortcut cheat sheet block
 
-Build a dialog that lists shortcuts from `useHotkeyRegistrations` (mounted shortcuts) or `useAppHotkeyList` (declared app hotkeys), grouped by `meta.group`, with status (`active`, `suspended`, `disabled`). Open it with `Mod+/` and register the same key inside the dialog to close it, since the dialog's scope pauses the page registration. Render keys with `Kbd` and `useFormatForDisplay()(..., { parts: true })` for one keycap per key.
+Build a dialog that lists shortcuts from `useHotkeyRegistrations` (mounted shortcuts) or `useAppHotkeyList` (declared app hotkeys), grouped by `meta.group`, with status (`active`, `suspended`, `disabled`). Open it with `Mod+/` and register the same key inside the dialog to close it, since the dialog's scope pauses the page registration. `useHotkeyHintMode` set to `"all"` is an alternative that shows every shortcut beside its control, including suspended and disabled ones. Render keys with `Kbd` and `useFormatForDisplay()(..., { parts: true })` for one keycap per key.
 
 - Decide where `meta.group` comes from for `Button` `hotkey` (today only `meta.name` is set from `aria-label` or `title`). A `hotkeyMeta` prop or a group context are candidates.
 - `?` as an opener is a character key shortcut. The app's `suspendCharacterKeys` setting turns it off (WCAG 2.1.4), so show it as `suspended` then.
 
 ### Shortcut recorder field and settings block
 
-A form field built on `useHotkeyRecorder`, with `validateHotkey` and the conflict checks from `conflicts.ts` reported through `field.FieldError` (follow the Forms rules in `AGENTS.md`). A settings block built on `defineAppHotkeys`, `customHotkeys` and `onCustomHotkeysChange`, with reset per shortcut and a single-key shortcuts switch bound to `suspendCharacterKeys` (`useHotkeyScopesState().characterKeysSuspended` reports the current state).
+A form field built on `useHotkeyRecorder`, with `validateHotkey` and the conflict checks from `conflicts.ts` reported through `field.FieldError` (follow the Forms rules in `AGENTS.md`). A settings block built on `defineAppHotkeys`, `customHotkeys` and `onCustomHotkeysChange`, with reset per shortcut and a single-key shortcuts switch from `useSuspendCharacterKeys`, saved through the provider's `onSuspendCharacterKeysChange`.
 
-- `validateHotkey` in 0.29.0 still accepts `Mod+PlusT` with no warning, so the field cannot rely on it alone to reject unknown key names.
+- `validateHotkey` still accepts `Mod+PlusT` with no warning, so the field cannot rely on it alone to reject unknown key names.
 
 ### Sequence progress indicator
 
-For sequences such as `G` then `H`, show what the user has pressed so far (`role="status"`) from `matchedStepCount` in `useHotkeyRegistrations`. Format the steps with `sequenceSeparator`. Decide whether this is a toast-like overlay or a status region the app places.
+For sequences such as `G` then `H`, show what the user has pressed so far and what can follow (`role="status"`). `useHotkeyHints` returns those registrations with their `matchedStepCount`. Format the steps with `sequenceSeparator`. Decide whether this is a toast-like overlay or a status region the app places.
 
 ### Held-key state on keycaps
 
@@ -41,7 +41,7 @@ Add `@tanstack/react-hotkeys-devtools` (`hotkeysDevtoolsPlugin()` in `@tanstack/
 
 ## Element hotkeys inside overlays
 
-`useHotkey` and `useHotkeys` with an element `target` listen on the document, after React's handlers. Base UI's dialog popup stops arrow keys, Home and End before they get there, so such a hotkey does nothing inside a `Dialog` or `Sheet` (checked in jsdom on 0.29.0). Carousel therefore keeps its own listener and matches keys with `matchesKeyboardEvent`. Test any new element hotkey on those keys inside an overlay.
+`useHotkey` and `useHotkeys` with an element `target` listen on the document, after React's handlers. Base UI's dialog popup stops arrow keys, Home and End before they get there, so pass `capture: true` for those keys inside a `Dialog` or `Sheet`, with `ignoreInputs: true` so focused controls keep their keys. Video Player does this. Test any new element hotkey on those keys inside an overlay.
 
 ## Verification gaps
 
