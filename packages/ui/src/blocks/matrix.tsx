@@ -18,6 +18,7 @@ type MatrixEffect =
   | "fade"
   | "gather"
   | "knock"
+  | "lap"
   | "pass"
   | "scatter"
   | "stack"
@@ -159,17 +160,18 @@ const matrixMotions = {
     order: order((_row, column) => Math.sign(column - CENTER) + 1),
     turns: 4,
   },
-  // The outer ring turns one way and the inner ring the other.
+  // One light runs round the edge in even steps, with a quiet center.
   orbit: {
-    dots: ["xxxxx", "x...x", "x.o.x", "x...x", "xxxxx"],
+    dots: ["xxxxx", "xooox", "xooox", "xooox", "xxxxx"],
     duration: 1600,
-    effect: "comet",
-    order: order((row, column) =>
-      ring(row, column) === 2
-        ? angle(row, column)
-        : (1 - angle(row, column)) % 1
-    ),
-    turns: 1,
+    effect: "lap",
+    order: [
+      [0, 1, 2, 3, 4],
+      [15, 0, 0, 0, 5],
+      [14, 0, 0, 0, 6],
+      [13, 0, 0, 0, 7],
+      [12, 11, 10, 9, 8],
+    ],
   },
   // Four curved blades turn around the center.
   pinwheel: {

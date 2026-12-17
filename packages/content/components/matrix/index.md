@@ -126,7 +126,7 @@ const slowRadar = { ...matrixMotions.radar, duration: 3600 };
 
 ### Effects
 
-The built-in effects are `bloom`, `bob`, `breathe`, `comet`, `crescent`, `drop`, `fade`, `gather`, `knock`, `pass`, `scatter`, `stack`, `stutter`, `swell` and `trail`. For your own, write keyframes with a dashed name and pass it as the `effect`. `--matrix-x` and `--matrix-y` hold the dot's place from the center, from -2 to 2.
+The built-in effects are `bloom`, `bob`, `breathe`, `comet`, `crescent`, `drop`, `fade`, `gather`, `knock`, `lap`, `pass`, `scatter`, `stack`, `stutter`, `swell` and `trail`. For your own, write keyframes with a dashed name and pass it as the `effect`. `--matrix-x` and `--matrix-y` hold the dot's place from the center, from -2 to 2.
 
 ```css
 @keyframes --hop {

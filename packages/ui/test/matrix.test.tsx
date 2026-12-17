@@ -122,7 +122,7 @@ describe(Matrix, () => {
   it("is already moving in the server's markup", () => {
     const html = renderToString(<Matrix motion="orbit" />);
 
-    expect(html).toContain("--matrix-effect:matrix-comet");
+    expect(html).toContain("--matrix-effect:matrix-lap");
     expect(html.match(/data-dot=/gu)).toHaveLength(25);
   });
 });

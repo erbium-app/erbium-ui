@@ -27,6 +27,12 @@
     transform: scale(0.95);
   }
 
+  /* A lap keeps its center faint, so only the light on the edge stands out. */
+  [data-slot="matrix"][data-effect="lap"] > g[data-dot="steady"] {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     [data-slot="matrix"]:not([data-playback="stopped"]) > g {
       --matrix-length: var(--matrix-duration, var(--matrix-cycle));
@@ -44,6 +50,7 @@
     [data-slot="matrix"]:is(
         [data-effect="comet"],
         [data-effect="fade"],
+        [data-effect="lap"],
         [data-effect="stutter"],
         [data-effect="trail"]
       )
@@ -66,6 +73,11 @@
       --matrix-effect: matrix-steady;
     }
 
+    [data-slot="matrix"][data-effect="lap"] > g[data-dot="steady"] {
+      --matrix-ease: ease-in-out;
+      --matrix-effect: matrix-faint;
+    }
+
     /* One cycle, then each dot settles into the still drawing. */
     [data-slot="matrix"][data-playback="once"] > g {
       --matrix-head-start: 0;
@@ -79,8 +91,9 @@
       animation-name: var(--matrix-effect), matrix-settle;
     }
 
-    /* A comet ends its cycle bright, so it settles from there. */
-    [data-slot="matrix"][data-effect="comet"] > g:not([data-dot="steady"]) {
+    /* These end their cycle bright, so they settle from there. */
+    [data-slot="matrix"]:is([data-effect="comet"], [data-effect="lap"])
+      > g:not([data-dot="steady"]) {
       --matrix-end: 1;
     }
   }
@@ -282,6 +295,40 @@
   78% {
     opacity: 0.14;
     transform: scale(0.8);
+  }
+}
+
+/* A head that lights as it arrives, with a tail a few dots long. */
+@keyframes matrix-lap {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  14% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+
+  32%,
+  92% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+/* A dot in the background that barely breathes. */
+@keyframes matrix-faint {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.75);
+  }
+
+  50% {
+    opacity: 0.2;
+    transform: scale(0.85);
   }
 }
 
