@@ -36,7 +36,7 @@
       "@base-ui/utils": "0.5.0",
       "@daypicker/persian": "^10.0.3",
       "@daypicker/react": "^10.0.3",
-      "@distilled.cloud/cloudflare": "1.0.0-rc.24",
+      "@distilled.cloud/cloudflare": "1.0.0-rc.23",
       "@effect/platform-bun": "4.2.1",
       "@effect/platform-node": "4.2.1",
       "@foresightjs/react": "5.0.0",

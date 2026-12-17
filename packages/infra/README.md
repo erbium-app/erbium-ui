@@ -2,7 +2,7 @@
 
 This workspace owns the `ErbiumUI` Alchemy stack. Its public surface is `Docs` (`apps/docs`, TanStack Start). The website playground and Storybook remain development tools. `packages/infra/alchemy.run.ts` composes deployable surfaces in one stack, following Alchemy's [single-stack monorepo example](https://alchemy.run/project-structure/monorepo-single-stack/). App paths are anchored to `import.meta.dirname`, so resource resolution does not depend on the directory where the CLI runs. Add future public surfaces to this stack and return their typed URLs alongside `docsUrl`. Extract resource modules when their configuration or bindings need to be shared with app code.
 
-Alchemy (`alchemy`), the Cloudflare provider (`@alchemy.run/cloudflare`) and the docs integrations (`@alchemy.run/cloudflare-runtime`, `@alchemy.run/frontend-frameworks` in `apps/docs`) are pinned to `2.0.0-beta.87`. Since `2.0.0-beta.84` Cloudflare lives in its own package: import `Cloudflare` from `@alchemy.run/cloudflare` and the stack runtime from `alchemy`. Update all four together. This uses the Effect-based Alchemy v2 API.
+Alchemy (`alchemy`), the Cloudflare provider (`@alchemy.run/cloudflare`) and the docs integrations (`@alchemy.run/cloudflare-runtime`, `@alchemy.run/frontend-frameworks` in `apps/docs`) are pinned to `2.0.0-beta.88`. Since `2.0.0-beta.84` Cloudflare lives in its own package: import `Cloudflare` from `@alchemy.run/cloudflare` and the stack runtime from `alchemy`. Update all four together, and pin `@distilled.cloud/cloudflare` to the version `@alchemy.run/cloudflare` depends on: the provider adds its types to that copy of `Credentials`, so a second copy fails the typecheck. This uses the Effect-based Alchemy v2 API.
 
 ## Deploy
 
