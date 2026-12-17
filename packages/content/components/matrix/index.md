@@ -88,7 +88,7 @@ These pairings are a starting point:
 
 ## Your own motion
 
-A motion is plain data. Define it outside render, so the dots are drawn once.
+A motion is plain data. Define it outside render, so the dots aren't drawn again each time.
 
 ```tsx
 import type { MatrixMotion } from "@erbium/ui/blocks/matrix";
@@ -126,20 +126,20 @@ const slowRadar = { ...matrixMotions.radar, duration: 3600 };
 
 ### Effects
 
-The built-in effects are `bloom`, `bob`, `breathe`, `comet`, `crescent`, `drop`, `fade`, `gather`, `knock`, `lap`, `pass`, `scatter`, `stack`, `stutter`, `swell` and `trail`. For your own, write keyframes with a dashed name and pass it as the `effect`. `--matrix-x` and `--matrix-y` hold the dot's place from the center, from -2 to 2.
+The built-in effects are `bloom`, `bob`, `breathe`, `comet`, `crescent`, `drop`, `fade`, `gather`, `knock`, `lap`, `pass`, `scatter`, `stack`, `stutter`, `swell` and `trail`. For your own, write keyframes with a dashed name and pass it as the `effect`. `--matrix-x` and `--matrix-y` hold the dot's place from the center, from -2 to 2, and `1px` is the distance between two dots.
 
 ```css
 @keyframes --hop {
   50% {
     opacity: 1;
-    transform: translateY(-1.5px);
+    transform: translateY(-0.5px);
   }
 }
 ```
 
 ## Performance
 
-CSS alone animates the dots, on `opacity` and `transform`, so nothing renders while the matrix moves. Matrices with the same motion share their dots, and React skips them when a parent renders again.
+CSS alone animates the dots, on `opacity` and `transform`, so nothing renders while the matrix moves, and React skips the dots when a parent renders again.
 
 Each matrix has 25 animated dots. In a long list, show one only on the rows that are at work, and use `once` for results so they come to rest.
 

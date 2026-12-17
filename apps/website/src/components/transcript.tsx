@@ -106,12 +106,6 @@ interface ToolView {
  */
 const isReadFileInput = Schema.is(ReadFileInput);
 
-/** States that look the same for every tool. While a call runs, its tool picks the motion. */
-const stateMotions: Partial<Record<ToolCallPart["state"], MatrixMotionName>> = {
-  "approval-requested": "knock",
-  "awaiting-input": "bubble",
-};
-
 /** How a call to one of the agent's tools reads in the transcript. */
 const describeTool = (
   call: ToolCallPart,
@@ -176,7 +170,9 @@ const ToolStep = ({
     <TraceLine status={status}>
       {running ? (
         <TraceIcon>
-          <Matrix motion={stateMotions[call.state] ?? view.motion} />
+          <Matrix
+            motion={call.state === "awaiting-input" ? "bubble" : view.motion}
+          />
         </TraceIcon>
       ) : null}
       <TraceTitle>{view.title}</TraceTitle>
@@ -271,32 +267,28 @@ const ReplyTurn = ({
   );
 
   const last = segments.at(-1);
-  const lastStep = last?.kind === "steps" ? parts.at(-1) : undefined;
+  const lastPart = parts.at(-1);
 
-  // Every step has finished and the model has not sent what comes next.
-  const between =
-    lastStep !== undefined &&
-    lastStep.type !== "thinking" &&
-    last?.kind === "steps" &&
-    last.steps.every(
-      ({ part }) =>
-        part.type === "thinking" ||
-        part.state === "complete" ||
-        part.state === "error"
-    );
+  const isOver = ({ part }: Step) =>
+    part.type === "thinking"
+      ? part !== lastPart
+      : part.state === "complete" || part.state === "error";
+
+  // Nothing is under way: no part has arrived, or every step is over and the next has not come.
+  const waiting =
+    live &&
+    (last === undefined || (last.kind === "steps" && last.steps.every(isOver)));
 
   return (
     <Message>
       <MessageContent className="gap-group">
         {segments.map((segment) => {
-          const isLast = segment === segments.at(-1);
-
           if (segment.kind === "text") {
             return (
               <StreamingResponse
                 key={segment.key}
                 text={segment.content}
-                status={isLast ? status : "ready"}
+                status={segment === last ? status : "ready"}
               />
             );
           }
@@ -308,7 +300,7 @@ const ReplyTurn = ({
                   <ThinkingStep
                     key={key}
                     part={part}
-                    running={live && part === lastStep}
+                    running={live && part === lastPart}
                   />
                 ) : (
                   <ToolStep
@@ -322,9 +314,7 @@ const ReplyTurn = ({
             </Trace>
           );
         })}
-        {live && (segments.length === 0 || between) ? (
-          <StreamingResponse status="submitted" />
-        ) : null}
+        {waiting ? <StreamingResponse status="submitted" /> : null}
         {status === "error" ? (
           <StreamingResponse status="error" error={error} />
         ) : null}

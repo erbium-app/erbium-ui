@@ -1,5 +1,5 @@
-import { useId } from "react";
-import type { ComponentProps, CSSProperties, ReactElement } from "react";
+import { memo, useId } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
 import { skeletonIgnore } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -309,82 +309,46 @@ const matrixMotions = {
 
 type MatrixMotionName = keyof typeof matrixMotions;
 
-/* The dots sit on a 16 unit square, the size the matrix is drawn at. SVG places them exactly, so
- * the gaps stay even and the dots stay round at any size. */
-const PITCH = 16 / SIZE;
-
-const RADIUS = 1.2;
-
-const GLOW_RADIUS = 2.6;
-
-type DotKind = "dim" | "lit" | "steady";
-
-const dotKinds = new Map<string | undefined, DotKind>([
+const dotKinds = new Map([
   ["o", "steady"],
   ["x", "lit"],
 ]);
 
-/** The custom properties `matrix.css` reads. */
+/** Styles with the custom properties `matrix.css` reads. */
 type MatrixStyle = CSSProperties &
-  Partial<
-    Record<
-      | "--matrix-cycle"
-      | "--matrix-effect"
-      | "--matrix-glow"
-      | "--matrix-phase"
-      | "--matrix-x"
-      | "--matrix-y",
-      number | string
-    >
-  >;
+  Record<`--matrix-${string}`, number | string>;
 
-const drawDots = ({ dots, order: turnsOf, turns }: MatrixMotion) => {
-  const cycle = turns ?? Math.max(0, ...(turnsOf ?? []).flat()) + 1;
+/* Memoized, so a parent that renders often, such as a streaming reply, doesn't redraw the dots. */
+const MatrixDots = memo(({ motion }: { motion: MatrixMotion }) => {
+  const turns = motion.turns ?? Math.max(0, ...(motion.order ?? []).flat()) + 1;
 
   return AXIS.flatMap((row) =>
     AXIS.map((column) => {
-      const kind = dotKinds.get(dots[row]?.[column]) ?? "dim";
+      const kind = dotKinds.get(motion.dots[row]?.[column] ?? "") ?? "dim";
       // Steady dots breathe as one.
-      const turn = kind === "steady" ? 0 : (turnsOf?.[row]?.[column] ?? 0);
-      const cx = Number(((column + 0.5) * PITCH).toFixed(1));
-      const cy = Number(((row + 0.5) * PITCH).toFixed(1));
+      const turn = kind === "steady" ? 0 : (motion.order?.[row]?.[column] ?? 0);
+      const x = column - CENTER;
+      const y = row - CENTER;
 
       const style: MatrixStyle = {
-        "--matrix-phase": Number((turn / cycle).toFixed(4)),
-        // The dot's place from the center, for effects that move it.
-        "--matrix-x": column - CENTER,
-        "--matrix-y": row - CENTER,
+        // Rounded, since the server's math can differ from the browser's in the last digit.
+        "--matrix-phase": Number((turn / turns).toFixed(4)),
+        "--matrix-x": x,
+        "--matrix-y": y,
       };
 
       return (
         // oxlint-disable-next-line shadcn/no-inline-styles -- Each dot's place in the cycle is data for the stylesheet, not styling.
-        <g
-          key={`${String(row)}-${String(column)}`}
-          data-dot={kind}
-          style={style}
-        >
-          <circle cx={cx} cy={cy} r={GLOW_RADIUS} fill="var(--matrix-glow)" />
-          <circle cx={cx} cy={cy} r={RADIUS} fill="currentColor" />
+        <g key={`${String(x)},${String(y)}`} data-dot={kind} style={style}>
+          <circle cx={x} cy={y} r={0.8125} fill="var(--matrix-glow)" />
+          <circle cx={x} cy={y} r={0.375} fill="currentColor" />
         </g>
       );
     })
   );
-};
+});
 
-/* A motion's dots are the same elements in every matrix that shows it. React skips them when the
- * matrix renders again, so one inside a fast-updating parent costs a single element. */
-const drawings = new WeakMap<MatrixMotion, ReactElement[]>();
-
-const dotsOf = (motion: MatrixMotion) => {
-  let drawing = drawings.get(motion);
-
-  if (drawing === undefined) {
-    drawing = drawDots(motion);
-    drawings.set(motion, drawing);
-  }
-
-  return drawing;
-};
+MatrixDots.displayName = "MatrixDots";
 
 type MatrixProps = Omit<ComponentProps<"svg">, "children"> & {
   /**
@@ -409,9 +373,9 @@ const resolveMotion = (
     : { source: motion };
 
 /**
- * A grid of dots in motion. It takes the text color. It is 16px, or the size of the
- * icon slot it is in, unless a class sizes it. CSS alone animates it, on opacity and transform. It is decorative, and hidden from assistive
- * technology, until it has an `aria-label` or `aria-labelledby`.
+ * A grid of dots in motion, animated by CSS alone. It takes the text color and the size of the
+ * icon slot it is in, or 16px. It is decorative, and hidden from assistive technology, until it
+ * has an `aria-label` or `aria-labelledby`.
  */
 const Matrix = ({
   motion = "wave",
@@ -448,7 +412,8 @@ const Matrix = ({
       // Attributes, not a class, so a slot that sizes its icon sizes the matrix too.
       width={16}
       height={16}
-      viewBox="0 0 16 16"
+      // One unit a dot, with the center dot at 0,0.
+      viewBox="-2.5 -2.5 5 5"
       // The glow of an outer dot reaches past the grid.
       overflow="visible"
       className={cn("shrink-0 rtl:-scale-x-100", className)}
@@ -462,7 +427,7 @@ const Matrix = ({
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {dotsOf(source)}
+      <MatrixDots motion={source} />
     </svg>
   );
 };

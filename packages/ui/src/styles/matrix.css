@@ -37,14 +37,11 @@
     [data-slot="matrix"]:not([data-playback="stopped"]) > g {
       --matrix-length: var(--matrix-duration, var(--matrix-cycle));
 
-      /* A loop starts one cycle in, so every dot is already under way. */
-      --matrix-head-start: 1;
-
       animation: var(--matrix-effect) var(--matrix-length)
         var(--matrix-ease, ease-in-out) infinite backwards;
-      animation-delay: calc(
-        (var(--matrix-phase) - var(--matrix-head-start)) * var(--matrix-length)
-      );
+
+      /* Less one cycle, so every dot is already under way. */
+      animation-delay: calc((var(--matrix-phase) - 1) * var(--matrix-length));
     }
 
     [data-slot="matrix"]:is(
@@ -58,10 +55,8 @@
       --matrix-ease: linear;
     }
 
-    /* These two have a beginning, so the first dot leads from rest. */
     [data-slot="matrix"]:is([data-effect="bloom"], [data-effect="knock"]) > g {
       --matrix-ease: ease-out;
-      --matrix-head-start: 0;
     }
 
     [data-slot="matrix"][data-effect="stutter"] > g:not([data-dot="lit"]) {
@@ -74,14 +69,11 @@
     }
 
     [data-slot="matrix"][data-effect="lap"] > g[data-dot="steady"] {
-      --matrix-ease: ease-in-out;
       --matrix-effect: matrix-faint;
     }
 
     /* One cycle, then each dot settles into the still drawing. */
     [data-slot="matrix"][data-playback="once"] > g {
-      --matrix-head-start: 0;
-
       animation-delay:
         calc(var(--matrix-phase) * var(--matrix-length)),
         calc((var(--matrix-phase) + 1) * var(--matrix-length));
@@ -170,12 +162,12 @@
   0%,
   100% {
     opacity: 0.2;
-    transform: translateY(0.8px) scale(0.8);
+    transform: translateY(0.25px) scale(0.8);
   }
 
   50% {
     opacity: 1;
-    transform: translateY(-0.8px) scale(1.15);
+    transform: translateY(-0.25px) scale(1.15);
   }
 }
 
@@ -448,8 +440,8 @@
   60% {
     opacity: 1;
     transform: translate(
-        calc(var(--matrix-x, 0) * -1.6px),
-        calc(var(--matrix-y, 0) * -1.6px)
+        calc(var(--matrix-x) * -0.5px),
+        calc(var(--matrix-y) * -0.5px)
       )
       scale(0.8);
   }
@@ -467,14 +459,8 @@
   65% {
     opacity: 1;
     transform: translate(
-        calc(
-          clamp(-1, var(--matrix-x, 0), 1) *
-            min(1, var(--matrix-y, 0) * var(--matrix-y, 0)) * 1.6px
-        ),
-        calc(
-          clamp(-1, var(--matrix-y, 0), 1) *
-            min(1, var(--matrix-x, 0) * var(--matrix-x, 0)) * 1.6px
-        )
+        calc(clamp(-1, var(--matrix-x), 1) * 0.5px),
+        calc(clamp(-1, var(--matrix-y), 1) * 0.5px)
       )
       scale(1.05);
   }
