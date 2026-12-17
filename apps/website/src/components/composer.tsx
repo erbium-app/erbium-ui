@@ -106,12 +106,8 @@ interface ComposerProps {
   onStop?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
-  /** Sweeps light round the rim once as the composer mounts. */
-  beam?: boolean;
   /** Nothing can be sent yet, though the draft stays editable. */
   blocked?: boolean;
-  /** Holds the draft still during a send that leaves the page, so no edit is lost. */
-  lockWhileSending?: boolean;
   className?: string;
 }
 
@@ -186,14 +182,10 @@ export const Composer = ({
   onSubmit,
   placeholder = "Ask the agent, @ for attachments, / for commands",
   autoFocus = false,
-  beam = true,
   blocked = false,
-  lockWhileSending = false,
 }: ComposerProps) => {
   const [preview, setPreview] = useState<string | null>(null);
   const [focus, setFocus] = useState(autoFocus);
-  const [sending, setSending] = useState(false);
-  const locked = lockWhileSending && sending;
 
   const form = useAppForm({
     defaultValues: { prompt: "" },
@@ -208,116 +200,106 @@ export const Composer = ({
   };
 
   return (
-    <div data-composer-dock>
-      <PromptComposer.Root
-        scopeKey="prompt"
-        label="Prompt"
-        className={className}
-        attachments={attachments}
-        allowAttachmentsOnly
-        plugins={plugins}
-        blocked={busy || blocked}
-        readOnly={locked}
-        onEmpty={() => {
-          void validate("");
-        }}
-        onDocumentChange={() => {
-          setPreview(null);
-        }}
-        onClear={() => {
-          form.reset();
-          setFocus(true);
-        }}
-        delivery={{
-          submit: async ({ operationId, snapshot }) => {
-            const message = formatMessage(snapshot);
+    <PromptComposer.Root
+      scopeKey="prompt"
+      label="Prompt"
+      className={className}
+      attachments={attachments}
+      allowAttachmentsOnly
+      plugins={plugins}
+      blocked={busy || blocked}
+      onEmpty={() => {
+        void validate("");
+      }}
+      onDocumentChange={() => {
+        setPreview(null);
+      }}
+      onClear={() => {
+        form.reset();
+        setFocus(true);
+      }}
+      delivery={{
+        submit: async ({ operationId, snapshot }) => {
+          const message = formatMessage(snapshot);
 
-            if (!(await validate(message))) {
-              return { operationId, kind: "rejected", reason: "" };
-            }
+          if (!(await validate(message))) {
+            return { operationId, kind: "rejected", reason: "" };
+          }
 
-            setSending(true);
+          try {
+            await onSubmit(message);
+          } catch {
+            return {
+              operationId,
+              kind: "rejected",
+              reason:
+                "Send unconfirmed. Check the conversation before retrying.",
+            };
+          }
 
-            try {
-              await onSubmit(message);
-            } catch {
-              setSending(false);
-
-              return {
-                operationId,
-                kind: "rejected",
-                reason:
-                  "Send unconfirmed. Check the conversation before retrying.",
-              };
-            }
-
-            setSending(false);
-
-            return { operationId, kind: "accepted" };
-          },
-        }}
+          return { operationId, kind: "accepted" };
+        },
+      }}
+    >
+      <PromptForm
+        form={form}
+        preview={preview}
+        setPreview={setPreview}
+        autoFocus={focus}
       >
-        <PromptForm
-          form={form}
-          preview={preview}
-          setPreview={setPreview}
-          // Off while locked, so focus returns if the send fails.
-          autoFocus={focus && !locked}
-        >
-          <form.AppField name="prompt">
-            {(field) => (
-              <field.Field>
-                <PromptComposer.Frame>
-                  {beam && <BorderBeam />}
-                  <PromptComposer.Status
-                    activity={busy ? "Thinking" : undefined}
-                  />
-                  <PromptComposer.Suggestions label="Commands and attachments" />
-                  <PromptComposer.Attachments label="Attached text files" />
-                  <PromptComposer.DropOverlay className="rounded-lg">
-                    Drop text or Markdown files
-                  </PromptComposer.DropOverlay>
-                  <PromptComposer.Input
-                    placeholder={placeholder}
-                    aria-invalid={!field.state.meta.isValid}
-                    onBlur={field.handleBlur}
-                  />
-                  <PromptComposer.Toolbar>
-                    <PromptComposer.Attach aria-label="Attach text or Markdown files">
-                      <Icon name="plus" />
-                      Attach
-                    </PromptComposer.Attach>
-                    <InputGroupText className="hidden sm:flex">
-                      <Kbd>Shift</Kbd>
-                      <Kbd>Enter</Kbd>
-                      for a new line
-                    </InputGroupText>
-                    <InputGroupText className="hidden md:flex">
-                      <Kbd>Tab</Kbd>
-                      accepts a suggestion
-                    </InputGroupText>
-                    {busy ? (
-                      <InputGroupButton
-                        size="sm"
-                        variant="secondary"
-                        className="ms-auto"
-                        onClick={onStop}
-                      >
-                        Stop
-                      </InputGroupButton>
-                    ) : (
-                      <PromptComposer.Submit />
-                    )}
-                  </PromptComposer.Toolbar>
-                </PromptComposer.Frame>
-                <PromptComposer.FileErrors />
-                <field.FieldError />
-                <PromptComposer.Error />
-              </field.Field>
-            )}
-          </form.AppField>
-        </PromptForm>
-      </PromptComposer.Root>
-    </div>
+        <form.AppField name="prompt">
+          {(field) => (
+            <field.Field>
+              <PromptComposer.Frame>
+                <BorderBeam />
+                <PromptComposer.Status
+                  activity={busy ? "Thinking" : undefined}
+                />
+                <PromptComposer.Suggestions label="Commands and attachments" />
+                <PromptComposer.Attachments label="Attached text files" />
+                <PromptComposer.DropOverlay className="rounded-lg">
+                  Drop text or Markdown files
+                </PromptComposer.DropOverlay>
+                <PromptComposer.Input
+                  placeholder={placeholder}
+                  aria-invalid={!field.state.meta.isValid}
+                  onBlur={field.handleBlur}
+                />
+                <PromptComposer.Toolbar>
+                  <PromptComposer.Attach aria-label="Attach text or Markdown files">
+                    <Icon name="plus" />
+                    Attach
+                  </PromptComposer.Attach>
+                  <InputGroupText className="hidden sm:flex">
+                    <Kbd>Shift</Kbd>
+                    <Kbd>Enter</Kbd>
+                    for a new line
+                  </InputGroupText>
+                  <InputGroupText className="hidden md:flex">
+                    <Kbd>Tab</Kbd>
+                    accepts a suggestion
+                  </InputGroupText>
+                  {busy ? (
+                    <InputGroupButton
+                      size="sm"
+                      variant="secondary"
+                      className="ms-auto"
+                      onClick={onStop}
+                    >
+                      Stop
+                    </InputGroupButton>
+                  ) : (
+                    <PromptComposer.Submit />
+                  )}
+                </PromptComposer.Toolbar>
+              </PromptComposer.Frame>
+              <PromptComposer.FileErrors />
+              <field.FieldError />
+              <PromptComposer.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+      </PromptForm>
+    </PromptComposer.Root>
   );
 };

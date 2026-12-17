@@ -1,13 +1,24 @@
-import type { SummarizeAdapter } from "@tanstack/ai";
+import {
+  EventType,
+  memoryStream,
+  toServerSentEventsResponse,
+} from "@tanstack/ai";
+import type {
+  StreamChunk,
+  SummarizationOptions,
+  SummarizeAdapter,
+} from "@tanstack/ai";
 import * as AI from "@tanstack/ai-effect";
-import { Effect } from "effect";
+import { Effect, Latch, Stream } from "effect";
 
-import { renameChat } from "./store.server";
+import { isTitleResult, titleRunId } from "./schema";
+import { findChat, nameChat } from "./store.server";
 
 /*
- * Titles a chat from its first prompt with TanStack AI's `summarize`. A scripted summarizer stands
- * in for a model, as `agentModel` does for chat: it drops the opening a prompt asks with and keeps
- * the words that name the task. To title chats for real, replace `titleModel` with a provider's
+ * Titles a chat from its first prompt with TanStack AI's streaming `summarize`, beside the chat's
+ * first run. The stream goes to a log of its own, which the sidebar and the header read, so the
+ * title arrives wherever the reader is. A scripted summarizer stands in for a model, as
+ * `agentModel` does for chat. To title chats for real, replace `titleModel` with a provider's
  * summarize adapter, such as `openaiSummarize("…")`.
  */
 
@@ -27,6 +38,8 @@ const askingOpenings = [
 // Words that carry no meaning in a title.
 const fillers = new Set(["a", "an", "the", "me", "my", "our", "us", "some"]);
 
+const titleLength = 48;
+
 /** The words of a prompt that name its task, in order. */
 const taskWords = (text: string) => {
   const sentence = (text.split(/[.?!\n]/u, 1)[0] ?? "").trim().toLowerCase();
@@ -41,68 +54,143 @@ const taskWords = (text: string) => {
   return rest.split(/\s+/u).filter((word) => word !== "" && !fillers.has(word));
 };
 
-const summarizeTitle = (text: string, maxLength: number) => {
-  const words = taskWords(text);
-  const kept: string[] = [];
+const summarizeTitle = (text: string) => {
+  let title = "";
 
-  for (const word of words) {
-    if ([...kept, word].join(" ").length > maxLength) {
+  for (const word of taskWords(text)) {
+    const longer = title === "" ? word : `${title} ${word}`;
+
+    if (longer.length > titleLength) {
       break;
     }
 
-    kept.push(word);
+    title = longer;
   }
-
-  const title = kept.join(" ");
 
   return title.charAt(0).toUpperCase() + title.slice(1);
 };
 
-// How long the scripted summarizer takes, like a model's usual pause.
-const titleLatency = "400 millis";
+/** The name of a chat whose summary failed: its first line. */
+const firstLine = (prompt: string) => {
+  const line = prompt.trim().split("\n", 1)[0] ?? "";
 
-/** A summarizer that answers from the text alone. */
+  return line.length > titleLength
+    ? `${line.slice(0, titleLength - 1).trimEnd()}…`
+    : line;
+};
+
+// How long the scripted summarizer takes to start and then per word, like a model's.
+const firstWordMs = 400;
+const wordMs = 120;
+
+const pause = async (ms: number) => {
+  await Effect.runPromise(Effect.sleep(ms));
+};
+
+const resultOf = ({ model, text }: SummarizationOptions<object>) => ({
+  model,
+  id: crypto.randomUUID(),
+  summary: summarizeTitle(text),
+  usage: { completionTokens: 0, promptTokens: 0, totalTokens: 0 },
+});
+
+/**
+ * The events a provider's summarize adapter streams, from the text alone.
+ *
+ * @yields {StreamChunk} The summary word by word, then the whole result.
+ */
+// oxlint-disable-next-line eslint/func-style -- a generator has no arrow form.
+async function* streamTitle(
+  options: SummarizationOptions<object>
+): AsyncGenerator<StreamChunk> {
+  const { threadId, runId = threadId } = options;
+  const messageId = crypto.randomUUID();
+  const result = resultOf(options);
+
+  yield { runId, threadId, type: EventType.RUN_STARTED };
+  yield { messageId, type: EventType.TEXT_MESSAGE_START, role: "assistant" };
+  await pause(firstWordMs);
+
+  for (const [index, word] of result.summary.split(" ").entries()) {
+    const delta = index === 0 ? word : ` ${word}`;
+    yield { delta, messageId, type: EventType.TEXT_MESSAGE_CONTENT };
+    // oxlint-disable-next-line eslint/no-await-in-loop -- the pause between words is the point.
+    await pause(wordMs);
+  }
+
+  yield { messageId, type: EventType.TEXT_MESSAGE_END };
+  yield { type: EventType.CUSTOM, name: "generation:result", value: result };
+  yield { runId, threadId, type: EventType.RUN_FINISHED };
+}
+
 const titleModel = (): SummarizeAdapter<"erbium-dev-titles", object> => ({
   kind: "summarize",
   model: "erbium-dev-titles",
   name: "erbium-dev",
-  summarize: async ({ maxLength = 48, model, text }) =>
-    await Effect.runPromise(
-      Effect.as(Effect.sleep(titleLatency), {
-        model,
-        id: crypto.randomUUID(),
-        summary: summarizeTitle(text, maxLength),
-        usage: { completionTokens: 0, promptTokens: 0, totalTokens: 0 },
-      })
-    ),
+  summarize: async (options) => await Promise.resolve(resultOf(options)),
+  summarizeStream: streamTitle,
   "~types": { providerOptions: {} },
 });
 
-// A title arrives quickly or not at all: the chat keeps its first line instead.
-const titleTimeout = "5 seconds";
-
-// The chat keeps the title it has, and the server log says why.
-const keepTitle = (cause: unknown) => Effect.logWarning("Untitled chat", cause);
+// A title arrives quickly or not at all: the chat takes its first line instead.
+const titleTimeoutMs = 10_000;
 
 /**
- * Names a chat after its first prompt. A failed or slow summary leaves the title as it is, since
- * the chat already reads by the prompt's first line.
+ * Starts titling a new chat and resolves once its log can be read. The chat is named by the
+ * summary, or by the prompt's first line when the summary fails.
  */
-export const titleChat = (id: string, prompt: string) =>
-  AI.summarize({
-    adapter: titleModel(),
-    maxLength: 48,
-    style: "concise",
-    text: prompt,
-    threadId: id,
-  }).pipe(
-    Effect.timeout(titleTimeout),
-    Effect.flatMap(({ summary }) =>
-      summary === ""
-        ? Effect.void
-        : Effect.sync(() => {
-            renameChat(id, summary);
+export const startTitle = Effect.fn("startTitle")(function* start(
+  chatId: string,
+  prompt: string
+) {
+  const runId = titleRunId(chatId);
+  const started = yield* Latch.make();
+
+  const events = yield* Stream.toAsyncIterableEffect(
+    AI.summarize({
+      runId,
+      adapter: titleModel(),
+      maxLength: titleLength,
+      stream: true,
+      style: "concise",
+      text: prompt,
+      threadId: chatId,
+      timeout: titleTimeoutMs,
+    }).pipe(
+      Stream.tap((event) => {
+        // Named before the result goes out, so a reader who then reloads finds it.
+        if (
+          event.type === EventType.CUSTOM &&
+          event.name === "generation:result" &&
+          isTitleResult(event.value) &&
+          event.value.summary !== ""
+        ) {
+          nameChat(chatId, event.value.summary);
+        }
+
+        return started.open;
+      }),
+      Stream.catch((error) =>
+        Stream.fromEffectDrain(Effect.logWarning("Untitled chat", error))
+      ),
+      Stream.ensuring(
+        Effect.andThen(
+          started.open,
+          Effect.sync(() => {
+            if (findChat(chatId)?.title === "") {
+              nameChat(chatId, firstLine(prompt));
+            }
           })
-    ),
-    Effect.catch(keepTitle)
+        )
+      )
+    )
   );
+
+  const log = toServerSentEventsResponse(events, {
+    durability: { adapter: memoryStream({ runId }) },
+  });
+
+  void log.body?.pipeTo(new WritableStream());
+
+  yield* started.await;
+});

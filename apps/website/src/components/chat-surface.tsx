@@ -1,0 +1,260 @@
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
+import { EventType } from "@tanstack/ai";
+import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
+import {
+  Outlet,
+  useParams,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import { agentTools } from "@/chat/tools";
+import { settleChat, startChat } from "@/components/chat-list";
+import { Composer } from "@/components/composer";
+import { Transcript } from "@/components/transcript";
+
+// Stop also ends the run on the server; a reload or a dropped connection doesn't.
+const connection = fetchServerSentEvents("/api/chat", {
+  cancelUrl: "/api/chat/cancel",
+});
+
+/*
+ * The composer's move between the middle of a new chat and its dock. `capture` notes where it is
+ * before the change; it then travels from there.
+ */
+const useGlide = (docked: boolean) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const from = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const start = from.current;
+    from.current = null;
+
+    if (
+      !element ||
+      start === null ||
+      !("animate" in element) ||
+      prefersReducedMotion()
+    ) {
+      return;
+    }
+
+    const distance = start - element.getBoundingClientRect().top;
+
+    element.animate(
+      [{ translate: `0 ${String(distance)}px` }, { translate: "0 0" }],
+      // The `--ease-ui-drawer` curve.
+      { duration: 450, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the change to move for, though the effect reads only refs.
+  }, [docked]);
+
+  const capture = () => {
+    from.current = ref.current?.getBoundingClientRect().top ?? null;
+  };
+
+  return { ref, capture };
+};
+
+interface ChatSurfaceProps {
+  threadId: string;
+  /** No URL names this chat yet: it gets one once its first run starts. */
+  draft: boolean;
+  onSend: () => void;
+}
+
+/**
+ * One chat: its transcript over the composer, or the composer alone in the middle before the
+ * first message. `useChat` sends, loads and rejoins; the server keeps the transcript.
+ */
+const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
+  const router = useRouter();
+  const pending = useRef<(() => void) | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const {
+    messages,
+    sendMessage,
+    setMessages,
+    status,
+    stop,
+    error: runError,
+    isHydrating,
+    isLoading,
+  } = useChat({
+    connection,
+    threadId,
+    // The run log emits RUN_STARTED after persistence saves the prompt.
+    onChunk: (chunk) => {
+      if (chunk.type === EventType.RUN_STARTED && chunk.threadId === threadId) {
+        pending.current?.();
+      }
+    },
+    onFinish: () => {
+      // Moves this chat up the sidebar and picks up its title.
+      void router.invalidate();
+    },
+    persistence: true,
+    tools: agentTools,
+  });
+
+  const empty = draft && messages.length === 0;
+  const { ref, capture } = useGlide(!empty);
+
+  // Until the transcript arrives and any run is rejoined, the chat is still working.
+  const catchingUp = (isHydrating || isLoading) && status === "ready";
+
+  const send = async (prompt: string) => {
+    // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
+    const receipt = new Promise<void>((resolve) => {
+      pending.current = resolve;
+    });
+
+    // A stopped or failed stream can resolve without ever starting.
+    await Promise.race([
+      receipt,
+      sendMessage(prompt).then(() => {
+        throw new Error("Missing prompt acknowledgement");
+      }),
+    ]).finally(() => {
+      pending.current = null;
+    });
+  };
+
+  const sendFirst = async (prompt: string) => {
+    const { __TSR_key: place } = router.history.location.state;
+    onSend();
+    // The sidebar holds its place at once; the server lists it with its first run.
+    startChat(threadId);
+    capture();
+
+    try {
+      await send(prompt);
+    } catch (error) {
+      if (mounted.current) {
+        // Nothing started: back to the middle, with the draft still in the composer.
+        capture();
+        setMessages([]);
+      } else {
+        // Left before the run reported in, though the server may have it.
+        await router.invalidate();
+      }
+
+      settleChat(threadId);
+
+      throw error;
+    }
+
+    // Lists the chat, untitled, which starts its title streaming in.
+    await router.invalidate();
+    settleChat(threadId);
+
+    // Sending must not pull back a reader who has moved on.
+    if (!mounted.current || router.history.location.state.__TSR_key !== place) {
+      return;
+    }
+
+    await router.navigate({
+      params: { chatId: threadId },
+      to: "/chats/$chatId",
+    });
+  };
+
+  return (
+    <div
+      className={
+        empty
+          ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
+          : "flex min-h-0 flex-1 flex-col"
+      }
+    >
+      {empty ? (
+        <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">
+          What should the agent do?
+        </h1>
+      ) : (
+        <Transcript
+          threadId={threadId}
+          messages={messages}
+          status={catchingUp ? "submitted" : status}
+          error={runError?.message}
+        />
+      )}
+      <div ref={ref} className="mx-auto w-full max-w-3xl px-6 pb-6">
+        <Composer
+          autoFocus={draft}
+          busy={isLoading || status === "submitted" || status === "streaming"}
+          // A send now would discard the transcript still loading.
+          blocked={!draft && isHydrating}
+          onStop={stop}
+          onSubmit={draft ? sendFirst : send}
+        />
+      </div>
+    </div>
+  );
+};
+
+interface Draft {
+  id: string;
+  /** The visit it was first sent from, once it has been sent. */
+  sentFrom: string | null;
+}
+
+/*
+ * The chat on screen is the URL's, or else a draft with an id of its own. The id becomes the
+ * URL's when the first run starts, so the surface stays; the next new chat gets another.
+ */
+const useThreadId = (chatId: string | undefined) => {
+  const visit = useRouterState({
+    select: (state) => state.resolvedLocation?.state.__TSR_key ?? "",
+  });
+
+  const [draft, setDraft] = useState<Draft>(() => ({
+    id: crypto.randomUUID(),
+    sentFrom: null,
+  }));
+
+  const taken = chatId === draft.id;
+
+  const left =
+    chatId === undefined && draft.sentFrom !== null && draft.sentFrom !== visit;
+
+  if (taken || left) {
+    setDraft({ id: crypto.randomUUID(), sentFrom: null });
+  }
+
+  const markSent = () => {
+    setDraft((current) => ({ ...current, sentFrom: visit }));
+  };
+
+  return { threadId: chatId ?? draft.id, markSent };
+};
+
+const ChatLayout = () => {
+  const { chatId } = useParams({ strict: false });
+  const { threadId, markSent } = useThreadId(chatId);
+
+  return (
+    <>
+      <ChatSurface
+        key={threadId}
+        threadId={threadId}
+        draft={chatId === undefined}
+        onSend={markSent}
+      />
+      <Outlet />
+    </>
+  );
+};
+
+export { ChatLayout };

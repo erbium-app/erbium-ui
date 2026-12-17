@@ -1,7 +1,6 @@
 import {
   AppShell,
   AppShellActions,
-  AppShellBreadcrumbs,
   AppShellContent,
   AppShellHeader,
 } from "@erbium/ui/blocks/app-shell";
@@ -17,6 +16,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarItem,
+  SidebarItemButton,
   SidebarItemLabel,
   SidebarItemLink,
   SidebarItemMenu,
@@ -33,7 +33,11 @@ import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useRef } from "react";
 
+import { AppHeader } from "@/components/app-header";
+import { useChatTitle, useSidebarChats } from "@/components/chat-list";
+import type { SidebarChat } from "@/components/chat-list";
 import { ChatPreview } from "@/components/chat-preview";
+import { ChatTitle } from "@/components/chat-title";
 import { callApi } from "@/http/client";
 import {
   readSidebarCookies,
@@ -72,24 +76,36 @@ const Brand = () => {
 const copyLink = (href: string) => async () =>
   new URL(href, location.href).href;
 
-interface ChatRowProps {
-  chat: { id: string; title: string; updatedAt: number };
-}
-
 /*
  * A chat in the list. Resting on it previews the whole chat beside the sidebar. Its ⋯ menu and
- * its context menu offer the same actions.
+ * its context menu offer the same actions. A chat still starting holds its place with nothing to
+ * open yet.
  */
-const ChatRow = ({ chat }: ChatRowProps) => {
+const ChatRow = ({ chat }: { chat: SidebarChat }) => {
   const href = `/chats/${chat.id}`;
+  const title = useChatTitle(chat);
+
+  if (chat.starting === true) {
+    return (
+      <SidebarItem value={chat.id}>
+        <SidebarItemButton disabled>
+          <SidebarItemLabel>
+            <ChatTitle chat={chat} />
+          </SidebarItemLabel>
+        </SidebarItemButton>
+      </SidebarItem>
+    );
+  }
 
   return (
     <SidebarItem value={chat.id}>
       <SidebarItemLink to="/chats/$chatId" params={{ chatId: chat.id }}>
-        <SidebarItemLabel>{chat.title}</SidebarItemLabel>
+        <SidebarItemLabel>
+          <ChatTitle chat={chat} />
+        </SidebarItemLabel>
       </SidebarItemLink>
       <SidebarItemPreview className="flex h-96 w-80 flex-col overflow-hidden p-0">
-        <ChatPreview chat={chat} />
+        <ChatPreview chat={{ ...chat, title }} />
       </SidebarItemPreview>
       <SidebarItemMenu>
         <MenuList>
@@ -106,7 +122,7 @@ const ChatRow = ({ chat }: ChatRowProps) => {
 
 /* The sidebar: the brand, the chat list, the theme toggle, and the rail that resizes it. */
 const Sidebar = () => {
-  const { chats } = Route.useLoaderData();
+  const chats = useSidebarChats(Route.useLoaderData().chats);
 
   return (
     <SidebarPanel variant="inset">
@@ -150,7 +166,7 @@ const Sidebar = () => {
  * the content region scrolls, so pages such as a chat can pin their own composer to the bottom.
  */
 const AppLayout = () => {
-  const { sidebar } = Route.useLoaderData();
+  const { sidebar, chats } = Route.useLoaderData();
 
   return (
     <AppShell
@@ -162,7 +178,7 @@ const AppLayout = () => {
       <Sidebar />
       <SidebarInset>
         <AppShellHeader>
-          <AppShellBreadcrumbs />
+          <AppHeader chats={chats} />
           <AppShellActions />
         </AppShellHeader>
         <AppShellContent className="flex flex-col">

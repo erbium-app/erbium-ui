@@ -18,28 +18,14 @@ globalThis.erbiumChats ??= new Map();
 
 const chats = globalThis.erbiumChats;
 
-const titleLength = 48;
-
-const titleFrom = (prompt: string) => {
-  const line = prompt.trim().split("\n", 1)[0] ?? "";
-
-  return line.length > titleLength
-    ? `${line.slice(0, titleLength - 1).trimEnd()}…`
-    : line;
-};
-
 export const listChats = (): ChatRecord[] =>
   [...chats.values()].toSorted((a, b) => b.updatedAt - a.updatedAt);
 
 export const findChat = (id: string) => chats.get(id);
 
-/** Starts a chat titled by its first prompt's first line. */
-export const createChat = (prompt: string): ChatRecord => {
-  const chat: ChatRecord = {
-    id: crypto.randomUUID(),
-    title: titleFrom(prompt),
-    updatedAt: Date.now(),
-  };
+/** Starts a chat, untitled until `nameChat`. */
+export const createChat = (id: string): ChatRecord => {
+  const chat: ChatRecord = { id, title: "", updatedAt: Date.now() };
 
   chats.set(chat.id, chat);
 
@@ -51,8 +37,8 @@ export const touchChat = (chat: ChatRecord) => {
   chats.set(chat.id, { ...chat, updatedAt: Date.now() });
 };
 
-/** Gives a chat a better title, keeping its place in the list. */
-export const renameChat = (id: string, title: string) => {
+/** Titles a chat, keeping its place in the list. */
+export const nameChat = (id: string, title: string) => {
   const chat = chats.get(id);
 
   if (chat !== undefined) {

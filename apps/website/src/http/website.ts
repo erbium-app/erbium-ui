@@ -7,17 +7,17 @@ import * as HttpServer from "effect/http/HttpServer";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
 
 import { persistence } from "@/chat/persistence.server";
 import { cancelRun, readRun, rejoinRun, startRun } from "@/chat/runs.server";
-import { firstPrompt } from "@/chat/schema";
 import {
   createChat,
   findChat,
   listChats,
   touchChat,
 } from "@/chat/store.server";
-import { titleChat } from "@/chat/titles.server";
+import { startTitle } from "@/chat/titles.server";
 
 import { WebsiteApi } from "./api";
 
@@ -37,28 +37,47 @@ const chatById = (id: string) =>
 const chats = HttpApiBuilder.group(WebsiteApi, "chats", (handlers) =>
   handlers
     .handle("list", () => Effect.sync(listChats))
-    .handle("start", ({ payload }) =>
-      Effect.gen(function* start() {
-        const prompt = payload.prompt.trim();
-        const chat = createChat(prompt);
-
-        // The chat opens at once under its first line; the summary renames it when it arrives.
-        yield* Effect.forkDetach(titleChat(chat.id, prompt));
-
-        // The agent starts on the first prompt here, so the chat page opens on a run under way.
-        yield* startRun({
-          messages: [firstPrompt(chat.id, prompt)],
-          runId: crypto.randomUUID(),
-          threadId: chat.id,
-        });
-
-        return { id: chat.id };
-      })
-    )
     .handle("find", ({ params }) => chatById(params.id))
 );
 
 type ChatParams = Awaited<ReturnType<typeof chatParamsFromRequestBody>>;
+
+const isChatId = Schema.is(Schema.String.check(Schema.isUUID()));
+
+const textOf = (message: ChatParams["messages"][number]) => {
+  if ("parts" in message) {
+    return message.parts
+      .flatMap((part) => (part.type === "text" ? [part.content] : []))
+      .join("");
+  }
+
+  return Schema.is(Schema.String)(message.content) ? message.content : "";
+};
+
+/*
+ * A chat begins with its first run, under the id the page gave it. It is listed at once,
+ * untitled, and its title is generated beside the run.
+ */
+const openChat = Effect.fn("openChat")(function* openChat({
+  messages,
+  threadId,
+}: ChatParams) {
+  const chat = findChat(threadId);
+
+  if (chat === undefined) {
+    const first = messages.findLast((message) => message.role === "user");
+    const prompt = first === undefined ? "" : textOf(first).trim();
+
+    if (!isChatId(threadId) || prompt === "") {
+      yield* Effect.fail(new HttpApiError.BadRequest());
+    }
+
+    createChat(threadId);
+    yield* startTitle(threadId, prompt);
+  } else {
+    touchChat(chat);
+  }
+});
 
 /*
  * `useChat` sends a prompt: start a run on it and stream the run back. A dropped connection sends
@@ -74,7 +93,7 @@ const run = Effect.fn("run")(function* run(
     return HttpServerResponse.fromWeb(rejoined);
   }
 
-  touchChat(yield* chatById(params.threadId));
+  yield* openChat(params);
   yield* startRun(params);
 
   return HttpServerResponse.fromWeb(readRun(params.runId));
@@ -83,7 +102,8 @@ const run = Effect.fn("run")(function* run(
 /*
  * Where `useChat({ persistence: true })` loads a chat: the saved transcript, any run still going
  * and any approval it waits on. The page then joins a run still going through the same URL.
- * Only chats in the store load; check the owner here once chats belong to someone.
+ * An id no chat has yet loads empty, as a new draft does; check the owner here
+ * once chats belong to someone.
  */
 const load = Effect.fn("load")(function* load(
   request: HttpServerRequest.HttpServerRequest
@@ -98,7 +118,7 @@ const load = Effect.fn("load")(function* load(
   const chat = yield* Effect.promise(
     async () =>
       await reconstructChat(persistence, web, {
-        authorize: (threadId) => findChat(threadId) !== undefined,
+        authorize: () => true,
       })
   );
 

@@ -7,8 +7,6 @@ export const Prompt = Schema.String.check(
   )
 );
 
-export const NewChat = Schema.Struct({ prompt: Prompt });
-
 /** A chat as the store keeps it. Its transcript lives in TanStack AI's persistence store. */
 export const Chat = Schema.Struct({
   id: Schema.String,
@@ -17,12 +15,15 @@ export const Chat = Schema.Struct({
   updatedAt: Schema.Number,
 });
 
-/**
- * A chat's first prompt as a message. The server saves it and the chat page shows it while the
- * transcript loads; the shared id keeps them one row.
+/*
+ * A new chat has an empty title until the title generation that runs beside its first reply ends.
+ * The generation is a run of its own, so any page can read it from its log under this id.
  */
-export const firstPrompt = (chatId: string, content: string) => ({
-  id: `prompt-${chatId}`,
-  role: "user" as const,
-  parts: [{ type: "text" as const, content }],
-});
+export const titleRunId = (chatId: string) => `title-${chatId}`;
+
+const TitleResult = Schema.Struct({ summary: Schema.String });
+
+/** The title generation's final result, as its `generation:result` event carries it. */
+export const isTitleResult = (
+  value: unknown
+): value is typeof TitleResult.Type => Schema.is(TitleResult)(value);

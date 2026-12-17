@@ -1,0 +1,241 @@
+// @vitest-environment jsdom
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { Schema } from "effect";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
+import { ChatLayout } from "./chat-surface";
+
+interface Run {
+  threadId: string;
+  start: () => void;
+  fail: () => void;
+}
+
+let runs: Run[] = [];
+
+const decodeRun = Schema.decodeUnknownSync(
+  Schema.Struct({ threadId: Schema.String, runId: Schema.String })
+);
+
+// A server with empty transcripts whose runs each test starts or fails by hand.
+const server = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const request = new Request(
+    new URL(input instanceof Request ? input.url : input, "http://site.test"),
+    init
+  );
+
+  if (request.method === "GET") {
+    return Response.json({ messages: [], activeRun: null, interrupts: null });
+  }
+
+  const { threadId, runId } = decodeRun(await request.json());
+
+  const stream = new ReadableStream<Uint8Array>({
+    start: (controller) => {
+      runs.push({
+        threadId,
+        start: () => {
+          const events = [
+            { type: "RUN_STARTED", threadId, runId },
+            { type: "RUN_FINISHED", threadId, runId },
+          ];
+
+          controller.enqueue(
+            new TextEncoder().encode(
+              events
+                .map((event) => `data: ${JSON.stringify(event)}\n\n`)
+                .join("")
+            )
+          );
+          controller.close();
+        },
+        fail: () => {
+          controller.error(new Error("offline"));
+        },
+      });
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "content-type": "text/event-stream" },
+  });
+};
+
+const open = (path = "/") => {
+  const root = createRootRoute();
+
+  const layout = createRoute({
+    getParentRoute: () => root,
+    id: "_chat",
+    component: ChatLayout,
+  });
+
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [path] }),
+    routeTree: root.addChildren([
+      layout.addChildren([
+        createRoute({ getParentRoute: () => layout, path: "/" }),
+        createRoute({
+          getParentRoute: () => layout,
+          path: "/chats/$chatId",
+        }),
+      ]),
+    ]),
+  });
+
+  // SAFETY: this stand-in tree has the paths the surface uses, not the app's registered type.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same stand-in.
+  render(<RouterProvider router={router as never} />);
+
+  return router;
+};
+
+const send = async (text: string) => {
+  const surface = await screen.findByRole("textbox", { name: "Prompt" });
+  fireEvent.paste(surface, {
+    clipboardData: {
+      files: [],
+      getData: (type: string) => (type === "text/plain" ? text : ""),
+      types: ["text/plain"],
+    },
+  });
+  fireEvent.keyDown(surface, { key: "Enter" });
+  await waitFor(() => {
+    expect(runs).toHaveLength(1);
+  });
+
+  return surface;
+};
+
+const beam = () => document.querySelector('[data-slot="border-beam"]');
+
+const frame = () => document.querySelector('[data-slot="composer-frame"]');
+
+const heading = () =>
+  screen.queryByRole("heading", { name: "What should the agent do?" });
+
+describe(ChatLayout, () => {
+  beforeEach(() => {
+    runs = [];
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
+    Object.defineProperties(Range.prototype, {
+      getClientRects: { configurable: true, value: () => [] },
+      getBoundingClientRect: { configurable: true, value: () => new DOMRect() },
+    });
+
+    class Observer {
+      observe = vi.fn<() => void>();
+      unobserve = vi.fn<() => void>();
+      disconnect = vi.fn<() => void>();
+    }
+
+    vi.stubGlobal("ResizeObserver", Observer);
+    vi.stubGlobal("IntersectionObserver", Observer);
+    vi.stubGlobal("fetch", server);
+    vi.stubGlobal("scrollTo", () => {});
+  });
+  afterEach(() => {
+    cleanup();
+    Reflect.deleteProperty(Element.prototype, "getAnimations");
+    Reflect.deleteProperty(Range.prototype, "getClientRects");
+    Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps one composer while the first send gives the chat its URL", async () => {
+    const router = open();
+    await screen.findByRole("textbox", { name: "Prompt" });
+    const swept = beam();
+    const composer = frame();
+    await send("Hello");
+
+    // Docked at once, before the URL changes.
+    expect(heading()).toBeNull();
+    expect(router.state.location.pathname).toBe("/");
+    runs[0]?.start();
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(
+        `/chats/${runs[0]?.threadId ?? ""}`
+      );
+    });
+    expect(frame()).toBe(composer);
+    // The accepted send gives the composer a fresh editor, which takes focus back.
+    await waitFor(() => {
+      const editor = screen.getByRole("textbox", { name: "Prompt" });
+      expect(editor.textContent).not.toContain("Hello");
+      expect(document.activeElement).toBe(editor);
+    });
+    expect(beam()).toBe(swept);
+    expect(screen.getByText("Hello")).toBeDefined();
+  });
+
+  it("starts another chat afresh, with a new id and sweep", async () => {
+    const router = open();
+    await screen.findByRole("textbox", { name: "Prompt" });
+    const swept = beam();
+    await send("First");
+    const first = runs[0]?.threadId;
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/chats/${first ?? ""}`);
+    });
+    await router.navigate({ to: "/" });
+    await waitFor(() => {
+      expect(heading()).not.toBeNull();
+    });
+    expect(beam()).not.toBe(swept);
+    runs = [];
+    await send("Second");
+    expect(runs[0]?.threadId).not.toBe(first);
+  });
+
+  it("returns to the middle with the draft when nothing starts", async () => {
+    const router = open();
+    const surface = await send("Keep this");
+    runs[0]?.fail();
+    await screen.findByText(/Send unconfirmed/u);
+    expect(heading()).not.toBeNull();
+    expect(router.state.location.pathname).toBe("/");
+    expect(surface.textContent).toBe("Keep this");
+  });
+
+  it("leaves a reader who opens another chat before the run starts", async () => {
+    const router = open();
+    await send("Hello");
+    // SAFETY: the stand-in tree has this path.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not the app's registered type.
+    await router.navigate({
+      params: { chatId: "other" },
+      to: "/chats/$chatId",
+    } as never);
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(heading()).toBeNull();
+    });
+    expect(router.state.location.pathname).toBe("/chats/other");
+  });
+});

@@ -10,44 +10,55 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppChatsChatIdRouteImport } from './routes/_app/chats/$chatId'
+import { Route as AppChatRouteImport } from './routes/_app/_chat'
+import { Route as AppChatIndexRouteImport } from './routes/_app/_chat/index'
+import { Route as AppChatChatsChatIdRouteImport } from './routes/_app/_chat/chats.$chatId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppChatRoute = AppChatRouteImport.update({
+  id: '/_chat',
   getParentRoute: () => AppRoute,
 } as any)
-const AppChatsChatIdRoute = AppChatsChatIdRouteImport.update({
+const AppChatIndexRoute = AppChatIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppChatRoute,
+} as any)
+const AppChatChatsChatIdRoute = AppChatChatsChatIdRouteImport.update({
   id: '/chats/$chatId',
   path: '/chats/$chatId',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => AppChatRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
-  '/chats/$chatId': typeof AppChatsChatIdRoute
+  '/': typeof AppChatIndexRoute
+  '/chats/$chatId': typeof AppChatChatsChatIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AppIndexRoute
-  '/chats/$chatId': typeof AppChatsChatIdRoute
+  '/': typeof AppChatIndexRoute
+  '/chats/$chatId': typeof AppChatChatsChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/_app/': typeof AppIndexRoute
-  '/_app/chats/$chatId': typeof AppChatsChatIdRoute
+  '/_app/_chat': typeof AppChatRouteWithChildren
+  '/_app/_chat/': typeof AppChatIndexRoute
+  '/_app/_chat/chats/$chatId': typeof AppChatChatsChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/chats/$chatId'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/chats/$chatId'
-  id: '__root__' | '/_app' | '/_app/' | '/_app/chats/$chatId'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/_chat'
+    | '/_app/_chat/'
+    | '/_app/_chat/chats/$chatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -63,31 +74,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/': {
-      id: '/_app/'
-      path: '/'
+    '/_app/_chat': {
+      id: '/_app/_chat'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
+      preLoaderRoute: typeof AppChatRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/chats/$chatId': {
-      id: '/_app/chats/$chatId'
+    '/_app/_chat/': {
+      id: '/_app/_chat/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppChatIndexRouteImport
+      parentRoute: typeof AppChatRoute
+    }
+    '/_app/_chat/chats/$chatId': {
+      id: '/_app/_chat/chats/$chatId'
       path: '/chats/$chatId'
       fullPath: '/chats/$chatId'
-      preLoaderRoute: typeof AppChatsChatIdRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AppChatChatsChatIdRouteImport
+      parentRoute: typeof AppChatRoute
     }
   }
 }
 
+interface AppChatRouteChildren {
+  AppChatIndexRoute: typeof AppChatIndexRoute
+  AppChatChatsChatIdRoute: typeof AppChatChatsChatIdRoute
+}
+
+const AppChatRouteChildren: AppChatRouteChildren = {
+  AppChatIndexRoute: AppChatIndexRoute,
+  AppChatChatsChatIdRoute: AppChatChatsChatIdRoute,
+}
+
+const AppChatRouteWithChildren =
+  AppChatRoute._addFileChildren(AppChatRouteChildren)
+
 interface AppRouteChildren {
-  AppIndexRoute: typeof AppIndexRoute
-  AppChatsChatIdRoute: typeof AppChatsChatIdRoute
+  AppChatRoute: typeof AppChatRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppIndexRoute: AppIndexRoute,
-  AppChatsChatIdRoute: AppChatsChatIdRoute,
+  AppChatRoute: AppChatRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

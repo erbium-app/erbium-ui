@@ -5,16 +5,12 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as Schema from "effect/Schema";
 
-import { Chat, NewChat } from "@/chat/schema";
+import { Chat } from "@/chat/schema";
 
-/** The chat list the sidebar shows and the new-chat form adds to. */
+/** The chat list the sidebar shows. A chat joins it with its first run. */
 const chats = HttpApiGroup.make("chats").add(
   HttpApiEndpoint.get("list", "/api/chats", {
     success: Schema.Array(Chat),
-  }),
-  HttpApiEndpoint.post("start", "/api/chats", {
-    payload: NewChat,
-    success: Schema.Struct({ id: Schema.String }),
   }),
   HttpApiEndpoint.get("find", "/api/chats/:id", {
     error: HttpApiError.NotFound,

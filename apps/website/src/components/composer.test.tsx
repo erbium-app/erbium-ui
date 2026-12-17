@@ -407,47 +407,6 @@ describe(Composer, () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("sweeps once on mount, and not when it continues or sends", async () => {
-    const { unmount } = render(<Composer onSubmit={() => {}} />);
-    await screen.findByRole("textbox");
-    expect(findBeam()?.dataset.playback).toBe("once");
-    unmount();
-
-    render(<Composer beam={false} busy onSubmit={() => {}} />);
-    await screen.findByRole("textbox");
-    expect(findBeam()).toBeNull();
-  });
-
-  it("locks a leaving draft during the send and reopens it on failure", async () => {
-    let fail!: (reason: Error) => void;
-
-    // oxlint-disable-next-line promise/avoid-new -- the test settles the send itself.
-    const receipt = new Promise<void>((_resolve, reject) => {
-      fail = reject;
-    });
-
-    render(
-      <Composer
-        lockWhileSending
-        onSubmit={async () => {
-          await receipt;
-        }}
-      />
-    );
-    const surface = await screen.findByRole("textbox");
-    paste(surface, "Keep this");
-    fireEvent.keyDown(surface, { key: "Enter" });
-    await waitFor(() => {
-      expect(surface.getAttribute("contenteditable")).toBe("false");
-    });
-    fail(new Error("offline"));
-    await screen.findByText(/Send unconfirmed/u);
-    await waitFor(() => {
-      expect(surface.getAttribute("contenteditable")).toBe("true");
-    });
-    expect(surface.textContent).toBe("Keep this");
-  });
-
   it("keeps a draft editable but unsent while the chat loads", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
     render(<Composer blocked onSubmit={onSubmit} />);
