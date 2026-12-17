@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { ReferencePreviewItem } from "./core";
 
@@ -16,6 +16,10 @@ const withoutTrigger =
     return next;
   };
 
+// A trigger inside an editor passes returning focus on to the text and its selection.
+const finalFocus = ({ trigger }: { trigger: HTMLElement | null }) =>
+  trigger?.closest<HTMLElement>("[contenteditable='true']") ?? true;
+
 const useReferenceGallery = () => {
   const [triggers, setTriggers] = useState<
     ReadonlyMap<Element, ReferencePreviewItem>
@@ -32,30 +36,7 @@ const useReferenceGallery = () => {
     []
   );
 
-  const opener = useRef<Element | null>(null);
-  const restoring = useRef<Element | null>(null);
-
-  const focus = useMemo(
-    () => ({
-      track: (trigger: Element) => {
-        opener.current = trigger;
-      },
-      onOpenChange: (open: boolean) => {
-        restoring.current = open ? null : opener.current;
-      },
-      handOff: (trigger: HTMLElement) => {
-        if (restoring.current === trigger) {
-          restoring.current = null;
-          trigger
-            .closest<HTMLElement>("[contenteditable='true']")
-            ?.focus({ preventScroll: true });
-        }
-      },
-    }),
-    []
-  );
-
-  return { register, triggers, focus };
+  return { register, triggers, finalFocus };
 };
 
 export { useReferenceGallery };

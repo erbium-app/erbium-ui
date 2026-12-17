@@ -83,7 +83,7 @@
       "type": "registry:lib",
       "title": "Animate Layout",
       "description": "Erbium animate layout lib.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/lib/animate-layout.ts",
@@ -261,7 +261,7 @@
       "title": "Block Editor",
       "description": "Erbium block editor block.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -474,7 +474,7 @@
       "description": "Erbium carousel component.",
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "class-variance-authority",
         "motion"
       ],
@@ -499,7 +499,7 @@
       "type": "registry:ui",
       "title": "Cascader",
       "description": "Erbium cascader component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.9.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -525,7 +525,7 @@
       "type": "registry:lib",
       "title": "Change Theme",
       "description": "Erbium change theme lib.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/lib/change-theme.ts",
@@ -802,7 +802,7 @@
       "title": "Composer",
       "description": "Erbium composer block.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-code-block@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
@@ -858,7 +858,7 @@
       "type": "registry:ui",
       "title": "Control",
       "description": "Erbium control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.8.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.9.0", "motion"],
       "registryDependencies": [
         "@erbium/collapsible",
         "@erbium/icon",
@@ -1182,7 +1182,7 @@
       "type": "registry:block",
       "title": "Dropzone",
       "description": "Erbium dropzone block.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/icon",
@@ -1203,7 +1203,7 @@
       "type": "registry:ui",
       "title": "Editable",
       "description": "Erbium editable component.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -1220,7 +1220,7 @@
       "title": "Editor",
       "description": "Erbium editor component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-code-block@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
@@ -1255,7 +1255,7 @@
       "title": "Editor Block Menu",
       "description": "Erbium editor block menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1300,7 +1300,7 @@
       "title": "Editor Code Block",
       "description": "Erbium editor code block component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-code-block@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
@@ -1334,7 +1334,7 @@
       "title": "Editor Link",
       "description": "Erbium editor link component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1366,7 +1366,7 @@
       "title": "Editor Reference",
       "description": "Erbium editor reference component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1391,7 +1391,7 @@
       "title": "Editor Selection Popover",
       "description": "Erbium editor selection popover component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1415,7 +1415,7 @@
       "title": "Editor Slash Menu",
       "description": "Erbium editor slash menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1444,7 +1444,7 @@
       "title": "Editor Suggestion Menu",
       "description": "Erbium editor suggestion menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1473,7 +1473,7 @@
       "title": "Editor Table Of Contents",
       "description": "Erbium editor table of contents component.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
@@ -1625,7 +1625,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/react@^0.8.0", "@erbium/icons"],
+      "dependencies": ["@erbium-ui/react@^0.9.0", "@erbium/icons"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -1640,7 +1640,7 @@
       "type": "registry:lib",
       "title": "Filter Search",
       "description": "Erbium filter search lib.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/lib/filter-search.ts",
@@ -1657,7 +1657,7 @@
       "description": "Erbium filters block.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@erbium/icons"
       ],
       "registryDependencies": [
@@ -1709,7 +1709,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tanstack/react-form",
         "effect"
       ],
@@ -2280,7 +2280,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@tanstack/react-router"
       ],
       "registryDependencies": [
@@ -2388,7 +2388,7 @@
       "type": "registry:ui",
       "title": "Qr Code",
       "description": "Erbium qr code component.",
-      "dependencies": ["@erbium-ui/react@^0.8.0", "class-variance-authority"],
+      "dependencies": ["@erbium-ui/react@^0.9.0", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/skeleton-hints",
@@ -2410,7 +2410,7 @@
       "description": "Erbium questionnaire component.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@shadcn/react",
         "@tanstack/react-form"
       ],
@@ -2498,7 +2498,7 @@
       "dependencies": [
         "@base-ui/react",
         "@base-ui/utils",
-        "@erbium-ui/react@^0.8.0"
+        "@erbium-ui/react@^0.9.0"
       ],
       "registryDependencies": [
         "@erbium/hover-card",
@@ -2512,7 +2512,7 @@
           "path": "src/blocks/reference-preview.tsx",
           "target": "@blocks/reference-preview.tsx",
           "type": "registry:block",
-          "content": "import { Button as ButtonPrimitive } from \"@base-ui/react/button\";\nimport { mergeProps } from \"@base-ui/react/merge-props\";\nimport type { useRender } from \"@base-ui/react/use-render\";\nimport { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport {\n  useReferenceGallery,\n  collectGallery,\n  referenceKey,\n} from \"@erbium-ui/react/reference-preview\";\nimport type {\n  GalleryEntry,\n  ReferencePreviewItem,\n  ReferencePreviewResolution,\n  ReferencePreviewResolver,\n} from \"@erbium-ui/react/reference-preview\";\nimport { createContext, use, useEffect, useMemo, useState } from \"react\";\nimport type { ComponentProps, ReactNode } from \"react\";\n\nimport {\n  createLightboxHandle,\n  Lightbox,\n  LightboxCaption,\n  LightboxClose,\n  LightboxContent,\n  LightboxFooter,\n  LightboxHeader,\n  LightboxItem,\n  LightboxMedia,\n  LightboxNext,\n  LightboxPrevious,\n  LightboxSlide,\n  LightboxSlides,\n  LightboxStepIndicator,\n  LightboxTrigger,\n  LightboxZoom,\n  useLightboxContext,\n  useLightboxPayload,\n  useLightboxTriggerContext,\n} from \"@/registry/erbium/components/blocks/lightbox\";\nimport {\n  createHoverCardHandle,\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/registry/erbium/ui/hover-card\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  InlineReference,\n  InlineReferencePreview,\n  InlineReferencePreviewLabel,\n  InlineReferencePreviewMedia,\n} from \"@/registry/erbium/ui/inline-reference\";\nimport type { InlineReferenceState } from \"@/registry/erbium/ui/inline-reference\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\n\nconst unresolved: ReferencePreviewResolution = { status: \"unavailable\" };\n\nconst messages: Record<InlineReferenceState, string | null> = {\n  ready: null,\n  loading: \"Loading preview…\",\n  unavailable: \"No longer available\",\n  denied: \"You don’t have access to this\",\n  failed: \"Couldn’t load the preview\",\n};\n\nconst statusMessage = (resolution: ReferencePreviewResolution) =>\n  resolution.status === \"loading\" && resolution.progress !== undefined\n    ? `Uploading ${String(Math.round(resolution.progress * 100))}%`\n    : messages[resolution.status];\n\n// A broken thumbnail does not change the underlying resource's availability.\nconst PreviewImage = ({\n  src,\n  alt,\n}: NonNullable<ReferencePreviewResolution[\"image\"]>) => {\n  const [failed, setFailed] = useState(false);\n\n  return failed ? (\n    <span className=\"text-caption\">{messages.failed}</span>\n  ) : (\n    <img\n      alt={alt}\n      decoding=\"async\"\n      loading=\"lazy\"\n      src={src}\n      onError={() => {\n        setFailed(true);\n      }}\n    />\n  );\n};\n\ninterface ReferencePreviewContextValue {\n  hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;\n  viewer: ReturnType<typeof createLightboxHandle<ReferencePreviewItem>>;\n  resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;\n  /** Adds a mounted trigger to the lightbox gallery. Returns the cleanup. */\n  register: (trigger: Element, reference: ReferencePreviewItem) => () => void;\n  /** Remembers the trigger that opens the lightbox. */\n  track: (trigger: Element) => void;\n  /** Passes focus returning to a trigger inside an editor on to the text and its selection. */\n  handOff: (trigger: HTMLElement) => void;\n}\n\nconst ReferencePreviewContext =\n  createContext<ReferencePreviewContextValue | null>(null);\n\nconst useReferencePreview = (part: string) => {\n  const context = use(ReferencePreviewContext);\n\n  if (context === null) {\n    throw new Error(`<${part}> must be inside <ReferencePreview>.`);\n  }\n\n  return context;\n};\n\nconst previewFrame =\n  \"w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none\";\n\n/** The image, or the state that stands in for it, with the name over its lower edge. */\nconst ReferencePreviewCard = ({\n  reference,\n  resolution,\n}: {\n  reference: ReferencePreviewItem;\n  resolution: ReferencePreviewResolution;\n}) => {\n  const { status, image } = resolution;\n  const label = resolution.label ?? reference.label;\n\n  const message = statusMessage(resolution);\n  let media: ReactNode = <Icon name=\"image-01\" />;\n\n  if (status === \"ready\" && image) {\n    media = (\n      <PreviewImage\n        key={JSON.stringify([reference.scope, reference.id, image.src])}\n        src={image.src}\n        alt={image.alt}\n      />\n    );\n  } else if (status === \"loading\") {\n    media = <Spinner />;\n  } else if (status !== \"ready\") {\n    media = <Icon name={status === \"denied\" ? \"lock\" : \"image-01\"} />;\n  }\n\n  return (\n    <InlineReferencePreviewMedia data-state={status}>\n      {media}\n      {message === null ? null : (\n        <span className=\"absolute inset-x-2 top-2 text-center text-metadata\">\n          {message}\n        </span>\n      )}\n      <InlineReferencePreviewLabel>{label}</InlineReferencePreviewLabel>\n    </InlineReferencePreviewMedia>\n  );\n};\n\nconst ReferenceSlide = ({\n  key: itemId,\n  reference,\n  resolution,\n}: GalleryEntry) => {\n  const label = resolution.label ?? reference.label;\n\n  const full: ReferencePreviewResolution[\"full\"] =\n    resolution.full ?? resolution.image;\n\n  return resolution.status === \"ready\" && full !== undefined ? (\n    <LightboxZoom>\n      <LightboxMedia width={full.width} height={full.height}>\n        <PreviewImage\n          key={JSON.stringify([itemId, full.src])}\n          src={full.src}\n          alt={resolution.image?.alt ?? label}\n        />\n      </LightboxMedia>\n    </LightboxZoom>\n  ) : (\n    <div className=\"grid h-full place-items-center\">\n      <InlineReferencePreview className=\"overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none\">\n        <ReferencePreviewCard reference={reference} resolution={resolution} />\n      </InlineReferencePreview>\n    </div>\n  );\n};\n\n/** The caption and host actions of the slide in view. */\nconst ReferenceViewerFooter = ({\n  gallery,\n  renderActions,\n}: { gallery: GalleryEntry[] } & Pick<\n  ReferencePreviewProps,\n  \"renderActions\"\n>) => {\n  const { activeIndex } = useLightboxContext();\n  const active = gallery.at(activeIndex);\n\n  return (\n    <LightboxFooter>\n      <LightboxCaption />\n      {active?.resolution.status === \"ready\" && renderActions ? (\n        <div className=\"flex items-center gap-related\">\n          {renderActions(active.reference, active.resolution)}\n        </div>\n      ) : null}\n    </LightboxFooter>\n  );\n};\n\n/** One gallery of every referenced image on the surface, opened at the activated reference. */\nconst ReferenceViewer = ({\n  triggers,\n  resolve,\n  renderActions,\n}: {\n  triggers: ReadonlyMap<Element, ReferencePreviewItem>;\n} & Pick<ReferencePreviewContextValue, \"resolve\"> &\n  Pick<ReferencePreviewProps, \"renderActions\">) => {\n  const opened = useLightboxPayload<ReferencePreviewItem>();\n\n  if (!opened) {\n    return null;\n  }\n\n  const gallery = collectGallery(triggers, opened, resolve);\n\n  const labels = gallery.map(\n    ({ reference, resolution }) => resolution.label ?? reference.label\n  );\n\n  return (\n    <LightboxContent\n      aria-label=\"Referenced images\"\n      data-slot=\"reference-preview-viewer\"\n      onKeyDown={(event) => {\n        // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.\n        if (event.key === \"Escape\") {\n          event.stopPropagation();\n        }\n      }}\n    >\n      <LightboxSlides\n        aria-label=\"Referenced images\"\n        aria-roledescription=\"carousel\"\n      >\n        {gallery.map((entry, index) => (\n          <LightboxSlide key={entry.key}>\n            <LightboxItem\n              aria-label={`${String(index + 1)} of ${String(gallery.length)}`}\n              aria-roledescription=\"slide\"\n              caption={labels[index]}\n              index={index}\n              itemId={entry.key}\n            >\n              <ReferenceSlide {...entry} />\n            </LightboxItem>\n          </LightboxSlide>\n        ))}\n      </LightboxSlides>\n      <LightboxHeader className=\"grid grid-cols-[1fr_auto_1fr]\">\n        <div />\n        {gallery.length > 1 ? (\n          <LightboxStepIndicator labels={labels} />\n        ) : (\n          <div />\n        )}\n        <LightboxClose className=\"justify-self-end\" />\n      </LightboxHeader>\n      {gallery.length > 1 ? (\n        <>\n          <LightboxPrevious />\n          <LightboxNext />\n        </>\n      ) : null}\n      <ReferenceViewerFooter gallery={gallery} renderActions={renderActions} />\n    </LightboxContent>\n  );\n};\n\ninterface ReferencePreviewProps {\n  /** Looks up the current state of a reference. Return `undefined` for anything unknown. */\n  resolve: ReferencePreviewResolver;\n  /** Host actions in the lightbox, such as saving the image elsewhere. */\n  renderActions?: (\n    reference: ReferencePreviewItem,\n    resolution: ReferencePreviewResolution\n  ) => ReactNode;\n  children?: ReactNode;\n}\n\n/**\n * One hover preview and one lightbox shared by every reference trigger inside, such as the\n * mentions in a prompt or message and the thumbnails of its attachments. Hover or focus shows a\n * quick look; a click, tap or Enter opens the image in the lightbox.\n */\nconst ReferencePreview = ({\n  resolve: resolveProp,\n  renderActions,\n  children,\n}: ReferencePreviewProps) => {\n  const hover = useMemo(\n    () => createHoverCardHandle<ReferencePreviewItem>(),\n    []\n  );\n\n  const viewer = useMemo(\n    () => createLightboxHandle<ReferencePreviewItem>(),\n    []\n  );\n\n  const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);\n  const { triggers, register, focus } = useReferenceGallery();\n\n  const context = useMemo(\n    () => ({\n      hover,\n      viewer,\n      register,\n      track: focus.track,\n      handOff: focus.handOff,\n      resolve: (reference: ReferencePreviewItem) =>\n        resolveProp(reference) ?? unresolved,\n    }),\n    [hover, viewer, resolveProp, register, focus]\n  );\n\n  // Capture before the editor handles Escape, but leave unrelated surfaces alone.\n  useEffect(() => {\n    const owner = hoverTrigger?.ownerDocument;\n\n    const editor = hoverTrigger?.closest(\n      \"[data-slot=editor], [contenteditable='true']\"\n    );\n\n    const onKeyDown = (event: globalThis.KeyboardEvent) => {\n      if (\n        !hoverTrigger ||\n        event.key !== \"Escape\" ||\n        event.isComposing ||\n        event.defaultPrevented\n      ) {\n        return;\n      }\n\n      const path = event.composedPath();\n\n      if (\n        event.target === owner?.body ||\n        path.includes(hoverTrigger) ||\n        (editor && path.includes(editor))\n      ) {\n        event.preventDefault();\n        event.stopPropagation();\n        hover.close();\n      }\n    };\n\n    owner?.addEventListener(\"keydown\", onKeyDown, true);\n\n    return () => {\n      owner?.removeEventListener(\"keydown\", onKeyDown, true);\n    };\n  }, [hover, hoverTrigger]);\n\n  return (\n    <ReferencePreviewContext value={context}>\n      {children}\n      <HoverCard\n        handle={hover}\n        onOpenChange={(open, eventDetails) => {\n          if (open && viewer.isOpen) {\n            eventDetails.cancel();\n\n            return;\n          }\n\n          setHoverTrigger(open ? (eventDetails.trigger ?? null) : null);\n        }}\n      >\n        {({ payload }) =>\n          payload ? (\n            <HoverCardContent\n              side=\"top\"\n              sideOffset={6}\n              className={previewFrame}\n              data-slot=\"reference-preview-hover\"\n            >\n              <InlineReferencePreview>\n                <ReferencePreviewCard\n                  reference={payload}\n                  resolution={context.resolve(payload)}\n                />\n              </InlineReferencePreview>\n            </HoverCardContent>\n          ) : null\n        }\n      </HoverCard>\n      <Lightbox\n        handle={viewer}\n        onOpenChange={(open) => {\n          if (open) {\n            hover.close();\n          }\n\n          focus.onOpenChange(open);\n        }}\n      >\n        <ReferenceViewer\n          triggers={triggers}\n          resolve={context.resolve}\n          renderActions={renderActions}\n        />\n      </Lightbox>\n    </ReferencePreviewContext>\n  );\n};\n\ninterface ReferencePreviewTriggerProps extends useRender.ComponentProps<\"button\"> {\n  reference: ReferencePreviewItem;\n}\n\n/**\n * Opens the shared quick look on hover or focus and the lightbox on activation. Render it as any\n * button, such as an `AttachmentTrigger` or an `InlineReference`.\n */\nconst ReferencePreviewTrigger = ({\n  reference,\n  render,\n  ...props\n}: ReferencePreviewTriggerProps) => {\n  const { hover, viewer, register, track, handOff } = useReferencePreview(\n    \"ReferencePreviewTrigger\"\n  );\n\n  const [element, setElement] = useState<HTMLElement | null>(null);\n  const { scope, id, kind, label } = reference;\n\n  // Every mounted trigger joins the surface's gallery, in document order.\n  useEffect(() => {\n    const unregister = element\n      ? register(element, { scope, id, kind, label })\n      : null;\n\n    return () => {\n      unregister?.();\n    };\n  }, [element, register, scope, id, kind, label]);\n\n  return (\n    <HoverCardTrigger\n      ref={setElement}\n      handle={hover}\n      payload={reference}\n      render={\n        <LightboxTrigger\n          handle={viewer}\n          itemId={referenceKey(reference)}\n          payload={reference}\n          render={render}\n          {...mergeProps<\"button\">(props, {\n            onClick: (event) => {\n              track(event.currentTarget);\n            },\n            onFocus: (event) => {\n              handOff(event.currentTarget);\n            },\n          })}\n        />\n      }\n    />\n  );\n};\n\n/**\n * An image inside a `ReferencePreviewTrigger`, such as an attachment thumbnail. The lightbox grows\n * from it and shrinks back into it, instead of the whole trigger.\n */\nconst ReferencePreviewImage = ({\n  ref,\n  alt,\n  ...props\n}: ComponentProps<\"img\">) => {\n  const trigger = useLightboxTriggerContext();\n\n  return (\n    <img\n      alt={alt}\n      decoding=\"async\"\n      {...props}\n      ref={useMergedRefs(ref, trigger?.imageRef, trigger?.morphRef)}\n    />\n  );\n};\n\n// The icon that stands in for a mention's thumbnail is also where the lightbox lands.\nconst MentionIcon = ({ status }: { status: InlineReferenceState }) => {\n  const trigger = useLightboxTriggerContext();\n\n  return (\n    <span\n      ref={trigger?.morphRef}\n      className=\"inline-flex items-center justify-center [&>svg]:size-full\"\n    >\n      <Icon name={status === \"denied\" ? \"lock\" : \"image-01\"} aria-hidden />\n    </span>\n  );\n};\n\ninterface ReferenceMentionProps extends Omit<\n  ReferencePreviewTriggerProps,\n  \"reference\" | \"render\" | \"children\"\n> {\n  reference: ReferencePreviewItem;\n}\n\n/**\n * A mention in running text, named and styled from the host's current resolution. Outside a\n * `ReferencePreview` it is plain text with its stored label.\n */\nconst ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {\n  const context = use(ReferencePreviewContext);\n\n  if (context === null) {\n    return <InlineReference>@{reference.label}</InlineReference>;\n  }\n\n  const resolution = context.resolve(reference);\n  const label = resolution.label ?? reference.label;\n  const message = statusMessage(resolution);\n\n  return (\n    <ReferencePreviewTrigger\n      reference={reference}\n      aria-label={message === null ? label : `${label}, ${message}`}\n      render={\n        <InlineReference\n          state={resolution.status}\n          media={\n            resolution.status === \"ready\" &&\n            resolution.thumbnail !== undefined &&\n            resolution.thumbnail !== \"\" ? (\n              <ReferencePreviewImage\n                key={resolution.thumbnail}\n                src={resolution.thumbnail}\n                alt=\"\"\n              />\n            ) : (\n              <MentionIcon status={resolution.status} />\n            )\n          }\n          render={<ButtonPrimitive />}\n        />\n      }\n      {...props}\n    >\n      @{label}\n    </ReferencePreviewTrigger>\n  );\n};\n\nexport {\n  ReferenceMention,\n  ReferencePreview,\n  ReferencePreviewImage,\n  ReferencePreviewTrigger,\n};\n\nexport type {\n  ReferenceMentionProps,\n  ReferencePreviewProps,\n  ReferencePreviewTriggerProps,\n};\n\nexport type {\n  ReferencePreviewItem,\n  ReferencePreviewResolution,\n  ReferencePreviewResolver,\n} from \"@erbium-ui/react/reference-preview\";\n"
+          "content": "import { Button as ButtonPrimitive } from \"@base-ui/react/button\";\nimport type { useRender } from \"@base-ui/react/use-render\";\nimport { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport {\n  useReferenceGallery,\n  collectGallery,\n  referenceKey,\n} from \"@erbium-ui/react/reference-preview\";\nimport type {\n  GalleryEntry,\n  ReferencePreviewItem,\n  ReferencePreviewResolution,\n  ReferencePreviewResolver,\n} from \"@erbium-ui/react/reference-preview\";\nimport { createContext, use, useEffect, useMemo, useState } from \"react\";\nimport type { ComponentProps, ReactNode } from \"react\";\n\nimport {\n  createLightboxHandle,\n  Lightbox,\n  LightboxCaption,\n  LightboxClose,\n  LightboxContent,\n  LightboxFooter,\n  LightboxHeader,\n  LightboxItem,\n  LightboxMedia,\n  LightboxNext,\n  LightboxPrevious,\n  LightboxSlide,\n  LightboxSlides,\n  LightboxStepIndicator,\n  LightboxTrigger,\n  LightboxZoom,\n  useLightboxContext,\n  useLightboxPayload,\n  useLightboxTriggerContext,\n} from \"@/registry/erbium/components/blocks/lightbox\";\nimport {\n  createHoverCardHandle,\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/registry/erbium/ui/hover-card\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  InlineReference,\n  InlineReferencePreview,\n  InlineReferencePreviewLabel,\n  InlineReferencePreviewMedia,\n} from \"@/registry/erbium/ui/inline-reference\";\nimport type { InlineReferenceState } from \"@/registry/erbium/ui/inline-reference\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\n\nconst unresolved: ReferencePreviewResolution = { status: \"unavailable\" };\n\nconst messages: Record<InlineReferenceState, string | null> = {\n  ready: null,\n  loading: \"Loading preview…\",\n  unavailable: \"No longer available\",\n  denied: \"You don’t have access to this\",\n  failed: \"Couldn’t load the preview\",\n};\n\nconst statusMessage = (resolution: ReferencePreviewResolution) =>\n  resolution.status === \"loading\" && resolution.progress !== undefined\n    ? `Uploading ${String(Math.round(resolution.progress * 100))}%`\n    : messages[resolution.status];\n\n// A broken thumbnail does not change the underlying resource's availability.\nconst PreviewImage = ({\n  src,\n  alt,\n}: NonNullable<ReferencePreviewResolution[\"image\"]>) => {\n  const [failed, setFailed] = useState(false);\n\n  return failed ? (\n    <span className=\"text-caption\">{messages.failed}</span>\n  ) : (\n    <img\n      alt={alt}\n      decoding=\"async\"\n      loading=\"lazy\"\n      src={src}\n      onError={() => {\n        setFailed(true);\n      }}\n    />\n  );\n};\n\ninterface ReferencePreviewContextValue {\n  hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;\n  viewer: ReturnType<typeof createLightboxHandle<ReferencePreviewItem>>;\n  resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;\n  /** Adds a mounted trigger to the lightbox gallery. Returns the cleanup. */\n  register: (trigger: Element, reference: ReferencePreviewItem) => () => void;\n}\n\nconst ReferencePreviewContext =\n  createContext<ReferencePreviewContextValue | null>(null);\n\nconst useReferencePreview = (part: string) => {\n  const context = use(ReferencePreviewContext);\n\n  if (context === null) {\n    throw new Error(`<${part}> must be inside <ReferencePreview>.`);\n  }\n\n  return context;\n};\n\nconst previewFrame =\n  \"w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none\";\n\n/** The image, or the state that stands in for it, with the name over its lower edge. */\nconst ReferencePreviewCard = ({\n  reference,\n  resolution,\n}: {\n  reference: ReferencePreviewItem;\n  resolution: ReferencePreviewResolution;\n}) => {\n  const { status, image } = resolution;\n  const label = resolution.label ?? reference.label;\n\n  const message = statusMessage(resolution);\n  let media: ReactNode = <Icon name=\"image-01\" />;\n\n  if (status === \"ready\" && image) {\n    media = (\n      <PreviewImage\n        key={JSON.stringify([reference.scope, reference.id, image.src])}\n        src={image.src}\n        alt={image.alt}\n      />\n    );\n  } else if (status === \"loading\") {\n    media = <Spinner />;\n  } else if (status !== \"ready\") {\n    media = <Icon name={status === \"denied\" ? \"lock\" : \"image-01\"} />;\n  }\n\n  return (\n    <InlineReferencePreviewMedia data-state={status}>\n      {media}\n      {message === null ? null : (\n        <span className=\"absolute inset-x-2 top-2 text-center text-metadata\">\n          {message}\n        </span>\n      )}\n      <InlineReferencePreviewLabel>{label}</InlineReferencePreviewLabel>\n    </InlineReferencePreviewMedia>\n  );\n};\n\nconst ReferenceSlide = ({\n  key: itemId,\n  reference,\n  resolution,\n}: GalleryEntry) => {\n  const label = resolution.label ?? reference.label;\n\n  const full: ReferencePreviewResolution[\"full\"] =\n    resolution.full ?? resolution.image;\n\n  return resolution.status === \"ready\" && full !== undefined ? (\n    <LightboxZoom>\n      <LightboxMedia width={full.width} height={full.height}>\n        <PreviewImage\n          key={JSON.stringify([itemId, full.src])}\n          src={full.src}\n          alt={resolution.image?.alt ?? label}\n        />\n      </LightboxMedia>\n    </LightboxZoom>\n  ) : (\n    <div className=\"grid h-full place-items-center\">\n      <InlineReferencePreview className=\"overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none\">\n        <ReferencePreviewCard reference={reference} resolution={resolution} />\n      </InlineReferencePreview>\n    </div>\n  );\n};\n\n/** The caption and host actions of the slide in view. */\nconst ReferenceViewerFooter = ({\n  gallery,\n  renderActions,\n}: { gallery: GalleryEntry[] } & Pick<\n  ReferencePreviewProps,\n  \"renderActions\"\n>) => {\n  const { activeIndex } = useLightboxContext();\n  const active = gallery.at(activeIndex);\n\n  return (\n    <LightboxFooter>\n      <LightboxCaption />\n      {active?.resolution.status === \"ready\" && renderActions ? (\n        <div className=\"flex items-center gap-related\">\n          {renderActions(active.reference, active.resolution)}\n        </div>\n      ) : null}\n    </LightboxFooter>\n  );\n};\n\n/** One gallery of every referenced image on the surface, opened at the activated reference. */\nconst ReferenceViewer = ({\n  triggers,\n  resolve,\n  renderActions,\n}: {\n  triggers: ReadonlyMap<Element, ReferencePreviewItem>;\n} & Pick<ReferencePreviewContextValue, \"resolve\"> &\n  Pick<ReferencePreviewProps, \"renderActions\">) => {\n  const opened = useLightboxPayload<ReferencePreviewItem>();\n\n  if (!opened) {\n    return null;\n  }\n\n  const gallery = collectGallery(triggers, opened, resolve);\n\n  const labels = gallery.map(\n    ({ reference, resolution }) => resolution.label ?? reference.label\n  );\n\n  return (\n    <LightboxContent\n      aria-label=\"Referenced images\"\n      data-slot=\"reference-preview-viewer\"\n      onKeyDown={(event) => {\n        // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.\n        if (event.key === \"Escape\") {\n          event.stopPropagation();\n        }\n      }}\n    >\n      <LightboxSlides\n        aria-label=\"Referenced images\"\n        aria-roledescription=\"carousel\"\n      >\n        {gallery.map((entry, index) => (\n          <LightboxSlide key={entry.key}>\n            <LightboxItem\n              aria-label={`${String(index + 1)} of ${String(gallery.length)}`}\n              aria-roledescription=\"slide\"\n              caption={labels[index]}\n              index={index}\n              itemId={entry.key}\n            >\n              <ReferenceSlide {...entry} />\n            </LightboxItem>\n          </LightboxSlide>\n        ))}\n      </LightboxSlides>\n      <LightboxHeader className=\"grid grid-cols-[1fr_auto_1fr]\">\n        <div />\n        {gallery.length > 1 ? (\n          <LightboxStepIndicator labels={labels} />\n        ) : (\n          <div />\n        )}\n        <LightboxClose className=\"justify-self-end\" />\n      </LightboxHeader>\n      {gallery.length > 1 ? (\n        <>\n          <LightboxPrevious />\n          <LightboxNext />\n        </>\n      ) : null}\n      <ReferenceViewerFooter gallery={gallery} renderActions={renderActions} />\n    </LightboxContent>\n  );\n};\n\ninterface ReferencePreviewProps {\n  /** Looks up the current state of a reference. Return `undefined` for anything unknown. */\n  resolve: ReferencePreviewResolver;\n  /** Host actions in the lightbox, such as saving the image elsewhere. */\n  renderActions?: (\n    reference: ReferencePreviewItem,\n    resolution: ReferencePreviewResolution\n  ) => ReactNode;\n  children?: ReactNode;\n}\n\n/**\n * One hover preview and one lightbox shared by every reference trigger inside, such as the\n * mentions in a prompt or message and the thumbnails of its attachments. Hover or focus shows a\n * quick look; a click, tap or Enter opens the image in the lightbox.\n */\nconst ReferencePreview = ({\n  resolve: resolveProp,\n  renderActions,\n  children,\n}: ReferencePreviewProps) => {\n  const hover = useMemo(\n    () => createHoverCardHandle<ReferencePreviewItem>(),\n    []\n  );\n\n  const viewer = useMemo(\n    () => createLightboxHandle<ReferencePreviewItem>(),\n    []\n  );\n\n  const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);\n  const { triggers, register, finalFocus } = useReferenceGallery();\n\n  const context = useMemo(\n    () => ({\n      hover,\n      viewer,\n      register,\n      resolve: (reference: ReferencePreviewItem) =>\n        resolveProp(reference) ?? unresolved,\n    }),\n    [hover, viewer, resolveProp, register]\n  );\n\n  // Capture before the editor handles Escape, but leave unrelated surfaces alone.\n  useEffect(() => {\n    const owner = hoverTrigger?.ownerDocument;\n\n    const editor = hoverTrigger?.closest(\n      \"[data-slot=editor], [contenteditable='true']\"\n    );\n\n    const onKeyDown = (event: globalThis.KeyboardEvent) => {\n      if (\n        !hoverTrigger ||\n        event.key !== \"Escape\" ||\n        event.isComposing ||\n        event.defaultPrevented\n      ) {\n        return;\n      }\n\n      const path = event.composedPath();\n\n      if (\n        event.target === owner?.body ||\n        path.includes(hoverTrigger) ||\n        (editor && path.includes(editor))\n      ) {\n        event.preventDefault();\n        event.stopPropagation();\n        hover.close();\n      }\n    };\n\n    owner?.addEventListener(\"keydown\", onKeyDown, true);\n\n    return () => {\n      owner?.removeEventListener(\"keydown\", onKeyDown, true);\n    };\n  }, [hover, hoverTrigger]);\n\n  return (\n    <ReferencePreviewContext value={context}>\n      {children}\n      <HoverCard\n        handle={hover}\n        onOpenChange={(open, eventDetails) => {\n          if (open && viewer.isOpen) {\n            eventDetails.cancel();\n\n            return;\n          }\n\n          setHoverTrigger(open ? (eventDetails.trigger ?? null) : null);\n        }}\n      >\n        {({ payload }) =>\n          payload ? (\n            <HoverCardContent\n              side=\"top\"\n              sideOffset={6}\n              className={previewFrame}\n              data-slot=\"reference-preview-hover\"\n            >\n              <InlineReferencePreview>\n                <ReferencePreviewCard\n                  reference={payload}\n                  resolution={context.resolve(payload)}\n                />\n              </InlineReferencePreview>\n            </HoverCardContent>\n          ) : null\n        }\n      </HoverCard>\n      <Lightbox\n        handle={viewer}\n        finalFocus={finalFocus}\n        onOpenChange={(open) => {\n          if (open) {\n            hover.close();\n          }\n        }}\n      >\n        <ReferenceViewer\n          triggers={triggers}\n          resolve={context.resolve}\n          renderActions={renderActions}\n        />\n      </Lightbox>\n    </ReferencePreviewContext>\n  );\n};\n\ninterface ReferencePreviewTriggerProps extends useRender.ComponentProps<\"button\"> {\n  reference: ReferencePreviewItem;\n}\n\n/**\n * Opens the shared quick look on hover or focus and the lightbox on activation. Render it as any\n * button, such as an `AttachmentTrigger` or an `InlineReference`.\n */\nconst ReferencePreviewTrigger = ({\n  reference,\n  render,\n  ...props\n}: ReferencePreviewTriggerProps) => {\n  const { hover, viewer, register } = useReferencePreview(\n    \"ReferencePreviewTrigger\"\n  );\n\n  const [element, setElement] = useState<HTMLElement | null>(null);\n  const { scope, id, kind, label } = reference;\n\n  // Every mounted trigger joins the surface's gallery, in document order.\n  useEffect(() => {\n    const unregister = element\n      ? register(element, { scope, id, kind, label })\n      : null;\n\n    return () => {\n      unregister?.();\n    };\n  }, [element, register, scope, id, kind, label]);\n\n  return (\n    <HoverCardTrigger\n      ref={setElement}\n      handle={hover}\n      payload={reference}\n      render={\n        <LightboxTrigger\n          handle={viewer}\n          itemId={referenceKey(reference)}\n          payload={reference}\n          render={render}\n          {...props}\n        />\n      }\n    />\n  );\n};\n\n/**\n * An image inside a `ReferencePreviewTrigger`, such as an attachment thumbnail. The lightbox grows\n * from it and shrinks back into it, instead of the whole trigger.\n */\nconst ReferencePreviewImage = ({\n  ref,\n  alt,\n  ...props\n}: ComponentProps<\"img\">) => {\n  const trigger = useLightboxTriggerContext();\n\n  return (\n    <img\n      alt={alt}\n      decoding=\"async\"\n      {...props}\n      ref={useMergedRefs(ref, trigger?.imageRef, trigger?.morphRef)}\n    />\n  );\n};\n\n// The icon that stands in for a mention's thumbnail is also where the lightbox lands.\nconst MentionIcon = ({ status }: { status: InlineReferenceState }) => {\n  const trigger = useLightboxTriggerContext();\n\n  return (\n    <span\n      ref={trigger?.morphRef}\n      className=\"inline-flex items-center justify-center [&>svg]:size-full\"\n    >\n      <Icon name={status === \"denied\" ? \"lock\" : \"image-01\"} aria-hidden />\n    </span>\n  );\n};\n\ninterface ReferenceMentionProps extends Omit<\n  ReferencePreviewTriggerProps,\n  \"reference\" | \"render\" | \"children\"\n> {\n  reference: ReferencePreviewItem;\n}\n\n/**\n * A mention in running text, named and styled from the host's current resolution. Outside a\n * `ReferencePreview` it is plain text with its stored label.\n */\nconst ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {\n  const context = use(ReferencePreviewContext);\n\n  if (context === null) {\n    return <InlineReference>@{reference.label}</InlineReference>;\n  }\n\n  const resolution = context.resolve(reference);\n  const label = resolution.label ?? reference.label;\n  const message = statusMessage(resolution);\n\n  return (\n    <ReferencePreviewTrigger\n      reference={reference}\n      aria-label={message === null ? label : `${label}, ${message}`}\n      render={\n        <InlineReference\n          state={resolution.status}\n          media={\n            resolution.status === \"ready\" &&\n            resolution.thumbnail !== undefined &&\n            resolution.thumbnail !== \"\" ? (\n              <ReferencePreviewImage\n                key={resolution.thumbnail}\n                src={resolution.thumbnail}\n                alt=\"\"\n              />\n            ) : (\n              <MentionIcon status={resolution.status} />\n            )\n          }\n          render={<ButtonPrimitive />}\n        />\n      }\n      {...props}\n    >\n      @{label}\n    </ReferencePreviewTrigger>\n  );\n};\n\nexport {\n  ReferenceMention,\n  ReferencePreview,\n  ReferencePreviewImage,\n  ReferencePreviewTrigger,\n};\n\nexport type {\n  ReferenceMentionProps,\n  ReferencePreviewProps,\n  ReferencePreviewTriggerProps,\n};\n\nexport type {\n  ReferencePreviewItem,\n  ReferencePreviewResolution,\n  ReferencePreviewResolver,\n} from \"@erbium-ui/react/reference-preview\";\n"
         }
       ]
     },
@@ -2521,7 +2521,7 @@
       "type": "registry:ui",
       "title": "Relative Time",
       "description": "Erbium relative time component.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/popover", "@erbium/utils"],
       "files": [
         {
@@ -2603,7 +2603,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "Erbium segmented control component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -2642,7 +2642,7 @@
       "type": "registry:ui",
       "title": "Selection Popover",
       "description": "Erbium selection popover component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.9.0"],
       "registryDependencies": [
         "@erbium/menu-classes",
         "@erbium/popover-classes",
@@ -2698,7 +2698,7 @@
       "type": "registry:lib",
       "title": "Shake",
       "description": "Erbium shake lib.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/lib/shake.ts",
@@ -2807,7 +2807,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Erbium slider component.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
       "files": [
         {
@@ -2893,7 +2893,7 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Erbium stepper component.",
-      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.9.0"],
       "registryDependencies": [
         "@erbium/animate-layout",
         "@erbium/button",
@@ -2956,7 +2956,7 @@
       "title": "Streaming Response",
       "description": "Erbium streaming response block.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@pierre/highlights",
         "@pierre/words"
       ],
@@ -3238,7 +3238,7 @@
       "type": "registry:ui",
       "title": "Table Of Contents",
       "description": "Erbium table of contents component.",
-      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.8.0", "motion"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.9.0", "motion"],
       "registryDependencies": [
         "@erbium/tooltip",
         "@erbium/use-reduced-motion",
@@ -3494,7 +3494,7 @@
       "type": "registry:ui",
       "title": "Truncate",
       "description": "Erbium truncate component.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
       "files": [
         {
@@ -3623,7 +3623,7 @@
       "type": "registry:hook",
       "title": "Use Filters",
       "description": "Erbium use filters hook.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "registryDependencies": ["@erbium/filter-rules"],
       "files": [
         {
@@ -3669,7 +3669,7 @@
       "type": "registry:hook",
       "title": "Use Pagination",
       "description": "Erbium use pagination hook.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/hooks/use-pagination.ts",
@@ -3699,7 +3699,7 @@
       "type": "registry:hook",
       "title": "Use Reduced Motion",
       "description": "Erbium use reduced motion hook.",
-      "dependencies": ["@erbium-ui/react@^0.8.0"],
+      "dependencies": ["@erbium-ui/react@^0.9.0"],
       "files": [
         {
           "path": "src/hooks/use-reduced-motion.ts",
@@ -3774,7 +3774,7 @@
       "title": "Video Player",
       "description": "Erbium video player block.",
       "dependencies": [
-        "@erbium-ui/react@^0.8.0",
+        "@erbium-ui/react@^0.9.0",
         "@erbium/icons",
         "@tanstack/react-hotkeys@^0.37.1",
         "@videojs/react@~10.9.0"

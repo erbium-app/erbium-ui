@@ -47,7 +47,7 @@
       "@pierre/highlights": "0.7.0",
       "@pierre/trees": "1.3.0",
       "@pierre/words": "0.3.0",
-      "@ramka/react": "^0.1.1",
+      "@ramka/react": "^0.2.0",
       "@resvg/resvg-js": "^2.6.2",
       "@shadcn/lint": "^0.2.5",
       "@shadcn/react": "^0.3.1",

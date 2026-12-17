@@ -1,5 +1,4 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { mergeProps } from "@base-ui/react/merge-props";
 import type { useRender } from "@base-ui/react/use-render";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
@@ -96,10 +95,6 @@ interface ReferencePreviewContextValue {
   resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;
   /** Adds a mounted trigger to the lightbox gallery. Returns the cleanup. */
   register: (trigger: Element, reference: ReferencePreviewItem) => () => void;
-  /** Remembers the trigger that opens the lightbox. */
-  track: (trigger: Element) => void;
-  /** Passes focus returning to a trigger inside an editor on to the text and its selection. */
-  handOff: (trigger: HTMLElement) => void;
 }
 
 const ReferencePreviewContext =
@@ -313,19 +308,17 @@ const ReferencePreview = ({
   );
 
   const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);
-  const { triggers, register, focus } = useReferenceGallery();
+  const { triggers, register, finalFocus } = useReferenceGallery();
 
   const context = useMemo(
     () => ({
       hover,
       viewer,
       register,
-      track: focus.track,
-      handOff: focus.handOff,
       resolve: (reference: ReferencePreviewItem) =>
         resolveProp(reference) ?? unresolved,
     }),
-    [hover, viewer, resolveProp, register, focus]
+    [hover, viewer, resolveProp, register]
   );
 
   // Capture before the editor handles Escape, but leave unrelated surfaces alone.
@@ -401,12 +394,11 @@ const ReferencePreview = ({
       </HoverCard>
       <Lightbox
         handle={viewer}
+        finalFocus={finalFocus}
         onOpenChange={(open) => {
           if (open) {
             hover.close();
           }
-
-          focus.onOpenChange(open);
         }}
       >
         <ReferenceViewer
@@ -432,7 +424,7 @@ const ReferencePreviewTrigger = ({
   render,
   ...props
 }: ReferencePreviewTriggerProps) => {
-  const { hover, viewer, register, track, handOff } = useReferencePreview(
+  const { hover, viewer, register } = useReferencePreview(
     "ReferencePreviewTrigger"
   );
 
@@ -461,14 +453,7 @@ const ReferencePreviewTrigger = ({
           itemId={referenceKey(reference)}
           payload={reference}
           render={render}
-          {...mergeProps<"button">(props, {
-            onClick: (event) => {
-              track(event.currentTarget);
-            },
-            onFocus: (event) => {
-              handOff(event.currentTarget);
-            },
-          })}
+          {...props}
         />
       }
     />
