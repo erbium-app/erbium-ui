@@ -1163,7 +1163,8 @@ const useClosePreviewOnScroll = (
 /**
  * The scrolling navigation landmark between the header and the footer. It keeps the current
  * page's row in view, and its rows share one tooltip delay, so moving down the icons of a
- * collapsed panel shows each label at once. Its rows also share one preview card.
+ * collapsed panel shows each label at once. Its rows also share one preview card. Sections added
+ * or removed after it mounts animate, as rows do in a `SidebarList`.
  */
 const SidebarNav = ({
   label,
@@ -1219,7 +1220,7 @@ const SidebarNav = ({
           value={frame?.isMobile === true ? null : preview}
         >
           <nav
-            ref={nav}
+            ref={useMergedRefs(nav, animateItems)}
             data-slot="sidebar-nav"
             aria-label={label}
             className={cn("flex flex-col", className)}
@@ -1500,8 +1501,12 @@ const selectContextMenu = (slots: SidebarItemSlots) =>
   slots.contextMenu ?? slots.menu;
 
 const menuMode = (slot: SidebarItemMenuSlot | undefined) => {
-  if (slot === undefined || slot.disabled) {
-    return "off";
+  if (slot === undefined) {
+    return "none";
+  }
+
+  if (slot.disabled) {
+    return "disabled";
   }
 
   return slot.searchable ? "searchable" : "on";
@@ -1566,7 +1571,7 @@ const sidebarItemClassName = cn(
   "has-[[data-sidebar-primary]:active]:bg-sidebar-accent-pressed",
   "has-[[data-sidebar-primary][aria-current=page]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=page]]:text-sidebar-primary has-[[data-sidebar-primary][aria-current=true]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=true]]:text-sidebar-primary",
   "has-[[data-sidebar-primary]:focus-visible]:outline-2",
-  "has-[[data-sidebar-primary]:disabled]:opacity-50 has-[[data-sidebar-primary][aria-disabled=true]]:opacity-50",
+  "transition-opacity duration-ui ease-ui-out has-[[data-sidebar-primary]:disabled]:opacity-50 has-[[data-sidebar-primary][aria-disabled=true]]:opacity-50",
   // Trailing controls keep their distance from the row's end through its padding. Base UI
   // mounts focus guards beside an open menu's trigger, so `:last-child` would not hold.
   "has-data-sidebar-float:pe-1",
@@ -1633,11 +1638,13 @@ const SidebarItem = ({
   return (
     <SidebarItemContext value={context}>
       {/* Base UI treats a menu inside a context menu's trigger as the context menu's own, so
-          a row without a context menu renders none: a menu in the row works as anywhere. */}
-      {contextMenu === "off" ? (
+          a row without a context menu renders none: a menu in the row works as anywhere. A
+          disabled one stays, so turning it on keeps the row's element. */}
+      {contextMenu === "none" ? (
         <li {...rowProps}>{children}</li>
       ) : (
         <ContextMenu
+          disabled={contextMenu === "disabled"}
           searchable={contextMenu === "searchable"}
           onOpenChange={closePreview}
         >
@@ -1649,7 +1656,7 @@ const SidebarItem = ({
           </ContextMenuContent>
         </ContextMenu>
       )}
-      {menu !== "off" && (
+      {(menu === "on" || menu === "searchable") && (
         <Menu
           handle={menuHandle}
           searchable={menu === "searchable"}
@@ -1900,7 +1907,10 @@ interface SidebarItemMenuProps extends Omit<
   label?: string;
 }
 
-/** The row's "More actions" button and the menu it opens. */
+/**
+ * The row's "More actions" button and the menu it opens. For a row whose actions aren't ready,
+ * render it `disabled` rather than leave it out, so the row keeps its element once they are.
+ */
 const SidebarItemMenu = ({
   children,
   searchable = false,
@@ -2105,8 +2115,8 @@ const SidebarView = ({
         inert={!active}
         className={cn(
           "flex min-h-0 flex-1 flex-col duration-panel ease-ui-out motion-reduce:animate-none",
-          "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:fade-in-0 [[data-direction=forward]>&]:slide-in-from-end-6",
-          "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:fade-in-0 [[data-direction=back]>&]:slide-in-from-start-6",
+          "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:slide-in-from-end-6 [[data-direction=forward]>&]:fade-in-0",
+          "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:slide-in-from-start-6 [[data-direction=back]>&]:fade-in-0",
           className
         )}
         {...props}

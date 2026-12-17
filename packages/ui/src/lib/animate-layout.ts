@@ -14,8 +14,8 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
- * enter one after another. A change a key made lands at once, since keys repeat all day. Under
- * reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
+ * enter one after another. A change made by typing, such as filtering a list, lands at once, since
+ * keys repeat all day; popped items also skip Enter, which adds a chip. Under reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
  * or inside a region marked `aria-busy`, where a skeleton owns the reveal. An element nested in
  * another animated one animates itself; the outer one leaves it be.
  *
@@ -102,21 +102,57 @@ const enterHold = 0.5;
 // within 150ms: 0, 30, 54, 73, 88ms and on.
 const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
 
-// What the person did last, so a change a key made lands at once. A key repeated all day, such
-// as Enter adding a chip or Backspace removing one, should never wait on an animation.
-let lastInput = { at: Number.NEGATIVE_INFINITY, keyboard: false };
+// What the person did last. A key repeated all day, such as a letter filtering a list or Backspace
+// removing a chip, should never wait on an animation. A key that presses something, such as Enter
+// sending a prompt, is a click by other means.
+interface Input {
+  at: number;
+  kind: "pointer" | "press" | "typing";
+}
 
-const noteInput = (keyboard: boolean) => () => {
-  lastInput = { at: performance.now(), keyboard };
+let lastInput: Input = {
+  at: Number.NEGATIVE_INFINITY,
+  kind: "pointer",
+};
+
+const noteInput = (kind: Input["kind"]) => {
+  lastInput = { at: performance.now(), kind };
+};
+
+// A space typed in a field is text; elsewhere it presses what has focus.
+const isPress = ({ key, repeat, target }: KeyboardEvent) => {
+  if (repeat || key !== " ") {
+    return !repeat && key === "Enter";
+  }
+
+  return (
+    target instanceof Element &&
+    target.closest("input, textarea, [contenteditable]") === null
+  );
 };
 
 const listenForInput = () => {
-  document.addEventListener("keydown", noteInput(true), { capture: true });
-  document.addEventListener("pointerdown", noteInput(false), { capture: true });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      noteInput(isPress(event) ? "press" : "typing");
+    },
+    { capture: true }
+  );
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      noteInput("pointer");
+    },
+    { capture: true }
+  );
 };
 
-const isFromKeyboard = () =>
-  lastInput.keyboard && performance.now() - lastInput.at < 150;
+// Enter adds chip after chip, so popped items take it as typing; rows arrive one at a time.
+const isTyped = (items: Enter) =>
+  performance.now() - lastInput.at < 150 &&
+  (lastInput.kind === "typing" ||
+    (lastInput.kind === "press" && items === "pop"));
 
 const isStill = (element: Element) =>
   document.visibilityState === "hidden" ||
@@ -447,7 +483,7 @@ class Layout {
 
     const instant =
       isStill(this.element) ||
-      (this.items === undefined ? reducedMotion : isFromKeyboard());
+      (this.items === undefined ? reducedMotion : isTyped(this.items));
 
     if (!this.measured || instant) {
       this.finishAll();
@@ -540,7 +576,7 @@ class Layout {
       for (const node of record.addedNodes) {
         if (isChild(node) && node.parentNode === this.element) {
           this.resizes.observe(node);
-          node.animate([{ opacity: 0 }, { opacity: 1 }], {
+          node.animate([{ opacity: 0 }], {
             duration: exit,
             easing: out,
           });
@@ -750,18 +786,13 @@ class Layout {
     const scale = enterScale[kind];
     const hold = move * enterHold;
 
-    const animation = child.animate(
-      [
-        { opacity: 0, scale },
-        { opacity: 1, scale: "1" },
-      ],
-      {
-        delay: hold + stagger,
-        duration: move - hold,
-        easing: out,
-        fill: "backwards",
-      }
-    );
+    // With no end keyframe it arrives at its own opacity, which a disabled row has less of.
+    const animation = child.animate([{ opacity: 0, scale }], {
+      delay: hold + stagger,
+      duration: move - hold,
+      easing: out,
+      fill: "backwards",
+    });
 
     this.entering.set(child, animation);
     this.track(animation, () => {
@@ -790,12 +821,11 @@ class Layout {
   // Puts a removed child back where it was, out of flow, while it fades out.
   leave(child: Child, place: Place, next: Node | null, kind: Enter) {
     const entry = this.entering.get(child);
-    const opacity = entry?.effect?.getComputedTiming().progress ?? 1;
-
-    entry?.cancel();
     this.entering.delete(child);
 
     if (!isOnScreen(this.onScreen(place))) {
+      entry?.cancel();
+
       return;
     }
 
@@ -825,6 +855,10 @@ class Layout {
     } else {
       element.append(child);
     }
+
+    // It leaves from the opacity it was drawn at, even partway through entering.
+    const { opacity } = getComputedStyle(child);
+    entry?.cancel();
 
     // Wherever its containing block is, move it by what it is off by.
     const at = child.getBoundingClientRect();

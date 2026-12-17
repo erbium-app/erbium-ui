@@ -16,7 +16,6 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarItem,
-  SidebarItemButton,
   SidebarItemLabel,
   SidebarItemLink,
   SidebarItemMenu,
@@ -78,28 +77,20 @@ const copyLink = (href: string) => async () =>
 
 /*
  * A chat in the list. Resting on it previews the whole chat beside the sidebar. Its ⋯ menu and
- * its context menu offer the same actions. A chat still starting holds its place with nothing to
- * open yet.
+ * its context menu offer the same actions. A chat still starting is the same row with nothing to
+ * open yet, so it arrives once and then comes alive in place.
  */
 const ChatRow = ({ chat }: { chat: SidebarChat }) => {
   const href = `/chats/${chat.id}`;
   const title = useChatTitle(chat);
 
-  if (chat.starting === true) {
-    return (
-      <SidebarItem value={chat.id}>
-        <SidebarItemButton disabled>
-          <SidebarItemLabel>
-            <ChatTitle chat={chat} />
-          </SidebarItemLabel>
-        </SidebarItemButton>
-      </SidebarItem>
-    );
-  }
-
   return (
     <SidebarItem value={chat.id}>
-      <SidebarItemLink to="/chats/$chatId" params={{ chatId: chat.id }}>
+      <SidebarItemLink
+        to="/chats/$chatId"
+        params={{ chatId: chat.id }}
+        disabled={chat.starting}
+      >
         <SidebarItemLabel>
           <ChatTitle chat={chat} />
         </SidebarItemLabel>
@@ -107,7 +98,7 @@ const ChatRow = ({ chat }: { chat: SidebarChat }) => {
       <SidebarItemPreview className="flex h-96 w-80 flex-col overflow-hidden p-0">
         <ChatPreview chat={{ ...chat, title }} />
       </SidebarItemPreview>
-      <SidebarItemMenu>
+      <SidebarItemMenu disabled={chat.starting}>
         <MenuList>
           <MenuLinkItem href={href} target="_blank" rel="noreferrer">
             <Icon name="external-link" aria-hidden="true" />

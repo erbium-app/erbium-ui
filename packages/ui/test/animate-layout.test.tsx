@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
   afterEach,
@@ -14,7 +14,11 @@ import {
   InputGroupAddon,
   InputGroupButton,
 } from "#components/input-group";
-import { animateHeight } from "#lib/animate-layout";
+import {
+  animateHeight,
+  animateItems,
+  animateLayout,
+} from "#lib/animate-layout";
 
 /*
  * jsdom does no layout, so elements take their height from `data-height` and a parent adds up its
@@ -108,7 +112,38 @@ const composer = (
   </InputGroup>
 );
 
-describe("a box with animated height", () => {
+/** Adds a row right after a key or a press, and returns the keyframes of each that entered. */
+const addRowAfter = async (
+  key: KeyboardEventInit | undefined,
+  ref = animateItems
+) => {
+  render(
+    <>
+      <input />
+      <ul id="list" ref={ref}>
+        <li data-height="32" />
+      </ul>
+    </>
+  );
+  layOut();
+
+  if (key) {
+    fireEvent.keyDown(find("input"), key);
+  } else {
+    fireEvent.pointerDown(find("input"));
+  }
+
+  const row = document.createElement("li");
+  row.dataset.height = "32";
+  find("#list").prepend(row);
+  await delivered();
+
+  return animate.mock.calls
+    .map(([frames]) => frames)
+    .filter(([start]) => start?.opacity === 0);
+};
+
+describe("layout animation", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "ResizeObserver",
@@ -214,5 +249,32 @@ describe("a box with animated height", () => {
     await delivered();
 
     expect(eased()).toStrictEqual({ clips: 1, margins: ["-64px"] });
+  });
+
+  describe("of rows", () => {
+    const popItems = animateLayout({ items: "pop" });
+
+    it.each([
+      ["a click", undefined],
+      ["Enter, as when sending a prompt", { key: "Enter" }],
+    ])("enter after %s, to their own opacity", async (_name, key) => {
+      await expect(addRowAfter(key)).resolves.toStrictEqual([
+        [{ opacity: 0, scale: "0.98" }],
+      ]);
+    });
+
+    it.each([
+      ["typing, as when filtering", { key: "a" }],
+      ["a space in a field", { key: " " }],
+      ["a held key", { key: "Enter", repeat: true }],
+    ])("land at once after %s", async (_name, key) => {
+      await expect(addRowAfter(key)).resolves.toStrictEqual([]);
+    });
+
+    it("land at once when Enter adds a popped item", async () => {
+      await expect(
+        addRowAfter({ key: "Enter" }, popItems)
+      ).resolves.toStrictEqual([]);
+    });
   });
 });

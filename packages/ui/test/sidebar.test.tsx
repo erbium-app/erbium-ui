@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 // jsdom has neither media queries, which the sidebar's links read as they load, nor animations,
@@ -19,7 +19,15 @@ vi.hoisted(() => {
   };
 });
 
-const { SidebarNav } = await import("#components/sidebar");
+const {
+  SidebarItem,
+  SidebarItemButton,
+  SidebarItemLabel,
+  SidebarItemMenu,
+  SidebarItemPreview,
+  SidebarList,
+  SidebarNav,
+} = await import("#components/sidebar");
 
 const viewportHeight = 400;
 const rowHeight = 32;
@@ -92,5 +100,33 @@ describe("SidebarNav", () => {
     ["leaves a clear row alone", 100, 250, 100],
   ])("%s", (_name, from, offset, expected) => {
     expect(reveal({ from, offset })).toBe(expected);
+  });
+});
+
+const chatRow = (starting: boolean) => (
+  <SidebarNav label="Chats">
+    <SidebarList>
+      <SidebarItem value="chat">
+        <SidebarItemButton disabled={starting}>
+          <SidebarItemLabel>Chat</SidebarItemLabel>
+        </SidebarItemButton>
+        <SidebarItemPreview>Preview</SidebarItemPreview>
+        <SidebarItemMenu disabled={starting}>Actions</SidebarItemMenu>
+      </SidebarItem>
+    </SidebarList>
+  </SidebarNav>
+);
+
+describe("SidebarItem", () => {
+  it("keeps its elements as a row becomes ready to open", () => {
+    const { rerender } = render(chatRow(true));
+    const item = screen.getByRole("listitem");
+    const button = screen.getByRole("button", { name: "Chat" });
+
+    rerender(chatRow(false));
+
+    expect(screen.getByRole("listitem")).toBe(item);
+    expect(screen.getByRole("button", { name: "Chat" })).toBe(button);
+    expect(button.hasAttribute("disabled")).toBeFalsy();
   });
 });

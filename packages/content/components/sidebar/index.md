@@ -284,7 +284,9 @@ While a drag is in progress the root carries `data-resizing`, which turns off th
 
 Opening and closing slides the panel over `duration-panel` (300ms) on `ease-ui-out`, `cubic-bezier(0.23, 1, 0.32, 1)`, which starts fast and settles without a linear tail. With the `inset` variant the page surface moves its leading margin on the same curve, so it lands with the panel instead of snapping at the end. The mobile sheet uses `ease-ui-drawer`. Views slide on the same curve.
 
-Rows added to or removed from a `SidebarList` after it mounts animate. The rows after the change slide into place over `duration-ui-slow` (240ms) on `ease-ui-move`, and the list's height eases on the same curve, so the sections below follow instead of jumping. A new row fades in on `ease-ui-out` once its neighbours have made room, and rows added together arrive one after another. A removed row fades out where it was over `duration-ui-fast` (120ms). If a removal shortens a scrolled list, the scroll position eases with it. A change made from the keyboard lands at once.
+Rows added to or removed from a `SidebarList` after it mounts animate, and so do sections in a `SidebarNav`. The rows after the change slide into place over `duration-ui-slow` (240ms) on `ease-ui-move`, and the list's height eases on the same curve, so the sections below follow instead of jumping. A new row fades in on `ease-ui-out` once its neighbours have made room, and rows added together arrive one after another. A removed row fades out where it was over `duration-ui-fast` (120ms). If a removal shortens a scrolled list, the scroll position eases with it. A change made by typing, such as filtering the rows, lands at once; pressing Enter animates like a click.
+
+Give each row a stable `key`. When a row isn't ready to open, disable its link and its `SidebarItemMenu` instead of rendering different parts, so it stays the same element and animates only once.
 
 Under `prefers-reduced-motion` nothing moves: the panel and views switch at once, and added rows only fade in.
 
