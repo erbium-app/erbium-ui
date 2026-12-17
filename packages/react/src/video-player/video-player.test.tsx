@@ -1,6 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import {
   defineAppHotkeys,
+  findAppHotkeyConflicts,
   getHotkeyManager,
   HotkeysProvider,
 } from "@tanstack/react-hotkeys";
@@ -163,6 +164,10 @@ describe("video player", () => {
     unmount();
 
     expect(getHotkeyManager().registrations.state.size).toBe(0);
+  });
+
+  it("declares no conflicting shortcuts on any platform", () => {
+    expect(findAppHotkeyConflicts(videoPlayerHotkeys)).toStrictEqual([]);
   });
 
   it("leaves Space to a focused button", () => {
