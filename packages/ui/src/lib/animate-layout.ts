@@ -98,6 +98,10 @@ const readMotion = () => {
 const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.95" };
 const enterHold = 0.5;
 
+// How far past the room it has a growing list still shows, for the rings and shadows of its children.
+// No more than the smallest gap, `--space-tight`, so it never reaches what comes after the list.
+const listSlack = 4;
+
 // Children added together enter one after another, each a little sooner after the last, and all
 // within 150ms: 0, 30, 54, 73, 88ms and on.
 const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
@@ -311,7 +315,7 @@ class Layout {
   places = new Map<Element, Place>();
   // Measured together with `size`, so the two always describe the same moment.
   controls = new Map<Element, Size>();
-  resizing: Animation[] = [];
+  resizing: Animation | null = null;
   readonly moving = new Map<Element, Animation>();
   readonly entering = new Map<Element, Animation>();
   readonly exits = new Set<Animation>();
@@ -356,8 +360,9 @@ class Layout {
     this.mutations.disconnect();
     this.resumeSnapping();
 
+    this.resizing?.cancel();
+
     for (const animation of [
-      ...this.resizing,
       ...this.moving.values(),
       ...this.entering.values(),
     ]) {
@@ -411,7 +416,7 @@ class Layout {
   // while nothing moves: an animation draws things away from where layout put them.
   isBusy() {
     return (
-      this.resizing.length > 0 || this.moving.size > 0 || this.entering.size > 0
+      this.resizing !== null || this.moving.size > 0 || this.entering.size > 0
     );
   }
 
@@ -585,12 +590,20 @@ class Layout {
     }
   }
 
+  // Lands everything now. The finish events come a frame later, and in a hidden tab not at all, so
+  // it measures without them; otherwise the next change would start from an old size.
   finishAll() {
-    for (const animation of [
-      ...this.resizing,
+    const animations = [
+      ...(this.resizing ? [this.resizing] : []),
       ...this.moving.values(),
       ...this.entering.values(),
-    ]) {
+    ];
+
+    this.resizing = null;
+    this.moving.clear();
+    this.entering.clear();
+
+    for (const animation of animations) {
       animation.finish();
     }
 
@@ -607,11 +620,8 @@ class Layout {
       offsets.set(child, translateOf(child));
     }
 
-    for (const animation of this.resizing) {
-      animation.cancel();
-    }
-
-    this.resizing = [];
+    this.resizing?.cancel();
+    this.resizing = null;
 
     // The margin the resize held past the element's own is what it still looked bigger by.
     const base = marginsOf(this.element);
@@ -646,50 +656,56 @@ class Layout {
     }
 
     const { element } = this;
-    const timing = { duration: move, easing: travel };
+    const own = marginsOf(element);
 
     // The element takes its new size at once, so nothing inside it is squeezed or stretched. A
     // margin past its own holds its old size for what is around it, then lets go.
-    // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the space around the element is what changes; a transform would not move the content around it.
-    const margin = element.animate(
-      [
-        { marginBlockEnd: `${by.y}px`, marginInlineEnd: `${by.x}px` },
-        { marginBlockEnd: "0px", marginInlineEnd: "0px" },
-      ],
-      { ...timing, composite: "add" }
-    );
+    const held: Keyframe = {
+      marginBlockEnd: `${own.y + by.y}px`,
+      marginInlineEnd: `${own.x + by.x}px`,
+    };
 
-    this.resizing = [margin];
-    this.track(margin, () => {
-      if (this.resizing.includes(margin)) {
-        this.resizing = [];
-      }
-    });
+    const released: Keyframe = {
+      marginBlockEnd: `${own.y}px`,
+      marginInlineEnd: `${own.x}px`,
+    };
 
-    // What it grew by shows as the margin lets go. The other edges stay unclipped, for focus
-    // rings, halos and shadows. A list is not clipped: its new children stay hidden until there is
-    // room, and the rest slide on the curve the space around them eases on, so a clip would only
-    // cut through them.
-    const grew = { x: Math.max(0, -by.x), y: Math.max(0, -by.y) };
+    // What it grew by shows only as the margin lets go, or it would be drawn over what comes after
+    // the element. The other edges stay unclipped, for focus rings, halos and shadows. A list's
+    // children slide within the same edge, so it clips only past them, and only at its block end.
+    const isList = this.items !== undefined;
+    const grew = { x: isList ? 0 : Math.max(0, -by.x), y: Math.max(0, -by.y) };
 
-    if (this.items === undefined && (grew.x > 0 || grew.y > 0)) {
+    if (grew.x > 0 || grew.y > 0) {
       const rtl = getComputedStyle(element).direction === "rtl";
+      const slack = isList ? listSlack : 0;
 
       const edges = (y: number, x: number) => {
         const open = "-100vmax";
-        const bottom = grew.y > 0 ? `${y}px` : open;
+        const bottom = grew.y > 0 ? `${y - slack}px` : open;
         const end = grew.x > 0 ? `${x}px` : open;
 
         return `inset(${open} ${rtl ? open : end} ${bottom} ${rtl ? end : open})`;
       };
 
-      this.resizing.push(
-        element.animate(
-          [{ clipPath: edges(grew.y, grew.x) }, { clipPath: edges(0, 0) }],
-          timing
-        )
-      );
+      held.clipPath = edges(grew.y, grew.x);
+      released.clipPath = edges(0, 0);
     }
+
+    // One animation moves both. A margin animates with layout and a clip may not, so on their own
+    // a busy frame would leave the margin behind and show what there is no room for yet.
+    // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the space around the element is what changes; a transform would not move the content around it.
+    const animation = element.animate([held, released], {
+      duration: move,
+      easing: travel,
+    });
+
+    this.resizing = animation;
+    this.track(animation, () => {
+      if (this.resizing === animation) {
+        this.resizing = null;
+      }
+    });
 
     return true;
   }

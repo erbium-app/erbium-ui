@@ -112,6 +112,14 @@ const composer = (
   </InputGroup>
 );
 
+/** Adds a row at the list's end. */
+const addRow = async (height: number) => {
+  const row = document.createElement("div");
+  row.dataset.height = String(height);
+  find("#list").append(row);
+  await delivered();
+};
+
 /** Adds a row right after a key or a press, and returns the keyframes of each that entered. */
 const addRowAfter = async (
   key: KeyboardEventInit | undefined,
@@ -120,9 +128,9 @@ const addRowAfter = async (
   render(
     <>
       <input />
-      <ul id="list" ref={ref}>
-        <li data-height="32" />
-      </ul>
+      <div id="list" ref={ref}>
+        <div data-height="32" />
+      </div>
     </>
   );
   layOut();
@@ -133,7 +141,7 @@ const addRowAfter = async (
     fireEvent.pointerDown(find("input"));
   }
 
-  const row = document.createElement("li");
+  const row = document.createElement("div");
   row.dataset.height = "32";
   find("#list").prepend(row);
   await delivered();
@@ -269,6 +277,42 @@ describe("layout animation", () => {
       ["a held key", { key: "Enter", repeat: true }],
     ])("land at once after %s", async (_name, key) => {
       await expect(addRowAfter(key)).resolves.toStrictEqual([]);
+    });
+
+    it("never show past the room the list has made", async () => {
+      await addRowAfter(undefined);
+
+      // One animation, so no frame can draw the row without its room.
+      expect(
+        animate.mock.calls
+          .map(([frames]) => frames)
+          .filter(([start]) => start?.marginBlockEnd !== undefined)
+      ).toStrictEqual([
+        [
+          {
+            clipPath: "inset(-100vmax -100vmax 28px -100vmax)",
+            marginBlockEnd: "-32px",
+            marginInlineEnd: "0px",
+          },
+          {
+            clipPath: "inset(-100vmax -100vmax -4px -100vmax)",
+            marginBlockEnd: "0px",
+            marginInlineEnd: "0px",
+          },
+        ],
+      ]);
+    });
+
+    it("start from where a change cut short landed", async () => {
+      await addRowAfter(undefined);
+      fireEvent.keyDown(find("input"), { key: "a" });
+      await addRow(100);
+      animate.mockClear();
+
+      fireEvent.pointerDown(find("input"));
+      await addRow(20);
+
+      expect(eased().margins).toStrictEqual(["-20px"]);
     });
 
     it("land at once when Enter adds a popped item", async () => {
