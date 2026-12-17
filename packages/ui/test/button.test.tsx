@@ -145,6 +145,29 @@ describe(Button, () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["Mod+S", { code: "KeyS", key: "s" }, true],
+    ["Mod+Z", { code: "KeyZ", key: "z" }, false],
+    ["Shift+K", { code: "KeyK", key: "K", shiftKey: true }, false],
+  ] as const)(
+    "decides whether the browser gets %s while disabled",
+    (hotkey, pressed, held) => {
+      render(
+        <Button disabled hotkey={hotkey}>
+          Open
+        </Button>
+      );
+
+      // jsdom reports no platform, so Mod is Control.
+      const passed = fireEvent.keyDown(document, {
+        ctrlKey: hotkey.startsWith("Mod"),
+        ...pressed,
+      });
+
+      expect(passed).toBe(!held);
+    }
+  );
+
   it("inherits the group size unless it sets its own", () => {
     render(
       <ButtonGroup size="sm">

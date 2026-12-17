@@ -2,8 +2,18 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useTimeout } from "@base-ui/utils/useTimeout";
-import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
-import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
+import {
+  isHotkeySequence,
+  parseHotkey,
+  resolveHotkeys,
+  useDefaultHotkeysOptions,
+  useFormatForAria,
+  useHotkey,
+} from "@tanstack/react-hotkeys";
+import type {
+  HotkeyPlatform,
+  RegisterableHotkey,
+} from "@tanstack/react-hotkeys";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -123,8 +133,29 @@ interface HotkeyScopeProps<Element extends HTMLElement> {
   ) => React.ReactElement;
 }
 
+// Select all, copy, paste, cut, redo and undo, which text fields handle themselves.
+const editingKeys = new Set(["A", "C", "V", "X", "Y", "Z"]);
+
+/* Whether every binding is a Ctrl or Cmd chord that would reach the browser, such as Save on
+   Mod+S, and is not one a text field needs. */
+const reservesBrowserKey = (
+  hotkey: RegisterableHotkey | undefined,
+  platform: HotkeyPlatform | undefined
+) =>
+  resolveHotkeys(hotkey, platform).every((binding) => {
+    if (isHotkeySequence(binding)) {
+      return false;
+    }
+
+    const { code, ctrl, key, meta } = parseHotkey(binding, platform);
+    const pressed = code === undefined ? key : code.replace("Key", "");
+
+    return (ctrl || meta) && !editingKeys.has(pressed);
+  });
+
 /* Clicks the element on its hotkey while it is enabled, which runs its onClick, submits its form
-   or follows its link. The registration is named for devtools and shortcut lists. Only an element
+   or follows its link. While it cannot, its Ctrl or Cmd shortcut still does not reach the
+   browser. The registration is named for devtools and shortcut lists. Only an element
    given `hotkey` renders this, so the others never re-render for shortcuts. */
 const HotkeyScope = <Element extends HTMLElement>({
   hotkey,
@@ -136,13 +167,18 @@ const HotkeyScope = <Element extends HTMLElement>({
 }: HotkeyScopeProps<Element>) => {
   const element = React.useRef<Element>(null);
   const formatForAria = useFormatForAria();
+  const { platform } = useDefaultHotkeysOptions();
 
   useHotkey(
     hotkey,
     () => {
       element.current?.click();
     },
-    { enabled, meta: name === undefined ? undefined : { name } }
+    {
+      enabled,
+      meta: name === undefined ? undefined : { name },
+      preventDefault: reservesBrowserKey(hotkey, platform) ? "always" : true,
+    }
   );
 
   return (

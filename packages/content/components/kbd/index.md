@@ -28,7 +28,7 @@ For any other action, register the behavior with `useHotkey` from `@tanstack/rea
 
 A shortcut repeats while its keys are held. Pass `requireReset: true` for one that toggles something, as `SidebarRoot` does, so it runs once per press.
 
-A disabled button leaves its key to the browser, so a disabled `Mod+S` opens the browser's save dialog.
+A disabled or busy button still keeps its `Ctrl` or `Cmd` shortcut from the browser, so a disabled `Mod+S` does not open the save dialog. Editing shortcuts, such as `Mod+C` and `Mod+Z`, and keys without `Ctrl` or `Cmd` stay with the browser.
 
 ## Announcing shortcuts
 

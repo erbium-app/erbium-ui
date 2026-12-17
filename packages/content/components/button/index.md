@@ -72,6 +72,8 @@ Pass `hotkey` to register a shortcut that clicks the button while it is mounted,
 
 The registration is named after `aria-label` or `title` for TanStack Hotkeys devtools and shortcut lists. While a modal dialog is open, shortcuts registered outside it pause, so a page button's shortcut cannot fire behind the dialog.
 
+A disabled or busy button still keeps its `Ctrl` or `Cmd` shortcut from the browser, so `Mod+S` does not open the save dialog while the form saves. Editing shortcuts, such as `Mod+Z`, and keys without `Ctrl` or `Cmd` stay with the browser.
+
 A disabled or busy button, a paused or suspended shortcut, and a sequence such as `["G", "H"]` set no `aria-keyshortcuts`. The attribute appears once the shortcut registers in the browser, so server-rendered HTML does not carry it. To turn a shortcut on and off, keep the `hotkey` prop and pass `undefined`; adding or removing the prop itself remounts the button.
 
 ## Cursor
