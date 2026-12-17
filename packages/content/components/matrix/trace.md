@@ -3,4 +3,4 @@ title: "In a trace"
 story: Trace
 ---
 
-A tool call passes through its states in the icon slot, then shows the tool's icon.
+A coding agent's steps. Each kind of work has a motion, which leaves when the step ends.

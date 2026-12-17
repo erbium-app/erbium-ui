@@ -1949,15 +1949,15 @@
     },
     {
       "name": "matrix",
-      "type": "registry:ui",
+      "type": "registry:block",
       "title": "Matrix",
-      "description": "Erbium matrix component.",
+      "description": "Erbium matrix block.",
       "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
       "files": [
         {
-          "path": "src/components/matrix.tsx",
-          "target": "@ui/matrix.tsx",
-          "type": "registry:ui"
+          "path": "src/blocks/matrix.tsx",
+          "target": "@blocks/matrix.tsx",
+          "type": "registry:block"
         }
       ]
     },

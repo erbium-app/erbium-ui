@@ -1,3 +1,4 @@
+import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
   TraceCollapsible,
@@ -12,7 +13,6 @@ import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
-import { Matrix } from "@erbium/ui/components/matrix";
 import { Message, MessageContent } from "@erbium/ui/components/message";
 import { useState } from "react";
 
@@ -53,7 +53,7 @@ const ThinkingRow = ({ running }: { running: boolean }) => {
         <TraceLine status={running ? "streaming" : "complete"}>
           {running ? (
             <TraceIcon>
-              <Matrix status="streaming" />
+              <Matrix motion="spiral" />
             </TraceIcon>
           ) : null}
           <TraceTitle>{running ? "Thinking" : "Thought for 2s"}</TraceTitle>
@@ -87,7 +87,7 @@ const CommandRow = ({
         <TraceLine status={status}>
           {running ? (
             <TraceIcon>
-              <Matrix status="input-complete" />
+              <Matrix motion="columns" />
             </TraceIcon>
           ) : null}
           <TraceTitle>
@@ -132,7 +132,7 @@ export default function TraceOverviewExample() {
                   <TraceLine status={done ? "complete" : "streaming"}>
                     {done ? null : (
                       <TraceIcon>
-                        <Matrix status="input-complete" />
+                        <Matrix motion="snake" />
                       </TraceIcon>
                     )}
                     <TraceTitle>

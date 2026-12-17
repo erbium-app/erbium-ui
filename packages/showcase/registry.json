@@ -16952,63 +16952,29 @@
       ]
     },
     {
-      "name": "matrix-activities",
+      "name": "matrix-color",
       "type": "registry:component",
-      "title": "Matrix: Activities",
-      "description": "Each kind of work has its own motion. Pass `activity` with a tool call's `state`.",
+      "title": "Matrix: Color and size",
+      "description": "One motion in five text colors and sizes.",
       "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
       "files": [
         {
-          "path": "src/matrix/variants/activities.tsx",
-          "target": "@components/showcase/matrix/variants/activities.tsx",
+          "path": "src/matrix/variants/color.tsx",
+          "target": "@components/showcase/matrix/variants/color.tsx",
           "type": "registry:component"
         }
       ]
     },
     {
-      "name": "matrix-agent",
-      "type": "registry:block",
-      "title": "Matrix: Agent app",
-      "description": "A support agent that connects, browses, draws, delegates and asks before it refunds.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/matrix",
-        "@erbium/styles",
-        "@erbium/trace"
-      ],
+      "name": "matrix-custom",
+      "type": "registry:component",
+      "title": "Matrix: Your own motion",
+      "description": "A heartbeat written from scratch, and the radar at half speed.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
       "files": [
         {
-          "path": "src/matrix/variants/agent.tsx",
-          "target": "@components/showcase/matrix/variants/agent.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/trace/run.ts",
-          "target": "@components/showcase/trace/run.ts",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "matrix-coding",
-      "type": "registry:block",
-      "title": "Matrix: Coding agent",
-      "description": "A run that plans, searches, reads, edits, tests, delegates and asks before it pushes.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/matrix",
-        "@erbium/styles",
-        "@erbium/trace"
-      ],
-      "files": [
-        {
-          "path": "src/matrix/variants/coding.tsx",
-          "target": "@components/showcase/matrix/variants/coding.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/trace/run.ts",
-          "target": "@components/showcase/trace/run.ts",
+          "path": "src/matrix/variants/custom.tsx",
+          "target": "@components/showcase/matrix/variants/custom.tsx",
           "type": "registry:component"
         }
       ]
@@ -17018,36 +16984,27 @@
       "name": "matrix-examples",
       "registryDependencies": [
         "@erbium-examples/matrix-overview",
-        "@erbium-examples/matrix-statuses",
-        "@erbium-examples/matrix-trace",
-        "@erbium-examples/matrix-activities",
-        "@erbium-examples/matrix-coding",
-        "@erbium-examples/matrix-agent",
+        "@erbium-examples/matrix-motions",
+        "@erbium-examples/matrix-color",
+        "@erbium-examples/matrix-playback",
+        "@erbium-examples/matrix-custom",
+        "@erbium-examples/matrix-sidebar",
         "@erbium-examples/matrix-sync",
-        "@erbium-examples/matrix-offline-write"
+        "@erbium-examples/matrix-trace"
       ],
       "title": "Matrix examples",
       "type": "registry:item"
     },
     {
-      "name": "matrix-offline-write",
-      "type": "registry:block",
-      "title": "Matrix: A write while offline",
-      "description": "The connection drops, the change waits, and it is saved when the connection returns.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/matrix",
-        "@erbium/styles"
-      ],
+      "name": "matrix-motions",
+      "type": "registry:component",
+      "title": "Matrix: Motions",
+      "description": "Every built-in motion, by name.",
+      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
       "files": [
         {
-          "path": "src/matrix/variants/offline-write.tsx",
-          "target": "@components/showcase/matrix/variants/offline-write.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/trace/run.ts",
-          "target": "@components/showcase/trace/run.ts",
+          "path": "src/matrix/variants/motions.tsx",
+          "target": "@components/showcase/matrix/variants/motions.tsx",
           "type": "registry:component"
         }
       ]
@@ -17056,7 +17013,7 @@
       "name": "matrix-overview",
       "type": "registry:component",
       "title": "Matrix: Overview",
-      "description": "A matrix beside the text that names the work.",
+      "description": "A matrix beside the text that names the wait.",
       "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
       "files": [
         {
@@ -17067,15 +17024,37 @@
       ]
     },
     {
-      "name": "matrix-statuses",
+      "name": "matrix-playback",
       "type": "registry:component",
-      "title": "Matrix: Statuses",
-      "description": "Each status has its own motion. `approval-responded` moves like `input-complete`, since both mean the call is running. A result repeats every few seconds: `complete` fills in rings from the center, and `error` stutters as a checkerboard. `awaiting-input` swells like a bubble from the center to the edges.",
-      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "title": "Matrix: Playback",
+      "description": "At rest until you save, then one cycle.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles"
+      ],
       "files": [
         {
-          "path": "src/matrix/variants/statuses.tsx",
-          "target": "@components/showcase/matrix/variants/statuses.tsx",
+          "path": "src/matrix/variants/playback.tsx",
+          "target": "@components/showcase/matrix/variants/playback.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "matrix-sidebar",
+      "type": "registry:component",
+      "title": "Matrix: In a sidebar",
+      "description": "Agents at work in a list. The finished and failed ones play once, then rest.",
+      "registryDependencies": [
+        "@erbium/matrix",
+        "@erbium/sidebar",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/matrix/variants/sidebar.tsx",
+          "target": "@components/showcase/matrix/variants/sidebar.tsx",
           "type": "registry:component"
         }
       ]
@@ -17090,6 +17069,7 @@
         "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/matrix",
+        "@erbium/sidebar",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -17103,23 +17083,18 @@
           "type": "registry:file"
         },
         {
-          "path": "src/matrix/variants/activities.tsx",
-          "target": "@components/showcase/matrix/variants/activities.tsx",
+          "path": "src/matrix/variants/color.tsx",
+          "target": "@components/showcase/matrix/variants/color.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/matrix/variants/agent.tsx",
-          "target": "@components/showcase/matrix/variants/agent.tsx",
+          "path": "src/matrix/variants/custom.tsx",
+          "target": "@components/showcase/matrix/variants/custom.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/matrix/variants/coding.tsx",
-          "target": "@components/showcase/matrix/variants/coding.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/matrix/variants/offline-write.tsx",
-          "target": "@components/showcase/matrix/variants/offline-write.tsx",
+          "path": "src/matrix/variants/motions.tsx",
+          "target": "@components/showcase/matrix/variants/motions.tsx",
           "type": "registry:component"
         },
         {
@@ -17128,8 +17103,13 @@
           "type": "registry:component"
         },
         {
-          "path": "src/matrix/variants/statuses.tsx",
-          "target": "@components/showcase/matrix/variants/statuses.tsx",
+          "path": "src/matrix/variants/playback.tsx",
+          "target": "@components/showcase/matrix/variants/playback.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/matrix/variants/sidebar.tsx",
+          "target": "@components/showcase/matrix/variants/sidebar.tsx",
           "type": "registry:component"
         },
         {
@@ -17156,14 +17136,23 @@
     },
     {
       "name": "matrix-sync",
-      "type": "registry:component",
-      "title": "Matrix: Sync states",
-      "description": "Where data stands between the client and the server.",
-      "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+      "type": "registry:block",
+      "title": "Matrix: Sync status",
+      "description": "A write made while the connection drops and comes back.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/matrix",
+        "@erbium/styles"
+      ],
       "files": [
         {
           "path": "src/matrix/variants/sync.tsx",
           "target": "@components/showcase/matrix/variants/sync.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
           "type": "registry:component"
         }
       ]
@@ -17172,7 +17161,7 @@
       "name": "matrix-trace",
       "type": "registry:block",
       "title": "Matrix: In a trace",
-      "description": "A tool call passes through its states in the icon slot, then shows the tool's icon.",
+      "description": "A coding agent's steps. Each kind of work has a motion, which leaves when the step ends.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/matrix",

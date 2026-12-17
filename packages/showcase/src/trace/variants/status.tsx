@@ -1,10 +1,10 @@
+import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
   TraceIcon,
   TraceLine,
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
-import { Matrix } from "@erbium/ui/components/matrix";
 
 export default function TraceStatusExample() {
   return (
@@ -17,13 +17,13 @@ export default function TraceStatusExample() {
       </TraceLine>
       <TraceLine status="input-complete">
         <TraceIcon>
-          <Matrix status="input-complete" />
+          <Matrix motion="columns" />
         </TraceIcon>
         <TraceTitle>Running pnpm build</TraceTitle>
       </TraceLine>
       <TraceLine status="awaiting-input">
         <TraceIcon>
-          <Matrix status="awaiting-input" />
+          <Matrix motion="bubble" />
         </TraceIcon>
         <TraceTitle>Run pnpm test</TraceTitle>
       </TraceLine>

@@ -2,22 +2,22 @@ import {
   componentDocumentation,
   variantDocumentation,
 } from "@erbium/content/markdown";
-import { Matrix } from "@erbium/ui/components/matrix";
+import { Matrix } from "@erbium/ui/blocks/matrix";
 
 import type { Meta, StoryObj } from "#types";
 
-import ActivitiesExample from "./variants/activities";
-import ActivitiesSource from "./variants/activities.tsx?raw";
-import AgentAppExample from "./variants/agent";
-import AgentAppSource from "./variants/agent.tsx?raw";
-import CodingAgentExample from "./variants/coding";
-import CodingAgentSource from "./variants/coding.tsx?raw";
-import OfflineWriteExample from "./variants/offline-write";
-import OfflineWriteSource from "./variants/offline-write.tsx?raw";
+import ColorExample from "./variants/color";
+import ColorSource from "./variants/color.tsx?raw";
+import CustomExample from "./variants/custom";
+import CustomSource from "./variants/custom.tsx?raw";
+import MotionsExample from "./variants/motions";
+import MotionsSource from "./variants/motions.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
-import StatusesExample from "./variants/statuses";
-import StatusesSource from "./variants/statuses.tsx?raw";
+import PlaybackExample from "./variants/playback";
+import PlaybackSource from "./variants/playback.tsx?raw";
+import SidebarExample from "./variants/sidebar";
+import SidebarSource from "./variants/sidebar.tsx?raw";
 import SyncExample from "./variants/sync";
 import SyncSource from "./variants/sync.tsx?raw";
 import TraceExample from "./variants/trace";
@@ -48,54 +48,54 @@ export const Overview: Story = {
   render: OverviewExample,
 };
 
-export const Statuses: Story = {
+export const Motions: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "statuses") },
-      source: { code: StatusesSource },
+      description: { story: variantDocumentation(name, "motions") },
+      source: { code: MotionsSource },
     },
   },
-  render: StatusesExample,
+  render: MotionsExample,
 };
 
-export const Trace: Story = {
+export const Color: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "trace") },
-      source: { code: TraceSource },
+      description: { story: variantDocumentation(name, "color") },
+      source: { code: ColorSource },
     },
   },
-  render: TraceExample,
+  render: ColorExample,
 };
 
-export const Activities: Story = {
+export const Playback: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "activities") },
-      source: { code: ActivitiesSource },
+      description: { story: variantDocumentation(name, "playback") },
+      source: { code: PlaybackSource },
     },
   },
-  render: ActivitiesExample,
+  render: PlaybackExample,
 };
 
-export const CodingAgent: Story = {
+export const Custom: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "coding") },
-      source: { code: CodingAgentSource },
+      description: { story: variantDocumentation(name, "custom") },
+      source: { code: CustomSource },
     },
   },
-  render: CodingAgentExample,
+  render: CustomExample,
 };
 
-export const AgentApp: Story = {
+export const Sidebar: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "agent") },
-      source: { code: AgentAppSource },
+      description: { story: variantDocumentation(name, "sidebar") },
+      source: { code: SidebarSource },
     },
   },
-  render: AgentAppExample,
+  render: SidebarExample,
 };
 
 export const Sync: Story = {
@@ -108,12 +108,12 @@ export const Sync: Story = {
   render: SyncExample,
 };
 
-export const OfflineWrite: Story = {
+export const Trace: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation(name, "offline-write") },
-      source: { code: OfflineWriteSource },
+      description: { story: variantDocumentation(name, "trace") },
+      source: { code: TraceSource },
     },
   },
-  render: OfflineWriteExample,
+  render: TraceExample,
 };

@@ -60,18 +60,18 @@ describe(TranscriptTurns, () => {
 
     const { container, rerender } = render(turns("input-complete"));
 
-    const statuses = () =>
+    const motions = () =>
       Array.from(
         container.querySelectorAll<HTMLElement>('[data-slot="matrix"]'),
-        (matrix) => matrix.dataset.status
+        (matrix) => matrix.dataset.motion
       );
 
-    expect(statuses()).toStrictEqual(["input-complete"]);
+    expect(motions()).toStrictEqual(["radar"]);
     expect(screen.queryByText("Thinking…")).toBeNull();
 
     rerender(turns("complete"));
 
-    expect(statuses()).toStrictEqual(["submitted"]);
+    expect(motions()).toStrictEqual(["wave"]);
     expect(screen.getByText("Thinking…")).toBeDefined();
   });
 });

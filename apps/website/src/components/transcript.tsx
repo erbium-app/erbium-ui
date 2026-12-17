@@ -1,4 +1,6 @@
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
+import { Matrix } from "@erbium/ui/blocks/matrix";
+import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
 import {
@@ -13,8 +15,6 @@ import {
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
-import { Matrix } from "@erbium/ui/components/matrix";
-import type { MatrixActivity } from "@erbium/ui/components/matrix";
 import { Message, MessageContent } from "@erbium/ui/components/message";
 import {
   MessageScroller,
@@ -78,7 +78,7 @@ const ThinkingStep = ({
         <TraceLine status={running ? "streaming" : "complete"}>
           {running ? (
             <TraceIcon>
-              <Matrix status="streaming" />
+              <Matrix motion="spiral" />
             </TraceIcon>
           ) : null}
           <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
@@ -92,7 +92,8 @@ const ThinkingStep = ({
 };
 
 interface ToolView {
-  activity: MatrixActivity;
+  /** The motion shown while the call runs. */
+  motion: MatrixMotionName;
   title: string;
   description?: string;
   output?: ReactNode;
@@ -104,6 +105,12 @@ interface ToolView {
  * definition's own schema until it does.
  */
 const isReadFileInput = Schema.is(ReadFileInput);
+
+/** States that look the same for every tool. While a call runs, its tool picks the motion. */
+const stateMotions: Partial<Record<ToolCallPart["state"], MatrixMotionName>> = {
+  "approval-requested": "knock",
+  "awaiting-input": "bubble",
+};
 
 /** How a call to one of the agent's tools reads in the transcript. */
 const describeTool = (
@@ -118,13 +125,13 @@ const describeTool = (
     const paths = done ? call.output?.paths : undefined;
 
     return {
-      activity: "search",
       description:
         paths === undefined ? undefined : `${String(paths.length)} files`,
       output:
         paths === undefined ? undefined : (
           <CodeBlock code={paths.join("\n")} language="text" />
         ),
+      motion: "radar",
       title: running ? "Listing files" : "Listed files",
     };
   }
@@ -140,7 +147,7 @@ const describeTool = (
   }
 
   return {
-    activity: "read",
+    motion: "scan",
     output:
       content === undefined ? undefined : (
         <CodeBlock code={content} language="ts" />
@@ -169,7 +176,7 @@ const ToolStep = ({
     <TraceLine status={status}>
       {running ? (
         <TraceIcon>
-          <Matrix activity={view.activity} status={call.state} />
+          <Matrix motion={stateMotions[call.state] ?? view.motion} />
         </TraceIcon>
       ) : null}
       <TraceTitle>{view.title}</TraceTitle>

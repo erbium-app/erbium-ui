@@ -3,11 +3,11 @@
   "name": "matrix-overview",
   "type": "registry:component",
   "title": "Matrix: Overview",
-  "description": "A matrix beside the text that names the work.",
+  "description": "A matrix beside the text that names the wait.",
   "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Matrix } from \"@/registry/erbium/ui/matrix\";\n\nexport default function MatrixOverviewExample() {\n  return (\n    <div className=\"flex items-center gap-related text-muted-foreground\">\n      <Matrix status=\"streaming\" />\n      <span className=\"text-caption\">Thinking</span>\n    </div>\n  );\n}\n",
+      "content": "import { Matrix } from \"@/registry/erbium/components/blocks/matrix\";\n\nexport default function MatrixOverviewExample() {\n  return (\n    <div className=\"flex items-center gap-related text-muted-foreground\">\n      <Matrix />\n      <span className=\"text-caption\">Loading the report</span>\n    </div>\n  );\n}\n",
       "path": "src/matrix/variants/overview.tsx",
       "target": "@components/showcase/matrix/variants/overview.tsx",
       "type": "registry:component"

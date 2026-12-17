@@ -1,64 +1,148 @@
 ---
 title: "Matrix"
-description: "A dot grid whose motion shows what an agent is doing."
+description: "A grid of dots with a motion for every kind of wait."
 ---
 
-**Import:** `@erbium/ui/components/matrix`
+`Matrix` is a small loader that can tell one kind of work from another. Motions are named by how they look, so you decide what each one means in your app.
+
+**Import:** `@erbium/ui/blocks/matrix`
 
 ## Usage
 
 ```tsx
-import { Matrix } from "@erbium/ui/components/matrix";
+import { Matrix } from "@erbium/ui/blocks/matrix";
+
+<Matrix motion="scan" />;
 ```
 
-```tsx
-<Matrix status={part.state} />
-```
+| Prop       | Values                                      | Default  |
+| ---------- | ------------------------------------------- | -------- |
+| `motion`   | A built-in name, or your own `MatrixMotion` | `"wave"` |
+| `playback` | `"loop"`, `"once"`, `"stopped"`             | `"loop"` |
 
-`status` takes the values of a [Trace](/docs/blocks/trace) row, so a TanStack AI tool call's `state` passes straight through. Use `streaming` for thinking and `submitted` while the model has not answered. Streaming text needs no matrix: it has its own caret.
+Other props, `className`, `style` and `ref` go to the `svg`.
 
-CSS alone animates the dots, on `opacity` and `transform`, so the component renders only when `status` changes. The dots are SVG circles, so they stay round and evenly spaced at any size. A new status starts its motion from the beginning.
+When a wait has only one state, use a [Spinner](/docs/components/spinner). When you know the shape of what is loading, use a [Skeleton](/docs/components/skeleton).
 
-Show one matrix for the work that is live now, and give a settled row its own icon back. For activity that has no stages, use a [Spinner](/docs/components/spinner).
+## Motions
 
-## Activity
-
-`status` says where the work stands. `activity` says what kind it is: `read`, `search`, `edit`, `command`, `web`, `subagent`, `plan`, `compact`, `image` or `connect`. Your app picks it from the tool's name.
-
-```tsx
-<Matrix activity="edit" status={part.state} />
-```
-
-It takes effect while the status is `streaming`, `input-streaming`, `input-complete` or `approval-responded`. Waiting, approval and results look the same for every activity.
-
-## Sync
-
-`sync` says where data stands between the client and the server, and takes the place of `status` and `activity`. Each value comes from something a sync engine reports, shown here for TanStack DB:
-
-| `sync` | When |
+| Group | Names |
 | --- | --- |
-| `idle` | The collection's status is `idle`. |
-| `loading` | The collection's status is `loading`. |
-| `ready` | The status is `ready` and no write is waiting. |
-| `receiving` | More rows or remote changes are arriving, such as while `isLoadingSubset`. |
-| `persisting` | A transaction is `persisting`. |
-| `queued` | Writes wait in the offline outbox. |
-| `offline` | The client has no connection. |
-| `retrying` | `health` has a `failureReason`: something failed and sync is still trying. |
-| `reloading` | `health` is `reloading`. |
-| `rolled-back` | A transaction `failed` and its optimistic change was undone. |
-| `error` | `health` has an `error`, or the status is `error` or `crashed`. |
+| Whole grid | `wave`, `breathe`, `squeeze`, `split`, `metronome`, `drop`, `stutter` |
+| From the center | `pulse`, `bubble`, `bloom`, `knock` |
+| Around | `spin`, `radar`, `orbit`, `pinwheel`, `crescent` |
+| Along a path | `spiral`, `snake`, `infinity`, `columns` |
+| Across | `scan`, `fill`, `stack`, `sweep`, `veil`, `rise`, `fall`, `surge` |
 
-Several can be true at once, so your app picks one. Put the ones that need the reader first: `error`, `rolled-back`, `offline`, then `retrying`.
+Motions are mirrored in right-to-left layouts.
+
+## Playback
+
+- `loop` repeats until `playback` changes.
+- `once` plays one cycle and rests on the motion's still drawing. Use it for a result, such as `bloom` when work is done.
+- `stopped` shows the still drawing.
+
+Changing `motion` or `playback` starts from the beginning. Rendering again does not. To play a finished cycle again, change the `key`.
+
+## Color, size and speed
+
+The dots and their glow take the text color, so any motion works in any color. The matrix is 16px; change it with a size class. Set the length of a cycle with `--matrix-duration`.
 
 ```tsx
-<Matrix label="Saving" sync="persisting" />
+<Matrix motion="knock" className="size-6 text-warning [--matrix-duration:2s]" />
 ```
 
-## Size and color
+## Show your own states
 
-It is 16px and takes the text color. `approval-requested` takes the warning color, `complete` the success color and `error` the error color. In sync, `ready` takes the success color, `offline` and `retrying` the warning color, `rolled-back` and `error` the error color, and data on the move the info color. Set the size with a class such as `size-6`.
+Keep the meaning in your app: map each state to the props that show it, and pass them on.
+
+```tsx
+import { Matrix } from "@erbium/ui/blocks/matrix";
+import type { MatrixProps } from "@erbium/ui/blocks/matrix";
+
+const uploadMatrix: Record<UploadState, MatrixProps> = {
+  queued: { motion: "drop" },
+  uploading: { motion: "rise", className: "text-info" },
+  done: { motion: "bloom", playback: "once", className: "text-success" },
+  failed: { motion: "stutter", playback: "once", className: "text-error" },
+};
+
+<Matrix {...uploadMatrix[upload.state]} />;
+```
+
+These pairings are a starting point:
+
+| Surface | State | Motion |
+| --- | --- | --- |
+| Any | Done, failed | `bloom`, `stutter` |
+| Any | Waiting for the reader | `knock` |
+| Sync | First load, up to date | `spin`, `pulse` |
+| Sync | Receiving, saving | `fall`, `rise` |
+| Sync | Queued, offline, retrying | `drop`, `crescent`, `metronome` |
+| Sync | Reloading, rolled back | `pinwheel`, `surge` |
+| Agent | Waiting for a reply, thinking | `wave`, `spiral` |
+| Agent | Tool call starting, receiving input | `bubble`, `fill` |
+| Agent | Reading, searching, browsing | `scan`, `radar`, `orbit` |
+| Agent | Editing, running a command | `sweep`, `columns` |
+| Agent | Planning, delegating, compacting | `stack`, `split`, `squeeze` |
+
+## Your own motion
+
+A motion is plain data. Define it outside render, so the dots are drawn once.
+
+```tsx
+import type { MatrixMotion } from "@erbium/ui/blocks/matrix";
+
+const ripple: MatrixMotion = {
+  effect: "swell",
+  duration: 1600,
+  order: [
+    [4, 3, 2, 3, 4],
+    [3, 2, 1, 2, 3],
+    [2, 1, 0, 1, 2],
+    [3, 2, 1, 2, 3],
+    [4, 3, 2, 3, 4],
+  ],
+  turns: 10,
+  dots: [".....", "..x..", ".xxx.", "..x..", "....."],
+};
+
+<Matrix motion={ripple} />;
+```
+
+| Field | Meaning |
+| --- | --- |
+| `effect` | How a dot moves when its turn comes. |
+| `duration` | The length of one cycle, in milliseconds. |
+| `order` | Each dot's turn, from 0. Dots with the same number move together. Without it, they all do. |
+| `turns` | Turns in one cycle. By default one more than the last turn, which loops without a gap. More leave a rest at the end. |
+| `dots` | The still drawing. `x` is lit, `.` is dim, and `o` is a steady dot that only breathes while the others move. |
+
+To change a built-in motion, start from `matrixMotions`:
+
+```tsx
+const slowRadar = { ...matrixMotions.radar, duration: 3600 };
+```
+
+### Effects
+
+The built-in effects are `bloom`, `bob`, `breathe`, `comet`, `crescent`, `drop`, `fade`, `gather`, `knock`, `pass`, `scatter`, `stack`, `stutter`, `swell` and `trail`. For your own, write keyframes with a dashed name and pass it as the `effect`. `--matrix-x` and `--matrix-y` hold the dot's place from the center, from -2 to 2.
+
+```css
+@keyframes --hop {
+  50% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+}
+```
+
+## Performance
+
+CSS alone animates the dots, on `opacity` and `transform`, so nothing renders while the matrix moves. Matrices with the same motion share their dots, and React skips them when a parent renders again.
+
+Each matrix has 25 animated dots. In a long list, show one only on the rows that are at work, and use `once` for results so they come to rest.
 
 ## Accessibility
 
-The matrix is decorative and hidden from assistive technology, so say the status in text beside it. Where there is no such text, pass `label`. With reduced motion each status shows a still shape.
+The matrix is decorative and hidden from assistive technology, so say the state in text beside it. Where there is no such text, name it with `aria-label`. With reduced motion it shows the still drawing.

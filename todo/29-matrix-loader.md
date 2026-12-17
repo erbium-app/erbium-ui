@@ -1,68 +1,24 @@
-# Matrix loader: redesign as a surface-independent block
+# Matrix loader
 
-Handoff brief, 2026-12-17.
+Rebuilt on 2026-12-17 as a block, `packages/ui/src/blocks/matrix.tsx`, on the `feat/matrix` branch. The docs are in `packages/content/components/matrix/`.
 
-## The task
+## What was decided
 
-The user's words: "the approach that we have taken is wrong in that we have tied the matrix loader to the trace and db states. they should be separate while the api should be expressive enough to allow the developer to choose what they want." And: "redesign the matrix loader as a block element that could play well irrespective of the surface it was used in".
+- The loader names motions by how they look and knows nothing about agents, traces or sync. Each app maps its own states to a motion and a color.
+- `motion` takes a built-in name or a `MatrixMotion` object. Built-ins use the same format. `playback` is `loop`, `once` or `stopped`, as on Border Beam.
+- Color and size are classes, and speed is `--matrix-duration`.
 
-Agree the parts and API with the user before writing code.
+## Keep these
 
-## What is wrong today
+- No React renders for animation: SVG and CSS only.
+- Round, evenly spaced SVG dots with a glow. HTML dots snapped to pixels.
+- Every motion moves every dot, and none draws a tick or a cross.
+- The motions follow the examples the user chose. Don't change or add one without asking. `knock`, `bubble`, `bloom`, `stutter`, `squeeze` and `split` were accepted by name.
+- In a Trace, no other icons lead a row. The matrix leaves when the work ends and the title slides over.
+- Don't port code from `Codes/Chat/matrix` or muload.dev; their licences forbid it.
 
-All of it is uncommitted on `main`.
+## Left
 
-- `packages/ui/src/components/matrix.tsx` (with `styles/matrix.css`) takes `status` (TanStack AI tool and chat states), `activity` (kinds of agent work) and `sync` (TanStack DB states). The component owns the vocabulary of three domains, the mapping to motion and the colors.
-- `blocks/trace.tsx`, `blocks/streaming-response.tsx`, the Trace showcase variants and `apps/website/src/components/transcript.tsx` are wired to those props.
-- The docs under `packages/content/components/matrix/` and the showcase under `packages/showcase/src/matrix/` describe the state-based API.
-
-## A starting idea, not approved
-
-The loader names motions and tones by how they look, and knows nothing about agents or sync. Apps, or recipes in the docs, map their own states to a motion. Developers should be able to pick any motion with any color, and ideally define their own. Test this against the user's words and against server rendering, reduced motion and the registry before proposing it.
-
-## What the user has asked for and said
-
-Keep these unless the user changes them.
-
-- No React re-renders for animation. Use SVG, CSS and native browser features.
-- Round dots, evenly spaced, with a glow like lumidot's. HTML dots snapped to pixels, looked square and spaced unevenly, so they are SVG circles now.
-- Every motion moves every dot. Animating only a few is an anti-pattern.
-- No tick or cross shapes. The user liked the ring bloom (done) and checkerboard stutter (failed).
-- "Call started" grows like a water bubble from the center to the edges (accepted).
-- "Needs approval" is two knocks rippling from the center over pause bars, warning color. The user said it was good. Do not change it.
-- Waiting for the model was changed last to a whole-grid wave. Not yet reviewed.
-- A wide, expressive set: coding agent work, agent application steps, sync states.
-- In a Trace, no normal UI icons. The loader leaves when work finishes and the title slides over with `lib/animate-layout`.
-- Color tokens we already have.
-
-## Motions come from the examples
-
-The user's words: "the activities should be changed into the kind of animation that the examples provide and not hand written by you again! those are well designed states that should be thought out and I want you to only take inspiration and apply".
-
-Done by the earlier session on 2026-12-17: `activity` and `sync` motions now each follow a named example motion (below). Keep them unless the user says otherwise, and do not invent new ones.
-
-| Ours | Follows (Chat/matrix title) |
-| --- | --- |
-| read, search, edit, command | CRT Glide, Radar Arc, Prism Sweep, Flux Columns |
-| web, subagent, plan, compact | Twin Orbit, own split and rejoin, Strobe Stack, the original squeeze |
-| image, connect | Plasma Veil, Infinity Run |
-| idle, ready, queued, offline | Hollow Shell, elevenlabs `pulse`, Block Drop, Lunar Breathe |
-| loading, receiving, persisting | elevenlabs `loader`, Shelf Descent, Updraft |
-| retrying, reloading, rolled-back | Wing Metronome, Nova Wheel, Right Surge |
-
-Only the ideas were taken from Chat/matrix; the CSS is our own. `error` keeps the stutter.
-
-## Research
-
-- Audited: elevenlabs-ui matrix (`Codes/Packages/elevenlabs-ui`, MIT), lumidot (`Codes/Packages/lumidot`, MIT), `Codes/Chat/matrix` (forbids redistribution in a component library), muload.dev (paid and closed), elavie (`Codes/Fullstack/elavie`, the user wants a start from zero). Do not port code or patterns from the last two licensed ones.
-- Elavie's sync badge: `packages/ui/web/src/blocks/sync-status-badge.tsx`.
-- TanStack DB: `Codes/Fullstack/db`. Problems after the first load are in `collection.health`, not `status`. Sync uses Electric SQL.
-- t3code: `Codes/Chat/t3code/packages/contracts/src/providerRuntime.ts`.
-- Safari does not composite animations on SVG children by default.
-
-## Where to check
-
-- Nothing has been looked at in a browser. The user reviews visuals; do not start servers.
-- `packages/ui`: 162 tests pass. `apps/website`: 39 pass. Type check clean. Run `vp test` from inside each package.
-- `vp check --fix` reflows lines, so re-read before editing by script. Registry output is generated: `vp run registry`.
-- Full earlier conversation: `~/.claude/projects/-Volumes-AlirezaDev-Codes-Playground-erbium-ui/b748644b-6184-4fbe-b520-8c485044fc08.jsonl`
+- The website's sidebar shows no agent state yet: its chat list does not say whether a run is live. Add that to the chats API, then show a `Matrix` in `SidebarItemBadge`, as in the sidebar example.
+- Use it for sync status once TanStack DB is in.
+- Safari does not composite animations on SVG children, so check a long list there.

@@ -1,4 +1,5 @@
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
+import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
   TraceCollapsible,
@@ -10,7 +11,6 @@ import {
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { Matrix } from "@erbium/ui/components/matrix";
 
 import { useScriptedRun } from "#trace/run";
 
@@ -50,7 +50,7 @@ const ToolRow = ({ call, running }: { call: ToolCall; running: boolean }) => {
         <TraceLine status={status}>
           {running ? (
             <TraceIcon>
-              <Matrix status="input-complete" />
+              <Matrix motion="columns" />
             </TraceIcon>
           ) : null}
           <TraceTitle>

@@ -1,15 +1,25 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "matrix-sync",
-  "type": "registry:component",
-  "title": "Matrix: Sync states",
-  "description": "Where data stands between the client and the server.",
-  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "type": "registry:block",
+  "title": "Matrix: Sync status",
+  "description": "A write made while the connection drops and comes back.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/matrix",
+    "@erbium/styles"
+  ],
   "files": [
     {
-      "content": "import { Matrix } from \"@/registry/erbium/ui/matrix\";\nimport type { MatrixSync } from \"@/registry/erbium/ui/matrix\";\n\nconst states: [MatrixSync, string][] = [\n  [\"idle\", \"Not started\"],\n  [\"loading\", \"First load\"],\n  [\"ready\", \"Up to date\"],\n  [\"receiving\", \"Receiving\"],\n  [\"persisting\", \"Saving\"],\n  [\"queued\", \"Queued\"],\n  [\"offline\", \"Offline\"],\n  [\"retrying\", \"Retrying\"],\n  [\"reloading\", \"Reloading\"],\n  [\"rolled-back\", \"Rolled back\"],\n  [\"error\", \"Failed\"],\n];\n\nexport default function MatrixSyncExample() {\n  return (\n    <ul className=\"grid grid-cols-2 gap-group text-caption sm:grid-cols-4\">\n      {states.map(([sync, name]) => (\n        <li key={sync} className=\"flex flex-col items-center gap-related\">\n          <Matrix sync={sync} className=\"size-8\" />\n          <span className=\"text-muted-foreground\">{name}</span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "content": "import { Matrix } from \"@/registry/erbium/components/blocks/matrix\";\nimport type { MatrixProps } from \"@/registry/erbium/components/blocks/matrix\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\n\nimport { useScriptedRun } from \"../../trace/run\";\n\ninterface Beat extends MatrixProps {\n  text: string;\n}\n\nconst settled: Beat = {\n  className: \"text-success\",\n  motion: \"pulse\",\n  playback: \"once\",\n  text: \"Up to date\",\n};\n\n// A write made while the connection drops and comes back.\nconst beats: Beat[] = [\n  { motion: \"spin\", text: \"Loading tasks\" },\n  settled,\n  { className: \"text-warning\", motion: \"crescent\", text: \"You are offline\" },\n  { motion: \"drop\", text: \"1 change waiting\" },\n  { className: \"text-warning\", motion: \"metronome\", text: \"Reconnecting\" },\n  { className: \"text-info\", motion: \"rise\", text: \"Saving your change\" },\n  { className: \"text-info\", motion: \"fall\", text: \"Getting new changes\" },\n  settled,\n];\n\n// One delay fewer than beats, so the run stops on the last one.\nconst delays = beats.slice(1).map(() => 2400);\n\nexport default function MatrixSyncExample() {\n  const { replay, step } = useScriptedRun(delays);\n  const { text, ...matrix } = beats[step] ?? settled;\n\n  return (\n    <div className=\"flex flex-col items-start gap-group\">\n      <output className=\"flex items-center gap-related text-caption\">\n        <Matrix {...matrix} />\n        {text}\n      </output>\n      <Button variant=\"outline\" size=\"sm\" onClick={replay}>\n        Replay\n      </Button>\n    </div>\n  );\n}\n",
       "path": "src/matrix/variants/sync.tsx",
       "target": "@components/showcase/matrix/variants/sync.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useCallback, useEffect, useState } from \"react\";\n\n/*\n * A stand-in for an agent run, so trace examples play without a server. Each delay is how long\n * one step takes before the next starts. In an app the steps come from your agent's events.\n */\nconst useScriptedRun = (delays: readonly number[]) => {\n  // Each replay is a new run, so rows remount and drop the open state the reader gave them.\n  const [run, setRun] = useState(0);\n  const [step, setStep] = useState(0);\n  const done = step >= delays.length;\n\n  useEffect(() => {\n    // After the last step this sets the same value, which React skips.\n    const timer = setTimeout(() => {\n      setStep((current) => Math.min(current + 1, delays.length));\n    }, delays[step] ?? 0);\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [delays, step]);\n\n  const replay = useCallback(() => {\n    setStep(0);\n    setRun((current) => current + 1);\n  }, []);\n\n  return { done, replay, run, step };\n};\n\nexport { useScriptedRun };\n",
+      "path": "src/trace/run.ts",
+      "target": "@components/showcase/trace/run.ts",
       "type": "registry:component"
     }
   ]

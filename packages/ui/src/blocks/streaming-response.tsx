@@ -18,10 +18,10 @@ import {
 } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Matrix } from "#blocks/matrix";
 import { Alert, AlertDescription } from "#components/alert";
 import { useIconSpriteHref } from "#components/icon";
 import { Marker, MarkerContent, MarkerIcon } from "#components/marker";
-import { Matrix } from "#components/matrix";
 import { useCopyToClipboard } from "#hooks/use-copy-to-clipboard";
 import {
   createResponseElementHooks,
@@ -280,11 +280,20 @@ const StreamingResponseContent = ({
   );
 };
 
+const defaultIndicator = <Matrix />;
+
 /** Shown while a request is in flight and no text has arrived. */
 const StreamingResponsePending = ({
   children = "Thinking…",
+  indicator = defaultIndicator,
   ...props
-}: ComponentProps<typeof Marker>) => {
+}: ComponentProps<typeof Marker> & {
+  /**
+   * The mark before the text, such as a `Matrix` with another motion.
+   * @default <Matrix />
+   */
+  indicator?: ReactNode;
+}) => {
   const { status, text } = useStreamingResponse();
 
   if (!isResponsePending(status, text)) {
@@ -297,9 +306,7 @@ const StreamingResponsePending = ({
       {...props}
       data-slot="streaming-response-pending"
     >
-      <MarkerIcon>
-        <Matrix status="submitted" />
-      </MarkerIcon>
+      <MarkerIcon>{indicator}</MarkerIcon>
       <MarkerContent className="shimmer">{children}</MarkerContent>
     </Marker>
   );

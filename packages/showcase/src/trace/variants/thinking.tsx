@@ -1,3 +1,4 @@
+import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
   TraceCollapsible,
@@ -8,7 +9,6 @@ import {
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { Matrix } from "@erbium/ui/components/matrix";
 import { useCallback, useEffect, useState } from "react";
 
 import { useSimulatedReply } from "#streaming";
@@ -41,7 +41,7 @@ export default function TraceThinkingExample() {
             <TraceLine status={running ? "streaming" : "complete"}>
               {running ? (
                 <TraceIcon>
-                  <Matrix status="streaming" />
+                  <Matrix motion="spiral" />
                 </TraceIcon>
               ) : null}
               <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>

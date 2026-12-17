@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-color",
+  "type": "registry:component",
+  "title": "Matrix: Color and size",
+  "description": "One motion in five text colors and sizes.",
+  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Matrix } from \"@/registry/erbium/components/blocks/matrix\";\n\nexport default function MatrixColorExample() {\n  return (\n    <div className=\"flex items-center gap-group\">\n      <Matrix motion=\"orbit\" className=\"size-4 text-muted-foreground\" />\n      <Matrix motion=\"orbit\" className=\"size-5 text-info\" />\n      <Matrix motion=\"orbit\" className=\"size-6 text-success\" />\n      <Matrix motion=\"orbit\" className=\"size-8 text-warning\" />\n      <Matrix motion=\"orbit\" className=\"size-10 text-error\" />\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/color.tsx",
+      "target": "@components/showcase/matrix/variants/color.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

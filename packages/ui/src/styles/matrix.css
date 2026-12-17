@@ -1,297 +1,95 @@
 /*
  * Matrix motion.
  *
- * Every motion is one keyframe shared by the dots, offset by each dot's
- * `--matrix-phase`. Only opacity and transform animate. The glow is a gradient
- * drawn once that fades with its dot; a shadow or a filter would repaint every
- * frame.
+ * Every motion is one keyframe rule shared by the dots, offset by each dot's
+ * place in the cycle. `matrix.tsx` sets the rule, the cycle and the place as
+ * custom properties, so a new motion needs no CSS. Only opacity and transform
+ * animate. The glow is a gradient drawn once that fades with its dot; a shadow
+ * or a filter would repaint every frame.
  */
 
 @layer components {
+  /* At rest, the dots show the motion's still drawing. */
   [data-slot="matrix"] > g {
-    --matrix-duration: 1.4s;
-
-    animation: matrix-trail var(--matrix-duration) linear infinite;
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
     opacity: 0.15;
     transform: scale(0.8);
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  [data-slot="matrix"][data-status="submitted"] > g {
-    --matrix-duration: 1.4s;
-
-    animation-name: matrix-wave;
-    animation-timing-function: ease-in-out;
+  [data-slot="matrix"] > g[data-dot="lit"] {
+    opacity: 1;
+    transform: none;
   }
 
-  [data-slot="matrix"][data-status="streaming"] > g {
-    --matrix-duration: 1.6s;
+  [data-slot="matrix"] > g[data-dot="steady"] {
+    opacity: 0.5;
+    transform: scale(0.95);
   }
 
-  [data-slot="matrix"][data-status="input-streaming"] > g {
-    --matrix-duration: 1.2s;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="matrix"]:not([data-playback="stopped"]) > g {
+      --matrix-length: var(--matrix-duration, var(--matrix-cycle));
 
-    animation-name: matrix-fill;
-  }
+      /* A loop starts one cycle in, so every dot is already under way. */
+      --matrix-head-start: 1;
 
-  [data-slot="matrix"][data-status="approval-requested"] > g {
-    --matrix-duration: 1.6s;
-
-    animation-delay: calc(var(--matrix-phase, 0) * var(--matrix-duration));
-    animation-name: matrix-knock;
-    animation-timing-function: ease-out;
-  }
-
-  [data-slot="matrix"][data-status="awaiting-input"] > g {
-    --matrix-duration: 1.6s;
-
-    animation-name: matrix-bubble;
-    animation-timing-function: ease-in-out;
-  }
-
-  /*
-   * A result plays, rests and plays again. The delay is positive here, so
-   * every dot starts dim and takes its turn.
-   */
-  [data-slot="matrix"][data-status="complete"] > g {
-    --matrix-duration: 2.4s;
-
-    animation-delay: calc(var(--matrix-phase, 0) * 0.6s);
-    animation-fill-mode: backwards;
-    animation-name: matrix-bloom;
-    animation-timing-function: ease-out;
-  }
-
-  [data-slot="matrix"][data-status="error"] > g {
-    --matrix-duration: 2.4s;
-
-    animation-name: matrix-stutter-off;
-  }
-
-  [data-slot="matrix"][data-status="error"] > g[data-lit] {
-    animation-name: matrix-stutter;
-  }
-
-  /* Activities and sync states. A dot's phase places it on a path; the keyframes shape the light that passes. */
-  [data-slot="matrix"][data-activity="read"] > g {
-    --matrix-duration: 1.5s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"]:is([data-activity="search"], [data-activity="edit"])
-    > g {
-    --matrix-duration: 1.8s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"]:is([data-activity="command"], [data-activity="connect"])
-    > g {
-    --matrix-duration: 1s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"][data-activity="web"] > g {
-    --matrix-duration: 1.6s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"][data-activity="image"] > g {
-    --matrix-duration: 1.6s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-band;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-activity="compact"] > g {
-    --matrix-duration: 1.6s;
-
-    animation-delay: 0s;
-    animation-fill-mode: none;
-    animation-name: matrix-compact;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-activity="plan"] > g {
-    --matrix-duration: 2s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-stack;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="loading"] > g {
-    --matrix-duration: 1.3s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"]:is([data-sync="receiving"], [data-sync="persisting"])
-    > g {
-    --matrix-duration: 1.3s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-band;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="reloading"] > g {
-    --matrix-duration: 1.4s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-band;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="retrying"] > g {
-    --matrix-duration: 1.2s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-band;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="rolled-back"] > g {
-    --matrix-duration: 1.2s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-comet;
-    animation-timing-function: linear;
-  }
-
-  [data-slot="matrix"][data-sync="ready"] > g {
-    --matrix-duration: 2.4s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-band;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="offline"] > g {
-    --matrix-duration: 3.2s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-crescent;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="queued"] > g {
-    --matrix-duration: 2.4s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-drop-flash;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="idle"] > g {
-    --matrix-duration: 3.2s;
-
-    animation-delay: calc(
-      (var(--matrix-phase, 0) - 1) * var(--matrix-duration)
-    );
-    animation-fill-mode: none;
-    animation-name: matrix-breathe;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-activity="subagent"] > g {
-    --matrix-duration: 1.8s;
-
-    animation-delay: 0s;
-    animation-fill-mode: none;
-    animation-name: matrix-fork;
-    animation-timing-function: ease-in-out;
-  }
-
-  /* The calm center of a motion that turns around it. */
-  [data-slot="matrix"]:is([data-activity], [data-sync]) > g[data-core] {
-    animation-delay: 0s;
-    animation-name: matrix-core;
-    animation-timing-function: ease-in-out;
-  }
-
-  [data-slot="matrix"][data-sync="error"] > g {
-    --matrix-duration: 2.4s;
-
-    animation-name: matrix-stutter-off;
-  }
-
-  [data-slot="matrix"][data-sync="error"] > g[data-lit] {
-    animation-name: matrix-stutter;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    svg[data-slot="matrix"][data-slot],
-    svg[data-slot="matrix"][data-slot] > g {
-      animation: none;
+      animation: var(--matrix-effect) var(--matrix-length)
+        var(--matrix-ease, ease-in-out) infinite backwards;
+      animation-delay: calc(
+        (var(--matrix-phase) - var(--matrix-head-start)) * var(--matrix-length)
+      );
     }
 
-    svg[data-slot="matrix"][data-slot] > g[data-lit] {
-      /* Repeated here to outrank the motions above. */
-      animation: none;
-      opacity: 1;
-      transform: none;
+    [data-slot="matrix"]:is(
+        [data-effect="comet"],
+        [data-effect="fade"],
+        [data-effect="stutter"],
+        [data-effect="trail"]
+      )
+      > g {
+      --matrix-ease: linear;
     }
+
+    /* These two have a beginning, so the first dot leads from rest. */
+    [data-slot="matrix"]:is([data-effect="bloom"], [data-effect="knock"]) > g {
+      --matrix-ease: ease-out;
+      --matrix-head-start: 0;
+    }
+
+    [data-slot="matrix"][data-effect="stutter"] > g:not([data-dot="lit"]) {
+      --matrix-effect: matrix-stutter-off;
+    }
+
+    [data-slot="matrix"] > g[data-dot="steady"] {
+      --matrix-ease: ease-in-out;
+      --matrix-effect: matrix-steady;
+    }
+
+    /* One cycle, then each dot settles into the still drawing. */
+    [data-slot="matrix"][data-playback="once"] > g {
+      --matrix-head-start: 0;
+
+      animation-delay:
+        calc(var(--matrix-phase) * var(--matrix-length)),
+        calc((var(--matrix-phase) + 1) * var(--matrix-length));
+      animation-duration: var(--matrix-length), 240ms;
+      animation-fill-mode: backwards, none;
+      animation-iteration-count: 1;
+      animation-name: var(--matrix-effect), matrix-settle;
+    }
+
+    /* A comet ends its cycle bright, so it settles from there. */
+    [data-slot="matrix"][data-effect="comet"] > g:not([data-dot="steady"]) {
+      --matrix-end: 1;
+    }
+  }
+}
+
+@keyframes matrix-settle {
+  from {
+    opacity: var(--matrix-end, 0.15);
+    transform: scale(0.8);
   }
 }
 
@@ -308,7 +106,7 @@
   }
 }
 
-@keyframes matrix-fill {
+@keyframes matrix-fade {
   0% {
     opacity: 1;
     transform: scale(1);
@@ -336,7 +134,7 @@
 }
 
 /* The edge swells as it passes and leaves a surface that thins out behind it. */
-@keyframes matrix-bubble {
+@keyframes matrix-swell {
   0%,
   60%,
   100% {
@@ -355,7 +153,7 @@
   }
 }
 
-@keyframes matrix-wave {
+@keyframes matrix-bob {
   0%,
   100% {
     opacity: 0.2;
@@ -488,7 +286,7 @@
 }
 
 /* A soft band that rises and falls as it passes. */
-@keyframes matrix-band {
+@keyframes matrix-pass {
   0%,
   60%,
   100% {
@@ -524,7 +322,7 @@
 }
 
 /* A row lands, waits, and flashes twice with the rest. */
-@keyframes matrix-drop-flash {
+@keyframes matrix-drop {
   0%,
   90%,
   100% {
@@ -578,7 +376,7 @@
 }
 
 /* A steady dot that only breathes. */
-@keyframes matrix-core {
+@keyframes matrix-steady {
   0%,
   100% {
     opacity: 0.35;
@@ -592,7 +390,7 @@
 }
 
 /* Each step from the center is half a pitch, so the outer dots close in by one. */
-@keyframes matrix-compact {
+@keyframes matrix-gather {
   0%,
   100% {
     opacity: 0.4;
@@ -611,7 +409,7 @@
 }
 
 /* Each corner cluster leaves along its diagonal. The cross has no x or no y, so it stays. */
-@keyframes matrix-fork {
+@keyframes matrix-scatter {
   0%,
   100% {
     opacity: 0.45;

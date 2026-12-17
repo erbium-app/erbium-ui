@@ -1,132 +1,128 @@
 import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Matrix } from "#components/matrix";
-import type {
-  MatrixActivity,
-  MatrixStatus,
-  MatrixSync,
-} from "#components/matrix";
+import { Matrix, matrixMotions } from "#blocks/matrix";
+import type { MatrixMotion } from "#blocks/matrix";
 
-const statuses = [
-  "submitted",
-  "streaming",
-  "awaiting-input",
-  "input-streaming",
-  "input-complete",
-  "approval-requested",
-  "approval-responded",
-  "complete",
-  "error",
-] satisfies MatrixStatus[];
+const matrixOf = (container: HTMLElement) => {
+  const matrix = container.querySelector<SVGElement>('[data-slot="matrix"]');
 
-const activities = [
-  "read",
-  "search",
-  "edit",
-  "command",
-  "web",
-  "subagent",
-  "plan",
-  "compact",
-  "image",
-  "connect",
-] satisfies MatrixActivity[];
+  if (matrix === null) {
+    throw new Error("No matrix was rendered");
+  }
 
-const syncs = [
-  "idle",
-  "loading",
-  "ready",
-  "receiving",
-  "persisting",
-  "queued",
-  "offline",
-  "retrying",
-  "reloading",
-  "rolled-back",
-  "error",
-] satisfies MatrixSync[];
+  return matrix;
+};
 
-/** The still drawing, one character a dot. */
-const stillOf = (status: MatrixStatus, activity?: MatrixActivity) => {
-  const { container } = render(<Matrix status={status} activity={activity} />);
+const dotsOf = (container: HTMLElement) => [
+  ...container.querySelectorAll<SVGElement>('[data-slot="matrix"] > g'),
+];
 
-  return Array.from(
-    container.querySelectorAll<SVGElement>('[data-slot="matrix"] > g'),
-    (dot) => (dot.dataset.lit === undefined ? 0 : 1)
-  ).join("");
+const phasesOf = (container: HTMLElement) =>
+  dotsOf(container).map((dot) =>
+    Number(dot.style.getPropertyValue("--matrix-phase"))
+  );
+
+const column: MatrixMotion = {
+  dots: ["x...o"],
+  duration: 900,
+  effect: "--hop",
+  order: [[0, 1, 2, 3, 3]],
 };
 
 describe(Matrix, () => {
-  it("is decorative until it has a label", () => {
+  it("is decorative until it has a name", () => {
     const { container, rerender } = render(<Matrix />);
 
     expect(screen.queryByRole("img")).toBeNull();
-    expect(container.firstElementChild?.getAttribute("aria-hidden")).toBe(
-      "true"
+    expect(matrixOf(container).getAttribute("aria-hidden")).toBe("true");
+
+    rerender(<Matrix aria-label="Saving" />);
+
+    expect(screen.getByRole("img", { name: "Saving" })).toBeDefined();
+  });
+
+  it.each(Object.entries(matrixMotions))(
+    "draws %s as five rows of five, inside one cycle",
+    (_name, motion) => {
+      expect(motion.dots).toHaveLength(5);
+      expect(motion.dots.join("\n")).toMatch(/^(?:[.ox]{5}\n){4}[.ox]{5}$/u);
+
+      const { container } = render(<Matrix motion={motion} />);
+      const phases = phasesOf(container);
+
+      expect(phases).toHaveLength(25);
+      expect(Math.min(...phases)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...phases)).toBeLessThan(1);
+    }
+  );
+
+  it("plays a motion of your own", () => {
+    const { container } = render(<Matrix motion={column} />);
+    const { style } = matrixOf(container);
+    const dots = dotsOf(container);
+
+    expect(style.getPropertyValue("--matrix-effect")).toBe("--hop");
+    expect(style.getPropertyValue("--matrix-cycle")).toBe("900ms");
+    // Four turns in a cycle, and a steady dot keeps none.
+    expect(phasesOf(container).slice(0, 5)).toStrictEqual([
+      0, 0.25, 0.5, 0.75, 0,
+    ]);
+    expect(dots.slice(0, 5).map((dot) => dot.dataset.dot)).toStrictEqual([
+      "lit",
+      "dim",
+      "dim",
+      "dim",
+      "steady",
+    ]);
+  });
+
+  it("restarts for a new motion or playback, and not for other renders", () => {
+    const { container, rerender } = render(<Matrix motion="scan" />);
+    const first = matrixOf(container);
+
+    rerender(<Matrix motion="scan" className="text-info" />);
+
+    expect(matrixOf(container)).toBe(first);
+
+    rerender(<Matrix motion="radar" />);
+    const second = matrixOf(container);
+
+    expect(second).not.toBe(first);
+
+    rerender(<Matrix motion="radar" playback="once" />);
+
+    expect(matrixOf(container)).not.toBe(second);
+  });
+
+  it("gives each matrix its own glow", () => {
+    const { container } = render(
+      <>
+        <Matrix />
+        <Matrix />
+      </>
     );
 
-    rerender(<Matrix label="Waiting for a reply" />);
+    const glows = [...container.querySelectorAll("radialGradient")].map(
+      ({ id }) => id
+    );
 
-    expect(
-      screen.getByRole("img", { name: "Waiting for a reply" })
-    ).toBeDefined();
-  });
+    expect(new Set(glows).size).toBe(2);
 
-  it("gives each stage its own still drawing", () => {
-    const drawings = new Set(statuses.map((status) => stillOf(status)));
-
-    // A call that is running and one that was just approved are the same stage.
-    expect(drawings.size).toBe(statuses.length - 1);
-    expect(stillOf("approval-responded")).toBe(stillOf("input-complete"));
-  });
-
-  it("starts every dot inside one cycle", () => {
-    for (const status of statuses) {
-      const { container } = render(<Matrix status={status} />);
-
-      for (const dot of container.querySelectorAll<SVGElement>(
-        '[data-slot="matrix"] > g'
-      )) {
-        const phase = Number(dot.style.getPropertyValue("--matrix-phase"));
-
-        expect(phase).toBeGreaterThanOrEqual(0);
-        expect(phase).toBeLessThan(1);
-      }
+    for (const [index, matrix] of [
+      ...container.querySelectorAll<SVGElement>('[data-slot="matrix"]'),
+    ].entries()) {
+      expect(matrix.style.getPropertyValue("--matrix-glow")).toBe(
+        `url(#${glows[index]})`
+      );
     }
   });
 
-  it("lets the kind of work pick the motion only while the work runs", () => {
-    const stills = new Set(
-      activities.map((activity) => stillOf("input-complete", activity))
-    );
+  it("is already moving in the server's markup", () => {
+    const html = renderToString(<Matrix motion="orbit" />);
 
-    expect(stills.size).toBe(activities.length);
-    expect(stillOf("error", "edit")).toBe(stillOf("error"));
-    expect(stillOf("approval-requested", "command")).toBe(
-      stillOf("approval-requested")
-    );
-  });
-
-  it("gives each sync state its own still drawing, in place of the status", () => {
-    const stills = new Set(
-      syncs.map((sync) => {
-        const { container } = render(<Matrix status="streaming" sync={sync} />);
-
-        const matrix = container.querySelector<SVGElement>(
-          '[data-slot="matrix"]'
-        );
-
-        expect(matrix?.dataset.sync).toBe(sync);
-        expect(matrix?.dataset.status).toBeUndefined();
-
-        return Array.from(
-          container.querySelectorAll<SVGElement>('[data-slot="matrix"] > g'),
-          (dot) => (dot.dataset.lit === undefined ? 0 : 1)
-        ).join("");
-      })
-    );
-
-    expect(stills.size).toBe(syncs.length);
+    expect(html).toContain("--matrix-effect:matrix-comet");
+    expect(html.match(/data-dot=/gu)).toHaveLength(25);
   });
 });

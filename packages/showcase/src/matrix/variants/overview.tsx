@@ -1,10 +1,10 @@
-import { Matrix } from "@erbium/ui/components/matrix";
+import { Matrix } from "@erbium/ui/blocks/matrix";
 
 export default function MatrixOverviewExample() {
   return (
     <div className="flex items-center gap-related text-muted-foreground">
-      <Matrix status="streaming" />
-      <span className="text-caption">Thinking</span>
+      <Matrix />
+      <span className="text-caption">Loading the report</span>
     </div>
   );
 }

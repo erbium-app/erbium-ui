@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-motions",
+  "type": "registry:component",
+  "title": "Matrix: Motions",
+  "description": "Every built-in motion, by name.",
+  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Matrix } from \"@/registry/erbium/components/blocks/matrix\";\nimport type { MatrixMotionName } from \"@/registry/erbium/components/blocks/matrix\";\n\nconst groups: [string, MatrixMotionName[]][] = [\n  [\n    \"Whole grid\",\n    [\"wave\", \"breathe\", \"squeeze\", \"split\", \"metronome\", \"drop\", \"stutter\"],\n  ],\n  [\"From the center\", [\"pulse\", \"bubble\", \"bloom\", \"knock\"]],\n  [\"Around\", [\"spin\", \"radar\", \"orbit\", \"pinwheel\", \"crescent\"]],\n  [\"Along a path\", [\"spiral\", \"snake\", \"infinity\", \"columns\"]],\n  [\n    \"Across\",\n    [\"scan\", \"fill\", \"stack\", \"sweep\", \"veil\", \"rise\", \"fall\", \"surge\"],\n  ],\n];\n\nexport default function MatrixMotionsExample() {\n  return (\n    <div className=\"flex w-full max-w-lg flex-col gap-section text-caption\">\n      {groups.map(([group, motions]) => (\n        <section key={group} className=\"flex flex-col gap-group\">\n          <h3 className=\"text-muted-foreground\">{group}</h3>\n          <ul className=\"grid grid-cols-3 gap-group sm:grid-cols-5\">\n            {motions.map((motion) => (\n              <li\n                key={motion}\n                className=\"flex flex-col items-center gap-related\"\n              >\n                <Matrix motion={motion} className=\"size-8\" />\n                {motion}\n              </li>\n            ))}\n          </ul>\n        </section>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/motions.tsx",
+      "target": "@components/showcase/matrix/variants/motions.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

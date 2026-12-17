@@ -1,3 +1,4 @@
+import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
   TraceCollapsible,
@@ -9,7 +10,6 @@ import {
 } from "@erbium/ui/blocks/trace";
 import { Badge } from "@erbium/ui/components/badge";
 import { Link } from "@erbium/ui/components/link";
-import { Matrix } from "@erbium/ui/components/matrix";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
 
 export default function TraceStepsExample() {
@@ -44,7 +44,7 @@ export default function TraceStepsExample() {
             </Link>
             <TraceLine status="streaming">
               <TraceIcon>
-                <Matrix status="streaming" />
+                <Matrix motion="spiral" />
               </TraceIcon>
               <TraceTitle>Searching for the cache key</TraceTitle>
             </TraceLine>

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-playback",
+  "type": "registry:component",
+  "title": "Matrix: Playback",
+  "description": "At rest until you save, then one cycle.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/matrix",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Matrix } from \"@/registry/erbium/components/blocks/matrix\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nexport default function MatrixPlaybackExample() {\n  const [saved, setSaved] = useState(0);\n\n  return (\n    <div className=\"flex flex-col items-center gap-group\">\n      {/* A new key plays a finished cycle again. */}\n      <Matrix\n        key={saved}\n        motion=\"bloom\"\n        playback={saved === 0 ? \"stopped\" : \"once\"}\n        className=\"size-8 text-success\"\n      />\n      <Button\n        variant=\"outline\"\n        size=\"sm\"\n        onClick={() => {\n          setSaved((count) => count + 1);\n        }}\n      >\n        Save\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/playback.tsx",
+      "target": "@components/showcase/matrix/variants/playback.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

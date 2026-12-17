@@ -17,7 +17,7 @@ import { Spinner } from "@erbium/ui/components/spinner";
 
 ## Loading
 
-Prefer a [Skeleton](/docs/components/skeleton) for content whose shape is known, and keep already-known content visible while it is enhanced. Use a [Logo Loader](/docs/components/logo-loader) for broader waits without a content layout, such as navigation or workspace preparation. Use a spinner for localized activity, especially a pending action or status; an empty state represents the absence of results, not loading.
+Prefer a [Skeleton](/docs/components/skeleton) for content whose shape is known, and keep already-known content visible while it is enhanced. Use a [Logo Loader](/docs/components/logo-loader) for broader waits without a content layout, such as navigation or workspace preparation. Use a [Matrix](/docs/blocks/matrix) when the wait has states worth telling apart. Use a spinner for localized activity, especially a pending action or status; an empty state represents the absence of results, not loading.
 
 Use standalone `Spinner` for independent loading indicators. Use `Button` with `state="loading"` or an async `onClick`, `Badge loading`, or `InputGroup loading` inside controls so the component owns placement and sizing. `Button` centers its spinner in place of the label.
 

@@ -3671,7 +3671,7 @@
   },
   {
     "name": "matrix",
-    "title": "Components/Matrix",
+    "title": "Blocks/Matrix",
     "variants": [
       {
         "exportName": "Overview",
@@ -3681,11 +3681,46 @@
         "title": "Overview"
       },
       {
-        "exportName": "Statuses",
-        "slug": "statuses",
-        "source": "src/matrix/variants/statuses.tsx",
-        "usage": ["src/matrix/variants/statuses.tsx"],
-        "title": "Statuses"
+        "exportName": "Motions",
+        "slug": "motions",
+        "source": "src/matrix/variants/motions.tsx",
+        "usage": ["src/matrix/variants/motions.tsx"],
+        "title": "Motions"
+      },
+      {
+        "exportName": "Color",
+        "slug": "color",
+        "source": "src/matrix/variants/color.tsx",
+        "usage": ["src/matrix/variants/color.tsx"],
+        "title": "Color and size"
+      },
+      {
+        "exportName": "Playback",
+        "slug": "playback",
+        "source": "src/matrix/variants/playback.tsx",
+        "usage": ["src/matrix/variants/playback.tsx"],
+        "title": "Playback"
+      },
+      {
+        "exportName": "Custom",
+        "slug": "custom",
+        "source": "src/matrix/variants/custom.tsx",
+        "usage": ["src/matrix/variants/custom.tsx"],
+        "title": "Your own motion"
+      },
+      {
+        "exportName": "Sidebar",
+        "slug": "sidebar",
+        "source": "src/matrix/variants/sidebar.tsx",
+        "usage": ["src/matrix/variants/sidebar.tsx"],
+        "title": "In a sidebar"
+      },
+      {
+        "exportName": "Sync",
+        "slug": "sync",
+        "source": "src/matrix/variants/sync.tsx",
+        "usage": ["src/matrix/variants/sync.tsx", "src/trace/run.ts"],
+        "title": "Sync status"
       },
       {
         "exportName": "Trace",
@@ -3693,41 +3728,6 @@
         "source": "src/matrix/variants/trace.tsx",
         "usage": ["src/matrix/variants/trace.tsx", "src/trace/run.ts"],
         "title": "In a trace"
-      },
-      {
-        "exportName": "Activities",
-        "slug": "activities",
-        "source": "src/matrix/variants/activities.tsx",
-        "usage": ["src/matrix/variants/activities.tsx"],
-        "title": "Activities"
-      },
-      {
-        "exportName": "CodingAgent",
-        "slug": "coding",
-        "source": "src/matrix/variants/coding.tsx",
-        "usage": ["src/matrix/variants/coding.tsx", "src/trace/run.ts"],
-        "title": "Coding agent"
-      },
-      {
-        "exportName": "AgentApp",
-        "slug": "agent",
-        "source": "src/matrix/variants/agent.tsx",
-        "usage": ["src/matrix/variants/agent.tsx", "src/trace/run.ts"],
-        "title": "Agent app"
-      },
-      {
-        "exportName": "Sync",
-        "slug": "sync",
-        "source": "src/matrix/variants/sync.tsx",
-        "usage": ["src/matrix/variants/sync.tsx"],
-        "title": "Sync states"
-      },
-      {
-        "exportName": "OfflineWrite",
-        "slug": "offline-write",
-        "source": "src/matrix/variants/offline-write.tsx",
-        "usage": ["src/matrix/variants/offline-write.tsx", "src/trace/run.ts"],
-        "title": "A write while offline"
       }
     ]
   },

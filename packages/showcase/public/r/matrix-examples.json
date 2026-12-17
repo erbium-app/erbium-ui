@@ -4,13 +4,13 @@
   "name": "matrix-examples",
   "registryDependencies": [
     "@erbium-examples/matrix-overview",
-    "@erbium-examples/matrix-statuses",
-    "@erbium-examples/matrix-trace",
-    "@erbium-examples/matrix-activities",
-    "@erbium-examples/matrix-coding",
-    "@erbium-examples/matrix-agent",
+    "@erbium-examples/matrix-motions",
+    "@erbium-examples/matrix-color",
+    "@erbium-examples/matrix-playback",
+    "@erbium-examples/matrix-custom",
+    "@erbium-examples/matrix-sidebar",
     "@erbium-examples/matrix-sync",
-    "@erbium-examples/matrix-offline-write"
+    "@erbium-examples/matrix-trace"
   ],
   "title": "Matrix examples",
   "type": "registry:item"

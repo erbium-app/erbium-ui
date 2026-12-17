@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-custom",
+  "type": "registry:component",
+  "title": "Matrix: Your own motion",
+  "description": "A heartbeat written from scratch, and the radar at half speed.",
+  "registryDependencies": ["@erbium/matrix", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Matrix, matrixMotions } from \"@/registry/erbium/components/blocks/matrix\";\nimport type { MatrixMotion } from \"@/registry/erbium/components/blocks/matrix\";\n\n// The tip beats first, and the beat travels up the heart.\nconst heartbeat: MatrixMotion = {\n  dots: [\".x.x.\", \"xxxxx\", \"xxxxx\", \".xxx.\", \"..x..\"],\n  duration: 1200,\n  effect: \"knock\",\n  order: [\n    [4, 4, 4, 4, 4],\n    [3, 3, 3, 3, 3],\n    [2, 2, 2, 2, 2],\n    [1, 1, 1, 1, 1],\n    [0, 0, 0, 0, 0],\n  ],\n  turns: 16,\n};\n\nconst slowRadar: MatrixMotion = { ...matrixMotions.radar, duration: 3600 };\n\nexport default function MatrixCustomExample() {\n  return (\n    <div className=\"flex items-center gap-section\">\n      <Matrix motion={heartbeat} className=\"size-8 text-error\" />\n      <Matrix motion={slowRadar} className=\"size-8\" />\n    </div>\n  );\n}\n",
+      "path": "src/matrix/variants/custom.tsx",
+      "target": "@components/showcase/matrix/variants/custom.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

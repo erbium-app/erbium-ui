@@ -1,6 +1,6 @@
 ---
-title: "Sync states"
+title: "Sync status"
 story: Sync
 ---
 
-Where data stands between the client and the server.
+A write made while the connection drops and comes back.
