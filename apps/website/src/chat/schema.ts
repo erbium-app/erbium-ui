@@ -16,3 +16,13 @@ export const Chat = Schema.Struct({
   /** Milliseconds since the epoch. */
   updatedAt: Schema.Number,
 });
+
+/**
+ * A chat's first prompt as a message. The server saves it and the chat page shows it while the
+ * transcript loads; the shared id keeps them one row.
+ */
+export const firstPrompt = (chatId: string, content: string) => ({
+  id: `prompt-${chatId}`,
+  role: "user" as const,
+  parts: [{ type: "text" as const, content }],
+});

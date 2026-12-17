@@ -19,7 +19,6 @@ import {
 } from "vite-plus/test";
 
 import { Composer } from "./composer";
-import { Scratchpad } from "./scratchpad";
 
 const paste = (surface: HTMLElement, markdown: string) => {
   fireEvent.paste(surface, {
@@ -31,41 +30,8 @@ const paste = (surface: HTMLElement, markdown: string) => {
   });
 };
 
-const attachSelection = async (
-  onSubmit: (prompt: string) => void | Promise<void>,
-  secondary?: (prompt: string) => void
-) => {
-  render(
-    <Scratchpad>
-      <Composer receiveSelection onSubmit={onSubmit} />
-      {secondary && <Composer onSubmit={secondary} />}
-    </Scratchpad>
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Scratchpad" }));
-
-  const page = await screen.findByRole("textbox", {
-    name: "Scratchpad notes",
-  });
-
-  const [prompt] = await screen.findAllByRole("textbox", { name: "Prompt" });
-
-  page.focus();
-  paste(page, "Only this stays private");
-  const text = screen.getByText("Only this stays private").firstChild;
-
-  if (!text) {
-    throw new Error("Missing scratchpad text");
-  }
-
-  document.getSelection()?.setBaseAndExtent(text, 0, text, 9);
-  fireEvent(document, new Event("selectionchange"));
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Ask about selection" })
-  );
-  const quote = await screen.findByLabelText("Quoted text");
-
-  return { quote, page, prompt };
-};
+const findBeam = () =>
+  document.querySelector<HTMLElement>('[data-slot="border-beam"]');
 
 describe(Composer, () => {
   beforeEach(() => {
@@ -404,74 +370,107 @@ describe(Composer, () => {
     });
   });
 
-  it("routes a snapshot only to the designated prompt and keeps later quote edits", async () => {
-    const other = vi.fn<(prompt: string) => void>();
-
-    const onSubmit = vi.fn<(prompt: string) => void>(() => {
-      fireEvent.change(screen.getByLabelText("Quoted text"), {
-        target: { value: "A later quote" },
-      });
+  it("sends an attachment without a prompt", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    render(<Composer onSubmit={onSubmit} />);
+    await screen.findByRole("textbox");
+    const file = new File(["Hello"], "notes.md");
+    Object.defineProperty(file, "text", {
+      value: vi.fn<File["text"]>().mockResolvedValue("Hello"),
     });
-
-    const { prompt } = await attachSelection(onSubmit, other);
-    paste(prompt, "Describe");
-    fireEvent.keyDown(prompt, { key: "Enter" });
+    fireEvent.drop(document.body, {
+      dataTransfer: { types: ["Files"], items: [], files: [file] },
+    });
+    const send = screen.getByRole("button", { name: "Send" });
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        "Describe\n\n> Scratchpad\n>\n> Only this"
+      expect(send.hasAttribute("disabled")).toBeFalsy();
+    });
+    fireEvent.click(send);
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        "> notes.md\n>\n> Hello"
       );
     });
-    expect(other).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("Quoted text")).toHaveProperty(
-      "value",
-      "A later quote"
-    );
-    expect(prompt.textContent).toBe("Describe");
   });
 
-  it("keeps context on rejection and lets the user retry without it", async () => {
-    const onSubmit = vi
-      .fn<(prompt: string) => Promise<void>>()
-      .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValue(undefined);
-
-    const { prompt, page, quote } = await attachSelection(onSubmit);
-    paste(page, "Other notes");
-    expect(quote).toHaveProperty("value", "Only this");
-    paste(prompt, "Why?");
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await screen.findByText(/Send unconfirmed/u);
-    expect(screen.getByLabelText("Quoted text")).toHaveProperty(
-      "value",
-      "Only this"
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Remove quote" }));
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenLastCalledWith("Why?");
-    });
-  });
-
-  it("sends only the edited scratchpad selection and a separately validated prompt", async () => {
+  it("inserts a slash command without sending", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    const { quote, page, prompt } = await attachSelection(onSubmit);
-    expect(quote).toHaveProperty("value", "Only this");
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await screen.findByText("Write a prompt for the agent.");
-    expect(onSubmit).not.toHaveBeenCalled();
-    fireEvent.change(quote, { target: { value: "Edited\nsecond" } });
-    paste(prompt, "Explain");
-    fireEvent.click(screen.getByRole("button", { name: "Preview message" }));
-    const message = "Explain\n\n> Scratchpad\n>\n> Edited\n> second";
-    expect(screen.getByLabelText("Message preview")).toHaveProperty(
-      "value",
-      message
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    render(<Composer onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    surface.focus();
+    paste(surface, "/");
+    await screen.findByRole("option", { name: /List files/u });
+    fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(message);
+      expect(surface.textContent).toContain("List the workspace files");
     });
-    expect(page.textContent).toBe("Only this stays private");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("sweeps once on mount, and not when it continues or sends", async () => {
+    const { unmount } = render(<Composer onSubmit={() => {}} />);
+    await screen.findByRole("textbox");
+    expect(findBeam()?.dataset.playback).toBe("once");
+    unmount();
+
+    render(<Composer beam={false} busy onSubmit={() => {}} />);
+    await screen.findByRole("textbox");
+    expect(findBeam()).toBeNull();
+  });
+
+  it("locks a leaving draft during the send and reopens it on failure", async () => {
+    let fail!: (reason: Error) => void;
+
+    // oxlint-disable-next-line promise/avoid-new -- the test settles the send itself.
+    const receipt = new Promise<void>((_resolve, reject) => {
+      fail = reject;
+    });
+
+    render(
+      <Composer
+        lockWhileSending
+        onSubmit={async () => {
+          await receipt;
+        }}
+      />
+    );
+    const surface = await screen.findByRole("textbox");
+    paste(surface, "Keep this");
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(surface.getAttribute("contenteditable")).toBe("false");
+    });
+    fail(new Error("offline"));
+    await screen.findByText(/Send unconfirmed/u);
+    await waitFor(() => {
+      expect(surface.getAttribute("contenteditable")).toBe("true");
+    });
+    expect(surface.textContent).toBe("Keep this");
+  });
+
+  it("keeps a draft editable but unsent while the chat loads", async () => {
+    const onSubmit = vi.fn<(prompt: string) => void>();
+    render(<Composer blocked onSubmit={onSubmit} />);
+    const surface = await screen.findByRole("textbox");
+    paste(surface, "Early");
+    fireEvent.keyDown(surface, { key: "Enter" });
+    expect(surface.getAttribute("contenteditable")).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")
+    ).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the beam and editor in place through a send", async () => {
+    render(<Composer onSubmit={() => {}} />);
+    const surface = await screen.findByRole("textbox");
+    const before = findBeam();
+    paste(surface, "Sent once");
+    fireEvent.keyDown(surface, { key: "Enter" });
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).not.toContain("Sent");
+    });
+    expect(findBeam()).toBe(before);
   });
 
   it("renders pasted Markdown, sends on Enter and resets the draft", async () => {
@@ -488,7 +487,7 @@ describe(Composer, () => {
       expect(onSubmit).toHaveBeenCalledWith("## Title\n\n**Important**");
     });
     await waitFor(() => {
-      expect(screen.getByRole("textbox").textContent).toBe("");
+      expect(screen.getByRole("textbox").textContent).not.toContain("Title");
     });
   });
 
@@ -538,7 +537,9 @@ describe(Composer, () => {
     expect(surface.textContent).toBe("Keep this");
     fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
-      expect(screen.getByRole("textbox").textContent).toBe("");
+      expect(screen.getByRole("textbox").textContent).not.toContain(
+        "Keep this"
+      );
     });
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });

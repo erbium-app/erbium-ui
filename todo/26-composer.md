@@ -1,6 +1,6 @@
 # Composer primitives and delivery plan
 
-**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, scratchpad context, Stop and text-only transport.
+**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, Stop and text-only transport.
 
 **Next commit.** Prove the compact reply and edit flows with the same controller. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
 
@@ -46,7 +46,7 @@ Source checkpoint for the 0.8.0 composer migration. The table lists existing cod
 
 ### What the examples prove
 
-- **Website.** Both chat routes accept a nonblank prompt string. The draft reads `.txt`, `.md` and `.markdown` locally up to 64,000 bytes each. Preview and submit append quoted text from files and the editable scratchpad selection. Unfinished or failed reads block send. A confirmed unchanged draft remounts with fresh history. [Tests](../apps/website/src/components/composer.test.tsx) cover partial rejection, preview, blocked submit, removal and retry. The local scope `prompt` is a fixture choice. Replace it with a real draft identity before sharing or persisting resources.
+- **Website.** Both chat routes send a nonblank prompt string, which can consist of attached text alone. The composer offers `/` commands and a Tab completion. The draft reads `.txt`, `.md` and `.markdown` locally up to 64,000 bytes each. Preview and submit append quoted text from files. Unfinished or failed reads block send. A confirmed unchanged draft remounts with fresh history. [Tests](../apps/website/src/components/composer.test.tsx) cover partial rejection, preview, blocked submit, removal and retry. The local scope `prompt` is a fixture choice. Replace it with a real draft identity before sharing or persisting resources.
 - **Showcase.** The [form](../packages/showcase/src/dropzone/variants/overview.tsx), [dialog](../packages/showcase/src/dropzone/variants/dialog.tsx) and [image composer](../packages/showcase/src/dropzone/variants/composer.tsx) use [simulated uploads](../packages/showcase/src/uploading.ts). The composer allows images up to 20 MB, offers attached images through `@`, and restores removed references on Undo. It has no real send path. Keep these limits and simulated keys out of the shared API.
 - **Still unverified.** Review the light and dark overlay with real external drags, cancellation, nested dialogs, touch picker and mixed clipboard data. The source checkpoint passed React and website tests, registry verification and a separate build. Repository-wide lint remains blocked by unrelated diagnostics.
 
@@ -115,7 +115,7 @@ Done 2026-12-13. `@erbium-ui/react/editor/reference` stores `{ scope, id, kind, 
 
 ### E6. Prove snapshot and restore boundaries
 
-The [scratchpad](../apps/website/src/components/scratchpad.tsx) sends selection snapshots to an opted-in receiver. The website tracks document and quote changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
+The website tracks document changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
 
 - [x] Project references in order with Markdown text parts and a deduplicated manifest. A fake host resolves each key to media and refuses unresolved or string-only sends.
 - [ ] Compare the preview with outgoing parts in an app. Keep attachments and quotes separate. Wire a real transport only through the TanStack AI adapter.

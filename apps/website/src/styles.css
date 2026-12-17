@@ -11,3 +11,32 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* The composer moves from the middle of a new chat to its dock while the page cross-fades. */
+:root:active-view-transition-type(composer) {
+  & [data-composer-dock] {
+    view-transition-name: composer;
+  }
+
+  &::view-transition-group(composer) {
+    animation-duration: 450ms;
+    animation-timing-function: var(--ease-ui-drawer);
+  }
+
+  /* Both ends are the same size, so only the live composer moves, without a ghost of the old. */
+  &::view-transition-old(composer) {
+    display: none;
+  }
+
+  &::view-transition-new(composer) {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:active-view-transition-type(composer)::view-transition-group(*),
+  :root:active-view-transition-type(composer)::view-transition-old(*),
+  :root:active-view-transition-type(composer)::view-transition-new(*) {
+    animation: none;
+  }
+}

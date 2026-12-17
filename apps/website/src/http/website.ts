@@ -10,6 +10,7 @@ import * as Layer from "effect/Layer";
 
 import { persistence } from "@/chat/persistence.server";
 import { cancelRun, readRun, rejoinRun, startRun } from "@/chat/runs.server";
+import { firstPrompt } from "@/chat/schema";
 import {
   createChat,
   findChat,
@@ -46,13 +47,7 @@ const chats = HttpApiBuilder.group(WebsiteApi, "chats", (handlers) =>
 
         // The agent starts on the first prompt here, so the chat page opens on a run under way.
         yield* startRun({
-          messages: [
-            {
-              id: crypto.randomUUID(),
-              parts: [{ content: prompt, type: "text" }],
-              role: "user",
-            },
-          ],
+          messages: [firstPrompt(chat.id, prompt)],
           runId: crypto.randomUUID(),
           threadId: chat.id,
         });

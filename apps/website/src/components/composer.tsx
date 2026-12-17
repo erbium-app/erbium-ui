@@ -3,10 +3,15 @@ import {
   useComposerAttachments,
   useComposerAvailability,
 } from "@erbium-ui/react/composer";
-import type { ComposerMessage } from "@erbium-ui/react/composer";
+import type {
+  ComposerMessage,
+  ComposerPlugin,
+} from "@erbium-ui/react/composer";
+import { BorderBeam } from "@erbium/ui/blocks/border-beam";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   InputGroupButton,
   InputGroupText,
@@ -15,24 +20,46 @@ import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Prompt } from "@/chat/schema";
 
-import { useSelectionReceiver } from "./scratchpad";
-import type { Quote } from "./scratchpad";
+// Commands and the suggested prompt match what the agent's tools can do.
+const plugins: ComposerPlugin[] = [
+  {
+    id: "commands",
+    label: "Commands",
+    commands: {
+      items: [
+        { id: "list", label: "List files", text: "List the workspace files " },
+        { id: "read", label: "Read a file", text: "Read the file " },
+        { id: "explain", label: "Explain", text: "Explain how " },
+      ],
+    },
+  },
+  {
+    id: "suggestion",
+    label: "Suggestion",
+    completion: {
+      complete: ({ state }) =>
+        state.doc.childCount === 1 && state.doc.firstChild?.content.size === 0
+          ? "What files are in the workspace?"
+          : null,
+    },
+  },
+];
 
-const messageText = (prompt: string, quote: Quote | null) => {
-  if (!quote || !quote.text.trim()) {
-    return prompt.trim();
+const quoteFile = (name: string, text: string) => {
+  if (!text.trim()) {
+    return "";
   }
 
-  const lines = quote.text
+  const lines = text
     .split(/\r\n?|\n/u)
     .map((line) => `> ${line}`)
     .join("\n");
 
-  return `${prompt.trim()}\n\n> ${quote.source}\n>\n${lines}`;
+  return `> ${name}\n>\n${lines}`;
 };
 
 const ComposerValues = Schema.toStandardSchemaV1(
@@ -55,19 +82,21 @@ const readText = async (file: File) => {
 
 const attachments = { ...rules, upload: readText, target: "page" as const };
 
-const formatMessage = (
-  { markdown, attachments: files }: ComposerMessage<unknown>,
-  quote: Quote | null
-) =>
-  messageText(markdown, quote) +
-  files
-    .map((file) =>
-      messageText("", {
-        source: file.label,
-        text: Schema.is(Schema.String)(file.result) ? file.result : "",
-      })
-    )
-    .join("");
+const formatMessage = ({
+  markdown,
+  attachments: files,
+}: ComposerMessage<unknown>) =>
+  [
+    markdown.trim(),
+    ...files.map((file) =>
+      quoteFile(
+        file.label,
+        Schema.is(Schema.String)(file.result) ? file.result : ""
+      )
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
 interface ComposerProps {
   /** Called with the trimmed prompt. The box clears once it resolves. */
@@ -75,29 +104,27 @@ interface ComposerProps {
   /** A reply is streaming: the send button becomes a stop button. */
   busy?: boolean;
   onStop?: () => void;
-  /** Only the active chat receives explicit scratchpad selections. */
-  receiveSelection?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Sweeps light round the rim once as the composer mounts. */
+  beam?: boolean;
+  /** Nothing can be sent yet, though the draft stays editable. */
+  blocked?: boolean;
+  /** Holds the draft still during a send that leaves the page, so no edit is lost. */
+  lockWhileSending?: boolean;
   className?: string;
 }
 
 const PromptForm = ({
   form,
-  quote,
-  changeQuote,
   preview,
   setPreview,
-  receiveSelection = false,
   autoFocus,
   children,
 }: {
   form: React.ComponentProps<typeof Form>["form"];
-  quote: Quote | null;
-  changeQuote: (quote: Quote | null) => void;
   preview: string | null;
   setPreview: (value: string | null) => void;
-  receiveSelection?: boolean;
   autoFocus?: boolean;
   children: React.ReactNode;
 }) => {
@@ -111,16 +138,6 @@ const PromptForm = ({
       editor?.commands.focus();
     }
   }, [autoFocus, editor]);
-  useSelectionReceiver(
-    receiveSelection,
-    useCallback(
-      (next: Quote) => {
-        changeQuote(next);
-        editor?.commands.focus();
-      },
-      [changeQuote, editor]
-    )
-  );
 
   return (
     <Form
@@ -132,31 +149,7 @@ const PromptForm = ({
         submit();
       }}
     >
-      {quote && (
-        <div className="grid gap-related pb-2">
-          <div className="flex items-center justify-between">
-            <span className="text-caption">Selection from {quote.source}</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                changeQuote(null);
-              }}
-            >
-              Remove quote
-            </Button>
-          </div>
-          <Textarea
-            aria-label="Quoted text"
-            value={quote.text}
-            onChange={(event) => {
-              changeQuote({ ...quote, text: event.target.value });
-            }}
-          />
-        </div>
-      )}
-      {(quote !== null || files.length > 0) && (
+      {files.length > 0 && (
         <div className="grid gap-related pb-2">
           <Button
             type="button"
@@ -165,7 +158,7 @@ const PromptForm = ({
             variant="ghost"
             onClick={() => {
               const message = preview === null ? snapshot() : null;
-              setPreview(message ? formatMessage(message, quote) : null);
+              setPreview(message ? formatMessage(message) : null);
             }}
           >
             {preview === null ? "Preview message" : "Hide preview"}
@@ -191,18 +184,16 @@ export const Composer = ({
   busy = false,
   onStop,
   onSubmit,
-  placeholder = "Ask the agent…",
+  placeholder = "Ask the agent, @ for attachments, / for commands",
   autoFocus = false,
-  receiveSelection,
+  beam = true,
+  blocked = false,
+  lockWhileSending = false,
 }: ComposerProps) => {
-  const [quote, setQuote] = useState<Quote | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [focus, setFocus] = useState(autoFocus);
-
-  const changeQuote = useCallback((value: Quote | null) => {
-    setQuote(value);
-    setPreview(null);
-  }, []);
+  const [sending, setSending] = useState(false);
+  const locked = lockWhileSending && sending;
 
   const form = useAppForm({
     defaultValues: { prompt: "" },
@@ -217,98 +208,116 @@ export const Composer = ({
   };
 
   return (
-    <PromptComposer.Root
-      scopeKey="prompt"
-      label="Prompt"
-      className={className}
-      attachments={attachments}
-      data={quote}
-      blocked={busy}
-      onEmpty={() => {
-        void validate("");
-      }}
-      onDocumentChange={() => {
-        setPreview(null);
-      }}
-      onClear={() => {
-        changeQuote(null);
-        form.reset();
-        setFocus(true);
-      }}
-      delivery={{
-        submit: async ({ operationId, snapshot }) => {
-          if (!(await validate(snapshot.markdown))) {
-            return { operationId, kind: "rejected", reason: "" };
-          }
+    <div data-composer-dock>
+      <PromptComposer.Root
+        scopeKey="prompt"
+        label="Prompt"
+        className={className}
+        attachments={attachments}
+        allowAttachmentsOnly
+        plugins={plugins}
+        blocked={busy || blocked}
+        readOnly={locked}
+        onEmpty={() => {
+          void validate("");
+        }}
+        onDocumentChange={() => {
+          setPreview(null);
+        }}
+        onClear={() => {
+          form.reset();
+          setFocus(true);
+        }}
+        delivery={{
+          submit: async ({ operationId, snapshot }) => {
+            const message = formatMessage(snapshot);
 
-          try {
-            await onSubmit(formatMessage(snapshot, snapshot.data ?? null));
+            if (!(await validate(message))) {
+              return { operationId, kind: "rejected", reason: "" };
+            }
+
+            setSending(true);
+
+            try {
+              await onSubmit(message);
+            } catch {
+              setSending(false);
+
+              return {
+                operationId,
+                kind: "rejected",
+                reason:
+                  "Send unconfirmed. Check the conversation before retrying.",
+              };
+            }
+
+            setSending(false);
 
             return { operationId, kind: "accepted" };
-          } catch {
-            return {
-              operationId,
-              kind: "rejected",
-              reason:
-                "Send unconfirmed. Check the conversation before retrying.",
-            };
-          }
-        },
-      }}
-    >
-      <PromptForm
-        form={form}
-        quote={quote}
-        changeQuote={changeQuote}
-        preview={preview}
-        setPreview={setPreview}
-        receiveSelection={receiveSelection}
-        autoFocus={focus}
+          },
+        }}
       >
-        <form.AppField name="prompt">
-          {(field) => (
-            <field.Field>
-              <PromptComposer.Frame>
-                <PromptComposer.Beam />
-                <PromptComposer.Status />
-                <PromptComposer.Suggestions label="Attachments" />
-                <PromptComposer.Attachments label="Attached text files" />
-                <PromptComposer.DropOverlay className="rounded-lg">
-                  Drop text or Markdown files
-                </PromptComposer.DropOverlay>
-                <PromptComposer.Input
-                  placeholder={placeholder}
-                  aria-invalid={!field.state.meta.isValid}
-                  onBlur={field.handleBlur}
-                />
-                <PromptComposer.Toolbar>
-                  <PromptComposer.Attach aria-label="Attach text or Markdown files" />
-                  <InputGroupText className="hidden sm:flex">
-                    <Kbd>Shift</Kbd>
-                    <Kbd>Enter</Kbd>
-                    for a new line
-                  </InputGroupText>
-                  {busy ? (
-                    <InputGroupButton
-                      size="sm"
-                      variant="secondary"
-                      className="ms-auto"
-                      onClick={onStop}
-                    >
-                      Stop
-                    </InputGroupButton>
-                  ) : (
-                    <PromptComposer.Submit />
-                  )}
-                </PromptComposer.Toolbar>
-              </PromptComposer.Frame>
-              <PromptComposer.FileErrors />
-              <field.FieldError />
-              <PromptComposer.Error />
-            </field.Field>
-          )}
-        </form.AppField>
-      </PromptForm>
-    </PromptComposer.Root>
+        <PromptForm
+          form={form}
+          preview={preview}
+          setPreview={setPreview}
+          // Off while locked, so focus returns if the send fails.
+          autoFocus={focus && !locked}
+        >
+          <form.AppField name="prompt">
+            {(field) => (
+              <field.Field>
+                <PromptComposer.Frame>
+                  {beam && <BorderBeam />}
+                  <PromptComposer.Status
+                    activity={busy ? "Thinking" : undefined}
+                  />
+                  <PromptComposer.Suggestions label="Commands and attachments" />
+                  <PromptComposer.Attachments label="Attached text files" />
+                  <PromptComposer.DropOverlay className="rounded-lg">
+                    Drop text or Markdown files
+                  </PromptComposer.DropOverlay>
+                  <PromptComposer.Input
+                    placeholder={placeholder}
+                    aria-invalid={!field.state.meta.isValid}
+                    onBlur={field.handleBlur}
+                  />
+                  <PromptComposer.Toolbar>
+                    <PromptComposer.Attach aria-label="Attach text or Markdown files">
+                      <Icon name="plus" />
+                      Attach
+                    </PromptComposer.Attach>
+                    <InputGroupText className="hidden sm:flex">
+                      <Kbd>Shift</Kbd>
+                      <Kbd>Enter</Kbd>
+                      for a new line
+                    </InputGroupText>
+                    <InputGroupText className="hidden md:flex">
+                      <Kbd>Tab</Kbd>
+                      accepts a suggestion
+                    </InputGroupText>
+                    {busy ? (
+                      <InputGroupButton
+                        size="sm"
+                        variant="secondary"
+                        className="ms-auto"
+                        onClick={onStop}
+                      >
+                        Stop
+                      </InputGroupButton>
+                    ) : (
+                      <PromptComposer.Submit />
+                    )}
+                  </PromptComposer.Toolbar>
+                </PromptComposer.Frame>
+                <PromptComposer.FileErrors />
+                <field.FieldError />
+                <PromptComposer.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+        </PromptForm>
+      </PromptComposer.Root>
+    </div>
   );
 };

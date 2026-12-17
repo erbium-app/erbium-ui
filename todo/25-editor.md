@@ -78,7 +78,7 @@ The current [conversion code](../packages/react/src/editor/block-type/convert.ts
 
 Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior. Keep the page slash palette and prompt results on the same interaction path. The reusable composer block and agent integrations remain separate work.
 
-The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website composer](../apps/website/src/components/composer.tsx) already support an editable selection snapshot, removal, message preview and rejection recovery. Reloading clears the scratchpad. The website reads text and Markdown attachments locally and appends their contents as quoted text. The [image example](../packages/showcase/src/dropzone/variants/composer.tsx) demonstrates mentions with simulated uploads. See the [composer inventory](./26-composer.md#current-implementation) for the exact limits and remaining transport work.
+The [website composer](../apps/website/src/components/composer.tsx) already supports message preview and rejection recovery. It reads text and Markdown attachments locally and appends their contents as quoted text. The [image example](../packages/showcase/src/dropzone/variants/composer.tsx) demonstrates mentions with simulated uploads. See the [composer inventory](./26-composer.md#current-implementation) for the exact limits and remaining transport work.
 
 - [ ] Keep [useEditorAttachments](../packages/react/src/editor/attachments.ts) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
@@ -101,7 +101,7 @@ The [scratchpad](../apps/website/src/components/scratchpad.tsx) and [website com
 
 ### Turbopuffer ingestion and retrieval (deferred)
 
-Pause here until retrieval work resumes. The [revision reader](../apps/website/src/pages/revision.server.ts) and [chunk builder](../apps/website/src/pages/chunks.server.ts) run locally on supplied JSON. They produce Markdown and plain text with heading paths and revision-scoped positions. No service is connected. Keep the temporary scratchpad out of ingestion.
+Pause here until retrieval work resumes. The [revision reader](../apps/website/src/pages/revision.server.ts) and [chunk builder](../apps/website/src/pages/chunks.server.ts) run locally on supplied JSON. They produce Markdown and plain text with heading paths and revision-scoped positions. No service is connected.
 
 - [ ] Commit validated versioned JSON and an indexing job together. The server worker reads the acknowledged revision. Never embed drafts, streaming suggestions, selection decorations or chat context automatically. Keep credentials and permissions server-side. The editor must remain usable during an indexing outage.
 - [ ] Supply the embedding model’s token counter and test its actual limits. Handle oversized single-item lists and quotes that currently exceed the budget without a safe split. Preserve source ranges and avoid publishing partial revisions.
