@@ -83,8 +83,8 @@
     border-radius: inherit;
     border-end-end-radius: 0;
     border-end-start-radius: 0;
-    margin-inline: calc(var(--attachment-px) * -1);
     margin-block-start: calc(var(--attachment-py) * -1);
+    margin-inline: calc(var(--attachment-px) * -1);
   }
 
   [data-slot="attachment"][data-orientation="vertical"]

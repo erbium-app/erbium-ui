@@ -226,6 +226,12 @@ export default {
     "sonarjs/no-empty-test-file": "off",
     "sonarjs/no-fixed-wait-in-tests": "off",
     "sonarjs/prefer-cypress-should": "off",
+    // A focusable separator is a widget: the window splitter pattern gives it a value and arrow
+    // keys. The rule knows separators only as static dividers. `tabpanel` is its own default.
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { roles: ["tabpanel", "separator"] },
+    ],
     // Sonar's default camelCase pattern rejects React components, which must
     // be PascalCase for JSX to treat them as components.
     "sonarjs/function-name": [
