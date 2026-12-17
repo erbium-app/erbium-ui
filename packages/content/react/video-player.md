@@ -7,10 +7,10 @@ description: "Headless video player on Video.js 10, with chapters, markers, shor
 
 **Import:** `@erbium-ui/react/video-player`
 
-`@videojs/react` 10.7 and `@tanstack/react-hotkeys` 0.29 are optional peer dependencies, so install them too:
+`@videojs/react` and `@tanstack/react-hotkeys` are optional peer dependencies, so install them too:
 
 ```bash
-npm install @erbium-ui/react @videojs/react@~10.7.0 @tanstack/react-hotkeys@^0.29.0
+npm install @erbium-ui/react @videojs/react @tanstack/react-hotkeys
 ```
 
 ## Anatomy

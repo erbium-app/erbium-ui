@@ -41,7 +41,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 npm install @erbium-ui/react @base-ui/react
 ```
 
-React 19.2 or later and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` 10.9 and `@tanstack/react-hotkeys`, which you install only if you use it.
+React 19.2 or later and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` and `@tanstack/react-hotkeys`, which you install only if you use it.
 
 ## Entry points
 

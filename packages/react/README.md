@@ -10,7 +10,7 @@ Erbium UI's styled components are built on these primitives. Use this package di
 npm install @erbium-ui/react @base-ui/react
 ```
 
-React 19.2 or later and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` 10.9 and `@tanstack/react-hotkeys`, optional peers you install only if you use it.
+React 19.2 or later and `@base-ui/react` 1.9 or later are peer dependencies. Video Player also needs `@videojs/react` and `@tanstack/react-hotkeys`, optional peers you install only if you use it.
 
 ## Entry points
 
@@ -429,7 +429,7 @@ import { Truncate } from "@erbium-ui/react/truncate";
 
 ## Video Player
 
-A player on [Video.js 10](https://videojs.org): `Root` creates it and adds `chapters` and `markers` from data, `Hotkeys` registers its shortcuts with TanStack Hotkeys, and `Gestures` binds taps. The other parts are Video.js's own. Install `@videojs/react@~10.7.0` and `@tanstack/react-hotkeys` with it; HLS streams use `HlsVideo` from `@erbium-ui/react/video-player/hls`.
+A player on [Video.js 10](https://videojs.org): `Root` creates it and adds `chapters` and `markers` from data, `Hotkeys` registers its shortcuts with TanStack Hotkeys, and `Gestures` binds taps. The other parts are Video.js's own. Install `@videojs/react` and `@tanstack/react-hotkeys` with it; HLS streams use `HlsVideo` from `@erbium-ui/react/video-player/hls`.
 
 ```tsx
 import { VideoPlayer } from "@erbium-ui/react/video-player";
