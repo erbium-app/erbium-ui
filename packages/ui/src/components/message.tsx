@@ -1,6 +1,13 @@
+import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import * as React from "react";
 
 import { cn } from "#lib/utils";
+
+import { ToolbarButton } from "./toolbar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+
+const messageFooterClassName =
+  "flex max-w-full min-w-0 items-center rounded-md bg-footer carve-top px-3 py-1 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end";
 
 const MessageGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
@@ -74,15 +81,60 @@ const MessageFooter = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="message-footer"
-    className={cn(
-      "flex max-w-full min-w-0 items-center rounded-md bg-footer carve-top px-3 py-1 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end",
-      className
-    )}
+    className={cn(messageFooterClassName, className)}
     {...props}
   />
 );
 
+/**
+ * The footer as a toolbar of actions on the message. The actions share one tab stop, and the
+ * arrow keys move between them, so a long transcript doesn't add a stop per button.
+ */
+const MessageActions = ({
+  className,
+  "aria-label": ariaLabel = "Message actions",
+  ...props
+}: ToolbarPrimitive.Root.Props) => (
+  <ToolbarPrimitive.Root
+    data-slot="message-actions"
+    aria-label={ariaLabel}
+    className={cn(messageFooterClassName, "gap-tight", className)}
+    {...props}
+  />
+);
+
+/**
+ * One action on a message: an icon button named by `label`, which is also its tooltip. A disabled
+ * action stays in the row and in the tab order, so the row keeps its size and the tooltip can say
+ * what the action is.
+ */
+const MessageAction = ({
+  label,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof ToolbarButton>, "aria-label" | "size"> & {
+  label: string;
+}) => (
+  <Tooltip>
+    <TooltipTrigger
+      render={
+        <ToolbarButton
+          data-slot="message-action"
+          size="icon-sm"
+          aria-label={label}
+          {...props}
+        />
+      }
+    >
+      {children}
+    </TooltipTrigger>
+    <TooltipContent>{label}</TooltipContent>
+  </Tooltip>
+);
+
 export {
+  MessageAction,
+  MessageActions,
   MessageGroup,
   Message,
   MessageAvatar,

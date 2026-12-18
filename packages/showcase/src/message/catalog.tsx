@@ -9,12 +9,14 @@ import type { Meta, StoryObj } from "#types";
 import ActionsSource from "./examples/message-actions.tsx?raw";
 import AttachmentSource from "./examples/message-attachment.tsx?raw";
 import AvatarSource from "./examples/message-avatar.tsx?raw";
+import BranchSource from "./examples/message-branch.tsx?raw";
 import OverviewSource from "./examples/message-demo.tsx?raw";
 import GroupSource from "./examples/message-group.tsx?raw";
 import HeaderFooterSource from "./examples/message-header-footer.tsx?raw";
 import ActionsExample from "./variants/actions";
 import AttachmentExample from "./variants/attachment";
 import AvatarExample from "./variants/avatar";
+import BranchExample from "./variants/branch";
 import GroupExample from "./variants/group";
 import HeaderFooterExample from "./variants/header-footer";
 import OverviewExample from "./variants/overview";
@@ -101,6 +103,17 @@ export const Actions: Story = {
     },
   },
   render: ActionsExample,
+};
+
+export const Branch: Story = {
+  name: "Branches and Checkpoints",
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("message", "branch") },
+      source: { code: BranchSource },
+    },
+  },
+  render: BranchExample,
 };
 
 export const Attachment: Story = {

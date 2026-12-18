@@ -64,7 +64,9 @@ Message
 └── MessageContent
     ├── MessageHeader
     ├── Bubble
-    └── MessageFooter
+    ├── MessageFooter
+    └── MessageActions
+        └── MessageAction
 ```
 
 ```text
@@ -91,7 +93,15 @@ MessageGroup
 
 `Message` is a presentational layout wrapper. Accessibility comes from the content you place inside it.
 
-Action buttons in `MessageFooter` are usually icon-only, so give each one an `aria-label`.
+`MessageActions` is a toolbar named "Message actions", and each `MessageAction` takes its `label` as its accessible name and tooltip. Pass `aria-label` to `MessageActions` when a page has several and they need to be told apart.
+
+```tsx
+<MessageActions>
+  <MessageAction label="Retry">
+    <Icon name="refresh-ccw" />
+  </MessageAction>
+</MessageActions>
+```
 
 For in-progress messages, use a [`Marker`](/docs/components/marker) with `role="status"` so assistive tech announces the update as it appears.
 

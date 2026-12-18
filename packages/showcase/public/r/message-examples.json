@@ -9,6 +9,7 @@
     "@erbium-examples/message-group",
     "@erbium-examples/message-header-footer",
     "@erbium-examples/message-actions",
+    "@erbium-examples/message-branch",
     "@erbium-examples/message-attachment"
   ],
   "title": "Message examples",

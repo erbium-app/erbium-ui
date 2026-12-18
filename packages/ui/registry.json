@@ -2034,7 +2034,12 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "Erbium message component.",
-      "registryDependencies": ["@erbium/utils"],
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@erbium/toolbar",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/message.tsx",

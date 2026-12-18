@@ -18,4 +18,6 @@ export const HeaderFooter = {
 
 export const Actions = { ...showcases.Actions, name: "Actions" };
 
+export const Branch = { ...showcases.Branch, name: "Branches and checkpoints" };
+
 export const Attachment = { ...showcases.Attachment, name: "Attachment" };

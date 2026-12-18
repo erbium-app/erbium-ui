@@ -3937,6 +3937,13 @@
         "title": "Actions"
       },
       {
+        "exportName": "Branch",
+        "slug": "branch",
+        "source": "src/message/variants/branch.tsx",
+        "usage": ["src/message/examples/message-branch.tsx"],
+        "title": "Branches and checkpoints"
+      },
+      {
         "exportName": "Attachment",
         "slug": "attachment",
         "source": "src/message/variants/attachment.tsx",

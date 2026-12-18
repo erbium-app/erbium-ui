@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-branch",
+  "type": "registry:block",
+  "title": "Message: Branches and checkpoints",
+  "description": "Mark where a conversation branched with a separator [`Marker`](/docs/components/marker) at its top, with a link back to the source chat. Mark a point the reader can return to with a separator after that turn and a **Restore** button. Restoring drops every later message, so fork from the message instead when the later turns matter.",
+  "registryDependencies": [
+    "@erbium/bubble",
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/link",
+    "@erbium/marker",
+    "@erbium/message",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Bubble, BubbleContent } from \"@/registry/erbium/ui/bubble\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Link } from \"@/registry/erbium/ui/link\";\nimport {\n  Marker,\n  MarkerContent,\n  MarkerIcon,\n} from \"@/registry/erbium/ui/marker.jsx\";\nimport { Message, MessageContent } from \"@/registry/erbium/ui/message\";\n\nexport default function MessageBranchExample() {\n  return (\n    <div className=\"flex w-full max-w-sm flex-col gap-section py-12\">\n      <Marker variant=\"separator\">\n        <MarkerIcon>\n          <Icon name=\"git-branch\" />\n        </MarkerIcon>\n        <MarkerContent>\n          Branched from{\" \"}\n          <Link to=\".\" hash=\"usage\">\n            Release plan\n          </Link>\n        </MarkerContent>\n      </Marker>\n      <Message align=\"end\">\n        <MessageContent>\n          <Bubble>\n            <BubbleContent>Plan it for the 2.0 release instead.</BubbleContent>\n          </Bubble>\n        </MessageContent>\n      </Message>\n      <Marker variant=\"separator\">\n        <MarkerContent className=\"inline-flex items-center gap-related\">\n          Renamed Button to Action\n          <Button size=\"xs\" variant=\"outline\">\n            Restore\n          </Button>\n        </MarkerContent>\n      </Marker>\n    </div>\n  );\n}\n",
+      "path": "src/message/examples/message-branch.tsx",
+      "target": "@components/showcase/message/examples/message-branch.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import MessageBranchExample from \"../examples/message-branch\";\n\nconst Example = () => <MessageBranchExample />;\n\nexport default Example;\n",
+      "path": "src/message/variants/branch.tsx",
+      "target": "@components/showcase/message/variants/branch.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   Message,
+  MessageAction,
+  MessageActions,
   MessageContent,
   MessageFooter,
 } from "@erbium/ui/components/message";
@@ -18,23 +20,41 @@ export default function MessageActionsExample() {
               The install failure is coming from the workspace package.
             </BubbleContent>
           </Bubble>
-          <MessageFooter>
-            <CopyButton
-              value="The install failure is coming from the workspace package."
-              aria-label="Copy message"
+          <MessageActions>
+            <MessageAction
+              label="Copy"
+              render={
+                <CopyButton value="The install failure is coming from the workspace package." />
+              }
             />
-            <Button variant="ghost" size="icon" aria-label="Like" title="Like">
+            <MessageAction label="Retry">
+              <Icon name="refresh-ccw" />
+            </MessageAction>
+            <MessageAction label="Good response">
               <Icon name="thumbs-up" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Dislike"
-              title="Dislike"
-            >
+            </MessageAction>
+            <MessageAction label="Bad response">
               <Icon name="thumbs-down" />
-            </Button>
-          </MessageFooter>
+            </MessageAction>
+            <MessageAction label="Fork from here" disabled>
+              <Icon name="git-fork" />
+            </MessageAction>
+          </MessageActions>
+        </MessageContent>
+      </Message>
+      <Message align="end">
+        <MessageContent>
+          <Bubble>
+            <BubbleContent>Okay drop me a link. Taking a look...</BubbleContent>
+          </Bubble>
+          <MessageActions>
+            <MessageAction label="Edit">
+              <Icon name="pencil" />
+            </MessageAction>
+            <MessageAction label="Fork from here">
+              <Icon name="git-fork" />
+            </MessageAction>
+          </MessageActions>
         </MessageContent>
       </Message>
       <Message align="end">
