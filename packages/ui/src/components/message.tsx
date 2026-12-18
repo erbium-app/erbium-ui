@@ -6,8 +6,12 @@ import { cn } from "#lib/utils";
 import { ToolbarButton } from "./toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
+/*
+ * A message footer sits loose under its bubble, like the header above it, so it owns no surface:
+ * no fill and no divider. `bg-footer` with a carved top edge is for a footer attached to a card.
+ */
 const messageFooterClassName =
-  "flex max-w-full min-w-0 items-center rounded-md bg-footer carve-top px-3 py-1 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end";
+  "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end";
 
 const MessageGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
@@ -81,7 +85,7 @@ const MessageFooter = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="message-footer"
-    className={cn(messageFooterClassName, className)}
+    className={cn(messageFooterClassName, "py-1", className)}
     {...props}
   />
 );
@@ -98,7 +102,8 @@ const MessageActions = ({
   <ToolbarPrimitive.Root
     data-slot="message-actions"
     aria-label={ariaLabel}
-    className={cn(messageFooterClassName, "gap-tight", className)}
+    // Each button insets its icon by 6px, so 6px of padding lines the icons up with the bubble's text.
+    className={cn(messageFooterClassName, "gap-tight px-1.5", className)}
     {...props}
   />
 );
