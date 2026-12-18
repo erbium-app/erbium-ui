@@ -1,3 +1,4 @@
+import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
 import { createChat } from "@shadcn/helpers/tanstack-ai";
 // @vitest-environment jsdom
 import {
@@ -109,7 +110,9 @@ const open = (path = "/") => {
 
   // SAFETY: this stand-in tree has the paths the surface uses, not the app's registered type.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same stand-in.
-  render(<RouterProvider router={router as never} />);
+  const app = <RouterProvider router={router as never} />;
+
+  render(<LightboxProvider>{app}</LightboxProvider>);
 
   return router;
 };

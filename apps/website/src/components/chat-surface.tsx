@@ -1,10 +1,11 @@
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
+  createLightboxHandle,
   Lightbox,
   LightboxCompanion,
   LightboxCompanionSlot,
   LightboxGallery,
-  useLightboxContext,
+  useActiveLightbox,
 } from "@erbium/ui/blocks/lightbox";
 import { EventType } from "@tanstack/ai";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
@@ -15,7 +16,6 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ComponentProps } from "react";
 
 import { agentTools } from "@/chat/tools";
 import { settleChat, startChat } from "@/components/chat-list";
@@ -26,7 +26,6 @@ import {
   resolveImages,
   Transcript,
 } from "@/components/transcript";
-import type { GeneratedImage } from "@/components/transcript";
 
 // Stop also ends the run on the server; a reload or a dropped connection doesn't.
 const connection = fetchServerSentEvents("/api/chat", {
@@ -70,40 +69,6 @@ const useGlide = (docked: boolean) => {
   };
 
   return { ref, capture };
-};
-
-/*
- * The prompt's state around the chat and the lightbox. Every generated image is context the
- * draft may mention or attach, and the image open in the lightbox is attached while it shows,
- * from the moment the lightbox mounts, so the box is measured with it before the image is fitted
- * above. Paging attaches the next one; closing lets it go.
- */
-const ChatComposer = ({
-  images,
-  ...props
-}: ComponentProps<typeof Composer> & {
-  images: readonly GeneratedImage[];
-}) => {
-  const { mounted, activeIndex } = useLightboxContext();
-  const viewing = mounted ? images.at(activeIndex) : undefined;
-
-  const context = useMemo(() => images.map(imageReference), [images]);
-
-  const attached = useMemo(
-    () => (viewing ? [imageReference(viewing)] : []),
-    [viewing]
-  );
-
-  const resolve = useMemo(() => resolveImages(images), [images]);
-
-  return (
-    <Composer
-      {...props}
-      context={context}
-      attached={attached}
-      resolve={resolve}
-    />
-  );
 };
 
 interface ChatSurfaceProps {
@@ -227,10 +192,29 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
     [messages]
   );
 
+  /*
+   * Every generated image is context the draft may mention or attach. The one open in the
+   * lightbox is attached while it shows, from the moment the lightbox mounts, so the box is
+   * measured with it before the image is fitted above. Paging attaches the next; closing lets it go.
+   */
+  const gallery = useMemo(() => createLightboxHandle(), []);
+  const viewing = useActiveLightbox(gallery);
+  const viewed = viewing ? images.at(viewing.index) : undefined;
+  const context = useMemo(() => images.map(imageReference), [images]);
+
+  const attached = useMemo(
+    () => (viewed ? [imageReference(viewed)] : []),
+    [viewed]
+  );
+
+  const resolve = useMemo(() => resolveImages(images), [images]);
+
   return (
-    <Lightbox>
-      <ChatComposer
-        images={images}
+    <Lightbox handle={gallery}>
+      <Composer
+        context={context}
+        attached={attached}
+        resolve={resolve}
         className={
           empty
             ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
@@ -271,7 +255,7 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
         >
           <LightboxCompanionSlot className="w-full max-w-3xl" />
         </LightboxGallery>
-      </ChatComposer>
+      </Composer>
     </Lightbox>
   );
 };

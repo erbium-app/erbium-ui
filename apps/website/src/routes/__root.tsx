@@ -1,5 +1,6 @@
 import { Feedback } from "@erbium/devtools/feedback";
 import spriteUrl from "@erbium/icons/sprite.svg?url";
+import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
 import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
@@ -50,9 +51,11 @@ const Root = () => {
               <TooltipProvider>
                 {/* App-wide, so pages outside the shell, such as Not found, have them too. */}
                 <DrawerProvider>
-                  <DrawerIndent>
-                    <Outlet />
-                  </DrawerIndent>
+                  <LightboxProvider>
+                    <DrawerIndent>
+                      <Outlet />
+                    </DrawerIndent>
+                  </LightboxProvider>
                   <Toaster />
                 </DrawerProvider>
               </TooltipProvider>
