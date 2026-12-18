@@ -48,8 +48,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 3. Act on messages
 
-- [ ] **C1. Message actions.** Copy and Retry under a finished reply, Copy under a prompt. Build `MessageActions` from [20](./20-chat-experience.md#primitives-to-build) on `CopyButton`; Retry calls `useChat`'s `reload`.
-  - Done when: actions are absent while the reply streams, reachable by keyboard and on touch, and copying a reply gives its Markdown without thinking or tool output.
+- Done when: actions are absent while the reply streams, reachable by keyboard and on touch, and copying a reply gives its Markdown without thinking or tool output.
 - [ ] **C2. Failed and stopped replies.** A failed reply offers Retry; a stopped one says so and offers it too. Done when the failed run is replaced, not duplicated, both on screen and after a reload.
 - [ ] **C3. Edit a sent prompt**, then branches ("2 / 3") and fork. First confirm that `withPersistence` can truncate or branch a stored thread; write down the answer before building. Edit reuses the composer and keeps the unsent draft.
 
@@ -70,7 +69,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 - [ ] **F1. Starter prompts** under the new-chat heading, filtering as the reader types. A click fills the draft and never sends.
 - [ ] **F2. Large pastes become a text attachment**, with a visible way to paste as text instead. Threshold set by the host.
-- [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. Depends on the [scroller fixes](./20-chat-experience.md#1-scroller); `useChat` hydration accepts `limit` and `before`.
+- [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. The scroller already keeps the place when rows are prepended; `useChat` hydration accepts `limit` and `before`.
 - [ ] **F4. Stash a draft** and restore it later. After A1.
 
 ## 7. Needs a real model
@@ -109,7 +108,7 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 
 ### Scrolling
 
-- [ ] On send, a reader near the end is brought to the new prompt; one reading earlier history stays put. (F3, [20 scroller](./20-chat-experience.md#1-scroller))
+- [ ] On send, a reader near the end is brought to the new prompt; one reading earlier history stays put. Today every new anchor moves the reader; see the [open questions](./20-chat-experience.md#open-questions). (F3)
 - [ ] Older history loading moves nothing on screen, and a reread of the transcript keeps the history already loaded. (F3)
 - [ ] Focusing a row, opening a disclosure or resizing never jumps the view, and tool groups keep their height after a window resize. (C1)
 

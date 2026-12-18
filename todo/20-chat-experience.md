@@ -1,12 +1,12 @@
 # 20 — Chat experience: scrolling and rendering
 
-Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The order of work is in [28](./28-agent-experience.md). The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
+Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller rebuild recorded 2026-12-18. The order of work is in [28](./28-agent-experience.md). The goal is an agent chat whose transcript scrolls and renders correctly while replies stream. Erbium already has the message surfaces; the scroll behavior and the pieces that render an agent's work come next.
 
 ## References
 
 | Source | Revision | What it contributes |
 | --- | --- | --- |
-| `/Volumes/AlirezaDev/Codes/Packages/ui` | `968d8cb9d`, `@shadcn/react` 0.3.1 | Message Scroller primitive and docs, Trace, styled chat parts |
+| `/Volumes/AlirezaDev/Codes/Packages/ui` | `968d8cb9d`, `@shadcn/react` 0.3.1 | Trace and styled chat parts; the Message Scroller we replaced |
 | `.../Codes/Packages/chatbot-template` | `4106041` | A working AI SDK chat built from those parts |
 | `.../Codes/Packages/coss` | `106c20b6` | Chat between people, a scroll hook, a token composer |
 | `.../Codes/Chat/opencode` (MIT) | `907b3bc518`, `packages/session-ui` | A coding agent session: timeline, tool rows, docks, prompt input |
@@ -24,54 +24,57 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03. The order of 
 | Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
 | Streaming Markdown | Shipped: `StreamingResponse`, fed by the app's AI client (`useChat`). `useTextStream` was removed 2026-12-03 |
 | Code, diff and file blocks | Shipped |
-| Message Scroller | Shipped on `@shadcn/react` 0.3.1. Rows no longer skip rendering; the other defects below remain |
+| Message Scroller | Shipped on `@erbium-ui/react/message-scroller` (0.11.0); the router binding is in the styled wrapper. See [Transcript scrolling](#transcript-scrolling) |
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
 | Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. Drafts, queue and requests are [open](./28-agent-experience.md). |
-| Loading, message actions, retry | Missing in the website ([28](./28-agent-experience.md): B, C) |
+| Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
+| Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
 | Question, permission and queue docks | Missing as compositions |
 
-## Message Scroller defects
+## Transcript scrolling
 
-Measured 2026-11-27 in headless Chromium, on a test page that used the `@shadcn/react` primitive with the layout rules of Erbium's styled parts copied into plain CSS. The viewport was 600px tall, and rows had uneven heights.
+Built in `packages/react/src/message-scroller/`: geometry in `core.ts`, the DOM controller in `controller.ts` (modes following, anchored, reading, restoring), parts and hooks in `parts.tsx`. The styled wrapper in `packages/ui/src/components/message-scroller.tsx` adds TanStack Router restoration. Behaviour is documented on the [styled](../packages/content/components/message-scroller/index.md) and [headless](../packages/content/react/message-scroller.md) pages, and covered by `message-scroller.test.tsx` against a fake layout.
 
-| Scenario | Measured | Cause |
+### References
+
+Surveyed 2026-12-17 by scanning every repo under `/Volumes/AlirezaDev/Codes/{agents,Chat}` and Elavie for follow state, anchoring, gesture handling and observers (1,569 files in 169 repos; 144 hand-written follow implementations). These were the strongest; read them before changing the controller.
+
+| Repo | File | Read it for |
 | --- | --- | --- |
-| `scrollToMessage` to a distant row, first call | Off by up to 2,232px; the second call lands | `content-visibility` |
-| Open with `defaultScrollPosition="last-anchor"` | The anchor is 456px above the view, expected 64px below its top | `content-visibility` |
-| Prepend history | The reading position moves 128–168px (0px at the very top with native scroll anchoring) | `content-visibility` |
-| Prepend history below a persistent "load earlier" row | Jumps 2,100–2,700px, with or without `content-visibility` | Primitive |
-| Sideways wheel over a code block, or a downward wheel at the bottom | Following stops: 720px behind after 30 new lines | Primitive, with `autoScroll` |
-| Open a 500px disclosure while at the bottom | Its button moves 500px, off the top | Primitive, with `autoScroll` |
-| Hold the pointer to select text while a reply grows | The held line moves 360px | Primitive, with `autoScroll` |
-| Streamed growth | 20 of 20 updates painted one frame behind (24px) | Primitive |
-| An anchored row appended while reading history | The reader is moved to it | By design |
+| chat-ui | `Chat/chat-ui/src/lib/utils/scroll/stickToBottom.ts`, `chatScroll.svelte.ts` | Gesture attribution, Safari clamps, its own spring, reservation bound to a turn's position |
+| opencode | `Chat/opencode/packages/app/src/session/timeline/machine.ts` | A pure transition function; momentum, zoom slack, a revealed tool call keeping its top |
+| onyx | `agents/onyx/web/src/lib/chatScroll/components/ChatScrollContainer.tsx` | Following, reading and gliding modes; `min-height` reservation; composer clearance; saving only after placement |
+| pi-mono | `Chat/pi-mono/apps/p2/src/web/use-chat-scroll.ts` | Native versus manual scroll anchoring, WebKit momentum, skipping no-op writes |
+| penguin-harness | `agents/penguin-harness/packages/web/src/features/chat/stream-follow.ts` | Leaving and rejoining as separate judgements; holding during a menu and catching up |
+| CopilotKit | `Chat/CopilotKit/packages/react-core/src/v2/hooks/use-pin-to-send.ts` | `pin-to-bottom`, `pin-to-send` and `none`; spacer bookkeeping; StrictMode |
+| hermes-agent | `Chat/hermes-agent/apps/desktop/src/components/assistant-ui/thread/list.tsx` | Prepend anchors, settle loops, session switches |
+| use-stick-to-bottom | `Chat/use-stick-to-bottom/src/useStickToBottom.ts` | Direction-aware release, selection release, 70px rejoin |
+| t3code | `Chat/t3code/apps/web/src/components/chat/timelineViewport.ts`, `timelineScrollAnchoring.ts` | Follow state fed by one input signal; position per thread with open disclosures |
+| Elavie | `Fullstack/elavie/packages/ui/web/src/blocks/ai-elements/transcript` | What not to repeat: three transcript components, a button with its own observers, timers instead of events |
 
-With `content-visibility` turned off, jumps landed at 0px, `last-anchor` opened at 64px, and prepending without the extra row moved nothing.
+### Decisions that shape it
 
-Causes, by source. Line numbers for the primitive refer to `packages/react/src/message-scroller/` in the shadcn checkout.
+- **Only the reader's movement toward the start leaves following.** Downward wheel, End and clicks at the end keep following; returning within 80px (`scrollEndThreshold`) follows again.
+- **A new anchor row is a new turn.** It is held near the top with a 64px peek and room reserved by a spacer; once the reply fills the view, the scroller follows. There is no option to stay at the anchor.
+- **The browser's own moves are not the reader's.** An unattributed upward scroll that lands at the end, or comes within 150ms of a resize, is put back; otherwise it counts (find in page, assistive technology).
+- **The reader's place is held, not guessed.** Selections, disclosure triggers (`[aria-expanded]`, `summary`), prepends and growth above keep the row in place. `overflow-anchor` is off.
+- **Routers plug in through `restoreScrollTop`.** Only `packages/ui` knows TanStack Router. A restore holds until the reader acts, and follows when it lands at the end.
+- **Replacing every row opens a new conversation.** The website switches threads without remounting; the scroller reopens and re-reads the restore.
+- **Rows render in full.** No `content-visibility`, no virtualization until a measured need.
+- **Row ids must outlive a reply.** A new `messageId` reads as a new row. `ai-persistence` merges stored messages by id (`agents/ai/packages/ai-persistence/src/middleware.ts:2460`), so prompt ids survive a reload, but a replay can build the assistant message under a new id (`ai-client/src/chat-client.ts:510`). Key rows by the prompt id, as the website does (`${prompt.id}-reply`); the transcript block has to keep this rule.
 
-- **`content-visibility`:** `packages/ui/src/components/message-scroller.tsx:64` sets `content-visibility: auto` with a 10rem estimate on every row, so positions are computed from estimates. shadcn's styled component has the same rule.
-- **"Load earlier" row:** `use-message-scroller-controller.ts:429` detects a prepend only when the previous first row has moved. A row that stays first hides the prepend, and the new rows are treated as appended.
-- **Follow release:** `userScrollIntent` (`:716`) runs for every wheel and touch move on the viewport, whatever its direction or target. When the viewport does not move, nothing re-arms following.
-- **Disclosure:** `handleResize` (`:581`) scrolls to the end for any growth while following.
-- **Selection:** no pointer or selection handling.
-- **Frame lag:** the resize observer defers scrolling to the next animation frame, to avoid a resize loop error from the tail spacer.
+### Open questions
 
-Not tested: the styled component itself, real Safari (imitated with `overflow-anchor: none`), touch devices, window resizing, late image loading, and the cost of removing `content-visibility`. How far a jump misses depends on how much row heights differ from the estimate.
-
-## Scrolling compared
-
-| Concern | shadcn primitive | coss `useChatScroll` | OpenCode |
-| --- | --- | --- | --- |
-| Release following | Any wheel, touch or scroll key; scrollbar drag | More than 64px from the bottom | User gestures only; upward wheel; nested scrollers excluded until their edge |
-| Turn anchoring | Yes, with a peek of the previous turn | No | None found; it follows the bottom |
-| Older history | One correction when the first row moves | None | Holds a visible row, corrected over several frames |
-| Jump to message | `scrollToMessage`, queued until rows mount | `scrollIntoView` in the demo | Virtualizer index and URL hash; loads older pages until found |
-| Long transcripts | `content-visibility` in the styled component | Nothing | TanStack Virtual |
-| Composer height | Follows viewport resizes while following | Observes the viewport | Observes the dock and keeps the bottom |
-| Per-session state | None | Pause and reset | Caches row sizes and open tools for 16 sessions |
+- **Re-anchor on Retry and Edit.** chat-ui anchors on send, edit and regenerate. `reload` keeps the prompt id, so no turn anchors and a reader who pressed Retry further up is not taken to the new reply. Candidate: an `anchor(messageId)` command on `useMessageScroller`, called by Retry, Edit and branch switching.
+- **Resumed replies must not anchor.** Answering a question or an approval resumes the same turn (TanStack AI interrupts). If the answer renders as a `scrollAnchor` row, a following reader is pulled back to the turn's top. The `message-parts` and `transcript` blocks should mark only rows that start a run.
+- **Someone else's turn while reading.** Any new anchor moves the reader today. For group chat, decide whether only the reader's own sends anchor ([28](./28-agent-experience.md#scrolling) expects a reader in earlier history to stay put).
+- **A composer that floats over the transcript.** "At the end" would have to exclude it (onyx, opencode). Read the viewport's `scroll-padding-bottom` rather than add a prop.
+- **Which visit restores a place.** Router keys positions by history entry, so reopening a thread from the sidebar starts fresh; Elavie keyed by path (`getThreadAwareScrollKey`). Decide whether the wrapper offers both.
+- **Smooth jumps to a moving end.** Native smooth scrolling cannot be retargeted, so a jump catches up when it ends. chat-ui and penguin use their own spring; build one only if the browser checks show a hitch.
+- **Router regression.** Elavie replaced Router's element restoration after `router-core` 1.171.4 reset element positions (`scrollToTopSelectors`, `apps/plan/web/src/utils/scroll-restoration.ts`). We are on 1.172.0; confirm in the reload check.
+- **Edge swipes.** A swipe from the screen edge that opens a drawer should not count as scrolling (chat-ui has an option).
 
 ## OpenCode session UI
 
@@ -87,22 +90,14 @@ Paths are relative to the OpenCode checkout. OpenCode is Solid, so these are beh
 - The thinking row shows only for the active turn while it is busy. The file summary shows after the turn finishes.
 - Row keys are stable, so a row keeps its identity while its content streams.
 
-### Scrolling
+### Navigation
 
-Files: `ui/src/hooks/create-auto-scroll.tsx`, `app/src/pages/session.tsx`, `timeline/message-timeline.tsx` and `use-session-hash-scroll.ts`.
+Files: `app/src/pages/session.tsx`, `timeline/message-timeline.tsx` and `use-session-hash-scroll.ts`. The scroll rules it shares with ours are in [Transcript scrolling](#transcript-scrolling).
 
-- A scroll event counts as the reader's only within 250ms of a wheel, touch, pointer or scroll key. The hook also ignores the scroll events its own writes cause.
-- A wheel or touch inside a nested `[data-scrollable]` region counts only when it would pass that region's edge.
-- A click that leaves text selected pauses following.
-- Following runs from a resize observer, before paint. `overflow-anchor` is off.
 - Older history loads within 200px of the top, and keeps loading while the transcript is too short to scroll.
-- While history loads, the first visible row is held in place until it stays still for 30 frames, at most 180.
 - The jump button appears only after more than one viewport, and at least 400px, from the bottom.
 - Commands step to the previous and next user message. `session-ui` also ships a `MessageNav` list.
-- A row that changes by more than the viewport keeps the visible rows mounted for two frames.
 - Virtualization needs care: the repository patches `@tanstack/virtual-core` 3.17.3 for end padding and offset clamping.
-
-Not verified: whether OpenCode keeps a disclosure button in place when it is opened at the bottom, or stops following during a selection drag. Neither app was run for this review.
 
 ### Tool and reply rendering
 
@@ -139,9 +134,6 @@ Names below are file names in the first folder unless a path says otherwise.
 
 | Primitive | Source | Keep |
 | --- | --- | --- |
-| Follow state | `timelineViewport.ts` | Pure following and released states, fed by one signal for wheel, touch, scrollbar, key and command input |
-| Disclosure hold | `preserveDisclosurePosition` in `MessagesTimeline.tsx` | Anchor the pressed row before it opens, unless a live reply is being followed |
-| Settle after a jump | `settleListScroll` in `useTimelinePositionRestore.ts` | Correct until still for two frames, at most 60; reader input cancels |
 | Position per thread | `timelineScrollAnchoring.ts` | Row ID, offset in the row, at-end flag and open disclosures, for 100 threads |
 | Selection hold | `useSelectedTimelineRowIds` | Keep selected rows mounted; needed only with virtualization |
 | Work log row | `WorkLog.tsx` | Icon, one-line label and trailing slot; only the header toggles, so details stay selectable |
@@ -197,7 +189,7 @@ Read from source on 2026-12-03; the app was not run. Elavie's chat is built on i
 | Elavie piece | Where | Verdict |
 | --- | --- | --- |
 | Turn projection: messages into user-led turns, each reused while its revision is unchanged, plus navigation items | `transcript/projection.ts` | Keep as pure core. The website builds the same list by hand for its outline |
-| Transcript viewport with five modes: initializing, restoring, following end, anchoring a new turn, reading history; `onInitialLayoutStable`; restore per session | `ai-elements/transcript` | Keep the modes as the follow state of the scroller rebuild. Drop its `content-visibility` on settled turns, the bug we removed |
+| Transcript viewport with five modes: initializing, restoring, following end, anchoring a new turn, reading history; `onInitialLayoutStable`; restore per session | `ai-elements/transcript` | Done: the scroller's modes, without its `content-visibility` and timers |
 | Minimap rail on turns | `TranscriptMinimap` on `TocRail` | Already rebuilt as the website's `PromptOutline`. Built twice, so share it |
 | Part classification, call and result joined by ID, `isPartVisible`, raw fallback | `rendering/core/part.ts` | Keep as core. Pass renderers as props, not through the module-level `registerPartRenderer` |
 | Tool view: one state union for streaming input, running, approval, done, failed and denied | `rendering/core/tool.ts` | Keep the union; it matches the AI SDK table below |
@@ -206,7 +198,7 @@ Read from source on 2026-12-03; the app was not run. Elavie's chat is built on i
 | Tool, ToolGroup with counts, ToolErrorCard, Reasoning, ChainOfThought, Task, Plan, ResearchProgress | `ai-elements` | Five overlapping shapes for one idea. Build one Trace instead |
 | Approval card | `ToolApprovalCard` | Keep. Its warning colours are ad hoc; use tokens |
 | Turn activity: connecting, waiting, thinking, streaming, settling, complete, error; "Responded in 4.2s" | `turn-activity.tsx` | Keep the statuses and the elapsed label. The stages are shown by `Matrix`, built from zero |
-| Message actions (retry, edit, copy, download) shown once a reply finishes; branch navigator "2 / 3" | `message-actions.tsx`, `session-branch-navigator.tsx` | Keep |
+| Message actions (retry, edit, copy, download) shown once a reply finishes; branch navigator "2 / 3" | `message-actions.tsx`, `session-branch-navigator.tsx` | Actions done; edit and branches remain ([28](./28-agent-experience.md) C3) |
 | Follow-up suggestions | `follow-ups.tsx` | Keep |
 | Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Keep the model, later; see Composer docks |
 | Optimistic message replaced by its durable ID, kept mounted by an index key | `session-transcript.tsx` | Replace with client IDs, as the website does: the prompt and reply IDs are made before sending, so no row remounts |
@@ -236,6 +228,17 @@ Lessons from the website chat:
 
 A tool the user answers in the interface stays `input-available` after the stream stops. Show it as waiting, not failed.
 
+## Design rules
+
+What the surveyed clients that work well have in common, for every part of the agent interface:
+
+- **Move the view only when the reader asked.** An explicit command, their own send, or following they did not leave. Overlays, arriving approvals and background runs hold the view instead (coss pauses following while an overlay is open).
+- **Hold while the reader acts, then catch up.** penguin holds during its selection menu and catches up on close; the question and approval docks should behave the same way.
+- **One source per status.** Elavie's scroll button ran its own observers and disagreed with the scroller (1px against 80px). "Running", elapsed time and "busy" each come from one primitive (`toolStatus`, `elapsed`, `turnStatus`, `isResponseBusy`) that every part reads.
+- **Events, not timers.** Elavie guessed a settled layout with 120–1,500ms timers. Use real signals: resize notifications, `scrollend`, Pierre Words' `onAnimationEnd`. This applies to Trace collapsing, "Responded in" labels and showing actions.
+- **Stable keys while streaming.** Safari moves the scroll position when nodes are swapped mid-stream. Append blocks with stable keys, as Pierre Words does, and never re-key a part as it completes.
+- **One component per job.** Elavie had three transcript components and two copies of a 292-line restorer. Each block here has one owner.
+
 ## Primitives to build
 
 By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/react`, thin styled parts in `packages/ui/src/components`, one-file compositions in `blocks`.
@@ -244,7 +247,8 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | --- | --- | --- |
 | `@erbium-ui/react/message-parts` (core) | Helpers over TanStack AI `UIMessage` parts: `turnsOf`, `segmentsOf`, `isPartVisible`, `toolStatus` | Groups messages into turns and consecutive thinking and tool calls into one trace; one tool status from a call's `state` and its result. TanStack AI folds the events, so Erbium does not |
 | `@erbium-ui/react/transcript` (core) | `projectTurns`, `turnStatus`, outline entries from turns | Stable turn identity while a reply streams; feeds the outline and previous and next commands |
-| `@erbium-ui/react/message-scroller` | Follow state, anchoring, settle, disclosure and selection hold, restore | Plan section 1; Elavie's five modes |
+| `@erbium-ui/react/message-scroller` | Shipped: follow state, anchoring, disclosure and selection hold, restore | [Transcript scrolling](#transcript-scrolling) |
+| `@erbium-ui/react` follow core | Following the end and releasing on upward movement, without turns or restore, lifted from the message scroller's controller | `TraceOutput`, tool logs and terminal output, so every streaming pane behaves like the transcript |
 | `@erbium-ui/react/trace` | Open state per step: open while running, the reader's choice after a toggle, keyed by step ID | Survives remounts; one rule for tools and reasoning |
 | `@erbium-ui/react/elapsed` | One shared timer writing text without re-rendering | Running steps and "Responded in" labels |
 | `@erbium-ui/react/composer` | Scoped drafts, submission decisions and receipts. Editor handles Enter and IME. The session owns recall, Stop and held requests. | Plan section 4 |
@@ -252,14 +256,14 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | Component | `TraceOutput` | Bounded pane that follows its end; loading, empty, error and truncated states; holds code, diff or file blocks |
 | Component | `Approval` | Request text, provider choices (allow once, allow always, deny), answered and can't-reply states |
 | Component | `TurnStatus` | The status union with an elapsed label, announced politely |
-| Component | `MessageActions`, `MessageAction` | Icon buttons with tooltips, shown once a reply finishes; the branch navigator composes them |
+| Component | `MessageActions`, `MessageAction` | Shipped; the branch navigator will compose them |
 | Component | `Composer` parts | Compose the shared Tiptap surface, attachments and submit or stop controls |
 | Component | `FollowUps` | Suggestions after a reply; a click fills or sends the prompt |
 | Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
 | Block | `composer-docks` | Question, permission and queue docks stacked over the composer |
 
-Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace with the scroller's disclosure hold, because opening a step at the bottom is the first place that defect shows. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
+Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace on the follow core for its output pane. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
 
 ## Plan
 
@@ -267,11 +271,10 @@ In order. The application owns messages, transport, persistence and permissions 
 
 ### 1. Scroller
 
-`@erbium-ui/react/message-scroller` replaces `@shadcn/react/message-scroller` (directional release, an 80px zone to follow again, anchored turns handing over to following, selections and disclosures held, prepends and growth above kept in place, restore, conversation switches). What remains:
-
-- [ ] Check in real browsers: trackpad and touch momentum on macOS and iOS, find in page, Router restore after a reload, the composer changing height, and replies that animate in through Pierre Words.
+- [ ] Check in real browsers: trackpad and touch momentum on macOS and iOS, find in page, Router restore after a reload (and the 1.171.4 regression), the composer changing height, and replies that animate in through Pierre Words.
 - [ ] Turn what those checks find into browser tests.
-- [ ] Later: decide whether a turn from someone else (group chat) should anchor while the reader is scrolled up, and virtualize only after a measured need.
+- [ ] Settle the [open questions](#open-questions), starting with re-anchoring on Retry, since the website already has Retry.
+- [ ] Extract the follow core for `TraceOutput` before building it.
 
 ### 2. Trace
 
@@ -312,8 +315,7 @@ Start with the [existing pieces](./26-composer.md#current-implementation) and fo
 
 ## Decisions to make
 
-- **Where the scroller lives:** [19](./19-erbium-ui-react.md) does not list it. Rebuilding it in `@erbium-ui/react` is recommended over patching or waiting for upstream, and adds a real-browser test environment.
-- **Default reading position:** anchor each new turn near the top (shadcn), follow the bottom (OpenCode), or anchor first and follow the end once reasoning or tool work starts (t3code, `shouldReleaseTimelineAnchorForToolActivity`). Support the first two; choose the showcase default.
+- **Default reading position:** decided 2026-12-18: anchor each new turn near the top, then follow once the reply fills the view; long tool work therefore ends up followed, as t3code's `shouldReleaseTimelineAnchorForToolActivity` intends. `autoScroll` off gives a transcript that never follows.
 - **Part shape:** decided 2026-12-03: TanStack AI with its Effect integration (`/Volumes/AlirezaDev/Codes/agents/ai`, `@tanstack/ai-effect`). The server runs `AI.chat`, an Effect `Stream` whose tools are Effects given services by a Layer, and `withPersistence` saves the thread. The client reads it with `useChat`, whose `UIMessage` parts (`text`, `thinking`, `tool-call`, `tool-result` and more) are what Erbium renders. The wire is AG-UI events, but TanStack AI owns the fold, so Erbium does not consume AG-UI directly. Tool states follow TanStack AI's `ToolCallState` (`awaiting-input`, `input-streaming`, `input-complete`, `approval-requested`, `approval-responded`, `complete`, `error`); the AI SDK table above is reference only.
 - **Website:** runs on this stack since 2026-12-03, with a scripted `fakeText` model and two Effect server tools, so it needs no API key.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.

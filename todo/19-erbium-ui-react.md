@@ -6,7 +6,6 @@ Reviewed 2026-12-11. The package is published (0.4.0) with Cascader, Filters, Ed
 
 ## Open
 
-- [ ] **Message Scroller primitive.** `packages/ui/src/components/message-scroller.tsx` still wraps `@shadcn/react/message-scroller`. Rebuild it as `@erbium-ui/react/message-scroller`; scope and defects are in [20](./20-chat-experience.md).
 - [ ] **Step indicator primitive.** `packages/ui/src/blocks/step-indicator.tsx` holds the behavior. Move it into a primitive (spec below) and share one frame clock with Carousel.
 - [ ] **Date input primitive.** Spec below.
 - [ ] **Later:** Sidebar provider, Breadcrumb overflow.
