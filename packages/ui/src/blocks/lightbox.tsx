@@ -200,9 +200,13 @@ const LightboxContent = ({
             // Shared by the slides, header, and footer so they stay aligned.
             "[--lb-safe-bottom:env(safe-area-inset-bottom,0px)] [--lb-safe-top:env(safe-area-inset-top,0px)]",
             // A footer taller than the inset, such as one holding a composer, reserves its height.
-            "[--lb-inset-bottom:max(calc(4rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
-            "md:[--lb-inset-bottom:max(calc(4.5rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
-            "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:max(calc(8rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))]",
+            "[--lb-footer-min:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
+            "md:[--lb-footer-min:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
+            "has-data-[slot=lightbox-thumbnail-strip]:[--lb-footer-min:calc(8rem+var(--lb-safe-bottom))]",
+            // The footer rests at --lb-footer-min and grows with what it holds; the slides clear it
+            // either way. The footer's own floor must not read its measured height, or it could
+            // grow but never shrink back.
+            "[--lb-inset-bottom:max(var(--lb-footer-min),var(--lb-footer-height,0px))]",
             className
           )}
           onPointerDown={(event) => {
@@ -391,7 +395,7 @@ const LightboxFooter = ({
       ref={useMergedRefs(ref, footerRef)}
       data-slot="lightbox-footer"
       className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex min-h-(--lb-inset-bottom) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
+        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex min-h-(--lb-footer-min) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
         "transition-opacity duration-200 motion-reduce:transition-none",
         hideWhilePulling,
         "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",

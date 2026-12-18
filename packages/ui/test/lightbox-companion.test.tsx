@@ -119,4 +119,17 @@ describe("lightbox companion", () => {
       expect(screen.getByTestId("dock").querySelector("input")).not.toBeNull();
     });
   });
+
+  it("lets the footer shrink back as what it holds gets shorter", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Open first" }));
+    const dialog = await screen.findByRole("dialog", { name: "Images" });
+
+    // The slides clear the footer's measured height. Were the footer's own floor that height,
+    // it could grow with a taller composer but never shrink back.
+    const footer = dialog.querySelector("[data-slot=lightbox-footer]");
+
+    expect(footer?.className).toContain("min-h-(--lb-footer-min)");
+    expect(footer?.className).not.toContain("--lb-inset-bottom");
+  });
 });
