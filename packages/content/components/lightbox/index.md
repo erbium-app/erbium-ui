@@ -21,6 +21,8 @@ An agent's chat can show generated images and let the user keep prompting while 
 
 The companion measures the box while it's on the page and keeps that height while the box is away, so nothing behind the lightbox moves. The slot takes the box's size as soon as the lightbox mounts, before the image is fitted above it, so the image doesn't move when the box arrives. The box keeps its React context but mounts again in each place, so keep its state above it: put `Composer.Root` around the chat and the lightbox, and the draft, its attachments, its history and its first beam belong to the root. Escape in the box closes the lightbox, after any open suggestions.
 
+To attach the open image to the draft, put `Composer.Root` inside `Lightbox` and pass it `attached`, built from `useLightboxContext()`: the image at `activeIndex` while `mounted` is true. It attaches as the lightbox mounts, so the box is measured with the image's tile before the image is fitted above it, and it follows paging. When the lightbox closes, the reference goes: it mirrors what the reader is looking at, and one kept after closing would be sent unseen. Offer a way to attach an image for good, such as a context menu, with `useComposerAttachments().attach`.
+
 ## Slide indicator
 
 Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clickable slide dots. It reads the slide count and active index from `Lightbox`, and stays synchronized with swipes, arrow buttons, and keyboard navigation. Every dot can select its slide directly, including jumping from first to last. Long galleries show seven dots at a time, following the current slide; change it with `maxVisible`.

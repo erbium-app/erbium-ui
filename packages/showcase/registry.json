@@ -16269,10 +16269,12 @@
       "name": "lightbox-composer",
       "type": "registry:component",
       "title": "Lightbox: With composer",
-      "description": "Open an image. The prompt box moves under it, keeping the draft, and moves back when the lightbox closes.",
+      "description": "Open an image. The prompt box moves under it with the image attached, keeping the draft. Paging attaches the next image, and closing moves the box back without it.",
+      "dependencies": ["@erbium-ui/react@^0.13.0"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/lightbox",
+        "@erbium/reference-preview",
         "@erbium/styles"
       ],
       "files": [
@@ -16312,11 +16314,13 @@
       "type": "registry:item",
       "title": "Lightbox stories",
       "description": "All lightbox variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@^0.13.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/csp-provider",
         "@erbium/lightbox",
+        "@erbium/reference-preview",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",

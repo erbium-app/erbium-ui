@@ -1,3 +1,4 @@
+import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { Composer } from "@erbium/ui/blocks/composer";
 import {
   Lightbox,
@@ -5,8 +6,11 @@ import {
   LightboxCompanionSlot,
   LightboxGallery,
   LightboxTrigger,
+  useLightboxContext,
 } from "@erbium/ui/blocks/lightbox";
-import { useState } from "react";
+import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
+import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 const images = [
   {
@@ -26,10 +30,30 @@ const images = [
   width: 1800,
 }));
 
+const references = images.map((image): EditorReference => ({
+  id: image.id,
+  kind: "image",
+  label: image.label,
+  scope: "gallery",
+}));
+
+const resolve: ReferencePreviewResolver = (reference) => {
+  const image = images.find((item) => item.id === reference.id);
+
+  return (
+    image && {
+      full: { height: image.height, src: image.src, width: image.width },
+      image: { alt: image.alt, src: image.src },
+      status: "ready",
+    }
+  );
+};
+
 // The box. `Composer.Root` holds the draft, so the box keeps it wherever it renders.
 const Box = () => (
   <Composer.Frame>
     <Composer.Beam />
+    <Composer.Attachments label="Referenced images" />
     <Composer.Input placeholder="Describe a change" />
     <Composer.Toolbar>
       <Composer.Submit />
@@ -37,19 +61,44 @@ const Box = () => (
   </Composer.Frame>
 );
 
-export default function LightboxComposerExample() {
-  const [sent, setSent] = useState("");
+/*
+ * The prompt's state, inside the lightbox so it can read it: the open image is attached from the
+ * moment the lightbox mounts, follows paging, and goes when it closes.
+ */
+const Prompt = ({
+  children,
+  onSend,
+}: {
+  children: ReactNode;
+  onSend: (markdown: string) => void;
+}) => {
+  const { mounted, activeIndex } = useLightboxContext();
+  const viewing = mounted ? references.at(activeIndex) : undefined;
+  const attached = useMemo(() => (viewing ? [viewing] : []), [viewing]);
 
   return (
     <Composer.Root
       scopeKey="lightbox"
       label="Prompt"
       className="grid w-full max-w-lg gap-group"
+      context={references}
+      attached={attached}
+      resolve={resolve}
       onSubmit={({ markdown }) => {
-        setSent(markdown);
+        onSend(markdown);
       }}
     >
-      <Lightbox>
+      {children}
+    </Composer.Root>
+  );
+};
+
+export default function LightboxComposerExample() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <Lightbox>
+      <Prompt onSend={setSent}>
         <div className="grid grid-cols-2 gap-related">
           {images.map((image) => (
             <LightboxTrigger
@@ -78,8 +127,8 @@ export default function LightboxComposerExample() {
         <LightboxGallery items={images} label="Generated images">
           <LightboxCompanionSlot />
         </LightboxGallery>
-      </Lightbox>
-      {sent ? <p className="text-muted-foreground">Sent: {sent}</p> : null}
-    </Composer.Root>
+        {sent ? <p className="text-muted-foreground">Sent: {sent}</p> : null}
+      </Prompt>
+    </Lightbox>
   );
 }
