@@ -49,8 +49,23 @@ type LightboxHandle = LightboxPrimitive.LightboxHandle;
 
 const createLightboxHandle = LightboxPrimitive.createHandle;
 
-const Lightbox = (props: ComponentProps<typeof LightboxPrimitive.Root>) => (
-  <LightboxPrimitive.Root {...props} />
+type LightboxRootProps = ComponentProps<typeof LightboxPrimitive.Root>;
+
+/* The trigger the close morph lands on is scrolled into view while the lightbox covers the page:
+   on every move to another item, and again once it has opened. Paging past the visible part of a
+   scrolling strip or transcript therefore closes onto the item in view, in every scroll area
+   around the trigger, without a jump. A strip centres the item, so scroll snapping does not pull
+   it back toward a wider neighbour. Pass `null` to opt out. */
+const scrollTriggerIntoView: LightboxRootProps["scrollTriggerIntoView"] = [
+  { behavior: "instant", inline: "center", type: "onChange" },
+  { behavior: "instant", inline: "center", type: "onOpenComplete" },
+];
+
+const Lightbox = (props: LightboxRootProps) => (
+  <LightboxPrimitive.Root
+    scrollTriggerIntoView={scrollTriggerIntoView}
+    {...props}
+  />
 );
 
 // A trigger rendered as another control, such as a full-screen button or an AttachmentTrigger,

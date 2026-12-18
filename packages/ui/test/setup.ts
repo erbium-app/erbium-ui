@@ -16,6 +16,9 @@ vi.stubGlobal("matchMedia", (media: string) =>
   Object.assign(new EventTarget(), { matches: false, media })
 );
 
+// Nor can it scroll, so scrolling an element into view, as the lightbox does on paging, does nothing.
+Element.prototype.scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+
 afterEach(() => {
   cleanup();
 });

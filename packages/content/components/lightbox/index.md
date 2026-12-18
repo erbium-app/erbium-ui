@@ -11,6 +11,10 @@ For custom controls, wrap a gallery in `Lightbox`. Give each `LightboxItem` its 
 
 The gallery example shows one `LightboxThumbnail` per slide in the footer. Nest the thumbnails inside `LightboxThumbnailStripTrack` and `LightboxThumbnailStrip`, and give each an accessible label and the index of its slide. For a single image, use one trigger and slide and omit the navigation controls and thumbnail strip. Use `createLightboxHandle` with the root's `handle` prop to open a slide from code. When one lightbox serves many galleries, give each trigger a `payload` and read it inside with `useLightboxPayload`, as [Reference Preview](/docs/editor/reference-preview) does. To open from another control, render the trigger as that control with `render`; it keeps the control's styles and `data-slot`. [Attachment](/docs/components/attachment#viewing-in-a-lightbox) uses this for image attachments.
 
+## Closing onto the item in view
+
+Paging through the lightbox scrolls each item's trigger into view behind it, in every scroll area around the trigger, such as an attachment strip or a chat transcript. Closing then shrinks the image back into a trigger on screen, even one that was scrolled out of view when the lightbox opened. A horizontal strip centres the trigger, so scroll snapping keeps it in place. The lightbox covers the page while this happens, so nothing jumps. Pass `scrollTriggerIntoView={null}` to the root to turn it off, or your own options to change where the trigger lands.
+
 ## Slide indicator
 
 Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clickable slide dots. It reads the slide count and active index from `Lightbox`, and stays synchronized with swipes, arrow buttons, and keyboard navigation. Every dot can select its slide directly, including jumping from first to last. Long galleries show seven dots at a time, following the current slide; change it with `maxVisible`.

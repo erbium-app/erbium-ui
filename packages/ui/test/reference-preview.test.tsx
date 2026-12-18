@@ -263,6 +263,53 @@ describe("reference preview", () => {
     });
   });
 
+  it("scrolls the trigger of the image paged to into view, so closing lands on it", async () => {
+    const images = ["first", "second"].map((id) => ({
+      id,
+      label: id,
+      width: 1600,
+      height: 1200,
+      src: `https://cdn.test/${id}.jpg`,
+    }));
+
+    const scrolled: Element[] = [];
+
+    // jsdom has no layout, so record which trigger the lightbox asks to scroll into view.
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+      function record(this: Element) {
+        scrolled.push(this);
+      }
+    );
+
+    render(
+      <Lightbox>
+        {images.map(({ id }) => (
+          <Attachment key={id}>
+            <LightboxTrigger
+              itemId={id}
+              render={<AttachmentTrigger />}
+              aria-label={`Open ${id}`}
+            />
+          </Attachment>
+        ))}
+        <LightboxGallery items={images} label="Images" />
+      </Lightbox>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open first" }));
+    await screen.findByRole("dialog", { name: "Images" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    const second = screen.getByRole("button", {
+      hidden: true,
+      name: "Open second",
+    });
+
+    await waitFor(() => {
+      expect(scrolled).toContain(second);
+    });
+  });
+
   it("draws mentions from the host's resolution without leaking identity", async () => {
     const { surface } = await setup();
 
