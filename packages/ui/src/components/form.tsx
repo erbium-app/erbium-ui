@@ -317,11 +317,13 @@ const PasswordField = ({
   description,
   hidden,
   label,
+  onRevealedChange,
   orientation,
   required,
   ...props
 }: PasswordFieldProps) => {
   const field = useFieldContext<string>();
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   return (
     <FormField
@@ -332,10 +334,22 @@ const PasswordField = ({
     >
       <FieldLabel>{label}</FieldLabel>
       <PasswordInput
+        ref={inputRef}
         value={field.state.value}
         onBlur={field.handleBlur}
         onChange={(event) => {
           field.handleChange(event.target.value);
+        }}
+        onRevealedChange={(revealed, details) => {
+          // A browser can fill the password without a change event. The input is controlled, so
+          // it would drop that value when the toggle re-renders it as text: take it in first.
+          const filled = inputRef.current?.value;
+
+          if (filled !== undefined && filled !== field.state.value) {
+            field.handleChange(filled);
+          }
+
+          onRevealedChange?.(revealed, details);
         }}
         required={required}
         {...props}
