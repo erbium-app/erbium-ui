@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { agentTools } from "@/chat/tools";
 
-import { TranscriptTurns } from "./transcript";
+import { Transcript, TranscriptTurns } from "./transcript";
 
 type Messages = ComponentProps<typeof TranscriptTurns>["messages"];
 
@@ -41,6 +41,46 @@ const turns = (state: "input-complete" | "complete") => (
   </MessageScrollerProvider>
 );
 
+// A finished reply under each status the chat can report while it is open.
+const transcript = (status: "submitted" | "streaming" | "ready") => (
+  <Transcript threadId="thread" messages={reply("complete")} status={status} />
+);
+
+const stubResizeObserver = () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      readonly disconnect = vi.fn<() => void>();
+      readonly observe = vi.fn<() => void>();
+      readonly unobserve = vi.fn<() => void>();
+    }
+  );
+};
+
+describe(Transcript, () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("holds announcements while a reply streams", () => {
+    stubResizeObserver();
+
+    const { rerender } = render(transcript("submitted"));
+    const log = screen.getByRole("log");
+
+    expect(log.getAttribute("aria-busy")).toBe("true");
+
+    rerender(transcript("streaming"));
+
+    expect(log.getAttribute("aria-busy")).toBe("true");
+
+    rerender(transcript("ready"));
+
+    expect(log.hasAttribute("aria-busy")).toBeFalsy();
+  });
+});
+
 describe(TranscriptTurns, () => {
   afterEach(() => {
     cleanup();
@@ -48,14 +88,7 @@ describe(TranscriptTurns, () => {
   });
 
   it("shows one matrix for the work that is live, between steps too", () => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        readonly disconnect = vi.fn<() => void>();
-        readonly observe = vi.fn<() => void>();
-        readonly unobserve = vi.fn<() => void>();
-      }
-    );
+    stubResizeObserver();
 
     const { container, rerender } = render(turns("input-complete"));
 

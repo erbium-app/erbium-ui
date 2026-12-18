@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
@@ -417,8 +418,8 @@ interface TranscriptProps {
 /**
  * The scrolling conversation: each prompt and its reply, with an outline of the questions on its
  * start edge. A chat opens at its last prompt, or where the reader left it when they come back.
- * A new prompt starts near the top, and a streaming reply never pulls a reader who has scrolled
- * away.
+ * A new prompt starts near the top; once its reply fills the view, the view follows it while the
+ * reader stays at the end. A reader who has scrolled away is never pulled back.
  */
 export const Transcript = ({
   threadId,
@@ -439,12 +440,17 @@ export const Transcript = ({
   return (
     <TableOfContentsRoot source={source}>
       <MessageScrollerProvider
+        autoScroll
         defaultScrollPosition="last-anchor"
         scrollRestorationId={`transcript-${threadId}`}
       >
         <MessageScroller className="@container flex-1">
           <MessageScrollerViewport aria-label="Chat transcript">
-            <MessageScrollerContent className="mx-auto w-full max-w-3xl p-6">
+            {/* Busy while a reply streams, so the log announces the finished row, not each token. */}
+            <MessageScrollerContent
+              aria-busy={isResponseBusy(status) || undefined}
+              className="mx-auto w-full max-w-3xl p-6"
+            >
               <TranscriptTurns
                 messages={messages}
                 status={status}
