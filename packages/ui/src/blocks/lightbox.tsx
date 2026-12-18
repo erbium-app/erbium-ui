@@ -12,7 +12,13 @@ import { createContext, use, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { Button } from "#components/button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+  tooltipGroupDelay,
+} from "#components/tooltip";
 import { cn } from "#lib/utils";
 
 import { StepIndicator, StepIndicatorItem } from "./step-indicator";
@@ -444,18 +450,20 @@ const LightboxStepIndicator = ({
           setActiveIndex(index, "button");
         }}
       >
-        {Array.from({ length: itemCount }, (_, index) => (
-          <Tooltip key={index}>
-            <StepIndicatorItem
-              index={index}
-              label={labels?.[index] ?? `Slide ${index + 1}`}
-              render={<TooltipTrigger />}
-            />
-            <TooltipContent container={container}>
-              {labels?.[index] ?? `Slide ${index + 1}`}
-            </TooltipContent>
-          </Tooltip>
-        ))}
+        <TooltipProvider delay={tooltipGroupDelay}>
+          {Array.from({ length: itemCount }, (_, index) => (
+            <Tooltip key={index}>
+              <StepIndicatorItem
+                index={index}
+                label={labels?.[index] ?? `Slide ${index + 1}`}
+                render={<TooltipTrigger />}
+              />
+              <TooltipContent container={container}>
+                {labels?.[index] ?? `Slide ${index + 1}`}
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </TooltipProvider>
       </StepIndicator>
       <LightboxPrimitive.Counter className="sr-only" />
     </div>

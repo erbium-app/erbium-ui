@@ -47,7 +47,7 @@ To show one tooltip for several triggers, create a handle with `createTooltipHan
 
 ## Groups of triggers
 
-`Toolbar`, `ToggleGroup`, `ButtonGroup` and `MessageActions` wrap their items in a `TooltipProvider`. The first tooltip waits 400ms, so a pointer crossing the group doesn't open one. The next ones open at once, without animating, while the pointer stays among the triggers. Wrap other rows of icon buttons in `TooltipProvider` with `delay={400}` to get the same behaviour.
+`Toolbar` (and so the Block Editor's toolbars), `ToggleGroup`, `ButtonGroup`, `MessageActions`, the Video Player's control bar and the Lightbox's step indicator wrap their items in a `TooltipProvider`. The first tooltip waits 400ms, so a pointer crossing the group doesn't open one. The next ones open at once, without animating, while the pointer stays among the triggers. Wrap other rows of icon buttons in `TooltipProvider` with `delay={400}` to get the same behaviour.
 
 ## Interaction ownership
 
