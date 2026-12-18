@@ -1,16 +1,17 @@
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { Composer } from "@erbium/ui/blocks/composer";
 import {
+  createLightboxHandle,
   Lightbox,
   LightboxCompanion,
   LightboxCompanionSlot,
   LightboxGallery,
+  LightboxProvider,
   LightboxTrigger,
-  useLightboxContext,
+  useActiveLightbox,
 } from "@erbium/ui/blocks/lightbox";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 
 const images = [
   {
@@ -61,44 +62,27 @@ const Box = () => (
   </Composer.Frame>
 );
 
-/*
- * The prompt's state, inside the lightbox so it can read it: the open image is attached from the
- * moment the lightbox mounts, follows paging, and goes when it closes.
- */
-const Prompt = ({
-  children,
-  onSend,
-}: {
-  children: ReactNode;
-  onSend: (markdown: string) => void;
-}) => {
-  const { mounted, activeIndex } = useLightboxContext();
-  const viewing = mounted ? references.at(activeIndex) : undefined;
-  const attached = useMemo(() => (viewing ? [viewing] : []), [viewing]);
-
-  return (
-    <Composer.Root
-      scopeKey="lightbox"
-      label="Prompt"
-      className="grid w-full max-w-lg gap-group"
-      context={references}
-      attached={attached}
-      resolve={resolve}
-      onSubmit={({ markdown }) => {
-        onSend(markdown);
-      }}
-    >
-      {children}
-    </Composer.Root>
-  );
-};
-
-export default function LightboxComposerExample() {
+const Gallery = () => {
   const [sent, setSent] = useState("");
+  // The open image is attached as the lightbox mounts, follows paging, and goes when it closes.
+  const gallery = useMemo(() => createLightboxHandle(), []);
+  const viewing = useActiveLightbox(gallery);
+  const viewed = viewing ? references.at(viewing.index) : undefined;
+  const attached = useMemo(() => (viewed ? [viewed] : []), [viewed]);
 
   return (
-    <Lightbox>
-      <Prompt onSend={setSent}>
+    <Lightbox handle={gallery}>
+      <Composer.Root
+        scopeKey="lightbox"
+        label="Prompt"
+        className="grid w-full max-w-lg gap-group"
+        context={references}
+        attached={attached}
+        resolve={resolve}
+        onSubmit={({ markdown }) => {
+          setSent(markdown);
+        }}
+      >
         <div className="grid grid-cols-2 gap-related">
           {images.map((image) => (
             <LightboxTrigger
@@ -128,7 +112,16 @@ export default function LightboxComposerExample() {
           <LightboxCompanionSlot />
         </LightboxGallery>
         {sent ? <p className="text-muted-foreground">Sent: {sent}</p> : null}
-      </Prompt>
+      </Composer.Root>
     </Lightbox>
+  );
+};
+
+// An app mounts one provider at its root; the example has its own.
+export default function LightboxComposerExample() {
+  return (
+    <LightboxProvider>
+      <Gallery />
+    </LightboxProvider>
   );
 }

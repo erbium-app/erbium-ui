@@ -22,7 +22,7 @@ import {
   LightboxMedia,
   LightboxTrigger,
   LightboxZoom,
-  useLightboxCompanionPlace,
+  useActiveLightbox,
   useLightboxContext,
   useLightboxPayload,
   useLightboxTriggerContext,
@@ -264,6 +264,7 @@ const ReferencePreview = ({
 
   const [hoverTrigger, setHoverTrigger] = useState<Element | null>(null);
   const { triggers, register, finalFocus } = useReferenceGallery();
+  const active = useActiveLightbox();
 
   const context = useMemo(
     () => ({
@@ -320,7 +321,8 @@ const ReferencePreview = ({
       <HoverCard
         handle={hover}
         onOpenChange={(open, eventDetails) => {
-          if (open && viewer.isOpen) {
+          // No quick look over a lightbox, this one or another in view.
+          if (open && (viewer.isOpen || active !== null)) {
             eventDetails.cancel();
 
             return;
@@ -371,8 +373,7 @@ interface ReferencePreviewTriggerProps extends useRender.ComponentProps<"button"
 }
 
 /**
- * Opens the shared lightbox on activation, without the quick look. In a `LightboxCompanion`
- * moved under an open image it opens nothing, so viewers never stack. Use it where the trigger
+ * Opens the shared lightbox on activation, without the quick look. Use it where the trigger
  * already shows the image, such as an attachment tile. It joins the surface's gallery, so the
  * lightbox steps through it together with the mentions.
  */
@@ -382,32 +383,23 @@ const ReferenceViewerTrigger = ({
   ...props
 }: ReferencePreviewTriggerProps) => {
   const { viewer, register } = useReferencePreview("ReferenceViewerTrigger");
-  const underOpenImage = useLightboxCompanionPlace() === "slot";
-
   const [element, setElement] = useState<HTMLElement | null>(null);
-  const mergedRef = useMergedRefs(ref, setElement);
   const { scope, id, kind, label } = reference;
 
   // Every mounted trigger joins the surface's gallery, in document order.
   useEffect(() => {
-    const unregister =
-      element && !underOpenImage
-        ? register(element, { scope, id, kind, label })
-        : null;
+    const unregister = element
+      ? register(element, { scope, id, kind, label })
+      : null;
 
     return () => {
       unregister?.();
     };
-  }, [element, underOpenImage, register, scope, id, kind, label]);
-
-  // Under the open image it stays a plain button: another viewer would stack over the lightbox.
-  if (underOpenImage) {
-    return <ButtonPrimitive ref={mergedRef} {...props} />;
-  }
+  }, [element, register, scope, id, kind, label]);
 
   return (
     <LightboxTrigger
-      ref={mergedRef}
+      ref={useMergedRefs(ref, setElement)}
       handle={viewer}
       itemId={referenceKey(reference)}
       payload={reference}
@@ -499,7 +491,6 @@ const ReferenceAttachment = ({
   const resolution = resolve(reference);
   const label = resolution.label ?? reference.label;
   const message = statusMessage(resolution);
-  const underOpenImage = useLightboxCompanionPlace() === "slot";
 
   const src =
     resolution.status === "ready"
@@ -516,8 +507,7 @@ const ReferenceAttachment = ({
     </AttachmentMedia>
   );
 
-  // Under the open image it is already in view, or a page away: it opens nothing more.
-  if (src !== undefined && !underOpenImage) {
+  if (src !== undefined) {
     media = (
       <AttachmentTrigger
         aria-label={`Open ${label}`}

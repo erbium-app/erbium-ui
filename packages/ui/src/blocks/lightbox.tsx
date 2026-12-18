@@ -17,7 +17,13 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import type {
+  ComponentProps,
+  Dispatch,
+  KeyboardEvent,
+  ReactNode,
+  SetStateAction,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { Button } from "#components/button";
@@ -76,29 +82,17 @@ interface CompanionSize {
   height: number;
 }
 
-/* Where a LightboxCompanion goes while the lightbox is open, and its size on the page. */
-const LightboxCompanionContext = createContext<{
+/* What a Lightbox shares with its parts: its handle, and where its LightboxCompanion goes. */
+const LightboxRootContext = createContext<{
+  handle: LightboxHandle;
   slot: HTMLElement | null;
   setSlot: (slot: HTMLElement | null) => void;
   size: CompanionSize | undefined;
   setSize: (size: CompanionSize) => void;
 } | null>(null);
 
-/** Where a LightboxCompanion's children are: on the page, or in the slot under the open image. */
-type LightboxCompanionPlace = "page" | "slot";
-
-const LightboxCompanionPlaceContext =
-  createContext<LightboxCompanionPlace | null>(null);
-
-/**
- * Where the caller sits in a `LightboxCompanion`: `"page"` while the lightbox is closed, `"slot"`
- * while it is moved under the open image, and `null` outside a companion. In the slot, a control
- * that opens another viewer would stack a second lightbox over the one in view, so leave it out.
- */
-const useLightboxCompanionPlace = () => use(LightboxCompanionPlaceContext);
-
-const useCompanionContext = (part: string) => {
-  const context = use(LightboxCompanionContext);
+const useRootContext = (part: string) => {
+  const context = use(LightboxRootContext);
 
   if (context === null) {
     throw new Error(`<${part}> must be inside <Lightbox>.`);
@@ -107,11 +101,72 @@ const useCompanionContext = (part: string) => {
   return context;
 };
 
-const Lightbox = (props: LightboxRootProps) => {
+/** The lightbox in view inside a `LightboxProvider`. */
+interface ActiveLightbox {
+  /** The handle passed to its `Lightbox`, or the one it made itself. */
+  handle: LightboxHandle;
+  /** The item in view. */
+  index: number;
+}
+
+const LightboxProviderContext = createContext<{
+  active: ActiveLightbox | null;
+  setActive: Dispatch<SetStateAction<ActiveLightbox | null>>;
+} | null>(null);
+
+/**
+ * Shows the lightboxes inside one at a time, and tells any part inside which one is in view.
+ * While one is in view, the triggers of every other lightbox are disabled, so a control moved
+ * under the open image, such as a composer's attachment tile, never stacks a second viewer.
+ */
+const LightboxProvider = ({ children }: { children?: ReactNode }) => {
+  const [active, setActive] = useState<ActiveLightbox | null>(null);
+  const value = useMemo(() => ({ active, setActive }), [active]);
+
+  return (
+    <LightboxProviderContext value={value}>{children}</LightboxProviderContext>
+  );
+};
+
+/**
+ * The lightbox in view in the `LightboxProvider`, or `null`. It is set as the lightbox mounts,
+ * before the image is fitted, so layout that depends on it is in place when the image appears,
+ * and it clears once the lightbox has closed. Pass a handle to read only that lightbox.
+ */
+const useActiveLightbox = (handle?: LightboxHandle) => {
+  const active = use(LightboxProviderContext)?.active ?? null;
+
+  return handle === undefined || active?.handle === handle ? active : null;
+};
+
+// Tells the provider while this lightbox is mounted, and which item it shows.
+const ActiveLightboxReporter = ({ handle }: { handle: LightboxHandle }) => {
+  const setActive = use(LightboxProviderContext)?.setActive;
+  const { mounted, activeIndex } = useLightboxContext();
+
+  useLayoutEffect(() => {
+    const report = mounted ? setActive : undefined;
+    report?.({ handle, index: activeIndex });
+
+    return () => {
+      report?.((current) => (current?.handle === handle ? null : current));
+    };
+  }, [setActive, mounted, handle, activeIndex]);
+
+  return null;
+};
+
+const Lightbox = ({
+  handle: handleProp,
+  children,
+  ...props
+}: LightboxRootProps) => {
+  const ownHandle = useMemo(() => createLightboxHandle(), []);
+  const handle = handleProp ?? ownHandle;
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [size, setSize] = useState<CompanionSize>();
 
-  const companion = useMemo(
+  const root = useMemo(
     () => ({
       setSize: (next: CompanionSize) => {
         setSize((current) =>
@@ -120,39 +175,55 @@ const Lightbox = (props: LightboxRootProps) => {
             : next
         );
       },
+      handle,
       setSlot,
       size,
       slot,
     }),
-    [size, slot]
+    [handle, size, slot]
   );
 
   return (
-    <LightboxCompanionContext value={companion}>
+    <LightboxRootContext value={root}>
       <LightboxPrimitive.Root
         scrollTriggerIntoView={scrollTriggerIntoView}
+        handle={handle}
         {...props}
-      />
-    </LightboxCompanionContext>
+      >
+        <ActiveLightboxReporter handle={handle} />
+        {children}
+      </LightboxPrimitive.Root>
+    </LightboxRootContext>
   );
 };
 
 // A trigger rendered as another control, such as a full-screen button or an AttachmentTrigger,
 // keeps that control's look and data-slot, so the control's own styles still find it.
+// While another lightbox is in view, it is disabled: opening its own would stack over that one.
 const LightboxTrigger = ({
   className,
+  disabled,
   ...props
-}: ComponentProps<typeof LightboxPrimitive.Trigger>) => (
-  <LightboxPrimitive.Trigger
-    {...(props.render === undefined && { "data-slot": "lightbox-trigger" })}
-    className={cn(
-      props.render === undefined &&
-        "cursor-zoom-in has-[>:is(img,picture):only-child]:image-hairline",
-      className
-    )}
-    {...props}
-  />
-);
+}: ComponentProps<typeof LightboxPrimitive.Trigger>) => {
+  const active = useActiveLightbox();
+  const root = use(LightboxRootContext);
+
+  const covered =
+    active !== null && active.handle !== (props.handle ?? root?.handle);
+
+  return (
+    <LightboxPrimitive.Trigger
+      {...(props.render === undefined && { "data-slot": "lightbox-trigger" })}
+      disabled={disabled === true || covered}
+      className={cn(
+        props.render === undefined &&
+          "cursor-zoom-in has-[>:is(img,picture):only-child]:image-hairline",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 
 const LightboxPortal = (
   props: ComponentProps<typeof LightboxPrimitive.Portal>
@@ -436,7 +507,7 @@ const LightboxCompanion = ({
   ...props
 }: ComponentProps<"div">) => {
   const { open, setOpen } = useLightboxContext();
-  const { slot, size, setSize } = useCompanionContext("LightboxCompanion");
+  const { slot, size, setSize } = useRootContext("LightboxCompanion");
   const holderRef = useRef<HTMLDivElement>(null);
   const away = open && slot !== null;
 
@@ -478,21 +549,15 @@ const LightboxCompanion = ({
         data-lightbox-companion={away ? undefined : ""}
         style={away ? { height: size?.height } : undefined}
       >
-        {away ? (
-          createPortal(
-            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a layout-free wrapper that only passes Escape from its children on to the lightbox; the children own the controls.
-            <div className="contents" onKeyDown={closeOnEscape}>
-              <LightboxCompanionPlaceContext value="slot">
+        {away
+          ? createPortal(
+              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a layout-free wrapper that only passes Escape from its children on to the lightbox; the children own the controls.
+              <div className="contents" onKeyDown={closeOnEscape}>
                 {children}
-              </LightboxCompanionPlaceContext>
-            </div>,
-            slot
-          )
-        ) : (
-          <LightboxCompanionPlaceContext value="page">
-            {children}
-          </LightboxCompanionPlaceContext>
-        )}
+              </div>,
+              slot
+            )
+          : children}
       </div>
     </div>
   );
@@ -510,7 +575,7 @@ const LightboxCompanionSlot = ({
   ...props
 }: ComponentProps<"div">) => {
   const { open } = useLightboxContext();
-  const { setSlot, size } = useCompanionContext("LightboxCompanionSlot");
+  const { setSlot, size } = useRootContext("LightboxCompanionSlot");
 
   return (
     <div
@@ -864,7 +929,7 @@ export {
   LightboxZoomOut,
 };
 
-export { useLightboxCompanionPlace };
+export { LightboxProvider, useActiveLightbox };
 
 export {
   useLightboxContext,
@@ -873,7 +938,7 @@ export {
 } from "@ramka/react";
 
 export type {
-  LightboxCompanionPlace,
+  ActiveLightbox,
   LightboxGalleryItem,
   LightboxHandle,
   LightboxStepIndicatorProps,

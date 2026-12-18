@@ -14,6 +14,7 @@ import {
   LightboxCompanion,
   LightboxCompanionSlot,
   LightboxGallery,
+  LightboxProvider,
   LightboxTrigger,
 } from "#blocks/lightbox";
 import type { ReferencePreviewResolver } from "#blocks/reference-preview";
@@ -66,42 +67,44 @@ describe("composer attachments", () => {
     });
   });
 
-  it("opens nothing from a tile under the open image, so viewers never stack", async () => {
+  it("disables a tile under the open image, so viewers never stack", async () => {
     // jsdom has no Web Animations, which the lightbox waits on when it opens without a transition.
     Object.assign(Element.prototype, { getAnimations: () => [] });
 
     render(
-      <Lightbox>
-        <Composer.Root
-          scopeKey="prompt"
-          label="Prompt"
-          resolve={resolve}
-          attached={[viewing]}
-          onSubmit={() => {}}
-        >
-          <LightboxTrigger itemId="image-1" aria-label="View lighthouse" />
-          <LightboxCompanion>
-            <Composer.Frame>
-              <Composer.Attachments label="Attached" />
-              <Composer.Input />
-            </Composer.Frame>
-          </LightboxCompanion>
-          <LightboxGallery
-            label="Images"
-            items={[
-              {
-                height: 768,
-                id: "image-1",
-                label: "Lighthouse",
-                src: "https://cdn.test/1.png",
-                width: 1024,
-              },
-            ]}
+      <LightboxProvider>
+        <Lightbox>
+          <Composer.Root
+            scopeKey="prompt"
+            label="Prompt"
+            resolve={resolve}
+            attached={[viewing]}
+            onSubmit={() => {}}
           >
-            <LightboxCompanionSlot />
-          </LightboxGallery>
-        </Composer.Root>
-      </Lightbox>
+            <LightboxTrigger itemId="image-1" aria-label="View lighthouse" />
+            <LightboxCompanion>
+              <Composer.Frame>
+                <Composer.Attachments label="Attached" />
+                <Composer.Input />
+              </Composer.Frame>
+            </LightboxCompanion>
+            <LightboxGallery
+              label="Images"
+              items={[
+                {
+                  height: 768,
+                  id: "image-1",
+                  label: "Lighthouse",
+                  src: "https://cdn.test/1.png",
+                  width: 1024,
+                },
+              ]}
+            >
+              <LightboxCompanionSlot />
+            </LightboxGallery>
+          </Composer.Root>
+        </Lightbox>
+      </LightboxProvider>
     );
 
     fireEvent.click(
@@ -114,8 +117,10 @@ describe("composer attachments", () => {
     });
 
     expect(
-      within(strip).queryByRole("button", { name: "Open Lighthouse" })
-    ).toBeNull();
+      within(strip).getByRole<HTMLButtonElement>("button", {
+        name: "Open Lighthouse",
+      }).disabled
+    ).toBeTruthy();
     expect(
       within(strip).getByRole("button", { name: "Remove Lighthouse" })
     ).toBeDefined();
