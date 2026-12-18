@@ -27,6 +27,7 @@ import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
 import { DropzoneOverlay, UploadAttachment } from "./dropzone";
+import { useLightboxCompanionPlace } from "./lightbox";
 import {
   ReferenceAttachment,
   ReferencePreview,
@@ -240,6 +241,8 @@ const Attach = ({
 const Attachments = ({ label = "Attachments" }: { label?: string }) => {
   const { attachments, uploads, remove, disabled } = useComposerAttachments();
   const scopeKey = useComposerScopeKey();
+  // Under the open image, in a lightbox companion's slot, a tile opens nothing more.
+  const underOpenImage = useLightboxCompanionPlace() === "slot";
 
   return attachments.length > 0 ? (
     <div className="w-full min-w-0 px-3 pt-2 contain-[inline-size]">
@@ -255,7 +258,11 @@ const Attachments = ({ label = "Attachments" }: { label?: string }) => {
               store={uploads}
               id={reference.id}
               imageLayout="tile"
-              trigger={<ReferenceViewerTrigger reference={reference} />}
+              trigger={
+                underOpenImage ? undefined : (
+                  <ReferenceViewerTrigger reference={reference} />
+                )
+              }
               disabled={disabled}
               size="sm"
               className="max-w-48"

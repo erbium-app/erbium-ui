@@ -1,8 +1,21 @@
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { Composer } from "#blocks/composer";
+import {
+  Lightbox,
+  LightboxCompanion,
+  LightboxCompanionSlot,
+  LightboxGallery,
+  LightboxTrigger,
+} from "#blocks/lightbox";
 import type { ReferencePreviewResolver } from "#blocks/reference-preview";
 
 const viewing: EditorReference = {
@@ -51,5 +64,60 @@ describe("composer attachments", () => {
     await waitFor(() => {
       expect(screen.queryByRole("group", { name: "Attached" })).toBeNull();
     });
+  });
+
+  it("opens nothing from a tile under the open image, so viewers never stack", async () => {
+    // jsdom has no Web Animations, which the lightbox waits on when it opens without a transition.
+    Object.assign(Element.prototype, { getAnimations: () => [] });
+
+    render(
+      <Lightbox>
+        <Composer.Root
+          scopeKey="prompt"
+          label="Prompt"
+          resolve={resolve}
+          attached={[viewing]}
+          onSubmit={() => {}}
+        >
+          <LightboxTrigger itemId="image-1" aria-label="View lighthouse" />
+          <LightboxCompanion>
+            <Composer.Frame>
+              <Composer.Attachments label="Attached" />
+              <Composer.Input />
+            </Composer.Frame>
+          </LightboxCompanion>
+          <LightboxGallery
+            label="Images"
+            items={[
+              {
+                height: 768,
+                id: "image-1",
+                label: "Lighthouse",
+                src: "https://cdn.test/1.png",
+                width: 1024,
+              },
+            ]}
+          >
+            <LightboxCompanionSlot />
+          </LightboxGallery>
+        </Composer.Root>
+      </Lightbox>
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "View lighthouse" })
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Images" });
+
+    const strip = await within(dialog).findByRole("group", {
+      name: "Attached",
+    });
+
+    expect(
+      within(strip).queryByRole("button", { name: "Open Lighthouse" })
+    ).toBeNull();
+    expect(
+      within(strip).getByRole("button", { name: "Remove Lighthouse" })
+    ).toBeDefined();
   });
 });

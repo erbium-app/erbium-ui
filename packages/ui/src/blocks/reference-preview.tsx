@@ -22,6 +22,7 @@ import {
   LightboxMedia,
   LightboxTrigger,
   LightboxZoom,
+  useLightboxCompanionPlace,
   useLightboxContext,
   useLightboxPayload,
   useLightboxTriggerContext,
@@ -370,7 +371,8 @@ interface ReferencePreviewTriggerProps extends useRender.ComponentProps<"button"
 }
 
 /**
- * Opens the shared lightbox on activation, without the quick look. Use it where the trigger
+ * Opens the shared lightbox on activation, without the quick look. In a `LightboxCompanion`
+ * moved under an open image it opens nothing, so viewers never stack. Use it where the trigger
  * already shows the image, such as an attachment tile. It joins the surface's gallery, so the
  * lightbox steps through it together with the mentions.
  */
@@ -380,24 +382,32 @@ const ReferenceViewerTrigger = ({
   ...props
 }: ReferencePreviewTriggerProps) => {
   const { viewer, register } = useReferencePreview("ReferenceViewerTrigger");
+  const underOpenImage = useLightboxCompanionPlace() === "slot";
 
   const [element, setElement] = useState<HTMLElement | null>(null);
+  const mergedRef = useMergedRefs(ref, setElement);
   const { scope, id, kind, label } = reference;
 
   // Every mounted trigger joins the surface's gallery, in document order.
   useEffect(() => {
-    const unregister = element
-      ? register(element, { scope, id, kind, label })
-      : null;
+    const unregister =
+      element && !underOpenImage
+        ? register(element, { scope, id, kind, label })
+        : null;
 
     return () => {
       unregister?.();
     };
-  }, [element, register, scope, id, kind, label]);
+  }, [element, underOpenImage, register, scope, id, kind, label]);
+
+  // Under the open image it stays a plain button: another viewer would stack over the lightbox.
+  if (underOpenImage) {
+    return <ButtonPrimitive ref={mergedRef} {...props} />;
+  }
 
   return (
     <LightboxTrigger
-      ref={useMergedRefs(ref, setElement)}
+      ref={mergedRef}
       handle={viewer}
       itemId={referenceKey(reference)}
       payload={reference}
@@ -489,6 +499,7 @@ const ReferenceAttachment = ({
   const resolution = resolve(reference);
   const label = resolution.label ?? reference.label;
   const message = statusMessage(resolution);
+  const underOpenImage = useLightboxCompanionPlace() === "slot";
 
   const src =
     resolution.status === "ready"
@@ -505,7 +516,8 @@ const ReferenceAttachment = ({
     </AttachmentMedia>
   );
 
-  if (src !== undefined) {
+  // Under the open image it is already in view, or a page away: it opens nothing more.
+  if (src !== undefined && !underOpenImage) {
     media = (
       <AttachmentTrigger
         aria-label={`Open ${label}`}

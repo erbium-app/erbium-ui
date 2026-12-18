@@ -785,6 +785,7 @@
         "@erbium/editor-suggestion-menu",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/lightbox",
         "@erbium/reference-preview",
         "@erbium/utils"
       ],

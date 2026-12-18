@@ -84,6 +84,19 @@ const LightboxCompanionContext = createContext<{
   setSize: (size: CompanionSize) => void;
 } | null>(null);
 
+/** Where a LightboxCompanion's children are: on the page, or in the slot under the open image. */
+type LightboxCompanionPlace = "page" | "slot";
+
+const LightboxCompanionPlaceContext =
+  createContext<LightboxCompanionPlace | null>(null);
+
+/**
+ * Where the caller sits in a `LightboxCompanion`: `"page"` while the lightbox is closed, `"slot"`
+ * while it is moved under the open image, and `null` outside a companion. In the slot, a control
+ * that opens another viewer would stack a second lightbox over the one in view, so leave it out.
+ */
+const useLightboxCompanionPlace = () => use(LightboxCompanionPlaceContext);
+
 const useCompanionContext = (part: string) => {
   const context = use(LightboxCompanionContext);
 
@@ -465,15 +478,21 @@ const LightboxCompanion = ({
         data-lightbox-companion={away ? undefined : ""}
         style={away ? { height: size?.height } : undefined}
       >
-        {away
-          ? createPortal(
-              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a layout-free wrapper that only passes Escape from its children on to the lightbox; the children own the controls.
-              <div className="contents" onKeyDown={closeOnEscape}>
+        {away ? (
+          createPortal(
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a layout-free wrapper that only passes Escape from its children on to the lightbox; the children own the controls.
+            <div className="contents" onKeyDown={closeOnEscape}>
+              <LightboxCompanionPlaceContext value="slot">
                 {children}
-              </div>,
-              slot
-            )
-          : children}
+              </LightboxCompanionPlaceContext>
+            </div>,
+            slot
+          )
+        ) : (
+          <LightboxCompanionPlaceContext value="page">
+            {children}
+          </LightboxCompanionPlaceContext>
+        )}
       </div>
     </div>
   );
@@ -845,10 +864,17 @@ export {
   LightboxZoomOut,
 };
 
+export { useLightboxCompanionPlace };
+
 export {
   useLightboxContext,
   useLightboxPayload,
   useLightboxTriggerContext,
 } from "@ramka/react";
 
-export type { LightboxGalleryItem, LightboxHandle, LightboxStepIndicatorProps };
+export type {
+  LightboxCompanionPlace,
+  LightboxGalleryItem,
+  LightboxHandle,
+  LightboxStepIndicatorProps,
+};
