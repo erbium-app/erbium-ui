@@ -9,6 +9,11 @@
 - A docs page needs `packages/showcase/src/<name>/catalog.tsx`, `packages/content/components/<name>/index.md` with one `<variant>.md` per story, and the name in `packages/content/src/sections.json`, whose section (Components, Blocks…) sets the URL. Component CSS goes in `packages/ui/src/styles/<name>.css`, imported by `globals.css`.
 - `registry:check` reports a stale registry until the regenerated output is committed.
 
+## Reading
+
+- Read only files the task touches. Never read generated output: `packages/*/registry.json`, `packages/*/public/r/`, `packages/showcase/manifest.json`, `dist/`, `bun.lock`. Regenerate it instead.
+- Keep it out of diffs and logs too: `git diff -- . ':!**/public/r/**' ':!**/registry.json' ':!**/manifest.json'`, and likewise for `git show` and `git log -p`. Unrelated files poison the context.
+
 ## Imports
 
 - Never climb with `../`; the linter rejects it. Import a sibling with `./`, another package by name, and anything else in the same package through an alias: `@/` in apps and the `#` entries of `package.json#imports` in packages.
