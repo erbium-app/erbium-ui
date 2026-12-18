@@ -48,6 +48,19 @@ const useDropzone = () => {
   return { ...state, open, addFiles };
 };
 
+/** The surrounding dropzone, or `null` outside one, for parts that work with or without files. */
+const useOptionalDropzone = () => {
+  const context = React.use(DropzoneContext);
+
+  return (
+    context && {
+      ...context.state,
+      open: context.open,
+      addFiles: context.addFiles,
+    }
+  );
+};
+
 // Root
 
 interface DropzoneRootProps
@@ -228,7 +241,7 @@ const DropzoneTrigger = ({ render, type, ...props }: DropzoneTriggerProps) => {
   });
 };
 
-export { DropzoneRoot, DropzoneTrigger, useDropzone };
+export { DropzoneRoot, DropzoneTrigger, useDropzone, useOptionalDropzone };
 
 export type {
   DropzoneDetails,

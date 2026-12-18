@@ -23,6 +23,7 @@ import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
 import {
+  editorReferenceKey,
   readEditorAttachments,
   readEditorReferences,
 } from "#editor/reference/core";
@@ -71,7 +72,18 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   data?: Data;
   intent?: Intent;
   plugins?: readonly ComposerPlugin[];
+  /**
+   * The host's references the draft may point at, such as images earlier in the chat. They are
+   * offered in `@` suggestions, and the draft may mention or attach them.
+   */
   context?: readonly EditorReference[];
+  /**
+   * The host's references attached for as long as they are passed, such as the image open in a
+   * lightbox. They come first in the attachments and go with a send, but never enter the
+   * document, its Undo history or a stored draft, and alone they do not make a draft sendable.
+   * Removing one hides it until the list changes.
+   */
+  attached?: readonly EditorReference[];
   attachments?: ComposerFiles<Result>;
   submitOn?: ComposerPresetOptions["submitOn"];
   taskItem?: ComposerPresetOptions["taskItem"];
@@ -142,6 +154,53 @@ const Submit = ({
 };
 
 const noPlugins: readonly ComposerPlugin[] = [];
+
+const noReferences: readonly EditorReference[] = [];
+
+const noKeys: ReadonlySet<string> = new Set();
+
+/*
+ * The host's attached references, less the ones the reader removed. A removal lasts until the
+ * host passes a different list, such as when the lightbox pages to another image.
+ */
+const useAttached = (
+  attached: readonly EditorReference[],
+  context: readonly EditorReference[]
+) => {
+  const listed = attached.map(editorReferenceKey).join("\n");
+  const [removed, setRemoved] = useState({ listed, keys: noKeys });
+
+  if (removed.listed !== listed) {
+    setRemoved({ listed, keys: noKeys });
+  }
+
+  const visible = useMemo(
+    () =>
+      removed.keys.size === 0
+        ? attached
+        : attached.filter(
+            (reference) => !removed.keys.has(editorReferenceKey(reference))
+          ),
+    [attached, removed.keys]
+  );
+
+  const hosted = useMemo(
+    () => new Set([...context, ...attached].map(editorReferenceKey)),
+    [context, attached]
+  );
+
+  const dismiss = useStableCallback((reference: EditorReference) => {
+    const key = editorReferenceKey(reference);
+
+    setRemoved((current) =>
+      current.listed === listed && !current.keys.has(key)
+        ? { listed, keys: new Set([...current.keys, key]) }
+        : current
+    );
+  });
+
+  return { attached: visible, hosted, dismiss };
+};
 
 const isEmptyDraft = (doc: Node) =>
   doc.textContent.trim() === "" &&
@@ -218,6 +277,7 @@ const Draft = <Data, Intent, Result>(
     data,
     plugins = noPlugins,
     context,
+    attached: attachedProp = noReferences,
     submitOn,
     taskItem,
     referenceView,
@@ -229,6 +289,11 @@ const Draft = <Data, Intent, Result>(
   );
 
   const files = useDraftFiles(manager, props.attachments);
+
+  const { attached, hosted, dismiss } = useAttached(
+    attachedProp,
+    context ?? noReferences
+  );
 
   const delivery = useMemo(() => createComposerDelivery(), []);
   const [generation, setGeneration] = useState(0);
@@ -274,7 +339,7 @@ const Draft = <Data, Intent, Result>(
       scopeKey,
       revision.current,
       data,
-      manager,
+      { manager, attached, hosted },
       preset.extensions
     )
   );
@@ -297,7 +362,7 @@ const Draft = <Data, Intent, Result>(
 
   const submit = useStableCallback((editor: Editor) => {
     const reason = availability(
-      contentState(editor, allowAttachmentsOnly, manager?.scope),
+      contentState(editor, allowAttachmentsOnly, manager?.scope, hosted),
       blocked || readOnly,
       manager?.blockers()[0]?.status,
       delivery.getSnapshot()
@@ -377,9 +442,15 @@ const Draft = <Data, Intent, Result>(
       allowAttachmentsOnly,
       sources,
       context,
+      attached,
+      hosted,
+      dismiss,
       blocked: blocked || readOnly,
     }),
     [
+      attached,
+      hosted,
+      dismiss,
       delivery,
       validateEmpty,
       scopeKey,

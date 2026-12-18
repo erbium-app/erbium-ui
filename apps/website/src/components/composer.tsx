@@ -134,7 +134,7 @@ const Panel = createContext<PanelValue | null>(null);
 const PromptForm = ({ children }: { children: React.ReactNode }) => {
   const { form, preview, setPreview } = usePanel();
   const { submit, snapshot } = useComposerActions();
-  const { files } = useComposerAttachments();
+  const { attachments: files } = useComposerAttachments();
   const availability = useComposerAvailability();
   const blocked = availability !== "ready" && availability !== "empty";
 

@@ -4,8 +4,10 @@ import { createContext, use, useSyncExternalStore } from "react";
 
 import { useEditorInstance } from "#editor/context";
 import { isEditorEditable, runEditorCommand } from "#editor/core";
+import { insertEditorQuote } from "#editor/quote";
 import { insertEditorReference } from "#editor/reference/commands";
 import {
+  editorReferenceKey,
   readEditorAttachments,
   readEditorReferences,
 } from "#editor/reference/core";
@@ -28,6 +30,12 @@ interface Controls {
   allowAttachmentsOnly: boolean;
   sources: EditorSuggestionSources;
   context?: readonly EditorReference[];
+  /** The host's attached references the reader has not removed. */
+  attached: readonly EditorReference[];
+  /** Keys of the host references the draft may attach: `context` and `attached`. */
+  hosted: ReadonlySet<string>;
+  /** Hides one of the host's attached references until they change. */
+  dismiss: (reference: EditorReference) => void;
 }
 
 const Context = createContext<Controls | null>(null);
@@ -66,13 +74,19 @@ const useComposerActions = () => {
       editor.commands.insertContent({ type: "text", text }),
     insertReference: (reference: EditorReference) =>
       runEditorCommand(editor, insertEditorReference(reference)),
+    /**
+     * Quotes text, such as a selection from a message, at the end of the draft, with the caret
+     * on a new line below it. It is its own Undo step and focuses the draft.
+     */
+    quote: (text: string) => runEditorCommand(editor, insertEditorQuote(text)),
   };
 };
 
 const contentState = (
   editor: Editor | null,
   allowFiles: boolean,
-  scopeKey?: string
+  scopeKey: string | undefined,
+  hosted: ReadonlySet<string>
 ) => {
   if (!isEditorEditable(editor)) {
     return "readonly";
@@ -82,7 +96,12 @@ const contentState = (
 
   const attached = readEditorAttachments(doc);
 
-  if (attached.some((item) => item.scope !== scopeKey)) {
+  // Uploads belong to the composer's scope; anything else is the host's, and it must vouch for it.
+  if (
+    attached.some(
+      (item) => item.scope !== scopeKey && !hosted.has(editorReferenceKey(item))
+    )
+  ) {
     return "missing-attachment";
   }
 
@@ -129,7 +148,7 @@ const availability = (
 };
 
 const useComposerAvailability = () => {
-  const { blocked, allowAttachmentsOnly } = useControls();
+  const { blocked, allowAttachmentsOnly, hosted } = useControls();
   const manager = useFiles()?.manager;
   const file = useFileBlocker(manager);
   const state = useComposerSubmission();
@@ -138,7 +157,8 @@ const useComposerAvailability = () => {
 
   const content = useEditorState({
     editor,
-    selector: () => contentState(editor, allowAttachmentsOnly, manager?.scope),
+    selector: () =>
+      contentState(editor, allowAttachmentsOnly, manager?.scope, hosted),
   });
 
   return availability(content ?? "readonly", blocked, file, state);

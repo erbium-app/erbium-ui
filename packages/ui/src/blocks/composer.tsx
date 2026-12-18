@@ -4,6 +4,7 @@ import {
   useComposerResolver,
   useComposerSuggestions,
   useComposerAttachments,
+  useComposerScopeKey,
 } from "@erbium-ui/react/composer";
 import type { ComposerRootProps } from "@erbium-ui/react/composer";
 import { createTaskItem } from "@erbium-ui/react/editor/presets/block";
@@ -26,7 +27,11 @@ import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
 import { DropzoneOverlay, UploadAttachment } from "./dropzone";
-import { ReferencePreview, ReferenceViewerTrigger } from "./reference-preview";
+import {
+  ReferenceAttachment,
+  ReferencePreview,
+  ReferenceViewerTrigger,
+} from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
 
 const taskItem = createTaskItem(Checkbox);
@@ -35,10 +40,23 @@ const taskItem = createTaskItem(Checkbox);
  * Whether the composer has played its first beam. It belongs to the root, so a frame that moves,
  * such as into a lightbox and back, does not play it again.
  */
-const IntroContext = createContext<{
-  played: boolean;
-  onPlay: () => void;
-} | null>(null);
+interface Intro {
+  played: () => boolean;
+  markPlayed: () => void;
+}
+
+const IntroContext = createContext<Intro | null>(null);
+
+const createIntro = (): Intro => {
+  let played = false;
+
+  return {
+    markPlayed: () => {
+      played = true;
+    },
+    played: () => played,
+  };
+};
 
 const Preview = ({
   resolve,
@@ -46,27 +64,11 @@ const Preview = ({
 }: {
   resolve?: ReferencePreviewResolver;
   children: ReactNode;
-}) => {
-  const [played, setPlayed] = useState(false);
-
-  const intro = useMemo(
-    () => ({
-      onPlay: () => {
-        setPlayed(true);
-      },
-      played,
-    }),
-    [played]
-  );
-
-  return (
-    <IntroContext value={intro}>
-      <ReferencePreview resolve={useComposerResolver(resolve)}>
-        {children}
-      </ReferencePreview>
-    </IntroContext>
-  );
-};
+}) => (
+  <ReferencePreview resolve={useComposerResolver(resolve)}>
+    {children}
+  </ReferencePreview>
+);
 
 const Root = <Data, Intent, Result>({
   resolve,
@@ -75,25 +77,31 @@ const Root = <Data, Intent, Result>({
   ...props
 }: ComposerRootProps<Data, Intent, Result> & {
   resolve?: ReferencePreviewResolver;
-}) => (
-  <Primitive.Root
-    {...props}
-    taskItem={taskItem}
-    referenceView={editorReferenceView}
-    attachments={
-      attachments && {
-        ...attachments,
-        // No box of its own, so the root's className lays out everything it holds, which can be
-        // a whole chat with the composer docked below it or moved into a lightbox.
-        render: attachments.render ?? (
-          <div data-slot="dropzone" className="group/dropzone contents" />
-        ),
+}) => {
+  const intro = useMemo(() => createIntro(), []);
+
+  return (
+    <Primitive.Root
+      {...props}
+      taskItem={taskItem}
+      referenceView={editorReferenceView}
+      attachments={
+        attachments && {
+          ...attachments,
+          // No box of its own, so the root's className lays out everything it holds, which can
+          // be a whole chat with the composer docked below it or moved into a lightbox.
+          render: attachments.render ?? (
+            <div data-slot="dropzone" className="group/dropzone contents" />
+          ),
+        }
       }
-    }
-  >
-    <Preview resolve={resolve}>{children}</Preview>
-  </Primitive.Root>
-);
+    >
+      <IntroContext value={intro}>
+        <Preview resolve={resolve}>{children}</Preview>
+      </IntroContext>
+    </Primitive.Root>
+  );
+};
 
 const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   <InputGroup
@@ -183,14 +191,12 @@ const Beam = ({ active = false }: { active?: boolean }) => {
   const intro = use(IntroContext);
 
   const [initial, setInitial] = useState(
-    () => !active && intro?.played !== true
+    () => !active && intro?.played() !== true
   );
 
-  const onPlay = intro?.onPlay;
-
   useEffect(() => {
-    onPlay?.();
-  }, [onPlay]);
+    intro?.markPlayed();
+  }, [intro]);
 
   if (initial && (active || state.kind !== "idle")) {
     setInitial(false);
@@ -227,29 +233,44 @@ const Attach = ({
   </Primitive.Attach>
 );
 
-/* Images show as tiles and other files as cards, the same height, so one strip holds both. A
-   finished image opens in the lightbox the mentions share, so the viewer steps through both. */
+/* Uploaded images show as tiles and other files as cards, the same height, so one strip holds
+   both. The host's references, such as an image earlier in the chat, show as tiles drawn from
+   the resolver. A finished image opens in the lightbox the mentions share, so the viewer steps
+   through both. */
 const Attachments = ({ label = "Attachments" }: { label?: string }) => {
-  const { files, uploads, remove, disabled } = useComposerAttachments();
+  const { attachments, uploads, remove, disabled } = useComposerAttachments();
+  const scopeKey = useComposerScopeKey();
 
-  return files.length > 0 ? (
+  return attachments.length > 0 ? (
     <div className="w-full min-w-0 px-3 pt-2 contain-[inline-size]">
       <AttachmentGroup aria-label={label}>
-        {files.map((reference) => (
-          <UploadAttachment
-            key={editorReferenceKey(reference)}
-            store={uploads}
-            id={reference.id}
-            imageLayout="tile"
-            trigger={<ReferenceViewerTrigger reference={reference} />}
-            disabled={disabled}
-            size="sm"
-            className="max-w-48"
-            onRemove={() => {
-              remove(reference);
-            }}
-          />
-        ))}
+        {attachments.map((reference) => {
+          const onRemove = () => {
+            remove(reference);
+          };
+
+          return uploads && reference.scope === scopeKey ? (
+            <UploadAttachment
+              key={editorReferenceKey(reference)}
+              store={uploads}
+              id={reference.id}
+              imageLayout="tile"
+              trigger={<ReferenceViewerTrigger reference={reference} />}
+              disabled={disabled}
+              size="sm"
+              className="max-w-48"
+              onRemove={onRemove}
+            />
+          ) : (
+            <ReferenceAttachment
+              key={editorReferenceKey(reference)}
+              reference={reference}
+              disabled={disabled}
+              size="sm"
+              onRemove={onRemove}
+            />
+          );
+        })}
       </AttachmentGroup>
     </div>
   ) : null;

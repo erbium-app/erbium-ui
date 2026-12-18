@@ -7,19 +7,15 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 
-import { useAttachments } from "#attachment-manager/client";
 import type {
   AttachmentManager,
   AttachmentManagerOptions,
 } from "#attachment-manager/core";
-import { DropzoneRoot, useDropzone } from "#dropzone/parts";
+import { DropzoneRoot } from "#dropzone/parts";
 import type { DropzoneRootProps } from "#dropzone/parts";
 import { useEditorAttachments } from "#editor/attachments";
 import { useEditorInstance, useEditorReadOnly } from "#editor/context";
-import { runEditorCommand } from "#editor/core";
-import { detachEditorReference } from "#editor/reference/commands";
 import { readEditorAttachments } from "#editor/reference/core";
-import type { EditorReference } from "#editor/reference/core";
 import { missingContext } from "#internal/dom";
 
 type Zone = Pick<
@@ -83,36 +79,6 @@ const ComposerZone = ({ children }: { children: ReactNode }) => {
   );
 };
 
-const useComposerAttachments = () => {
-  const { manager, intake } =
-    useFiles() ??
-    missingContext(
-      "useComposerAttachments",
-      "<Composer.Root attachments={...}>"
-    );
-
-  const files = useAttachments(manager);
-  const editor = useEditorInstance();
-  const { open, addFiles, disabled } = useDropzone();
-
-  return {
-    files,
-    addFiles,
-    disabled,
-    uploads: manager.uploads,
-    rejected: intake.rejected,
-    openPicker: open,
-
-    remove: (reference: EditorReference) =>
-      !disabled && runEditorCommand(editor, detachEditorReference(reference)),
-    retry: (id: string) => {
-      if (!disabled) {
-        manager.uploads.retry(id);
-      }
-    },
-  };
-};
-
 const noop = () => () => {
   // No store is mounted for a text-only draft.
 };
@@ -123,14 +89,6 @@ const useFileBlocker = (manager?: AttachmentManager) => {
   return useSyncExternalStore(manager?.subscribe ?? noop, read, read);
 };
 
-export {
-  Files,
-  useDraftFiles,
-  noop,
-  ComposerZone,
-  useComposerAttachments,
-  useFiles,
-  useFileBlocker,
-};
+export { Files, useDraftFiles, noop, ComposerZone, useFiles, useFileBlocker };
 
 export type { ComposerFiles };

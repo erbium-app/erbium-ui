@@ -6,7 +6,7 @@
   "description": "Select the sentence and choose **Ask AI**, then type **make**. Use ↑ and ↓ to choose a match and Enter to run it. Try **Change tone** for nested options. Enter sends a custom prompt when nothing matches. This example uses local sample replies. Custom prompts use the longer reply by default.",
   "dependencies": [
     "@base-ui/react@^1.10.0",
-    "@erbium-ui/react@^0.12.0",
+    "@erbium-ui/react@^0.13.0",
     "@shadcn/helpers@^0.3.0",
     "@tanstack/ai-react@1.5.0"
   ],

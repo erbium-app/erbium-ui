@@ -33,7 +33,7 @@ Supply a unique `scopeKey` per active draft. Changing it destroys the editor and
 Configure `submitOn` as `"enter"` or `"mod-enter"` at mount. Shift+Enter inserts a break. Open suggestions handle Enter and Tab first. Set `readOnly` to prevent edits, or `blocked` to prevent sending while allowing edits. Set `allowAttachmentsOnly` when the host accepts files without text. Pass `onEmpty` to run form validation when the user tries to send an empty draft.
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
-- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `submit`, `snapshot` and `reconcile`. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
+- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
@@ -67,7 +67,9 @@ Return `rejected` with a reason when retrying is safe. A thrown error, mismatche
 
 Pass `attachments={{ upload, accept, maxFiles, maxSize, target }}` to own one [attachment manager](/docs/react/attachment-manager) per scope. The [dropzone](/docs/react/dropzone) rules apply to each batch. Alternatively pass `attachments={{ manager }}` with a dedicated manager whose scope matches the draft. The document determines membership. Acceptance clears the manager for an unchanged draft. The host owns cleanup on unmount for an external manager.
 
-Inside a file-enabled root, `useComposerAttachments()` exposes `files`, `uploads`, `openPicker`, `addFiles`, `remove`, `retry`, `disabled` and structured `rejected` entries. Removing a file and its mentions takes one Undo step. Pass static references via `context`. For custom previews, `useComposerResolver(resolve)` resolves attachments and delegates other scopes to your lookup. Use `referenceView` for custom editor node views.
+`useComposerAttachments()` exposes `attachments`, `uploads`, `attach`, `remove`, `openPicker`, `addFiles`, `retry`, `disabled` and structured `rejected` entries. `attachments` is everything the next send carries, in order. Removing an attachment and its mentions takes one Undo step. Without `attachments` on the root there are no uploads: `uploads` is `null` and the file actions do nothing.
+
+Pass the host's references, such as images earlier in the chat, as `context`. They are offered in `@` suggestions, and the draft may mention them or `attach` them; an attached host reference is sent with `result: null`. Pass `attached` for references that belong to the draft only while the host shows them, such as the image open in a lightbox. They come first in `attachments` and go with a send, but never enter the document, its Undo history or a stored draft, and alone they do not make a draft sendable. Removing one hides it until the host passes a different list. For custom previews, `useComposerResolver(resolve)` resolves attachments and delegates other scopes to your lookup. Use `referenceView` for custom editor node views.
 
 ## Plugins
 

@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Stepper: Headless",
   "description": "The `@erbium-ui/react/stepper` parts render no styles. Their state is in `data-status`, `data-invalid`, `data-optional` and `aria-disabled`, so plain CSS styles them.",
-  "dependencies": ["@erbium-ui/react@^0.12.0"],
+  "dependencies": ["@erbium-ui/react@^0.13.0"],
   "registryDependencies": ["@erbium/styles"],
   "files": [
     {

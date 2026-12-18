@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 
+import { editorReferenceKey } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import type { EditorReferenceProjection } from "#editor/reference/projection";
 
@@ -205,7 +206,27 @@ const readComposerDraft = (value: unknown): ComposerDraft | null => {
   return createComposerDraft(document);
 };
 
+/**
+ * Everything the next send carries, in order: the host's `attached` references the reader has
+ * not removed, then the draft's own attachments, uploads and host references alike. A reference
+ * held in both places is listed once.
+ */
+const sendOrder = (
+  attached: readonly EditorReference[],
+  drafted: readonly EditorReference[]
+) => {
+  const drafts = new Set(drafted.map(editorReferenceKey));
+
+  return [
+    ...attached.filter(
+      (reference) => !drafts.has(editorReferenceKey(reference))
+    ),
+    ...drafted,
+  ];
+};
+
 export {
+  sendOrder,
   canSubmit,
   createComposerDelivery,
   acceptSubmission,

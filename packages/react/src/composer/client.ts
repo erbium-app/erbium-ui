@@ -9,6 +9,6 @@ export {
   useComposerSubmission,
 } from "./controls";
 
-export { useComposerAttachments } from "./attachments";
+export { useComposerAttachments } from "./draft-attachments";
 
 export { useComposerResolver } from "./references";

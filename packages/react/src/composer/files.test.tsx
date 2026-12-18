@@ -17,7 +17,7 @@ const Availability = () => <output>{useComposerAvailability()}</output>;
 const Controls = () => {
   const editor = useEditorInstance();
   const { insertText } = useComposerActions();
-  const { files, remove, rejected } = useComposerAttachments();
+  const { attachments, remove, rejected } = useComposerAttachments();
   const availability = useComposerAvailability();
   const submission = useComposerSubmission();
 
@@ -46,7 +46,7 @@ const Controls = () => {
       >
         Undo
       </button>
-      {files.map((file) => (
+      {attachments.map((file) => (
         <button
           type="button"
           key={file.id}

@@ -246,14 +246,14 @@ describe("composer drafts", () => {
 });
 
 const Files = () => {
-  const { files } = useComposerAttachments();
+  const { attachments } = useComposerAttachments();
 
   return (
     <>
       <Composer.Input />
       <output>{useComposerAvailability()}</output>
       <ul>
-        {files.map((file) => (
+        {attachments.map((file) => (
           <li key={file.id}>{file.label}</li>
         ))}
       </ul>

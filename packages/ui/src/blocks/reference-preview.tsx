@@ -27,6 +27,12 @@ import {
   useLightboxTriggerContext,
 } from "#blocks/lightbox";
 import {
+  Attachment,
+  AttachmentMedia,
+  AttachmentRemove,
+  AttachmentTrigger,
+} from "#components/attachment";
+import {
   createHoverCardHandle,
   HoverCard,
   HoverCardContent,
@@ -447,6 +453,97 @@ const ReferencePreviewImage = ({
   );
 };
 
+const attachmentState: Record<
+  ReferencePreviewResolution["status"],
+  NonNullable<ComponentProps<typeof Attachment>["state"]>
+> = {
+  denied: "error",
+  failed: "error",
+  loading: "processing",
+  ready: "done",
+  unavailable: "error",
+};
+
+interface ReferenceAttachmentProps extends Omit<
+  ComponentProps<typeof Attachment>,
+  "state" | "children" | "tooltip"
+> {
+  reference: ReferencePreviewItem;
+  disabled?: boolean;
+  /** Called by the remove badge. Without it the tile has none. */
+  onRemove?: () => void;
+}
+
+/**
+ * A host's reference, such as an image earlier in the chat, as an attachment tile drawn from the
+ * surface's resolution: the counterpart of `UploadAttachment` for resources the host already
+ * holds. A ready image opens in the shared lightbox; the tooltip names it and any state.
+ */
+const ReferenceAttachment = ({
+  reference,
+  disabled,
+  onRemove,
+  ...props
+}: ReferenceAttachmentProps) => {
+  const { resolve } = useReferencePreview("ReferenceAttachment");
+  const resolution = resolve(reference);
+  const label = resolution.label ?? reference.label;
+  const message = statusMessage(resolution);
+
+  const src =
+    resolution.status === "ready"
+      ? (resolution.thumbnail ?? resolution.image?.src)
+      : undefined;
+
+  let media = (
+    <AttachmentMedia variant={src === undefined ? "icon" : "image"}>
+      {src === undefined ? (
+        <Icon name={resolution.status === "denied" ? "lock" : "image-01"} />
+      ) : (
+        <ReferencePreviewImage key={src} alt="" src={src} />
+      )}
+    </AttachmentMedia>
+  );
+
+  if (src !== undefined) {
+    media = (
+      <AttachmentTrigger
+        aria-label={`Open ${label}`}
+        render={<ReferenceViewerTrigger reference={reference} />}
+      >
+        {media}
+      </AttachmentTrigger>
+    );
+  }
+
+  return (
+    <Attachment
+      {...props}
+      state={attachmentState[resolution.status]}
+      tooltip={
+        <>
+          <span>{label}</span>
+          {message !== null && (
+            <span className="text-background/70">{message}</span>
+          )}
+        </>
+      }
+    >
+      {media}
+      <span className="sr-only">
+        {message === null ? label : `${label}, ${message}`}
+      </span>
+      {onRemove && (
+        <AttachmentRemove
+          disabled={disabled}
+          aria-label={`Remove ${label}`}
+          onClick={onRemove}
+        />
+      )}
+    </Attachment>
+  );
+};
+
 // The icon that stands in for a mention's thumbnail is also where the lightbox lands.
 const MentionIcon = ({ status }: { status: InlineReferenceState }) => {
   const trigger = useLightboxTriggerContext();
@@ -514,6 +611,7 @@ const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
 };
 
 export {
+  ReferenceAttachment,
   ReferenceMention,
   ReferencePreview,
   ReferencePreviewImage,
@@ -522,6 +620,7 @@ export {
 };
 
 export type {
+  ReferenceAttachmentProps,
   ReferenceMentionProps,
   ReferencePreviewProps,
   ReferencePreviewTriggerProps,
