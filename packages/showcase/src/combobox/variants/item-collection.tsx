@@ -1,14 +1,11 @@
-import { Button } from "@erbium/ui/components/button";
 import {
   Combobox,
   createComboboxItems,
-  ComboboxTrigger,
-  ComboboxSearchInput,
+  ComboboxInput,
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
   ComboboxEmpty,
-  ComboboxValue,
 } from "@erbium/ui/components/combobox";
 import { useState } from "react";
 
@@ -40,13 +37,12 @@ export default function ItemCollectionExample() {
         onValueChange={setValue}
         autoHighlight
       >
-        <ComboboxTrigger
-          render={<Button variant="outline" className="w-64 justify-between" />}
-        >
-          <ComboboxValue placeholder="Choose a project" />
-        </ComboboxTrigger>
+        <ComboboxInput
+          aria-label="Project"
+          className="w-64"
+          placeholder="Choose a project"
+        />
         <ComboboxContent className="w-72">
-          <ComboboxSearchInput aria-label="Search projects" />
           <ComboboxEmpty>No projects found.</ComboboxEmpty>
           <ComboboxList>
             {(project: (typeof projects)[number]) => (

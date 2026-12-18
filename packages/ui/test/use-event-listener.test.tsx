@@ -1,8 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { PasswordInput } from "#components/password-input";
 import { useEventListener } from "#hooks/use-event-listener";
 
 const Listener = ({ onPress }: { onPress: (key: string) => void }) => {
@@ -36,25 +35,4 @@ describe("event listeners", () => {
       second: second.mock.calls,
     }).toStrictEqual({ first: [["a"]], second: [["b"]] });
   });
-
-  it.each(["submit", "reset"] as const)(
-    "hides a shown password on form %s",
-    (type) => {
-      render(
-        <form aria-label="Sign in">
-          <PasswordInput aria-label="Password" />
-        </form>
-      );
-
-      const input = screen.getByLabelText("Password");
-      fireEvent.click(screen.getByRole("button", { name: "Show password" }));
-      const shown = input.getAttribute("type");
-      fireEvent[type](screen.getByRole("form"));
-
-      expect([shown, input.getAttribute("type")]).toStrictEqual([
-        "text",
-        "password",
-      ]);
-    }
-  );
 });

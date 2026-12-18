@@ -50,7 +50,7 @@ export const Playground: StoryObj<typeof PasswordInput> = {
       control: "select",
       options: ["current-password", "new-password"],
     },
-    defaultVisible: { control: "boolean" },
+    defaultRevealed: { control: "boolean" },
     disabled: { control: "boolean" },
     readOnly: { control: "boolean" },
   },

@@ -3659,7 +3659,7 @@
       "type": "registry:block",
       "title": "Bubble: Links and Buttons",
       "description": "You can turn a bubble into a link or button by using the `render` prop on `BubbleContent`.\n\n```tsx\nimport { Bubble, BubbleContent } from \"@erbium/ui/components/bubble\";\n\nexport function BubbleLinkDemo() {\n  return (\n    <Bubble variant=\"muted\">\n      <BubbleContent render={<button />}>Click here</BubbleContent>\n    </Bubble>\n  );\n}\n```",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/styles",
@@ -3702,7 +3702,7 @@
       "type": "registry:component",
       "title": "Bubble: Playground",
       "description": "",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": ["@erbium/bubble", "@erbium/styles"],
       "files": [
         {
@@ -3766,7 +3766,7 @@
       "type": "registry:item",
       "title": "Bubble stories",
       "description": "All bubble variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -4302,7 +4302,7 @@
       "type": "registry:block",
       "title": "Button Group: Input Group",
       "description": "Wrap an `InputGroup` component to create complex input layouts.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group",
@@ -4573,7 +4573,7 @@
       "type": "registry:item",
       "title": "Button Group stories",
       "description": "All button-group variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -7968,9 +7968,8 @@
       "name": "combobox-async-search",
       "type": "registry:block",
       "title": "Combobox: Async search",
-      "description": "Open the project picker and type a query. This story simulates a delayed request locally, cancels obsolete requests, and hides stale results while searching. The first arriving match is highlighted; use arrow keys and Enter to choose it. Search for a missing project to see the empty state, then clear the query to restore the longer list and its thin scrollbar.\n\nThe flush search header stays outside the scrolling list and retains its separator. Header height follows our search sizing on desktop and mobile; the list uses the space left by the actual header rather than subtracting a fixed height. For a real service, cancel the request and use `filter={null}` when the service already filters results.\n\nShow a centered spinner while results are pending, with an accessible search status. Use `ComboboxStatus` for loading or error announcements and `ComboboxEmpty` for a completed search with no matches. Keep Status mounted while the popup is open and update its children; hiding or conditionally mounting the live region can prevent announcements. The list's `aria-busy` communicates that results are still arriving.",
+      "description": "Open the project picker and type a query. This story simulates a delayed request locally, cancels obsolete requests, and hides stale results while searching. The first arriving match is highlighted; use arrow keys and Enter to choose it. Search for a missing project to see the empty state, then clear the query to restore the longer list and its thin scrollbar.\n\nThe list scrolls inside the popup with its thin scrollbar. For a real service, cancel the request and use `filter={null}` when the service already filters results.\n\nShow a centered spinner while results are pending, with an accessible search status. Use `ComboboxStatus` for loading or error announcements and `ComboboxEmpty` for a completed search with no matches. Keep Status mounted while the popup is open and update its children; hiding or conditionally mounting the live region can prevent announcements. The list's `aria-busy` communicates that results are still arriving.",
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/combobox",
         "@erbium/spinner",
         "@erbium/styles"
@@ -8105,11 +8104,7 @@
       "type": "registry:component",
       "title": "combobox demo",
       "description": "Erbium combobox demo example.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/combobox",
-        "@erbium/styles"
-      ],
+      "registryDependencies": ["@erbium/combobox", "@erbium/styles"],
       "files": [
         {
           "path": "src/combobox/examples/combobox-demo.tsx",
@@ -8154,7 +8149,6 @@
         "@erbium-examples/combobox-invalid",
         "@erbium-examples/combobox-disabled",
         "@erbium-examples/combobox-auto-highlight",
-        "@erbium-examples/combobox-popup",
         "@erbium-examples/combobox-input-group",
         "@erbium-examples/combobox-custom-items",
         "@erbium-examples/combobox-clear-button",
@@ -8230,12 +8224,8 @@
       "name": "combobox-item-collection",
       "type": "registry:component",
       "title": "Combobox: Item collection",
-      "description": "The displayed project is an object; the selected value is its stable ID. Filter by the project name and choose a result. The trigger retains its label after the popup unmounts. Create static collections outside the component; memoize a collection when its source data changes. Use `value={project.id}` on each item, not the whole object.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/combobox",
-        "@erbium/styles"
-      ],
+      "description": "The displayed project is an object; the selected value is its stable ID. Filter by the project name and choose a result. The input retains the selected label after the popup unmounts. Create static collections outside the component; memoize a collection when its source data changes. Use `value={project.id}` on each item, not the whole object.",
+      "registryDependencies": ["@erbium/combobox", "@erbium/styles"],
       "files": [
         {
           "path": "src/combobox/variants/item-collection.tsx",
@@ -8268,11 +8258,7 @@
       "type": "registry:block",
       "title": "Combobox: Overview",
       "description": "",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/combobox",
-        "@erbium/styles"
-      ],
+      "registryDependencies": ["@erbium/combobox", "@erbium/styles"],
       "files": [
         {
           "path": "src/combobox/examples/combobox-demo.tsx",
@@ -8301,29 +8287,6 @@
       ]
     },
     {
-      "name": "combobox-popup",
-      "type": "registry:block",
-      "title": "Combobox: Popup",
-      "description": "You can trigger the combobox from a button or any other component by using the `render` prop. Place `ComboboxSearchInput` inside `ComboboxContent` for a search header that matches Command.",
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/combobox",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/combobox/examples/combobox-popup.tsx",
-          "target": "@components/showcase/combobox/examples/combobox-popup.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/combobox/variants/popup.tsx",
-          "target": "@components/showcase/combobox/variants/popup.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "combobox-stories",
       "type": "registry:item",
       "title": "Combobox stories",
@@ -8331,7 +8294,6 @@
       "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/combobox",
         "@erbium/csp-provider",
         "@erbium/field",
@@ -8402,11 +8364,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/combobox/examples/combobox-popup.tsx",
-          "target": "@components/showcase/combobox/examples/combobox-popup.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/combobox/variants/async-search.tsx",
           "target": "@components/showcase/combobox/variants/async-search.tsx",
           "type": "registry:component"
@@ -8469,11 +8426,6 @@
         {
           "path": "src/combobox/variants/playground.tsx",
           "target": "@components/showcase/combobox/variants/playground.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/combobox/variants/popup.tsx",
-          "target": "@components/showcase/combobox/variants/popup.tsx",
           "type": "registry:component"
         },
         {
@@ -12186,7 +12138,7 @@
       "title": "Selection Popover: Ask AI",
       "description": "Select the sentence and choose **Ask AI**, then type **make**. Use ↑ and ↓ to choose a match and Enter to run it. Try **Change tone** for nested options. Enter sends a custom prompt when nothing matches. This example uses local sample replies. Custom prompts use the longer reply by default.",
       "dependencies": [
-        "@base-ui/react@^1.9.0",
+        "@base-ui/react@^1.10.0",
         "@erbium-ui/react@^0.11.0",
         "@shadcn/helpers@^0.3.0",
         "@tanstack/ai-react@1.5.0"
@@ -12275,7 +12227,7 @@
       "title": "Selection Popover stories",
       "description": "All editor-selection-popover variants as portable React CSF stories.",
       "dependencies": [
-        "@base-ui/react@^1.9.0",
+        "@base-ui/react@^1.10.0",
         "@erbium-ui/react@^0.11.0",
         "@shadcn/helpers@^0.3.0",
         "@tanstack/ai-react@1.5.0"
@@ -14737,7 +14689,7 @@
       "type": "registry:block",
       "title": "Input Group: Button",
       "description": "Place an action button inside an input group.\n\nCompose copy actions with `CopyButton` and `render={<InputGroupButton size=\"icon-xs\" />}`. The block owns clipboard state, animated feedback, and announcements.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/copy-button",
         "@erbium/icon",
@@ -14977,7 +14929,7 @@
       "title": "Input Group stories",
       "description": "All input-group variants as portable React CSF stories.",
       "dependencies": [
-        "@base-ui/react@^1.9.0",
+        "@base-ui/react@^1.10.0",
         "react-textarea-autosize@^8.5.9"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
@@ -16764,7 +16716,7 @@
       "type": "registry:block",
       "title": "Marker: Links and Buttons",
       "description": "Turn a marker into a link or button with the `render` prop on `Marker`.\n\n```tsx\nimport { Marker, MarkerContent } from \"@erbium/ui/components/marker\";\n\nexport function MarkerLinkDemo() {\n  return (\n    <Marker render={<a href=\"#\" />}>\n      <MarkerContent>View the pull request</MarkerContent>\n    </Marker>\n  );\n}\n```",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/marker",
@@ -16889,7 +16841,7 @@
       "type": "registry:item",
       "title": "Marker stories",
       "description": "All marker variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -19784,7 +19736,7 @@
       "name": "password-input-controlled",
       "type": "registry:block",
       "title": "Password Input: Controlled",
-      "description": "Pass `visible` and `onVisibleChange` to control visibility. Here one state shows the new password and its confirmation together, from either toggle or the checkbox.",
+      "description": "Pass `revealed` and `onRevealedChange` to control visibility. Here one state shows the new password and its confirmation together, from either toggle or the checkbox.",
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/field",
@@ -19890,7 +19842,7 @@
       "name": "password-input-form",
       "type": "registry:block",
       "title": "Password Input: Form",
-      "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one visibility state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.",
+      "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one reveal state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.",
       "dependencies": ["effect@4.2.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -23312,7 +23264,7 @@
       "type": "registry:component",
       "title": "segmented control demo",
       "description": "Erbium segmented control demo example.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23362,7 +23314,7 @@
       "type": "registry:block",
       "title": "Segmented Control: Mode",
       "description": "A Base UI Toggle Group selects a drawing mode. Pressing the active segment again clears it.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23401,7 +23353,7 @@
       "type": "registry:block",
       "title": "Segmented Control: Overview",
       "description": "A Base UI Radio Group picks one value. It always keeps a value, and it submits under `name` inside a form.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
       "files": [
         {
@@ -23421,7 +23373,7 @@
       "type": "registry:item",
       "title": "Segmented Control stories",
       "description": "All segmented-control variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/code-block",
@@ -23571,6 +23523,7 @@
         "@erbium-examples/select-overview",
         "@erbium-examples/select-scrollable",
         "@erbium-examples/select-groups",
+        "@erbium-examples/select-searchable",
         "@erbium-examples/select-disabled",
         "@erbium-examples/select-invalid",
         "@erbium-examples/select-align-item-with-trigger",
@@ -23688,6 +23641,25 @@
       ]
     },
     {
+      "name": "select-searchable",
+      "type": "registry:block",
+      "title": "Select: Searchable",
+      "description": "Pass `searchable` to filter a long list as you type. Put a `SelectSearch` at the top of the content and the items in a `SelectList`, with a `SelectEmpty` for no matches. The selection stays when its item is filtered out, and the trigger keeps showing its label.",
+      "registryDependencies": ["@erbium/select", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/select/examples/select-searchable.tsx",
+          "target": "@components/showcase/select/examples/select-searchable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/variants/searchable.tsx",
+          "target": "@components/showcase/select/variants/searchable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "select-stories",
       "type": "registry:item",
       "title": "Select stories",
@@ -23741,6 +23713,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/select/examples/select-searchable.tsx",
+          "target": "@components/showcase/select/examples/select-searchable.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/select/select.stories.tsx",
           "target": "@components/showcase/select/select.stories.tsx",
           "type": "registry:file"
@@ -23784,6 +23761,11 @@
           "path": "src/select/variants/scrollable.tsx",
           "target": "@components/showcase/select/variants/scrollable.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "src/select/variants/searchable.tsx",
+          "target": "@components/showcase/select/variants/searchable.tsx",
+          "type": "registry:component"
         }
       ]
     },
@@ -23799,7 +23781,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a few words in the reply. Press Ask to open the panel below the reply; the selection stays highlighted while you type, and Escape returns to the toolbar.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.11.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/menu-search-classes",
@@ -23819,7 +23801,7 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.11.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -24603,7 +24585,7 @@
       "type": "registry:component",
       "title": "Sidebar: Row menus",
       "description": "Each row composes its own trailing parts. Where the pointer hovers, they float over the end of the label and show while the row is hovered, holds keyboard focus or has a menu open; on touch screens they stay in the row.\n\n- **Quarterly report** has a `SidebarItemAction` that stars it, and a `SidebarItemMenu` whose actions open from ⋯ and from a right-click or long-press.\n- **Design review** has a searchable menu: type to filter its actions.\n- **Release notes** shows different actions on right-click, from `SidebarItemContextMenu`, than behind ⋯. Its long label fades where it is cut off and shows in full in a tooltip.\n- **Archive** has only a context menu, so the row shows no ⋯.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/menu",
@@ -24661,7 +24643,7 @@
       "type": "registry:item",
       "title": "Sidebar stories",
       "description": "All sidebar variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",
@@ -32062,7 +32044,7 @@
       "type": "registry:block",
       "title": "Video Player: Changing videos",
       "description": "Give the same player a new source.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/segmented-control",
         "@erbium/styles",
@@ -32227,7 +32209,7 @@
       "type": "registry:item",
       "title": "Video Player stories",
       "description": "All video-player variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

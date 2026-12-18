@@ -711,10 +711,8 @@
       "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
         "@erbium/chip",
-        "@erbium/focus-search-input",
         "@erbium/icon",
         "@erbium/input-group",
-        "@erbium/menu-search-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/shake",
@@ -1248,11 +1246,11 @@
         "marked@~17.0.6"
       ],
       "registryDependencies": [
-        "@erbium/button",
+        "@erbium/button-classes",
         "@erbium/code-language-icon",
         "@erbium/code-panel",
         "@erbium/icon",
-        "@erbium/menu"
+        "@erbium/select"
       ],
       "files": [
         {
@@ -2210,7 +2208,6 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/stateful-icon",
-        "@erbium/use-event-listener",
         "@erbium/utils"
       ],
       "files": [
@@ -2505,7 +2502,10 @@
       "description": "Erbium select component.",
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
+        "@erbium/button",
+        "@erbium/focus-search-input",
         "@erbium/icon",
+        "@erbium/menu-search-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
         "@erbium/skeleton-hints",

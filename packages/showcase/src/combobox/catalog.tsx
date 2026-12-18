@@ -16,7 +16,6 @@ import GroupsSource from "./examples/combobox-groups.tsx?raw";
 import InputGroupSource from "./examples/combobox-input-group.tsx?raw";
 import InvalidSource from "./examples/combobox-invalid.tsx?raw";
 import MultipleSource from "./examples/combobox-multiple.tsx?raw";
-import PopupSource from "./examples/combobox-popup.tsx?raw";
 import AsyncSearchExample from "./variants/async-search";
 import AsyncSearchSource from "./variants/async-search.tsx?raw";
 import AutoHighlightExample from "./variants/auto-highlight";
@@ -35,7 +34,6 @@ import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
-import PopupExample from "./variants/popup";
 import TagDelimitersExample from "./variants/tag-delimiters";
 import TagDelimitersSource from "./variants/tag-delimiters.tsx?raw";
 import TagDuplicatesExample from "./variants/tag-duplicates";
@@ -217,16 +215,6 @@ export const AutoHighlight: Story = {
     },
   },
   render: AutoHighlightExample,
-};
-
-export const Popup: Story = {
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("combobox", "popup") },
-      source: { code: PopupSource },
-    },
-  },
-  render: PopupExample,
 };
 
 export const InputGroup: Story = {

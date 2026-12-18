@@ -1,9 +1,6 @@
-import { Button } from "@erbium/ui/components/button";
 import {
   Combobox,
-  ComboboxTrigger,
-  ComboboxValue,
-  ComboboxSearchInput,
+  ComboboxInput,
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
@@ -65,16 +62,12 @@ export default function AsyncSearchExample() {
           setPreview(project?.name ?? "");
         }}
       >
-        <ComboboxTrigger
-          render={<Button variant="outline" className="w-72 justify-between" />}
-        >
-          <ComboboxValue placeholder="Find a project" />
-        </ComboboxTrigger>
+        <ComboboxInput
+          aria-label="Search projects"
+          className="w-72"
+          placeholder="Search projects…"
+        />
         <ComboboxContent className="w-72">
-          <ComboboxSearchInput
-            aria-label="Search projects"
-            placeholder="Search projects…"
-          />
           <ComboboxStatus className="p-0">
             {loading && (
               <span className="flex h-10 items-center justify-center">

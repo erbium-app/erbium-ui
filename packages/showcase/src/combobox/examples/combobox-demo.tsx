@@ -1,12 +1,10 @@
-import { Button } from "@erbium/ui/components/button";
 import {
   Combobox,
-  ComboboxTrigger,
-  ComboboxSearchInput,
   ComboboxContent,
-  ComboboxList,
-  ComboboxItem,
   ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
 } from "@erbium/ui/components/combobox";
 import * as React from "react";
 
@@ -34,38 +32,19 @@ const frameworks = [
 ];
 
 export default function ComboboxExample() {
-  const [open, setOpen] = React.useState(false);
-
   const [value, setValue] = React.useState<(typeof frameworks)[number] | null>(
     null
   );
 
-  const anchor = React.useRef<HTMLButtonElement | null>(null);
-
   return (
-    <Combobox
-      items={frameworks}
-      value={value}
-      onValueChange={setValue}
-      open={open}
-      onOpenChange={setOpen}
-    >
-      <ComboboxTrigger
-        render={
-          <Button
-            ref={anchor}
-            variant="outline"
-            className="w-50 justify-between"
-          />
-        }
-      >
-        {value?.label ?? "Select framework..."}
-      </ComboboxTrigger>
-      <ComboboxContent anchor={anchor} className="w-50">
-        <ComboboxSearchInput
-          aria-label="Search frameworks"
-          placeholder="Search framework..."
-        />
+    <Combobox items={frameworks} value={value} onValueChange={setValue}>
+      <ComboboxInput
+        aria-label="Framework"
+        className="w-50"
+        placeholder="Select framework..."
+        showClear
+      />
+      <ComboboxContent>
         <ComboboxEmpty className="py-6">No framework found.</ComboboxEmpty>
         <ComboboxList>
           {(framework: (typeof frameworks)[number]) => (

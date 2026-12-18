@@ -159,20 +159,18 @@ describe("Block Editor", () => {
     const surface = await screen.findByRole("textbox");
 
     await user.click(
-      await screen.findByRole("button", { name: "Code language, TypeScript" })
+      await screen.findByRole("combobox", { name: "Code language, TypeScript" })
     );
-    await user.click(
-      await screen.findByRole("menuitemradio", { name: "JavaScript" })
-    );
+    await user.click(await screen.findByRole("option", { name: "JavaScript" }));
     await expect(
-      screen.findByRole("button", { name: "Code language, JavaScript" })
+      screen.findByRole("combobox", { name: "Code language, JavaScript" })
     ).resolves.toBeDefined();
     expect(surface.querySelector("pre > code")?.textContent).toBe(
       "const x = 1"
     );
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     await expect(
-      screen.findByRole("button", { name: "Code language, TypeScript" })
+      screen.findByRole("combobox", { name: "Code language, TypeScript" })
     ).resolves.toBeDefined();
   });
 
@@ -184,11 +182,11 @@ describe("Block Editor", () => {
 
     const { rerender } = render(<BlockEditor {...props} />);
 
-    await screen.findByRole("button", { name: /Code language/u });
+    await screen.findByRole("combobox", { name: /Code language/u });
     rerender(<BlockEditor {...props} readOnly />);
     await waitFor(() => {
       expect(
-        screen.queryByRole("button", { name: /Code language/u })
+        screen.queryByRole("combobox", { name: /Code language/u })
       ).toBeNull();
     });
   });
@@ -204,7 +202,9 @@ describe("Block Editor", () => {
     );
     await user.click(await screen.findByRole("button", { name: "Copy code" }));
     await expect(navigator.clipboard.readText()).resolves.toBe("hello");
-    expect(screen.queryByRole("button", { name: /Code language/u })).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: /Code language/u })
+    ).toBeNull();
   });
 
   it("hides editing controls on a read-only page", async () => {

@@ -7,6 +7,7 @@
     "@erbium-examples/select-overview",
     "@erbium-examples/select-scrollable",
     "@erbium-examples/select-groups",
+    "@erbium-examples/select-searchable",
     "@erbium-examples/select-disabled",
     "@erbium-examples/select-invalid",
     "@erbium-examples/select-align-item-with-trigger",

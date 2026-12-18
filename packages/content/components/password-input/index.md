@@ -19,7 +19,7 @@ import { PasswordInput } from "@erbium/ui/components/password-input";
 </Field>;
 ```
 
-Props other than the visibility props go to the `<input>`. `groupClassName` styles the frame and `groupRef` reaches it. `toggleLabel` renames the toggle.
+Props other than the reveal props go to the `<input>`. `groupClassName` styles the frame and `groupRef` reaches it. `toggleLabel` renames the toggle.
 
 ## Autocomplete
 
@@ -27,11 +27,13 @@ The input defaults to `autoComplete="current-password"`, which tells password ma
 
 ## Visibility
 
-The password is hidden by default. Pass `defaultVisible` to start shown, or `visible` with `onVisibleChange` to control it. `onVisibleChange` receives the next value and a `reason`: `toggle`, `submit`, or `reset`.
+The password is hidden by default. Pass `defaultRevealed` to start shown, or `revealed` with `onRevealedChange` to control it. `onRevealedChange` receives the next value and the event details. `details.reason` is `none` for the toggle, `form-submit` or `form-reset`, and `details.cancel()` keeps the current visibility.
 
-Give a password and its confirmation one shared visibility state, so either toggle shows both values side by side for comparison. Keep the visibility separate for fields that hold different passwords, such as the current and new password on a change-password form.
+Give a password and its confirmation one shared reveal state, so either toggle shows both values side by side for comparison. Keep the state separate for fields that hold different passwords, such as the current and new password on a change-password form.
 
-Submitting or resetting the surrounding form hides the password again, so a revealed password is not left as plain text on the page or offered to the browser as one.
+Submitting the surrounding form hides the password again, and resetting it restores the initial visibility, so a revealed password is not left as plain text on the page. To submit from code, call `form.requestSubmit()`: `form.submit()` fires no `submit` event, so the password stays revealed.
+
+While the password shows, the input renders `autocomplete="off"`, so browsers do not save the plain text to their autofill history.
 
 ## Accessibility
 
@@ -46,7 +48,7 @@ Submitting or resetting the surrounding form hides the password again, so a reve
 `PasswordInput` covers most layouts. Compose the parts to add addons around the input:
 
 ```text
-PasswordInputRoot          (InputGroup with the visibility state)
+PasswordInputRoot          (InputGroup with the reveal state)
 ├── PasswordInputControl   (the <input>)
 ├── InputGroupAddon
 └── InputGroupAddon align="inline-end"
@@ -54,7 +56,7 @@ PasswordInputRoot          (InputGroup with the visibility state)
         └── PasswordInputIndicator (default children)
 ```
 
-`PasswordInputRoot` takes `visible`, `defaultVisible`, `onVisibleChange`, `disabled`, and the `InputGroup` props. As with any input group, place addons after the control in the DOM and use `align` to position them.
+`PasswordInputRoot` takes `revealed`, `defaultRevealed`, `onRevealedChange`, `disabled`, `id`, and the `InputGroup` props. It renders Base UI's [Password Field](https://base-ui.com/react/components/password-field), which owns the behavior. Set `id` on the root, not the input, so the toggle's `aria-controls` is right in server-rendered markup. As with any input group, place addons after the control in the DOM and use `align` to position them.
 
 ## Forms
 
@@ -72,4 +74,4 @@ In a TanStack Form, use `field.PasswordField` from the [Form](/docs/components/f
 </form.AppField>
 ```
 
-Validate with an Effect Schema. Check a confirmation field with a `Schema.makeFilter` on the struct and give its issue `path: ["confirmPassword"]` so the message shows under the confirmation. Pass both fields the same `visible` and `onVisibleChange`, as in the Form example.
+Validate with an Effect Schema. Check a confirmation field with a `Schema.makeFilter` on the struct and give its issue `path: ["confirmPassword"]` so the message shows under the confirmation. Pass both fields the same `revealed` and `onRevealedChange`, as in the Form example.

@@ -3,7 +3,7 @@ title: "Combobox"
 description: "Search and select from suggested options."
 ---
 
-Search and select from suggested options.
+Search and select from suggested options. The person types in the input and the popup suggests. To choose from a list behind a button, with search inside the popup, use a searchable [Select](/docs/components/select).
 
 **Import:** `@erbium/ui/components/combobox`
 
@@ -100,7 +100,7 @@ The root forwards Base UI's current props and event details. Let the primitive o
 
 Use `createComboboxItems(data, { getValue, getLabel })` for object collections whose selected values should be IDs. The collection preserves source objects for List rendering and resolves trigger labels even when items are unmounted. Create static collections at module scope; memoize collections derived from changing data. Multiple selection accepts readonly value arrays; copy values when modifying them.
 
-Use `ComboboxSearchInput` inside a popup. Its flush row and full-width separator match Command and searchable menus. `ComboboxInput` remains the standalone field recipe. Use `autoHighlight` for query-driven pickers; results arriving asynchronously participate in highlighting.
+`ComboboxInput` is the field: the person types in it and the popup suggests. For a button that opens a popup with a search field, use a searchable [Select](/docs/components/select) instead. Use `autoHighlight` for query-driven pickers; results arriving asynchronously participate in highlighting.
 
 `onItemHighlighted(item, details)` can drive a contextual preview. The originating event is available in `details.event`; pointer interactions can report MouseEvent or PointerEvent, while typing can report the reason `none`. Do not assume highlighting means selection.
 

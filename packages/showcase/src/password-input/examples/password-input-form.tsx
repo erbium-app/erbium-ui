@@ -44,8 +44,8 @@ const defaultValues = { confirmPassword: "", email: "", password: "" };
 
 export default function PasswordInputFormExample() {
   const [signingIn, toggleSigningIn] = useToggle();
-  // One visibility for both fields, so a reveal shows the two values side by side.
-  const [visible, setVisible] = useState(false);
+  // One reveal state for both fields, so a reveal shows the two values side by side.
+  const [revealed, setRevealed] = useState(false);
 
   const form = useAppForm({
     defaultValues,
@@ -123,8 +123,8 @@ export default function PasswordInputFormExample() {
                     autoComplete="new-password"
                     required
                     description="At least 8 characters, including a number."
-                    visible={visible}
-                    onVisibleChange={setVisible}
+                    revealed={revealed}
+                    onRevealedChange={setRevealed}
                   />
                 )}
               </form.AppField>
@@ -134,8 +134,8 @@ export default function PasswordInputFormExample() {
                     label="Confirm password"
                     autoComplete="new-password"
                     required
-                    visible={visible}
-                    onVisibleChange={setVisible}
+                    revealed={revealed}
+                    onRevealedChange={setRevealed}
                   />
                 )}
               </form.AppField>
@@ -153,7 +153,7 @@ export default function PasswordInputFormExample() {
             className="text-caption"
             onClick={() => {
               toggleSigningIn();
-              setVisible(false);
+              setRevealed(false);
               form.reset();
               signIn.reset();
             }}

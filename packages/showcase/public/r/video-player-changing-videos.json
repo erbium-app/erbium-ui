@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Video Player: Changing videos",
   "description": "Give the same player a new source.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/segmented-control",
     "@erbium/styles",

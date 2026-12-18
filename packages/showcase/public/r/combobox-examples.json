@@ -16,7 +16,6 @@
     "@erbium-examples/combobox-invalid",
     "@erbium-examples/combobox-disabled",
     "@erbium-examples/combobox-auto-highlight",
-    "@erbium-examples/combobox-popup",
     "@erbium-examples/combobox-input-group",
     "@erbium-examples/combobox-custom-items",
     "@erbium-examples/combobox-clear-button",

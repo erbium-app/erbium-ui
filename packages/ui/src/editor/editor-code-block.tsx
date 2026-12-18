@@ -6,20 +6,25 @@ import {
   CodePanelHeader,
   CodePanelTitle,
 } from "#blocks/code-panel";
-import { Button } from "#components/button";
+import { buttonVariants } from "#classes/button";
 import { Icon } from "#components/icon";
 import {
-  Menu,
-  MenuContent,
-  MenuList,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuTrigger,
-} from "#components/menu";
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectItem,
+  SelectList,
+  SelectSearch,
+  SelectTrigger,
+  SelectValue,
+} from "#components/select";
 import { codeLanguageIcon } from "#lib/code-language-icon";
 
+// Plain text has no language id, and a select value cannot be empty text.
+const plainText = "plain";
+
 const languages = [
-  ["", "Plain text"],
+  [plainText, "Plain text"],
   ["bash", "Bash"],
   ["css", "CSS"],
   ["go", "Go"],
@@ -35,6 +40,8 @@ const languages = [
   ["yaml", "YAML"],
 ] as const;
 
+const languageItems = languages.map(([value, label]) => ({ label, value }));
+
 const EditorCodeBlock = ({
   children,
   language,
@@ -42,12 +49,12 @@ const EditorCodeBlock = ({
   setLanguage,
   readOnly,
 }: EditorCodeBlockProps) => {
-  const value = language ?? "";
+  const value = language ?? plainText;
   const title = languages.find(([id]) => id === value)?.[1] ?? value;
 
   const label = (
     <CodePanelTitle>
-      <Icon name={codeLanguageIcon(value)} />
+      <Icon name={codeLanguageIcon(value === plainText ? "" : value)} />
       {title}
     </CodePanelTitle>
   );
@@ -59,36 +66,37 @@ const EditorCodeBlock = ({
           {readOnly ? (
             label
           ) : (
-            <Menu>
-              <MenuTrigger
+            <Select
+              searchable
+              items={languageItems}
+              value={value}
+              onValueChange={(next) => {
+                if (next !== null) {
+                  setLanguage(next === plainText ? null : next);
+                }
+              }}
+            >
+              <SelectTrigger
                 aria-label={`Code language, ${title}`}
-                render={<Button size="xs" variant="ghost" />}
+                className={buttonVariants({ size: "xs", variant: "ghost" })}
               >
-                {label}
-                <Icon name="arrow-down-01" />
-              </MenuTrigger>
-              <MenuContent align="start">
-                <MenuList>
-                  <MenuRadioGroup
-                    value={value}
-                    onValueChange={(next) => {
-                      const selected = languages.find(([id]) => id === next);
-
-                      if (selected) {
-                        setLanguage(selected[0] || null);
-                      }
-                    }}
-                  >
-                    {languages.map(([id, name]) => (
-                      <MenuRadioItem key={id} value={id}>
-                        <Icon name={codeLanguageIcon(id)} />
-                        {name}
-                      </MenuRadioItem>
-                    ))}
-                  </MenuRadioGroup>
-                </MenuList>
-              </MenuContent>
-            </Menu>
+                <SelectValue>{label}</SelectValue>
+              </SelectTrigger>
+              <SelectContent align="start">
+                <SelectSearch aria-label="Search languages" />
+                <SelectEmpty>No languages found.</SelectEmpty>
+                <SelectList>
+                  {languages.map(([id, name]) => (
+                    <SelectItem key={id} value={id} label={name}>
+                      <Icon
+                        name={codeLanguageIcon(id === plainText ? "" : id)}
+                      />
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectList>
+              </SelectContent>
+            </Select>
           )}
           <CodePanelCopyButton aria-label="Copy code" value={code} />
         </CodePanelHeader>

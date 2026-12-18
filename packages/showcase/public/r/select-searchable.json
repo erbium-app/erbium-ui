@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select-searchable",
+  "type": "registry:block",
+  "title": "Select: Searchable",
+  "description": "Pass `searchable` to filter a long list as you type. Put a `SelectSearch` at the top of the content and the items in a `SelectList`, with a `SelectEmpty` for no matches. The selection stays when its item is filtered out, and the trigger keeps showing its label.",
+  "registryDependencies": ["@erbium/select", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Select,\n  SelectContent,\n  SelectEmpty,\n  SelectItem,\n  SelectList,\n  SelectSearch,\n  SelectTrigger,\n  SelectValue,\n} from \"@/registry/erbium/ui/select\";\n\nconst countries = [\n  { label: \"Argentina\", value: \"ar\" },\n  { label: \"Australia\", value: \"au\" },\n  { label: \"Brazil\", value: \"br\" },\n  { label: \"Canada\", value: \"ca\" },\n  { label: \"France\", value: \"fr\" },\n  { label: \"Germany\", value: \"de\" },\n  { label: \"India\", value: \"in\" },\n  { label: \"Japan\", value: \"jp\" },\n  { label: \"Mexico\", value: \"mx\" },\n  { label: \"Netherlands\", value: \"nl\" },\n  { label: \"Spain\", value: \"es\" },\n  { label: \"United Kingdom\", value: \"gb\" },\n];\n\nexport default function SelectSearchableExample() {\n  return (\n    <Select searchable items={countries}>\n      <SelectTrigger className=\"w-60\">\n        <SelectValue placeholder=\"Select a country\" />\n      </SelectTrigger>\n      <SelectContent>\n        <SelectSearch aria-label=\"Filter countries\" />\n        <SelectEmpty>No countries found.</SelectEmpty>\n        <SelectList>\n          {countries.map((country) => (\n            <SelectItem key={country.value} value={country.value}>\n              {country.label}\n            </SelectItem>\n          ))}\n        </SelectList>\n      </SelectContent>\n    </Select>\n  );\n}\n",
+      "path": "src/select/examples/select-searchable.tsx",
+      "target": "@components/showcase/select/examples/select-searchable.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import ExampleSelectSearchable from \"../examples/select-searchable\";\n\nconst Example = () => (\n  <div className=\"w-full max-w-2xl min-w-72 p-4\">\n    <ExampleSelectSearchable />\n  </div>\n);\n\nexport default Example;\n",
+      "path": "src/select/variants/searchable.tsx",
+      "target": "@components/showcase/select/variants/searchable.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

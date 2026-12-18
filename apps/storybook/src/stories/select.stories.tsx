@@ -11,6 +11,8 @@ export const Scrollable = { ...showcases.Scrollable, name: "Scrollable" };
 
 export const Groups = { ...showcases.Groups, name: "Groups" };
 
+export const Searchable = { ...showcases.Searchable, name: "Searchable" };
+
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
 export const Invalid = { ...showcases.Invalid, name: "Invalid" };

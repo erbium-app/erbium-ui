@@ -1807,13 +1807,6 @@
         "title": "Auto Highlight"
       },
       {
-        "exportName": "Popup",
-        "slug": "popup",
-        "source": "src/combobox/variants/popup.tsx",
-        "usage": ["src/combobox/examples/combobox-popup.tsx"],
-        "title": "Popup"
-      },
-      {
         "exportName": "InputGroup",
         "slug": "input-group",
         "source": "src/combobox/variants/input-group.tsx",
@@ -5116,6 +5109,13 @@
         "source": "src/select/variants/groups.tsx",
         "usage": ["src/select/examples/select-groups.tsx"],
         "title": "Groups"
+      },
+      {
+        "exportName": "Searchable",
+        "slug": "searchable",
+        "source": "src/select/variants/searchable.tsx",
+        "usage": ["src/select/examples/select-searchable.tsx"],
+        "title": "Searchable"
       },
       {
         "exportName": "Disabled",

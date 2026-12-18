@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Segmented Control: Overview",
   "description": "A Base UI Radio Group picks one value. It always keeps a value, and it submits under `name` inside a form.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": ["@erbium/segmented-control", "@erbium/styles"],
   "files": [
     {

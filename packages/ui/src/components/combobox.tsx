@@ -2,8 +2,6 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
-import { searchInputClassName } from "#classes/menu-search";
-import { focusSearchInput } from "#lib/focus-search-input";
 import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -98,32 +96,6 @@ const ComboboxInput = ({
     </InputGroupAddon>
     {children}
   </ComboboxPrimitive.InputGroup>
-);
-
-const ComboboxSearchInput = ({
-  className,
-  ...props
-}: ComboboxPrimitive.Input.Props) => (
-  <div data-slot="combobox-search-input-wrapper">
-    <div
-      className="flex embedded-input-row items-center"
-      onPointerDown={(event) => {
-        focusSearchInput(event.currentTarget, event);
-      }}
-    >
-      <Icon
-        name="search-01"
-        aria-hidden="true"
-        className="size-control-icon shrink-0 text-muted-foreground"
-      />
-      <ComboboxPrimitive.Input
-        data-slot="combobox-search-input"
-        className={cn(searchInputClassName, className)}
-        {...props}
-      />
-    </div>
-    <Separator variant="full" />
-  </div>
 );
 
 const ComboboxContent = ({
@@ -392,7 +364,6 @@ export {
   createComboboxItems,
   Combobox,
   ComboboxInput,
-  ComboboxSearchInput,
   ComboboxContent,
   ComboboxList,
   ComboboxItem,

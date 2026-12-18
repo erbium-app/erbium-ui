@@ -12,6 +12,7 @@ import DisabledSource from "./examples/select-disabled.tsx?raw";
 import GroupsSource from "./examples/select-groups.tsx?raw";
 import InvalidSource from "./examples/select-invalid.tsx?raw";
 import ScrollableSource from "./examples/select-scrollable.tsx?raw";
+import SearchableSource from "./examples/select-searchable.tsx?raw";
 import AlignItemWithTriggerExample from "./variants/align-item-with-trigger";
 import DisabledExample from "./variants/disabled";
 import GroupsExample from "./variants/groups";
@@ -24,6 +25,7 @@ import PlaygroundSource from "./variants/playground.tsx?raw";
 import ReadonlySelectionExample from "./variants/readonly-selection";
 import ReadonlySelectionSource from "./variants/readonly-selection.tsx?raw";
 import ScrollableExample from "./variants/scrollable";
+import SearchableExample from "./variants/searchable";
 
 const meta = {
   component: Select,
@@ -90,6 +92,16 @@ export const Groups: Story = {
     },
   },
   render: GroupsExample,
+};
+
+export const Searchable: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("select", "searchable") },
+      source: { code: SearchableSource },
+    },
+  },
+  render: SearchableExample,
 };
 
 export const Disabled: Story = {

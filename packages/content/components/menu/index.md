@@ -3,7 +3,7 @@ title: "Menu"
 description: "Button-triggered actions with optional search."
 ---
 
-Use a menu for actions on a project, file, or workspace. Use Combobox for choosing a value and Command for a command palette spanning the application.
+Use a menu for actions on a project, file, or workspace. Use a [Select](/docs/components/select) to choose one value from a list, and pass `searchable` when the list is long. Use a [Combobox](/docs/components/combobox) when the value is typed into an input, and Command for a command palette spanning the application. Do not build a value picker from a menu of radio items.
 
 ## Structure
 

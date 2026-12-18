@@ -3,7 +3,7 @@ import type * as React from "react";
 
 export const defaultProps = {
   autoComplete: "current-password",
-  defaultVisible: false,
+  defaultRevealed: false,
   disabled: false,
   placeholder: "Enter your password",
   readOnly: false,

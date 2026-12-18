@@ -4,7 +4,7 @@ import { PasswordInput } from "@erbium/ui/components/password-input";
 import { useState } from "react";
 
 export default function PasswordInputControlledExample() {
-  const [visible, setVisible] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   return (
     <FieldGroup className="max-w-sm">
@@ -12,23 +12,23 @@ export default function PasswordInputControlledExample() {
         <FieldLabel>New password</FieldLabel>
         <PasswordInput
           autoComplete="new-password"
-          visible={visible}
-          onVisibleChange={setVisible}
+          revealed={revealed}
+          onRevealedChange={setRevealed}
         />
       </Field>
       <Field>
         <FieldLabel>Confirm password</FieldLabel>
         <PasswordInput
           autoComplete="new-password"
-          visible={visible}
-          onVisibleChange={setVisible}
+          revealed={revealed}
+          onRevealedChange={setRevealed}
         />
       </Field>
       <Field orientation="horizontal">
         <Checkbox
-          checked={visible}
+          checked={revealed}
           onCheckedChange={(checked) => {
-            setVisible(checked);
+            setRevealed(checked);
           }}
         />
         <FieldLabel>Show passwords</FieldLabel>

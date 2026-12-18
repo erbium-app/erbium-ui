@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button Group: Input Group",
   "description": "Wrap an `InputGroup` component to create complex input layouts.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/button-group",

@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Input Group stories",
   "description": "All input-group variants as portable React CSF stories.",
-  "dependencies": ["@base-ui/react@^1.9.0", "react-textarea-autosize@^8.5.9"],
+  "dependencies": ["@base-ui/react@^1.10.0", "react-textarea-autosize@^8.5.9"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/copy-button",

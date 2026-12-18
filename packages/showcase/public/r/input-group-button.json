@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Input Group: Button",
   "description": "Place an action button inside an input group.\n\nCompose copy actions with `CopyButton` and `render={<InputGroupButton size=\"icon-xs\" />}`. The block owns clipboard state, animated feedback, and announcements.",
-  "dependencies": ["@base-ui/react@^1.9.0"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/copy-button",
     "@erbium/icon",

@@ -44,8 +44,6 @@ export const AutoHighlight = {
   name: "Auto Highlight",
 };
 
-export const Popup = { ...showcases.Popup, name: "Popup" };
-
 export const InputGroup = { ...showcases.InputGroup, name: "Input Group" };
 
 export const CustomItems = { ...showcases.CustomItems, name: "Custom Items" };
