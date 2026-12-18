@@ -1849,6 +1849,7 @@
       "title": "Lightbox",
       "description": "Erbium lightbox block.",
       "dependencies": [
+        "@base-ui/utils",
         "@hugeicons/core-free-icons",
         "@hugeicons/react",
         "@ramka/react"
@@ -2944,6 +2945,11 @@
         {
           "path": "src/styles/globals.css",
           "target": "~/src/styles/globals.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/styles/lightbox.css",
+          "target": "~/src/styles/lightbox.css",
           "type": "registry:file"
         },
         {

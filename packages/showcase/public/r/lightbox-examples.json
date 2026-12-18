@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All lightbox examples.",
   "name": "lightbox-examples",
-  "registryDependencies": ["@erbium-examples/lightbox-gallery"],
+  "registryDependencies": [
+    "@erbium-examples/lightbox-gallery",
+    "@erbium-examples/lightbox-composer"
+  ],
   "title": "Lightbox examples",
   "type": "registry:item"
 }

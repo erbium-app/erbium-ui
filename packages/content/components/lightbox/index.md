@@ -15,6 +15,14 @@ The gallery example shows one `LightboxThumbnail` per slide in the footer. Nest 
 
 Paging through the lightbox scrolls each item's trigger into view behind it, in every scroll area around the trigger, such as an attachment strip or a chat transcript. Closing then shrinks the image back into a trigger on screen, even one that was scrolled out of view when the lightbox opened. A horizontal strip centres the trigger, so scroll snapping keeps it in place. The lightbox covers the page while this happens, so nothing jumps. Pass `scrollTriggerIntoView={null}` to the root to turn it off, or your own options to change where the trigger lands.
 
+## Keeping a composer under the image
+
+An agent's chat can show generated images and let the user keep prompting while one is open. Put `Composer.Root` around the chat and the lightbox, so the draft, its attachments, its history and its first beam belong to the root, not to the box. Then render the box, `Composer.Frame` and its parts, in one place at a time: under the chat while `useLightboxContext().open` is false, and in a `LightboxGallery`'s children or a `LightboxFooter` while it is true. The box keeps everything as it moves. Escape in the box closes the lightbox, after any open suggestions.
+
+Give both places the box's size. The dock keeps its height while the box is away, so nothing behind the lightbox moves. The place in the lightbox takes the size as soon as the lightbox mounts, before the image is fitted above it, so the image doesn't move when the box arrives. The footer grows with what it holds, and the slides fit the image above it.
+
+To move the box with the image, put `data-lightbox-companion` on whichever place holds it. While the lightbox opens or closes, that element morphs from one place to the other on the lightbox's own duration and easing. Only one element can hold the attribute at a time: a name held twice makes the browser skip the transition, and the lightbox opens without motion.
+
 ## Slide indicator
 
 Use `LightboxStepIndicator` inside `LightboxHeader` or `LightboxFooter` for clickable slide dots. It reads the slide count and active index from `Lightbox`, and stays synchronized with swipes, arrow buttons, and keyboard navigation. Every dot can select its slide directly, including jumping from first to last. Long galleries show seven dots at a time, following the current slide; change it with `maxVisible`.

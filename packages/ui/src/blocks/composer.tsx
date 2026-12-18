@@ -8,7 +8,7 @@ import {
 import type { ComposerRootProps } from "@erbium-ui/react/composer";
 import { createTaskItem } from "@erbium-ui/react/editor/presets/block";
 import { editorReferenceKey } from "@erbium-ui/react/editor/reference";
-import { useState } from "react";
+import { createContext, use, useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { AttachmentGroup } from "#components/attachment";
@@ -31,17 +31,42 @@ import type { ReferencePreviewResolver } from "./reference-preview";
 
 const taskItem = createTaskItem(Checkbox);
 
+/*
+ * Whether the composer has played its first beam. It belongs to the root, so a frame that moves,
+ * such as into a lightbox and back, does not play it again.
+ */
+const IntroContext = createContext<{
+  played: boolean;
+  onPlay: () => void;
+} | null>(null);
+
 const Preview = ({
   resolve,
   children,
 }: {
   resolve?: ReferencePreviewResolver;
   children: ReactNode;
-}) => (
-  <ReferencePreview resolve={useComposerResolver(resolve)}>
-    {children}
-  </ReferencePreview>
-);
+}) => {
+  const [played, setPlayed] = useState(false);
+
+  const intro = useMemo(
+    () => ({
+      onPlay: () => {
+        setPlayed(true);
+      },
+      played,
+    }),
+    [played]
+  );
+
+  return (
+    <IntroContext value={intro}>
+      <ReferencePreview resolve={useComposerResolver(resolve)}>
+        {children}
+      </ReferencePreview>
+    </IntroContext>
+  );
+};
 
 const Root = <Data, Intent, Result>({
   resolve,
@@ -58,8 +83,10 @@ const Root = <Data, Intent, Result>({
     attachments={
       attachments && {
         ...attachments,
+        // No box of its own, so the root's className lays out everything it holds, which can be
+        // a whole chat with the composer docked below it or moved into a lightbox.
         render: attachments.render ?? (
-          <div data-slot="dropzone" className="group/dropzone relative" />
+          <div data-slot="dropzone" className="group/dropzone contents" />
         ),
       }
     }
@@ -153,7 +180,17 @@ const FileErrors = () => {
 
 const Beam = ({ active = false }: { active?: boolean }) => {
   const state = useComposerSubmission();
-  const [initial, setInitial] = useState(!active);
+  const intro = use(IntroContext);
+
+  const [initial, setInitial] = useState(
+    () => !active && intro?.played !== true
+  );
+
+  const onPlay = intro?.onPlay;
+
+  useEffect(() => {
+    onPlay?.();
+  }, [onPlay]);
 
   if (initial && (active || state.kind !== "idle")) {
     setInitial(false);

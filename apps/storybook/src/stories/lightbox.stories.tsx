@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/lightbox";
 export default { ...meta, title: "Blocks/Lightbox" };
 
 export const Gallery = { ...showcases.Gallery, name: "Gallery" };
+
+export const Composer = { ...showcases.Composer, name: "With composer" };

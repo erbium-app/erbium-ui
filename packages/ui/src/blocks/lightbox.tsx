@@ -1,3 +1,4 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -8,7 +9,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLightboxContext } from "@ramka/react";
 import * as LightboxPrimitive from "@ramka/react/lightbox";
-import { createContext, use, useRef } from "react";
+import { createContext, use, useLayoutEffect, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
@@ -143,9 +144,10 @@ const LightboxContent = ({
             "motion-reduce:transition-none data-open:opacity-100 data-open:starting:opacity-0",
             // Shared by the slides, header, and footer so they stay aligned.
             "[--lb-safe-bottom:env(safe-area-inset-bottom,0px)] [--lb-safe-top:env(safe-area-inset-top,0px)]",
-            "[--lb-inset-bottom:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
-            "md:[--lb-inset-bottom:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
-            "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:calc(8rem+var(--lb-safe-bottom))]",
+            // A footer taller than the inset, such as one holding a composer, reserves its height.
+            "[--lb-inset-bottom:max(calc(4rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
+            "md:[--lb-inset-bottom:max(calc(4.5rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
+            "has-data-[slot=lightbox-thumbnail-strip]:[--lb-inset-bottom:max(calc(8rem+var(--lb-safe-bottom)),var(--lb-footer-height,0px))]",
             className
           )}
           onPointerDown={(event) => {
@@ -290,19 +292,60 @@ const LightboxHeader = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const LightboxFooter = ({ className, ...props }: ComponentProps<"div">) => (
-  <div
-    data-slot="lightbox-footer"
-    className={cn(
-      "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-(--lb-inset-bottom) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
-      "transition-opacity duration-200 motion-reduce:transition-none",
-      hideWhilePulling,
-      "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
-      className
-    )}
-    {...props}
-  />
-);
+/* The footer is at least as tall as the bottom inset, and grows with what it holds. Its height is
+   published on the content as --lb-footer-height, so the slides fit the media above it rather
+   than behind it. It is measured as it mounts, before the open transition captures the layout,
+   and again whenever it resizes. */
+const LightboxFooter = ({
+  className,
+  ref,
+  ...props
+}: ComponentProps<"div">) => {
+  const footerRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+
+    const content = footer?.closest<HTMLElement>(
+      "[data-slot=lightbox-content]"
+    );
+
+    let observer: ResizeObserver | undefined;
+
+    if (footer && content) {
+      const publish = () => {
+        content.style.setProperty(
+          "--lb-footer-height",
+          `${String(footer.offsetHeight)}px`
+        );
+      };
+
+      publish();
+      observer = new ResizeObserver(publish);
+      observer.observe(footer);
+    }
+
+    return () => {
+      observer?.disconnect();
+      content?.style.removeProperty("--lb-footer-height");
+    };
+  }, []);
+
+  return (
+    <div
+      ref={useMergedRefs(ref, footerRef)}
+      data-slot="lightbox-footer"
+      className={cn(
+        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex min-h-(--lb-inset-bottom) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
+        "transition-opacity duration-200 motion-reduce:transition-none",
+        hideWhilePulling,
+        "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 
 const LightboxClose = ({
   className,

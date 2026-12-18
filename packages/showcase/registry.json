@@ -16266,9 +16266,30 @@
       ]
     },
     {
+      "name": "lightbox-composer",
+      "type": "registry:component",
+      "title": "Lightbox: With composer",
+      "description": "Open an image. The prompt box moves under it, keeping the draft, and moves back when the lightbox closes.",
+      "registryDependencies": [
+        "@erbium/composer",
+        "@erbium/lightbox",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/lightbox/variants/composer.tsx",
+          "target": "@components/showcase/lightbox/variants/composer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All lightbox examples.",
       "name": "lightbox-examples",
-      "registryDependencies": ["@erbium-examples/lightbox-gallery"],
+      "registryDependencies": [
+        "@erbium-examples/lightbox-gallery",
+        "@erbium-examples/lightbox-composer"
+      ],
       "title": "Lightbox examples",
       "type": "registry:item"
     },
@@ -16293,6 +16314,7 @@
       "description": "All lightbox variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/composer",
         "@erbium/csp-provider",
         "@erbium/lightbox",
         "@erbium/skeleton",
@@ -16306,6 +16328,11 @@
           "path": "src/lightbox/lightbox.stories.tsx",
           "target": "@components/showcase/lightbox/lightbox.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/lightbox/variants/composer.tsx",
+          "target": "@components/showcase/lightbox/variants/composer.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/lightbox/variants/gallery.tsx",

@@ -3512,6 +3512,13 @@
         "source": "src/lightbox/variants/gallery.tsx",
         "usage": ["src/lightbox/variants/gallery.tsx"],
         "title": "Gallery"
+      },
+      {
+        "exportName": "Composer",
+        "slug": "composer",
+        "source": "src/lightbox/variants/composer.tsx",
+        "usage": ["src/lightbox/variants/composer.tsx"],
+        "title": "With composer"
       }
     ]
   },
