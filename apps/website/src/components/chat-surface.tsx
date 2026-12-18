@@ -1,6 +1,8 @@
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
   Lightbox,
+  LightboxCompanion,
+  LightboxCompanionSlot,
   LightboxGallery,
   useLightboxContext,
 } from "@erbium/ui/blocks/lightbox";
@@ -12,13 +14,19 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 
 import { agentTools } from "@/chat/tools";
 import { settleChat, startChat } from "@/components/chat-list";
 import { Composer, ComposerPanel } from "@/components/composer";
-import { generatedImagesOf, Transcript } from "@/components/transcript";
+import {
+  generatedImagesOf,
+  imageReference,
+  resolveImages,
+  Transcript,
+} from "@/components/transcript";
+import type { GeneratedImage } from "@/components/transcript";
 
 // Stop also ends the run on the server; a reload or a dropped connection doesn't.
 const connection = fetchServerSentEvents("/api/chat", {
@@ -64,80 +72,37 @@ const useGlide = (docked: boolean) => {
   return { ref, capture };
 };
 
-/** The prompt box's size where it last sat in the dock, so its place in the lightbox matches. */
-interface BoxSize {
-  width: number;
-  height: number;
-}
-
 /*
- * The box's place at the foot of the chat. While an image is open the box moves into the
- * lightbox, and the dock keeps its height, so the transcript stays put and the image shrinks back
- * to where it was. The box renders here or in the lightbox, never both, and whichever place holds
- * it carries `data-lightbox-companion`, so the lightbox's transition moves it from one to the other.
+ * The prompt's state around the chat and the lightbox. Every generated image is context the
+ * draft may mention or attach, and the image open in the lightbox is attached while it shows,
+ * from the moment the lightbox mounts, so the box is measured with it before the image is fitted
+ * above. Paging attaches the next one; closing lets it go.
  */
-const ComposerDock = ({
-  ref,
-  size,
-  onResize,
-}: {
-  ref: RefObject<HTMLDivElement | null>;
-  size: BoxSize | undefined;
-  onResize: (size: BoxSize) => void;
+const ChatComposer = ({
+  images,
+  ...props
+}: ComponentProps<typeof Composer> & {
+  images: readonly GeneratedImage[];
 }) => {
-  const { open } = useLightboxContext();
-  const holder = useRef<HTMLDivElement>(null);
+  const { mounted, activeIndex } = useLightboxContext();
+  const viewing = mounted ? images.at(activeIndex) : undefined;
 
-  useLayoutEffect(() => {
-    const element = holder.current;
-    let observer: ResizeObserver | undefined;
+  const context = useMemo(() => images.map(imageReference), [images]);
 
-    if (element && !open) {
-      const measure = () => {
-        onResize({ height: element.offsetHeight, width: element.offsetWidth });
-      };
-
-      measure();
-      observer = new ResizeObserver(measure);
-      observer.observe(element);
-    }
-
-    return () => {
-      observer?.disconnect();
-    };
-  }, [open, onResize]);
-
-  return (
-    <div ref={ref} className="mx-auto w-full max-w-3xl px-6 pb-6">
-      <div
-        ref={holder}
-        data-lightbox-companion={open ? undefined : ""}
-        style={open ? { height: size?.height } : undefined}
-      >
-        {open ? null : <ComposerPanel />}
-      </div>
-    </div>
+  const attached = useMemo(
+    () => (viewing ? [imageReference(viewing)] : []),
+    [viewing]
   );
-};
 
-/*
- * The box's place under the open image. It takes the box's size as soon as the lightbox mounts,
- * before the lightbox fits the image above it, so nothing moves once the box arrives with the
- * open transition.
- */
-const LightboxComposer = ({ size }: { size: BoxSize | undefined }) => {
-  const { open } = useLightboxContext();
+  const resolve = useMemo(() => resolveImages(images), [images]);
 
   return (
-    <div className="flex w-full justify-center pb-4">
-      <div
-        data-lightbox-companion={open ? "" : undefined}
-        className="w-full max-w-3xl text-start"
-        style={{ height: open ? undefined : size?.height, width: size?.width }}
-      >
-        {open ? <ComposerPanel /> : null}
-      </div>
-    </div>
+    <Composer
+      {...props}
+      context={context}
+      attached={attached}
+      resolve={resolve}
+    />
   );
 };
 
@@ -254,27 +219,30 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
     });
   };
 
-  const [boxSize, setBoxSize] = useState<BoxSize>();
-
-  const images = messages.flatMap((message) =>
-    message.role === "assistant" ? generatedImagesOf(message.parts) : []
+  const images = useMemo(
+    () =>
+      messages.flatMap((message) =>
+        message.role === "assistant" ? generatedImagesOf(message.parts) : []
+      ),
+    [messages]
   );
 
   return (
-    <Composer
-      className={
-        empty
-          ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
-          : "flex min-h-0 flex-1 flex-col"
-      }
-      autoFocus={draft}
-      busy={isLoading || status === "submitted" || status === "streaming"}
-      // A send now would discard the transcript still loading.
-      blocked={!draft && isHydrating}
-      onStop={stop}
-      onSubmit={draft ? sendFirst : send}
-    >
-      <Lightbox>
+    <Lightbox>
+      <ChatComposer
+        images={images}
+        className={
+          empty
+            ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
+            : "flex min-h-0 flex-1 flex-col"
+        }
+        autoFocus={draft}
+        busy={isLoading || status === "submitted" || status === "streaming"}
+        // A send now would discard the transcript still loading.
+        blocked={!draft && isHydrating}
+        onStop={stop}
+        onSubmit={draft ? sendFirst : send}
+      >
         {empty ? (
           <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">
             What should the agent do?
@@ -290,15 +258,21 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
             }}
           />
         )}
-        <ComposerDock ref={ref} size={boxSize} onResize={setBoxSize} />
+        {/* At the foot of the chat, or under the open image. */}
+        <LightboxCompanion
+          ref={ref}
+          className="mx-auto w-full max-w-3xl px-6 pb-6"
+        >
+          <ComposerPanel />
+        </LightboxCompanion>
         <LightboxGallery
           label="Generated images"
           items={images.map((image) => ({ ...image, label: image.alt }))}
         >
-          <LightboxComposer size={boxSize} />
+          <LightboxCompanionSlot className="w-full max-w-3xl" />
         </LightboxGallery>
-      </Lightbox>
-    </Composer>
+      </ChatComposer>
+    </Lightbox>
   );
 };
 

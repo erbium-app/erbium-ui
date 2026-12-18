@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { agentTools } from "@/chat/tools";
 
+import { Composer } from "./composer";
 import { Transcript, TranscriptTurns } from "./transcript";
 
 type Messages = ComponentProps<typeof TranscriptTurns>["messages"];
@@ -38,9 +39,16 @@ const turns = (state: "input-complete" | "complete") => (
   </MessageScroller>
 );
 
-// A finished reply under each status the chat can report while it is open.
+// A finished reply under each status the chat can report while it is open, in the composer it
+// quotes into.
 const transcript = (status: "submitted" | "streaming" | "ready") => (
-  <Transcript threadId="thread" messages={reply("complete")} status={status} />
+  <Composer onSubmit={() => {}}>
+    <Transcript
+      threadId="thread"
+      messages={reply("complete")}
+      status={status}
+    />
+  </Composer>
 );
 
 const stubResizeObserver = () => {

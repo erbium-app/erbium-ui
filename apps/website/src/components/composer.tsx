@@ -7,7 +7,9 @@ import type {
   ComposerMessage,
   ComposerPlugin,
 } from "@erbium-ui/react/composer";
+import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
+import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Icon } from "@erbium/ui/components/icon";
@@ -86,21 +88,23 @@ const readText = async (file: File) => {
 
 const attachments = { ...rules, upload: readText, target: "page" as const };
 
+// A text file is quoted with its contents. A reference to an image the agent made has no
+// contents here, so it names the image for the agent to look up.
+const formatAttachment = ({
+  kind,
+  id,
+  label,
+  result,
+}: ComposerMessage<unknown>["attachments"][number]) =>
+  Schema.is(Schema.String)(result)
+    ? quoteFile(label, result)
+    : `Referencing ${kind} ${id}: ${label}`;
+
 const formatMessage = ({
   markdown,
-  attachments: files,
+  attachments: sent,
 }: ComposerMessage<unknown>) =>
-  [
-    markdown.trim(),
-    ...files.map((file) =>
-      quoteFile(
-        file.label,
-        Schema.is(Schema.String)(file.result) ? file.result : ""
-      )
-    ),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  [markdown.trim(), ...sent.map(formatAttachment)].filter(Boolean).join("\n\n");
 
 interface ComposerProps {
   /** Called with the trimmed prompt. The box clears once it resolves. */
@@ -114,6 +118,12 @@ interface ComposerProps {
   blocked?: boolean;
   /** Lays out what the composer holds: the chat, with `ComposerPanel` where the box goes. */
   className?: string;
+  /** The chat's images, which the draft may mention or attach. */
+  context?: readonly EditorReference[];
+  /** References that go with the draft while they show, such as the image open in the lightbox. */
+  attached?: readonly EditorReference[];
+  /** Draws the references in `context` and `attached`. */
+  resolve?: ReferencePreviewResolver;
   children: React.ReactNode;
 }
 
@@ -134,7 +144,7 @@ const Panel = createContext<PanelValue | null>(null);
 const PromptForm = ({ children }: { children: React.ReactNode }) => {
   const { form, preview, setPreview } = usePanel();
   const { submit, snapshot } = useComposerActions();
-  const { attachments: files } = useComposerAttachments();
+  const { attachments: sending } = useComposerAttachments();
   const availability = useComposerAvailability();
   const blocked = availability !== "ready" && availability !== "empty";
 
@@ -148,7 +158,7 @@ const PromptForm = ({ children }: { children: React.ReactNode }) => {
         submit();
       }}
     >
-      {files.length > 0 && (
+      {sending.length > 0 && (
         <div className="grid gap-related pb-2">
           <Button
             type="button"
@@ -281,6 +291,9 @@ export const Composer = ({
   placeholder = "Ask the agent, @ for attachments, / for commands",
   autoFocus = false,
   blocked = false,
+  context,
+  attached,
+  resolve,
   children,
 }: ComposerProps) => {
   const [preview, setPreview] = useState<string | null>(null);
@@ -315,6 +328,9 @@ export const Composer = ({
       attachments={attachments}
       allowAttachmentsOnly
       plugins={plugins}
+      context={context}
+      attached={attached}
+      resolve={resolve}
       blocked={busy || blocked}
       onEmpty={() => {
         void validate("");

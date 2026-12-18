@@ -1,9 +1,19 @@
+import {
+  useComposerActions,
+  useComposerAttachments,
+} from "@erbium-ui/react/composer";
+import type { EditorReference } from "@erbium-ui/react/editor/reference";
+import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
-import { CopyButton } from "@erbium/ui/blocks/copy-button";
-import { LightboxTrigger } from "@erbium/ui/blocks/lightbox";
+import { CopyButton, CopyMenuItem } from "@erbium/ui/blocks/copy-button";
+import {
+  LightboxTrigger,
+  useLightboxTriggerContext,
+} from "@erbium/ui/blocks/lightbox";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
+import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
 import {
@@ -18,7 +28,13 @@ import {
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
+import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import {
   Message,
   MessageAction,
@@ -34,16 +50,25 @@ import {
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import {
+  SelectionPopover,
+  SelectionPopoverToolbar,
+} from "@erbium/ui/components/selection-popover";
+import {
   TableOfContentsRoot,
   useEntriesSource,
 } from "@erbium/ui/components/table-of-contents";
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
+import { toast } from "@erbium/ui/components/toast";
+import { ToolbarButton } from "@erbium/ui/components/toolbar";
 import { Schema } from "effect";
-import { Fragment, useState } from "react";
-import type { ReactNode } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 
 import { ReadFileInput } from "@/chat/tools";
-import type { AgentMessage, GeneratedImage } from "@/chat/tools";
+import type {
+  AgentMessage,
+  GeneratedImage as GeneratedImageSchema,
+} from "@/chat/tools";
 import {
   PromptOutline,
   promptTarget,
@@ -51,6 +76,9 @@ import {
 } from "@/components/prompt-outline";
 
 type Part = AgentMessage["parts"][number];
+
+/** An image the agent generated, as its tool returns it. */
+export type GeneratedImage = typeof GeneratedImageSchema.Type;
 
 type ThinkingPart = Extract<Part, { type: "thinking" }>;
 
@@ -284,7 +312,7 @@ const ToolStep = ({
 };
 
 /** The images of a finished generation, or none for any other part. */
-const imagesOf = (part: Part): readonly (typeof GeneratedImage.Type)[] => {
+const imagesOf = (part: Part): readonly GeneratedImage[] => {
   if (part.type !== "tool-call" || part.state !== "complete") {
     return [];
   }
@@ -296,15 +324,142 @@ const imagesOf = (part: Part): readonly (typeof GeneratedImage.Type)[] => {
 export const generatedImagesOf = (parts: readonly Part[]) =>
   parts.flatMap(imagesOf);
 
+/** The scope of the agent's images, as the composer references them. */
+const imageScope = "generated-image";
+
+/** A generated image as a reference the composer can mention or attach. */
+export const imageReference = (image: GeneratedImage): EditorReference => ({
+  id: image.id,
+  kind: "image",
+  label: image.alt,
+  scope: imageScope,
+});
+
+/** How the composer draws the chat's images: ready, from their own pictures. */
+export const resolveImages = (
+  images: readonly GeneratedImage[]
+): ReferencePreviewResolver => {
+  const byId = new Map(images.map((image) => [image.id, image]));
+
+  return (reference) => {
+    const image =
+      reference.scope === imageScope ? byId.get(reference.id) : undefined;
+
+    return (
+      image && {
+        full: { height: image.height, src: image.src, width: image.width },
+        image: { alt: image.alt, src: image.src },
+        label: image.alt,
+        source: "Generated",
+        status: "ready",
+      }
+    );
+  };
+};
+
+// The generated images are SVG data URLs, so the file is the decoded markup.
+const imageFile = (image: GeneratedImage) =>
+  new File(
+    [decodeURIComponent(image.src.slice(image.src.indexOf(",") + 1))],
+    `${image.id}.svg`,
+    { type: "image/svg+xml" }
+  );
+
+// Whether the browser has a share sheet. The server renders without one.
+const subscribeToNothing = () => () => {
+  // The answer never changes.
+};
+
+const useCanShare = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => "share" in navigator,
+    () => false
+  );
+
+/*
+ * Shares the image itself where the browser can share files, and otherwise this page. Closing
+ * the share sheet is not a failure.
+ */
+const shareImage = async (image: GeneratedImage) => {
+  const file = imageFile(image);
+
+  try {
+    await navigator.share(
+      navigator.canShare({ files: [file] })
+        ? { files: [file], title: image.alt }
+        : { title: image.alt, url: location.href }
+    );
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "AbortError")) {
+      toast.add({ title: "Couldn’t share", type: "error" });
+      reportError(error);
+    }
+  }
+};
+
+// The page's address, read on click, as the sidebar's Copy link does.
+// oxlint-disable-next-line eslint/require-await -- the address is ready at once; only the signature is async.
+const pageAddress = async () => location.href;
+
+/** The picture inside a lightbox trigger, which the image grows out of and shrinks back into. */
+const TriggerImage = ({
+  children,
+}: {
+  children: (ref?: React.Ref<HTMLImageElement>) => ReactElement;
+}) => {
+  const trigger = useLightboxTriggerContext();
+
+  return children(trigger?.imageRef);
+};
+
+/** What right-click or a long press offers on a generated image. */
+const ImageActions = ({ image }: { image: GeneratedImage }) => {
+  const { attach } = useComposerAttachments();
+  const canShare = useCanShare();
+
+  return (
+    <ContextMenuContent align="start">
+      <MenuList>
+        <MenuItem
+          onClick={() => {
+            attach(imageReference(image));
+          }}
+        >
+          <Icon name="image-01" />
+          Reference image
+        </MenuItem>
+        <CopyMenuItem value={image.id}>Copy ID</CopyMenuItem>
+        {/* Without a share sheet, sharing is copying the address. */}
+        {canShare ? (
+          <MenuItem
+            onClick={() => {
+              void shareImage(image);
+            }}
+          >
+            <Icon name="share-01" />
+            Share
+          </MenuItem>
+        ) : (
+          <CopyMenuItem value={pageAddress} successLabel="Link copied">
+            Copy link
+          </CopyMenuItem>
+        )}
+      </MenuList>
+    </ContextMenuContent>
+  );
+};
+
 /*
  * A step's generated images, under its trace. Each opens in the chat's lightbox, which grows it
- * out of the thumbnail and shrinks it back. Where the chat is only shown, they are pictures.
+ * out of the thumbnail and shrinks it back, and offers its actions on right-click. Where the chat
+ * is only shown, they are pictures.
  */
 const GeneratedImages = ({
   images,
   openable,
 }: {
-  images: readonly (typeof GeneratedImage.Type)[];
+  images: readonly GeneratedImage[];
   openable: boolean;
 }) =>
   images.length === 0 ? null : (
@@ -322,14 +477,20 @@ const GeneratedImages = ({
         );
 
         return openable ? (
-          <LightboxTrigger
-            key={image.id}
-            itemId={image.id}
-            aria-label={`Open ${image.alt}`}
-            className="rounded-xl"
-          >
-            {({ imageRef }) => picture(imageRef)}
-          </LightboxTrigger>
+          <ContextMenu key={image.id}>
+            <ContextMenuTrigger
+              render={
+                <LightboxTrigger
+                  itemId={image.id}
+                  aria-label={`Open ${image.alt}`}
+                  className="rounded-xl"
+                />
+              }
+            >
+              <TriggerImage>{picture}</TriggerImage>
+            </ContextMenuTrigger>
+            <ImageActions image={image} />
+          </ContextMenu>
         ) : (
           <span key={image.id} className="image-hairline rounded-xl">
             {picture()}
@@ -583,6 +744,38 @@ export const TranscriptTurns = ({
   });
 };
 
+/*
+ * Quoting from the chat: selecting text in a prompt or reply offers Quote, which puts it in the
+ * composer as a blockquote, with the caret below it.
+ */
+const QuoteSelection = ({
+  container,
+}: {
+  container: RefObject<HTMLElement | null>;
+}) => {
+  const source = useDomSelectionSource(container);
+  const { quote } = useComposerActions();
+
+  return (
+    <SelectionPopover source={source}>
+      <SelectionPopoverToolbar aria-label="Selected text">
+        <ToolbarButton
+          onClick={() => {
+            const text = container.current?.ownerDocument.getSelection();
+
+            if (text && quote(text.toString())) {
+              text.removeAllRanges();
+            }
+          }}
+        >
+          <Icon name="message-square" />
+          Quote
+        </ToolbarButton>
+      </SelectionPopoverToolbar>
+    </SelectionPopover>
+  );
+};
+
 interface TranscriptProps {
   /** The chat's id, which keeps the reader's place in it apart from other chats'. */
   threadId: string;
@@ -617,6 +810,7 @@ export const Transcript = ({
 
   // Moving around a chat is not navigation, so it adds nothing to the browser's history.
   const source = useEntriesSource(questions, { history: "none" });
+  const content = useRef<HTMLDivElement>(null);
 
   return (
     <TableOfContentsRoot source={source}>
@@ -629,6 +823,7 @@ export const Transcript = ({
         <MessageScrollerViewport aria-label="Chat transcript">
           {/* Busy while a reply streams, so the log announces the finished row, not each token. */}
           <MessageScrollerContent
+            ref={content}
             aria-busy={isResponseBusy(status) || undefined}
             className="mx-auto w-full max-w-3xl p-6"
           >
@@ -642,6 +837,7 @@ export const Transcript = ({
         </MessageScrollerViewport>
         <PromptOutline />
         <MessageScrollerButton />
+        <QuoteSelection container={content} />
       </MessageScroller>
     </TableOfContentsRoot>
   );
