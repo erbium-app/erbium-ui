@@ -1,19 +1,7 @@
 import {
   Lightbox,
-  LightboxCaption,
-  LightboxClose,
-  LightboxContent,
-  LightboxFooter,
-  LightboxHeader,
-  LightboxItem,
-  LightboxMedia,
-  LightboxNext,
-  LightboxPrevious,
-  LightboxSlide,
-  LightboxSlides,
-  LightboxStepIndicator,
+  LightboxGallery,
   LightboxTrigger,
-  LightboxZoom,
 } from "@erbium/ui/blocks/lightbox";
 import {
   Attachment,
@@ -154,48 +142,17 @@ export default function AttachmentGroupExample() {
         </Button>
       </div>
 
-      <LightboxContent aria-label="Attached images">
-        <LightboxSlides
-          aria-label="Attached images"
-          aria-roledescription="carousel"
-        >
-          {images.map((image, index) => (
-            <LightboxSlide key={image.name}>
-              <LightboxItem
-                aria-label={`${index + 1} of ${images.length}`}
-                aria-roledescription="slide"
-                caption={image.name}
-                index={index}
-                itemId={image.src}
-              >
-                <LightboxZoom>
-                  <LightboxMedia height={1350} width={1800}>
-                    <img
-                      alt={image.alt}
-                      height={1350}
-                      src={`${image.src}?auto=format&fit=crop&w=1800&h=1350&q=85`}
-                      width={1800}
-                    />
-                  </LightboxMedia>
-                </LightboxZoom>
-              </LightboxItem>
-            </LightboxSlide>
-          ))}
-        </LightboxSlides>
-
-        <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-          <div />
-          <LightboxStepIndicator labels={images.map((image) => image.name)} />
-          <LightboxClose className="justify-self-end" />
-        </LightboxHeader>
-
-        <LightboxPrevious />
-        <LightboxNext />
-
-        <LightboxFooter>
-          <LightboxCaption />
-        </LightboxFooter>
-      </LightboxContent>
+      <LightboxGallery
+        label="Attached images"
+        items={images.map((image) => ({
+          id: image.src,
+          label: image.name,
+          alt: image.alt,
+          width: 1800,
+          height: 1350,
+          src: `${image.src}?auto=format&fit=crop&w=1800&h=1350&q=85`,
+        }))}
+      />
     </Lightbox>
   );
 }

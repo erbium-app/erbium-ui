@@ -18,18 +18,8 @@ import type { ComponentProps, ReactNode } from "react";
 import {
   createLightboxHandle,
   Lightbox,
-  LightboxCaption,
-  LightboxClose,
-  LightboxContent,
-  LightboxFooter,
-  LightboxHeader,
-  LightboxItem,
+  LightboxGallery,
   LightboxMedia,
-  LightboxNext,
-  LightboxPrevious,
-  LightboxSlide,
-  LightboxSlides,
-  LightboxStepIndicator,
   LightboxTrigger,
   LightboxZoom,
   useLightboxContext,
@@ -154,37 +144,36 @@ const ReferencePreviewCard = ({
   );
 };
 
-const ReferenceSlide = ({
-  key: itemId,
-  reference,
-  resolution,
-}: GalleryEntry) => {
+const referenceSlide = ({ key: id, reference, resolution }: GalleryEntry) => {
   const label = resolution.label ?? reference.label;
 
   const full: ReferencePreviewResolution["full"] =
     resolution.full ?? resolution.image;
 
-  return resolution.status === "ready" && full !== undefined ? (
-    <LightboxZoom>
-      <LightboxMedia width={full.width} height={full.height}>
-        <PreviewImage
-          key={JSON.stringify([itemId, full.src])}
-          src={full.src}
-          alt={resolution.image?.alt ?? label}
-        />
-      </LightboxMedia>
-    </LightboxZoom>
-  ) : (
-    <div className="grid h-full place-items-center">
-      <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
-        <ReferencePreviewCard reference={reference} resolution={resolution} />
-      </InlineReferencePreview>
-    </div>
-  );
+  const content =
+    resolution.status === "ready" && full !== undefined ? (
+      <LightboxZoom>
+        <LightboxMedia width={full.width} height={full.height}>
+          <PreviewImage
+            key={full.src}
+            src={full.src}
+            alt={resolution.image?.alt ?? label}
+          />
+        </LightboxMedia>
+      </LightboxZoom>
+    ) : (
+      <div className="grid h-full place-items-center">
+        <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
+          <ReferencePreviewCard reference={reference} resolution={resolution} />
+        </InlineReferencePreview>
+      </div>
+    );
+
+  return { id, label, content };
 };
 
-/** The caption and host actions of the slide in view. */
-const ReferenceViewerFooter = ({
+/** Host actions of the slide in view. */
+const ReferenceActions = ({
   gallery,
   renderActions,
 }: { gallery: GalleryEntry[] } & Pick<
@@ -194,16 +183,11 @@ const ReferenceViewerFooter = ({
   const { activeIndex } = useLightboxContext();
   const active = gallery.at(activeIndex);
 
-  return (
-    <LightboxFooter>
-      <LightboxCaption />
-      {active?.resolution.status === "ready" && renderActions ? (
-        <div className="flex items-center gap-related">
-          {renderActions(active.reference, active.resolution)}
-        </div>
-      ) : null}
-    </LightboxFooter>
-  );
+  return active?.resolution.status === "ready" && renderActions ? (
+    <div className="flex items-center gap-related">
+      {renderActions(active.reference, active.resolution)}
+    </div>
+  ) : null;
 };
 
 /** One gallery of every referenced image on the surface, opened at the activated reference. */
@@ -223,13 +207,10 @@ const ReferenceViewer = ({
 
   const gallery = collectGallery(triggers, opened, resolve);
 
-  const labels = gallery.map(
-    ({ reference, resolution }) => resolution.label ?? reference.label
-  );
-
   return (
-    <LightboxContent
-      aria-label="Referenced images"
+    <LightboxGallery
+      label="Referenced images"
+      items={gallery.map(referenceSlide)}
       data-slot="reference-preview-viewer"
       onKeyDown={(event) => {
         // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.
@@ -238,41 +219,8 @@ const ReferenceViewer = ({
         }
       }}
     >
-      <LightboxSlides
-        aria-label="Referenced images"
-        aria-roledescription="carousel"
-      >
-        {gallery.map((entry, index) => (
-          <LightboxSlide key={entry.key}>
-            <LightboxItem
-              aria-label={`${String(index + 1)} of ${String(gallery.length)}`}
-              aria-roledescription="slide"
-              caption={labels[index]}
-              index={index}
-              itemId={entry.key}
-            >
-              <ReferenceSlide {...entry} />
-            </LightboxItem>
-          </LightboxSlide>
-        ))}
-      </LightboxSlides>
-      <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-        <div />
-        {gallery.length > 1 ? (
-          <LightboxStepIndicator labels={labels} />
-        ) : (
-          <div />
-        )}
-        <LightboxClose className="justify-self-end" />
-      </LightboxHeader>
-      {gallery.length > 1 ? (
-        <>
-          <LightboxPrevious />
-          <LightboxNext />
-        </>
-      ) : null}
-      <ReferenceViewerFooter gallery={gallery} renderActions={renderActions} />
-    </LightboxContent>
+      <ReferenceActions gallery={gallery} renderActions={renderActions} />
+    </LightboxGallery>
   );
 };
 

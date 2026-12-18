@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useLightboxContext } from "@ramka/react";
 import * as LightboxPrimitive from "@ramka/react/lightbox";
 import { createContext, use, useRef } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
@@ -524,7 +524,78 @@ const LightboxThumbnail = ({
   />
 );
 
+type LightboxGalleryItem = { id: string; label: string } & (
+  | { src: string; alt?: string; width: number; height: number }
+  | { content: ReactNode }
+);
+
+/** Pair each trigger's itemId with an image id. Custom content can show a missing resource. */
+const LightboxGallery = ({
+  items,
+  label,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof LightboxContent>, "children"> & {
+  items: readonly LightboxGalleryItem[];
+  label: string;
+  /** Actions beside the active caption. */
+  children?: ReactNode;
+}) => (
+  <LightboxContent aria-label={label} {...props}>
+    <LightboxSlides aria-label={label} aria-roledescription="carousel">
+      {items.map((entry, index) => (
+        <LightboxSlide key={entry.id}>
+          <LightboxItem
+            aria-label={`${String(index + 1)} of ${String(items.length)}`}
+            aria-roledescription="slide"
+            caption={entry.label}
+            index={index}
+            itemId={entry.id}
+          >
+            {"content" in entry ? (
+              entry.content
+            ) : (
+              <LightboxZoom>
+                <LightboxMedia width={entry.width} height={entry.height}>
+                  <img
+                    alt={entry.alt ?? entry.label}
+                    width={entry.width}
+                    height={entry.height}
+                    decoding="async"
+                    loading="lazy"
+                    src={entry.src}
+                  />
+                </LightboxMedia>
+              </LightboxZoom>
+            )}
+          </LightboxItem>
+        </LightboxSlide>
+      ))}
+    </LightboxSlides>
+    <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
+      <div />
+      {items.length > 1 ? (
+        <LightboxStepIndicator labels={items.map((item) => item.label)} />
+      ) : (
+        <div />
+      )}
+      <LightboxClose className="justify-self-end" />
+    </LightboxHeader>
+    {items.length > 1 ? (
+      <>
+        <LightboxPrevious />
+        <LightboxNext />
+      </>
+    ) : null}
+    <LightboxFooter>
+      <LightboxCaption />
+      {children}
+    </LightboxFooter>
+  </LightboxContent>
+);
+
 export {
+  LightboxGallery,
   createLightboxHandle,
   Lightbox,
   LightboxBackdrop,
@@ -558,4 +629,4 @@ export {
   useLightboxTriggerContext,
 } from "@ramka/react";
 
-export type { LightboxHandle, LightboxStepIndicatorProps };
+export type { LightboxGalleryItem, LightboxHandle, LightboxStepIndicatorProps };

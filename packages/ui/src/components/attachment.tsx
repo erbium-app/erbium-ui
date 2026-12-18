@@ -73,7 +73,7 @@ const attachmentMediaVariants = cva(
       variant: {
         icon: "",
         image:
-          "image-hairline opacity-60 group-data-[state=done]/attachment:opacity-100 *:[img]:size-full *:[img]:object-cover",
+          "image-hairline opacity-60 group-data-[state=done]/attachment:opacity-100 *:[img]:size-full *:[img]:rounded-[inherit] *:[img]:object-cover",
       },
     },
   }

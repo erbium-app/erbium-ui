@@ -9,9 +9,11 @@ import {
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { Lightbox, LightboxGallery, LightboxTrigger } from "#blocks/lightbox";
 import {
   ReferenceMention,
   ReferencePreview,
+  ReferencePreviewImage,
   ReferencePreviewTrigger,
 } from "#blocks/reference-preview";
 import type { ReferencePreviewResolver } from "#blocks/reference-preview";
@@ -135,7 +137,7 @@ const Composer = ({
           render={<ReferencePreviewTrigger reference={pose} />}
         >
           <AttachmentMedia variant="image">
-            <img alt="" src="https://cdn.test/pose-96.jpg" />
+            <ReferencePreviewImage alt="" src="https://cdn.test/pose-96.jpg" />
           </AttachmentMedia>
         </AttachmentTrigger>
       </Attachment>
@@ -198,6 +200,69 @@ const setup = async () => {
 };
 
 describe("reference preview", () => {
+  it("opens the selected message attachment and navigates to its sibling", async () => {
+    const images = [
+      {
+        id: "first",
+        label: "First image",
+        width: 1200,
+        height: 1600,
+        src: "https://cdn.test/first.jpg",
+      },
+      {
+        id: "second",
+        label: "Second image",
+        src: "https://cdn.test/second.jpg",
+        width: 1600,
+        height: 1200,
+      },
+    ];
+
+    render(
+      <Lightbox>
+        {images.map(({ id, label }) => (
+          <Attachment key={id} orientation="vertical">
+            <LightboxTrigger
+              itemId={id}
+              render={<AttachmentTrigger />}
+              aria-label={`Preview ${label}`}
+            />
+          </Attachment>
+        ))}
+        <LightboxGallery items={images} label="Message images" />
+      </Lightbox>
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Preview Second image" })
+    );
+
+    const viewer = await screen.findByRole("dialog", {
+      name: "Message images",
+    });
+
+    // No image load events have fired. Both slides must already fit their zoom containers.
+    expect(
+      Array.from(
+        viewer.querySelectorAll<HTMLElement>("[data-slot=lightbox-media]"),
+        (media) => media.style.aspectRatio
+      )
+    ).toStrictEqual(["1200 / 1600", "1600 / 1200"]);
+    expect(
+      viewer.querySelector("[data-slot=lightbox-step-indicator]")
+    ).not.toBeNull();
+
+    const caption = () =>
+      viewer.querySelector("[data-slot=lightbox-caption]")?.textContent;
+
+    await waitFor(() => {
+      expect(caption()).toBe("Second image");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    await waitFor(() => {
+      expect(caption()).toBe("First image");
+    });
+  });
+
   it("draws mentions from the host's resolution without leaking identity", async () => {
     const { surface } = await setup();
 
@@ -417,6 +482,11 @@ describe("reference preview", () => {
 
     const details = await screen.findByRole("dialog");
 
+    expect(
+      trigger.querySelector(
+        "[data-slot=attachment-media] > img[data-morph-target]"
+      )
+    ).not.toBeNull();
     expect(details.querySelector("img")?.getAttribute("src")).toBe(
       "https://cdn.test/pose-2048.jpg"
     );

@@ -18123,11 +18123,12 @@
       "name": "message-attachment",
       "type": "registry:block",
       "title": "Message: Attachment",
-      "description": "Display an attachment within a message.",
+      "description": "Display an attachment within a message.\n\nWrap each message’s attachment group in one `Lightbox`. Give each image a `LightboxTrigger` rendered as an `AttachmentTrigger`. Match its `itemId` to the image’s `id` in `LightboxGallery`. Only images belong in the gallery, so file actions stay independent.\n\nWhen thumbnails and inline mentions should share a gallery, use [Reference Preview](/docs/editor/reference-preview) around both instead.",
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/bubble",
         "@erbium/icon",
+        "@erbium/lightbox",
         "@erbium/message",
         "@erbium/styles"
       ],
@@ -18563,6 +18564,7 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/icon",
+        "@erbium/lightbox",
         "@erbium/link",
         "@erbium/marker",
         "@erbium/message",

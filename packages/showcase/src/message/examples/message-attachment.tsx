@@ -1,33 +1,77 @@
 import {
+  Lightbox,
+  LightboxTrigger,
+  LightboxGallery,
+} from "@erbium/ui/blocks/lightbox";
+import {
   Attachment,
   AttachmentAction,
   AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
+  AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
+  AttachmentTrigger,
 } from "@erbium/ui/components/attachment";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Icon } from "@erbium/ui/components/icon";
 import { Message, MessageContent } from "@erbium/ui/components/message";
+
+const images = [
+  {
+    id: "workspace",
+    label: "Workspace",
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72",
+  },
+  {
+    id: "desk",
+    label: "Desk",
+    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
+  },
+].map(({ src, ...image }) => ({
+  ...image,
+  width: 1600,
+  height: 1200,
+  src: `${src}?auto=format&fit=crop&w=1600&h=1200`,
+  thumbnail: `${src}?auto=format&fit=crop&w=480&h=360`,
+}));
 
 export default function MessageAttachmentExample() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-section py-12">
       <Message align="end">
         <MessageContent>
-          <Attachment orientation="vertical">
-            <AttachmentMedia variant="image">
-              <img
-                src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80"
-                alt="Workspace"
-              />
-            </AttachmentMedia>
-          </Attachment>
+          <Lightbox>
+            <AttachmentGroup aria-label="Message attachments">
+              {images.map(({ id, label, thumbnail }) => (
+                <Attachment key={id} orientation="vertical" className="w-32">
+                  <LightboxTrigger
+                    itemId={id}
+                    aria-label={`Preview ${label}`}
+                    render={<AttachmentTrigger />}
+                  >
+                    {({ imageRef }) => (
+                      <AttachmentMedia variant="image">
+                        <img
+                          ref={imageRef}
+                          src={thumbnail}
+                          width={480}
+                          height={360}
+                          alt=""
+                        />
+                      </AttachmentMedia>
+                    )}
+                  </LightboxTrigger>
+                </Attachment>
+              ))}
+            </AttachmentGroup>
+            <LightboxGallery label="Message images" items={images} />
+          </Lightbox>
           <Bubble>
             <BubbleContent>
-              Here&apos;s the image. Can you add it to the PDF? Use it for the
-              cover page.
+              Here are the images. Can you add the workspace photo to the PDF?
+              Use it for the cover page.
             </BubbleContent>
           </Bubble>
         </MessageContent>
