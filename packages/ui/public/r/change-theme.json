@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Change Theme",
   "description": "Erbium change theme lib.",
-  "dependencies": ["@erbium-ui/react@^0.11.0"],
+  "dependencies": ["@erbium-ui/react@^0.12.0"],
   "files": [
     {
       "path": "src/lib/change-theme.ts",
