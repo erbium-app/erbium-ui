@@ -84,6 +84,7 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
 
   const {
     messages,
+    reload,
     sendMessage,
     setMessages,
     status,
@@ -188,6 +189,9 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
           messages={messages}
           status={catchingUp ? "submitted" : status}
           error={runError?.message}
+          onRetry={() => {
+            void reload();
+          }}
         />
       )}
       <div ref={ref} className="mx-auto w-full max-w-3xl px-6 pb-6">

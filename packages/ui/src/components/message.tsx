@@ -7,11 +7,18 @@ import { ToolbarButton } from "./toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 /*
- * A message footer sits loose under its bubble, like the header above it, so it owns no surface:
- * no fill and no divider. `bg-footer` with a carved top edge is for a footer attached to a card.
+ * A header or footer sits loose beside its bubble, so it owns no surface: no fill and no divider.
+ * `bg-footer` with a carved top edge is for a footer attached to a card. It lines up with the
+ * bubble's text: inset by the bubble's padding, flush where there is no bubble or a ghost one.
  */
-const messageFooterClassName =
-  "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end";
+const messageEdgeClassName =
+  "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-not-has-data-[slot=bubble]/message:px-0";
+
+/*
+ * Every footer is one height, whether it holds a line of text or a row of actions, so the row can
+ * stand in for the other without moving the transcript, and the avatar knows how far to rise.
+ */
+const messageFooterClassName = `${messageEdgeClassName} min-h-(--message-footer-height) group-data-[align=end]/message:justify-end`;
 
 const MessageGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
@@ -30,7 +37,8 @@ const Message = ({
     data-slot="message"
     data-align={align}
     className={cn(
-      "group/message relative flex w-full min-w-0 gap-related text-caption data-[align=end]:flex-row-reverse",
+      // The footer fits a control and its padding; an action's icon sits this far inside its box.
+      "group/message relative flex w-full min-w-0 gap-related text-caption [--message-action-inset:calc((var(--control-height)-0.875rem)/2)] [--message-footer-height:calc(var(--control-height)+0.5rem)] data-[align=end]:flex-row-reverse",
       className
     )}
     {...props}
@@ -44,7 +52,7 @@ const MessageAvatar = ({
   <div
     data-slot="message-avatar"
     className={cn(
-      "flex w-fit min-w-8 shrink-0 items-center justify-center self-end group-has-data-[slot=message-footer]/message:-translate-y-8",
+      "flex w-fit min-w-8 shrink-0 items-center justify-center self-end group-has-data-[slot=message-actions]/message:-translate-y-(--message-footer-height) group-has-data-[slot=message-footer]/message:-translate-y-(--message-footer-height)",
       className
     )}
     {...props}
@@ -71,10 +79,7 @@ const MessageHeader = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="message-header"
-    className={cn(
-      "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0",
-      className
-    )}
+    className={cn(messageEdgeClassName, className)}
     {...props}
   />
 );
@@ -85,7 +90,7 @@ const MessageFooter = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="message-footer"
-    className={cn(messageFooterClassName, "py-1", className)}
+    className={cn(messageFooterClassName, className)}
     {...props}
   />
 );
@@ -102,8 +107,13 @@ const MessageActions = ({
   <ToolbarPrimitive.Root
     data-slot="message-actions"
     aria-label={ariaLabel}
-    // Each button insets its icon by 7px, so 5px of padding lines the icons up with the bubble's text.
-    className={cn(messageFooterClassName, "gap-tight px-1.25", className)}
+    // Each button's icon sits inside its box, so the box takes less padding than the text does, or
+    // bleeds past the edge where there is none, and the icons line up with the text.
+    className={cn(
+      messageFooterClassName,
+      "gap-tight px-[calc(0.75rem-var(--message-action-inset))] group-not-has-data-[slot=bubble]/message:-mx-(--message-action-inset) group-has-data-[variant=ghost]/message:-mx-(--message-action-inset)",
+      className
+    )}
     {...props}
   />
 );
