@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "settled-classes",
+  "type": "registry:lib",
+  "title": "Settled Classes",
+  "description": "Erbium settled classes lib.",
+  "files": [
+    {
+      "path": "src/classes/settled.ts",
+      "target": "@lib/classes/settled.ts",
+      "type": "registry:lib",
+      "content": "/*\n * Controls that belong to a finished response, such as copy and retry. While text can still\n * arrive they keep their place, so nothing moves when it ends, but they are invisible, out of the\n * tab order and out of the accessibility tree; once it has ended they fade in. A part sets\n * `data-busy` from the response's status.\n */\nconst settledClassName =\n  \"transition-opacity duration-150 ease-ui-out motion-reduce:transition-none data-busy:pointer-events-none data-busy:invisible data-busy:opacity-0\";\n\nexport { settledClassName };\n"
+    }
+  ]
+}

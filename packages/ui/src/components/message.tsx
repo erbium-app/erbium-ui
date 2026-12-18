@@ -1,6 +1,9 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
+import type { ResponseStatus } from "@erbium-ui/react/streaming-response";
 import * as React from "react";
 
+import { settledClassName } from "#classes/settled";
 import { cn } from "#lib/utils";
 
 import { ToolbarButton } from "./toolbar";
@@ -98,30 +101,42 @@ const MessageFooter = ({
 /**
  * The footer as a toolbar of actions on the message. The actions share one tab stop, and the
  * arrow keys move between them, so a long transcript doesn't add a stop per button.
+ *
+ * Pass the reply's `status`, as the chat client gives it: while the reply is `submitted` or
+ * `streaming` the row holds its place, invisible and out of reach, and it fades in when the reply
+ * is done, whether it finished, stopped or failed. Without a status the row is always shown.
  */
 const MessageActions = ({
   className,
+  status = "ready",
   "aria-label": ariaLabel = "Message actions",
   ...props
-}: ToolbarPrimitive.Root.Props) => (
-  <ToolbarPrimitive.Root
-    data-slot="message-actions"
-    aria-label={ariaLabel}
-    // Each button's icon sits inside its box, so the box takes less padding than the text does, or
-    // bleeds past the edge where there is none, and the icons line up with the text.
-    className={cn(
-      messageFooterClassName,
-      "gap-tight px-[calc(0.75rem-var(--message-action-inset))] group-not-has-data-[slot=bubble]/message:-mx-(--message-action-inset) group-has-data-[variant=ghost]/message:-mx-(--message-action-inset)",
-      className
-    )}
-    {...props}
-  />
-);
+}: ToolbarPrimitive.Root.Props & { status?: ResponseStatus }) => {
+  const busy = isResponseBusy(status);
+
+  return (
+    <ToolbarPrimitive.Root
+      data-slot="message-actions"
+      data-busy={busy || undefined}
+      inert={busy}
+      aria-label={ariaLabel}
+      // Each button's icon sits inside its box, so the box takes less padding than the text does, or
+      // bleeds past the edge where there is none, and the icons line up with the text.
+      className={cn(
+        messageFooterClassName,
+        settledClassName,
+        "gap-tight px-[calc(0.75rem-var(--message-action-inset))] group-not-has-data-[slot=bubble]/message:-mx-(--message-action-inset) group-has-data-[variant=ghost]/message:-mx-(--message-action-inset)",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 
 /**
  * One action on a message: an icon button named by `label`, which is also its tooltip. A disabled
- * action stays in the row and in the tab order, so the row keeps its size and the tooltip can say
- * what the action is.
+ * action, one that does not apply to this message, stays in the row and in the tab order, so the
+ * row keeps its size and the tooltip can say what the action is.
  */
 const MessageAction = ({
   label,

@@ -2,7 +2,6 @@ import {
   isRemoteUrl,
   isResponseBusy,
   isResponsePending,
-  isResponseSettled,
 } from "@erbium-ui/react/streaming-response";
 import type { ResponseStatus } from "@erbium-ui/react/streaming-response";
 import type { ThemeOptions } from "@pierre/highlights";
@@ -19,6 +18,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 
 import { Matrix } from "#blocks/matrix";
+import { settledClassName } from "#classes/settled";
 import { Alert, AlertDescription } from "#components/alert";
 import { useIconSpriteHref } from "#components/icon";
 import { Marker, MarkerContent, MarkerIcon } from "#components/marker";
@@ -332,22 +332,24 @@ const StreamingResponseError = ({
   );
 };
 
-/** Controls for a finished response, such as copy and retry. Hidden while text can arrive. */
+/**
+ * Controls for a finished response, such as copy and retry. While text can arrive the row holds
+ * its place, invisible and out of reach, so nothing moves when the response ends.
+ */
 const StreamingResponseActions = ({
   className,
   ...props
 }: ComponentProps<"div">) => {
   const { status } = useStreamingResponse();
-
-  if (!isResponseSettled(status)) {
-    return null;
-  }
+  const busy = isResponseBusy(status);
 
   return (
     <div
       {...props}
       data-slot="streaming-response-actions"
-      className={cn("flex items-center gap-tight", className)}
+      data-busy={busy || undefined}
+      inert={busy}
+      className={cn("flex items-center gap-tight", settledClassName, className)}
     />
   );
 };

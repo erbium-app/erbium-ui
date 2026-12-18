@@ -130,6 +130,9 @@ const actionsFor = (
   </MessageScroller>
 );
 
+const rows = () =>
+  screen.getAllByRole("toolbar", { hidden: true, name: "Reply actions" });
+
 describe("message actions in the transcript", () => {
   afterEach(() => {
     cleanup();
@@ -151,18 +154,22 @@ describe("message actions in the transcript", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("holds the last reply's row in place, with its actions off, while it streams", () => {
+  it("holds the last reply's actions back until it is done", () => {
     stubResizeObserver();
 
-    render(actionsFor("streaming", { onRetry: vi.fn<() => void>() }));
+    const { rerender } = render(
+      actionsFor("streaming", { onRetry: vi.fn<() => void>() })
+    );
 
-    const retry = screen.getByRole("button", { name: "Retry" });
-    const copies = screen.getAllByRole("button", { name: "Copy" });
+    // Earlier replies are finished, so theirs show. The last one is in place but out of reach.
+    expect(rows().at(0)?.dataset.busy).toBeUndefined();
+    expect(rows().at(-1)?.dataset.busy).toBe("true");
+    expect(rows().at(-1)?.hasAttribute("inert")).toBeTruthy();
 
-    expect(retry.getAttribute("aria-disabled")).toBe("true");
-    expect(copies.at(-1)?.getAttribute("aria-disabled")).toBe("true");
-    // Earlier replies are finished, so theirs still work.
-    expect(copies.at(-2)?.getAttribute("aria-disabled")).not.toBe("true");
+    rerender(actionsFor("ready", { onRetry: vi.fn<() => void>() }));
+
+    expect(rows().at(-1)?.dataset.busy).toBeUndefined();
+    expect(rows().at(-1)?.hasAttribute("inert")).toBeFalsy();
   });
 
   it("offers none where the chat is only shown", () => {

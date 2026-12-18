@@ -93,9 +93,8 @@ const replyTextOf = (parts: readonly Part[]) =>
     .join("\n\n");
 
 /**
- * What a reply can do. The row is there from the first token, with its actions off, so it takes
- * its place at once and nothing moves when the reply ends. Copy needs an answer to copy; retry
- * needs the run to be over, finished or failed.
+ * What a reply can do. The row holds its place from the first token and shows when the run is
+ * over, finished, stopped or failed, so nothing moves when it does. Copy needs an answer to copy.
  */
 const ReplyActions = ({
   text,
@@ -105,24 +104,20 @@ const ReplyActions = ({
   text: string;
   status: ResponseStatus;
   onRetry?: (() => void) | undefined;
-}) => {
-  const over = status === "ready" || status === "error";
-
-  return (
-    <MessageActions aria-label="Reply actions">
-      <MessageAction
-        label="Copy"
-        disabled={!over || text === ""}
-        render={<CopyButton value={text} />}
-      />
-      {onRetry === undefined ? null : (
-        <MessageAction label="Retry" disabled={!over} onClick={onRetry}>
-          <Icon name="refresh-ccw" />
-        </MessageAction>
-      )}
-    </MessageActions>
-  );
-};
+}) => (
+  <MessageActions aria-label="Reply actions" status={status}>
+    <MessageAction
+      label="Copy"
+      disabled={text === ""}
+      render={<CopyButton value={text} />}
+    />
+    {onRetry === undefined ? null : (
+      <MessageAction label="Retry" onClick={onRetry}>
+        <Icon name="refresh-ccw" />
+      </MessageAction>
+    )}
+  </MessageActions>
+);
 
 const ThinkingStep = ({
   part,

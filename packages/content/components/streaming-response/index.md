@@ -72,7 +72,7 @@ Without children, `StreamingResponse` renders the waiting state, the content and
 | `StreamingResponsePending` | A marker while there is nothing to read yet. `indicator` replaces its [Matrix](/docs/blocks/matrix). |
 | `StreamingResponseContent` | The Markdown. Takes the props of Words' `Markdown` component. |
 | `StreamingResponseError` | An alert with `error`, when `status` is `error`. |
-| `StreamingResponseActions` | Your controls, once the response is `ready` or in `error`. |
+| `StreamingResponseActions` | Your controls. They hold their place and appear once the response is `ready` or in `error`. |
 
 `useStreamingResponse()` returns `text`, `status` and `error` for your own parts.
 

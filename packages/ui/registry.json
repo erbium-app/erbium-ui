@@ -2034,8 +2034,9 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "Erbium message component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.10.0"],
       "registryDependencies": [
+        "@erbium/settled-classes",
         "@erbium/toolbar",
         "@erbium/tooltip",
         "@erbium/utils"
@@ -2573,6 +2574,19 @@
       ]
     },
     {
+      "name": "settled-classes",
+      "type": "registry:lib",
+      "title": "Settled Classes",
+      "description": "Erbium settled classes lib.",
+      "files": [
+        {
+          "path": "src/classes/settled.ts",
+          "target": "@lib/classes/settled.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "shake",
       "type": "registry:lib",
       "title": "Shake",
@@ -2831,6 +2845,7 @@
         "@erbium/icon",
         "@erbium/marker",
         "@erbium/matrix",
+        "@erbium/settled-classes",
         "@erbium/streaming-response-markup",
         "@erbium/use-copy-to-clipboard",
         "@erbium/utils"

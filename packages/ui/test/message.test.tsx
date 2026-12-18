@@ -118,4 +118,48 @@ describe(MessageActions, () => {
     // No wait this time: the root provider opens a neighbour while the first is still fresh.
     expect(screen.getByText("Retry")).toBeDefined();
   });
+
+  it.each(["submitted", "streaming"] as const)(
+    "holds its place but stays out of reach while the reply is %s",
+    (status) => {
+      render(
+        <Message>
+          <MessageContent>
+            <MessageActions status={status}>
+              <MessageAction label="Retry">
+                <Icon name="refresh-ccw" />
+              </MessageAction>
+            </MessageActions>
+          </MessageContent>
+        </Message>
+      );
+
+      const row = screen.getByRole("toolbar", { hidden: true });
+
+      expect(Object.hasOwn(row.dataset, "busy")).toBeTruthy();
+      expect(row.hasAttribute("inert")).toBeTruthy();
+    }
+  );
+
+  it.each(["ready", "error"] as const)(
+    "is there once the reply is %s",
+    (status) => {
+      render(
+        <Message>
+          <MessageContent>
+            <MessageActions status={status}>
+              <MessageAction label="Retry">
+                <Icon name="refresh-ccw" />
+              </MessageAction>
+            </MessageActions>
+          </MessageContent>
+        </Message>
+      );
+
+      const row = screen.getByRole("toolbar");
+
+      expect(Object.hasOwn(row.dataset, "busy")).toBeFalsy();
+      expect(row.hasAttribute("inert")).toBeFalsy();
+    }
+  );
 });

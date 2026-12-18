@@ -3,7 +3,7 @@
   "name": "streaming-response-actions",
   "type": "registry:block",
   "title": "Streaming Response: Actions",
-  "description": "`StreamingResponseActions` appears only once the response has finished.",
+  "description": "`StreamingResponseActions` appears only once the response has finished. While text can still arrive it holds its place, invisible and out of reach, so nothing moves when the response ends. It reads the status from the surrounding `StreamingResponse`; for the actions on a message in a chat, pass the same status to [`MessageActions`](/docs/components/message).",
   "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
   "registryDependencies": [
     "@erbium/button",
