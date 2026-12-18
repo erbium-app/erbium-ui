@@ -110,6 +110,28 @@ The component mounts when the fence closes; `pending` shows until then. The data
 
 The renderer loads with the first response, and the text shows as plain source until then. Call `preloadStreamingResponse()` when a chat opens to load it earlier.
 
+## Testing and demos
+
+Stream a reply without a model by scripting it with [`@shadcn/helpers`](https://www.npmjs.com/package/@shadcn/helpers). Its `transport()` is a TanStack AI connection, so `useChat` returns the same `status` and `messages` as it does for a server. The examples on this page run this way.
+
+```tsx
+import { createChat } from "@shadcn/helpers/tanstack-ai";
+
+const script = createChat()
+  .user("How should I name endpoints?")
+  .assistant(({ writer }) => {
+    writer.reasoning("Name them after the resource.");
+    writer.text("Name them after the **resource**.");
+  });
+
+const { messages, status } = useChat({
+  connection: script.transport({ delayMs: 24 }),
+  threadId,
+});
+```
+
+The transport answers each user message with the next scripted reply, whatever was typed. `sleep(ms)` between turns or inside a reply sets how long the "model" waits.
+
 ## Safety
 
 Model output is untrusted.

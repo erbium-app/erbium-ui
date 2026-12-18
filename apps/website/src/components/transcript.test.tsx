@@ -5,30 +5,29 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
+import { createChat } from "@shadcn/helpers/tanstack-ai";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
+import type { agentTools } from "@/chat/tools";
 
 import { TranscriptTurns } from "./transcript";
 
 type Messages = ComponentProps<typeof TranscriptTurns>["messages"];
 
-const reply = (state: "input-complete" | "complete"): Messages => [
-  { id: "prompt", parts: [{ content: "List", type: "text" }], role: "user" },
-  {
-    id: "reply",
-    parts: [
-      {
-        state,
-        arguments: "{}",
-        id: "call",
-        name: "list_files",
-        type: "tool-call",
-      },
-    ],
-    role: "assistant",
-  },
-];
+// A scripted run, as the agent would stream it: a lookup that has been asked, or one that is done.
+const reply = (state: "input-complete" | "complete"): Messages =>
+  createChat<typeof agentTools>()
+    .user("List")
+    .assistant(({ writer }) => {
+      const lookup = writer.tool("list_files", { input: {} });
+
+      if (state === "complete") {
+        lookup.output({ paths: [] });
+      }
+    })
+    .get();
 
 const turns = (state: "input-complete" | "complete") => (
   <MessageScrollerProvider>

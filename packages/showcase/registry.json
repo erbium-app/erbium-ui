@@ -12144,7 +12144,12 @@
       "type": "registry:block",
       "title": "Selection Popover: Ask AI",
       "description": "Select the sentence and choose **Ask AI**, then type **make**. Use ↑ and ↓ to choose a match and Enter to run it. Try **Change tone** for nested options. Enter sends a custom prompt when nothing matches. This example uses local sample replies. Custom prompts use the longer reply by default.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.9.0"],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@erbium-ui/react@^0.9.0",
+        "@shadcn/helpers@^0.3.0",
+        "@tanstack/ai-react@1.5.0"
+      ],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
@@ -12228,7 +12233,12 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All editor-selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.9.0"],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@erbium-ui/react@^0.9.0",
+        "@shadcn/helpers@^0.3.0",
+        "@tanstack/ai-react@1.5.0"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -18511,6 +18521,7 @@
       "type": "registry:item",
       "title": "Message Scroller stories",
       "description": "All message-scroller variants as portable React CSF stories.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -18634,6 +18645,7 @@
       "type": "registry:block",
       "title": "Message Scroller: Streaming Reply",
       "description": "Follow a reply as it streams in. Each reply is a [Streaming Response](/docs/blocks/streaming-response). The example plays a scripted reply; in an app, the text and status come from your AI client.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/button",
@@ -27075,6 +27087,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Actions",
       "description": "`StreamingResponseActions` appears only once the response has finished.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/copy-button",
@@ -27100,6 +27113,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Custom UI",
       "description": "An `island-deployment` fence mounts a card once the fence closes.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
@@ -27151,6 +27165,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Overview",
       "description": "Stop the reply at any point and the text that arrived stays.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/streaming-response",
@@ -27188,6 +27203,7 @@
       "type": "registry:item",
       "title": "Streaming Response stories",
       "description": "All streaming-response variants as portable React CSF stories.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -28094,6 +28110,7 @@
       "type": "registry:item",
       "title": "Table of Contents stories",
       "description": "All table-of-contents variants as portable React CSF stories.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -28165,6 +28182,7 @@
       "type": "registry:block",
       "title": "Table of Contents: Streaming Chat",
       "description": "Select **Stream reply** to start a simulated assistant response. The outline follows headings as they arrive, and an entry keeps its link while its text grows. Scroll the transcript or pick a section while the reply is still arriving.\n\n`useHeadingsSource` takes a ref to the rendered response. The transcript that scrolls it is found automatically.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/button",
@@ -30662,6 +30680,7 @@
       "type": "registry:item",
       "title": "Trace stories",
       "description": "All trace variants as portable React CSF stories.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -30791,6 +30810,7 @@
       "type": "registry:block",
       "title": "Trace: Reasoning",
       "description": "The row is a `TraceLine` until the first text arrives, then a collapsible that is open while it streams. Pass `open ?? running` so the reader's click wins.",
+      "dependencies": ["@shadcn/helpers@^0.3.0", "@tanstack/ai-react@1.5.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/matrix",

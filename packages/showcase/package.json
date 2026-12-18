@@ -37,7 +37,9 @@
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "catalog:",
     "@pierre/diffs": "catalog:",
+    "@shadcn/helpers": "catalog:",
     "@shadcn/react": "catalog:",
+    "@tanstack/ai-react": "catalog:",
     "@tanstack/charts": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",
@@ -51,8 +53,11 @@
     "react-textarea-autosize": "catalog:"
   },
   "devDependencies": {
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

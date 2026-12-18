@@ -1,80 +1,29 @@
 import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createChat } from "@shadcn/helpers/tanstack-ai";
+import { useChat } from "@tanstack/ai-react";
+import type { ConnectConnectionAdapter } from "@tanstack/ai-react";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 
 /*
- * A stand-in for a model's reply, so streaming examples run without a server. In an app, the
- * text and status come from its AI client, such as TanStack AI's `useChat`.
+ * A stand-in for a model's reply, so streaming examples run without a server. The reply is a
+ * scripted TanStack AI run: `useChat` reads it through a connection, as it reads a server's, so
+ * the status and text are the ones an app gets from its own client.
  */
 
-interface SimulatedStreamOptions {
-  signal?: AbortSignal;
-  /** Characters per chunk. */
-  chunkSize?: number;
-  /** Milliseconds between chunks. */
+interface SimulatedReplyOptions {
+  /** Milliseconds between the words of the reply. */
   interval?: number;
-  /** How long the "model" thinks before the first chunk. */
+  /** How long the "model" thinks before the first word. */
   delay?: number;
 }
 
-const wait = async (milliseconds: number) => {
-  // oxlint-disable-next-line promise/avoid-new -- a timer has no promise form in browsers.
-  await new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-};
+// The prompt the scripted run answers. Its words don't matter; the run streams the same reply.
+const prompt = "Reply";
 
-/**
- * Streams `text` a few characters at a time until it ends or `signal` aborts.
- *
- * @yields {string} The next chunk of `text`.
- */
-const simulateStream = async function* simulateStream(
-  text: string,
-  {
-    signal,
-    chunkSize = 6,
-    interval = 24,
-    delay = 600,
-  }: SimulatedStreamOptions = {}
-) {
-  await wait(delay);
-
-  for (let start = 0; start < text.length; start += chunkSize) {
-    if (signal?.aborted === true) {
-      return;
-    }
-
-    yield text.slice(start, start + chunkSize);
-    // Chunks arrive in order, one after another.
-    // oxlint-disable-next-line no-await-in-loop
-    await wait(interval);
-  }
-};
-
-type SimulatedReplyOptions = Omit<SimulatedStreamOptions, "signal">;
-
-interface SimulatedReply {
-  text: string;
-  status: ResponseStatus;
-}
-
-const ready: SimulatedReply = { status: "ready", text: "" };
-
-/** Streams `text`, passing the text so far to `onText`. Resolves with all the text received. */
-const play = async (
-  text: string,
-  options: SimulatedReplyOptions,
-  signal: AbortSignal,
-  onText: (soFar: string) => void
-) => {
-  let received = "";
-
-  for await (const chunk of simulateStream(text, { ...options, signal })) {
-    received += chunk;
-    onText(received);
-  }
-
-  return received;
+const idle: ConnectConnectionAdapter = {
+  connect: () => {
+    throw new Error("Start a reply before reading it.");
+  },
 };
 
 /**
@@ -82,48 +31,61 @@ const play = async (
  * empty, `stop` keeps the text so far, and `reset` clears it.
  */
 const useSimulatedReply = () => {
-  const [reply, setReply] = useState(ready);
-  const current = useRef<AbortController | null>(null);
+  const threadId = useId();
+  const script = useRef<ConnectConnectionAdapter>(idle);
+
+  // One connection for the chat's life that reads whichever script `start` set last.
+  const connection = useMemo<ConnectConnectionAdapter>(
+    () => ({
+      connect: (...input) => script.current.connect(...input),
+    }),
+    []
+  );
+
+  const chat = useChat({ connection, threadId });
+  const { clear, messages, sendMessage, status, stop: stopChat } = chat;
 
   const start = useCallback(
-    async (text: string, options: SimulatedReplyOptions = {}) => {
-      current.current?.abort();
+    async (
+      text: string,
+      { interval, delay = 600 }: SimulatedReplyOptions = {}
+    ) => {
+      stopChat();
+      clear();
+      script.current = createChat()
+        .user(prompt)
+        .sleep(delay)
+        .assistant(({ writer }) => {
+          writer.text(text, { delayMs: interval ?? 24 });
+        })
+        .transport({ delayMs: interval ?? 24 });
 
-      const controller = new AbortController();
-
-      current.current = controller;
-      setReply({ status: "submitted", text: "" });
-
-      const received = await play(text, options, controller.signal, (soFar) => {
-        setReply({ status: "streaming", text: soFar });
-      });
-
-      if (current.current === controller && !controller.signal.aborted) {
-        setReply({ status: "ready", text: received });
-      }
+      await sendMessage(prompt);
     },
-    []
+    [clear, sendMessage, stopChat]
   );
-
-  const stop = useCallback(() => {
-    current.current?.abort();
-    setReply((previous) => ({ ...previous, status: "ready" }));
-  }, []);
 
   const reset = useCallback(() => {
-    current.current?.abort();
-    current.current = null;
-    setReply(ready);
-  }, []);
+    stopChat();
+    clear();
+  }, [clear, stopChat]);
 
-  useEffect(
-    () => () => {
-      current.current?.abort();
-    },
-    []
-  );
+  useEffect(() => stopChat, [stopChat]);
 
-  return { ...reply, reset, start, stop };
+  const reply = messages.findLast((message) => message.role === "assistant");
+
+  const text =
+    reply?.parts
+      .flatMap((part) => (part.type === "text" ? [part.content] : []))
+      .join("") ?? "";
+
+  return {
+    reset,
+    start,
+    text,
+    status: status satisfies ResponseStatus,
+    stop: stopChat,
+  };
 };
 
 export { useSimulatedReply };

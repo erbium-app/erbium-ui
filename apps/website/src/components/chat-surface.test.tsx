@@ -1,3 +1,4 @@
+import { createChat } from "@shadcn/helpers/tanstack-ai";
 // @vitest-environment jsdom
 import {
   createMemoryHistory,
@@ -22,6 +23,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+
+import { scriptedAgent } from "@/chat/testing";
 
 import { ChatLayout } from "./chat-surface";
 
@@ -110,7 +113,7 @@ const open = (path = "/") => {
   return router;
 };
 
-const send = async (text: string) => {
+const submit = async (text: string) => {
   const surface = await screen.findByRole("textbox", { name: "Prompt" });
   fireEvent.paste(surface, {
     clipboardData: {
@@ -120,6 +123,12 @@ const send = async (text: string) => {
     },
   });
   fireEvent.keyDown(surface, { key: "Enter" });
+
+  return surface;
+};
+
+const send = async (text: string) => {
+  const surface = await submit(text);
   await waitFor(() => {
     expect(runs).toHaveLength(1);
   });
@@ -237,5 +246,21 @@ describe(ChatLayout, () => {
       expect(heading()).toBeNull();
     });
     expect(router.state.location.pathname).toBe("/chats/other");
+  });
+
+  it("streams a scripted reply into the chat", async () => {
+    vi.stubGlobal(
+      "fetch",
+      scriptedAgent(
+        createChat().user("Hello").assistant("A scripted reply, word by word.")
+      )
+    );
+    const router = open();
+    await submit("Hello");
+
+    await expect(
+      screen.findByText("A scripted reply, word by word.")
+    ).resolves.toBeDefined();
+    expect(router.state.location.pathname).toMatch(/^\/chats\//u);
   });
 });
