@@ -100,4 +100,19 @@ describe(MessageActions, () => {
 
     expect(onRetry).toHaveBeenCalledOnce();
   });
+
+  it("waits before the first tooltip, then opens the next one at once", async () => {
+    const user = userEvent.setup();
+
+    render(actions());
+    await user.hover(screen.getByRole("button", { name: "Copy" }));
+
+    expect(screen.queryByText("Copy")).toBeNull();
+    await expect(screen.findByText("Copy")).resolves.toBeDefined();
+
+    await user.hover(screen.getByRole("button", { name: "Retry" }));
+
+    // No wait this time: the provider opens a neighbour while the first is still fresh.
+    expect(screen.getByText("Retry")).toBeDefined();
+  });
 });

@@ -4,7 +4,16 @@ import * as React from "react";
 import { cn } from "#lib/utils";
 
 import { ToolbarButton } from "./toolbar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./tooltip";
+
+// The first tooltip waits so a pointer crossing the row doesn't trigger one. The provider opens the
+// next ones at once, for as long as the pointer stays among the actions.
+const messageActionTooltipDelay = 400;
 
 /*
  * A message footer sits loose under its bubble, like the header above it, so it owns no surface:
@@ -99,13 +108,15 @@ const MessageActions = ({
   "aria-label": ariaLabel = "Message actions",
   ...props
 }: ToolbarPrimitive.Root.Props) => (
-  <ToolbarPrimitive.Root
-    data-slot="message-actions"
-    aria-label={ariaLabel}
-    // Each button insets its icon by 6px, so 6px of padding lines the icons up with the bubble's text.
-    className={cn(messageFooterClassName, "gap-tight px-1.5", className)}
-    {...props}
-  />
+  <TooltipProvider delay={messageActionTooltipDelay}>
+    <ToolbarPrimitive.Root
+      data-slot="message-actions"
+      aria-label={ariaLabel}
+      // Each button insets its icon by 7px, so 5px of padding lines the icons up with the bubble's text.
+      className={cn(messageFooterClassName, "gap-tight px-1.25", className)}
+      {...props}
+    />
+  </TooltipProvider>
 );
 
 /**
@@ -125,7 +136,7 @@ const MessageAction = ({
       render={
         <ToolbarButton
           data-slot="message-action"
-          size="icon-sm"
+          size="icon"
           aria-label={label}
           {...props}
         />
