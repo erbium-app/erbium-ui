@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
@@ -37,7 +39,7 @@ describe(useSimulatedReply, () => {
     expect(result.current.text).toBe(reply);
   });
 
-  it("keeps the text so far when stopped, and clears it on reset", async () => {
+  it("keeps the text so far when stopped", async () => {
     const { result } = renderHook(() => useSimulatedReply());
 
     act(() => {
@@ -55,11 +57,12 @@ describe(useSimulatedReply, () => {
     expect(result.current.status).toBe("ready");
     expect(kept.length).toBeLessThan(reply.length);
 
-    act(() => {
-      result.current.reset();
+    // Several tokens' worth of time later, nothing more has arrived.
+    await act(async () => {
+      await sleep(150);
     });
 
-    expect(result.current.text).toBe("");
+    expect(result.current.text).toBe(kept);
   });
 
   it("starts a second reply from empty", async () => {

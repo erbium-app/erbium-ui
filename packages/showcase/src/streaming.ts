@@ -28,7 +28,7 @@ const idle: ConnectConnectionAdapter = {
 
 /**
  * The text and status of a pretend reply, for `StreamingResponse`. `start` streams a reply from
- * empty, `stop` keeps the text so far, and `reset` clears it.
+ * empty, and `stop` keeps the text so far.
  */
 const useSimulatedReply = () => {
   const threadId = useId();
@@ -65,11 +65,6 @@ const useSimulatedReply = () => {
     [clear, sendMessage, stopChat]
   );
 
-  const reset = useCallback(() => {
-    stopChat();
-    clear();
-  }, [clear, stopChat]);
-
   useEffect(() => stopChat, [stopChat]);
 
   const reply = messages.findLast((message) => message.role === "assistant");
@@ -80,7 +75,6 @@ const useSimulatedReply = () => {
       .join("") ?? "";
 
   return {
-    reset,
     start,
     text,
     status: status satisfies ResponseStatus,
