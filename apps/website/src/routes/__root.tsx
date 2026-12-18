@@ -4,6 +4,7 @@ import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { Toaster } from "@erbium/ui/components/toast";
+import { TooltipProvider } from "@erbium/ui/components/tooltip";
 import { createThemeScript } from "@erbium/ui/hooks/use-theme";
 import { detectPlatform, HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -46,13 +47,15 @@ const Root = () => {
         <HotkeysProvider defaultOptions={{ platform: platform ?? undefined }}>
           <IconSpriteProvider href={spriteUrl}>
             <SkeletonProvider>
-              {/* App-wide, so pages outside the shell, such as Not found, have them too. */}
-              <DrawerProvider>
-                <DrawerIndent>
-                  <Outlet />
-                </DrawerIndent>
-                <Toaster />
-              </DrawerProvider>
+              <TooltipProvider>
+                {/* App-wide, so pages outside the shell, such as Not found, have them too. */}
+                <DrawerProvider>
+                  <DrawerIndent>
+                    <Outlet />
+                  </DrawerIndent>
+                  <Toaster />
+                </DrawerProvider>
+              </TooltipProvider>
             </SkeletonProvider>
           </IconSpriteProvider>
         </HotkeysProvider>

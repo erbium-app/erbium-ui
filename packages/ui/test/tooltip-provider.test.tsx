@@ -6,7 +6,12 @@ import { describe, expect, it } from "vite-plus/test";
 import { ButtonGroup } from "#components/button-group";
 import { ToggleGroup, ToggleGroupItem } from "#components/toggle-group";
 import { Toolbar, ToolbarButton } from "#components/toolbar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "#components/tooltip";
 
 const tipped = (label: string, trigger: ReactElement) => (
   <Tooltip>
@@ -39,13 +44,13 @@ const groups = {
   ),
 };
 
-describe("tooltips in a group", () => {
+describe("tooltips under a root provider", () => {
   it.each(Object.entries(groups))(
     "%s waits once, then opens the neighbour at once",
     async (_name, group) => {
       const user = userEvent.setup();
 
-      render(group);
+      render(<TooltipProvider>{group}</TooltipProvider>);
       await user.hover(screen.getByRole("button", { name: "Bold" }));
 
       expect(screen.queryByText("Bold tip")).toBeNull();

@@ -4,13 +4,7 @@ import * as React from "react";
 import { cn } from "#lib/utils";
 
 import { ToolbarButton } from "./toolbar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-  tooltipGroupDelay,
-} from "./tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 /*
  * A message footer sits loose under its bubble, like the header above it, so it owns no surface:
@@ -105,15 +99,13 @@ const MessageActions = ({
   "aria-label": ariaLabel = "Message actions",
   ...props
 }: ToolbarPrimitive.Root.Props) => (
-  <TooltipProvider delay={tooltipGroupDelay}>
-    <ToolbarPrimitive.Root
-      data-slot="message-actions"
-      aria-label={ariaLabel}
-      // Each button insets its icon by 7px, so 5px of padding lines the icons up with the bubble's text.
-      className={cn(messageFooterClassName, "gap-tight px-1.25", className)}
-      {...props}
-    />
-  </TooltipProvider>
+  <ToolbarPrimitive.Root
+    data-slot="message-actions"
+    aria-label={ariaLabel}
+    // Each button insets its icon by 7px, so 5px of padding lines the icons up with the bubble's text.
+    className={cn(messageFooterClassName, "gap-tight px-1.25", className)}
+    {...props}
+  />
 );
 
 /**

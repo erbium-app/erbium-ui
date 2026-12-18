@@ -2,6 +2,7 @@ import { Feedback } from "@erbium/devtools/feedback";
 import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
+import { TooltipProvider } from "@erbium/ui/components/tooltip";
 import { themeScript } from "@erbium/ui/hooks/use-theme";
 import { detectPlatform, HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -50,9 +51,11 @@ const Root = () => {
         <HotkeysProvider defaultOptions={{ platform: platform ?? undefined }}>
           <IconSpriteProvider href={spriteUrl}>
             <SkeletonProvider>
-              <Shell>
-                <Outlet />
-              </Shell>
+              <TooltipProvider>
+                <Shell>
+                  <Outlet />
+                </Shell>
+              </TooltipProvider>
             </SkeletonProvider>
           </IconSpriteProvider>
         </HotkeysProvider>

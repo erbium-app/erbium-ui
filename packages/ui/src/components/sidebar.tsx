@@ -1214,7 +1214,8 @@ const SidebarNav = ({
       scrollbar="thin"
       scrollRestorationId={scrollRestorationId}
     >
-      <TooltipProvider>
+      {/* The collapsed rail has no labels, so its tooltips open at once. */}
+      <TooltipProvider delay={0}>
         {/* The mobile sheet fills the screen, leaving a preview nowhere to show. */}
         <SidebarPreviewContext
           value={frame?.isMobile === true ? null : preview}

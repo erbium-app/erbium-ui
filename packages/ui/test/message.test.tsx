@@ -10,21 +10,24 @@ import {
   MessageActions,
   MessageContent,
 } from "#components/message";
+import { TooltipProvider } from "#components/tooltip";
 
 const actions = (onRetry = vi.fn<() => void>()) => (
-  <Message>
-    <MessageContent>
-      <MessageActions>
-        <MessageAction label="Copy" render={<CopyButton value="Hello" />} />
-        <MessageAction label="Retry" onClick={onRetry}>
-          <Icon name="refresh-ccw" />
-        </MessageAction>
-        <MessageAction label="Fork" disabled>
-          <Icon name="git-fork" />
-        </MessageAction>
-      </MessageActions>
-    </MessageContent>
-  </Message>
+  <TooltipProvider>
+    <Message>
+      <MessageContent>
+        <MessageActions>
+          <MessageAction label="Copy" render={<CopyButton value="Hello" />} />
+          <MessageAction label="Retry" onClick={onRetry}>
+            <Icon name="refresh-ccw" />
+          </MessageAction>
+          <MessageAction label="Fork" disabled>
+            <Icon name="git-fork" />
+          </MessageAction>
+        </MessageActions>
+      </MessageContent>
+    </Message>
+  </TooltipProvider>
 );
 
 describe(MessageActions, () => {
@@ -112,7 +115,7 @@ describe(MessageActions, () => {
 
     await user.hover(screen.getByRole("button", { name: "Retry" }));
 
-    // No wait this time: the provider opens a neighbour while the first is still fresh.
+    // No wait this time: the root provider opens a neighbour while the first is still fresh.
     expect(screen.getByText("Retry")).toBeDefined();
   });
 });

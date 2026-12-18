@@ -7,8 +7,6 @@ import { toggleVariants } from "#classes/toggle";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
 
-import { TooltipProvider, tooltipGroupDelay } from "./tooltip";
-
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
@@ -55,11 +53,9 @@ const ToggleGroup = ({
       )}
       {...props}
     >
-      <TooltipProvider delay={tooltipGroupDelay}>
-        <ToggleGroupContext.Provider value={context}>
-          {children}
-        </ToggleGroupContext.Provider>
-      </TooltipProvider>
+      <ToggleGroupContext.Provider value={context}>
+        {children}
+      </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
   );
 };

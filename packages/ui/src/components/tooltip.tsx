@@ -2,15 +2,21 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
 import { cn } from "#lib/utils";
 
-/**
- * How long the first tooltip in a group of triggers waits, so a pointer crossing the group
- * doesn't open one. Groups wrap their items in a `TooltipProvider` with this delay, which opens
- * the neighbours at once while the pointer stays among them.
+/*
+ * How long the first tooltip waits, so a pointer crossing the page doesn't open one. While one is
+ * open, or just closed, the next opens at once.
  */
-const tooltipGroupDelay = 400;
+const tooltipDelay = 400;
 
+/**
+ * Shares the open delay among every tooltip below it. Mount it once, at the root of the app: the
+ * first tooltip waits, and the next ones open at once and skip their transition while the pointer
+ * moves among triggers, wherever they are on the page. Without a provider, each tooltip waits
+ * Base UI's own delay and never opens a neighbour early. Pass `delay={0}` for a region that
+ * should always open at once, such as the sidebar's collapsed rail.
+ */
 const TooltipProvider = ({
-  delay = 0,
+  delay = tooltipDelay,
   ...props
 }: TooltipPrimitive.Provider.Props) => (
   <TooltipPrimitive.Provider
@@ -44,8 +50,8 @@ type TooltipPopupProps = TooltipPrimitive.Popup.Props &
 /*
  * The popup fades and scales from its trigger with transitions, which a quick second hover can
  * interrupt, and skips the transition when Base UI marks it `data-instant`: a tooltip that opens
- * beside one already open, or on keyboard focus. Pair it with a `TooltipProvider` so that
- * neighbouring triggers share the first one's delay.
+ * beside one already open, or on keyboard focus. Mount one `TooltipProvider` at the app root so
+ * that neighbouring triggers share the first one's delay.
  */
 const TooltipContent = ({
   className,
@@ -120,7 +126,6 @@ export {
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
-  tooltipGroupDelay,
 };
 
 export type { TooltipHandle };

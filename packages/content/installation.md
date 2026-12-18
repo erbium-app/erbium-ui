@@ -125,6 +125,22 @@ createRoot(document.getElementById("root")!).render(
 
 The URL must be same-origin, because browsers do not load `<use>` references from other origins. Icons still inherit the surrounding text color. Do not add a `<link rel="preload">` for the file: browsers fetch `<use>` references separately, so a preload downloads the sprite twice.
 
+## Mount the tooltip provider
+
+Tooltips share one open delay. Wrap your application in `TooltipProvider` once, at the root:
+
+```tsx
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+createRoot(document.getElementById("root")!).render(
+  <TooltipProvider>
+    <App />
+  </TooltipProvider>
+);
+```
+
+The first tooltip waits 400ms, so a pointer crossing the page doesn't open one. While one is open, or just closed, the next opens at once and skips its animation. Without the provider every tooltip waits on its own, and toolbars and button rows feel slow. See [Tooltip](/docs/components/tooltip#setup).
+
 ## Use the component
 
 Replace `src/App.tsx` with:

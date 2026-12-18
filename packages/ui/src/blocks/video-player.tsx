@@ -41,13 +41,7 @@ import { useDirection } from "#components/direction";
 import { Icon } from "#components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
 import { Spinner } from "#components/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-  tooltipGroupDelay,
-} from "#components/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -326,22 +320,17 @@ const VideoPlayerTimeline = ({
   </VideoPlayerPrimitive.TimeSlider.Root>
 );
 
-/**
- * The row of controls under the timeline, in the order media controls keep in any language. Its
- * buttons share one tooltip delay: the first waits, and the next open at once.
- */
+/** The row of controls under the timeline, in the order media controls keep in any language. */
 const VideoPlayerControlBar = ({
   className,
   ...props
 }: React.ComponentProps<"div">) => (
-  <TooltipProvider delay={tooltipGroupDelay}>
-    <div
-      data-slot="video-player-control-bar"
-      dir="ltr"
-      className={cn("flex min-w-0 items-center gap-tight", className)}
-      {...props}
-    />
-  </TooltipProvider>
+  <div
+    data-slot="video-player-control-bar"
+    dir="ltr"
+    className={cn("flex min-w-0 items-center gap-tight", className)}
+    {...props}
+  />
 );
 
 /** Pushes the controls after it to the end of the bar. */

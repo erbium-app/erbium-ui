@@ -383,7 +383,6 @@
       "registryDependencies": [
         "@erbium/button-group-size",
         "@erbium/separator",
-        "@erbium/tooltip",
         "@erbium/utils"
       ],
       "files": [
@@ -3244,11 +3243,7 @@
       "title": "Toggle Group",
       "description": "Erbium toggle group component.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": [
-        "@erbium/toggle-classes",
-        "@erbium/tooltip",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/toggle-classes", "@erbium/utils"],
       "files": [
         {
           "path": "src/components/toggle-group.tsx",
@@ -3267,7 +3262,6 @@
         "@erbium/button-classes",
         "@erbium/external-link",
         "@erbium/separator",
-        "@erbium/tooltip",
         "@erbium/utils"
       ],
       "files": [

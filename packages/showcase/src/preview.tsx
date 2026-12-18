@@ -1,6 +1,7 @@
 import { CSPProvider } from "@erbium/ui/components/csp-provider";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { Toaster } from "@erbium/ui/components/toast";
+import { TooltipProvider } from "@erbium/ui/components/tooltip";
 import { cn } from "@erbium/ui/lib/utils";
 import type { ReactNode } from "react";
 
@@ -13,8 +14,10 @@ export const ShowcaseProviders = ({
 }) => (
   <CSPProvider disableStyleElements>
     <SkeletonProvider>
-      {children}
-      {toast && <Toaster />}
+      <TooltipProvider>
+        {children}
+        {toast && <Toaster />}
+      </TooltipProvider>
     </SkeletonProvider>
   </CSPProvider>
 );

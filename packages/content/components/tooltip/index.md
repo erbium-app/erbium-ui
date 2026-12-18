@@ -45,9 +45,21 @@ Use `TooltipCard` in place of `TooltipContent` for a title and a line or two of 
 
 To show one tooltip for several triggers, create a handle with `createTooltipHandle`, pass it to the `Tooltip` and to each trigger, and give each trigger a `payload`. The tooltip's children may then be a function of the payload.
 
-## Groups of triggers
+## Setup
 
-`Toolbar` (and so the Block Editor's toolbars), `ToggleGroup`, `ButtonGroup`, `MessageActions`, the Video Player's control bar and the Lightbox's step indicator wrap their items in a `TooltipProvider`. The first tooltip waits 400ms, so a pointer crossing the group doesn't open one. The next ones open at once, without animating, while the pointer stays among the triggers. Wrap other rows of icon buttons in `TooltipProvider` with `delay={400}` to get the same behaviour.
+Mount one `TooltipProvider` at the root of your application, next to your other providers:
+
+```tsx
+<TooltipProvider>
+  <App />
+</TooltipProvider>
+```
+
+The provider shares one open delay among every tooltip below it. The first tooltip waits 400ms, so a pointer crossing the page doesn't open one. While one is open, or just closed, the next opens at once and skips its animation, wherever it is on the page. That is what makes a row of icon buttons, such as a `Toolbar`, `ToggleGroup`, `ButtonGroup`, a message's actions or the Video Player's controls, feel fast.
+
+- **Mount it once.** Components don't add their own, so a second provider starts a separate group and a pointer moving between the two waits again.
+- **Without it,** each tooltip waits Base UI's own delay and never opens a neighbour early.
+- **Instant regions.** Pass `delay={0}` to a nested provider for an area whose tooltips should always open at once. The sidebar does this for its collapsed rail.
 
 ## Interaction ownership
 

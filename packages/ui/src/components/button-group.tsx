@@ -9,7 +9,6 @@ import type { ButtonGroupSize } from "#lib/button-group-size";
 import { cn } from "#lib/utils";
 
 import { Separator } from "./separator";
-import { TooltipProvider, tooltipGroupDelay } from "./tooltip";
 
 // A fieldset gives the group its native group role. min-w-0 resets the
 // fieldset's min-content minimum inline size.
@@ -42,15 +41,13 @@ const ButtonGroup = ({
 
   return (
     <ButtonGroupSizeContext.Provider value={resolvedSize}>
-      <TooltipProvider delay={tooltipGroupDelay}>
-        <fieldset
-          data-slot="button-group"
-          data-size={resolvedSize}
-          data-orientation={orientation}
-          className={cn(buttonGroupVariants({ orientation }), className)}
-          {...props}
-        />
-      </TooltipProvider>
+      <fieldset
+        data-slot="button-group"
+        data-size={resolvedSize}
+        data-orientation={orientation}
+        className={cn(buttonGroupVariants({ orientation }), className)}
+        {...props}
+      />
     </ButtonGroupSizeContext.Provider>
   );
 };
