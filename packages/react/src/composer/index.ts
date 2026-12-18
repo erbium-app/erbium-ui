@@ -12,9 +12,15 @@ export {
 
 export type { ComposerRootProps } from "./parts";
 
-export { canSubmit, createComposerDelivery } from "./core";
+export {
+  canSubmit,
+  createComposerDelivery,
+  createComposerDraft,
+  readComposerDraft,
+} from "./core";
 
 export type {
+  ComposerDraft,
   ComposerMessage,
   ComposerRequest,
   ComposerSubmission,

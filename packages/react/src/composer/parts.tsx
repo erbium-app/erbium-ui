@@ -1,6 +1,14 @@
 import { Button } from "@base-ui/react/button";
 import type { Content, Editor } from "@tiptap/core";
-import { useEffect, useMemo, useRef, useState } from "react";
+import type { Node } from "@tiptap/pm/model";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { useAttachmentManager } from "#attachment-manager/client";
@@ -9,10 +17,15 @@ import type {
   AttachmentManagerOptions,
 } from "#attachment-manager/core";
 import { DropzoneTrigger } from "#dropzone/parts";
+import { useEditorInstance } from "#editor/context";
 import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
+import {
+  readEditorAttachments,
+  readEditorReferences,
+} from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import { createEditorReferenceExtensions } from "#editor/reference/node";
 import type { EditorReferenceOptions } from "#editor/reference/node";
@@ -31,11 +44,23 @@ import {
   useComposerActions,
   useComposerSuggestions,
 } from "./controls";
-import { createComposerDelivery, acceptSubmission } from "./core";
-import type { ComposerMessage, ComposerRequest, ComposerReceipt } from "./core";
+import {
+  createComposerDelivery,
+  acceptSubmission,
+  readComposerDraft,
+  COMPOSER_DRAFT_VERSION,
+} from "./core";
+import type {
+  ComposerDraft,
+  ComposerMessage,
+  ComposerRequest,
+  ComposerReceipt,
+} from "./core";
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
+
+type StoredDraft = ComposerDraft | null;
 
 type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   children: ReactNode;
@@ -57,6 +82,17 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   onDocumentChange?: EditorRootProps["onDocumentChange"];
   onClear?: () => void;
   onEmpty?: () => void;
+  /**
+   * Supplies a stored draft once per scope, after the editor mounts and never on the server.
+   * Parse storage with `readComposerDraft`. A draft the schema can read replaces the content
+   * while the reader has not edited it; anything else, a throw or a rejection does nothing.
+   */
+  restoreDraft?: () => StoredDraft | Promise<StoredDraft>;
+  /**
+   * The draft after each edit, or `null` once it is empty or an accepted send clears it. A
+   * rejected or uncertain send keeps it. Restoring does not report back.
+   */
+  onDraftChange?: (draft: ComposerDraft | null) => void;
 } & (
   | {
       onSubmit: (
@@ -107,6 +143,59 @@ const Submit = ({
 
 const noPlugins: readonly ComposerPlugin[] = [];
 
+const isEmptyDraft = (doc: Node) =>
+  doc.textContent.trim() === "" &&
+  readEditorReferences(doc).length === 0 &&
+  readEditorAttachments(doc).length === 0;
+
+// Runs before the mounted editor paints, so a stored draft never flashes the empty state.
+const RestoreDraft = ({
+  read,
+  apply,
+}: {
+  read: () => StoredDraft | Promise<StoredDraft>;
+  apply: (editor: Editor, draft: StoredDraft) => void;
+}) => {
+  const editor = useEditorInstance();
+  const load = useEffectEvent(read);
+
+  useLayoutEffect(() => {
+    let live = true;
+
+    const settle = async (pending: Promise<StoredDraft>) => {
+      try {
+        const draft = await pending;
+
+        if (live && editor) {
+          apply(editor, draft);
+        }
+      } catch {
+        // Storage that fails leaves the draft as it is.
+      }
+    };
+
+    if (editor) {
+      try {
+        const value = load();
+
+        if (value instanceof Promise) {
+          void settle(value);
+        } else {
+          apply(editor, value);
+        }
+      } catch {
+        // Storage that fails leaves the draft as it is.
+      }
+    }
+
+    return () => {
+      live = false;
+    };
+  }, [editor, apply]);
+
+  return null;
+};
+
 const Draft = <Data, Intent, Result>(
   props: ComposerRootProps<Data, Intent, Result> & {
     manager?: AttachmentManager<Result>;
@@ -123,6 +212,8 @@ const Draft = <Data, Intent, Result>(
     allowAttachmentsOnly = false,
     onDocumentChange,
     onClear,
+    onDraftChange,
+    restoreDraft,
     intent,
     data,
     plugins = noPlugins,
@@ -142,7 +233,40 @@ const Draft = <Data, Intent, Result>(
   const delivery = useMemo(() => createComposerDelivery(), []);
   const [generation, setGeneration] = useState(0);
   const revision = useRef(0);
+  const restoring = useRef(false);
   useEffect(() => delivery.dispose, [delivery]);
+
+  const restore = useStableCallback((editor: Editor, draft: StoredDraft) => {
+    if (!draft || revision.current !== 0 || editor.isDestroyed) {
+      return;
+    }
+
+    let doc: Node;
+
+    try {
+      // A document from an older schema throws here rather than losing nodes.
+      doc = editor.schema.nodeFromJSON(draft.document);
+      doc.check();
+    } catch {
+      return;
+    }
+
+    restoring.current = true;
+    // `setContent` keeps the current document attributes, which hold the attachments.
+    editor
+      .chain()
+      .setMeta("addToHistory", false)
+      .setContent(draft.document)
+      .command(({ tr }) => {
+        for (const [name, value] of Object.entries(doc.attrs)) {
+          tr.setDocAttribute(name, value);
+        }
+
+        return true;
+      })
+      .run();
+    restoring.current = false;
+  });
 
   const snapshot = useStableCallback((editor: Editor) =>
     captureMessage(
@@ -165,6 +289,7 @@ const Draft = <Data, Intent, Result>(
         manager?.clear();
         files?.intake.reset();
         setGeneration((value) => value + 1);
+        onDraftChange?.(null);
         onClear?.();
       }
     }
@@ -280,9 +405,26 @@ const Draft = <Data, Intent, Result>(
         onDocumentChange={(doc, details) => {
           revision.current += 1;
           files?.intake.onDocumentChange(doc);
+
+          if (onDraftChange && !restoring.current) {
+            const document: unknown = doc.toJSON();
+
+            onDraftChange(
+              isEmptyDraft(doc)
+                ? null
+                : readComposerDraft({
+                    version: COMPOSER_DRAFT_VERSION,
+                    document,
+                  })
+            );
+          }
+
           onDocumentChange?.(doc, details);
         }}
       >
+        {restoreDraft && generation === 0 ? (
+          <RestoreDraft read={restoreDraft} apply={restore} />
+        ) : null}
         <Files value={files}>
           {files ? <ComposerZone>{children}</ComposerZone> : children}
         </Files>

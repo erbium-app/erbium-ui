@@ -156,9 +156,66 @@ const acceptSubmission =
     }
   };
 
-export { canSubmit, createComposerDelivery, acceptSubmission };
+/** Raise when a stored document would no longer read correctly. */
+const COMPOSER_DRAFT_VERSION = 1;
+
+/** An unsent draft as it can be stored: the editor JSON and the version of its format. */
+interface ComposerDraft {
+  readonly version: typeof COMPOSER_DRAFT_VERSION;
+  readonly document: JSONContent;
+}
+
+const createComposerDraft = (document: JSONContent): ComposerDraft => ({
+  version: COMPOSER_DRAFT_VERSION,
+  document,
+});
+
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Reads a stored draft. Returns `null` for anything else, including a draft of another
+ * version, so stale storage is ignored rather than restored.
+ */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- this parses stored drafts, the boundary where they enter.
+const readComposerDraft = (value: unknown): ComposerDraft | null => {
+  if (!isObject(value)) {
+    return null;
+  }
+
+  const version: unknown = Object.getOwnPropertyDescriptor(
+    value,
+    "version"
+  )?.value;
+
+  const document: unknown = Object.getOwnPropertyDescriptor(
+    value,
+    "document"
+  )?.value;
+
+  if (
+    version !== COMPOSER_DRAFT_VERSION ||
+    !isObject(document) ||
+    Object.getOwnPropertyDescriptor(document, "type")?.value !== "doc"
+  ) {
+    return null;
+  }
+
+  // SAFETY: an object whose type is "doc". The editor schema checks the rest before restoring.
+  return createComposerDraft(document);
+};
+
+export {
+  canSubmit,
+  createComposerDelivery,
+  acceptSubmission,
+  createComposerDraft,
+  readComposerDraft,
+  COMPOSER_DRAFT_VERSION,
+};
 
 export type {
+  ComposerDraft,
   ComposerMessage,
   ComposerRequest,
   ComposerReceipt,
