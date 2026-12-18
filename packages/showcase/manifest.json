@@ -3971,44 +3971,6 @@
         "title": "Overview"
       },
       {
-        "exportName": "GroupChat",
-        "slug": "group-chat",
-        "source": "src/message-scroller/variants/group-chat.tsx",
-        "usage": [
-          "src/message-scroller/examples/message-scroller-group-chat.tsx"
-        ],
-        "title": "Group Chat"
-      },
-      {
-        "exportName": "OpeningPosition",
-        "slug": "opening-position",
-        "source": "src/message-scroller/variants/opening-position.tsx",
-        "usage": [
-          "src/message-scroller/examples/message-scroller-opening-position.tsx"
-        ],
-        "title": "Opening Position"
-      },
-      {
-        "exportName": "AnchoredTurns",
-        "slug": "anchored-turns",
-        "source": "src/message-scroller/variants/anchored-turns.tsx",
-        "usage": [
-          "src/message-scroller/variants/anchored-turns.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
-        "title": "Anchored Turns"
-      },
-      {
-        "exportName": "PreviousTurnContext",
-        "slug": "previous-turn-context",
-        "source": "src/message-scroller/variants/previous-turn-context.tsx",
-        "usage": [
-          "src/message-scroller/variants/previous-turn-context.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
-        "title": "Previous Turn Context"
-      },
-      {
         "exportName": "StreamingReply",
         "slug": "streaming-reply",
         "source": "src/message-scroller/variants/streaming-reply.tsx",
@@ -4019,54 +3981,25 @@
         "title": "Streaming Reply"
       },
       {
+        "exportName": "OpeningPosition",
+        "slug": "opening-position",
+        "source": "src/message-scroller/variants/opening-position.tsx",
+        "usage": ["src/message-scroller/variants/opening-position.tsx"],
+        "title": "Opening Position"
+      },
+      {
         "exportName": "LoadEarlierHistory",
         "slug": "load-earlier-history",
         "source": "src/message-scroller/variants/load-earlier-history.tsx",
-        "usage": [
-          "src/message-scroller/variants/load-earlier-history.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
+        "usage": ["src/message-scroller/variants/load-earlier-history.tsx"],
         "title": "Load Earlier History"
-      },
-      {
-        "exportName": "AnimatedReply",
-        "slug": "animated-reply",
-        "source": "src/message-scroller/variants/animated-reply.tsx",
-        "usage": [
-          "src/message-scroller/variants/animated-reply.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
-        "title": "Animated Reply"
       },
       {
         "exportName": "ScrollCommands",
         "slug": "scroll-commands",
         "source": "src/message-scroller/variants/scroll-commands.tsx",
-        "usage": [
-          "src/message-scroller/variants/scroll-commands.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
+        "usage": ["src/message-scroller/variants/scroll-commands.tsx"],
         "title": "Scroll Commands"
-      },
-      {
-        "exportName": "Visibility",
-        "slug": "visibility",
-        "source": "src/message-scroller/variants/visibility.tsx",
-        "usage": [
-          "src/message-scroller/variants/visibility.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
-        "title": "Visibility"
-      },
-      {
-        "exportName": "Scrollable",
-        "slug": "scrollable",
-        "source": "src/message-scroller/variants/scrollable.tsx",
-        "usage": [
-          "src/message-scroller/variants/scrollable.tsx",
-          "src/message-scroller/examples/message-scroller-variants.tsx"
-        ],
-        "title": "Scrollable"
       }
     ]
   },

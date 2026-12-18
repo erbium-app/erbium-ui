@@ -3,4 +3,4 @@ title: "Streaming Reply"
 story: StreamingReply
 ---
 
-Follow a reply as it streams in. Each reply is a [Streaming Response](/docs/blocks/streaming-response). The example plays a scripted reply; in an app, the text and status come from your AI client.
+Ask to send a prompt. It is held near the top while the reply streams below it, and the view follows the reply once it fills the view. Scroll up to stop following, or back down to follow again. Each reply is a [Streaming Response](/docs/blocks/streaming-response).

@@ -1,46 +1,37 @@
 import {
-  MessageScrollerViewport,
+  MessageScroller,
+  MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerButton,
-  MessageScroller,
+  MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 
-export const defaultProps = {
-  autoScroll: false,
-  busy: false,
-  messageCount: 12,
-  scrollPreviousItemPeek: 0,
-} satisfies {
+interface PlaygroundProps {
   autoScroll: boolean;
   scrollPreviousItemPeek: number;
   messageCount: number;
-  busy: boolean;
-};
+}
 
-export default function MessageScrollerPlaygroundExample(
-  args: {
-    autoScroll: boolean;
-    scrollPreviousItemPeek: number;
-    messageCount: number;
-    busy: boolean;
-  } = defaultProps
-) {
-  const messageIds = Array.from(
-    { length: args.messageCount },
-    (_, index) => `message-${index}`
-  );
+export const defaultProps = {
+  autoScroll: true,
+  messageCount: 12,
+  scrollPreviousItemPeek: 64,
+} satisfies PlaygroundProps;
 
+export default function MessageScrollerPlaygroundExample({
+  messageCount,
+  ...props
+}: PlaygroundProps = defaultProps) {
   return (
-    <MessageScroller
-      autoScroll={args.autoScroll}
-      scrollPreviousItemPeek={args.scrollPreviousItemPeek}
-      className="h-48 w-80"
-    >
+    <MessageScroller className="h-48 w-80 rounded-lg border" {...props}>
       <MessageScrollerViewport>
-        <MessageScrollerContent aria-busy={args.busy}>
-          {messageIds.map((id, index) => (
-            <MessageScrollerItem key={id} messageId={id}>
+        <MessageScrollerContent className="gap-related p-4">
+          {Array.from({ length: messageCount }, (_, index) => (
+            <MessageScrollerItem
+              key={index}
+              messageId={`message-${index}`}
+              scrollAnchor={index % 2 === 0}
+            >
               Message {index + 1}
             </MessageScrollerItem>
           ))}

@@ -3,4 +3,4 @@ title: "Opening Position"
 story: OpeningPosition
 ---
 
-Set the initial scroll position when a conversation opens.
+Choose where a saved transcript opens with `defaultScrollPosition`.

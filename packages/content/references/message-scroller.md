@@ -1,5 +1,5 @@
 ## External documentation
 
-The message scroller primitives and scroll state hooks come from @shadcn/react.
+Under TanStack Router, `scrollRestorationId` saves and restores the transcript's place through the router's scroll restoration.
 
-- [@shadcn/react](https://github.com/shadcn-ui/ui/tree/main/packages/react)
+- [TanStack Router scroll restoration](https://tanstack.com/router/latest/docs/framework/react/guide/scroll-restoration)
