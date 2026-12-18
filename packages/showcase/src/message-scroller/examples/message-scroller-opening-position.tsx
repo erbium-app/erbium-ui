@@ -12,7 +12,6 @@ import {
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { Separator } from "@erbium/ui/components/separator";
@@ -59,8 +58,12 @@ const positions = [
   label: string;
 }[];
 
-const OpeningPositionScroller = () => (
-  <MessageScroller>
+const OpeningPositionScroller = ({
+  position,
+}: {
+  position: OpeningPosition;
+}) => (
+  <MessageScroller defaultScrollPosition={position}>
     <MessageScrollerViewport>
       <MessageScrollerContent className="p-panel">
         {messages.map((message) => {
@@ -113,12 +116,7 @@ export default function MessageScrollerOpeningPositionExample() {
         <Separator variant="full" />
         <div className="min-h-0 flex-1 overflow-hidden">
           {/* Remounting applies the opening position again, as reopening the thread would. */}
-          <MessageScrollerProvider
-            key={position}
-            defaultScrollPosition={position}
-          >
-            <OpeningPositionScroller />
-          </MessageScrollerProvider>
+          <OpeningPositionScroller key={position} position={position} />
         </div>
         <CardFooter className="flex items-center justify-center">
           <Tabs

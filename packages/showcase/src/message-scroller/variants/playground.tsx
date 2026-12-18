@@ -1,5 +1,4 @@
 import {
-  MessageScrollerProvider,
   MessageScrollerViewport,
   MessageScrollerContent,
   MessageScrollerItem,
@@ -33,22 +32,21 @@ export default function MessageScrollerPlaygroundExample(
   );
 
   return (
-    <MessageScrollerProvider
+    <MessageScroller
       autoScroll={args.autoScroll}
       scrollPreviousItemPeek={args.scrollPreviousItemPeek}
+      className="h-48 w-80"
     >
-      <MessageScroller className="h-48 w-80">
-        <MessageScrollerViewport>
-          <MessageScrollerContent aria-busy={args.busy}>
-            {messageIds.map((id, index) => (
-              <MessageScrollerItem key={id} messageId={id}>
-                Message {index + 1}
-              </MessageScrollerItem>
-            ))}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton />
-      </MessageScroller>
-    </MessageScrollerProvider>
+      <MessageScrollerViewport>
+        <MessageScrollerContent aria-busy={args.busy}>
+          {messageIds.map((id, index) => (
+            <MessageScrollerItem key={id} messageId={id}>
+              Message {index + 1}
+            </MessageScrollerItem>
+          ))}
+        </MessageScrollerContent>
+      </MessageScrollerViewport>
+      <MessageScrollerButton />
+    </MessageScroller>
   );
 }

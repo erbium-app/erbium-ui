@@ -7,7 +7,6 @@ import {
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { useState } from "react";
@@ -61,42 +60,40 @@ export default function MessageScrollerStreamingReplyExample() {
   };
 
   return (
-    <MessageScrollerProvider autoScroll>
-      <div className="grid w-full max-w-md gap-related">
-        <Button
-          className="justify-self-start"
-          size="sm"
-          onClick={busy ? stop : ask}
-        >
-          {busy ? "Stop" : "Ask"}
-        </Button>
-        <MessageScroller className="h-96 rounded-lg border">
-          <MessageScrollerViewport>
-            <MessageScrollerContent aria-busy={busy} className="gap-group p-4">
-              <UserMessage id="greeting">
-                Can you help me design an API?
-              </UserMessage>
-              <MessageScrollerItem messageId="offer">
-                <StreamingResponse text="Of course. What would you like to decide first?" />
-              </MessageScrollerItem>
-              {turn === 0 ? null : (
-                <>
-                  <UserMessage key={`question-${turn}`} id={`question-${turn}`}>
-                    {question}
-                  </UserMessage>
-                  <MessageScrollerItem
-                    key={`reply-${turn}`}
-                    messageId={`reply-${turn}`}
-                  >
-                    <StreamingResponse text={text} status={status} />
-                  </MessageScrollerItem>
-                </>
-              )}
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-          <MessageScrollerButton />
-        </MessageScroller>
-      </div>
-    </MessageScrollerProvider>
+    <div className="grid w-full max-w-md gap-related">
+      <Button
+        className="justify-self-start"
+        size="sm"
+        onClick={busy ? stop : ask}
+      >
+        {busy ? "Stop" : "Ask"}
+      </Button>
+      <MessageScroller autoScroll className="h-96 rounded-lg border">
+        <MessageScrollerViewport>
+          <MessageScrollerContent aria-busy={busy} className="gap-group p-4">
+            <UserMessage id="greeting">
+              Can you help me design an API?
+            </UserMessage>
+            <MessageScrollerItem messageId="offer">
+              <StreamingResponse text="Of course. What would you like to decide first?" />
+            </MessageScrollerItem>
+            {turn === 0 ? null : (
+              <>
+                <UserMessage key={`question-${turn}`} id={`question-${turn}`}>
+                  {question}
+                </UserMessage>
+                <MessageScrollerItem
+                  key={`reply-${turn}`}
+                  messageId={`reply-${turn}`}
+                >
+                  <StreamingResponse text={text} status={status} />
+                </MessageScrollerItem>
+              </>
+            )}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+      </MessageScroller>
+    </div>
   );
 }

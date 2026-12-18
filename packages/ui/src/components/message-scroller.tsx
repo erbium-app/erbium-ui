@@ -1,5 +1,4 @@
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import { MessageScroller as MessageScrollerPrimitive } from "@shadcn/react/message-scroller";
+import { MessageScroller as MessageScrollerPrimitive } from "@erbium-ui/react/message-scroller";
 import {
   useElementScrollRestoration,
   useHydrated,
@@ -12,190 +11,100 @@ import { cn } from "#lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
 
-interface MessageScrollerRestoration {
-  scrollRestorationId?: string;
-  /** Where Router left the viewport for this history entry, once the page has hydrated. */
-  savedTop?: number;
-}
+/** The id Router saves the viewport's place under, for the viewport to carry. */
+const ScrollRestorationIdContext = React.createContext<string | undefined>(
+  undefined
+);
 
-const MessageScrollerRestorationContext =
-  React.createContext<MessageScrollerRestoration>({});
-
-type MessageScrollerProviderProps = React.ComponentProps<
-  typeof MessageScrollerPrimitive.Provider
+type MessageScrollerProps = React.ComponentProps<
+  typeof MessageScrollerPrimitive.Root
 > & {
   /**
-   * Names the viewport for Router's scroll restoration, so a reader who comes back through
-   * history or a reload finds the conversation where they left it. Give each conversation its
-   * own id.
+   * Names the viewport for TanStack Router's scroll restoration, so a reader who comes back
+   * through history or a reload finds the conversation where they left it. Give each
+   * conversation its own id. Without a router that restores scroll, the id only names the
+   * viewport.
    */
   scrollRestorationId?: string;
 };
 
+const rootClassName =
+  "group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden";
+
 /*
- * Restores the place Router saved. Its own restore runs as the page renders, before a
- * conversation's messages load, so this one waits for them. The server can't know the place,
- * so it applies after hydration, and the first client render matches the server's.
+ * Hands the place Router saved to the scroller, which holds it while the conversation's rows
+ * load and settle, until the reader scrolls. The server can't know the place, so it arrives
+ * after hydration, and the first client render matches the server's.
  */
-const MessageScrollerRestoringProvider = ({
+const MessageScrollerRestoringRoot = ({
   scrollRestorationId,
-  defaultScrollPosition,
   ...props
-}: MessageScrollerProviderProps & { scrollRestorationId: string }) => {
+}: Omit<MessageScrollerProps, "scrollRestorationId"> & {
+  scrollRestorationId: string;
+}) => {
   const entry = useElementScrollRestoration({ id: scrollRestorationId });
-  const savedTop = useHydrated() ? entry?.scrollY : undefined;
-
-  const restoration = React.useMemo(
-    () => ({ savedTop, scrollRestorationId }),
-    [savedTop, scrollRestorationId]
-  );
+  const restoreScrollTop = useHydrated() ? entry?.scrollY : undefined;
 
   return (
-    <MessageScrollerRestorationContext value={restoration}>
-      <MessageScrollerPrimitive.Provider
-        // Opening at the start leaves the scroller free, so it never re-anchors over the place.
-        defaultScrollPosition={
-          savedTop === undefined ? defaultScrollPosition : "start"
-        }
-        {...props}
-      />
-    </MessageScrollerRestorationContext>
+    <MessageScrollerPrimitive.Root
+      restoreScrollTop={restoreScrollTop}
+      {...props}
+    />
   );
 };
-
-const MessageScrollerProvider = ({
-  scrollRestorationId,
-  ...props
-}: MessageScrollerProviderProps) => {
-  const router = useRouter({ warn: false });
-
-  const restoration = React.useMemo(
-    () => ({ scrollRestorationId }),
-    [scrollRestorationId]
-  );
-
-  // Only a router that restores scroll is asked for a place: asking turns restoration on.
-  if (
-    scrollRestorationId !== undefined &&
-    router?.options.scrollRestoration !== undefined &&
-    router.options.scrollRestoration !== false
-  ) {
-    return (
-      <MessageScrollerRestoringProvider
-        scrollRestorationId={scrollRestorationId}
-        {...props}
-      />
-    );
-  }
-
-  return (
-    <MessageScrollerRestorationContext value={restoration}>
-      <MessageScrollerPrimitive.Provider {...props} />
-    </MessageScrollerRestorationContext>
-  );
-};
-
-// Keys that only modify another: the Back shortcut can leave them down as the page returns.
-const modifierKeys = new Set(["Alt", "Control", "Meta", "Shift"]);
 
 /**
- * Keeps the viewport at `top` while its content settles: a conversation keeps changing size
- * after it renders, as Markdown formats, code highlights and a reply streams. Stops as soon as
- * the reader scrolls it, presses a key or clicks. A sideways wheel isn't the reader scrolling:
- * a trackpad's swipe back keeps sending one after the page returns.
+ * A chat transcript's scroller: follows a streamed reply while the reader is at the end, holds
+ * a new turn near the top, and keeps the reader's place. Frames the viewport and the buttons
+ * placed over it.
  */
-const holdScrollTop = (viewport: HTMLElement, top: number) => {
-  const hold = () => {
-    viewport.scrollTop = top;
-  };
-
-  const resizes = new ResizeObserver(hold);
-  const listening = new AbortController();
-  const { signal } = listening;
-
-  const release = () => {
-    resizes.disconnect();
-    listening.abort();
-  };
-
-  for (const child of viewport.children) {
-    resizes.observe(child);
-  }
-
-  viewport.addEventListener(
-    "wheel",
-    (event) => {
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        release();
-      }
-    },
-    { passive: true, signal }
-  );
-  viewport.addEventListener("touchmove", release, { passive: true, signal });
-  viewport.ownerDocument.addEventListener("pointerdown", release, {
-    capture: true,
-    signal,
-  });
-  viewport.ownerDocument.addEventListener(
-    "keydown",
-    (event) => {
-      if (!modifierKeys.has(event.key)) {
-        release();
-      }
-    },
-    { capture: true, signal }
-  );
-  hold();
-
-  return release;
-};
-
 const MessageScroller = ({
+  scrollRestorationId,
   className,
   ...props
-}: React.ComponentProps<typeof MessageScrollerPrimitive.Root>) => (
-  <MessageScrollerPrimitive.Root
-    data-slot="message-scroller"
+}: MessageScrollerProps) => {
+  const router = useRouter({ warn: false });
+
+  const rootProps = {
+    className: cn(rootClassName, className),
+    "data-slot": "message-scroller",
+    ...props,
+  };
+
+  // Only a router that restores scroll is asked for a place: asking turns restoration on.
+  const restores =
+    scrollRestorationId !== undefined &&
+    router?.options.scrollRestoration !== undefined &&
+    router.options.scrollRestoration !== false;
+
+  return (
+    <ScrollRestorationIdContext value={scrollRestorationId}>
+      {restores ? (
+        <MessageScrollerRestoringRoot
+          scrollRestorationId={scrollRestorationId}
+          {...rootProps}
+        />
+      ) : (
+        <MessageScrollerPrimitive.Root {...rootProps} />
+      )}
+    </ScrollRestorationIdContext>
+  );
+};
+
+const MessageScrollerViewport = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof MessageScrollerPrimitive.Viewport>) => (
+  <MessageScrollerPrimitive.Viewport
+    data-slot="message-scroller-viewport"
+    data-scroll-restoration-id={React.use(ScrollRestorationIdContext)}
     className={cn(
-      "group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden",
+      "size-full min-h-0 min-w-0 scroll-fade-y scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
       className
     )}
     {...props}
   />
 );
-
-const MessageScrollerViewport = ({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof MessageScrollerPrimitive.Viewport>) => {
-  const { scrollRestorationId, savedTop } = React.use(
-    MessageScrollerRestorationContext
-  );
-
-  const [viewport, setViewport] = React.useState<HTMLDivElement | null>(null);
-
-  React.useEffect(
-    () =>
-      viewport === null || savedTop === undefined
-        ? undefined
-        : holdScrollTop(viewport, savedTop),
-    [savedTop, viewport]
-  );
-
-  return (
-    <MessageScrollerPrimitive.Viewport
-      ref={useMergedRefs(ref, setViewport)}
-      data-slot="message-scroller-viewport"
-      data-scroll-restoration-id={scrollRestorationId}
-      className={cn(
-        "size-full min-h-0 min-w-0 scroll-fade-y scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
-        className
-      )}
-      {...props}
-    />
-  );
-};
 
 const MessageScrollerContent = ({
   className,
@@ -215,12 +124,10 @@ const MessageScrollerContent = ({
  */
 const MessageScrollerItem = ({
   className,
-  scrollAnchor = false,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Item>) => (
   <MessageScrollerPrimitive.Item
     data-slot="message-scroller-item"
-    scrollAnchor={scrollAnchor}
     className={cn("min-w-0 shrink-0", className)}
     {...props}
   />
@@ -238,7 +145,6 @@ const MessageScrollerButton = ({
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) => (
   <MessageScrollerPrimitive.Button
     data-slot="message-scroller-button"
-    data-direction={direction}
     data-variant={variant}
     data-size={size}
     direction={direction}
@@ -261,7 +167,6 @@ const MessageScrollerButton = ({
 );
 
 export {
-  MessageScrollerProvider,
   MessageScroller,
   MessageScrollerViewport,
   MessageScrollerContent,
@@ -273,4 +178,4 @@ export {
   useMessageScroller,
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
-} from "@shadcn/react/message-scroller";
+} from "@erbium-ui/react/message-scroller";

@@ -21,6 +21,7 @@
     "editor/index": "editor/client",
     "filters/index": "filters/client",
     "image/index": "image/client",
+    "message-scroller/index": "message-scroller/client",
     "pagination/index": "pagination/client",
     "qr-code/index": "qr-code/client",
     "reduced-motion/index": "reduced-motion/client",

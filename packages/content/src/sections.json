@@ -185,6 +185,7 @@
       "filters",
       "editable",
       "editor",
+      "message-scroller",
       "pagination",
       "qr-code",
       "reduced-motion",

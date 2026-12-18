@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, chat transcript scrolling, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -33,6 +33,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/editor/reference` | — | Inline references, attachments and agent projection |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
 | `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
+| `@erbium-ui/react/message-scroller` | `MessageScroller` and hooks | Default thresholds and types |
 | `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |
 | `@erbium-ui/react/qr-code` | `QRCode` and `useQRCode` | QR encoding and SVG paths |
 | `@erbium-ui/react/reduced-motion` | `useReducedMotion` | `prefersReducedMotion` and `REDUCED_MOTION_QUERY` |
@@ -207,6 +208,31 @@ import { Editable } from "@erbium-ui/react/editable";
   <Editable.Preview />
   <Editable.Input aria-label="Title" />
 </Editable.Root>;
+```
+
+## Message Scroller
+
+The scrolling behind a chat transcript. With `autoScroll` it follows a streamed reply while the reader is at the end, and only the reader's movement toward the start lets go. A new `scrollAnchor` row is held near the top while its reply grows. The reader's place holds as content changes above it or older messages load. Pass a router's saved place as `restoreScrollTop`.
+
+```tsx
+import { MessageScroller } from "@erbium-ui/react/message-scroller";
+
+<MessageScroller.Root autoScroll defaultScrollPosition="last-anchor">
+  <MessageScroller.Viewport>
+    <MessageScroller.Content aria-busy={streaming || undefined}>
+      {messages.map((message) => (
+        <MessageScroller.Item
+          key={message.id}
+          messageId={message.id}
+          scrollAnchor={message.role === "user"}
+        >
+          {message.text}
+        </MessageScroller.Item>
+      ))}
+    </MessageScroller.Content>
+  </MessageScroller.Viewport>
+  <MessageScroller.Button>Latest</MessageScroller.Button>
+</MessageScroller.Root>;
 ```
 
 ## Pagination

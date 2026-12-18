@@ -1,6 +1,6 @@
 # Message scroller: our own primitive
 
-Replace `@shadcn/react/message-scroller` with `@erbium-ui/react/message-scroller`, built from the patterns and edge cases that 160+ agent and chat codebases on disk ran into. This is the detailed spec for step 1 of [20](./20-chat-experience.md#1-scroller), whose measured defects it builds on. Status: research done, API not yet agreed. Nothing is built.
+Replace `@shadcn/react/message-scroller` with `@erbium-ui/react/message-scroller`, built from the patterns and edge cases that 160+ agent and chat codebases on disk ran into. This is the detailed spec for step 1 of [20](./20-chat-experience.md#1-scroller), whose measured defects it builds on. Status: built. The primitive, the styled wrapper and every consumer are on it; browser verification and Trace polish remain (see [Decisions](#decisions)).
 
 ## How the survey was done
 
@@ -127,11 +127,15 @@ One primitive, Router-agnostic, with a small Router binding. Names follow shadcn
 
 Out of scope for the first version: virtualization (rows stay rendered, as the docs promise), and scroll-linked glides of new rows (pi-mono `#glide`).
 
-## Open decisions
+## Decisions
 
-1. Router binding: a separate entry with Router as an optional peer, or only in `packages/ui`.
-2. `anchoredReply` default: `"follow"` (today's docs) or `"stay"` (chat-ui).
-3. Reservation: spacer element (today) or `min-height` on the reply row.
-4. Default rejoin zone: 80px.
-5. `Provider` folded into `Root`.
-6. Questionnaire stays on `@shadcn/react` for now.
+1. Router binding lives only in `packages/ui`. The primitive takes `restoreScrollTop`, so any router plugs in.
+2. An anchored turn hands over to following once its reply fills the view. There is no `anchoredReply` prop.
+3. Reservation is a spacer element after the content, sized imperatively.
+4. The rejoin zone (`scrollEndThreshold`) is 80px.
+5. `Provider` is folded into `Root`. Controls that use the hooks sit inside it.
+6. Questionnaire stays on `@shadcn/react`.
+
+Built differently from the proposal: the rules live in a DOM controller (`controller.ts`) with pure geometry in `core.ts`, not a pure transition function. Disclosures need no wiring, because a click on any `[aria-expanded]` or `<summary>` keeps its trigger in place, so Trace doesn't call `keep`. A clamp that lands at the end counts as layout, because browsers send it before the resize notification.
+
+Still to check in a browser: momentum on macOS and iOS, find in page, Router restore after a reload, and Pierre Words' animation drain.

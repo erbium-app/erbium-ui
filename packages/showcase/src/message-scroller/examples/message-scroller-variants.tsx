@@ -6,7 +6,6 @@ import {
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
   useMessageScroller,
   useMessageScrollerScrollable,
@@ -24,9 +23,18 @@ const initialMessages = Array.from({ length: 12 }, (_, index) => ({
       : `Answer ${Math.ceil(index / 2)}: The scroller preserves your place as messages arrive.`,
 }));
 
-const Transcript = ({ messages }: { messages: typeof initialMessages }) => (
-  <MessageScroller className="h-72 w-96 rounded-lg border">
-    <MessageScrollerViewport>
+/** The transcript, with any controls that use the scroller above it, inside its root. */
+const Transcript = ({
+  messages,
+  header,
+  ...props
+}: Omit<React.ComponentProps<typeof MessageScroller>, "children"> & {
+  messages: typeof initialMessages;
+  header?: React.ReactNode;
+}) => (
+  <MessageScroller className="w-96 gap-group" {...props}>
+    {header}
+    <MessageScrollerViewport className="h-72 rounded-lg border">
       <MessageScrollerContent className="gap-related p-4">
         {messages.map((message) => (
           <MessageScrollerItem
@@ -110,8 +118,9 @@ export const Anchoring = () => {
   const [messages, setMessages] = React.useState(initialMessages);
 
   return (
-    <MessageScrollerProvider>
-      <div className="flex flex-col gap-group">
+    <Transcript
+      messages={messages}
+      header={
         <Button
           size="sm"
           onClick={() => {
@@ -127,24 +136,22 @@ export const Anchoring = () => {
         >
           Add turn
         </Button>
-        <Transcript messages={messages} />
-      </div>
-    </MessageScrollerProvider>
+      }
+    />
   );
 };
 
 export const PreviousContext = () => (
-  <MessageScrollerProvider scrollPreviousItemPeek={64}>
-    <Transcript messages={initialMessages} />
-  </MessageScrollerProvider>
+  <Transcript messages={initialMessages} scrollPreviousItemPeek={64} />
 );
 
 export const LoadHistory = () => {
   const [messages, setMessages] = React.useState(initialMessages);
 
   return (
-    <MessageScrollerProvider>
-      <div className="flex flex-col gap-group">
+    <Transcript
+      messages={messages}
+      header={
         <Button
           size="sm"
           onClick={() => {
@@ -160,9 +167,8 @@ export const LoadHistory = () => {
         >
           Load earlier
         </Button>
-        <Transcript messages={messages} />
-      </div>
-    </MessageScrollerProvider>
+      }
+    />
   );
 };
 
@@ -170,42 +176,25 @@ export const Animation = () => {
   const [active, toggleActive] = useToggle(true);
 
   return (
-    <MessageScrollerProvider>
-      <div className="flex flex-col gap-group">
-        <Button size="sm" variant="outline" onClick={toggleActive}>
-          {active ? "Pause" : "Resume"} animation
-        </Button>
-        <div className={active ? "animate-pulse" : ""}>
-          <Transcript messages={initialMessages} />
-        </div>
+    <div className="flex flex-col gap-group">
+      <Button size="sm" variant="outline" onClick={toggleActive}>
+        {active ? "Pause" : "Resume"} animation
+      </Button>
+      <div className={active ? "animate-pulse" : ""}>
+        <Transcript messages={initialMessages} />
       </div>
-    </MessageScrollerProvider>
+    </div>
   );
 };
 
 export const CommandControls = () => (
-  <MessageScrollerProvider>
-    <div className="flex flex-col gap-group">
-      <Commands />
-      <Transcript messages={initialMessages} />
-    </div>
-  </MessageScrollerProvider>
+  <Transcript header={<Commands />} messages={initialMessages} />
 );
 
 export const VisibilityState = () => (
-  <MessageScrollerProvider>
-    <div className="flex flex-col gap-group">
-      <Visibility />
-      <Transcript messages={initialMessages} />
-    </div>
-  </MessageScrollerProvider>
+  <Transcript header={<Visibility />} messages={initialMessages} />
 );
 
 export const ScrollableState = () => (
-  <MessageScrollerProvider>
-    <div className="flex flex-col gap-group">
-      <Scrollable />
-      <Transcript messages={initialMessages} />
-    </div>
-  </MessageScrollerProvider>
+  <Transcript header={<Scrollable />} messages={initialMessages} />
 );

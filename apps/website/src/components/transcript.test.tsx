@@ -2,11 +2,10 @@
 import {
   MessageScroller,
   MessageScrollerContent,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { createChat } from "@shadcn/helpers/tanstack-ai";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -30,15 +29,13 @@ const reply = (state: "input-complete" | "complete"): Messages =>
     .get();
 
 const turns = (state: "input-complete" | "complete") => (
-  <MessageScrollerProvider>
-    <MessageScroller>
-      <MessageScrollerViewport>
-        <MessageScrollerContent>
-          <TranscriptTurns messages={reply(state)} status="streaming" />
-        </MessageScrollerContent>
-      </MessageScrollerViewport>
-    </MessageScroller>
-  </MessageScrollerProvider>
+  <MessageScroller>
+    <MessageScrollerViewport>
+      <MessageScrollerContent>
+        <TranscriptTurns messages={reply(state)} status="streaming" />
+      </MessageScrollerContent>
+    </MessageScrollerViewport>
+  </MessageScroller>
 );
 
 // A finished reply under each status the chat can report while it is open.
@@ -105,5 +102,74 @@ describe(TranscriptTurns, () => {
 
     expect(motions()).toStrictEqual(["wave"]);
     expect(screen.getByText("Thinking…")).toBeDefined();
+  });
+});
+
+const conversation = (): Messages =>
+  createChat<typeof agentTools>()
+    .user("First question")
+    .assistant(({ writer }) => {
+      writer.text("First answer.");
+    })
+    .user("Second question")
+    .assistant(({ writer }) => {
+      writer.text("Second answer.");
+    })
+    .get();
+
+const actionsFor = (
+  status: "streaming" | "ready",
+  props: Partial<ComponentProps<typeof TranscriptTurns>> = {}
+) => (
+  <MessageScroller>
+    <MessageScrollerViewport>
+      <MessageScrollerContent>
+        <TranscriptTurns messages={conversation()} status={status} {...props} />
+      </MessageScrollerContent>
+    </MessageScrollerViewport>
+  </MessageScroller>
+);
+
+describe("message actions in the transcript", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("copies any prompt or reply, and retries only the last reply", () => {
+    stubResizeObserver();
+
+    const onRetry = vi.fn<() => void>();
+
+    render(actionsFor("ready", { onRetry }));
+
+    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("holds the last reply's row in place, with its actions off, while it streams", () => {
+    stubResizeObserver();
+
+    render(actionsFor("streaming", { onRetry: vi.fn<() => void>() }));
+
+    const retry = screen.getByRole("button", { name: "Retry" });
+    const copies = screen.getAllByRole("button", { name: "Copy" });
+
+    expect(retry.getAttribute("aria-disabled")).toBe("true");
+    expect(copies.at(-1)?.getAttribute("aria-disabled")).toBe("true");
+    // Earlier replies are finished, so theirs still work.
+    expect(copies.at(-2)?.getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  it("offers none where the chat is only shown", () => {
+    stubResizeObserver();
+
+    render(actionsFor("ready", { actions: false }));
+
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Pagination, QR Code, Reduced Motion, Relative Time, Segmented Control, Selection Popover, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
+description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Message Scroller, Pagination, QR Code, Reduced Motion, Relative Time, Segmented Control, Selection Popover, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
 ---
 
 `@erbium-ui/react` provides the state, interactions, and accessibility behind Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
@@ -21,6 +21,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Filter a list or table | [Unstyled Filters](/docs/react/filters) | [Styled Filters](/docs/blocks/filters) |
 | Edit a block document | [Unstyled Editor](/docs/react/editor) | [Styled Block Editor](/docs/blocks/block-editor) |
 | Edit text in place | [Unstyled Editable](/docs/react/editable) | [Styled Editable](/docs/components/editable) |
+| Scroll a chat transcript | [Unstyled Message Scroller](/docs/react/message-scroller) | [Styled Message Scroller](/docs/components/message-scroller) |
 | Navigate between pages | [Unstyled Pagination](/docs/react/pagination) | [Styled Pagination](/docs/components/pagination) |
 | Show a link as a scannable code | [Unstyled QR Code](/docs/react/qr-code) | [Styled QR Code](/docs/components/qr-code) |
 | Respect the system motion preference | [Reduced Motion](/docs/react/reduced-motion) | [Use Reduced Motion](/docs/hooks/use-reduced-motion) |
@@ -61,6 +62,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/editor/reference` | — | Inline references, attachments and agent projection |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
 | `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
+| `@erbium-ui/react/message-scroller` | `MessageScroller` and hooks | Default thresholds and types |
 | `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |
 | `@erbium-ui/react/qr-code` | `QRCode` and `useQRCode` | QR encoding and SVG paths |
 | `@erbium-ui/react/reduced-motion` | `useReducedMotion` | `prefersReducedMotion` and `REDUCED_MOTION_QUERY` |

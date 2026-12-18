@@ -20,7 +20,6 @@ import {
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { Separator } from "@erbium/ui/components/separator";
@@ -147,89 +146,83 @@ export default function MessageScrollerGroupChatExample() {
   const isComplete = rockyTurn === "message";
 
   return (
-    <MessageScrollerProvider>
-      <div className="relative flex h-full flex-col gap-group">
-        <Card className="mx-auto h-140 w-full max-w-sm shrink-0 grow">
-          <CardHeader className="gap-tight">
-            <CardTitle>Group Chat</CardTitle>
-            <CardDescription>
-              A group chat with several participants and an assistant. The
-              Marker is marked as a turn.
-            </CardDescription>
-            <CardAction>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label="Reset conversation"
-                      disabled={rockyTurn === "idle"}
-                      onClick={() => {
-                        setRockyTurn("idle");
-                        setDemoKey((key) => key + 1);
-                      }}
+    <div className="relative flex h-full flex-col gap-group">
+      <Card className="mx-auto h-140 w-full max-w-sm shrink-0 grow">
+        <CardHeader className="gap-tight">
+          <CardTitle>Group Chat</CardTitle>
+          <CardDescription>
+            A group chat with several participants and an assistant. The Marker
+            is marked as a turn.
+          </CardDescription>
+          <CardAction>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="Reset conversation"
+                    disabled={rockyTurn === "idle"}
+                    onClick={() => {
+                      setRockyTurn("idle");
+                      setDemoKey((key) => key + 1);
+                    }}
+                  />
+                }
+              >
+                <Icon name="rotate-cw" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Reset</p>
+              </TooltipContent>
+            </Tooltip>
+          </CardAction>
+        </CardHeader>
+        <Separator variant="full" />
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <MessageScroller key={demoKey}>
+            <MessageScrollerViewport>
+              <MessageScrollerContent className="p-panel">
+                {items.map((item) =>
+                  item.type === "message" ? (
+                    <GroupChatMessage key={item.id} item={item} />
+                  ) : (
+                    <GroupChatMarker
+                      key={item.id}
+                      item={item}
+                      scrollAnchor={item.scrollAnchor}
                     />
-                  }
-                >
-                  <Icon name="rotate-cw" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Reset</p>
-                </TooltipContent>
-              </Tooltip>
-            </CardAction>
-          </CardHeader>
-          <Separator variant="full" />
-          <div className="min-h-0 flex-1 overflow-hidden">
-            <MessageScrollerProvider>
-              <MessageScroller key={demoKey}>
-                <MessageScrollerViewport>
-                  <MessageScrollerContent className="p-panel">
-                    {items.map((item) =>
-                      item.type === "message" ? (
-                        <GroupChatMessage key={item.id} item={item} />
-                      ) : (
-                        <GroupChatMarker
-                          key={item.id}
-                          item={item}
-                          scrollAnchor={item.scrollAnchor}
-                        />
-                      )
-                    )}
-                  </MessageScrollerContent>
-                </MessageScrollerViewport>
-                <MessageScrollerButton />
-              </MessageScroller>
-            </MessageScrollerProvider>
-          </div>
-          <CardFooter className="flex flex-col items-center gap-related">
-            <Button
-              type="button"
-              disabled={isComplete}
-              onClick={() => {
-                setRockyTurn((turn) =>
-                  turn === "idle" ? "marker" : "message"
-                );
-              }}
-              className="w-full"
-              variant="secondary"
-            >
-              {buttonLabel}
-            </Button>
-            <p className="text-metadata text-muted-foreground">
-              {rockyTurn === "idle"
-                ? "This will create a marker and make it the anchor"
-                : "Now send Rocky's reply into the conversation"}
-            </p>
-          </CardFooter>
-        </Card>
-        <div className="mx-auto max-w-sm px-0.5 text-center text-metadata text-balance text-muted-foreground">
-          When a user joins, a marker is created. scrollAnchor on the marker
-          marks it as the next turn
+                  )
+                )}
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton />
+          </MessageScroller>
         </div>
+        <CardFooter className="flex flex-col items-center gap-related">
+          <Button
+            type="button"
+            disabled={isComplete}
+            onClick={() => {
+              setRockyTurn((turn) => (turn === "idle" ? "marker" : "message"));
+            }}
+            className="w-full"
+            variant="secondary"
+          >
+            {buttonLabel}
+          </Button>
+          <p className="text-metadata text-muted-foreground">
+            {rockyTurn === "idle"
+              ? "This will create a marker and make it the anchor"
+              : "Now send Rocky's reply into the conversation"}
+          </p>
+        </CardFooter>
+      </Card>
+      <div className="mx-auto max-w-sm px-0.5 text-center text-metadata text-balance text-muted-foreground">
+        When a user joins, a marker is created. scrollAnchor on the marker marks
+        it as the next turn
       </div>
-    </MessageScrollerProvider>
+    </div>
   );
 }

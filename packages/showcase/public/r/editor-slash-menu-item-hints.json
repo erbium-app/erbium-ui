@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Slash Menu: Item Hints",
   "description": "Pass children to `EditorSlashMenuItem` to add content beside the label. Here each item shows the Markdown shortcut that inserts the same block.",
-  "dependencies": ["@erbium-ui/react@^0.9.0"],
+  "dependencies": ["@erbium-ui/react@^0.10.0"],
   "registryDependencies": [
     "@erbium/editor",
     "@erbium/editor-slash-menu",

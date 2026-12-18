@@ -1,5 +1,6 @@
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
+import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
@@ -16,13 +17,19 @@ import {
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
-import { Message, MessageContent } from "@erbium/ui/components/message";
+import { Icon } from "@erbium/ui/components/icon";
+import {
+  Message,
+  MessageAction,
+  MessageActions,
+  MessageContent,
+  MessageGroup,
+} from "@erbium/ui/components/message";
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import {
@@ -51,7 +58,13 @@ type ToolCallPart = Extract<Part, { type: "tool-call" }>;
 type ToolResultPart = Extract<Part, { type: "tool-result" }>;
 
 /** A prompt, on the reader's side of the transcript. */
-const PromptTurn = ({ children }: { children: string }) => (
+const PromptTurn = ({
+  children,
+  actions,
+}: {
+  children: string;
+  actions: boolean;
+}) => (
   <Message align="end">
     <MessageContent>
       <Bubble variant="muted">
@@ -59,9 +72,57 @@ const PromptTurn = ({ children }: { children: string }) => (
           {children}
         </BubbleContent>
       </Bubble>
+      {actions ? (
+        <MessageActions aria-label="Prompt actions">
+          <MessageAction
+            label="Copy"
+            render={<CopyButton value={children} />}
+          />
+        </MessageActions>
+      ) : null}
     </MessageContent>
   </Message>
 );
+
+/** What a reply says, without its steps: the text parts, one paragraph apart. */
+const replyTextOf = (parts: readonly Part[]) =>
+  parts
+    .flatMap((part) =>
+      part.type === "text" && part.content.trim() !== "" ? [part.content] : []
+    )
+    .join("\n\n");
+
+/**
+ * What a reply can do. The row is there from the first token, with its actions off, so it takes
+ * its place at once and nothing moves when the reply ends. Copy needs an answer to copy; retry
+ * needs the run to be over, finished or failed.
+ */
+const ReplyActions = ({
+  text,
+  status,
+  onRetry,
+}: {
+  text: string;
+  status: ResponseStatus;
+  onRetry?: (() => void) | undefined;
+}) => {
+  const over = status === "ready" || status === "error";
+
+  return (
+    <MessageActions aria-label="Reply actions">
+      <MessageAction
+        label="Copy"
+        disabled={!over || text === ""}
+        render={<CopyButton value={text} />}
+      />
+      {onRetry === undefined ? null : (
+        <MessageAction label="Retry" disabled={!over} onClick={onRetry}>
+          <Icon name="refresh-ccw" />
+        </MessageAction>
+      )}
+    </MessageActions>
+  );
+};
 
 const ThinkingStep = ({
   part,
@@ -253,10 +314,15 @@ const ReplyTurn = ({
   parts,
   status = "ready",
   error,
+  actions = true,
+  onRetry,
 }: {
   parts: readonly Part[];
   status?: ResponseStatus;
   error?: ReactNode;
+  /** Offer copy, and retry when `onRetry` is given. */
+  actions?: boolean;
+  onRetry?: (() => void) | undefined;
 }) => {
   const live = status === "submitted" || status === "streaming";
   const segments = segmentsOf(parts);
@@ -282,42 +348,51 @@ const ReplyTurn = ({
 
   return (
     <Message>
-      <MessageContent className="gap-group">
-        {segments.map((segment) => {
-          if (segment.kind === "text") {
-            return (
-              <StreamingResponse
-                key={segment.key}
-                text={segment.content}
-                status={segment === last ? status : "ready"}
-              />
-            );
-          }
+      <MessageContent>
+        <MessageGroup className="gap-group">
+          {segments.map((segment) => {
+            if (segment.kind === "text") {
+              return (
+                <StreamingResponse
+                  key={segment.key}
+                  text={segment.content}
+                  status={segment === last ? status : "ready"}
+                />
+              );
+            }
 
-          return (
-            <Trace key={segment.key}>
-              {segment.steps.map(({ key, part }) =>
-                part.type === "thinking" ? (
-                  <ThinkingStep
-                    key={key}
-                    part={part}
-                    running={live && part === lastPart}
-                  />
-                ) : (
-                  <ToolStep
-                    key={key}
-                    call={part}
-                    result={results.get(part.id)}
-                    live={live}
-                  />
-                )
-              )}
-            </Trace>
-          );
-        })}
-        {waiting ? <StreamingResponse status="submitted" /> : null}
-        {status === "error" ? (
-          <StreamingResponse status="error" error={error} />
+            return (
+              <Trace key={segment.key}>
+                {segment.steps.map(({ key, part }) =>
+                  part.type === "thinking" ? (
+                    <ThinkingStep
+                      key={key}
+                      part={part}
+                      running={live && part === lastPart}
+                    />
+                  ) : (
+                    <ToolStep
+                      key={key}
+                      call={part}
+                      result={results.get(part.id)}
+                      live={live}
+                    />
+                  )
+                )}
+              </Trace>
+            );
+          })}
+          {waiting ? <StreamingResponse status="submitted" /> : null}
+          {status === "error" ? (
+            <StreamingResponse status="error" error={error} />
+          ) : null}
+        </MessageGroup>
+        {actions ? (
+          <ReplyActions
+            text={replyTextOf(parts)}
+            status={status}
+            onRetry={onRetry}
+          />
         ) : null}
       </MessageContent>
     </Message>
@@ -360,6 +435,10 @@ interface TranscriptTurnsProps {
    * on the page, such as in a preview, so no id repeats.
    */
   targets?: boolean;
+  /** Copy on every prompt and reply. Off where the chat is only shown, such as in a preview. */
+  actions?: boolean;
+  /** Runs the last reply again. Only the last reply can be retried. */
+  onRetry?: () => void;
 }
 
 /**
@@ -371,6 +450,8 @@ export const TranscriptTurns = ({
   status,
   error,
   targets = true,
+  actions = true,
+  onRetry,
 }: TranscriptTurnsProps) => {
   const turns = turnsOf(messages);
 
@@ -389,7 +470,7 @@ export const TranscriptTurns = ({
           messageId={prompt.id}
           scrollAnchor
         >
-          <PromptTurn>{textOf(prompt)}</PromptTurn>
+          <PromptTurn actions={actions}>{textOf(prompt)}</PromptTurn>
         </MessageScrollerItem>
         {/*
          * Keyed by its prompt, so the waiting row and the reply that replaces it are
@@ -397,7 +478,13 @@ export const TranscriptTurns = ({
          */}
         {parts.length > 0 || replyStatus !== "ready" ? (
           <MessageScrollerItem messageId={`${prompt.id}-reply`}>
-            <ReplyTurn parts={parts} status={replyStatus} error={error} />
+            <ReplyTurn
+              parts={parts}
+              status={replyStatus}
+              error={error}
+              actions={actions}
+              onRetry={index === turns.length - 1 ? onRetry : undefined}
+            />
           </MessageScrollerItem>
         ) : null}
       </Fragment>
@@ -413,6 +500,8 @@ interface TranscriptProps {
   /** The chat's status, as `useChat` gives it. It belongs to the last reply. */
   status: ResponseStatus;
   error?: ReactNode;
+  /** Runs the last reply again. */
+  onRetry?: () => void;
 }
 
 /**
@@ -426,6 +515,7 @@ export const Transcript = ({
   messages,
   status,
   error,
+  onRetry,
 }: TranscriptProps) => {
   const turns = turnsOf(messages);
 
@@ -439,29 +529,29 @@ export const Transcript = ({
 
   return (
     <TableOfContentsRoot source={source}>
-      <MessageScrollerProvider
+      <MessageScroller
         autoScroll
         defaultScrollPosition="last-anchor"
         scrollRestorationId={`transcript-${threadId}`}
+        className="@container flex-1"
       >
-        <MessageScroller className="@container flex-1">
-          <MessageScrollerViewport aria-label="Chat transcript">
-            {/* Busy while a reply streams, so the log announces the finished row, not each token. */}
-            <MessageScrollerContent
-              aria-busy={isResponseBusy(status) || undefined}
-              className="mx-auto w-full max-w-3xl p-6"
-            >
-              <TranscriptTurns
-                messages={messages}
-                status={status}
-                error={error}
-              />
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-          <PromptOutline />
-          <MessageScrollerButton />
-        </MessageScroller>
-      </MessageScrollerProvider>
+        <MessageScrollerViewport aria-label="Chat transcript">
+          {/* Busy while a reply streams, so the log announces the finished row, not each token. */}
+          <MessageScrollerContent
+            aria-busy={isResponseBusy(status) || undefined}
+            className="mx-auto w-full max-w-3xl p-6"
+          >
+            <TranscriptTurns
+              messages={messages}
+              status={status}
+              error={error}
+              onRetry={onRetry}
+            />
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <PromptOutline />
+        <MessageScrollerButton />
+      </MessageScroller>
     </TableOfContentsRoot>
   );
 };

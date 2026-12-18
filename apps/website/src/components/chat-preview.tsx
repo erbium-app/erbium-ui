@@ -2,7 +2,6 @@ import { CardTitle } from "@erbium/ui/components/card";
 import {
   MessageScroller,
   MessageScrollerContent,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { Spinner } from "@erbium/ui/components/spinner";
@@ -74,7 +73,14 @@ const Turns = ({ thread }: { thread: Promise<Thread> }) => {
     return <p className="text-metadata text-muted-foreground">{error}</p>;
   }
 
-  return <TranscriptTurns messages={messages} status="ready" targets={false} />;
+  return (
+    <TranscriptTurns
+      messages={messages}
+      status="ready"
+      targets={false}
+      actions={false}
+    />
+  );
 };
 
 /**
@@ -90,23 +96,21 @@ export const ChatPreview = ({ chat }: { chat: PreviewedChat }) => {
       <div className="p-panel-sm pb-0">
         <CardTitle className="truncate">{chat.title}</CardTitle>
       </div>
-      <MessageScrollerProvider defaultScrollPosition="end">
-        <MessageScroller className="flex-1">
-          <MessageScrollerViewport aria-label={`Preview of ${chat.title}`}>
-            <MessageScrollerContent className="gap-group p-panel-sm">
-              <Suspense
-                fallback={
-                  <div className="flex flex-1 items-center justify-center">
-                    <Spinner aria-label="Loading chat" />
-                  </div>
-                }
-              >
-                <Turns thread={thread} />
-              </Suspense>
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-        </MessageScroller>
-      </MessageScrollerProvider>
+      <MessageScroller defaultScrollPosition="end" className="flex-1">
+        <MessageScrollerViewport aria-label={`Preview of ${chat.title}`}>
+          <MessageScrollerContent className="gap-group p-panel-sm">
+            <Suspense
+              fallback={
+                <div className="flex flex-1 items-center justify-center">
+                  <Spinner aria-label="Loading chat" />
+                </div>
+              }
+            >
+              <Turns thread={thread} />
+            </Suspense>
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+      </MessageScroller>
     </>
   );
 };

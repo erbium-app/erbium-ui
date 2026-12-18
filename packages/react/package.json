@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -14,6 +14,7 @@
     "i18n",
     "image",
     "media-player",
+    "message-scroller",
     "pagination",
     "primitives",
     "qr-code",
@@ -77,6 +78,7 @@
     "./editor/reference": "./src/editor/reference/index.ts",
     "./filters": "./src/filters/index.ts",
     "./image": "./src/image/index.ts",
+    "./message-scroller": "./src/message-scroller/index.ts",
     "./pagination": "./src/pagination/index.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./reduced-motion": "./src/reduced-motion/index.ts",
@@ -152,6 +154,10 @@
       "./image": {
         "types": "./dist/image/index.d.ts",
         "default": "./dist/image/index.js"
+      },
+      "./message-scroller": {
+        "types": "./dist/message-scroller/index.d.ts",
+        "default": "./dist/message-scroller/index.js"
       },
       "./pagination": {
         "types": "./dist/pagination/index.d.ts",

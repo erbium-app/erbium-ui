@@ -6,7 +6,6 @@ import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerItem,
-  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import {
@@ -88,45 +87,41 @@ export default function TableOfContentsStreamingChatExample() {
             {busy ? "Stop" : "Stream reply"}
           </Button>
         </div>
-        <MessageScrollerProvider
+        <MessageScroller
           autoScroll={false}
           defaultScrollPosition="start"
+          className="h-80 min-w-0 rounded-lg border"
         >
-          <MessageScroller className="h-80 min-w-0 rounded-lg border">
-            <MessageScrollerViewport
-              ref={viewport}
-              aria-label="Chat transcript"
+          <MessageScrollerViewport ref={viewport} aria-label="Chat transcript">
+            <MessageScrollerContent
+              aria-busy={busy}
+              className="gap-group p-panel"
             >
-              <MessageScrollerContent
-                aria-busy={busy}
-                className="gap-group p-panel"
-              >
-                <MessageScrollerItem>
-                  <Message align="end">
-                    <MessageContent>
-                      <Bubble variant="muted">
-                        <BubbleContent>
-                          How should I plan my first night of stargazing?
-                        </BubbleContent>
-                      </Bubble>
-                    </MessageContent>
-                  </Message>
-                </MessageScrollerItem>
-                <MessageScrollerItem>
-                  <Message>
-                    <MessageContent>
-                      <StreamingResponse
-                        ref={response}
-                        status={status}
-                        text={text}
-                      />
-                    </MessageContent>
-                  </Message>
-                </MessageScrollerItem>
-              </MessageScrollerContent>
-            </MessageScrollerViewport>
-          </MessageScroller>
-        </MessageScrollerProvider>
+              <MessageScrollerItem>
+                <Message align="end">
+                  <MessageContent>
+                    <Bubble variant="muted">
+                      <BubbleContent>
+                        How should I plan my first night of stargazing?
+                      </BubbleContent>
+                    </Bubble>
+                  </MessageContent>
+                </Message>
+              </MessageScrollerItem>
+              <MessageScrollerItem>
+                <Message>
+                  <MessageContent>
+                    <StreamingResponse
+                      ref={response}
+                      status={status}
+                      text={text}
+                    />
+                  </MessageContent>
+                </Message>
+              </MessageScrollerItem>
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+        </MessageScroller>
         <ReplyContents />
       </div>
     </TableOfContentsRoot>
