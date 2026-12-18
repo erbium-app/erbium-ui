@@ -269,7 +269,7 @@ In order. The application owns messages, transport, persistence and permissions 
 
 - [ ] Turn the measured scenarios into real-browser tests that fail today.
 - [ ] Until the primitive is fixed, keep "load earlier" outside the viewport, as the Load Earlier History example does, and stop suggesting it as a row in the Message Scroller docs.
-- [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller`, following [19](./19-erbium-ui-react.md) (the styled component still wraps `@shadcn/react/message-scroller`), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
+- [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller` (edge cases and proposed API in [29](./29-message-scroller.md)), following [19](./19-erbium-ui-react.md) (the styled component still wraps `@shadcn/react/message-scroller`), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
   - release following only on vertical movement away from the end, ignoring nested scrollers until their edge;
   - hold still during a selection drag, and keep a pressed disclosure in place;
   - follow in the same frame as the growth;
