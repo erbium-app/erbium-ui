@@ -68,8 +68,8 @@ const Attachment = ({
   VariantProps<typeof attachmentVariants> & {
     state?: AttachmentState;
     /**
-     * A short line shown on hover, such as a tile's file name or its upload status. Pointers that
-     * cannot hover never see it, so keep it to what the tile's label already says.
+     * Shown on hover: a tile's file name and, while it uploads, a second line with its status.
+     * Pointers that cannot hover never see it, so keep it to what the tile's label already says.
      */
     tooltip?: React.ReactNode;
   }) => {
@@ -93,7 +93,9 @@ const Attachment = ({
   ) : (
     <Tooltip>
       <TooltipTrigger render={root} />
-      <TooltipContent side="bottom">{tooltip}</TooltipContent>
+      <TooltipContent side="bottom" className="flex-col items-start gap-0">
+        {tooltip}
+      </TooltipContent>
     </Tooltip>
   );
 };

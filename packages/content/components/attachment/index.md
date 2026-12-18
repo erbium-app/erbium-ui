@@ -68,13 +68,13 @@ An attachment takes one of two shapes, set by what it holds:
 
 Pick a shape per surface, by file type: in a composer, images are tiles and other files are cards. The shape never changes with the upload state. A failed tile stays a tile, with Retry over its image.
 
-A tile shows no text, so give it a `tooltip` with its name, or its upload status while that is not done, and put the same words in an `sr-only` span. Cards need no tooltip: a long name is cut in its middle, so the extension stays in view, and the whole name shows on hover while it is cut. Tooltips need a pointer that can hover, so on touch screens a tile's image and state speak for it, and a tap opens it.
+A tile shows no text, so give it a `tooltip` with its name and, while it uploads, a second line with its status, and put the same words in an `sr-only` span. A failed tile leaves the tooltip to its Retry button, which says "Retry upload". Cards need no tooltip: a long name is cut in its middle, so the extension stays in view, and the whole name shows on hover while it is cut. Tooltips need a pointer that can hover, so on touch screens a tile's image and state speak for it, and a tap opens it.
 
 ## Interaction
 
 - **Click opens.** A finished attachment with something to show takes one `AttachmentTrigger`, which opens it: a lightbox for an image, or a link or dialog for a file. While it uploads, or once it fails, it has nothing to open.
 - **Hover only reveals.** Hovering tints an attachment that opens, reveals the remove badge, and shows a tile's tooltip. It never opens anything. Without hover, the badge always shows.
-- **Retry is its own button.** A failed upload shows Retry in `AttachmentActions`: at the inline end of a card, or over the middle of a tile.
+- **Retry is its own button.** A failed upload shows Retry in `AttachmentActions`: a ghost button at the inline end of a card, or an outline button over the middle of a tile. Its tooltip says what it does.
 
 ## Features
 

@@ -22,6 +22,7 @@ import {
   AttachmentTrigger,
 } from "#components/attachment";
 import { Icon } from "#components/icon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 import { cn } from "#lib/utils";
 
 /* The root owns no surface. It positions an overlay and exposes the drag to its parts as
@@ -174,11 +175,20 @@ const UploadAttachment = ({
   const failed = status === "error" || status === "canceled";
   const tile = imageLayout === "tile" && preview !== null;
   const summary = describe(upload);
-  let tooltip: string | undefined;
+  let tooltip: React.ReactNode;
 
-  // A tile shows only the image, so its tooltip names it, or says how its upload is going.
-  if (tile) {
-    tooltip = status === "done" ? file.name : summary;
+  /* A tile shows only the image, so its tooltip names it and, until it is done, says how the
+     upload is going. A failed tile leaves the tooltip to its Retry button, which says what a
+     click does. */
+  if (tile && !failed) {
+    tooltip = (
+      <>
+        <span>{file.name}</span>
+        {status !== "done" && (
+          <span className="text-background/70">{summary}</span>
+        )}
+      </>
+    );
   }
 
   let media = (
@@ -214,17 +224,31 @@ const UploadAttachment = ({
       )}
       {failed && (
         <AttachmentActions>
-          <AttachmentAction
-            variant={tile ? "outline" : "ghost"}
-            className={cn(tile && "rounded-full")}
-            disabled={disabled}
-            aria-label={`Retry ${file.name}`}
-            onClick={() => {
-              store.retry(id);
-            }}
-          >
-            <Icon name="refresh-cw" />
-          </AttachmentAction>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <AttachmentAction
+                  variant={tile ? "outline" : "ghost"}
+                  disabled={disabled}
+                  aria-label={`Retry ${file.name}`}
+                  onClick={() => {
+                    store.retry(id);
+                  }}
+                />
+              }
+            >
+              <Icon name="refresh-cw" />
+            </TooltipTrigger>
+            <TooltipContent
+              side="bottom"
+              className="flex-col items-start gap-0"
+            >
+              {tile && <span>{file.name}</span>}
+              <span className={cn(tile && "text-background/70")}>
+                Retry upload
+              </span>
+            </TooltipContent>
+          </Tooltip>
         </AttachmentActions>
       )}
       <AttachmentRemove
