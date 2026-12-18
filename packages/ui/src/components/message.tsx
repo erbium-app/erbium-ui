@@ -9,11 +9,8 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  tooltipGroupDelay,
 } from "./tooltip";
-
-// The first tooltip waits so a pointer crossing the row doesn't trigger one. The provider opens the
-// next ones at once, for as long as the pointer stays among the actions.
-const messageActionTooltipDelay = 400;
 
 /*
  * A message footer sits loose under its bubble, like the header above it, so it owns no surface:
@@ -108,7 +105,7 @@ const MessageActions = ({
   "aria-label": ariaLabel = "Message actions",
   ...props
 }: ToolbarPrimitive.Root.Props) => (
-  <TooltipProvider delay={messageActionTooltipDelay}>
+  <TooltipProvider delay={tooltipGroupDelay}>
     <ToolbarPrimitive.Root
       data-slot="message-actions"
       aria-label={ariaLabel}

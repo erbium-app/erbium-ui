@@ -2,6 +2,13 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
 import { cn } from "#lib/utils";
 
+/**
+ * How long the first tooltip in a group of triggers waits, so a pointer crossing the group
+ * doesn't open one. Groups wrap their items in a `TooltipProvider` with this delay, which opens
+ * the neighbours at once while the pointer stays among them.
+ */
+const tooltipGroupDelay = 400;
+
 const TooltipProvider = ({
   delay = 0,
   ...props
@@ -113,6 +120,7 @@ export {
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
+  tooltipGroupDelay,
 };
 
 export type { TooltipHandle };

@@ -7,6 +7,7 @@ import { linkAttributes } from "#lib/external-link";
 import { cn } from "#lib/utils";
 
 import { Separator } from "./separator";
+import { TooltipProvider, tooltipGroupDelay } from "./tooltip";
 
 type ToolbarActionProps = VariantProps<typeof buttonVariants>;
 
@@ -20,15 +21,17 @@ const Toolbar = ({
   ...props
 }: ToolbarPrimitive.Root.Props & ToolbarSizeProps) => (
   <ToolbarSizeContext.Provider value={size}>
-    <ToolbarPrimitive.Root
-      data-slot="toolbar"
-      data-size={size}
-      className={cn(
-        "flex w-fit items-center gap-tight rounded-xl surface-panel p-1 text-foreground data-vertical:flex-col data-vertical:items-stretch",
-        className
-      )}
-      {...props}
-    />
+    <TooltipProvider delay={tooltipGroupDelay}>
+      <ToolbarPrimitive.Root
+        data-slot="toolbar"
+        data-size={size}
+        className={cn(
+          "flex w-fit items-center gap-tight rounded-xl surface-panel p-1 text-foreground data-vertical:flex-col data-vertical:items-stretch",
+          className
+        )}
+        {...props}
+      />
+    </TooltipProvider>
   </ToolbarSizeContext.Provider>
 );
 

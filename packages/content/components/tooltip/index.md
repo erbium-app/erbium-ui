@@ -45,6 +45,10 @@ Use `TooltipCard` in place of `TooltipContent` for a title and a line or two of 
 
 To show one tooltip for several triggers, create a handle with `createTooltipHandle`, pass it to the `Tooltip` and to each trigger, and give each trigger a `payload`. The tooltip's children may then be a function of the payload.
 
+## Groups of triggers
+
+`Toolbar`, `ToggleGroup`, `ButtonGroup` and `MessageActions` wrap their items in a `TooltipProvider`. The first tooltip waits 400ms, so a pointer crossing the group doesn't open one. The next ones open at once, without animating, while the pointer stays among the triggers. Wrap other rows of icon buttons in `TooltipProvider` with `delay={400}` to get the same behaviour.
+
 ## Interaction ownership
 
 Keep tooltip content tied to hover or focus on its current trigger. Remounting a closed trigger should not animate the tooltip open. Tooltips do not take focus; keep actions and interactive content in a Popover instead.
