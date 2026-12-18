@@ -9,8 +9,16 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLightboxContext } from "@ramka/react";
 import * as LightboxPrimitive from "@ramka/react/lightbox";
-import { createContext, use, useLayoutEffect, useRef } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { Button } from "#components/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
@@ -62,12 +70,59 @@ const scrollTriggerIntoView: LightboxRootProps["scrollTriggerIntoView"] = [
   { behavior: "instant", inline: "center", type: "onOpenComplete" },
 ];
 
-const Lightbox = (props: LightboxRootProps) => (
-  <LightboxPrimitive.Root
-    scrollTriggerIntoView={scrollTriggerIntoView}
-    {...props}
-  />
-);
+/** The companion's size where it last sat on the page, so its place in the lightbox matches. */
+interface CompanionSize {
+  width: number;
+  height: number;
+}
+
+/* Where a LightboxCompanion goes while the lightbox is open, and its size on the page. */
+const LightboxCompanionContext = createContext<{
+  slot: HTMLElement | null;
+  setSlot: (slot: HTMLElement | null) => void;
+  size: CompanionSize | undefined;
+  setSize: (size: CompanionSize) => void;
+} | null>(null);
+
+const useCompanionContext = (part: string) => {
+  const context = use(LightboxCompanionContext);
+
+  if (context === null) {
+    throw new Error(`<${part}> must be inside <Lightbox>.`);
+  }
+
+  return context;
+};
+
+const Lightbox = (props: LightboxRootProps) => {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [size, setSize] = useState<CompanionSize>();
+
+  const companion = useMemo(
+    () => ({
+      setSize: (next: CompanionSize) => {
+        setSize((current) =>
+          current?.width === next.width && current.height === next.height
+            ? current
+            : next
+        );
+      },
+      setSlot,
+      size,
+      slot,
+    }),
+    [size, slot]
+  );
+
+  return (
+    <LightboxCompanionContext value={companion}>
+      <LightboxPrimitive.Root
+        scrollTriggerIntoView={scrollTriggerIntoView}
+        {...props}
+      />
+    </LightboxCompanionContext>
+  );
+};
 
 // A trigger rendered as another control, such as a full-screen button or an AttachmentTrigger,
 // keeps that control's look and data-slot, so the control's own styles still find it.
@@ -342,6 +397,109 @@ const LightboxFooter = ({
         "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
         className
       )}
+      {...props}
+    />
+  );
+};
+
+/**
+ * Something on the page that moves under the open image and back, such as a prompt box. It
+ * renders its children here while the lightbox is closed, and in the `LightboxCompanionSlot`
+ * while it is open, morphing between the two with the lightbox's own transition. The children
+ * keep their React context but mount again in each place, so state that must survive the move
+ * lives above them, as a composer's draft lives in `Composer.Root`.
+ *
+ * It measures what it holds while closed, and keeps that height while the children are away, so
+ * nothing behind the lightbox moves. Escape inside the children closes the lightbox, unless they
+ * handle it first, such as an open menu.
+ */
+const LightboxCompanion = ({
+  ref,
+  children,
+  ...props
+}: ComponentProps<"div">) => {
+  const { open, setOpen } = useLightboxContext();
+  const { slot, size, setSize } = useCompanionContext("LightboxCompanion");
+  const holderRef = useRef<HTMLDivElement>(null);
+  const away = open && slot !== null;
+
+  useLayoutEffect(() => {
+    const holder = holderRef.current;
+    let observer: ResizeObserver | undefined;
+
+    if (holder && !away) {
+      const measure = () => {
+        setSize({ height: holder.offsetHeight, width: holder.offsetWidth });
+      };
+
+      measure();
+      observer = new ResizeObserver(measure);
+      observer.observe(holder);
+    }
+
+    return () => {
+      observer?.disconnect();
+    };
+  }, [away, setSize]);
+
+  // A portal's events bubble through the React tree, not the lightbox's, so Escape is passed on.
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (
+      event.key === "Escape" &&
+      !event.defaultPrevented &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      setOpen(false, { focusVisible: true });
+    }
+  };
+
+  return (
+    <div ref={ref} data-slot="lightbox-companion" {...props}>
+      <div
+        ref={holderRef}
+        data-lightbox-companion={away ? undefined : ""}
+        style={away ? { height: size?.height } : undefined}
+      >
+        {away
+          ? createPortal(
+              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a layout-free wrapper that only passes Escape from its children on to the lightbox; the children own the controls.
+              <div className="contents" onKeyDown={closeOnEscape}>
+                {children}
+              </div>,
+              slot
+            )
+          : children}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Where the `LightboxCompanion` goes while the lightbox is open, such as in a `LightboxFooter` or
+ * a `LightboxGallery`'s children. It takes the companion's size as the lightbox mounts, before the
+ * image is fitted above it, so the image does not move when the companion arrives.
+ */
+const LightboxCompanionSlot = ({
+  ref,
+  className,
+  style,
+  ...props
+}: ComponentProps<"div">) => {
+  const { open } = useLightboxContext();
+  const { setSlot, size } = useCompanionContext("LightboxCompanionSlot");
+
+  return (
+    <div
+      ref={useMergedRefs(ref, setSlot)}
+      data-slot="lightbox-companion-slot"
+      data-lightbox-companion={open && size ? "" : undefined}
+      className={cn("mb-4 max-w-full shrink-0 text-start", className)}
+      style={{
+        ...style,
+        height: open ? undefined : size?.height,
+        width: size?.width,
+      }}
       {...props}
     />
   );
@@ -659,6 +817,8 @@ export {
   LightboxBackdrop,
   LightboxCaption,
   LightboxClose,
+  LightboxCompanion,
+  LightboxCompanionSlot,
   LightboxContent,
   LightboxStepIndicator,
   LightboxFooter,

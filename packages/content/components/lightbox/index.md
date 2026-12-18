@@ -17,11 +17,9 @@ Paging through the lightbox scrolls each item's trigger into view behind it, in 
 
 ## Keeping a composer under the image
 
-An agent's chat can show generated images and let the user keep prompting while one is open. Put `Composer.Root` around the chat and the lightbox, so the draft, its attachments, its history and its first beam belong to the root, not to the box. Then render the box, `Composer.Frame` and its parts, in one place at a time: under the chat while `useLightboxContext().open` is false, and in a `LightboxGallery`'s children or a `LightboxFooter` while it is true. The box keeps everything as it moves. Escape in the box closes the lightbox, after any open suggestions.
+An agent's chat can show generated images and let the user keep prompting while one is open. Wrap the box in `LightboxCompanion` where it sits on the page, and put a `LightboxCompanionSlot` in a `LightboxGallery`'s children or a `LightboxFooter`. While the lightbox is open, the companion renders the box in the slot, and the box morphs between the two places on the lightbox's own duration and easing.
 
-Give both places the box's size. The dock keeps its height while the box is away, so nothing behind the lightbox moves. The place in the lightbox takes the size as soon as the lightbox mounts, before the image is fitted above it, so the image doesn't move when the box arrives. The footer grows with what it holds, and the slides fit the image above it.
-
-To move the box with the image, put `data-lightbox-companion` on whichever place holds it. While the lightbox opens or closes, that element morphs from one place to the other on the lightbox's own duration and easing. Only one element can hold the attribute at a time: a name held twice makes the browser skip the transition, and the lightbox opens without motion.
+The companion measures the box while it's on the page and keeps that height while the box is away, so nothing behind the lightbox moves. The slot takes the box's size as soon as the lightbox mounts, before the image is fitted above it, so the image doesn't move when the box arrives. The box keeps its React context but mounts again in each place, so keep its state above it: put `Composer.Root` around the chat and the lightbox, and the draft, its attachments, its history and its first beam belong to the root. Escape in the box closes the lightbox, after any open suggestions.
 
 ## Slide indicator
 

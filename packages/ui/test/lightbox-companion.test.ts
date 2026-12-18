@@ -19,9 +19,7 @@ describe("lightbox companion styles", () => {
     ].map((match) => match.groups?.name);
 
     const declared = [
-      ...stylesheet.matchAll(
-        /view-transition-name:\s*var\([^,]+,\s*(?<name>[\w-]+)\)/gu
-      ),
+      ...stylesheet.matchAll(/view-transition-name:\s*(?<name>[\w-]+)/gu),
     ].map((match) => match.groups?.name);
 
     expect(declared).toStrictEqual(["lightbox-companion"]);

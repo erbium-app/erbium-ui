@@ -1,29 +1,20 @@
 /*
- * Elements that move with the lightbox.
+ * The element that moves with the lightbox: LightboxCompanion and its slot.
  *
  * The lightbox opens and closes with a view transition. While it runs, it
  * strips every other view-transition-name from the page, so nothing else is
- * lifted above it. An element that should travel between the page and the
- * lightbox, such as a composer that moves under the open image, opts back in
- * with data-lightbox-companion:
- *
- *   Put the attribute on the element in its old place before the transition
- *   and on the element in its new place after it, never on both at once.
- *   It morphs from one to the other on the lightbox's own duration and
- *   easing. Keep the two the same size, so it only moves.
+ * lifted above it. The companion's holder carries data-lightbox-companion
+ * while it sits on the page, and the slot carries it while the lightbox is
+ * open, never both at once. It morphs from one to the other on the lightbox's
+ * own duration and easing.
  *
  * The name is set only while a lightbox transition runs, so the element takes
  * no part in other view transitions. Never reuse lightbox-morph, the image's
- * own name: a name held twice makes the browser skip the whole transition. It defaults to lightbox-companion; give a
- * second element its own name in --lightbox-companion-name and time its group the
- * same way.
+ * own name: a name held twice makes the browser skip the whole transition.
  */
 :root[data-ramka-view-transition] [data-lightbox-companion] {
-  /* Outranks the lightbox's own `:root[…] * { view-transition-name: none !important }`. */
-  view-transition-name: var(
-    --lightbox-companion-name,
-    lightbox-companion
-  ) !important;
+  /* Outranks the lightbox's own rule that removes every other name while it runs. */
+  view-transition-name: lightbox-companion !important;
 }
 
 ::view-transition-group(lightbox-companion) {
