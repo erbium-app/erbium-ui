@@ -45,7 +45,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   argTypes: {
     className: { control: "text" },
     mediaVariant: { control: "select", options: ["icon", "image"] },
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
     size: { control: "select", options: ["default", "sm", "xs"] },
     state: {
       control: "select",

@@ -19,31 +19,25 @@ import {
 } from "@erbium/ui/blocks/lightbox";
 import {
   Attachment,
-  AttachmentContent,
-  AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
   AttachmentRemove,
-  AttachmentTitle,
   AttachmentTrigger,
 } from "@erbium/ui/components/attachment";
 
 const images = [
   {
     alt: "A workspace with long desks and hanging lights",
-    meta: "PNG · 820 KB",
     name: "workspace.png",
     src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72",
   },
   {
     alt: "A plant-filled desk by large windows",
-    meta: "JPG · 1.1 MB",
     name: "desk-reference.jpg",
     src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
   },
   {
     alt: "An office with a central table and chairs",
-    meta: "JPG · 940 KB",
     name: "office-reference.jpg",
     src: "https://images.unsplash.com/photo-1497366811353-6870744d04b2",
   },
@@ -55,7 +49,7 @@ export default function AttachmentImageExample() {
       <div className="mx-auto w-full max-w-sm py-12">
         <AttachmentGroup className="w-full">
           {images.map((image) => (
-            <Attachment key={image.name} orientation="vertical">
+            <Attachment key={image.name} tooltip={image.name}>
               <LightboxTrigger
                 aria-label={`Open ${image.name}`}
                 className="cursor-zoom-in"
@@ -66,18 +60,14 @@ export default function AttachmentImageExample() {
                   <AttachmentMedia variant="image">
                     <img
                       alt={image.alt}
-                      height={360}
+                      height={112}
                       ref={imageRef}
-                      src={`${image.src}?auto=format&fit=crop&w=480&h=360&q=80`}
-                      width={480}
+                      src={`${image.src}?auto=format&fit=crop&w=112&h=112&q=80`}
+                      width={112}
                     />
                   </AttachmentMedia>
                 )}
               </LightboxTrigger>
-              <AttachmentContent>
-                <AttachmentTitle>{image.name}</AttachmentTitle>
-                <AttachmentDescription>{image.meta}</AttachmentDescription>
-              </AttachmentContent>
               <AttachmentRemove aria-label={`Remove ${image.name}`} />
             </Attachment>
           ))}

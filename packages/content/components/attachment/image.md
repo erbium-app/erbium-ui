@@ -3,7 +3,7 @@ title: "Image"
 story: Image
 ---
 
-Set `variant="image"` on `AttachmentMedia` and render an `<img>` inside it. Use `orientation="vertical"` to stack the media above the content. Vertical image media sits flush with the card's top edge like `CardMedia`, as a 4:3 photo above the content or a square that fills the card on its own.
+Set `variant="image"` on `AttachmentMedia` and render an `<img>` inside it. Leave out `AttachmentContent` and the attachment becomes a tile: the image fills a square as tall as a card, and a `tooltip` names it on hover.
 
 Image attachments open in a [Lightbox](/docs/blocks/lightbox). Wrap the media in `LightboxTrigger`, render it as an `AttachmentTrigger`, and attach the trigger's `imageRef` to the thumbnail. The trigger takes the media's place, so the open transition grows the thumbnail into the slide and reuses its pixels until the full image loads, while the whole card stays clickable. Give each trigger the same `itemId` as its `LightboxItem`.
 
@@ -11,7 +11,7 @@ Image attachments open in a [Lightbox](/docs/blocks/lightbox). Wrap the media in
 <Lightbox>
   <AttachmentGroup>
     {images.map((image) => (
-      <Attachment key={image.name} orientation="vertical">
+      <Attachment key={image.name} tooltip={image.name}>
         <LightboxTrigger
           aria-label={`Open ${image.name}`}
           itemId={image.id}
@@ -23,7 +23,6 @@ Image attachments open in a [Lightbox](/docs/blocks/lightbox). Wrap the media in
             </AttachmentMedia>
           )}
         </LightboxTrigger>
-        <AttachmentContent>{/* title and description */}</AttachmentContent>
         <AttachmentRemove aria-label={`Remove ${image.name}`} />
       </Attachment>
     ))}

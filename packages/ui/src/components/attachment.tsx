@@ -5,6 +5,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { BorderBeam } from "#blocks/border-beam";
 import { notchBadgeClassName } from "#classes/notch";
 import { useEventListener } from "#hooks/use-event-listener";
 import { animateLayout } from "#lib/animate-layout";
@@ -13,26 +14,27 @@ import { cn } from "#lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { TruncateMiddle } from "./truncate";
 
-/* A raised panel. The trigger is a sibling overlay, so the root paints its hover, press, and
-   focus through the surface tokens. Focus uses an arbitrary variant because those sort last, so
-   the ring beats the error rim. The size sets the padding and radius as variables: flush image
-   media bleeds by the padding, and the notched outline draws its corners from the radius. The
-   corner remove badge and its notch live in styles/notch.css. The transition leaves out
-   box-shadow because the shadow also repaints the tint, which has to change with the face. */
+/* A raised panel in one of two shapes, chosen by what it holds. With AttachmentContent it is a
+   card: media, then the name and a status line. With media alone it is a square tile the height
+   of a card, so tiles and cards line up in one row; styles/attachment.css lays the tile out.
+   The trigger is a sibling overlay, so the root paints its hover, press, and focus through the
+   surface tokens. Focus uses an arbitrary variant because those sort last, so the ring beats the
+   error rim. The size sets the padding and radius as variables: the notched outline draws its
+   corners from the radius. The corner remove badge and its notch live in styles/notch.css. The
+   transition leaves out box-shadow because the shadow also repaints the tint, which has to change
+   with the face. */
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,border-shape,--notch-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
+  "group/attachment relative flex w-fit max-w-full min-w-40 shrink-0 items-center rounded-(--attachment-radius) surface-panel px-(--attachment-px) py-(--attachment-py) text-card-foreground transition-[color,background-color,border-shape,--notch-reveal] duration-150 has-[>[data-slot=attachment-trigger]]:hover:[--surface-tint:var(--accent)] has-[>[data-slot=attachment-trigger]:active]:[--surface-tint:var(--accent-pressed)] data-[state=error]:[--surface-rim:color-mix(in_oklab,var(--error)_30%,transparent)] motion-reduce:transition-none [&:has(>[data-slot=attachment-trigger]:focus-visible)]:[--surface-rim:var(--ring)]",
   {
     variants: {
-      orientation: {
-        horizontal: "min-w-40 items-center",
-        vertical: "w-24 flex-col has-data-[slot=attachment-content]:w-40",
-      },
       size: {
         default:
-          "gap-related text-caption [--attachment-px:--spacing(2)] [--attachment-py:--spacing(2)] [--attachment-radius:var(--radius-xl)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2.5)]",
-        sm: "gap-related text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] [--attachment-radius:var(--radius-xl)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
-        xs: "gap-tight text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] [--attachment-radius:var(--radius-lg)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
+          "gap-related text-caption [--attachment-px:--spacing(2)] [--attachment-py:--spacing(2)] [--attachment-radius:var(--radius-xl)] [--attachment-tile-size:--spacing(14)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2.5)]",
+        sm: "gap-related text-metadata [--attachment-px:--spacing(1.5)] [--attachment-py:--spacing(1.5)] [--attachment-radius:var(--radius-xl)] [--attachment-tile-size:--spacing(11)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(2)]",
+        xs: "gap-tight text-metadata [--attachment-px:--spacing(1)] [--attachment-py:--spacing(1)] [--attachment-radius:var(--radius-lg)] [--attachment-tile-size:--spacing(9)] has-data-[slot=attachment-content]:[--attachment-px:--spacing(1.5)]",
       },
     },
   }
@@ -40,31 +42,66 @@ const attachmentVariants = cva(
 
 type AttachmentState = "uploading" | "processing" | "error" | "done";
 
+/* While a file uploads, a beam laps the rim. It fades where it is once the upload settles, and
+   is never mounted for an attachment that was always done. */
+const AttachmentBeam = ({ state }: { state: AttachmentState }) => {
+  const active = state === "uploading" || state === "processing";
+  const [shown, setShown] = React.useState(active);
+
+  if (active && !shown) {
+    setShown(true);
+  }
+
+  return shown ? (
+    <BorderBeam effect="orbit" playback={active ? "loop" : "stopped"} />
+  ) : null;
+};
+
 const Attachment = ({
   className,
   state = "done",
   size = "default",
-  orientation = "horizontal",
+  tooltip,
+  children,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof attachmentVariants> & {
     state?: AttachmentState;
-  }) => (
-  <div
-    data-slot="attachment"
-    data-notch="surface"
-    data-state={state}
-    data-size={size}
-    data-orientation={orientation}
-    className={cn(attachmentVariants({ orientation, size }), className)}
-    {...props}
-  />
-);
+    /**
+     * A short line shown on hover, such as a tile's file name or its upload status. Pointers that
+     * cannot hover never see it, so keep it to what the tile's label already says.
+     */
+    tooltip?: React.ReactNode;
+  }) => {
+  const root = (
+    <div
+      data-slot="attachment"
+      data-notch="surface"
+      data-state={state}
+      data-size={size}
+      className={cn(attachmentVariants({ size }), className)}
+      {...props}
+    >
+      {children}
+      <AttachmentBeam state={state} />
+    </div>
+  );
 
-/* Vertical image media sits flush like CardMedia; the rules live in styles/attachment.css so
-   they also cover media wrapped in a trigger. */
+  // Below the tile, so it never covers the remove badge on the top corner.
+  return tooltip === undefined ? (
+    root
+  ) : (
+    <Tooltip>
+      <TooltipTrigger render={root} />
+      <TooltipContent side="bottom">{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+};
+
+/* Image media dims until its upload is done. In a tile the media fills the panel; the rules live
+   in styles/attachment.css so they also cover media wrapped in a trigger. */
 const attachmentMediaVariants = cva(
-  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-error/10 group-data-[state=error]/attachment:text-error group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
+  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-foreground transition-opacity duration-150 group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-error/10 group-data-[state=error]/attachment:text-error motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
   {
     defaultVariants: {
       variant: "icon",
@@ -99,22 +136,24 @@ const AttachmentContent = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="attachment-content"
-    className={cn(
-      "max-w-full min-w-0 flex-1 group-data-[orientation=vertical]/attachment:px-1",
-      className
-    )}
+    className={cn("max-w-full min-w-0 flex-1", className)}
     {...props}
   />
 );
 
+/* The name is cut in its middle, so a file's extension stays in view, and the whole name shows
+   on hover while it is cut. */
 const AttachmentTitle = ({
   className,
+  children,
   ...props
-}: React.ComponentProps<"span">) => (
-  <span
+}: Omit<React.ComponentProps<"span">, "children"> & { children: string }) => (
+  <TruncateMiddle
     data-slot="attachment-title"
+    text={children}
+    tooltip={{ side: "bottom" }}
     className={cn(
-      "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+      "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
       className
     )}
     {...props}
@@ -128,24 +167,22 @@ const AttachmentDescription = ({
   <span
     data-slot="attachment-description"
     className={cn(
-      "mt-0.5 block min-w-0 truncate text-metadata text-muted-foreground group-data-[state=error]/attachment:text-error",
-      "max-w-full",
+      "mt-0.5 block max-w-full min-w-0 truncate text-metadata text-muted-foreground group-data-[state=error]/attachment:text-error",
       className
     )}
     {...props}
   />
 );
 
+/* In a card the actions sit at the inline end. In a tile they sit over the media's centre, as
+   styles/attachment.css places them. */
 const AttachmentActions = ({
   className,
   ...props
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="attachment-actions"
-    className={cn(
-      "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:inset-e-3 group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:gap-tight",
-      className
-    )}
+    className={cn("relative z-20 flex shrink-0 items-center", className)}
     {...props}
   />
 );

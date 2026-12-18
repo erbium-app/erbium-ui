@@ -59,13 +59,30 @@ AttachmentGroup
 └── Attachment
 ```
 
+## Cards and tiles
+
+An attachment takes one of two shapes, set by what it holds:
+
+- **Card.** Media, then `AttachmentContent` with the name and a status line, such as the size or "Uploading · 42%". Use it for files, and for images in a list where names matter.
+- **Tile.** Image media alone, as a square. It is as tall as a card of the same size, so tiles and cards line up in one row. Set `--attachment-tile-size` for a larger tile, as message history does.
+
+Pick a shape per surface, by file type: in a composer, images are tiles and other files are cards. The shape never changes with the upload state. A failed tile stays a tile, with Retry over its image.
+
+A tile shows no text, so give it a `tooltip` with its name, or its upload status while that is not done, and put the same words in an `sr-only` span. Cards need no tooltip: a long name is cut in its middle, so the extension stays in view, and the whole name shows on hover while it is cut. Tooltips need a pointer that can hover, so on touch screens a tile's image and state speak for it, and a tap opens it.
+
+## Interaction
+
+- **Click opens.** A finished attachment with something to show takes one `AttachmentTrigger`, which opens it: a lightbox for an image, or a link or dialog for a file. While it uploads, or once it fails, it has nothing to open.
+- **Hover only reveals.** Hovering tints an attachment that opens, reveals the remove badge, and shows a tile's tooltip. It never opens anything. Without hover, the badge always shows.
+- **Retry is its own button.** A failed upload shows Retry in `AttachmentActions`: at the inline end of a card, or over the middle of a tile.
+
 ## Features
 
 - Icon and image media through `AttachmentMedia`
 
-- Upload states: `uploading`, `processing`, `error`, and `done` with built-in styling and a shimmer while in progress
+- Upload states: `uploading`, `processing`, `error`, and `done`. While a file uploads, a beam laps the rim and the title shimmers; an image dims until it is done
 
-- Three sizes and horizontal or vertical orientation
+- Three sizes, as cards or tiles
 
 - An `AttachmentRemove` badge on the top-end corner, set into a notch in the card like an avatar badge. Where the browser supports `border-shape`, the card's border follows the notch. It appears on hover or focus, and stays visible on touch screens
 
@@ -104,7 +121,7 @@ Other file types can join the same lightbox as viewers arrive. A PDF or spreadsh
 
 `AttachmentAction` is usually icon-only, so give each one an `aria-label` describing the action and its target.
 
-`AttachmentRemove` shows an × by default, so give it an `aria-label` naming the file, such as "Remove sales-dashboard.pdf" or "Cancel upload". It is hidden until hover only on devices that can hover, and it appears whenever focus is inside the card, so keyboard users reach it by tabbing.
+`AttachmentRemove` shows an × by default, so give it an `aria-label` naming the file, such as "Remove sales-dashboard.pdf". It is hidden until hover only on devices that can hover, and it appears whenever focus is inside the card, so keyboard users reach it by tabbing.
 
 `AttachmentTrigger` has no text of its own, whether it covers the card or wraps the media, so give it an `aria-label` for what activating it does, such as "Open workspace.png".
 
@@ -112,7 +129,7 @@ The trigger sits behind the actions in the stacking order, so an `AttachmentActi
 
 An `AttachmentGroup` scrolls horizontally. When its attachments are interactive: a trigger or actions, keyboard users reach off-screen items by tabbing to them. For a row of presentational attachments, make the group itself focusable and scrollable by adding `tabIndex={0}`, `role="group"`, and an `aria-label`.
 
-The `error` state uses a error color. Keep the failure reason in `AttachmentDescription` so the state is not conveyed by color alone.
+The `error` state uses the error color. Keep the failure reason in `AttachmentDescription`, or in a tile's `sr-only` text and tooltip, with an error icon or Retry beside it, so the state is not conveyed by color alone.
 
 ```tsx
 <AttachmentAction aria-label="Remove sales-dashboard.pdf">

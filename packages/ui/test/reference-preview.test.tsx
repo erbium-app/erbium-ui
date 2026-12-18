@@ -131,7 +131,7 @@ const Composer = ({
     }}
   >
     <ReferencePreview resolve={resolve} renderActions={saveAction(save)}>
-      <Attachment orientation="vertical" size="xs">
+      <Attachment size="xs">
         <AttachmentTrigger
           aria-label="Image 1, attached"
           render={<ReferencePreviewTrigger reference={pose} />}
@@ -221,7 +221,7 @@ describe("reference preview", () => {
     render(
       <Lightbox>
         {images.map(({ id, label }) => (
-          <Attachment key={id} orientation="vertical">
+          <Attachment key={id}>
             <LightboxTrigger
               itemId={id}
               render={<AttachmentTrigger />}

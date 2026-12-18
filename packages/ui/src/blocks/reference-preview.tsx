@@ -364,17 +364,16 @@ interface ReferencePreviewTriggerProps extends useRender.ComponentProps<"button"
 }
 
 /**
- * Opens the shared quick look on hover or focus and the lightbox on activation. Render it as any
- * button, such as an `AttachmentTrigger` or an `InlineReference`.
+ * Opens the shared lightbox on activation, without the quick look. Use it where the trigger
+ * already shows the image, such as an attachment tile. It joins the surface's gallery, so the
+ * lightbox steps through it together with the mentions.
  */
-const ReferencePreviewTrigger = ({
+const ReferenceViewerTrigger = ({
   reference,
-  render,
+  ref,
   ...props
 }: ReferencePreviewTriggerProps) => {
-  const { hover, viewer, register } = useReferencePreview(
-    "ReferencePreviewTrigger"
-  );
+  const { viewer, register } = useReferencePreview("ReferenceViewerTrigger");
 
   const [element, setElement] = useState<HTMLElement | null>(null);
   const { scope, id, kind, label } = reference;
@@ -391,15 +390,34 @@ const ReferencePreviewTrigger = ({
   }, [element, register, scope, id, kind, label]);
 
   return (
+    <LightboxTrigger
+      ref={useMergedRefs(ref, setElement)}
+      handle={viewer}
+      itemId={referenceKey(reference)}
+      payload={reference}
+      {...props}
+    />
+  );
+};
+
+/**
+ * Opens the shared quick look on hover or focus and the lightbox on activation, for triggers that
+ * do not show the image themselves, such as a mention. Render it as any button.
+ */
+const ReferencePreviewTrigger = ({
+  reference,
+  render,
+  ...props
+}: ReferencePreviewTriggerProps) => {
+  const { hover } = useReferencePreview("ReferencePreviewTrigger");
+
+  return (
     <HoverCardTrigger
-      ref={setElement}
       handle={hover}
       payload={reference}
       render={
-        <LightboxTrigger
-          handle={viewer}
-          itemId={referenceKey(reference)}
-          payload={reference}
+        <ReferenceViewerTrigger
+          reference={reference}
           render={render}
           {...props}
         />
@@ -500,6 +518,7 @@ export {
   ReferencePreview,
   ReferencePreviewImage,
   ReferencePreviewTrigger,
+  ReferenceViewerTrigger,
 };
 
 export type {

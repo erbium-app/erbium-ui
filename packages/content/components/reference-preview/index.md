@@ -47,7 +47,9 @@ import {
 ReferencePreview
 ├── ReferenceMention
 ├── ReferencePreviewTrigger
-│   └── AttachmentTrigger, or any button
+│   └── any button
+├── ReferenceViewerTrigger
+│   └── AttachmentTrigger
 ├── (one shared HoverCard)
 │   └── InlineReferencePreview
 │       └── InlineReferencePreviewMedia
@@ -59,11 +61,11 @@ ReferencePreview
         └── actions
 ```
 
-`ReferencePreviewTrigger` turns any button into a trigger for a reference, including a thumbnail in an attachment strip. Use `<AttachmentTrigger render={<ReferencePreviewTrigger reference={image} />}>` around `AttachmentMedia variant="image"` to preserve the attachment’s flush media styling. Draw the thumbnail with `ReferencePreviewImage` so the lightbox grows from that image and shrinks back into it, rather than the whole trigger. Mentions do this for their inline thumbnail. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
+`ReferencePreviewTrigger` turns any button into a trigger for a reference, with the quick look on hover and the lightbox on activation. A trigger that already shows the image, such as an attachment tile, needs no quick look: use `ReferenceViewerTrigger`, which only opens the lightbox and joins the same gallery. Render it as an `AttachmentTrigger` around `AttachmentMedia variant="image"`, and draw the thumbnail with `ReferencePreviewImage` so the lightbox grows from that image and shrinks back into it. Mentions do this for their inline thumbnail. `InlineReference` and the `InlineReferencePreview` parts are the presentation alone, for surfaces that compose their own overlay.
 
 ## Interaction
 
-Hovering or focusing a mention shows the quick look. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so the attachment strip and the mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference that is not ready joins only when it is the one opened, and shows its state there. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
+Hovering or focusing a mention shows the quick look. Attachment tiles skip it, since they already show the image, and show their name in a tooltip. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so the attachment strip and the mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference that is not ready joins only when it is the one opened, and shows its state there. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
 
 ## In the editor
 

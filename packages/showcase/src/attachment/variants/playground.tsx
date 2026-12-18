@@ -16,7 +16,6 @@ type AttachmentProps = React.ComponentProps<typeof Attachment>;
 export interface PlaygroundArgs {
   state: NonNullable<AttachmentProps["state"]>;
   size: NonNullable<AttachmentProps["size"]>;
-  orientation: NonNullable<AttachmentProps["orientation"]>;
   mediaVariant: NonNullable<
     React.ComponentProps<typeof AttachmentMedia>["variant"]
   >;
@@ -28,7 +27,6 @@ export interface PlaygroundArgs {
 export const defaultProps = {
   className: "",
   mediaVariant: "icon",
-  orientation: "horizontal",
   size: "default",
   state: "done",
   title: "document.pdf",
@@ -39,12 +37,7 @@ export default function AttachmentPlaygroundExample(
   args: PlaygroundArgs = defaultProps
 ) {
   return (
-    <Attachment
-      state={args.state}
-      size={args.size}
-      orientation={args.orientation}
-      className={args.className}
-    >
+    <Attachment state={args.state} size={args.size} className={args.className}>
       <AttachmentMedia variant={args.mediaVariant}>
         <Icon
           name={args.mediaVariant === "icon" ? "file-text" : "image-01"}

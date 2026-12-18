@@ -11,11 +11,7 @@ import { editorReferenceKey } from "@erbium-ui/react/editor/reference";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import {
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTrigger,
-} from "#components/attachment";
+import { AttachmentGroup } from "#components/attachment";
 import { Checkbox } from "#components/checkbox";
 import { Icon } from "#components/icon";
 import {
@@ -30,11 +26,7 @@ import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
 import { DropzoneOverlay, UploadAttachment } from "./dropzone";
-import {
-  ReferencePreview,
-  ReferencePreviewImage,
-  ReferencePreviewTrigger,
-} from "./reference-preview";
+import { ReferencePreview, ReferenceViewerTrigger } from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
 
 const taskItem = createTaskItem(Checkbox);
@@ -198,6 +190,8 @@ const Attach = ({
   </Primitive.Attach>
 );
 
+/* Images show as tiles and other files as cards, the same height, so one strip holds both. A
+   finished image opens in the lightbox the mentions share, so the viewer steps through both. */
 const Attachments = ({ label = "Attachments" }: { label?: string }) => {
   const { files, uploads, remove, disabled } = useComposerAttachments();
 
@@ -207,20 +201,11 @@ const Attachments = ({ label = "Attachments" }: { label?: string }) => {
         {files.map((reference) => (
           <UploadAttachment
             key={editorReferenceKey(reference)}
-            renderImage={(src) => (
-              <AttachmentTrigger
-                aria-label={`Preview ${reference.label}`}
-                render={<ReferencePreviewTrigger reference={reference} />}
-              >
-                <AttachmentMedia variant="image">
-                  <ReferencePreviewImage alt="" src={src} />
-                </AttachmentMedia>
-              </AttachmentTrigger>
-            )}
             store={uploads}
-            disabled={disabled}
-            imageLayout="thumbnail"
             id={reference.id}
+            imageLayout="tile"
+            trigger={<ReferenceViewerTrigger reference={reference} />}
+            disabled={disabled}
             size="sm"
             className="max-w-48"
             onRemove={() => {

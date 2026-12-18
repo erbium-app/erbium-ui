@@ -28,7 +28,6 @@ interface FileItem {
 interface ImageItem {
   kind: "image";
   name: string;
-  meta: string;
   alt: string;
   src: string;
 }
@@ -43,7 +42,6 @@ const items: (FileItem | ImageItem)[] = [
   {
     alt: "A workspace with long desks and hanging lights",
     kind: "image",
-    meta: "PNG · 820 KB",
     name: "workspace.png",
     src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72",
   },
@@ -51,7 +49,6 @@ const items: (FileItem | ImageItem)[] = [
   {
     alt: "A plant-filled desk by large windows",
     kind: "image",
-    meta: "JPG · 1.1 MB",
     name: "desk-reference.jpg",
     src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
   },
@@ -81,13 +78,25 @@ export default function AttachmentGroupExample() {
       <div className="mx-auto grid w-full max-w-sm gap-related py-12">
         {/* Attachments scale in as they are added and out as they are removed. */}
         <AttachmentGroup className="w-full">
-          {attached.map((item) => (
-            <Attachment key={item.name} className="w-64">
-              {item.kind === "file" ? (
+          {attached.map((item) =>
+            item.kind === "file" ? (
+              <Attachment key={item.name} className="max-w-56">
                 <AttachmentMedia>
                   <Icon name={item.icon} />
                 </AttachmentMedia>
-              ) : (
+                <AttachmentContent>
+                  <AttachmentTitle>{item.name}</AttachmentTitle>
+                  <AttachmentDescription>{item.meta}</AttachmentDescription>
+                </AttachmentContent>
+                <AttachmentRemove
+                  aria-label={`Remove ${item.name}`}
+                  onClick={() => {
+                    remove(item.name);
+                  }}
+                />
+              </Attachment>
+            ) : (
+              <Attachment key={item.name} tooltip={item.name}>
                 <LightboxTrigger
                   aria-label={`Open ${item.name}`}
                   className="cursor-zoom-in"
@@ -98,27 +107,23 @@ export default function AttachmentGroupExample() {
                     <AttachmentMedia variant="image">
                       <img
                         alt={item.alt}
-                        height={80}
+                        height={112}
                         ref={imageRef}
-                        src={`${item.src}?auto=format&fit=crop&w=80&h=80&q=80`}
-                        width={80}
+                        src={`${item.src}?auto=format&fit=crop&w=112&h=112&q=80`}
+                        width={112}
                       />
                     </AttachmentMedia>
                   )}
                 </LightboxTrigger>
-              )}
-              <AttachmentContent>
-                <AttachmentTitle>{item.name}</AttachmentTitle>
-                <AttachmentDescription>{item.meta}</AttachmentDescription>
-              </AttachmentContent>
-              <AttachmentRemove
-                aria-label={`Remove ${item.name}`}
-                onClick={() => {
-                  remove(item.name);
-                }}
-              />
-            </Attachment>
-          ))}
+                <AttachmentRemove
+                  aria-label={`Remove ${item.name}`}
+                  onClick={() => {
+                    remove(item.name);
+                  }}
+                />
+              </Attachment>
+            )
+          )}
         </AttachmentGroup>
         <Button
           className="justify-self-start"

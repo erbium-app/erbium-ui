@@ -9,7 +9,7 @@ import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import {
   ReferencePreview,
   ReferencePreviewImage,
-  ReferencePreviewTrigger,
+  ReferenceViewerTrigger,
 } from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import {
@@ -126,13 +126,12 @@ const AttachmentStrip = ({
           return (
             <Attachment
               key={editorReferenceKey(reference)}
-              orientation="vertical"
-              size="xs"
-              className="w-14"
+              size="sm"
+              tooltip={reference.label}
             >
               <AttachmentTrigger
-                aria-label={`${reference.label}, attached`}
-                render={<ReferencePreviewTrigger reference={reference} />}
+                aria-label={`Open ${reference.label}`}
+                render={<ReferenceViewerTrigger reference={reference} />}
               >
                 <AttachmentMedia variant="image">
                   {item ? (

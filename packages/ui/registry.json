@@ -148,10 +148,13 @@
       ],
       "registryDependencies": [
         "@erbium/animate-layout",
+        "@erbium/border-beam",
         "@erbium/button",
         "@erbium/icon",
         "@erbium/notch-classes",
         "@erbium/scroll-area",
+        "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/use-event-listener",
         "@erbium/utils"
       ],
@@ -1124,7 +1127,6 @@
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/icon",
-        "@erbium/spinner",
         "@erbium/utils"
       ],
       "files": [

@@ -34,7 +34,7 @@ const images = [
   width: 1600,
   height: 1200,
   src: `${src}?auto=format&fit=crop&w=1600&h=1200`,
-  thumbnail: `${src}?auto=format&fit=crop&w=480&h=360`,
+  thumbnail: `${src}?auto=format&fit=crop&w=192&h=192`,
 }));
 
 export default function MessageAttachmentExample() {
@@ -45,10 +45,14 @@ export default function MessageAttachmentExample() {
           <Lightbox>
             <AttachmentGroup aria-label="Message attachments">
               {images.map(({ id, label, thumbnail }) => (
-                <Attachment key={id} orientation="vertical" className="w-32">
+                <Attachment
+                  key={id}
+                  tooltip={label}
+                  className="[--attachment-tile-size:--spacing(24)]"
+                >
                   <LightboxTrigger
                     itemId={id}
-                    aria-label={`Preview ${label}`}
+                    aria-label={`Open ${label}`}
                     render={<AttachmentTrigger />}
                   >
                     {({ imageRef }) => (
@@ -56,8 +60,8 @@ export default function MessageAttachmentExample() {
                         <img
                           ref={imageRef}
                           src={thumbnail}
-                          width={480}
-                          height={360}
+                          width={192}
+                          height={192}
                           alt=""
                         />
                       </AttachmentMedia>
@@ -92,13 +96,7 @@ export default function MessageAttachmentExample() {
               <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
-              <AttachmentAction
-                type="button"
-                title="Download"
-                aria-label="Download"
-                size="icon-sm"
-                variant="secondary"
-              >
+              <AttachmentAction aria-label="Download sales-dashboard.pdf">
                 <Icon name="download-01" />
               </AttachmentAction>
             </AttachmentActions>

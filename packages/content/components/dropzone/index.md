@@ -7,7 +7,7 @@ A dropzone takes files from a drop, a paste or the file picker and checks all th
 
 **Import:** `@erbium/ui/blocks/dropzone`
 
-The registry installs the block with Attachment, Spinner and Icon, and adds `@erbium-ui/react` for the [dropzone](/docs/react/dropzone), [upload](/docs/react/upload) and [attachment manager](/docs/react/attachment-manager) primitives.
+The registry installs the block with Attachment and Icon, and adds `@erbium-ui/react` for the [dropzone](/docs/react/dropzone), [upload](/docs/react/upload) and [attachment manager](/docs/react/attachment-manager) primitives.
 
 ## Usage
 
@@ -50,10 +50,10 @@ Dropzone
 └── DropzoneOverlay
 
 UploadAttachment
-└── Attachment, with media, title, progress, retry and remove
+└── Attachment, as a card or an image tile, with status, retry and remove
 ```
 
-`Dropzone` owns no surface. It places the overlay and exposes the drag to its parts: `data-dragging` while files would land in it, `data-drag-over` while the pointer is over it, and `data-disabled`. `DropzoneArea` is the dashed area, and it is also the picker button, so its text is the button's name. `DropzoneOverlay` covers the surface it is placed in while files are dragged. `UploadAttachment` follows one upload, so progress re-renders that card alone.
+`Dropzone` owns no surface. It places the overlay and exposes the drag to its parts: `data-dragging` while files would land in it, `data-drag-over` while the pointer is over it, and `data-disabled`. `DropzoneArea` is the dashed area, and it is also the picker button, so its text is the button's name. `DropzoneOverlay` covers the surface it is placed in while files are dragged. `UploadAttachment` follows one upload, so progress re-renders that attachment alone. It shows a card with the name and status, such as "Uploading · 42%", and a beam laps the rim until the upload settles. Set `imageLayout="tile"` to show images as tiles, as the composer does; the shape stays the same in every state. Pass `trigger`, such as a `LightboxTrigger`, to open a finished upload; while it uploads or after it fails there is nothing to open, and a failed one offers Retry.
 
 ## The flow
 
@@ -62,6 +62,38 @@ UploadAttachment
 3. **Attach.** In a composer, the attachment manager turns files into references that the editor stores, and keeps the files and their uploads outside the document. Progress never changes the document.
 4. **Preview.** A reference preview resolves each reference from the upload store: a loading state while it uploads, and the local preview once it is done. Uploaded images show the same local preview without downloading the file again.
 5. **Send.** `manager.blockers()` lists attachments that are not ready yet. Disable sending until it is empty. After sending, call `manager.release()` to free files that no draft refers to anymore.
+
+## Direct uploads to storage
+
+To send files straight from the browser to object storage, such as Cloudflare R2 or S3, sign each attempt on your server and send the bytes with `XMLHttpRequest`, which reports upload progress where `fetch` does not. `upload` runs again for every retry, so an expired URL is replaced by a fresh one. Resolve only once your server has confirmed the object: the attachment shows "Processing" from the last byte until then.
+
+```ts
+const sendFile: UploadHandler<string> = async (
+  file,
+  { signal, onProgress }
+) => {
+  const { url, key } = await signUpload(file, { signal }); // your server: a presigned PUT URL
+
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", url);
+    request.setRequestHeader("Content-Type", file.type);
+    request.upload.onprogress = (event) =>
+      onProgress(event.loaded, event.total);
+    request.onload = () =>
+      request.status < 300 ? resolve() : reject(new Error("Upload failed"));
+    request.onerror = () => reject(new Error("Upload failed"));
+    signal.addEventListener("abort", () => request.abort(), { once: true });
+    request.send(file);
+  });
+
+  await confirmUpload(key, { signal }); // your server: check the object and record it
+
+  return key;
+};
+```
+
+Removing an attachment aborts its request, but a file that was fully sent stays in the bucket. Clear objects that were never confirmed with a lifecycle rule on an upload prefix.
 
 ## Page drops
 
@@ -85,7 +117,7 @@ Text, links and content dragged within the page are left alone, and so is a drop
 
 ## In a composer
 
-The [Composer](/docs/blocks/composer) wires up file intake and editor history. Configure `attachments={{ upload, target: "page" }}` on its root. Use `Composer.Attachments` to present uploaded images as thumbnails and other files as cards.
+The [Composer](/docs/blocks/composer) wires up file intake and editor history. Configure `attachments={{ upload, target: "page" }}` on its root. Use `Composer.Attachments` to present uploaded images as tiles and other files as cards. A finished image opens in the lightbox the mentions share.
 
 ## In a standalone editor
 

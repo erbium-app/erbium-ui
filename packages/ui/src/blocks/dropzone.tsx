@@ -19,9 +19,9 @@ import {
   AttachmentMedia,
   AttachmentRemove,
   AttachmentTitle,
+  AttachmentTrigger,
 } from "#components/attachment";
 import { Icon } from "#components/icon";
-import { Spinner } from "#components/spinner";
 import { cn } from "#lib/utils";
 
 /* The root owns no surface. It positions an overlay and exposes the drag to its parts as
@@ -106,7 +106,7 @@ const STATE: Record<Upload["status"], UploadAttachmentState> = {
 };
 
 const LABEL: Record<Upload["status"], string> = {
-  canceled: "Canceled",
+  canceled: "Upload failed",
   done: "",
   error: "Upload failed",
   processing: "Processing",
@@ -114,6 +114,7 @@ const LABEL: Record<Upload["status"], string> = {
   uploading: "Uploading",
 };
 
+// What the status line says. A done file shows its size.
 const describe = ({ file, loaded, status, total }: Upload) => {
   if (status === "done") {
     return formatFileSize(file.size);
@@ -130,26 +131,35 @@ const describe = ({ file, loaded, status, total }: Upload) => {
 
 type UploadAttachmentProps = Omit<
   React.ComponentProps<typeof Attachment>,
-  "state" | "children"
+  "state" | "children" | "tooltip"
 > & {
-  imageLayout?: "thumbnail" | "card";
-  disabled?: boolean;
-  /** Interactive media for a completed thumbnail. */
-  renderImage?: (src: string) => React.ReactElement;
   store: UploadStore;
   id: string;
+  /**
+   * How an image shows: a `card` with its name and status, like any file, or a `tile` of the
+   * image alone. Pick one per surface; the shape never changes with the upload's state.
+   * @default "card"
+   */
+  imageLayout?: "card" | "tile";
+  /**
+   * The element that opens a finished upload, such as a `LightboxTrigger`. It is rendered as an
+   * `AttachmentTrigger` around the media, so the whole attachment is its hit area.
+   */
+  trigger?: React.ReactElement;
+  disabled?: boolean;
   /** Called by the remove badge. Defaults to removing the upload from the store. */
   onRemove?: () => void;
 };
 
-/* One upload as an attachment card. It follows that upload alone, so progress re-renders this
-   card and nothing else. Images show their local preview, dimmed until the upload is done. */
+/* One upload as an attachment. It follows that upload alone, so progress re-renders this
+   attachment and nothing else. A beam laps the rim while it uploads, and an image dims until it
+   is done. Only a finished upload opens; a failed one offers Retry in its place. */
 const UploadAttachment = ({
-  renderImage,
-  imageLayout = "card",
-  disabled,
   store,
   id,
+  imageLayout = "card",
+  trigger,
+  disabled,
   onRemove,
   ...props
 }: UploadAttachmentProps) => {
@@ -162,45 +172,51 @@ const UploadAttachment = ({
   const { file, status } = upload;
   const preview = file.type.startsWith("image/") ? store.previewUrl(id) : null;
   const failed = status === "error" || status === "canceled";
+  const tile = imageLayout === "tile" && preview !== null;
+  const summary = describe(upload);
+  let tooltip: string | undefined;
 
-  const compact = imageLayout === "thumbnail" && preview !== null && !failed;
+  // A tile shows only the image, so its tooltip names it, or says how its upload is going.
+  if (tile) {
+    tooltip = status === "done" ? file.name : summary;
+  }
 
-  const media = (
+  let media = (
     <AttachmentMedia variant={preview === null ? "icon" : "image"}>
       {preview === null ? (
-        <UploadIcon upload={upload} />
+        <Icon name={failed ? "alert-square" : "file-01"} />
       ) : (
         <img alt="" src={preview} />
       )}
     </AttachmentMedia>
   );
 
+  if (status === "done" && trigger) {
+    media = (
+      <AttachmentTrigger aria-label={`Open ${file.name}`} render={trigger}>
+        {media}
+      </AttachmentTrigger>
+    );
+  }
+
   return (
-    <Attachment
-      state={STATE[status]}
-      {...props}
-      orientation={compact ? "vertical" : props.orientation}
-      size={compact ? "xs" : props.size}
-      className={cn(props.className, compact && "w-14")}
-    >
-      {compact && status === "done" && renderImage
-        ? renderImage(preview)
-        : media}
-      {compact ? (
-        status !== "done" && (
-          <span className="sr-only">
-            {file.name} {describe(upload)}
-          </span>
-        )
+    <Attachment {...props} state={STATE[status]} tooltip={tooltip}>
+      {media}
+      {tile ? (
+        <span className="sr-only">
+          {file.name}, {summary}
+        </span>
       ) : (
         <AttachmentContent>
           <AttachmentTitle>{file.name}</AttachmentTitle>
-          <AttachmentDescription>{describe(upload)}</AttachmentDescription>
+          <AttachmentDescription>{summary}</AttachmentDescription>
         </AttachmentContent>
       )}
       {failed && (
         <AttachmentActions>
           <AttachmentAction
+            variant={tile ? "outline" : "ghost"}
+            className={cn(tile && "rounded-full")}
             disabled={disabled}
             aria-label={`Retry ${file.name}`}
             onClick={() => {
@@ -223,18 +239,6 @@ const UploadAttachment = ({
       />
     </Attachment>
   );
-};
-
-const UploadIcon = ({ upload }: { upload: Upload }) => {
-  if (upload.status === "error" || upload.status === "canceled") {
-    return <Icon name="alert-square" />;
-  }
-
-  if (upload.status === "done") {
-    return <Icon name="file-01" />;
-  }
-
-  return <Spinner />;
 };
 
 export {
