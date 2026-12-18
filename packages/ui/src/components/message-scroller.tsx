@@ -176,6 +176,6 @@ export {
 
 export {
   useMessageScroller,
-  useMessageScrollerScrollable,
+  useMessageScrollerState,
   useMessageScrollerVisibility,
 } from "@erbium-ui/react/message-scroller";

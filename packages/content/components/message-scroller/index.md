@@ -37,7 +37,7 @@ A chat transcript that follows streamed replies while the reader is at the end, 
 - **Following.** With `autoScroll`, the view keeps to the end as a reply streams. Scrolling up stops following, and scrolling back within `scrollEndThreshold` (80px) of the end, or pressing `MessageScrollerButton`, follows again.
 - **Turns.** A new row marked `scrollAnchor` starts near the top, with `scrollPreviousItemPeek` (64px) of the previous turn above it. The reply grows below it, and the view follows once the reply fills it.
 - **Holding the place.** Selecting text, opening a disclosure, loading earlier messages, and content changing above the view leave what the reader sees where it is.
-- **Opening.** `defaultScrollPosition` is `"last-anchor"` (the last turn from its start), `"end"` or `"start"`. The viewport stays hidden until it is placed.
+- **Opening.** `defaultScrollPosition` is `"last-anchor"` (the last turn from its start), `"end"` or `"start"`. The viewport stays hidden until it is placed. Replacing every row, as switching conversations does, opens the new one the same way.
 
 The root and viewport carry `data-following`, `data-anchored` and `data-autoscrolling` for styling.
 
@@ -60,7 +60,7 @@ Use them in any component inside `MessageScroller`.
 | Hook | Returns |
 | --- | --- |
 | `useMessageScroller()` | `scrollToMessage(id, options)`, `scrollToEnd(options)`, `scrollToStart(options)` and `keep(element)`. |
-| `useMessageScrollerScrollable()` | `{ start, end, following, anchored }`. |
+| `useMessageScrollerState()` | `{ start, end, following, anchored }`. |
 | `useMessageScrollerVisibility()` | `{ currentAnchorId, visibleMessageIds }`, measured only while read. |
 
 ## Accessibility

@@ -62,7 +62,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/editor/reference` | — | Inline references, attachments and agent projection |
 | `@erbium-ui/react/filters` | `Filters`, adapters and hooks | Rules, matching and URL helpers |
 | `@erbium-ui/react/image` | `Image` | Image loaders and `getImageProps` |
-| `@erbium-ui/react/message-scroller` | `MessageScroller` and hooks | Default thresholds and types |
+| `@erbium-ui/react/message-scroller` | `MessageScroller` and hooks | Types |
 | `@erbium-ui/react/pagination` | `Pagination` and hooks | `getPagination` |
 | `@erbium-ui/react/qr-code` | `QRCode` and `useQRCode` | QR encoding and SVG paths |
 | `@erbium-ui/react/reduced-motion` | `useReducedMotion` | `prefersReducedMotion` and `REDUCED_MOTION_QUERY` |

@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "#reduced-motion/core";
 import {
   DEFAULT_SCROLL_END_THRESHOLD,
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
-  EMPTY_SCROLLABLE,
+  EMPTY_STATE,
   EMPTY_VISIBILITY,
   END_SLACK,
   GESTURE_WINDOW_MS,
@@ -17,7 +17,7 @@ import {
   keyDirection,
   maxScrollTop,
   roomFor,
-  sameScrollable,
+  sameState,
   sameVisibility,
 } from "./core";
 import type {
@@ -25,7 +25,7 @@ import type {
   MessageScrollerMode,
   MessageScrollerScrollOptions,
   MessageScrollerScrollToMessageOptions,
-  MessageScrollerScrollable,
+  MessageScrollerState,
   MessageScrollerVisibility,
 } from "./core";
 import { Store } from "./store";
@@ -35,7 +35,6 @@ interface MessageScrollerOptions {
   defaultScrollPosition: MessageScrollerDefaultScrollPosition;
   restoreScrollTop?: number;
   scrollEndThreshold: number;
-  scrollMargin: number;
   scrollPreviousItemPeek: number;
   onFollowingChange?: (following: boolean) => void;
 }
@@ -51,7 +50,6 @@ const DEFAULT_OPTIONS: MessageScrollerOptions = {
   autoScroll: false,
   defaultScrollPosition: "end",
   scrollEndThreshold: DEFAULT_SCROLL_END_THRESHOLD,
-  scrollMargin: 0,
   scrollPreviousItemPeek: DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
 };
 
@@ -102,6 +100,18 @@ const withDefaults = (
   return next;
 };
 
+const OPTION_KEYS = [
+  "autoScroll",
+  "defaultScrollPosition",
+  "restoreScrollTop",
+  "scrollEndThreshold",
+  "scrollPreviousItemPeek",
+  "onFollowingChange",
+] as const satisfies readonly (keyof MessageScrollerOptions)[];
+
+const sameOptions = (a: MessageScrollerOptions, b: MessageScrollerOptions) =>
+  OPTION_KEYS.every((key) => Object.is(a[key], b[key]));
+
 /** Elements that open and close content: a disclosure's trigger, or a `<details>` summary. */
 const DISCLOSURE_SELECTOR = "[aria-expanded], summary";
 
@@ -149,10 +159,7 @@ const scrollsUp = (target: EventTarget | null, viewport: HTMLElement) =>
 class MessageScrollerController {
   options = DEFAULT_OPTIONS;
 
-  readonly scrollable = new Store<MessageScrollerScrollable>(
-    EMPTY_SCROLLABLE,
-    sameScrollable
-  );
+  readonly state = new Store<MessageScrollerState>(EMPTY_STATE, sameState);
 
   readonly visibility = new Store<MessageScrollerVisibility>(
     EMPTY_VISIBILITY,
@@ -173,6 +180,8 @@ class MessageScrollerController {
   #orderDirty = false;
   /** Every id shown so far: a row is new once, even when it remounts. */
   readonly #known = new Set<string>();
+  /** The opening position has been applied. */
+  #opened = false;
   #flushQueued = false;
 
   #mode: MessageScrollerMode = "reading";
@@ -219,14 +228,6 @@ class MessageScrollerController {
     );
   }
 
-  get mode() {
-    return this.#mode;
-  }
-
-  get reserved() {
-    return this.#reserved;
-  }
-
   // Elements
 
   setRoot(element: HTMLElement | null) {
@@ -245,6 +246,7 @@ class MessageScrollerController {
 
     this.#listening?.abort();
     this.#resizes?.disconnect();
+    this.#cancelSmooth();
     this.#listening = null;
     this.#resizes = null;
     this.#viewport = viewport;
@@ -254,6 +256,8 @@ class MessageScrollerController {
     }
 
     this.#lastTop = viewport.scrollTop;
+    // Flush even without rows, so an empty transcript is placed.
+    this.#orderDirty = true;
     this.#listen(viewport);
     this.#writeAttributes();
     this.#queueFlush();
@@ -287,6 +291,11 @@ class MessageScrollerController {
     const previous = this.options;
     this.options = withDefaults(previous, next);
 
+    // The root renders with every streamed token: unchanged options do nothing.
+    if (sameOptions(previous, this.options)) {
+      return;
+    }
+
     const restore = this.options.restoreScrollTop;
 
     // A place to restore arrives after hydration; it applies unless the reader moved first.
@@ -315,11 +324,6 @@ class MessageScrollerController {
     this.#publish();
   }
 
-  destroy() {
-    this.setViewport(null);
-    this.#cancelSmooth();
-  }
-
   // Commands
 
   /** Scrolls to the end of the content. With `autoScroll`, the view follows it from there. */
@@ -327,7 +331,7 @@ class MessageScrollerController {
     const viewport = this.#viewport;
 
     if (viewport === null) {
-      return false;
+      return;
     }
 
     this.#pendingJump = null;
@@ -342,14 +346,12 @@ class MessageScrollerController {
     }
 
     this.#publish();
-
-    return true;
   };
 
   /** Scrolls to the start of the transcript, and stops following. */
   scrollToStart = (options?: MessageScrollerScrollOptions) => {
     if (this.#viewport === null) {
-      return false;
+      return;
     }
 
     this.#pendingJump = null;
@@ -363,8 +365,6 @@ class MessageScrollerController {
     }
 
     this.#publish();
-
-    return true;
   };
 
   /**
@@ -389,7 +389,7 @@ class MessageScrollerController {
 
     const rect = row.element.getBoundingClientRect();
     const rowTop = rect.top - viewport.getBoundingClientRect().top;
-    const scrollMargin = options?.scrollMargin ?? this.options.scrollMargin;
+    const scrollMargin = options?.scrollMargin ?? 0;
 
     const target = alignedScrollTop({
       align: options?.align ?? "start",
@@ -521,6 +521,8 @@ class MessageScrollerController {
   #flushRows() {
     this.#orderDirty = false;
 
+    const previous = this.#ordered;
+
     const byElement = new Map(
       [...this.#rows.values()].map((row) => [row.element, row])
     );
@@ -533,21 +535,20 @@ class MessageScrollerController {
       return row === undefined ? [] : [row];
     });
 
+    const hadRows = previous.length > 0;
     const fresh = this.#ordered.filter((row) => !this.#known.has(row.id));
-    const opening = this.#known.size === 0;
 
     for (const row of fresh) {
       this.#known.add(row.id);
     }
 
-    if (opening) {
-      if (this.#ordered.length > 0 || this.#restoreTop !== null) {
-        this.#open();
-      } else if (this.options.restoreScrollTop === undefined) {
-        // An empty transcript is placed: its first rows are new turns, not an opening.
-        this.placed.set(true);
-      }
-    } else {
+    // Every row replaced at once is another conversation in the same scroller: open it afresh.
+    const replaced =
+      hadRows && fresh.length > 0 && fresh.length === this.#ordered.length;
+
+    if (replaced) {
+      this.#reopen();
+    } else if (this.#opened) {
       // A new anchor at the end, with only new rows after it, is a turn the reader started.
       const isFresh = new Set(fresh);
       let tail = this.#ordered.length;
@@ -566,6 +567,12 @@ class MessageScrollerController {
       if (turn !== undefined) {
         this.#anchorTurn(turn);
       }
+    } else if (this.#ordered.length > 0 || this.#restoreTop !== null) {
+      this.#open();
+    } else if (this.options.restoreScrollTop === undefined) {
+      // An empty transcript is placed: its first rows are new turns, not an opening.
+      this.#opened = true;
+      this.placed.set(true);
     }
 
     const jump = this.#pendingJump;
@@ -582,6 +589,7 @@ class MessageScrollerController {
       return;
     }
 
+    this.#opened = true;
     this.placed.set(true);
 
     if (this.#restoreTop !== null) {
@@ -625,6 +633,18 @@ class MessageScrollerController {
     this.#captureKeep();
   }
 
+  /** Opens another conversation: the reader has not acted in it yet, and its place may be saved. */
+  #reopen() {
+    this.#cancelSmooth();
+    this.#interacted = false;
+    this.#press = null;
+    this.#keep = null;
+    this.#setReserved(0);
+    this.#setMode("reading");
+    this.#restoreTop = this.options.restoreScrollTop ?? null;
+    this.#open();
+  }
+
   #anchorTurn(row: Row) {
     this.#cancelSmooth();
     this.#press = null;
@@ -634,7 +654,7 @@ class MessageScrollerController {
   }
 
   #anchorOffset() {
-    return this.options.scrollPreviousItemPeek + this.options.scrollMargin;
+    return this.options.scrollPreviousItemPeek;
   }
 
   /** Holds the anchored turn near the top; hands over to following once its reply fills the view. */
@@ -918,7 +938,8 @@ class MessageScrollerController {
       passive: true,
       signal,
     });
-    viewport.addEventListener("keydown", this.#onKeyDown, { signal });
+    // On the document, so a widget in a row that handles the key (a menu, a listbox) marks it first.
+    document.addEventListener("keydown", this.#onKeyDown, { signal });
     viewport.addEventListener("pointerdown", this.#onPointerDown, {
       signal,
     });
@@ -953,6 +974,8 @@ class MessageScrollerController {
   readonly #stampGesture = () => {
     this.#gestureUntil = now() + GESTURE_WINDOW_MS;
     this.#interacted = true;
+    // A jump to a row that hasn't rendered yet would move the reader after they took over.
+    this.#pendingJump = null;
   };
 
   /** The reader moves toward the start: stop following, anchoring or restoring. */
@@ -1011,7 +1034,11 @@ class MessageScrollerController {
   };
 
   readonly #onKeyDown = (event: KeyboardEvent) => {
-    if (isEditable(event.target)) {
+    const inside =
+      event.target instanceof Node &&
+      this.#viewport?.contains(event.target) === true;
+
+    if (!inside || event.defaultPrevented || isEditable(event.target)) {
       return;
     }
 
@@ -1250,7 +1277,7 @@ class MessageScrollerController {
 
     const isFollowing = this.#mode === "following";
 
-    this.scrollable.set({
+    this.state.set({
       anchored: this.#mode === "anchored",
       end:
         !isFollowing &&

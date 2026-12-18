@@ -267,16 +267,11 @@ In order. The application owns messages, transport, persistence and permissions 
 
 ### 1. Scroller
 
-- [ ] Turn the measured scenarios into real-browser tests that fail today.
-- [ ] Until the primitive is fixed, keep "load earlier" outside the viewport, as the Load Earlier History example does, and stop suggesting it as a row in the Message Scroller docs.
-- [ ] Rebuild the behavior as `@erbium-ui/react/message-scroller` (edge cases and proposed API in [29](./29-message-scroller.md)), following [19](./19-erbium-ui-react.md) (the styled component still wraps `@shadcn/react/message-scroller`), with follow state in `core.ts` as t3code's `timelineViewport.ts` does:
-  - release following only on vertical movement away from the end, ignoring nested scrollers until their edge;
-  - hold still during a selection drag, and keep a pressed disclosure in place;
-  - follow in the same frame as the growth;
-  - detect a prepend behind rows that stay put, and correct until the layout settles;
-  - keep turn anchoring, jumps and visibility, and let the app choose which turns anchor;
-  - keep the bottom when the composer or dock changes height.
-- [ ] Later: restore a position per thread, load older history into a short transcript, and virtualize only after a measured need.
+`@erbium-ui/react/message-scroller` replaces `@shadcn/react/message-scroller` (directional release, an 80px zone to follow again, anchored turns handing over to following, selections and disclosures held, prepends and growth above kept in place, restore, conversation switches). What remains:
+
+- [ ] Check in real browsers: trackpad and touch momentum on macOS and iOS, find in page, Router restore after a reload, the composer changing height, and replies that animate in through Pierre Words.
+- [ ] Turn what those checks find into browser tests.
+- [ ] Later: decide whether a turn from someone else (group chat) should anchor while the reader is scrolled up, and virtualize only after a measured need.
 
 ### 2. Trace
 

@@ -12,7 +12,7 @@ import {
 import {
   MessageScroller,
   useMessageScroller,
-  useMessageScrollerScrollable,
+  useMessageScrollerState,
   useMessageScrollerVisibility,
 } from "./index";
 import type { MessageScrollerRootProps } from "./index";
@@ -292,6 +292,29 @@ const update = async (
   });
 };
 
+/** Queues a jump to a row that is not rendered yet. */
+const Jump = () => {
+  const { scrollToMessage } = useMessageScroller();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        scrollToMessage("t9-prompt");
+      }}
+    >
+      Later
+    </button>
+  );
+};
+
+/** A widget that handles every key itself, as a menu or listbox does. */
+const claimKeys = (element: HTMLElement) => {
+  element.addEventListener("keydown", (event) => {
+    event.preventDefault();
+  });
+};
+
 /** Keeps the last prompt in place, as a disclosure about to open would. */
 const Keep = () => {
   const { keep } = useMessageScroller();
@@ -310,16 +333,16 @@ const Keep = () => {
 
 const Controls = () => {
   const scroller = useMessageScroller();
-  const scrollable = useMessageScrollerScrollable();
+  const state = useMessageScrollerState();
   const { currentAnchorId } = useMessageScrollerVisibility();
 
   return (
     <>
       <output
         data-anchor={currentAnchorId ?? ""}
-        data-end={String(scrollable.end)}
-        data-following={String(scrollable.following)}
-        data-start={String(scrollable.start)}
+        data-end={String(state.end)}
+        data-following={String(state.following)}
+        data-start={String(state.start)}
         data-testid="state"
       />
       <button
@@ -402,6 +425,34 @@ describe("message scroller", () => {
   });
 
   describe("following", () => {
+    it("keeps following when a widget in a row handles the key", async () => {
+      await mount(
+        <Transcript autoScroll items={turns(3)}>
+          <span />
+        </Transcript>
+      );
+
+      const reply = screen.getByText("Reply t2");
+      claimKeys(reply);
+      fireEvent.keyDown(reply, { key: "ArrowUp" });
+
+      expect(following()).toBeTruthy();
+    });
+
+    it("works under StrictMode", async () => {
+      await mount(
+        <React.StrictMode>
+          <Transcript autoScroll items={turns(3)} />
+        </React.StrictMode>
+      );
+
+      heights.set("t2-reply", 900);
+      resize();
+
+      expect(following()).toBeTruthy();
+      expect(distance()).toBe(0);
+    });
+
     it("keeps to the end as a reply grows", async () => {
       await mount(<Transcript autoScroll items={turns(3)} />);
 
@@ -525,6 +576,40 @@ describe("message scroller", () => {
   });
 
   describe("anchoring a new turn", () => {
+    it("anchors the first prompt of a chat that opened empty", async () => {
+      const view = await mount(<Transcript autoScroll items={[]} />);
+
+      await update(
+        view,
+        <Transcript autoScroll items={[{ id: "t0", prompt: 80, reply: 40 }]} />
+      );
+
+      expect(viewport().dataset.anchored).toBeDefined();
+    });
+
+    it("opens another conversation afresh when every row is replaced", async () => {
+      const onFollowingChange = vi.fn<(following: boolean) => void>();
+
+      const view = await mount(
+        <Transcript
+          autoScroll
+          defaultScrollPosition="start"
+          items={turns(4)}
+          onFollowingChange={onFollowingChange}
+        />
+      );
+
+      const other = turns(4).map((turn) => ({ ...turn, id: `b-${turn.id}` }));
+      await update(
+        view,
+        <Transcript autoScroll defaultScrollPosition="start" items={other} />
+      );
+
+      // Opened at its start, not anchored at its last prompt as a new turn would be.
+      expect(viewport().dataset.anchored).toBeUndefined();
+      expect(viewport().scrollTop).toBe(0);
+    });
+
     it("holds a new prompt near the top while its reply is short", async () => {
       const items = turns(2);
       const view = await mount(<Transcript autoScroll items={items} />);
@@ -679,6 +764,30 @@ describe("message scroller", () => {
   });
 
   describe("commands and state", () => {
+    it("drops a queued jump once the reader scrolls", async () => {
+      const items = turns(4);
+
+      const view = await mount(
+        <Transcript items={items}>
+          <Jump />
+        </Transcript>
+      );
+
+      fireEvent.click(screen.getByText("Later"));
+      wheel(-300);
+      const top = viewport().scrollTop;
+
+      await update(
+        view,
+        <Transcript items={[{ id: "t9", prompt: 80, reply: 40 }, ...items]}>
+          <Jump />
+        </Transcript>
+      );
+
+      // Prepending keeps the reader's row in place; the stale jump does not run.
+      expect(viewport().scrollTop).toBe(top + 120);
+    });
+
     it("jumps to a row and reports the turn in view", async () => {
       await mount(
         <Transcript autoScroll items={turns(4)}>

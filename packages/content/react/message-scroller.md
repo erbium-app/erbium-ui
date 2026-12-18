@@ -45,7 +45,7 @@ The scroller is in one of four modes, written to the root and viewport as attrib
 | Reading | none | Keeps the row at the top of the view in place as content changes above or below it. |
 | Restoring | none | Holds `restoreScrollTop` while rows settle, until the reader scrolls. |
 
-The reader's own movement toward the start (wheel, touch, scroll keys, or the scrollbar) leaves following and anchoring. Movement down at the end, End, and clicks don't. Scrolling down within `scrollEndThreshold` of the end follows again. A selection made while following, and a click on a disclosure trigger (`[aria-expanded]` or `<summary>`), switch to reading with that element held in place.
+The reader's own movement toward the start (wheel, touch, scroll keys, or the scrollbar) leaves following and anchoring. Movement down at the end, End, and clicks don't. Scrolling down within `scrollEndThreshold` of the end follows again. When every row is replaced at once, as switching conversations does, the scroller opens the new transcript again. A selection made while following, and a click on a disclosure trigger (`[aria-expanded]` or `<summary>`), switch to reading with that element held in place.
 
 ## Router scroll restoration
 
@@ -75,7 +75,6 @@ Owns the scroller and provides it to the parts and hooks. Renders a `<div>`.
 | `restoreScrollTop`       | `number`                            | —       |
 | `scrollEndThreshold`     | `number`, in pixels                 | `80`    |
 | `scrollPreviousItemPeek` | `number`, in pixels                 | `64`    |
-| `scrollMargin`           | `number`, in pixels                 | `0`     |
 | `onFollowingChange`      | `(following: boolean) => void`      | —       |
 
 `data-pending-scroll` marks the root and viewport until the opening position applies, so styles can hide the transcript until then. A transcript that opens at the start, with nothing to restore, renders placed.
@@ -94,7 +93,7 @@ Owns the scroller and provides it to the parts and hooks. Renders a `<div>`.
 | Hook | Returns |
 | --- | --- |
 | `useMessageScroller()` | `scrollToEnd(options)`, `scrollToStart(options)`, `scrollToMessage(id, { align, behavior, scrollMargin })` and `keep(element)`. |
-| `useMessageScrollerScrollable()` | `{ start, end, following, anchored }`. `end` is true beyond `scrollEndThreshold` of the end while not following. |
+| `useMessageScrollerState()` | `{ start, end, following, anchored }`. `end` is true beyond `scrollEndThreshold` of the end while not following. |
 | `useMessageScrollerVisibility()` | `{ currentAnchorId, visibleMessageIds }`, measured only while subscribed. |
 
-`scrollToMessage` returns `false` when the row isn't rendered yet, and scrolls to it once it is. `keep(element)` holds an element in place through the next layout change and stops following.
+`scrollToMessage` returns `false` when the row isn't rendered yet, and scrolls to it once it is, unless the reader scrolls first. `keep(element)` holds an element in place through the next layout change and stops following.

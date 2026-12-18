@@ -23,6 +23,6 @@ export const MessageScroller = {
 
 export {
   useMessageScroller,
-  useMessageScrollerScrollable,
+  useMessageScrollerState,
   useMessageScrollerVisibility,
 } from "./parts";

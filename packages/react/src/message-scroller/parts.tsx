@@ -5,12 +5,12 @@ import * as React from "react";
 import { dataFlag, missingContext } from "#internal/dom";
 
 import { MessageScrollerController } from "./controller";
-import { EMPTY_SCROLLABLE, EMPTY_VISIBILITY } from "./core";
+import { EMPTY_STATE, EMPTY_VISIBILITY } from "./core";
 import type {
   MessageScrollerDefaultScrollPosition,
   MessageScrollerScrollOptions,
   MessageScrollerScrollToMessageOptions,
-  MessageScrollerScrollable,
+  MessageScrollerState,
   MessageScrollerVisibility,
 } from "./core";
 
@@ -60,8 +60,6 @@ interface MessageScrollerRootProps {
    * @default 80
    */
   scrollEndThreshold?: number;
-  /** Space kept between a row and the edge a jump lines it up with, in pixels. @default 0 */
-  scrollMargin?: number;
   /** How much of the previous turn shows above a new anchored turn, in pixels. @default 64 */
   scrollPreviousItemPeek?: number;
   /** Called when the view starts or stops following the end. */
@@ -82,7 +80,6 @@ const MessageScrollerRoot = ({
   defaultScrollPosition = "end",
   restoreScrollTop,
   scrollEndThreshold,
-  scrollMargin,
   scrollPreviousItemPeek,
   onFollowingChange,
   render,
@@ -95,7 +92,6 @@ const MessageScrollerRoot = ({
     onFollowingChange,
     restoreScrollTop,
     scrollEndThreshold,
-    scrollMargin,
     scrollPreviousItemPeek,
   };
 
@@ -107,13 +103,6 @@ const MessageScrollerRoot = ({
   React.useLayoutEffect(() => {
     controller.setOptions(options);
   });
-
-  React.useEffect(
-    () => () => {
-      controller.destroy();
-    },
-    [controller]
-  );
 
   const setRoot = React.useCallback(
     (element: HTMLDivElement | null) => {
@@ -233,10 +222,6 @@ interface MessageScrollerItemProps {
   scrollAnchor?: boolean;
 }
 
-const noCleanup = () => {
-  // Nothing was registered.
-};
-
 const rowAttributes = (id: string, anchor: boolean) => ({
   "data-message-id": id,
   "data-message-scroller-item": "",
@@ -254,24 +239,23 @@ const MessageScrollerItem = ({
   const controller = useController("MessageScroller.Item");
   const ownId = React.useId();
   const id = messageId ?? ownId;
-  const [element, setElement] = React.useState<HTMLDivElement | null>(null);
 
-  React.useLayoutEffect(() => {
-    if (element === null) {
-      return noCleanup;
-    }
+  // Registers as the row attaches, without a render of its own, and again when its id changes.
+  const register = React.useCallback(
+    (element: HTMLDivElement) => {
+      controller.register({ anchor: scrollAnchor, element, id });
 
-    controller.register({ anchor: scrollAnchor, element, id });
-
-    return () => {
-      controller.unregister(id, element);
-    };
-  }, [controller, element, id, scrollAnchor]);
+      return () => {
+        controller.unregister(id, element);
+      };
+    },
+    [controller, id, scrollAnchor]
+  );
 
   return useRender({
     defaultTagName: "div",
     props: { ...rowAttributes(id, scrollAnchor), ...props },
-    ref: [ref ?? null, setElement],
+    ref: [ref ?? null, register],
     render,
   });
 };
@@ -305,8 +289,8 @@ const MessageScrollerButton = ({
   ...props
 }: MessageScrollerButtonProps & useRender.ComponentProps<"button">) => {
   const controller = useController("MessageScroller.Button");
-  const scrollable = useMessageScrollerScrollable();
-  const active = scrollable[direction];
+  const state = useMessageScrollerState();
+  const active = state[direction];
 
   return useRender({
     defaultTagName: "button",
@@ -335,9 +319,9 @@ const MessageScrollerButton = ({
 
 interface MessageScrollerCommands {
   /** Scrolls to the end; with `autoScroll`, the view follows from there. */
-  scrollToEnd: (options?: MessageScrollerScrollOptions) => boolean;
+  scrollToEnd: (options?: MessageScrollerScrollOptions) => void;
   /** Scrolls to the start, and stops following. */
-  scrollToStart: (options?: MessageScrollerScrollOptions) => boolean;
+  scrollToStart: (options?: MessageScrollerScrollOptions) => void;
   /** Scrolls a row into view, and stops following; a row not rendered yet is scrolled to once it is. */
   scrollToMessage: (
     messageId: string,
@@ -366,13 +350,13 @@ const useMessageScroller = (): MessageScrollerCommands => {
 };
 
 /** What the reader can scroll to, and whether the view follows the end or holds a turn. */
-const useMessageScrollerScrollable = (): MessageScrollerScrollable => {
-  const controller = useController("useMessageScrollerScrollable");
+const useMessageScrollerState = (): MessageScrollerState => {
+  const controller = useController("useMessageScrollerState");
 
   return React.useSyncExternalStore(
-    controller.scrollable.subscribe,
-    controller.scrollable.get,
-    () => EMPTY_SCROLLABLE
+    controller.state.subscribe,
+    controller.state.get,
+    () => EMPTY_STATE
   );
 };
 
@@ -404,7 +388,7 @@ export {
   MessageScrollerRoot,
   MessageScrollerViewport,
   useMessageScroller,
-  useMessageScrollerScrollable,
+  useMessageScrollerState,
   useMessageScrollerVisibility,
 };
 

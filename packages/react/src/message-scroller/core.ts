@@ -27,12 +27,12 @@ interface MessageScrollerScrollOptions {
 interface MessageScrollerScrollToMessageOptions extends MessageScrollerScrollOptions {
   /** @default "start" */
   align?: MessageScrollerScrollAlign;
-  /** Space between the row and the edge it lines up with, in pixels. Defaults to `scrollMargin`. */
+  /** Space between the row and the edge it lines up with, in pixels. @default 0 */
   scrollMargin?: number;
 }
 
 /** What the reader can still scroll to, and what the view is doing. */
-interface MessageScrollerScrollable {
+interface MessageScrollerState {
   /** Content is above the view. */
   start: boolean;
   /** Content is below the view, further than `scrollEndThreshold`. */
@@ -91,7 +91,7 @@ const LAYOUT_WINDOW_MS = 150;
 /** How long a smooth jump may take before it counts as landed, for browsers without `scrollend`. */
 const SMOOTH_SCROLL_TIMEOUT_MS = 1000;
 
-const EMPTY_SCROLLABLE: MessageScrollerScrollable = Object.freeze({
+const EMPTY_STATE: MessageScrollerState = Object.freeze({
   anchored: false,
   end: false,
   following: false,
@@ -188,10 +188,7 @@ const alignedScrollTop = ({
 };
 
 /** Two snapshots with the same values, so an unchanged state notifies nobody. */
-const sameScrollable = (
-  a: MessageScrollerScrollable,
-  b: MessageScrollerScrollable
-) =>
+const sameState = (a: MessageScrollerState, b: MessageScrollerState) =>
   a.start === b.start &&
   a.end === b.end &&
   a.following === b.following &&
@@ -208,7 +205,7 @@ const sameVisibility = (
 export {
   DEFAULT_SCROLL_END_THRESHOLD,
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
-  EMPTY_SCROLLABLE,
+  EMPTY_STATE,
   EMPTY_VISIBILITY,
   END_SLACK,
   GESTURE_WINDOW_MS,
@@ -222,7 +219,7 @@ export {
   keyDirection,
   maxScrollTop,
   roomFor,
-  sameScrollable,
+  sameState,
   sameVisibility,
 };
 
@@ -232,7 +229,7 @@ export type {
   MessageScrollerScrollAlign,
   MessageScrollerScrollOptions,
   MessageScrollerScrollToMessageOptions,
-  MessageScrollerScrollable,
+  MessageScrollerState,
   MessageScrollerVisibility,
   ScrollMetrics,
 };
