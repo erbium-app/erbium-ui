@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Dropzone: Composer",
   "description": "Drag images anywhere on the page: the composer shows its overlay and attaches them in one Undo step. Type `@` to mention an attachment, and hover the mention to see its progress or preview. Remove a card and press Undo to bring it back and resume its upload.",
-  "dependencies": ["@erbium-ui/react@^0.10.0"],
+  "dependencies": ["@erbium-ui/react@^0.11.0"],
   "registryDependencies": ["@erbium/composer", "@erbium/styles"],
   "files": [
     {

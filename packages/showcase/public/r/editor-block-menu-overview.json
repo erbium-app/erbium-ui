@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Block Menu: Overview",
   "description": "Hover a block to show its grip. Drag the grip to move the block, or click it to duplicate, move, or delete the block.",
-  "dependencies": ["@erbium-ui/react@^0.10.0"],
+  "dependencies": ["@erbium-ui/react@^0.11.0"],
   "registryDependencies": [
     "@erbium/editor",
     "@erbium/editor-block-menu",

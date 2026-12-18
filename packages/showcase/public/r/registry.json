@@ -9153,7 +9153,7 @@
       "type": "registry:item",
       "title": "Combobox stories",
       "description": "All combobox variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -9376,7 +9376,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag delimiters",
       "description": "`delimiters` lists what ends a tag as it is typed. Here a space, a comma, or a semicolon finishes a topic, and a pasted list splits on them and on line breaks and tabs, so a column copied from a spreadsheet becomes one tag per cell.\n\n`normalize` turns each candidate into its tag before it is checked. This one drops a leading `#` and lowercases, so `#React` and `react` are the same topic and the second is refused as a duplicate.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
@@ -9396,7 +9396,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag duplicates",
       "description": "`allowDuplicates` keeps a tag that is already there, for ordered lists such as pipeline steps. Key repeated chips by their occurrence rather than their index, so removing one keeps the others in place.\n\n`blurBehavior=\"commit\"` adds the unfinished text when focus leaves the field. The default, `keep`, leaves it in the input, and `discard` clears it.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
@@ -9416,7 +9416,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag suggestions",
       "description": "Give the combobox `items` and popup parts to suggest existing labels. With `autoHighlight`, Enter picks the first match; when nothing matches, Enter adds the typed text as a new label, and `ComboboxEmpty` says so.\n\nLeave chosen tags out of `items`. A multiple combobox deselects a chosen item that is picked again, so a typed duplicate that matched its own suggestion would remove the tag. Without it in the list, the duplicate is refused and the field shakes.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
@@ -9436,7 +9436,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag validation",
       "description": "`validate` accepts or refuses each normalized tag, and `max` caps the count. A refused address stays in the input so it can be fixed, the field shakes, and the live region says why. Pass `onReject` to react to a refusal as well. The placeholder hides once the invites are full, and the description counts them.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
@@ -9456,7 +9456,7 @@
       "type": "registry:component",
       "title": "Combobox: Tags",
       "description": "Pair a multiple combobox with [`useTagCreation`](/docs/react/tag-creation) to type tags instead of picking them. Spread `rootProps` on `Combobox` and `inputProps` on `ComboboxChipsInput`, and pass `rejected` to `ComboboxChips` so the field shakes whenever a tag is refused, such as a duplicate, one past `max`, or one `validate` rejects. Enter or a comma turns the typed text into a chip, and pasting a comma or line-separated list adds one chip per item. The combobox keeps the chips: arrow keys move between them, and Backspace in an empty input removes the last one.\n\nRender `tags.announcement` in a polite live region, so screen readers hear what was added, removed, or refused.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/combobox",
         "@erbium/field",
@@ -9796,7 +9796,7 @@
       "type": "registry:block",
       "title": "Composer: Overview",
       "description": "Focus the input and press Tab to accept the suggested prompt, or type `/` to choose a command. Choose **Attach files** or drop files anywhere on the page. Type `@` to mention a file. Click an image mention to open the gallery. The composer simulates uploads locally. Send to see the Markdown and attached filenames.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/icon",
@@ -9824,7 +9824,7 @@
       "type": "registry:item",
       "title": "Composer stories",
       "description": "All composer variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/composer",
@@ -12943,7 +12943,7 @@
       "type": "registry:block",
       "title": "Dropzone: Composer",
       "description": "Drag images anywhere on the page: the composer shows its overlay and attaches them in one Undo step. Type `@` to mention an attachment, and hover the mention to see its progress or preview. Remove a card and press Undo to bring it back and resume its upload.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": ["@erbium/composer", "@erbium/styles"],
       "files": [
         {
@@ -12965,7 +12965,7 @@
       "type": "registry:block",
       "title": "Dropzone: Dialog",
       "description": "A dialog with its own page dropzone takes files dropped anywhere while it is open. Close it, and the composer takes page drops again.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dialog",
@@ -13003,7 +13003,7 @@
       "type": "registry:block",
       "title": "Dropzone: Overview",
       "description": "A dashed area with its text centered. Drop files on it, or click it to choose files. Each accepted file uploads as an attachment card, and files that break the rules are listed below the area.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": ["@erbium/dropzone", "@erbium/styles"],
       "files": [
         {
@@ -13025,7 +13025,7 @@
       "type": "registry:item",
       "title": "Dropzone stories",
       "description": "All dropzone variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -13187,7 +13187,7 @@
       "type": "registry:component",
       "title": "Block Menu: Overview",
       "description": "Hover a block to show its grip. Drag the grip to move the block, or click it to duplicate, move, or delete the block.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -13208,7 +13208,7 @@
       "type": "registry:component",
       "title": "Block Menu: Searchable",
       "description": "Click a grip, then type to filter the actions. Arrow keys move the highlight and Enter applies the action to the block. Closing the menu clears the query.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -13229,7 +13229,7 @@
       "type": "registry:item",
       "title": "Block Menu stories",
       "description": "All editor-block-menu variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -13284,7 +13284,7 @@
       "type": "registry:component",
       "title": "Link: Overview",
       "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
@@ -13329,7 +13329,7 @@
       "type": "registry:item",
       "title": "Link stories",
       "description": "All editor-link variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -13380,7 +13380,7 @@
       "description": "Select the sentence and choose **Ask AI**, then type **make**. Use ↑ and ↓ to choose a match and Enter to run it. Try **Change tone** for nested options. Enter sends a custom prompt when nothing matches. This example uses local sample replies. Custom prompts use the longer reply by default.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
-        "@erbium-ui/react@^0.10.0",
+        "@erbium-ui/react@^0.11.0",
         "@shadcn/helpers@^0.3.0",
         "@tanstack/ai-react@1.5.0"
       ],
@@ -13415,7 +13415,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Comment",
       "description": "Select a phrase, choose **Comment**, and type a note. **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example keeps comments in memory and leaves the document unchanged.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-selection-popover",
@@ -13449,7 +13449,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a word to show the toolbar. It hides again when the selection collapses.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-selection-popover",
@@ -13473,7 +13473,7 @@
       "description": "All editor-selection-popover variants as portable React CSF stories.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
-        "@erbium-ui/react@^0.10.0",
+        "@erbium-ui/react@^0.11.0",
         "@shadcn/helpers@^0.3.0",
         "@tanstack/ai-react@1.5.0"
       ],
@@ -13549,7 +13549,7 @@
       "type": "registry:component",
       "title": "Slash Menu: Item Hints",
       "description": "Pass children to `EditorSlashMenuItem` to add content beside the label. Here each item shows the Markdown shortcut that inserts the same block.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-slash-menu",
@@ -13570,7 +13570,7 @@
       "type": "registry:component",
       "title": "Slash Menu: Overview",
       "description": "Type `/` on the empty line, then a word such as `list` or `h2`. Press Enter to insert the highlighted block.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-slash-menu",
@@ -13590,7 +13590,7 @@
       "type": "registry:item",
       "title": "Slash Menu stories",
       "description": "All editor-slash-menu variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -24393,7 +24393,7 @@
       "type": "registry:block",
       "title": "Reference Preview: Composer",
       "description": "Type `@` to choose an attached image or one from an earlier message. The inline thumbnail keeps each reference identifiable even when names match. Hover for a quick look or activate a chip to open the image in the lightbox. Remove a thumbnail from the strip and Undo to restore it and its mentions.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/editor",
@@ -24434,7 +24434,7 @@
       "type": "registry:block",
       "title": "Reference Preview: Message",
       "description": "The captured draft in a sent message, rendered by a read-only editor. Tab reaches each mention, and focus shows its quick look.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/editor",
@@ -24483,7 +24483,7 @@
       "type": "registry:item",
       "title": "Reference Preview stories",
       "description": "All reference-preview variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/attachment",
@@ -24694,7 +24694,7 @@
       "type": "registry:block",
       "title": "Relative Time: Languages",
       "description": "`locale` picks the words, digits, plurals and direction.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": ["@erbium/relative-time", "@erbium/styles"],
       "files": [
         {
@@ -24819,7 +24819,7 @@
       "type": "registry:item",
       "title": "Relative Time stories",
       "description": "All relative-time variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -25162,7 +25162,7 @@
       "type": "registry:component",
       "title": "Rich Text Editor: Overview",
       "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/icon",
@@ -25198,7 +25198,7 @@
       "type": "registry:item",
       "title": "Rich Text Editor stories",
       "description": "All rich-text-editor variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -26151,7 +26151,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a few words in the reply. Press Ask to open the panel below the reply; the selection stays highlighted while you type, and Escape returns to the toolbar.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/menu-search-classes",
@@ -26172,7 +26172,7 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@base-ui/react@^1.9.0", "@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -29313,7 +29313,7 @@
       "type": "registry:component",
       "title": "Stepper: Headless",
       "description": "The `@erbium-ui/react/stepper` parts render no styles. Their state is in `data-status`, `data-invalid`, `data-optional` and `aria-disabled`, so plain CSS styles them.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": ["@erbium/styles"],
       "files": [
         {
@@ -29359,7 +29359,7 @@
       "type": "registry:item",
       "title": "Stepper stories",
       "description": "All stepper variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0", "effect@4.2.1"],
+      "dependencies": ["@erbium-ui/react@^0.11.0", "effect@4.2.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -29537,7 +29537,7 @@
       "type": "registry:component",
       "title": "Steps: Overview",
       "description": "Each step holds a title and whatever it needs, such as a command or a code block.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "registryDependencies": [
         "@erbium/code-block",
         "@erbium/steps",
@@ -29572,7 +29572,7 @@
       "type": "registry:item",
       "title": "Steps stories",
       "description": "All steps variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.10.0"],
+      "dependencies": ["@erbium-ui/react@^0.11.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/code-block",
