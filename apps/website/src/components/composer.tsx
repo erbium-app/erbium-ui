@@ -7,7 +7,6 @@ import type {
   ComposerMessage,
   ComposerPlugin,
 } from "@erbium-ui/react/composer";
-import { BorderBeam } from "@erbium/ui/blocks/border-beam";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
@@ -20,7 +19,7 @@ import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { Schema } from "effect";
-import { useEffect, useState } from "react";
+import { createContext, use, useEffect, useMemo, useState } from "react";
 
 import { Prompt } from "@/chat/schema";
 
@@ -34,6 +33,11 @@ const plugins: ComposerPlugin[] = [
         { id: "list", label: "List files", text: "List the workspace files " },
         { id: "read", label: "Read a file", text: "Read the file " },
         { id: "explain", label: "Explain", text: "Explain how " },
+        {
+          id: "generate",
+          label: "Generate images",
+          text: "Generate an image of ",
+        },
       ],
     },
   },
@@ -108,32 +112,31 @@ interface ComposerProps {
   autoFocus?: boolean;
   /** Nothing can be sent yet, though the draft stays editable. */
   blocked?: boolean;
+  /** Lays out what the composer holds: the chat, with `ComposerPanel` where the box goes. */
   className?: string;
+  children: React.ReactNode;
 }
 
-const PromptForm = ({
-  form,
-  preview,
-  setPreview,
-  autoFocus,
-  children,
-}: {
-  form: React.ComponentProps<typeof Form>["form"];
+const usePromptForm = () =>
+  useAppForm({
+    defaultValues: { prompt: "" },
+    validators: { onDynamic: ComposerValues },
+  });
+
+type PanelValue = Pick<ComposerProps, "busy" | "onStop" | "placeholder"> & {
+  form: ReturnType<typeof usePromptForm>;
   preview: string | null;
   setPreview: (value: string | null) => void;
-  autoFocus?: boolean;
-  children: React.ReactNode;
-}) => {
-  const editor = useEditorInstance();
+};
+
+const Panel = createContext<PanelValue | null>(null);
+
+const PromptForm = ({ children }: { children: React.ReactNode }) => {
+  const { form, preview, setPreview } = usePanel();
   const { submit, snapshot } = useComposerActions();
   const { files } = useComposerAttachments();
   const availability = useComposerAvailability();
   const blocked = availability !== "ready" && availability !== "empty";
-  useEffect(() => {
-    if (autoFocus === true) {
-      editor?.commands.focus();
-    }
-  }, [autoFocus, editor]);
 
   return (
     <Form
@@ -175,6 +178,101 @@ const PromptForm = ({
   );
 };
 
+/*
+ * Focuses the draft when asked, such as for a new chat or after a send. It belongs to the
+ * composer, not the box, so moving the box, as into the lightbox, never takes focus.
+ */
+const FocusWhen = ({ focus }: { focus: boolean }) => {
+  const editor = useEditorInstance();
+
+  useEffect(() => {
+    if (focus) {
+      editor?.commands.focus();
+    }
+  }, [focus, editor]);
+
+  return null;
+};
+
+const usePanel = () => {
+  const value = use(Panel);
+
+  if (value === null) {
+    throw new Error("ComposerPanel must be inside a Composer.");
+  }
+
+  return value;
+};
+
+/**
+ * The prompt box. The draft, its attachments and its history live in `Composer`, so the box can
+ * be rendered in one place and then another, such as under an image in the lightbox, and keep
+ * them all. Render it in one place at a time.
+ */
+export const ComposerPanel = () => {
+  const { form, busy = false, onStop, placeholder } = usePanel();
+
+  return (
+    <PromptForm>
+      <form.AppField name="prompt">
+        {(field) => (
+          <field.Field>
+            <PromptComposer.Frame>
+              <PromptComposer.Beam active={busy} />
+              <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
+              <PromptComposer.Suggestions label="Commands and attachments" />
+              <PromptComposer.Attachments label="Attached text files" />
+              <PromptComposer.DropOverlay className="rounded-lg">
+                Drop text or Markdown files
+              </PromptComposer.DropOverlay>
+              <PromptComposer.Input
+                placeholder={placeholder}
+                aria-invalid={!field.state.meta.isValid}
+                onBlur={field.handleBlur}
+              />
+              <PromptComposer.Toolbar>
+                <PromptComposer.Attach aria-label="Attach text or Markdown files">
+                  <Icon name="plus" />
+                  Attach
+                </PromptComposer.Attach>
+                <InputGroupText className="hidden sm:flex">
+                  <Kbd>Shift</Kbd>
+                  <Kbd>Enter</Kbd>
+                  for a new line
+                </InputGroupText>
+                <InputGroupText className="hidden md:flex">
+                  <Kbd>Tab</Kbd>
+                  accepts a suggestion
+                </InputGroupText>
+                {busy ? (
+                  <InputGroupButton
+                    size="sm"
+                    variant="secondary"
+                    className="ms-auto"
+                    onClick={onStop}
+                  >
+                    Stop
+                  </InputGroupButton>
+                ) : (
+                  <PromptComposer.Submit />
+                )}
+              </PromptComposer.Toolbar>
+            </PromptComposer.Frame>
+            <PromptComposer.FileErrors />
+            <field.FieldError />
+            <PromptComposer.Error />
+          </field.Field>
+        )}
+      </form.AppField>
+    </PromptForm>
+  );
+};
+
+/**
+ * The prompt's state: its draft, attachments, history and sending. It wraps the surface the box
+ * belongs to and renders it as one box with `className`; place `ComposerPanel` inside where the
+ * box goes.
+ */
 export const Composer = ({
   className,
   busy = false,
@@ -183,14 +281,12 @@ export const Composer = ({
   placeholder = "Ask the agent, @ for attachments, / for commands",
   autoFocus = false,
   blocked = false,
+  children,
 }: ComposerProps) => {
   const [preview, setPreview] = useState<string | null>(null);
   const [focus, setFocus] = useState(autoFocus);
 
-  const form = useAppForm({
-    defaultValues: { prompt: "" },
-    validators: { onDynamic: ComposerValues },
-  });
+  const form = usePromptForm();
 
   const validate = async (prompt: string) => {
     form.setFieldValue("prompt", prompt);
@@ -198,6 +294,18 @@ export const Composer = ({
 
     return form.state.isValid;
   };
+
+  const panel = useMemo(
+    () => ({
+      busy,
+      form,
+      onStop,
+      placeholder,
+      preview,
+      setPreview,
+    }),
+    [busy, form, onStop, placeholder, preview]
+  );
 
   return (
     <PromptComposer.Root
@@ -241,65 +349,8 @@ export const Composer = ({
         },
       }}
     >
-      <PromptForm
-        form={form}
-        preview={preview}
-        setPreview={setPreview}
-        autoFocus={focus}
-      >
-        <form.AppField name="prompt">
-          {(field) => (
-            <field.Field>
-              <PromptComposer.Frame>
-                <BorderBeam />
-                <PromptComposer.Status
-                  activity={busy ? "Thinking" : undefined}
-                />
-                <PromptComposer.Suggestions label="Commands and attachments" />
-                <PromptComposer.Attachments label="Attached text files" />
-                <PromptComposer.DropOverlay className="rounded-lg">
-                  Drop text or Markdown files
-                </PromptComposer.DropOverlay>
-                <PromptComposer.Input
-                  placeholder={placeholder}
-                  aria-invalid={!field.state.meta.isValid}
-                  onBlur={field.handleBlur}
-                />
-                <PromptComposer.Toolbar>
-                  <PromptComposer.Attach aria-label="Attach text or Markdown files">
-                    <Icon name="plus" />
-                    Attach
-                  </PromptComposer.Attach>
-                  <InputGroupText className="hidden sm:flex">
-                    <Kbd>Shift</Kbd>
-                    <Kbd>Enter</Kbd>
-                    for a new line
-                  </InputGroupText>
-                  <InputGroupText className="hidden md:flex">
-                    <Kbd>Tab</Kbd>
-                    accepts a suggestion
-                  </InputGroupText>
-                  {busy ? (
-                    <InputGroupButton
-                      size="sm"
-                      variant="secondary"
-                      className="ms-auto"
-                      onClick={onStop}
-                    >
-                      Stop
-                    </InputGroupButton>
-                  ) : (
-                    <PromptComposer.Submit />
-                  )}
-                </PromptComposer.Toolbar>
-              </PromptComposer.Frame>
-              <PromptComposer.FileErrors />
-              <field.FieldError />
-              <PromptComposer.Error />
-            </field.Field>
-          )}
-        </form.AppField>
-      </PromptForm>
+      <FocusWhen focus={focus} />
+      <Panel value={panel}>{children}</Panel>
     </PromptComposer.Root>
   );
 };

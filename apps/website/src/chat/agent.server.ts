@@ -3,7 +3,11 @@ import * as AI from "@tanstack/ai-effect";
 import { FakeTextAdapter } from "@tanstack/ai/testing";
 import { Effect } from "effect";
 
-import { listFilesDefinition, readFileDefinition } from "./tools";
+import {
+  generateImageDefinition,
+  listFilesDefinition,
+  readFileDefinition,
+} from "./tools";
 import { Workspace } from "./workspace.server";
 
 /*
@@ -29,6 +33,66 @@ export const readFile = AI.serverTool(readFileDefinition, ({ path }) =>
     return { content: yield* workspace.read(path) };
   })
 );
+
+/** A small, stable number for a string, so a prompt always draws the same picture. */
+const hashOf = (text: string) => {
+  let hash = 7;
+
+  for (const character of text) {
+    hash = (hash * 31 + (character.codePointAt(0) ?? 0)) % 2_147_483_647;
+  }
+
+  return hash;
+};
+
+/*
+ * A stand-in for an image model: a picture drawn from the prompt as SVG, so the chat shows real
+ * generations without a provider. The same prompt draws the same picture.
+ */
+const drawImage = (prompt: string, index: number) => {
+  const seed = hashOf(`${prompt}#${String(index)}`);
+  const portrait = index % 2 === 1;
+  const width = portrait ? 768 : 1024;
+  const height = portrait ? 1024 : 768;
+  const hue = seed % 360;
+
+  const circles = Array.from({ length: 5 }, (_, circle) => {
+    const value = hashOf(`${String(seed)}-${String(circle)}`);
+    const x = value % width;
+    const y = Math.floor(value / 256) % height;
+    const radius = 80 + (value % 220);
+    const tone = (hue + 40 * (circle + 1)) % 360;
+
+    return `<circle cx="${String(x)}" cy="${String(y)}" r="${String(radius)}" fill="hsl(${String(tone)} 70% 60% / 0.55)"/>`;
+  }).join("");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${String(hue)} 60% 22%)"/><stop offset="1" stop-color="hsl(${String((hue + 60) % 360)} 70% 45%)"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="40"/></filter></defs><rect width="100%" height="100%" fill="url(#g)"/><g filter="url(#b)">${circles}</g></svg>`;
+
+  return {
+    alt: `Generated image ${String(index + 1)} for: ${prompt}`,
+    id: `image-${seed.toString(36)}`,
+    src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    height,
+    width,
+  };
+};
+
+// Long enough for the step to show that it is working.
+const generationTime = "1200 millis";
+
+export const generateImage = AI.serverTool(
+  generateImageDefinition,
+  ({ prompt }) =>
+    Effect.sleep(generationTime).pipe(
+      Effect.as({ images: [0, 1].map((index) => drawImage(prompt, index)) })
+    )
+);
+
+/** Whether a prompt asks for pictures, which the scripted model then generates. */
+const asksForImages = (prompt: string) =>
+  /\b(?:image|images|picture|photo|draw|illustration|poster|generate)\b/iu.test(
+    prompt
+  );
 
 const textOf = ({ content }: ModelMessage) =>
   Array.isArray(content)
@@ -102,6 +166,13 @@ export const agentModel = () => {
         }
       );
 
+      if (asksForImages(prompt)) {
+        return {
+          thinking: `The request asks for pictures of "${prompt.split("\n", 1)[0] ?? ""}". Generate two takes, one wide and one tall, so there is a choice.`,
+          toolCalls: [{ input: { prompt }, name: "generate_image" }],
+        };
+      }
+
       return {
         thinking: `The question is about "${prompt.split("\n", 1)[0] ?? ""}". Before answering, list the workspace, read how runs start and look for a README, so the plan points at real files.`,
         toolCalls: [
@@ -117,8 +188,12 @@ export const agentModel = () => {
         (message) => message.role === "user"
       );
 
+      const prompt = textOf(prompts.at(-1) ?? prompts[0]);
+
       return {
-        text: draftReply(textOf(prompts.at(-1) ?? prompts[0]), prompts.length),
+        text: asksForImages(prompt)
+          ? "Here are two takes, one wide and one tall. Open one to look closer, and describe what to change."
+          : draftReply(prompt, prompts.length),
       };
     },
   ]);

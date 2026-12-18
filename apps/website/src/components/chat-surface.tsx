@@ -1,4 +1,9 @@
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
+import {
+  Lightbox,
+  LightboxGallery,
+  useLightboxContext,
+} from "@erbium/ui/blocks/lightbox";
 import { EventType } from "@tanstack/ai";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
 import {
@@ -8,11 +13,12 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 import { agentTools } from "@/chat/tools";
 import { settleChat, startChat } from "@/components/chat-list";
-import { Composer } from "@/components/composer";
-import { Transcript } from "@/components/transcript";
+import { Composer, ComposerPanel } from "@/components/composer";
+import { generatedImagesOf, Transcript } from "@/components/transcript";
 
 // Stop also ends the run on the server; a reload or a dropped connection doesn't.
 const connection = fetchServerSentEvents("/api/chat", {
@@ -56,6 +62,83 @@ const useGlide = (docked: boolean) => {
   };
 
   return { ref, capture };
+};
+
+/** The prompt box's size where it last sat in the dock, so its place in the lightbox matches. */
+interface BoxSize {
+  width: number;
+  height: number;
+}
+
+/*
+ * The box's place at the foot of the chat. While an image is open the box moves into the
+ * lightbox, and the dock keeps its height, so the transcript stays put and the image shrinks back
+ * to where it was. The box renders here or in the lightbox, never both, and whichever place holds
+ * it carries `data-lightbox-companion`, so the lightbox's transition moves it from one to the other.
+ */
+const ComposerDock = ({
+  ref,
+  size,
+  onResize,
+}: {
+  ref: RefObject<HTMLDivElement | null>;
+  size: BoxSize | undefined;
+  onResize: (size: BoxSize) => void;
+}) => {
+  const { open } = useLightboxContext();
+  const holder = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const element = holder.current;
+    let observer: ResizeObserver | undefined;
+
+    if (element && !open) {
+      const measure = () => {
+        onResize({ height: element.offsetHeight, width: element.offsetWidth });
+      };
+
+      measure();
+      observer = new ResizeObserver(measure);
+      observer.observe(element);
+    }
+
+    return () => {
+      observer?.disconnect();
+    };
+  }, [open, onResize]);
+
+  return (
+    <div ref={ref} className="mx-auto w-full max-w-3xl px-6 pb-6">
+      <div
+        ref={holder}
+        data-lightbox-companion={open ? undefined : ""}
+        style={open ? { height: size?.height } : undefined}
+      >
+        {open ? null : <ComposerPanel />}
+      </div>
+    </div>
+  );
+};
+
+/*
+ * The box's place under the open image. It takes the box's size as soon as the lightbox mounts,
+ * before the lightbox fits the image above it, so nothing moves once the box arrives with the
+ * open transition.
+ */
+const LightboxComposer = ({ size }: { size: BoxSize | undefined }) => {
+  const { open } = useLightboxContext();
+
+  return (
+    <div className="flex w-full justify-center pb-4">
+      <div
+        data-lightbox-companion={open ? "" : undefined}
+        className="w-full max-w-3xl text-start"
+        style={{ height: open ? undefined : size?.height, width: size?.width }}
+      >
+        {open ? <ComposerPanel /> : null}
+      </div>
+    </div>
+  );
 };
 
 interface ChatSurfaceProps {
@@ -171,40 +254,51 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
     });
   };
 
+  const [boxSize, setBoxSize] = useState<BoxSize>();
+
+  const images = messages.flatMap((message) =>
+    message.role === "assistant" ? generatedImagesOf(message.parts) : []
+  );
+
   return (
-    <div
+    <Composer
       className={
         empty
           ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
           : "flex min-h-0 flex-1 flex-col"
       }
+      autoFocus={draft}
+      busy={isLoading || status === "submitted" || status === "streaming"}
+      // A send now would discard the transcript still loading.
+      blocked={!draft && isHydrating}
+      onStop={stop}
+      onSubmit={draft ? sendFirst : send}
     >
-      {empty ? (
-        <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">
-          What should the agent do?
-        </h1>
-      ) : (
-        <Transcript
-          threadId={threadId}
-          messages={messages}
-          status={catchingUp ? "submitted" : status}
-          error={runError?.message}
-          onRetry={() => {
-            void reload();
-          }}
-        />
-      )}
-      <div ref={ref} className="mx-auto w-full max-w-3xl px-6 pb-6">
-        <Composer
-          autoFocus={draft}
-          busy={isLoading || status === "submitted" || status === "streaming"}
-          // A send now would discard the transcript still loading.
-          blocked={!draft && isHydrating}
-          onStop={stop}
-          onSubmit={draft ? sendFirst : send}
-        />
-      </div>
-    </div>
+      <Lightbox>
+        {empty ? (
+          <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">
+            What should the agent do?
+          </h1>
+        ) : (
+          <Transcript
+            threadId={threadId}
+            messages={messages}
+            status={catchingUp ? "submitted" : status}
+            error={runError?.message}
+            onRetry={() => {
+              void reload();
+            }}
+          />
+        )}
+        <ComposerDock ref={ref} size={boxSize} onResize={setBoxSize} />
+        <LightboxGallery
+          label="Generated images"
+          items={images.map((image) => ({ ...image, label: image.alt }))}
+        >
+          <LightboxComposer size={boxSize} />
+        </LightboxGallery>
+      </Lightbox>
+    </Composer>
   );
 };
 

@@ -113,15 +113,21 @@ const open = (path = "/") => {
   return router;
 };
 
-const submit = async (text: string) => {
+const type = async (text: string) => {
   const surface = await screen.findByRole("textbox", { name: "Prompt" });
   fireEvent.paste(surface, {
     clipboardData: {
       files: [],
-      getData: (type: string) => (type === "text/plain" ? text : ""),
+      getData: (format: string) => (format === "text/plain" ? text : ""),
       types: ["text/plain"],
     },
   });
+
+  return surface;
+};
+
+const submit = async (text: string) => {
+  const surface = await type(text);
   fireEvent.keyDown(surface, { key: "Enter" });
 
   return surface;
@@ -165,10 +171,16 @@ describe(ChatLayout, () => {
     vi.stubGlobal("IntersectionObserver", Observer);
     vi.stubGlobal("fetch", server);
     vi.stubGlobal("scrollTo", () => {});
+    // The lightbox keeps the image it shows in view behind it.
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      configurable: true,
+      value: () => {},
+    });
   });
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(Element.prototype, "getAnimations");
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
     Reflect.deleteProperty(Range.prototype, "getClientRects");
     Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
     vi.unstubAllGlobals();
@@ -177,7 +189,6 @@ describe(ChatLayout, () => {
   it("keeps one composer while the first send gives the chat its URL", async () => {
     const router = open();
     await screen.findByRole("textbox", { name: "Prompt" });
-    const swept = beam();
     const composer = frame();
     await send("Hello");
 
@@ -198,7 +209,8 @@ describe(ChatLayout, () => {
       expect(editor.textContent).not.toContain("Hello");
       expect(document.activeElement).toBe(editor);
     });
-    expect(beam()).toBe(swept);
+    // The same composer: its intro beam has given way to the send and does not play again.
+    expect(beam()).toBeNull();
     expect(screen.getByText("Hello")).toBeDefined();
   });
 
@@ -262,5 +274,69 @@ describe(ChatLayout, () => {
       screen.findByText("A scripted reply, word by word.")
     ).resolves.toBeDefined();
     expect(router.state.location.pathname).toMatch(/^\/chats\//u);
+  });
+
+  it("moves the composer, draft and all, under an opened image and back", async () => {
+    vi.stubGlobal(
+      "fetch",
+      scriptedAgent(
+        createChat()
+          .user("Draw a lighthouse")
+          .assistant(({ writer }) => {
+            writer
+              .tool("generate_image", { input: { prompt: "a lighthouse" } })
+              .output({
+                images: [
+                  {
+                    alt: "A lighthouse",
+                    height: 768,
+                    id: "lighthouse",
+                    src: "data:image/svg+xml,%3Csvg%2F%3E",
+                    width: 1024,
+                  },
+                ],
+              });
+          })
+      )
+    );
+    open();
+    await submit("Draw a lighthouse");
+
+    const image = await screen.findByRole("button", {
+      name: "Open A lighthouse",
+    });
+
+    await type("Brighter");
+    fireEvent.click(image);
+
+    const viewer = await screen.findByRole("dialog", {
+      name: "Generated images",
+    });
+
+    // One box, now in the lightbox, with the unsent draft still in it.
+    await waitFor(() => {
+      expect(screen.getAllByRole("textbox", { name: "Prompt" })).toHaveLength(
+        1
+      );
+    });
+    expect(
+      viewer.contains(screen.getByRole("textbox", { name: "Prompt" }))
+    ).toBeTruthy();
+    // Only the place holding the box morphs, and the moved box does not replay its intro beam.
+    const morphing = document.querySelectorAll("[data-lightbox-companion]");
+    expect(morphing).toHaveLength(1);
+    expect(
+      morphing[0]?.contains(screen.getByRole("textbox", { name: "Prompt" }))
+    ).toBeTruthy();
+    expect(viewer.querySelector('[data-slot="border-beam"]')).toBeNull();
+
+    fireEvent.keyDown(viewer, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(screen.getByRole("textbox", { name: "Prompt" }).textContent).toBe(
+      "Brighter"
+    );
   });
 });

@@ -10,7 +10,7 @@ import * as AI from "@tanstack/ai-effect";
 import { withPersistence } from "@tanstack/ai-persistence";
 import { Effect, Latch, Stream } from "effect";
 
-import { agentModel, listFiles, readFile } from "./agent.server";
+import { agentModel, generateImage, listFiles, readFile } from "./agent.server";
 import { persistence } from "./persistence.server";
 import { WorkspaceLive } from "./workspace.server";
 
@@ -73,7 +73,7 @@ export const startRun = Effect.fn("startRun")(function* start(input: RunInput) {
       resume: input.resume,
       runId: input.runId,
       threadId: input.threadId,
-      tools: [listFiles, readFile],
+      tools: [listFiles, readFile, generateImage],
     }).pipe(
       // `withPersistence` saves the prompt and the run record before the run starts.
       Stream.tap((event) =>

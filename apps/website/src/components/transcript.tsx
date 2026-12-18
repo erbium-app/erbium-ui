@@ -1,6 +1,7 @@
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
+import { LightboxTrigger } from "@erbium/ui/blocks/lightbox";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
@@ -42,7 +43,7 @@ import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ReadFileInput } from "@/chat/tools";
-import type { AgentMessage } from "@/chat/tools";
+import type { AgentMessage, GeneratedImage } from "@/chat/tools";
 import {
   PromptOutline,
   promptTarget,
@@ -163,6 +164,33 @@ interface ToolView {
  */
 const isReadFileInput = Schema.is(ReadFileInput);
 
+/** How an image generation reads: what it is doing, and how many images it made. */
+const describeGeneration = (
+  call: ToolCallPart,
+  running: boolean,
+  failed: boolean
+): ToolView => {
+  const images =
+    call.state === "complete" && call.name === "generate_image"
+      ? call.output?.images
+      : undefined;
+
+  let title = "Generated images";
+
+  if (running) {
+    title = "Generating images";
+  } else if (failed) {
+    title = "Couldn't generate images";
+  }
+
+  return {
+    description:
+      images === undefined ? undefined : `${String(images.length)} images`,
+    motion: "bloom",
+    title,
+  };
+};
+
 /** How a call to one of the agent's tools reads in the transcript. */
 const describeTool = (
   call: ToolCallPart,
@@ -185,6 +213,10 @@ const describeTool = (
       motion: "radar",
       title: running ? "Listing files" : "Listed files",
     };
+  }
+
+  if (call.name === "generate_image") {
+    return describeGeneration(call, running, failed);
   }
 
   const path = isReadFileInput(call.input) ? call.input.path : "a file";
@@ -250,6 +282,62 @@ const ToolStep = ({
     </TraceCollapsible>
   );
 };
+
+/** The images of a finished generation, or none for any other part. */
+const imagesOf = (part: Part): readonly (typeof GeneratedImage.Type)[] => {
+  if (part.type !== "tool-call" || part.state !== "complete") {
+    return [];
+  }
+
+  return part.name === "generate_image" ? (part.output?.images ?? []) : [];
+};
+
+/** Every image the agent generated in these parts, in the order it made them. */
+export const generatedImagesOf = (parts: readonly Part[]) =>
+  parts.flatMap(imagesOf);
+
+/*
+ * A step's generated images, under its trace. Each opens in the chat's lightbox, which grows it
+ * out of the thumbnail and shrinks it back. Where the chat is only shown, they are pictures.
+ */
+const GeneratedImages = ({
+  images,
+  openable,
+}: {
+  images: readonly (typeof GeneratedImage.Type)[];
+  openable: boolean;
+}) =>
+  images.length === 0 ? null : (
+    <div className="flex flex-wrap gap-related">
+      {images.map((image) => {
+        const picture = (ref?: React.Ref<HTMLImageElement>) => (
+          <img
+            ref={ref}
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            className="h-48 w-auto rounded-xl object-cover"
+          />
+        );
+
+        return openable ? (
+          <LightboxTrigger
+            key={image.id}
+            itemId={image.id}
+            aria-label={`Open ${image.alt}`}
+            className="rounded-xl"
+          >
+            {({ imageRef }) => picture(imageRef)}
+          </LightboxTrigger>
+        ) : (
+          <span key={image.id} className="image-hairline rounded-xl">
+            {picture()}
+          </span>
+        );
+      })}
+    </div>
+  );
 
 interface Step {
   key: string;
@@ -357,24 +445,32 @@ const ReplyTurn = ({
             }
 
             return (
-              <Trace key={segment.key}>
-                {segment.steps.map(({ key, part }) =>
-                  part.type === "thinking" ? (
-                    <ThinkingStep
-                      key={key}
-                      part={part}
-                      running={live && part === lastPart}
-                    />
-                  ) : (
-                    <ToolStep
-                      key={key}
-                      call={part}
-                      result={results.get(part.id)}
-                      live={live}
-                    />
-                  )
-                )}
-              </Trace>
+              <Fragment key={segment.key}>
+                <Trace>
+                  {segment.steps.map(({ key, part }) =>
+                    part.type === "thinking" ? (
+                      <ThinkingStep
+                        key={key}
+                        part={part}
+                        running={live && part === lastPart}
+                      />
+                    ) : (
+                      <ToolStep
+                        key={key}
+                        call={part}
+                        result={results.get(part.id)}
+                        live={live}
+                      />
+                    )
+                  )}
+                </Trace>
+                <GeneratedImages
+                  images={generatedImagesOf(
+                    segment.steps.map(({ part }) => part)
+                  )}
+                  openable={actions}
+                />
+              </Fragment>
             );
           })}
           {waiting ? <StreamingResponse status="submitted" /> : null}

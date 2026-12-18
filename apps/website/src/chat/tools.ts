@@ -27,7 +27,30 @@ export const readFileDefinition = toolDefinition({
   outputSchema: AI.toolSchema(Schema.Struct({ content: Schema.String })),
 });
 
-export const agentTools = [listFilesDefinition, readFileDefinition] as const;
+export const GenerateImageInput = Schema.Struct({ prompt: Schema.String });
+
+export const GeneratedImage = Schema.Struct({
+  alt: Schema.String,
+  height: Schema.Number,
+  id: Schema.String,
+  src: Schema.String,
+  width: Schema.Number,
+});
+
+export const generateImageDefinition = toolDefinition({
+  description: "Generate images from a prompt.",
+  inputSchema: AI.toolSchema(GenerateImageInput),
+  name: "generate_image",
+  outputSchema: AI.toolSchema(
+    Schema.Struct({ images: Schema.Array(GeneratedImage) })
+  ),
+});
+
+export const agentTools = [
+  listFilesDefinition,
+  readFileDefinition,
+  generateImageDefinition,
+] as const;
 
 /** A message in a chat with the agent, its tool calls typed by `agentTools`. */
 export type AgentMessage = UIMessage<typeof agentTools>;

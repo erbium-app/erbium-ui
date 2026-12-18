@@ -18,7 +18,16 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { Composer } from "./composer";
+import { Composer, ComposerPanel } from "./composer";
+
+/** The composer as a chat renders it: its state around the box. */
+const PromptBox = (
+  props: Omit<React.ComponentProps<typeof Composer>, "children">
+) => (
+  <Composer {...props}>
+    <ComposerPanel />
+  </Composer>
+);
 
 const paste = (surface: HTMLElement, markdown: string) => {
   fireEvent.paste(surface, {
@@ -32,6 +41,18 @@ const paste = (surface: HTMLElement, markdown: string) => {
 
 const findBeam = () =>
   document.querySelector<HTMLElement>('[data-slot="border-beam"]');
+
+/** One composer whose frame renders in one place, then another. */
+const movingBox = (place: "dock" | "lightbox") => (
+  <SharedComposer.Root scopeKey="moves" label="Draft" onSubmit={() => {}}>
+    <div data-place={place} key={place}>
+      <SharedComposer.Frame>
+        <SharedComposer.Beam />
+        <SharedComposer.Input />
+      </SharedComposer.Frame>
+    </div>
+  </SharedComposer.Root>
+);
 
 describe(Composer, () => {
   beforeEach(() => {
@@ -168,13 +189,15 @@ describe(Composer, () => {
     });
 
     const trigger = await screen.findByRole("button", {
-      name: "Preview photo.png",
+      name: "Open photo.png",
     });
 
+    // An image shows as a tile: its picture, with no title beside it.
     expect(
-      trigger.closest<HTMLElement>('[data-slot="attachment"]')?.dataset
-        .orientation
-    ).toBe("vertical");
+      trigger
+        .closest('[data-slot="attachment"]')
+        ?.querySelector('[data-slot="attachment-content"]')
+    ).toBeNull();
     expect(
       trigger.querySelector('[data-variant="image"] img')?.getAttribute("src")
     ).toBe("blob:photo");
@@ -280,7 +303,7 @@ describe(Composer, () => {
 
   it("sends a selected attachment mention with its text context once", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     const file = new File(["Hello"], "notes.md");
     Object.defineProperty(file, "text", {
@@ -289,7 +312,7 @@ describe(Composer, () => {
     fireEvent.drop(document.body, {
       dataTransfer: { types: ["Files"], items: [], files: [file] },
     });
-    await screen.findByText("notes.md");
+    await screen.findByRole("button", { name: "Remove notes.md" });
     surface.focus();
     paste(surface, "@not");
     await screen.findByRole("option", { name: "notes.md" });
@@ -305,7 +328,7 @@ describe(Composer, () => {
 
   it("previews and sends only accepted page drops with the prompt", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     paste(surface, "Review");
     const file = new File(["Hello"], "notes.md");
@@ -345,7 +368,7 @@ describe(Composer, () => {
 
   it("blocks submission while a file is being read and allows removal", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     paste(surface, "Review");
     const file = new File(["x"], "notes.txt");
@@ -372,7 +395,7 @@ describe(Composer, () => {
 
   it("sends an attachment without a prompt", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     await screen.findByRole("textbox");
     const file = new File(["Hello"], "notes.md");
     Object.defineProperty(file, "text", {
@@ -395,7 +418,7 @@ describe(Composer, () => {
 
   it("inserts a slash command without sending", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     surface.focus();
     paste(surface, "/");
@@ -409,7 +432,7 @@ describe(Composer, () => {
 
   it("keeps a draft editable but unsent while the chat loads", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer blocked onSubmit={onSubmit} />);
+    render(<PromptBox blocked onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     paste(surface, "Early");
     fireEvent.keyDown(surface, { key: "Enter" });
@@ -420,21 +443,34 @@ describe(Composer, () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("keeps the beam and editor in place through a send", async () => {
-    render(<Composer onSubmit={() => {}} />);
+  it("plays the intro beam once per composer, wherever its frame moves", async () => {
+    const { rerender } = render(movingBox("dock"));
+    await screen.findByRole("textbox");
+
+    expect(findBeam()).not.toBeNull();
+
+    rerender(movingBox("lightbox"));
+
+    expect(findBeam()).toBeNull();
+  });
+
+  it("plays its intro beam once, and gives the beam to a send", async () => {
+    render(<PromptBox onSubmit={() => {}} />);
     const surface = await screen.findByRole("textbox");
-    const before = findBeam();
+
+    expect(findBeam()?.dataset.playback).toBe("once");
     paste(surface, "Sent once");
     fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).not.toContain("Sent");
     });
-    expect(findBeam()).toBe(before);
+    // The send has settled, and the intro does not play again.
+    expect(findBeam()).toBeNull();
   });
 
   it("renders pasted Markdown, sends on Enter and resets the draft", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox", { name: "Prompt" });
 
     paste(surface, "## Title\n\n**Important**");
@@ -455,7 +491,7 @@ describe(Composer, () => {
       paste(screen.getByRole("textbox"), " more");
     });
 
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
 
     paste(surface, "First");
@@ -481,7 +517,7 @@ describe(Composer, () => {
       .mockReturnValueOnce(receipt)
       .mockResolvedValue(undefined);
 
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     paste(surface, "Keep this");
     fireEvent.keyDown(surface, { key: "Enter" });
@@ -505,7 +541,7 @@ describe(Composer, () => {
 
   it("validates an empty draft and allows retry with the next edit", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
-    render(<Composer onSubmit={onSubmit} />);
+    render(<PromptBox onSubmit={onSubmit} />);
     const surface = await screen.findByRole("textbox");
 
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -523,7 +559,7 @@ describe(Composer, () => {
   it("keeps Enter from submitting during streaming and exposes Stop", async () => {
     const onSubmit = vi.fn<(prompt: string) => void>();
     const onStop = vi.fn<() => void>();
-    render(<Composer busy onSubmit={onSubmit} onStop={onStop} />);
+    render(<PromptBox busy onSubmit={onSubmit} onStop={onStop} />);
     const surface = await screen.findByRole("textbox");
 
     paste(surface, "Draft");
