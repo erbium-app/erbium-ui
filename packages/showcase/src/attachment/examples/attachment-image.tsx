@@ -3,7 +3,6 @@ import {
   LightboxCaption,
   LightboxClose,
   LightboxContent,
-  LightboxFooter,
   LightboxHeader,
   LightboxItem,
   LightboxMedia,
@@ -104,7 +103,7 @@ export default function AttachmentImageExample() {
         </LightboxSlides>
 
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-          <div />
+          <LightboxCaption className="justify-self-start ps-1" />
           <LightboxStepIndicator labels={images.map((image) => image.name)} />
           <div className="flex items-center gap-related justify-self-end">
             <LightboxZoomOut />
@@ -115,10 +114,6 @@ export default function AttachmentImageExample() {
 
         <LightboxPrevious />
         <LightboxNext />
-
-        <LightboxFooter>
-          <LightboxCaption />
-        </LightboxFooter>
       </LightboxContent>
     </Lightbox>
   );

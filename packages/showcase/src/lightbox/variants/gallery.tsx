@@ -94,7 +94,7 @@ export default function GalleryExample() {
         </LightboxSlides>
 
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-          <div />
+          <LightboxCaption className="justify-self-start ps-1" />
           <LightboxStepIndicator
             labels={photos.map((photo) => photo.caption)}
           />
@@ -109,7 +109,6 @@ export default function GalleryExample() {
         <LightboxNext />
 
         <LightboxFooter>
-          <LightboxCaption />
           <LightboxThumbnailStrip>
             <LightboxThumbnailStripTrack aria-label="Workspace photo thumbnails">
               {photos.map((photo, index) => (

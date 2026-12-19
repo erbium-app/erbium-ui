@@ -773,7 +773,7 @@ const LightboxCaption = ({
   <LightboxPrimitive.Caption
     data-slot="lightbox-caption"
     className={cn(
-      "max-w-full truncate text-control-sm text-foreground select-text",
+      "max-w-full min-w-0 truncate text-control-sm text-foreground select-text",
       className
     )}
     {...props}
@@ -842,7 +842,7 @@ const LightboxGallery = ({
 }: Omit<ComponentProps<typeof LightboxContent>, "children"> & {
   items: readonly LightboxGalleryItem[];
   label: string;
-  /** Actions beside the active caption. */
+  /** What goes under the image, such as actions or a `LightboxCompanionSlot`. */
   children?: ReactNode;
 }) => (
   <LightboxContent aria-label={label} {...props}>
@@ -876,8 +876,9 @@ const LightboxGallery = ({
         </LightboxSlide>
       ))}
     </LightboxSlides>
+    {/* The name sits with the dots that place it, opposite Close; the footer is left to actions. */}
     <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-      <div />
+      <LightboxCaption className="justify-self-start ps-1" />
       {items.length > 1 ? (
         <LightboxStepIndicator labels={items.map((item) => item.label)} />
       ) : (
@@ -891,10 +892,9 @@ const LightboxGallery = ({
         <LightboxNext />
       </>
     ) : null}
-    <LightboxFooter>
-      <LightboxCaption />
-      {children}
-    </LightboxFooter>
+    {children === undefined || children === null ? null : (
+      <LightboxFooter>{children}</LightboxFooter>
+    )}
   </LightboxContent>
 );
 

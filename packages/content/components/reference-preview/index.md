@@ -56,9 +56,10 @@ ReferencePreview
 │       └── InlineReferencePreviewMedia
 │           └── InlineReferencePreviewLabel
 └── (one shared Lightbox)
+    ├── LightboxHeader
+    │   └── LightboxCaption
     ├── LightboxZoom, or the status card when not ready
     └── LightboxFooter
-        ├── LightboxCaption
         └── actions
 ```
 

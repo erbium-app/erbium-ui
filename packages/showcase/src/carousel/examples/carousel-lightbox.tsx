@@ -4,7 +4,6 @@ import {
   LightboxClose,
   LightboxContent,
   LightboxStepIndicator,
-  LightboxFooter,
   LightboxHeader,
   LightboxItem,
   LightboxMedia,
@@ -117,7 +116,7 @@ export default function CarouselLightboxExample() {
         </LightboxSlides>
 
         <LightboxHeader className="grid grid-cols-[1fr_auto_1fr]">
-          <div />
+          <LightboxCaption className="justify-self-start ps-1" />
           <LightboxStepIndicator
             labels={photos.map((photo) => photo.caption)}
           />
@@ -128,10 +127,6 @@ export default function CarouselLightboxExample() {
 
         <LightboxPrevious />
         <LightboxNext />
-
-        <LightboxFooter>
-          <LightboxCaption />
-        </LightboxFooter>
       </LightboxContent>
     </Lightbox>
   );
