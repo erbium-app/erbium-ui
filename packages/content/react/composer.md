@@ -75,7 +75,7 @@ Pass the host's references, such as images earlier in the chat, as `context`. Th
 
 ## Plugins
 
-Register `plugins` on the root. Give each plugin a unique ID. One plugin may own inline completion. Configure Tiptap `extensions` at mount. Each plugin can supply local or asynchronous `commands` and `mentions`. Compose `EditorSuggestionMenu.Popup` and `EditorSuggestionMenu.List` inside `Composer.Suggestions`, or pass `useComposerSuggestions()` to an existing editor suggestion menu. The styled block includes the popup and list.
+Register `plugins` on the root. Give each plugin a unique ID. One plugin may own inline completion. Configure Tiptap `extensions` at mount. Each plugin can supply local or asynchronous `commands` and `mentions`. Pass `useComposerSuggestions()` to an editor suggestion menu beside the input. The styled `Composer.Input` mounts one itself.
 
 ```tsx
 const plugins = [

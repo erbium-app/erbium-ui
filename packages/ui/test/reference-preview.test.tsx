@@ -325,7 +325,7 @@ describe("reference preview", () => {
       "Image 1",
       "Image 1, You don’t have access to this",
     ]);
-    expect(surface.textContent).toBe("Pose from @Image 1, not @Image 1");
+    expect(surface.textContent).toBe("Pose from Image 1, not Image 1");
     expect(
       surface.querySelector("[data-slot=chip-media] img")?.getAttribute("src")
     ).toBe("https://cdn.test/pose-48.jpg");
@@ -443,9 +443,22 @@ describe("reference preview", () => {
     act(() => {
       trigger.focus();
     });
-    const preview = await screen.findByText("Image 1", {}, { timeout: 2000 });
-    const hover = preview.closest("[data-slot=reference-preview-hover]");
-    const quickLook = hover?.querySelector("img")?.getAttribute("src");
+
+    const quickLook = await waitFor(
+      () => {
+        const src = document
+          .querySelector("[data-slot=reference-preview-hover] img")
+          ?.getAttribute("src");
+
+        if (src === undefined || src === null) {
+          throw new Error("The quick look has not opened");
+        }
+
+        return src;
+      },
+      { timeout: 2000 }
+    );
+
     fireEvent.click(trigger);
 
     const viewer = await screen.findByRole("dialog", {

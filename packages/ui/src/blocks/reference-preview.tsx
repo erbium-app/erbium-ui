@@ -628,8 +628,9 @@ interface ReferenceMentionProps extends Omit<
 }
 
 /**
- * A mention in running text, named and styled from the host's current resolution. Outside a
- * `ReferencePreview` it is plain text with its stored label.
+ * A mention in running text, named and styled from the host's current resolution. Its picture or
+ * kind icon marks it, so it shows the name alone; `@` is how it is typed, and the text it becomes
+ * when it leaves the editor. Outside a `ReferencePreview` it shows its stored label.
  */
 const ReferenceMention = ({
   reference,
@@ -639,7 +640,13 @@ const ReferenceMention = ({
   const context = use(ReferencePreviewContext);
 
   if (context === null) {
-    return <InlineReference>@{reference.label}</InlineReference>;
+    return (
+      <InlineReference
+        media={<Icon name={placeholderIcon(reference, "ready")} aria-hidden />}
+      >
+        {reference.label}
+      </InlineReference>
+    );
   }
 
   const resolution = context.resolve(reference);
@@ -677,7 +684,7 @@ const ReferenceMention = ({
           </Tooltip>
         }
       >
-        @{label}
+        {label}
       </InlineReference>
     );
   }
@@ -706,7 +713,7 @@ const ReferenceMention = ({
       render={mention()}
       {...props}
     >
-      @{label}
+      {label}
     </ReferencePreviewTrigger>
   ) : (
     <HoverCardTrigger
@@ -714,7 +721,7 @@ const ReferenceMention = ({
       payload={reference}
       render={mention({ "aria-label": ariaLabel, ...props })}
     >
-      @{label}
+      {label}
     </HoverCardTrigger>
   );
 };

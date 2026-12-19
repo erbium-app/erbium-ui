@@ -26,6 +26,8 @@ const viewing: EditorReference = {
   scope: "chat",
 };
 
+const harbor: EditorReference = { ...viewing, id: "image-2", label: "Harbor" };
+
 const resolve: ReferencePreviewResolver = (reference) =>
   reference.scope === "chat"
     ? {
@@ -79,7 +81,7 @@ describe("composer attachments", () => {
       name: "Lighthouse",
     });
 
-    expect(input.textContent).toBe("@Lighthouse ");
+    expect(input.textContent).toBe("Lighthouse ");
 
     fireEvent.click(chip);
 
@@ -88,7 +90,7 @@ describe("composer attachments", () => {
     ).resolves.toBeDefined();
   });
 
-  it("disables a reference under the open image, so viewers never stack", async () => {
+  it("disables a reference under the open image and offers the others under @", async () => {
     render(
       <LightboxProvider>
         <Lightbox>
@@ -96,6 +98,7 @@ describe("composer attachments", () => {
             scopeKey="prompt"
             label="Prompt"
             resolve={resolve}
+            context={[viewing, harbor]}
             attached={[viewing]}
             onSubmit={() => {}}
           >
@@ -137,6 +140,18 @@ describe("composer attachments", () => {
         }).disabled
       ).toBeTruthy();
     });
+
+    // The menu opens in the lightbox the composer moved into, not behind it.
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [],
+        getData: (type: string) => (type === "text/plain" ? "@" : ""),
+        types: ["text/plain"],
+      },
+    });
+    await expect(
+      within(dialog).findByRole("option", { name: /Harbor/u })
+    ).resolves.toBeDefined();
   });
 
   it("puts an upload in the draft, with the beam while it uploads", async () => {
@@ -152,7 +167,7 @@ describe("composer attachments", () => {
 
     drop(song());
 
-    const chip = await within(input).findByText("@song.mp3");
+    const chip = await within(input).findByText("song.mp3");
     const reference = chip.closest<HTMLElement>("[data-not-typeset]");
 
     expect(reference?.dataset.state).toBe("loading");

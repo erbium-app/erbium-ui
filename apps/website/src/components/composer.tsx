@@ -238,12 +238,12 @@ export const ComposerPanel = () => {
             <PromptComposer.Frame>
               <PromptComposer.Beam active={busy} />
               <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
-              <PromptComposer.Suggestions label="Commands and attachments" />
               <PromptComposer.DropOverlay className="rounded-lg">
                 Drop images, text or Markdown files
               </PromptComposer.DropOverlay>
               <PromptComposer.Input
                 placeholder={placeholder}
+                suggestionsLabel="Commands and attachments"
                 aria-invalid={!field.state.meta.isValid}
                 onBlur={field.handleBlur}
               />

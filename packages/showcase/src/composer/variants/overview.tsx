@@ -56,8 +56,10 @@ export default function ComposerExample() {
         <Composer.Frame>
           <Composer.Beam />
           <Composer.Status />
-          <Composer.Input placeholder="Ask anything, @ for attachments, / for commands" />
-          <Composer.Suggestions label="Commands and context" />
+          <Composer.Input
+            placeholder="Ask anything, @ for attachments, / for commands"
+            suggestionsLabel="Commands and context"
+          />
           <Composer.Toolbar>
             <Composer.Attach>
               <Icon name="plus" />

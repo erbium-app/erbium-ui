@@ -23,7 +23,6 @@ import { Composer } from "@erbium/ui/blocks/composer";
     <Composer.Beam />
     <Composer.Status />
     <Composer.Input placeholder="Ask anything" />
-    <Composer.Suggestions />
     <Composer.Toolbar>
       <Composer.Attach>Attach files</Composer.Attach>
       <Composer.Submit />
@@ -41,7 +40,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 ## Suggestions
 
-Pass `plugins` to the root and mount `Composer.Suggestions` once. The menu automatically includes attachments and host `context` under `@`. Plugins can add commands, mention providers, Tiptap extensions and one inline completion provider. Tab accepts the highlighted option or a completion when the menu is closed. Escape dismisses the active suggestion.
+`Composer.Input` brings its own menu: `@` offers the draft's attachments and the host's `context`, and `/` the plugins' commands. Name the list with `suggestionsLabel`. Pass `plugins` to the root. Plugins can add commands, mention providers, Tiptap extensions and one inline completion provider. Tab accepts the highlighted option or a completion when the menu is closed. Escape dismisses the active suggestion.
 
 ## Files
 

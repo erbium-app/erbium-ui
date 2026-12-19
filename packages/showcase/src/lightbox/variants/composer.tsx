@@ -54,7 +54,10 @@ const resolve: ReferencePreviewResolver = (reference) => {
 const Box = () => (
   <Composer.Frame>
     <Composer.Beam />
-    <Composer.Input placeholder="Describe a change" />
+    <Composer.Input
+      placeholder="Describe a change, @ for an image"
+      suggestionsLabel="Images"
+    />
     <Composer.Toolbar>
       <Composer.Submit />
     </Composer.Toolbar>

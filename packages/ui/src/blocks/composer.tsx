@@ -104,19 +104,34 @@ const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   />
 );
 
+/*
+ * The text field, with its `@` and `/` menu: wherever the input renders, typing a trigger offers
+ * the draft's attachments, the host's `context` and the plugins' commands.
+ */
 const Input = ({
   className,
   placeholder,
+  suggestionsLabel = "Suggestions",
   ...props
-}: ComponentProps<typeof EditorContent> & { placeholder?: string }) => (
-  <EditorContent
-    className={cn(
-      "relative max-h-48 min-h-16 w-full overflow-y-auto px-3 py-2 [&_.tiptap]:min-h-12 [&_.tiptap:focus-visible]:ring-0",
-      className
-    )}
-    data-placeholder={placeholder}
-    {...props}
-  />
+}: ComponentProps<typeof EditorContent> & {
+  placeholder?: string;
+  /** The accessible name of the suggestion list. */
+  suggestionsLabel?: string;
+}) => (
+  <>
+    <EditorContent
+      className={cn(
+        "relative max-h-48 min-h-16 w-full overflow-y-auto px-3 py-2 [&_.tiptap]:min-h-12 [&_.tiptap:focus-visible]:ring-0",
+        className
+      )}
+      data-placeholder={placeholder}
+      {...props}
+    />
+    <EditorSuggestionMenu
+      {...useComposerSuggestions()}
+      label={suggestionsLabel}
+    />
+  </>
 );
 
 const Toolbar = (props: ComponentProps<typeof InputGroupAddon>) => (
@@ -206,17 +221,6 @@ const Beam = ({ active = false }: { active?: boolean }) => {
   return initial ? <BorderBeam /> : null;
 };
 
-const Suggestions = ({
-  label = "Suggestions",
-  children,
-}: Partial<
-  Pick<ComponentProps<typeof EditorSuggestionMenu>, "label" | "children">
->) => (
-  <EditorSuggestionMenu {...useComposerSuggestions()} label={label}>
-    {children}
-  </EditorSuggestionMenu>
-);
-
 const Attach = ({
   children = "Attach",
   ...props
@@ -235,7 +239,6 @@ const Composer = {
   Status,
   Beam,
   FileErrors,
-  Suggestions,
   Attach,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,
