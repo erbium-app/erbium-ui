@@ -39,6 +39,10 @@ interface Options {
   hideEmpty: boolean;
 }
 
+// The layers a list must join to stay above and inside them: portals, and any modal, such as a
+// lightbox, whose isolation would otherwise leave the list behind it.
+const overlayLayer = '[data-base-ui-portal], dialog[open], [aria-modal="true"]';
+
 const registerSuggestions = (editor: Editor, options: Options) => {
   const { id, scopeKey, sources, contains, setPopup, hideEmpty } = options;
 
@@ -77,6 +81,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
   const close = () => {
     unmount?.();
     unmount = null;
+    host.remove();
     current = null;
     results = [];
     active = -1;
@@ -225,11 +230,6 @@ const registerSuggestions = (editor: Editor, options: Options) => {
     pluginKey: key,
     findSuggestionMatch: (config) => matchTrigger(sources(), config),
     dismissOnOutsideClick: true,
-    // Editor.Content can scroll and clip. Mount beside the panel in its
-    // overlay layer so modal isolation still includes the listbox.
-    container:
-      editable.closest<HTMLElement>("[data-base-ui-portal], dialog[open]") ??
-      editable.ownerDocument.body,
     allow: ({ state }) =>
       state.selection.$from.parent.type.spec.code !== true &&
       !editor.isActive("code"),
@@ -303,6 +303,15 @@ const registerSuggestions = (editor: Editor, options: Options) => {
           }
         }
 
+        /*
+         * Editor.Content can scroll and clip, so the list mounts beside the panel in its overlay
+         * layer, where modal isolation still includes it. The layer is found on each open: the
+         * editor may have moved since, such as into a lightbox. Connected first, Tiptap leaves it.
+         */
+        (
+          editable.closest<HTMLElement>(overlayLayer) ??
+          editable.ownerDocument.body
+        ).append(host);
         unmount = match.mount(host);
         update(match);
       },

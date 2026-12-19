@@ -109,6 +109,25 @@ describe("editor suggestions", () => {
     expect(screen.getByTestId("panel").contains(list)).toBeFalsy();
   });
 
+  it("follows the editor into the overlay it moves to after mounting", async () => {
+    render(
+      fixture({ "/": { items: [{ id: "one", label: "One", text: "first" }] } })
+    );
+    // As when a composer moves under an open lightbox: the same editor, in another layer.
+    const overlay = document.createElement("div");
+    overlay.dataset.baseUiPortal = "";
+    overlay.append(editor.view.dom);
+    document.body.append(overlay);
+
+    try {
+      type("/");
+      const list = await screen.findByRole("listbox");
+      expect(overlay.contains(list)).toBeTruthy();
+    } finally {
+      overlay.remove();
+    }
+  });
+
   it("uses Base UI filtering, skips disabled rows and sends only on the next Enter", async () => {
     render(
       fixture({
