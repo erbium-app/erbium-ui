@@ -341,6 +341,19 @@ describe("layout animation", () => {
       expect(folds).toHaveLength(1);
     });
 
+    it("show an added tab at once, since it is already the selected one", async () => {
+      const { rerender } = render(tabStrip(["a"]));
+      layOut();
+      fireEvent.pointerDown(document);
+      animate.mockClear();
+      rerender(tabStrip(["a", "b"]));
+      await delivered();
+
+      expect(
+        animate.mock.calls.filter(([frames]) => frames[0]?.opacity === 0)
+      ).toHaveLength(0);
+    });
+
     it("land at once when Enter adds a popped item", async () => {
       await expect(
         addRowAfter({ key: "Enter" }, popItems)

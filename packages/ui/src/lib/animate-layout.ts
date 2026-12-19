@@ -11,7 +11,8 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  *   in where it lands, a removed one fades out where it was, the others slide to their new places,
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
  *   and out instead, for chips and attachments, and `"collapse"` folds a removed child of a row
- *   down to nothing as the others close in behind it, for tabs.
+ *   down to nothing as the others close in behind it, for tabs. An added one shows at once: a new
+ *   tab is already the selected one, and hiding it even briefly reads as a blink.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
@@ -504,7 +505,11 @@ class Layout {
 
     // Under reduced motion nothing moves; added children still fade in, so the change is seen.
     if (this.items !== undefined && reducedMotion) {
-      this.fadeIn(own);
+      if (this.items === "collapse") {
+        this.finishAll();
+      } else {
+        this.fadeIn(own);
+      }
 
       return;
     }
@@ -779,7 +784,10 @@ class Layout {
       const start = before.get(child);
 
       if (!start) {
-        if (this.enter(child, place, kind, staggerOf(entered))) {
+        if (
+          kind !== "collapse" &&
+          this.enter(child, place, kind, staggerOf(entered))
+        ) {
           entered += 1;
         }
 
