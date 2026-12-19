@@ -32,19 +32,22 @@ const relativeHost = "relative.invalid";
 
 /**
  * Whether a URL leaves the page's origin over the web, as `//host` and `https:` URLs do. A remote
- * image in model output loads as soon as it renders, so its URL can carry data away.
+ * image in model output loads as soon as it renders, so its URL can carry data away. A URL such as
+ * `https:host` is relative only on a page with the same scheme, so it is resolved against both an
+ * `https` and an `http` page.
  */
-const isRemoteUrl = (url: string) => {
-  try {
-    const { host, protocol } = new URL(url, `https://${relativeHost}/`);
+const isRemoteUrl = (url: string) =>
+  ["https:", "http:"].some((scheme) => {
+    try {
+      const { host, protocol } = new URL(url, `${scheme}//${relativeHost}/`);
 
-    return (
-      (protocol === "http:" || protocol === "https:") && host !== relativeHost
-    );
-  } catch {
-    return false;
-  }
-};
+      return (
+        (protocol === "http:" || protocol === "https:") && host !== relativeHost
+      );
+    } catch {
+      return false;
+    }
+  });
 
 export { isRemoteUrl, isResponseBusy, isResponsePending, isResponseSettled };
 

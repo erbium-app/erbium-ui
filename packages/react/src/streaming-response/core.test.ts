@@ -21,6 +21,10 @@ describe(isRemoteUrl, () => {
     "\\\\example.com/a.png",
     " https://example.com/a.png",
     "ht\ntps://example.com/a.png",
+    "https:example.com/a.png",
+    "https:/example.com/a.png",
+    "http:example.com/a.png",
+    "http:/example.com/a.png",
   ])("is true for %j", (url) => {
     expect(isRemoteUrl(url)).toBeTruthy();
   });
