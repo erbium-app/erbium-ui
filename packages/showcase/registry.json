@@ -32305,6 +32305,67 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "description": "All workspace examples.",
+      "name": "workspace-examples",
+      "registryDependencies": ["@erbium-examples/workspace-overview"],
+      "title": "Workspace examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "workspace-overview",
+      "type": "registry:component",
+      "title": "Workspace: Side by side",
+      "description": "Drag a tab along its strip to reorder it, into another strip to move it, or to the side of a pane to split it. Drag the line between panes to resize them.",
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/workspace"
+      ],
+      "files": [
+        {
+          "path": "src/workspace/variants/overview.tsx",
+          "target": "@components/showcase/workspace/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "workspace-stories",
+      "type": "registry:item",
+      "title": "Workspace stories",
+      "description": "All workspace variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils",
+        "@erbium/workspace"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/workspace/variants/overview.tsx",
+          "target": "@components/showcase/workspace/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/workspace/workspace.stories.tsx",
+          "target": "@components/showcase/workspace/workspace.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
     }
   ],
   "name": "erbium-examples"

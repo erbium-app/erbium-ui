@@ -1,0 +1,39 @@
+---
+title: "Workspace"
+description: "Tabbed panes side by side, with tabs you can drag."
+---
+
+## Usage
+
+Keep several pages open and compare two of them side by side.
+
+**Import:** `@erbium/ui/components/workspace`
+
+## About
+
+`Workspace` is the workspace of [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels), with chips for tabs and the [resizable](/docs/components/resizable) handle between panes. The library owns the layout model, dragging and the keyboard.
+
+## Composition
+
+```text
+Workspace
+└── renderTab
+    └── WorkspaceTab
+        ├── ChipMedia
+        ├── ChipLabel
+        └── WorkspaceTabClose
+```
+
+Spread the props `renderTab` receives onto `WorkspaceTab`. They make it a tab and let it be dragged.
+
+## Layout
+
+Pass the first layout as `defaultModel` and save later ones from `onModelChanged`. Drops that would stack one pane above another are refused; pass `disableDrop={false}` to allow them.
+
+## Keyboard
+
+Arrow keys move between tabs, Enter opens one, and Delete closes it. Control+Shift+Page Up or Page Down reorders the focused tab, and Control+M moves it to another pane.
+
+## Rendering
+
+Each page stays mounted while its tab is hidden, and returning to it does not render it again. Keep `renderTabContent` a stable function, such as one declared outside the component.

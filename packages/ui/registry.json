@@ -3639,6 +3639,25 @@
           "type": "registry:block"
         }
       ]
+    },
+    {
+      "name": "workspace",
+      "type": "registry:ui",
+      "title": "Workspace",
+      "description": "Erbium workspace component.",
+      "dependencies": ["react-resizable-panels"],
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/resizable",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/workspace.tsx",
+          "target": "@ui/workspace.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ],
   "$schema": "https://ui.shadcn.com/schema/registry.json",

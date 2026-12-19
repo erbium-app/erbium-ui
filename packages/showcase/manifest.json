@@ -7034,5 +7034,18 @@
         "title": "Right to left"
       }
     ]
+  },
+  {
+    "name": "workspace",
+    "title": "Components/Workspace",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/workspace/variants/overview.tsx",
+        "usage": ["src/workspace/variants/overview.tsx"],
+        "title": "Side by side"
+      }
+    ]
   }
 ]
