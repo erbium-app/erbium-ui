@@ -233,6 +233,7 @@
     "stylelint-config-standard": "catalog:",
     "stylelint-order": "catalog:",
     "taze": "catalog:",
+    "tla": "^0.0.22",
     "typescript": "catalog:",
     "ultracite": "catalog:",
     "vite": "catalog:",

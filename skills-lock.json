@@ -271,6 +271,13 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "tla": {
+      "commit": "4a9ef17c42701bd90994c4f1ff0a4d8130f0b89f",
+      "computedHash": "0e5eb60f5b2bf22b3d2acaffbb872824ab3a00dd4fb64e1c258485d69f82ac21",
+      "skillPath": "skills/tla/SKILL.md",
+      "source": "aidenybai/tla-ts",
+      "sourceType": "github"
+    },
     "unslop-ui": {
       "commit": "78cf65d311da128c7f0a9ea25f62731056834251",
       "computedHash": "bca7d731d5dda09a73724c8dd65e4826f14686d28a5a981f61a938fc78ae5b97",
