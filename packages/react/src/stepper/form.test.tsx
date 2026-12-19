@@ -4,6 +4,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { isEmptyValue, serialize } from "./form";
 import { createStepperFormFinish, Stepper, useStepperFormGroup } from "./index";
 import type { StepperFormGroup, StepperRootProps, StepperStep } from "./index";
 
@@ -243,5 +244,40 @@ describe("Stepper with TanStack Form", () => {
       error: "Email is taken",
       reason: "finish-failed",
     });
+  });
+});
+
+const textFile = (text: string) =>
+  new File([text], "a.txt", { lastModified: 1, type: "text/plain" });
+
+describe("form group values", () => {
+  it("counts files, filled sets and maps as answers", () => {
+    expect(
+      [
+        { avatar: textFile("hello") },
+        { tags: new Set(["x"]) },
+        { m: new Map([["a", 1]]) },
+        { at: new Date(0) },
+      ].map(isEmptyValue)
+    ).toStrictEqual([false, false, false, false]);
+  });
+
+  it("counts empty sets, maps and null-prototype objects of empty values as empty", () => {
+    const bare = { __proto__: null, a: "" };
+
+    expect(
+      [{ tags: new Set() }, { m: new Map() }, bare].map(isEmptyValue)
+    ).toStrictEqual([true, true, true]);
+  });
+
+  it("serializes files, sets, maps and bigints so a replacement changes the string", () => {
+    expect(serialize({ f: textFile("a") })).not.toBe(
+      serialize({ f: textFile("ab") })
+    );
+    expect(serialize(new Set(["a"]))).not.toBe(serialize(new Set(["b"])));
+    expect(serialize(new Map([["a", 1]]))).not.toBe(
+      serialize(new Map([["a", 2]]))
+    );
+    expect(serialize({ n: 1n })).toBe('{"n":"1n"}');
   });
 });

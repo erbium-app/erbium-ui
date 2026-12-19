@@ -66,6 +66,14 @@ const subscribeTo = (group: StepperFormGroup, listener: () => void) => {
   };
 };
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof -- a group's value is whatever its form holds; this only tells objects from primitives.
+const isObject = (value: unknown): value is object =>
+  value !== null && (typeof value === "object" || typeof value === "function");
+
+/**
+ * Whether a group's value holds no answer. Plain objects and arrays are empty when every entry is,
+ * and a `Set` or `Map` when it has no entries. A file, date or other object is an answer.
+ */
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a group's value is whatever its form holds; this walks it structurally and reads nothing else.
 const isEmptyValue = (value: unknown): boolean => {
   if (
@@ -81,11 +89,22 @@ const isEmptyValue = (value: unknown): boolean => {
     return value.every(isEmptyValue);
   }
 
-  if (value instanceof Date) {
+  if (value instanceof Set || value instanceof Map) {
+    return value.size === 0;
+  }
+
+  // A primitive such as a number or `true` is an answer.
+  if (!isObject(value)) {
     return false;
   }
 
-  return value instanceof Object && Object.values(value).every(isEmptyValue);
+  // Only a plain object keeps its answer in its own fields. A file, date or class instance is one.
+  const prototype: unknown = Object.getPrototypeOf(value);
+
+  return (
+    (prototype === Object.prototype || prototype === null) &&
+    Object.values(value).every(isEmptyValue)
+  );
 };
 
 const isGroupValid = (group: StepperFormGroup) =>
@@ -107,8 +126,41 @@ const completionsOf = (owner: StepperStore) => {
   return created;
 };
 
+/* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-runtime-typeof, anti-slop/no-known-value-widening -- a JSON replacer takes and returns any value; this one only rewrites values JSON drops or rejects. */
+// Writes values JSON drops or rejects, so replacing a file or a set entry changes the string.
+const serializeEntry = (_key: string, value: unknown): unknown => {
+  if (typeof value === "bigint") {
+    return `${value}n`;
+  }
+
+  if (value instanceof File) {
+    return {
+      lastModified: value.lastModified,
+      name: value.name,
+      size: value.size,
+      type: value.type,
+    };
+  }
+
+  if (value instanceof Blob) {
+    return { size: value.size, type: value.type };
+  }
+
+  if (value instanceof Set) {
+    return { set: [...value] };
+  }
+
+  if (value instanceof Map) {
+    return { map: [...value] };
+  }
+
+  return value;
+};
+/* oxlint-enable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-runtime-typeof, anti-slop/no-known-value-widening */
+
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a group's value is whatever its form holds; it is only compared, never read.
-const serialize = (value: unknown) => JSON.stringify(value) ?? "";
+const serialize = (value: unknown) =>
+  JSON.stringify(value, serializeEntry) ?? "";
 
 const focusFirstInvalid = (form: HTMLFormElement) => {
   form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -333,7 +385,12 @@ const createStepperFormFinish =
     return form.state.isSubmitSuccessful ? undefined : failureOf(form);
   };
 
-export { createStepperFormFinish, useStepperFormGroup };
+export {
+  createStepperFormFinish,
+  isEmptyValue,
+  serialize,
+  useStepperFormGroup,
+};
 
 export type {
   StepperFieldMeta,
