@@ -59,6 +59,7 @@ interface StepperCallbacks {
   /** Runs for the current step when it has no guard of its own. */
   guard?: StepperGuard;
   onFinish?: StepperFinish;
+  /** Runs after the current step changes. An error it throws is reported and the move stands. */
   onValueChange?: (value: StepperStepId, details: StepperChangeDetails) => void;
 }
 
@@ -206,10 +207,16 @@ const createStepperStore = (
       }
 
       case "change": {
-        callbacks.onValueChange?.(effect.to, {
-          from: effect.from,
-          reason: effect.reason,
-        });
+        // The move already happened, so a throwing callback must not stop the effects after it.
+        try {
+          callbacks.onValueChange?.(effect.to, {
+            from: effect.from,
+            reason: effect.reason,
+          });
+        } catch (error) {
+          globalThis.reportError(error);
+        }
+
         break;
       }
 
@@ -268,15 +275,17 @@ const createStepperStore = (
 
     draining = true;
 
-    for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-      process(next, null);
-    }
+    try {
+      for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+        process(next, null);
+      }
+    } finally {
+      draining = false;
 
-    draining = false;
-
-    if (view !== before) {
-      for (const listener of listeners) {
-        listener();
+      if (view !== before) {
+        for (const listener of listeners) {
+          listener();
+        }
       }
     }
   };
