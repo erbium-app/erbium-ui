@@ -1,5 +1,5 @@
 import { useDirection } from "@erbium/ui/components/direction";
-import { WorkspaceDragTitle } from "@erbium/ui/components/workspace";
+import { maxPanes, WorkspaceDragTitle } from "@erbium/ui/components/workspace";
 import type { WorkspaceImperativeHandle } from "@erbium/ui/components/workspace";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, use } from "react";
@@ -49,10 +49,19 @@ export const useOpenChat = () => {
       panes.find(({ id }) => id === workspace.getActiveTabsetId()) ?? panes[0];
 
     if (pane !== undefined) {
-      const target = {
-        tabsetId: pane.id,
-        region: direction === "rtl" ? "left" : "right",
-      } as const;
+      // With both panes open, the side is the other one.
+      const other =
+        panes.length < maxPanes
+          ? undefined
+          : panes.find(({ id }) => id !== pane.id);
+
+      const target =
+        other === undefined
+          ? ({
+              tabsetId: pane.id,
+              region: direction === "rtl" ? "left" : "right",
+            } as const)
+          : ({ tabsetId: other.id, region: "center" } as const);
 
       if (findTab(model, chatId) === undefined) {
         workspace.addTab({ id: chatId, data: {} }, { target });

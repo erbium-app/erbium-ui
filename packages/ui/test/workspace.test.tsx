@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ContextMenu, ContextMenuTrigger } from "#components/context-menu";
 import {
+  isExtraPaneDrop,
   isStackedDrop,
   Workspace,
   WorkspaceTab,
@@ -66,6 +67,30 @@ const chooseFromMenu = async (name: RegExp, row: string) => {
   await userEvent.click(screen.getByRole("menuitem", { name: row }));
 };
 
+const paneOf = (id: string, ...tabs: string[]) => ({
+  id,
+  type: "tabset" as const,
+  tabs: tabs.map((tab) => ({ id: tab, data: {} })),
+});
+
+const twoPanes = {
+  version: 1 as const,
+  root: {
+    type: "split" as const,
+    id: "split",
+    orientation: "horizontal" as const,
+    children: [paneOf("start", "one", "two"), paneOf("end", "three")],
+  },
+};
+
+const drop = (tab: string, tabsetId: string, region: "center" | "right") =>
+  isExtraPaneDrop({
+    model: twoPanes,
+    source: "local",
+    tab: { id: tab, data: {} },
+    target: { tabsetId, region },
+  });
+
 describe(Workspace, () => {
   afterEach(cleanup);
 
@@ -116,6 +141,21 @@ describe(Workspace, () => {
       false,
       true,
     ]);
+  });
+
+  it("refuses a drop that would open a third pane", () => {
+    expect(drop("one", "end", "right")).toBeTruthy();
+    expect(drop("one", "end", "center")).toBeFalsy();
+    // A pane's only tab takes its pane with it, so the panes can swap sides.
+    expect(drop("three", "start", "right")).toBeFalsy();
+  });
+
+  it("moves to the other pane rather than opening a third", async () => {
+    renderWorkspace();
+    await chooseFromMenu(/Two/u, "Move to the side");
+    await chooseFromMenu(/Two/u, "Move to the side");
+
+    expect(document.querySelectorAll("[data-tabset-id]")).toHaveLength(1);
   });
 
   it("stops counting a closed tab as one while it leaves", async () => {

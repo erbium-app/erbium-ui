@@ -1,4 +1,7 @@
-import { normalizeWorkspaceModel } from "@erbium/ui/components/workspace";
+import {
+  maxPanes,
+  normalizeWorkspaceModel,
+} from "@erbium/ui/components/workspace";
 import type {
   TabNode,
   TabsetNode,
@@ -76,6 +79,30 @@ export const saveLayout = (model: WorkspaceModel<ChatTabData>) => {
   }
 };
 
+/* A layout saved with more panes than are allowed keeps its tabs, in the last one. */
+const withinPaneLimit = (model: WorkspaceModel<ChatTabData>) => {
+  const panes = panesOf(model);
+  const kept = panes.slice(0, maxPanes);
+  const last = kept.at(-1);
+
+  if (panes.length <= maxPanes || last === undefined) {
+    return model;
+  }
+
+  last.tabs.push(...panes.slice(maxPanes).flatMap((pane) => pane.tabs));
+
+  return {
+    ...model,
+    root: {
+      type: "split" as const,
+      id: "panes",
+      orientation: "horizontal" as const,
+      // Their sizes were shares of splits that are gone.
+      children: kept.map(({ size: _size, ...pane }) => pane),
+    },
+  };
+};
+
 /** The saved layout, without the tabs of chats that are gone. An unsent new chat stays. */
 const readLayout = (listed: ReadonlySet<string>) => {
   try {
@@ -85,10 +112,12 @@ const readLayout = (listed: ReadonlySet<string>) => {
         "null"
     );
 
-    return normalizeWorkspaceModel<ChatTabData>(saved, {
+    const model = normalizeWorkspaceModel<ChatTabData>(saved, {
       mapTab: (tab) =>
         listed.has(tab.id) || isNextDraft(tab, listed) ? tab : null,
     });
+
+    return model && withinPaneLimit(model);
   } catch {
     return null;
   }

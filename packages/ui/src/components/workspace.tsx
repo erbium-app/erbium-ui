@@ -8,6 +8,7 @@ import {
   Workspace as Panes,
 } from "react-resizable-panels";
 import type {
+  DisableDropArgs,
   TabDropTarget,
   TabNode,
   TabsetNode,
@@ -44,6 +45,47 @@ const isStackedDrop = ({ target }: { target: TabDropTarget }) => {
     "edge" in target && (target.edge === "top" || target.edge === "bottom")
   );
 };
+
+const maxPanes = 2;
+
+/** The panes of a layout, from start to end. */
+const panesIn = (node: WorkspaceModel["root"]): TabsetNode[] =>
+  node.type === "split" ? node.children.flatMap(panesIn) : [node];
+
+/** A drop that would open a third pane is refused. */
+const isExtraPaneDrop = ({
+  model,
+  source,
+  tab,
+  tabset,
+  target,
+}: Pick<DisableDropArgs, "model" | "source" | "tab" | "target"> &
+  Partial<Pick<DisableDropArgs, "tabset">>) => {
+  // Into a tab list or the middle of a pane, nothing new opens.
+  if (!("edge" in target) && !("region" in target)) {
+    return false;
+  }
+
+  if ("region" in target && target.region === "center") {
+    return false;
+  }
+
+  const panes = panesIn(model.root);
+
+  // A pane dragged whole, or by its only tab, leaves no pane behind.
+  const emptied =
+    source === "local" &&
+    (tabset !== undefined ||
+      panes.some(
+        ({ tabs }) => tabs.length === 1 && tabs.at(0)?.id === tab?.id
+      ));
+
+  return panes.length - (emptied ? 1 : 0) >= maxPanes;
+};
+
+/** Two panes side by side, at most. */
+const isRefusedDrop = (args: DisableDropArgs) =>
+  isStackedDrop(args) || isExtraPaneDrop(args);
 
 const renderHandle = () => <ResizableHandle />;
 
@@ -100,7 +142,7 @@ const LeadingSlot = ({ children }: { children: React.ReactNode }) => (
 const Workspace = <TabData, TabsetData = unknown>({
   className,
   classNames,
-  disableDrop = isStackedDrop,
+  disableDrop = isRefusedDrop,
   leading,
   renderDragPreview,
   renderSeparator = renderHandle,
@@ -465,7 +507,7 @@ const WorkspaceTabCloseOthersItem = ({
   );
 };
 
-/** Splits the tab into a new pane at the end side of its own. */
+/** Moves the tab beside its own pane: into a new pane at the end side, or into the other one. */
 const WorkspaceTabMoveToSideItem = ({
   onClick,
   ...props
@@ -473,19 +515,33 @@ const WorkspaceTabMoveToSideItem = ({
   const { tab, tabs, workspace } = usePaneTabs();
   const state = useParentTabState();
   const direction = useDirection();
+  const panes = workspace ? panesIn(workspace.getModel().root) : [];
+
+  const other =
+    panes.length < maxPanes
+      ? undefined
+      : panes.find(({ id }) => id !== state?.tabsetId);
 
   return (
     <MenuItem
-      // A pane's only tab has nothing to move away from.
-      disabled={tabs.length < 2 || state?.isDragDisabled === true}
+      // With one pane, its only tab has nothing to move away from.
+      disabled={
+        (other === undefined && tabs.length < 2) ||
+        state?.isDragDisabled === true
+      }
       onClick={(event) => {
         onClick?.(event);
 
         if (!event.defaultPrevented && tab && state) {
-          workspace?.moveTab(tab.id, {
-            tabsetId: state.tabsetId,
-            region: direction === "rtl" ? "left" : "right",
-          });
+          workspace?.moveTab(
+            tab.id,
+            other === undefined
+              ? {
+                  tabsetId: state.tabsetId,
+                  region: direction === "rtl" ? "left" : "right",
+                }
+              : { tabsetId: other.id, region: "center" }
+          );
         }
       }}
       {...props}
@@ -514,7 +570,9 @@ const WorkspaceTabClose = ({ className, ...props }: ChipRemoveProps) => (
 );
 
 export {
+  isExtraPaneDrop,
   isStackedDrop,
+  maxPanes,
   Workspace,
   WorkspaceDragTitle,
   WorkspaceTab,

@@ -47,6 +47,13 @@ const delay = async (ms: number) => {
   });
 };
 
+const savedPane = (id: string, chat: string) => ({
+  id,
+  type: "tabset",
+  selectedId: chat,
+  tabs: [{ id: chat, data: chat === "new" ? { draft: true } : {} }],
+});
+
 const renderAt = (path: string) => {
   const rootRoute = createRootRoute({
     component: () => (
@@ -318,5 +325,30 @@ describe(ChatWorkspace, () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/chats/two");
     });
+  });
+
+  it("folds a layout saved with three panes into two", async () => {
+    localStorage.setItem(
+      "erbium-chat-layout",
+      JSON.stringify({
+        version: 1,
+        root: {
+          type: "split",
+          id: "split",
+          orientation: "horizontal",
+          children: [
+            savedPane("a", "one"),
+            savedPane("b", "two"),
+            savedPane("c", "new"),
+          ],
+        },
+      })
+    );
+
+    renderAt("/chats/one");
+    await tab(/New chat/u);
+
+    expect(screen.getAllByRole("tablist")).toHaveLength(2);
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
   });
 });

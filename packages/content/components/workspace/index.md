@@ -59,6 +59,10 @@ A closed tab folds away while the others close in behind it. This is `animateLay
 
 The preview follows the pointer with the tab's title. In `renderDragPreview`, or for the `preview` of `startExternalDrag`, wrap titles in `WorkspaceDragTitle`, which fades a long one.
 
+## Two panes
+
+At most two panes sit side by side. A drop that would open a third is refused, and "Move to the side" uses the other pane. The imperative API is not limited, so check `maxPanes` before opening a pane yourself. Passing your own `disableDrop` replaces both this rule and the refusal of stacked drops; `isExtraPaneDrop` and `isStackedDrop` keep them.
+
 ## Saving the layout
 
 The model is plain JSON. Save it from `onModelChanged`, and restore it through `normalizeWorkspaceModel`, whose `mapTab` drops tabs for pages that no longer exist. Read browser storage only in the browser, so that server rendering matches.
