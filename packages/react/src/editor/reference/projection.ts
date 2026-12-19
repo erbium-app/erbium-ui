@@ -14,16 +14,12 @@ type EditorReferencePart =
 interface EditorReferenceManifestEntry extends EditorReference {
   /** The projection's key for this resource, such as `"r1"`. */
   key: string;
-  /** Whether the text mentions it. An unmentioned attachment is still part of the draft. */
-  mentioned: boolean;
-  /** Whether it is attached to the draft rather than taken from host context. */
-  attached: boolean;
 }
 
 interface EditorReferenceProjection {
   /** Markdown text and references in reading order. Repeated mentions repeat their key. */
   parts: EditorReferencePart[];
-  /** One entry per resource: mentions in first-mention order, then unmentioned attachments. */
+  /** One entry per resource, in the order the text first mentions it. */
   references: EditorReferenceManifestEntry[];
 }
 
@@ -64,12 +60,6 @@ const projectEditorReferences = (
 
   const { serialize, marker } = writer;
 
-  const attachments: unknown = doc.attrs?.attachments ?? [];
-
-  if (!Array.isArray(attachments)) {
-    throw new TypeError("Invalid draft attachments.");
-  }
-
   const mentions = occurrences(doc);
   const pieces = serialize(doc).split(marker);
 
@@ -80,7 +70,7 @@ const projectEditorReferences = (
   const manifest = new Map<string, EditorReferenceManifestEntry>();
   const parts: EditorReferencePart[] = [];
 
-  const register = (reference: EditorReference | null, attached: boolean) => {
+  const register = (reference: EditorReference | null) => {
     if (!reference) {
       throw new Error("Invalid draft reference.");
     }
@@ -93,17 +83,11 @@ const projectEditorReferences = (
     }
 
     if (previous) {
-      // Prefer the attachment's current label over a stored mention fallback.
-      if (attached && !previous.attached) {
-        previous.attached = true;
-        previous.label = reference.label;
-      }
-
       return previous.key;
     }
 
     const key = `r${manifest.size + 1}`;
-    manifest.set(id, { ...reference, key, mentioned: !attached, attached });
+    manifest.set(id, { ...reference, key });
 
     return key;
   };
@@ -114,13 +98,9 @@ const projectEditorReferences = (
     }
 
     if (index < mentions.length) {
-      const key = register(readEditorReference(mentions[index]), false);
+      const key = register(readEditorReference(mentions[index]));
       parts.push({ type: "reference", key });
     }
-  }
-
-  for (const attrs of attachments) {
-    register(readEditorReference(attrs), true);
   }
 
   return { parts, references: [...manifest.values()] };

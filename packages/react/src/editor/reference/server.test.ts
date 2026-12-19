@@ -19,7 +19,6 @@ describe("server reference projection", () => {
   it("validates and projects a stored draft without a DOM or editor instance", () => {
     const stored = {
       type: "doc",
-      attrs: { attachments: [image] },
       content: [
         {
           type: "paragraph",
@@ -44,7 +43,7 @@ describe("server reference projection", () => {
         { type: "reference", key: "r1" },
         { type: "text", text: "@Image 1" },
       ],
-      references: [{ ...image, key: "r1", mentioned: true, attached: true }],
+      references: [{ ...image, key: "r1" }],
     });
   });
 

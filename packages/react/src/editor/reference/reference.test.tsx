@@ -17,7 +17,6 @@ import {
   editorReferenceItem,
   editorReferenceKey,
   insertEditorReference,
-  moveEditorAttachment,
   projectEditorReferences,
   readEditorAttachments,
   readEditorReferences,
@@ -29,7 +28,7 @@ import type {
   EditorReferenceProjection,
 } from "./index";
 
-// Two attached images, and an earlier chat image that shares a label with the first.
+// Two uploaded images, and an earlier chat image that shares a label with the first.
 const image1: EditorReference = {
   scope: "draft-7",
   id: "upload-a",
@@ -67,10 +66,10 @@ const paragraph = (...content: JSONContent[]): JSONContent => ({
   content,
 });
 
-const doc = (
-  content: JSONContent[],
-  attachments: EditorReference[] = [image1, image2]
-): JSONContent => ({ type: "doc", attrs: { attachments }, content });
+const doc = (content: JSONContent[]): JSONContent => ({
+  type: "doc",
+  content,
+});
 
 const createEditor = (
   content?: JSONContent,
@@ -324,18 +323,15 @@ describe("inline reference", () => {
   });
 
   it("restores only accepted references and fails closed", () => {
-    const stored = doc(
-      [
-        paragraph(
-          text("A ", [{ type: "italic" }]),
-          ref(image1),
-          { type: "reference", attrs: { ...earlier, label: "‮Image\u0007" } },
-          { type: "reference", attrs: { scope: "draft-7", label: "Forged" } },
-          ref({ ...image2, scope: "draft-8" })
-        ),
-      ],
-      [image1, { ...image2, scope: "draft-8" }]
-    );
+    const stored = doc([
+      paragraph(
+        text("A ", [{ type: "italic" }]),
+        ref(image1),
+        { type: "reference", attrs: { ...earlier, label: "‮Image\u0007" } },
+        { type: "reference", attrs: { scope: "draft-7", label: "Forged" } },
+        ref({ ...image2, scope: "draft-8" })
+      ),
+    ]);
 
     const restored = restoreEditorReferences(
       stored,
@@ -351,7 +347,10 @@ describe("inline reference", () => {
         image1,
         { ...earlier, label: "Image" },
       ]);
-      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([image1]);
+      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([
+        image1,
+        { ...earlier, label: "Image" },
+      ]);
       expect(editor.getText()).toBe("A @Image 1@Image@Forged@Image 2");
     } finally {
       editor.destroy();
@@ -455,7 +454,7 @@ const draft = () =>
   ]);
 
 describe("removing an attachment", () => {
-  it("removes every mention with the attachment in one Undo step", () => {
+  it("removes every reference to the resource in one Undo step", () => {
     const editor = createEditor(draft());
 
     try {
@@ -490,7 +489,7 @@ describe("removing an attachment", () => {
       }).toStrictEqual({
         ran: true,
         keys: [editorReferenceKey(image2), editorReferenceKey(earlier)],
-        attachments: [image2],
+        attachments: [image2, earlier],
       });
       expect(history).toStrictEqual([
         removed,
@@ -504,28 +503,29 @@ describe("removing an attachment", () => {
     }
   });
 
-  it("keeps duplicate attachments and unchanged moves out of Undo", () => {
+  it("keeps an attachment already in the draft out of Undo", () => {
     const editor = createEditor(draft());
 
     try {
-      runEditorCommand(editor, attachEditorReference(earlier));
-      runEditorCommand(editor, attachEditorReference(earlier));
-      runEditorCommand(editor, moveEditorAttachment(earlier, 2));
+      const original = editor.getJSON();
+
+      expect(
+        runEditorCommand(editor, attachEditorReference(earlier))
+      ).toBeTruthy();
+      expect(editor.getJSON()).toStrictEqual(original);
       editor.commands.undo();
-      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([
-        image1,
-        image2,
-      ]);
+      expect(editor.getJSON()).toStrictEqual(original);
     } finally {
       editor.destroy();
     }
   });
 
   it("attaches a batch in one Undo step without taking focus", () => {
-    const editor = createEditor(doc([paragraph()], []));
+    const editor = createEditor(doc([paragraph(text("See"))]));
     const upload = { ...image1, id: "upload-c", label: "Image 3" };
 
     try {
+      editor.commands.setTextSelection(4);
       expect(
         runEditorCommand(
           editor,
@@ -538,16 +538,11 @@ describe("removing an attachment", () => {
         earlier,
         upload,
       ]);
+      // At the caret, each set apart by a space.
+      expect(editor.getText()).toBe("See @Image 1 @Image 3 ");
 
       editor.commands.undo();
       expect(readEditorAttachments(editor.state.doc)).toStrictEqual([]);
-      expect(
-        runEditorCommand(
-          editor,
-          attachEditorReferences([{ ...upload, id: "" }]),
-          editor.chain()
-        )
-      ).toBeFalsy();
     } finally {
       editor.destroy();
     }
@@ -581,7 +576,27 @@ describe("removing an attachment", () => {
     }
   });
 
-  it("attaches once and removes context mentions without touching attachments", () => {
+  it("attaches at the end of the draft when the caret cannot hold a reference", () => {
+    const editor = createEditor(
+      doc([{ type: "codeBlock", content: [text("keep")] }])
+    );
+
+    try {
+      editor.commands.setTextSelection(2);
+      expect(
+        runEditorCommand(editor, attachEditorReference(image1))
+      ).toBeTruthy();
+      expect(editor.getJSON().content?.map((node) => node.type)).toStrictEqual([
+        "codeBlock",
+        "paragraph",
+      ]);
+      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([image1]);
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("attaches once and detaches every reference to a resource", () => {
     const editor = createEditor(draft());
 
     try {
@@ -688,18 +703,15 @@ describe("agent grounding", () => {
 
     for (const invalidDraft of [
       doc([paragraph(ref(invalid))]),
-      doc([paragraph()], [invalid]),
-      doc([paragraph(ref(otherKind))]),
-      doc([paragraph(ref(image1), ref(otherKind))], []),
-      doc([paragraph()], [image1, otherKind]),
+      doc([paragraph(ref(image1), ref(otherKind))]),
     ]) {
       expect(() => projectEditorReferences(invalidDraft)).toThrow(
-        /reference|attachment/iu
+        /reference/iu
       );
     }
   });
 
-  it("projects mentions by identity after reordering, with repeated labels in place", () => {
+  it("projects references by identity, with repeated labels in place", () => {
     const editor = createEditor(doc([paragraph()]));
 
     try {
@@ -721,13 +733,6 @@ describe("agent grounding", () => {
         text(" consistent."),
       ]);
 
-      // Reordering the strip changes positions, not what each mention names.
-      runEditorCommand(editor, moveEditorAttachment(image2, 0));
-      expect(readEditorAttachments(editor.state.doc)).toStrictEqual([
-        image2,
-        image1,
-      ]);
-
       // Capture an immutable snapshot; later edits cannot change it.
       const snapshot = structuredClone(editor.getJSON());
       editor.commands.clearContent();
@@ -747,9 +752,9 @@ describe("agent grounding", () => {
           { type: "text", text: " consistent." },
         ],
         references: [
-          { ...image2, key: "r1", mentioned: true, attached: true },
-          { ...image1, key: "r2", mentioned: true, attached: true },
-          { ...earlier, key: "r3", mentioned: true, attached: false },
+          { ...image2, key: "r1" },
+          { ...image1, key: "r2" },
+          { ...earlier, key: "r3" },
         ],
       });
 
@@ -778,7 +783,7 @@ describe("agent grounding", () => {
     }
   });
 
-  it("lists unmentioned attachments and ignores markers typed into text", () => {
+  it("ignores markers typed into text", () => {
     const projection = projectEditorReferences(
       doc([paragraph(text("\uE000fake\uE001 "), ref(image1))])
     );
@@ -787,14 +792,9 @@ describe("agent grounding", () => {
       { type: "text", text: "\uE000fake\uE001 " },
       { type: "reference", key: "r1" },
     ]);
+    expect(projection.references.map(({ key }) => key)).toStrictEqual(["r1"]);
     expect(
-      projection.references.map(({ key, mentioned }) => [key, mentioned])
-    ).toStrictEqual([
-      ["r1", true],
-      ["r2", false],
-    ]);
-    expect(
-      sendText(projectEditorReferences(doc([paragraph(text("Hi"))], [])))
+      sendText(projectEditorReferences(doc([paragraph(text("Hi"))])))
     ).toBe("Hi");
   });
 });

@@ -249,14 +249,14 @@ A reference is an atomic inline node storing `{ scope, id, kind, label }`. Scope
 | --- | --- |
 | `editorReferenceItem(reference, options?)` | An `@` suggestion row that inserts the reference and a space as its own Undo step. Offer only permitted resources. Pass a `label` such as “Image 1, earlier in chat” to tell same-named sources apart. |
 | `insertEditorReference(reference)` | The insertion command behind each row. |
-| `attachEditorReference(reference)`, `moveEditorAttachment(reference, index)` | Add a resource to the draft's attachment list or reorder it. Mentions stay as they are. |
-| `detachEditorReference(reference)` | Remove an attachment and every mention of it as one Undo step. Undo restores all of them in place. Other resources, even with the same label, stay. |
-| `readEditorAttachments(doc)`, `readEditorReferences(doc)` | Read the attachment list or every mention in order from a live document or its JSON. |
-| `restoreEditorReferences(json, accept)` | Validate stored or received JSON before loading it. Rejected or malformed references become text, and rejected attachments are dropped. |
+| `attachEditorReference(reference)`, `attachEditorReferences(references)` | Insert references at the caret, or at the end of the draft, as one Undo step. A resource already in the draft is skipped. |
+| `detachEditorReference(reference)` | Remove every mention of a resource as one Undo step. Undo restores all of them in place. Other resources, even with the same label, stay. |
+| `readEditorAttachments(doc)`, `readEditorReferences(doc)` | Read the distinct resources, or every mention, in reading order from a live document or its JSON. |
+| `restoreEditorReferences(json, accept)` | Validate stored or received JSON before loading it. Rejected or malformed references become text. |
 | `projectEditorReferences(json)` | Project a captured draft into Markdown text parts and reference keys, with a deduplicated manifest. |
 | `editorReferenceKey(reference)` | A string equal for two references exactly when they name the same resource. |
 
-The attachment list is a draft attribute, so explicit removal shares the editor's single Undo history. When the host revokes access, leave the document alone and resolve the reference as unavailable. On removal, retain the host resource while Undo can restore it, and re-check access when it does.
+A draft's attachments are the references in its text, so removal shares the editor's single Undo history. When the host revokes access, leave the document alone and resolve the reference as unavailable. On removal, retain the host resource while Undo can restore it, and re-check access when it does.
 
 To draw references with React, pass `createEditorReferenceView(Mention)` from `@erbium-ui/react/editor` to `createEditorReferenceExtensions`. `Mention` receives `reference` (or `null` when stored attributes are invalid), `editable` and `selected`. Render a `button` to make it activatable. Pressing it keeps focus and the selection in the text. Enter on a selected reference activates it. If the preview is unavailable, Enter still leaves the prompt unsent. Keep editable mentions out of the Tab order with `tabIndex={-1}`, since the caret moves past them. The registry's [Reference Preview](/docs/editor/reference-preview) provides styled mentions with previews.
 
@@ -265,7 +265,7 @@ Projection throws on malformed references or conflicting kinds for the same scop
 ```ts
 const { parts, references } = projectEditorReferences(snapshot);
 // parts: [{ type: "text", text: "Use " }, { type: "reference", key: "r1" }, …]
-// references: [{ key: "r1", scope, id, kind, label, mentioned, attached }, …]
+// references: [{ key: "r1", scope, id, kind, label }, …] in first-mention order
 ```
 
 ### Preset and instance

@@ -6,11 +6,7 @@ import { useEditorInstance } from "#editor/context";
 import { isEditorEditable, runEditorCommand } from "#editor/core";
 import { insertEditorQuote } from "#editor/quote";
 import { insertEditorReference } from "#editor/reference/commands";
-import {
-  editorReferenceKey,
-  readEditorAttachments,
-  readEditorReferences,
-} from "#editor/reference/core";
+import { readEditorReference, referenceNodeName } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import type { EditorSuggestionSources } from "#editor/suggestion/source";
 import { missingContext } from "#internal/dom";
@@ -18,6 +14,7 @@ import { missingContext } from "#internal/dom";
 import { useFiles, useFileBlocker } from "./attachments";
 import { canSubmit } from "./core";
 import type { createComposerDelivery, ComposerMessage } from "./core";
+import { followedPositions } from "./follow";
 import { useReferenceSources } from "./references";
 
 interface Controls {
@@ -30,12 +27,6 @@ interface Controls {
   allowAttachmentsOnly: boolean;
   sources: EditorSuggestionSources;
   context?: readonly EditorReference[];
-  /** The host's attached references the reader has not removed. */
-  attached: readonly EditorReference[];
-  /** Keys of the host references the draft may attach: `context` and `attached`. */
-  hosted: ReadonlySet<string>;
-  /** Hides one of the host's attached references until they change. */
-  dismiss: (reference: EditorReference) => void;
 }
 
 const Context = createContext<Controls | null>(null);
@@ -82,38 +73,44 @@ const useComposerActions = () => {
   };
 };
 
+/*
+ * Text or a mention makes a draft sendable. An upload, a reference in the composer's own scope,
+ * does alone only with `allowFiles`, and without a manager to hold it is missing. The host's
+ * references, such as the image open in a lightbox, never count: the reader has written nothing.
+ */
 const contentState = (
   editor: Editor | null,
   allowFiles: boolean,
-  scopeKey: string | undefined,
-  hosted: ReadonlySet<string>
+  scopeKey: string,
+  hasUploads: boolean
 ) => {
   if (!isEditorEditable(editor)) {
     return "readonly";
   }
 
   const { doc } = editor.state;
+  const followed = followedPositions(editor.state);
+  let missing = false;
+  let own = false;
 
-  const attached = readEditorAttachments(doc);
+  doc.descendants((node, position) => {
+    const reference =
+      node.type.name === referenceNodeName
+        ? readEditorReference(node.attrs)
+        : null;
 
-  // Uploads belong to the composer's scope; anything else is the host's, and it must vouch for it.
-  if (
-    attached.some(
-      (item) => item.scope !== scopeKey && !hosted.has(editorReferenceKey(item))
-    )
-  ) {
+    const upload = reference?.scope === scopeKey;
+
+    missing ||= upload && !hasUploads;
+    own ||=
+      reference !== null && !followed.has(position) && (allowFiles || !upload);
+  });
+
+  if (missing) {
     return "missing-attachment";
   }
 
-  if (
-    doc.textContent.trim() ||
-    readEditorReferences(doc).length ||
-    (allowFiles && attached.length)
-  ) {
-    return "ready";
-  }
-
-  return "empty";
+  return doc.textContent.trim() || own ? "ready" : "empty";
 };
 
 type FileBlocker = ReturnType<typeof useFileBlocker>;
@@ -148,7 +145,7 @@ const availability = (
 };
 
 const useComposerAvailability = () => {
-  const { blocked, allowAttachmentsOnly, hosted } = useControls();
+  const { blocked, allowAttachmentsOnly, scopeKey } = useControls();
   const manager = useFiles()?.manager;
   const file = useFileBlocker(manager);
   const state = useComposerSubmission();
@@ -158,7 +155,7 @@ const useComposerAvailability = () => {
   const content = useEditorState({
     editor,
     selector: () =>
-      contentState(editor, allowAttachmentsOnly, manager?.scope, hosted),
+      contentState(editor, allowAttachmentsOnly, scopeKey, Boolean(manager)),
   });
 
   return availability(content ?? "readonly", blocked, file, state);

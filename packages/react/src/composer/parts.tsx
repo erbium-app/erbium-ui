@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 
 import { useAttachmentManager } from "#attachment-manager/client";
 import type {
@@ -22,11 +22,7 @@ import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
-import {
-  editorReferenceKey,
-  readEditorAttachments,
-  readEditorReferences,
-} from "#editor/reference/core";
+import { readEditorReferences } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import { createEditorReferenceExtensions } from "#editor/reference/node";
 import type { EditorReferenceOptions } from "#editor/reference/node";
@@ -57,6 +53,12 @@ import type {
   ComposerRequest,
   ComposerReceipt,
 } from "./core";
+import {
+  followExtension,
+  followReferences,
+  isFollowTransaction,
+  ownDraft,
+} from "./follow";
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
@@ -79,9 +81,9 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   context?: readonly EditorReference[];
   /**
    * The host's references attached for as long as they are passed, such as the image open in a
-   * lightbox. They come first in the attachments and go with a send, but never enter the
-   * document, its Undo history or a stored draft, and alone they do not make a draft sendable.
-   * Removing one hides it until the list changes.
+   * lightbox. Each shows as a reference at the start of the draft, or in place of the one it
+   * replaces, and goes with a send. They never enter Undo or a stored draft, and alone they do
+   * not make a draft sendable. Deleting one keeps it out until the list changes.
    */
   attached?: readonly EditorReference[];
   attachments?: ComposerFiles<Result>;
@@ -157,55 +159,34 @@ const noPlugins: readonly ComposerPlugin[] = [];
 
 const noReferences: readonly EditorReference[] = [];
 
-const noKeys: ReadonlySet<string> = new Set();
+const isEmptyDraft = (doc: Node) =>
+  doc.textContent.trim() === "" && readEditorReferences(doc).length === 0;
 
 /*
- * The host's attached references, less the ones the reader removed. A removal lasts until the
- * host passes a different list, such as when the lightbox pages to another image.
+ * Keeps the host's references in the draft while they are passed. Render it after the parts, so
+ * the ones that follow the document have subscribed when it changes.
  */
-const useAttached = (
-  attached: readonly EditorReference[],
-  context: readonly EditorReference[]
-) => {
-  const listed = attached.map(editorReferenceKey).join("\n");
-  const [removed, setRemoved] = useState({ listed, keys: noKeys });
+const FollowAttached = ({
+  references,
+  editorRef,
+}: {
+  references: readonly EditorReference[];
+  editorRef: RefObject<Editor | null>;
+}) => {
+  const editor = useEditorInstance();
 
-  if (removed.listed !== listed) {
-    setRemoved({ listed, keys: noKeys });
-  }
+  useLayoutEffect(() => {
+    editorRef.current = editor;
+  }, [editor, editorRef]);
 
-  const visible = useMemo(
-    () =>
-      removed.keys.size === 0
-        ? attached
-        : attached.filter(
-            (reference) => !removed.keys.has(editorReferenceKey(reference))
-          ),
-    [attached, removed.keys]
-  );
+  useEffect(() => {
+    if (editor) {
+      followReferences(editor, references);
+    }
+  }, [editor, references]);
 
-  const hosted = useMemo(
-    () => new Set([...context, ...attached].map(editorReferenceKey)),
-    [context, attached]
-  );
-
-  const dismiss = useStableCallback((reference: EditorReference) => {
-    const key = editorReferenceKey(reference);
-
-    setRemoved((current) =>
-      current.listed === listed && !current.keys.has(key)
-        ? { listed, keys: new Set([...current.keys, key]) }
-        : current
-    );
-  });
-
-  return { attached: visible, hosted, dismiss };
+  return null;
 };
-
-const isEmptyDraft = (doc: Node) =>
-  doc.textContent.trim() === "" &&
-  readEditorReferences(doc).length === 0 &&
-  readEditorAttachments(doc).length === 0;
 
 // Runs before the mounted editor paints, so a stored draft never flashes the empty state.
 const RestoreDraft = ({
@@ -277,7 +258,7 @@ const Draft = <Data, Intent, Result>(
     data,
     plugins = noPlugins,
     context,
-    attached: attachedProp = noReferences,
+    attached = noReferences,
     submitOn,
     taskItem,
     referenceView,
@@ -290,10 +271,7 @@ const Draft = <Data, Intent, Result>(
 
   const files = useDraftFiles(manager, props.attachments);
 
-  const { attached, hosted, dismiss } = useAttached(
-    attachedProp,
-    context ?? noReferences
-  );
+  const editorRef = useRef<Editor | null>(null);
 
   const delivery = useMemo(() => createComposerDelivery(), []);
   const [generation, setGeneration] = useState(0);
@@ -317,19 +295,7 @@ const Draft = <Data, Intent, Result>(
     }
 
     restoring.current = true;
-    // `setContent` keeps the current document attributes, which hold the attachments.
-    editor
-      .chain()
-      .setMeta("addToHistory", false)
-      .setContent(draft.document)
-      .command(({ tr }) => {
-        for (const [name, value] of Object.entries(doc.attrs)) {
-          tr.setDocAttribute(name, value);
-        }
-
-        return true;
-      })
-      .run();
+    editor.chain().setMeta("addToHistory", false).setContent(doc).run();
     restoring.current = false;
   });
 
@@ -339,7 +305,7 @@ const Draft = <Data, Intent, Result>(
       scopeKey,
       revision.current,
       data,
-      { manager, attached, hosted },
+      manager,
       preset.extensions
     )
   );
@@ -362,7 +328,7 @@ const Draft = <Data, Intent, Result>(
 
   const submit = useStableCallback((editor: Editor) => {
     const reason = availability(
-      contentState(editor, allowAttachmentsOnly, manager?.scope, hosted),
+      contentState(editor, allowAttachmentsOnly, scopeKey, Boolean(manager)),
       blocked || readOnly,
       manager?.blockers()[0]?.status,
       delivery.getSnapshot()
@@ -424,6 +390,7 @@ const Draft = <Data, Intent, Result>(
         clipboard: uploads ? { onFiles: paste } : undefined,
         extensions: [
           ...createEditorReferenceExtensions(referenceView),
+          followExtension,
           ...(preset.extensions ?? []),
         ],
       }),
@@ -442,15 +409,9 @@ const Draft = <Data, Intent, Result>(
       allowAttachmentsOnly,
       sources,
       context,
-      attached,
-      hosted,
-      dismiss,
       blocked: blocked || readOnly,
     }),
     [
-      attached,
-      hosted,
-      dismiss,
       delivery,
       validateEmpty,
       scopeKey,
@@ -474,14 +435,26 @@ const Draft = <Data, Intent, Result>(
         defaultValue={generation === 0 ? defaultValue : undefined}
         readOnly={readOnly}
         onDocumentChange={(doc, details) => {
-          revision.current += 1;
           files?.intake.onDocumentChange(doc);
 
-          if (onDraftChange && !restoring.current) {
-            const document: unknown = doc.toJSON();
+          // Following the host, as when a lightbox pages, is not the reader's edit.
+          const followed = [
+            details.transaction,
+            ...details.appendedTransactions,
+          ].every(isFollowTransaction);
+
+          if (!followed) {
+            revision.current += 1;
+          }
+
+          const state = editorRef.current?.state;
+
+          if (onDraftChange && !restoring.current && !followed && state) {
+            const own = ownDraft(state);
+            const document: unknown = own.toJSON();
 
             onDraftChange(
-              isEmptyDraft(doc)
+              isEmptyDraft(own)
                 ? null
                 : readComposerDraft({
                     version: COMPOSER_DRAFT_VERSION,
@@ -499,6 +472,7 @@ const Draft = <Data, Intent, Result>(
         <Files value={files}>
           {files ? <ComposerZone>{children}</ComposerZone> : children}
         </Files>
+        <FollowAttached references={attached} editorRef={editorRef} />
       </ManagedEditorRoot>
     </Context>
   );

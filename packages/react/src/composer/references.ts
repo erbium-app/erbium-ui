@@ -22,7 +22,21 @@ const useComposerResolver = (
 ): ReferencePreviewResolver => {
   const manager = useFiles()?.manager;
   const files = useReferenceFiles();
-  const snapshot = () => files.map((file) => manager?.status(file)).join(",");
+
+  // Each file's status and whole percent sent, so progress redraws without a render per byte.
+  const snapshot = () =>
+    files
+      .map((file) => {
+        const upload = manager?.uploads.get(file.id);
+
+        const percent =
+          upload && upload.total > 0
+            ? Math.floor((upload.loaded / upload.total) * 100)
+            : "";
+
+        return `${String(manager?.status(file))}:${String(percent)}`;
+      })
+      .join(",");
 
   const statuses = useSyncExternalStore(
     manager?.subscribe ?? noop,
@@ -35,7 +49,11 @@ const useComposerResolver = (
     const values = statuses.split(",");
 
     const states = new Map(
-      files.map((file, index) => [file.id, values[index]])
+      files.map((file, index) => {
+        const [status, percent = ""] = values[index]?.split(":") ?? [];
+
+        return [file.id, { status, percent }];
+      })
     );
 
     const resolveFile: ReferencePreviewResolver = (reference) => {
@@ -43,17 +61,29 @@ const useComposerResolver = (
         return resolve?.(reference);
       }
 
-      const status = states.get(reference.id);
+      const { status, percent } = states.get(reference.id) ?? {};
 
       if (status === undefined || status === "missing") {
         return { status: "unavailable" };
       }
 
-      if (status !== "ready") {
-        return { status: status === "failed" ? "failed" : "loading" };
+      const upload = manager.uploads.get(reference.id);
+
+      if (status === "failed") {
+        return {
+          status: "failed",
+          retry: () => {
+            manager.uploads.retry(reference.id);
+          },
+        };
       }
 
-      const upload = manager.uploads.get(reference.id);
+      if (status !== "ready") {
+        return {
+          status: "loading",
+          progress: percent === "" ? undefined : Number(percent) / 100,
+        };
+      }
 
       const url =
         upload?.file.type.startsWith("image/") === true

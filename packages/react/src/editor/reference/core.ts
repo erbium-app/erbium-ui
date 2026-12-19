@@ -123,30 +123,31 @@ const occurrences = (doc: EditorReferenceDocument) => {
 const readEditorReferences = (doc: EditorReferenceDocument) =>
   occurrences(doc).flatMap((attrs) => readEditorReference(attrs) ?? []);
 
-/** The resources attached to the draft, in their attachment order, without duplicates. */
+/**
+ * The resources the draft is attached to: one entry per distinct reference in it, in reading
+ * order. Every reference in the text is an attachment; repeating one does not attach it twice.
+ */
 const readEditorAttachments = (
   doc: EditorReferenceDocument
 ): EditorReference[] => {
-  const stored: unknown = doc.attrs?.attachments;
   const seen = new Set<string>();
 
-  return (Array.isArray(stored) ? stored : []).flatMap((value) => {
-    const reference = readEditorReference(value);
+  return readEditorReferences(doc).filter((reference) => {
+    const key = editorReferenceKey(reference);
 
-    if (reference === null || seen.has(editorReferenceKey(reference))) {
-      return [];
+    if (seen.has(key)) {
+      return false;
     }
 
-    seen.add(editorReferenceKey(reference));
+    seen.add(key);
 
-    return [reference];
+    return true;
   });
 };
 
 /**
  * Prepares stored or received JSON before it becomes a draft. A reference that is malformed or
- * that `accept` rejects becomes its readable text, keeping its marks; rejected attachments are
- * dropped. Check scope, kind, version and current permissions in `accept`.
+ * that `accept` rejects becomes its readable text, keeping its marks. Check scope, kind, version and current permissions in `accept`.
  */
 const restoreEditorReferences = (
   doc: JSONContent,
@@ -174,21 +175,7 @@ const restoreEditorReferences = (
       : node;
   };
 
-  const restored = restore(doc);
-
-  if (doc.type !== "doc") {
-    return restored;
-  }
-
-  return {
-    ...restored,
-    attrs: {
-      ...doc.attrs,
-      attachments: readEditorAttachments(doc).filter((reference) =>
-        accept(reference)
-      ),
-    },
-  };
+  return restore(doc);
 };
 
 export {

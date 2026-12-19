@@ -15,7 +15,6 @@ export {
   detachEditorReference,
   editorReferenceItem,
   insertEditorReference,
-  moveEditorAttachment,
 } from "./commands";
 
 export { createEditorReferenceExtensions } from "./node";

@@ -1,5 +1,8 @@
 import type { ChainedCommands } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
+import type { NodeType } from "@tiptap/pm/model";
+import { Selection } from "@tiptap/pm/state";
+import type { Transaction } from "@tiptap/pm/state";
 
 import type { EditorCommand } from "#editor/core";
 import type { EditorSuggestionItem } from "#editor/suggestion/source";
@@ -75,102 +78,113 @@ const editorReferenceItem = (
   command: insertEditorReference(reference),
 });
 
-const setAttachments = (
-  chain: ChainedCommands,
-  update: (attachments: EditorReference[]) => EditorReference[] | null
-) =>
-  chain.command(({ tr }) => {
-    if (!Object.hasOwn(tr.doc.attrs, "attachments")) {
-      return false;
+// Whether the selection can take a reference where it starts.
+const holdsReference = (tr: Transaction, type: NodeType) => {
+  const { $from } = tr.selection;
+
+  return $from.parent.contentMatchAt($from.index()).matchType(type) !== null;
+};
+
+// Moves the selection to the end of the draft, in a new paragraph if the last block takes no
+// references, such as a code block.
+const selectDraftEnd = (tr: Transaction, type: NodeType) => {
+  tr.setSelection(Selection.atEnd(tr.doc));
+
+  if (!holdsReference(tr, type)) {
+    const paragraph = tr.doc.type.schema.nodes.paragraph?.create();
+
+    if (paragraph) {
+      tr.insert(tr.doc.content.size, paragraph);
+      tr.setSelection(Selection.atEnd(tr.doc));
     }
+  }
+};
 
-    const current = readEditorAttachments(tr.doc);
-    const next = update(current);
-
-    if (!next) {
-      return false;
-    }
-
-    if (next === current) {
-      return true;
-    }
-
-    closeHistory(tr);
-    tr.setDocAttribute("attachments", next);
-    tr.setMeta(boundaryKey, true);
-
-    return true;
-  });
+const isSpace = (text: string) => text === "" || /^\s$/u.test(text);
 
 /**
- * Attaches resources to the draft, last in order, as one Undo step. Ones already attached are
- * skipped; if none is new it changes nothing. It fails if any reference is invalid.
+ * Attaches resources to the draft as references at the caret, in order, as one Undo step, or at
+ * the end of the draft when the caret cannot take one. A space separates them from the text
+ * around them. Ones already in the draft are skipped; if none is new it changes nothing. It fails
+ * if any reference is invalid.
  */
 const attachEditorReferences = (
   references: readonly EditorReference[]
 ): EditorCommand => ({
-  apply: (chain) =>
-    setAttachments(chain, (attachments) => {
-      const keys = new Set(attachments.map(editorReferenceKey));
-      const added: EditorReference[] = [];
+  apply: (chain, editor) => {
+    const type = editor.schema.nodes[referenceNodeName];
 
-      for (const reference of references) {
-        const attrs = readEditorReference(reference);
+    const parsed = references.map((reference) =>
+      readEditorReference(reference)
+    );
 
-        if (!attrs) {
-          return null;
+    if (!type || parsed.some((reference) => reference === null)) {
+      return unavailable(chain);
+    }
+
+    return chain.command(({ tr }) => {
+      const keys = new Set(
+        readEditorAttachments(tr.doc).map(editorReferenceKey)
+      );
+
+      const added = parsed.filter((reference) => {
+        const key = reference ? editorReferenceKey(reference) : "";
+
+        if (!reference || keys.has(key)) {
+          return false;
         }
 
-        const key = editorReferenceKey(attrs);
+        keys.add(key);
 
-        if (!keys.has(key)) {
-          keys.add(key);
-          added.push(attrs);
-        }
+        return true;
+      });
+
+      if (added.length === 0) {
+        return true;
       }
 
-      return added.length === 0 ? attachments : [...attachments, ...added];
-    }),
+      if (!holdsReference(tr, type)) {
+        selectDraftEnd(tr, type);
+      }
+
+      if (!holdsReference(tr, type)) {
+        return false;
+      }
+
+      closeHistory(tr);
+      tr.setMeta(boundaryKey, true);
+
+      const { $from } = tr.selection;
+
+      const before = $from.parent.textBetween(
+        Math.max($from.parentOffset - 1, 0),
+        $from.parentOffset,
+        "",
+        "\uFFFC"
+      );
+
+      if (!isSpace(before)) {
+        tr.insertText(" ");
+      }
+
+      for (const reference of added) {
+        tr.replaceSelectionWith(type.create(reference));
+        tr.insertText(" ");
+      }
+
+      return true;
+    });
+  },
 });
 
-/** Attaches a resource to the draft, last in order. Already attached, it changes nothing. */
+/** Attaches a resource to the draft as a reference at the caret. Already there, it changes nothing. */
 const attachEditorReference = (reference: EditorReference): EditorCommand =>
   attachEditorReferences([reference]);
 
-/** Moves an attached resource to `index` in the attachment order. Mentions stay as they are. */
-const moveEditorAttachment = (
-  reference: Pick<EditorReference, "scope" | "id">,
-  index: number
-): EditorCommand => ({
-  apply: (chain) =>
-    setAttachments(chain, (attachments) => {
-      const key = editorReferenceKey(reference);
-
-      const from = attachments.findIndex(
-        (item) => editorReferenceKey(item) === key
-      );
-
-      const moved = attachments[from];
-
-      if (
-        moved === undefined ||
-        !Number.isInteger(index) ||
-        index < 0 ||
-        index >= attachments.length
-      ) {
-        return null;
-      }
-
-      return from === index
-        ? attachments
-        : attachments.toSpliced(from, 1).toSpliced(index, 0, moved);
-    }),
-});
-
 /**
- * Removes an attached resource and every mention of it, in its own Undo step. One Undo restores
- * the attachment and each mention where it was. Mentions of other resources, including ones
- * that share its label, are untouched. The host's resource itself is not deleted.
+ * Detaches a resource: removes every reference to it, in its own Undo step, which restores each
+ * where it was. References to other resources, including ones that share its label, are
+ * untouched. The host's resource itself is not deleted.
  */
 const detachEditorReference = (
   reference: Pick<EditorReference, "scope" | "id">
@@ -178,12 +192,6 @@ const detachEditorReference = (
   apply: (chain) =>
     chain.command(({ tr }) => {
       const key = editorReferenceKey(reference);
-      const attachments = readEditorAttachments(tr.doc);
-
-      const remaining = attachments.filter(
-        (item) => editorReferenceKey(item) !== key
-      );
-
       const ranges: number[] = [];
 
       tr.doc.descendants((node, position) => {
@@ -197,7 +205,7 @@ const detachEditorReference = (
         }
       });
 
-      if (remaining.length === attachments.length && ranges.length === 0) {
+      if (ranges.length === 0) {
         return false;
       }
 
@@ -207,7 +215,6 @@ const detachEditorReference = (
         tr.delete(position, position + 1);
       }
 
-      tr.setDocAttribute("attachments", remaining);
       tr.setMeta(boundaryKey, true);
 
       return true;
@@ -220,5 +227,4 @@ export {
   detachEditorReference,
   editorReferenceItem,
   insertEditorReference,
-  moveEditorAttachment,
 };

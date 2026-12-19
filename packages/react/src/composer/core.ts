@@ -1,6 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
 
-import { editorReferenceKey } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import type { EditorReferenceProjection } from "#editor/reference/projection";
 
@@ -10,6 +9,10 @@ interface ComposerMessage<
 > extends EditorReferenceProjection {
   readonly markdown: string;
   readonly text: string;
+  /**
+   * Every resource the draft references, once each, in reading order. An upload carries its
+   * handler's result; a host reference has `null`, as the host already holds it.
+   */
   readonly attachments: readonly (EditorReference & {
     result: Result | null;
   })[];
@@ -206,27 +209,125 @@ const readComposerDraft = (value: unknown): ComposerDraft | null => {
   return createComposerDraft(document);
 };
 
-/**
- * Everything the next send carries, in order: the host's `attached` references the reader has
- * not removed, then the draft's own attachments, uploads and host references alike. A reference
- * held in both places is listed once.
- */
-const sendOrder = (
-  attached: readonly EditorReference[],
-  drafted: readonly EditorReference[]
-) => {
-  const drafts = new Set(drafted.map(editorReferenceKey));
+/** Where a file's bytes are, as TanStack AI and AG-UI name it: inline, at a URL, or a provider's handle. */
+type ComposerContentSource =
+  | { type: "data"; value: string; mimeType: string }
+  | { type: "url"; value: string; mimeType?: string }
+  | { type: "file"; value: string; provider?: string; mimeType?: string };
 
-  return [
-    ...attached.filter(
-      (reference) => !drafts.has(editorReferenceKey(reference))
-    ),
-    ...drafted,
-  ];
+/** A part of a message as TanStack AI's `ContentPart` names it, so it goes to `sendMessage` as it is. */
+type ComposerContentPart =
+  | { type: "text"; content: string }
+  | { type: ComposerModality; id: string; source: ComposerContentSource };
+
+type ComposerAttachment<Result> = ComposerMessage<
+  unknown,
+  Result
+>["attachments"][number];
+
+const modalities = ["image", "audio", "video", "document"] as const;
+
+/** What a file part holds, as TanStack AI's modalities name it. */
+type ComposerModality = (typeof modalities)[number];
+
+const sourceTypes = new Set(["data", "url", "file"]);
+
+// The string a field's descriptor holds, read without running getters.
+const textOf = (field: PropertyDescriptor | undefined) => {
+  const found: unknown = field?.value;
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this parses an upload's result, the boundary where the host's value enters.
+  return typeof found === "string" ? found : null;
+};
+
+/** Whether an upload's result is already a content source, as `fileContentSource` returns. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- an upload's result is whatever the host's handler returned.
+const isContentSource = (value: unknown): value is ComposerContentSource => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const type = textOf(Object.getOwnPropertyDescriptor(value, "type"));
+
+  return (
+    type !== null &&
+    sourceTypes.has(type) &&
+    textOf(Object.getOwnPropertyDescriptor(value, "value")) !== null
+  );
+};
+
+// The part a file becomes: by its MIME type, then by its reference kind, else a document.
+const modality = (
+  kind: string,
+  mimeType: string | undefined
+): ComposerModality => {
+  const media = mimeType?.split("/")[0];
+
+  const found = modalities.find(
+    (name) => name !== "document" && name === media
+  );
+
+  return found ?? (kind === "image" ? "image" : "document");
+};
+
+/**
+ * The message as TanStack AI content parts, ready for `sendMessage({ content })`: its Markdown as
+ * a text part, then one part per attachment that has a source. Each part's `id` is the
+ * reference's id. By default an upload whose result is a content source, such as one from
+ * `fileContentSource`, becomes a part; pass `source` to map other results and host references,
+ * returning `null` to leave one out.
+ */
+const composerContentParts = <Result>(
+  message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
+  source: (
+    attachment: ComposerAttachment<Result>
+  ) => ComposerContentSource | null = ({ result }) =>
+    isContentSource(result) ? result : null
+): ComposerContentPart[] => {
+  const parts: ComposerContentPart[] = message.markdown.trim()
+    ? [{ type: "text", content: message.markdown }]
+    : [];
+
+  for (const attachment of message.attachments) {
+    const found = source(attachment);
+
+    if (found) {
+      parts.push({
+        type: modality(attachment.kind, found.mimeType),
+        id: attachment.id,
+        source: found,
+      });
+    }
+  }
+
+  return parts;
+};
+
+/**
+ * Reads a file as an inline content source, for an upload handler without storage of its own. It
+ * travels with each request, so keep files small, or upload to storage and return a `url` source.
+ */
+const fileContentSource = async (
+  file: File
+): Promise<ComposerContentSource> => {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+
+  // In slices, so a large file never exceeds the argument limit of fromCharCode.
+  for (let index = 0; index < bytes.length; index += 0x80_00) {
+    binary += String.fromCodePoint(...bytes.subarray(index, index + 0x80_00));
+  }
+
+  return {
+    type: "data",
+    value: btoa(binary),
+    mimeType: file.type || "application/octet-stream",
+  };
 };
 
 export {
-  sendOrder,
+  composerContentParts,
+  fileContentSource,
   canSubmit,
   createComposerDelivery,
   acceptSubmission,
@@ -236,6 +337,8 @@ export {
 };
 
 export type {
+  ComposerContentPart,
+  ComposerContentSource,
   ComposerDraft,
   ComposerMessage,
   ComposerRequest,

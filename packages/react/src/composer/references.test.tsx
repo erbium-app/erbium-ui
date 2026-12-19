@@ -10,7 +10,7 @@ import {
   useComposerAttachments,
   useComposerAvailability,
 } from "./index";
-import type { ComposerMessage } from "./index";
+import type { ComposerDraft, ComposerMessage } from "./index";
 
 const image = (id: string): EditorReference => ({
   id,
@@ -21,7 +21,6 @@ const image = (id: string): EditorReference => ({
 
 const first = image("1");
 const second = image("2");
-const stranger = image("unknown");
 
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
@@ -56,14 +55,6 @@ const Controls = () => {
         }}
       >
         Attach first
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          attach(stranger);
-        }}
-      >
-        Attach stranger
       </button>
       <button
         type="button"
@@ -132,7 +123,7 @@ const availability = () =>
   screen.getByRole("status", { name: "Availability" }).textContent;
 
 describe("composer host references", () => {
-  it("attaches what the host shows, follows it, and sends it without a result", async () => {
+  it("follows what the host shows as a reference, and sends it without a result", async () => {
     const send = vi.fn<(message: ComposerMessage) => void>();
     render(<Host onSubmit={send} />);
     await screen.findByRole("textbox");
@@ -153,16 +144,25 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(send).toHaveBeenCalledOnce();
     });
-    expect(send.mock.calls[0]?.[0].attachments).toStrictEqual([
-      { ...first, result: null },
-    ]);
+
+    const [message] = send.mock.calls[0] ?? [];
+
+    expect({
+      attachments: message?.attachments,
+      markdown: message?.markdown,
+    }).toStrictEqual({
+      attachments: [{ ...first, result: null }],
+      markdown: "@Image 1 Bluer",
+    });
 
     // Gone once the host stops passing it.
     click("Close");
-    expect(listed()).toStrictEqual([]);
+    await waitFor(() => {
+      expect(listed()).toStrictEqual([]);
+    });
   });
 
-  it("hides a removed host reference until the host passes another", async () => {
+  it("keeps a deleted host reference out until the host passes another", async () => {
     render(<Host onSubmit={vi.fn<() => void>()} />);
     await screen.findByRole("textbox");
 
@@ -173,27 +173,23 @@ describe("composer host references", () => {
     expect(listed()).toStrictEqual(["Image 1"]);
   });
 
-  it("attaches a host reference from context once, and blocks one the host never listed", async () => {
+  it("attaches a host reference once, at the caret, and keeps it after the host lets go", async () => {
     render(<Host onSubmit={vi.fn<() => void>()} />);
     await screen.findByRole("textbox");
 
-    click("View first");
+    click("Close");
+    click("Attach first");
     click("Attach first");
 
-    // Shown once, though the draft and the host both hold it.
     await waitFor(() => {
       expect(listed()).toStrictEqual(["Image 1"]);
     });
-    // Listed in context, so it is valid; without text the draft is only empty.
-    expect(availability()).toBe("empty");
+    // Attached by the reader, it counts as a mention would.
+    expect(availability()).toBe("ready");
 
+    click("View first");
     click("Close");
     expect(listed()).toStrictEqual(["Image 1"]);
-
-    click("Attach stranger");
-    await waitFor(() => {
-      expect(availability()).toBe("missing-attachment");
-    });
   });
 
   it("quotes text at the end of the draft, with the caret below it", async () => {
@@ -201,6 +197,7 @@ describe("composer host references", () => {
     render(<Host onSubmit={send} />);
     await screen.findByRole("textbox");
 
+    click("Close");
     click("Quote");
     click("Type");
     await waitFor(() => {
@@ -214,5 +211,53 @@ describe("composer host references", () => {
     expect(send.mock.calls[0]?.[0].markdown).toBe(
       "> Line one\n>\n> Line two\n\nBluer"
     );
+  });
+
+  it("swaps the reference in place as the host pages, and Undo never brings one back", async () => {
+    const send = vi.fn<(message: ComposerMessage) => void>();
+    render(<Host onSubmit={send} />);
+    const input = await screen.findByRole("textbox");
+
+    click("Type");
+    click("View first");
+    await waitFor(() => {
+      expect(input.textContent).toBe("@Image 1 Bluer");
+    });
+
+    fireEvent.keyDown(input, { key: "z", ctrlKey: true });
+    fireEvent.keyDown(input, { key: "z", metaKey: true });
+    expect(input.textContent).not.toContain("Image 2");
+  });
+
+  it("leaves the host's reference out of a stored draft", async () => {
+    const drafts = vi.fn<(draft: ComposerDraft | null) => void>();
+
+    render(
+      <Composer.Root
+        label="Prompt"
+        scopeKey="draft"
+        attached={[second]}
+        onDraftChange={drafts}
+        onSubmit={vi.fn<() => void>()}
+      >
+        <Controls />
+      </Composer.Root>
+    );
+    await screen.findByRole("textbox");
+    await waitFor(() => {
+      expect(listed()).toStrictEqual(["Image 2"]);
+    });
+    // Following the host is no edit, so nothing is stored for it.
+    expect(drafts).not.toHaveBeenCalled();
+
+    click("Type");
+    await waitFor(() => {
+      expect(drafts.mock.lastCall?.[0]?.document).toStrictEqual({
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "Bluer" }] },
+        ],
+      });
+    });
   });
 });

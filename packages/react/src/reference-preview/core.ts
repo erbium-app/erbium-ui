@@ -45,6 +45,8 @@ interface ReferencePreviewResolution {
   thumbnail?: string;
   /** Upload or processing progress from 0 to 1 while loading. */
   progress?: number;
+  /** Tries a failed upload again. Given, a failed reference offers Retry. */
+  retry?: () => void;
 }
 
 type ReferencePreviewResolver = (

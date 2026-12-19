@@ -265,12 +265,23 @@ describe("restored attachments", () => {
   it("keeps a file whose upload is gone and blocks sending", async () => {
     const draft = createComposerDraft({
       type: "doc",
-      attrs: {
-        attachments: [
-          { scope: "A", id: "gone", kind: "file", label: "notes.txt" },
-        ],
-      },
-      content: [{ type: "paragraph", content: [{ type: "text", text: "hi" }] }],
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "reference",
+              attrs: {
+                scope: "A",
+                id: "gone",
+                kind: "file",
+                label: "notes.txt",
+              },
+            },
+            { type: "text", text: " hi" },
+          ],
+        },
+      ],
     });
 
     render(

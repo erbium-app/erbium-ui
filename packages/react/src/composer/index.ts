@@ -14,12 +14,16 @@ export type { ComposerRootProps } from "./parts";
 
 export {
   canSubmit,
+  composerContentParts,
   createComposerDelivery,
   createComposerDraft,
+  fileContentSource,
   readComposerDraft,
 } from "./core";
 
 export type {
+  ComposerContentPart,
+  ComposerContentSource,
   ComposerDraft,
   ComposerMessage,
   ComposerRequest,

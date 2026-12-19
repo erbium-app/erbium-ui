@@ -89,14 +89,6 @@ const draftExtension = (onActivate: EditorReferenceOptions["onActivate"]) =>
     name: "referenceDraft",
     // Ahead of the composer's submit key, so Enter on a selected reference never sends.
     priority: 1200,
-    addGlobalAttributes: () => [
-      {
-        types: ["doc"],
-        attributes: {
-          attachments: { default: [], rendered: false },
-        },
-      },
-    ],
     addProseMirrorPlugins() {
       const { editor } = this;
 
@@ -141,8 +133,8 @@ const draftExtension = (onActivate: EditorReferenceOptions["onActivate"]) =>
   });
 
 /**
- * The opt-in inline reference: an atomic node holding a scoped identity, and a draft attribute
- * listing attached resources. Add it to the composer preset's `extensions`.
+ * The opt-in inline reference: an atomic node holding a scoped identity. The references in a
+ * draft are its attachments. Add it to the composer preset's `extensions`.
  */
 const createEditorReferenceExtensions = ({
   nodeView,

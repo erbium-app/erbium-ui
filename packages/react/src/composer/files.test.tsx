@@ -46,6 +46,14 @@ const Controls = () => {
       >
         Undo
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          insertText("Read this");
+        }}
+      >
+        Type
+      </button>
       {attachments.map((file) => (
         <button
           type="button"
@@ -81,6 +89,7 @@ const fixture = (onSubmit: (message: ComposerMessage) => void) => (
     label="Draft"
     scopeKey="files"
     attachments={{ upload, target: "page", accept: ".md" }}
+    allowAttachmentsOnly
     onSubmit={onSubmit}
   >
     <Controls />
@@ -98,9 +107,14 @@ describe("headless composer files", () => {
         onSubmit={send}
         defaultValue={{
           type: "doc",
-          attrs: { attachments: [attachment] },
           content: [
-            { type: "paragraph", content: [{ type: "text", text: "Hello" }] },
+            {
+              type: "paragraph",
+              content: [
+                { type: "reference", attrs: attachment },
+                { type: "text", text: " Hello" },
+              ],
+            },
           ],
         }}
       >
@@ -119,9 +133,8 @@ describe("headless composer files", () => {
     const input = await screen.findByRole("textbox");
     drop(new File(["x"], "notes.md"));
     await screen.findByText("Remove notes.md");
-    click("Mention");
-    await screen.findByRole("option", { name: "notes.md" });
-    fireEvent.keyDown(input, { key: "Tab" });
+    // The file lands in the text, as a reference at the caret.
+    expect(input.textContent?.trim()).toBe("@notes.md");
     click("Remove notes.md");
     expect(input.textContent?.trim()).toBe("");
     // ProseMirror scrolls to the restored selection. jsdom has no range layout.
@@ -145,7 +158,7 @@ describe("headless composer files", () => {
     const message = send.mock.calls[0]?.[0];
     expect(message?.markdown.trim()).toBe("@notes.md");
     expect(message?.references).toMatchObject([
-      { attached: true, mentioned: true },
+      { key: "r1", label: "notes.md" },
     ]);
     expect(message?.attachments).toMatchObject([
       { label: "notes.md", result: "remote-notes.md" },
@@ -155,24 +168,31 @@ describe("headless composer files", () => {
   it("refreshes open results without remounting the list or losing selection", async () => {
     render(fixture(() => {}));
     const input = await screen.findByRole("textbox");
-    drop(new File(["x"], "one.md"), new File(["y"], "two.md"));
-    await screen.findByText("Remove one.md");
+    drop(
+      new File(["x"], "one.md"),
+      new File(["y"], "two.md"),
+      new File(["z"], "three.md")
+    );
+    await screen.findByText("Remove three.md");
     click("Mention");
     const list = await screen.findByRole("listbox");
-    await screen.findByRole("option", { name: "two.md" });
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    drop(new File(["z"], "three.md"));
     await screen.findByRole("option", { name: "three.md" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(
+      screen
+        .getByRole("option", { name: "two.md" })
+        .getAttribute("aria-selected")
+    ).toBe("true");
+    click("Remove one.md");
+    await waitFor(() => {
+      expect(screen.queryByRole("option", { name: "one.md" })).toBeNull();
+    });
     expect(screen.getByRole("listbox")).toBe(list);
     expect(
       screen
         .getByRole("option", { name: "two.md" })
         .getAttribute("aria-selected")
     ).toBe("true");
-    click("Remove two.md");
-    await waitFor(() => {
-      expect(screen.queryByRole("option", { name: "two.md" })).toBeNull();
-    });
   });
 
   it("preserves structured rejection reasons and clears them with a successful draft", async () => {
@@ -181,9 +201,8 @@ describe("headless composer files", () => {
     const file = new File(["x"], "notes.md");
     drop(file, file, new File(["a"], "image.jpg"));
     await screen.findByText("type,duplicate");
-    click("Mention");
-    await screen.findByRole("option");
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+    click("Type");
+    await screen.findByText("ready");
     click("Send");
     await waitFor(() => {
       expect(screen.queryByText("type,duplicate")).toBeNull();
