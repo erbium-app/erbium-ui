@@ -284,7 +284,7 @@ const LightboxContent = ({
             // Shared by the slides, header, and footer so they stay aligned.
             "[--lb-safe-bottom:env(safe-area-inset-bottom,0px)] [--lb-safe-top:env(safe-area-inset-top,0px)]",
             // A footer taller than the inset, such as one holding a composer, reserves its height.
-            "[--lb-footer-min:calc(4rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
+            "[--lb-footer-min:calc(4rem+var(--lb-safe-bottom))] [--lb-footer-pad-bottom:calc(0.75rem+var(--lb-safe-bottom))] [--lb-inset-top:calc(4rem+var(--lb-safe-top))] [--lb-inset-x:0px]",
             "md:[--lb-footer-min:calc(4.5rem+var(--lb-safe-bottom))] md:[--lb-inset-top:calc(4.5rem+var(--lb-safe-top))] md:[--lb-inset-x:4.5rem]",
             "has-data-[slot=lightbox-thumbnail-strip]:[--lb-footer-min:calc(8rem+var(--lb-safe-bottom))]",
             // The footer rests at --lb-footer-min and grows with what it holds; the slides clear it
@@ -438,7 +438,8 @@ const LightboxHeader = ({ className, ...props }: ComponentProps<"div">) => (
 /* The footer is at least as tall as the bottom inset, and grows with what it holds. Its height is
    published on the content as --lb-footer-height, so the slides fit the media above it rather
    than behind it. It is measured as it mounts, before the open transition captures the layout,
-   and again whenever it resizes. */
+   and again whenever it resizes. It owns the space between the media and what it holds, above and
+   below, so no child has to bring a margin and none ends up against the image. */
 const LightboxFooter = ({
   className,
   ref,
@@ -479,7 +480,7 @@ const LightboxFooter = ({
       ref={useMergedRefs(ref, footerRef)}
       data-slot="lightbox-footer"
       className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex min-h-(--lb-footer-min) flex-col items-center justify-center gap-related px-4 pb-(--lb-safe-bottom) text-center *:pointer-events-auto",
+        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex min-h-(--lb-footer-min) flex-col items-center justify-center gap-related px-4 pt-3 pb-(--lb-footer-pad-bottom) text-center *:pointer-events-auto",
         "transition-opacity duration-200 motion-reduce:transition-none",
         hideWhilePulling,
         "group-data-zoomed/lightbox:invisible group-data-zoomed/lightbox:opacity-0",
@@ -582,7 +583,7 @@ const LightboxCompanionSlot = ({
       ref={useMergedRefs(ref, setSlot)}
       data-slot="lightbox-companion-slot"
       data-lightbox-companion={open && size ? "" : undefined}
-      className={cn("mb-4 max-w-full shrink-0 text-start", className)}
+      className={cn("max-w-full shrink-0 text-start", className)}
       style={{
         ...style,
         height: open ? undefined : size?.height,
