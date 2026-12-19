@@ -314,4 +314,4 @@ const ChatLayout = () => {
   );
 };
 
-export { ChatLayout };
+export { ChatLayout, ChatSurface };

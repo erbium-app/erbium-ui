@@ -84,6 +84,7 @@ const Workspace = <TabData, TabsetData = unknown>({
 
 interface WorkspaceTabContextValue {
   tab: TabNode;
+  title: string;
   renaming: boolean;
   setRenaming: (renaming: boolean) => void;
   /** Called by the rename row: renaming waits for its menu to close and release focus. */
@@ -111,17 +112,23 @@ const useWorkspaceTab = (part: string) => {
  */
 const WorkspaceTab = ({
   tab,
+  fallbackTitle,
   children,
 }: {
   tab: TabNode;
+  /** Shown until the tab is named, such as a title that is still arriving. Defaults to its id. */
+  fallbackTitle?: string;
   children: React.ReactNode;
 }) => {
   const [renaming, setRenaming] = React.useState(false);
   const renameRequested = React.useRef(false);
 
+  const title = tab.title ?? fallbackTitle ?? tab.id;
+
   const context = React.useMemo(
     () => ({
       tab,
+      title,
       renaming,
       setRenaming,
       requestRename: () => {
@@ -138,7 +145,7 @@ const WorkspaceTab = ({
         return requested;
       },
     }),
-    [tab, renaming]
+    [tab, title, renaming]
   );
 
   return <WorkspaceTabContext value={context}>{children}</WorkspaceTabContext>;
@@ -186,9 +193,10 @@ const WorkspaceTabTrigger = ({
 const WorkspaceTabTitle = (
   props: Omit<React.ComponentProps<typeof ChipLabel>, "children">
 ) => {
-  const { tab, renaming, setRenaming } = useWorkspaceTab("WorkspaceTabTitle");
+  const { tab, title, renaming, setRenaming } =
+    useWorkspaceTab("WorkspaceTabTitle");
+
   const workspace = useParentWorkspace();
-  const title = tab.title ?? tab.id;
   // The tab to focus again when a key ends renaming; a blur has already moved focus elsewhere.
   const returnFocus = React.useRef<HTMLElement | null>(null);
 
@@ -410,8 +418,18 @@ export {
 
 export type { WorkspaceTabTriggerProps };
 
+// What an application needs to drive a workspace and restore a saved layout.
+export {
+  normalizeWorkspaceModel,
+  useParentWorkspace,
+  useWorkspaceRef,
+} from "react-resizable-panels";
+
 export type {
+  TabDropTarget,
   TabNode,
+  TabsetNode,
+  WorkspaceImperativeHandle,
   WorkspaceModel,
   WorkspaceModelInput,
   WorkspaceProps,

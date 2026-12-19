@@ -47,6 +47,10 @@ Pass the first layout as `defaultModel` and save later ones from `onModelChanged
 
 Arrow keys move between tabs, Enter opens one, and Delete closes it. Control+Shift+Page Up or Page Down reorders the focused tab, and Control+M moves it to another pane.
 
+## Saving the layout
+
+The model is plain JSON. Save it from `onModelChanged`, and restore it through `normalizeWorkspaceModel`, whose `mapTab` drops tabs for pages that no longer exist. Read browser storage only in the browser, so that server rendering matches.
+
 ## Rendering
 
 Each page stays mounted while its tab is hidden, and returning to it does not render it again. Keep `renderTabContent` a stable function, such as one declared outside the component.
