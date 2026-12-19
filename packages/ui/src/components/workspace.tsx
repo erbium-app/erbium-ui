@@ -1,17 +1,33 @@
 import * as React from "react";
-import { TabCloseButton, Workspace as Panes } from "react-resizable-panels";
-import type { TabDropTarget, WorkspaceProps } from "react-resizable-panels";
+import {
+  TabCloseButton,
+  useParentTab,
+  useParentTabState,
+  useParentWorkspace,
+  Workspace as Panes,
+} from "react-resizable-panels";
+import type {
+  TabDropTarget,
+  TabNode,
+  WorkspaceModel,
+  WorkspaceProps,
+} from "react-resizable-panels";
 
 import { cn } from "#lib/utils";
 
-import { Chip, ChipRemove } from "./chip";
+import { Chip, ChipLabel, ChipRemove } from "./chip";
 import type { ChipProps, ChipRemoveProps } from "./chip";
+import { ContextMenuContent } from "./context-menu";
+import { useDirection } from "./direction";
+import { Editable, EditableInput, EditablePreview } from "./editable";
+import { MenuItem } from "./menu";
+import type { MenuPopupProps } from "./menu";
 import { ResizableHandle } from "./resizable";
 
 /*
  * Tabbed panes side by side, on the `Workspace` of react-resizable-panels, which owns the model,
  * dragging and keyboard behavior. Erbium UI presents it: tabs are chips and separators are the
- * resizable handle.
+ * resizable handle, and a tab's context menu renames, closes and moves it.
  */
 
 /** Panes sit side by side, so a drop that would stack one above another is refused. */
@@ -66,26 +82,299 @@ const Workspace = <TabData, TabsetData = unknown>({
   );
 };
 
-type WorkspaceTabProps = ChipProps & {
+interface WorkspaceTabContextValue {
+  tab: TabNode;
+  renaming: boolean;
+  setRenaming: (renaming: boolean) => void;
+  /** Called by the rename row: renaming waits for its menu to close and release focus. */
+  requestRename: () => void;
+  /** Starts a requested rename, and reports whether there was one. */
+  startRequestedRename: () => boolean;
+}
+
+const WorkspaceTabContext =
+  React.createContext<WorkspaceTabContextValue | null>(null);
+
+const useWorkspaceTab = (part: string) => {
+  const context = React.use(WorkspaceTabContext);
+
+  if (context === null) {
+    throw new Error(`${part} must be rendered within <WorkspaceTab>.`);
+  }
+
+  return context;
+};
+
+/**
+ * Holds one tab's rename state, shared by its title and its menu. It renders no element: compose
+ * a `ContextMenu` with a `WorkspaceTabTrigger` and a `WorkspaceTabMenuContent` inside.
+ */
+const WorkspaceTab = ({
+  tab,
+  children,
+}: {
+  tab: TabNode;
+  children: React.ReactNode;
+}) => {
+  const [renaming, setRenaming] = React.useState(false);
+  const renameRequested = React.useRef(false);
+
+  const context = React.useMemo(
+    () => ({
+      tab,
+      renaming,
+      setRenaming,
+      requestRename: () => {
+        renameRequested.current = true;
+      },
+      startRequestedRename: () => {
+        const requested = renameRequested.current;
+
+        if (requested) {
+          renameRequested.current = false;
+          setRenaming(true);
+        }
+
+        return requested;
+      },
+    }),
+    [tab, renaming]
+  );
+
+  return <WorkspaceTabContext value={context}>{children}</WorkspaceTabContext>;
+};
+
+type WorkspaceTabTriggerProps = ChipProps & {
   "data-tab-selected"?: boolean | string;
 };
 
 /**
- * A tab's trigger. Spread the props `renderTab` passes onto it, which make it a tab, and compose a
- * `ChipMedia`, a `ChipLabel` and a `WorkspaceTabClose` inside.
+ * The element that is the tab. Spread the props `renderTab` passes onto it, and compose a
+ * `ChipMedia`, a `WorkspaceTabTitle` and a `WorkspaceTabClose` inside.
  */
-const WorkspaceTab = ({ className, ...props }: WorkspaceTabProps) => (
-  <Chip
-    variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
-    className={cn(
-      "relative max-w-48 min-w-20 cursor-default focus-inset select-none data-tab-dragging:opacity-50",
-      // Where a dragged tab lands: a line on the leading or trailing edge, inside the scrolled list.
-      "data-drop-after:after:absolute data-drop-after:after:inset-y-0.5 data-drop-after:after:inset-e-0 data-drop-after:after:w-0.5 data-drop-after:after:rounded-full data-drop-after:after:bg-ring data-drop-before:before:absolute data-drop-before:before:inset-y-0.5 data-drop-before:before:inset-s-0 data-drop-before:before:w-0.5 data-drop-before:before:rounded-full data-drop-before:before:bg-ring",
-      className
-    )}
+const WorkspaceTabTrigger = ({
+  className,
+  onKeyDown,
+  ...props
+}: WorkspaceTabTriggerProps) => {
+  const { setRenaming } = useWorkspaceTab("WorkspaceTabTrigger");
+
+  return (
+    <Chip
+      variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
+      className={cn(
+        "relative max-w-48 min-w-20 cursor-default focus-inset select-none data-tab-dragging:opacity-50",
+        // Where a dragged tab lands: a line on the leading or trailing edge, inside the scrolled list.
+        "data-drop-after:after:absolute data-drop-after:after:inset-y-0.5 data-drop-after:after:inset-e-0 data-drop-after:after:w-0.5 data-drop-after:after:rounded-full data-drop-after:after:bg-ring data-drop-before:before:absolute data-drop-before:before:inset-y-0.5 data-drop-before:before:inset-s-0 data-drop-before:before:w-0.5 data-drop-before:before:rounded-full data-drop-before:before:bg-ring",
+        className
+      )}
+      onKeyDown={(event) => {
+        // Keys from the rename field or the close button are theirs.
+        if (event.key === "F2" && event.target === event.currentTarget) {
+          event.preventDefault();
+          setRenaming(true);
+        }
+
+        onKeyDown?.(event);
+      }}
+      {...props}
+    />
+  );
+};
+
+/** The tab's title. A double click, F2 on the tab, or the menu's rename row edits it in place. */
+const WorkspaceTabTitle = (
+  props: Omit<React.ComponentProps<typeof ChipLabel>, "children">
+) => {
+  const { tab, renaming, setRenaming } = useWorkspaceTab("WorkspaceTabTitle");
+  const workspace = useParentWorkspace();
+  const title = tab.title ?? tab.id;
+  // The tab to focus again when a key ends renaming; a blur has already moved focus elsewhere.
+  const returnFocus = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (!renaming) {
+      returnFocus.current?.focus();
+      returnFocus.current = null;
+    }
+  }, [renaming]);
+
+  if (!renaming) {
+    return (
+      <ChipLabel
+        onDoubleClick={() => {
+          setRenaming(true);
+        }}
+        {...props}
+      >
+        {title}
+      </ChipLabel>
+    );
+  }
+
+  return (
+    <Editable
+      editing
+      value={title}
+      className="min-w-0 flex-1"
+      onEditingChange={setRenaming}
+      onSubmit={(value) => {
+        const next = value.trim();
+
+        if (next !== "" && next !== title) {
+          workspace?.updateTab(tab.id, { title: next });
+        }
+      }}
+    >
+      <EditablePreview />
+      <EditableInput
+        aria-label="Tab name"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === "Escape") {
+            returnFocus.current =
+              event.currentTarget.closest<HTMLElement>('[role="tab"]');
+          }
+        }}
+        // The field keeps the browser's own menu, for cut, copy and paste.
+        onContextMenu={(event) => {
+          event.stopPropagation();
+        }}
+      />
+    </Editable>
+  );
+};
+
+/** The menu of a tab. Compose the tab's rows, and any of your own, inside. */
+const WorkspaceTabMenuContent = (props: MenuPopupProps) => {
+  const { startRequestedRename } = useWorkspaceTab("WorkspaceTabMenuContent");
+
+  // Returning `false` leaves focus alone, for the rename field to take.
+  return (
+    <ContextMenuContent finalFocus={() => !startRequestedRename()} {...props} />
+  );
+};
+
+type WorkspaceTabItemProps = React.ComponentProps<typeof MenuItem>;
+
+const WorkspaceTabRenameItem = ({
+  onClick,
+  ...props
+}: WorkspaceTabItemProps) => {
+  const { requestRename } = useWorkspaceTab("WorkspaceTabRenameItem");
+
+  return (
+    <MenuItem
+      onClick={(event) => {
+        onClick?.(event);
+        requestRename();
+      }}
+      {...props}
+    >
+      Rename
+    </MenuItem>
+  );
+};
+
+/** Closes the tab, as its close button does. Hidden for a tab that cannot be closed. */
+const WorkspaceTabCloseItem = (props: WorkspaceTabItemProps) => (
+  <MenuItem
+    nativeButton
+    render={<TabCloseButton aria-label="Close" />}
     {...props}
-  />
+  >
+    Close
+  </MenuItem>
 );
+
+/** The tabs sharing a pane with the tab, itself included. */
+const findPaneTabs = (model: WorkspaceModel, tabId: string): TabNode[] => {
+  const nodes = [model.root, ...(model.floating ?? [])];
+
+  for (const node of nodes) {
+    if (node.type === "split") {
+      nodes.push(...node.children);
+    } else if (node.tabs.some((tab) => tab.id === tabId)) {
+      return node.tabs;
+    }
+  }
+
+  return [];
+};
+
+const usePaneTabs = () => {
+  const tab = useParentTab();
+  const workspace = useParentWorkspace();
+
+  return {
+    tab,
+    workspace,
+    tabs: tab && workspace ? findPaneTabs(workspace.getModel(), tab.id) : [],
+  };
+};
+
+/**
+ * Closes the other tabs of the pane, keeping those with `disableClose`. It closes through the
+ * workspace's imperative API, which does not consult `onBeforeModelChange`: call
+ * `event.preventDefault()` in `onClick` to keep tabs with unsaved work.
+ */
+const WorkspaceTabCloseOthersItem = ({
+  onClick,
+  ...props
+}: WorkspaceTabItemProps) => {
+  const { tab, tabs, workspace } = usePaneTabs();
+
+  const others = tabs.filter(
+    (other) => other.id !== tab?.id && other.disableClose !== true
+  );
+
+  return (
+    <MenuItem
+      disabled={others.length === 0}
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          for (const other of others) {
+            workspace?.closeTab(other.id);
+          }
+        }
+      }}
+      {...props}
+    >
+      Close others
+    </MenuItem>
+  );
+};
+
+/** Splits the tab into a new pane at the end side of its own. */
+const WorkspaceTabMoveToSideItem = ({
+  onClick,
+  ...props
+}: WorkspaceTabItemProps) => {
+  const { tab, tabs, workspace } = usePaneTabs();
+  const state = useParentTabState();
+  const direction = useDirection();
+
+  return (
+    <MenuItem
+      // A pane's only tab has nothing to move away from.
+      disabled={tabs.length < 2 || state?.isDragDisabled === true}
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented && tab && state) {
+          workspace?.moveTab(tab.id, {
+            tabsetId: state.tabsetId,
+            region: direction === "rtl" ? "left" : "right",
+          });
+        }
+      }}
+      {...props}
+    >
+      Move to the side
+    </MenuItem>
+  );
+};
 
 /**
  * Closes its tab. It shows on the selected tab, and on others under the pointer. The keyboard
@@ -105,9 +394,21 @@ const WorkspaceTabClose = ({ className, ...props }: ChipRemoveProps) => (
   />
 );
 
-export { isStackedDrop, Workspace, WorkspaceTab, WorkspaceTabClose };
+export {
+  isStackedDrop,
+  Workspace,
+  WorkspaceTab,
+  WorkspaceTabClose,
+  WorkspaceTabCloseItem,
+  WorkspaceTabCloseOthersItem,
+  WorkspaceTabMenuContent,
+  WorkspaceTabMoveToSideItem,
+  WorkspaceTabRenameItem,
+  WorkspaceTabTitle,
+  WorkspaceTabTrigger,
+};
 
-export type { WorkspaceTabProps };
+export type { WorkspaceTabTriggerProps };
 
 export type {
   TabNode,

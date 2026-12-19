@@ -3648,6 +3648,10 @@
       "dependencies": ["react-resizable-panels"],
       "registryDependencies": [
         "@erbium/chip",
+        "@erbium/context-menu",
+        "@erbium/direction",
+        "@erbium/editable",
+        "@erbium/menu",
         "@erbium/resizable",
         "@erbium/utils"
       ],

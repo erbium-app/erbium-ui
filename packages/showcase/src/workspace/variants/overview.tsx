@@ -1,9 +1,20 @@
-import { ChipLabel, ChipMedia } from "@erbium/ui/components/chip";
+import { ChipMedia } from "@erbium/ui/components/chip";
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+} from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
 import {
   Workspace,
   WorkspaceTab,
   WorkspaceTabClose,
+  WorkspaceTabCloseItem,
+  WorkspaceTabCloseOthersItem,
+  WorkspaceTabMenuContent,
+  WorkspaceTabMoveToSideItem,
+  WorkspaceTabRenameItem,
+  WorkspaceTabTitle,
+  WorkspaceTabTrigger,
 } from "@erbium/ui/components/workspace";
 import type {
   TabNode,
@@ -43,12 +54,22 @@ const model: WorkspaceModelInput<Page> = {
 };
 
 const renderTab: WorkspaceProps<Page>["renderTab"] = (tab, props) => (
-  <WorkspaceTab {...props}>
-    <ChipMedia>
-      <Icon name={tab.data.icon} />
-    </ChipMedia>
-    <ChipLabel>{tab.title}</ChipLabel>
-    <WorkspaceTabClose />
+  <WorkspaceTab tab={tab}>
+    <ContextMenu>
+      <ContextMenuTrigger render={<WorkspaceTabTrigger {...props} />}>
+        <ChipMedia>
+          <Icon name={tab.data.icon} />
+        </ChipMedia>
+        <WorkspaceTabTitle />
+        <WorkspaceTabClose />
+      </ContextMenuTrigger>
+      <WorkspaceTabMenuContent>
+        <WorkspaceTabRenameItem />
+        <WorkspaceTabMoveToSideItem />
+        <WorkspaceTabCloseItem />
+        <WorkspaceTabCloseOthersItem />
+      </WorkspaceTabMenuContent>
+    </ContextMenu>
   </WorkspaceTab>
 );
 

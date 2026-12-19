@@ -32320,6 +32320,7 @@
       "description": "Drag a tab along its strip to reorder it, into another strip to move it, or to the side of a pane to split it. Drag the line between panes to resize them.",
       "registryDependencies": [
         "@erbium/chip",
+        "@erbium/context-menu",
         "@erbium/icon",
         "@erbium/styles",
         "@erbium/workspace"
@@ -32340,6 +32341,7 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chip",
+        "@erbium/context-menu",
         "@erbium/csp-provider",
         "@erbium/icon",
         "@erbium/skeleton",

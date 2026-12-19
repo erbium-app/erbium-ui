@@ -19,12 +19,25 @@ Keep several pages open and compare two of them side by side.
 Workspace
 └── renderTab
     └── WorkspaceTab
-        ├── ChipMedia
-        ├── ChipLabel
-        └── WorkspaceTabClose
+        └── ContextMenu
+            ├── ContextMenuTrigger, rendering WorkspaceTabTrigger
+            │   ├── ChipMedia
+            │   ├── WorkspaceTabTitle
+            │   └── WorkspaceTabClose
+            └── WorkspaceTabMenuContent
+                ├── WorkspaceTabRenameItem
+                ├── WorkspaceTabMoveToSideItem
+                ├── WorkspaceTabCloseItem
+                └── WorkspaceTabCloseOthersItem
 ```
 
-Spread the props `renderTab` receives onto `WorkspaceTab`. They make it a tab and let it be dragged.
+`WorkspaceTab` takes the `tab` that `renderTab` receives, and `WorkspaceTabTrigger` takes its props. They make the trigger a tab and let it be dragged.
+
+## Menu and rename
+
+A right click, a long press or the keyboard's menu key opens a tab's [context menu](/docs/components/context-menu). Rename from the menu, double click the title, or press F2 on the focused tab. Enter or leaving the field saves the name in the layout; Escape keeps the old one.
+
+Close others does not consult `onBeforeModelChange`. To keep tabs with unsaved work, call `event.preventDefault()` in its `onClick` and close them yourself.
 
 ## Layout
 
