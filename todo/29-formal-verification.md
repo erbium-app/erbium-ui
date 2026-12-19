@@ -1,6 +1,6 @@
 # Formal verification with TLA-ts
 
-Audit notes from a model-checking pass on 2026-12-19. This pass fixed nothing. Each finding below needs a decision before any code changes.
+Audit notes from a model-checking pass on 2026-12-19. The numbered defects were fixed in later commits, each named in its heading. Finding 2 and the observations in section 6 are left as they are.
 
 ## Setup
 
@@ -12,7 +12,7 @@ Audit notes from a model-checking pass on 2026-12-19. This pass fixed nothing. E
 
 ## Findings
 
-### 1. `createUploadStore` can exceed `concurrency` (open, confirmed)
+### 1. `createUploadStore` can exceed `concurrency` (fixed in 691a64ec)
 
 File: `packages/react/src/upload/core.ts`, in `start`, `settle` and `pump`.
 
@@ -38,7 +38,7 @@ Needs a decision: fix, or document that handlers must not throw synchronously.
 
 `cancel` marks the upload `canceled` and calls `pump()` straight away, so the next queued upload starts while the aborted request may still be in flight on the network. The number of real requests can briefly exceed `concurrency`. This matches the docs ("Stops a queued or running upload"), so it is probably intended. If the limit is meant to bound real requests, `cancel` would have to wait for the handler to settle.
 
-### 3. Log-scale slider with `step` emits unrounded values on key presses (open, confirmed)
+### 3. Log-scale slider with `step` emits unrounded values on key presses (fixed in 7cfc2026)
 
 File: `packages/react/src/slider/core.ts`, in `moveAlongScale`.
 
@@ -60,7 +60,7 @@ Candidate fix, not applied: round the fallback with `roundToStep(value + directi
 
 Needs a decision: fix.
 
-### 4. `isRemoteUrl` misses `https:host` on a page served over `http` (open, confirmed, security)
+### 4. `isRemoteUrl` misses `https:host` on a page served over `http` (fixed in fb6189a9, security)
 
 File: `packages/react/src/streaming-response/core.ts`.
 
@@ -81,7 +81,7 @@ Candidate fix, not applied: also resolve against an `http://` base and report re
 
 Needs a decision: fix, and say whether dev and intranet `http` hosts are in scope for the guarantee.
 
-### 5. `formatFileSize` rounds up at unit boundaries and prints `NaN byte` (open, confirmed, minor)
+### 5. `formatFileSize` rounds up at unit boundaries and prints `NaN byte` (fixed in 028b0bbd, minor)
 
 File: `packages/react/src/dropzone/core.ts`.
 
@@ -97,7 +97,7 @@ Candidate fix, not applied: round the value with the same digits the formatter w
 
 Needs a decision: fix.
 
-### 7. A throwing `onValueChange` wedges the stepper store (open, confirmed)
+### 7. A throwing `onValueChange` wedges the stepper store (fixed in 6298d279)
 
 File: `packages/react/src/stepper/store.ts`, `dispatch`.
 
@@ -112,7 +112,7 @@ Candidate fix, not applied: reset `draining` in a `finally`, and notify listener
 
 Needs a decision: fix, and whether a throwing callback should reject the action or be reported and swallowed.
 
-### 8. A move started from `onValueChange` leaves the outer `next()` unresolved (open, confirmed, minor)
+### 8. A move started from `onValueChange` leaves the outer `next()` unresolved (fixed in 87661f7e, minor)
 
 File: `packages/react/src/stepper/store.ts`, `dispatch` and `navigate`.
 
@@ -128,7 +128,7 @@ Candidate fix, not applied: keep a list of waiting resolvers, or queue navigatio
 
 Needs a decision: fix, or document that callbacks must not navigate synchronously.
 
-### 9. The form adapter treats `File`, `Set` and `Map` answers as empty (open, confirmed)
+### 9. The form adapter treats `File`, `Set` and `Map` answers as empty (fixed in 9e82ced7)
 
 File: `packages/react/src/stepper/form.ts`, `isEmptyValue` and `serialize`.
 
@@ -144,7 +144,7 @@ Candidate fix, not applied: treat anything that is not a plain object or array a
 
 Needs a decision: fix. The `isEmpty` option already works around step 2 for a single form.
 
-### 10. A date rule matches the same instant differently by cell type (open, confirmed, minor)
+### 10. A date rule matches the same instant differently by cell type (fixed in f11a11ae, minor)
 
 File: `packages/react/src/filters/rules.ts`, `toDayKey` and `parseDayKey`.
 
@@ -159,7 +159,7 @@ Candidate fix, not applied: for strings with a time part, parse as an instant an
 
 Needs a decision: which day an ISO timestamp belongs to.
 
-### 11. A number param accepts whitespace, hex and binary (open, confirmed, minor)
+### 11. A number param accepts whitespace, hex and binary (fixed in dbfdda9c, minor)
 
 File: `packages/react/src/filters/search.ts`, `decodeValue`.
 
@@ -167,7 +167,7 @@ File: `packages/react/src/filters/search.ts`, `decodeValue`.
 
 Candidate fix, not applied: accept only a decimal pattern before calling `Number`. Add tests for blank and prefixed tokens.
 
-### 12. `cloudflareLoader` treats a protocol-relative `src` as a path on the zone (open, confirmed)
+### 12. `cloudflareLoader` treats a protocol-relative `src` as a path on the zone (fixed in df681d67)
 
 File: `packages/react/src/image/core.ts`, `cloudflareLoader`.
 
@@ -181,7 +181,7 @@ Candidate fix, not applied: treat a source that starts with `//` as absolute and
 
 Needs a decision: fix.
 
-### 13. The largest logo is not safe below error correction level `M` (open, confirmed, minor)
+### 13. The largest logo is not safe below error correction level `M` (fixed in b5ac3063, minor)
 
 File: `packages/react/src/qr-code/core.ts`, `getCutout` and `QR_CODE_MAX_LOGO_SIZE`.
 
@@ -201,7 +201,7 @@ Candidate fix, not applied: cap the cutout by level (for example 0.15 at `L`), o
 
 Needs a decision: cap, raise, or document.
 
-### 14. The editor link form rejects a host with a port (open, confirmed, minor)
+### 14. The editor link form rejects a host with a port (fixed in 7d785bf5, minor)
 
 File: `packages/react/src/editor/link/core.ts`, `normalizeLinkHref`.
 
@@ -216,7 +216,7 @@ Candidate fix, not applied: treat `host:port` (a colon followed by digits and th
 
 Needs a decision: fix.
 
-### 15. Reference labels keep invisible characters, and `readEditorReferences` throws on JSON with `nodeSize` (open, confirmed)
+### 15. Reference labels keep invisible characters, and `readEditorReferences` throws on JSON with `nodeSize` (fixed in fbfaea21)
 
 File: `packages/react/src/editor/reference/core.ts`.
 
