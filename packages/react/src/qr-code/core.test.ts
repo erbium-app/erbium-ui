@@ -129,4 +129,15 @@ describe("QR code core", () => {
   it("scans back every value with the largest logo", () => {
     expect(unreadable(QR_CODE_MAX_LOGO_SIZE)).toStrictEqual([]);
   }, 60_000);
+
+  it("halves the logo area at level L so long values still scan back", () => {
+    const long = `${url}/?q=${"erbium-".repeat(56)}`;
+    const code = encodeQRCode({ level: "L", logoSize: 1, value: long });
+
+    expect({
+      read: scan(draw(code)) === long,
+      within:
+        (code.cutout?.size ?? 0) <= code.size * (QR_CODE_MAX_LOGO_SIZE / 2),
+    }).toStrictEqual({ read: true, within: true });
+  }, 60_000);
 });

@@ -48,7 +48,7 @@ Keep a strong contrast between the two. Dark ink on a light background reads eve
 
 ## Logo
 
-`logoSize` on `Root` is the width of the logo area as a fraction of the code's width, up to `0.3`. The modules inside it are left out and the error correction level defaults to `H`, which recovers them. `Logo` is a nested `<svg>` over that area, so give its content `width="100%"` and `height="100%"`. Rendering `Logo` without `logoSize` throws.
+`logoSize` on `Root` is the width of the logo area as a fraction of the code's width, up to `0.3`, or `0.15` at level `L`, which recovers less. The modules inside it are left out and the error correction level defaults to `H`, which recovers them. `Logo` is a nested `<svg>` over that area, so give its content `width="100%"` and `height="100%"`. Rendering `Logo` without `logoSize` throws.
 
 ## Export
 

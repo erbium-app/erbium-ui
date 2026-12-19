@@ -32,8 +32,9 @@ interface QRCodeOptions {
   /** The lowest version to use, to keep codes of different values the same density. @default 1 */
   minVersion?: number | undefined;
   /**
-   * The width of the logo area as a fraction of the code's width, up to `QR_CODE_MAX_LOGO_SIZE`.
-   * Modules inside it are left out, and error correction recovers them. @default 0
+   * The width of the logo area as a fraction of the code's width, up to `QR_CODE_MAX_LOGO_SIZE`,
+   * or half that at level `L`. Modules inside it are left out, and error correction recovers
+   * them. @default 0
    */
   logoSize?: number | undefined;
 }
@@ -41,19 +42,29 @@ interface QRCodeOptions {
 /** The empty modules around a code that scanners expect. */
 const QR_CODE_MARGIN = 4;
 
-/** The widest logo area that error correction still recovers reliably. */
+/**
+ * The widest logo area that error correction still recovers reliably, at levels `M`, `Q` and `H`.
+ * Level `L` recovers about 7% of the code, so its logo area is held to half this width.
+ */
 const QR_CODE_MAX_LOGO_SIZE = 0.3;
+
+const maxLogoSize = (level: QRCodeLevel) =>
+  level === "L" ? QR_CODE_MAX_LOGO_SIZE / 2 : QR_CODE_MAX_LOGO_SIZE;
 
 /** Modules along each side of a finder pattern. */
 const EYE_SIZE = 7;
 
 /** An odd number of modules, so the square centres on the code's odd grid. */
-const getCutout = (size: number, logoSize: number): QRCodeArea | null => {
+const getCutout = (
+  size: number,
+  logoSize: number,
+  level: QRCodeLevel
+): QRCodeArea | null => {
   if (Number.isNaN(logoSize) || logoSize <= 0) {
     return null;
   }
 
-  const wanted = Math.floor(size * Math.min(logoSize, QR_CODE_MAX_LOGO_SIZE));
+  const wanted = Math.floor(size * Math.min(logoSize, maxLogoSize(level)));
   const side = Math.max(1, wanted % 2 === 0 ? wanted - 1 : wanted);
   const start = (size - side) / 2;
 
@@ -80,7 +91,7 @@ const encodeQRCode = ({
   });
 
   return {
-    cutout: getCutout(size, logoSize),
+    cutout: getCutout(size, logoSize, resolved),
     level: resolved,
     modules: data,
     size,

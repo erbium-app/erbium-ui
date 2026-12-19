@@ -91,7 +91,7 @@ A download has nothing behind it, so it is painted on `card` and keeps the theme
 
 - `margin` keeps four empty modules around the code, which scanners expect. Keep what lies behind the code plain and in contrast with its ink.
 - A longer value needs more, smaller modules. Use `size="lg"` for long links.
-- `logoSize` raises the error correction level to `H` and accepts up to `0.3` of the code's width.
+- `logoSize` raises the error correction level to `H` and accepts up to `0.3` of the code's width, or `0.15` with an explicit `level="L"`.
 
 ## API
 
