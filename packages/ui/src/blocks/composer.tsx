@@ -194,12 +194,19 @@ const FileErrors = () => {
   );
 };
 
-const Beam = ({ active = false }: { active?: boolean }) => {
+const Beam = ({
+  active = false,
+  entrance = true,
+}: {
+  active?: boolean;
+  /** Sweep once as the composer mounts. Turn it off where mounting is nothing new. */
+  entrance?: boolean;
+}) => {
   const state = useComposerSubmission();
   const intro = use(IntroContext);
 
   const [initial, setInitial] = useState(
-    () => !active && intro?.played() !== true
+    () => entrance && !active && intro?.played() !== true
   );
 
   useEffect(() => {

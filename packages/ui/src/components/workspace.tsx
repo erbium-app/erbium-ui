@@ -87,32 +87,66 @@ const defaultClassNames = {
     "m-1 rounded-lg border-2 border-ring bg-ring/15 transition-[inset,opacity] duration-panel ease-ui-out motion-reduce:transition-none",
 };
 
+/* Panes side by side come in order in their splits, so the first one needs no tracking. */
+const LeadingSlot = ({ children }: { children: React.ReactNode }) => (
+  <div
+    data-slot="workspace-leading"
+    className="order-first flex shrink-0 items-center ps-1.25 [[data-split]>:not(:first-child)_&]:hidden"
+  >
+    {children}
+  </div>
+);
+
 const Workspace = <TabData, TabsetData = unknown>({
   className,
   classNames,
   disableDrop = isStackedDrop,
+  leading,
   renderDragPreview,
   renderSeparator = renderHandle,
   renderTabsetDragPreview,
+  renderTabsetToolbar,
   ...props
-}: WorkspaceProps<TabData, TabsetData>) => {
+}: WorkspaceProps<TabData, TabsetData> & {
+  /**
+   * Shown at the start of the first pane's tabs, such as a sidebar toggle or window controls.
+   * Keep it stable: the panes render again when it changes.
+   */
+  leading?: React.ReactNode;
+}) => {
   // The panes re-render for a new `classNames` object, so it changes only when the caller's does.
   const mergedClassNames = React.useMemo(
     () => ({ ...defaultClassNames, ...classNames }),
     [classNames]
   );
 
+  const renderToolbar = React.useMemo(
+    () =>
+      leading === undefined
+        ? renderTabsetToolbar
+        : (pane: TabsetNode<TabData, TabsetData>) => (
+            <>
+              <LeadingSlot>{leading}</LeadingSlot>
+              {renderTabsetToolbar?.(pane)}
+            </>
+          ),
+    [leading, renderTabsetToolbar]
+  );
+
   return (
     <Panes<TabData, TabsetData>
       data-slot="workspace"
       className={cn(
-        "size-full **:data-tab-content:size-full **:data-tab-content:overflow-auto **:data-tab-list:flex **:data-tab-list:min-w-0 **:data-tab-list:flex-1 **:data-tab-list:scrollbar-none **:data-tab-list:gap-tight **:data-tab-list:overflow-x-auto **:data-tab-list:p-1 **:data-tab-panels:min-h-0 **:data-tab-panels:flex-1 **:data-tabset:flex **:data-tabset:size-full **:data-tabset:min-h-0 **:data-tabset:min-w-0 **:data-tabset:flex-col **:data-tabset-header:flex **:data-tabset-header:shrink-0 **:data-tabset-header:carve-bottom",
+        "size-full **:data-tab-content:size-full **:data-tab-content:overflow-auto **:data-tab-list:flex **:data-tab-list:min-w-0 **:data-tab-list:flex-1 **:data-tab-list:scrollbar-none **:data-tab-list:gap-tight **:data-tab-list:overflow-x-auto **:data-tab-list:p-1.25 **:data-tab-panels:min-h-0 **:data-tab-panels:flex-1 **:data-tabset:flex **:data-tabset:size-full **:data-tabset:min-h-0 **:data-tabset:min-w-0 **:data-tabset:flex-col **:data-tabset-header:flex **:data-tabset-header:shrink-0 **:data-tabset-header:items-center **:data-tabset-header:carve-bottom **:data-tabset-header:pb-0.5 **:data-tabset-toolbar:items-center **:data-tabset-toolbar:pe-1.25",
+        // The leading slot sits in the header itself, to come before the tabs.
+        leading !== undefined && "**:data-tabset-toolbar:contents",
         className
       )}
       classNames={mergedClassNames}
       disableDrop={disableDrop}
       renderDragPreview={renderDragPreview ?? renderTitlePreview}
       renderSeparator={renderSeparator}
+      renderTabsetToolbar={renderToolbar}
       // A caller's tab preview also stands for a dragged pane.
       renderTabsetDragPreview={
         renderTabsetDragPreview ??
@@ -196,10 +230,6 @@ type WorkspaceTabTriggerProps = ChipProps & {
   "data-tab-selected"?: boolean | string;
 };
 
-/**
- * The element that is the tab. Spread the props `renderTab` passes onto it, and compose a
- * `ChipMedia`, a `WorkspaceTabTitle` and a `WorkspaceTabClose` inside.
- */
 const animateTabs = animateLayout({ items: "collapse" });
 
 /*
@@ -224,9 +254,14 @@ const animateTabList = (tab: HTMLElement) => {
 const tabListRef = (tab: HTMLElement | null) =>
   tab ? animateTabList(tab) : undefined;
 
+/**
+ * The element that is the tab. Spread the props `renderTab` passes onto it, and compose a
+ * `ChipMedia`, a `WorkspaceTabTitle` and a `WorkspaceTabClose` inside.
+ */
 const WorkspaceTabTrigger = ({
   className,
   ref,
+  size = "lg",
   onKeyDown,
   ...props
 }: WorkspaceTabTriggerProps) => {
@@ -236,9 +271,17 @@ const WorkspaceTabTrigger = ({
   return (
     <Chip
       ref={tabRef}
+      size={size}
       variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
       className={cn(
-        "relative max-w-48 min-w-20 cursor-default focus-inset select-none data-tab-dragging:opacity-50",
+        "relative max-w-48 min-w-20 cursor-pointer focus-inset select-none data-tab-dragging:opacity-50",
+        /*
+         * The surface tints a hovered tab already, so an unselected one drops the chip's own fill.
+         * Clicking the selected tab does nothing, so the pointer leaves its face as it is.
+         */
+        props["data-tab-selected"] === undefined
+          ? "hover:bg-transparent"
+          : "[--surface-hover-tint:transparent]",
         // Where a dragged tab lands: a line on the leading or trailing edge, inside the scrolled list.
         "data-drop-after:after:absolute data-drop-after:after:inset-y-0.5 data-drop-after:after:inset-e-0 data-drop-after:after:w-0.5 data-drop-after:after:rounded-full data-drop-after:after:bg-ring data-drop-before:before:absolute data-drop-before:before:inset-y-0.5 data-drop-before:before:inset-s-0 data-drop-before:before:w-0.5 data-drop-before:before:rounded-full data-drop-before:before:bg-ring",
         className

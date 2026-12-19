@@ -76,6 +76,8 @@ interface ChatSurfaceProps {
   threadId: string;
   /** No URL names this chat yet: it gets one once its first run starts. */
   draft: boolean;
+  /** Whether a new chat's composer takes focus as it mounts. */
+  autoFocus?: boolean;
   onSend: () => void;
 }
 
@@ -83,7 +85,12 @@ interface ChatSurfaceProps {
  * One chat: its transcript over the composer, or the composer alone in the middle before the
  * first message. `useChat` sends, loads and rejoins; the server keeps the transcript.
  */
-const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
+const ChatSurface = ({
+  threadId,
+  draft,
+  autoFocus = true,
+  onSend,
+}: ChatSurfaceProps) => {
   const router = useRouter();
   const pending = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
@@ -221,7 +228,9 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
             ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
             : "flex min-h-0 flex-1 flex-col"
         }
-        autoFocus={draft}
+        autoFocus={draft && autoFocus}
+        // Only a new chat is greeted; opening or remounting one that exists is quiet.
+        entrance={draft}
         busy={isLoading || status === "submitted" || status === "streaming"}
         // A send now would discard the transcript still loading.
         blocked={!draft && isHydrating}

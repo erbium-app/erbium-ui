@@ -86,6 +86,7 @@ const tab = (name: RegExp) => screen.findByRole("tab", { name });
 describe(ChatWorkspace, () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     // jsdom lays nothing out.
     vi.stubGlobal(
       "ResizeObserver",
@@ -187,5 +188,135 @@ describe(ChatWorkspace, () => {
     await tab(/First chat/u);
     const second = await tab(/Second chat/u);
     expect(second.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("brings an unsent new chat back after a reload", async () => {
+    const router = renderAt("/chats/one");
+    await tab(/First chat/u);
+    router.history.push("/");
+    await tab(/New chat/u);
+    cleanup();
+
+    renderAt("/chats/one");
+
+    await tab(/First chat/u);
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+  });
+
+  it("never shows another tab as selected while it reloads", async () => {
+    const router = renderAt("/chats/one");
+    await tab(/First chat/u);
+    router.history.push("/chats/two");
+    await tab(/Second chat/u);
+    cleanup();
+
+    // The saved layout has the second chat selected, and the URL names the first.
+    const changes: string[] = [];
+
+    const observer = new MutationObserver((records) => {
+      for (const { target } of records) {
+        changes.push(target.textContent ?? "");
+      }
+    });
+
+    observer.observe(document.body, {
+      attributeFilter: ["aria-selected"],
+      subtree: true,
+    });
+    renderAt("/chats/one");
+    const first = await tab(/First chat/u);
+    await delay(60);
+    observer.disconnect();
+
+    expect(first.getAttribute("aria-selected")).toBe("true");
+    expect(changes).toStrictEqual([]);
+  });
+
+  it("stays on the URL's chat when a new chat is open in another pane", async () => {
+    localStorage.setItem(
+      "erbium-chat-layout",
+      JSON.stringify({
+        version: 1,
+        root: {
+          type: "split",
+          id: "split",
+          orientation: "horizontal",
+          children: [
+            {
+              type: "tabset",
+              id: "start",
+              selectedId: "one",
+              tabs: [{ id: "one", data: {} }],
+            },
+            {
+              type: "tabset",
+              id: "end",
+              selectedId: "new",
+              tabs: [{ id: "new", data: { draft: true } }],
+            },
+          ],
+        },
+      })
+    );
+
+    const router = renderAt("/chats/one");
+    await tab(/New chat/u);
+    await delay(100);
+
+    expect(router.state.location.pathname).toBe("/chats/one");
+  });
+
+  it("keeps its own layout when another browser tab saves over the shared one", async () => {
+    const router = renderAt("/chats/one");
+    await tab(/First chat/u);
+    router.history.push("/chats/two");
+    await tab(/Second chat/u);
+    cleanup();
+    localStorage.setItem(
+      "erbium-chat-layout",
+      JSON.stringify({ version: 1, root: { type: "tabset", tabs: [] } })
+    );
+
+    renderAt("/chats/two");
+
+    await tab(/Second chat/u);
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+  });
+
+  it("takes the URL to the pane whose chat is clicked into", async () => {
+    localStorage.setItem(
+      "erbium-chat-layout",
+      JSON.stringify({
+        version: 1,
+        root: {
+          type: "split",
+          id: "split",
+          orientation: "horizontal",
+          children: [
+            {
+              type: "tabset",
+              id: "start",
+              selectedId: "one",
+              tabs: [{ id: "one", data: {} }],
+            },
+            {
+              type: "tabset",
+              id: "end",
+              selectedId: "two",
+              tabs: [{ id: "two", data: {} }],
+            },
+          ],
+        },
+      })
+    );
+    const router = renderAt("/chats/one");
+    await tab(/Second chat/u);
+
+    const [, other] = await screen.findAllByRole("textbox", { name: "Prompt" });
+    fireEvent.click(other);
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/chats/two");
+    });
   });
 });

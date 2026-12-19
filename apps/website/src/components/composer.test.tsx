@@ -141,6 +141,13 @@ describe(Composer, () => {
     expect(findBeam()).toBeNull();
   });
 
+  it("stays quiet while a reply streams", async () => {
+    render(<PromptBox busy entrance={false} onSubmit={() => {}} />);
+    await screen.findByRole("textbox");
+
+    expect(findBeam()).toBeNull();
+  });
+
   it("plays its intro beam once, and gives the beam to a send", async () => {
     render(<PromptBox onSubmit={() => {}} />);
     const surface = await screen.findByRole("textbox");

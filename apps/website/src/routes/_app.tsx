@@ -213,11 +213,17 @@ const AppLayout = () => {
       >
         <Sidebar />
         <SidebarInset>
-          {/* With tabs, their strips are the header. */}
+          {/*
+           * With tabs, their strips are the header. Wide screens get tabs once the browser has the
+           * saved layout; until then they show only the sidebar's button, where the strip has it.
+           * Phones keep the whole header.
+           */}
           {!tabbed && (
-            <AppShellHeader>
-              <AppHeader chats={chats} />
-              <AppShellActions />
+            <AppShellHeader className="md:ps-1.25 md:pb-0.5">
+              <div className="contents md:hidden">
+                <AppHeader chats={chats} />
+                <AppShellActions />
+              </div>
             </AppShellHeader>
           )}
           <AppShellContent className="flex flex-col">

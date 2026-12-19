@@ -24,7 +24,9 @@ import {
 } from "#components/workspace";
 import type { WorkspaceProps } from "#components/workspace";
 
-const renderWorkspace = (props: Partial<WorkspaceProps> = {}) =>
+const renderWorkspace = (
+  props: Partial<React.ComponentProps<typeof Workspace>> = {}
+) =>
   render(
     <Workspace
       defaultModel={{
@@ -85,6 +87,35 @@ describe(Workspace, () => {
     expect(
       screen.getByRole("tab", { name: /One/u }).getAttribute("aria-selected")
     ).toBe("true");
+  });
+
+  it("keeps the selected tab's face under the pointer", () => {
+    renderWorkspace();
+
+    // Only an unselected tab drops the chip's own hover fill.
+    expect(screen.getByRole("tab", { name: /One/u }).className).not.toContain(
+      "hover:bg-transparent"
+    );
+    expect(screen.getByRole("tab", { name: /Two/u }).className).toContain(
+      "hover:bg-transparent"
+    );
+  });
+
+  it("shows the leading control in the first pane only", async () => {
+    renderWorkspace({ leading: <button type="button">Sidebar</button> });
+    await chooseFromMenu(/Two/u, "Move to the side");
+
+    const hidden =
+      "[data-split]>:not(:first-child) [data-slot=workspace-leading]";
+
+    const slots = [
+      ...document.querySelectorAll("[data-slot=workspace-leading]"),
+    ];
+
+    expect(slots.map((slot) => slot.matches(hidden))).toStrictEqual([
+      false,
+      true,
+    ]);
   });
 
   it("stops counting a closed tab as one while it leaves", async () => {

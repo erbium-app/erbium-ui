@@ -37,13 +37,11 @@ import type { RefObject } from "react";
 
 import {
   draftTab,
-  emptyLayout,
   findTab,
-  firstPaneOf,
   isDraft,
   isNextDraft,
   panesOf,
-  readLayout,
+  openingLayout,
   saveLayout,
   selectedTabOf,
 } from "@/components/chat-layout";
@@ -102,6 +100,8 @@ const ChatTab = ({
 
 const ChatPage = ({ tab }: { tab: TabNode<ChatTabData> }) => {
   const listed = use(ListedChats);
+  // Only the new chat that "/" names takes focus: one in another pane would take the URL with it.
+  const { chatId } = useParams({ strict: false });
   const workspace = useParentWorkspace<ChatTabData>();
 
   // The stand-in of a dragged row holds no chat.
@@ -113,6 +113,7 @@ const ChatPage = ({ tab }: { tab: TabNode<ChatTabData> }) => {
     <div className="flex size-full flex-col">
       <ChatSurface
         threadId={tab.id}
+        autoFocus={chatId === undefined}
         draft={
           tab.data.draft === true && !listed.some(({ id }) => id === tab.id)
         }
@@ -138,20 +139,9 @@ const renderDragPreview = (tab: TabNode<ChatTabData>) => (
   <DragTitle tab={tab} />
 );
 
-/* Only the first pane has the sidebar's button, at the start of its strip. */
-const FirstPane = createContext<string | undefined>(undefined);
-
-const PaneToolbar = ({ paneId }: { paneId: string }) =>
-  use(FirstPane) === paneId ? <SidebarTrigger /> : null;
-
-const renderTabsetToolbar: WorkspaceProps<ChatTabData>["renderTabsetToolbar"] =
-  (pane) => <PaneToolbar paneId={pane.id} />;
-
-// The strips stand where the shell's header would, at its height.
-const classNames = {
-  header: "min-h-(--app-shell-header-height) items-center px-2",
-  toolbar: "order-first flex shrink-0 empty:hidden",
-};
+// The strips stand where the shell's header would, at its height, with the sidebar's button.
+const classNames = { header: "min-h-(--app-shell-header-height)" };
+const sidebarTrigger = <SidebarTrigger />;
 
 interface ChatWorkspaceProps {
   chats: readonly ListedChat[];
@@ -170,11 +160,20 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
 
   const listed = useMemo(() => new Set(chats.map(({ id }) => id)), [chats]);
   // oxlint-disable-next-line react/hook-use-state -- read once, as the workspace mounts.
-  const [initialLayout] = useState(() => readLayout(listed) ?? emptyLayout);
+  const [initialLayout] = useState(() => openingLayout(listed, chatId));
 
-  const [firstPaneId, setFirstPaneId] = useState(
-    () => firstPaneOf(initialLayout.root)?.id
-  );
+  // Kept from the start, so a reload finds a tab nothing has changed since.
+  const saveOpeningLayout = useEffectEvent(() => {
+    const workspace = workspaceRef.current;
+
+    if (workspace) {
+      saveLayout(workspace.getModel());
+    }
+  });
+
+  useEffect(() => {
+    saveOpeningLayout();
+  }, []);
 
   const showUrlChat = useEffectEvent(() => {
     const workspace = workspaceRef.current;
@@ -278,7 +277,28 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
 
   return (
     <ListedChats value={chats}>
-      <FirstPane value={firstPaneId}>
+      {/* Tab content is portaled outside the workspace's root, so only a wrapper hears it. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- it follows the pointer and focus; keys move focus. */}
+      <div
+        className="contents"
+        onClick={(event) => {
+          // A link in a chat navigates by itself, and the sidebar's button isn't the pane's.
+          if (
+            !event.defaultPrevented &&
+            !(
+              event.target instanceof Element &&
+              event.target.closest("[data-tabset-toolbar]") !== null
+            )
+          ) {
+            void followTarget(event.target);
+          }
+        }}
+        onFocus={(event) => {
+          if (event.target.closest("[data-tab-content]") !== null) {
+            void followTarget(event.target);
+          }
+        }}
+      >
         <Workspace<ChatTabData>
           workspaceRef={workspaceRef}
           className="min-h-0 flex-1"
@@ -286,30 +306,12 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
           lazyTabContent
           tabsetMinWidth="20rem"
           classNames={classNames}
-          renderTabsetToolbar={renderTabsetToolbar}
+          leading={sidebarTrigger}
           renderTab={renderTab}
           renderTabContent={renderTabContent}
           renderDragPreview={renderDragPreview}
-          onClick={(event) => {
-            // A link in a chat navigates by itself, and the sidebar's button isn't the pane's.
-            if (
-              !event.defaultPrevented &&
-              !(
-                event.target instanceof Element &&
-                event.target.closest("[data-tabset-toolbar]") !== null
-              )
-            ) {
-              void followTarget(event.target);
-            }
-          }}
-          onFocus={(event) => {
-            if (event.target.closest("[data-tab-content]") !== null) {
-              void followTarget(event.target);
-            }
-          }}
           onModelChanged={(model, { reason }) => {
             saveLayout(model);
-            setFirstPaneId(firstPaneOf(model.root)?.id);
 
             if (reason !== "close" && reason !== "move") {
               return;
@@ -329,7 +331,7 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
             }
           }}
         />
-      </FirstPane>
+      </div>
     </ListedChats>
   );
 };

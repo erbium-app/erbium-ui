@@ -239,6 +239,13 @@ describe(ChatLayout, () => {
     expect(screen.getByText("Hello")).toBeDefined();
   });
 
+  it("does not sweep a saved chat's composer as it opens", async () => {
+    open("/chats/saved");
+    await screen.findByRole("textbox", { name: "Prompt" });
+
+    expect(beam()).toBeNull();
+  });
+
   it("starts another chat afresh, with a new id and sweep", async () => {
     const router = open();
     await screen.findByRole("textbox", { name: "Prompt" });

@@ -51,6 +51,10 @@ Arrow keys move between tabs, Enter opens one, and Delete closes it. Control+Shi
 
 A closed tab folds away while the others close in behind it. This is `animateLayout({ items: "collapse" })` from `lib/animate-layout`, so it follows the motion tokens, and it lands at once under reduced motion.
 
+## Leading control
+
+`leading` sits at the start of the first pane's tabs, for a sidebar toggle or window controls when the strips are the header. The other panes' tabs start at the same inset as the space above and below them.
+
 ## Drag preview
 
 The preview follows the pointer with the tab's title. In `renderDragPreview`, or for the `preview` of `startExternalDrag`, wrap titles in `WorkspaceDragTitle`, which fades a long one.

@@ -3,7 +3,6 @@ import type {
   TabNode,
   TabsetNode,
   WorkspaceModel,
-  WorkspaceModelInput,
 } from "@erbium/ui/components/workspace";
 
 /*
@@ -23,11 +22,6 @@ export interface ChatTabData {
 type ChatTab = TabNode<ChatTabData>;
 
 const storageKey = "erbium-chat-layout";
-
-export const emptyLayout: WorkspaceModelInput<ChatTabData> = {
-  version: 1,
-  root: { type: "tabset", id: "main", tabs: [] },
-};
 
 export const draftTab = (): ChatTab => ({
   id: crypto.randomUUID(),
@@ -51,19 +45,6 @@ export const panesOf = (
   return panes;
 };
 
-/** The pane at the start side: the first one, however deeply its splits nest. */
-export const firstPaneOf = (
-  node: WorkspaceModelInput<ChatTabData>["root"]
-): { id?: string } | undefined => {
-  if (node.type === "tabset") {
-    return node;
-  }
-
-  const [first] = node.children;
-
-  return first === undefined ? undefined : firstPaneOf(first);
-};
-
 export const selectedTabOf = (pane: TabsetNode<ChatTabData>) =>
   pane.tabs.find((tab) => tab.id === pane.selectedId);
 
@@ -80,25 +61,79 @@ export const isDraft = (tab: ChatTab, listed: ReadonlySet<string>) =>
 export const isNextDraft = (tab: ChatTab, listed: ReadonlySet<string>) =>
   isDraft(tab, listed) && tab.data.sent !== true;
 
+/*
+ * Each browser tab keeps its own layout across reloads; a new one starts from the last saved.
+ */
 export const saveLayout = (model: WorkspaceModel<ChatTabData>) => {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(model));
-  } catch {
-    // Storage is full or turned off; the layout lasts as long as the page.
+  const layout = JSON.stringify(model);
+
+  for (const storage of [() => sessionStorage, () => localStorage]) {
+    try {
+      storage().setItem(storageKey, layout);
+    } catch {
+      // Storage is full or turned off; the layout lasts as long as the page.
+    }
   }
 };
 
-/** The saved layout, without the tabs of chats that are gone or were never sent. */
-export const readLayout = (listed: ReadonlySet<string>) => {
+/** The saved layout, without the tabs of chats that are gone. An unsent new chat stays. */
+const readLayout = (listed: ReadonlySet<string>) => {
   try {
     const saved: unknown = JSON.parse(
-      localStorage.getItem(storageKey) ?? "null"
+      sessionStorage.getItem(storageKey) ??
+        localStorage.getItem(storageKey) ??
+        "null"
     );
 
     return normalizeWorkspaceModel<ChatTabData>(saved, {
-      mapTab: (tab) => (listed.has(tab.id) ? tab : null),
+      mapTab: (tab) =>
+        listed.has(tab.id) || isNextDraft(tab, listed) ? tab : null,
     });
   } catch {
     return null;
   }
+};
+
+const emptyLayout = (): WorkspaceModel<ChatTabData> => ({
+  version: 1,
+  root: { type: "tabset", id: "main", tabs: [] },
+});
+
+/**
+ * The layout a page load starts with: the saved one, already showing what the URL names, so no
+ * other tab is ever selected on the way there.
+ */
+export const openingLayout = (
+  listed: ReadonlySet<string>,
+  chatId: string | undefined
+) => {
+  // A copy of its own, so it is changed in place.
+  const model = readLayout(listed) ?? emptyLayout();
+  const panes = panesOf(model);
+
+  // "/" names a new chat, and a chat's URL names that chat.
+  const isNamed = (tab: ChatTab | undefined) =>
+    tab !== undefined &&
+    (chatId === undefined ? isNextDraft(tab, listed) : tab.id === chatId);
+
+  if (chatId === undefined && panes.some((p) => isNamed(selectedTabOf(p)))) {
+    return model;
+  }
+
+  const pane = panes.find((p) => p.tabs.some(isNamed)) ?? panes[0];
+
+  if (pane === undefined) {
+    return model;
+  }
+
+  let tab = pane.tabs.find(isNamed);
+
+  if (tab === undefined) {
+    tab = chatId === undefined ? draftTab() : { id: chatId, data: {} };
+    pane.tabs.push(tab);
+  }
+
+  pane.selectedId = tab.id;
+
+  return model;
 };

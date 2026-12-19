@@ -122,6 +122,8 @@ interface ComposerProps {
   onStop?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Sweep the box as it mounts, to greet a new chat. */
+  entrance?: boolean;
   /** Nothing can be sent yet, though the draft stays editable. */
   blocked?: boolean;
   /** Lays out what the composer holds: the chat, with `ComposerPanel` where the box goes. */
@@ -141,7 +143,10 @@ const usePromptForm = () =>
     validators: { onDynamic: ComposerValues },
   });
 
-type PanelValue = Pick<ComposerProps, "busy" | "onStop" | "placeholder"> & {
+type PanelValue = Pick<
+  ComposerProps,
+  "busy" | "entrance" | "onStop" | "placeholder"
+> & {
   form: ReturnType<typeof usePromptForm>;
   preview: string | null;
   setPreview: (value: string | null) => void;
@@ -228,7 +233,7 @@ const usePanel = () => {
  * them all. Render it in one place at a time.
  */
 export const ComposerPanel = () => {
-  const { form, busy = false, onStop, placeholder } = usePanel();
+  const { form, busy = false, entrance, onStop, placeholder } = usePanel();
 
   return (
     <PromptForm>
@@ -236,7 +241,8 @@ export const ComposerPanel = () => {
         {(field) => (
           <field.Field>
             <PromptComposer.Frame>
-              <PromptComposer.Beam active={busy} />
+              {/* A reply shows in the transcript, so it never draws the eye back to the box. */}
+              <PromptComposer.Beam entrance={entrance} />
               <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
               <PromptComposer.DropOverlay className="rounded-lg">
                 Drop images, text or Markdown files
@@ -293,6 +299,7 @@ export const ComposerPanel = () => {
 export const Composer = ({
   className,
   busy = false,
+  entrance = true,
   onStop,
   onSubmit,
   placeholder = "Ask the agent, @ for attachments, / for commands",
@@ -318,13 +325,14 @@ export const Composer = ({
   const panel = useMemo(
     () => ({
       busy,
+      entrance,
       form,
       onStop,
       placeholder,
       preview,
       setPreview,
     }),
-    [busy, form, onStop, placeholder, preview]
+    [busy, entrance, form, onStop, placeholder, preview]
   );
 
   return (
