@@ -6,6 +6,7 @@ import {
   getSliderAxis,
   getSliderMarks,
   isMarkInRange,
+  moveAlongScale,
   toTrackPosition,
   TRACK_RESOLUTION,
 } from "./core";
@@ -54,6 +55,27 @@ describe("slider core", () => {
         values: [10],
       })
     ).toBe(100);
+  });
+
+  it("keeps key presses on a log scale on the step grid", () => {
+    const axis = getSliderAxis({ max: 1000, min: 1, scale: "log", step: 0.3 });
+    const values: number[] = [];
+    let value = 1;
+
+    for (let press = 0; press < 5; press += 1) {
+      value = moveAlongScale({
+        direction: 1,
+        large: false,
+        lower: axis.lower,
+        scale: axis.scale,
+        step: axis.step,
+        upper: axis.upper,
+        value,
+      });
+      values.push(value);
+    }
+
+    expect(values).toStrictEqual([1.3, 1.6, 1.9, 2.2, 2.5]);
   });
 
   it("derives marks and places them as track fractions", () => {

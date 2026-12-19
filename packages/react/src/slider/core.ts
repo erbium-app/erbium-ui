@@ -182,7 +182,7 @@ const moveAlongScale = ({
   let next = roundToStep(scale.toValue(position, lower, upper), lower, step);
 
   if (next === value && step !== undefined && step > 0) {
-    next = value + direction * step;
+    next = roundToStep(value + direction * step, lower, step);
   }
 
   return clamp(next, lower, upper);
