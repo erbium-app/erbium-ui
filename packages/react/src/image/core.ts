@@ -564,7 +564,16 @@ const cloudflareLoader = ({
     const isAbsolute =
       input.src.startsWith("https://") || input.src.startsWith("http://");
 
-    const source = isAbsolute ? input.src : trimLeadingSlashes(input.src);
+    // A protocol-relative `//host/path` names another host, so it is sent as an https URL.
+    const isProtocolRelative = input.src.startsWith("//");
+
+    let source = trimLeadingSlashes(input.src);
+
+    if (isAbsolute) {
+      source = input.src;
+    } else if (isProtocolRelative) {
+      source = `https:${input.src}`;
+    }
 
     return `${base}/cdn-cgi/image/${serializeCloudflareOptions(urlOptions(options, input))}/${source}`;
   };
