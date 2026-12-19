@@ -13,9 +13,12 @@ const fallbackLabel = "Reference";
 const MAX_IDENTITY = 256;
 const MAX_LABEL = 120;
 
-// C0 and C1 controls, plus bidi overrides that could reorder surrounding prose.
-// oxlint-disable-next-line no-control-regex -- the pattern exists to remove control characters.
-const unsafe = /[\u0000-\u001F\u007F-\u009F‪-‮⁦-⁩]/gu;
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+// Controls, format characters (invisible spaces, bidi marks, embeddings and isolates that could
+// reorder surrounding prose) and line or paragraph separators. The zero width non-joiner and
+// joiner stay, since Persian words and emoji sequences need them.
+const unsafe = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 // Attributes come from stored or received JSON: these guards are the boundary.
 
@@ -31,7 +34,13 @@ const isObject = (value: unknown): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const safeLabel = (value: string | undefined) => {
-  const label = (value ?? "").replaceAll(unsafe, "").trim().slice(0, MAX_LABEL);
+  // Cut by grapheme, so an emoji at the limit is not split into half a surrogate pair.
+  const label = Array.from(
+    graphemes.segment((value ?? "").replaceAll(unsafe, "").trim()),
+    ({ segment }) => segment
+  )
+    .slice(0, MAX_LABEL)
+    .join("");
 
   return label === "" ? fallbackLabel : label;
 };
@@ -85,8 +94,9 @@ const visit = (node: JSONContent, enter: (node: JSONContent) => void) => {
 };
 
 // A live node, even from another copy of ProseMirror. JSON has no `nodeSize`.
+// JSON can carry any field name, so only a callable `descendants` marks a live node.
 const isLiveNode = (doc: EditorReferenceDocument): doc is ProseMirrorNode =>
-  "nodeSize" in doc;
+  typeof doc.descendants === "function";
 
 /** The attributes of every reference node, in document order. */
 const occurrences = (doc: EditorReferenceDocument) => {
