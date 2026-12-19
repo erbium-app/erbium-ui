@@ -88,6 +88,18 @@ describe(matchesRule, () => {
     });
   });
 
+  it("decodes only decimal number params", () => {
+    for (const token of [" ", "\t", "0x10", "0b11", "+5", "1_0", "Infinity"]) {
+      expect(decodeFilterParam("number", token)).toBeUndefined();
+    }
+
+    expect(
+      ["-2.5", "1e+21", "5e-324"].map(
+        (token) => decodeFilterParam("number", token)?.values
+      )
+    ).toStrictEqual([[-2.5], [1e21], [5e-324]]);
+  });
+
   it("matches option sets and lets rows without a value pass only negative operators", () => {
     expect(
       matchesRule(

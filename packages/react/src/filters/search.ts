@@ -58,6 +58,9 @@ type FilterSearch<TKey extends string = string> = Partial<
 
 const operatorPrefix = /^(?<operator>[A-Za-z]+)\.(?<body>.*)$/su;
 
+// Decimal numbers as `String(number)` writes them, so blanks, `0x10`, `0b11` and `+5` are refused.
+const decimalNumber = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u;
+
 const escapeOption = (value: string) =>
   value.replaceAll("%", "%25").replaceAll(",", "%2C");
 
@@ -99,6 +102,10 @@ const decodeValue = (
   }
 
   if (type === "number") {
+    if (!decimalNumber.test(token)) {
+      return undefined;
+    }
+
     const number = Number(token);
 
     return Number.isFinite(number) ? number : undefined;
