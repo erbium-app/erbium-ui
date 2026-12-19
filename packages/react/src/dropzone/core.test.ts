@@ -86,4 +86,12 @@ describe("formatting", () => {
     expect(formatFileSize(1_800_000, "en")).toBe("1.8 MB");
     expect(formatFileSize(512, "en")).toBe("512 byte");
   });
+
+  it("moves a size that rounds to 1000 up a unit and reads non-finite sizes as 0", () => {
+    expect(
+      [999_499, 999_500, 999_999, 9950, Number.NaN, Infinity].map((bytes) =>
+        formatFileSize(bytes, "en")
+      )
+    ).toStrictEqual(["999 kB", "1 MB", "1 MB", "10 kB", "0 byte", "0 byte"]);
+  });
 });

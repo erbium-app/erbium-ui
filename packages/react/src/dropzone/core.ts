@@ -145,19 +145,38 @@ const isFileTransfer = (types: Iterable<string> | null | undefined) => {
   );
 };
 
-/** Bytes as a short readable size, such as `1.8 MB`, in the given locale. */
+const FILE_SIZE_UNITS = [
+  "byte",
+  "kilobyte",
+  "megabyte",
+  "gigabyte",
+  "terabyte",
+];
+
+// Whole bytes and values from 10 up show no decimals, smaller values one.
+const fileSizeDigits = (unit: number, value: number) =>
+  unit === 0 || value >= 10 ? 0 : 1;
+
+const roundFileSize = (unit: number, value: number) =>
+  Number(value.toFixed(fileSizeDigits(unit, value)));
+
+/**
+ * Bytes as a short readable size, such as `1.8 MB`, in the given locale. A value that rounds up to
+ * 1000 moves to the next unit, and a size that is not a finite number reads as 0 bytes.
+ */
 const formatFileSize = (bytes: number, locale?: Intl.LocalesArgument) => {
-  const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"];
-  let value = Math.max(0, bytes);
+  const units = FILE_SIZE_UNITS;
+  const last = units.length - 1;
+  let value = Number.isFinite(bytes) ? Math.max(0, bytes) : 0;
   let unit = 0;
 
-  while (value >= 1000 && unit < units.length - 1) {
+  while (unit < last && roundFileSize(unit, value) >= 1000) {
     value /= 1000;
     unit += 1;
   }
 
   return new Intl.NumberFormat(locale, {
-    maximumFractionDigits: unit === 0 || value >= 10 ? 0 : 1,
+    maximumFractionDigits: fileSizeDigits(unit, value),
     style: "unit",
     unit: units[unit],
     unitDisplay: "short",
