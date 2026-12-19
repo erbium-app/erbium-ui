@@ -125,4 +125,44 @@ describe("composer attachments", () => {
       within(strip).getByRole("button", { name: "Remove Lighthouse" })
     ).toBeDefined();
   });
+
+  it("opens nothing from an uploaded file that has no viewer", async () => {
+    render(
+      <Composer.Root
+        scopeKey="prompt"
+        label="Prompt"
+        attachments={{
+          target: "page",
+          upload: async (file) => await Promise.resolve(`remote-${file.name}`),
+        }}
+        onSubmit={() => {}}
+      >
+        <Composer.Frame>
+          <Composer.Attachments label="Attached" />
+          <Composer.Input />
+        </Composer.Frame>
+      </Composer.Root>
+    );
+    await screen.findByRole("textbox");
+
+    fireEvent.drop(document.body, {
+      dataTransfer: {
+        files: [new File(["id3"], "song.mp3", { type: "audio/mpeg" })],
+        items: [],
+        types: ["Files"],
+      },
+    });
+
+    const strip = await screen.findByRole("group", { name: "Attached" });
+
+    await waitFor(() => {
+      expect(strip.textContent).not.toMatch(/Uploading|Processing/u);
+    });
+    expect(
+      within(strip).getByRole("button", { name: "Remove song.mp3" })
+    ).toBeDefined();
+    expect(
+      within(strip).queryByRole("button", { name: "Open song.mp3" })
+    ).toBeNull();
+  });
 });

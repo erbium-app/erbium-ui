@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Lightbox, LightboxGallery, LightboxTrigger } from "#blocks/lightbox";
 import {
+  ReferenceAttachment,
   ReferenceMention,
   ReferencePreview,
   ReferencePreviewImage,
@@ -615,5 +616,28 @@ describe("reference preview", () => {
       onChatKey.mock.calls.length,
       document.activeElement === mention,
     ]).toStrictEqual([0, true]);
+  });
+
+  it("opens nothing from a file that has no viewer, as a mention or a tile", async () => {
+    const song: EditorReference = {
+      scope: "draft-1",
+      id: "upload-b",
+      kind: "file",
+      label: "song.mp3",
+    };
+
+    render(
+      <ReferencePreview resolve={() => ({ status: "ready" })}>
+        <ReferenceMention reference={song} />
+        <ReferenceAttachment reference={song} />
+      </ReferencePreview>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "song.mp3" }));
+    // An opening lightbox would show within a few frames.
+    await expect(
+      screen.findByRole("dialog", {}, { timeout: 100 })
+    ).rejects.toThrow(/Unable to find role="dialog"/u);
+    expect(screen.queryByRole("button", { name: "Open song.mp3" })).toBeNull();
   });
 });

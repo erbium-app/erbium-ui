@@ -31,6 +31,7 @@ import {
   ReferenceAttachment,
   ReferencePreview,
   ReferenceViewerTrigger,
+  isViewableReference,
 } from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
 
@@ -236,7 +237,7 @@ const Attach = ({
 /* Uploaded images show as tiles and other files as cards, the same height, so one strip holds
    both. The host's references, such as an image earlier in the chat, show as tiles drawn from
    the resolver. A finished image opens in the lightbox the mentions share, so the viewer steps
-   through both. */
+   through both; other files have no viewer and open nothing. */
 const Attachments = ({ label = "Attachments" }: { label?: string }) => {
   const { attachments, uploads, remove, disabled } = useComposerAttachments();
   const scopeKey = useComposerScopeKey();
@@ -255,7 +256,11 @@ const Attachments = ({ label = "Attachments" }: { label?: string }) => {
               store={uploads}
               id={reference.id}
               imageLayout="tile"
-              trigger={<ReferenceViewerTrigger reference={reference} />}
+              trigger={
+                isViewableReference(reference) ? (
+                  <ReferenceViewerTrigger reference={reference} />
+                ) : undefined
+              }
               disabled={disabled}
               size="sm"
               className="max-w-48"

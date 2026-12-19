@@ -49,6 +49,8 @@ import {
 import type { InlineReferenceState } from "#components/inline-reference";
 import { Spinner } from "#components/spinner";
 
+type IconName = ComponentProps<typeof Icon>["name"];
+
 const unresolved: ReferencePreviewResolution = { status: "unavailable" };
 
 const messages: Record<InlineReferenceState, string | null> = {
@@ -57,6 +59,33 @@ const messages: Record<InlineReferenceState, string | null> = {
   unavailable: "No longer available",
   denied: "You don’t have access to this",
   failed: "Couldn’t load the preview",
+};
+
+/**
+ * Whether a reference has a viewer, the shared lightbox: today only images do. Others, such as
+ * audio or Markdown files, open nothing; their quick look still names them.
+ */
+const isViewableReference = (reference: Pick<ReferencePreviewItem, "kind">) =>
+  reference.kind === "image";
+
+// The image the lightbox shows. Only a ready resolution shows one.
+const viewerImage = (
+  resolution: ReferencePreviewResolution
+): ReferencePreviewResolution["full"] =>
+  resolution.status === "ready"
+    ? (resolution.full ?? resolution.image)
+    : undefined;
+
+// What stands in for media that is not shown: a lock where access is denied, else its kind.
+const placeholderIcon = (
+  reference: ReferencePreviewItem,
+  status: ReferencePreviewResolution["status"]
+): IconName => {
+  if (status === "denied") {
+    return "lock";
+  }
+
+  return reference.kind === "image" ? "image-01" : "file-01";
 };
 
 const statusMessage = (resolution: ReferencePreviewResolution) =>
@@ -122,7 +151,7 @@ const ReferencePreviewCard = ({
   const label = resolution.label ?? reference.label;
 
   const message = statusMessage(resolution);
-  let media: ReactNode = <Icon name="image-01" />;
+  let media: ReactNode = <Icon name={placeholderIcon(reference, status)} />;
 
   if (status === "ready" && image) {
     media = (
@@ -134,8 +163,6 @@ const ReferencePreviewCard = ({
     );
   } else if (status === "loading") {
     media = <Spinner />;
-  } else if (status !== "ready") {
-    media = <Icon name={status === "denied" ? "lock" : "image-01"} />;
   }
 
   return (
@@ -154,11 +181,16 @@ const ReferencePreviewCard = ({
 const referenceSlide = ({ key: id, reference, resolution }: GalleryEntry) => {
   const label = resolution.label ?? reference.label;
 
-  const full: ReferencePreviewResolution["full"] =
-    resolution.full ?? resolution.image;
+  const full = viewerImage(resolution);
 
   const content =
-    resolution.status === "ready" && full !== undefined ? (
+    full === undefined ? (
+      <div className="grid h-full place-items-center">
+        <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
+          <ReferencePreviewCard reference={reference} resolution={resolution} />
+        </InlineReferencePreview>
+      </div>
+    ) : (
       <LightboxZoom>
         <LightboxMedia width={full.width} height={full.height}>
           <PreviewImage
@@ -168,12 +200,6 @@ const referenceSlide = ({ key: id, reference, resolution }: GalleryEntry) => {
           />
         </LightboxMedia>
       </LightboxZoom>
-    ) : (
-      <div className="grid h-full place-items-center">
-        <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
-          <ReferencePreviewCard reference={reference} resolution={resolution} />
-        </InlineReferencePreview>
-      </div>
     );
 
   return { id, label, content };
@@ -500,14 +526,14 @@ const ReferenceAttachment = ({
   let media = (
     <AttachmentMedia variant={src === undefined ? "icon" : "image"}>
       {src === undefined ? (
-        <Icon name={resolution.status === "denied" ? "lock" : "image-01"} />
+        <Icon name={placeholderIcon(reference, resolution.status)} />
       ) : (
         <ReferencePreviewImage key={src} alt="" src={src} />
       )}
     </AttachmentMedia>
   );
 
-  if (src !== undefined) {
+  if (src !== undefined && isViewableReference(reference)) {
     media = (
       <AttachmentTrigger
         aria-label={`Open ${label}`}
@@ -547,7 +573,7 @@ const ReferenceAttachment = ({
 };
 
 // The icon that stands in for a mention's thumbnail is also where the lightbox lands.
-const MentionIcon = ({ status }: { status: InlineReferenceState }) => {
+const MentionIcon = ({ icon }: { icon: IconName }) => {
   const trigger = useLightboxTriggerContext();
 
   return (
@@ -555,7 +581,7 @@ const MentionIcon = ({ status }: { status: InlineReferenceState }) => {
       ref={trigger?.morphRef}
       className="inline-flex items-center justify-center [&>svg]:size-full"
     >
-      <Icon name={status === "denied" ? "lock" : "image-01"} aria-hidden />
+      <Icon name={icon} aria-hidden />
     </span>
   );
 };
@@ -571,7 +597,11 @@ interface ReferenceMentionProps extends Omit<
  * A mention in running text, named and styled from the host's current resolution. Outside a
  * `ReferencePreview` it is plain text with its stored label.
  */
-const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
+const ReferenceMention = ({
+  reference,
+  ref,
+  ...props
+}: ReferenceMentionProps) => {
   const context = use(ReferencePreviewContext);
 
   if (context === null) {
@@ -582,33 +612,46 @@ const ReferenceMention = ({ reference, ...props }: ReferenceMentionProps) => {
   const label = resolution.label ?? reference.label;
   const message = statusMessage(resolution);
 
-  return (
+  const ariaLabel = message === null ? label : `${label}, ${message}`;
+
+  const mention = (buttonProps?: ComponentProps<typeof ButtonPrimitive>) => (
+    <InlineReference
+      state={resolution.status}
+      media={
+        resolution.status === "ready" &&
+        resolution.thumbnail !== undefined &&
+        resolution.thumbnail !== "" ? (
+          <ReferencePreviewImage
+            key={resolution.thumbnail}
+            src={resolution.thumbnail}
+            alt=""
+          />
+        ) : (
+          <MentionIcon icon={placeholderIcon(reference, resolution.status)} />
+        )
+      }
+      render={<ButtonPrimitive ref={ref} {...buttonProps} />}
+    />
+  );
+
+  // Without a viewer, such as for an audio file, it has only the quick look.
+  return isViewableReference(reference) ? (
     <ReferencePreviewTrigger
       reference={reference}
-      aria-label={message === null ? label : `${label}, ${message}`}
-      render={
-        <InlineReference
-          state={resolution.status}
-          media={
-            resolution.status === "ready" &&
-            resolution.thumbnail !== undefined &&
-            resolution.thumbnail !== "" ? (
-              <ReferencePreviewImage
-                key={resolution.thumbnail}
-                src={resolution.thumbnail}
-                alt=""
-              />
-            ) : (
-              <MentionIcon status={resolution.status} />
-            )
-          }
-          render={<ButtonPrimitive />}
-        />
-      }
+      aria-label={ariaLabel}
+      render={mention()}
       {...props}
     >
       @{label}
     </ReferencePreviewTrigger>
+  ) : (
+    <HoverCardTrigger
+      handle={context.hover}
+      payload={reference}
+      render={mention({ "aria-label": ariaLabel, ...props })}
+    >
+      @{label}
+    </HoverCardTrigger>
   );
 };
 
@@ -619,6 +662,7 @@ export {
   ReferencePreviewImage,
   ReferencePreviewTrigger,
   ReferenceViewerTrigger,
+  isViewableReference,
 };
 
 export type {
