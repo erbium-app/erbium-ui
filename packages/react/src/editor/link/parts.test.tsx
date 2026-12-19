@@ -70,6 +70,11 @@ describe("Editor link", () => {
     ["not a url", null],
     ["", null],
     ["notes", null],
+    ["localhost:3000", "https://localhost:3000"],
+    ["example.com:8080/x", "https://example.com:8080/x"],
+    ["192.168.1.5:8080", "https://192.168.1.5:8080"],
+    ["john@example.com", "mailto:john@example.com"],
+    ["tel:5551234", "tel:5551234"],
   ])("normalizes %j", (input, expected) => {
     expect(normalizeLinkHref(input)).toBe(expected);
   });

@@ -24,9 +24,19 @@ const schemePattern = /^[a-z][a-z\d+.-]*:/iu;
 const relativePattern = /^[/#?.]/u;
 const hostPattern = /^[^\s/:?#]+\.[^\s/:?#]+/u;
 
+// `localhost:3000` or `example.com:8080/x`, which would otherwise read as a scheme.
+const hostPortPattern = /^(?<host>[^\s/:?#@]+):\d+(?:[/?#]|$)/u;
+const emailPattern = /^[^\s/:?#@]+@(?<domain>[^\s/:?#@]+)$/u;
+
+// A dotted name or `localhost`, so `tel:5551234` keeps its scheme.
+const isHostName = (name: string | undefined) =>
+  name !== undefined &&
+  (name.includes(".") || name.toLowerCase() === "localhost");
+
 /**
- * Turns typed text into a link URL, adding `https://` to a bare host. Returns null for empty
- * text or text with spaces. The Link extension still checks the protocol when the link is set.
+ * Turns typed text into a link URL, adding `https://` to a bare host or `host:port` and `mailto:`
+ * to a bare email address. Returns null for empty text or text with spaces. The Link extension
+ * still checks the protocol when the link is set.
  */
 const normalizeLinkHref = (input: string) => {
   const value = input.trim();
@@ -35,8 +45,16 @@ const normalizeLinkHref = (input: string) => {
     return null;
   }
 
+  if (isHostName(hostPortPattern.exec(value)?.groups?.host)) {
+    return `https://${value}`;
+  }
+
   if (schemePattern.test(value) || relativePattern.test(value)) {
     return value;
+  }
+
+  if (emailPattern.exec(value)?.groups?.domain?.includes(".") === true) {
+    return `mailto:${value}`;
   }
 
   return hostPattern.test(value) ? `https://${value}` : null;
