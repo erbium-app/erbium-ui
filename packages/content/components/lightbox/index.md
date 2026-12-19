@@ -13,7 +13,7 @@ The gallery example shows one `LightboxThumbnail` per slide in the footer. Nest 
 
 ## Closing onto the item in view
 
-Paging through the lightbox scrolls each item's trigger into view behind it, in every scroll area around the trigger, such as an attachment strip or a chat transcript. Closing then shrinks the image back into a trigger on screen, even one that was scrolled out of view when the lightbox opened. A horizontal strip centres the trigger, so scroll snapping keeps it in place. The lightbox covers the page while this happens, so nothing jumps. Pass `scrollTriggerIntoView={null}` to the root to turn it off, or your own options to change where the trigger lands.
+Paging through the lightbox scrolls each item's trigger into view behind it, in every scroll area around the trigger, such as an attachment row or a chat transcript. Closing then shrinks the image back into a trigger on screen, even one that was scrolled out of view when the lightbox opened. A horizontal strip centres the trigger, so scroll snapping keeps it in place. The lightbox covers the page while this happens, so nothing jumps. Pass `scrollTriggerIntoView={null}` to the root to turn it off, or your own options to change where the trigger lands.
 
 ## Keeping a composer under the image
 
@@ -21,7 +21,7 @@ An agent's chat can show generated images and let the user keep prompting while 
 
 The companion measures the box while it's on the page and keeps that height while the box is away, so nothing behind the lightbox moves. The slot takes the box's size as soon as the lightbox mounts, before the image is fitted above it, so the image doesn't move when the box arrives. The box keeps its React context but mounts again in each place, so keep its state above it: put `Composer.Root` around the chat and the lightbox, and the draft, its attachments, its history and its first beam belong to the root. Escape in the box closes the lightbox, after any open suggestions.
 
-To attach the open image to the draft, give `Lightbox` a handle from `createLightboxHandle` and read it with `useActiveLightbox(handle)`: the image at its `index` goes in the root's `attached` until it returns `null`. It attaches as the lightbox mounts, so the box is measured with the image's tile before the image is fitted above it, and it follows paging. When the lightbox closes, the reference goes: it mirrors what the reader is looking at, and one kept after closing would be sent unseen. Offer a way to attach an image for good, such as a context menu, with `useComposerAttachments().attach`.
+To attach the open image to the draft, give `Lightbox` a handle from `createLightboxHandle` and read it with `useActiveLightbox(handle)`: the image at its `index` goes in the root's `attached` until it returns `null`. Its chip leads the draft from the moment the lightbox mounts, and paging swaps it in place. When the lightbox closes, the reference goes: it mirrors what the reader is looking at, and one kept after closing would be sent unseen. Offer a way to attach an image for good, such as a context menu, with `useComposerAttachments().attach`.
 
 ## Provider
 

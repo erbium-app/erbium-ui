@@ -34,8 +34,31 @@ const resolve: ReferencePreviewResolver = (reference) =>
       }
     : undefined;
 
+// jsdom has no Web Animations, which the lightbox waits on when it opens without a transition.
+Object.assign(Element.prototype, { getAnimations: () => [] });
+
+const drop = (file: File) =>
+  fireEvent.drop(document.body, {
+    dataTransfer: { files: [file], items: [], types: ["Files"] },
+  });
+
+const song = () => new File(["id3"], "song.mp3", { type: "audio/mpeg" });
+
+const Draft = ({ upload }: { upload: (file: File) => Promise<string> }) => (
+  <Composer.Root
+    scopeKey="prompt"
+    label="Prompt"
+    attachments={{ target: "page", upload }}
+    onSubmit={() => {}}
+  >
+    <Composer.Frame>
+      <Composer.Input />
+    </Composer.Frame>
+  </Composer.Root>
+);
+
 describe("composer attachments", () => {
-  it("shows the host's attached image as a tile that opens and can be removed", async () => {
+  it("shows the image the host attaches as a reference in the draft that opens it", async () => {
     render(
       <Composer.Root
         scopeKey="prompt"
@@ -45,32 +68,27 @@ describe("composer attachments", () => {
         onSubmit={() => {}}
       >
         <Composer.Frame>
-          <Composer.Attachments label="Attached" />
           <Composer.Input />
         </Composer.Frame>
       </Composer.Root>
     );
 
-    const strip = await screen.findByRole("group", { name: "Attached" });
+    const input = await screen.findByRole("textbox", { name: "Prompt" });
 
-    expect(strip.querySelector("img")?.getAttribute("src")).toBe(
-      "https://cdn.test/1.png"
-    );
-    expect(
-      screen.getByRole("button", { name: "Open Lighthouse" })
-    ).not.toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove Lighthouse" }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole("group", { name: "Attached" })).toBeNull();
+    const chip = await within(input).findByRole("button", {
+      name: "Lighthouse",
     });
+
+    expect(input.textContent).toBe("@Lighthouse ");
+
+    fireEvent.click(chip);
+
+    await expect(
+      screen.findByRole("dialog", { name: "Referenced images" })
+    ).resolves.toBeDefined();
   });
 
-  it("disables a tile under the open image, so viewers never stack", async () => {
-    // jsdom has no Web Animations, which the lightbox waits on when it opens without a transition.
-    Object.assign(Element.prototype, { getAnimations: () => [] });
-
+  it("disables a reference under the open image, so viewers never stack", async () => {
     render(
       <LightboxProvider>
         <Lightbox>
@@ -84,7 +102,6 @@ describe("composer attachments", () => {
             <LightboxTrigger itemId="image-1" aria-label="View lighthouse" />
             <LightboxCompanion>
               <Composer.Frame>
-                <Composer.Attachments label="Attached" />
                 <Composer.Input />
               </Composer.Frame>
             </LightboxCompanion>
@@ -111,58 +128,89 @@ describe("composer attachments", () => {
       await screen.findByRole("button", { name: "View lighthouse" })
     );
     const dialog = await screen.findByRole("dialog", { name: "Images" });
+    const input = await within(dialog).findByRole("textbox");
 
-    const strip = await within(dialog).findByRole("group", {
-      name: "Attached",
+    await waitFor(() => {
+      expect(
+        within(input).getByRole<HTMLButtonElement>("button", {
+          name: "Lighthouse",
+        }).disabled
+      ).toBeTruthy();
+    });
+  });
+
+  it("puts an upload in the draft, with the beam while it uploads", async () => {
+    let finish!: (url: string) => void;
+
+    // oxlint-disable-next-line promise/avoid-new -- the test settles the upload by hand; ES2023 has no Promise.withResolvers.
+    const promise = new Promise<string>((_resolve) => {
+      finish = _resolve;
     });
 
-    expect(
-      within(strip).getByRole<HTMLButtonElement>("button", {
-        name: "Open Lighthouse",
-      }).disabled
-    ).toBeTruthy();
-    expect(
-      within(strip).getByRole("button", { name: "Remove Lighthouse" })
-    ).toBeDefined();
+    render(<Draft upload={async () => await promise} />);
+    const input = await screen.findByRole("textbox");
+
+    drop(song());
+
+    const chip = await within(input).findByText("@song.mp3");
+    const reference = chip.closest<HTMLElement>("[data-not-typeset]");
+
+    expect(reference?.dataset.state).toBe("loading");
+    expect(reference?.querySelector("[data-slot=border-beam]")).not.toBeNull();
+
+    finish("remote-song.mp3");
+
+    await waitFor(() => {
+      expect(reference?.dataset.state).toBe("ready");
+    });
   });
 
   it("opens nothing from an uploaded file that has no viewer", async () => {
     render(
-      <Composer.Root
-        scopeKey="prompt"
-        label="Prompt"
-        attachments={{
-          target: "page",
-          upload: async (file) => await Promise.resolve(`remote-${file.name}`),
-        }}
-        onSubmit={() => {}}
-      >
-        <Composer.Frame>
-          <Composer.Attachments label="Attached" />
-          <Composer.Input />
-        </Composer.Frame>
-      </Composer.Root>
+      <Draft
+        upload={async (file) => await Promise.resolve(`remote-${file.name}`)}
+      />
     );
-    await screen.findByRole("textbox");
+    const input = await screen.findByRole("textbox");
 
-    fireEvent.drop(document.body, {
-      dataTransfer: {
-        files: [new File(["id3"], "song.mp3", { type: "audio/mpeg" })],
-        items: [],
-        types: ["Files"],
-      },
+    drop(song());
+
+    const chip = await within(input).findByRole("button", {
+      name: "song.mp3",
     });
 
-    const strip = await screen.findByRole("group", { name: "Attached" });
+    fireEvent.click(chip);
 
-    await waitFor(() => {
-      expect(strip.textContent).not.toMatch(/Uploading|Processing/u);
-    });
-    expect(
-      within(strip).getByRole("button", { name: "Remove song.mp3" })
-    ).toBeDefined();
-    expect(
-      within(strip).queryByRole("button", { name: "Open song.mp3" })
-    ).toBeNull();
+    await expect(
+      screen.findByRole("dialog", {}, { timeout: 100 })
+    ).rejects.toThrow(/Unable to find role="dialog"/u);
+  });
+
+  it("offers Retry on a failed upload and tries it again", async () => {
+    let attempts = 0;
+
+    render(
+      <Draft
+        upload={async (file) => {
+          attempts += 1;
+
+          if (attempts === 1) {
+            throw new Error("offline");
+          }
+
+          return await Promise.resolve(`remote-${file.name}`);
+        }}
+      />
+    );
+    const input = await screen.findByRole("textbox");
+
+    drop(song());
+
+    fireEvent.click(
+      await within(input).findByRole("button", { name: "Retry song.mp3" })
+    );
+
+    await within(input).findByRole("button", { name: "song.mp3" });
+    expect(attempts).toBe(2);
   });
 });

@@ -100,6 +100,22 @@ const BorderBeam = ({
   );
 };
 
-export { BorderBeam };
+/**
+ * Laps the rim while `active`, such as while a file uploads, then fades where it is once the work
+ * settles. It never mounts for a surface that was never active, so a finished one shows no light.
+ */
+const ActivityBeam = ({ active }: { active: boolean }) => {
+  const [shown, setShown] = React.useState(active);
+
+  if (active && !shown) {
+    setShown(true);
+  }
+
+  return shown ? (
+    <BorderBeam effect="orbit" playback={active ? "loop" : "stopped"} />
+  ) : null;
+};
+
+export { ActivityBeam, BorderBeam };
 
 export type { BorderBeamEffect, BorderBeamPlayback, BorderBeamProps };

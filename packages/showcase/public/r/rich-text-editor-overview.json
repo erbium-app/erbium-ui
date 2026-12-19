@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Rich Text Editor: Overview",
   "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
-  "dependencies": ["@erbium-ui/react@^0.13.1"],
+  "dependencies": ["@erbium-ui/react@^0.14.0"],
   "registryDependencies": [
     "@erbium/editor",
     "@erbium/icon",

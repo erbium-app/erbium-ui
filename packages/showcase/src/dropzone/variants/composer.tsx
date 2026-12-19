@@ -23,8 +23,7 @@ export default function DropzoneComposerExample() {
         <Composer.Frame>
           <Composer.Beam />
           <Composer.Status />
-          <Composer.Attachments />
-          <Composer.Input placeholder="Drop an image, then type @ to mention it" />
+          <Composer.Input placeholder="Drop an image to add it here" />
           <Composer.Suggestions label="Images" />
           <Composer.Toolbar>
             <Composer.Attach>Attach images</Composer.Attach>

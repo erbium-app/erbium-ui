@@ -7,7 +7,7 @@
   "dependencies": [
     "@base-ui/react",
     "@base-ui/utils",
-    "@erbium-ui/react@^0.13.1",
+    "@erbium-ui/react@^0.14.0",
     "@tanstack/react-form",
     "effect"
   ],

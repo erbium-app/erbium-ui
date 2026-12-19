@@ -29,10 +29,14 @@ import {
 } from "#blocks/lightbox";
 import {
   Attachment,
+  AttachmentContent,
+  AttachmentDescription,
   AttachmentMedia,
   AttachmentRemove,
+  AttachmentTitle,
   AttachmentTrigger,
 } from "#components/attachment";
+import { Button } from "#components/button";
 import {
   createHoverCardHandle,
   HoverCard,
@@ -48,6 +52,7 @@ import {
 } from "#components/inline-reference";
 import type { InlineReferenceState } from "#components/inline-reference";
 import { Spinner } from "#components/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 
@@ -88,10 +93,15 @@ const placeholderIcon = (
   return reference.kind === "image" ? "image-01" : "file-01";
 };
 
-const statusMessage = (resolution: ReferencePreviewResolution) =>
-  resolution.status === "loading" && resolution.progress !== undefined
-    ? `Uploading ${String(Math.round(resolution.progress * 100))}%`
+const statusMessage = (resolution: ReferencePreviewResolution) => {
+  if (resolution.status === "loading" && resolution.progress !== undefined) {
+    return `Uploading ${String(Math.round(resolution.progress * 100))}%`;
+  }
+
+  return resolution.status === "failed" && resolution.retry
+    ? "Couldn’t upload"
     : messages[resolution.status];
+};
 
 // A broken thumbnail does not change the underlying resource's availability.
 const PreviewImage = ({
@@ -503,9 +513,9 @@ interface ReferenceAttachmentProps extends Omit<
 }
 
 /**
- * A host's reference, such as an image earlier in the chat, as an attachment tile drawn from the
- * surface's resolution: the counterpart of `UploadAttachment` for resources the host already
- * holds. A ready image opens in the shared lightbox; the tooltip names it and any state.
+ * A reference as an attachment drawn from the surface's resolution, such as the files of a sent
+ * message above its text: an image as a tile that opens in the shared lightbox, with its name
+ * and any state in a tooltip, and any other file as a card with its name and state.
  */
 const ReferenceAttachment = ({
   reference,
@@ -544,23 +554,37 @@ const ReferenceAttachment = ({
     );
   }
 
+  // An image is a tile that names itself in a tooltip; any other file is a card with its name.
+  const tile = isViewableReference(reference);
+
   return (
     <Attachment
       {...props}
       state={attachmentState[resolution.status]}
       tooltip={
-        <>
-          <span>{label}</span>
-          {message !== null && (
-            <span className="text-background/70">{message}</span>
-          )}
-        </>
+        tile ? (
+          <>
+            <span>{label}</span>
+            {message !== null && (
+              <span className="text-background/70">{message}</span>
+            )}
+          </>
+        ) : undefined
       }
     >
       {media}
-      <span className="sr-only">
-        {message === null ? label : `${label}, ${message}`}
-      </span>
+      {tile ? (
+        <span className="sr-only">
+          {message === null ? label : `${label}, ${message}`}
+        </span>
+      ) : (
+        <AttachmentContent>
+          <AttachmentTitle>{label}</AttachmentTitle>
+          <AttachmentDescription>
+            {message ?? resolution.source ?? reference.kind}
+          </AttachmentDescription>
+        </AttachmentContent>
+      )}
       {onRemove && (
         <AttachmentRemove
           disabled={disabled}
@@ -613,6 +637,40 @@ const ReferenceMention = ({
   const message = statusMessage(resolution);
 
   const ariaLabel = message === null ? label : `${label}, ${message}`;
+
+  // A failed upload names what went wrong and offers Retry as its own button.
+  if (resolution.status === "failed" && resolution.retry) {
+    const { retry } = resolution;
+
+    return (
+      <InlineReference
+        state="failed"
+        aria-label={ariaLabel}
+        media={<Icon name="alert-square" aria-hidden />}
+        action={
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  tabIndex={props.tabIndex}
+                  aria-label={`Retry ${label}`}
+                  className="-me-1 size-[1.5em] min-h-0 rounded-sm text-current"
+                  onClick={retry}
+                />
+              }
+            >
+              <Icon name="refresh-cw" className="size-[1em]" />
+            </TooltipTrigger>
+            <TooltipContent>Retry upload</TooltipContent>
+          </Tooltip>
+        }
+      >
+        @{label}
+      </InlineReference>
+    );
+  }
 
   const mention = (buttonProps?: ComponentProps<typeof ButtonPrimitive>) => (
     <InlineReference

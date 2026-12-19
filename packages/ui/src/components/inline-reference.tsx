@@ -1,5 +1,6 @@
 import type * as React from "react";
 
+import { ActivityBeam } from "#blocks/border-beam";
 import { cn } from "#lib/utils";
 
 import { Chip, ChipLabel, ChipMedia } from "./chip";
@@ -13,39 +14,52 @@ type InlineReferenceState =
   | "denied"
   | "failed";
 
-/** Inline mentions keep their own preview instead of opening a second tooltip. */
+/*
+ * A resource in running text: in a draft, every attached file and mention, and in a sent
+ * message, the same. It is a raised control surface, so the beam that laps it while it uploads
+ * reads clearly, and a row of text never shifts as its state changes. A failed upload shows its
+ * own action, such as Retry, after the name. Inline mentions keep their own preview instead of
+ * opening a second tooltip.
+ */
 const InlineReference = ({
   className,
   state = "ready",
   media,
+  action,
   children,
   ...props
 }: Omit<ChipProps, "variant" | "size" | "radius"> & {
   state?: InlineReferenceState;
   media?: React.ReactNode;
+  /** A control after the name, such as Retry for a failed upload. Not inside a button. */
+  action?: React.ReactNode;
 }) => (
   <Chip
     data-slot="inline-reference"
     data-state={state}
     data-not-typeset=""
-    variant="soft"
+    variant="outline"
     size="xs"
     className={cn(
-      "mx-px min-h-0 gap-joined rounded-sm px-1 align-baseline text-control [--chip-media:1em]",
-      "data-[state=loading]:shimmer",
-      "data-[state=denied]:bg-muted data-[state=denied]:text-muted-foreground data-[state=unavailable]:bg-muted data-[state=unavailable]:text-muted-foreground",
-      "data-[state=failed]:bg-error/10 data-[state=failed]:text-error",
+      "relative mx-px min-h-0 gap-joined rounded-md px-1.5 py-px align-baseline text-control [--chip-media:1.25em]",
+      "data-[state=denied]:text-muted-foreground data-[state=unavailable]:text-muted-foreground",
+      "data-[state=failed]:surface-tint-error-soft data-[state=failed]:text-error-soft-foreground",
       "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",
-      "[button&]:cursor-default [button&]:hover:bg-current/15 [button&]:data-popup-open:bg-current/15",
+      "has-data-[slot=chip-remove]:pe-0.5 [button&]:cursor-default [button&]:hover:bg-accent [button&]:data-popup-open:bg-accent",
       className
     )}
     {...props}
   >
     {media !== undefined && media !== null && <ChipMedia>{media}</ChipMedia>}
     {/* The label supplies the inline flex baseline even when a thumbnail comes first. */}
-    <ChipLabel className="self-baseline" tooltip={false}>
+    <ChipLabel
+      className="self-baseline group-data-[state=loading]/chip:shimmer"
+      tooltip={false}
+    >
       {children}
     </ChipLabel>
+    {action}
+    <ActivityBeam active={state === "loading"} />
   </Chip>
 );
 

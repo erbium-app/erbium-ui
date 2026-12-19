@@ -117,7 +117,7 @@ Text, links and content dragged within the page are left alone, and so is a drop
 
 ## In a composer
 
-The [Composer](/docs/blocks/composer) wires up file intake and editor history. Configure `attachments={{ upload, target: "page" }}` on its root. Use `Composer.Attachments` to present uploaded images as tiles and other files as cards. A finished image opens in the lightbox the mentions share.
+The [Composer](/docs/blocks/composer) wires up file intake and editor history. Configure `attachments={{ upload, target: "page" }}` on its root. Each file goes into the draft as a chip. A finished image opens in the lightbox the other chips share.
 
 ## In a standalone editor
 

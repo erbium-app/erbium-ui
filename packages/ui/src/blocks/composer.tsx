@@ -4,15 +4,12 @@ import {
   useComposerResolver,
   useComposerSuggestions,
   useComposerAttachments,
-  useComposerScopeKey,
 } from "@erbium-ui/react/composer";
 import type { ComposerRootProps } from "@erbium-ui/react/composer";
 import { createTaskItem } from "@erbium-ui/react/editor/presets/block";
-import { editorReferenceKey } from "@erbium-ui/react/editor/reference";
 import { createContext, use, useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { AttachmentGroup } from "#components/attachment";
 import { Checkbox } from "#components/checkbox";
 import { Icon } from "#components/icon";
 import {
@@ -26,13 +23,8 @@ import { EditorSuggestionMenu } from "#editor/editor-suggestion-menu";
 import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
-import { DropzoneOverlay, UploadAttachment } from "./dropzone";
-import {
-  ReferenceAttachment,
-  ReferencePreview,
-  ReferenceViewerTrigger,
-  isViewableReference,
-} from "./reference-preview";
+import { DropzoneOverlay } from "./dropzone";
+import { ReferencePreview } from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
 
 const taskItem = createTaskItem(Checkbox);
@@ -234,53 +226,6 @@ const Attach = ({
   </Primitive.Attach>
 );
 
-/* Uploaded images show as tiles and other files as cards, the same height, so one strip holds
-   both. The host's references, such as an image earlier in the chat, show as tiles drawn from
-   the resolver. A finished image opens in the lightbox the mentions share, so the viewer steps
-   through both; other files have no viewer and open nothing. */
-const Attachments = ({ label = "Attachments" }: { label?: string }) => {
-  const { attachments, uploads, remove, disabled } = useComposerAttachments();
-  const scopeKey = useComposerScopeKey();
-
-  return attachments.length > 0 ? (
-    <div className="w-full min-w-0 px-3 pt-2 contain-[inline-size]">
-      <AttachmentGroup aria-label={label}>
-        {attachments.map((reference) => {
-          const onRemove = () => {
-            remove(reference);
-          };
-
-          return uploads && reference.scope === scopeKey ? (
-            <UploadAttachment
-              key={editorReferenceKey(reference)}
-              store={uploads}
-              id={reference.id}
-              imageLayout="tile"
-              trigger={
-                isViewableReference(reference) ? (
-                  <ReferenceViewerTrigger reference={reference} />
-                ) : undefined
-              }
-              disabled={disabled}
-              size="sm"
-              className="max-w-48"
-              onRemove={onRemove}
-            />
-          ) : (
-            <ReferenceAttachment
-              key={editorReferenceKey(reference)}
-              reference={reference}
-              disabled={disabled}
-              size="sm"
-              onRemove={onRemove}
-            />
-          );
-        })}
-      </AttachmentGroup>
-    </div>
-  ) : null;
-};
-
 const Composer = {
   Root,
   Frame,
@@ -292,7 +237,6 @@ const Composer = {
   FileErrors,
   Suggestions,
   Attach,
-  Attachments,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,
 };

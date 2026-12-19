@@ -5,7 +5,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { BorderBeam } from "#blocks/border-beam";
+import { ActivityBeam } from "#blocks/border-beam";
 import { notchBadgeClassName } from "#classes/notch";
 import { useEventListener } from "#hooks/use-event-listener";
 import { animateLayout } from "#lib/animate-layout";
@@ -42,21 +42,6 @@ const attachmentVariants = cva(
 
 type AttachmentState = "uploading" | "processing" | "error" | "done";
 
-/* While a file uploads, a beam laps the rim. It fades where it is once the upload settles, and
-   is never mounted for an attachment that was always done. */
-const AttachmentBeam = ({ state }: { state: AttachmentState }) => {
-  const active = state === "uploading" || state === "processing";
-  const [shown, setShown] = React.useState(active);
-
-  if (active && !shown) {
-    setShown(true);
-  }
-
-  return shown ? (
-    <BorderBeam effect="orbit" playback={active ? "loop" : "stopped"} />
-  ) : null;
-};
-
 const Attachment = ({
   className,
   state = "done",
@@ -83,7 +68,7 @@ const Attachment = ({
       {...props}
     >
       {children}
-      <AttachmentBeam state={state} />
+      <ActivityBeam active={state === "uploading" || state === "processing"} />
     </div>
   );
 

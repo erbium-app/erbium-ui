@@ -22,7 +22,6 @@ import { Composer } from "@erbium/ui/blocks/composer";
   <Composer.Frame>
     <Composer.Beam />
     <Composer.Status />
-    <Composer.Attachments />
     <Composer.Input placeholder="Ask anything" />
     <Composer.Suggestions />
     <Composer.Toolbar>
@@ -48,4 +47,6 @@ Pass `plugins` to the root and mount `Composer.Suggestions` once. The menu autom
 
 Configure `attachments` once on the root. The [dropzone](/docs/blocks/dropzone) accepts `accept`, `maxSize`, and `maxFiles` per batch. With `target: "page"`, files dropped anywhere on the page reach the active destination. Render `Composer.FileErrors` to announce rejected files.
 
-Images appear as square thumbnails. Hover a thumbnail or inline mention to preview it and click to open the shared gallery. Use `resolve` for host references with a scope distinct from the draft. Host references the draft attaches, from `context` or `attached`, show as tiles drawn from it. Pass `attached` for references that belong to the draft only while you show them, such as the image open in a [lightbox](/docs/blocks/lightbox#keeping-a-composer-under-the-image): a strip keeps the image the reader is looking at, and its remove badge hides it until the image changes. Keep durable resource IDs before accepting a message. The composer clears its uploads on acceptance of an unchanged draft.
+Every file goes into the text as a chip at the caret. The chip shows its upload: a beam while it uploads, Retry when it fails. Hover a chip to preview it. Click an image chip to open the shared gallery; other files have no viewer yet and open nothing. Deleting a chip removes the file, and Undo brings it back. Use `resolve` for host references with a scope distinct from the draft. Pass `attached` for references that belong to the draft only while you show them, such as the image open in a [lightbox](/docs/blocks/lightbox#keeping-a-composer-under-the-image): its chip leads the draft, follows paging and leaves when the image closes. Deleting it keeps it out until the image changes. Keep durable resource IDs before accepting a message. The composer clears its uploads on acceptance of an unchanged draft.
+
+With TanStack AI, use `fileContentSource` as the `upload` handler and send `composerContentParts(message)` as `sendMessage({ content })`. To show the message as it was written, keep `createComposerDraft(message.document)` in its `metadata` and render its attachments above the bubble with `ReferenceAttachment`.

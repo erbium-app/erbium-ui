@@ -1,8 +1,16 @@
-import { editorReferenceKey } from "@erbium-ui/react/editor/reference";
+import {
+  editorReferenceKey,
+  readEditorAttachments,
+} from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
-import { ReferencePreview } from "@erbium/ui/blocks/reference-preview";
+import {
+  ReferenceAttachment,
+  ReferencePreview,
+} from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
+import { AttachmentGroup } from "@erbium/ui/components/attachment";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
+import { Message, MessageContent } from "@erbium/ui/components/message";
 import {
   createComposerExtensions,
   Editor,
@@ -24,6 +32,13 @@ const lighting: EditorReference = {
   label: "Image 2",
 };
 
+const brief: EditorReference = {
+  scope: "chat-1",
+  id: "message-2/file-1",
+  kind: "file",
+  label: "brief.md",
+};
+
 const photos = new Map([
   [editorReferenceKey(pose), "photo-1524504388940-b1c1722653e1"],
   [editorReferenceKey(lighting), "photo-1500530855697-b586d89ba3ee"],
@@ -31,6 +46,11 @@ const photos = new Map([
 
 const resolve: ReferencePreviewResolver = (reference) => {
   const id = photos.get(editorReferenceKey(reference));
+
+  // A file without a viewer: named, and openable by nothing.
+  if (editorReferenceKey(reference) === editorReferenceKey(brief)) {
+    return { status: "ready", source: "Markdown · 2 KB" };
+  }
 
   return id === undefined
     ? undefined
@@ -57,7 +77,6 @@ const extensions = createComposerExtensions({
 // The same document JSON the composer captured, shown read-only. Tab reaches each mention.
 const sent = {
   type: "doc",
-  attrs: { attachments: [pose, lighting] },
   content: [
     {
       type: "paragraph",
@@ -68,27 +87,49 @@ const sent = {
         { type: "text", text: "lighting", marks: [{ type: "bold" }] },
         { type: "text", text: " and " },
         { type: "reference", attrs: pose },
-        { type: "text", text: " for pose." },
+        { type: "text", text: " for pose, as " },
+        { type: "reference", attrs: brief },
+        { type: "text", text: " asks." },
       ],
     },
   ],
 };
 
+// Every reference in the message is one of its attachments, shown above the text.
+const attachments = readEditorAttachments(sent);
+
+/*
+ * The attachments sit above the bubble and the mentions run in its text. Both open the same
+ * lightbox, which pages through every image in the message.
+ */
 export default function ReferencePreviewMessageExample() {
   return (
     <ReferencePreview resolve={resolve}>
-      <Bubble align="end">
-        <BubbleContent>
-          <Editor
-            label="Sent message"
-            readOnly
-            defaultValue={sent}
-            extensions={extensions}
-          >
-            <EditorContent />
-          </Editor>
-        </BubbleContent>
-      </Bubble>
+      <Message align="end" className="w-full max-w-md">
+        <MessageContent>
+          <AttachmentGroup aria-label="Message attachments">
+            {attachments.map((reference) => (
+              <ReferenceAttachment
+                key={editorReferenceKey(reference)}
+                reference={reference}
+                size="sm"
+              />
+            ))}
+          </AttachmentGroup>
+          <Bubble>
+            <BubbleContent>
+              <Editor
+                label="Sent message"
+                readOnly
+                defaultValue={sent}
+                extensions={extensions}
+              >
+                <EditorContent />
+              </Editor>
+            </BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
     </ReferencePreview>
   );
 }

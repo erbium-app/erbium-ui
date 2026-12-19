@@ -1,34 +1,17 @@
-import { runEditorCommand } from "@erbium-ui/react/editor";
 import {
-  detachEditorReference,
   editorReferenceItem,
   editorReferenceKey,
-  readEditorAttachments,
 } from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
-import {
-  ReferencePreview,
-  ReferencePreviewImage,
-  ReferenceViewerTrigger,
-} from "@erbium/ui/blocks/reference-preview";
+import { ReferencePreview } from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
-import {
-  Attachment,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentRemove,
-  AttachmentTrigger,
-} from "@erbium/ui/components/attachment";
-import { Icon } from "@erbium/ui/components/icon";
 import {
   createComposerExtensions,
   Editor,
   EditorContent,
-  useEditorInstance,
 } from "@erbium/ui/editor/editor";
 import { createEditorReferenceExtensions } from "@erbium/ui/editor/editor-reference";
 import { EditorSuggestionMenu } from "@erbium/ui/editor/editor-suggestion-menu";
-import { useState } from "react";
 
 // The host owns media. The draft stores only scoped identities.
 const draft = "draft-1";
@@ -81,8 +64,13 @@ const pose = image(draft, "upload-1", "Image 1");
 const lighting = image(draft, "upload-2", "Image 2");
 const lake = image(chat, "message-4/image-1", "Image 1");
 
-// Earlier chat images the user may still mention. Not an asset library.
-const context = [lake];
+// The draft's own uploads, and an earlier chat image the user may still mention.
+const items = [pose, lighting, lake].map((reference) =>
+  editorReferenceItem(reference, {
+    label: reference.label,
+    keywords: [media.get(editorReferenceKey(reference))?.source ?? ""],
+  })
+);
 
 const mention = (reference: EditorReference) => ({
   type: "reference",
@@ -93,7 +81,6 @@ const text = (value: string) => ({ type: "text", text: value });
 
 const initialDraft = {
   type: "doc",
-  attrs: { attachments: [pose, lighting] },
   content: [
     {
       type: "paragraph",
@@ -108,55 +95,6 @@ const initialDraft = {
       ],
     },
   ],
-};
-
-const AttachmentStrip = ({
-  attachments,
-}: {
-  attachments: EditorReference[];
-}) => {
-  const editor = useEditorInstance();
-
-  return (
-    <div className="px-3 pt-2">
-      <AttachmentGroup aria-label="Attached images">
-        {attachments.map((reference) => {
-          const item = media.get(editorReferenceKey(reference));
-
-          return (
-            <Attachment
-              key={editorReferenceKey(reference)}
-              size="sm"
-              tooltip={reference.label}
-            >
-              <AttachmentTrigger
-                aria-label={`Open ${reference.label}`}
-                render={<ReferenceViewerTrigger reference={reference} />}
-              >
-                <AttachmentMedia variant="image">
-                  {item ? (
-                    <ReferencePreviewImage
-                      alt=""
-                      src={photo(item.photo, 112)}
-                    />
-                  ) : (
-                    <Icon name="image-01" />
-                  )}
-                </AttachmentMedia>
-              </AttachmentTrigger>
-              {/* One Undo restores the image and every mention of it. */}
-              <AttachmentRemove
-                aria-label={`Remove ${reference.label}`}
-                onClick={() => {
-                  runEditorCommand(editor, detachEditorReference(reference));
-                }}
-              />
-            </Attachment>
-          );
-        })}
-      </AttachmentGroup>
-    </div>
-  );
 };
 
 const resolve: ReferencePreviewResolver = (reference) => {
@@ -179,17 +117,6 @@ const extensions = createComposerExtensions({
 });
 
 export default function ReferencePreviewComposerExample() {
-  const [attachments, setAttachments] = useState(() =>
-    readEditorAttachments(initialDraft)
-  );
-
-  const items = [...attachments, ...context].map((reference) =>
-    editorReferenceItem(reference, {
-      label: reference.label,
-      keywords: [media.get(editorReferenceKey(reference))?.source ?? ""],
-    })
-  );
-
   return (
     <ReferencePreview resolve={resolve}>
       <Editor
@@ -197,20 +124,11 @@ export default function ReferencePreviewComposerExample() {
         className="w-full max-w-lg rounded-xl surface-field"
         extensions={extensions}
         defaultValue={initialDraft}
-        onDocumentChange={(doc) => {
-          setAttachments(readEditorAttachments(doc));
-        }}
       >
-        {attachments.length > 0 && (
-          <AttachmentStrip attachments={attachments} />
-        )}
         <EditorContent className="[&_.tiptap]:min-h-20 [&_.tiptap]:p-3" />
         <EditorSuggestionMenu
           label="Images"
-          scopeKey={JSON.stringify([
-            draft,
-            ...attachments.map(editorReferenceKey),
-          ])}
+          scopeKey={draft}
           sources={{ "@": { allowSpaces: true, items } }}
         >
           {(item) => (

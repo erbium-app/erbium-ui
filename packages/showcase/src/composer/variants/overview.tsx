@@ -49,23 +49,13 @@ export default function ComposerExample() {
         allowAttachmentsOnly
         label="Prompt"
         plugins={plugins}
-        onSubmit={({ markdown, references }) => {
-          setSent(
-            [
-              markdown,
-              ...references.flatMap((item) =>
-                item.mentioned ? [] : [item.label]
-              ),
-            ]
-              .filter(Boolean)
-              .join("\n")
-          );
+        onSubmit={({ markdown }) => {
+          setSent(markdown);
         }}
       >
         <Composer.Frame>
           <Composer.Beam />
           <Composer.Status />
-          <Composer.Attachments />
           <Composer.Input placeholder="Ask anything, @ for attachments, / for commands" />
           <Composer.Suggestions label="Commands and context" />
           <Composer.Toolbar>
