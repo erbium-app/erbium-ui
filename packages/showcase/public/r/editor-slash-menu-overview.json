@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Slash Menu: Overview",
   "description": "Type `/` on the empty line, then a word such as `list` or `h2`. Press Enter to insert the highlighted block.",
-  "dependencies": ["@erbium-ui/react@^0.13.0"],
+  "dependencies": ["@erbium-ui/react@^0.13.1"],
   "registryDependencies": [
     "@erbium/editor",
     "@erbium/editor-slash-menu",
