@@ -1,11 +1,15 @@
 import { useDirection } from "@erbium/ui/components/direction";
-import { maxPanes, WorkspaceDragTitle } from "@erbium/ui/components/workspace";
+import {
+  maxPanes,
+  panesOf,
+  WorkspaceDragTitle,
+} from "@erbium/ui/components/workspace";
 import type { WorkspaceImperativeHandle } from "@erbium/ui/components/workspace";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, use } from "react";
 import type { PointerEvent, RefObject } from "react";
 
-import { findTab, panesOf } from "@/components/chat-layout";
+import { findTab } from "@/components/chat-layout";
 import type { ChatTabData } from "@/components/chat-layout";
 
 /*

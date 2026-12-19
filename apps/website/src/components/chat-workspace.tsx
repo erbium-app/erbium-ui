@@ -6,6 +6,7 @@ import {
 import { Icon } from "@erbium/ui/components/icon";
 import { SidebarTrigger } from "@erbium/ui/components/sidebar";
 import {
+  panesOf,
   useParentWorkspace,
   Workspace,
   WorkspaceDragTitle,
@@ -37,10 +38,8 @@ import type { RefObject } from "react";
 
 import {
   draftTab,
-  findTab,
   isDraft,
   isNextDraft,
-  panesOf,
   openingLayout,
   saveLayout,
   selectedTabOf,
@@ -182,19 +181,14 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
       return;
     }
 
-    const model = workspace.getModel();
-
+    // `addTab` only selects a tab that is already open.
     if (chatId !== undefined) {
-      if (findTab(model, chatId) === undefined) {
-        workspace.addTab({ id: chatId, data: {} });
-      } else {
-        workspace.selectTab(chatId);
-      }
+      workspace.addTab({ id: chatId, data: {} });
 
       return;
     }
 
-    const panes = panesOf(model);
+    const panes = panesOf(workspace.getModel());
 
     const onScreen = panes.some((pane) => {
       const tab = selectedTabOf(pane);
@@ -210,11 +204,7 @@ const ChatWorkspace = ({ chats, workspaceRef }: ChatWorkspaceProps) => {
       .flatMap((pane) => pane.tabs)
       .find((tab) => isNextDraft(tab, listed));
 
-    if (draft) {
-      workspace.selectTab(draft.id);
-    } else {
-      workspace.addTab(draftTab());
-    }
+    workspace.addTab(draft ?? draftTab());
   });
 
   useEffect(() => {

@@ -48,9 +48,17 @@ const isStackedDrop = ({ target }: { target: TabDropTarget }) => {
 
 const maxPanes = 2;
 
-/** The panes of a layout, from start to end. */
-const panesIn = (node: WorkspaceModel["root"]): TabsetNode[] =>
-  node.type === "split" ? node.children.flatMap(panesIn) : [node];
+/** A layout's panes, from start to end. */
+const panesOf = <TabData, TabsetData = unknown>({
+  root,
+}: WorkspaceModel<TabData, TabsetData>) => {
+  const panesIn = (
+    node: WorkspaceModel<TabData, TabsetData>["root"]
+  ): TabsetNode<TabData, TabsetData>[] =>
+    node.type === "split" ? node.children.flatMap(panesIn) : [node];
+
+  return panesIn(root);
+};
 
 /** A drop that would open a third pane is refused. */
 const isExtraPaneDrop = ({
@@ -70,7 +78,7 @@ const isExtraPaneDrop = ({
     return false;
   }
 
-  const panes = panesIn(model.root);
+  const panes = panesOf(model);
 
   // A pane dragged whole, or by its only tab, leaves no pane behind.
   const emptied =
@@ -447,29 +455,18 @@ const WorkspaceTabCloseItem = (props: WorkspaceTabItemProps) => (
   </MenuItem>
 );
 
-/** The tabs sharing a pane with the tab, itself included. */
-const findPaneTabs = (model: WorkspaceModel, tabId: string): TabNode[] => {
-  const nodes = [model.root, ...(model.floating ?? [])];
-
-  for (const node of nodes) {
-    if (node.type === "split") {
-      nodes.push(...node.children);
-    } else if (node.tabs.some((tab) => tab.id === tabId)) {
-      return node.tabs;
-    }
-  }
-
-  return [];
-};
-
 const usePaneTabs = () => {
   const tab = useParentTab();
+  const tabsetId = useParentTabState()?.tabsetId;
   const workspace = useParentWorkspace();
+  const panes = workspace ? panesOf(workspace.getModel()) : [];
 
   return {
     tab,
+    tabsetId,
     workspace,
-    tabs: tab && workspace ? findPaneTabs(workspace.getModel(), tab.id) : [],
+    panes,
+    tabs: panes.find(({ id }) => id === tabsetId)?.tabs ?? [],
   };
 };
 
@@ -512,15 +509,14 @@ const WorkspaceTabMoveToSideItem = ({
   onClick,
   ...props
 }: WorkspaceTabItemProps) => {
-  const { tab, tabs, workspace } = usePaneTabs();
+  const { tab, tabs, tabsetId, panes, workspace } = usePaneTabs();
   const state = useParentTabState();
   const direction = useDirection();
-  const panes = workspace ? panesIn(workspace.getModel().root) : [];
 
   const other =
     panes.length < maxPanes
       ? undefined
-      : panes.find(({ id }) => id !== state?.tabsetId);
+      : panes.find(({ id }) => id !== tabsetId);
 
   return (
     <MenuItem
@@ -532,12 +528,12 @@ const WorkspaceTabMoveToSideItem = ({
       onClick={(event) => {
         onClick?.(event);
 
-        if (!event.defaultPrevented && tab && state) {
+        if (!event.defaultPrevented && tab && tabsetId !== undefined) {
           workspace?.moveTab(
             tab.id,
             other === undefined
               ? {
-                  tabsetId: state.tabsetId,
+                  tabsetId,
                   region: direction === "rtl" ? "left" : "right",
                 }
               : { tabsetId: other.id, region: "center" }
@@ -573,6 +569,7 @@ export {
   isExtraPaneDrop,
   isStackedDrop,
   maxPanes,
+  panesOf,
   Workspace,
   WorkspaceDragTitle,
   WorkspaceTab,

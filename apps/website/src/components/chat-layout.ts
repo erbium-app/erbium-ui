@@ -1,6 +1,7 @@
 import {
   maxPanes,
   normalizeWorkspaceModel,
+  panesOf,
 } from "@erbium/ui/components/workspace";
 import type {
   TabNode,
@@ -30,23 +31,6 @@ export const draftTab = (): ChatTab => ({
   id: crypto.randomUUID(),
   data: { draft: true },
 });
-
-export const panesOf = (
-  model: WorkspaceModel<ChatTabData>
-): TabsetNode<ChatTabData>[] => {
-  const nodes = [model.root];
-  const panes: TabsetNode<ChatTabData>[] = [];
-
-  for (const node of nodes) {
-    if (node.type === "split") {
-      nodes.push(...node.children);
-    } else {
-      panes.push(node);
-    }
-  }
-
-  return panes;
-};
 
 export const selectedTabOf = (pane: TabsetNode<ChatTabData>) =>
   pane.tabs.find((tab) => tab.id === pane.selectedId);
