@@ -5,7 +5,7 @@
   "title": "Streaming Response",
   "description": "Erbium streaming response block.",
   "dependencies": [
-    "@erbium-ui/react@^0.14.0",
+    "@erbium-ui/react@^0.14.1",
     "@pierre/highlights",
     "@pierre/words"
   ],
