@@ -10,6 +10,7 @@ import {
 import type {
   TabDropTarget,
   TabNode,
+  TabsetNode,
   WorkspaceModel,
   WorkspaceProps,
 } from "react-resizable-panels";
@@ -25,6 +26,7 @@ import { Editable, EditableInput, EditablePreview } from "./editable";
 import { MenuItem } from "./menu";
 import type { MenuPopupProps } from "./menu";
 import { ResizableHandle } from "./resizable";
+import { Truncate } from "./truncate";
 
 /*
  * Tabbed panes side by side, on the `Workspace` of react-resizable-panels, which owns the model,
@@ -45,6 +47,35 @@ const isStackedDrop = ({ target }: { target: TabDropTarget }) => {
 
 const renderHandle = () => <ResizableHandle />;
 
+/**
+ * A title in the preview that follows the pointer, faded where it runs out of room. Use it in
+ * `renderDragPreview` and for the `preview` of `startExternalDrag`: a bare string overflows.
+ */
+const WorkspaceDragTitle = ({ children }: { children: React.ReactNode }) => (
+  <Truncate variant="fade">{children}</Truncate>
+);
+
+const renderTitlePreview = (tab: TabNode) => (
+  <WorkspaceDragTitle>{tab.title ?? tab.id}</WorkspaceDragTitle>
+);
+
+// A dragged pane counts the tabs that come with the selected one.
+const renderPanePreview = (pane: TabsetNode) => {
+  const selected =
+    pane.tabs.find((tab) => tab.id === pane.selectedId) ?? pane.tabs[0];
+
+  return (
+    <>
+      <WorkspaceDragTitle>
+        {selected?.title ?? selected?.id ?? pane.id}
+      </WorkspaceDragTitle>
+      {pane.tabs.length > 1 && (
+        <span className="shrink-0">+{pane.tabs.length - 1}</span>
+      )}
+    </>
+  );
+};
+
 /*
  * The drop indicator is one element for the whole drag, so it glides between panes and halves. The
  * preview rides tilted above the pointer, leaving the space it points at in view.
@@ -60,7 +91,9 @@ const Workspace = <TabData, TabsetData = unknown>({
   className,
   classNames,
   disableDrop = isStackedDrop,
+  renderDragPreview,
   renderSeparator = renderHandle,
+  renderTabsetDragPreview,
   ...props
 }: WorkspaceProps<TabData, TabsetData>) => {
   // The panes re-render for a new `classNames` object, so it changes only when the caller's does.
@@ -78,7 +111,13 @@ const Workspace = <TabData, TabsetData = unknown>({
       )}
       classNames={mergedClassNames}
       disableDrop={disableDrop}
+      renderDragPreview={renderDragPreview ?? renderTitlePreview}
       renderSeparator={renderSeparator}
+      // A caller's tab preview also stands for a dragged pane.
+      renderTabsetDragPreview={
+        renderTabsetDragPreview ??
+        (renderDragPreview ? undefined : renderPanePreview)
+      }
       {...props}
     />
   );
@@ -434,6 +473,7 @@ const WorkspaceTabClose = ({ className, ...props }: ChipRemoveProps) => (
 export {
   isStackedDrop,
   Workspace,
+  WorkspaceDragTitle,
   WorkspaceTab,
   WorkspaceTabClose,
   WorkspaceTabCloseItem,

@@ -3654,6 +3654,7 @@
         "@erbium/editable",
         "@erbium/menu",
         "@erbium/resizable",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [

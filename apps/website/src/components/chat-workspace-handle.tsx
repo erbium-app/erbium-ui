@@ -1,4 +1,5 @@
 import { useDirection } from "@erbium/ui/components/direction";
+import { WorkspaceDragTitle } from "@erbium/ui/components/workspace";
 import type { WorkspaceImperativeHandle } from "@erbium/ui/components/workspace";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, use } from "react";
@@ -80,7 +81,7 @@ export const useOpenChat = () => {
     const id = open ? `open:${chatId}` : chatId;
 
     const result = await workspace.startExternalDrag(event, {
-      preview: title,
+      preview: <WorkspaceDragTitle>{title}</WorkspaceDragTitle>,
       tab: { id, data: open ? { placeholderFor: chatId } : {} },
     });
 

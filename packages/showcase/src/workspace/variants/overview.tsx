@@ -6,6 +6,7 @@ import {
 import { Icon } from "@erbium/ui/components/icon";
 import {
   Workspace,
+  WorkspaceDragTitle,
   WorkspaceTab,
   WorkspaceTabClose,
   WorkspaceTabCloseItem,
@@ -77,7 +78,7 @@ const renderTab: WorkspaceProps<Page>["renderTab"] = (tab, props) => (
 const renderDragPreview = (tab: TabNode<Page>) => (
   <>
     <Icon name={tab.data.icon} className="size-control-icon shrink-0" />
-    <span className="truncate">{tab.title}</span>
+    <WorkspaceDragTitle>{tab.title}</WorkspaceDragTitle>
   </>
 );
 

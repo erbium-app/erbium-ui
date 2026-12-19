@@ -8,6 +8,7 @@ import { SidebarTrigger } from "@erbium/ui/components/sidebar";
 import {
   useParentWorkspace,
   Workspace,
+  WorkspaceDragTitle,
   WorkspaceTab,
   WorkspaceTabClose,
   WorkspaceTabCloseItem,
@@ -124,7 +125,7 @@ const ChatPage = ({ tab }: { tab: TabNode<ChatTabData> }) => {
 };
 
 const DragTitle = ({ tab }: { tab: TabNode<ChatTabData> }) => (
-  <span className="truncate">{useTabTitle(tab)}</span>
+  <WorkspaceDragTitle>{useTabTitle(tab)}</WorkspaceDragTitle>
 );
 
 const renderTab: WorkspaceProps<ChatTabData>["renderTab"] = (tab, tabProps) => (
