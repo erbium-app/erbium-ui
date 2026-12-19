@@ -1,3 +1,4 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 import {
   TabCloseButton,
@@ -13,6 +14,7 @@ import type {
   WorkspaceProps,
 } from "react-resizable-panels";
 
+import { animateLayout } from "#lib/animate-layout";
 import { cn } from "#lib/utils";
 
 import { Chip, ChipLabel, ChipRemove } from "./chip";
@@ -159,15 +161,42 @@ type WorkspaceTabTriggerProps = ChipProps & {
  * The element that is the tab. Spread the props `renderTab` passes onto it, and compose a
  * `ChipMedia`, a `WorkspaceTabTitle` and a `WorkspaceTabClose` inside.
  */
+const animateTabs = animateLayout({ items: "collapse" });
+
+/*
+ * A closed tab folds away while the others close in. The list is the library's, so it is found
+ * through its tabs.
+ */
+const animateTabList = (tab: HTMLElement) => {
+  const release = animateTabs(tab.parentElement);
+
+  return () => {
+    release?.();
+    queueMicrotask(() => {
+      // Still drawn while it leaves, but no longer one of the tabs the library finds.
+      if (!tab.isConnected) {
+        delete tab.dataset.tab;
+      }
+    });
+  };
+};
+
+/* A ref with a cleanup is never called with `null`. */
+const tabListRef = (tab: HTMLElement | null) =>
+  tab ? animateTabList(tab) : undefined;
+
 const WorkspaceTabTrigger = ({
   className,
+  ref,
   onKeyDown,
   ...props
 }: WorkspaceTabTriggerProps) => {
   const { setRenaming } = useWorkspaceTab("WorkspaceTabTrigger");
+  const tabRef = useMergedRefs(ref, tabListRef);
 
   return (
     <Chip
+      ref={tabRef}
       variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
       className={cn(
         "relative max-w-48 min-w-20 cursor-default focus-inset select-none data-tab-dragging:opacity-50",

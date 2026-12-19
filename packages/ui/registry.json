@@ -3645,8 +3645,9 @@
       "type": "registry:ui",
       "title": "Workspace",
       "description": "Erbium workspace component.",
-      "dependencies": ["react-resizable-panels"],
+      "dependencies": ["@base-ui/utils", "react-resizable-panels"],
       "registryDependencies": [
+        "@erbium/animate-layout",
         "@erbium/chip",
         "@erbium/context-menu",
         "@erbium/direction",

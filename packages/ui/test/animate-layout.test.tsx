@@ -62,6 +62,16 @@ const eased = () => {
   };
 };
 
+const tabStrip = (names: string[]) => (
+  <div ref={animateLayout({ items: "collapse" })}>
+    {names.map((name) => (
+      <div key={name} data-height="20">
+        {name}
+      </div>
+    ))}
+  </div>
+);
+
 const mount = (children: ReactNode) => {
   render(
     <div id="field" ref={animateHeight}>
@@ -165,6 +175,8 @@ describe("layout animation", () => {
         observe() {
           observers.add(this.report);
         }
+
+        unobserve = vi.fn<() => void>();
 
         disconnect() {
           observers.delete(this.report);
@@ -313,6 +325,20 @@ describe("layout animation", () => {
       await addRow(20);
 
       expect(eased().margins).toStrictEqual(["-20px"]);
+    });
+
+    it("fold away a removed tab, keeping to the curve of the ones closing in", async () => {
+      const { rerender } = render(tabStrip(["a", "b"]));
+      layOut();
+      fireEvent.pointerDown(document);
+      rerender(tabStrip(["b"]));
+      await delivered();
+
+      const folds = animate.mock.calls.filter(
+        ([frames]) => frames.at(-1)?.width === "0px"
+      );
+
+      expect(folds).toHaveLength(1);
     });
 
     it("land at once when Enter adds a popped item", async () => {

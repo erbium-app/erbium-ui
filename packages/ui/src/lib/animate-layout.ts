@@ -10,7 +10,8 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * - `animateItems` animates the element's own children as they come and go. An added child fades
  *   in where it lands, a removed one fades out where it was, the others slide to their new places,
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
- *   and out instead, for chips and attachments.
+ *   and out instead, for chips and attachments, and `"collapse"` folds a removed child of a row
+ *   down to nothing as the others close in behind it, for tabs.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
@@ -26,7 +27,7 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * themselves, so leave those unanimated.
  */
 
-type Enter = "fade" | "pop";
+type Enter = "collapse" | "fade" | "pop";
 
 interface AnimateLayoutOptions {
   /** Animate the element's children as they are added, removed and moved, not only its size. */
@@ -95,7 +96,12 @@ const readMotion = () => {
 // How small an entering or leaving child gets: never from nothing, so it reads as the same thing
 // arriving. And how much of the move an entering one waits, so the children it lands among have
 // mostly made room before it shows.
-const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.95" };
+const enterScale: Record<Enter, string> = {
+  collapse: "0.98",
+  fade: "0.98",
+  pop: "0.95",
+};
+
 const enterHold = 0.5;
 
 // How far past the room it has a growing list still shows, for the rings and shadows of its children.
@@ -647,8 +653,16 @@ class Layout {
     return { offsets, size };
   }
 
+  // How what stays gets to its new place. A fold starts fast, and what follows it keeps to its
+  // curve, or a gap would open between them.
+  curve() {
+    const { out, travel } = readMotion();
+
+    return this.items === "collapse" ? out : travel;
+  }
+
   resize(from: Size, to: Size) {
-    const { move, travel } = readMotion();
+    const { move } = readMotion();
     const by = { x: from.width - to.width, y: from.height - to.height };
 
     if (!differs(by.x, 0) && !differs(by.y, 0)) {
@@ -697,7 +711,7 @@ class Layout {
     // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the space around the element is what changes; a transform would not move the content around it.
     const animation = element.animate([held, released], {
       duration: move,
-      easing: travel,
+      easing: this.curve(),
     });
 
     this.resizing = animation;
@@ -819,11 +833,11 @@ class Layout {
   }
 
   slide(child: Element, by: Point) {
-    const { move, travel } = readMotion();
+    const { move } = readMotion();
 
     const animation = child.animate(
       [{ translate: `${by.x}px ${by.y}px` }, { translate: "0px 0px" }],
-      { composite: "add", duration: move, easing: travel }
+      { composite: "add", duration: move, easing: this.curve() }
     );
 
     this.moving.set(child, animation);
@@ -883,21 +897,62 @@ class Layout {
     child.style.left = `${target.x - at.left}px`;
     child.style.top = `${target.y - at.top}px`;
 
-    const { exit, out } = readMotion();
+    const { exit, move, out } = readMotion();
 
-    const animation = child.animate(
-      [
-        { opacity, scale: "1" },
-        { opacity: 0, scale: enterScale[kind] },
-      ],
-      { duration: exit, easing: out, fill: "forwards" }
-    );
+    const animation =
+      kind === "collapse"
+        ? this.fold(child, place, opacity, move, out)
+        : child.animate(
+            [
+              { opacity, scale: "1" },
+              { opacity: 0, scale: enterScale[kind] },
+            ],
+            { duration: exit, easing: out, fill: "forwards" }
+          );
 
     this.exits.add(animation);
     animation.addEventListener("finish", () => {
       this.exits.delete(animation);
       child.remove();
     });
+  }
+
+  // Narrows a leaving child to nothing towards its start edge, blurring as it goes.
+  fold(
+    child: Child,
+    { width }: Place,
+    opacity: string,
+    duration: number,
+    easing: string
+  ) {
+    const rtl = getComputedStyle(this.element).direction === "rtl";
+
+    // A minimum width or the content would hold it open.
+    child.style.minWidth = "0px";
+    child.style.overflow = "hidden";
+    child.style.transformOrigin = rtl ? "bottom right" : "bottom left";
+
+    // Its left edge is where it is placed, so from the right it also moves over as it narrows.
+    return child.animate(
+      [
+        {
+          opacity,
+          filter: "blur(0px)",
+          scale: "1",
+          translate: "0px 0px",
+          width: `${width}px`,
+        },
+        {
+          filter: "blur(2px)",
+          opacity: 0,
+          paddingInline: "0px",
+          scale: "0.9",
+          translate: `${rtl ? width : 0}px 0px`,
+          width: "0px",
+        },
+      ],
+      { duration, easing, fill: "forwards" }
+    );
   }
 }
 

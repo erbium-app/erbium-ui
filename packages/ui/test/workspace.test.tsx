@@ -87,6 +87,16 @@ describe(Workspace, () => {
     ).toBe("true");
   });
 
+  it("stops counting a closed tab as one while it leaves", async () => {
+    renderWorkspace();
+    const closed = screen.getByRole("tab", { name: /Two/u });
+
+    await userEvent.click(screen.getByRole("button", { name: "Close Two" }));
+
+    expect(Object.hasOwn(closed.dataset, "tab")).toBeFalsy();
+    expect(Object.hasOwn(screen.getByRole("tab").dataset, "tab")).toBeTruthy();
+  });
+
   it("lets the model change be refused", async () => {
     const onBeforeModelChange = vi.fn<
       NonNullable<WorkspaceProps["onBeforeModelChange"]>

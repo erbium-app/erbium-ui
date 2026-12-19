@@ -47,6 +47,10 @@ Pass the first layout as `defaultModel` and save later ones from `onModelChanged
 
 Arrow keys move between tabs, Enter opens one, and Delete closes it. Control+Shift+Page Up or Page Down reorders the focused tab, and Control+M moves it to another pane.
 
+## Motion
+
+A closed tab folds away while the others close in behind it. This is `animateLayout({ items: "collapse" })` from `lib/animate-layout`, so it follows the motion tokens, and it lands at once under reduced motion.
+
 ## Saving the layout
 
 The model is plain JSON. Save it from `onModelChanged`, and restore it through `normalizeWorkspaceModel`, whose `mapTab` drops tabs for pages that no longer exist. Read browser storage only in the browser, so that server rendering matches.
