@@ -41,7 +41,7 @@ interface ReferencePreviewResolution {
    * Never fetched for the inline mention or the quick look.
    */
   full?: { src: string; width?: number; height?: number };
-  /** Optional small thumbnail for the inline chip, separate from the preview image. */
+  /** Optional small picture for chips and tiles. Without it, they draw the preview image. */
   thumbnail?: string;
   /** Upload or processing progress from 0 to 1 while loading. */
   progress?: number;

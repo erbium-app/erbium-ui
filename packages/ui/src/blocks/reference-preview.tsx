@@ -103,6 +103,19 @@ const statusMessage = (resolution: ReferencePreviewResolution) => {
     : messages[resolution.status];
 };
 
+/*
+ * The picture a chip or tile draws for a ready reference: its thumbnail, else the preview image.
+ * Every surface reads it here, so a resolver that gives only `image` still shows a picture.
+ */
+const thumbnailOf = (resolution: ReferencePreviewResolution) => {
+  const src =
+    resolution.status === "ready"
+      ? (resolution.thumbnail ?? resolution.image?.src)
+      : undefined;
+
+  return src === "" ? undefined : src;
+};
+
 // A broken thumbnail does not change the underlying resource's availability.
 const PreviewImage = ({
   src,
@@ -528,10 +541,7 @@ const ReferenceAttachment = ({
   const label = resolution.label ?? reference.label;
   const message = statusMessage(resolution);
 
-  const src =
-    resolution.status === "ready"
-      ? (resolution.thumbnail ?? resolution.image?.src)
-      : undefined;
+  const src = thumbnailOf(resolution);
 
   let media = (
     <AttachmentMedia variant={src === undefined ? "icon" : "image"}>
@@ -672,20 +682,16 @@ const ReferenceMention = ({
     );
   }
 
+  const thumbnail = thumbnailOf(resolution);
+
   const mention = (buttonProps?: ComponentProps<typeof ButtonPrimitive>) => (
     <InlineReference
       state={resolution.status}
       media={
-        resolution.status === "ready" &&
-        resolution.thumbnail !== undefined &&
-        resolution.thumbnail !== "" ? (
-          <ReferencePreviewImage
-            key={resolution.thumbnail}
-            src={resolution.thumbnail}
-            alt=""
-          />
-        ) : (
+        thumbnail === undefined ? (
           <MentionIcon icon={placeholderIcon(reference, resolution.status)} />
+        ) : (
+          <ReferencePreviewImage key={thumbnail} src={thumbnail} alt="" />
         )
       }
       render={<ButtonPrimitive ref={ref} {...buttonProps} />}

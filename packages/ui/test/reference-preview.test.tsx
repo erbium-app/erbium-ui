@@ -640,4 +640,27 @@ describe("reference preview", () => {
     ).rejects.toThrow(/Unable to find role="dialog"/u);
     expect(screen.queryByRole("button", { name: "Open song.mp3" })).toBeNull();
   });
+
+  it("draws the preview image in a chip and a tile when there is no thumbnail", () => {
+    const { container } = render(
+      <ReferencePreview
+        resolve={() => ({
+          status: "ready",
+          image: { src: "https://cdn.test/office.jpg", alt: "Office" },
+        })}
+      >
+        <ReferenceMention reference={pose} />
+        <ReferenceAttachment reference={pose} />
+      </ReferencePreview>
+    );
+
+    const pictures = [...container.querySelectorAll("img")].map((img) =>
+      img.getAttribute("src")
+    );
+
+    expect(pictures).toStrictEqual([
+      "https://cdn.test/office.jpg",
+      "https://cdn.test/office.jpg",
+    ]);
+  });
 });
