@@ -201,6 +201,36 @@ Candidate fix, not applied: cap the cutout by level (for example 0.15 at `L`), o
 
 Needs a decision: cap, raise, or document.
 
+### 14. The editor link form rejects a host with a port (open, confirmed, minor)
+
+File: `packages/react/src/editor/link/core.ts`, `normalizeLinkHref`.
+
+Steps, with the real function and the Link extension's `isAllowedUri`:
+
+1. `normalizeLinkHref("localhost:3000")` and `normalizeLinkHref("example.com:8080/x")` return the text unchanged. `schemePattern` allows dots in a scheme, so `localhost:` and `example.com:` read as schemes.
+2. The Link extension then refuses the unknown protocol, and `applyLink` returns `false`. The form gives the user no reason. `192.168.1.5:8080` works, because a scheme cannot start with a digit.
+3. An email such as `john@example.com` becomes `https://john@example.com`, a link to `example.com` with `john` as user info, and not a `mailto:` link.
+4. Script schemes are safe: `javascript:`, `JaVaScRiPt:`, `data:` and `vbscript:` are all refused by the extension. Tabs inside a scheme make the function return `null`.
+
+Candidate fix, not applied: treat `host:port` (a colon followed by digits and then `/`, `?`, `#` or the end) as a host, and turn a bare email into `mailto:`. Add the cases to the `it.each` table.
+
+Needs a decision: fix.
+
+### 15. Reference labels keep invisible characters, and `readEditorReferences` throws on JSON with `nodeSize` (open, confirmed)
+
+File: `packages/react/src/editor/reference/core.ts`.
+
+Steps, with the real functions:
+
+1. The `unsafe` pattern removes C0 and C1 controls and the bidi embeddings and isolates (U+202A to 202E, 2066 to 2069). It keeps U+200B (zero width space), U+200E and U+200F (left and right marks), U+061C (Arabic letter mark), U+2028 and U+FEFF.
+2. A label of only `\u200B` passes `safeLabel`, so the reference shows as an empty `@`, and `editorReferenceText` returns `@` plus the invisible character. The marks can reorder the `@` and the text around it, which the pattern's comment says it is meant to stop.
+3. `slice(0, 120)` can cut a surrogate pair. A 119-character label followed by an emoji ends in a lone `\ud83d`.
+4. `isLiveNode` is `"nodeSize" in doc`. Received JSON such as `{ type: "doc", nodeSize: 1, content: [...] }` is taken for a live node, and `readEditorReferences` throws `doc.descendants is not a function`. `restoreEditorReferences` does not use it and is unaffected. The function is documented for stored or received JSON.
+
+Candidate fix, not applied: remove `\p{Cf}`, U+2028 and U+2029 as well, cut the label by code points, and detect a live node with `typeof doc.descendants === "function"`. Add tests for each.
+
+Needs a decision: fix.
+
 ### 6. Smaller observations (not defects, or only cosmetic)
 
 - `dropzone/core.ts`, `isFileAccepted`: `accept="*/*"` matches no file, because `*/*` goes through the `/*` branch and compares the group `*` to the file's group. An input's `accept` does not define `*/*`, so this may be intended. Say so in the docs, or treat it as accept-all.
@@ -214,6 +244,8 @@ Needs a decision: cap, raise, or document.
 - `filters/rules.ts`, `toOptionCounts`: an array cell with a repeated option, such as `["a", "a"]`, counts it twice, so a count can exceed the number of rows.
 - `filters/adapters.ts`, `useListFilters`: `filter.id in fields` also matches inherited names such as `constructor`. A rule for such an id would match every item against an undefined cell. `useFilterSearch` filters ids with `Object.hasOwn`, so the URL path is safe, but a caller who passes `value` directly is not. Use `Object.hasOwn`.
 - `filters/adapters.ts`, `useFilterSearch`: the `pending` ref is cleared only when `value` changes. If a navigation is refused or normalized away, so that `search` keeps the same identity, the next change is built on top of the unapplied one. Read only, not reproduced.
+- `dropzone/router.ts`: `#internal` is set on `dragstart` and cleared on `dragend` or `drop`. Browsers can skip `dragend` when the dragged element is removed during the drag. Then every later file drag is ignored (no `preventDefault`), and the browser opens the file in place of the page, until an internal drop happens. Read only, needs a browser to confirm.
+- `internal/svg-export.ts`, `findById`: the id goes into `[id="…"]` unescaped, so a `<use href="#a"b">` throws a `SyntaxError`. Use `CSS.escape`. `toDataURL` writes `data:;base64,` for a blob without a type.
 
 ## Models that passed
 
@@ -244,6 +276,11 @@ Checked by randomized or exhaustive runs of the real code, without TLA-ts:
 | Image props and loaders | `image/core.ts` | Read, plus probes of `cloudflareLoader`, `getImageProps` with crop options, and `blankImage` | One defect (12), and the observations above |
 | QR code | `qr-code/core.ts` | Scan-back with resvg and jsQR for 4 levels (L, M, Q, H) × logo size 0, 0.15 and 0.3 × 40 random values of 8 to 400 characters | One defect (13). Every other combination read back |
 | Filter adapters and pickers | `filters/adapters.ts`, `pickers.ts` | Read only | No defect. The observations above |
+| Editor link form | `editor/link/core.ts` | Probed 13 inputs through `normalizeLinkHref` and the Link extension's `isAllowedUri`, including script schemes | One defect (14). Script schemes are refused |
+| Editor references | `editor/reference/core.ts` | Probed labels with invisible characters, a cut emoji, JSON with `nodeSize` and a 20,000-level nested document | One defect (15). Deep nesting is fine |
+| Block menu actions, markdown clipboard | `editor/block-menu/core.ts`, `editor/markdown/clipboard.ts` | Read only | No issue found by reading. They need a ProseMirror document to run |
+| Dropzone router | `dropzone/router.ts` | Read only | A disabled zone under the pointer still receives, and rejects with `disabled`, as documented. One browser-dependent observation above |
+| SVG export | `internal/svg-export.ts` | Read only | Two cosmetic observations above |
 
 The 3-file upload model passed because it cannot reach finding 1. That needs a batch add and at least 4 files.
 
@@ -359,6 +396,7 @@ export const withinConcurrency = () => running() <= CONCURRENCY;
 Not audited yet:
 
 - `parts.tsx` of `image`, `qr-code` and `relative-time`, and `clock.ts`. Not read.
+- `message-scroller/controller.ts` (1,328 lines), `editor/suggestion`, `editor/block-type/convert.ts`, `tag-creation/use-tag-creation.ts`, `table-of-contents/use-scroll-spy.ts` and `internal/thumbhash.ts`. Not read, or read in part. Most need a DOM or a ProseMirror document.
 - `editor/client.ts` and the Tiptap-bound parts, which need a document to run. `editable/parts.tsx` and `cascader/parts.tsx`, which hold the React behavior.
 - A deeper upload and attachment model that includes `retry`, `remove` and `sync` with the synchronous-throw handler, once finding 1 is decided. Use `@symmetric` on the id type to fit more files in memory.
 - A model for the TLA-ts `@view` and `@symmetric` tags on the stepper, to raise the token bound above 6.
