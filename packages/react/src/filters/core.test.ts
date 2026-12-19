@@ -2,12 +2,15 @@ import {
   changeOperator,
   createFilters,
   createRule,
+  decodeFilterParam,
   filterFn_rule,
+  formatDayKey,
   getFieldActions,
   getOperatorLabel,
   getRuleValues,
   operatorLabels,
   matchesRule,
+  parseDayKey,
   parseFilterSearch,
   toFilterSearch,
   validateFilterSearch,
@@ -64,6 +67,25 @@ describe(matchesRule, () => {
 
     expect(matchesRule(new Date(2026, 2, 1, 23), after)).toBeTruthy();
     expect(matchesRule("2026-02-28T10:00:00", after)).toBeFalsy();
+  });
+
+  it("reads a timestamp string as an instant, like a Date, and a date-only string as written", () => {
+    const late = new Date(2024, 0, 2, 23, 30);
+    const is = rule({ operator: "is", type: "date", values: ["2024-01-02"] });
+
+    expect(
+      [late, late.getTime(), late.toISOString(), "2024-01-02"].map((cell) =>
+        matchesRule(cell, is)
+      )
+    ).toStrictEqual([true, true, true, true]);
+  });
+
+  it("keeps years below 100 and refuses day keys for dates that do not exist", () => {
+    expect(formatDayKey(parseDayKey("0050-01-01"))).toBe("0050-01-01");
+    expect(decodeFilterParam("date", "2024-13-45")).toBeUndefined();
+    expect(decodeFilterParam("date", "2024-02-29")).toMatchObject({
+      values: ["2024-02-29"],
+    });
   });
 
   it("matches option sets and lets rows without a value pass only negative operators", () => {

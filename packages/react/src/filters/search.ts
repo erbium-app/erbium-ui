@@ -1,6 +1,7 @@
 import {
   filterOperators,
   hasFilterConfig,
+  isDayKey,
   isFilterRule,
   isOptionType,
   isRangeOperator,
@@ -55,7 +56,6 @@ type FilterSearch<TKey extends string = string> = Partial<
   Record<TKey, string | number>
 >;
 
-const dayKey = /^\d{4}-\d{2}-\d{2}$/u;
 const operatorPrefix = /^(?<operator>[A-Za-z]+)\.(?<body>.*)$/su;
 
 const escapeOption = (value: string) =>
@@ -104,7 +104,7 @@ const decodeValue = (
     return Number.isFinite(number) ? number : undefined;
   }
 
-  return type === "date" && !dayKey.test(token) ? undefined : token;
+  return type === "date" && !isDayKey(token) ? undefined : token;
 };
 
 const isDecoded = (value: FilterValue | undefined): value is FilterValue =>

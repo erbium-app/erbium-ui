@@ -196,6 +196,8 @@ function TasksPage() {
 | `option` | is any of, is none of | Option values |
 | `multiOption` | includes any of, includes all of, excludes any of, excludes all of | Option values |
 
+Date rules compare local days. A `Date`, an epoch number or a timestamp string such as `2024-01-02T23:30:00Z` is an instant and falls on its day in the viewer's time zone. A date-only string such as `2024-01-02` is that calendar day wherever it is viewed.
+
 Option fields without `options` list the values found in the data. A rule with no values matches everything, so a filter being edited does not hide rows; a text, number or date filter left empty is removed when its editor closes.
 
 ## Parts

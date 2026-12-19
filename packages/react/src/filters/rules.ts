@@ -321,7 +321,7 @@ const isRuleEmpty = (rule: FilterRule) =>
 /** A local date as the `YYYY-MM-DD` key date rules store. Keys sort in date order. */
 const formatDayKey = (date: Date) =>
   [
-    date.getFullYear(),
+    String(date.getFullYear()).padStart(4, "0"),
     String(date.getMonth() + 1).padStart(2, "0"),
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
@@ -329,19 +329,31 @@ const formatDayKey = (date: Date) =>
 /** The local date a `YYYY-MM-DD` key stands for. */
 const parseDayKey = (key: string) => {
   const [year = 0, month = 1, day = 1] = key.split("-").map(Number);
+  const date = new Date(2000, month - 1, day);
 
-  return new Date(year, month - 1, day);
+  // `new Date(year, …)` reads years 0 to 99 as 1900 to 1999.
+  date.setFullYear(year, month - 1, day);
+
+  return date;
 };
 
-const dayKeyPattern = /^\d{4}-\d{2}-\d{2}/u;
+const dayKeyPattern = /^\d{4}-\d{2}-\d{2}$/u;
 
+/** Whether a string is a `YYYY-MM-DD` key for a real date, so `2024-13-45` is not. */
+const isDayKey = (key: string) =>
+  dayKeyPattern.test(key) && formatDayKey(parseDayKey(key)) === key;
+
+/**
+ * The local day a cell falls on. A date-only string such as `2024-01-02` is that calendar day as
+ * written. A `Date`, an epoch number or a string with a time is an instant, read in the local zone.
+ */
 const toDayKey = (cell: FilterCell): string | null => {
   if (cell instanceof Date) {
     return Number.isNaN(cell.getTime()) ? null : formatDayKey(cell);
   }
 
   if (isText(cell) && dayKeyPattern.test(cell)) {
-    return cell.slice(0, 10);
+    return cell;
   }
 
   if (isText(cell) || isNumber(cell)) {
@@ -809,6 +821,7 @@ export {
   getOperatorLabel,
   getRuleValues,
   hasFilterConfig,
+  isDayKey,
   isFilterCell,
   isFilterOperator,
   isFilterRule,
