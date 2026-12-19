@@ -29,6 +29,8 @@ interface FollowState {
 interface FollowChange {
   followed: readonly Followed[];
   listed?: string;
+  /** Keys the reader now references themselves, so the host does not place them again. */
+  adopted?: readonly string[];
 }
 
 const followKey = new PluginKey<FollowState>("composerFollow");
@@ -69,7 +71,10 @@ const followPlugin = () =>
 
           return {
             followed: change.followed,
-            dismissed: reset ? new Set() : state.dismissed,
+            dismissed: new Set([
+              ...(reset ? [] : state.dismissed),
+              ...(change.adopted ?? []),
+            ]),
             listed: change.listed ?? state.listed,
           };
         }
@@ -94,6 +99,53 @@ const followPlugin = () =>
         return { ...state, followed, dismissed };
       },
     },
+    /*
+     * A draft holds each resource once. When the reader mentions one the host placed, their
+     * mention stands for it, and the host's chip and its space leave.
+     */
+    appendTransaction(transactions, _old, state) {
+      if (
+        !transactions.some((tr) => tr.docChanged) ||
+        transactions.some((tr) => isFollowChange(tr.getMeta(followKey)))
+      ) {
+        return null;
+      }
+
+      const { followed } = followState(state);
+      const owned = ownKeys(state);
+      const adopted = followed.filter((item) => owned.has(item.key));
+
+      if (adopted.length === 0) {
+        return null;
+      }
+
+      const { tr } = state;
+
+      for (const { position } of adopted.toSorted(
+        (a, b) => b.position - a.position
+      )) {
+        tr.delete(position, position + 1 + spaceAfter(tr.doc, position + 1));
+      }
+
+      const kept: Followed[] = [];
+
+      for (const item of followed) {
+        if (!owned.has(item.key)) {
+          kept.push({
+            ...item,
+            position: tr.mapping.mapResult(item.position).pos,
+          });
+        }
+      }
+
+      tr.setMeta("addToHistory", false);
+      tr.setMeta(followKey, {
+        followed: kept,
+        adopted: adopted.map((item) => item.key),
+      } satisfies FollowChange);
+
+      return tr;
+    },
   });
 
 const followState = (state: EditorState) => followKey.getState(state) ?? empty;
@@ -101,6 +153,25 @@ const followState = (state: EditorState) => followKey.getState(state) ?? empty;
 /** Where the host's references are, so sendability can leave them out. */
 const followedPositions = (state: EditorState) =>
   new Set(followState(state).followed.map((item) => item.position));
+
+// The resources the reader's own text references, apart from the host's chips.
+const ownKeys = (state: EditorState) => {
+  const placed = followedPositions(state);
+  const keys = new Set<string>();
+
+  state.doc.descendants((node, position) => {
+    const reference =
+      node.type.name === referenceNodeName && !placed.has(position)
+        ? readEditorReference(node.attrs)
+        : null;
+
+    if (reference) {
+      keys.add(editorReferenceKey(reference));
+    }
+  });
+
+  return keys;
+};
 
 // The first place in the draft that takes a reference: the start of its first paragraph.
 const startOf = (doc: ProseMirrorNode, type: ProseMirrorNode["type"]) => {
@@ -139,9 +210,14 @@ const followReferences = (
   const listed = references.map(editorReferenceKey).join("\n");
   const dismissed = listed === current.listed ? current.dismissed : new Set();
 
-  const wanted = references.filter(
-    (reference) => !dismissed.has(editorReferenceKey(reference))
-  );
+  // One the reader already references needs no second chip.
+  const owned = ownKeys(state);
+
+  const wanted = references.filter((reference) => {
+    const key = editorReferenceKey(reference);
+
+    return !dismissed.has(key) && !owned.has(key);
+  });
 
   const wantedKeys = new Set(wanted.map(editorReferenceKey));
   const { tr } = state;
@@ -219,6 +295,37 @@ const followReferences = (
 };
 
 /**
+ * Makes the host's chip for a reference the reader's own, where it stands: it stays after the host
+ * lets go, as an attachment would. The chip is replaced by its copy, so the change is the reader's
+ * and the draft stores it. Returns whether there was one.
+ */
+const adoptFollowed = (editor: Editor, reference: EditorReference) => {
+  const key = editorReferenceKey(reference);
+
+  const item = followState(editor.state).followed.find(
+    (entry) => entry.key === key
+  );
+
+  const node = item ? editor.state.doc.nodeAt(item.position) : null;
+
+  if (!item || !node) {
+    return false;
+  }
+
+  // A followed chip that is replaced leaves the host's hands, as one the reader deletes does.
+  const tr = editor.state.tr.replaceWith(
+    item.position,
+    item.position + node.nodeSize,
+    node.copy()
+  );
+
+  tr.setMeta("addToHistory", false);
+  editor.view.dispatch(tr);
+
+  return true;
+};
+
+/**
  * The draft without the host's references and the space after each, as a reader's own draft:
  * what is stored, and what decides whether the draft is empty.
  */
@@ -245,6 +352,7 @@ const followExtension = Extension.create({
 });
 
 export {
+  adoptFollowed,
   followExtension,
   followReferences,
   followedPositions,

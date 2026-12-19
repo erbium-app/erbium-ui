@@ -11,6 +11,7 @@ import { readEditorAttachments } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 
 import { useFiles } from "./attachments";
+import { adoptFollowed } from "./follow";
 
 const none: readonly EditorReference[] = [];
 
@@ -47,9 +48,14 @@ const useComposerAttachments = () => {
 
     addFiles: dropzone?.addFiles ?? noFiles,
     openPicker: dropzone?.open ?? noPicker,
-    /** Attaches a reference to the draft at the caret, as one Undo step. Already there, nothing. */
+    /**
+     * Attaches a reference to the draft at the caret, as one Undo step. One the host shows, such
+     * as the open image, becomes the reader's where it stands. Already there, nothing.
+     */
     attach: (reference: EditorReference) =>
-      !disabled && runEditorCommand(editor, attachEditorReference(reference)),
+      !disabled &&
+      ((editor !== null && adoptFollowed(editor, reference)) ||
+        runEditorCommand(editor, attachEditorReference(reference))),
     /** Removes every reference to a resource from the draft, as one Undo step. */
     remove: (reference: EditorReference) =>
       !disabled && runEditorCommand(editor, detachEditorReference(reference)),
