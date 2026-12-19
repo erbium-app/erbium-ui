@@ -41,4 +41,27 @@ describe(createStepperStore, () => {
 
     expect(store.get().state.current).toBe("c");
   });
+
+  it("settles a move whose onValueChange starts another move", async () => {
+    const store = createStepperStore(flow());
+    let second: Promise<unknown> | null = null;
+
+    store.setCallbacks({
+      onValueChange: (value) => {
+        if (value === "b") {
+          second = store.next();
+        }
+      },
+    });
+
+    const first = await store.next();
+
+    expect(first).toStrictEqual({ accepted: true, from: "a", to: "b" });
+    await expect(second).resolves.toStrictEqual({
+      accepted: true,
+      from: "b",
+      to: "c",
+    });
+    expect(store.get().state.current).toBe("c");
+  });
 });

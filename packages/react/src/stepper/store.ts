@@ -115,7 +115,13 @@ const createStepperStore = (
   /** The action waiting on the running guard or finish. */
   let waiting: ((result: StepperResult) => void) | null = null;
   let controller: AbortController | null = null;
-  const queue: StepperEvent[] = [];
+
+  /** Events waiting to run, each with the action it settles, if any. */
+  const queue: {
+    event: StepperEvent;
+    own: ((result: StepperResult) => void) | null;
+  }[] = [];
+
   let draining = false;
 
   const abortRun = () => {
@@ -128,9 +134,12 @@ const createStepperStore = (
 
     if (guard === undefined) {
       queue.push({
-        outcome: { status: "valid" },
-        token: effect.token,
-        type: "GUARD_RESOLVED",
+        event: {
+          outcome: { status: "valid" },
+          token: effect.token,
+          type: "GUARD_RESOLVED",
+        },
+        own: null,
       });
 
       return;
@@ -163,7 +172,10 @@ const createStepperStore = (
     const finish = callbacks.onFinish;
 
     if (finish === undefined) {
-      queue.push({ token: effect.token, type: "FINISH_RESOLVED" });
+      queue.push({
+        event: { token: effect.token, type: "FINISH_RESOLVED" },
+        own: null,
+      });
 
       return;
     }
@@ -261,23 +273,26 @@ const createStepperStore = (
     }
   };
 
-  /** Events run one at a time, so effects that dispatch never re-enter the reducer. */
+  /**
+   * Events run one at a time, so effects that dispatch never re-enter the reducer. An event sent
+   * while another runs, such as a move started from `onValueChange`, waits its turn.
+   */
   const dispatch = (
     event: StepperEvent,
     own: ((result: StepperResult) => void) | null = null
   ) => {
-    const before = view;
-    process(event, own);
+    queue.push({ event, own });
 
     if (draining) {
       return;
     }
 
+    const before = view;
     draining = true;
 
     try {
       for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-        process(next, null);
+        process(next.event, next.own);
       }
     } finally {
       draining = false;
