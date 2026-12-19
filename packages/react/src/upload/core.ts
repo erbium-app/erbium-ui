@@ -185,18 +185,18 @@ const createUploadStore = <Result = unknown>({
     void send();
   };
 
-  // Starts queued uploads in order while there is capacity.
+  // Starts queued uploads in order while there is capacity. Capacity is counted again before each
+  // start, because a handler that throws synchronously settles inside `start` and pumps again.
   const pump = () => {
-    let free = Math.max(1, concurrency) - running();
+    const limit = Math.max(1, concurrency);
 
     for (const id of order) {
-      if (free <= 0) {
+      if (running() >= limit) {
         return;
       }
 
       if (uploads.get(id)?.status === "queued") {
         start(id);
-        free -= 1;
       }
     }
   };

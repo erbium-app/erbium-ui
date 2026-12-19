@@ -190,6 +190,31 @@ describe(createUploadStore, () => {
     expect(store.get(id)?.status).toBe("error");
   });
 
+  it("stays within the concurrency limit when a handler throws at once", () => {
+    const { upload } = manualUploads();
+
+    const store = createUploadStore({
+      concurrency: 2,
+      // oxlint-disable-next-line typescript/promise-function-async -- the throw must happen before a promise exists, which `async` would prevent.
+      upload: (sent: File, context: UploadContext) => {
+        if (sent.name === "a") {
+          throw new Error("bad");
+        }
+
+        return upload(sent, context);
+      },
+    });
+
+    const ids = store.add([file("a"), file("b"), file("c"), file("d")]);
+
+    expect(ids.map((id) => statusOf(store, id))).toStrictEqual([
+      "error",
+      "uploading",
+      "uploading",
+      "queued",
+    ]);
+  });
+
   it("creates one preview per upload and revokes it on removal", () => {
     const { call, upload } = manualUploads();
     const store = createUploadStore({ upload });
