@@ -20,6 +20,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { agentTools } from "@/chat/tools";
 import { settleChat, startChat } from "@/components/chat-list";
 import { Composer, ComposerPanel } from "@/components/composer";
+import type { PromptMessage } from "@/components/composer";
 import {
   generatedImagesOf,
   imageReference,
@@ -128,7 +129,7 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
   // Until the transcript arrives and any run is rejoined, the chat is still working.
   const catchingUp = (isHydrating || isLoading) && status === "ready";
 
-  const send = async (prompt: string) => {
+  const send = async (prompt: PromptMessage) => {
     // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
     const receipt = new Promise<void>((resolve) => {
       pending.current = resolve;
@@ -145,7 +146,7 @@ const ChatSurface = ({ threadId, draft, onSend }: ChatSurfaceProps) => {
     });
   };
 
-  const sendFirst = async (prompt: string) => {
+  const sendFirst = async (prompt: PromptMessage) => {
     const { __TSR_key: place } = router.history.location.state;
     onSend();
     // The sidebar holds its place at once; the server lists it with its first run.

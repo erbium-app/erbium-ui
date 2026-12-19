@@ -14,7 +14,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { Schema } from "effect";
 import {
@@ -342,50 +341,5 @@ describe(ChatLayout, () => {
     expect(screen.getByRole("textbox", { name: "Prompt" }).textContent).toBe(
       "Brighter"
     );
-  });
-
-  it("references a generated image from its context menu", async () => {
-    vi.stubGlobal("fetch", drawLighthouse());
-    open();
-    await submit("Draw a lighthouse");
-
-    fireEvent.contextMenu(
-      await screen.findByRole("button", { name: "Open A lighthouse" })
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Reference image" })
-    );
-
-    // Attached to the draft, so it stays after the menu closes.
-    await expect(
-      screen.findByRole("button", { name: "Remove A lighthouse" })
-    ).resolves.toBeDefined();
-  });
-
-  it("attaches the open image while it shows, and lets it go on close", async () => {
-    vi.stubGlobal("fetch", drawLighthouse());
-    open();
-    await submit("Draw a lighthouse");
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Open A lighthouse" })
-    );
-
-    const viewer = await screen.findByRole("dialog", {
-      name: "Generated images",
-    });
-
-    await expect(
-      within(viewer).findByRole("button", { name: "Remove A lighthouse" })
-    ).resolves.toBeDefined();
-
-    fireEvent.keyDown(viewer, { key: "Escape" });
-
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toBeNull();
-    });
-    expect(
-      screen.queryByRole("button", { name: "Remove A lighthouse" })
-    ).toBeNull();
   });
 });

@@ -1,7 +1,14 @@
 import {
   useComposerActions,
   useComposerAttachments,
+  readComposerDraft,
 } from "@erbium-ui/react/composer";
+import {
+  editorReferenceKey,
+  projectEditorReferences,
+  readEditorAttachments,
+  restoreEditorReferences,
+} from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
@@ -13,6 +20,11 @@ import {
 } from "@erbium/ui/blocks/lightbox";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
+import {
+  ReferenceAttachment,
+  ReferenceMention,
+  ReferencePreview,
+} from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
@@ -27,6 +39,7 @@ import {
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import type { TraceStatus } from "@erbium/ui/blocks/trace";
+import { AttachmentGroup } from "@erbium/ui/components/attachment";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import {
   ContextMenu,
@@ -69,6 +82,7 @@ import type {
   AgentMessage,
   GeneratedImage as GeneratedImageSchema,
 } from "@/chat/tools";
+import { promptScope } from "@/components/composer";
 import {
   PromptOutline,
   promptTarget,
@@ -86,32 +100,149 @@ type ToolCallPart = Extract<Part, { type: "tool-call" }>;
 
 type ToolResultPart = Extract<Part, { type: "tool-result" }>;
 
-/** A prompt, on the reader's side of the transcript. */
+/** A file part of a message: one of TanStack AI's media parts, which carry a source. */
+type MediaPart = Extract<Part, { source: unknown }>;
+
+const isMediaPart = (part: Part): part is MediaPart => "source" in part;
+
+// Where an image part can be shown from: inline bytes as a data URL, or its URL.
+const sourceUrl = ({ source }: MediaPart) => {
+  if (source.type === "data") {
+    return `data:${source.mimeType};base64,${source.value}`;
+  }
+
+  return source.type === "url" ? source.value : undefined;
+};
+
+/*
+ * Resolves the references of one prompt: its uploads from its own parts, by id, and the chat's
+ * images from `chat`. Each prompt resolves its own, so an upload of the next draft never stands in
+ * for one already sent.
+ */
+const promptResolver = (
+  message: AgentMessage,
+  chat: ReferencePreviewResolver
+): ReferencePreviewResolver => {
+  const media = new Map(
+    message.parts.flatMap((part) =>
+      isMediaPart(part) && part.id !== undefined ? [[part.id, part]] : []
+    )
+  );
+
+  return (reference) => {
+    const part =
+      reference.scope === promptScope ? media.get(reference.id) : undefined;
+
+    if (!part) {
+      return reference.scope === promptScope
+        ? { status: "unavailable" }
+        : chat(reference);
+    }
+
+    const src = part.type === "image" ? sourceUrl(part) : undefined;
+
+    return src === undefined
+      ? { status: "ready", source: part.source.mimeType }
+      : {
+          status: "ready",
+          source: "Sent with this prompt",
+          thumbnail: src,
+          image: { src, alt: reference.label },
+        };
+  };
+};
+
+/** The draft a prompt was sent from, projected to text and references, when it carries one. */
+const sentDraftOf = (message: AgentMessage) => {
+  const stored: unknown = message.metadata?.draft;
+  const draft = readComposerDraft(stored);
+
+  if (!draft) {
+    return null;
+  }
+
+  try {
+    const document = restoreEditorReferences(draft.document, () => true);
+    const { parts, references } = projectEditorReferences(document);
+    const entries = new Map(references.map((entry) => [entry.key, entry]));
+
+    return {
+      attachments: readEditorAttachments(document),
+      // Parts never reorder, so a place in the text is a stable key.
+      pieces: parts.map((part, position) => ({
+        key: `${part.type}-${String(position)}`,
+        text: part.type === "text" ? part.text : "",
+        reference:
+          part.type === "reference" ? entries.get(part.key) : undefined,
+      })),
+    };
+  } catch {
+    // A draft that cannot be projected shows as its text.
+    return null;
+  }
+};
+
+/*
+ * A prompt, on the reader's side of the transcript. Sent from the composer, its attachments sit
+ * above the bubble and its references run in the text, as they did in the draft: images open in
+ * one lightbox for the prompt, other files are named.
+ */
 const PromptTurn = ({
-  children,
+  message,
+  resolve,
   actions,
 }: {
-  children: string;
+  message: AgentMessage;
+  resolve: ReferencePreviewResolver;
   actions: boolean;
-}) => (
-  <Message align="end">
-    <MessageContent>
-      <Bubble variant="muted">
-        <BubbleContent className="whitespace-pre-wrap">
-          {children}
-        </BubbleContent>
-      </Bubble>
-      {actions ? (
-        <MessageActions aria-label="Prompt actions">
-          <MessageAction
-            label="Copy"
-            render={<CopyButton value={children} />}
-          />
-        </MessageActions>
-      ) : null}
-    </MessageContent>
-  </Message>
-);
+}) => {
+  const text = textOf(message);
+  const sent = sentDraftOf(message);
+
+  const turn = (
+    <Message align="end">
+      <MessageContent>
+        {sent && sent.attachments.length > 0 ? (
+          <AttachmentGroup aria-label="Prompt attachments">
+            {sent.attachments.map((reference) => (
+              <ReferenceAttachment
+                key={editorReferenceKey(reference)}
+                reference={reference}
+                size="sm"
+              />
+            ))}
+          </AttachmentGroup>
+        ) : null}
+        <Bubble variant="muted">
+          <BubbleContent className="whitespace-pre-wrap">
+            {sent
+              ? sent.pieces.map(({ key, text: piece, reference }) =>
+                  reference ? (
+                    <ReferenceMention key={key} reference={reference} />
+                  ) : (
+                    <Fragment key={key}>{piece}</Fragment>
+                  )
+                )
+              : text}
+          </BubbleContent>
+        </Bubble>
+        {actions ? (
+          <MessageActions aria-label="Prompt actions">
+            <MessageAction label="Copy" render={<CopyButton value={text} />} />
+          </MessageActions>
+        ) : null}
+      </MessageContent>
+    </Message>
+  );
+
+  return sent ? (
+    <ReferencePreview resolve={promptResolver(message, resolve)}>
+      {turn}
+    </ReferencePreview>
+  ) : (
+    turn
+  );
+};
 
 /** What a reply says, without its steps: the text parts, one paragraph apart. */
 const replyTextOf = (parts: readonly Part[]) =>
@@ -707,6 +838,13 @@ export const TranscriptTurns = ({
 }: TranscriptTurnsProps) => {
   const turns = turnsOf(messages);
 
+  // The chat's images, which a prompt may reference.
+  const resolve = resolveImages(
+    messages.flatMap((message) =>
+      message.role === "assistant" ? generatedImagesOf(message.parts) : []
+    )
+  );
+
   return turns.map(({ prompt, replies }, index) => {
     const parts = replies.flatMap((reply) => reply.parts);
 
@@ -722,7 +860,7 @@ export const TranscriptTurns = ({
           messageId={prompt.id}
           scrollAnchor
         >
-          <PromptTurn actions={actions}>{textOf(prompt)}</PromptTurn>
+          <PromptTurn message={prompt} resolve={resolve} actions={actions} />
         </MessageScrollerItem>
         {/*
          * Keyed by its prompt, so the waiting row and the reply that replaces it are

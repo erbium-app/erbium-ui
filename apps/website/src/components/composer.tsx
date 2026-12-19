@@ -1,9 +1,14 @@
 import {
+  composerContentParts,
+  createComposerDraft,
+  fileContentSource,
   useComposerActions,
   useComposerAttachments,
   useComposerAvailability,
 } from "@erbium-ui/react/composer";
 import type {
+  ComposerContentPart,
+  ComposerDraft,
   ComposerMessage,
   ComposerPlugin,
 } from "@erbium-ui/react/composer";
@@ -55,60 +60,63 @@ const plugins: ComposerPlugin[] = [
   },
 ];
 
-const quoteFile = (name: string, text: string) => {
-  if (!text.trim()) {
-    return "";
-  }
-
-  const lines = text
-    .split(/\r\n?|\n/u)
-    .map((line) => `> ${line}`)
-    .join("\n");
-
-  return `> ${name}\n>\n${lines}`;
-};
-
 const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
 );
 
-// The chat endpoint takes Markdown. Read small text files locally and include their
-// contents as quoted context only when the user sends the prompt.
-const rules = { accept: ".txt,.md,.markdown", maxSize: 64_000 };
+/** The scope of a prompt's uploads, as its references name them. */
+export const promptScope = "prompt";
 
-const readText = async (file: File) => {
-  const text = await file.text();
-
-  if (!text.trim() || text.includes(String.fromCodePoint(0))) {
-    throw new Error("Choose a nonempty text file.");
-  }
-
-  return text;
+// Each file travels inline with the prompt, as TanStack AI's content parts carry it.
+const attachments = {
+  accept: "image/*,.txt,.md,.markdown",
+  maxSize: 4_000_000,
+  upload: fileContentSource,
+  target: "page" as const,
 };
 
-const attachments = { ...rules, upload: readText, target: "page" as const };
+/** A prompt as TanStack AI's `sendMessage` takes it, with the draft it came from to show it again. */
+export interface PromptMessage {
+  content: ComposerContentPart[];
+  metadata: { draft: ComposerDraft };
+}
 
-// A text file is quoted with its contents. A reference to an image the agent made has no
-// contents here, so it names the image for the agent to look up.
-const formatAttachment = ({
-  kind,
-  id,
-  label,
-  result,
-}: ComposerMessage<unknown>["attachments"][number]) =>
-  Schema.is(Schema.String)(result)
-    ? quoteFile(label, result)
-    : `Referencing ${kind} ${id}: ${label}`;
+/*
+ * The text the agent reads: the prompt, then a line for each image of the chat it references,
+ * which the agent looks up by id. Uploads go as their own parts.
+ */
+type Snapshot = ComposerMessage<unknown>;
 
-const formatMessage = ({
-  markdown,
-  attachments: sent,
-}: ComposerMessage<unknown>) =>
-  [markdown.trim(), ...sent.map(formatAttachment)].filter(Boolean).join("\n\n");
+const promptText = ({ markdown, attachments: sent }: Snapshot) =>
+  [
+    markdown.trim(),
+    ...sent.flatMap(({ kind, id, label, result }) =>
+      result === null ? [`Referencing ${kind} ${id}: ${label}`] : []
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+const toPrompt = (message: Snapshot): PromptMessage => ({
+  content: composerContentParts({
+    ...message,
+    markdown: promptText(message),
+  }),
+  metadata: { draft: createComposerDraft(message.document) },
+});
+
+/** What the preview shows: the text, then each file that goes with it. */
+const describePrompt = (message: Snapshot) =>
+  [
+    promptText(message),
+    ...message.attachments.flatMap(({ label, result }) =>
+      result === null ? [] : [`Attached: ${label}`]
+    ),
+  ].join("\n\n");
 
 interface ComposerProps {
-  /** Called with the trimmed prompt. The box clears once it resolves. */
-  onSubmit: (prompt: string) => void | Promise<void>;
+  /** Called with the prompt's content parts. The box clears once it resolves. */
+  onSubmit: (prompt: PromptMessage) => void | Promise<void>;
   /** A reply is streaming: the send button becomes a stop button. */
   busy?: boolean;
   onStop?: () => void;
@@ -167,7 +175,7 @@ const PromptForm = ({ children }: { children: React.ReactNode }) => {
             variant="ghost"
             onClick={() => {
               const message = preview === null ? snapshot() : null;
-              setPreview(message ? formatMessage(message) : null);
+              setPreview(message ? describePrompt(message) : null);
             }}
           >
             {preview === null ? "Preview message" : "Hide preview"}
@@ -231,9 +239,8 @@ export const ComposerPanel = () => {
               <PromptComposer.Beam active={busy} />
               <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
               <PromptComposer.Suggestions label="Commands and attachments" />
-              <PromptComposer.Attachments label="Attached text files" />
               <PromptComposer.DropOverlay className="rounded-lg">
-                Drop text or Markdown files
+                Drop images, text or Markdown files
               </PromptComposer.DropOverlay>
               <PromptComposer.Input
                 placeholder={placeholder}
@@ -241,7 +248,7 @@ export const ComposerPanel = () => {
                 onBlur={field.handleBlur}
               />
               <PromptComposer.Toolbar>
-                <PromptComposer.Attach aria-label="Attach text or Markdown files">
+                <PromptComposer.Attach aria-label="Attach images, text or Markdown files">
                   <Icon name="plus" />
                   Attach
                 </PromptComposer.Attach>
@@ -322,7 +329,7 @@ export const Composer = ({
 
   return (
     <PromptComposer.Root
-      scopeKey="prompt"
+      scopeKey={promptScope}
       label="Prompt"
       className={className}
       attachments={attachments}
@@ -344,14 +351,12 @@ export const Composer = ({
       }}
       delivery={{
         submit: async ({ operationId, snapshot }) => {
-          const message = formatMessage(snapshot);
-
-          if (!(await validate(message))) {
+          if (!(await validate(promptText(snapshot)))) {
             return { operationId, kind: "rejected", reason: "" };
           }
 
           try {
-            await onSubmit(message);
+            await onSubmit(toPrompt(snapshot));
           } catch {
             return {
               operationId,

@@ -18,7 +18,6 @@ describe("Composer on the server", () => {
         <Composer.Frame>
           <Composer.Beam />
           <Composer.Status />
-          <Composer.Attachments />
           <Composer.Input />
           <Composer.Suggestions />
           <Composer.Toolbar>
