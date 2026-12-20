@@ -1,0 +1,67 @@
+{
+  "name": "@erbium-ui/fonts",
+  "version": "0.1.0",
+  "description": "Self-hosted Cal Sans, Paper Mono, and Vazirmatn font faces for Erbium UI.",
+  "keywords": [
+    "Cal Sans",
+    "Paper Mono",
+    "Vazirmatn",
+    "erbium",
+    "font",
+    "fonts",
+    "typeface",
+    "woff2"
+  ],
+  "homepage": "https://ui.erbium.app/docs/foundations/typography",
+  "bugs": {
+    "url": "https://github.com/erbium-app/erbium-ui/issues"
+  },
+  "license": "MIT",
+  "author": "AvanVision Pty Ltd",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erbium-app/erbium-ui.git",
+    "directory": "packages/fonts"
+  },
+  "files": [
+    "fonts.css",
+    "*.woff2",
+    "OFL.txt",
+    "PaperMono-OFL.txt",
+    "Vazirmatn-OFL.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "imports": {
+    "#package.json": "./package.json"
+  },
+  "exports": {
+    "./fonts.css": "./fonts.css",
+    "./CalSansVF.woff2": "./CalSansVF.woff2",
+    "./CalSansVF-Italic.woff2": "./CalSansVF-Italic.woff2",
+    "./PaperMonoVF.woff2": "./PaperMonoVF.woff2",
+    "./Vazirmatn-Arabic-VF.woff2": "./Vazirmatn-Arabic-VF.woff2",
+    "./OFL.txt": "./OFL.txt",
+    "./PaperMono-OFL.txt": "./PaperMono-OFL.txt",
+    "./Vazirmatn-OFL.txt": "./Vazirmatn-OFL.txt",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

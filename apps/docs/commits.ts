@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 /** The published packages, by folder. The first one's version is also the registry's. */
-export const publishedPackages = ["react", "cli"] as const;
+export const publishedPackages = ["react", "cli", "fonts"] as const;
 
 export type PublishedPackage = (typeof publishedPackages)[number];
 
@@ -102,8 +102,11 @@ export const describeCommit = (
     : undefined;
 };
 
-const isShipped = (file: string, folder: string) =>
-  file.startsWith(`packages/${folder}/src/`) && !file.includes(".test.");
+const isShipped = (file: string, folder: PublishedPackage | "ui") =>
+  folder === "fonts"
+    ? file.startsWith("packages/fonts/") &&
+      !file.startsWith("packages/fonts/test/")
+    : file.startsWith(`packages/${folder}/src/`) && !file.includes(".test.");
 
 /** The published packages whose shipped source a commit changes. */
 export const packagesChanged = (files: readonly string[]) =>

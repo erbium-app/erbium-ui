@@ -1,6 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "dependencies": [
+    "@erbium-ui/fonts@^0.1.0",
     "easing-gradients",
     "shadcn",
     "shadow-plugin",
@@ -55,7 +56,7 @@
       "path": "src/styles/fonts.css",
       "target": "~/src/styles/fonts.css",
       "type": "registry:file",
-      "content": "/* Cal Sans, Vazirmatn, and Paper Mono: SIL Open Font License 1.1. See ../assets/fonts/*.txt. */\n@font-face {\n  font-display: swap;\n  font-family: \"Paper Mono\";\n  font-style: normal;\n  font-weight: 100 800;\n  src: url(\"https://ui.erbium.app/fonts/PaperMonoVF.woff2\") format(\"woff2\");\n}\n\n@font-face {\n  font-display: swap;\n  font-family: \"Cal Sans\";\n  font-style: normal;\n  font-weight: 400 700;\n  src: url(\"https://ui.erbium.app/fonts/CalSansVF.woff2\") format(\"woff2\");\n}\n\n@font-face {\n  font-display: swap;\n  font-family: \"Cal Sans\";\n  font-style: italic;\n  font-weight: 400 700;\n  src: url(\"https://ui.erbium.app/fonts/CalSansVF-Italic.woff2\") format(\"woff2\");\n}\n\n@font-face {\n  font-display: swap;\n  font-family: Vazirmatn;\n  font-style: normal;\n  font-weight: 100 900;\n  src: url(\"https://ui.erbium.app/fonts/Vazirmatn-Arabic-VF.woff2\") format(\"woff2\");\n  unicode-range:\n    U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF,\n    U+FE70-FEFF, U+10EC0-10EFF, U+1EE00-1EEFF;\n}\n"
+      "content": "/* Self-hosted font faces and licenses live in @erbium-ui/fonts. */\n@import \"@erbium-ui/fonts/fonts.css\";\n"
     },
     {
       "path": "src/styles/globals.css",

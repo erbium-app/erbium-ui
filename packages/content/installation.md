@@ -76,7 +76,7 @@ bunx shadcn@latest add @erbium/styles @erbium/button --yes --overwrite
 
 This replaces the starter’s Shadcn Button with Erbium’s version. In an existing project, omit `--overwrite` and review any file conflicts before replacing your own components.
 
-The installation adds shared CSS to `src/styles/`, the Button to `src/components/ui/button.tsx`, and its helpers and npm dependencies. Erbium’s class merger is installed separately as `src/lib/erbium-utils.ts`.
+The installation adds shared CSS to `src/styles/`, the Button to `src/components/ui/button.tsx`, and its helpers and npm dependencies. The styles item installs `@erbium-ui/fonts` as an npm dependency; its WOFF2 files are bundled and served from your own origin. Erbium’s class merger is installed separately as `src/lib/erbium-utils.ts`.
 
 ## Load the styles
 
@@ -87,6 +87,25 @@ For the new Vite app, replace the generated contents of `src/index.css` with:
 ```
 
 Keep `import "./index.css"` in `src/main.tsx`. The shared stylesheet includes Tailwind, fonts, semantic tokens, surfaces, motion, and utilities. Add your own CSS after the import.
+
+`src/styles/fonts.css` imports `@erbium-ui/fonts/fonts.css`, whose relative WOFF2 URLs your bundler emits from your origin. The faces use `font-display: block`, so text never swaps from a fallback face while a font loads. To preload the faces that appear above the fold, import their bundled URLs from `@erbium-ui/fonts` and add `preload` links to your document head:
+
+```tsx
+import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
+import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
+```
+
+```tsx
+{
+  rel: "preload",
+  href: calSansUrl,
+  as: "font",
+  type: "font/woff2",
+  crossOrigin: "anonymous",
+}
+```
+
+Preload only the faces needed on first render; Vazirmatn ships as an Arabic-script subset with `unicode-range`. If an intro animation must wait for the fonts, resolve `document.fonts.load` and `document.fonts.ready` before starting it so the first frame is already in the final font. See [`@erbium-ui/fonts`](https://github.com/erbium-app/erbium-ui/tree/main/packages/fonts) for the full loading snippet.
 
 In another framework, load the installed `src/styles/globals.css` from its global CSS entry, using the appropriate relative path. Keep one global Tailwind/theme entry; avoid retaining the starter’s conflicting theme definitions. The CLI copies the styles but does not wire this import for you.
 

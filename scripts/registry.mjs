@@ -20,6 +20,7 @@ const tasks = ["ui:registry", "showcase:generate", "showcase:registry"];
 const sources = [
   "package.json",
   "packages/content",
+  "packages/fonts",
   "packages/react/package.json",
   "packages/showcase/package.json",
   "packages/showcase/scripts",

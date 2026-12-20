@@ -37,7 +37,7 @@ const build = (
   cliBumps: { hash: string; version: string }[] = []
 ) =>
   buildChangelog({
-    bumps: { cli: cliBumps, react },
+    bumps: { cli: cliBumps, fonts: [], react },
     notes: new Map(notes),
     commits,
     pages,

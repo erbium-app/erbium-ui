@@ -1,3 +1,5 @@
+import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
+import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
 import { Feedback } from "@erbium/devtools/feedback";
 import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
@@ -84,6 +86,20 @@ export const Route = createRootRoute({
   loader: () => ({ platform: readHotkeysPlatform() }),
   head: () => ({
     links: [
+      {
+        rel: "preload",
+        href: calSansUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: paperMonoUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { href: stylesheet, rel: "stylesheet" },
       { href: "/favicon.svg", rel: "icon" },
     ],

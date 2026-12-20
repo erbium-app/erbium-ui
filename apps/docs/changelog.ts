@@ -6,7 +6,6 @@ import {
   changesShippedSource,
   describeCommit,
   packagesChanged,
-  publishedPackages,
   readCommits,
   readVersionBumps,
 } from "./commits";
@@ -267,13 +266,17 @@ const readNotes = () =>
 export const readChangelog = (pages: readonly ChangelogPage[]) => {
   const notes = readNotes();
 
-  const [react, cli] = publishedPackages.map(readVersionBumps);
+  const bumps = {
+    cli: readVersionBumps("cli"),
+    fonts: readVersionBumps("fonts"),
+    react: readVersionBumps("react"),
+  } satisfies Record<PublishedPackage, VersionBump[]>;
 
   const { unknown, ...changelog } = buildChangelog({
-    bumps: { cli: cli ?? [], react: react ?? [] },
     commits: readCommits(),
     notes,
     pages,
+    bumps,
   });
 
   // The registry asks for this version of the package, so it is the registry's version too.

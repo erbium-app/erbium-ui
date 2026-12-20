@@ -2900,6 +2900,7 @@
     },
     {
       "dependencies": [
+        "@erbium-ui/fonts@^0.1.0",
         "easing-gradients",
         "shadcn",
         "shadow-plugin",

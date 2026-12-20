@@ -21,6 +21,7 @@ import {
 } from "#apps/docs/commits";
 import type { PublishedPackage } from "#apps/docs/commits";
 import cliPackage from "#packages/cli/package.json" with { type: "json" };
+import fontsPackage from "#packages/fonts/package.json" with { type: "json" };
 import reactPackage from "#packages/react/package.json" with { type: "json" };
 
 const root = path.dirname(import.meta.dirname);
@@ -33,6 +34,7 @@ const run = (command: string, args: string[], cwd: string) => {
 
 const versions: Record<PublishedPackage, string> = {
   cli: cliPackage.version,
+  fonts: fontsPackage.version,
   react: reactPackage.version,
 };
 

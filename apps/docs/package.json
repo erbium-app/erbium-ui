@@ -11,6 +11,7 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "@erbium-ui/fonts": "workspace:*",
     "@erbium/content": "workspace:*",
     "@erbium/icons": "workspace:*",
     "@erbium/showcase": "workspace:*",

@@ -31,6 +31,7 @@
     "apps/docs": {
       "name": "docs",
       "dependencies": {
+        "@erbium-ui/fonts": "workspace:*",
         "@erbium/content": "workspace:*",
         "@erbium/icons": "workspace:*",
         "@erbium/showcase": "workspace:*",
@@ -94,6 +95,7 @@
       "name": "web",
       "version": "0.0.0",
       "dependencies": {
+        "@erbium-ui/fonts": "workspace:*",
         "@erbium-ui/react": "workspace:*",
         "@erbium/icons": "workspace:*",
         "@erbium/ui": "workspace:*",
@@ -161,6 +163,14 @@
         "react-dom": "catalog:",
         "typescript": "catalog:",
         "vite": "catalog:",
+      },
+    },
+    "packages/fonts": {
+      "name": "@erbium-ui/fonts",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "catalog:",
+        "vite-plus": "catalog:",
       },
     },
     "packages/icons": {
@@ -309,6 +319,7 @@
         "@base-ui/react": "catalog:",
         "@base-ui/utils": "catalog:",
         "@daypicker/react": "catalog:",
+        "@erbium-ui/fonts": "workspace:*",
         "@erbium-ui/react": "workspace:*",
         "@erbium/icons": "workspace:*",
         "@foresightjs/react": "catalog:",
@@ -656,6 +667,8 @@
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
     "@erbium-ui/cli": ["@erbium-ui/cli@workspace:packages/cli"],
+
+    "@erbium-ui/fonts": ["@erbium-ui/fonts@workspace:packages/fonts"],
 
     "@erbium-ui/react": ["@erbium-ui/react@workspace:packages/react"],
 

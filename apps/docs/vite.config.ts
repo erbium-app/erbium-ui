@@ -69,7 +69,6 @@ export default defineConfig(({ isPreview }) => ({
           ...[
             ["../../packages/ui/public/r", "r/ui"],
             ["../../packages/showcase/public/r", "r/examples"],
-            ["../../packages/ui/src/assets/fonts", "fonts"],
           ].map(async ([source, target]) => {
             await cp(
               new URL(source, import.meta.url),

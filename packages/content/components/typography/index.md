@@ -13,7 +13,16 @@ Typography gives a page its reading order: a title to orient you, a heading to g
 
 [Paper Mono](https://github.com/paper-design/paper-mono) by [Paper](https://paper.design) is reserved for source code, commands, paths, and identifiers. Code ligatures are disabled to keep punctuation explicit. Ordinary labels and numerical values use the sans-serif stack; use `tabular-nums` when changing counts or totals need aligned digits.
 
-All three fonts are bundled with the shared styles under the SIL Open Font License 1.1. The opening showcase presents Cal Sans and Paper Mono. The final Multilingual showcase shows Vazirmatn in Arabic and Farsi.
+The fonts ship in [`@erbium-ui/fonts`](https://github.com/erbium-app/erbium-ui/tree/main/packages/fonts), which the styles item installs as a dependency. Its `fonts.css` uses relative URLs, so your bundler serves the WOFF2 files from your own origin, and `font-display: block` prevents a fallback face from flashing or swapping during entrance animations. Import `@erbium-ui/fonts/fonts.css` directly when you use your own stylesheet, and preload the faces needed above the fold through the package’s `.woff2` exports:
+
+```tsx
+import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
+import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
+```
+
+Add `<link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={...} />` links in your document head. Preload only the faces used on first render; Vazirmatn has an Arabic-script `unicode-range`, so browsers skip it on Latin-only pages. When an intro animation should wait for fonts instead of relying on the block period, wait for `document.fonts.load` and `document.fonts.ready` before adding a readiness class that starts the animation, and keep a no-script fallback visible.
+
+All three fonts are licensed under the SIL Open Font License 1.1 and ship with their license texts. The opening showcase presents Cal Sans and Paper Mono. The final Multilingual showcase shows Vazirmatn in Arabic and Farsi.
 
 ## Choose a text role
 

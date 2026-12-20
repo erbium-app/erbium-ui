@@ -24,6 +24,8 @@ import path from "node:path";
 
 const packageRoot = path.dirname(import.meta.dirname);
 const sourceRoot = path.join(packageRoot, "src");
+const fontPackageRoot = path.join(packageRoot, "..", "fonts");
+const fontsPackage = "@erbium-ui/fonts";
 
 /**
  * Writes a JSON file unless it already holds the value, so a rebuild of a current registry
@@ -122,17 +124,18 @@ const peerRangeOf = (value, name) => {
  */
 const publishedWorkspacePackages = new Map(
   await Promise.all(
-    [["@erbium-ui/react", "../react/package.json"]].map(
-      async ([name, manifest]) => {
-        /** @type {unknown} */
-        const workspacePackage = JSON.parse(
-          await readFile(path.join(packageRoot, manifest), "utf-8")
-        );
+    [
+      [fontsPackage, "../fonts/package.json"],
+      ["@erbium-ui/react", "../react/package.json"],
+    ].map(async ([name, manifest]) => {
+      /** @type {unknown} */
+      const workspacePackage = JSON.parse(
+        await readFile(path.join(packageRoot, manifest), "utf-8")
+      );
 
-        /** @type {[string, string]} */
-        return [name, `${name}@^${versionOf(workspacePackage)}`];
-      }
-    )
+      /** @type {[string, string]} */
+      return [name, `${name}@^${versionOf(workspacePackage)}`];
+    })
   )
 );
 
@@ -224,7 +227,6 @@ const internalImportGap =
 
 const titleWord = /(?:^|-)\w/gu;
 const importSpecifier = /(?:from\s*|import\s*)["'](?<specifier>[^"']+)["']/gu;
-const fontUrl = /url\("(?<file>\.\.\/assets\/fonts\/[^" ]+\.woff2)"\)/gu;
 const scriptExtension = /\.(?:tsx|ts)$/u;
 const componentsDirectory = /^components\//u;
 const statefulPrefix = /^stateful\/stateful-/u;
@@ -573,13 +575,14 @@ const styleFiles = styleDirectoryFiles
   .filter((file) => file.endsWith(".css"))
   .toSorted(compareCodeUnits);
 
-// Preserve font licenses in source installations. Binary faces are served separately so
-// unicode-range can prevent unused script fonts from downloading.
+// Preserve font licenses in source installations. The font faces and binaries are owned by
+// @erbium-ui/fonts and self-hosted through the consumer's bundler.
 const fontLicenses = ["OFL.txt", "Vazirmatn-OFL.txt", "PaperMono-OFL.txt"];
 
 /** @type {RegistryItem} */
 const stylesItem = {
   dependencies: [
+    dependencySpec(fontsPackage),
     "easing-gradients",
     "shadcn",
     "shadow-plugin",
@@ -617,25 +620,17 @@ await writeJson(path.join(packageRoot, "registry.json"), {
 });
 
 /**
- * Rewrites one registry file for the public registry: font URLs point at the
- * hosted fonts and internal imports use canonical shadcn aliases.
+ * Rewrites one registry file for the public registry: internal imports use canonical shadcn
+ * aliases. Font licenses are read from @erbium-ui/fonts while keeping their source targets.
  * @param {RegistryFile} file - A registry file.
  * @returns {Promise<RegistryFile & { content: string }>} The file with its public content.
  */
 const publicFile = async (file) => {
-  const sourceFile = path.join(packageRoot, file.path);
-  let content = await readFile(sourceFile, "utf-8");
+  const sourceFile = file.path.startsWith("src/assets/fonts/")
+    ? path.join(fontPackageRoot, path.basename(file.path))
+    : path.join(packageRoot, file.path);
 
-  if (file.path === "src/styles/fonts.css") {
-    for (const match of content.matchAll(fontUrl)) {
-      const [url] = match;
-      const fontFile = match.groups?.file.split("/").pop() ?? "";
-      content = content.replace(
-        url,
-        `url("https://ui.erbium.app/fonts/${fontFile}")`
-      );
-    }
-  }
+  let content = await readFile(sourceFile, "utf-8");
 
   const specifiers = readImports(content);
 
@@ -713,6 +708,36 @@ const publicItems = await Promise.all(
     return entry;
   })
 );
+
+// Consumers install @erbium-ui/fonts and let their own bundler serve the files.
+const publicStyles = publicItems.find((item) => item.name === "styles");
+
+const hasFontsDependency =
+  publicStyles?.dependencies?.some(
+    (dependency) =>
+      dependency === fontsPackage || dependency.startsWith(`${fontsPackage}@`)
+  ) === true;
+
+if (!hasFontsDependency) {
+  throw new Error(
+    `The public styles registry item must depend on ${fontsPackage}.`
+  );
+}
+
+const externalFontUrl =
+  /https?:\/\/(?:ui\.erbium\.app\/fonts|[^"')\s]+\.(?:woff2?|ttf|otf))/u;
+
+const hostedFonts = publicItems.flatMap((item) =>
+  item.files.flatMap((file) =>
+    externalFontUrl.test(file.content) ? [`${item.name}:${file.path}`] : []
+  )
+);
+
+if (hostedFonts.length > 0) {
+  throw new Error(
+    `Public registry files must self-host font assets: ${hostedFonts.join(", ")}`
+  );
+}
 
 await writeJson(path.join(packageRoot, "public/r/registry.json"), {
   $schema: "https://ui.shadcn.com/schema/registry.json",

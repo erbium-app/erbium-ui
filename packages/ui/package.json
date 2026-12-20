@@ -44,7 +44,6 @@
     "./blocks/*": "./src/blocks/*.tsx",
     "./charts/*": "./src/charts/*.tsx",
     "./editor/*": "./src/editor/*.tsx",
-    "./assets/fonts/*": "./src/assets/fonts/*",
     "./registry.json": "./registry.json"
   },
   "scripts": {
@@ -56,6 +55,7 @@
     "@base-ui/react": "catalog:",
     "@base-ui/utils": "catalog:",
     "@daypicker/react": "catalog:",
+    "@erbium-ui/fonts": "workspace:*",
     "@erbium-ui/react": "workspace:*",
     "@erbium/icons": "workspace:*",
     "@foresightjs/react": "catalog:",
