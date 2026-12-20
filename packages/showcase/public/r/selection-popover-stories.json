@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Selection Popover stories",
   "description": "All selection-popover variants as portable React CSF stories.",
-  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.14.1"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.15.0"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/csp-provider",

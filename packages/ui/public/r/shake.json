@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Shake",
   "description": "Erbium shake lib.",
-  "dependencies": ["@erbium-ui/react@^0.14.1"],
+  "dependencies": ["@erbium-ui/react@^0.15.0"],
   "files": [
     {
       "path": "src/lib/shake.ts",
