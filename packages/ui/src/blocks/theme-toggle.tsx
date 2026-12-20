@@ -23,7 +23,6 @@ const ThemeToggle = ({
   return (
     <Button
       aria-label={label}
-      aria-pressed={dark ?? false}
       className={className}
       data-slot="theme-toggle"
       disabled={disabled === true || resolvedTheme === null}
