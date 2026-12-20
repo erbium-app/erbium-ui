@@ -1,7 +1,9 @@
 import { useTagCreation } from "@erbium-ui/react/tag-creation";
+import { ChipLabel } from "@erbium/ui/components/chip";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxContent,
@@ -28,7 +30,10 @@ export default function TagSuggestionsExample() {
       <Combobox multiple autoHighlight items={suggestions} {...tags.rootProps}>
         <ComboboxChips ref={anchor} rejected={tags.rejected}>
           {tags.value.map((tag) => (
-            <ComboboxChip key={tag}>{tag}</ComboboxChip>
+            <ComboboxChip key={tag}>
+              <ChipLabel>{tag}</ChipLabel>
+              <ComboboxChipRemove />
+            </ComboboxChip>
           ))}
           <ComboboxChipsInput placeholder="Add label" {...tags.inputProps} />
         </ComboboxChips>

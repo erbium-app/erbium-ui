@@ -1,7 +1,9 @@
 import { useTagCreation } from "@erbium-ui/react/tag-creation";
+import { ChipLabel } from "@erbium/ui/components/chip";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxChipsInput,
 } from "@erbium/ui/components/combobox";
@@ -37,7 +39,10 @@ export default function TagDuplicatesExample() {
       <Combobox multiple {...tags.rootProps}>
         <ComboboxChips rejected={tags.rejected}>
           {keyed(tags.value).map(({ key, step }) => (
-            <ComboboxChip key={key}>{step}</ComboboxChip>
+            <ComboboxChip key={key}>
+              <ChipLabel>{step}</ChipLabel>
+              <ComboboxChipRemove />
+            </ComboboxChip>
           ))}
           <ComboboxChipsInput placeholder="Add step" {...tags.inputProps} />
         </ComboboxChips>

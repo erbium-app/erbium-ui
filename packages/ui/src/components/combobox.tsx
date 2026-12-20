@@ -6,7 +6,7 @@ import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
-import { Chip, ChipLabel, ChipRemove } from "./chip";
+import { Chip, ChipRemove } from "./chip";
 import type { ChipVariant, ChipRemoveProps } from "./chip";
 import { Icon } from "./icon";
 import {
@@ -301,45 +301,26 @@ const ComboboxChips = ({
 
 interface ComboboxChipProps extends ComboboxPrimitive.Chip.Props {
   variant?: ChipVariant;
-  showRemove?: boolean;
-  removeVisibility?: ChipRemoveProps["visibility"];
-  removeLabel?: string;
 }
 
+/** A selected value. Compose a `ChipLabel` and, to let it go, a `ComboboxChipRemove` inside. */
 const ComboboxChip = ({
-  children,
   variant = "tag-gray",
-  showRemove = true,
-  removeVisibility,
-  removeLabel,
   ...props
-}: ComboboxChipProps) => {
-  const labelId = React.useId();
+}: ComboboxChipProps) => (
+  <ComboboxPrimitive.Chip
+    data-slot="combobox-chip"
+    render={
+      <Chip variant={variant} size="sm" className="aria-disabled:opacity-50" />
+    }
+    {...props}
+  />
+);
 
-  return (
-    <ComboboxPrimitive.Chip
-      data-slot="combobox-chip"
-      render={
-        <Chip
-          variant={variant}
-          size="sm"
-          radius="pill"
-          className="aria-disabled:opacity-50"
-        />
-      }
-      {...props}
-    >
-      <ChipLabel id={labelId}>{children}</ChipLabel>
-      {showRemove && (
-        <ComboboxPrimitive.ChipRemove
-          aria-label={removeLabel ?? "Remove"}
-          aria-describedby={labelId}
-          render={<ChipRemove visibility={removeVisibility} />}
-        />
-      )}
-    </ComboboxPrimitive.Chip>
-  );
-};
+/** Removes its chip's value. */
+const ComboboxChipRemove = (props: ChipRemoveProps) => (
+  <ComboboxPrimitive.ChipRemove render={<ChipRemove {...props} />} />
+);
 
 const ComboboxChipsInput = ({
   className,
@@ -376,6 +357,7 @@ export {
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChipsInput,
   ComboboxTrigger,
   ComboboxValue,

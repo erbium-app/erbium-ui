@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -12,6 +13,7 @@ import {
   Combobox,
   ComboboxChips,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChipsInput,
   ComboboxValue,
 } from "#components/combobox";
@@ -20,7 +22,7 @@ describe("chip", () => {
   it("keeps the full label and remove control separate from the media", () => {
     const remove = vi.fn<() => void>();
     render(
-      <Chip radius="pill" dir="rtl">
+      <Chip dir="rtl">
         <ChipMedia>AB</ChipMedia>
         <ChipLabel>Long file name</ChipLabel>
         <ChipRemove
@@ -33,9 +35,41 @@ describe("chip", () => {
     const close = screen.getByRole("button", { name: "Remove file" });
     expect(close.dataset.visibility).toBe("hover");
     expect(screen.getByText("Long file name").dataset.variant).toBe("fade");
-    expect(close.parentElement?.dataset.radius).toBe("pill");
     fireEvent.click(close);
     expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it("marks a chip that keeps its hover remove button shown", () => {
+    const { container } = render(
+      <Chip revealed>
+        <ChipLabel>Roadmap</ChipLabel>
+        <ChipRemove visibility="hover" aria-label="Close roadmap" />
+      </Chip>
+    );
+
+    expect(
+      container.querySelector("[data-slot=chip][data-revealed]")
+    ).not.toBeNull();
+  });
+});
+
+describe("chip remove wording", () => {
+  it("names the button and its tooltip after the surface's word", async () => {
+    render(
+      <Chip>
+        <ChipLabel>Roadmap</ChipLabel>
+        <ChipRemove label="Close" />
+      </Chip>
+    );
+
+    const close = screen.getByRole("button", {
+      description: "Roadmap",
+      name: "Close",
+    });
+
+    expect(close.dataset.slot).toBe("chip-remove");
+    await userEvent.hover(close);
+    await expect(screen.findByText("Close")).resolves.toBeDefined();
   });
 });
 
@@ -67,8 +101,9 @@ describe("chip integrations", () => {
           <ComboboxValue>
             {(items: string[]) =>
               items.map((item) => (
-                <ComboboxChip removeVisibility="hover" key={item}>
-                  {item}
+                <ComboboxChip key={item}>
+                  <ChipLabel>{item}</ChipLabel>
+                  <ComboboxChipRemove visibility="hover" />
                 </ComboboxChip>
               ))
             }

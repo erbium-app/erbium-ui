@@ -1,6 +1,8 @@
+import { ChipLabel } from "@erbium/ui/components/chip";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxContent,
@@ -36,7 +38,10 @@ export default function ComboboxMultipleExample() {
           {(values: string[]) => (
             <>
               {values.map((value: string) => (
-                <ComboboxChip key={value}>{value}</ComboboxChip>
+                <ComboboxChip key={value}>
+                  <ChipLabel>{value}</ChipLabel>
+                  <ComboboxChipRemove />
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput />
             </>

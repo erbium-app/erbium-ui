@@ -16,16 +16,20 @@
 
 /*
  * Truncated text that fades out at its inline end instead of ending in an ellipsis. The stops
- * ease the fade like the thumbnail strip. `--truncate-fade-size` sets its length.
+ * ease the fade like the thumbnail strip. `--truncate-fade-size` sets its length, and
+ * `--truncate-fade-inset` ends it early, leaving room for a control laid over the end.
  */
 @utility truncate-fade {
   --truncate-fade-direction: to right;
+  --truncate-fade-end: calc(100% - var(--truncate-fade-inset, 0px));
   --truncate-fade-mask: linear-gradient(
     var(--truncate-fade-direction),
-    black calc(100% - var(--truncate-fade-size, 2rem)),
-    #000c calc(100% - var(--truncate-fade-size, 2rem) * 0.75),
-    #0003 calc(100% - var(--truncate-fade-size, 2rem) * 0.25),
-    transparent
+    black calc(var(--truncate-fade-end) - var(--truncate-fade-size, 2rem)),
+    #000c
+      calc(var(--truncate-fade-end) - var(--truncate-fade-size, 2rem) * 0.75),
+    #0003
+      calc(var(--truncate-fade-end) - var(--truncate-fade-size, 2rem) * 0.25),
+    transparent var(--truncate-fade-end)
   );
 
   mask-image: var(--truncate-fade-mask);

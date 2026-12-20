@@ -1,6 +1,5 @@
 import {
   Chip,
-  ChipIndicator,
   ChipLabel,
   ChipMedia,
   ChipRemove,
@@ -8,29 +7,29 @@ import {
 import { Icon } from "@erbium/ui/components/icon";
 import { useState } from "react";
 
+const initialFiles = [
+  { name: "Roadmap.pdf", icon: "file-01" },
+  { name: "Project avatar test.png", icon: "image-01" },
+  { name: "Status menu.tsx", icon: "code" },
+] as const;
+
 export default function ChipOverviewExample() {
-  const [tags, setTags] = useState(["TypeScript", "Design system components"]);
+  const [files, setFiles] =
+    useState<readonly (typeof initialFiles)[number][]>(initialFiles);
 
   return (
     <div className="flex flex-wrap items-center gap-related">
-      <Chip size="lg">
-        <ChipMedia>
-          <Icon name="app-window" />
-        </ChipMedia>
-        <ChipLabel>Erbium UI roadmap</ChipLabel>
-      </Chip>
-      <Chip radius="pill" variant="tag-green">
-        <ChipIndicator aria-hidden />
-        <ChipLabel>Connected</ChipLabel>
-      </Chip>
-      {tags.map((tag) => (
-        <Chip key={tag} variant="tag-blue" size="sm">
-          <ChipLabel>{tag}</ChipLabel>
+      {files.map((file) => (
+        <Chip key={file.name}>
+          <ChipMedia>
+            <Icon name={file.icon} />
+          </ChipMedia>
+          <ChipLabel>{file.name}</ChipLabel>
           <ChipRemove
-            visibility={tag === "TypeScript" ? "always" : "hover"}
-            aria-label={`Remove ${tag}`}
+            visibility="hover"
+            aria-label={`Remove ${file.name}`}
             onClick={() => {
-              setTags(tags.filter((value) => value !== tag));
+              setFiles(files.filter((item) => item !== file));
             }}
           />
         </Chip>

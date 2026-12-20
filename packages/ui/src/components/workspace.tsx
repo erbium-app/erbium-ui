@@ -323,6 +323,7 @@ const WorkspaceTabTrigger = ({
       ref={tabRef}
       size={size}
       variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
+      revealed={props["data-tab-selected"] !== undefined}
       className={cn(
         "relative max-w-48 min-w-20 cursor-pointer focus-inset select-none data-tab-dragging:opacity-50",
         /*
@@ -548,22 +549,25 @@ const WorkspaceTabMoveToSideItem = ({
 };
 
 /**
- * Closes its tab. It shows on the selected tab, and on others under the pointer. The keyboard
- * closes the focused tab with Delete, so the button stays out of the tab order.
+ * Closes its tab. It shows on the selected tab, and on others under the pointer; pass
+ * `visibility="always"` to show it on every tab. The keyboard closes the focused tab with Delete,
+ * so the button stays out of the tab order.
  */
-const WorkspaceTabClose = ({ className, ...props }: ChipRemoveProps) => (
-  <ChipRemove
-    // The library's button, so a close reaches `onBeforeModelChange` and `disableClose` hides it.
-    render={<TabCloseButton />}
-    tabIndex={-1}
-    visibility="hover"
-    className={cn(
-      "hover-capable:group-data-tab-selected/chip:opacity-100",
-      className
-    )}
-    {...props}
-  />
-);
+const WorkspaceTabClose = ({ label = "Close", ...props }: ChipRemoveProps) => {
+  const { title } = useWorkspaceTab("WorkspaceTabClose");
+
+  return (
+    <ChipRemove
+      // The library's button, so a close reaches `onBeforeModelChange` and `disableClose` hides it.
+      render={<TabCloseButton />}
+      tabIndex={-1}
+      visibility="hover"
+      label={label}
+      aria-label={`${label} ${title}`}
+      {...props}
+    />
+  );
+};
 
 export {
   isExtraPaneDrop,

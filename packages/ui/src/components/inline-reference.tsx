@@ -28,7 +28,7 @@ const InlineReference = ({
   action,
   children,
   ...props
-}: Omit<ChipProps, "variant" | "size" | "radius"> & {
+}: Omit<ChipProps, "variant" | "size"> & {
   state?: InlineReferenceState;
   media?: React.ReactNode;
   /** A control after the name, such as Retry for a failed upload. Not inside a button. */
@@ -41,7 +41,7 @@ const InlineReference = ({
     variant="outline"
     size="xs"
     className={cn(
-      "relative mx-px min-h-0 gap-joined rounded-md px-1.5 py-px align-baseline text-control [--chip-media:1.25em]",
+      "relative mx-px min-h-0 gap-joined px-1.5 py-px align-baseline text-control [--chip-media:1.25em]",
       "data-[state=denied]:text-muted-foreground data-[state=unavailable]:text-muted-foreground",
       "data-[state=failed]:surface-tint-error-soft data-[state=failed]:text-error-soft-foreground",
       "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",

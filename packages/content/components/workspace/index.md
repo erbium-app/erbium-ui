@@ -33,6 +33,10 @@ Workspace
 
 `WorkspaceTab` takes the `tab` that `renderTab` receives, and `WorkspaceTabTrigger` takes its props. They make the trigger a tab and let it be dragged.
 
+## Close button
+
+The selected tab shows its close button, and other tabs show theirs on hover, over the end of the title. Pass `visibility="always"` to `WorkspaceTabClose` to give every tab its own space for the button. Its tooltip says "Close"; change the word with `label`.
+
 ## Menu and rename
 
 A right click, a long press or the keyboard's menu key opens a tab's [context menu](/docs/components/context-menu). Rename from the menu, double click the title, or press F2 on the focused tab. Enter or leaving the field saves the name in the layout; Escape keeps the old one.

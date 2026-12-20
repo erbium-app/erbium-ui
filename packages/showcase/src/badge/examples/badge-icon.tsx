@@ -8,8 +8,8 @@ export default function BadgeWithIconLeftExample() {
         Verified
       </Badge>
       <Badge variant="outline">
-        Bookmark
-        <Icon name="bookmark-01" data-icon="inline-end" />
+        Private
+        <Icon name="lock" data-icon="inline-end" />
       </Badge>
     </div>
   );

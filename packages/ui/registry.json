@@ -575,6 +575,7 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/skeleton-hints",
+        "@erbium/tooltip",
         "@erbium/truncate",
         "@erbium/utils"
       ],

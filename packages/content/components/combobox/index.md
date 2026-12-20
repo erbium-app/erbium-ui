@@ -67,6 +67,8 @@ Combobox
 ├── ComboboxChips
 │   ├── ComboboxValue
 │   │   └── ComboboxChip
+│   │       ├── ChipLabel
+│   │       └── ComboboxChipRemove
 │   └── ComboboxChipsInput
 └── ComboboxContent
     ├── ComboboxEmpty

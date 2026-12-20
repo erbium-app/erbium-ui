@@ -84,7 +84,7 @@ const ChatTab = ({
             <Icon name="app-window" />
           </ChipMedia>
           <WorkspaceTabTitle />
-          <WorkspaceTabClose aria-label={`Close ${title}`} />
+          <WorkspaceTabClose />
         </ContextMenuTrigger>
         <WorkspaceTabMenuContent>
           <WorkspaceTabRenameItem />

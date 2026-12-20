@@ -52,6 +52,7 @@ export default function ChipPagesExample() {
           <Chip
             key={page.id}
             variant={page === current ? "outline" : "subtle"}
+            revealed={page === current}
             className="max-w-56 min-w-24 flex-1 gap-0"
           >
             <ChipTrigger
@@ -68,7 +69,8 @@ export default function ChipPagesExample() {
             </ChipTrigger>
             {pages.length > 1 && (
               <ChipRemove
-                visibility={page === current ? "always" : "hover"}
+                visibility="hover"
+                label="Close"
                 aria-label={`Close ${page.title}`}
                 onClick={() => {
                   close(page);

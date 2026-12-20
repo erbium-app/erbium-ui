@@ -1,15 +1,13 @@
 ---
 title: "Badge"
-description: "A compact label for status or metadata."
+description: "A read-only label for a status, count or category."
 ---
 
 ## Usage
 
-Render a badge or give another element the appearance of a badge.
+A badge states a fact. For something people can open or remove, use a [Chip](/docs/components/chip).
 
 **Import:** `@erbium/ui/components/badge`
-
-## Usage
 
 ```tsx
 import { Badge } from "@erbium/ui/components/badge";

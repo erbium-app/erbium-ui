@@ -1,7 +1,9 @@
 import { useTagCreation } from "@erbium-ui/react/tag-creation";
+import { ChipLabel } from "@erbium/ui/components/chip";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxChipsInput,
 } from "@erbium/ui/components/combobox";
@@ -20,7 +22,10 @@ export default function TagsExample() {
       <Combobox multiple {...tags.rootProps}>
         <ComboboxChips rejected={tags.rejected}>
           {tags.value.map((tag) => (
-            <ComboboxChip key={tag}>{tag}</ComboboxChip>
+            <ComboboxChip key={tag}>
+              <ChipLabel>{tag}</ChipLabel>
+              <ComboboxChipRemove />
+            </ComboboxChip>
           ))}
           <ComboboxChipsInput
             placeholder="Add environment"
