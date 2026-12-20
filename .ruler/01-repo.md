@@ -4,6 +4,7 @@
 - Reuse shared primitives, follow shadcn patterns, and preserve RTL. Only the `packages/react` build may emit `"use client"`.
 - A docs page needs `packages/showcase/src/<name>/catalog.tsx`, `packages/content/components/<name>/index.md` with one `<variant>.md` per story, and the name in `packages/content/src/sections.json`, whose section (Components, Blocks…) sets the URL. Component CSS goes in `packages/ui/src/styles/<name>.css`, imported by `globals.css`.
 - `registry:check` reports a stale registry until the regenerated output is committed.
+- Never edit `AGENTS.md` directly: Ruler generates it. Edit `.ruler/`, then run `vp run ruler:apply`.
 
 ## Reading
 

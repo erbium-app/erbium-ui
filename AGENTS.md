@@ -8,6 +8,7 @@
 - Reuse shared primitives, follow shadcn patterns, and preserve RTL. Only the `packages/react` build may emit `"use client"`.
 - A docs page needs `packages/showcase/src/<name>/catalog.tsx`, `packages/content/components/<name>/index.md` with one `<variant>.md` per story, and the name in `packages/content/src/sections.json`, whose section (Components, Blocks…) sets the URL. Component CSS goes in `packages/ui/src/styles/<name>.css`, imported by `globals.css`.
 - `registry:check` reports a stale registry until the regenerated output is committed.
+- Never edit `AGENTS.md` directly: Ruler generates it. Edit `.ruler/`, then run `vp run ruler:apply`.
 
 ## Reading
 
@@ -63,6 +64,7 @@
 
 # UI conventions
 
+- **Icons**. Compose icons as children or named parts, never `icon` props; item data may carry one. Truncating titles take a string, with the icon beside it.
 - **Styles**. Inherit font smoothing from `html`. Use `subpixel-antialiased` for light surfaces in dark shells and body text above weight 300 on dark surfaces. Fade to transparent with `gradient-ease-in-out` for backgrounds, or manual stops for masks and custom gradients.
 - **Chat**. Scroll transcripts with `MessageScrollerViewport`, rows with `Message` and `MessageContent`, bubbles with `Bubble`, and streaming replies with `StreamingResponse`. For a table of contents, pass the viewport as `scrollRoot` and scope headings to the reply.
 - **Forms**. Wrap unbound controls in `field.Field` with `field.FieldError`, keeping controls as direct children so rejected submits shake. Use `shakeOn` for layout exceptions. For questionnaires, declare `required` in `items`, let `QuestionnaireForm` validate and shake, and render one `QuestionnaireStepIndicator` outside the items.
