@@ -2140,6 +2140,58 @@
     ]
   },
   {
+    "name": "cropper",
+    "title": "Components/Cropper",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/cropper/variants/overview.tsx",
+        "usage": ["src/cropper/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Round",
+        "slug": "round",
+        "source": "src/cropper/variants/round.tsx",
+        "usage": ["src/cropper/variants/round.tsx"],
+        "title": "Round crop"
+      },
+      {
+        "exportName": "Selection",
+        "slug": "selection",
+        "source": "src/cropper/variants/selection.tsx",
+        "usage": ["src/cropper/variants/selection.tsx"],
+        "title": "Selection"
+      },
+      {
+        "exportName": "Controlled",
+        "slug": "controlled",
+        "source": "src/cropper/variants/controlled.tsx",
+        "usage": ["src/cropper/variants/controlled.tsx"],
+        "title": "Controlled"
+      },
+      {
+        "exportName": "Avatar",
+        "slug": "avatar",
+        "source": "src/cropper/variants/avatar.tsx",
+        "usage": ["src/cropper/variants/avatar.tsx", "src/use-object-url.ts"],
+        "title": "Avatar editor"
+      },
+      {
+        "exportName": "Upload",
+        "slug": "upload",
+        "source": "src/cropper/variants/upload.tsx",
+        "usage": [
+          "src/cropper/variants/upload.tsx",
+          "src/uploading.ts",
+          "src/use-object-url.ts"
+        ],
+        "title": "Crop and upload"
+      }
+    ]
+  },
+  {
     "name": "csp-provider",
     "title": "Providers/Csp Provider",
     "variants": [

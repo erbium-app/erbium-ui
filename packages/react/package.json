@@ -7,6 +7,7 @@
     "carousel",
     "cascader",
     "chat",
+    "cropper",
     "editable",
     "erbium",
     "filters",
@@ -67,6 +68,7 @@
     "./attachment-manager": "./src/attachment-manager/index.ts",
     "./carousel": "./src/carousel/index.ts",
     "./composer": "./src/composer/index.ts",
+    "./cropper": "./src/cropper/index.ts",
     "./cascader": "./src/cascader/index.ts",
     "./dropzone": "./src/dropzone/index.ts",
     "./editable": "./src/editable/index.ts",
@@ -110,6 +112,10 @@
       "./composer": {
         "types": "./dist/composer/index.d.ts",
         "default": "./dist/composer/index.js"
+      },
+      "./cropper": {
+        "types": "./dist/cropper/index.d.ts",
+        "default": "./dist/cropper/index.js"
       },
       "./cascader": {
         "types": "./dist/cascader/index.d.ts",

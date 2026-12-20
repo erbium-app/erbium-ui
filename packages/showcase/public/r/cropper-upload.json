@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-upload",
+  "type": "registry:block",
+  "title": "Cropper: Crop and upload",
+  "description": "The [Dropzone](/docs/blocks/dropzone) takes the file, the dialog crops it to 3:1, and the upload store sends the result, with progress, retry and remove on its attachment.",
+  "dependencies": ["@erbium-ui/react@^0.14.1"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/cropper",
+    "@erbium/dialog",
+    "@erbium/dropzone",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { useUploadIds, useUploadStore } from \"@erbium-ui/react/upload\";\nimport {\n  Dropzone,\n  DropzoneArea,\n  DropzoneDescription,\n  DropzoneTitle,\n  UploadAttachment,\n} from \"@/registry/erbium/components/blocks/dropzone\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Cropper,\n  CropperControls,\n  CropperFrame,\n  CropperImage,\n  CropperViewport,\n  useCropper,\n} from \"@/registry/erbium/ui/cropper\";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogFooter,\n  DialogHeader,\n  DialogPanel,\n  DialogTitle,\n} from \"@/registry/erbium/ui/dialog.jsx\";\nimport { useState } from \"react\";\n\nimport { simulateUpload } from \"../../uploading\";\nimport { useObjectUrl } from \"../../use-object-url\";\n\nconst Upload = ({ onCrop }: { onCrop: (file: File) => void }) => {\n  const { state, actions } = useCropper();\n\n  return (\n    <Button\n      disabled={!state.ready}\n      onClick={async () => {\n        const blob = await actions.getBlob({\n          maxSize: { width: 1500 },\n          type: \"image/webp\",\n        });\n\n        onCrop(new File([blob], \"cover.webp\", { type: blob.type }));\n      }}\n    >\n      Upload\n    </Button>\n  );\n};\n\nexport default function CropperUploadExample() {\n  const uploads = useUploadStore({ upload: simulateUpload });\n  const ids = useUploadIds(uploads);\n  const [url, showPicked] = useObjectUrl();\n  const [open, setOpen] = useState(false);\n\n  return (\n    <div className=\"flex w-96 max-w-full flex-col gap-related\">\n      <Dropzone\n        accept=\"image/*\"\n        maxFiles={1}\n        onFiles={([file]) => {\n          if (file !== undefined) {\n            showPicked(file);\n            setOpen(true);\n          }\n        }}\n      >\n        <DropzoneArea>\n          <DropzoneTitle>Add a cover image</DropzoneTitle>\n          <DropzoneDescription>Drop or click to choose</DropzoneDescription>\n        </DropzoneArea>\n      </Dropzone>\n      {ids.map((id) => (\n        <UploadAttachment key={id} store={uploads} id={id} className=\"w-full\" />\n      ))}\n      <Dialog open={open} onOpenChange={setOpen}>\n        <DialogPanel className=\"sm:max-w-lg\">\n          <Cropper aspectRatio={3} className=\"contents\">\n            <DialogHeader>\n              <DialogTitle>Crop cover</DialogTitle>\n            </DialogHeader>\n            <DialogContent className=\"flex flex-col gap-related\">\n              <CropperViewport aria-label=\"Crop cover\" className=\"h-56\">\n                {url === null ? null : <CropperImage src={url} />}\n                <CropperFrame />\n              </CropperViewport>\n              <CropperControls />\n            </DialogContent>\n            <DialogFooter>\n              <DialogClose render={<Button variant=\"outline\" />}>\n                Cancel\n              </DialogClose>\n              <Upload\n                onCrop={(file) => {\n                  uploads.add([file]);\n                  setOpen(false);\n                }}\n              />\n            </DialogFooter>\n          </Cropper>\n        </DialogPanel>\n      </Dialog>\n    </div>\n  );\n}\n",
+      "path": "src/cropper/variants/upload.tsx",
+      "target": "@components/showcase/cropper/variants/upload.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import type { UploadContext } from \"@erbium-ui/react/upload\";\n\n/*\n * A stand-in for sending a file to storage, so upload examples show progress, processing and the\n * result. In an app the handler sends the file to a presigned URL and resolves once the server has\n * verified the stored object; the UI only needs the progress and the result.\n */\n\nconst pause = async (milliseconds: number, signal: AbortSignal) => {\n  // oxlint-disable-next-line promise/avoid-new -- wraps a timer that the upload's signal can stop.\n  await new Promise<void>((resolve, reject) => {\n    const timer = setTimeout(resolve, milliseconds);\n\n    signal.addEventListener(\n      \"abort\",\n      () => {\n        clearTimeout(timer);\n        reject(new Error(\"The upload was canceled.\"));\n      },\n      { once: true }\n    );\n  });\n};\n\n/** Reports progress over about two seconds, then holds in processing before it resolves. */\nconst simulateUpload = async (\n  file: File,\n  { signal, onProgress }: UploadContext\n) => {\n  const steps = 16;\n\n  for (let step = 1; step <= steps; step += 1) {\n    // oxlint-disable-next-line eslint/no-await-in-loop -- progress arrives in order, one step after another.\n    await pause(110, signal);\n    onProgress(Math.round((file.size * step) / steps));\n  }\n\n  await pause(600, signal);\n\n  return { key: `uploads/${file.name}` };\n};\n\nexport { simulateUpload };\n",
+      "path": "src/uploading.ts",
+      "target": "@components/showcase/uploading.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useCallback, useEffect, useRef, useState } from \"react\";\n\n/**\n * A URL for a picked or cropped file. The last one is revoked when another replaces it and when\n * the example unmounts.\n */\nconst useObjectUrl = () => {\n  const [url, setUrl] = useState<string | null>(null);\n  const current = useRef<string | null>(null);\n\n  const show = useCallback((blob: Blob) => {\n    if (current.current !== null) {\n      URL.revokeObjectURL(current.current);\n    }\n\n    // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- revoked above and on unmount.\n    current.current = URL.createObjectURL(blob);\n    setUrl(current.current);\n  }, []);\n\n  useEffect(\n    () => () => {\n      if (current.current !== null) {\n        URL.revokeObjectURL(current.current);\n      }\n    },\n    []\n  );\n\n  return [url, show] as const;\n};\n\nexport { useObjectUrl };\n",
+      "path": "src/use-object-url.ts",
+      "target": "@components/showcase/use-object-url.ts",
+      "type": "registry:component"
+    }
+  ]
+}

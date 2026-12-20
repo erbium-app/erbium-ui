@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-selection",
+  "type": "registry:component",
+  "title": "Cropper: Selection",
+  "description": "`CropperSelection` is a box that is moved and resized over the image. Drag outside it to pan a zoomed image. The crop is free without `aspectRatio`, and keeps that ratio with one. Changing the ratio reshapes the crop around its centre.",
+  "registryDependencies": [
+    "@erbium/cropper",
+    "@erbium/styles",
+    "@erbium/toggle-group"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Cropper,\n  CropperControls,\n  CropperImage,\n  CropperSelection,\n  CropperViewport,\n} from \"@/registry/erbium/ui/cropper\";\nimport {\n  ToggleGroup,\n  ToggleGroupItem,\n} from \"@/registry/erbium/ui/toggle-group\";\nimport { useState } from \"react\";\n\nconst RATIOS = [\n  { label: \"Free\", value: \"free\" },\n  { label: \"1:1\", ratio: 1, value: \"square\" },\n  { label: \"4:3\", ratio: 4 / 3, value: \"landscape\" },\n  { label: \"16:9\", ratio: 16 / 9, value: \"wide\" },\n];\n\nexport default function CropperSelectionExample() {\n  const [selected, setSelected] = useState(\"free\");\n  const aspectRatio = RATIOS.find(({ value }) => value === selected)?.ratio;\n\n  return (\n    <div className=\"flex w-xl max-w-full flex-col gap-related\">\n      <ToggleGroup\n        aria-label=\"Aspect ratio\"\n        size=\"sm\"\n        variant=\"outline\"\n        value={[selected]}\n        onValueChange={([next]) => {\n          // Pressing the active ratio again keeps it.\n          setSelected(next ?? selected);\n        }}\n      >\n        {RATIOS.map(({ label, value }) => (\n          <ToggleGroupItem key={value} value={value}>\n            {label}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n      <Cropper aspectRatio={aspectRatio} minSize={64}>\n        <CropperViewport aria-label=\"Crop image\" className=\"h-96\">\n          <CropperImage\n            crossOrigin=\"anonymous\"\n            src=\"https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1600\"\n          />\n          <CropperSelection />\n        </CropperViewport>\n        <CropperControls />\n      </Cropper>\n    </div>\n  );\n}\n",
+      "path": "src/cropper/variants/selection.tsx",
+      "target": "@components/showcase/cropper/variants/selection.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

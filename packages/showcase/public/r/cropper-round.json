@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-round",
+  "type": "registry:component",
+  "title": "Cropper: Round crop",
+  "description": "Add `rounded-full` to `CropperFrame` for a round guide. The saved image stays square, so any avatar radius works with it. Pass `round: true` to `getBlob` to make the corners transparent instead.\n\n`CropperControls` renders every control. Give it children to keep only some, such as `CropperZoom` alone.",
+  "registryDependencies": ["@erbium/cropper", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Cropper,\n  CropperControls,\n  CropperFrame,\n  CropperImage,\n  CropperViewport,\n  CropperZoom,\n} from \"@/registry/erbium/ui/cropper\";\n\nexport default function CropperRoundExample() {\n  return (\n    <Cropper aspectRatio={1} className=\"w-72 max-w-full\">\n      <CropperViewport aria-label=\"Crop profile photo\" className=\"h-72\">\n        <CropperImage\n          crossOrigin=\"anonymous\"\n          src=\"https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=1200\"\n        />\n        <CropperFrame className=\"rounded-full\" />\n      </CropperViewport>\n      <CropperControls>\n        <CropperZoom />\n      </CropperControls>\n    </Cropper>\n  );\n}\n",
+      "path": "src/cropper/variants/round.tsx",
+      "target": "@components/showcase/cropper/variants/round.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

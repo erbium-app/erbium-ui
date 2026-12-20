@@ -874,6 +874,27 @@
       ]
     },
     {
+      "name": "cropper",
+      "type": "registry:ui",
+      "title": "Cropper",
+      "description": "Erbium cropper component.",
+      "dependencies": ["@erbium-ui/react@^0.14.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/slider",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/cropper.tsx",
+          "target": "@ui/cropper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "csp-provider",
       "type": "registry:ui",
       "title": "Csp Provider",

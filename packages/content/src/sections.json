@@ -33,6 +33,7 @@
       "command",
       "context-menu",
       "control",
+      "cropper",
       "date-picker",
       "dialog",
       "drawer",
@@ -183,6 +184,7 @@
     "names": [
       "carousel",
       "cascader",
+      "cropper",
       "filters",
       "editable",
       "editor",

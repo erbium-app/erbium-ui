@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-avatar",
+  "type": "registry:block",
+  "title": "Cropper: Avatar editor",
+  "description": "A picked file opens in a dialog, and the cropped image becomes the avatar. `className=\"contents\"` on `Cropper` keeps the dialog's own layout while the footer button reads the cropper through `useCropper()`. The button shows progress while the promise from its click runs.",
+  "dependencies": ["@erbium-ui/react@^0.14.1"],
+  "registryDependencies": [
+    "@erbium/avatar",
+    "@erbium/button",
+    "@erbium/cropper",
+    "@erbium/dialog",
+    "@erbium/icon",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Dropzone } from \"@erbium-ui/react/dropzone\";\nimport {\n  Avatar,\n  AvatarFallback,\n  AvatarImage,\n} from \"@/registry/erbium/ui/avatar\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Cropper,\n  CropperControls,\n  CropperFrame,\n  CropperImage,\n  CropperViewport,\n  CropperZoom,\n  useCropper,\n} from \"@/registry/erbium/ui/cropper\";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogFooter,\n  DialogHeader,\n  DialogPanel,\n  DialogTitle,\n} from \"@/registry/erbium/ui/dialog.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { useState } from \"react\";\n\nimport { useObjectUrl } from \"../../use-object-url\";\n\nconst UsePhoto = ({ onCrop }: { onCrop: (blob: Blob) => void }) => {\n  const { state, actions } = useCropper();\n\n  return (\n    <Button\n      disabled={!state.ready}\n      onClick={async () => {\n        onCrop(\n          await actions.getBlob({\n            maxSize: { height: 512, width: 512 },\n            type: \"image/webp\",\n          })\n        );\n      }}\n    >\n      Use photo\n    </Button>\n  );\n};\n\nexport default function CropperAvatarExample() {\n  const [pickedUrl, showPicked] = useObjectUrl();\n  const [avatarUrl, showAvatar] = useObjectUrl();\n  const [open, setOpen] = useState(false);\n\n  return (\n    <div className=\"flex items-center gap-related\">\n      <Avatar size=\"lg\">\n        {avatarUrl === null ? null : (\n          <AvatarImage src={avatarUrl} alt=\"Profile photo\" />\n        )}\n        <AvatarFallback>\n          <Icon name=\"user\" />\n        </AvatarFallback>\n      </Avatar>\n      <Dropzone.Root\n        accept=\"image/*\"\n        maxFiles={1}\n        onFiles={([file]) => {\n          if (file !== undefined) {\n            showPicked(file);\n            setOpen(true);\n          }\n        }}\n      >\n        <Dropzone.Trigger render={<Button variant=\"outline\" />}>\n          Change photo\n        </Dropzone.Trigger>\n      </Dropzone.Root>\n      <Dialog open={open} onOpenChange={setOpen}>\n        <DialogPanel>\n          {/* `contents` keeps the dialog's layout while the footer reads the cropper. */}\n          <Cropper aspectRatio={1} className=\"contents\">\n            <DialogHeader>\n              <DialogTitle>Edit profile photo</DialogTitle>\n            </DialogHeader>\n            <DialogContent className=\"flex flex-col gap-related\">\n              <CropperViewport aria-label=\"Crop profile photo\">\n                {pickedUrl === null ? null : <CropperImage src={pickedUrl} />}\n                <CropperFrame className=\"rounded-full\" />\n              </CropperViewport>\n              <CropperControls>\n                <CropperZoom />\n              </CropperControls>\n            </DialogContent>\n            <DialogFooter>\n              <DialogClose render={<Button variant=\"outline\" />}>\n                Cancel\n              </DialogClose>\n              <UsePhoto\n                onCrop={(blob) => {\n                  showAvatar(blob);\n                  setOpen(false);\n                }}\n              />\n            </DialogFooter>\n          </Cropper>\n        </DialogPanel>\n      </Dialog>\n    </div>\n  );\n}\n",
+      "path": "src/cropper/variants/avatar.tsx",
+      "target": "@components/showcase/cropper/variants/avatar.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { useCallback, useEffect, useRef, useState } from \"react\";\n\n/**\n * A URL for a picked or cropped file. The last one is revoked when another replaces it and when\n * the example unmounts.\n */\nconst useObjectUrl = () => {\n  const [url, setUrl] = useState<string | null>(null);\n  const current = useRef<string | null>(null);\n\n  const show = useCallback((blob: Blob) => {\n    if (current.current !== null) {\n      URL.revokeObjectURL(current.current);\n    }\n\n    // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- revoked above and on unmount.\n    current.current = URL.createObjectURL(blob);\n    setUrl(current.current);\n  }, []);\n\n  useEffect(\n    () => () => {\n      if (current.current !== null) {\n        URL.revokeObjectURL(current.current);\n      }\n    },\n    []\n  );\n\n  return [url, show] as const;\n};\n\nexport { useObjectUrl };\n",
+      "path": "src/use-object-url.ts",
+      "target": "@components/showcase/use-object-url.ts",
+      "type": "registry:component"
+    }
+  ]
+}

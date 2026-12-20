@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-overview",
+  "type": "registry:component",
+  "title": "Cropper: Overview",
+  "description": "",
+  "registryDependencies": ["@erbium/cropper", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Cropper,\n  CropperControls,\n  CropperFrame,\n  CropperImage,\n  CropperViewport,\n} from \"@/registry/erbium/ui/cropper\";\n\nexport default function CropperOverviewExample() {\n  return (\n    <Cropper aspectRatio={4 / 3} className=\"w-96 max-w-full\">\n      <CropperViewport aria-label=\"Crop photo\">\n        <CropperImage\n          crossOrigin=\"anonymous\"\n          src=\"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600\"\n        />\n        <CropperFrame />\n      </CropperViewport>\n      <CropperControls />\n    </Cropper>\n  );\n}\n",
+      "path": "src/cropper/variants/overview.tsx",
+      "target": "@components/showcase/cropper/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

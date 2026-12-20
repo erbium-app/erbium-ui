@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, filter builders, inline editing, chat transcript scrolling, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, image croppers, filter builders, inline editing, chat transcript scrolling, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -23,6 +23,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
+| `@erbium-ui/react/cropper` | `Cropper` and `useCropper` | Crop export |
 | `@erbium-ui/react/dropzone` | `Dropzone` and hooks | `checkFiles` |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts and hooks | Command helpers |
@@ -103,6 +104,23 @@ export const Products = () => (
 ```
 
 Lay the track out with flex and size slides with `flex-basis`.
+
+## Cropper
+
+Crops an image or a video frame by pointer, pinch, wheel and keyboard. `Cropper.Frame` is a fixed window the media moves under, and `Cropper.Selection` a box that is resized over it. The value is in the media's own pixels, and `useCropper().actions.getBlob()` saves the crop.
+
+```tsx
+import { Cropper } from "@erbium-ui/react/cropper";
+
+<Cropper.Root aspectRatio={1}>
+  <Cropper.Viewport aria-label="Crop photo" className="viewport">
+    <Cropper.Image src="/photo.jpg" />
+    <Cropper.Frame className="frame" />
+  </Cropper.Viewport>
+</Cropper.Root>;
+```
+
+See the [Cropper docs](https://ui.erbium.app/docs/react/cropper) for usage.
 
 ## Cascader
 

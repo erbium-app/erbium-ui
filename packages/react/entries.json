@@ -17,6 +17,7 @@
     "attachment-manager/index": "attachment-manager/client",
     "carousel/index": "carousel/client",
     "composer/index": "composer/client",
+    "cropper/index": "cropper/client",
     "dropzone/index": "dropzone/client",
     "editor/index": "editor/client",
     "filters/index": "filters/client",

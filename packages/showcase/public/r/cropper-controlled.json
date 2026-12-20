@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cropper-controlled",
+  "type": "registry:component",
+  "title": "Cropper: Controlled",
+  "description": "`value` holds the crop in the media's own pixels, with its rotation and mirroring, so it does not depend on the size of the cropper. `null` means nothing is chosen yet, and the cropper shows its default. `onValueChange` reports every step of a drag; use `onValueCommitted` to save once it ends.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/cropper",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Cropper,\n  CropperImage,\n  CropperSelection,\n  CropperViewport,\n} from \"@/registry/erbium/ui/cropper\";\nimport type { CropperValue } from \"@/registry/erbium/ui/cropper\";\nimport { useState } from \"react\";\n\nexport default function CropperControlledExample() {\n  // `null` until a crop is chosen: the cropper shows its default.\n  const [value, setValue] = useState<CropperValue | null>(null);\n\n  return (\n    <div className=\"flex w-96 max-w-full flex-col gap-related\">\n      <Cropper value={value} onValueChange={setValue}>\n        <CropperViewport aria-label=\"Crop image\">\n          <CropperImage src=\"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600\" />\n          <CropperSelection />\n        </CropperViewport>\n      </Cropper>\n      <div className=\"flex items-center justify-between gap-related\">\n        <output className=\"text-metadata text-muted-foreground tabular-nums\">\n          {value\n            ? `${Math.round(value.crop.width)} × ${Math.round(value.crop.height)} at ${Math.round(value.crop.x)}, ${Math.round(value.crop.y)}`\n            : \"Not cropped yet\"}\n        </output>\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          disabled={value === null}\n          onClick={() => {\n            setValue(null);\n          }}\n        >\n          Clear\n        </Button>\n      </div>\n    </div>\n  );\n}\n",
+      "path": "src/cropper/variants/controlled.tsx",
+      "target": "@components/showcase/cropper/variants/controlled.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

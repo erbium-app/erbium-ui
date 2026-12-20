@@ -1,6 +1,6 @@
 ---
 title: "@erbium-ui/react"
-description: "Unstyled React primitives for Carousel, Cascader, Filters, Editable, Message Scroller, Pagination, QR Code, Reduced Motion, Relative Time, Segmented Control, Selection Popover, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
+description: "Unstyled React primitives for Carousel, Cascader, Cropper, Filters, Editable, Message Scroller, Pagination, QR Code, Reduced Motion, Relative Time, Segmented Control, Selection Popover, Slider, Stepper, Streaming Response, Tag Creation, Truncate, and Video Player."
 ---
 
 `@erbium-ui/react` provides the state, interactions, and accessibility behind Erbium components. Install it as an npm dependency to build those interfaces with your own markup and styles. The primitives handle behavior such as keyboard navigation, focus management, and selection.
@@ -17,6 +17,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Compose and send a prompt | [Unstyled Composer](/docs/react/composer) | [Styled Composer](/docs/blocks/composer) |
 | Preview mentioned resources | [Unstyled Reference Preview](/docs/react/reference-preview) | [Styled Reference Preview](/docs/editor/reference-preview) |
 | Attach uploads to a draft | [Unstyled Attachment Manager](/docs/react/attachment-manager) | [Styled Dropzone](/docs/blocks/dropzone) |
+| Crop an image or a video frame | [Unstyled Cropper](/docs/react/cropper) | [Styled Cropper](/docs/components/cropper) |
 | Pick from a tree of options | [Unstyled Cascader](/docs/react/cascader) | [Styled Cascader](/docs/components/cascader) |
 | Filter a list or table | [Unstyled Filters](/docs/react/filters) | [Styled Filters](/docs/blocks/filters) |
 | Edit a block document | [Unstyled Editor](/docs/react/editor) | [Styled Block Editor](/docs/blocks/block-editor) |
@@ -55,6 +56,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
+| `@erbium-ui/react/cropper` | `Cropper` and `useCropper` | Crop export |
 | `@erbium-ui/react/dropzone` | `Dropzone` and `useDropzone` | File rules and size formatting |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts, commands and hooks | — |

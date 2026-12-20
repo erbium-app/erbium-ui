@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All cropper examples.",
+  "name": "cropper-examples",
+  "registryDependencies": [
+    "@erbium-examples/cropper-overview",
+    "@erbium-examples/cropper-round",
+    "@erbium-examples/cropper-selection",
+    "@erbium-examples/cropper-controlled",
+    "@erbium-examples/cropper-avatar",
+    "@erbium-examples/cropper-upload"
+  ],
+  "title": "Cropper examples",
+  "type": "registry:item"
+}

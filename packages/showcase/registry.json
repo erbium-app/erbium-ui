@@ -9872,6 +9872,217 @@
       ]
     },
     {
+      "name": "cropper-avatar",
+      "type": "registry:block",
+      "title": "Cropper: Avatar editor",
+      "description": "A picked file opens in a dialog, and the cropped image becomes the avatar. `className=\"contents\"` on `Cropper` keeps the dialog's own layout while the footer button reads the cropper through `useCropper()`. The button shows progress while the promise from its click runs.",
+      "dependencies": ["@erbium-ui/react@^0.14.1"],
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/button",
+        "@erbium/cropper",
+        "@erbium/dialog",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/cropper/variants/avatar.tsx",
+          "target": "@components/showcase/cropper/variants/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-object-url.ts",
+          "target": "@components/showcase/use-object-url.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cropper-controlled",
+      "type": "registry:component",
+      "title": "Cropper: Controlled",
+      "description": "`value` holds the crop in the media's own pixels, with its rotation and mirroring, so it does not depend on the size of the cropper. `null` means nothing is chosen yet, and the cropper shows its default. `onValueChange` reports every step of a drag; use `onValueCommitted` to save once it ends.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/cropper",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/cropper/variants/controlled.tsx",
+          "target": "@components/showcase/cropper/variants/controlled.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All cropper examples.",
+      "name": "cropper-examples",
+      "registryDependencies": [
+        "@erbium-examples/cropper-overview",
+        "@erbium-examples/cropper-round",
+        "@erbium-examples/cropper-selection",
+        "@erbium-examples/cropper-controlled",
+        "@erbium-examples/cropper-avatar",
+        "@erbium-examples/cropper-upload"
+      ],
+      "title": "Cropper examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "cropper-overview",
+      "type": "registry:component",
+      "title": "Cropper: Overview",
+      "description": "",
+      "registryDependencies": ["@erbium/cropper", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/cropper/variants/overview.tsx",
+          "target": "@components/showcase/cropper/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cropper-round",
+      "type": "registry:component",
+      "title": "Cropper: Round crop",
+      "description": "Add `rounded-full` to `CropperFrame` for a round guide. The saved image stays square, so any avatar radius works with it. Pass `round: true` to `getBlob` to make the corners transparent instead.\n\n`CropperControls` renders every control. Give it children to keep only some, such as `CropperZoom` alone.",
+      "registryDependencies": ["@erbium/cropper", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/cropper/variants/round.tsx",
+          "target": "@components/showcase/cropper/variants/round.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cropper-selection",
+      "type": "registry:component",
+      "title": "Cropper: Selection",
+      "description": "`CropperSelection` is a box that is moved and resized over the image. Drag outside it to pan a zoomed image. The crop is free without `aspectRatio`, and keeps that ratio with one. Changing the ratio reshapes the crop around its centre.",
+      "registryDependencies": [
+        "@erbium/cropper",
+        "@erbium/styles",
+        "@erbium/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/cropper/variants/selection.tsx",
+          "target": "@components/showcase/cropper/variants/selection.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cropper-stories",
+      "type": "registry:item",
+      "title": "Cropper stories",
+      "description": "All cropper variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/react@^0.14.1"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/button",
+        "@erbium/cropper",
+        "@erbium/csp-provider",
+        "@erbium/dialog",
+        "@erbium/dropzone",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/toggle-group",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/cropper/cropper.stories.tsx",
+          "target": "@components/showcase/cropper/cropper.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/cropper/variants/avatar.tsx",
+          "target": "@components/showcase/cropper/variants/avatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cropper/variants/controlled.tsx",
+          "target": "@components/showcase/cropper/variants/controlled.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cropper/variants/overview.tsx",
+          "target": "@components/showcase/cropper/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cropper/variants/round.tsx",
+          "target": "@components/showcase/cropper/variants/round.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cropper/variants/selection.tsx",
+          "target": "@components/showcase/cropper/variants/selection.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cropper/variants/upload.tsx",
+          "target": "@components/showcase/cropper/variants/upload.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-object-url.ts",
+          "target": "@components/showcase/use-object-url.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cropper-upload",
+      "type": "registry:block",
+      "title": "Cropper: Crop and upload",
+      "description": "The [Dropzone](/docs/blocks/dropzone) takes the file, the dialog crops it to 3:1, and the upload store sends the result, with progress, retry and remove on its attachment.",
+      "dependencies": ["@erbium-ui/react@^0.14.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/cropper",
+        "@erbium/dialog",
+        "@erbium/dropzone",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/cropper/variants/upload.tsx",
+          "target": "@components/showcase/cropper/variants/upload.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/use-object-url.ts",
+          "target": "@components/showcase/use-object-url.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "csp-provider-demo",
       "type": "registry:component",
       "title": "csp provider demo",
