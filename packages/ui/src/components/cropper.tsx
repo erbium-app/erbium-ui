@@ -88,8 +88,8 @@ const CropperGrid = ({ className, ...props }: React.ComponentProps<"span">) => (
     )}
     {...props}
   >
-    <span className="absolute inset-x-0 top-1/3 h-1/3 border-y border-white/50" />
-    <span className="absolute inset-y-0 left-1/3 w-1/3 border-x border-white/50" />
+    <span className="absolute inset-x-0 top-1/3 h-1/3 border-y border-ring" />
+    <span className="absolute inset-y-0 left-1/3 w-1/3 border-x border-ring" />
   </span>
 );
 
@@ -114,18 +114,19 @@ const CropperFrame = ({
 );
 
 /*
- * Thin brackets on the corners, following the box's squircle, and slim bars on the edges. The
- * mark is `before`; `after` is the larger area to grab, 44px for a finger. The global squircle
- * does not reach pseudo-elements, so the mark takes the corner shape by hand.
+ * Every mark sits flush with the border's outer edge and is 4px thick, twice the border, so it
+ * reads as a deliberate grip: brackets on the corners, short pills on the edges. The mark is
+ * `before`; `after` is the larger area to grab, 44px for a finger. The global squircle does not
+ * reach pseudo-elements, so the mark takes the corner shape by hand.
  */
 const handleClassName = cn(
   "size-3 before:absolute before:border-ring before:[corner-shape:inherit] after:absolute after:-inset-2 data-readonly:hidden pointer-coarse:after:-inset-4",
-  "data-[position=nw]:cursor-nwse-resize data-[position=nw]:before:top-1/2 data-[position=nw]:before:left-1/2 data-[position=nw]:before:-mt-0.5 data-[position=nw]:before:-ml-0.5 data-[position=nw]:before:size-3.5 data-[position=nw]:before:rounded-tl-md data-[position=nw]:before:border-t-3 data-[position=nw]:before:border-l-3",
-  "data-[position=ne]:cursor-nesw-resize data-[position=ne]:before:top-1/2 data-[position=ne]:before:right-1/2 data-[position=ne]:before:-mt-0.5 data-[position=ne]:before:-mr-0.5 data-[position=ne]:before:size-3.5 data-[position=ne]:before:rounded-tr-md data-[position=ne]:before:border-t-3 data-[position=ne]:before:border-r-3",
-  "data-[position=se]:cursor-nwse-resize data-[position=se]:before:right-1/2 data-[position=se]:before:bottom-1/2 data-[position=se]:before:-mr-0.5 data-[position=se]:before:-mb-0.5 data-[position=se]:before:size-3.5 data-[position=se]:before:rounded-br-md data-[position=se]:before:border-r-3 data-[position=se]:before:border-b-3",
-  "data-[position=sw]:cursor-nesw-resize data-[position=sw]:before:bottom-1/2 data-[position=sw]:before:left-1/2 data-[position=sw]:before:-mb-0.5 data-[position=sw]:before:-ml-0.5 data-[position=sw]:before:size-3.5 data-[position=sw]:before:rounded-bl-md data-[position=sw]:before:border-b-3 data-[position=sw]:before:border-l-3",
-  "data-[position=n]:cursor-ns-resize data-[position=n]:before:-inset-x-1 data-[position=n]:before:top-1/2 data-[position=n]:before:-mt-px data-[position=n]:before:h-0.75 data-[position=n]:before:-translate-y-1/2 data-[position=n]:before:rounded-xs data-[position=n]:before:bg-ring data-[position=s]:cursor-ns-resize data-[position=s]:before:-inset-x-1 data-[position=s]:before:top-1/2 data-[position=s]:before:mt-px data-[position=s]:before:h-0.75 data-[position=s]:before:-translate-y-1/2 data-[position=s]:before:rounded-xs data-[position=s]:before:bg-ring",
-  "data-[position=e]:cursor-ew-resize data-[position=e]:before:-inset-y-1 data-[position=e]:before:left-1/2 data-[position=e]:before:ml-px data-[position=e]:before:w-0.75 data-[position=e]:before:-translate-x-1/2 data-[position=e]:before:rounded-xs data-[position=e]:before:bg-ring data-[position=w]:cursor-ew-resize data-[position=w]:before:-inset-y-1 data-[position=w]:before:left-1/2 data-[position=w]:before:-ml-px data-[position=w]:before:w-0.75 data-[position=w]:before:-translate-x-1/2 data-[position=w]:before:rounded-xs data-[position=w]:before:bg-ring"
+  "data-[position=nw]:cursor-nwse-resize data-[position=nw]:before:top-1/2 data-[position=nw]:before:left-1/2 data-[position=nw]:before:-mt-0.5 data-[position=nw]:before:-ml-0.5 data-[position=nw]:before:size-4 data-[position=nw]:before:rounded-tl-md data-[position=nw]:before:border-t-4 data-[position=nw]:before:border-l-4",
+  "data-[position=ne]:cursor-nesw-resize data-[position=ne]:before:top-1/2 data-[position=ne]:before:right-1/2 data-[position=ne]:before:-mt-0.5 data-[position=ne]:before:-mr-0.5 data-[position=ne]:before:size-4 data-[position=ne]:before:rounded-tr-md data-[position=ne]:before:border-t-4 data-[position=ne]:before:border-r-4",
+  "data-[position=se]:cursor-nwse-resize data-[position=se]:before:right-1/2 data-[position=se]:before:bottom-1/2 data-[position=se]:before:-mr-0.5 data-[position=se]:before:-mb-0.5 data-[position=se]:before:size-4 data-[position=se]:before:rounded-br-md data-[position=se]:before:border-r-4 data-[position=se]:before:border-b-4",
+  "data-[position=sw]:cursor-nesw-resize data-[position=sw]:before:bottom-1/2 data-[position=sw]:before:left-1/2 data-[position=sw]:before:-mb-0.5 data-[position=sw]:before:-ml-0.5 data-[position=sw]:before:size-4 data-[position=sw]:before:rounded-bl-md data-[position=sw]:before:border-b-4 data-[position=sw]:before:border-l-4",
+  "data-[position=n]:cursor-ns-resize data-[position=n]:before:top-1/2 data-[position=n]:before:left-1/2 data-[position=n]:before:-mt-0.5 data-[position=n]:before:-ml-3 data-[position=n]:before:h-1 data-[position=n]:before:w-6 data-[position=n]:before:rounded-full data-[position=n]:before:bg-ring data-[position=s]:cursor-ns-resize data-[position=s]:before:top-1/2 data-[position=s]:before:left-1/2 data-[position=s]:before:-mt-0.5 data-[position=s]:before:-ml-3 data-[position=s]:before:h-1 data-[position=s]:before:w-6 data-[position=s]:before:rounded-full data-[position=s]:before:bg-ring",
+  "data-[position=e]:cursor-ew-resize data-[position=e]:before:top-1/2 data-[position=e]:before:left-1/2 data-[position=e]:before:-mt-3 data-[position=e]:before:-ml-0.5 data-[position=e]:before:h-6 data-[position=e]:before:w-1 data-[position=e]:before:rounded-full data-[position=e]:before:bg-ring data-[position=w]:cursor-ew-resize data-[position=w]:before:top-1/2 data-[position=w]:before:left-1/2 data-[position=w]:before:-mt-3 data-[position=w]:before:-ml-0.5 data-[position=w]:before:h-6 data-[position=w]:before:w-1 data-[position=w]:before:rounded-full data-[position=w]:before:bg-ring"
 );
 
 const CropperHandle = ({ className, ...props }: Styled<CropperHandleProps>) => (
