@@ -42,13 +42,50 @@ const canAnimateTheme = () =>
   !document.documentElement.matches(":active-view-transition") &&
   !prefersReducedMotion();
 
+/**
+ * Wait for a transition to finish. Until it does the page is unclickable and
+ * clicks land on <html>, so end it on a click and pass that click to the origin
+ * if it was over it.
+ */
+const finishOrCancel = async (transition: ViewTransition, origin?: Element) => {
+  const onClick = ({ target, clientX, clientY }: MouseEvent) => {
+    if (target !== document.documentElement) {
+      return;
+    }
+
+    if (origin instanceof HTMLElement) {
+      const { left, right, top, bottom } = origin.getBoundingClientRect();
+
+      if (
+        clientX >= left &&
+        clientX <= right &&
+        clientY >= top &&
+        clientY <= bottom
+      ) {
+        // The transition is still active, so the change this makes is instant.
+        origin.click();
+      }
+    }
+
+    transition.skipTransition();
+  };
+
+  window.addEventListener("click", onClick);
+
+  try {
+    await transition.finished;
+  } finally {
+    window.removeEventListener("click", onClick);
+  }
+};
+
 /** Apply a synchronous palette update inside a document view transition when available. */
 const animateThemeChange = async (
   update: () => void,
   {
     animation = "fade",
     origin,
-    duration = 900,
+    duration = 350,
     easing = "cubic-bezier(0.23, 1, 0.32, 1)",
   }: ThemeTransitionOptions = {}
 ) => {
@@ -131,7 +168,7 @@ const animateThemeChange = async (
 
   try {
     await Promise.all([
-      transition.finished,
+      finishOrCancel(transition, origin),
       transition.updateCallbackDone,
       playAnimation(),
     ]);
