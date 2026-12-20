@@ -1,9 +1,9 @@
 import {
-  Cropper,
   CropperControls,
   CropperImage,
   CropperSelection,
   CropperViewport,
+  SelectionCropper,
 } from "@erbium/ui/components/cropper";
 import {
   ToggleGroup,
@@ -40,7 +40,7 @@ export default function CropperSelectionExample() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Cropper aspectRatio={aspectRatio} minSize={64}>
+      <SelectionCropper aspectRatio={aspectRatio} minSize={64}>
         <CropperViewport aria-label="Crop image" className="h-96">
           <CropperImage
             crossOrigin="anonymous"
@@ -49,7 +49,7 @@ export default function CropperSelectionExample() {
           <CropperSelection />
         </CropperViewport>
         <CropperControls />
-      </Cropper>
+      </SelectionCropper>
     </div>
   );
 }

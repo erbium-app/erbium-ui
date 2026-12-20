@@ -30,7 +30,7 @@ The cropper shipped in `feat(cropper): add an image and video cropper`. The rese
 
 ## Size
 
-- [ ] The primitive with its export helpers is about 8.5 kB min+gzip, over the 7 kB target. Trim it or accept the size.
+- [ ] With its export helpers the primitive is about 7.1 kB min+gzip for `Cropper` and 8.1 kB for `SelectionCropper`, over the 7 kB target. Trim it or accept the size.
 
 ## Release
 

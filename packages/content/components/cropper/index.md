@@ -5,7 +5,7 @@ description: "Crop an image or a video frame with a fixed window or a resizable 
 
 ## Usage
 
-The cropper covers two kinds of cropping. `CropperFrame` is a fixed window that the media moves and zooms under, for avatars and covers. `CropperSelection` is a box that is moved and resized over the media, for free-form edits. Render one of them to choose. Both work by mouse, touch, pen, wheel and keyboard. The behavior comes from the [unstyled Cropper](/docs/react/cropper) in `@erbium-ui/react`; this component adds the design.
+The cropper covers two kinds of cropping. `Cropper` with `CropperFrame` is a fixed window that the media moves and zooms under, for avatars and covers. `SelectionCropper` with `CropperSelection` is a box that is moved and resized over the media, for free-form edits. The viewport, media and controls are the same under both. Both work by mouse, touch, pen, wheel and keyboard. The behavior comes from the [unstyled Cropper](/docs/react/cropper) in `@erbium-ui/react`; this component adds the design.
 
 **Import:** `@erbium/ui/components/cropper`
 
@@ -37,9 +37,6 @@ Cropper
 │   ├── CropperImage or CropperVideo
 │   ├── CropperFrame
 │   │   └── CropperGrid
-│   ├── CropperSelection (in place of CropperFrame)
-│   │   ├── CropperGrid
-│   │   └── CropperHandles
 │   └── CropperDescription
 └── CropperControls
     ├── CropperZoom
@@ -48,11 +45,23 @@ Cropper
     └── CropperReset
 ```
 
-The viewport is `h-80` by default; size it with `className`. Its padding insets the frame and the workspace. `CropperFrame`, `CropperSelection` and `CropperControls` come with their contents, and children replace them. The controls read the cropper from context, so place them anywhere inside `Cropper`. `CropperZoom` is a slider between zoom out and zoom in buttons; name them with `zoomOutLabel` and `zoomInLabel`.
+A selection has `SelectionCropper` as its root and `CropperSelection` in place of the frame:
+
+```tsx
+<SelectionCropper>
+  <CropperViewport aria-label="Crop image">
+    <CropperImage src="/photo.jpg" />
+    <CropperSelection />
+  </CropperViewport>
+  <CropperControls />
+</SelectionCropper>
+```
+
+The viewport is `h-80` by default; size it with `className`. Its padding insets the frame and the workspace. `CropperFrame`, `CropperSelection` and `CropperControls` come with their contents, and children replace them. The controls read the cropper from context, so place them anywhere inside either root. `CropperZoom` is a slider between zoom out and zoom in buttons; name them with `zoomOutLabel` and `zoomInLabel`.
 
 ## Saving
 
-`useCropper()` returns `{ state, actions }` inside a `Cropper`. `actions.getBlob(options)` draws the current crop at the media's own resolution, and `actions.getCanvas(options)` returns the canvas. Both need `state.ready`.
+`useCropper()` returns `{ state, actions }` inside either root. `actions.getBlob(options)` draws the current crop at the media's own resolution, and `actions.getCanvas(options)` returns the canvas. Both need `state.ready`.
 
 ```tsx
 const { actions } = useCropper();

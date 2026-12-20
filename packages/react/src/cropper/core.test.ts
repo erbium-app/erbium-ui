@@ -114,7 +114,7 @@ describe("orientation", () => {
 
 describe("frame", () => {
   it("fills the largest crop of its aspect by default", () => {
-    expect(getDefaultCrop("frame", media, 1, limits)).toStrictEqual({
+    expect(getDefaultCrop(media, 1, 1)).toStrictEqual({
       height: 600,
       width: 600,
       x: 200,
@@ -160,9 +160,12 @@ describe("selection", () => {
   const crop = { height: 200, width: 200, x: 400, y: 200 };
 
   it("covers most of the media by default", () => {
-    expect(getDefaultCrop("selection", media, undefined, limits)).toStrictEqual(
-      { height: 480, width: 800, x: 100, y: 60 }
-    );
+    expect(getDefaultCrop(media, undefined, 0.8)).toStrictEqual({
+      height: 480,
+      width: 800,
+      x: 100,
+      y: 60,
+    });
   });
 
   it.each([undefined, 2])(

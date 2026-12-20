@@ -3,20 +3,10 @@
  * renders by gestures, so both always agree.
  */
 
-import {
-  FITTED_VIEW,
-  clampFrameCrop,
-  clampSelection,
-  clampView,
-  fitAspect,
-  getDefaultCrop,
-  getFrameZoom,
-  getOrientedSize,
-  getViewCamera,
-} from "./core";
+import type { CropperBehavior, CropperLimits } from "./behavior";
+import { getOrientedSize } from "./core";
 import type {
   CropperCamera,
-  CropperMode,
   CropperRect,
   CropperSize,
   CropperValue,
@@ -24,7 +14,8 @@ import type {
 } from "./core";
 
 interface SceneInputs {
-  mode: CropperMode;
+  behavior: CropperBehavior;
+  limits: CropperLimits;
   media: CropperSize | null;
   viewport: CropperSize | null;
   /** `null` until someone has chosen a crop. */
@@ -32,13 +23,9 @@ interface SceneInputs {
   /** `null` while the workspace shows the whole media. */
   view: CropperView | null;
   aspectRatio: number | undefined;
-  minSize: number;
-  minZoom: number;
-  maxZoom: number;
 }
 
 interface Scene {
-  mode: CropperMode;
   media: CropperSize;
   viewport: CropperSize;
   /** The media after its quarter turns. */
@@ -56,85 +43,48 @@ interface Scene {
 
 const UPRIGHT = { flipX: false, flipY: false, rotation: 0 } as const;
 
-/** The stored value brought inside the media, or the default one. */
-const resolveValue = (
-  inputs: SceneInputs,
-  media: CropperSize,
-  aspectRatio: number | undefined
-): CropperValue => {
-  const { mode, value, minSize, minZoom, maxZoom } = inputs;
-  const orientation = value ?? UPRIGHT;
-  const bounds = getOrientedSize(media, orientation.rotation);
-
-  if (value === null) {
-    return {
-      ...UPRIGHT,
-      crop: getDefaultCrop(mode, bounds, aspectRatio, { minZoom }),
-    };
-  }
-
-  const crop =
-    mode === "frame"
-      ? clampFrameCrop(value.crop, bounds, aspectRatio ?? 1, {
-          maxZoom,
-          minZoom,
-        })
-      : clampSelection(value.crop, bounds, { aspectRatio, minSize });
-
-  return { ...value, crop };
-};
-
 /** `null` until the media and the viewport have both been measured. */
-const getScene = (inputs: SceneInputs): Scene | null => {
-  const { mode, media, viewport, minZoom, maxZoom } = inputs;
-
+const getScene = ({
+  behavior,
+  limits,
+  media,
+  viewport,
+  value,
+  view,
+  ...inputs
+}: SceneInputs): Scene | null => {
   if (media === null || viewport === null) {
     return null;
   }
 
-  // A frame without an aspect of its own takes the viewport's shape.
-  const aspectRatio =
-    inputs.aspectRatio ??
-    (mode === "frame" ? viewport.width / viewport.height : undefined);
+  const aspectRatio = behavior.getAspectRatio(inputs.aspectRatio, viewport);
+  const orientation = value ?? UPRIGHT;
+  const bounds = getOrientedSize(media, orientation.rotation);
 
-  const value = resolveValue(inputs, media, aspectRatio);
-  const bounds = getOrientedSize(media, value.rotation);
+  // The stored crop brought inside the media, or the default one.
+  const crop =
+    value === null
+      ? behavior.getDefaultCrop(bounds, aspectRatio, limits)
+      : behavior.clampCrop(value.crop, bounds, aspectRatio, limits);
 
-  const view =
-    mode === "frame"
-      ? FITTED_VIEW
-      : clampView(
-          inputs.view ?? { ...FITTED_VIEW, zoom: Math.max(1, minZoom) },
-          viewport,
-          bounds,
-          { maxZoom, minZoom }
-        );
-
-  const camera: CropperCamera =
-    mode === "frame"
-      ? {
-          scale: fitAspect(viewport, aspectRatio).width / value.crop.width,
-          x: value.crop.x + value.crop.width / 2,
-          y: value.crop.y + value.crop.height / 2,
-        }
-      : getViewCamera(view, viewport, bounds);
+  const layout = behavior.getLayout(
+    { aspectRatio, bounds, crop, view, viewport },
+    limits
+  );
 
   return {
+    ...layout,
     aspectRatio,
     bounds,
-    camera,
-    media,
-    mode,
-    value,
-    view,
-    viewport,
     box: {
-      height: value.crop.height * camera.scale,
-      width: value.crop.width * camera.scale,
-      x: (value.crop.x - camera.x) * camera.scale,
-      y: (value.crop.y - camera.y) * camera.scale,
+      height: crop.height * layout.camera.scale,
+      width: crop.width * layout.camera.scale,
+      x: (crop.x - layout.camera.x) * layout.camera.scale,
+      y: (crop.y - layout.camera.y) * layout.camera.scale,
     },
-    zoom: mode === "frame" ? getFrameZoom(value.crop, bounds) : view.zoom,
+    media,
+    value: { ...orientation, crop },
+    viewport,
   };
 };
 

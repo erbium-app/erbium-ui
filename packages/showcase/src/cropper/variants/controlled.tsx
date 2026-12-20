@@ -1,9 +1,9 @@
 import { Button } from "@erbium/ui/components/button";
 import {
-  Cropper,
   CropperImage,
   CropperSelection,
   CropperViewport,
+  SelectionCropper,
 } from "@erbium/ui/components/cropper";
 import type { CropperValue } from "@erbium/ui/components/cropper";
 import { useState } from "react";
@@ -14,12 +14,12 @@ export default function CropperControlledExample() {
 
   return (
     <div className="flex w-96 max-w-full flex-col gap-related">
-      <Cropper value={value} onValueChange={setValue}>
+      <SelectionCropper value={value} onValueChange={setValue}>
         <CropperViewport aria-label="Crop image">
           <CropperImage src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600" />
           <CropperSelection />
         </CropperViewport>
-      </Cropper>
+      </SelectionCropper>
       <div className="flex items-center justify-between gap-related">
         <output className="text-metadata text-muted-foreground tabular-nums">
           {value

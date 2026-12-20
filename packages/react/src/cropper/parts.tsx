@@ -2,10 +2,11 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
-import { dataFlag, visuallyHidden } from "#internal/dom";
+import { dataFlag, missingContext, visuallyHidden } from "#internal/dom";
 import { resolveStateProp } from "#internal/resolve";
 import type { StateProp } from "#internal/resolve";
 
+import type { CropperBehavior } from "./behavior";
 import {
   CropperContext,
   useCropperContext,
@@ -24,7 +25,10 @@ import type {
   CropperRotation,
   CropperSize,
 } from "./core";
+import { frameBehavior } from "./frame";
 import { useCropperGestures, useCropperWheel } from "./interaction";
+import type { CropperSource } from "./output";
+import { selectionBehavior } from "./selection";
 
 interface CropperPartState extends Record<string, unknown> {
   mode: CropperMode;
@@ -86,8 +90,6 @@ const resolveLook = <State,>(
   style: resolveStateProp(style, state),
 });
 
-const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
-
 /** Two CSS lengths added up, as a number. */
 const sumLengths = (first: string, second: string) =>
   // oxlint-disable-next-line unicorn/prefer-number-coercion -- computed lengths carry `px`.
@@ -95,17 +97,27 @@ const sumLengths = (first: string, second: string) =>
 
 // Root
 
+/** A part that belongs to one kind of crop, so only its root will do. */
+const useModeContext = (part: string, mode: CropperMode, root: string) => {
+  const controller = useCropperContext(part);
+
+  return controller.behavior.mode === mode
+    ? controller
+    : missingContext(part, root);
+};
+
 interface CropperRootProps
   extends
     Omit<PartProps<"div", CropperRootState>, "defaultValue">,
-    Partial<CropperOptions> {}
+    Partial<Omit<CropperOptions, "behavior" | "minSize">> {}
 
-/**
- * Holds the crop and renders the group around the viewport and any controls. Render
- * `Cropper.Frame` inside for a fixed window with the media moving under it, or
- * `Cropper.Selection` for a box that is moved and resized.
- */
-const CropperRoot = ({
+interface SelectionCropperRootProps extends CropperRootProps {
+  /** Shortest side of the selection, in media pixels. @default 16 */
+  minSize?: number;
+}
+
+const RootBase = ({
+  behavior,
   value,
   defaultValue,
   onValueChange,
@@ -123,9 +135,10 @@ const CropperRoot = ({
   render,
   ref,
   ...props
-}: CropperRootProps) => {
+}: SelectionCropperRootProps & { behavior: CropperBehavior }) => {
   const controller = useCropperController({
     aspectRatio,
+    behavior,
     defaultValue,
     disabled,
     getAnnouncement,
@@ -148,26 +161,6 @@ const CropperRoot = ({
     rotation: scene?.value.rotation ?? 0,
   };
 
-  const variables: React.CSSProperties & Record<`--cropper-${string}`, string> =
-    scene === null
-      ? {}
-      : {
-          "--cropper-box-height": `${scene.box.height}px`,
-          "--cropper-box-width": `${scene.box.width}px`,
-          "--cropper-crop-height": percent(
-            scene.value.crop.height,
-            scene.bounds.height
-          ),
-          "--cropper-crop-width": percent(
-            scene.value.crop.width,
-            scene.bounds.width
-          ),
-          "--cropper-crop-x": percent(scene.value.crop.x, scene.bounds.width),
-          "--cropper-crop-y": percent(scene.value.crop.y, scene.bounds.height),
-          "--cropper-rotation": `${scene.value.rotation}deg`,
-          "--cropper-zoom": String(scene.zoom),
-        };
-
   const look = resolveLook(className, style, state);
 
   const element = useRender({
@@ -187,7 +180,6 @@ const CropperRoot = ({
           </>
         ),
         role: "group",
-        style: variables,
         ...dataAttributes({
           "data-flip-x": dataFlag(state.flipX),
           "data-flip-y": dataFlag(state.flipY),
@@ -205,6 +197,19 @@ const CropperRoot = ({
     </CropperContext>
   );
 };
+
+/**
+ * Holds the crop of a fixed window the media pans and zooms under, and renders the group around the
+ * viewport and any controls.
+ */
+const CropperRoot = (props: CropperRootProps) => (
+  <RootBase {...props} behavior={frameBehavior} />
+);
+
+/** Holds the crop of a box that is moved and resized over the media. */
+const SelectionCropperRoot = (props: SelectionCropperRootProps) => (
+  <RootBase {...props} behavior={selectionBehavior} />
+);
 
 // Viewport
 
@@ -228,13 +233,6 @@ const measure = (element: HTMLElement): CropperSize | null => {
   return width > 0 && height > 0 ? { height, width } : null;
 };
 
-const INSTRUCTIONS: Record<CropperMode, string> = {
-  frame:
-    "Use the arrow keys to move the image, plus and minus to zoom, R to rotate, and H or V to flip.",
-  selection:
-    "Use the arrow keys to move the crop, Alt with the arrow keys to resize it, plus and minus to zoom, R to rotate, and H or V to flip.",
-};
-
 /**
  * The focusable surface that takes pointers, the wheel and the keyboard, and clips the media. Give
  * it a size. Its padding insets the frame or the workspace.
@@ -249,8 +247,8 @@ const CropperViewport = ({
   ...props
 }: CropperViewportProps) => {
   const controller = useCropperContext("Cropper.Viewport");
-  const { descriptionId, setViewport } = controller;
-  const { disabled, mode } = controller.state;
+  const { behavior, descriptionId, setViewport } = controller;
+  const { disabled } = controller.state;
   const [element, setElement] = React.useState<HTMLDivElement | null>(null);
   const gestures = useCropperGestures(controller);
   useCropperWheel(element, controller, wheelZoom);
@@ -296,7 +294,7 @@ const CropperViewport = ({
             {controller.descriptions === 0 ? (
               // oxlint-disable-next-line shadcn/no-inline-styles -- the headless package ships no stylesheet.
               <span id={descriptionId} style={visuallyHidden}>
-                {INSTRUCTIONS[mode]}
+                {behavior.instructions}
               </span>
             ) : null}
           </>
@@ -353,6 +351,69 @@ const mediaStyle = ({
   };
 };
 
+interface MediaReading {
+  size: CropperSize;
+  /** Changes when the element shows another picture. */
+  key: string | null;
+}
+
+const readImage = (image: HTMLImageElement): MediaReading | null =>
+  image.naturalWidth > 0
+    ? {
+        key: image.getAttribute("src"),
+        size: { height: image.naturalHeight, width: image.naturalWidth },
+      }
+    : null;
+
+const readVideo = (video: HTMLVideoElement): MediaReading | null =>
+  video.videoWidth > 0
+    ? {
+        key: video.currentSrc || video.getAttribute("src"),
+        size: { height: video.videoHeight, width: video.videoWidth },
+      }
+    : null;
+
+const isImageSettled = (image: HTMLImageElement) => image.complete;
+const isVideoSettled = (video: HTMLVideoElement) => video.readyState >= 1;
+
+/** Reports the media to the root: on load, or at once if it loaded before this mounted. */
+const useMedia = <Media extends CropperSource & Element>(
+  part: string,
+  read: (media: Media) => MediaReading | null,
+  isSettled: (media: Media) => boolean
+) => {
+  const controller = useCropperContext(part);
+  const { setMedia } = controller;
+  const [element, setElement] = React.useState<Media | null>(null);
+
+  const load = React.useCallback(
+    (media: Media) => {
+      const reading = read(media);
+
+      if (reading !== null) {
+        setMedia(media, reading.size, reading.key);
+      }
+    },
+    [read, setMedia]
+  );
+
+  // Media that loaded before hydration, or came from the cache, sends no event.
+  React.useLayoutEffect(() => {
+    if (element !== null && isSettled(element)) {
+      load(element);
+    }
+  }, [element, isSettled, load]);
+
+  React.useLayoutEffect(
+    () => () => {
+      setMedia(null, null, null);
+    },
+    [setMedia]
+  );
+
+  return { controller, load, setElement, state: getPartState(controller) };
+};
+
 type CropperImageProps = PartProps<"img", CropperPartState>;
 
 /** The image being cropped. */
@@ -364,38 +425,11 @@ const CropperImage = ({
   onLoad,
   ...props
 }: CropperImageProps) => {
-  const controller = useCropperContext("Cropper.Image");
-  const { setMedia } = controller;
-  const [element, setElement] = React.useState<HTMLImageElement | null>(null);
-
-  const read = React.useCallback(
-    (image: HTMLImageElement) => {
-      if (image.naturalWidth > 0) {
-        setMedia(
-          image,
-          { height: image.naturalHeight, width: image.naturalWidth },
-          image.getAttribute("src")
-        );
-      }
-    },
-    [setMedia]
+  const { controller, load, setElement, state } = useMedia(
+    "Cropper.Image",
+    readImage,
+    isImageSettled
   );
-
-  // An image that loaded before hydration, or came from the cache, sends no `load`.
-  React.useLayoutEffect(() => {
-    if (element?.complete === true) {
-      read(element);
-    }
-  }, [element, read]);
-
-  React.useLayoutEffect(
-    () => () => {
-      setMedia(null, null, null);
-    },
-    [setMedia]
-  );
-
-  const state = getPartState(controller);
 
   return useRender({
     defaultTagName: "img",
@@ -404,7 +438,7 @@ const CropperImage = ({
         alt: "",
         draggable: false,
         onLoad: (event) => {
-          read(event.currentTarget);
+          load(event.currentTarget);
         },
         style: mediaStyle(controller),
       },
@@ -427,37 +461,11 @@ const CropperVideo = ({
   onLoadedMetadata,
   ...props
 }: CropperVideoProps) => {
-  const controller = useCropperContext("Cropper.Video");
-  const { setMedia } = controller;
-  const [element, setElement] = React.useState<HTMLVideoElement | null>(null);
-
-  const read = React.useCallback(
-    (video: HTMLVideoElement) => {
-      if (video.videoWidth > 0) {
-        setMedia(
-          video,
-          { height: video.videoHeight, width: video.videoWidth },
-          video.currentSrc || video.getAttribute("src")
-        );
-      }
-    },
-    [setMedia]
+  const { controller, load, setElement, state } = useMedia(
+    "Cropper.Video",
+    readVideo,
+    isVideoSettled
   );
-
-  React.useLayoutEffect(() => {
-    if (element && element.readyState >= 1) {
-      read(element);
-    }
-  }, [element, read]);
-
-  React.useLayoutEffect(
-    () => () => {
-      setMedia(null, null, null);
-    },
-    [setMedia]
-  );
-
-  const state = getPartState(controller);
 
   return useRender({
     defaultTagName: "video",
@@ -468,7 +476,7 @@ const CropperVideo = ({
         loop: true,
         muted: true,
         onLoadedMetadata: (event) => {
-          read(event.currentTarget);
+          load(event.currentTarget);
         },
         playsInline: true,
         style: mediaStyle(controller),
@@ -496,7 +504,7 @@ const CropperFrame = ({
   ref,
   ...props
 }: CropperFrameProps) => {
-  const controller = useCropperContext("Cropper.Frame");
+  const controller = useModeContext("Cropper.Frame", "frame", "<Cropper.Root>");
   const { scene } = controller;
   const state = getPartState(controller);
 
@@ -553,7 +561,12 @@ const CropperHandle = ({
   ref,
   ...props
 }: CropperHandleProps) => {
-  const controller = useCropperContext("Cropper.Handle");
+  const controller = useModeContext(
+    "SelectionCropper.Handle",
+    "selection",
+    "<SelectionCropper.Root>"
+  );
+
   const state = getPartState(controller);
 
   return useRender({
@@ -606,21 +619,24 @@ const CropperSelection = ({
   ref,
   ...props
 }: CropperSelectionProps) => {
-  const controller = useCropperContext("Cropper.Selection");
-  const { scene, registerSelection } = controller;
+  const controller = useModeContext(
+    "SelectionCropper.Selection",
+    "selection",
+    "<SelectionCropper.Root>"
+  );
+
+  const { scene } = controller;
   const state = getPartState(controller);
 
-  React.useLayoutEffect(() => registerSelection(), [registerSelection]);
-
   const box =
-    scene?.mode === "selection"
-      ? {
+    scene === null
+      ? { visibility: "hidden" as const }
+      : {
           height: scene.box.height,
           left: `calc(50% + ${scene.box.x}px)`,
           top: `calc(50% + ${scene.box.y}px)`,
           width: scene.box.width,
-        }
-      : { visibility: "hidden" as const };
+        };
 
   return useRender({
     defaultTagName: "div",
@@ -760,6 +776,7 @@ export {
   CropperRoot,
   CropperRotate,
   CropperSelection,
+  SelectionCropperRoot,
   CropperVideo,
   CropperViewport,
 };
@@ -776,6 +793,7 @@ export type {
   CropperRootState,
   CropperRotateProps,
   CropperSelectionProps,
+  SelectionCropperRootProps,
   CropperVideoProps,
   CropperViewportProps,
   CropperViewportState,

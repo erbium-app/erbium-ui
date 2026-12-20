@@ -8,15 +8,9 @@ import { missingContext } from "#internal/dom";
 import { useControlledState } from "#internal/use-controlled-state";
 import { useStableCallback } from "#internal/use-stable-callback";
 
-import {
-  flipValue,
-  revealRect,
-  rotateValue,
-  zoomFrameCrop,
-  zoomView,
-} from "./core";
+import type { CropperBehavior, CropperLimits, CropperPatch } from "./behavior";
+import { flipValue, rotateValue } from "./core";
 import type {
-  CropperCrop,
   CropperMode,
   CropperPoint,
   CropperSize,
@@ -48,14 +42,9 @@ interface CropperAnnouncement {
 interface CropperState {
   /** `null` until the media and the viewport have been measured. */
   value: CropperValue | null;
-  /** `value` flattened for `getCroppedBlob`. */
-  crop: CropperCrop | null;
   /** How tight a frame crop is, or how far a selection workspace is magnified. */
   zoom: number;
   mode: CropperMode;
-  mediaSize: CropperSize | null;
-  /** The crop's size on screen, in CSS pixels. */
-  boxSize: CropperSize | null;
   interaction: CropperInteraction;
   /** The media is loaded and measured, so there is a crop. */
   ready: boolean;
@@ -95,6 +84,7 @@ interface CropperApi {
 }
 
 interface CropperOptions {
+  behavior: CropperBehavior;
   value: CropperValue | null | undefined;
   defaultValue: CropperValue | null | undefined;
   onValueChange:
@@ -172,15 +162,33 @@ const usePartCount = () => {
   return [count, register] as const;
 };
 
-const useCropperController = (options: CropperOptions) => {
-  const { disabled, readOnly, minZoom, maxZoom } = options;
+/** State that can also be read between renders: events arrive faster than React re-renders. */
+const useLiveState = <T>(state: T, setState: (next: T) => void) => {
+  const ref = React.useRef(state);
+  React.useInsertionEffect(() => {
+    ref.current = state;
+  });
 
-  const [value, setValue] = useControlledState<CropperValue | null>(
+  const read = useStableCallback(() => ref.current);
+
+  const write = useStableCallback((next: T) => {
+    ref.current = next;
+    setState(next);
+  });
+
+  return [read, write] as const;
+};
+
+const useCropperController = (options: CropperOptions) => {
+  const { behavior, disabled, readOnly, minZoom, maxZoom, minSize } = options;
+
+  const [value, setValueState] = useControlledState<CropperValue | null>(
     options.value,
     options.defaultValue ?? null
   );
 
-  const [view, setView] = React.useState<CropperView | null>(null);
+  const [heldView, setHeldView] = React.useState<CropperView | null>(null);
+  const view = heldView;
   const [mediaSize, setMediaSize] = React.useState<CropperSize | null>(null);
   const [viewport, setViewport] = React.useState<CropperSize | null>(null);
 
@@ -188,17 +196,14 @@ const useCropperController = (options: CropperOptions) => {
     React.useState<CropperInteraction>("none");
 
   const [announcement, setAnnouncement] = React.useState("");
-  const [selections, registerSelection] = usePartCount();
   const [descriptions, registerDescription] = usePartCount();
-  const mode: CropperMode = selections > 0 ? "selection" : "frame";
+  const limits: CropperLimits = { maxZoom, minSize, minZoom };
 
   const inputs: SceneInputs = {
     aspectRatio: options.aspectRatio,
     media: mediaSize,
-    minSize: options.minSize,
-    maxZoom,
-    minZoom,
-    mode,
+    behavior,
+    limits,
     value,
     view,
     viewport,
@@ -206,17 +211,25 @@ const useCropperController = (options: CropperOptions) => {
 
   const scene = getScene(inputs);
 
-  // Events can arrive faster than renders, so changes are also written here as they are accepted.
+  // What events build on: the last render's inputs, with the value and view as last written.
   const inputsRef = React.useRef(inputs);
   React.useInsertionEffect(() => {
     inputsRef.current = inputs;
   });
+  const [readValue, setValue] = useLiveState(value, setValueState);
+  const [readView, setView] = useLiveState(view, setHeldView);
 
   const pendingRef = React.useRef<Pending | null>(null);
   const sourceRef = React.useRef<CropperSource | null>(null);
   const sourceKeyRef = React.useRef<string | null>(null);
 
-  const readScene = useStableCallback(() => getScene(inputsRef.current));
+  const readInputs = (): SceneInputs => ({
+    ...inputsRef.current,
+    value: readValue(),
+    view: readView(),
+  });
+
+  const readScene = useStableCallback(() => getScene(readInputs()));
 
   /** Reports a new value; false when a callback cancelled it. */
   const change = useStableCallback(
@@ -238,7 +251,6 @@ const useCropperController = (options: CropperOptions) => {
         return false;
       }
 
-      inputsRef.current = { ...inputsRef.current, value: next };
       pendingRef.current = { changed: true, event, reason };
       setValue(next);
 
@@ -252,7 +264,6 @@ const useCropperController = (options: CropperOptions) => {
       reason: CropperChangeReason,
       event?: Pending["event"]
     ) => {
-      inputsRef.current = { ...inputsRef.current, view: next };
       pendingRef.current = {
         changed: pendingRef.current?.changed ?? false,
         event,
@@ -289,11 +300,10 @@ const useCropperController = (options: CropperOptions) => {
     );
   });
 
-  /** Zooms whichever the mode zooms, around a point measured from the viewport's centre. */
-  const zoomAt = useStableCallback(
+  /** Makes the change input asked for, unless the cropper does not allow it. */
+  const apply = useStableCallback(
     (
-      zoom: number,
-      anchor: CropperPoint,
+      patch: CropperPatch,
       reason: CropperChangeReason,
       event?: Pending["event"]
     ) => {
@@ -303,34 +313,26 @@ const useCropperController = (options: CropperOptions) => {
         return;
       }
 
-      const limits = { maxZoom, minZoom };
-
-      if (current.mode === "selection") {
-        changeView(
-          zoomView(
-            current.view,
-            zoom,
-            anchor,
-            current.viewport,
-            current.bounds,
-            limits
-          ),
-          reason,
-          event
-        );
+      if (patch.view !== undefined) {
+        changeView(patch.view, reason, event);
       } else if (!readOnly) {
-        const crop = zoomFrameCrop(
-          current.value.crop,
-          zoom,
-          {
-            x: anchor.x / current.box.width,
-            y: anchor.y / current.box.height,
-          },
-          current.bounds,
-          limits
-        );
+        change({ ...current.value, crop: patch.crop }, reason, event);
+      }
+    }
+  );
 
-        change({ ...current.value, crop }, reason, event);
+  /** Zooms around a point measured from the viewport's centre. */
+  const zoomAt = useStableCallback(
+    (
+      zoom: number,
+      anchor: CropperPoint,
+      reason: CropperChangeReason,
+      event?: Pending["event"]
+    ) => {
+      const current = readScene();
+
+      if (current !== null) {
+        apply(behavior.zoom(current, zoom, anchor, limits), reason, event);
       }
     }
   );
@@ -339,17 +341,8 @@ const useCropperController = (options: CropperOptions) => {
   const reveal = useStableCallback(() => {
     const current = readScene();
 
-    if (current?.mode === "selection") {
-      const next = revealRect(
-        current.view,
-        current.value.crop,
-        current.viewport,
-        current.bounds,
-        { maxZoom, minZoom }
-      );
-
-      inputsRef.current = { ...inputsRef.current, view: next };
-      setView(next);
+    if (current !== null) {
+      setView(behavior.reveal(current, limits));
     }
   });
 
@@ -474,28 +467,14 @@ const useCropperController = (options: CropperOptions) => {
 
   const state: CropperState = {
     aspectRatio: options.aspectRatio,
-    boxSize:
-      scene === null
-        ? null
-        : { height: scene.box.height, width: scene.box.width },
-    crop:
-      scene === null
-        ? null
-        : {
-            ...scene.value.crop,
-            flipX: scene.value.flipX,
-            flipY: scene.value.flipY,
-            rotation: scene.value.rotation,
-          },
+    mode: behavior.mode,
     ready: scene !== null,
     value: scene?.value ?? null,
     zoom: scene?.zoom ?? Math.max(1, minZoom),
     disabled,
     interaction,
     maxZoom,
-    mediaSize,
     minZoom,
-    mode,
     readOnly,
   };
 
@@ -514,7 +493,7 @@ const useCropperController = (options: CropperOptions) => {
       }
 
       const initial = getScene({
-        ...inputsRef.current,
+        ...readInputs(),
         value: options.defaultValue ?? null,
         view: null,
       });
@@ -537,7 +516,7 @@ const useCropperController = (options: CropperOptions) => {
     },
     setValue: (next) => {
       if (!(disabled || readOnly)) {
-        const settled = getScene({ ...inputsRef.current, value: next });
+        const settled = getScene({ ...readInputs(), value: next });
         change(settled?.value ?? next, "action");
         commit();
       }
@@ -566,18 +545,17 @@ const useCropperController = (options: CropperOptions) => {
   };
 
   return {
-    minSize: options.minSize,
     setViewport: resize,
     actions,
     announcement,
-    change,
-    changeView,
+    apply,
+    behavior,
     commit,
     descriptions,
     flip,
+    limits,
     readScene,
     registerDescription,
-    registerSelection,
     reveal,
     rotate,
     scene,

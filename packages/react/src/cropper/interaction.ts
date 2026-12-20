@@ -2,16 +2,9 @@
 
 import * as React from "react";
 
+import type { CropperDrag } from "./behavior";
 import type { CropperController } from "./controller";
-import {
-  HANDLE_POSITIONS,
-  moveCrop,
-  panView,
-  resizeCrop,
-  zoomFrameCrop,
-  zoomView,
-} from "./core";
-import type { CropperHandlePosition, CropperPoint } from "./core";
+import type { CropperPoint } from "./core";
 import type { Scene } from "./scene";
 
 /** CSS pixels an arrow key moves; a fifth of it with Shift. */
@@ -35,19 +28,8 @@ const ARROWS = new Map<string, CropperPoint>([
 ]);
 
 type Gesture =
-  | { kind: "pan" | "move"; start: Scene; origin: CropperPoint }
-  | {
-      kind: "resize";
-      start: Scene;
-      origin: CropperPoint;
-      handle: CropperHandlePosition;
-    }
-  | {
-      kind: "pinch";
-      start: Scene;
-      origin: CropperPoint;
-      distance: number;
-    };
+  | (CropperDrag & { origin: CropperPoint })
+  | { kind: "pinch"; start: Scene; origin: CropperPoint; distance: number };
 
 /** Where a pointer is, measured from the viewport's centre. */
 const getPoint = (
@@ -70,11 +52,6 @@ const getMidpoint = (first: CropperPoint, second: CropperPoint) => ({
 const getDistance = (first: CropperPoint, second: CropperPoint) =>
   Math.hypot(second.x - first.x, second.y - first.y) || 1;
 
-const findHandle = (target: Element) =>
-  HANDLE_POSITIONS.find(
-    (position) => target.closest(`[data-cropper-handle="${position}"]`) !== null
-  );
-
 /** A press that is not the cropper's: another button, or a control placed inside the viewport. */
 const isForeignPress = (
   event: React.PointerEvent<HTMLElement>,
@@ -96,35 +73,6 @@ const isForeignKey = (event: React.KeyboardEvent<HTMLElement>) => {
   }
 
   return event.ctrlKey || event.metaKey;
-};
-
-/** Moves the crop, or resizes a selection with Alt, by one arrow key press. */
-const nudgeCrop = (
-  scene: Scene,
-  arrow: CropperPoint,
-  event: React.KeyboardEvent,
-  minSize: number
-) => {
-  const step = event.shiftKey ? KEY_STEP / 5 : KEY_STEP;
-
-  const delta = {
-    x: (arrow.x * step) / scene.camera.scale,
-    y: (arrow.y * step) / scene.camera.scale,
-  };
-
-  const { crop } = scene.value;
-
-  if (scene.mode === "frame") {
-    // The arrows move the picture, so the crop moves the other way.
-    return moveCrop(crop, { x: -delta.x, y: -delta.y }, scene.bounds);
-  }
-
-  return event.altKey
-    ? resizeCrop(crop, "se", delta, scene.bounds, {
-        aspectRatio: scene.aspectRatio,
-        minSize,
-      })
-    : moveCrop(crop, delta, scene.bounds);
 };
 
 /** The zoom, turn and flip keys; false for any other key. */
@@ -151,40 +99,22 @@ const runCommand = (
   return true;
 };
 
-/** What one pointer landing on `target` starts. */
-const startDrag = (
-  scene: Scene,
-  target: Element,
-  origin: CropperPoint,
-  readOnly: boolean
-): Gesture | null => {
-  if (scene.mode === "frame") {
-    return readOnly ? null : { kind: "pan", start: scene, origin };
-  }
-
-  const handle = readOnly ? undefined : findHandle(target);
-
-  if (handle !== undefined) {
-    return { kind: "resize", start: scene, handle, origin };
-  }
-
-  const onBox =
-    !readOnly && target.closest("[data-cropper-selection]") !== null;
-
-  return { kind: onBox ? "move" : "pan", start: scene, origin };
-};
-
 const useCropperGestures = (controller: CropperController) => {
-  const { readScene, change, changeView, commit, setInteraction } = controller;
-  const { disabled, readOnly, minZoom, maxZoom } = controller.state;
+  const { behavior, limits, readScene, apply, commit, setInteraction } =
+    controller;
+
+  const { disabled, readOnly } = controller.state;
   const pointers = React.useRef(new Map<number, CropperPoint>());
   const gesture = React.useRef<Gesture | null>(null);
-
-  const limits = { maxZoom, minZoom };
 
   const start = (next: Gesture | null) => {
     gesture.current = next;
     setInteraction(next?.kind ?? "none");
+  };
+
+  const startDrag = (scene: Scene, target: Element, origin: CropperPoint) => {
+    const drag = behavior.startDrag(scene, target, { limits, readOnly });
+    start(drag && { ...drag, origin });
   };
 
   const startPinch = () => {
@@ -211,85 +141,18 @@ const useCropperGestures = (controller: CropperController) => {
       return;
     }
 
-    const { start: scene, origin } = active;
-    const zoom = scene.zoom * (getDistance(first, second) / active.distance);
     const middle = getMidpoint(first, second);
-    const delta = { x: middle.x - origin.x, y: middle.y - origin.y };
 
-    if (scene.mode === "selection") {
-      const zoomed = zoomView(
-        scene.view,
-        zoom,
-        origin,
-        scene.viewport,
-        scene.bounds,
-        limits
-      );
+    const pinch = {
+      delta: {
+        x: middle.x - active.origin.x,
+        y: middle.y - active.origin.y,
+      },
+      origin: active.origin,
+      zoom: active.start.zoom * (getDistance(first, second) / active.distance),
+    };
 
-      changeView(
-        panView(zoomed, delta, scene.viewport, scene.bounds, limits),
-        "pinch",
-        event
-      );
-    } else if (!readOnly) {
-      const zoomed = zoomFrameCrop(
-        scene.value.crop,
-        zoom,
-        { x: origin.x / scene.box.width, y: origin.y / scene.box.height },
-        scene.bounds,
-        limits
-      );
-
-      const scale = scene.box.width / zoomed.width;
-
-      const crop = moveCrop(
-        zoomed,
-        { x: -delta.x / scale, y: -delta.y / scale },
-        scene.bounds
-      );
-
-      change({ ...scene.value, crop }, "pinch", event);
-    }
-  };
-
-  const moveDrag = (
-    active: Exclude<Gesture, { kind: "pinch" }>,
-    point: CropperPoint,
-    event: React.PointerEvent
-  ) => {
-    const { start: scene, origin } = active;
-    const delta = { x: point.x - origin.x, y: point.y - origin.y };
-    const { scale } = scene.camera;
-    const media = { x: delta.x / scale, y: delta.y / scale };
-
-    if (active.kind === "pan" && scene.mode === "selection") {
-      changeView(
-        panView(scene.view, delta, scene.viewport, scene.bounds, limits),
-        "pointer",
-        event
-      );
-
-      return;
-    }
-
-    let { crop } = scene.value;
-
-    if (active.kind === "resize") {
-      crop = resizeCrop(crop, active.handle, media, scene.bounds, {
-        aspectRatio: scene.aspectRatio,
-        minSize: controller.minSize,
-      });
-    } else {
-      // A frame pan drags the picture, so the crop moves the other way.
-      const direction = active.kind === "pan" ? -1 : 1;
-      crop = moveCrop(
-        crop,
-        { x: direction * media.x, y: direction * media.y },
-        scene.bounds
-      );
-    }
-
-    change({ ...scene.value, crop }, "pointer", event);
+    apply(behavior.pinch(active.start, pinch, limits), "pinch", event);
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
@@ -317,7 +180,7 @@ const useCropperGestures = (controller: CropperController) => {
     if (pointers.current.size === 2) {
       startPinch();
     } else {
-      start(startDrag(scene, target, point, readOnly));
+      startDrag(scene, target, point);
     }
   };
 
@@ -333,7 +196,8 @@ const useCropperGestures = (controller: CropperController) => {
     if (active?.kind === "pinch") {
       movePinch(active, event);
     } else if (active) {
-      moveDrag(active, point, event);
+      const { x, y } = active.origin;
+      apply(active.move({ x: point.x - x, y: point.y - y }), "pointer", event);
     }
   };
 
@@ -347,7 +211,7 @@ const useCropperGestures = (controller: CropperController) => {
 
     if (remaining && scene) {
       // One finger left after a pinch carries on panning from where it is.
-      start(startDrag(scene, event.currentTarget, remaining, readOnly));
+      startDrag(scene, event.currentTarget, remaining);
     } else {
       start(null);
       commit();
@@ -365,8 +229,12 @@ const useCropperGestures = (controller: CropperController) => {
 
     if (arrow) {
       if (!readOnly) {
-        const crop = nudgeCrop(scene, arrow, event, controller.minSize);
-        change({ ...scene.value, crop }, "keyboard", event);
+        const step =
+          (event.shiftKey ? KEY_STEP / 5 : KEY_STEP) / scene.camera.scale;
+
+        const delta = { x: arrow.x * step, y: arrow.y * step };
+        const crop = behavior.nudge(scene, delta, event.altKey, limits);
+        apply({ crop }, "keyboard", event);
         controller.reveal();
       }
     } else if (event.altKey || !runCommand(controller, scene, event)) {
@@ -412,13 +280,13 @@ const useCropperWheel = (
     let idle: ReturnType<typeof setTimeout> | undefined;
 
     const onWheel = (event: WheelEvent) => {
-      const { readScene, state, zoomAt, commit } = latest.current;
+      const { behavior, readScene, state, zoomAt, commit } = latest.current;
       const scene = readScene();
 
       if (
         scene === null ||
         state.disabled ||
-        (state.readOnly && scene.mode === "frame")
+        (state.readOnly && !behavior.zoomsReadOnly)
       ) {
         return;
       }

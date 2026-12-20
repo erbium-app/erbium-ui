@@ -2,17 +2,17 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Cropper } from "./client";
+import { SelectionCropper } from "./client";
 
 describe("server rendering", () => {
   it("renders the shell without a DOM, with the media hidden until measured", () => {
     const html = renderToString(
-      <Cropper.Root>
-        <Cropper.Viewport>
-          <Cropper.Image src="photo.png" />
-          <Cropper.Selection />
-        </Cropper.Viewport>
-      </Cropper.Root>
+      <SelectionCropper.Root>
+        <SelectionCropper.Viewport>
+          <SelectionCropper.Image src="photo.png" />
+          <SelectionCropper.Selection />
+        </SelectionCropper.Viewport>
+      </SelectionCropper.Root>
     );
 
     expect(html).toContain('role="application"');

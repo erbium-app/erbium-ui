@@ -24,12 +24,23 @@ import { Cropper } from "@erbium-ui/react/cropper";
 </Cropper.Root>;
 ```
 
-`Frame` and `Selection` are the two kinds of crop, and rendering one chooses it:
+The root chooses the kind of crop, and each has its own overlay:
 
-- `Frame` is a fixed window. The media pans and zooms under it, and the crop always fills it. Without `aspectRatio` it takes the viewport's shape.
-- `Selection` is a box over the media that is moved and resized. Without `aspectRatio` it is free. It renders all eight `Handle`s unless given children.
+- `Cropper.Root` with `Cropper.Frame` is a fixed window. The media pans and zooms under it, and the crop always fills it. Without `aspectRatio` it takes the viewport's shape.
+- `SelectionCropper.Root` with `SelectionCropper.Selection` is a box over the media that is moved and resized. Without `aspectRatio` it is free. It renders all eight `Handle`s unless given children.
 
-`Video` takes the place of `Image`. `Description` replaces the default screen reader instructions. `Flip` takes `axis="x"` or `"y"`, and `Rotate` takes `direction`.
+```tsx
+import { SelectionCropper } from "@erbium-ui/react/cropper";
+
+<SelectionCropper.Root>
+  <SelectionCropper.Viewport aria-label="Crop image" className="viewport">
+    <SelectionCropper.Image src="/photo.jpg" />
+    <SelectionCropper.Selection className="selection" />
+  </SelectionCropper.Viewport>
+</SelectionCropper.Root>;
+```
+
+The other parts are the same under both names. `Video` takes the place of `Image`. `Description` replaces the default screen reader instructions. `Flip` takes `axis="x"` or `"y"`, and `Rotate` takes `direction`.
 
 ## Value
 
@@ -44,7 +55,7 @@ The value is `{ crop: { x, y, width, height }, rotation, flipX, flipY }`. The cr
 | `onValueChange` | `(value, details) => void` |  | Each change. `details.reason` is `pointer`, `pinch`, `wheel`, `keyboard` or `action`, and `details.cancel()` rejects it. |
 | `onValueCommitted` | `(value, details) => void` |  | When an interaction ends. |
 | `aspectRatio` | `number` |  | Width over height the crop keeps. |
-| `minSize` | `number` | `16` | Shortest side of a selection, in media pixels. |
+| `minSize` | `number` | `16` | `SelectionCropper.Root` only. Shortest side of the selection, in media pixels. |
 | `minZoom` / `maxZoom` | `number` | `1` / `4` | Zoom limits. |
 | `disabled` | `boolean` | `false` | Ignores input and leaves the tab order. |
 | `readOnly` | `boolean` | `false` | The crop cannot change. A selection can still be zoomed and panned. |
@@ -54,7 +65,7 @@ The value is `{ crop: { x, y, width, height }, rotation, flipX, flipY }`. The cr
 
 ## State and actions
 
-`useCropper()` returns `{ state, actions }`. `state` holds `value`, `crop`, `zoom`, `mode`, `mediaSize`, `boxSize`, `interaction`, `ready`, `disabled`, `readOnly`, `aspectRatio`, `minZoom` and `maxZoom`. `actions` holds `setValue`, `setZoom`, `rotate`, `flip`, `reset`, `getBlob` and `getCanvas`.
+`useCropper()` returns `{ state, actions }`. `state` holds `value`, `zoom`, `mode`, `interaction`, `ready`, `disabled`, `readOnly`, `aspectRatio`, `minZoom` and `maxZoom`. `actions` holds `setValue`, `setZoom`, `rotate`, `flip`, `reset`, `getBlob` and `getCanvas`.
 
 A custom zoom slider passes `commit: false` to `setZoom` while it is dragged and leaves it out on release, so `onValueCommitted` runs once.
 
@@ -65,8 +76,6 @@ A custom zoom slider passes `commit: false` to `setZoom` while it is dragged and
 ## Styling
 
 Every part takes `className` and `style`, as values or functions of its state, and `render`. Parts carry `data-mode`, `data-interaction`, `data-dragging`, `data-pinching`, `data-ready`, `data-disabled` and `data-readonly`. The root adds `data-rotation`, `data-flip-x` and `data-flip-y`, and handles add `data-position`.
-
-The root sets `--cropper-zoom`, `--cropper-rotation`, `--cropper-crop-x`, `--cropper-crop-y`, `--cropper-crop-width`, `--cropper-crop-height`, `--cropper-box-width` and `--cropper-box-height`.
 
 Give the viewport a size. Its padding insets the frame and the workspace.
 

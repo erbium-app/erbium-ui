@@ -1,5 +1,6 @@
 import {
   Cropper as CropperPrimitive,
+  SelectionCropper as SelectionCropperPrimitive,
   useCropper,
 } from "@erbium-ui/react/cropper";
 import type {
@@ -12,6 +13,7 @@ import type {
   CropperRootProps,
   CropperRotateProps,
   CropperSelectionProps,
+  SelectionCropperRootProps,
   CropperVideoProps,
   CropperViewportProps,
 } from "@erbium-ui/react/cropper";
@@ -28,12 +30,23 @@ import { Slider } from "./slider";
 type Styled<Props> = Omit<Props, "className"> & { className?: string };
 
 /**
- * Crops an image or a video frame. `CropperFrame` gives a fixed window the media moves under, such
- * as an avatar or a cover; `CropperSelection` a box that is resized over it. Behavior comes from
- * `@erbium-ui/react/cropper`.
+ * Crops an image or a video frame to a fixed window the media pans and zooms under, such as an
+ * avatar or a cover. Behavior comes from `@erbium-ui/react/cropper`.
  */
 const Cropper = ({ className, ...props }: Styled<CropperRootProps>) => (
   <CropperPrimitive.Root
+    data-slot="cropper"
+    className={cn("flex w-full flex-col gap-related", className)}
+    {...props}
+  />
+);
+
+/** Crops to a box that is moved and resized over the media. Takes the same parts as `Cropper`. */
+const SelectionCropper = ({
+  className,
+  ...props
+}: Styled<SelectionCropperRootProps>) => (
+  <SelectionCropperPrimitive.Root
     data-slot="cropper"
     className={cn("flex w-full flex-col gap-related", className)}
     {...props}
@@ -116,7 +129,7 @@ const handleClassName = cn(
 );
 
 const CropperHandle = ({ className, ...props }: Styled<CropperHandleProps>) => (
-  <CropperPrimitive.Handle
+  <SelectionCropperPrimitive.Handle
     data-slot="cropper-handle"
     className={cn(handleClassName, className)}
     {...props}
@@ -128,7 +141,7 @@ const CropperHandles = ({
   className,
   ...props
 }: Omit<Styled<CropperHandleProps>, "position">) => (
-  <CropperPrimitive.Handles
+  <SelectionCropperPrimitive.Handles
     data-slot="cropper-handle"
     className={cn(handleClassName, className)}
     {...props}
@@ -141,7 +154,7 @@ const CropperSelection = ({
   children,
   ...props
 }: Styled<CropperSelectionProps>) => (
-  <CropperPrimitive.Selection
+  <SelectionCropperPrimitive.Selection
     data-slot="cropper-selection"
     {...skeletonIgnore}
     className={cn(
@@ -157,7 +170,7 @@ const CropperSelection = ({
         <CropperHandles />
       </>
     )}
-  </CropperPrimitive.Selection>
+  </SelectionCropperPrimitive.Selection>
 );
 
 const CropperDescription = (props: CropperDescriptionProps) => (
@@ -342,6 +355,7 @@ export {
   CropperVideo,
   CropperViewport,
   CropperZoom,
+  SelectionCropper,
 };
 
 export {

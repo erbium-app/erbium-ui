@@ -23,7 +23,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
-| `@erbium-ui/react/cropper` | `Cropper` and `useCropper` | Crop export |
+| `@erbium-ui/react/cropper` | `Cropper`, `SelectionCropper` and `useCropper` | Crop export |
 | `@erbium-ui/react/dropzone` | `Dropzone` and hooks | `checkFiles` |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts and hooks | Command helpers |
@@ -107,7 +107,7 @@ Lay the track out with flex and size slides with `flex-basis`.
 
 ## Cropper
 
-Crops an image or a video frame by pointer, pinch, wheel and keyboard. `Cropper.Frame` is a fixed window the media moves under, and `Cropper.Selection` a box that is resized over it. The value is in the media's own pixels, and `useCropper().actions.getBlob()` saves the crop.
+Crops an image or a video frame by pointer, pinch, wheel and keyboard. `Cropper` is a fixed window the media moves under, and `SelectionCropper` a box that is resized over it. The value is in the media's own pixels, and `useCropper().actions.getBlob()` saves the crop.
 
 ```tsx
 import { Cropper } from "@erbium-ui/react/cropper";

@@ -81,9 +81,6 @@ const HANDLE_POSITIONS: readonly CropperHandlePosition[] = [
 
 const DEFAULT_MIN_SIZE = 16;
 
-/** The share of the media a new selection covers. */
-const DEFAULT_SELECTION = 0.8;
-
 const FITTED_VIEW: CropperView = { centerX: 0.5, centerY: 0.5, zoom: 1 };
 
 const clamp = (value: number, min: number, max: number) =>
@@ -416,14 +413,12 @@ const flipValue = (
   };
 };
 
-/** The crop shown before anyone has chosen one. */
+/** The crop shown before anyone has chosen one: centred, `share` of the largest that fits. */
 const getDefaultCrop = (
-  mode: CropperMode,
   bounds: CropperSize,
   aspectRatio: number | undefined,
-  { minZoom }: Pick<CropperZoomLimits, "minZoom">
+  share: number
 ): CropperRect => {
-  const share = mode === "frame" ? 1 / Math.max(1, minZoom) : DEFAULT_SELECTION;
   const fitted = fitAspect(bounds, aspectRatio);
 
   return placeRect(

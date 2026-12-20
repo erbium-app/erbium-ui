@@ -1,4 +1,4 @@
-export { Cropper, useCropper } from "./client";
+export { Cropper, SelectionCropper, useCropper } from "./client";
 
 export type {
   CropperActions,
@@ -22,6 +22,7 @@ export type {
   CropperRootState,
   CropperRotateProps,
   CropperSelectionProps,
+  SelectionCropperRootProps,
   CropperVideoProps,
   CropperViewportProps,
   CropperViewportState,

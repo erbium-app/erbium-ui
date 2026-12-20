@@ -9,10 +9,10 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { Cropper, useCropper } from "./client";
+import { Cropper, SelectionCropper, useCropper } from "./client";
 import type { CropperApi } from "./controller";
 import type { CropperValue } from "./core";
-import type { CropperRootProps } from "./parts";
+import type { SelectionCropperRootProps } from "./parts";
 
 /* jsdom has no layout: give the viewport a 500 by 300 box at the page's corner. */
 const SIZE = { height: 300, width: 500 };
@@ -40,19 +40,20 @@ const find = (container: Element, selector: string) => {
 };
 
 const setup = (
-  props: CropperRootProps = {},
+  props: SelectionCropperRootProps = {},
   overlay: React.ReactNode = <Cropper.Frame />,
+  Root: React.FC<SelectionCropperRootProps> = Cropper.Root,
   square = true
 ) => {
   const view = render(
-    <Cropper.Root {...(square && { aspectRatio: 1 })} {...props}>
+    <Root {...(square && { aspectRatio: 1 })} {...props}>
       <Cropper.Viewport>
         <Cropper.Image src="photo.png" />
         {overlay}
       </Cropper.Viewport>
       <Cropper.Rotate />
       <Probe />
-    </Cropper.Root>
+    </Root>
   );
 
   fireEvent.load(find(view.container, "img"));
@@ -86,8 +87,13 @@ const drag = (target: Element, dx: number, dy: number) => {
   pointer("pointerUp", target, 250 + dx, 150 + dy);
 };
 
-const select = (props: CropperRootProps = {}) => {
-  const view = setup(props, <Cropper.Selection />, false);
+const select = (props: SelectionCropperRootProps = {}) => {
+  const view = setup(
+    props,
+    <SelectionCropper.Selection />,
+    SelectionCropper.Root,
+    false
+  );
 
   return {
     ...view,
@@ -133,7 +139,6 @@ describe("cropper", () => {
       setup();
 
       expect(api.current?.state).toMatchObject({
-        boxSize: { height: 300, width: 300 },
         mode: "frame",
         ready: true,
         value: { crop: { height: 600, width: 600, x: 200, y: 0 } },
@@ -280,7 +285,7 @@ describe("cropper", () => {
   });
 
   describe("selection", () => {
-    it("switches the mode and renders eight handles", () => {
+    it("starts as a selection with eight handles", () => {
       const { container } = select();
 
       expect(api.current?.state.mode).toBe("selection");
@@ -336,6 +341,29 @@ describe("cropper", () => {
       expect(document.querySelector(`#${id}`)?.textContent).toBe(
         "Place your face."
       );
+    });
+
+    it("keeps the overlay of each kind of crop under its own root", () => {
+      vi.spyOn(console, "error").mockImplementation(() => {
+        // React logs the error it rethrows.
+      });
+
+      expect(() =>
+        render(
+          <Cropper.Root>
+            <SelectionCropper.Selection />
+          </Cropper.Root>
+        )
+      ).toThrow(
+        "SelectionCropper.Selection must be placed within <SelectionCropper.Root>."
+      );
+      expect(() =>
+        render(
+          <SelectionCropper.Root>
+            <Cropper.Frame />
+          </SelectionCropper.Root>
+        )
+      ).toThrow("Cropper.Frame must be placed within <Cropper.Root>.");
     });
 
     it("throws outside its root", () => {
