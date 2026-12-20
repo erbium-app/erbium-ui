@@ -6,6 +6,7 @@ import {
   DataTableToolbar,
 } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
+import { Truncate } from "@erbium/ui/components/truncate";
 import {
   createDataTableColumnHelper,
   useDataTable,
@@ -24,7 +25,7 @@ import type { Task } from "#filters/data";
 const columnHelper = createDataTableColumnHelper<Task>();
 
 const columns = columnHelper.columns([
-  columnHelper.accessor("title", { header: "Title" }),
+  columnHelper.accessor("title", { header: "Title", size: 220 }),
   columnHelper.accessor("status", {
     cell: (info) => labelOf(statusOptions, info.getValue()),
     header: "Status",
@@ -36,6 +37,7 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 128,
   }),
   columnHelper.accessor("priority", {
     cell: (info) => (
@@ -52,13 +54,17 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 104,
   }),
   columnHelper.accessor("labels", {
-    cell: (info) =>
-      info
-        .getValue()
-        .map((label) => labelOf(labelOptions, label))
-        .join(", "),
+    cell: (info) => (
+      <Truncate tooltip>
+        {info
+          .getValue()
+          .map((label) => labelOf(labelOptions, label))
+          .join(", ")}
+      </Truncate>
+    ),
     header: "Labels",
     meta: {
       filter: {

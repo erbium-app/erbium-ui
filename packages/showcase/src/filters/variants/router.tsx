@@ -45,6 +45,7 @@ const columns = columnHelper.columns([
   columnHelper.accessor("title", {
     header: "Title",
     meta: { filter: { icon: "file-text", label: "Title", type: "text" } },
+    size: 220,
   }),
   columnHelper.accessor("status", {
     cell: (info) => labelOf(statusOptions, info.getValue()),
@@ -57,6 +58,7 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 128,
   }),
   columnHelper.accessor("priority", {
     cell: (info) => (
@@ -73,6 +75,7 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 104,
   }),
   columnHelper.accessor("estimate", {
     cell: (info) => <span className="tabular-nums">{info.getValue()} h</span>,

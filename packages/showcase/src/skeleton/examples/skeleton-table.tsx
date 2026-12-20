@@ -26,9 +26,8 @@ const columns = columnHelper.columns([
 
 /**
  * The table is built from sample rows until the first response, so its skeleton has real rows. The
- * header is known, so it stays readable throughout, and a column with a set size makes the table
- * lay out at fixed widths, so the sample rows cannot size the columns differently from the members
- * that replace them.
+ * header is known, so it stays readable throughout, and column widths never come from the content,
+ * so the sample rows cannot size the columns differently from the members that replace them.
  */
 export const defaultProps = {} satisfies { latency?: number };
 

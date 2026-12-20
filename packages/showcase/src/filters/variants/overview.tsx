@@ -6,6 +6,7 @@ import {
   DataTableToolbar,
 } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
+import { Truncate } from "@erbium/ui/components/truncate";
 import {
   createDataTableColumnHelper,
   useDataTable,
@@ -34,10 +35,12 @@ const columns = columnHelper.columns([
     ),
     enableColumnFilter: false,
     header: "Task",
+    size: 80,
   }),
   columnHelper.accessor("title", {
     header: "Title",
     meta: { filter: { icon: "file-text", label: "Title", type: "text" } },
+    size: 220,
   }),
   columnHelper.accessor("status", {
     cell: (info) => labelOf(statusOptions, info.getValue()),
@@ -50,6 +53,7 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 128,
   }),
   columnHelper.accessor("priority", {
     cell: (info) => (
@@ -66,13 +70,17 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 104,
   }),
   columnHelper.accessor("labels", {
-    cell: (info) =>
-      info
-        .getValue()
-        .map((label) => labelOf(labelOptions, label))
-        .join(", "),
+    cell: (info) => (
+      <Truncate tooltip>
+        {info
+          .getValue()
+          .map((label) => labelOf(labelOptions, label))
+          .join(", ")}
+      </Truncate>
+    ),
     header: "Labels",
     meta: {
       filter: {
@@ -85,7 +93,9 @@ const columns = columnHelper.columns([
   }),
   // An option tree: Platform opens API, which opens REST and GraphQL, in the same menu.
   columnHelper.accessor("area", {
-    cell: (info) => labelOf(areaOptions, info.getValue()),
+    cell: (info) => (
+      <Truncate tooltip>{labelOf(areaOptions, info.getValue())}</Truncate>
+    ),
     header: "Area",
     meta: {
       filter: {
@@ -95,11 +105,13 @@ const columns = columnHelper.columns([
         type: "option",
       },
     },
+    size: 128,
   }),
   // No `options`: the choices and their counts come from the rows.
   columnHelper.accessor("assignee", {
     header: "Assignee",
     meta: { filter: { icon: "user", label: "Assignee", type: "option" } },
+    size: 128,
   }),
   columnHelper.accessor("estimate", {
     cell: (info) => <span className="tabular-nums">{info.getValue()} h</span>,
@@ -119,6 +131,7 @@ const columns = columnHelper.columns([
     cell: (info) => <span className="tabular-nums">{info.getValue()}</span>,
     header: "Due",
     meta: { filter: { icon: "calendar-01", label: "Due", type: "date" } },
+    size: 112,
   }),
 ]);
 

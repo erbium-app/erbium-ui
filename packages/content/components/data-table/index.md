@@ -74,7 +74,8 @@ Columns are TanStack column definitions. A data table reads three more things fr
 
 - `meta.filter` makes the column filterable, with the same config as [Filters](/docs/blocks/filters). `DataTableFilters` offers every filterable column.
 - `meta.align: "end"` right-aligns the header and cells, for numbers.
-- `size` (in pixels) fixes the column's width. Once any column has a size, the table lays out at fixed widths and the columns without one share the rest. Fixed widths keep the first load flush: sample rows cannot size the columns differently from the rows that replace them.
+- `size` (in pixels) sets the column's width, 150 by default, as in [TanStack's column sizing](https://tanstack.com/table/latest/docs/framework/react/guide/column-sizing). Columns share any room left over, and a narrower container scrolls sideways. Widths never come from the content, so sample rows cannot size the columns differently from the rows that replace them.
+- A column without a `cell` cuts its value off with an ellipsis and shows it in full in a tooltip. A `cell` of your own renders as is: wrap long text in [`Truncate`](/docs/components/truncate).
 
 Every header with a value can be sorted and hidden from its menu. Set `enableSorting: false` or `enableHiding: false` to take an action away. `meta.label` names the column in menus when its `header` is not a string.
 

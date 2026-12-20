@@ -12,6 +12,7 @@ import {
 } from "@erbium/ui/blocks/data-table";
 import { Badge } from "@erbium/ui/components/badge";
 import { Button } from "@erbium/ui/components/button";
+import { Truncate } from "@erbium/ui/components/truncate";
 import {
   createDataTableColumnHelper,
   useDataTable,
@@ -111,12 +112,15 @@ const columns = columnHelper.columns([
   columnHelper.accessor("customer", {
     cell: ({ row }) => (
       <div className="flex flex-col">
-        <span>{row.original.customer}</span>
-        <span className="text-muted-foreground">{row.original.email}</span>
+        <Truncate tooltip>{row.original.customer}</Truncate>
+        <Truncate tooltip className="text-muted-foreground">
+          {row.original.email}
+        </Truncate>
       </div>
     ),
     header: "Customer",
     meta: { filter: { icon: "user", label: "Customer", type: "text" } },
+    size: 220,
   }),
   columnHelper.accessor("status", {
     cell: (info) => (

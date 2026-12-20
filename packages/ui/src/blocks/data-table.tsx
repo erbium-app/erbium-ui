@@ -476,9 +476,10 @@ interface DataTableContentProps extends React.ComponentProps<"table"> {
 }
 
 /**
- * The table itself. Columns with a `size` (in pixels) get that width and the table lays out at
- * fixed widths, so sample rows cannot size the columns differently from the rows that replace
- * them; columns without one share the remaining width.
+ * The table itself, sized by TanStack's column sizing: each column takes its `size`, shares any
+ * room left over, and a container narrower than their total scrolls sideways. Widths never come
+ * from the content, so sample rows cannot size the columns differently from the rows that
+ * replace them.
  */
 const DataTableContent = ({
   loading = false,
@@ -487,25 +488,27 @@ const DataTableContent = ({
   error,
   empty,
   className,
+  style,
   ...props
 }: DataTableContentProps) => {
   const table = useDataTableContext();
   const openRow = React.use(RowClickContext);
   const columns = table.getVisibleLeafColumns();
   const { rows } = table.getRowModel();
-  const sized = columns.some((column) => column.columnDef.size !== undefined);
 
   return (
     <Skeleton loading={loading} id={id} label={label} error={error}>
       <LoadingContext value={loading}>
-        <Table className={cn(sized && "table-fixed", className)} {...props}>
-          {sized ? (
-            <colgroup>
-              {columns.map((column) => (
-                <col key={column.id} style={{ width: column.columnDef.size }} />
-              ))}
-            </colgroup>
-          ) : null}
+        <Table
+          className={cn("table-fixed", className)}
+          style={{ minWidth: table.getTotalSize(), ...style }}
+          {...props}
+        >
+          <colgroup>
+            {columns.map((column) => (
+              <col key={column.id} style={{ width: column.getSize() }} />
+            ))}
+          </colgroup>
           <TableHeader {...skeletonKnown}>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -567,13 +570,7 @@ const DataTableContent = ({
                     <TableCell
                       key={cell.id}
                       data-align={cell.column.columnDef.meta?.align}
-                      // Fixed layout gives columns their width regardless of content, so
-                      // unwrapped text would run into the next column; clip it with an
-                      // ellipsis. Cells holding controls keep overflow visible for focus rings.
-                      className={cn(
-                        "data-[align=end]:text-end",
-                        sized && "not-has-[button,[role=checkbox]]:truncate"
-                      )}
+                      className="data-[align=end]:text-end"
                     >
                       <FlexRender cell={cell} />
                     </TableCell>

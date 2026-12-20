@@ -9995,6 +9995,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10027,6 +10028,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10059,6 +10061,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10106,6 +10109,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10138,6 +10142,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10173,6 +10178,7 @@
         "@erbium/input-group",
         "@erbium/link",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10206,6 +10212,7 @@
         "@erbium/direction",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -10247,6 +10254,7 @@
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/use-data-table",
         "@erbium/utils"
       ],
@@ -13734,6 +13742,7 @@
         "@erbium/data-table",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -13816,6 +13825,7 @@
         "@erbium/data-table-search",
         "@erbium/filter-rules",
         "@erbium/styles",
+        "@erbium/truncate",
         "@erbium/use-data-table"
       ],
       "files": [
@@ -13884,6 +13894,7 @@
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/use-data-table",
         "@erbium/use-filters",
         "@erbium/utils"

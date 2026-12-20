@@ -33,6 +33,7 @@ import type {
 } from "@tanstack/react-table";
 import * as React from "react";
 
+import { Truncate } from "#components/truncate";
 import {
   parseDataTableSearch,
   toDataTableSearch,
@@ -96,10 +97,18 @@ const {
 } = createTableHook({
   // The page changes only when the query does, so a refetch keeps the reader on their page.
   autoResetPageIndex: false,
-  // Columns are sized only when they set `size`; the rest share the remaining width, rather
-  // than taking the sizing feature's 150px default.
-  // oxlint-disable-next-line sonarjs/no-undefined-assignment -- only undefined clears the sizing feature's default size.
-  defaultColumn: { filterFn: filterFn_rule, size: undefined },
+  // A column that renders its plain value cuts it off to fit; a `cell` of its own decides for
+  // itself. Sizes are TanStack's: 150px unless the column sets `size`.
+  defaultColumn: {
+    cell: (info) =>
+      React.createElement(
+        Truncate,
+        { tooltip: true },
+        // oxlint-disable-next-line typescript/no-base-to-string -- TanStack's default cell prints any value this way; a column of objects sets its own `cell`.
+        String(info.renderValue() ?? "")
+      ),
+    filterFn: filterFn_rule,
+  },
   features: dataTableFeatures,
   // Rows with an `id` keep their selection across pages and refetches.
   getRowId: (row: RowData, index: number) =>
