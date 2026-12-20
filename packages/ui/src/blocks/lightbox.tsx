@@ -28,6 +28,7 @@ import { createPortal } from "react-dom";
 
 import { Button } from "#components/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
+import { Truncate } from "#components/truncate";
 import { cn } from "#lib/utils";
 
 import { StepIndicator, StepIndicatorItem } from "./step-indicator";
@@ -770,16 +771,21 @@ const LightboxStepIndicator = ({
 const LightboxCaption = ({
   className,
   ...props
-}: ComponentProps<typeof LightboxPrimitive.Caption>) => (
-  <LightboxPrimitive.Caption
-    data-slot="lightbox-caption"
-    className={cn(
-      "max-w-full min-w-0 truncate text-control-sm text-foreground select-text",
-      className
-    )}
-    {...props}
-  />
-);
+}: ComponentProps<typeof LightboxPrimitive.Caption>) => {
+  const container = use(LightboxContainerContext);
+
+  return (
+    <LightboxPrimitive.Caption
+      data-slot="lightbox-caption"
+      className={cn(
+        "max-w-full text-control-sm text-foreground select-text",
+        className
+      )}
+      render={<Truncate tooltip={{ container, side: "bottom" }} />}
+      {...props}
+    />
+  );
+};
 
 const LightboxThumbnailGroup = (
   props: ComponentProps<typeof LightboxPrimitive.ThumbnailGroup>

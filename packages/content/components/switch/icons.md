@@ -3,4 +3,4 @@ title: "Icons"
 story: Icons
 ---
 
-Pass `startIcon` (shown while on), `endIcon` (shown while off) or `thumbIcon` (always shown). Icons scale in on the exposed side of the track.
+Compose `SwitchStartIcon` (shown while on) and `SwitchEndIcon` (shown while off) with a `SwitchThumb`, or put an icon inside `SwitchThumb` to always show it. Icons scale in on the exposed side of the track.

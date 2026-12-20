@@ -3,6 +3,7 @@ import {
   CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
+  CodeBlockFileName,
   CodeBlockHeader,
   CodeBlockIcon,
   CodeBlockTitle,
@@ -23,7 +24,7 @@ export default function CodeBlockStatesExample() {
         <CodeBlockHeader>
           <CodeBlockTitle>
             <CodeBlockIcon />
-            <span className="truncate">Custom header</span>
+            <CodeBlockFileName>Custom header</CodeBlockFileName>
           </CodeBlockTitle>
         </CodeBlockHeader>
         <CodeBlockActions>

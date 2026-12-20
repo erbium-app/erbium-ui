@@ -15,6 +15,7 @@ import { DirectionProvider } from "#components/direction";
 import { Icon } from "#components/icon";
 import { ScrollArea } from "#components/scroll-area";
 import { TabsList, TabsTrigger } from "#components/tabs";
+import { TruncateMiddle } from "#components/truncate";
 import { codeLanguageIcon } from "#lib/code-language-icon";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
@@ -234,6 +235,21 @@ const CodeBlockTitle = ({
     {...props}
     data-slot="code-block-title"
     className={cn("truncate", className)}
+  />
+);
+
+/** A file name inside the title, cut in its middle so its extension stays in view. */
+const CodeBlockFileName = ({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof TruncateMiddle>, "children" | "text"> & {
+  children: string;
+}) => (
+  <TruncateMiddle
+    data-slot="code-block-file-name"
+    text={children}
+    tooltip
+    {...props}
   />
 );
 
@@ -573,7 +589,7 @@ const CodeBlock = ({
   ) : (
     <CodeBlockTitle>
       <CodeBlockIcon />
-      <span className="truncate">{title}</span>
+      <CodeBlockFileName>{title ?? ""}</CodeBlockFileName>
     </CodeBlockTitle>
   );
 
@@ -644,6 +660,7 @@ export {
   CodeBlockPanel,
   CodeBlockContent,
   CodeBlockCopyButton,
+  CodeBlockFileName,
   highlightCode,
 };
 

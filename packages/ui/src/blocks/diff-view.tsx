@@ -11,6 +11,7 @@ import { createContext, use, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Icon } from "#components/icon";
+import { TruncateMiddle } from "#components/truncate";
 import { enhanceDiffAccessibility } from "#lib/diff-accessibility";
 import { applyDiffIcons } from "#lib/diff-icons";
 import { diffHighlighter, diffTheme, diffThemeCSS } from "#lib/diff-theme";
@@ -131,7 +132,9 @@ const DiffViewHeader = (props: ComponentProps<typeof CodePanelHeader>) => (
 const DiffViewTitle = ({
   children,
   ...props
-}: ComponentProps<typeof CodePanelTitle>) => {
+}: Omit<ComponentProps<typeof CodePanelTitle>, "children"> & {
+  children?: string;
+}) => {
   const { fileDiff } = useDiffView();
   const { name, prevName = "" } = fileDiff;
   const renamed = prevName !== "" && prevName !== name;
@@ -139,9 +142,10 @@ const DiffViewTitle = ({
   return (
     <CodePanelTitle {...props} data-slot="diff-view-title">
       <Icon name={fileIconName(name)} className="size-4.5" />
-      <span className="truncate">
-        {children ?? (renamed ? `${prevName} → ${name}` : name)}
-      </span>
+      <TruncateMiddle
+        text={children ?? (renamed ? `${prevName} → ${name}` : name)}
+        tooltip
+      />
     </CodePanelTitle>
   );
 };

@@ -71,7 +71,7 @@ Code is highlighted in the browser after the block mounts. To render highlighted
   <CodeBlockHeader className="justify-start">
     <CodeBlockTitle>
       <CodeBlockIcon />
-      <span className="truncate">config.json</span>
+      <CodeBlockFileName>config.json</CodeBlockFileName>
     </CodeBlockTitle>
     <CodeBlockLanguage />
   </CodeBlockHeader>

@@ -306,6 +306,7 @@
         "@erbium/icon",
         "@erbium/link",
         "@erbium/menu",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -486,6 +487,7 @@
         "@erbium/separator",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -616,6 +618,7 @@
         "@erbium/icon",
         "@erbium/scroll-area",
         "@erbium/tabs",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -1060,6 +1063,7 @@
         "@erbium/diff-theme",
         "@erbium/file-icons",
         "@erbium/icon",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -1532,7 +1536,8 @@
         "@erbium/diff-icons",
         "@erbium/diff-theme",
         "@erbium/file-icons",
-        "@erbium/icon"
+        "@erbium/icon",
+        "@erbium/truncate"
       ],
       "files": [
         {
@@ -1596,6 +1601,7 @@
         "@erbium/popover",
         "@erbium/separator",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -1862,6 +1868,7 @@
         "@erbium/button",
         "@erbium/step-indicator",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [

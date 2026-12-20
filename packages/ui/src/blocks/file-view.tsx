@@ -5,6 +5,7 @@ import { createContext, use, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Icon } from "#components/icon";
+import { TruncateMiddle } from "#components/truncate";
 import { enhanceDiffAccessibility } from "#lib/diff-accessibility";
 import { applyDiffIcons } from "#lib/diff-icons";
 import { diffHighlighter, diffTheme, diffThemeCSS } from "#lib/diff-theme";
@@ -79,13 +80,15 @@ const FileViewHeader = (props: ComponentProps<typeof CodePanelHeader>) => (
 const FileViewTitle = ({
   children,
   ...props
-}: ComponentProps<typeof CodePanelTitle>) => {
+}: Omit<ComponentProps<typeof CodePanelTitle>, "children"> & {
+  children?: string;
+}) => {
   const { file } = useFileView();
 
   return (
     <CodePanelTitle {...props} data-slot="file-view-title">
       <Icon name={fileIconName(file.name)} className="size-4.5" />
-      <span className="truncate">{children ?? file.name}</span>
+      <TruncateMiddle text={children ?? file.name} tooltip />
     </CodePanelTitle>
   );
 };

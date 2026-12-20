@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import * as React from "react";
 
+import { Truncate } from "#components/truncate";
 import { cn } from "#lib/utils";
 
 import { Icon } from "./icon";
@@ -372,8 +373,8 @@ const BreadcrumbTrail = ({
           );
         })}
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className={hidden && "truncate"} title={currentPage}>
-            {currentPage}
+          <BreadcrumbPage className={hidden && "min-w-0"}>
+            {hidden ? <Truncate tooltip>{currentPage}</Truncate> : currentPage}
           </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>

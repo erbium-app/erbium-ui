@@ -3,7 +3,7 @@
   "name": "switch-icons",
   "type": "registry:block",
   "title": "Switch: Icons",
-  "description": "Pass `startIcon` (shown while on), `endIcon` (shown while off) or `thumbIcon` (always shown). Icons scale in on the exposed side of the track.",
+  "description": "Compose `SwitchStartIcon` (shown while on) and `SwitchEndIcon` (shown while off) with a `SwitchThumb`, or put an icon inside `SwitchThumb` to always show it. Icons scale in on the exposed side of the track.",
   "registryDependencies": [
     "@erbium/field",
     "@erbium/icon",
@@ -12,7 +12,7 @@
   ],
   "files": [
     {
-      "content": "import { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Switch } from \"@/registry/erbium/ui/switch.jsx\";\n\nexport default function SwitchIconsExample() {\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Field orientation=\"horizontal\">\n        <Switch\n          startIcon={<Icon name=\"check\" />}\n          endIcon={<Icon name=\"x\" />}\n          defaultChecked\n        />\n        <FieldLabel>Track icons</FieldLabel>\n      </Field>\n      <Field orientation=\"horizontal\">\n        <Switch thumbIcon={<Icon name=\"sun-01\" />} />\n        <FieldLabel>Thumb icon</FieldLabel>\n      </Field>\n      <Field orientation=\"horizontal\">\n        <Switch\n          startIcon={<Icon name=\"moon\" />}\n          endIcon={<Icon name=\"sun-01\" />}\n        />\n        <FieldLabel>Dark mode</FieldLabel>\n      </Field>\n    </div>\n  );\n}\n",
+      "content": "import { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Switch,\n  SwitchEndIcon,\n  SwitchStartIcon,\n  SwitchThumb,\n} from \"@/registry/erbium/ui/switch.jsx\";\n\nexport default function SwitchIconsExample() {\n  return (\n    <div className=\"flex flex-col gap-group\">\n      <Field orientation=\"horizontal\">\n        <Switch defaultChecked>\n          <SwitchStartIcon>\n            <Icon name=\"check\" />\n          </SwitchStartIcon>\n          <SwitchEndIcon>\n            <Icon name=\"x\" />\n          </SwitchEndIcon>\n          <SwitchThumb />\n        </Switch>\n        <FieldLabel>Track icons</FieldLabel>\n      </Field>\n      <Field orientation=\"horizontal\">\n        <Switch>\n          <SwitchThumb>\n            <Icon name=\"sun-01\" />\n          </SwitchThumb>\n        </Switch>\n        <FieldLabel>Thumb icon</FieldLabel>\n      </Field>\n      <Field orientation=\"horizontal\">\n        <Switch>\n          <SwitchStartIcon>\n            <Icon name=\"moon\" />\n          </SwitchStartIcon>\n          <SwitchEndIcon>\n            <Icon name=\"sun-01\" />\n          </SwitchEndIcon>\n          <SwitchThumb />\n        </Switch>\n        <FieldLabel>Dark mode</FieldLabel>\n      </Field>\n    </div>\n  );\n}\n",
       "path": "src/switch/examples/switch-icons.tsx",
       "target": "@components/showcase/switch/examples/switch-icons.tsx",
       "type": "registry:component"

@@ -73,6 +73,10 @@ describe("lightbox provider", () => {
       expect(status.textContent).toBe("Second");
     });
 
+    const caption = dialog.querySelector('[data-slot="lightbox-caption"]');
+    expect(caption?.textContent).toBe("Second");
+    expect(caption?.getAttribute("aria-live")).toBe("polite");
+
     fireEvent.keyDown(dialog, { key: "Escape" });
 
     await waitFor(() => {

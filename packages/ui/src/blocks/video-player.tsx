@@ -376,19 +376,16 @@ const VideoPlayerButton = ({
   children,
   className,
   hotkeys = noHotkeys,
-  icon,
   tooltip = true,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "className"> & {
   className?: string | undefined;
   /** The player's shortcuts that do the same as this button, announced with it. */
   hotkeys?: readonly VideoPlayerHotkeyId[];
-  icon?: IconName;
   /** Turn off for a button that opens a popup of its own on hover. */
   tooltip?: boolean;
 }) => {
   const { popupProps, portalContainer } = usePopup();
-  const content = icon === undefined ? children : <Icon name={icon} />;
 
   return (
     <VideoPlayerShortcuts ids={hotkeys}>
@@ -407,14 +404,14 @@ const VideoPlayerButton = ({
         return tooltip ? (
           <Tooltip>
             <TooltipTrigger render={<Button {...buttonProps} />}>
-              {content}
+              {children}
             </TooltipTrigger>
             <TooltipContent container={portalContainer} {...popupProps}>
               {props["aria-label"]}
             </TooltipContent>
           </Tooltip>
         ) : (
-          <Button {...buttonProps}>{content}</Button>
+          <Button {...buttonProps}>{children}</Button>
         );
       }}
     </VideoPlayerShortcuts>
@@ -452,8 +449,9 @@ const VideoPlayerPlayButton = ({
         data-slot="video-player-play"
         hotkeys={playHotkeys}
         className={className}
-        icon={playIcon(state)}
-      />
+      >
+        <Icon name={playIcon(state)} />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -483,8 +481,9 @@ const VideoPlayerSeekButton = ({
         data-slot="video-player-seek"
         hotkeys={seekHotkeys(seconds)}
         className={className}
-        icon={seekIcon(seconds)}
-      />
+      >
+        <Icon name={seekIcon(seconds)} />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -515,8 +514,9 @@ const VideoPlayerMuteButton = ({
         data-slot="video-player-mute"
         hotkeys={muteHotkeys}
         className={className}
-        icon={volumeIcon(state)}
-      />
+      >
+        <Icon name={volumeIcon(state)} />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -592,9 +592,10 @@ const VideoPlayerVolume = ({
                 data-slot="video-player-mute"
                 hotkeys={muteHotkeys}
                 className={className}
-                icon={volumeIcon(state)}
                 tooltip={false}
-              />
+              >
+                <Icon name={volumeIcon(state)} />
+              </VideoPlayerButton>
             }
           />
         )}
@@ -693,8 +694,9 @@ const VideoPlayerCaptionsButton = ({
         data-slot="video-player-captions"
         hotkeys={captionsHotkeys}
         className={cn("data-active:bg-foreground/20", className)}
-        icon="closed-caption"
-      />
+      >
+        <Icon name="closed-caption" />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -711,8 +713,11 @@ const VideoPlayerPictureInPictureButton = ({
         data-slot="video-player-picture-in-picture"
         hotkeys={pictureInPictureHotkeys}
         className={className}
-        icon={state.pip ? "picture-in-picture-exit" : "picture-in-picture-on"}
-      />
+      >
+        <Icon
+          name={state.pip ? "picture-in-picture-exit" : "picture-in-picture-on"}
+        />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -729,8 +734,9 @@ const VideoPlayerFullscreenButton = ({
         data-slot="video-player-fullscreen"
         hotkeys={fullscreenHotkeys}
         className={className}
-        icon={state.fullscreen ? "arrow-shrink-01" : "arrow-expand-01"}
-      />
+      >
+        <Icon name={state.fullscreen ? "arrow-shrink-01" : "arrow-expand-01"} />
+      </VideoPlayerButton>
     )}
     {...props}
   />
@@ -809,8 +815,9 @@ const VideoPlayerSettings = ({
           <VideoPlayerButton
             aria-label={label ?? defaultLabel}
             className={className}
-            icon="settings-01"
-          />
+          >
+            <Icon name="settings-01" />
+          </VideoPlayerButton>
         }
       />
       <CascaderContent

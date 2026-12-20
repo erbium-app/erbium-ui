@@ -9,24 +9,76 @@ import { cn } from "#lib/utils";
 const switchIconClassName =
   "pointer-events-none absolute inset-y-0 grid w-[calc(100%-var(--switch-thumb))] place-content-center transition-[scale,opacity] duration-200 ease-out motion-reduce:transition-none [&_svg]:size-2.25 group-data-[size=sm]/switch:[&_svg]:size-1.75";
 
-const hasIcon = (icon: React.ReactNode) =>
-  icon !== undefined && icon !== null && icon !== false;
+/** The knob. Put an icon inside to show it in both states. */
+const SwitchThumb = ({
+  className,
+  children,
+  ...props
+}: SwitchPrimitive.Thumb.Props) => (
+  /* The thumb springs across the track and stretches toward the center while pressed;
+     100cqw is the track's inner width. */
+  <SwitchPrimitive.Thumb
+    data-slot="switch-thumb"
+    className={cn(
+      "pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full surface-knob transition-[translate,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)]",
+      className
+    )}
+    {...props}
+  >
+    {children === undefined ? null : (
+      <span
+        aria-hidden
+        data-slot="switch-thumb-icon"
+        className="absolute inset-0 grid place-content-center text-muted-foreground [&_svg]:size-2.25 group-data-[size=sm]/switch:[&_svg]:size-1.75"
+      >
+        {children}
+      </span>
+    )}
+  </SwitchPrimitive.Thumb>
+);
 
+/** An icon on the track's start side, shown while the switch is on. */
+const SwitchStartIcon = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
+  <span
+    aria-hidden
+    data-slot="switch-start-icon"
+    className={cn(
+      switchIconClassName,
+      "inset-s-0 scale-0 text-selection-foreground opacity-0 group-data-checked/switch:scale-100 group-data-checked/switch:opacity-100",
+      className
+    )}
+    {...props}
+  />
+);
+
+/** An icon on the track's end side, shown while the switch is off. */
+const SwitchEndIcon = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
+  <span
+    aria-hidden
+    data-slot="switch-end-icon"
+    className={cn(
+      switchIconClassName,
+      "inset-e-0 scale-0 text-muted-foreground opacity-0 group-data-unchecked/switch:scale-100 group-data-unchecked/switch:opacity-100",
+      className
+    )}
+    {...props}
+  />
+);
+
+/** Renders its thumb. To add icons, compose them as children along with `SwitchThumb`. */
 const Switch = ({
   className,
   size = "default",
-  startIcon,
-  endIcon,
-  thumbIcon,
+  children,
   ...props
 }: SwitchPrimitive.Root.Props & {
   size?: "sm" | "default";
-  /** Shown on the track's start side while the switch is on. */
-  startIcon?: React.ReactNode;
-  /** Shown on the track's end side while the switch is off. */
-  endIcon?: React.ReactNode;
-  /** Shown on the thumb in both states. */
-  thumbIcon?: React.ReactNode;
 }) => (
   <SwitchPrimitive.Root
     data-slot="switch"
@@ -41,47 +93,8 @@ const Switch = ({
     )}
     {...props}
   >
-    {hasIcon(startIcon) ? (
-      <span
-        aria-hidden
-        data-slot="switch-start-icon"
-        className={cn(
-          switchIconClassName,
-          "inset-s-0 scale-0 text-selection-foreground opacity-0 group-data-checked/switch:scale-100 group-data-checked/switch:opacity-100"
-        )}
-      >
-        {startIcon}
-      </span>
-    ) : null}
-    {hasIcon(endIcon) ? (
-      <span
-        aria-hidden
-        data-slot="switch-end-icon"
-        className={cn(
-          switchIconClassName,
-          "inset-e-0 scale-0 text-muted-foreground opacity-0 group-data-unchecked/switch:scale-100 group-data-unchecked/switch:opacity-100"
-        )}
-      >
-        {endIcon}
-      </span>
-    ) : null}
-    {/* The thumb springs across the track and stretches toward the
-          center while pressed; 100cqw is the track's inner width. */}
-    <SwitchPrimitive.Thumb
-      data-slot="switch-thumb"
-      className="pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full surface-knob transition-[translate,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)]"
-    >
-      {hasIcon(thumbIcon) ? (
-        <span
-          aria-hidden
-          data-slot="switch-thumb-icon"
-          className="absolute inset-0 grid place-content-center text-muted-foreground [&_svg]:size-2.25 group-data-[size=sm]/switch:[&_svg]:size-1.75"
-        >
-          {thumbIcon}
-        </span>
-      ) : null}
-    </SwitchPrimitive.Thumb>
+    {children ?? <SwitchThumb />}
   </SwitchPrimitive.Root>
 );
 
-export { Switch };
+export { Switch, SwitchEndIcon, SwitchStartIcon, SwitchThumb };

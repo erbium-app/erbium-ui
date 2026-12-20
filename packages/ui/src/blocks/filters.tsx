@@ -43,6 +43,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
 import { Separator } from "#components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "#components/tooltip";
+import { Truncate } from "#components/truncate";
 import { animateLayout } from "#lib/animate-layout";
 import type { FilterField, Filters } from "#lib/filter-rules";
 import { cn } from "#lib/utils";
@@ -81,7 +82,7 @@ const OptionRow = ({
 }) => (
   <>
     {icon === undefined ? null : <Icon name={icon} aria-hidden="true" />}
-    <span className="truncate">{label}</span>
+    <Truncate tooltip>{label}</Truncate>
     {count === undefined ? null : (
       <span className="ms-auto ps-4 text-muted-foreground tabular-nums">
         {count}

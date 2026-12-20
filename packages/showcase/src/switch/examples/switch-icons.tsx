@@ -1,27 +1,45 @@
 import { Field, FieldLabel } from "@erbium/ui/components/field";
 import { Icon } from "@erbium/ui/components/icon";
-import { Switch } from "@erbium/ui/components/switch";
+import {
+  Switch,
+  SwitchEndIcon,
+  SwitchStartIcon,
+  SwitchThumb,
+} from "@erbium/ui/components/switch";
 
 export default function SwitchIconsExample() {
   return (
     <div className="flex flex-col gap-group">
       <Field orientation="horizontal">
-        <Switch
-          startIcon={<Icon name="check" />}
-          endIcon={<Icon name="x" />}
-          defaultChecked
-        />
+        <Switch defaultChecked>
+          <SwitchStartIcon>
+            <Icon name="check" />
+          </SwitchStartIcon>
+          <SwitchEndIcon>
+            <Icon name="x" />
+          </SwitchEndIcon>
+          <SwitchThumb />
+        </Switch>
         <FieldLabel>Track icons</FieldLabel>
       </Field>
       <Field orientation="horizontal">
-        <Switch thumbIcon={<Icon name="sun-01" />} />
+        <Switch>
+          <SwitchThumb>
+            <Icon name="sun-01" />
+          </SwitchThumb>
+        </Switch>
         <FieldLabel>Thumb icon</FieldLabel>
       </Field>
       <Field orientation="horizontal">
-        <Switch
-          startIcon={<Icon name="moon" />}
-          endIcon={<Icon name="sun-01" />}
-        />
+        <Switch>
+          <SwitchStartIcon>
+            <Icon name="moon" />
+          </SwitchStartIcon>
+          <SwitchEndIcon>
+            <Icon name="sun-01" />
+          </SwitchEndIcon>
+          <SwitchThumb />
+        </Switch>
         <FieldLabel>Dark mode</FieldLabel>
       </Field>
     </div>

@@ -74,7 +74,7 @@ Providing children replaces the default layout. Parts read the source and render
 </DiffView>
 ```
 
-Use existing Toggle, ToggleGroup, Button, and other controls for application-owned layout preferences. The diff does not create a second control library. `DiffViewTitle` displays renames as old path → new path; custom children override its text. `DiffViewStats` counts changed lines rather than context lines. `DiffViewCopyButton` accepts shared CopyButton props and copies the selected side exactly, excluding gutters, comments, and controls. The button is disabled for missing sides. Deleted files need `side="old"` to copy their previous contents.
+Use existing Toggle, ToggleGroup, Button, and other controls for application-owned layout preferences. The diff does not create a second control library. `DiffViewTitle` displays renames as old path → new path; a string child replaces it. `DiffViewStats` counts changed lines rather than context lines. `DiffViewCopyButton` accepts shared CopyButton props and copies the selected side exactly, excluding gutters, comments, and controls. The button is disabled for missing sides. Deleted files need `side="old"` to copy their previous contents.
 
 ## Prepared patches
 

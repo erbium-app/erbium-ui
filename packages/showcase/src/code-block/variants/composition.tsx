@@ -3,6 +3,7 @@ import {
   CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
+  CodeBlockFileName,
   CodeBlockHeader,
   CodeBlockLanguage,
   CodeBlockIcon,
@@ -19,7 +20,7 @@ export default function CodeBlockCompositionExample() {
       <CodeBlockHeader className="justify-start">
         <CodeBlockTitle>
           <CodeBlockIcon />
-          <span className="truncate">project.json</span>
+          <CodeBlockFileName>project.json</CodeBlockFileName>
         </CodeBlockTitle>
         <CodeBlockLanguage />
       </CodeBlockHeader>

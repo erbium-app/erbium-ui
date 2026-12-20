@@ -20,6 +20,7 @@ import {
   menuPositionerClassName,
 } from "#classes/menu";
 import { searchInputClassName } from "#classes/menu-search";
+import { Truncate } from "#components/truncate";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -338,7 +339,7 @@ const CascaderItem = <TNode extends CascaderNode>({
           {render === undefined ? (
             <>
               {node.icon}
-              <span className="truncate">{node.label}</span>
+              <Truncate tooltip>{node.label}</Truncate>
             </>
           ) : (
             render(node)
