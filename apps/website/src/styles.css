@@ -11,3 +11,9 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* An app, not a document: no pull-to-refresh or page rubber-band behind the shell's own scrollers. */
+html,
+body {
+  overscroll-behavior: none;
+}

@@ -105,7 +105,20 @@ export const Route = createRootRoute({
     ],
     meta: [
       { charSet: "utf-8" },
-      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      {
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+        name: "viewport",
+      },
+      {
+        content: "#f7f7f7",
+        media: "(prefers-color-scheme: light)",
+        name: "theme-color",
+      },
+      {
+        content: "#121212",
+        media: "(prefers-color-scheme: dark)",
+        name: "theme-color",
+      },
       { title: "Erbium" },
     ],
   }),
