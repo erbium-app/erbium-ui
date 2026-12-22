@@ -126,12 +126,11 @@ Ship one extension per slice. Confirm which presets need it. Add commands, menu 
 
 - [ ] **Code highlighting.** Keep the editable code node and Erbium CodePanel. Load languages on demand, use plain text for unknown languages and discard stale results after code or language changes. Verify exact source copying and fence export.
 - [ ] **Images.** Reuse the upload store and scoped resources. Insert a page block at the drop position and keep progress outside document history. Define approved sources, alt text and the host upload lifecycle. Cover pending, retry, cancellation, deletion during upload and lost access. Store a durable reference and render a useful missing-image state.
-- [ ] **Tables.** Evaluate [TableKit](https://tiptap.dev/docs/editor/extensions/nodes/table-kit). Test cell navigation, row and column actions, rectangular copy and paste, headers, mobile overflow and reader fidelity. Specify how complex tables export and index.
-- [ ] **Toggles and collapsible blocks.** Define title and child content, keyboard expand/collapse, caret recovery and nested movement. Decide whether expansion is per viewer. Preserve hidden children through saves and define their search behavior.
+- [ ] **Tables.** Test rectangular copy and paste and mobile overflow in a browser. Parse pasted Markdown tables when the schema has the node. Decide on column widths and alignment.
+- [ ] **Toggles and callouts.** Parse them from Markdown. Reveal a toggle whose hidden text is a search result. A toggle's open state is saved with the page; revisit if readers need their own.
 
 ### Medium priority
 
-- [ ] **Callouts.** Use design-system semantic tones and icons. Preserve nested content on unwrap and export a readable text fallback.
 - [ ] **Text and background colors.** Use a limited token palette with clear-format actions and contrast checks in both themes. Define the fallback for Markdown consumers.
 - [ ] **Page and block links.** Require durable addressing for block links. Resolve titles and permissions, handle moved or deleted targets and distinguish live links from copied text.
 

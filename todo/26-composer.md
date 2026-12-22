@@ -2,14 +2,14 @@
 
 **Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, Stop and text-only transport.
 
-**Next for the website** is in [28](./28-agent-experience.md): drafts, keys, touch and queue. **Next for the library:** prove the compact reply and edit flows with the same controller. Next add opt-in persistence, then queue and request handling. The phase table below describes the target, including unfinished work.
+Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. **Next for the library:** prove the compact reply and edit flows with the same controller, then request handling. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
 - [x] Compose page drops, attachment cards, inline references, status and submit controls. Keep the upload transport in the host.
-- [ ] Add host draft capture and restore actions, versioned storage with a navigation flush, missing-file recovery and new-chat handoff. Changing scope currently remounts the editor.
-- [ ] Add submenu navigation, source prefetch, large text paste policy, remappable shortcuts and live preference updates. Preset extensions currently initialize on mount.
-- [ ] Prove the remaining agent controls, queue, recall, suspended question flow, permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
+- [ ] Recover missing files of a restored draft. Changing scope remounts the editor.
+- [ ] Add submenu navigation, source prefetch and remappable shortcuts. Only the submit shortcut updates live; other preset extensions initialize on mount.
+- [ ] Prove the remaining agent controls, suspended question flow, permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
 
 ## Composer surfaces
 
@@ -89,7 +89,6 @@ The [prompt preset](../packages/react/src/editor/presets/composer.ts) accepts ex
 
 Suggestions handle Enter before the preset requests submission. The [website prompt](../apps/website/src/components/composer.tsx) uses form validation. Shift+Enter stays available for breaks.
 
-- [ ] Make the return key insert a line on touch devices ([28 D1](./28-agent-experience.md#4-keyboard-and-touch)). The preset picks Enter or Mod+Enter only.
 - [ ] Verify real IME confirmation, screen reader announcements, RTL positioning and reduced motion. Select a file with Enter while a page editor is mounted. Confirm focus stays in the prompt, no message sends and Undo leaves the page untouched.
 
 ### E3. Share suggestion interaction
@@ -333,9 +332,9 @@ The host publishes a scoped run snapshot with a request ID, phase, available act
 
 ### Queue and history
 
-- [ ] Keep each queued snapshot immutable with a stable item ID, revision, scope and delivery state. Support enqueue, edit, save, cancel edit, remove, move earlier or later and explicit send now where allowed. Preserve the working draft separately during edit. Pause dispatch of the item being edited. On conflict, show the newer state and let the user recover their edits as a draft.
-- [ ] Drain one eligible item at a time in visible order after the host confirms readiness. Lock an in-flight item. Retain failed items with retry and removal. Do not silently skip a blocked item, resend on remount or treat Stop as permission to drain. Keep interrupt, steer at a safe boundary and ordinary queueing distinct.
-- [ ] Provide keyboard and pointer reorder, visible buttons, position announcements and focus retention by ID. Test first, last, only and removed rows. Restore the pre-edit draft and caret on save or cancel. Keep sent history read-only until recalled into a new draft.
+- [ ] Edit a queued prompt without an empty composer: set the working draft aside, hold the queue, and restore the draft and caret on save or cancel.
+- [ ] Reorder by drag and with Alt+Up and Alt+Down, announce positions and keep focus on the moved row. Up in an empty prompt edits the newest queued prompt before it recalls sent ones.
+- [ ] Offer steer, at a safe boundary of the run, where a host supports it. Queue and interrupt exist.
 
 ### Questions and permissions
 
@@ -371,13 +370,12 @@ Reviewed `Packages/hotkeys` at `a3fc3ae3`, its React provider and scope guide, t
 - `onDraftChange?: (draft: ComposerDraft | null) => void` receives `{ version, document }` after each edit, and `null` when the draft is emptied or an accepted send clears it. A rejected or uncertain send keeps the draft, so no `null` follows. Restoring does not report back.
 - `ComposerDraft` and `readComposerDraft` live in `core.ts` (server-safe). The document is the editor JSON, so mentions, references and attachment references round-trip. Raw files, audio, transcripts and approvals are never part of it.
 
-The host owns keys, storage, Pacer and navigation. The website debounces writes with `useDebouncer`, flushes on `onBeforeNavigate` (links, back and forward), `pagehide` and a hidden `visibilitychange`, and moves the new-chat draft to the chat's id when the URL takes it. Each record carries the edit time; `null` becomes a timed deletion marker, so a late or cross-tab write of older text loses. Storage errors are caught and ignored.
+The host owns keys, storage, Pacer and navigation. The website debounces writes with `useDebouncer`, flushes when the chat unmounts, on `pagehide` and a hidden `visibilitychange`, and moves the new-chat draft to the chat's id when the URL takes it. Each record carries the edit time; `null` becomes a timed deletion marker, so a late or cross-tab write of older text loses. Storage errors are caught and ignored.
 
-An attachment restores as its reference. Its upload is gone after a reload, so the card shows it as unavailable and Send stays blocked until the reader removes it, rather than dropping it silently. Restoring the website's text files would need an upload store that adopts a known id and result; that is deferred.
+An attachment restores as its reference. Its upload is gone after a reload, so the card shows it as unavailable and Send stays blocked until the reader removes it, rather than dropping it silently. Restoring them needs their bytes in storage; the upload store can already `adopt` a known id and result.
 
 Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flush timing, keys and deletion markers depend on the host's router and storage, so the library would either own them badly or need more options; a built-in debounce, which would add Pacer to `@erbium-ui/react` while the host already needs its own flush; an imperative `useComposerActions().restore`, which leaves every host to repeat the after-hydration and not-yet-edited checks; and reusing `onDocumentChange` with `onClear`, which hands hosts ProseMirror nodes, no version and no notion of an empty draft. TanStack AI's storage adapters persist transcripts, not drafts, and Base UI has nothing here.
 
-- [ ] Enable draft recovery in the app for permitted scopes ([28 A1](./28-agent-experience.md#1-never-lose-what-was-typed); today switching chats loses the text). Keep browser storage opt-in in the library. Save through Pacer during edits and flush the latest immutable snapshot **before** route or scope changes, including back/forward and a transition from a new chat to its assigned ID. Use visibility and page-hide as best-effort fallbacks. Do not depend on unmount or a network request during unload.
 - [ ] Persist versioned editor JSON, safe context, durable attachment IDs, permitted settings and partial answers separately by identity. Restore after hydration only if the user has not already edited. Cancel stale writes, protect newer revisions across tabs and retain a deletion marker after accepted sends so old timers cannot resurrect drafts. Reconcile queued requests with the host separately.
 - [ ] Test typing then navigating before debounce, A → B → A, refresh, sign-out, private sessions, denied storage, stale schema, missing files and a late receipt for the previous page. Indicate unsaved work and provide recovery on failure. Never persist raw audio, temporary transcripts or privileged approvals.
 

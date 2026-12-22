@@ -34,9 +34,6 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 1. Never lose what was typed
 
-- [ ] **A1. Drafts survive switching and reload.** Today `ChatSurface` is keyed by chat, so the composer remounts and unsent text is gone. Add opt-in draft capture and restore to the composer (contract in [26 persistence](./26-composer.md#persistence-and-navigation)); the website stores per chat, with one key for the new chat.
-  - Done when: text survives chat → other chat → back, new chat → old chat → new chat, and a reload; a send that is accepted removes the draft and no late timer brings it back; a rejected send keeps it; storage that throws or is full changes nothing else; nothing reads storage while rendering on the server.
-  - Decide: what to restore for attachments. The website reads text files locally, so it can store their text; a lost file must be shown, never dropped silently.
 - [ ] **A2. A first send survives a reload.** Reloading between Send and the run starting must leave either the chat or the draft. Done when a test covers both sides of that gap without sending twice.
 
 ## 2. Show state while things load
@@ -52,25 +49,16 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 - [ ] **C2. Failed and stopped replies.** A failed reply offers Retry; a stopped one says so and offers it too. Done when the failed run is replaced, not duplicated, both on screen and after a reload.
 - [ ] **C3. Edit a sent prompt**, then branches ("2 / 3") and fork. First confirm that `withPersistence` can truncate or branch a stored thread; write down the answer before building. Edit reuses the composer and keeps the unsent draft.
 
-## 4. Keyboard and touch
-
-- [ ] **D1. Return key on touch devices** inserts a line; the send button sends. Done when a coarse pointer gets the newline, a hardware keyboard keeps Enter to send, and IME confirmation never sends ([26 E2](./26-composer.md#e2-give-keys-one-owner)).
-- [ ] **D2. Autofocus only where it does not open a keyboard.** `autoFocus={draft}` also fires on phones.
-- [ ] **D3. Type anywhere to focus the composer.** Printable keys with no modifier, when no field, button or dialog owns them. With several composers, the last one used wins. Include it in the single-character shortcut switch in [12](./12-keyboard-shortcuts.md).
-- [ ] **D4. Escape and Up.** Escape closes the menu first, then stops the reply on a fresh press. Up in an empty composer recalls earlier prompts ([26 keyboard contract](./26-composer.md#keyboard-contract)).
-
 ## 5. Keep working while the agent does
 
-- [ ] **E1. Queue follow-ups.** Use `useChat`'s `queue` and `cancelQueued` (`docs/chat/queueing.md` in the TanStack AI checkout). `ChatSurface.send` waits for the next `RUN_STARTED`, which would acknowledge the wrong message once sends queue; correlate by id first.
-  - Done when: Send stays available while streaming, queued prompts are listed above the composer and can be edited, removed or sent now; Stop does not drain the queue; a failed item stays with Retry; switching chats never sends into the wrong one ([26 queue](./26-composer.md#queue-and-history)).
+- [ ] **E1. Keep queued follow-ups through a reload.** They last as long as the page now, and only the open chat sends its own. Decide with A2 whether the server holds them.
 - [ ] **E2. Know when a background chat finishes.** Mark a chat in the sidebar while it runs and when it has an unread reply. Lead each row with a [Matrix](../packages/content/components/matrix/index.md), at rest when idle, as in its sidebar example; the chats API has to report live runs first. Safari does not composite animations on SVG children, so check a long list there. Done when the mark clears on open and survives a reload.
 
 ## 6. Start and continue faster
 
 - [ ] **F1. Starter prompts** under the new-chat heading, filtering as the reader types. A click fills the draft and never sends.
-- [ ] **F2. Large pastes become a text attachment**, with a visible way to paste as text instead. Threshold set by the host.
 - [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. The scroller already keeps the place when rows are prepended; `useChat` hydration accepts `limit` and `before`.
-- [ ] **F4. Stash a draft** and restore it later. After A1.
+- [ ] **F4. Stash a draft** and restore it later.
 
 ## 7. Needs a real model
 
@@ -88,23 +76,22 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 
 - [ ] A retry after a lost acknowledgement reuses the message ID only when the payload is identical, so an edited retry is not silently dropped by the server (OpenCode `composer/retry.ts`). (C2, E1)
 - [ ] A prompt shows in the transcript at once and reconciles by ID, even if the confirming event never arrives. (B2)
-- [ ] A send that fails after the composer cleared puts the draft back without overwriting what was typed since. (A1)
-- [ ] Stop pressed while a send is still waiting cancels it, and a late result is ignored. (E1)
+- [ ] A send that fails after the composer cleared puts the draft back without overwriting what was typed since.
+- [ ] Stop pressed while a send is still waiting cancels it, and a late result is ignored.
 - [ ] A new chat whose creation fails or times out leaves no empty chat in the sidebar. (A2)
 
 ### Keys and focus
 
 - [ ] Keys owned by an IME (`isComposing`, or `keyCode` 229) never send, accept a suggestion or recall history. Covered for Enter in the preset; check the rest. (D1, D4)
 - [ ] A Mod+Enter aimed at the composer does nothing to a question or approval that arrives in the same moment, and the reverse. (E1, code approvals)
-- [ ] Recall starts only with the caret at the start or end, and returns the unsent draft afterwards. (D4)
 - [ ] Switching chats focuses the composer without stealing focus from a terminal or an open dialog, and keeps each draft's Undo history. (D2, D3)
 
 ### Paste and files
 
 - [x] Rich text that also carries a rendered image pastes as text (covered by the Markdown clipboard).
-- [ ] A pasted image keeps its bytes, so a deleted temporary file cannot break the send. (A1)
-- [ ] The same clipboard image pasted twice attaches once; two large pastes get distinct names. (F2)
-- [ ] A rejected or broken file does not take an attachment slot. (A1)
+- [ ] A pasted image keeps its bytes, so a deleted temporary file cannot break the send.
+- [ ] The same clipboard image pasted twice attaches once; two large pastes get distinct names.
+- [ ] A rejected or broken file does not take an attachment slot.
 
 ### Scrolling
 
@@ -118,7 +105,7 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 - [ ] Retry, failure and interrupt all end the live state; no spinner outlives its run. (C2)
 - [ ] A stopped reply says it was stopped, with its footer after that line. (C2)
 - [ ] Pending approvals and questions are fetched again after a reconnect. (B2)
-- [ ] A typed answer is sent instead of a hovered option, and survives picking another. (E1)
+- [ ] A typed answer is sent instead of a hovered option, and survives picking another.
 
 ### Accessibility and load
 
