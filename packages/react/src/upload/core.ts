@@ -56,6 +56,9 @@ interface UploadStoreOptions<Result> {
 interface UploadStore<Result = unknown> {
   /** Queues files and returns their new ids, in order. */
   add: (files: readonly File[]) => string[];
+  /** Holds a file the host already has under a known id, as done with its result. */
+  // oxlint-disable-next-line typescript/method-signature-style -- compared bivariantly, so a store of one result still fits where any store does.
+  adopt(id: string, file: File, result: Result): void;
   /** Sends a failed or canceled upload again as a new attempt. */
   retry: (id: string) => void;
   /** Stops a queued or running upload. The file stays, so it can be retried. */
@@ -231,6 +234,24 @@ const createUploadStore = <Result = unknown>({
       }
 
       return ids;
+    },
+    adopt(id, file, result) {
+      if (uploads.has(id)) {
+        return;
+      }
+
+      uploads.set(id, {
+        attempt: 0,
+        error: null,
+        loaded: file.size,
+        status: "done",
+        total: file.size,
+        file,
+        id,
+        result,
+      });
+      order = [...order, id];
+      emit();
     },
     cancel(id) {
       const item = uploads.get(id);

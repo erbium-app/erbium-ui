@@ -15,14 +15,14 @@ interface RecallOptions {
   isEmpty: (state: EditorState) => boolean;
 }
 
-const readSent = (schema: Schema, document: JSONContent) => {
+/** A stored document in the editor's schema, or `null` when the schema has changed. */
+const readDocument = (schema: Schema, document: JSONContent) => {
   try {
     const doc = schema.nodeFromJSON(document);
     doc.check();
 
     return doc;
   } catch {
-    // A prompt sent with another schema is passed over.
     return null;
   }
 };
@@ -36,8 +36,8 @@ const isAtEdge = ({ doc, selection }: EditorState) =>
 const isModified = (event: KeyboardEvent) =>
   event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
 
-const replaceDraft = (tr: Transaction, doc: Node | null, age: number) => {
-  // Its own Undo step, so Undo leads back to the prompt before it.
+/** Replaces the whole draft as its own Undo step, with the caret at its end. */
+const replaceDraft = (tr: Transaction, doc: Node | null) => {
   closeHistory(tr);
 
   if (doc) {
@@ -46,10 +46,7 @@ const replaceDraft = (tr: Transaction, doc: Node | null, age: number) => {
     tr.delete(0, tr.doc.content.size);
   }
 
-  return tr
-    .setSelection(Selection.atEnd(tr.doc))
-    .setMeta(recallKey, age)
-    .scrollIntoView();
+  return tr.setSelection(Selection.atEnd(tr.doc)).scrollIntoView();
 };
 
 const recall = (
@@ -73,11 +70,13 @@ const recall = (
     next += older ? 1 : -1
   ) {
     const document = next === 0 ? undefined : sent.at(-next);
-    const doc = document ? readSent(state.schema, document) : null;
+    const doc = document ? readDocument(state.schema, document) : null;
 
     // The same prompt sent twice in a row is one stop.
     if (next === 0 || (doc && !doc.eq(state.doc))) {
-      editor.view.dispatch(replaceDraft(state.tr, doc, next));
+      editor.view.dispatch(
+        replaceDraft(state.tr, doc).setMeta(recallKey, next)
+      );
 
       return true;
     }
@@ -138,4 +137,4 @@ const createRecall = (options: RecallOptions) =>
 const isRecallTransaction = (tr: Transaction) =>
   tr.getMeta(recallKey) !== undefined;
 
-export { createRecall, isRecallTransaction };
+export { createRecall, isRecallTransaction, readDocument, replaceDraft };

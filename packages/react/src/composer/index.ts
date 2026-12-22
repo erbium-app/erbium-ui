@@ -9,6 +9,7 @@ export {
   useComposerScopeKey,
   useComposerSubmission,
   useComposerTypingFocus,
+  useComposerQueue,
 } from "./client";
 
 export type { ComposerRootProps } from "./parts";
@@ -35,6 +36,19 @@ export type {
 export { composeComposerPlugins } from "./plugins";
 
 export type { ComposerPlugin } from "./plugins";
+
+export { createComposerQueue } from "./queue";
+
+export type {
+  ComposerQueue,
+  ComposerQueueItem,
+  ComposerQueueState,
+  ComposerQueueStatus,
+} from "./queue";
+
+export type { ComposerQueueOptions } from "./use-queue";
+
+export type { ComposerUpload } from "./controls";
 
 export type { ComposerFiles } from "./attachments";
 

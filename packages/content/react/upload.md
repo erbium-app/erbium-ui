@@ -50,6 +50,7 @@ The context has `id`, `attempt`, `signal` and `onProgress(loaded, total?)`. Pass
 | Member | Description |
 | --- | --- |
 | `add(files)` | Queues files and returns their ids. |
+| `adopt(id, file, result)` | Holds a file the host already has under a known id, as done with its result. |
 | `cancel(id)` | Stops an upload and keeps the file for a retry. |
 | `retry(id)` | Sends a failed or canceled upload again as a new attempt. |
 | `remove(id)` | Stops an upload, forgets it and revokes its preview. |

@@ -13,14 +13,30 @@ import { missingContext } from "#internal/dom";
 
 import { useFiles, useFileBlocker } from "./attachments";
 import { canSubmit } from "./core";
-import type { createComposerDelivery, ComposerMessage } from "./core";
+import type {
+  createComposerDelivery,
+  ComposerDraft,
+  ComposerMessage,
+} from "./core";
 import { followedPositions } from "./follow";
 import { useReferenceSources } from "./references";
+
+/** A file of a loaded draft that the host already has, with the result its upload gave. */
+interface ComposerUpload {
+  id: string;
+  file: File;
+  result: unknown;
+}
 
 interface Controls {
   delivery: ReturnType<typeof createComposerDelivery>;
   submit: (editor: Editor) => void;
   snapshot: (editor: Editor) => ComposerMessage<unknown>;
+  load: (
+    editor: Editor,
+    draft: ComposerDraft,
+    uploads?: readonly ComposerUpload[]
+  ) => boolean;
   blocked: boolean;
   scopeKey: string;
   validateEmpty: boolean;
@@ -48,7 +64,7 @@ const useComposerSubmission = () => {
 
 const useComposerActions = () => {
   const editor = useEditorInstance();
-  const { submit, delivery, snapshot } = useControls();
+  const { submit, delivery, snapshot, load } = useControls();
 
   return {
     submit: () => {
@@ -57,6 +73,12 @@ const useComposerActions = () => {
       }
     },
     snapshot: () => (editor ? snapshot(editor) : null),
+    /**
+     * Puts a draft in an empty composer, such as a queued prompt to edit, with the files it
+     * references. Returns `false` and changes nothing while there is unsent text.
+     */
+    load: (draft: ComposerDraft, uploads?: readonly ComposerUpload[]) =>
+      isEditorEditable(editor) && load(editor, draft, uploads),
     reconcile: delivery.reconcile,
     focus: () => editor?.commands.focus(),
     insertText: (text: string) =>
@@ -181,3 +203,5 @@ export {
   useComposerScopeKey,
   useComposerSubmission,
 };
+
+export type { ComposerUpload };

@@ -161,6 +161,21 @@ describe(createUploadStore, () => {
     expect(store.get(id)).toMatchObject({ result: "fresh", status: "done" });
   });
 
+  it("adopts a file the host already has without sending it", () => {
+    const { calls, upload } = manualUploads();
+    const store = createUploadStore({ upload });
+
+    store.adopt("known", file("a"), "remote");
+    store.adopt("known", file("b"), "other");
+
+    expect(calls).toHaveLength(0);
+    expect(store.ids()).toStrictEqual(["known"]);
+    expect(store.get("known")).toMatchObject({
+      result: "remote",
+      status: "done",
+    });
+  });
+
   it("keeps a failure for a retry", async () => {
     const { call, calls, upload } = manualUploads();
     const store = createUploadStore({ upload });

@@ -35,8 +35,9 @@ Set `submitOn` to `"enter"` or `"mod-enter"`. It can change at any time, such as
 Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
-- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
+- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
+- `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
@@ -65,6 +66,28 @@ For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
 ```
 
 Return `rejected` with a reason when retrying is safe. A thrown error, mismatched operation ID or explicit `uncertain` receipt locks resubmission. Look up the original operation and pass the confirmed receipt to `reconcile`.
+
+## Follow-ups
+
+A queue holds prompts written while the host is busy and sends them one at a time, in order.
+
+```tsx
+const queue = createComposerQueue<ComposerMessage>();
+
+const { items, paused } = useComposerQueue(queue, {
+  ready: !busy && connected,
+  send: async (message, id) => {
+    await sendPrompt(message, { id });
+  },
+});
+```
+
+Call `queue.add(message)` from `onSubmit` while a reply runs. Resolve `send` once the host has taken the prompt, and reject it when it is safe to retry. A prompt leaves the queue only when `send` resolves. A failed one keeps its `reason` and holds the ones behind it until `retry(id)` or `take(id)`.
+
+- Keep one queue per chat, outside the component. It then survives a visit to another chat, and a prompt can never go to the wrong one.
+- Stopping a reply makes the host ready, so call `queue.pause()` with it. `queue.resume()` continues. A pause ends when the queue empties.
+- `queue.move(id, index)` reorders. A prompt that is being sent cannot be moved or taken.
+- To edit one, call `load(draft, uploads)` from `useComposerActions()`, then `queue.take(id)` if it returned `true`. It returns `false` over unsent text. `uploads` gives back the `{ id, file, result }` of each attached file, so nothing uploads twice.
 
 ## Files and references
 

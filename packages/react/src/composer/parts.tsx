@@ -1,6 +1,5 @@
 import { Button } from "@base-ui/react/button";
 import type { Content, Editor } from "@tiptap/core";
-import type { Node } from "@tiptap/pm/model";
 import {
   useEffect,
   useEffectEvent,
@@ -22,10 +21,7 @@ import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
-import {
-  readEditorReferences,
-  restoreEditorReferences,
-} from "#editor/reference/core";
+import { restoreEditorReferences } from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import { createEditorReferenceExtensions } from "#editor/reference/node";
 import type { EditorReferenceOptions } from "#editor/reference/node";
@@ -62,6 +58,7 @@ import {
   isFollowTransaction,
   ownDraft,
 } from "./follow";
+import { isEmptyDraft, noReferences, useDraftLoader } from "./load";
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
@@ -169,12 +166,7 @@ const Submit = ({
 
 const noPlugins: readonly ComposerPlugin[] = [];
 
-const noReferences: readonly EditorReference[] = [];
-
 const noDrafts: readonly ComposerDraft[] = [];
-
-const isEmptyDraft = (doc: Node) =>
-  doc.textContent.trim() === "" && readEditorReferences(doc).length === 0;
 
 /*
  * Keeps the host's references in the draft while they are passed. Render it after the parts, so
@@ -294,24 +286,11 @@ const Draft = <Data, Intent, Result>(
   const restoring = useRef(false);
   useEffect(() => delivery.dispose, [delivery]);
 
-  const restore = useStableCallback((editor: Editor, draft: StoredDraft) => {
-    if (!draft || revision.current !== 0 || editor.isDestroyed) {
-      return;
-    }
-
-    let doc: Node;
-
-    try {
-      // A document from an older schema throws here rather than losing nodes.
-      doc = editor.schema.nodeFromJSON(draft.document);
-      doc.check();
-    } catch {
-      return;
-    }
-
-    restoring.current = true;
-    editor.chain().setMeta("addToHistory", false).setContent(doc).run();
-    restoring.current = false;
+  const { restore, load } = useDraftLoader({
+    manager,
+    attached,
+    revisionRef: revision,
+    restoringRef: restoring,
   });
 
   const snapshot = useStableCallback((editor: Editor) =>
@@ -455,6 +434,7 @@ const Draft = <Data, Intent, Result>(
       scopeKey,
       submit,
       snapshot,
+      load,
       allowAttachmentsOnly,
       sources,
       context,
@@ -466,6 +446,7 @@ const Draft = <Data, Intent, Result>(
       scopeKey,
       submit,
       snapshot,
+      load,
       allowAttachmentsOnly,
       blocked,
       readOnly,
