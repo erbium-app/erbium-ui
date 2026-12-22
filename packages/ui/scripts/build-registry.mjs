@@ -189,6 +189,16 @@ const optionalPeersByEntry = new Map([
     ],
   ],
   [
+    "@erbium-ui/react/editor/blocks",
+    [
+      ...editorPeers,
+      "@tiptap/extension-details",
+      "@tiptap/extension-table",
+      "@tiptap/extension-text-style",
+      tiptapReact,
+    ],
+  ],
+  [
     "@erbium-ui/react/editor/presets/block",
     [
       ...markdownPeers,

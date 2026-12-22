@@ -3,6 +3,7 @@ import {
   insertEditorBlock,
   turnIntoEditorBlock,
   useEditorBlockType,
+  useEditorCommand,
 } from "@erbium-ui/react/editor";
 import type {
   EditorBlockType,
@@ -10,6 +11,10 @@ import type {
   EditorRootProps,
   EditorSlashItem,
 } from "@erbium-ui/react/editor";
+import {
+  createPageBlocks,
+  editorTableCommands,
+} from "@erbium-ui/react/editor/blocks";
 import { useSelectionPopoverPopupElement } from "@erbium-ui/react/selection-popover";
 import type { ReactElement, ReactNode } from "react";
 
@@ -40,6 +45,7 @@ import {
   EditorBlockMenuItem,
   EditorBlockMenuTrigger,
 } from "#editor/editor-block-menu";
+import { EditorCallout } from "#editor/editor-callout";
 import { EditorCodeBlock } from "#editor/editor-code-block";
 import {
   EditorLink,
@@ -60,6 +66,7 @@ import { cn } from "#lib/utils";
 
 const extensions = createEditorExtensions({
   codeBlock: EditorCodeBlock,
+  extensions: createPageBlocks({ callout: EditorCallout }),
   selectBlocks: true,
 });
 
@@ -98,6 +105,21 @@ const blockTypes = [
     keywords: ["snippet", "preformatted"],
   },
   {
+    type: "toggle",
+    label: "Toggle",
+    keywords: ["collapse", "details", "disclosure"],
+  },
+  {
+    type: "callout",
+    label: "Callout",
+    keywords: ["note", "info", "warning", "admonition"],
+  },
+  {
+    type: "table",
+    label: "Table",
+    keywords: ["grid", "rows", "columns"],
+  },
+  {
     type: "horizontalRule",
     label: "Divider",
     keywords: ["horizontal rule", "separator", "hr"],
@@ -110,7 +132,7 @@ const insertItems = blockTypes.map(({ type, ...item }) => ({
 }));
 
 const conversions = blockTypes.flatMap(({ type, label }) =>
-  type === "horizontalRule"
+  type === "horizontalRule" || type === "table"
     ? []
     : [{ label, command: turnIntoEditorBlock(type) }]
 );
@@ -159,6 +181,20 @@ const blockActions = [
   { command: editorCommands.deleteBlock, label: "Delete" },
 ] satisfies { command: EditorCommand; label: string }[];
 
+const tableActions = [
+  { command: editorTableCommands.addRowBefore, label: "Insert row above" },
+  { command: editorTableCommands.addRowAfter, label: "Insert row below" },
+  {
+    command: editorTableCommands.addColumnBefore,
+    label: "Insert column before",
+  },
+  { command: editorTableCommands.addColumnAfter, label: "Insert column after" },
+  { command: editorTableCommands.toggleHeaderRow, label: "Header row" },
+  { command: editorTableCommands.deleteRow, label: "Delete row" },
+  { command: editorTableCommands.deleteColumn, label: "Delete column" },
+  { command: editorTableCommands.deleteTable, label: "Delete table" },
+] satisfies { command: EditorCommand; label: string }[];
+
 const CommandItems = ({
   items,
 }: {
@@ -169,6 +205,19 @@ const CommandItems = ({
       {label}
     </EditorBlockMenuItem>
   ));
+
+const TableActions = () => {
+  const { enabled } = useEditorCommand(editorTableCommands.deleteTable);
+
+  return enabled ? (
+    <MenuSub>
+      <MenuSubTrigger>Table</MenuSubTrigger>
+      <MenuSubContent>
+        <CommandItems items={tableActions} />
+      </MenuSubContent>
+    </MenuSub>
+  ) : null;
+};
 
 const ConversionMenu = () => {
   const popup = useSelectionPopoverPopupElement();
@@ -212,6 +261,7 @@ const BlockActionItems = () => (
         <CommandItems items={conversions} />
       </MenuSubContent>
     </MenuSub>
+    <TableActions />
     <MenuSeparator />
     <CommandItems items={blockActions} />
   </>

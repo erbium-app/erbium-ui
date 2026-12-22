@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editor-callout",
+  "type": "registry:component",
+  "title": "Editor Callout",
+  "description": "Erbium editor callout component.",
+  "dependencies": [
+    "@erbium-ui/react@^0.15.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-details@~3.35.2",
+    "@tiptap/extension-table@~3.35.2",
+    "@tiptap/extension-text-style@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2"
+  ],
+  "registryDependencies": [
+    "@erbium/alert-classes",
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/menu",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/editor/editor-callout.tsx",
+      "target": "@editor/editor-callout.tsx",
+      "type": "registry:component",
+      "content": "import { calloutTones } from \"@erbium-ui/react/editor/blocks\";\nimport type {\n  CalloutTone,\n  EditorCalloutProps,\n} from \"@erbium-ui/react/editor/blocks\";\n\nimport { alertVariants } from \"@/registry/erbium/lib/classes/alert.js\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Menu,\n  MenuContent,\n  MenuRadioGroup,\n  MenuRadioItem,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst labels: Record<CalloutTone, string> = {\n  error: \"Error\",\n  info: \"Info\",\n  note: \"Note\",\n  success: \"Success\",\n  warning: \"Warning\",\n};\n\nconst variantOf = (tone: CalloutTone) =>\n  alertVariants[tone === \"note\" ? \"default\" : tone];\n\nconst ToneIcon = ({ tone }: { tone: CalloutTone }) => {\n  const { icon, iconClassName } = variantOf(tone);\n\n  return (\n    <span className={cn(\"contents\", iconClassName)}>\n      <Icon name={icon} />\n    </span>\n  );\n};\n\n/** A callout drawn as an alert. Its icon chooses the tone while the document can be edited. */\nconst EditorCallout = ({\n  children,\n  tone,\n  readOnly,\n  setTone,\n}: EditorCalloutProps) => (\n  <div\n    className={cn(\n      \"flex items-start gap-related rounded-lg border px-2.5 py-2\",\n      variantOf(tone).className\n    )}\n  >\n    <div contentEditable={false} className=\"flex h-lh items-center\">\n      {readOnly ? (\n        <>\n          <ToneIcon tone={tone} />\n          <span className=\"sr-only\">{labels[tone]}</span>\n        </>\n      ) : (\n        <Menu>\n          <MenuTrigger\n            render={<Button size=\"icon-xs\" variant=\"ghost\" />}\n            aria-label={`Callout tone, ${labels[tone]}`}\n          >\n            <ToneIcon tone={tone} />\n          </MenuTrigger>\n          <MenuContent align=\"start\">\n            <MenuRadioGroup\n              value={tone}\n              onValueChange={(next) => {\n                const chosen = calloutTones.find((item) => item === next);\n\n                if (chosen) {\n                  setTone(chosen);\n                }\n              }}\n            >\n              {calloutTones.map((item) => (\n                <MenuRadioItem key={item} value={item}>\n                  <ToneIcon tone={item} />\n                  {labels[item]}\n                </MenuRadioItem>\n              ))}\n            </MenuRadioGroup>\n          </MenuContent>\n        </Menu>\n      )}\n    </div>\n    <div className=\"min-w-0 flex-1\">{children}</div>\n  </div>\n);\n\nexport { EditorCallout };\n"
+    }
+  ]
+}

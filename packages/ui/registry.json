@@ -251,9 +251,12 @@
       "dependencies": [
         "@erbium-ui/react@^0.15.0",
         "@tiptap/core@~3.35.2",
+        "@tiptap/extension-details@~3.35.2",
         "@tiptap/extension-drag-handle-react@~3.35.2",
         "@tiptap/extension-drag-handle@~3.35.2",
         "@tiptap/extension-node-range@~3.35.2",
+        "@tiptap/extension-table@~3.35.2",
+        "@tiptap/extension-text-style@~3.35.2",
         "@tiptap/pm@~3.35.2",
         "@tiptap/react@~3.35.2",
         "@tiptap/suggestion@~3.35.2"
@@ -262,6 +265,7 @@
         "@erbium/button",
         "@erbium/editor",
         "@erbium/editor-block-menu",
+        "@erbium/editor-callout",
         "@erbium/editor-code-block",
         "@erbium/editor-link",
         "@erbium/editor-selection-popover",
@@ -1270,6 +1274,35 @@
         {
           "path": "src/editor/editor-block-menu.tsx",
           "target": "@editor/editor-block-menu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editor-callout",
+      "type": "registry:component",
+      "title": "Editor Callout",
+      "description": "Erbium editor callout component.",
+      "dependencies": [
+        "@erbium-ui/react@^0.15.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-details@~3.35.2",
+        "@tiptap/extension-table@~3.35.2",
+        "@tiptap/extension-text-style@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2"
+      ],
+      "registryDependencies": [
+        "@erbium/alert-classes",
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/editor/editor-callout.tsx",
+          "target": "@editor/editor-callout.tsx",
           "type": "registry:component"
         }
       ]

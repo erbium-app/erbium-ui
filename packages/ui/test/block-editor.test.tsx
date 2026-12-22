@@ -213,4 +213,41 @@ describe("Block Editor", () => {
     expect(screen.queryByRole("toolbar")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });
+
+  it("chooses the tone of a callout from its icon", async () => {
+    const user = userEvent.setup();
+    render(
+      <BlockEditor
+        label="Document"
+        defaultValue="<div data-type='callout'><p>Careful</p></div>"
+      />
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Callout tone, Note" })
+    );
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "Warning" })
+    );
+    await screen.findByRole("button", { name: "Callout tone, Warning" });
+    expect(screen.getByRole("textbox").textContent).toContain("Careful");
+  });
+
+  it("offers table actions only inside a table", async () => {
+    const user = userEvent.setup();
+    render(
+      <BlockEditor
+        label="Document"
+        defaultValue="<table><tr><td>Cell</td></tr></table><p>After</p>"
+      />
+    );
+    const surface = await screen.findByRole("textbox");
+    await user.click(screen.getByRole("button", { name: "Block actions" }));
+    const table = await screen.findByRole("menuitem", { name: "Table" });
+    table.focus();
+    await user.keyboard("{ArrowRight}");
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Insert row below" })
+    );
+    expect(surface.querySelectorAll("tr")).toHaveLength(2);
+  });
 });
