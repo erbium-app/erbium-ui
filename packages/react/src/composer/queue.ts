@@ -1,10 +1,10 @@
 import { createRandomId } from "#internal/random-id";
 
 /**
- * `waiting` for its turn, `sending` until the host takes it, or `failed`, which holds the prompts
- * behind it until it is retried or removed.
+ * `waiting` for its turn, `steering` until the reply that is running takes it in, `sending` until
+ * the host takes it, or `failed`, which holds the prompts behind it until it is retried or removed.
  */
-type ComposerQueueStatus = "waiting" | "sending" | "failed";
+type ComposerQueueStatus = "waiting" | "steering" | "sending" | "failed";
 
 interface ComposerQueueItem<Message> {
   readonly id: string;
@@ -25,9 +25,9 @@ interface ComposerQueue<Message> {
   subscribe: (listener: () => void) => () => void;
   /** Adds a prompt at the end and returns its id. */
   add: (message: Message) => string;
-  /** Removes a prompt that is not being sent, and returns it, such as to edit it. */
+  /** Removes a prompt that is not on its way, and returns it, such as to edit it. */
   take: (id: string) => Message | null;
-  /** Moves a prompt to a place in the order, never ahead of one being sent. */
+  /** Moves a prompt to a place in the order, never ahead of one on its way. */
   move: (id: string, index: number) => void;
   /** Lets a failed prompt go out again. */
   retry: (id: string) => void;
@@ -40,7 +40,20 @@ interface ComposerQueue<Message> {
   sendNext: (
     send: (message: Message, id: string) => Promise<void>
   ) => Promise<void>;
+  /**
+   * Gives a prompt to the reply that is running, ahead of the ones that wait. Resolve `true` once
+   * the reply has taken it in, or `false` when it ended first: the prompt then waits at the front
+   * for its own turn. A rejection keeps it as failed.
+   */
+  steer: (
+    id: string,
+    send: (message: Message, id: string) => Promise<boolean>
+  ) => Promise<void>;
 }
+
+// On its way to the host, so its place and its text are settled.
+const isLocked = ({ status }: ComposerQueueItem<unknown>) =>
+  status === "sending" || status === "steering";
 
 /**
  * Follow-ups written while the host is busy, sent one at a time and in order. Each keeps its id
@@ -75,6 +88,27 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
     });
   };
 
+  // Never ahead of the prompts on their way, which lead the queue.
+  const place = (item: ComposerQueueItem<Message>, index: number) => {
+    const rest = without(item.id);
+    const first = rest.filter(isLocked).length;
+    const at = Math.min(Math.max(index, first), rest.length);
+    publish({ items: rest.toSpliced(at, 0, item) });
+  };
+
+  const fail = (
+    { id, message }: ComposerQueueItem<Message>,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a rejection can hold anything.
+    error: unknown
+  ) => {
+    replace({
+      id,
+      message,
+      status: "failed",
+      reason: error instanceof Error ? error.message : "Send failed.",
+    });
+  };
+
   return {
     getSnapshot: () => state,
     subscribe(listener) {
@@ -93,7 +127,7 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
     take(id) {
       const item = find(id);
 
-      if (!item || item.status === "sending") {
+      if (!item || isLocked(item)) {
         return null;
       }
 
@@ -104,14 +138,9 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
     move(id, index) {
       const item = find(id);
 
-      if (!item || item.status === "sending") {
-        return;
+      if (item && !isLocked(item)) {
+        place(item, index);
       }
-
-      const rest = without(id);
-      const first = rest[0]?.status === "sending" ? 1 : 0;
-      const at = Math.min(Math.max(index, first), rest.length);
-      publish({ items: rest.toSpliced(at, 0, item) });
     },
     retry(id) {
       const item = find(id);
@@ -140,12 +169,27 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
         await send(message, id);
         publish({ items: without(id) });
       } catch (error) {
-        replace({
-          id,
-          message,
-          status: "failed",
-          reason: error instanceof Error ? error.message : "Send failed.",
-        });
+        fail(item, error);
+      }
+    },
+    async steer(id, send) {
+      const item = find(id);
+
+      if (!item || isLocked(item)) {
+        return;
+      }
+
+      const { message } = item;
+      place({ id, message, status: "steering" }, 0);
+
+      try {
+        if (await send(message, id)) {
+          publish({ items: without(id) });
+        } else {
+          replace({ id, message, status: "waiting" });
+        }
+      } catch (error) {
+        fail(item, error);
       }
     },
   };

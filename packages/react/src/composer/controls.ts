@@ -19,24 +19,21 @@ import type {
   ComposerMessage,
 } from "./core";
 import { followedPositions } from "./follow";
+import type { ComposerKeyHandler } from "./keys";
 import { useReferenceSources } from "./references";
-
-/** A file of a loaded draft that the host already has, with the result its upload gave. */
-interface ComposerUpload {
-  id: string;
-  file: File;
-  result: unknown;
-}
+import type { ComposerHeldDraft, ComposerUpload } from "./stash";
 
 interface Controls {
   delivery: ReturnType<typeof createComposerDelivery>;
-  submit: (editor: Editor) => void;
+  submit: (editor: Editor, intent?: "steer") => void;
   snapshot: (editor: Editor) => ComposerMessage<unknown>;
   load: (
     editor: Editor,
     draft: ComposerDraft,
     uploads?: readonly ComposerUpload[]
   ) => boolean;
+  unload: (editor: Editor) => ComposerHeldDraft | null;
+  registerKeys: (handler: ComposerKeyHandler) => () => void;
   blocked: boolean;
   scopeKey: string;
   validateEmpty: boolean;
@@ -64,12 +61,16 @@ const useComposerSubmission = () => {
 
 const useComposerActions = () => {
   const editor = useEditorInstance();
-  const { submit, delivery, snapshot, load } = useControls();
+  const { submit, delivery, snapshot, load, unload } = useControls();
 
   return {
-    submit: () => {
+    /**
+     * Sends the draft, as the submit key does. Pass `intent: "steer"` to ask the
+     * host to give it to the reply that is running, instead of what the root's `intent` asks.
+     */
+    submit: (options?: { intent?: "steer" }) => {
       if (editor) {
-        submit(editor);
+        submit(editor, options?.intent);
       }
     },
     snapshot: () => (editor ? snapshot(editor) : null),
@@ -79,6 +80,15 @@ const useComposerActions = () => {
      */
     load: (draft: ComposerDraft, uploads?: readonly ComposerUpload[]) =>
       isEditorEditable(editor) && load(editor, draft, uploads),
+    /**
+     * Takes the draft out and leaves the composer empty, as one Undo step. `load` puts it back.
+     * Returns `null` and changes nothing when the draft is empty, is being sent or has a file
+     * that is not uploaded.
+     */
+    unload: () =>
+      isEditorEditable(editor) && canSubmit(delivery.getSnapshot())
+        ? unload(editor)
+        : null,
     reconcile: delivery.reconcile,
     focus: () => editor?.commands.focus(),
     insertText: (text: string) =>
@@ -203,5 +213,3 @@ export {
   useComposerScopeKey,
   useComposerSubmission,
 };
-
-export type { ComposerUpload };

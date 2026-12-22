@@ -92,6 +92,48 @@ describe(createComposerQueue, () => {
   });
 });
 
+describe("steering", () => {
+  it("goes ahead of the ones that wait, and leaves once the reply takes it in", async () => {
+    const { queue, id } = filled("a", "b", "c");
+    let settleSteer!: (taken: boolean) => void;
+
+    const steering = queue.steer(
+      id(2),
+      async () =>
+        // oxlint-disable-next-line promise/avoid-new -- the reply decides when it takes the prompt.
+        await new Promise<boolean>((resolve) => {
+          settleSteer = resolve;
+        })
+    );
+
+    queue.move(id(1), 0);
+    expect(queue.take(id(2))).toBeNull();
+    expect(labels(queue)).toStrictEqual([
+      "c:steering",
+      "b:waiting",
+      "a:waiting",
+    ]);
+    settleSteer(true);
+    await steering;
+    expect(labels(queue)).toStrictEqual(["b:waiting", "a:waiting"]);
+  });
+
+  it("waits for its own turn when the reply ended first, and keeps a failure", async () => {
+    const { queue, id } = filled("a", "b");
+    await queue.steer(id(1), async () => await Promise.resolve(false));
+    expect(labels(queue)).toStrictEqual(["b:waiting", "a:waiting"]);
+    await queue.steer(
+      id(0),
+      async () => await Promise.reject(new Error("offline"))
+    );
+    expect(queue.getSnapshot().items[0]).toMatchObject({
+      message: "a",
+      status: "failed",
+      reason: "offline",
+    });
+  });
+});
+
 const Host = ({
   queue,
   ready,

@@ -3,20 +3,65 @@ import type { Node } from "@tiptap/pm/model";
 import type { RefObject } from "react";
 
 import type { AttachmentManager } from "#attachment-manager/core";
-import { readEditorReferences } from "#editor/reference/core";
+import {
+  editorReferenceText,
+  readEditorAttachments,
+  readEditorReference,
+  readEditorReferences,
+  restoreEditorReferences,
+} from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import { useStableCallback } from "#internal/use-stable-callback";
 
-import type { ComposerUpload } from "./controls";
+import { COMPOSER_DRAFT_VERSION, readComposerDraft } from "./core";
 import type { ComposerDraft } from "./core";
 import { followReferences, ownDraft } from "./follow";
 import { readDocument, replaceDraft } from "./recall";
+import type { ComposerHeldDraft, ComposerUpload } from "./stash";
 
 const noReferences: readonly EditorReference[] = [];
 
 /** Whether a draft holds nothing the reader could lose. */
 const isEmptyDraft = (doc: Node) =>
   doc.textContent.trim() === "" && readEditorReferences(doc).length === 0;
+
+/** A draft's document as it is stored. */
+const toDraft = (doc: Node) => {
+  const document: unknown = doc.toJSON();
+
+  return readComposerDraft({ version: COMPOSER_DRAFT_VERSION, document });
+};
+
+/** A draft on one line, its references by name. */
+const lineOf = (doc: Node) =>
+  doc
+    .textBetween(0, doc.content.size, " ", (node) =>
+      editorReferenceText(readEditorReference(node.attrs)?.label)
+    )
+    .replaceAll(/\s+/gu, " ")
+    .trim();
+
+/** The draft's files with their results, or `null` while one cannot be sent. */
+const heldUploads = <Result>(
+  { document }: ComposerDraft,
+  manager: AttachmentManager<Result> | undefined
+) => {
+  const held: ComposerUpload[] = [];
+
+  for (const { scope, id } of readEditorAttachments(document)) {
+    if (scope === manager?.scope) {
+      const upload = manager.uploads.get(id);
+
+      if (upload?.status !== "done") {
+        return null;
+      }
+
+      held.push({ id, file: upload.file, result: upload.result });
+    }
+  }
+
+  return held;
+};
 
 interface DraftLoaderOptions<Result> {
   manager?: AttachmentManager<Result>;
@@ -28,7 +73,7 @@ interface DraftLoaderOptions<Result> {
   restoringRef: RefObject<boolean>;
 }
 
-/** The two ways a host puts a draft in the editor: a stored one on mount, and one to edit. */
+/** How a host puts a draft in the editor, a stored one on mount or one to edit, and takes it out. */
 const useDraftLoader = <Result>({
   manager,
   attached,
@@ -51,15 +96,24 @@ const useDraftLoader = <Result>({
     }
   );
 
+  // The host's references leave with the old draft and lead the new one.
+  const replace = (editor: Editor, doc: Node | null) => {
+    followReferences(editor, noReferences);
+    editor.view.dispatch(replaceDraft(editor.state.tr, doc));
+    followReferences(editor, attached);
+    editor.commands.focus();
+  };
+
   const load = useStableCallback(
     (
       editor: Editor,
       draft: ComposerDraft,
       uploads: readonly ComposerUpload[] = []
     ) => {
-      const doc = readDocument(editor.schema, draft.document);
-
-      if (!doc || !isEmptyDraft(ownDraft(editor.state))) {
+      if (
+        !readDocument(editor.schema, draft.document) ||
+        !isEmptyDraft(ownDraft(editor.state))
+      ) {
         return false;
       }
 
@@ -69,17 +123,42 @@ const useDraftLoader = <Result>({
         manager?.uploads.adopt(id, file, result as Result);
       }
 
-      // The host's references leave with the empty draft and lead the loaded one.
-      followReferences(editor, noReferences);
-      editor.view.dispatch(replaceDraft(editor.state.tr, doc));
-      followReferences(editor, attached);
-      editor.commands.focus();
+      // A file whose upload is gone, as after a reload, reads as its name.
+      const document = manager
+        ? restoreEditorReferences(
+            draft.document,
+            ({ scope, id }) =>
+              scope !== manager.scope || manager.uploads.get(id) !== undefined
+          )
+        : draft.document;
+
+      replace(editor, readDocument(editor.schema, document));
 
       return true;
     }
   );
 
-  return { restore, load };
+  const unload = useStableCallback(
+    (editor: Editor): ComposerHeldDraft | null => {
+      const doc = ownDraft(editor.state);
+      const draft = isEmptyDraft(doc) ? null : toDraft(doc);
+      const uploads = draft && heldUploads(draft, manager);
+
+      if (!uploads) {
+        return null;
+      }
+
+      replace(editor, null);
+
+      return {
+        draft,
+        uploads,
+        text: lineOf(doc),
+      };
+    }
+  );
+
+  return { restore, load, unload };
 };
 
-export { useDraftLoader, isEmptyDraft, noReferences };
+export { toDraft, useDraftLoader, isEmptyDraft, noReferences };

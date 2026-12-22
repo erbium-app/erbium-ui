@@ -40,12 +40,7 @@ import {
   useComposerActions,
   useComposerSuggestions,
 } from "./controls";
-import {
-  createComposerDelivery,
-  acceptSubmission,
-  readComposerDraft,
-  COMPOSER_DRAFT_VERSION,
-} from "./core";
+import { createComposerDelivery, acceptSubmission } from "./core";
 import type {
   ComposerDraft,
   ComposerMessage,
@@ -58,13 +53,17 @@ import {
   isFollowTransaction,
   ownDraft,
 } from "./follow";
-import { isEmptyDraft, noReferences, useDraftLoader } from "./load";
+import { createComposerKeys } from "./keys";
+import { isEmptyDraft, noReferences, toDraft, useDraftLoader } from "./load";
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
 import { createRecall, isRecallTransaction } from "./recall";
 
 type StoredDraft = ComposerDraft | null;
+
+/** What the composer itself asks of a host: a new turn, or a word to the reply that is running. */
+type ComposerIntent = "send" | "steer";
 
 type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   children: ReactNode;
@@ -118,8 +117,10 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   onDraftChange?: (draft: ComposerDraft | null) => void;
 } & (
   | {
+      /** `intent` is the root's, unless a shortcut or `submit({ intent })` asked for another. */
       onSubmit: (
-        message: ComposerMessage<Data | undefined, Result>
+        message: ComposerMessage<Data | undefined, Result>,
+        details: { intent: Intent | ComposerIntent }
       ) => void | Promise<void>;
       delivery?: never;
     }
@@ -127,7 +128,11 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
       onSubmit?: never;
       delivery: {
         submit: (
-          request: ComposerRequest<Data | undefined, Intent | "send", Result>
+          request: ComposerRequest<
+            Data | undefined,
+            Intent | ComposerIntent,
+            Result
+          >
         ) => ComposerReceipt | Promise<ComposerReceipt>;
       };
     }
@@ -281,12 +286,13 @@ const Draft = <Data, Intent, Result>(
   const editorRef = useRef<Editor | null>(null);
 
   const delivery = useMemo(() => createComposerDelivery(), []);
+  const keys = useMemo(() => createComposerKeys(), []);
   const [generation, setGeneration] = useState(0);
   const revision = useRef(0);
   const restoring = useRef(false);
   useEffect(() => delivery.dispose, [delivery]);
 
-  const { restore, load } = useDraftLoader({
+  const { restore, load, unload } = useDraftLoader({
     manager,
     attached,
     revisionRef: revision,
@@ -321,7 +327,7 @@ const Draft = <Data, Intent, Result>(
     }
   );
 
-  const submit = useStableCallback((editor: Editor) => {
+  const submit = useStableCallback((editor: Editor, asked?: "steer") => {
     const reason = availability(
       contentState(editor, allowAttachmentsOnly, scopeKey, Boolean(manager)),
       blocked || readOnly,
@@ -359,7 +365,7 @@ const Draft = <Data, Intent, Result>(
       {
         operationId,
         snapshot: message,
-        intent: intent ?? "send",
+        intent: asked ?? intent ?? "send",
       },
       send,
       () => {
@@ -405,6 +411,7 @@ const Draft = <Data, Intent, Result>(
         extensions: [
           ...createEditorReferenceExtensions(referenceView),
           followExtension,
+          keys.extension,
           createRecall({
             history: readHistory,
             isEmpty: ({ doc }) => isEmptyDraft(doc),
@@ -421,6 +428,7 @@ const Draft = <Data, Intent, Result>(
       paste,
       pasteText,
       referenceView,
+      keys,
       readHistory,
     ]
   );
@@ -435,10 +443,12 @@ const Draft = <Data, Intent, Result>(
       submit,
       snapshot,
       load,
+      unload,
       allowAttachmentsOnly,
       sources,
       context,
       blocked: blocked || readOnly,
+      registerKeys: keys.register,
     }),
     [
       delivery,
@@ -447,6 +457,8 @@ const Draft = <Data, Intent, Result>(
       submit,
       snapshot,
       load,
+      unload,
+      keys,
       allowAttachmentsOnly,
       blocked,
       readOnly,
@@ -486,16 +498,8 @@ const Draft = <Data, Intent, Result>(
 
           if (onDraftChange && reported && state) {
             const own = ownDraft(state);
-            const document: unknown = own.toJSON();
 
-            onDraftChange(
-              isEmptyDraft(own)
-                ? null
-                : readComposerDraft({
-                    version: COMPOSER_DRAFT_VERSION,
-                    document,
-                  })
-            );
+            onDraftChange(isEmptyDraft(own) ? null : toDraft(own));
           }
 
           onDocumentChange?.(doc, details);
@@ -526,7 +530,7 @@ const ManagedDraft = <Data, Intent, Result>(
   return <Draft {...props} manager={manager} />;
 };
 
-const ComposerRoot = <Data, Intent, Result>(
+const ComposerRoot = <Data = undefined, Intent = "send", Result = unknown>(
   props: ComposerRootProps<Data, Intent, Result>
 ) => {
   const { scopeKey, attachments } = props;
@@ -556,4 +560,4 @@ const Composer = {
 
 export { Composer };
 
-export type { ComposerRootProps };
+export type { ComposerIntent, ComposerRootProps };

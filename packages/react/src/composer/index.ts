@@ -9,10 +9,12 @@ export {
   useComposerScopeKey,
   useComposerSubmission,
   useComposerTypingFocus,
+  useComposerKeys,
   useComposerQueue,
+  useComposerStash,
 } from "./client";
 
-export type { ComposerRootProps } from "./parts";
+export type { ComposerIntent, ComposerRootProps } from "./parts";
 
 export {
   canSubmit,
@@ -48,7 +50,17 @@ export type {
 
 export type { ComposerQueueOptions } from "./use-queue";
 
-export type { ComposerUpload } from "./controls";
+export type { ComposerKeyHandler } from "./keys";
+
+export { createComposerStash } from "./stash";
+
+export type {
+  ComposerHeldDraft,
+  ComposerStash,
+  ComposerStashItem,
+  ComposerStashOptions,
+  ComposerUpload,
+} from "./stash";
 
 export type { ComposerFiles } from "./attachments";
 

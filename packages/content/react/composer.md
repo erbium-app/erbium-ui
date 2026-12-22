@@ -35,16 +35,18 @@ Set `submitOn` to `"enter"` or `"mod-enter"`. It can change at any time, such as
 Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
-- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
+- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `unload`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
 - `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
+- `createComposerStash()` and `useComposerStash(stash)` [set drafts aside](#stash).
+- `useComposerKeys(handler)` handles [keys pressed in the draft](#keys).
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
 
 ## Messages and delivery
 
-`onSubmit(message)` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry.
+`onSubmit(message, { intent })` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry.
 
 For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
 
@@ -88,6 +90,53 @@ Call `queue.add(message)` from `onSubmit` while a reply runs. Resolve `send` onc
 - Stopping a reply makes the host ready, so call `queue.pause()` with it. `queue.resume()` continues. A pause ends when the queue empties.
 - `queue.move(id, index)` reorders. A prompt that is being sent cannot be moved or taken.
 - To edit one, call `load(draft, uploads)` from `useComposerActions()`, then `queue.take(id)` if it returned `true`. It returns `false` over unsent text. `uploads` gives back the `{ id, file, result }` of each attached file, so nothing uploads twice.
+
+### Steering
+
+Where the reply can take a message while it runs, `queue.steer(id, send)` gives it one ahead of the prompts that wait.
+
+```tsx
+onSubmit={(message, { intent }) => {
+  const id = queue.add(message);
+
+  if (intent === "steer") {
+    void queue.steer(id, sendToRunningReply);
+  }
+}}
+```
+
+`submit({ intent: "steer" })` sends the draft with that intent, such as from a shortcut. Resolve `send` with `true` once the reply has taken the prompt in, usually before its next model call. Resolve with `false` when the reply ended first: the prompt then waits at the front for its own turn, so it is neither lost nor sent twice. Until then its status is `steering`, and it cannot be moved or taken.
+
+## Stash
+
+A stash holds drafts set aside to write something else first.
+
+```tsx
+const stash = createComposerStash({ read, write });
+
+const { items, stash: setAside, restore, remove } = useComposerStash(stash);
+```
+
+- `stash()` empties the composer into the stash. It returns `false` for an empty draft, one being sent, or one with a file still uploading.
+- `restore(id)` puts a draft back, the latest unless given an id. It returns `false` over unsent text.
+- A draft set aside and then followed by a send comes back by itself once that is sent. Older ones wait for `restore`.
+- Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives every item after a change. Store `id`, `text` and `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
+
+To take the draft out for something else, call `unload()` from `useComposerActions()`. It returns the `{ draft, text, uploads }` that `load` puts back.
+
+## Keys
+
+`useComposerKeys((event) => boolean)` handles a key pressed in the draft; return `true` to keep it from the text and the browser. An open menu, the submit key and an inline completion come first, then the handlers in the order they mounted, then recall and the caret. Keys of an input method never reach it.
+
+```tsx
+useComposerKeys((event) => {
+  if (event.key !== "ArrowUp" || !draftIsEmpty) {
+    return false;
+  }
+
+  return editLastQueued();
+});
+```
 
 ## Files and references
 

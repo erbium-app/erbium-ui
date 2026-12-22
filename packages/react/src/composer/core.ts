@@ -140,15 +140,19 @@ const createComposerDelivery = () => {
 
 // A simple sender rejects only when it is safe to retry. Uncertain transports use receipts.
 const acceptSubmission =
-  <Data, Result>(
-    send: (message: ComposerMessage<Data, Result>) => void | Promise<void>
+  <Data, Intent, Result>(
+    send: (
+      message: ComposerMessage<Data, Result>,
+      details: { intent: Intent }
+    ) => void | Promise<void>
   ) =>
   async ({
     snapshot,
     operationId,
-  }: ComposerRequest<Data, unknown, Result>): Promise<ComposerReceipt> => {
+    intent,
+  }: ComposerRequest<Data, Intent, Result>): Promise<ComposerReceipt> => {
     try {
-      await send(snapshot);
+      await send(snapshot, { intent });
 
       return { operationId, kind: "accepted" };
     } catch (error) {
