@@ -788,6 +788,7 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/composer-queue",
+        "@erbium/composer-stash",
         "@erbium/dropzone",
         "@erbium/editor",
         "@erbium/editor-reference",
@@ -812,6 +813,7 @@
       "description": "Erbium composer queue block.",
       "dependencies": [
         "@erbium-ui/react@^0.16.0",
+        "@tanstack/react-hotkeys",
         "@tiptap/core@~3.35.2",
         "@tiptap/extension-highlight@~3.35.2",
         "@tiptap/extension-list@~3.35.2",
@@ -826,12 +828,49 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/spinner"
+        "@erbium/kbd",
+        "@erbium/spinner",
+        "@erbium/use-composer-shortcut"
       ],
       "files": [
         {
           "path": "src/blocks/composer-queue.tsx",
           "target": "@blocks/composer-queue.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "composer-stash",
+      "type": "registry:block",
+      "title": "Composer Stash",
+      "description": "Erbium composer stash block.",
+      "dependencies": [
+        "@erbium-ui/react@^0.16.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-highlight@~3.35.2",
+        "@tiptap/extension-list@~3.35.2",
+        "@tiptap/markdown@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "@tiptap/suggestion@~3.35.2",
+        "marked@~17.0.6"
+      ],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/input-group",
+        "@erbium/item",
+        "@erbium/kbd",
+        "@erbium/popover",
+        "@erbium/tooltip",
+        "@erbium/use-composer-shortcut"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/composer-stash.tsx",
+          "target": "@blocks/composer-stash.tsx",
           "type": "registry:block"
         }
       ]
@@ -3484,6 +3523,32 @@
           "path": "src/hooks/use-autoplay-progress.ts",
           "target": "@hooks/use-autoplay-progress.ts",
           "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-composer-shortcut",
+      "type": "registry:lib",
+      "title": "Use Composer Shortcut",
+      "description": "Erbium use composer shortcut lib.",
+      "dependencies": [
+        "@erbium-ui/react@^0.16.0",
+        "@tanstack/react-hotkeys",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-highlight@~3.35.2",
+        "@tiptap/extension-list@~3.35.2",
+        "@tiptap/markdown@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "@tiptap/suggestion@~3.35.2",
+        "marked@~17.0.6"
+      ],
+      "files": [
+        {
+          "path": "src/lib/use-composer-shortcut.ts",
+          "target": "@lib/use-composer-shortcut.ts",
+          "type": "registry:lib"
         }
       ]
     },

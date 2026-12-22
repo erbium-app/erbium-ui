@@ -25,6 +25,7 @@ import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
 import { ComposerQueue } from "./composer-queue";
+import { ComposerStash } from "./composer-stash";
 import { DropzoneOverlay } from "./dropzone";
 import { ReferencePreview } from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
@@ -282,6 +283,7 @@ const Composer = {
   PastedText,
   Attach,
   Queue: ComposerQueue,
+  Stash: ComposerStash,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,
 };

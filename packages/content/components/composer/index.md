@@ -41,16 +41,57 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 ## Follow-ups
 
-Let the user write on while a reply runs. Add what they send to a [queue](/docs/react/composer#follow-ups) and render `Composer.Queue` above the frame.
+Let the user write on while a reply runs. Add what they send to a [queue](/docs/react/composer#follow-ups) and render `Composer.Queue` above the frame. Keep it mounted while the queue is empty, since it also gives the draft its shortcuts.
 
 ```tsx
-<Composer.Root scopeKey={threadId} label="Prompt" onSubmit={queue.add}>
-  <Composer.Queue queue={queue} onSendNow={stop} />
+<Composer.Root
+  scopeKey={threadId}
+  label="Prompt"
+  onSubmit={(message, { intent }) => {
+    const id = queue.add(message);
+
+    if (intent === "steer") {
+      void queue.steer(id, steer);
+    }
+  }}
+>
+  <Composer.Queue queue={queue} onSteer={steer} stash={stash} />
   <Composer.Frame>…</Composer.Frame>
 </Composer.Root>
 ```
 
-It lists the prompts in order. Each can move up, go back into an empty composer to be edited, or be removed. A failed one shows its reason and Retry, and a paused queue shows Resume. Pass `onSendNow` where the reply can be interrupted for a prompt, and `readUploads` to give back the files of a prompt that is edited. Translate the buttons with `labels`.
+It lists the prompts in order. Each can move up, go back into the composer to be edited, or be removed. A failed one shows its reason and Retry, and a paused queue shows Resume.
+
+- `onSteer` gives a prompt to the reply that is running. Resolve `true` once the reply has taken it in, or `false` when it ended first, so the prompt waits for its own turn. Pass it only while a reply runs.
+- `onSendNow` is for a host that can only interrupt: stop the reply, and the prompt goes out next. Such a host receives `intent: "steer"` for a draft sent now, and does the same with it.
+- `stash` keeps unsent text while a prompt is edited, and brings it back after the send. Without it, editing needs an empty composer.
+- `readUploads` gives back the files of a prompt that is edited. Translate the buttons with `labels`.
+
+## Stash
+
+`Composer.Stash` goes in the toolbar. It sets the draft aside with its files, and lists the drafts set aside. A draft set aside to send something else first comes back by itself after that send. See [the stash](/docs/react/composer#stash) for storage.
+
+```tsx
+<Composer.Toolbar>
+  <Composer.Stash stash={stash} />
+  <Composer.Submit />
+</Composer.Toolbar>
+```
+
+## Shortcuts
+
+| Keys | Where | What it does |
+| --- | --- | --- |
+| Enter | Draft | Sends, or queues while a reply runs |
+| Mod+Enter | Draft | Steers the running reply with the draft |
+| Mod+Enter | Empty draft | Steers with the first queued prompt |
+| Arrow Up | Empty draft | Takes the last queued prompt back to edit it; with none, recalls the prompts sent before |
+| Mod+S | Draft | Stashes the draft |
+| Mod+S | Empty draft | Restores the stashed draft, or lists them when there are several |
+| Alt+Arrow Up, Alt+Arrow Down | Queued prompt | Moves it |
+| Delete | Queued prompt | Removes it |
+
+A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn off a shortcut with `shortcuts={{ now: "Alt+Enter", edit: null }}` on `Composer.Queue` and `shortcut` on `Composer.Stash`. An open menu keeps its keys, and so does an input method.
 
 ## Suggestions
 

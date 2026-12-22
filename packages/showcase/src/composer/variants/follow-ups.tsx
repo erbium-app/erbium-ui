@@ -1,5 +1,6 @@
 import {
   createComposerQueue,
+  createComposerStash,
   useComposerQueue,
 } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
@@ -13,7 +14,9 @@ export default function ComposerFollowUpsExample() {
     []
   );
 
+  const stash = useMemo(() => createComposerStash(), []);
   const [replying, setReplying] = useState("");
+  const [steered, setSteered] = useState<string[]>([]);
   const busy = replying !== "";
 
   // The reply takes a while, unless it is stopped.
@@ -32,6 +35,15 @@ export default function ComposerFollowUpsExample() {
 
   const send = ({ markdown }: ComposerMessage<unknown>) => {
     setReplying(markdown);
+    setSteered([]);
+  };
+
+  // A real agent takes it in before its next step.
+  const steer = async ({ markdown }: ComposerMessage<unknown>) => {
+    await Promise.resolve();
+    setSteered((prompts) => [...prompts, markdown]);
+
+    return true;
   };
 
   const stop = () => {
@@ -49,23 +61,36 @@ export default function ComposerFollowUpsExample() {
   return (
     <div className="grid w-full max-w-lg gap-related">
       <output className="text-caption text-muted-foreground">
-        {busy ? `Replying to “${replying}”` : "Ready"}
+        {busy
+          ? `Replying to “${[replying, ...steered].join("”, then “")}”`
+          : "Ready"}
       </output>
       <Composer.Root
         scopeKey="follow-ups"
         label="Prompt"
-        onSubmit={(message) => {
-          if (busy) {
-            queue.add(message);
-          } else {
+        onSubmit={(message, { intent }) => {
+          if (!busy) {
             send(message);
+
+            return;
+          }
+
+          const id = queue.add(message);
+
+          if (intent === "steer") {
+            void queue.steer(id, steer);
           }
         }}
       >
-        <Composer.Queue queue={queue} onSendNow={stop} />
+        <Composer.Queue
+          queue={queue}
+          stash={stash}
+          onSteer={busy ? steer : undefined}
+        />
         <Composer.Frame>
           <Composer.Input placeholder="Ask, then ask again" />
           <Composer.Toolbar>
+            <Composer.Stash stash={stash} />
             {busy && (
               <InputGroupButton
                 size="sm"

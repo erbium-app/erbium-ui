@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composer-stash",
+  "type": "registry:block",
+  "title": "Composer Stash",
+  "description": "Erbium composer stash block.",
+  "dependencies": [
+    "@erbium-ui/react@^0.16.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/input-group",
+    "@erbium/item",
+    "@erbium/kbd",
+    "@erbium/popover",
+    "@erbium/tooltip",
+    "@erbium/use-composer-shortcut"
+  ],
+  "files": [
+    {
+      "path": "src/blocks/composer-stash.tsx",
+      "target": "@blocks/composer-stash.tsx",
+      "type": "registry:block",
+      "content": "import {\n  useComposerActions,\n  useComposerAvailability,\n  useComposerStash,\n} from \"@erbium-ui/react/composer\";\nimport type { ComposerStash as Stash } from \"@erbium-ui/react/composer\";\nimport { useState } from \"react\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { InputGroupButton } from \"@/registry/erbium/ui/input-group\";\nimport {\n  Item,\n  ItemActions,\n  ItemContent,\n  ItemGroup,\n  ItemTitle,\n} from \"@/registry/erbium/ui/item\";\nimport { Kbd } from \"@/registry/erbium/ui/kbd.jsx\";\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTitle,\n  PopoverTrigger,\n} from \"@/registry/erbium/ui/popover.jsx\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\nimport { mainChord, useComposerShortcut } from \"@/registry/erbium/lib/use-composer-shortcut\";\nimport type { ComposerShortcut } from \"@/registry/erbium/lib/use-composer-shortcut\";\n\nconst stashLabels = {\n  stash: \"Stash prompt\",\n  stashed: \"Stashed prompts\",\n  restore: \"Restore\",\n  remove: \"Remove\",\n};\n\ntype ComposerStashLabels = typeof stashLabels;\n\ninterface ComposerStashProps {\n  stash: Stash;\n  /**\n   * Sets the draft aside, and in an empty composer brings the last one back, or lists them when\n   * there are several. Mod+S by default.\n   */\n  shortcut?: ComposerShortcut;\n  labels?: Partial<ComposerStashLabels>;\n  className?: string;\n}\n\n/**\n * Sets the draft aside to write something else first, and lists the ones set aside. Render it in\n * the toolbar.\n */\nconst ComposerStash = ({\n  stash,\n  shortcut = \"Mod+S\",\n  labels,\n  className,\n}: ComposerStashProps) => {\n  const { items, restore, remove, stash: setAside } = useComposerStash(stash);\n\n  const { focus } = useComposerActions();\n  const empty = useComposerAvailability() === \"empty\";\n  const [open, setOpen] = useState(false);\n  const text = { ...stashLabels, ...labels };\n\n  useComposerShortcut(shortcut, () => {\n    if (!empty) {\n      setAside();\n    } else if (items.length > 1) {\n      setOpen(true);\n    } else {\n      restore();\n    }\n\n    // Never the browser's Save, even with nothing to set aside.\n    return true;\n  });\n\n  const chord = mainChord(shortcut);\n  const label = items.length > 0 ? text.stashed : text.stash;\n\n  const icon = (\n    <>\n      <Icon name=\"archive\" />\n      {items.length > 0 && (\n        <span aria-hidden className=\"tabular-nums\">\n          {items.length}\n        </span>\n      )}\n    </>\n  );\n\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      <Tooltip>\n        {items.length > 0 ? (\n          <TooltipTrigger\n            render={<PopoverTrigger render={<InputGroupButton size=\"sm\" />} />}\n            aria-label={`${label}: ${items.length}`}\n            className={className}\n          >\n            {icon}\n          </TooltipTrigger>\n        ) : (\n          <TooltipTrigger\n            render={<InputGroupButton size=\"icon-sm\" disabled={empty} />}\n            aria-label={label}\n            className={className}\n            onClick={() => {\n              setAside();\n            }}\n          >\n            {icon}\n          </TooltipTrigger>\n        )}\n        <TooltipContent>\n          {label}\n          {chord !== null && <Kbd hotkey={chord} />}\n        </TooltipContent>\n      </Tooltip>\n      <PopoverContent\n        align=\"start\"\n        side=\"top\"\n        className=\"grid w-80 gap-related\"\n        finalFocus={() => {\n          focus();\n\n          return false;\n        }}\n      >\n        <PopoverTitle>{text.stashed}</PopoverTitle>\n        <ItemGroup className=\"max-h-60 overflow-y-auto\">\n          {items.map((item) => (\n            <Item key={item.id} size=\"xs\">\n              <ItemContent>\n                <ItemTitle dir=\"auto\">{item.text}</ItemTitle>\n              </ItemContent>\n              <ItemActions>\n                <Button\n                  size=\"xs\"\n                  variant=\"ghost\"\n                  onClick={() => {\n                    // Over unsent text the two change places.\n                    if (restore(item.id) || (setAside() && restore(item.id))) {\n                      setOpen(false);\n                    }\n                  }}\n                >\n                  {text.restore}\n                </Button>\n                <Button\n                  size=\"icon-xs\"\n                  variant=\"ghost\"\n                  aria-label={text.remove}\n                  onClick={() => {\n                    remove(item.id);\n\n                    if (items.length === 1) {\n                      setOpen(false);\n                    }\n                  }}\n                >\n                  <Icon name=\"x\" />\n                </Button>\n              </ItemActions>\n            </Item>\n          ))}\n        </ItemGroup>\n        {!empty && (\n          <Button\n            size=\"sm\"\n            variant=\"outline\"\n            onClick={() => {\n              if (setAside()) {\n                setOpen(false);\n              }\n            }}\n          >\n            {text.stash}\n          </Button>\n        )}\n      </PopoverContent>\n    </Popover>\n  );\n};\n\nexport { ComposerStash };\n\nexport type { ComposerStashLabels, ComposerStashProps };\n"
+    }
+  ]
+}

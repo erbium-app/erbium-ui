@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-composer-shortcut",
+  "type": "registry:lib",
+  "title": "Use Composer Shortcut",
+  "description": "Erbium use composer shortcut lib.",
+  "dependencies": [
+    "@erbium-ui/react@^0.16.0",
+    "@tanstack/react-hotkeys",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "files": [
+    {
+      "path": "src/lib/use-composer-shortcut.ts",
+      "target": "@lib/use-composer-shortcut.ts",
+      "type": "registry:lib",
+      "content": "import { useComposerKeys } from \"@erbium-ui/react/composer\";\nimport { matchesKeyboardEvent } from \"@tanstack/react-hotkeys\";\nimport type { RegisterableHotkeyChord } from \"@tanstack/react-hotkeys\";\n\n/** The keys of a composer action. `null` turns it off, and a list gives it several. */\ntype ComposerShortcut =\n  | RegisterableHotkeyChord\n  | readonly RegisterableHotkeyChord[]\n  | null;\n\nconst isList = (\n  shortcut: ComposerShortcut\n): shortcut is readonly RegisterableHotkeyChord[] => Array.isArray(shortcut);\n\nconst chordsOf = (shortcut: ComposerShortcut) => {\n  if (shortcut === null) {\n    return [];\n  }\n\n  return isList(shortcut) ? shortcut : [shortcut];\n};\n\n/** The first of a shortcut's keys, to show beside its action. */\nconst mainChord = (\n  shortcut: ComposerShortcut\n): RegisterableHotkeyChord | null => chordsOf(shortcut)[0] ?? null;\n\n/**\n * Runs an action of the composer from the draft. Return `false` to leave the key to the text,\n * such as an arrow with nothing to do.\n */\nconst useComposerShortcut = (\n  shortcut: ComposerShortcut,\n  run: () => boolean\n) => {\n  useComposerKeys((event) => {\n    if (\n      !chordsOf(shortcut).some((chord) => matchesKeyboardEvent(event, chord))\n    ) {\n      return false;\n    }\n\n    // A held chord acts once and stays away from the browser; a held arrow moves the caret.\n    return event.repeat ? event.metaKey || event.ctrlKey : run();\n  });\n};\n\nexport { mainChord, useComposerShortcut };\n\nexport type { ComposerShortcut };\n"
+    }
+  ]
+}

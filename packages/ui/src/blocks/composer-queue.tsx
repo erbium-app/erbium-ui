@@ -7,10 +7,13 @@ import type {
   ComposerMessage,
   ComposerQueue as Queue,
   ComposerQueueItem,
+  ComposerStash,
   ComposerUpload,
 } from "@erbium-ui/react/composer";
+import type { RegisterableHotkeyChord } from "@tanstack/react-hotkeys";
 import { useSyncExternalStore } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 
 import { Button } from "#components/button";
 import { Icon } from "#components/icon";
@@ -22,13 +25,18 @@ import {
   ItemGroup,
   ItemTitle,
 } from "#components/item";
+import { Kbd } from "#components/kbd";
 import { Spinner } from "#components/spinner";
+import { mainChord, useComposerShortcut } from "#lib/use-composer-shortcut";
+import type { ComposerShortcut } from "#lib/use-composer-shortcut";
 
 const queueLabels = {
   list: "Queued prompts",
   paused: "Queue paused",
   resume: "Resume",
   retry: "Retry",
+  steer: "Steer",
+  steering: "Steering",
   sendNow: "Send now",
   moveUp: "Move up",
   edit: "Edit",
@@ -37,14 +45,37 @@ const queueLabels = {
 
 type ComposerQueueLabels = typeof queueLabels;
 
+interface ComposerQueueShortcuts {
+  /** In an empty draft, takes the last prompt back to edit it. ArrowUp by default. */
+  edit: ComposerShortcut;
+  /**
+   * Gives the draft to the reply that is running, or the first prompt when there is no draft.
+   * Mod+Enter by default, and Mod+Shift+Enter for a composer that sends with Mod+Enter.
+   */
+  now: ComposerShortcut;
+}
+
+const queueShortcuts: ComposerQueueShortcuts = {
+  edit: "ArrowUp",
+  now: ["Mod+Enter", "Mod+Shift+Enter"],
+};
+
 type ComposerQueueProps<Data, Result> = Omit<
   ComponentProps<typeof ItemGroup>,
   "children"
 > & {
   queue: Queue<ComposerMessage<Data, Result>>;
   /**
-   * Interrupts the reply for one prompt, which is first in line by then. Without it, prompts
-   * wait for their turn.
+   * Gives a prompt to the reply that is running. Resolve `true` once the reply has taken it in,
+   * and `false` when it ended first, so the prompt waits for its own turn.
+   */
+  onSteer?: (
+    message: ComposerMessage<Data, Result>,
+    id: string
+  ) => Promise<boolean>;
+  /**
+   * Interrupts the reply for one prompt, which is first in line by then, where the reply cannot
+   * be steered. Without either, prompts wait for their turn.
    */
   onSendNow?: () => void;
   /**
@@ -54,48 +85,137 @@ type ComposerQueueProps<Data, Result> = Omit<
   readUploads?: (
     message: ComposerMessage<Data, Result>
   ) => readonly ComposerUpload[];
+  /** Where unsent text goes while a prompt is edited. Without it, editing needs an empty draft. */
+  stash?: ComposerStash;
+  /** Changes a shortcut, or turns it off with `null`. */
+  shortcuts?: Partial<ComposerQueueShortcuts>;
   labels?: Partial<ComposerQueueLabels>;
 };
 
 const hasUploads = (message: ComposerMessage<unknown>) =>
   message.attachments.some(({ result }) => result !== null);
 
+const isLocked = ({ status }: Pick<ComposerQueueItem<unknown>, "status">) =>
+  status === "sending" || status === "steering";
+
+/** What can be done with a queued prompt, by its buttons and from the draft. */
+const useQueueActions = <Data, Result>({
+  queue,
+  onSteer,
+  onSendNow,
+  readUploads,
+  stash,
+}: Pick<
+  ComposerQueueProps<Data, Result>,
+  "queue" | "onSteer" | "onSendNow" | "readUploads" | "stash"
+>) => {
+  type Prompt = ComposerQueueItem<ComposerMessage<Data, Result>>;
+
+  const { load, unload } = useComposerActions();
+  const vacant = useComposerAvailability() === "empty";
+
+  return {
+    vacant,
+    canEdit: ({ message }: Prompt) =>
+      readUploads !== undefined || !hasUploads(message),
+    /** Editing takes the place of the draft, which is set aside where it can be. */
+    edit: ({ id, message }: Prompt) => {
+      const held = stash && !vacant ? unload() : null;
+
+      if (load(createComposerDraft(message.document), readUploads?.(message))) {
+        queue.take(id);
+
+        if (held) {
+          stash?.add(held);
+        }
+      } else if (held) {
+        load(held.draft, held.uploads);
+      }
+    },
+    now:
+      onSteer || onSendNow
+        ? ({ id }: Prompt) => {
+            if (onSteer) {
+              void queue.steer(id, onSteer);
+            } else {
+              queue.retry(id);
+              queue.move(id, 0);
+              queue.resume();
+              onSendNow?.();
+            }
+          }
+        : undefined,
+    move: (id: string, by: number) => {
+      const { items } = queue.getSnapshot();
+      queue.move(id, items.findIndex((item) => item.id === id) + by);
+    },
+  };
+};
+
+type QueueActions<Data, Result> = ReturnType<
+  typeof useQueueActions<Data, Result>
+>;
+
 const QueuedPrompt = <Data, Result>({
   item,
   first,
+  editable,
   queue,
-  onSendNow,
-  readUploads,
+  actions,
+  nowLabel,
+  nowShortcut,
   labels,
-}: Pick<
-  ComposerQueueProps<Data, Result>,
-  "queue" | "onSendNow" | "readUploads"
-> & {
+}: Pick<ComposerQueueProps<Data, Result>, "queue"> & {
   item: ComposerQueueItem<ComposerMessage<Data, Result>>;
   first: boolean;
+  editable: boolean;
+  actions: QueueActions<Data, Result>;
+  nowLabel: string;
+  /** Shown on the prompt the shortcut would act on. */
+  nowShortcut: RegisterableHotkeyChord | null;
   labels: ComposerQueueLabels;
 }) => {
-  const { load } = useComposerActions();
-  // Editing takes the place of the draft, so it waits until there is none.
-  const vacant = useComposerAvailability() === "empty";
+  const { focus } = useComposerActions();
   const { id, message, status, reason } = item;
-  const editable = readUploads !== undefined || !hasUploads(message);
 
-  if (status === "sending") {
+  if (isLocked(item)) {
     return (
       <Item size="xs" aria-busy>
         <ItemContent>
-          <ItemTitle>{message.markdown}</ItemTitle>
+          <ItemTitle dir="auto">{message.markdown}</ItemTitle>
+          {status === "steering" && (
+            <ItemDescription>{labels.steering}</ItemDescription>
+          )}
         </ItemContent>
         <Spinner />
       </Item>
     );
   }
 
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const { key, altKey, target } = event;
+
+    if (altKey && (key === "ArrowUp" || key === "ArrowDown")) {
+      event.preventDefault();
+      // In one step, so the row keeps the focus it would lose by moving.
+      flushSync(() => {
+        actions.move(id, key === "ArrowUp" ? -1 : 1);
+      });
+
+      if (target instanceof HTMLElement && target.isConnected) {
+        target.focus();
+      }
+    } else if (key === "Delete" || key === "Backspace") {
+      event.preventDefault();
+      queue.take(id);
+      focus();
+    }
+  };
+
   return (
-    <Item size="xs">
+    <Item size="xs" onKeyDown={onKeyDown}>
       <ItemContent>
-        <ItemTitle>{message.markdown}</ItemTitle>
+        <ItemTitle dir="auto">{message.markdown}</ItemTitle>
         {status === "failed" && (
           <ItemDescription role="alert" className="text-error">
             {reason}
@@ -115,17 +235,20 @@ const QueuedPrompt = <Data, Result>({
             {labels.retry}
           </Button>
         )}
-        {status === "waiting" && onSendNow && (
+        {status === "waiting" && actions.now && (
           <Button
             size="xs"
             variant="ghost"
             onClick={() => {
-              queue.move(id, 0);
-              queue.resume();
-              onSendNow();
+              actions.now?.(item);
             }}
           >
-            {labels.sendNow}
+            {nowLabel}
+            {nowShortcut !== null && (
+              <span aria-hidden className="contents">
+                <Kbd hotkey={nowShortcut} />
+              </span>
+            )}
           </Button>
         )}
         {!first && (
@@ -133,26 +256,22 @@ const QueuedPrompt = <Data, Result>({
             size="icon-xs"
             variant="ghost"
             aria-label={labels.moveUp}
+            aria-keyshortcuts="Alt+ArrowUp"
             onClick={() => {
-              const { items } = queue.getSnapshot();
-              queue.move(id, items.findIndex((other) => other.id === id) - 1);
+              actions.move(id, -1);
             }}
           >
             <Icon name="chevron-up" />
           </Button>
         )}
-        {editable && (
+        {actions.canEdit(item) && (
           <Button
             size="icon-xs"
             variant="ghost"
             aria-label={labels.edit}
-            disabled={!vacant}
+            disabled={!editable}
             onClick={() => {
-              const draft = createComposerDraft(message.document);
-
-              if (load(draft, readUploads?.(message))) {
-                queue.take(id);
-              }
+              actions.edit(item);
             }}
           >
             <Icon name="pencil" />
@@ -162,6 +281,7 @@ const QueuedPrompt = <Data, Result>({
           size="icon-xs"
           variant="ghost"
           aria-label={labels.remove}
+          aria-keyshortcuts="Delete"
           onClick={() => {
             queue.take(id);
           }}
@@ -175,12 +295,16 @@ const QueuedPrompt = <Data, Result>({
 
 /**
  * The prompts waiting for a reply to finish, in the order they go out. Render it above the frame,
- * inside the root, so a prompt can go back into the draft to be edited.
+ * inside the root, so a prompt can go back into the draft to be edited. It also gives the draft
+ * its shortcuts for the queue, so keep it mounted while the queue is empty.
  */
 const ComposerQueue = <Data, Result>({
   queue,
+  onSteer,
   onSendNow,
   readUploads,
+  stash,
+  shortcuts,
   labels,
   ...props
 }: ComposerQueueProps<Data, Result>) => {
@@ -190,7 +314,48 @@ const ComposerQueue = <Data, Result>({
     queue.getSnapshot
   );
 
+  const { submit } = useComposerActions();
   const text = { ...queueLabels, ...labels };
+  const keys = { ...queueShortcuts, ...shortcuts };
+
+  const actions = useQueueActions({
+    queue,
+    onSteer,
+    onSendNow,
+    readUploads,
+    stash,
+  });
+
+  const { vacant, now } = actions;
+  const next = items.find((item) => item.status === "waiting");
+
+  useComposerShortcut(keys.edit, () => {
+    const last = items.findLast(
+      (item) => !isLocked(item) && actions.canEdit(item)
+    );
+
+    if (!vacant || !last) {
+      return false;
+    }
+
+    actions.edit(last);
+
+    return true;
+  });
+
+  useComposerShortcut(keys.now, () => {
+    if (!now) {
+      return false;
+    }
+
+    if (!vacant) {
+      submit({ intent: "steer" });
+    } else if (next) {
+      now(next);
+    }
+
+    return true;
+  });
 
   if (items.length === 0) {
     return null;
@@ -223,9 +388,11 @@ const ComposerQueue = <Data, Result>({
             key={item.id}
             item={item}
             first={index === 0}
+            editable={vacant || stash !== undefined}
             queue={queue}
-            onSendNow={onSendNow}
-            readUploads={readUploads}
+            actions={actions}
+            nowLabel={onSteer ? text.steer : text.sendNow}
+            nowShortcut={vacant && item === next ? mainChord(keys.now) : null}
             labels={text}
           />
         ))}
@@ -235,3 +402,5 @@ const ComposerQueue = <Data, Result>({
 };
 
 export { ComposerQueue };
+
+export type { ComposerQueueProps, ComposerQueueShortcuts };
