@@ -8,6 +8,7 @@ import {
   useComposerTypingFocus,
 } from "@erbium-ui/react/composer";
 import type {
+  ComposerUpload,
   ComposerContentPart,
   ComposerDraft,
   ComposerMessage,
@@ -26,10 +27,11 @@ import {
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
-import { Schema } from "effect";
+import { Option, Schema } from "effect";
 import { createContext, use, useEffect, useMemo, useState } from "react";
 
 import { Prompt } from "@/chat/schema";
+import type { PromptQueue } from "@/components/chat-queue";
 
 // Commands and the suggested prompt match what the agent's tools can do.
 const plugins: ComposerPlugin[] = [
@@ -63,6 +65,14 @@ const plugins: ComposerPlugin[] = [
 
 const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
+);
+
+const decodeSource = Schema.decodeUnknownOption(
+  Schema.Struct({
+    mimeType: Schema.String,
+    type: Schema.Literal("data"),
+    value: Schema.String,
+  })
 );
 
 /** The scope of a prompt's uploads, as its references name them. */
@@ -99,13 +109,38 @@ const promptText = ({ markdown, attachments: sent }: Snapshot) =>
     .filter(Boolean)
     .join("\n\n");
 
-const toPrompt = (message: Snapshot): PromptMessage => ({
+export const toPrompt = (message: Snapshot): PromptMessage => ({
   content: composerContentParts({
     ...message,
     markdown: promptText(message),
   }),
   metadata: { draft: createComposerDraft(message.document) },
 });
+
+// The bytes travel in the message, so a queued prompt gets its files back from there.
+const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
+  sent.flatMap(({ id, label, result }) => {
+    const source = Option.getOrNull(decodeSource(result));
+
+    return source
+      ? [
+          {
+            file: new File(
+              [
+                Uint8Array.from(
+                  atob(source.value),
+                  (byte) => byte.codePointAt(0) ?? 0
+                ),
+              ],
+              label,
+              { type: source.mimeType }
+            ),
+            id,
+            result,
+          },
+        ]
+      : [];
+  });
 
 /** What the preview shows: the text, then each file that goes with it. */
 const describePrompt = (message: Snapshot) =>
@@ -117,10 +152,12 @@ const describePrompt = (message: Snapshot) =>
   ].join("\n\n");
 
 interface ComposerProps {
-  /** Called with the prompt's content parts. The box clears once it resolves. */
-  onSubmit: (prompt: PromptMessage) => void | Promise<void>;
-  /** A reply is streaming: the send button becomes a stop button. */
+  /** Called with the captured prompt. The box clears once it resolves. */
+  onSubmit: (prompt: Snapshot) => void | Promise<void>;
+  /** A reply is streaming: the box offers Stop, and what is sent goes to the queue. */
   busy?: boolean;
+  /** The follow-ups waiting for the reply. */
+  queue?: PromptQueue;
   onStop?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
@@ -153,7 +190,7 @@ const usePromptForm = () =>
 
 type PanelValue = Pick<
   ComposerProps,
-  "busy" | "entrance" | "onStop" | "placeholder"
+  "busy" | "entrance" | "onStop" | "placeholder" | "queue"
 > & {
   form: ReturnType<typeof usePromptForm>;
   preview: string | null;
@@ -246,13 +283,32 @@ const usePanel = () => {
  * them all. Render it in one place at a time.
  */
 export const ComposerPanel = () => {
-  const { form, busy = false, entrance, onStop, placeholder } = usePanel();
+  const {
+    form,
+    busy = false,
+    entrance,
+    onStop,
+    placeholder,
+    queue,
+  } = usePanel();
 
   return (
     <PromptForm>
       <form.AppField name="prompt">
         {(field) => (
           <field.Field>
+            {queue && (
+              <PromptComposer.Queue
+                queue={queue}
+                readUploads={readUploads}
+                className="max-h-40 overflow-y-auto"
+                onSendNow={() => {
+                  if (busy) {
+                    onStop?.();
+                  }
+                }}
+              />
+            )}
             <PromptComposer.Frame>
               {/* A reply shows in the transcript, so it never draws the eye back to the box. */}
               <PromptComposer.Beam entrance={entrance} />
@@ -280,18 +336,24 @@ export const ComposerPanel = () => {
                   <Kbd>Tab</Kbd>
                   accepts a suggestion
                 </InputGroupText>
-                {busy ? (
+                {busy && (
                   <InputGroupButton
                     size="sm"
                     variant="secondary"
                     className="ms-auto"
-                    onClick={onStop}
+                    onClick={() => {
+                      // Stopping is not a request for the next prompt.
+                      queue?.pause();
+                      onStop?.();
+                    }}
                   >
                     Stop
                   </InputGroupButton>
-                ) : (
-                  <PromptComposer.Submit />
                 )}
+                <PromptComposer.Submit
+                  label={busy ? "Queue" : "Send"}
+                  className={busy ? "ms-0" : undefined}
+                />
               </PromptComposer.Toolbar>
             </PromptComposer.Frame>
             <PromptComposer.FileErrors />
@@ -313,6 +375,7 @@ export const ComposerPanel = () => {
 export const Composer = ({
   className,
   busy = false,
+  queue,
   entrance = true,
   onStop,
   onSubmit,
@@ -350,9 +413,10 @@ export const Composer = ({
       onStop,
       placeholder,
       preview,
+      queue,
       setPreview,
     }),
-    [busy, entrance, form, onStop, placeholder, preview]
+    [busy, entrance, form, onStop, placeholder, preview, queue]
   );
 
   return (
@@ -369,7 +433,7 @@ export const Composer = ({
       history={history}
       restoreDraft={restoreDraft}
       onDraftChange={onDraftChange}
-      blocked={busy || blocked}
+      blocked={blocked}
       onEmpty={() => {
         void validate("");
       }}
@@ -387,7 +451,7 @@ export const Composer = ({
           }
 
           try {
-            await onSubmit(toPrompt(snapshot));
+            await onSubmit(snapshot);
           } catch {
             return {
               operationId,

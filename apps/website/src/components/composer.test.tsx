@@ -197,17 +197,18 @@ describe(Composer, () => {
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps Enter from submitting during streaming and exposes Stop", async () => {
+  it("submits a follow-up during streaming, and exposes Stop", async () => {
     const onSubmit = vi.fn<() => void>();
     const onStop = vi.fn<() => void>();
     render(<PromptBox busy onSubmit={onSubmit} onStop={onStop} />);
     const surface = await screen.findByRole("textbox");
 
-    paste(surface, "Draft");
-    fireEvent.keyDown(surface, { key: "Enter" });
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
-    expect(onSubmit).not.toHaveBeenCalled();
     expect(onStop).toHaveBeenCalledOnce();
-    expect(surface.textContent).toBe("Draft");
+    paste(surface, "Then this");
+    fireEvent.click(screen.getByRole("button", { name: "Queue" }));
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
   });
 });

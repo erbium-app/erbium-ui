@@ -1,3 +1,5 @@
+import { useComposerQueue } from "@erbium-ui/react/composer";
+import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
   createLightboxHandle,
@@ -20,8 +22,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { agentTools } from "@/chat/tools";
 import { newChatDraft, useChatDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
-import { Composer, ComposerPanel } from "@/components/composer";
-import type { PromptMessage } from "@/components/composer";
+import { queueOf } from "@/components/chat-queue";
+import { Composer, ComposerPanel, toPrompt } from "@/components/composer";
 import {
   generatedImagesOf,
   imageReference,
@@ -97,8 +99,11 @@ const ChatSurface = ({
   onSend,
 }: ChatSurfaceProps) => {
   const router = useRouter();
+  const queue = useMemo(() => queueOf(threadId), [threadId]);
   const pending = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
+  // The last prompt never started: the composer or the queue holds it and says so.
+  const [unsent, setUnsent] = useState(false);
 
   useEffect(() => {
     mounted.current = true;
@@ -127,6 +132,10 @@ const ChatSurface = ({
         pending.current?.();
       }
     },
+    onError: () => {
+      // Follow-ups were written for a reply that never came.
+      queue.pause();
+    },
     onFinish: () => {
       // Moves this chat up the sidebar and picks up its title.
       void router.invalidate();
@@ -141,7 +150,10 @@ const ChatSurface = ({
   // Until the transcript arrives and any run is rejoined, the chat is still working.
   const catchingUp = (isHydrating || isLoading) && status === "ready";
 
-  const send = async (prompt: PromptMessage) => {
+  const settledStatus = unsent && status === "error" ? "ready" : status;
+  const shownStatus = catchingUp ? "submitted" : settledStatus;
+
+  const send = async (prompt: ComposerMessage<unknown>) => {
     // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
     const receipt = new Promise<void>((resolve) => {
       pending.current = resolve;
@@ -150,7 +162,7 @@ const ChatSurface = ({
     // A stopped or failed stream can resolve without ever starting.
     await Promise.race([
       receipt,
-      sendMessage(prompt).then(() => {
+      sendMessage(toPrompt(prompt)).then(() => {
         throw new Error("Missing prompt acknowledgement");
       }),
     ]).finally(() => {
@@ -158,7 +170,22 @@ const ChatSurface = ({
     });
   };
 
-  const sendFirst = async (prompt: PromptMessage) => {
+  const sendNext = async (prompt: ComposerMessage<unknown>) => {
+    setUnsent(false);
+
+    try {
+      await send(prompt);
+    } catch (error) {
+      if (mounted.current) {
+        setUnsent(true);
+        setMessages([...messages]);
+      }
+
+      throw error;
+    }
+  };
+
+  const sendFirst = async (prompt: ComposerMessage<unknown>) => {
     const { __TSR_key: place } = router.history.location.state;
     onSend();
     // The sidebar holds its place at once; the server lists it with its first run.
@@ -195,6 +222,22 @@ const ChatSurface = ({
       params: { chatId: threadId },
       to: "/chats/$chatId",
     });
+  };
+
+  const busy = isLoading || status === "submitted" || status === "streaming";
+
+  useComposerQueue(queue, {
+    // Not while the transcript loads or a run is rejoined, nor before the chat exists.
+    ready: !draft && !busy && !isHydrating,
+    send: sendNext,
+  });
+
+  const submit = async (prompt: ComposerMessage<unknown>) => {
+    if (busy) {
+      queue.add(prompt);
+    } else {
+      await (draft ? sendFirst(prompt) : sendNext(prompt));
+    }
   };
 
   const images = useMemo(
@@ -241,11 +284,12 @@ const ChatSurface = ({
         autoFocus={draft && autoFocus}
         // Only a new chat is greeted; opening or remounting one that exists is quiet.
         entrance={draft}
-        busy={isLoading || status === "submitted" || status === "streaming"}
+        busy={busy}
+        queue={queue}
         // A send now would discard the transcript still loading.
         blocked={!draft && isHydrating}
         onStop={stop}
-        onSubmit={draft ? sendFirst : send}
+        onSubmit={submit}
       >
         {empty ? (
           <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">
@@ -255,8 +299,8 @@ const ChatSurface = ({
           <Transcript
             threadId={threadId}
             messages={messages}
-            status={catchingUp ? "submitted" : status}
-            error={runError?.message}
+            status={shownStatus}
+            error={unsent ? undefined : runError?.message}
             onRetry={() => {
               void reload();
             }}

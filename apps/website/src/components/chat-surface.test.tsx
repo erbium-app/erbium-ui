@@ -31,6 +31,11 @@ import { ChatLayout } from "./chat-surface";
 
 interface Run {
   threadId: string;
+  /** The prompt it answers. */
+  text: string;
+  messageCount: number;
+  /** Starts the run and leaves it going. */
+  begin: () => void;
   start: () => void;
   fail: () => void;
 }
@@ -38,7 +43,11 @@ interface Run {
 let runs: Run[] = [];
 
 const decodeRun = Schema.decodeUnknownSync(
-  Schema.Struct({ threadId: Schema.String, runId: Schema.String })
+  Schema.Struct({
+    messages: Schema.Array(Schema.Unknown),
+    runId: Schema.String,
+    threadId: Schema.String,
+  })
 );
 
 // A server with empty transcripts whose runs each test starts or fails by hand.
@@ -52,12 +61,28 @@ const server = async (input: RequestInfo | URL, init?: RequestInit) => {
     return Response.json({ messages: [], activeRun: null, interrupts: null });
   }
 
-  const { threadId, runId } = decodeRun(await request.json());
+  if (request.url.endsWith("/cancel")) {
+    return Response.json({});
+  }
+
+  const { messages, runId, threadId } = decodeRun(await request.json());
+  const prompt = JSON.stringify(messages.at(-1));
 
   const stream = new ReadableStream<Uint8Array>({
     start: (controller) => {
       runs.push({
         threadId,
+        messageCount: messages.length,
+        text:
+          ["First", "Second", "Third"].find((text) => prompt.includes(text)) ??
+          prompt,
+        begin: () => {
+          controller.enqueue(
+            new TextEncoder().encode(
+              `data: ${JSON.stringify({ type: "RUN_STARTED", threadId, runId })}\n\n`
+            )
+          );
+        },
         start: () => {
           const events = [
             { type: "RUN_STARTED", threadId, runId },
@@ -156,6 +181,44 @@ const written = () => {
   }
 
   return text.textContent;
+};
+
+/** The follow-ups in line, in order. */
+const queued = () => {
+  const list = screen.queryByRole("region", { name: "Queued prompts" });
+
+  return [...(list?.querySelectorAll('[data-slot="item-title"]') ?? [])].map(
+    ({ textContent }) => textContent
+  );
+};
+
+/** Submits, and waits for the box to be ready for the next prompt. */
+const submitted = async (text: string) => {
+  await submit(text);
+  await waitFor(() => {
+    expect(written()).toBe("");
+  });
+};
+
+/** A chat with its first reply under way and two follow-ups in line. */
+const openBusy = async (path: string) => {
+  const router = open(path);
+  await send("First");
+  runs[0]?.begin();
+  await waitFor(() => {
+    expect(written()).toBe("");
+  });
+  await submitted("Second");
+  await submitted("Third");
+  expect(queued()).toStrictEqual(["Second", "Third"]);
+
+  return router;
+};
+
+const click = (name: string, index = 0) => {
+  const button = screen.getAllByRole("button", { name }).at(index);
+
+  fireEvent.click(button ?? document.body);
 };
 
 const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
@@ -350,6 +413,72 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(written()).toBe("Keep this");
     });
+  });
+
+  it("sends each follow-up once, in order and to its own chat", async () => {
+    const router = await openBusy("/chats/one");
+    await goTo(router, "two");
+    await waitFor(() => {
+      expect(queued()).toStrictEqual([]);
+    });
+    expect(runs).toHaveLength(1);
+
+    await goTo(router, "one");
+    await waitFor(() => {
+      expect(runs).toHaveLength(2);
+    });
+    runs[1]?.start();
+    await waitFor(() => {
+      expect(runs).toHaveLength(3);
+    });
+    runs[2]?.start();
+    await waitFor(() => {
+      expect(queued()).toStrictEqual([]);
+    });
+    expect(runs.map(({ threadId, text }) => [threadId, text])).toStrictEqual([
+      ["one", "First"],
+      ["one", "Second"],
+      ["one", "Third"],
+    ]);
+  });
+
+  it("holds the follow-ups after Stop until they are resumed", async () => {
+    await openBusy("/chats/stopped");
+    click("Stop");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+    });
+    expect(runs).toHaveLength(1);
+    click("Resume");
+    await waitFor(() => {
+      expect(runs[1]?.text).toBe("Second");
+    });
+  });
+
+  it("gives a follow-up back to edit", async () => {
+    await openBusy("/chats/edited");
+    click("Edit");
+    expect(written()).toBe("Second");
+    expect(queued()).toStrictEqual(["Third"]);
+    await submitted("");
+    expect(queued()).toStrictEqual(["Third", "Second"]);
+  });
+
+  it("sends one now, and keeps a failure for Retry", async () => {
+    await openBusy("/chats/now");
+    click("Send now", 1);
+    await waitFor(() => {
+      expect(runs[1]?.text).toBe("Third");
+    });
+    runs[1]?.fail();
+    await screen.findByRole("button", { name: "Retry" });
+    expect(runs).toHaveLength(2);
+    click("Retry");
+    await waitFor(() => {
+      expect(runs[2]?.text).toBe("Third");
+    });
+    // The failed attempt left nothing behind in the transcript.
+    expect(runs[2]?.messageCount).toBe(2);
   });
 
   it("works without storage", async () => {
