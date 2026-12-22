@@ -72,7 +72,7 @@ Return `rejected` with a reason when retrying is safe. A thrown error, mismatche
 A queue holds prompts written while the host is busy and sends them one at a time, in order.
 
 ```tsx
-const queue = createComposerQueue<ComposerMessage>();
+const queue = createComposerQueue<ComposerMessage<unknown>>();
 
 const { items, paused } = useComposerQueue(queue, {
   ready: !busy && connected,

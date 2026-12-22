@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composer-follow-ups",
+  "type": "registry:component",
+  "title": "Composer: Follow-ups",
+  "description": "Send a prompt, then send more while the reply runs. They wait in line above the composer. Move one up, edit it, remove it or send it now. Stop pauses the line until you choose **Resume**.",
+  "dependencies": ["@erbium-ui/react@^0.15.0"],
+  "registryDependencies": [
+    "@erbium/composer",
+    "@erbium/input-group",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  createComposerQueue,\n  useComposerQueue,\n} from \"@erbium-ui/react/composer\";\nimport type { ComposerMessage } from \"@erbium-ui/react/composer\";\nimport { Composer } from \"@/registry/erbium/components/blocks/composer\";\nimport { InputGroupButton } from \"@/registry/erbium/ui/input-group\";\nimport { useEffect, useMemo, useState } from \"react\";\n\nexport default function ComposerFollowUpsExample() {\n  const queue = useMemo(\n    () => createComposerQueue<ComposerMessage<unknown>>(),\n    []\n  );\n\n  const [replying, setReplying] = useState(\"\");\n  const busy = replying !== \"\";\n\n  // The reply takes a while, unless it is stopped.\n  useEffect(() => {\n    const timer = setTimeout(\n      () => {\n        setReplying(\"\");\n      },\n      replying === \"\" ? 0 : 6000\n    );\n\n    return () => {\n      clearTimeout(timer);\n    };\n  }, [replying]);\n\n  const send = ({ markdown }: ComposerMessage<unknown>) => {\n    setReplying(markdown);\n  };\n\n  const stop = () => {\n    setReplying(\"\");\n  };\n\n  useComposerQueue(queue, {\n    ready: !busy,\n    send: async (message) => {\n      await Promise.resolve();\n      send(message);\n    },\n  });\n\n  return (\n    <div className=\"grid w-full max-w-lg gap-related\">\n      <output className=\"text-caption text-muted-foreground\">\n        {busy ? `Replying to “${replying}”` : \"Ready\"}\n      </output>\n      <Composer.Root\n        scopeKey=\"follow-ups\"\n        label=\"Prompt\"\n        onSubmit={(message) => {\n          if (busy) {\n            queue.add(message);\n          } else {\n            send(message);\n          }\n        }}\n      >\n        <Composer.Queue queue={queue} onSendNow={stop} />\n        <Composer.Frame>\n          <Composer.Input placeholder=\"Ask, then ask again\" />\n          <Composer.Toolbar>\n            {busy && (\n              <InputGroupButton\n                size=\"sm\"\n                variant=\"secondary\"\n                onClick={() => {\n                  queue.pause();\n                  stop();\n                }}\n              >\n                Stop\n              </InputGroupButton>\n            )}\n            <Composer.Submit label={busy ? \"Queue\" : \"Send\"} />\n          </Composer.Toolbar>\n        </Composer.Frame>\n        <Composer.Error />\n      </Composer.Root>\n    </div>\n  );\n}\n",
+      "path": "src/composer/variants/follow-ups.tsx",
+      "target": "@components/showcase/composer/variants/follow-ups.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

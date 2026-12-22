@@ -24,6 +24,7 @@ import { EditorSuggestionMenu } from "#editor/editor-suggestion-menu";
 import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
+import { ComposerQueue } from "./composer-queue";
 import { DropzoneOverlay } from "./dropzone";
 import { ReferencePreview } from "./reference-preview";
 import type { ReferencePreviewResolver } from "./reference-preview";
@@ -280,6 +281,7 @@ const Composer = {
   FileErrors,
   PastedText,
   Attach,
+  Queue: ComposerQueue,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,
 };

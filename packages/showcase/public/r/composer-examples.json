@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All composer examples.",
   "name": "composer-examples",
-  "registryDependencies": ["@erbium-examples/composer-overview"],
+  "registryDependencies": [
+    "@erbium-examples/composer-overview",
+    "@erbium-examples/composer-follow-ups"
+  ],
   "title": "Composer examples",
   "type": "registry:item"
 }

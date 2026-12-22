@@ -1908,6 +1908,13 @@
         "source": "src/composer/variants/overview.tsx",
         "usage": ["src/composer/variants/overview.tsx", "src/uploading.ts"],
         "title": "Overview"
+      },
+      {
+        "exportName": "FollowUps",
+        "slug": "follow-ups",
+        "source": "src/composer/variants/follow-ups.tsx",
+        "usage": ["src/composer/variants/follow-ups.tsx"],
+        "title": "Follow-ups"
       }
     ]
   },

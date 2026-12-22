@@ -8856,9 +8856,31 @@
     {
       "description": "All composer examples.",
       "name": "composer-examples",
-      "registryDependencies": ["@erbium-examples/composer-overview"],
+      "registryDependencies": [
+        "@erbium-examples/composer-overview",
+        "@erbium-examples/composer-follow-ups"
+      ],
       "title": "Composer examples",
       "type": "registry:item"
+    },
+    {
+      "name": "composer-follow-ups",
+      "type": "registry:component",
+      "title": "Composer: Follow-ups",
+      "description": "Send a prompt, then send more while the reply runs. They wait in line above the composer. Move one up, edit it, remove it or send it now. Stop pauses the line until you choose **Resume**.",
+      "dependencies": ["@erbium-ui/react@^0.15.0"],
+      "registryDependencies": [
+        "@erbium/composer",
+        "@erbium/input-group",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/follow-ups.tsx",
+          "target": "@components/showcase/composer/variants/follow-ups.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "composer-overview",
@@ -8910,6 +8932,11 @@
           "path": "src/composer/composer.stories.tsx",
           "target": "@components/showcase/composer/composer.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/composer/variants/follow-ups.tsx",
+          "target": "@components/showcase/composer/variants/follow-ups.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/composer/variants/overview.tsx",

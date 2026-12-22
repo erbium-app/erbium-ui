@@ -5,6 +5,8 @@ import {
 
 import type { Meta, StoryObj } from "#types";
 
+import FollowUpsExample from "./variants/follow-ups";
+import FollowUpsSource from "./variants/follow-ups.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 
@@ -29,4 +31,14 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const FollowUps: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "follow-ups") },
+      source: { code: FollowUpsSource },
+    },
+  },
+  render: FollowUpsExample,
 };

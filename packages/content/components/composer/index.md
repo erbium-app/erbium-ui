@@ -39,6 +39,19 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 `Composer.Beam` sweeps once on mount and again on submission; pass `entrance={false}` to skip the first where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. Announce activity with `Composer.Status`, for example `activity="Thinking"`. Set `blocked` if the host cannot accept another message and place a Stop button in the toolbar when the agent can be interrupted.
 
+## Follow-ups
+
+Let the user write on while a reply runs. Add what they send to a [queue](/docs/react/composer#follow-ups) and render `Composer.Queue` above the frame.
+
+```tsx
+<Composer.Root scopeKey={threadId} label="Prompt" onSubmit={queue.add}>
+  <Composer.Queue queue={queue} onSendNow={stop} />
+  <Composer.Frame>…</Composer.Frame>
+</Composer.Root>
+```
+
+It lists the prompts in order. Each can move up, go back into an empty composer to be edited, or be removed. A failed one shows its reason and Retry, and a paused queue shows Resume. Pass `onSendNow` where the reply can be interrupted for a prompt, and `readUploads` to give back the files of a prompt that is edited. Translate the buttons with `labels`.
+
 ## Suggestions
 
 `Composer.Input` brings its own menu: `@` offers the draft's attachments and the host's `context`, and `/` the plugins' commands. Name the list with `suggestionsLabel`. Pass `plugins` to the root. Plugins can add commands, mention providers, Tiptap extensions and one inline completion provider. Tab accepts the highlighted option or a completion when the menu is closed. Escape dismisses the active suggestion.
