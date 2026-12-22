@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Composer: Follow-ups",
   "description": "Send a prompt, then send more while the reply runs. They wait in line above the composer. Move one up, edit it, remove it or send it now. Stop pauses the line until you choose **Resume**.",
-  "dependencies": ["@erbium-ui/react@^0.15.0"],
+  "dependencies": ["@erbium-ui/react@^0.16.0"],
   "registryDependencies": [
     "@erbium/composer",
     "@erbium/input-group",
