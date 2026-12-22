@@ -17,6 +17,8 @@ export { useComposerKeys } from "./keys";
 
 export { useComposerQueue } from "./use-queue";
 
+export { useComposerRequest } from "./use-request";
+
 export { useComposerStash } from "./use-stash";
 
 export { useComposerTypingFocus } from "./typing-focus";

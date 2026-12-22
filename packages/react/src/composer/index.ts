@@ -11,6 +11,7 @@ export {
   useComposerTypingFocus,
   useComposerKeys,
   useComposerQueue,
+  useComposerRequest,
   useComposerStash,
 } from "./client";
 
@@ -49,6 +50,8 @@ export type {
 } from "./queue";
 
 export type { ComposerQueueOptions } from "./use-queue";
+
+export type { ComposerRequestOptions } from "./use-request";
 
 export type { ComposerKeyHandler } from "./keys";
 

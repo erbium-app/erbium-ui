@@ -39,6 +39,7 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
 - `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
 - `createComposerStash()` and `useComposerStash(stash)` [set drafts aside](#stash).
+- `useComposerRequest(requests)` shows [approvals and questions](#requests) in place of the prompt.
 - `useComposerKeys(handler)` handles [keys pressed in the draft](#keys).
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
@@ -123,6 +124,26 @@ const { items, stash: setAside, restore, remove } = useComposerStash(stash);
 - Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives every item after a change. Store `id`, `text` and `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
 
 To take the draft out for something else, call `unload()` from `useComposerActions()`. It returns the `{ draft, text, uploads }` that `load` puts back.
+
+## Requests
+
+An agent can ask for something while the user writes. `useComposerRequest(requests)` returns the request to show in place of the input, or `null`.
+
+```tsx
+const Prompt = ({ requests }) => {
+  const request = useComposerRequest(requests);
+
+  return request ? (
+    <Answer key={request.id} request={request} />
+  ) : (
+    <Composer.Input />
+  );
+};
+```
+
+- A request waits until no key was pressed on the page for 1500 milliseconds, so one meant for the draft never answers it. Change that with `idle`.
+- They come one at a time. A new one never replaces the one on screen, and the next follows an answer at once.
+- The draft, its files and its history stay in the root. The input gets the focus back after the last answer.
 
 ## Keys
 
