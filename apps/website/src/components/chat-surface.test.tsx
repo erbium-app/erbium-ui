@@ -371,6 +371,22 @@ describe(ChatLayout, () => {
     expect(runs[0]?.threadId).not.toBe(first);
   });
 
+  it("starts from a prompt that fills the draft and never sends", async () => {
+    open("/");
+    await type("list");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /^Explain/u })).toBeNull();
+    });
+    click("List the workspace files");
+    expect(written()).toBe("List the workspace files");
+    expect(runs).toHaveLength(0);
+    await submit("");
+    await waitFor(() => {
+      expect(runs[0]?.text).toContain('"content":"List the workspace files"');
+    });
+    expect(screen.queryByRole("button", { name: /^Generate/u })).toBeNull();
+  });
+
   it("returns to the middle with the draft when nothing starts", async () => {
     const router = open();
     const surface = await send("Keep this");

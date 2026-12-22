@@ -33,6 +33,7 @@ import {
   steerPrompt,
   toPrompt,
 } from "@/components/composer";
+import { ComposerStarters } from "@/components/composer-starters";
 import {
   generatedImagesOf,
   imageReference,
@@ -335,6 +336,7 @@ const ChatSurface = ({
         >
           <ComposerPanel />
         </LightboxCompanion>
+        <ComposerStarters shown={empty} />
         <LightboxGallery
           label="Generated images"
           items={images.map((image) => ({ ...image, label: image.alt }))}
