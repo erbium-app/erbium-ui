@@ -66,7 +66,7 @@ const Preview = ({
   </ReferencePreview>
 );
 
-const Root = <Data, Intent, Result>({
+const Root = <Data = undefined, Intent = "send", Result = unknown>({
   resolve,
   attachments,
   children,

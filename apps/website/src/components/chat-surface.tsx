@@ -1,5 +1,8 @@
 import { useComposerQueue } from "@erbium-ui/react/composer";
-import type { ComposerMessage } from "@erbium-ui/react/composer";
+import type {
+  ComposerIntent,
+  ComposerMessage,
+} from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
   createLightboxHandle,
@@ -23,7 +26,13 @@ import { agentTools } from "@/chat/tools";
 import { newChatDraft, useChatDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
-import { Composer, ComposerPanel, toPrompt } from "@/components/composer";
+import { useChatStash } from "@/components/chat-stash";
+import {
+  Composer,
+  ComposerPanel,
+  steerPrompt,
+  toPrompt,
+} from "@/components/composer";
 import {
   generatedImagesOf,
   imageReference,
@@ -100,6 +109,7 @@ const ChatSurface = ({
 }: ChatSurfaceProps) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(threadId), [threadId]);
+  const stash = useChatStash(threadId, draftKey);
   const pending = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
   // The last prompt never started: the composer or the queue holds it and says so.
@@ -232,9 +242,19 @@ const ChatSurface = ({
     send: sendNext,
   });
 
-  const submit = async (prompt: ComposerMessage<unknown>) => {
+  const steer = async (prompt: ComposerMessage<unknown>, id: string) =>
+    await steerPrompt(threadId, prompt, id);
+
+  const submit = async (
+    prompt: ComposerMessage<unknown>,
+    intent: ComposerIntent
+  ) => {
     if (busy) {
-      queue.add(prompt);
+      const id = queue.add(prompt);
+
+      if (intent === "steer") {
+        void queue.steer(id, steer);
+      }
     } else {
       await (draft ? sendFirst(prompt) : sendNext(prompt));
     }
@@ -286,6 +306,8 @@ const ChatSurface = ({
         entrance={draft}
         busy={busy}
         queue={queue}
+        stash={stash}
+        onSteer={steer}
         // A send now would discard the transcript still loading.
         blocked={!draft && isHydrating}
         onStop={stop}

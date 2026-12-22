@@ -13,6 +13,8 @@ import type {
   ComposerDraft,
   ComposerMessage,
   ComposerPlugin,
+  ComposerIntent,
+  ComposerStash,
 } from "@erbium-ui/react/composer";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
@@ -32,6 +34,7 @@ import { createContext, use, useEffect, useMemo, useState } from "react";
 
 import { Prompt } from "@/chat/schema";
 import type { PromptQueue } from "@/components/chat-queue";
+import { callApi } from "@/http/client";
 
 // Commands and the suggested prompt match what the agent's tools can do.
 const plugins: ComposerPlugin[] = [
@@ -117,6 +120,28 @@ export const toPrompt = (message: Snapshot): PromptMessage => ({
   metadata: { draft: createComposerDraft(message.document) },
 });
 
+/**
+ * Gives a prompt to the chat's running reply. Resolves `false` when the reply ended before its
+ * next step. The run's messages carry text, so a prompt with files waits for its own turn.
+ */
+export const steerPrompt = async (
+  threadId: string,
+  message: Snapshot,
+  id: string
+) =>
+  message.attachments.some(({ result }) => result !== null)
+    ? false
+    : await callApi((client) =>
+        client.agent.steer({
+          payload: {
+            id,
+            threadId,
+            metadata: toPrompt(message).metadata,
+            text: promptText(message),
+          },
+        })
+      );
+
 // The bytes travel in the message, so a queued prompt gets its files back from there.
 const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
   sent.flatMap(({ id, label, result }) => {
@@ -153,11 +178,15 @@ const describePrompt = (message: Snapshot) =>
 
 interface ComposerProps {
   /** Called with the captured prompt. The box clears once it resolves. */
-  onSubmit: (prompt: Snapshot) => void | Promise<void>;
+  onSubmit: (prompt: Snapshot, intent: ComposerIntent) => void | Promise<void>;
   /** A reply is streaming: the box offers Stop, and what is sent goes to the queue. */
   busy?: boolean;
   /** The follow-ups waiting for the reply. */
   queue?: PromptQueue;
+  /** Gives a prompt to the running reply. `false` when it ended first. */
+  onSteer?: (prompt: Snapshot, id: string) => Promise<boolean>;
+  /** The drafts set aside in this chat. */
+  stash?: ComposerStash;
   onStop?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
@@ -190,7 +219,7 @@ const usePromptForm = () =>
 
 type PanelValue = Pick<
   ComposerProps,
-  "busy" | "entrance" | "onStop" | "placeholder" | "queue"
+  "busy" | "entrance" | "onSteer" | "onStop" | "placeholder" | "queue" | "stash"
 > & {
   form: ReturnType<typeof usePromptForm>;
   preview: string | null;
@@ -287,9 +316,11 @@ export const ComposerPanel = () => {
     form,
     busy = false,
     entrance,
+    onSteer,
     onStop,
     placeholder,
     queue,
+    stash,
   } = usePanel();
 
   const stop = () => {
@@ -308,11 +339,8 @@ export const ComposerPanel = () => {
                 queue={queue}
                 readUploads={readUploads}
                 className="max-h-40 overflow-y-auto"
-                onSendNow={() => {
-                  if (busy) {
-                    onStop?.();
-                  }
-                }}
+                stash={stash}
+                onSteer={busy ? onSteer : undefined}
               />
             )}
             <PromptComposer.Frame
@@ -343,6 +371,7 @@ export const ComposerPanel = () => {
                   <Icon name="plus" />
                   Attach
                 </PromptComposer.Attach>
+                {stash && <PromptComposer.Stash stash={stash} />}
                 <InputGroupText className="hidden sm:flex">
                   <Kbd>Shift</Kbd>
                   <Kbd>Enter</Kbd>
@@ -388,7 +417,9 @@ export const Composer = ({
   className,
   busy = false,
   queue,
+  stash,
   entrance = true,
+  onSteer,
   onStop,
   onSubmit,
   placeholder = "Ask the agent, @ for attachments, / for commands",
@@ -422,13 +453,15 @@ export const Composer = ({
       busy,
       entrance,
       form,
+      onSteer,
       onStop,
       placeholder,
       preview,
       queue,
       setPreview,
+      stash,
     }),
-    [busy, entrance, form, onStop, placeholder, preview, queue]
+    [busy, entrance, form, onSteer, onStop, placeholder, preview, queue, stash]
   );
 
   return (
@@ -457,13 +490,13 @@ export const Composer = ({
         setFocus("sent");
       }}
       delivery={{
-        submit: async ({ operationId, snapshot }) => {
+        submit: async ({ intent, operationId, snapshot }) => {
           if (!(await validate(promptText(snapshot)))) {
             return { operationId, kind: "rejected", reason: "" };
           }
 
           try {
-            await onSubmit(snapshot);
+            await onSubmit(snapshot, intent);
           } catch {
             return {
               operationId,

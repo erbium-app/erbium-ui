@@ -11,6 +11,7 @@ import * as Schema from "effect/Schema";
 
 import { persistence } from "@/chat/persistence.server";
 import { cancelRun, readRun, rejoinRun, startRun } from "@/chat/runs.server";
+import { steerRun } from "@/chat/steering.server";
 import {
   createChat,
   findChat,
@@ -136,6 +137,7 @@ const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
     )
     .handleRaw("load", ({ request }) => load(request))
     .handle("cancel", ({ payload }) => cancelRun(payload.runId))
+    .handle("steer", ({ payload }) => steerRun(payload))
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(

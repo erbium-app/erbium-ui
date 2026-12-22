@@ -15,6 +15,14 @@ export const Chat = Schema.Struct({
   updatedAt: Schema.Number,
 });
 
+/** A prompt for the chat's running reply. Its `id` becomes the message's. */
+export const Steer = Schema.Struct({
+  id: Schema.String,
+  metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+  text: Prompt,
+  threadId: Schema.String,
+});
+
 /*
  * A new chat has an empty title until the title generation that runs beside its first reply ends.
  * The generation is a run of its own, so any page can read it from its log under this id.

@@ -42,6 +42,13 @@ interface Run {
 
 let runs: Run[] = [];
 
+/** Prompts given to a running reply, which each test takes in or gives back by hand. */
+let steered: { text: string; settle: (taken: boolean) => void }[] = [];
+
+const decodeSteer = Schema.decodeUnknownSync(
+  Schema.Struct({ text: Schema.String })
+);
+
 const decodeRun = Schema.decodeUnknownSync(
   Schema.Struct({
     messages: Schema.Array(Schema.Unknown),
@@ -63,6 +70,20 @@ const server = async (input: RequestInfo | URL, init?: RequestInit) => {
 
   if (request.url.endsWith("/cancel")) {
     return Response.json({});
+  }
+
+  if (request.url.endsWith("/steer")) {
+    const { text } = decodeSteer(await request.json());
+
+    // oxlint-disable-next-line promise/avoid-new -- the test settles it.
+    return await new Promise<Response>((resolve) => {
+      steered.push({
+        text,
+        settle: (taken) => {
+          resolve(Response.json(taken));
+        },
+      });
+    });
   }
 
   const { messages, runId, threadId } = decodeRun(await request.json());
@@ -258,6 +279,7 @@ const drawLighthouse = () =>
 
 describe(ChatLayout, () => {
   beforeEach(() => {
+    steered = [];
     runs = [];
     localStorage.clear();
     Object.defineProperty(Element.prototype, "getAnimations", {
@@ -464,21 +486,93 @@ describe(ChatLayout, () => {
     expect(queued()).toStrictEqual(["Third", "Second"]);
   });
 
-  it("sends one now, and keeps a failure for Retry", async () => {
-    await openBusy("/chats/now");
-    click("Send now", 1);
+  it("steers the running reply, or waits for a turn when it ends first", async () => {
+    await openBusy("/chats/steered");
+    await type("Look at the tests");
+    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "Enter" });
     await waitFor(() => {
-      expect(runs[1]?.text).toBe("Third");
+      expect(steered.map(({ text }) => text)).toStrictEqual([
+        "Look at the tests",
+      ]);
+    });
+    expect(queued()).toStrictEqual(["Look at the tests", "Second", "Third"]);
+    steered[0]?.settle(true);
+    await waitFor(() => {
+      expect(queued()).toStrictEqual(["Second", "Third"]);
+    });
+
+    click("Steer", 1);
+    await waitFor(() => {
+      expect(steered[1]?.text).toBe("Third");
+    });
+    steered[1]?.settle(false);
+    await waitFor(() => {
+      expect(screen.queryByText("Steering")).toBeNull();
+    });
+    expect(queued()).toStrictEqual(["Third", "Second"]);
+  });
+
+  it("keeps a failed follow-up for Retry", async () => {
+    await openBusy("/chats/failed");
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(runs[1]?.text).toBe("Second");
     });
     runs[1]?.fail();
     await screen.findByRole("button", { name: "Retry" });
     expect(runs).toHaveLength(2);
     click("Retry");
     await waitFor(() => {
-      expect(runs[2]?.text).toBe("Third");
+      expect(runs[2]?.text).toBe("Second");
     });
     // The failed attempt left nothing behind in the transcript.
     expect(runs[2]?.messageCount).toBe(2);
+  });
+
+  it("moves what a new chat stashed to the chat once it starts", async () => {
+    const router = open();
+    await type("A long thought");
+    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+    expect(localStorage.getItem("erbium-chat-stash:new")).not.toBeNull();
+    await type("Another");
+    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+    await send("First");
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toContain("/chats/");
+    });
+    await waitFor(() => {
+      expect(localStorage.getItem("erbium-chat-stash:new")).toBeNull();
+    });
+    expect(
+      localStorage.getItem(
+        router.state.location.pathname.replace("/chats/", "erbium-chat-stash:")
+      )
+    ).toContain("A long thought");
+  });
+
+  it("stashes a prompt for its chat, and brings it back after the next send", async () => {
+    const router = open("/chats/stash");
+    await type("A long thought");
+    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+    expect(written()).toBe("");
+    expect(localStorage.getItem("erbium-chat-stash:stash")).toContain(
+      "A long thought"
+    );
+
+    await goTo(router, "other");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: "Stashed prompts: 1" })
+      ).toBeNull();
+    });
+    await goTo(router, "stash");
+    await screen.findByRole("button", { name: "Stashed prompts: 1" });
+    await send("First");
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(written()).toBe("A long thought");
+    });
   });
 
   it("works without storage", async () => {

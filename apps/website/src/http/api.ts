@@ -5,7 +5,7 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as Schema from "effect/Schema";
 
-import { Chat } from "@/chat/schema";
+import { Chat, Steer } from "@/chat/schema";
 
 /** The chat list the sidebar shows. A chat joins it with its first run. */
 const chats = HttpApiGroup.make("chats").add(
@@ -44,6 +44,11 @@ const agent = HttpApiGroup.make("agent").add(
   HttpApiEndpoint.post("cancel", "/api/chat/cancel", {
     payload: Schema.Struct({ runId: Schema.String, threadId: Schema.String }),
     success: HttpApiSchema.NoContent,
+  }),
+  // Answers once the running reply has taken the prompt in, or `false` when it ended first.
+  HttpApiEndpoint.post("steer", "/api/chat/steer", {
+    payload: Steer,
+    success: Schema.Boolean,
   })
 );
 

@@ -12,6 +12,7 @@ import { Effect, Latch, Stream } from "effect";
 
 import { agentModel, generateImage, listFiles, readFile } from "./agent.server";
 import { persistence } from "./persistence.server";
+import { openSteering, showSteering, steering } from "./steering.server";
 import { WorkspaceLive } from "./workspace.server";
 
 /*
@@ -63,13 +64,14 @@ export const startRun = Effect.fn("startRun")(function* start(input: RunInput) {
   runs.live.set(runId, controller);
 
   const started = yield* Latch.make();
+  const closeSteering = openSteering(input.threadId);
 
   const events = yield* Stream.toAsyncIterableEffect(
     AI.chat({
       adapter: agentModel(),
       messages: input.messages,
       // No streaming snapshots: a reader who rejoins replays the log, which would repeat them.
-      middleware: [withPersistence(persistence)],
+      middleware: [withPersistence(persistence), steering],
       resume: input.resume,
       runId: input.runId,
       threadId: input.threadId,
@@ -79,12 +81,16 @@ export const startRun = Effect.fn("startRun")(function* start(input: RunInput) {
       Stream.tap((event) =>
         event.type === EventType.RUN_STARTED ? started.open : Effect.void
       ),
+      Stream.flatMap((event) => Stream.fromIterable(showSteering(event))),
       // The run's tools read a workspace that opens with the run and closes when it ends.
       Stream.provide(WorkspaceLive),
       Stream.ensuring(
         Effect.andThen(
           started.open,
-          Effect.sync(() => runs.live.delete(runId))
+          Effect.andThen(
+            closeSteering,
+            Effect.sync(() => runs.live.delete(runId))
+          )
         )
       )
     )
