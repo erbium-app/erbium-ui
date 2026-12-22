@@ -137,19 +137,7 @@ describe("headless composer files", () => {
     expect(input.textContent?.trim()).toBe("@notes.md");
     click("Remove notes.md");
     expect(input.textContent?.trim()).toBe("");
-    // ProseMirror scrolls to the restored selection. jsdom has no range layout.
-    Object.assign(Range.prototype, {
-      getBoundingClientRect: () => input.getBoundingClientRect(),
-      getClientRects: () => input.getClientRects(),
-    });
-
-    try {
-      click("Undo");
-    } finally {
-      Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
-      Reflect.deleteProperty(Range.prototype, "getClientRects");
-    }
-
+    click("Undo");
     await screen.findByText("ready");
     click("Send");
     await waitFor(() => {
