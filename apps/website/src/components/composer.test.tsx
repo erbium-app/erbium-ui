@@ -211,4 +211,20 @@ describe(Composer, () => {
       expect(onSubmit).toHaveBeenCalledOnce();
     });
   });
+
+  it("stops a reply with Escape once the menu is closed", async () => {
+    const onStop = vi.fn<() => void>();
+    render(<PromptBox busy onSubmit={() => {}} onStop={onStop} />);
+    const surface = await screen.findByRole("textbox");
+    surface.focus();
+    paste(surface, "/");
+    await screen.findByRole("option", { name: /List files/u });
+    fireEvent.keyDown(surface, { key: "Escape" });
+    expect(onStop).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.queryByRole("option")).toBeNull();
+    });
+    fireEvent.keyDown(surface, { key: "Escape" });
+    expect(onStop).toHaveBeenCalledOnce();
+  });
 });

@@ -292,6 +292,12 @@ export const ComposerPanel = () => {
     queue,
   } = usePanel();
 
+  const stop = () => {
+    // Stopping is not a request for the next prompt.
+    queue?.pause();
+    onStop?.();
+  };
+
   return (
     <PromptForm>
       <form.AppField name="prompt">
@@ -309,7 +315,17 @@ export const ComposerPanel = () => {
                 }}
               />
             )}
-            <PromptComposer.Frame>
+            <PromptComposer.Frame
+              onKeyDown={(event) => {
+                // An open menu or a suggestion takes the first press, and a held key is no second.
+                const fresh = !event.defaultPrevented && !event.repeat;
+
+                if (busy && fresh && event.key === "Escape") {
+                  event.preventDefault();
+                  stop();
+                }
+              }}
+            >
               {/* A reply shows in the transcript, so it never draws the eye back to the box. */}
               <PromptComposer.Beam entrance={entrance} />
               <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
@@ -341,11 +357,7 @@ export const ComposerPanel = () => {
                     size="sm"
                     variant="secondary"
                     className="ms-auto"
-                    onClick={() => {
-                      // Stopping is not a request for the next prompt.
-                      queue?.pause();
-                      onStop?.();
-                    }}
+                    onClick={stop}
                   >
                     Stop
                   </InputGroupButton>
