@@ -15,7 +15,7 @@ import {
   useComposerCanSubmit,
   useComposerSubmission,
 } from "./index";
-import type { ComposerRequest, ComposerReceipt } from "./index";
+import type { ComposerIntent, ComposerRequest, ComposerReceipt } from "./index";
 
 const Controls = () => {
   const editor = useEditorInstance();
@@ -34,7 +34,13 @@ const Controls = () => {
       >
         Type
       </button>
-      <button type="button" disabled={!ready} onClick={submit}>
+      <button
+        type="button"
+        disabled={!ready}
+        onClick={() => {
+          submit();
+        }}
+      >
         Send
       </button>
       {state.kind === "uncertain" && (
@@ -51,7 +57,7 @@ const Controls = () => {
   );
 };
 
-type Request = ComposerRequest<undefined, "send">;
+type Request = ComposerRequest<undefined, ComposerIntent>;
 
 const fixture = (
   onSubmit: (request: Request) => Promise<ComposerReceipt> | ComposerReceipt,

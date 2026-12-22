@@ -60,7 +60,12 @@ const Controls = () => {
       >
         Undo
       </button>
-      <button type="button" onClick={submit}>
+      <button
+        type="button"
+        onClick={() => {
+          submit();
+        }}
+      >
         Send
       </button>
     </>
