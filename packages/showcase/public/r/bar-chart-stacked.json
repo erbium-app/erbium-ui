@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Bar Chart: Stacked",
   "description": "Stacked bars show each month's total and how desktop and mobile divide it. Only the outer end of each stack is rounded.",
-  "dependencies": ["@tanstack/charts@1.5.1"],
+  "dependencies": ["@tanstack/charts@1.6.1"],
   "registryDependencies": [
     "@erbium/bar-chart",
     "@erbium/chart",

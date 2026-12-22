@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Area Chart: Playground",
   "description": "",
-  "dependencies": ["@tanstack/charts@1.5.1"],
+  "dependencies": ["@tanstack/charts@1.6.1"],
   "registryDependencies": [
     "@erbium/area-chart",
     "@erbium/chart",

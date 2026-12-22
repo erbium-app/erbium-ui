@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Area Chart: Stacked",
   "description": "Stacked areas keep the total on the top edge and give each series a layer of its own thickness.",
-  "dependencies": ["@tanstack/charts@1.5.1"],
+  "dependencies": ["@tanstack/charts@1.6.1"],
   "registryDependencies": [
     "@erbium/area-chart",
     "@erbium/chart",

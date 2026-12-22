@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Chart stories",
   "description": "All chart variants as portable React CSF stories.",
-  "dependencies": ["@tanstack/charts@1.5.1"],
+  "dependencies": ["@tanstack/charts@1.6.1"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/area-chart",

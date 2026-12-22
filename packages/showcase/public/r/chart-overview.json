@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Chart: Overview",
   "description": "Each chart type with its default settings.",
-  "dependencies": ["@tanstack/charts@1.5.1"],
+  "dependencies": ["@tanstack/charts@1.6.1"],
   "registryDependencies": [
     "@erbium/area-chart",
     "@erbium/bar-chart",

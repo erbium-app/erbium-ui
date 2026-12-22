@@ -1151,7 +1151,7 @@
       "type": "registry:block",
       "title": "Area Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1175,7 +1175,7 @@
       "type": "registry:block",
       "title": "Area Chart: Stacked",
       "description": "Stacked areas keep the total on the top edge and give each series a layer of its own thickness.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1199,7 +1199,7 @@
       "type": "registry:item",
       "title": "Area Chart stories",
       "description": "All area-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -2938,7 +2938,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Horizontal",
       "description": "Horizontal bars list categories down the side, which leaves room for longer names. A single series hides the legend by default.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2962,7 +2962,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2986,7 +2986,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Stacked",
       "description": "Stacked bars show each month's total and how desktop and mobile divide it. Only the outer end of each stack is rounded.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -3010,7 +3010,7 @@
       "type": "registry:item",
       "title": "Bar Chart stories",
       "description": "All bar-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
@@ -6808,7 +6808,7 @@
       "type": "registry:component",
       "title": "Chart: Composition",
       "description": "A custom definition rendered with `Chart`: monthly revenue bars with a dashed target line. `chartTheme` and `chartTooltip` give it the same colors and tooltip as the chart types, and `ChartLegend` explains both marks.\n\n```tsx\nimport {\n  Chart,\n  ChartLegend,\n  chartTheme,\n  chartTooltip,\n  resolveChartSeries,\n} from \"@erbium/ui/charts/chart\";\nimport { barY, defineChart, ruleY } from \"@tanstack/charts\";\n\nconst definition = defineChart({\n  marks: [\n    barY(revenue, { x: \"month\", y: \"revenue\", fill: \"var(--chart-1)\" }),\n    ruleY([target]),\n  ],\n  scales,\n  theme: chartTheme,\n  tooltip: chartTooltip,\n});\n```",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": ["@erbium/chart", "@erbium/styles"],
       "files": [
         {
@@ -6833,7 +6833,7 @@
       "type": "registry:block",
       "title": "Chart: Overview",
       "description": "Each chart type with its default settings.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/bar-chart",
@@ -6860,7 +6860,7 @@
       "type": "registry:item",
       "title": "Chart stories",
       "description": "All chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -7227,7 +7227,7 @@
       "type": "registry:item",
       "title": "Checkbox stories",
       "description": "All checkbox variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/checkbox",
@@ -7381,7 +7381,7 @@
       "type": "registry:block",
       "title": "Checkbox: Table",
       "description": "Click a checkbox to toggle one row, or drag across rows to select or clear a range. The header checkbox reflects partial selection and selects all rows.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/styles",
@@ -16832,7 +16832,7 @@
       "type": "registry:block",
       "title": "Line Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "registryDependencies": [
         "@erbium/chart",
         "@erbium/line-chart",
@@ -16856,7 +16856,7 @@
       "type": "registry:item",
       "title": "Line Chart stories",
       "description": "All line-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.5.1"],
+      "dependencies": ["@tanstack/charts@1.6.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chart",
@@ -20118,7 +20118,7 @@
       "description": "All pagination variants as portable React CSF stories.",
       "dependencies": [
         "@tanstack/react-router@^1.171.0",
-        "@tanstack/react-table@9.3.3"
+        "@tanstack/react-table@9.3.7"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
@@ -20208,7 +20208,7 @@
       "type": "registry:block",
       "title": "Pagination: Table",
       "description": "Pages kept in state, for a table that fetches each page from the server. `onPageChange` moves the table to the page, and `onPageIntent` requests it before the click. A cache shared by both, such as TanStack Query's or an atom family's, lets the click reuse the request.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/pagination",
@@ -28282,7 +28282,7 @@
       "type": "registry:block",
       "title": "Table: Actions",
       "description": "A display column (`columnHelper.display`) renders a `<Menu />` of actions for each row.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -28309,7 +28309,7 @@
       "type": "registry:component",
       "title": "table demo",
       "description": "Erbium table demo example.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -28342,7 +28342,7 @@
       "type": "registry:block",
       "title": "Table: Footer",
       "description": "Define `footer` on a column and render `getFooterGroups()` inside `<TableFooter />`. The total is computed from the row model, so it stays correct as rows change.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -28578,7 +28578,7 @@
       "type": "registry:block",
       "title": "Table: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -28602,7 +28602,7 @@
       "type": "registry:block",
       "title": "Table: Playground",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
@@ -28622,7 +28622,7 @@
       "type": "registry:block",
       "title": "Table: Row Selection",
       "description": "Register `rowSelectionFeature` and add a display column of checkboxes. Click a row checkbox or drag across rows to select or clear a range. Selected `TableRow` elements use `data-state=selected`, and the header checkbox reflects partial or full selection.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/styles",
@@ -28647,7 +28647,7 @@
       "type": "registry:block",
       "title": "Table: RTL",
       "description": "Set `dir=\"rtl\"` on the table. Columns use logical classes such as `text-end`, so alignment follows the reading direction.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -28671,7 +28671,7 @@
       "type": "registry:item",
       "title": "Table stories",
       "description": "All table variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.3"],
+      "dependencies": ["@tanstack/react-table@9.3.7"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
