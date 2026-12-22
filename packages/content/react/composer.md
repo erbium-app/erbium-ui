@@ -32,6 +32,8 @@ Supply a unique `scopeKey` per active draft. Changing it destroys the editor and
 
 Set `submitOn` to `"enter"` or `"mod-enter"`. It can change at any time, such as from a setting, without resetting the draft. Shift+Enter inserts a break. Where touch is the only pointer, as on a phone, the return key inserts a line and the send button sends. Open suggestions handle Enter and Tab first. Set `readOnly` to prevent edits, or `blocked` to prevent sending while allowing edits. Set `allowAttachmentsOnly` when the host accepts files without text. Pass `onEmpty` to run form validation when the user tries to send an empty draft.
 
+Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
+
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
 - `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerScopeKey()` identifies the draft for scoped searches.

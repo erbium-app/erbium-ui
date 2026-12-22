@@ -22,7 +22,10 @@ import { ManagedEditorRoot, EditorRootContent } from "#editor/parts";
 import type { EditorRootProps } from "#editor/parts";
 import { createComposerExtensions } from "#editor/presets/composer";
 import type { ComposerPresetOptions } from "#editor/presets/composer";
-import { readEditorReferences } from "#editor/reference/core";
+import {
+  readEditorReferences,
+  restoreEditorReferences,
+} from "#editor/reference/core";
 import type { EditorReference } from "#editor/reference/core";
 import { createEditorReferenceExtensions } from "#editor/reference/node";
 import type { EditorReferenceOptions } from "#editor/reference/node";
@@ -62,6 +65,7 @@ import {
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
+import { createRecall, isRecallTransaction } from "./recall";
 
 type StoredDraft = ComposerDraft | null;
 
@@ -87,6 +91,12 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
    */
   attached?: readonly EditorReference[];
   attachments?: ComposerFiles<Result>;
+  /**
+   * Drafts sent before, oldest first, such as the chat's prompts. Up in an empty draft recalls
+   * the latest and then earlier ones, and Down returns. A file whose upload is gone reads as its
+   * name.
+   */
+  history?: readonly ComposerDraft[];
   /** The keys that send. It can change at any time, without resetting the draft. */
   submitOn?: "enter" | "mod-enter";
   taskItem?: ComposerPresetOptions["taskItem"];
@@ -105,7 +115,8 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   restoreDraft?: () => StoredDraft | Promise<StoredDraft>;
   /**
    * The draft after each edit, or `null` once it is empty or an accepted send clears it. A
-   * rejected or uncertain send keeps it. Restoring does not report back.
+   * rejected or uncertain send keeps it. Restoring, and browsing `history` without an edit, do
+   * not report back.
    */
   onDraftChange?: (draft: ComposerDraft | null) => void;
 } & (
@@ -159,6 +170,8 @@ const Submit = ({
 const noPlugins: readonly ComposerPlugin[] = [];
 
 const noReferences: readonly EditorReference[] = [];
+
+const noDrafts: readonly ComposerDraft[] = [];
 
 const isEmptyDraft = (doc: Node) =>
   doc.textContent.trim() === "" && readEditorReferences(doc).length === 0;
@@ -260,6 +273,7 @@ const Draft = <Data, Intent, Result>(
     plugins = noPlugins,
     context,
     attached = noReferences,
+    history = noDrafts,
     submitOn,
     taskItem,
     referenceView,
@@ -382,6 +396,17 @@ const Draft = <Data, Intent, Result>(
   // Read on each press, so a changed preference keeps the draft and its history.
   const shortcut = useStableCallback(() => submitOn);
 
+  // Read on each press. An upload the draft let go of cannot be sent again, so it becomes text.
+  const readHistory = useStableCallback(() =>
+    history.map(({ document }) =>
+      restoreEditorReferences(
+        document,
+        ({ scope, id }) =>
+          scope !== scopeKey || manager?.uploads.get(id) !== undefined
+      )
+    )
+  );
+
   const uploads = Boolean(files);
 
   const extensions = useMemo(
@@ -395,10 +420,23 @@ const Draft = <Data, Intent, Result>(
         extensions: [
           ...createEditorReferenceExtensions(referenceView),
           followExtension,
+          createRecall({
+            history: readHistory,
+            isEmpty: ({ doc }) => isEmptyDraft(doc),
+          }),
           ...(preset.extensions ?? []),
         ],
       }),
-    [preset, shortcut, taskItem, submit, uploads, paste, referenceView]
+    [
+      preset,
+      shortcut,
+      taskItem,
+      submit,
+      uploads,
+      paste,
+      referenceView,
+      readHistory,
+    ]
   );
 
   const validateEmpty = Boolean(props.onEmpty);
@@ -453,7 +491,12 @@ const Draft = <Data, Intent, Result>(
 
           const state = editorRef.current?.state;
 
-          if (onDraftChange && !restoring.current && !followed && state) {
+          const reported =
+            !followed &&
+            !restoring.current &&
+            !isRecallTransaction(details.transaction);
+
+          if (onDraftChange && reported && state) {
             const own = ownDraft(state);
             const document: unknown = own.toJSON();
 
