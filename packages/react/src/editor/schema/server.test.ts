@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
+import { pageBlocks } from "#editor/blocks/index";
+
 import { readBlockDocument } from "./index";
 
 describe("server document schema", () => {
@@ -23,5 +25,23 @@ describe("server document schema", () => {
     expect(() => readBlockDocument(input)).toThrow(
       /Expected|Unknown node|Invalid content/u
     );
+  });
+
+  it("reads page blocks only when they are passed", () => {
+    const page = {
+      type: "doc",
+      content: [
+        {
+          type: "callout",
+          attrs: { tone: "info" },
+          content: [
+            { type: "paragraph", content: [{ type: "text", text: "Read" }] },
+          ],
+        },
+      ],
+    };
+
+    expect(readBlockDocument(page, pageBlocks).textContent).toBe("Read");
+    expect(() => readBlockDocument(page)).toThrow("Unknown node type");
   });
 });

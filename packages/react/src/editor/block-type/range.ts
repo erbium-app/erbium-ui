@@ -1,15 +1,27 @@
 import { NodeRangeSelection } from "@tiptap/extension-node-range";
-import type { ResolvedPos } from "@tiptap/pm/model";
+import type { Node, ResolvedPos } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import type { Selection } from "@tiptap/pm/state";
 
 const isList = (name: string) =>
   name === "bulletList" || name === "orderedList" || name === "taskList";
 
+// Blocks inside these are blocks of their own, not lines of one.
+const containers = new Set([
+  "callout",
+  "detailsContent",
+  "tableCell",
+  "tableHeader",
+]);
+
 // A nested list is a block within its containing item or quote.
 const containerDepth = (pos: ResolvedPos) => {
-  for (let depth = pos.depth - 1; depth > 1; depth -= 1) {
+  for (let depth = pos.depth - 1; depth > 0; depth -= 1) {
     const { name } = pos.node(depth).type;
+
+    if (containers.has(name)) {
+      return depth;
+    }
 
     if (isList(name) || name === "blockquote") {
       return depth - 1;
@@ -17,6 +29,15 @@ const containerDepth = (pos: ResolvedPos) => {
   }
 
   return 0;
+};
+
+// A block's name in the menus, where Tiptap has another.
+const typeName = ({ type, attrs }: Node) => {
+  if (type.name === "heading") {
+    return `heading${String(attrs.level)}`;
+  }
+
+  return type.name === "details" ? "toggle" : type.name;
 };
 
 /** A text selection ending at the start of a block leaves that block untouched. */
@@ -84,12 +105,7 @@ const selectionType = (selection: Selection) => {
   let type: string | null = null;
 
   for (let i = range.index; i < range.end; i += 1) {
-    const node = range.parent.child(i);
-
-    const name =
-      node.type.name === "heading"
-        ? `heading${String(node.attrs.level)}`
-        : node.type.name;
+    const name = typeName(range.parent.child(i));
 
     if (type !== null && type !== name) {
       return "mixed";

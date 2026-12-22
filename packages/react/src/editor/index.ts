@@ -8,6 +8,7 @@ export {
   EditorTableOfContents,
   EditorToolbar,
   useEditorBlockType,
+  useEditorCommand,
   useEditorHeadingsSource,
   useEditorInstance,
   useEditorAttachments,

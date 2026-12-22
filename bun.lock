@@ -215,11 +215,14 @@
         "@testing-library/user-event": "catalog:",
         "@tiptap/core": "catalog:",
         "@tiptap/extension-code-block": "catalog:",
+        "@tiptap/extension-details": "catalog:",
         "@tiptap/extension-drag-handle": "catalog:",
         "@tiptap/extension-drag-handle-react": "catalog:",
         "@tiptap/extension-highlight": "catalog:",
         "@tiptap/extension-list": "catalog:",
         "@tiptap/extension-node-range": "catalog:",
+        "@tiptap/extension-table": "catalog:",
+        "@tiptap/extension-text-style": "catalog:",
         "@tiptap/markdown": "catalog:",
         "@tiptap/pm": "catalog:",
         "@tiptap/react": "catalog:",
@@ -241,11 +244,14 @@
         "@tanstack/react-hotkeys": "^1.0.1",
         "@tiptap/core": "~3.35.2",
         "@tiptap/extension-code-block": "~3.35.2",
+        "@tiptap/extension-details": "~3.35.2",
         "@tiptap/extension-drag-handle": "~3.35.2",
         "@tiptap/extension-drag-handle-react": "~3.35.2",
         "@tiptap/extension-highlight": "~3.35.2",
         "@tiptap/extension-list": "~3.35.2",
         "@tiptap/extension-node-range": "~3.35.2",
+        "@tiptap/extension-table": "~3.35.2",
+        "@tiptap/extension-text-style": "~3.35.2",
         "@tiptap/markdown": "~3.35.2",
         "@tiptap/pm": "~3.35.2",
         "@tiptap/react": "~3.35.2",
@@ -261,11 +267,14 @@
         "@tanstack/react-hotkeys",
         "@tiptap/core",
         "@tiptap/extension-code-block",
+        "@tiptap/extension-details",
         "@tiptap/extension-drag-handle",
         "@tiptap/extension-drag-handle-react",
         "@tiptap/extension-highlight",
         "@tiptap/extension-list",
         "@tiptap/extension-node-range",
+        "@tiptap/extension-table",
+        "@tiptap/extension-text-style",
         "@tiptap/markdown",
         "@tiptap/pm",
         "@tiptap/react",
@@ -428,11 +437,14 @@
     "@testing-library/user-event": "14.6.15",
     "@tiptap/core": "3.35.3",
     "@tiptap/extension-code-block": "3.35.3",
+    "@tiptap/extension-details": "3.35.3",
     "@tiptap/extension-drag-handle": "3.35.3",
     "@tiptap/extension-drag-handle-react": "3.35.3",
     "@tiptap/extension-highlight": "3.35.3",
     "@tiptap/extension-list": "3.35.3",
     "@tiptap/extension-node-range": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extension-text-style": "3.35.3",
     "@tiptap/markdown": "3.35.3",
     "@tiptap/pm": "3.35.3",
     "@tiptap/react": "3.35.3",
@@ -1383,6 +1395,8 @@
 
     "@tiptap/extension-collaboration": ["@tiptap/extension-collaboration@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3", "@tiptap/pm": "3.35.3", "@tiptap/y-tiptap": "^3.0.7", "yjs": "^13" } }, "sha512-DjRGttpt7ALjV2Nee/7YNniRWcqe4884uE9G9mzeZIok3Sc2jzAxpcxwJTjkDsfr5dH89UsHO3uP7lorPRRKXQ=="],
 
+    "@tiptap/extension-details": ["@tiptap/extension-details@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3", "@tiptap/extension-text-style": "3.35.3", "@tiptap/pm": "3.35.3" } }, "sha512-FwMMYLQyV2+pMk+pfGvwWx4CYza+zmfjGCULfpVDL2fEH0TqMSdKgF0ZPX4CdDDvV5gjMWttgLXIU2hsD0l21A=="],
+
     "@tiptap/extension-document": ["@tiptap/extension-document@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3" } }, "sha512-vfWnaRDLfMWyc4L4FeqN9zsbXIXkUVnlpMzJ4bWuwS/awYveYIO1XIMxwpcRNHSdCyfc5DxNcIN1lS5Cny+Vhw=="],
 
     "@tiptap/extension-drag-handle": ["@tiptap/extension-drag-handle@3.35.3", "", { "dependencies": { "@floating-ui/dom": "^1.6.13" }, "peerDependencies": { "@tiptap/core": "3.35.3", "@tiptap/extension-collaboration": "3.35.3", "@tiptap/extension-node-range": "3.35.3", "@tiptap/pm": "3.35.3", "@tiptap/y-tiptap": "^3.0.7" } }, "sha512-S7U8F3uEx58dwdOqSTJEYhMWR0nYX1l1gKPSDVpyV2bOC1XQql6eiLhLhqzp66VVpgv1lgTwk5rFmPqLkzHxTw=="],
@@ -1421,7 +1435,11 @@
 
     "@tiptap/extension-strike": ["@tiptap/extension-strike@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3" } }, "sha512-w+sAF+0DKTTYpigcSysjCeZ6/aw6RLexIybp9NUJg/hKugOU5Xb05ZpeUyFCWl1OkZICsqkTPPnL/kTmNtKhnA=="],
 
+    "@tiptap/extension-table": ["@tiptap/extension-table@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3", "@tiptap/pm": "3.35.3" } }, "sha512-4egBl/+g5c3+QVNtH0r2X+U6WflDEEB/Or0FDs+48JXa4zwUi0wL+108y6gPHqYYZz5FyWop1Kg8NmaFOkC9qg=="],
+
     "@tiptap/extension-text": ["@tiptap/extension-text@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3" } }, "sha512-WpF8yYta1vI1S7EooFEbfh1A+OMmxfnLBogVOg0oMpvdF7joxikUb0RdMQ7A20tiFTERvzdhPx9irPXMSFvr6g=="],
+
+    "@tiptap/extension-text-style": ["@tiptap/extension-text-style@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3" } }, "sha512-4K4j2te5YLzIiG55Kay9OP8NpsH8YvPKOZE+64UwZcbaihUTLRyDsT8q+hA20vtfRAdPW/enefARrySEubMobQ=="],
 
     "@tiptap/extension-underline": ["@tiptap/extension-underline@3.35.3", "", { "peerDependencies": { "@tiptap/core": "3.35.3" } }, "sha512-1lP5TZil1Kbf4PmHYFKgKdCt0HguHUxaDtOot7IFJp5SY1iuyVowuamvx2EwAdSU+QYt3AzW6xK8JmaDFYPCMg=="],
 

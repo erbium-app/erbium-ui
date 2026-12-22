@@ -1,6 +1,6 @@
 import { closeHistory } from "@tiptap/pm/history";
 import { Fragment } from "@tiptap/pm/model";
-import type { Schema } from "@tiptap/pm/model";
+import type { NodeType, Schema } from "@tiptap/pm/model";
 import { Selection } from "@tiptap/pm/state";
 import type { Transaction } from "@tiptap/pm/state";
 
@@ -17,7 +17,10 @@ type EditorBlockType =
   | "taskList"
   | "blockquote"
   | "codeBlock"
-  | "horizontalRule";
+  | "horizontalRule"
+  | "toggle"
+  | "callout"
+  | "table";
 
 const blockType = (schema: Schema, type: EditorBlockType) => {
   if (type === "heading1" || type === "heading2" || type === "heading3") {
@@ -27,7 +30,29 @@ const blockType = (schema: Schema, type: EditorBlockType) => {
     };
   }
 
+  if (type === "toggle") {
+    return { node: schema.nodes.details, attrs: { open: true } };
+  }
+
   return { node: schema.nodes[type], attrs: null };
+};
+
+// Three columns under a header row, the smallest table that reads as one.
+const createTable = ({ nodes }: Schema) => {
+  const { table, tableRow, tableHeader, tableCell } = nodes;
+
+  const row = (cell?: NodeType) => {
+    const filled = cell?.createAndFill();
+
+    return filled ? tableRow?.create(null, [filled, filled, filled]) : null;
+  };
+
+  const header = row(tableHeader);
+  const body = row(tableCell);
+
+  return table && header && body
+    ? table.create(null, [header, body, body])
+    : null;
 };
 
 const insertBlock = (
@@ -38,7 +63,9 @@ const insertBlock = (
   const block = getSelectedBlock(tr);
   const { schema } = tr.doc.type;
   const { node, attrs } = blockType(schema, type);
-  const next = node?.createAndFill(attrs);
+
+  const next =
+    type === "table" ? createTable(schema) : node?.createAndFill(attrs);
 
   if (!block || !next) {
     return false;
@@ -50,7 +77,7 @@ const insertBlock = (
   const start = replace ? block.pos : end;
 
   const paragraph =
-    next.isAtom && end === tr.doc.content.size
+    (next.isAtom || type === "table") && end === tr.doc.content.size
       ? schema.nodes.paragraph?.createAndFill()
       : null;
 

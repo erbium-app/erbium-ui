@@ -74,6 +74,7 @@
     "./editable": "./src/editable/index.ts",
     "./editor": "./src/editor/index.ts",
     "./editor/markdown": "./src/editor/markdown/index.ts",
+    "./editor/blocks": "./src/editor/blocks/index.ts",
     "./editor/schema": "./src/editor/schema/index.ts",
     "./editor/presets/block": "./src/editor/presets/block.ts",
     "./editor/presets/composer": "./src/editor/presets/composer.ts",
@@ -136,6 +137,10 @@
       "./editor/markdown": {
         "types": "./dist/editor/markdown/index.d.ts",
         "default": "./dist/editor/markdown/index.js"
+      },
+      "./editor/blocks": {
+        "types": "./dist/editor/blocks/index.d.ts",
+        "default": "./dist/editor/blocks/index.js"
       },
       "./editor/schema": {
         "types": "./dist/editor/schema/index.d.ts",
@@ -255,11 +260,14 @@
     "@testing-library/user-event": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-code-block": "catalog:",
+    "@tiptap/extension-details": "catalog:",
     "@tiptap/extension-drag-handle": "catalog:",
     "@tiptap/extension-drag-handle-react": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
     "@tiptap/extension-list": "catalog:",
     "@tiptap/extension-node-range": "catalog:",
+    "@tiptap/extension-table": "catalog:",
+    "@tiptap/extension-text-style": "catalog:",
     "@tiptap/markdown": "catalog:",
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
@@ -281,11 +289,14 @@
     "@tanstack/react-hotkeys": "^1.0.1",
     "@tiptap/core": "~3.35.2",
     "@tiptap/extension-code-block": "~3.35.2",
+    "@tiptap/extension-details": "~3.35.2",
     "@tiptap/extension-drag-handle": "~3.35.2",
     "@tiptap/extension-drag-handle-react": "~3.35.2",
     "@tiptap/extension-highlight": "~3.35.2",
     "@tiptap/extension-list": "~3.35.2",
     "@tiptap/extension-node-range": "~3.35.2",
+    "@tiptap/extension-table": "~3.35.2",
+    "@tiptap/extension-text-style": "~3.35.2",
     "@tiptap/markdown": "~3.35.2",
     "@tiptap/pm": "~3.35.2",
     "@tiptap/react": "~3.35.2",
@@ -307,6 +318,9 @@
     "@tiptap/extension-code-block": {
       "optional": true
     },
+    "@tiptap/extension-details": {
+      "optional": true
+    },
     "@tiptap/extension-drag-handle": {
       "optional": true
     },
@@ -320,6 +334,12 @@
       "optional": true
     },
     "@tiptap/extension-node-range": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extension-text-style": {
       "optional": true
     },
     "@tiptap/markdown": {

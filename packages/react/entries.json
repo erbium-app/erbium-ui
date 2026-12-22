@@ -2,6 +2,7 @@
   "client": [
     "cascader/index",
     "editable/index",
+    "editor/blocks/index",
     "editor/presets/block",
     "video-player/index",
     "video-player/hls"

@@ -10,7 +10,7 @@ import { blockType } from "./core";
 import type { EditorBlockType } from "./core";
 import { isList, selectedBlocks } from "./range";
 
-type Conversion = Exclude<EditorBlockType, "horizontalRule">;
+type Conversion = Exclude<EditorBlockType, "horizontalRule" | "table">;
 
 // A change of type can remove a checkbox, but must never drop child blocks.
 const itemText = (item: Node) =>
@@ -63,7 +63,7 @@ const conversionTarget = (tr: Transaction, type: Conversion) => {
       return null;
     }
 
-    const quote = node.type.name === "blockquote";
+    const quote = ["blockquote", "callout"].includes(node.type.name);
 
     if (!quote && !isList(node.type.name)) {
       sources.push(node);
@@ -130,6 +130,21 @@ const rebuildList = (
   return node.validContent(items) ? [node.create(null, items)] : null;
 };
 
+// The first line is the title, which must take everything in it.
+const buildToggle = (schema: Schema, [title, ...rest]: readonly Node[]) => {
+  const { detailsSummary: summary, detailsContent: content } = schema.nodes;
+  const { node, attrs } = blockType(schema, "toggle");
+  const body = content?.createAndFill(null, rest);
+
+  if (!node || !summary || !title || !body) {
+    return null;
+  }
+
+  return summary.validContent(title.content)
+    ? [node.create(attrs, [summary.create(null, title.content), body])]
+    : null;
+};
+
 const buildBlocks = (
   schema: Schema,
   type: Conversion,
@@ -155,8 +170,12 @@ const buildBlocks = (
     return null;
   }
 
+  const textAttrs = node.isTextblock ? attrs : null;
+
   const blocks = lines.map((line) =>
-    line.type === text && !attrs ? line : text.create(attrs, line.content)
+    line.type === text && !textAttrs
+      ? line
+      : text.create(textAttrs, line.content)
   );
 
   if (node.isTextblock) {
@@ -184,9 +203,57 @@ const buildBlocks = (
     return node.validContent(items) ? [node.create(null, items)] : null;
   }
 
+  if (type === "toggle") {
+    return buildToggle(schema, blocks);
+  }
+
   const content = Fragment.fromArray(blocks);
 
   return node.validContent(content) ? [node.create(null, content)] : null;
+};
+
+interface ConvertedRange {
+  start: number;
+  finish: number;
+  /** A prefix split adds a closing and an opening list token. */
+  offset: number;
+  sameList: boolean;
+  toggle: boolean;
+  /** Whether the selection reached the end of the converted blocks. */
+  throughEnd: boolean;
+}
+
+/** The same text, selected in the blocks it was converted to. */
+const mapText = (
+  doc: Node,
+  { anchor, head, $from, $to }: TextSelection,
+  { start, finish, offset, sameList, toggle, throughEnd }: ConvertedRange
+) => {
+  const first = Selection.near(doc.resolve(start));
+  const last = Selection.near(doc.resolve(finish), -1);
+
+  if (sameList) {
+    return TextSelection.create(
+      doc,
+      Math.min(last.to, anchor + offset),
+      Math.min(last.to, head + offset)
+    );
+  }
+
+  const left = first.from + $from.parentOffset;
+
+  if (toggle) {
+    return TextSelection.create(doc, left);
+  }
+
+  const right =
+    throughEnd || ($to.parentOffset === 0 && !$from.sameParent($to))
+      ? last.to
+      : last.$to.start() + $to.parentOffset;
+
+  return anchor > head
+    ? TextSelection.create(doc, right, left)
+    : TextSelection.create(doc, left, right);
 };
 
 const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
@@ -222,43 +289,20 @@ const convert = (tr: Transaction, type: Conversion, dispatch: boolean) => {
     const { selection } = tr;
     closeHistory(tr).replaceWith(from, to, content);
     const start = from + (before[0]?.nodeSize ?? 0);
-    const first = Selection.near(tr.doc.resolve(start));
+    const finish = start + Fragment.fromArray(blocks).size;
 
-    let next = first;
-
-    if (selection instanceof TextSelection && sameList) {
-      // A prefix split adds a closing and an opening list token.
-      const offset = before.length ? 2 : 0;
-
-      const last = Selection.near(
-        tr.doc.resolve(start + Fragment.fromArray(blocks).size),
-        -1
-      );
-
-      next = TextSelection.create(
-        tr.doc,
-        Math.min(last.to, selection.anchor + offset),
-        Math.min(last.to, selection.head + offset)
-      );
-    } else if (selection instanceof TextSelection) {
-      const finish = start + Fragment.fromArray(blocks).size;
-      const last = Selection.near(tr.doc.resolve(finish), -1);
-      const left = first.from + selection.$from.parentOffset;
-
-      const right =
-        selection.to >= to ||
-        (selection.$to.parentOffset === 0 &&
-          !selection.$from.sameParent(selection.$to))
-          ? last.to
-          : last.$to.start() + selection.$to.parentOffset;
-
-      next =
-        selection.anchor > selection.head
-          ? TextSelection.create(tr.doc, right, left)
-          : TextSelection.create(tr.doc, left, right);
-    }
-
-    tr.setSelection(next).scrollIntoView();
+    tr.setSelection(
+      selection instanceof TextSelection
+        ? mapText(tr.doc, selection, {
+            start,
+            finish,
+            sameList,
+            offset: before.length ? 2 : 0,
+            toggle: type === "toggle",
+            throughEnd: selection.to >= to,
+          })
+        : Selection.near(tr.doc.resolve(start))
+    ).scrollIntoView();
   }
 
   return true;

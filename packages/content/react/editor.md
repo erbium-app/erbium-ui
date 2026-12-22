@@ -210,9 +210,28 @@ The block and composer presets parse Markdown from plain-text paste. Rich HTML p
 
 Use `readBlockDocument(json)` from `@erbium-ui/react/editor/schema` on the server to rebuild the default block document and check its structure. It throws for invalid content. The host still validates versions, sizes, supported attributes, links and permissions.
 
-Both presets support headings 1–3, paragraphs, hard breaks, inline marks, links, lists, tasks, blockquotes, dividers and fenced code. Tables and images have no corresponding nodes. Keep the original JSON for storage. For model input, import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call it with `editor.getJSON()` on submit.
+Both presets support headings 1–3, paragraphs, hard breaks, inline marks, links, lists, tasks, blockquotes, dividers and fenced code. Images have no corresponding node. Keep the original JSON for storage. For model input, import `serializeMarkdown` from `@erbium-ui/react/editor/markdown` and call it with `editor.getJSON()` on submit.
 
 Both presets accept `clipboard.onFiles(files, { editor, origin })`. Return true synchronously to claim a file batch from paste or drop. Mixed text still follows normal editing rules. The host handles validation and uploads. Both presets use the Markdown renderers from their extra extensions on copy. For a different export policy, override `clipboard.serialize` with a custom serializer. Use `createMarkdownSerializer([extension])` for standalone exports. Keep private reference IDs out of clipboard HTML and Markdown.
+
+### Page blocks
+
+Toggles, callouts and tables are opt-in, so prompts and plain documents stay small. Add them from `@erbium-ui/react/editor/blocks`:
+
+```tsx
+import { createPageBlocks } from "@erbium-ui/react/editor/blocks";
+import { createBlockEditorExtensions } from "@erbium-ui/react/editor/presets/block";
+
+const extensions = createBlockEditorExtensions({
+  extensions: createPageBlocks({ callout: Callout }),
+});
+```
+
+Insert them with `insertEditorBlock("toggle")`, `"callout"` or `"table"`. `turnIntoEditorBlock` takes the first two, and the first selected line becomes the title of a toggle. Backspace at the start of a callout or a toggle's title unwraps it. `editorTableCommands` adds and removes rows and columns around the caret and runs only inside a table. `useEditorCommand(command)` tells a part of your own whether a command is `active` and `enabled`.
+
+`callout` frames a callout's blocks. It receives `tone`, `setTone`, `readOnly` and `children`, which it renders once. The tones are `note`, `info`, `success`, `warning` and `error`. Pass `toggleLabel` to name the button that opens a toggle.
+
+`pageBlocks` is the same list without a frame. Pass it wherever no editor is drawn: `readBlockDocument(json, pageBlocks)` checks a page on the server, and `createMarkdownSerializer(pageBlocks)` exports one, with callouts as GitHub alerts and toggles as `<details>`. Pasted Markdown does not create these blocks yet.
 
 ### Inline references
 
