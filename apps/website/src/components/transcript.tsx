@@ -152,6 +152,14 @@ const promptResolver = (
   };
 };
 
+/** The drafts of a chat's prompts, oldest first, for the composer to recall. */
+export const sentDrafts = (messages: readonly AgentMessage[]) =>
+  messages.flatMap((message) => {
+    const stored: unknown = message.metadata?.draft;
+
+    return message.role === "user" ? (readComposerDraft(stored) ?? []) : [];
+  });
+
 /** The draft a prompt was sent from, projected to text and references, when it carries one. */
 const sentDraftOf = (message: AgentMessage) => {
   const stored: unknown = message.metadata?.draft;

@@ -18,6 +18,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { agentTools } from "@/chat/tools";
+import { newChatDraft, useChatDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { Composer, ComposerPanel } from "@/components/composer";
 import type { PromptMessage } from "@/components/composer";
@@ -25,6 +26,7 @@ import {
   generatedImagesOf,
   imageReference,
   resolveImages,
+  sentDrafts,
   Transcript,
 } from "@/components/transcript";
 
@@ -78,6 +80,8 @@ interface ChatSurfaceProps {
   draft: boolean;
   /** Whether a new chat's composer takes focus as it mounts. */
   autoFocus?: boolean;
+  /** What the unsent prompt is stored under. Defaults to the chat's id. */
+  draftKey?: string;
   onSend: () => void;
 }
 
@@ -89,6 +93,7 @@ const ChatSurface = ({
   threadId,
   draft,
   autoFocus = true,
+  draftKey = threadId,
   onSend,
 }: ChatSurfaceProps) => {
   const router = useRouter();
@@ -216,6 +221,8 @@ const ChatSurface = ({
   );
 
   const resolve = useMemo(() => resolveImages(images), [images]);
+  const history = useMemo(() => sentDrafts(messages), [messages]);
+  const { restoreDraft, onDraftChange } = useChatDraft(draftKey);
 
   return (
     <Lightbox handle={gallery}>
@@ -223,6 +230,9 @@ const ChatSurface = ({
         context={context}
         attached={attached}
         resolve={resolve}
+        history={history}
+        restoreDraft={restoreDraft}
+        onDraftChange={onDraftChange}
         className={
           empty
             ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
@@ -316,6 +326,7 @@ const ChatLayout = () => {
         key={threadId}
         threadId={threadId}
         draft={chatId === undefined}
+        draftKey={chatId ?? newChatDraft}
         onSend={markSent}
       />
       <Outlet />

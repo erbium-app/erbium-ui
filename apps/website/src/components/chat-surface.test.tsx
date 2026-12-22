@@ -145,6 +145,25 @@ const send = async (text: string) => {
   return surface;
 };
 
+const prompt = () => screen.getByRole("textbox", { name: "Prompt" });
+
+/** What the reader wrote, without the suggestion shown after the caret. */
+const written = () => {
+  const text = prompt().cloneNode(true);
+
+  if (text instanceof Element) {
+    text.querySelector("[data-editor-completion]")?.remove();
+  }
+
+  return text.textContent;
+};
+
+const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
+  // SAFETY: the stand-in tree has this path.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not the app's registered type.
+  await router.navigate({ params: { chatId }, to: "/chats/$chatId" } as never);
+};
+
 const beam = () => document.querySelector('[data-slot="border-beam"]');
 
 const frame = () => document.querySelector('[data-slot="composer-frame"]');
@@ -177,6 +196,7 @@ const drawLighthouse = () =>
 describe(ChatLayout, () => {
   beforeEach(() => {
     runs = [];
+    localStorage.clear();
     Object.defineProperty(Element.prototype, "getAnimations", {
       configurable: true,
       value: () => [],
@@ -279,17 +299,89 @@ describe(ChatLayout, () => {
   it("leaves a reader who opens another chat before the run starts", async () => {
     const router = open();
     await send("Hello");
-    // SAFETY: the stand-in tree has this path.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not the app's registered type.
-    await router.navigate({
-      params: { chatId: "other" },
-      to: "/chats/$chatId",
-    } as never);
+    await goTo(router, "other");
     runs[0]?.start();
     await waitFor(() => {
       expect(heading()).toBeNull();
     });
     expect(router.state.location.pathname).toBe("/chats/other");
+  });
+
+  it("keeps each chat's unsent prompt across chats and a reload", async () => {
+    const router = open();
+    await type("New idea");
+    await goTo(router, "other");
+    await waitFor(() => {
+      expect(written()).toBe("");
+    });
+    await type("Reply");
+    await router.navigate({ to: "/" });
+    await waitFor(() => {
+      expect(written()).toBe("New idea");
+    });
+
+    // A reload mounts everything again from storage.
+    cleanup();
+    open("/chats/other");
+    await waitFor(() => {
+      expect(written()).toBe("Reply");
+    });
+  });
+
+  it("forgets a prompt once it is accepted, and keeps one that never started", async () => {
+    const router = open();
+    await send("Hello");
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(written()).toBe("");
+      expect(router.state.location.pathname).toMatch(/^\/chats\//u);
+    });
+    cleanup();
+    open();
+    await screen.findByRole("textbox", { name: "Prompt" });
+    expect(written()).toBe("");
+
+    runs = [];
+    await send("Keep this");
+    runs[0]?.fail();
+    await screen.findByText(/Send unconfirmed/u);
+    cleanup();
+    open();
+    await waitFor(() => {
+      expect(written()).toBe("Keep this");
+    });
+  });
+
+  it("works without storage", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("denied");
+      },
+      setItem: () => {
+        throw new Error("full");
+      },
+    });
+    open();
+    await send("Hello");
+    runs[0]?.start();
+    await waitFor(() => {
+      expect(written()).toBe("");
+    });
+  });
+
+  it("recalls the chat's prompts in an empty box", async () => {
+    vi.stubGlobal(
+      "fetch",
+      scriptedAgent(createChat().user("Hello").assistant("Hi."))
+    );
+    open();
+    await submit("Hello");
+    await screen.findByText("Hi.");
+    await waitFor(() => {
+      expect(written()).not.toContain("Hello");
+    });
+    fireEvent.keyDown(prompt(), { key: "ArrowUp" });
+    expect(written()).toBe("Hello");
   });
 
   it("streams a scripted reply into the chat", async () => {

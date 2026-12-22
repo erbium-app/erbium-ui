@@ -73,6 +73,7 @@ const attachments = {
   maxSize: 4_000_000,
   upload: fileContentSource,
   target: "page" as const,
+  largePaste: { minLength: 4000 },
 };
 
 /** A prompt as TanStack AI's `sendMessage` takes it, with the draft it came from to show it again. */
@@ -134,6 +135,12 @@ interface ComposerProps {
   attached?: readonly EditorReference[];
   /** Draws the references in `context` and `attached`. */
   resolve?: ReferencePreviewResolver;
+  /** The chat's prompts, oldest first, which Up recalls in an empty box. */
+  history?: readonly ComposerDraft[];
+  /** Gives back what was typed before, once the box mounts. */
+  restoreDraft?: () => ComposerDraft | null;
+  /** Called with the unsent draft as it changes, or `null` once it is sent or emptied. */
+  onDraftChange?: (draft: ComposerDraft | null) => void;
   children: React.ReactNode;
 }
 
@@ -201,15 +208,19 @@ const PromptForm = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+const hasTouchKeyboard = () =>
+  "matchMedia" in globalThis && matchMedia("(pointer: coarse)").matches;
+
 /*
  * Focuses the draft when asked, such as for a new chat or after a send. It belongs to the
  * composer, not the box, so moving the box, as into the lightbox, never takes focus.
  */
-const FocusWhen = ({ focus }: { focus: boolean }) => {
+const FocusWhen = ({ focus }: { focus: "mount" | "sent" | null }) => {
   const editor = useEditorInstance();
 
   useEffect(() => {
-    if (focus) {
+    // Opening a page must not raise a phone's keyboard; after a send it is already up.
+    if (focus === "sent" || (focus === "mount" && !hasTouchKeyboard())) {
       editor?.commands.focus();
     }
   }, [focus, editor]);
@@ -282,6 +293,7 @@ export const ComposerPanel = () => {
               </PromptComposer.Toolbar>
             </PromptComposer.Frame>
             <PromptComposer.FileErrors />
+            <PromptComposer.PastedText />
             <field.FieldError />
             <PromptComposer.Error />
           </field.Field>
@@ -308,10 +320,16 @@ export const Composer = ({
   context,
   attached,
   resolve,
+  history,
+  restoreDraft,
+  onDraftChange,
   children,
 }: ComposerProps) => {
   const [preview, setPreview] = useState<string | null>(null);
-  const [focus, setFocus] = useState(autoFocus);
+
+  const [focus, setFocus] = useState<"mount" | "sent" | null>(
+    autoFocus ? "mount" : null
+  );
 
   const form = usePromptForm();
 
@@ -346,6 +364,9 @@ export const Composer = ({
       context={context}
       attached={attached}
       resolve={resolve}
+      history={history}
+      restoreDraft={restoreDraft}
+      onDraftChange={onDraftChange}
       blocked={busy || blocked}
       onEmpty={() => {
         void validate("");
@@ -355,7 +376,7 @@ export const Composer = ({
       }}
       onClear={() => {
         form.reset();
-        setFocus(true);
+        setFocus("sent");
       }}
       delivery={{
         submit: async ({ operationId, snapshot }) => {

@@ -104,6 +104,7 @@
         "@tanstack/ai-persistence": "catalog:",
         "@tanstack/ai-react": "catalog:",
         "@tanstack/react-hotkeys": "catalog:",
+        "@tanstack/react-pacer": "catalog:",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
         "effect": "catalog:",
