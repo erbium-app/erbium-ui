@@ -28,10 +28,10 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
-| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. Drafts, queue and requests are [open](./28-agent-experience.md). |
+| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. It keeps drafts, a stash and a queue with steering. Requests are not wired yet ([28](./28-agent-experience.md)). |
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
-| Question, permission and queue docks | Missing as compositions |
+| Question, permission, plan and queue docks | Shown in the composer's [session](../packages/showcase/src/composer/variants/session.tsx) and [follow-ups](../packages/showcase/src/composer/variants/follow-ups.tsx) examples; the website has the queue |
 
 ## Transcript scrolling
 
@@ -161,11 +161,9 @@ Also keep these rules:
 
 | Primitive | Source | When |
 | --- | --- | --- |
-| Follow-up queue | `QueuedRunsControl.tsx` | Composer docks: send now, edit, cancel |
 | Notice stack | `ComposerBanner.tsx`, `ComposerBannerStack.tsx` | Fixed order above the composer |
 | Command menu | `ComposerCommandMenu.tsx` | Mentions and commands, on Autocomplete |
 | Prompt history | `composerPromptHistory.ts` | With the composer; skip automated messages |
-| Draft stash | `useComposerStash.ts` | After drafts persist |
 | Plan card | `ProposedPlanCard.tsx` | Plan mode: collapse, copy, download |
 | Turn minimap | `TimelineMinimap.tsx` | After previous and next message commands |
 | Find in thread | `threadFind.ts`, `threadFindHighlights.ts` | Long threads; CSS highlights, opens folds |
@@ -200,7 +198,7 @@ Read from source on 2026-12-03; the app was not run. Elavie's chat is built on i
 | Turn activity: connecting, waiting, thinking, streaming, settling, complete, error; "Responded in 4.2s" | `turn-activity.tsx` | Keep the statuses and the elapsed label. The stages are shown by `Matrix`, built from zero |
 | Message actions (retry, edit, copy, download) shown once a reply finishes; branch navigator "2 / 3" | `message-actions.tsx`, `session-branch-navigator.tsx` | Actions done; edit and branches remain ([28](./28-agent-experience.md) C3) |
 | Follow-up suggestions | `follow-ups.tsx` | Keep |
-| Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Keep the model, later; see Composer docks |
+| Steering queue: queue while busy, steer at a step boundary or interrupt, reorder and edit | `@erbium/composer` | Done in the composer |
 | Optimistic message replaced by its durable ID, kept mounted by an index key | `session-transcript.tsx` | Replace with client IDs, as the website does: the prompt and reply IDs are made before sending, so no row remounts |
 | Lifecycle machine (xstate) with tags such as `retainPrompt` and `hideFollowUps` | `session-lifecycle-machine.ts` | App concern. The status union is enough for the UI |
 | Tiptap composer, mentions, stash, voice, prompt enhancing, border beam | `@erbium/composer` | Use Tiptap for text and references. Defer voice and optional enhancements. |
@@ -254,14 +252,13 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | `@erbium-ui/react/composer` | Scoped drafts, submission decisions and receipts. Editor handles Enter and IME. The session owns recall, Stop and held requests. | Plan section 4 |
 | Block | `trace`, ported from shadcn's Base UI Trace onto Erbium parts (`RotatingChevron`, Collapsible, Shimmer) | Tools, reasoning, tasks and plans; docs and showcases follow shadcn's |
 | Component | `TraceOutput` | Bounded pane that follows its end; loading, empty, error and truncated states; holds code, diff or file blocks |
-| Component | `Approval` | Request text, provider choices (allow once, allow always, deny), answered and can't-reply states |
+| Block | `approval` | Shipped; the answered state in the transcript remains |
 | Component | `TurnStatus` | The status union with an elapsed label, announced politely |
 | Component | `MessageActions`, `MessageAction` | Shipped; the branch navigator will compose them |
 | Component | `Composer` parts | Compose the shared Tiptap surface, attachments and submit or stop controls |
 | Component | `FollowUps` | Suggestions after a reply; a click fills or sends the prompt |
 | Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
-| Block | `composer-docks` | Question, permission and queue docks stacked over the composer |
 
 Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace on the follow core for its output pane. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
 
@@ -299,14 +296,11 @@ The `trace` block ships; what remains:
 
 Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). Use the same [Tiptap composer as task and document comments](./26-composer.md#composer-surfaces). Add agent controls in the chat dock. The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
 
-- [ ] Let transcript suggestions fill the current draft without submitting.
-- [ ] Exercise queue, question and approval docks against one scoped provider. Keep attachment ownership with the suspended draft when an answer takes focus.
+- [ ] Answer a question and an approval from a real run in the website.
 
 ### 5. Docks and navigation
 
-- [ ] Compose question (Questionnaire) and permission docks that hide the prompt while pending and keep partial answers.
-- [ ] Hold a request that arrives while the reader is typing until they pause.
-- [ ] Compose a follow-up queue and a to-do list.
+- [ ] Keep partial answers when a question is left and reopened.
 - [ ] Jump to latest after a distance threshold, previous and next message commands, and a message navigator.
 
 ### 6. Showcase

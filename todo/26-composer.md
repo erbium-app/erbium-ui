@@ -2,14 +2,14 @@
 
 **Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, Stop and text-only transport.
 
-Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. **Next for the library:** prove the compact reply and edit flows with the same controller, then request handling. The phase table below describes the target, including unfinished work.
+Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering and starter prompts. The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
 - [x] Compose page drops, attachment cards, inline references, status and submit controls. Keep the upload transport in the host.
 - [ ] Recover missing files of a restored draft. Changing scope remounts the editor.
-- [ ] Add submenu navigation, source prefetch and remappable shortcuts. Only the submit shortcut updates live; other preset extensions initialize on mount.
-- [ ] Prove the remaining agent controls, suspended question flow, permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
+- [ ] Add submenu navigation, and source prefetch. Queue and stash shortcuts can be remapped. Of the preset's, only the submit shortcut updates live; other preset extensions initialize on mount.
+- [ ] Prove permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
 
 ## Composer surfaces
 
@@ -136,8 +136,8 @@ These are proposed responsibilities. Only promote an independent package entry w
 | P3 | **Composer frame and actions** in `packages/ui/src/blocks/composer.tsx`. Compose input, context, attachment strip, toolbar, submit, Stop, status, beam and skeleton. Route TanStack Hotkeys and buttons through the same decisions. | Prove docked chat and compact comment variants with a fake host. Test create, reply and edit without agent controls. Test menu precedence, IME, configurable Enter, disabled reasons, focus return and reduced motion. |
 | P4 | **Draft persistence adapter** in the host. Add versioned restore, Pacer saves and a flush on navigation. Keep browser storage opt-in. | Restore the correct unsent draft after route changes. A stale write cannot replace a newer draft. Missing local files offer reattachment. |
 | P5 | **Context and command sources** using the editor menu. Add scoped search, prefetch, cancellation, submenus and approval boundaries. Compose model, permission, skill, context budget and execution destination pickers in UI. | Mention a file twice, add a host source, preview the ordered outgoing parts, then change project or sandbox. Reject stale or unauthorized items before dispatch. |
-| P6 | **Queue and recall** as optional state with a styled queue dock. Reuse [sorting work](./22-drag-and-drop.md) for movement. | Arrow-key edit and reorder preserve the unsent draft. Distinguish queue, steer, interrupt and history. Handle rejection and concurrent changes by item ID and revision. |
-| P7 | **Question and approval flow** keyed by request ID. Compose Questionnaire and permission actions in the same frame. | A request arriving mid-typing cannot consume the next keystroke. Preserve the suspended draft and its Undo history. Test expiry, reconnect and independent answer submission. |
+| P6 | **Drag to reorder** the queue. Reuse [sorting work](./22-drag-and-drop.md). | Moving a prompt by pointer keeps the unsent draft. Handle concurrent changes by item ID and revision. |
+| P7 | **Questions and approvals from a real host.** `useComposerRequest` holds them while the reader types and keeps the draft. | Test expiry, reconnect and an answer given in another tab. Keep partial answers through a remount. |
 | P8 | **Session integration** in the app. Add the structured TanStack AI adapter, replay, transcript follow-ups and empty-to-docked layout. | Run the [acceptance scenario](#acceptance-scenario) on new and existing chats. Compare preview, submitted parts and replay. Verify exact-size loading states. |
 | Later | **Voice and media variants** through host adapters and typed draft settings. Keep storage transport independent. | Final dictation inserts once at a valid range. Changing model revalidates image and video settings. Plain text works without either variant. |
 
@@ -332,31 +332,30 @@ The host publishes a scoped run snapshot with a request ID, phase, available act
 
 ### Queue and history
 
-- [ ] Edit a queued prompt without an empty composer: set the working draft aside, hold the queue, and restore the draft and caret on save or cancel.
-- [ ] Reorder by drag and with Alt+Up and Alt+Down, announce positions and keep focus on the moved row. Up in an empty prompt edits the newest queued prompt before it recalls sent ones.
-- [ ] Offer steer, at a safe boundary of the run, where a host supports it. Queue and interrupt exist.
+- [ ] Reorder by drag; the keys and buttons exist.
+- [ ] Give a draft set aside its settings back. Only its text and files are held, so editing a queued prompt with `onEdit` leaves that prompt's settings on the draft that returns.
 
 ### Questions and permissions
 
 Track each request independently. An incoming request can be deferred during typing, presented, collapsed, responding, resolved, expired or withdrawn. Each step retains untouched, incomplete, invalid or valid input and any answer-specific attachments. A rejected response returns to the same step with errors. Approval decisions use the host’s dedicated authorization path. Never serialize an approval as ordinary prompt text.
 
 - [ ] Present a question inside the composer frame, switching to the requested single choice, multiple choice, free text or mixed flow. Use QuestionnaireForm, its field errors and one step indicator. Respect required, optional, custom answer, back, skip and final review rules. Single-choice selection may advance, with final submission explicit.
-- [ ] If a question arrives mid-composition, announce it and defer the switch until input composition finishes and typing pauses. Preserve draft, selection, files and unfinished answers by interaction ID. Order concurrent requests deterministically. Handle expiry, cancellation, rejection and resolution in another tab without applying an answer to a later question.
-- [ ] Show requested tool, target, impact and allowed decisions in a separate approval body. Changing the default permission mode never approves a pending request. Resume the previous draft and focus after resolution. Keep collapsed requests discoverable and block unintended prompt submission.
+- [ ] Announce a request that waits for the reader to pause, and keep unfinished answers by interaction ID. Handle expiry, cancellation, rejection and resolution in another tab without applying an answer to a later question.
+- [ ] Let a request be collapsed and found again. Approval gives the tool, target and decisions their own body and never submits the prompt.
 
 ## Keyboard contract
 
 Reviewed `Packages/hotkeys` at `a3fc3ae3`, its React provider and scope guide, the installed React Hotkeys and core skills, [modal scopes](../packages/ui/src/lib/modal-hotkeys-scope.ts) and [player shortcuts](../packages/react/src/video-player/hotkeys.tsx). Use TanStack Hotkeys for named app and composer actions. Reuse the app catalog for remapping, localized Kbd hints, accessible labels and shortcut help. Target the active instance. Suspend inactive registrations before they consume events.
 
+Built keys are listed in the [composer docs](../packages/content/components/composer/index.md). The table holds the rules they follow and what is open.
+
 | Key or gesture | Web behavior |
 | --- | --- |
 | Enter / Shift+Enter | Tiptap accepts an active suggestion first. Otherwise follow the [submit preference](#prompt-preferences-and-constraints) and block editing rules. Questionnaire controls retain native keys. |
 | `@` + path / `/` | Editor suggestions for files, directories, context, skills and commands. Preserve literal text, code and paths. |
-| Up / Down | With a collapsed caret at the start or end and no popup, browse queued edits first from an empty prompt. Up starts at the newest. Down past the newest restores the scratch draft. With no queue, recall sent history. Keep ordinary multiline movement and selection intact. |
-| Queue focus + Up / Down, Enter, Alt+Up / Down | Move focus, edit the selected item, or reorder it. Offer the same actions through buttons. Never discard an unsaved queue edit when moving. |
 | Escape | Close the innermost popup or cancel the current edit first. A fresh Escape may interrupt an active run if enabled. No cascading Stop from a dismissed menu. |
 | Escape twice | Optional checkpoint picker only in an idle session with checkpoints. Reset after a short interval, focus change or consumed key. Confirm rollback separately. |
-| Shift+Tab | Preserve reverse focus traversal and list outdent. Offer permission cycling in an explicit command mode or via a rebindable action. Cycle only allowed modes such as auto, manual, accept edits and plan. Require explicit privileged selection for bypass. |
+| Shift+Tab | Preserve reverse focus traversal and list outdent. The agent example cycles permissions with Alt+M, since Shift+Tab leaves the field. Cycle only allowed modes such as auto, manual, accept edits and plan. Require explicit privileged selection for bypass. |
 | Ctrl+C, Ctrl+R, Ctrl+O | Preserve copy, reload and open-file defaults on web. Offer cancel draft, reverse history search and expanded transcript as discoverable actions with configurable alternatives. Terminal bindings require an explicit host profile. Never exit the page on an empty draft. |
 | `?` | Show shortcut help outside text entry when enabled. Allow literal punctuation inside the editor. Always provide a help button. |
 
@@ -381,8 +380,8 @@ Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flu
 
 ## Controls, content and presentation
 
-- [ ] Model picker shows provider, availability, capabilities and supported effort. Permission controls show the active policy. Skills and plugins are searchable, removable and scoped to the current project. Revalidate choices after a model or workspace switch. Explain incompatibilities before changing user selections.
-- [ ] Provide context usage and remaining budget when known, inspectable sources, add file or directory, remove, and explicit compaction with progress, result and retry. Separate attaching a new upload from referencing an existing file. Preserve draft, pinned context and original source links through compaction. Mark stale estimates as unknown.
+- [ ] Fill the example's pickers from a host. Model picker shows provider, availability, capabilities and supported effort. Permission controls show the active policy. Skills and plugins are searchable, removable and scoped to the current project. Revalidate choices after a model or workspace switch. Explain incompatibilities before changing user selections.
+- [ ] Feed Context Meter from the run's usage. Provide inspectable sources, add file or directory, remove, and explicit compaction with progress, result and retry. Separate attaching a new upload from referencing an existing file. Preserve draft, pinned context and original source links through compaction. Mark stale estimates as unknown.
 - [ ] Support Markdown paste and copy, fenced code with language-aware highlighting, raw code copy and full selection copy as Markdown. Reuse [CodePanel controls](../packages/ui/src/editor/editor-code-block.tsx) and [CodeBlock presentation](../packages/ui/src/blocks/code-block.tsx). Keep editable code native and highlights decorative. Preserve whitespace, caret, Undo and literal paste inside code. Test unknown languages and large snippets without requiring a highlighter to type.
 - [ ] Model audio as requesting access, listening, paused where supported, awaiting transcription, reviewing, cancelled or failed. Show elapsed time and live text only when available. Allow stop, cancel and retry. Never send partial speech. Preserve manual edits if the insertion target moves or disappears.
 - [ ] Center the empty-chat frame and move the same mounted input to the bottom on the first accepted turn. Reserve transcript space, handle mobile keyboard and safe areas, keep scroll anchoring, focus, selection and Undo. Keep rejected first sends centered. Skip movement for reduced motion.

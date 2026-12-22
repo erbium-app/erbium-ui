@@ -13,7 +13,7 @@ Written 2026-12-17 from a comparison of the website chat with Open WebUI (`1a60b
 
 ## Where the website stands
 
-Has: send, Stop, streamed reply with thinking and tool steps, rejoin after reload, streamed titles, outline, jump to latest, `/` commands, Tab completion, text attachments, one composer shared by new and existing chats ([`chat-surface.tsx`](../apps/website/src/components/chat-surface.tsx)).
+Has: send, Stop, streamed reply with thinking and tool steps, rejoin after reload, streamed titles, outline, jump to latest, `/` commands, Tab completion, attachments, a queue that can be reordered, edited and steered, a stash per chat, starter prompts, one composer shared by new and existing chats ([`chat-surface.tsx`](../apps/website/src/components/chat-surface.tsx)).
 
 ## Reference behaviour
 
@@ -23,10 +23,8 @@ Take behaviour from these, not code: Elavie's implementations were tangled, and 
 | --- | --- | --- |
 | Drafts: debounced save, flush on `pagehide` and hidden tab, cancel on send | `apps/generate/web/src/features/sessions/session-composer.tsx` | `chat/Chat.svelte` `restoreChatInput` |
 | Prompt recall | `.../sessions/persistence/composer-history.ts`, `packages/ui/composer/src/hooks/use-composer-history.ts` | — |
-| Stash and restore a draft | `packages/ui/composer/src/persistence/stash-controller.ts` | — |
 | Type anywhere to focus the composer | `packages/ui/composer/src/components/focus-on-typing.tsx` | — |
 | First send that survives a reload | `.../sessions/pending-session.ts` | — |
-| Queue, steer, edit in place | `packages/ui/composer/src/steering`, `components/steering-queue.tsx` | `chat/MessageInput/QueuedMessageItem.svelte` |
 | Message actions and branches | `.../sessions/message-actions.tsx`, `session-branch-navigator.tsx` | `chat/Messages/ResponseMessage.svelte` |
 | Keys, paste, touch Enter | `packages/ui/composer/src/hooks/use-composer-hotkeys.ts` | `chat/MessageInput.svelte` |
 
@@ -56,13 +54,11 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 6. Start and continue faster
 
-- [ ] **F1. Starter prompts** under the new-chat heading, filtering as the reader types. A click fills the draft and never sends.
 - [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. The scroller already keeps the place when rows are prepended; `useChat` hydration accepts `limit` and `before`.
-- [ ] **F4. Stash a draft** and restore it later.
 
 ## 7. Needs a real model
 
-The website's model is scripted. Do these once it can be swapped for a provider: follow-up suggestions (generate them beside the reply, as titles are), a model picker, a context meter and dictation. Contracts are in [26](./26-composer.md#controls-content-and-presentation).
+The website's model is scripted. Do these once it can be swapped for a provider: follow-up suggestions (generate them beside the reply, as titles are), a model picker, the context meter and dictation. The parts are in the composer's [agent example](../packages/showcase/src/composer/variants/agent.tsx); contracts are in [26](./26-composer.md#controls-content-and-presentation).
 
 ## 8. Code work
 
@@ -83,12 +79,10 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 ### Keys and focus
 
 - [ ] Keys owned by an IME (`isComposing`, or `keyCode` 229) never send, accept a suggestion or recall history. Covered for Enter in the preset; check the rest. (D1, D4)
-- [ ] A Mod+Enter aimed at the composer does nothing to a question or approval that arrives in the same moment, and the reverse. (E1, code approvals)
 - [ ] Switching chats focuses the composer without stealing focus from a terminal or an open dialog, and keeps each draft's Undo history. (D2, D3)
 
 ### Paste and files
 
-- [x] Rich text that also carries a rendered image pastes as text (covered by the Markdown clipboard).
 - [ ] A pasted image keeps its bytes, so a deleted temporary file cannot break the send.
 - [ ] The same clipboard image pasted twice attaches once; two large pastes get distinct names.
 - [ ] A rejected or broken file does not take an attachment slot.
@@ -101,7 +95,6 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 
 ### Agent state
 
-- [ ] A second permission request does not replace the one on screen. (code approvals)
 - [ ] Retry, failure and interrupt all end the live state; no spinner outlives its run. (C2)
 - [ ] A stopped reply says it was stopped, with its footer after that line. (C2)
 - [ ] Pending approvals and questions are fetched again after a reconnect. (B2)
@@ -119,4 +112,4 @@ Tool and skill marketplaces, voice calls, prompt variables, sharing and ratings 
 
 ## Acceptance
 
-Type in a new chat, open an old one, come back, reload: the text is there. Send, queue two follow-ups, switch chats, return: each went once, to the right chat. Stop, retry, copy the reply. Repeat with the keyboard only, on a phone, in RTL and with reduced motion.
+Type in a new chat, open an old one, come back, reload: the text is there. Send, queue two follow-ups, steer a third, stash a fourth, switch chats, return: each went once, to the right chat. Stop, retry, copy the reply. Repeat with the keyboard only, on a phone, in RTL and with reduced motion.

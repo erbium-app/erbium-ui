@@ -11,6 +11,7 @@ The TanStack Hotkeys source is checked out at `/Volumes/AlirezaDev/Codes/Package
 Build a dialog that lists shortcuts from `useHotkeyRegistrations` (mounted shortcuts) or `useAppHotkeyList` (declared app hotkeys), grouped by `meta.group`, with status (`active`, `suspended`, `disabled`). Open it with `Mod+/` and register the same key inside the dialog to close it, since the dialog's scope pauses the page registration. `useHotkeyHintMode` set to `"all"` is an alternative that shows every shortcut beside its control, including suspended and disabled ones. Render keys with `Kbd` and `useFormatForDisplay()(..., { parts: true })` for one keycap per key.
 
 - Decide where `meta.group` comes from for `Button` `hotkey` (today only `meta.name` is set from `aria-label` or `title`). A `hotkeyMeta` prop or a group context are candidates.
+- The composer's keys (queue, steer, stash) act only in the draft and are not registered, so the list needs them declared as well.
 - `?` as an opener is a character key shortcut. The app's `suspendCharacterKeys` setting turns it off (WCAG 2.1.4), so show it as `suspended` then.
 
 ### Shortcut recorder field and settings block
