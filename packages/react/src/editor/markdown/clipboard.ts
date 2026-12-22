@@ -47,6 +47,12 @@ const parseClipboard = (text: string, context: ResolvedPos, plain: boolean) => {
 };
 
 interface EditorClipboardOptions {
+  /**
+   * Receives pasted text before it is inserted, without files on the clipboard. Return true to
+   * claim it, such as to attach a long paste as a file. A plain paste (Mod+Shift+V) and a paste
+   * into code always insert their text.
+   */
+  onText?: (text: string, details: { editor: Editor }) => boolean;
   /** Serialize selections with the same renderer used for export. */
   serialize?: typeof serializeMarkdown;
   /**
@@ -80,7 +86,26 @@ const markdownClipboard = Extension.create<EditorClipboardOptions>({
   priority: 1100,
   addProseMirrorPlugins() {
     const { editor } = this;
-    const { onFiles, serialize = serializeMarkdown } = this.options;
+    const { onFiles, onText, serialize = serializeMarkdown } = this.options;
+    // Whether the paste being handled asked for its text as it is.
+    let literal = false;
+
+    const claimText = (data: DataTransfer | null) => {
+      const plain = literal;
+      literal = false;
+
+      if (!onText || plain || !editor.isEditable) {
+        return false;
+      }
+
+      if (!data || data.files.length > 0) {
+        return false;
+      }
+
+      const text = data.getData("text/plain");
+
+      return text !== "" && onText(text, { editor });
+    };
 
     const transfer = (
       data: DataTransfer | null,
@@ -105,7 +130,13 @@ const markdownClipboard = Extension.create<EditorClipboardOptions>({
     return [
       new Plugin({
         props: {
+          transformPastedText(text, plain) {
+            literal = plain;
+
+            return text;
+          },
           handlePaste: (_view, event, slice) =>
+            claimText(event.clipboardData) ||
             transfer(event.clipboardData, "paste", slice),
           handleDrop: (view, event, slice, moved) =>
             !moved &&

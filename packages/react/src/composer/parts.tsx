@@ -334,6 +334,7 @@ const Draft = <Data, Intent, Result>(
       ) {
         manager?.clear();
         files?.intake.reset();
+        files?.paste.reset();
         setGeneration((value) => value + 1);
         onDraftChange?.(null);
         onClear?.();
@@ -393,6 +394,11 @@ const Draft = <Data, Intent, Result>(
       files?.intake.clipboard.onFiles(batch, details) ?? false
   );
 
+  const pasteText = useStableCallback(
+    (text: string, details: { editor: Editor }) =>
+      files?.paste.onText(text, details) ?? false
+  );
+
   // Read on each press, so a changed preference keeps the draft and its history.
   const shortcut = useStableCallback(() => submitOn);
 
@@ -416,7 +422,7 @@ const Draft = <Data, Intent, Result>(
         submitOn: shortcut,
         taskItem,
         onSubmit: submit,
-        clipboard: uploads ? { onFiles: paste } : undefined,
+        clipboard: uploads ? { onFiles: paste, onText: pasteText } : undefined,
         extensions: [
           ...createEditorReferenceExtensions(referenceView),
           followExtension,
@@ -434,6 +440,7 @@ const Draft = <Data, Intent, Result>(
       submit,
       uploads,
       paste,
+      pasteText,
       referenceView,
       readHistory,
     ]

@@ -7,6 +7,9 @@ import type { FileRejection, FileRules } from "#dropzone/core";
 import { runEditorCommand } from "#editor/core";
 import { attachEditorReferences } from "#editor/reference/commands";
 import { readEditorAttachments } from "#editor/reference/core";
+import type { EditorReference } from "#editor/reference/core";
+
+const none: readonly EditorReference[] = [];
 
 interface EditorFileRejection {
   file: File;
@@ -27,9 +30,9 @@ const useEditorAttachments = (
       editor: Editor | null,
       files: File[],
       details: { rejected: FileRejection[] }
-    ) => {
+    ): readonly EditorReference[] => {
       if (!manager || editor?.isEditable !== true) {
-        return;
+        return none;
       }
 
       const { added, duplicates } = manager.add(files);
@@ -52,9 +55,15 @@ const useEditorAttachments = (
             skipped.push({ file, reason: "unavailable" });
           }
         }
+
+        setRejected(skipped);
+
+        return none;
       }
 
       setRejected(skipped);
+
+      return added;
     };
 
     return {

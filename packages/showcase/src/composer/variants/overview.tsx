@@ -45,7 +45,11 @@ export default function ComposerExample() {
     <div className="grid w-full max-w-lg gap-related">
       <Composer.Root
         scopeKey="overview"
-        attachments={{ upload: simulateUpload, target: "page" }}
+        attachments={{
+          upload: simulateUpload,
+          target: "page",
+          largePaste: { minLength: 2000 },
+        }}
         allowAttachmentsOnly
         label="Prompt"
         plugins={plugins}
@@ -73,6 +77,7 @@ export default function ComposerExample() {
           <Composer.DropOverlay />
         </Composer.Frame>
         <Composer.FileErrors />
+        <Composer.PastedText />
         <Composer.Error />
       </Composer.Root>
       <output className="text-caption wrap-anywhere whitespace-pre-wrap">

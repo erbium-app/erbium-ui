@@ -10,6 +10,7 @@ import { createTaskItem } from "@erbium-ui/react/editor/presets/block";
 import { createContext, use, useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Button } from "#components/button";
 import { Checkbox } from "#components/checkbox";
 import { Icon } from "#components/icon";
 import {
@@ -194,6 +195,37 @@ const FileErrors = () => {
   );
 };
 
+/** Offers the text of a long paste that became a file, while the file is in the draft. */
+const PastedText = ({
+  children = "Pasted as a file.",
+  action = "Paste as text",
+}: {
+  children?: ReactNode;
+  /** The label of the button that puts the text in the draft instead. */
+  action?: string;
+}) => {
+  const { pasted } = useComposerAttachments();
+
+  return (
+    <output className="flex items-center gap-related text-metadata text-muted-foreground empty:hidden">
+      {pasted && (
+        <>
+          {children}
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              pasted.insertText();
+            }}
+          >
+            {action}
+          </Button>
+        </>
+      )}
+    </output>
+  );
+};
+
 const Beam = ({
   active = false,
   entrance = true,
@@ -246,6 +278,7 @@ const Composer = {
   Status,
   Beam,
   FileErrors,
+  PastedText,
   Attach,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,

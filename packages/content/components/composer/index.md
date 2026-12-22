@@ -30,6 +30,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
     <Composer.DropOverlay />
   </Composer.Frame>
   <Composer.FileErrors />
+  <Composer.PastedText />
   <Composer.Error />
 </Composer.Root>;
 ```
@@ -47,5 +48,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
 Configure `attachments` once on the root. The [dropzone](/docs/blocks/dropzone) accepts `accept`, `maxSize`, and `maxFiles` per batch. With `target: "page"`, files dropped anywhere on the page reach the active destination. Render `Composer.FileErrors` to announce rejected files.
 
 Every file goes into the text as a chip at the caret. The chip shows its upload: a beam while it uploads, Retry when it fails. Hover a chip to preview it. Click an image chip to open the shared gallery; other files have no viewer yet and open nothing. Deleting a chip removes the file, and Undo brings it back. Use `resolve` for host references with a scope distinct from the draft. Pass `attached` for references that belong to the draft only while you show them, such as the image open in a [lightbox](/docs/blocks/lightbox#keeping-a-composer-under-the-image): its chip leads the draft, follows paging and leaves when the image closes. Deleting it keeps it out until the image changes. Keep durable resource IDs before accepting a message. The composer clears its uploads on acceptance of an unchanged draft.
+
+To keep long pastes out of the text, set `largePaste: { minLength: 2000 }` in `attachments`. The paste becomes a text file, and `Composer.PastedText` offers to paste it as text instead.
 
 With TanStack AI, use `fileContentSource` as the `upload` handler and send `composerContentParts(message)` as `sendMessage({ content })`. To show the message as it was written, keep `createComposerDraft(message.document)` in its `metadata` and render its attachments above the bubble with `ReferenceAttachment`.

@@ -781,6 +781,7 @@
       ],
       "registryDependencies": [
         "@erbium/border-beam",
+        "@erbium/button",
         "@erbium/checkbox",
         "@erbium/dropzone",
         "@erbium/editor",

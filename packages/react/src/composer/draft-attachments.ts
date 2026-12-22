@@ -38,6 +38,9 @@ const useComposerAttachments = () => {
     selector: () => (editor ? readEditorAttachments(editor.state.doc) : none),
   });
 
+  const paste = files?.paste;
+  const pasted = paste?.pasted;
+
   const disabled = dropzone?.disabled ?? (readOnly || !editor);
 
   return {
@@ -45,6 +48,20 @@ const useComposerAttachments = () => {
     attachments: drafted ?? none,
     uploads: files?.manager.uploads ?? null,
     rejected: files?.intake.rejected ?? [],
+
+    /**
+     * The long paste attached last with `largePaste`, while it is in the draft. `insertText` puts
+     * its text there instead, as one Undo step.
+     */
+    pasted:
+      paste &&
+      pasted &&
+      drafted?.some(({ id }) => id === pasted.reference.id) === true
+        ? {
+            reference: pasted.reference,
+            insertText: () => !disabled && paste.insertText(editor),
+          }
+        : null,
 
     addFiles: dropzone?.addFiles ?? noFiles,
     openPicker: dropzone?.open ?? noPicker,

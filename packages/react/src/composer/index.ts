@@ -36,3 +36,5 @@ export { composeComposerPlugins } from "./plugins";
 export type { ComposerPlugin } from "./plugins";
 
 export type { ComposerFiles } from "./attachments";
+
+export type { LargePaste as ComposerLargePaste } from "./large-paste";
