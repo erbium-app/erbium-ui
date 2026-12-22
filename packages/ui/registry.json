@@ -108,6 +108,21 @@
       ]
     },
     {
+      "name": "approval",
+      "type": "registry:block",
+      "title": "Approval",
+      "description": "Erbium approval block.",
+      "dependencies": ["@base-ui/utils"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/blocks/approval.tsx",
+          "target": "@blocks/approval.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "area-chart",
       "type": "registry:component",
       "title": "Area Chart",
@@ -887,6 +902,24 @@
           "path": "src/components/context-menu.tsx",
           "target": "@ui/context-menu.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:block",
+      "title": "Context Meter",
+      "description": "Erbium context meter block.",
+      "registryDependencies": [
+        "@erbium/input-group",
+        "@erbium/meter",
+        "@erbium/popover"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/context-meter.tsx",
+          "target": "@blocks/context-meter.tsx",
+          "type": "registry:block"
         }
       ]
     },

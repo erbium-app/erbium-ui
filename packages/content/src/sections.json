@@ -129,11 +129,13 @@
     "kind": "block",
     "names": [
       "app-shell",
+      "approval",
       "border-beam",
       "code-block",
       "block-editor",
       "copy-button",
       "composer",
+      "context-meter",
       "dropzone",
       "diff-view",
       "file-view",

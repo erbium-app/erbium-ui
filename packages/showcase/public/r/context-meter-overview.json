@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-meter-overview",
+  "type": "registry:component",
+  "title": "Context Meter: Overview",
+  "description": "The ring turns to the warning colour at 80% and the error colour at 95%. Open it for the numbers and to compact the conversation.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/context-meter",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { ContextMeter } from \"@/registry/erbium/components/blocks/context-meter\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nconst limit = 200_000;\n\nexport default function ContextMeterExample() {\n  const [used, setUsed] = useState(168_000);\n\n  return (\n    <div className=\"flex items-center gap-related\">\n      <ContextMeter used={used} limit={limit}>\n        <p className=\"text-muted-foreground\">\n          Older messages are summarized when it is full.\n        </p>\n        <Button\n          size=\"sm\"\n          variant=\"outline\"\n          disabled={used < 40_000}\n          onClick={() => {\n            setUsed(24_000);\n          }}\n        >\n          Compact now\n        </Button>\n      </ContextMeter>\n      <Button\n        size=\"sm\"\n        variant=\"outline\"\n        disabled={used >= limit}\n        onClick={() => {\n          setUsed((value) => Math.min(value + 24_000, limit));\n        }}\n      >\n        Add a message\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/context-meter/variants/overview.tsx",
+      "target": "@components/showcase/context-meter/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

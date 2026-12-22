@@ -5,10 +5,14 @@ import {
 
 import type { Meta, StoryObj } from "#types";
 
+import AgentExample from "./variants/agent";
+import AgentSource from "./variants/agent.tsx?raw";
 import FollowUpsExample from "./variants/follow-ups";
 import FollowUpsSource from "./variants/follow-ups.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
+import SessionExample from "./variants/session";
+import SessionSource from "./variants/session.tsx?raw";
 
 const componentName = "composer";
 
@@ -41,4 +45,24 @@ export const FollowUps: Story = {
     },
   },
   render: FollowUpsExample,
+};
+
+export const Agent: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "agent") },
+      source: { code: AgentSource },
+    },
+  },
+  render: AgentExample,
+};
+
+export const Session: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "session") },
+      source: { code: SessionSource },
+    },
+  },
+  render: SessionExample,
 };

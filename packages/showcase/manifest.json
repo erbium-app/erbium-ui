@@ -228,6 +228,19 @@
     ]
   },
   {
+    "name": "approval",
+    "title": "Blocks/Approval",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/approval/variants/overview.tsx",
+        "usage": ["src/approval/variants/overview.tsx"],
+        "title": "Overview"
+      }
+    ]
+  },
+  {
     "name": "area-chart",
     "title": "Charts/Area Chart",
     "variants": [
@@ -1915,6 +1928,20 @@
         "source": "src/composer/variants/follow-ups.tsx",
         "usage": ["src/composer/variants/follow-ups.tsx"],
         "title": "Follow-ups"
+      },
+      {
+        "exportName": "Agent",
+        "slug": "agent",
+        "source": "src/composer/variants/agent.tsx",
+        "usage": ["src/composer/variants/agent.tsx", "src/uploading.ts"],
+        "title": "Agent"
+      },
+      {
+        "exportName": "Session",
+        "slug": "session",
+        "source": "src/composer/variants/session.tsx",
+        "usage": ["src/composer/variants/session.tsx"],
+        "title": "Session"
       }
     ]
   },
@@ -2005,6 +2032,19 @@
         "source": "src/context-menu/variants/searchable.tsx",
         "usage": ["src/context-menu/variants/searchable.tsx"],
         "title": "Searchable"
+      }
+    ]
+  },
+  {
+    "name": "context-meter",
+    "title": "Blocks/Context Meter",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/context-meter/variants/overview.tsx",
+        "usage": ["src/context-meter/variants/overview.tsx"],
+        "title": "Overview"
       }
     ]
   },

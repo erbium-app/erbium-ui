@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All approval examples.",
+  "name": "approval-examples",
+  "registryDependencies": ["@erbium-examples/approval-overview"],
+  "title": "Approval examples",
+  "type": "registry:item"
+}

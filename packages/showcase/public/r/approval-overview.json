@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "approval-overview",
+  "type": "registry:component",
+  "title": "Approval: Overview",
+  "description": "A command that waits for an answer. Press the shown keys, or Tab to the buttons.",
+  "registryDependencies": [
+    "@erbium/approval",
+    "@erbium/button",
+    "@erbium/card",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Approval,\n  ApprovalActions,\n  ApprovalCommand,\n  ApprovalDescription,\n  ApprovalTitle,\n} from \"@/registry/erbium/components/blocks/approval\";\nimport { Button, ButtonShortcut } from \"@/registry/erbium/ui/button.jsx\";\nimport { Card, CardContent } from \"@/registry/erbium/ui/card\";\nimport { useState } from \"react\";\n\nexport default function ApprovalExample() {\n  const [answer, setAnswer] = useState(\"\");\n\n  if (answer !== \"\") {\n    return (\n      <div className=\"grid justify-items-start gap-related\">\n        <output className=\"text-caption text-muted-foreground\">{answer}</output>\n        <Button\n          size=\"sm\"\n          variant=\"outline\"\n          onClick={() => {\n            setAnswer(\"\");\n          }}\n        >\n          Ask again\n        </Button>\n      </div>\n    );\n  }\n\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardContent>\n        <Approval>\n          <ApprovalTitle>Delete the build output?</ApprovalTitle>\n          <ApprovalDescription>\n            It runs in acme/website and cannot be undone.\n          </ApprovalDescription>\n          <ApprovalCommand>rm -rf dist .cache</ApprovalCommand>\n          <ApprovalActions>\n            <Button\n              size=\"sm\"\n              variant=\"outline\"\n              hotkey=\"Escape\"\n              onClick={() => {\n                setAnswer(\"Denied\");\n              }}\n            >\n              Deny\n              <ButtonShortcut />\n            </Button>\n            <Button\n              size=\"sm\"\n              hotkey=\"Mod+Enter\"\n              onClick={() => {\n                setAnswer(\"Allowed once\");\n              }}\n            >\n              Allow once\n              <ButtonShortcut />\n            </Button>\n          </ApprovalActions>\n        </Approval>\n      </CardContent>\n    </Card>\n  );\n}\n",
+      "path": "src/approval/variants/overview.tsx",
+      "target": "@components/showcase/approval/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

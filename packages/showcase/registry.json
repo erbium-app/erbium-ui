@@ -1076,6 +1076,67 @@
       ]
     },
     {
+      "description": "All approval examples.",
+      "name": "approval-examples",
+      "registryDependencies": ["@erbium-examples/approval-overview"],
+      "title": "Approval examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "approval-overview",
+      "type": "registry:component",
+      "title": "Approval: Overview",
+      "description": "A command that waits for an answer. Press the shown keys, or Tab to the buttons.",
+      "registryDependencies": [
+        "@erbium/approval",
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/approval/variants/overview.tsx",
+          "target": "@components/showcase/approval/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "approval-stories",
+      "type": "registry:item",
+      "title": "Approval stories",
+      "description": "All approval variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/approval",
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/approval/approval.stories.tsx",
+          "target": "@components/showcase/approval/approval.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/approval/variants/overview.tsx",
+          "target": "@components/showcase/approval/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All area-chart examples.",
       "name": "area-chart-examples",
       "registryDependencies": [
@@ -8854,11 +8915,48 @@
       ]
     },
     {
+      "name": "composer-agent",
+      "type": "registry:block",
+      "title": "Composer: Agent",
+      "description": "Choose where the task runs, its workspace, branch, model, effort and permissions. A starter prompt fills the draft and never sends it, and dictated text goes in once you stop. Alt+M goes to the next permission mode while you type. The settings go with each prompt: send one while another runs to see them in the queue, and edit it to get them back.",
+      "dependencies": ["@erbium-ui/react@^0.16.0"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/composer",
+        "@erbium/context-meter",
+        "@erbium/icon",
+        "@erbium/input-group",
+        "@erbium/item",
+        "@erbium/link",
+        "@erbium/menu",
+        "@erbium/separator",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/toggle",
+        "@erbium/toggle-group",
+        "@erbium/use-composer-shortcut"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/agent.tsx",
+          "target": "@components/showcase/composer/variants/agent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All composer examples.",
       "name": "composer-examples",
       "registryDependencies": [
         "@erbium-examples/composer-overview",
-        "@erbium-examples/composer-follow-ups"
+        "@erbium-examples/composer-follow-ups",
+        "@erbium-examples/composer-agent",
+        "@erbium-examples/composer-session"
       ],
       "title": "Composer examples",
       "type": "registry:item"
@@ -8909,6 +9007,33 @@
       ]
     },
     {
+      "name": "composer-session",
+      "type": "registry:component",
+      "title": "Composer: Session",
+      "description": "Write something, then choose **Ask for something**. The approval and the question take the place of the prompt, one after the other, and your draft is there again afterwards. The plan and the changed files stay above it.",
+      "dependencies": ["@erbium-ui/react@^0.16.0"],
+      "registryDependencies": [
+        "@erbium/approval",
+        "@erbium/button",
+        "@erbium/collapsible",
+        "@erbium/composer",
+        "@erbium/icon",
+        "@erbium/item",
+        "@erbium/questionnaire",
+        "@erbium/spinner",
+        "@erbium/stateful-icon",
+        "@erbium/styles",
+        "@erbium/toast"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/session.tsx",
+          "target": "@components/showcase/composer/variants/session.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "composer-stories",
       "type": "registry:item",
       "title": "Composer stories",
@@ -8916,15 +9041,29 @@
       "dependencies": ["@erbium-ui/react@^0.16.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/approval",
+        "@erbium/button",
+        "@erbium/collapsible",
         "@erbium/composer",
+        "@erbium/context-meter",
         "@erbium/csp-provider",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/item",
         "@erbium/kbd",
+        "@erbium/link",
+        "@erbium/menu",
+        "@erbium/questionnaire",
+        "@erbium/separator",
         "@erbium/skeleton",
+        "@erbium/spinner",
+        "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toast",
+        "@erbium/toggle",
+        "@erbium/toggle-group",
         "@erbium/tooltip",
+        "@erbium/use-composer-shortcut",
         "@erbium/utils"
       ],
       "files": [
@@ -8934,6 +9073,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/composer/variants/agent.tsx",
+          "target": "@components/showcase/composer/variants/agent.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/composer/variants/follow-ups.tsx",
           "target": "@components/showcase/composer/variants/follow-ups.tsx",
           "type": "registry:component"
@@ -8941,6 +9085,11 @@
         {
           "path": "src/composer/variants/overview.tsx",
           "target": "@components/showcase/composer/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/composer/variants/session.tsx",
+          "target": "@components/showcase/composer/variants/session.tsx",
           "type": "registry:component"
         },
         {
@@ -9423,6 +9572,65 @@
         {
           "path": "src/context-menu/variants/submenu.tsx",
           "target": "@components/showcase/context-menu/variants/submenu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All context-meter examples.",
+      "name": "context-meter-examples",
+      "registryDependencies": ["@erbium-examples/context-meter-overview"],
+      "title": "Context Meter examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "context-meter-overview",
+      "type": "registry:component",
+      "title": "Context Meter: Overview",
+      "description": "The ring turns to the warning colour at 80% and the error colour at 95%. Open it for the numbers and to compact the conversation.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/context-meter",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/context-meter/variants/overview.tsx",
+          "target": "@components/showcase/context-meter/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "context-meter-stories",
+      "type": "registry:item",
+      "title": "Context Meter stories",
+      "description": "All context-meter variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/context-meter",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/context-meter/context-meter.stories.tsx",
+          "target": "@components/showcase/context-meter/context-meter.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/context-meter/variants/overview.tsx",
+          "target": "@components/showcase/context-meter/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]

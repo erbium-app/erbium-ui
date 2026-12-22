@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All context-meter examples.",
+  "name": "context-meter-examples",
+  "registryDependencies": ["@erbium-examples/context-meter-overview"],
+  "title": "Context Meter examples",
+  "type": "registry:item"
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-meter-stories",
+  "type": "registry:item",
+  "title": "Context Meter stories",
+  "description": "All context-meter variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/context-meter",
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport OverviewExample from \"./variants/overview\";\n\n\nconst meta = {\n  parameters: {\n    docs: { description: { component: \"## Usage\\n\\nImport from `@/registry/erbium/components/blocks/context-meter` and place it in the toolbar of a [Composer](/docs/blocks/composer).\\n\\n```tsx\\n<ContextMeter used={82_000} limit={200_000}>\\n  <Button size=\\\"sm\\\" variant=\\\"outline\\\" onClick={compact}>\\n    Compact now\\n  </Button>\\n</ContextMeter>\\n```\\n\\n`used` and `limit` are tokens. Leave it out while either is unknown, rather than showing an empty ring. Children go under the numbers in the popover, such as what takes the room or an action.\\n\\nThe ring turns to the warning colour at 80% and the error colour at 95%. The numbers are in its accessible name, so the colour is never the only sign. Translate `label`, and pass `format` to write the numbers in another language. For other amounts within a range, use [Meter](/docs/components/meter).\" } },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Blocks/Context Meter\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"The ring turns to the warning colour at 80% and the error colour at 95%. Open it for the numbers and to compact the conversation.\" },\n      source: { code: \"import { ContextMeter } from \\\"@/registry/erbium/components/blocks/context-meter\\\";\\nimport { Button } from \\\"@/registry/erbium/ui/button.jsx\\\";\\nimport { useState } from \\\"react\\\";\\n\\nconst limit = 200_000;\\n\\nexport default function ContextMeterExample() {\\n  const [used, setUsed] = useState(168_000);\\n\\n  return (\\n    <div className=\\\"flex items-center gap-related\\\">\\n      <ContextMeter used={used} limit={limit}>\\n        <p className=\\\"text-muted-foreground\\\">\\n          Older messages are summarized when it is full.\\n        </p>\\n        <Button\\n          size=\\\"sm\\\"\\n          variant=\\\"outline\\\"\\n          disabled={used < 40_000}\\n          onClick={() => {\\n            setUsed(24_000);\\n          }}\\n        >\\n          Compact now\\n        </Button>\\n      </ContextMeter>\\n      <Button\\n        size=\\\"sm\\\"\\n        variant=\\\"outline\\\"\\n        disabled={used >= limit}\\n        onClick={() => {\\n          setUsed((value) => Math.min(value + 24_000, limit));\\n        }}\\n      >\\n        Add a message\\n      </Button>\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n",
+      "path": "src/context-meter/context-meter.stories.tsx",
+      "target": "@components/showcase/context-meter/context-meter.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import { ContextMeter } from \"@/registry/erbium/components/blocks/context-meter\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useState } from \"react\";\n\nconst limit = 200_000;\n\nexport default function ContextMeterExample() {\n  const [used, setUsed] = useState(168_000);\n\n  return (\n    <div className=\"flex items-center gap-related\">\n      <ContextMeter used={used} limit={limit}>\n        <p className=\"text-muted-foreground\">\n          Older messages are summarized when it is full.\n        </p>\n        <Button\n          size=\"sm\"\n          variant=\"outline\"\n          disabled={used < 40_000}\n          onClick={() => {\n            setUsed(24_000);\n          }}\n        >\n          Compact now\n        </Button>\n      </ContextMeter>\n      <Button\n        size=\"sm\"\n        variant=\"outline\"\n        disabled={used >= limit}\n        onClick={() => {\n          setUsed((value) => Math.min(value + 24_000, limit));\n        }}\n      >\n        Add a message\n      </Button>\n    </div>\n  );\n}\n",
+      "path": "src/context-meter/variants/overview.tsx",
+      "target": "@components/showcase/context-meter/variants/overview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

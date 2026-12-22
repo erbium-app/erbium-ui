@@ -93,6 +93,27 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 
 A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn off a shortcut with `shortcuts={{ now: "Alt+Enter", edit: null }}` on `Composer.Queue` and `shortcut` on `Composer.Stash`. An open menu keeps its keys, and so does an input method.
 
+## Agent work
+
+`data` on the root goes with every prompt, so keep the choices the agent needs there: the machine, workspace, model or permissions. Compose the pickers from [Menu](/docs/components/menu) in the toolbar and [Toggle Group](/docs/components/toggle-group) above the frame, as the agent example does.
+
+```tsx
+<Composer.Root data={settings} scopeKey={threadId} label="Task" onSubmit={send}>
+  <Composer.Queue
+    queue={queue}
+    detail={({ data }) => data.model}
+    onEdit={({ data }) => setSettings(data)}
+  />
+  …
+</Composer.Root>
+```
+
+A queued prompt keeps the settings it was written with. `detail` shows them in its row, and `onEdit` gives them back when it is edited.
+
+Show an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) in place of the frame with [`useComposerRequest`](/docs/react/composer#requests), and [Context Meter](/docs/blocks/context-meter) in the toolbar.
+
+To add a shortcut of your own, call `useComposerShortcut("Alt+M", run)` from `@erbium/ui/lib/use-composer-shortcut` inside the root.
+
 ## Suggestions
 
 `Composer.Input` brings its own menu: `@` offers the draft's attachments and the host's `context`, and `/` the plugins' commands. Name the list with `suggestionsLabel`. Pass `plugins` to the root. Plugins can add commands, mention providers, Tiptap extensions and one inline completion provider. Tab accepts the highlighted option or a completion when the menu is closed. Escape dismisses the active suggestion.

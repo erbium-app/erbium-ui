@@ -6,3 +6,7 @@ export default { ...meta, title: "Blocks/Composer" };
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const FollowUps = { ...showcases.FollowUps, name: "Follow-ups" };
+
+export const Agent = { ...showcases.Agent, name: "Agent" };
+
+export const Session = { ...showcases.Session, name: "Session" };

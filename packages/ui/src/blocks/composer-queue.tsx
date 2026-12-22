@@ -12,7 +12,7 @@ import type {
 } from "@erbium-ui/react/composer";
 import type { RegisterableHotkeyChord } from "@tanstack/react-hotkeys";
 import { useSyncExternalStore } from "react";
-import type { ComponentProps, KeyboardEvent } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { Button } from "#components/button";
@@ -85,6 +85,13 @@ type ComposerQueueProps<Data, Result> = Omit<
   readUploads?: (
     message: ComposerMessage<Data, Result>
   ) => readonly ComposerUpload[];
+  /**
+   * Called when a prompt goes back into the composer, to give its settings back from
+   * `message.data`, such as the model it was written for.
+   */
+  onEdit?: (message: ComposerMessage<Data, Result>) => void;
+  /** What a prompt goes out with, shown under its text, such as its model or machine. */
+  detail?: (message: ComposerMessage<Data, Result>) => ReactNode;
   /** Where unsent text goes while a prompt is edited. Without it, editing needs an empty draft. */
   stash?: ComposerStash;
   /** Changes a shortcut, or turns it off with `null`. */
@@ -103,11 +110,12 @@ const useQueueActions = <Data, Result>({
   queue,
   onSteer,
   onSendNow,
+  onEdit,
   readUploads,
   stash,
 }: Pick<
   ComposerQueueProps<Data, Result>,
-  "queue" | "onSteer" | "onSendNow" | "readUploads" | "stash"
+  "queue" | "onSteer" | "onSendNow" | "onEdit" | "readUploads" | "stash"
 >) => {
   type Prompt = ComposerQueueItem<ComposerMessage<Data, Result>>;
 
@@ -124,6 +132,7 @@ const useQueueActions = <Data, Result>({
 
       if (load(createComposerDraft(message.document), readUploads?.(message))) {
         queue.take(id);
+        onEdit?.(message);
 
         if (held) {
           stash?.add(held);
@@ -160,6 +169,7 @@ const QueuedPrompt = <Data, Result>({
   item,
   first,
   editable,
+  detail,
   queue,
   actions,
   nowLabel,
@@ -169,6 +179,7 @@ const QueuedPrompt = <Data, Result>({
   item: ComposerQueueItem<ComposerMessage<Data, Result>>;
   first: boolean;
   editable: boolean;
+  detail: ReactNode;
   actions: QueueActions<Data, Result>;
   nowLabel: string;
   /** Shown on the prompt the shortcut would act on. */
@@ -216,6 +227,7 @@ const QueuedPrompt = <Data, Result>({
     <Item size="xs" onKeyDown={onKeyDown}>
       <ItemContent>
         <ItemTitle dir="auto">{message.markdown}</ItemTitle>
+        {detail !== undefined && <ItemDescription>{detail}</ItemDescription>}
         {status === "failed" && (
           <ItemDescription role="alert" className="text-error">
             {reason}
@@ -302,6 +314,8 @@ const ComposerQueue = <Data, Result>({
   queue,
   onSteer,
   onSendNow,
+  onEdit,
+  detail,
   readUploads,
   stash,
   shortcuts,
@@ -322,6 +336,7 @@ const ComposerQueue = <Data, Result>({
     queue,
     onSteer,
     onSendNow,
+    onEdit,
     readUploads,
     stash,
   });
@@ -388,6 +403,7 @@ const ComposerQueue = <Data, Result>({
             key={item.id}
             item={item}
             first={index === 0}
+            detail={detail?.(item.message)}
             editable={vacant || stash !== undefined}
             queue={queue}
             actions={actions}
