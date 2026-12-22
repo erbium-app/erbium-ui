@@ -8,6 +8,7 @@ export {
   useComposerCanSubmit,
   useComposerScopeKey,
   useComposerSubmission,
+  useComposerTypingFocus,
 } from "./client";
 
 export type { ComposerRootProps } from "./parts";

@@ -36,6 +36,7 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
 - `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
+- `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.

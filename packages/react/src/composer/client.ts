@@ -12,3 +12,5 @@ export {
 export { useComposerAttachments } from "./draft-attachments";
 
 export { useComposerResolver } from "./references";
+
+export { useComposerTypingFocus } from "./typing-focus";

@@ -5,6 +5,7 @@ import {
   useComposerActions,
   useComposerAttachments,
   useComposerAvailability,
+  useComposerTypingFocus,
 } from "@erbium-ui/react/composer";
 import type {
   ComposerContentPart,
@@ -217,6 +218,7 @@ const hasTouchKeyboard = () =>
  */
 const FocusWhen = ({ focus }: { focus: "mount" | "sent" | null }) => {
   const editor = useEditorInstance();
+  useComposerTypingFocus();
 
   useEffect(() => {
     // Opening a page must not raise a phone's keyboard; after a send it is already up.
