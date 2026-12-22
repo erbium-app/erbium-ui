@@ -87,7 +87,8 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
    */
   attached?: readonly EditorReference[];
   attachments?: ComposerFiles<Result>;
-  submitOn?: ComposerPresetOptions["submitOn"];
+  /** The keys that send. It can change at any time, without resetting the draft. */
+  submitOn?: "enter" | "mod-enter";
   taskItem?: ComposerPresetOptions["taskItem"];
   referenceView?: EditorReferenceOptions;
   readOnly?: boolean;
@@ -378,13 +379,16 @@ const Draft = <Data, Intent, Result>(
       files?.intake.clipboard.onFiles(batch, details) ?? false
   );
 
+  // Read on each press, so a changed preference keeps the draft and its history.
+  const shortcut = useStableCallback(() => submitOn);
+
   const uploads = Boolean(files);
 
   const extensions = useMemo(
     () =>
       createComposerExtensions({
         ...preset,
-        submitOn,
+        submitOn: shortcut,
         taskItem,
         onSubmit: submit,
         clipboard: uploads ? { onFiles: paste } : undefined,
@@ -394,7 +398,7 @@ const Draft = <Data, Intent, Result>(
           ...(preset.extensions ?? []),
         ],
       }),
-    [preset, submitOn, taskItem, submit, uploads, paste, referenceView]
+    [preset, shortcut, taskItem, submit, uploads, paste, referenceView]
   );
 
   const validateEmpty = Boolean(props.onEmpty);

@@ -163,4 +163,31 @@ describe("composer", () => {
     expect(send.mock.calls[0]?.[0].signal.aborted).toBeTruthy();
     expect(screen.queryByText("Confirm")).toBeNull();
   });
+
+  it("follows a changed submit shortcut without resetting the draft", async () => {
+    const send = vi.fn<() => void>();
+
+    const view = (submitOn: "enter" | "mod-enter") => (
+      <Composer.Root
+        scopeKey="A"
+        label="Prompt"
+        submitOn={submitOn}
+        onSubmit={send}
+      >
+        <Controls />
+      </Composer.Root>
+    );
+
+    const { rerender } = render(view("enter"));
+    const input = await screen.findByRole("textbox");
+    click("Type");
+    rerender(view("mod-enter"));
+    expect(screen.getByRole("textbox")).toBe(input);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    await waitFor(() => {
+      expect(send).toHaveBeenCalledOnce();
+    });
+  });
 });

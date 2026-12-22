@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createComposerExtensions } from "./composer";
 
+const enterIn = (editor: Editor, options: KeyboardEventInit = {}) =>
+  editor.view.dom.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", ...options })
+  );
+
 describe("composer preset", () => {
   it("reserves plain Enter for the host while Shift+Enter stays in the document", () => {
     const onSubmit = vi.fn<(editor: Editor) => void>();
@@ -12,10 +17,7 @@ describe("composer preset", () => {
     });
 
     try {
-      const enter = (options: KeyboardEventInit = {}) =>
-        editor.view.dom.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Enter", ...options })
-        );
+      const enter = (options?: KeyboardEventInit) => enterIn(editor, options);
 
       enter({ shiftKey: true });
       expect(editor.state.doc.firstChild?.firstChild?.type.name).toBe(
@@ -87,6 +89,36 @@ describe("prompt interactions", () => {
       );
       expect(onSubmit).toHaveBeenCalledOnce();
     } finally {
+      editor.destroy();
+    }
+  });
+
+  it("inserts a line on the return key of a phone and keeps Mod+Enter to send", () => {
+    const onSubmit = vi.fn<(editor: Editor) => void>();
+
+    const editor = new Editor({
+      extensions: createComposerExtensions({ onSubmit }),
+    });
+
+    let pointers = ["(pointer: coarse)"];
+
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: pointers.includes(query),
+    }));
+
+    try {
+      enterIn(editor);
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(editor.state.doc.childCount).toBe(2);
+      enterIn(editor, { metaKey: true });
+      expect(onSubmit).toHaveBeenCalledOnce();
+
+      // A tablet with a trackpad has a keyboard too.
+      pointers = ["(pointer: coarse)", "(any-pointer: fine)"];
+      enterIn(editor);
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
       editor.destroy();
     }
   });

@@ -6,13 +6,23 @@ import type { EditorClipboardOptions } from "#editor/markdown/clipboard";
 import { createMarkdownClipboard } from "#editor/markdown/clipboard";
 import { blockStarterKit, createBlockSchema } from "#editor/schema/block";
 import type { blockTaskItem } from "#editor/schema/block";
+import { isTouchOnly } from "#internal/pointer";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
 
 import { createCompletion } from "./completion";
 import type { EditorCompletionOptions } from "./completion";
 
+type SubmitShortcut = "enter" | "mod-enter";
+
 interface ComposerPresetOptions {
   completion?: EditorCompletionOptions;
-  submitOn?: "enter" | "mod-enter";
+  /**
+   * The keys that request submission, or a function of the editor that is read on each press, to
+   * follow a preference. Where touch is the only pointer, as on a phone, the return key always
+   * inserts a line, and Mod+Enter submits.
+   */
+  submitOn?: StateProp<SubmitShortcut | undefined, Editor>;
   clipboard?: EditorClipboardOptions;
   extensions?: Extensions;
   taskItem?: typeof blockTaskItem;
@@ -42,16 +52,19 @@ const submitKey = (
                 return false;
               }
 
+              const modified =
+                resolveStateProp(submitOn, editor) === "mod-enter" ||
+                isTouchOnly(view.dom.ownerDocument.defaultView);
+
               if (
-                (event.metaKey || event.ctrlKey) !==
-                  (submitOn === "mod-enter") ||
+                (event.metaKey || event.ctrlKey) !== modified ||
                 (event.metaKey && event.ctrlKey)
               ) {
                 return false;
               }
 
               if (
-                submitOn !== "mod-enter" &&
+                !modified &&
                 editor.state.selection.$from.parent.type.spec.code === true
               ) {
                 return false;
