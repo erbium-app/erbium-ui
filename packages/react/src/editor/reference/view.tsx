@@ -1,3 +1,4 @@
+import { closeHistory } from "@tiptap/pm/history";
 import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import type { ComponentType, MouseEvent } from "react";
@@ -6,6 +7,7 @@ import { useEditorReadOnly } from "#editor/context";
 
 import { readEditorReference } from "./core";
 import type { EditorReference } from "./core";
+import { boundaryKey } from "./node";
 import type { EditorReferenceOptions } from "./node";
 
 interface EditorReferenceViewProps {
@@ -15,6 +17,11 @@ interface EditorReferenceViewProps {
   editable: boolean;
   /** Whether the reference is the selected node. */
   selected: boolean;
+  /**
+   * Removes this mention from the text, as its own Undo step. Other mentions of the resource
+   * stay. In a read-only editor it does nothing.
+   */
+  remove: () => void;
 }
 
 /** Draws an inline reference. Render a `button` to make it activatable. */
@@ -37,9 +44,24 @@ const ReferenceNodeView = ({
   editor,
   node,
   selected,
+  getPos,
   mention: Mention,
 }: ReactNodeViewProps & { mention: EditorReferenceView }) => {
   const editable = !useEditorReadOnly(editor);
+
+  const remove = () => {
+    const position = getPos();
+
+    if (position === undefined || !editor.isEditable) {
+      return;
+    }
+
+    editor.view.dispatch(
+      closeHistory(editor.state.tr)
+        .delete(position, position + node.nodeSize)
+        .setMeta(boundaryKey, true)
+    );
+  };
 
   return (
     <NodeViewWrapper
@@ -51,6 +73,7 @@ const ReferenceNodeView = ({
         reference={readEditorReference(node.attrs)}
         editable={editable}
         selected={selected}
+        remove={remove}
       />
     </NodeViewWrapper>
   );

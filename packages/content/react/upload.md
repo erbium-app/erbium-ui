@@ -58,6 +58,7 @@ The context has `id`, `attempt`, `signal` and `onProgress(loaded, total?)`. Pass
 | `get(id)` | The upload, or `undefined`. |
 | `ids()` | Every id in order. The array changes only when uploads are added or removed. |
 | `previewUrl(id)` | A local object URL, created on first use and revoked on removal. |
+| `previewText(id)` | The start of a text file. `null` until it is read, which the first call starts and listeners hear, and for a file that is not text. |
 | `subscribe(listener)` | Calls the listener on every change. |
 
 An upload has `file`, `status`, `loaded`, `total`, `result`, `error` and `attempt`. Its status is `queued`, `uploading`, `processing`, `done`, `error` or `canceled`. `processing` means every byte was sent and the upload function has not resolved yet.

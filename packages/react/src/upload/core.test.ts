@@ -81,6 +81,7 @@ describe(createUploadStore, () => {
     call(0).resolve("ready");
     await nextTask();
     call(0).context.onProgress(1);
+
     expect(statusOf(store, id)).toBe("done");
   });
 
@@ -246,6 +247,37 @@ describe(createUploadStore, () => {
     expect(call(0).context.signal.aborted).toBeTruthy();
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:preview");
     expect(store.ids()).toStrictEqual([second]);
+  });
+
+  it("reads the start of a text file once and tells listeners when it is there", async () => {
+    const store = createUploadStore({ upload: manualUploads().upload });
+
+    const [note = "", data = "", photo = ""] = store.add([
+      new File(["# Plan\n"], "plan.md"),
+      new File(["a\0b"], "data.bin"),
+      new File(["text"], "photo.png", { type: "image/png" }),
+    ]);
+
+    const heard = vi.fn<() => void>();
+    store.subscribe(heard);
+
+    expect(
+      [note, data, photo].map((id) => store.previewText(id))
+    ).toStrictEqual([null, null, null]);
+
+    await vi.waitFor(() => {
+      expect(store.previewText(note)).toBe("# Plan\n");
+    });
+
+    expect(heard).toHaveBeenCalledOnce();
+    expect([store.previewText(data), store.previewText(photo)]).toStrictEqual([
+      null,
+      null,
+    ]);
+
+    store.remove(note);
+
+    expect(store.previewText(note)).toBeNull();
   });
 
   it("changes the id list only when uploads are added or removed", () => {

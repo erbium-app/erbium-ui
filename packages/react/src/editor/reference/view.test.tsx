@@ -10,6 +10,12 @@ import { createEditorReferenceExtensions } from "./index";
 
 const image = { scope: "s", id: "i", kind: "image", label: "Image 1" };
 
+const Removable = ({ remove }: EditorReferenceViewProps) => (
+  <button type="button" onClick={remove}>
+    Remove
+  </button>
+);
+
 describe("reference node view", () => {
   it("draws the view, keeps focus on press and activates it with Enter", async () => {
     const opened = vi.fn<(label: string) => void>();
@@ -79,6 +85,57 @@ describe("reference node view", () => {
         opened: ["Image 1"],
         sent: 0,
       });
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("removes only its own mention, as one Undo step", async () => {
+    const mention = { type: "reference", attrs: image };
+
+    const editor = new TiptapEditor({
+      extensions: createComposerExtensions({
+        extensions: createEditorReferenceExtensions(
+          createEditorReferenceView(Removable)
+        ),
+      }),
+      content: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [mention, { type: "text", text: " and " }, mention],
+          },
+        ],
+      },
+    });
+
+    const mentions = () =>
+      Array.from(
+        editor.state.doc.firstChild?.children ?? [],
+        ({ type }) => type.name
+      );
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+        </Editor.Root>
+      );
+
+      const buttons = await screen.findAllByRole("button");
+
+      act(() => {
+        buttons[1]?.click();
+      });
+
+      expect(mentions()).toStrictEqual(["reference", "text"]);
+
+      act(() => {
+        editor.commands.undo();
+      });
+
+      expect(mentions()).toStrictEqual(["reference", "text", "reference"]);
     } finally {
       editor.destroy();
     }

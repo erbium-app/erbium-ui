@@ -1,4 +1,9 @@
 import { createRandomId as createUploadId } from "#internal/random-id";
+import {
+  mayBeText,
+  readTextPreview,
+  TEXT_PREVIEW_BYTES,
+} from "#internal/text-preview";
 
 /**
  * Where an upload is. `processing` means every byte was sent and the host has not confirmed it
@@ -72,6 +77,11 @@ interface UploadStore<Result = unknown> {
   ids: () => readonly string[];
   /** A local object URL for the file, created on first use and revoked on removal. */
   previewUrl: (id: string) => string | null;
+  /**
+   * The start of a text file, for a quick look. The first call reads it and listeners hear when
+   * it is there; until then, and for a file that is not text, it is `null`.
+   */
+  previewText: (id: string) => string | null;
   subscribe: (listener: () => void) => () => void;
 }
 
@@ -89,6 +99,7 @@ const createUploadStore = <Result = unknown>({
   const uploads = new Map<string, Upload<Result>>();
   const controllers = new Map<string, AbortController>();
   const previews = new Map<string, string>();
+  const texts = new Map<string, string | null>();
   const listeners = new Set<() => void>();
   let order: readonly string[] = [];
 
@@ -209,6 +220,20 @@ const createUploadStore = <Result = unknown>({
     controllers.delete(id);
   };
 
+  const readText = async (id: string, file: File) => {
+    try {
+      const bytes = await file.slice(0, TEXT_PREVIEW_BYTES).arrayBuffer();
+      const text = readTextPreview(file.type, new Uint8Array(bytes));
+
+      if (text !== null && uploads.get(id)?.file === file) {
+        texts.set(id, text);
+        emit();
+      }
+    } catch {
+      // A file that can no longer be read has no quick look. Its upload reports the failure.
+    }
+  };
+
   const store: UploadStore<Result> = {
     add(files) {
       const ids = files.map((file) => {
@@ -276,6 +301,7 @@ const createUploadStore = <Result = unknown>({
 
       uploads.clear();
       previews.clear();
+      texts.clear();
 
       if (order.length > 0) {
         order = [];
@@ -284,6 +310,19 @@ const createUploadStore = <Result = unknown>({
     },
     get: (id) => uploads.get(id),
     ids: () => order,
+    previewText(id) {
+      const file = uploads.get(id)?.file;
+
+      if (file && !texts.has(id)) {
+        texts.set(id, null);
+
+        if (mayBeText(file.type)) {
+          void readText(id, file);
+        }
+      }
+
+      return texts.get(id) ?? null;
+    },
     previewUrl(id) {
       const item = uploads.get(id);
 
@@ -311,6 +350,7 @@ const createUploadStore = <Result = unknown>({
 
       abort(id);
       uploads.delete(id);
+      texts.delete(id);
 
       const url = previews.get(id);
 

@@ -1,3 +1,5 @@
+import { essenceOf } from "#internal/text-preview";
+
 /**
  * A resource the draft points at. `scope` and `id` together are its identity: the host issues
  * both, and the same `id` in another scope is a different resource. `kind` says what it is, such
@@ -9,6 +11,12 @@ interface ReferencePreviewItem {
   id: string;
   kind: string;
   label: string;
+}
+
+/** The file behind a reference: where a viewer loads it from, and its media type. */
+interface ReferenceFile {
+  src: string;
+  type: string;
 }
 
 /** A string that is equal for two references exactly when they name the same resource. */
@@ -25,7 +33,7 @@ type ReferenceStatus =
   | "denied";
 
 /**
- * What the host knows about a reference now. Only a `ready` resolution shows its image, so a
+ * What the host knows about a reference now. Only a `ready` resolution shows its content, so a
  * stale, revoked or failed preview never shows old media.
  */
 interface ReferencePreviewResolution {
@@ -41,6 +49,10 @@ interface ReferencePreviewResolution {
    * Never fetched for the inline mention or the quick look.
    */
   full?: { src: string; width?: number; height?: number };
+  /** The start of a text file, shown in the quick look. */
+  text?: string;
+  /** The file itself, for a viewer of its type. Never loaded for the mention or the quick look. */
+  file?: ReferenceFile;
   /** Optional small picture for chips and tiles. Without it, they draw the preview image. */
   thumbnail?: string;
   /** Upload or processing progress from 0 to 1 while loading. */
@@ -69,15 +81,24 @@ const precedes = (a: Element, b: Element) => {
   return a.compareDocumentPosition(b) & a.DOCUMENT_POSITION_PRECEDING ? 1 : -1;
 };
 
+const hasImage = (
+  _reference: ReferencePreviewItem,
+  { full, image }: ReferencePreviewResolution
+) => (full ?? image) !== undefined;
+
 /**
  * Every distinct reference whose triggers are mounted, in document order. Repeated mentions and a
- * thumbnail of the same image share one slide. Only ready images join, plus the opened reference
- * so its state shows even when it has no image.
+ * thumbnail of the same image share one slide. Only ready references that `isViewable` accepts
+ * join, by default those with an image, plus the opened one so its state always shows.
  */
 const collectGallery = (
   triggers: ReadonlyMap<Element, ReferencePreviewItem>,
   opened: ReferencePreviewItem,
-  resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution
+  resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution,
+  isViewable: (
+    reference: ReferencePreviewItem,
+    resolution: ReferencePreviewResolution
+  ) => boolean = hasImage
 ) => {
   const openedKey = referenceKey(opened);
   const gallery: GalleryEntry[] = [];
@@ -95,8 +116,7 @@ const collectGallery = (
     const resolution = resolve(reference);
 
     const viewable =
-      resolution.status === "ready" &&
-      (resolution.full ?? resolution.image) !== undefined;
+      resolution.status === "ready" && isViewable(reference, resolution);
 
     if (viewable || key === openedKey) {
       seen.add(key);
@@ -115,10 +135,29 @@ const collectGallery = (
   return gallery;
 };
 
-export { collectGallery, referenceKey };
+/**
+ * What a map from media types to viewers holds for a type: its own entry, such as
+ * `application/pdf`, else its family's, such as `text/*`.
+ */
+const matchMediaType = <Viewer>(
+  viewers: Readonly<Record<string, Viewer>>,
+  type: string
+): Viewer | undefined => {
+  const essence = essenceOf(type);
+  const family = `${essence.split("/")[0] ?? ""}/*`;
+
+  const key = [essence, family].find((name) => Object.hasOwn(viewers, name));
+
+  return key === undefined ? undefined : viewers[key];
+};
+
+export { collectGallery, matchMediaType, referenceKey };
+
+export { readTextPreview } from "#internal/text-preview";
 
 export type {
   GalleryEntry,
+  ReferenceFile,
   ReferencePreviewItem,
   ReferencePreviewResolution,
   ReferencePreviewResolver,
