@@ -189,7 +189,8 @@ const CreateWorkspaceDialog = ({
 
 /**
  * The workspace switcher at the top of the sidebar: the current workspace opens a menu of every
- * workspace grouped by organization, workspace settings and creating a workspace.
+ * workspace grouped by organization, workspace settings, creating a workspace, and the personal
+ * menu for settings and signing out.
  */
 const WorkspaceSwitcher = ({
   organizations,
@@ -243,15 +244,13 @@ const WorkspaceSwitcher = ({
               action?.();
             }}
           >
-            <SidebarItemButton render={<MenuTrigger />} size="lg">
-              <WorkspaceMark name={workspace.name} />
-              <span className="ms-1 flex min-w-0 flex-1 flex-col justify-center gap-joined">
-                <SidebarItemLabel>{workspace.name}</SidebarItemLabel>
-                <span className="truncate text-metadata text-muted-foreground transition-opacity group-data-[collapsible=icon]/sidebar:opacity-0">
-                  {workspace.organization.name}
-                </span>
-              </span>
-              <RotatingChevron className="me-1" />
+            <SidebarItemButton render={<MenuTrigger />}>
+              <WorkspaceMark
+                name={workspace.name}
+                className="-ms-0.75 size-5 rounded-md"
+              />
+              <SidebarItemLabel>{workspace.name}</SidebarItemLabel>
+              <RotatingChevron />
             </SidebarItemButton>
             <MenuContent align="start" side="bottom" className="min-w-60">
               <MenuList>
@@ -309,6 +308,32 @@ const WorkspaceSwitcher = ({
                   >
                     <Icon name="plus" />
                     Create workspace
+                  </MenuItem>
+                </MenuGroup>
+                <MenuSeparator />
+                <MenuGroup>
+                  <MenuItem
+                    onClick={() => {
+                      deferUntilClosed(() => {
+                        void navigate({ to: "/settings/profile" });
+                      });
+                    }}
+                  >
+                    <Icon name="user" />
+                    Personal settings
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      toast.add({
+                        description: "This demo keeps you signed in.",
+                        id: "sign-out",
+                        title: "Sign out",
+                        type: "info",
+                      });
+                    }}
+                  >
+                    <Icon name="log-out" />
+                    Sign out
                   </MenuItem>
                 </MenuGroup>
               </MenuList>

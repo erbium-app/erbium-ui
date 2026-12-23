@@ -9,7 +9,6 @@ import { Icon } from "@erbium/ui/components/icon";
 import { MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
 import {
   SidebarBack,
-  SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarItem,
@@ -41,7 +40,6 @@ import { useChatTitle, useSidebarChats } from "@/components/chat-list";
 import type { SidebarChat } from "@/components/chat-list";
 import { ChatPreview } from "@/components/chat-preview";
 import { ChatTitle } from "@/components/chat-title";
-import { UserMenu } from "@/components/user-menu";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { callApi } from "@/http/client";
 import {
@@ -241,7 +239,7 @@ const PersonalSettingsNavigation = ({ backSlug }: { backSlug: string }) => (
   </>
 );
 
-/* The sidebar: workspace switcher, chat list and personal menu, swapping to settings views. */
+/* The sidebar: workspace switcher and chat list, swapping to settings views. */
 const Sidebar = ({
   account,
   workspace,
@@ -287,9 +285,6 @@ const Sidebar = ({
           )}
         </SidebarView>
       </SidebarViews>
-      <SidebarFooter>
-        <UserMenu user={account.user} />
-      </SidebarFooter>
       <SidebarRail />
     </SidebarPanel>
   );
