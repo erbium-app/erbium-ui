@@ -25,6 +25,10 @@ export function HeaderActions() {
 
 In this workspace, import it from `@erbium/ui/blocks/theme-toggle`. The button switches between light and dark with a circular reveal centered on the button for both pointer and keyboard activation. It saves the selected preference and uses the animated [Theme Icon](/docs/components/stateful-icon). Pass `transition` to configure the animation, duration, or easing. Use `aria-label` to localize the toggle's accessible name.
 
+## Theme cards
+
+Build a card picker by composing `Field`, `RadioGroup`, `FieldItem`, and `RadioGroupItem` with the bundled preview images from `@erbium/ui/lib/theme-previews`. This is an example composition you can copy; `ThemeToggle` stays a simple button.
+
 ## Setup in TanStack Start
 
 In TanStack Start, add the shared script near the beginning of the root route's document body, before the routed content. Keep `suppressHydrationWarning` on `<html>` because the script applies the palette before React hydrates. The application stylesheet should import `@erbium/ui/globals.css`.

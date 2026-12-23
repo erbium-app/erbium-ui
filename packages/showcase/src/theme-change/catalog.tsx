@@ -5,6 +5,8 @@ import {
 
 import type { Meta, StoryObj } from "#types";
 
+import CardsExample from "./variants/cards";
+import CardsSource from "./variants/cards.tsx?raw";
 import CustomKeyframesExample from "./variants/custom-keyframes";
 import CustomKeyframesSource from "./variants/custom-keyframes.tsx?raw";
 import PresetsExample from "./variants/presets";
@@ -31,6 +33,16 @@ export const Toggle: StoryObj = {
     },
   },
   render: ToggleExample,
+};
+
+export const Cards: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("theme-change", "cards") },
+      source: { code: CardsSource },
+    },
+  },
+  render: CardsExample,
 };
 
 export const Presets: StoryObj = {
