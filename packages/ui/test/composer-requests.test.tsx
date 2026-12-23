@@ -18,7 +18,7 @@ Object.assign(Range.prototype, {
 
 const view = (...ids: string[]) => (
   <Composer.Root scopeKey="A" label="Prompt" onSubmit={() => {}}>
-    <Composer.Frame data-testid="frame">
+    <Composer.Frame>
       <Composer.Requests
         requests={ids.map((id) => ({ id }))}
         renderRequest={({ id }) => <p>Request {id}</p>}
@@ -47,13 +47,17 @@ describe("composer requests", () => {
   it("take the prompt's place in the same frame, and give it back", () => {
     const { rerender } = render(view());
     settle();
-    const frame = screen.getByTestId("frame");
+    const input = screen.getByRole("textbox");
+    act(() => {
+      input.focus();
+    });
 
     rerender(view("one", "two"));
     settle();
 
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.getByText("Request one")).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
 
     rerender(view("two"));
     settle();
@@ -63,7 +67,7 @@ describe("composer requests", () => {
     rerender(view());
     settle();
 
-    expect(screen.getByRole("textbox")).toBeTruthy();
-    expect(screen.getByTestId("frame")).toBe(frame);
+    // The same input, so the draft was never redrawn.
+    expect(screen.getByRole("textbox")).toBe(input);
   });
 });

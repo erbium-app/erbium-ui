@@ -12,7 +12,9 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
  *   and out instead, for chips and attachments, and `"collapse"` folds a removed child of a row
  *   down to nothing as the others close in behind it, for tabs. An added one shows at once: a new
- *   tab is already the selected one, and hiding it even briefly reads as a blink.
+ *   tab is already the selected one, and hiding it even briefly reads as a blink. `"swap"` is for
+ *   content that takes another's place in one surface: the two cross over while the size eases, all
+ *   on one curve, so the surface is never empty and never ahead of what it shows.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
@@ -28,7 +30,7 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * themselves, so leave those unanimated.
  */
 
-type Enter = "collapse" | "fade" | "pop";
+type Enter = "collapse" | "fade" | "pop" | "swap";
 
 interface AnimateLayoutOptions {
   /** Animate the element's children as they are added, removed and moved, not only its size. */
@@ -58,6 +60,8 @@ interface Motion {
   move: number;
   /** Entering and leaving: starts fast, so the change answers at once. */
   out: string;
+  /** A surface changing its content: quick to answer, with a long, soft landing. */
+  swap: string;
   /** Moving on screen: accelerates and settles, like anything with mass. */
   travel: string;
 }
@@ -87,6 +91,7 @@ const readMotion = () => {
       exit: milliseconds(token("--transition-duration-ui-fast"), 120),
       move: milliseconds(token("--transition-duration-ui-slow"), 240),
       out: token("--ease-ui-out") || "cubic-bezier(0.23, 1, 0.32, 1)",
+      swap: token("--ease-ui-drawer") || "cubic-bezier(0.32, 0.72, 0, 1)",
       travel: token("--ease-ui-move") || "cubic-bezier(0.77, 0, 0.175, 1)",
     };
   }
@@ -101,6 +106,8 @@ const enterScale: Record<Enter, string> = {
   collapse: "0.98",
   fade: "0.98",
   pop: "0.95",
+  // Whole panels keep their size, so an animated element inside one measures itself right.
+  swap: "1",
 };
 
 const enterHold = 0.5;
@@ -115,7 +122,7 @@ const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
 
 // What the person did last. A key repeated all day, such as a letter filtering a list or Backspace
 // removing a chip, should never wait on an animation. A key that presses something, such as Enter
-// sending a prompt or Escape denying a request, is a click by other means.
+// sending a prompt, is a click by other means.
 interface Input {
   at: number;
   kind: "pointer" | "press" | "typing";
@@ -133,7 +140,7 @@ const noteInput = (kind: Input["kind"]) => {
 // A space typed in a field is text; elsewhere it presses what has focus.
 const isPress = ({ key, repeat, target }: KeyboardEvent) => {
   if (repeat || key !== " ") {
-    return !repeat && (key === "Enter" || key === "Escape");
+    return !repeat && key === "Enter";
   }
 
   return (
@@ -160,10 +167,16 @@ const listenForInput = () => {
 };
 
 // Enter adds chip after chip, so popped items take it as typing; rows arrive one at a time.
-const isTyped = (items: Enter) =>
-  performance.now() - lastInput.at < 150 &&
-  (lastInput.kind === "typing" ||
-    (lastInput.kind === "press" && items === "pop"));
+// A swap is never what typing asked for, even when a key such as Escape answered it.
+const isTyped = (items: Enter) => {
+  const { at, kind } = lastInput;
+
+  if (items === "swap" || performance.now() - at >= 150) {
+    return false;
+  }
+
+  return kind === "typing" || (kind === "press" && items === "pop");
+};
 
 const isStill = (element: Element) =>
   document.visibilityState === "hidden" ||
@@ -661,7 +674,11 @@ class Layout {
   // How what stays gets to its new place. A fold starts fast, and what follows it keeps to its
   // curve, or a gap would open between them.
   curve() {
-    const { out, travel } = readMotion();
+    const { out, swap, travel } = readMotion();
+
+    if (this.items === "swap") {
+      return swap;
+    }
 
     return this.items === "collapse" ? out : travel;
   }
@@ -695,19 +712,23 @@ class Layout {
     const isList = this.items !== undefined;
     const grew = { x: isList ? 0 : Math.max(0, -by.x), y: Math.max(0, -by.y) };
 
-    if (grew.x > 0 || grew.y > 0) {
+    // The edge of a swap is its surface's, which what leaves must not hang out of as it shrinks.
+    const isSwap = this.items === "swap";
+    const end = isSwap ? -by.y : grew.y;
+
+    if (grew.x > 0 || end !== 0) {
       const rtl = getComputedStyle(element).direction === "rtl";
-      const slack = isList ? listSlack : 0;
+      const slack = isList && !isSwap ? listSlack : 0;
 
       const edges = (y: number, x: number) => {
         const open = "-100vmax";
-        const bottom = grew.y > 0 ? `${y - slack}px` : open;
-        const end = grew.x > 0 ? `${x}px` : open;
+        const bottom = end === 0 ? open : `${y - slack}px`;
+        const side = grew.x > 0 ? `${x}px` : open;
 
-        return `inset(${open} ${rtl ? open : end} ${bottom} ${rtl ? end : open})`;
+        return `inset(${open} ${rtl ? open : side} ${bottom} ${rtl ? side : open})`;
       };
 
-      held.clipPath = edges(grew.y, grew.x);
+      held.clipPath = edges(end, grew.x);
       released.clipPath = edges(0, 0);
     }
 
@@ -801,9 +822,11 @@ class Layout {
         y: start.y + offset.y - place.y,
       };
 
+      // What stays in a swap only waits its turn, hidden, and has no place to come from.
       const seen =
-        isOnScreen(this.onScreen(place)) ||
-        isOnScreen(this.onScreen(place, by));
+        kind !== "swap" &&
+        (isOnScreen(this.onScreen(place)) ||
+          isOnScreen(this.onScreen(place, by)));
 
       if (seen && (differs(by.x, 0) || differs(by.y, 0))) {
         this.slide(child, by);
@@ -822,13 +845,14 @@ class Layout {
 
     const { move, out } = readMotion();
     const scale = enterScale[kind];
-    const hold = move * enterHold;
+    const isSwap = kind === "swap";
+    const hold = isSwap ? 0 : move * enterHold;
 
     // With no end keyframe it arrives at its own opacity, which a disabled row has less of.
     const animation = child.animate([{ opacity: 0, scale }], {
-      delay: hold + stagger,
+      delay: isSwap ? 0 : hold + stagger,
       duration: move - hold,
-      easing: out,
+      easing: isSwap ? this.curve() : out,
       fill: "backwards",
     });
 
@@ -915,7 +939,11 @@ class Layout {
               { opacity, scale: "1" },
               { opacity: 0, scale: enterScale[kind] },
             ],
-            { duration: exit, easing: out, fill: "forwards" }
+            {
+              duration: kind === "swap" ? move : exit,
+              easing: kind === "swap" ? this.curve() : out,
+              fill: "forwards",
+            }
           );
 
     this.exits.add(animation);

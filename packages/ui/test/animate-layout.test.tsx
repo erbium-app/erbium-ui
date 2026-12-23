@@ -36,7 +36,12 @@ const createAnimation = () =>
   });
 
 const animate =
-  vi.fn<(keyframes: Keyframe[]) => ReturnType<typeof createAnimation>>();
+  vi.fn<
+    (
+      keyframes: Keyframe[],
+      timing?: KeyframeAnimationOptions
+    ) => ReturnType<typeof createAnimation>
+  >();
 
 const observers = new Set<() => void>();
 
@@ -61,6 +66,14 @@ const eased = () => {
     margins: starts.flatMap(({ marginBlockEnd }) => marginBlockEnd ?? []),
   };
 };
+
+/** When each animation starts, how long it takes and its curve. */
+const timings = () =>
+  animate.mock.calls.map(([, timing]) => [
+    timing?.delay ?? 0,
+    timing?.duration,
+    timing?.easing,
+  ]);
 
 const tabStrip = (names: string[]) => (
   <div ref={animateLayout({ items: "collapse" })}>
@@ -277,7 +290,6 @@ describe("layout animation", () => {
     it.each([
       ["a click", undefined],
       ["Enter, as when sending a prompt", { key: "Enter" }],
-      ["Escape, as when denying a request", { key: "Escape" }],
     ])("enter after %s, to their own opacity", async (_name, key) => {
       await expect(addRowAfter(key)).resolves.toStrictEqual([
         [{ opacity: 0, scale: "0.98" }],
@@ -315,6 +327,45 @@ describe("layout animation", () => {
         ],
       ]);
     });
+
+    it.each([
+      ["shrinks", 40, "-60px", "60px"],
+      ["grows", 180, "80px", "-80px"],
+    ])(
+      "swap in step, within an edge that %s with them",
+      async (_name, height, bottom, margin) => {
+        const swap = animateLayout({ items: "swap" });
+
+        const panel = (key: string, size: number) => (
+          <div ref={swap}>
+            <div key={key} data-height={size} />
+          </div>
+        );
+
+        const { container, rerender } = render(panel("old", 100));
+        layOut();
+        // A key such as Escape can answer a request.
+        fireEvent.keyDown(container, { key: "Escape" });
+        rerender(panel("new", height));
+        await delivered();
+
+        const [size] = animate.mock.calls.map(([frames]) => frames[0]);
+
+        expect(size).toStrictEqual({
+          clipPath: `inset(-100vmax -100vmax ${bottom} -100vmax)`,
+          marginBlockEnd: margin,
+          marginInlineEnd: "0px",
+        });
+        // The size, what leaves and what enters.
+        expect(timings()).toStrictEqual(
+          Array.from({ length: 3 }, () => [
+            0,
+            240,
+            "cubic-bezier(0.32, 0.72, 0, 1)",
+          ])
+        );
+      }
+    );
 
     it("start from where a change cut short landed", async () => {
       await addRowAfter(undefined);

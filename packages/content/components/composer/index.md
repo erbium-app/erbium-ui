@@ -163,7 +163,7 @@ An agent can ask for something while the user writes. Wrap the input and toolbar
 </Composer.Frame>
 ```
 
-The frame stays, so give a request no surface or padding of its own. The two cross over while the frame eases to its new height; with reduced motion they only fade. Keep `Composer.Status`, `Composer.Beam` and `Composer.DropOverlay` outside it, directly in the frame.
+The frame stays, so give a request no surface or padding of its own. The two cross over while the frame eases to its new height, in step; with reduced motion the change is at once and the request only fades in. The prompt stays mounted while it is hidden, so it takes no focus or keys then. Keep `Composer.Status`, `Composer.Beam` and `Composer.DropOverlay` outside it, directly in the frame.
 
 Each request needs a stable `id`. They come one at a time, after a pause in typing that `idle` sets, and the draft is there again afterwards. [`useComposerRequest`](/docs/react/composer#requests) has the full rules, for a composer of your own.
 
