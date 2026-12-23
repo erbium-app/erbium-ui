@@ -433,6 +433,12 @@ const Draft = <Data, Intent, Result>(
     )
   );
 
+  const detached = useStableCallback((editor: Editor, change: () => void) => {
+    followReferences(editor, noReferences);
+    change();
+    followReferences(editor, attached);
+  });
+
   const uploads = Boolean(files);
 
   const extensions = useMemo(
@@ -449,7 +455,8 @@ const Draft = <Data, Intent, Result>(
           keys.extension,
           createRecall({
             history: readHistory,
-            isEmpty: ({ doc }) => isEmptyDraft(doc),
+            isEmpty: (state) => isEmptyDraft(ownDraft(state)),
+            detached,
           }),
           ...(preset.extensions ?? []),
         ],
@@ -465,6 +472,7 @@ const Draft = <Data, Intent, Result>(
       referenceView,
       keys,
       readHistory,
+      detached,
     ]
   );
 

@@ -54,7 +54,7 @@ const Controls = () => {
 };
 
 const open = async (
-  props: Pick<ComposerRootProps, "history" | "onDraftChange">
+  props: Pick<ComposerRootProps, "attached" | "history" | "onDraftChange">
 ) => {
   render(
     <Composer.Root scopeKey="A" label="Prompt" onSubmit={() => {}} {...props}>
@@ -106,12 +106,17 @@ describe("prompt recall", () => {
 
     click("Type");
     press("ArrowUp");
+
     expect(text()).toBe("x");
+
     click("Undo");
     press("ArrowUp");
     click("Type");
+
     expect(text()).toBe("secondx");
+
     press("ArrowUp");
+
     expect(text()).toBe("secondx");
   });
 
@@ -122,11 +127,42 @@ describe("prompt recall", () => {
 
     press("ArrowUp", { shiftKey: true });
     press("ArrowUp", { isComposing: true });
+
     expect(text()).toBe("");
+
     press("ArrowUp");
     click("Move");
     press("ArrowUp");
+
     expect(text()).toBe("second");
+  });
+
+  it("recalls beside a reference the host attached, and keeps it", async () => {
+    const { press, text } = await open({
+      attached: [{ scope: "chat", id: "1", kind: "image", label: "Sunset" }],
+      history: [prompt("first"), prompt("second")],
+    });
+
+    await waitFor(() => {
+      expect(text()).toContain("Sunset");
+    });
+
+    const visit = (key: string) => {
+      press(key);
+
+      return text()?.replaceAll(/\s+/gu, " ").trim();
+    };
+
+    const alone = text()?.replaceAll(/\s+/gu, " ").trim();
+
+    expect(
+      ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"].map(visit)
+    ).toStrictEqual([
+      `${alone} second`,
+      `${alone} first`,
+      `${alone} second`,
+      alone,
+    ]);
   });
 
   it("undoes a recall and keeps browsing out of the stored draft", async () => {
@@ -138,9 +174,13 @@ describe("prompt recall", () => {
     });
 
     press("ArrowUp");
+
     expect(onDraftChange).not.toHaveBeenCalled();
+
     click("Type");
+
     expect(onDraftChange).toHaveBeenCalledOnce();
+
     click("Undo");
     await waitFor(() => {
       expect(text()).toBe("");
@@ -162,6 +202,7 @@ describe("prompt recall", () => {
     });
 
     press("ArrowUp");
+
     expect(text()).toBe("@notes.md summary");
     expect(screen.getByRole("status").textContent).toBe("ready");
   });

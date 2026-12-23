@@ -121,6 +121,33 @@ describe("queue shortcuts", () => {
     expect(waiting()).toStrictEqual(["one"]);
   });
 
+  it("never passes over a prompt that cannot be edited for an older one", async () => {
+    const queue = createComposerQueue<Message>();
+    queue.add(message("older"));
+    queue.add({
+      ...message("with a file"),
+      attachments: [
+        { id: "1", kind: "file", label: "a.txt", result: {}, scope: "A" },
+      ],
+    });
+    render(
+      <Composer.Root
+        scopeKey="A"
+        label="Prompt"
+        history={[createComposerDraft(paragraph("with a file"))]}
+        onSubmit={() => {}}
+      >
+        <Composer.Queue queue={queue} />
+        <Composer.Input />
+      </Composer.Root>
+    );
+    const box = await screen.findByRole("textbox");
+    await press(box, "ArrowUp");
+
+    expect(box.textContent).toBe("with a file");
+    expect(queue.getSnapshot().items).toHaveLength(2);
+  });
+
   it("steers the first prompt with Mod+Enter, once per press", async () => {
     const { box, onSteer, waiting } = await setup({ prompts: ["one", "two"] });
     await press(box, "Enter", { ctrlKey: true });

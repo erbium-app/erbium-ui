@@ -358,11 +358,10 @@ const ComposerQueue = <Data, Result>({
   const next = items.find((item) => item.status === "waiting");
 
   useComposerShortcut(keys.edit, () => {
-    const last = items.findLast(
-      (item) => !isLocked(item) && actions.canEdit(item)
-    );
+    const last = items.findLast((item) => !isLocked(item));
 
-    if (!vacant || !last) {
+    // One that cannot be edited is recalled as text, never passed over for an older one.
+    if (!vacant || !last || !actions.canEdit(last)) {
       return false;
     }
 

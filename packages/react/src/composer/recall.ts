@@ -5,6 +5,8 @@ import type { Node, Schema } from "@tiptap/pm/model";
 import { Plugin, PluginKey, Selection } from "@tiptap/pm/state";
 import type { EditorState, Transaction } from "@tiptap/pm/state";
 
+import { isFollowTransaction, ownDraft } from "./follow";
+
 /** How many sent prompts back the reader is, from 1 for the latest, or 0 on their own draft. */
 const recallKey = new PluginKey<number>("composerRecall");
 
@@ -13,6 +15,8 @@ interface RecallOptions {
   history: () => readonly JSONContent[];
   /** Whether the draft holds nothing of the reader's, so recalling replaces nothing. */
   isEmpty: (state: EditorState) => boolean;
+  /** Runs a change of the reader's draft with the host's references taken out around it. */
+  detached: (editor: Editor, change: () => void) => void;
 }
 
 /** A stored document in the editor's schema, or `null` when the schema has changed. */
@@ -51,7 +55,7 @@ const replaceDraft = (tr: Transaction, doc: Node | null) => {
 
 const recall = (
   editor: Editor,
-  { history, isEmpty }: RecallOptions,
+  { history, isEmpty, detached }: RecallOptions,
   older: boolean
 ) => {
   const { state } = editor;
@@ -63,6 +67,7 @@ const recall = (
   }
 
   const sent = history();
+  const own = ownDraft(state);
 
   for (
     let next = older ? age + 1 : age - 1;
@@ -73,10 +78,12 @@ const recall = (
     const doc = document ? readDocument(state.schema, document) : null;
 
     // The same prompt sent twice in a row is one stop.
-    if (next === 0 || (doc && !doc.eq(state.doc))) {
-      editor.view.dispatch(
-        replaceDraft(state.tr, doc).setMeta(recallKey, next)
-      );
+    if (next === 0 || (doc && !doc.eq(own))) {
+      detached(editor, () => {
+        editor.view.dispatch(
+          replaceDraft(editor.state.tr, doc).setMeta(recallKey, next)
+        );
+      });
 
       return true;
     }
@@ -110,7 +117,8 @@ const createRecall = (options: RecallOptions) =>
                 return Number(next);
               }
 
-              return tr.docChanged ? 0 : age;
+              // Following the host, as when a lightbox pages, is not an edit of the prompt.
+              return tr.docChanged && !isFollowTransaction(tr) ? 0 : age;
             },
           },
           props: {
