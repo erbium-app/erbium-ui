@@ -192,10 +192,31 @@ const isStill = (element: Element) =>
 /* Measuring                                                                                  */
 /* ------------------------------------------------------------------------------------------ */
 
-const sizeOf = (element: Element): Size => {
+// How much larger or smaller than its layout a transform draws a length. `offsetWidth` and
+// `offsetHeight` ignore transforms but are rounded, so under a pixel apart is no transform.
+const scaleOf = (drawn: number, laidOut: number) =>
+  laidOut > 0 && Math.abs(drawn - laidOut) >= 1 ? drawn / laidOut : 1;
+
+const scalesOf = (element: Element): Point => {
+  if (!(element instanceof HTMLElement)) {
+    return { x: 1, y: 1 };
+  }
+
   const { height, width } = element.getBoundingClientRect();
 
-  return { height, width };
+  return {
+    x: scaleOf(width, element.offsetWidth),
+    y: scaleOf(height, element.offsetHeight),
+  };
+};
+
+// The size layout gave the element, whatever scales it on screen, such as a dialog zooming in.
+// Nothing reports a transform ending, so a drawn size kept from then would read as a change later.
+const sizeOf = (element: Element): Size => {
+  const { height, width } = element.getBoundingClientRect();
+  const scale = scalesOf(element);
+
+  return { height: height / scale.y, width: width / scale.x };
 };
 
 const differs = (a: number, b: number) => Math.abs(a - b) >= 0.5;
@@ -416,16 +437,17 @@ class Layout {
   placesOf() {
     const { element } = this;
     const origin = element.getBoundingClientRect();
+    const scale = scalesOf(element);
 
     return new Map(
       this.children().map((child) => {
         const { height, left, top, width } = child.getBoundingClientRect();
 
         const place = {
-          height,
-          width,
-          x: left - origin.left + element.scrollLeft,
-          y: top - origin.top + element.scrollTop,
+          height: height / scale.y,
+          width: width / scale.x,
+          x: (left - origin.left) / scale.x + element.scrollLeft,
+          y: (top - origin.top) / scale.y + element.scrollTop,
         };
 
         return [child, place] as const;
