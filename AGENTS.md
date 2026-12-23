@@ -29,7 +29,7 @@
 - Check edited files with `vp check <files>`, CSS with `vp exec stylelint <files>`, and Markdown, JSON, or YAML with `vp fmt --check <files>`. For types only, use `vp check --no-fmt --no-lint`. Check importers when changing an exported API.
 - Don't add diagnostics or ignore existing ones outside scope. Justify any suppression inline.
 - Verify with tests and checks only, and add or update tests when behavior changes (`vp run react:test` for primitives). Don't start dev servers, Storybook, docs, or a browser; the user reviews visual changes.
-- `vp run ready` runs a full check and build. Run Knip only for unused-code work.
+- `vp run check` is the full check (format, lint, type check, Stylelint) and reports all of them in one pass. For a faster loop, run `vp check <files>` on touched files, `vp check --no-fmt --no-lint` for types only, and `vp test run <path>` for a single test file. `vp run ready` runs a full check and build. Run Knip only for unused-code work.
 
 ## Skills and commits
 

@@ -45,6 +45,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "test/**/*.test.ts"],
+    pool: "threads",
     setupFiles: ["./test/setup.ts"],
   },
 });

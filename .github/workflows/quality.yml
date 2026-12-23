@@ -31,7 +31,10 @@ jobs:
         with:
           working-directory: project/erbium-ui
           node-version-file: .node-version
-          run-install: false
+          cache: true
+          cache-toolchain: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       - name: Verify shallow deploy checkout
         run: |
           fixture=$(mktemp -d)
@@ -42,8 +45,6 @@ jobs:
           sh "$fixture/checkout/packages/infra/scripts/prepare-history.sh"
           test "$(git -C "$fixture/checkout" rev-parse --is-shallow-repository)" = false
           test "$(git -C "$fixture/checkout" rev-parse HEAD)" = "$commit"
-      - name: Install dependencies
-        run: vp install --frozen-lockfile
       - name: Verify managed CLI installs and updates
         run: vp run --filter ./packages/cli --fail-if-no-match test
       - name: Verify the changelog is built from Git correctly
