@@ -10,7 +10,7 @@ import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import type { LogoLoaderHandle } from "@erbium/ui/components/logo-loader";
-import { MenuItem, MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
+import { MenuLinkItem, MenuList } from "@erbium/ui/components/menu";
 import {
   SidebarFooter,
   SidebarHeader,
@@ -28,22 +28,15 @@ import {
   SidebarSectionContent,
   SidebarSectionTrigger,
 } from "@erbium/ui/components/sidebar";
-import { useWorkspaceRef } from "@erbium/ui/components/workspace";
-import { useIsMobile } from "@erbium/ui/hooks/use-is-mobile";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { useRef } from "react";
 
 import { AppHeader } from "@/components/app-header";
-import type { ChatTabData } from "@/components/chat-layout";
 import { useChatTitle, useSidebarChats } from "@/components/chat-list";
 import type { SidebarChat } from "@/components/chat-list";
 import { ChatPreview } from "@/components/chat-preview";
 import { ChatTitle } from "@/components/chat-title";
-import {
-  ChatWorkspaceContext,
-  useOpenChat,
-} from "@/components/chat-workspace-handle";
 import { callApi } from "@/http/client";
 import {
   readSidebarCookies,
@@ -90,7 +83,6 @@ const copyLink = (href: string) => async () =>
 const ChatRow = ({ chat }: { chat: SidebarChat }) => {
   const href = `/chats/${chat.id}`;
   const title = useChatTitle(chat);
-  const { tabbed, openToSide, dragChat } = useOpenChat();
 
   return (
     <SidebarItem value={chat.id}>
@@ -98,13 +90,6 @@ const ChatRow = ({ chat }: { chat: SidebarChat }) => {
         to="/chats/$chatId"
         params={{ chatId: chat.id }}
         disabled={chat.starting}
-        // The browser's own link drag would take the pointer from the workspace's.
-        draggable={false}
-        onPointerDown={(event) => {
-          if (chat.starting !== true) {
-            void dragChat(event, chat.id, title);
-          }
-        }}
       >
         <SidebarItemLabel>
           <ChatTitle chat={chat} />
@@ -115,19 +100,9 @@ const ChatRow = ({ chat }: { chat: SidebarChat }) => {
       </SidebarItemPreview>
       <SidebarItemMenu disabled={chat.starting}>
         <MenuList>
-          {tabbed && (
-            <MenuItem
-              onClick={() => {
-                void openToSide(chat.id);
-              }}
-            >
-              <Icon name="app-window" aria-hidden="true" />
-              Open to the side
-            </MenuItem>
-          )}
           <MenuLinkItem href={href} target="_blank" rel="noreferrer">
             <Icon name="external-link" aria-hidden="true" />
-            Open in new browser tab
+            Open in new tab
           </MenuLinkItem>
           <CopyMenuItem value={copyLink(href)}>Copy link</CopyMenuItem>
         </MenuList>
@@ -181,57 +156,27 @@ const Sidebar = () => {
  * The application frame: the sidebar, and a surface whose header shows the route trail. Only
  * the content region scrolls, so pages such as a chat can pin their own composer to the bottom.
  */
-// False on the server and while hydrating, so both render the same page.
-const subscribeNever = () => () => null;
-
-const useHydrated = () =>
-  useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false
-  );
-
 const AppLayout = () => {
   const { sidebar, chats } = Route.useLoaderData();
-  const hydrated = useHydrated();
-  const mobile = useIsMobile();
-  const tabbed = hydrated && !mobile;
-  const workspaceRef = useWorkspaceRef<ChatTabData>();
-
-  const workspace = useMemo(
-    () => ({ tabbed, workspaceRef }),
-    [tabbed, workspaceRef]
-  );
 
   return (
-    <ChatWorkspaceContext value={workspace}>
-      <AppShell
-        defaultOpen={sidebar.open}
-        defaultWidth={sidebar.width}
-        onOpenChange={saveSidebarOpen}
-        onWidthChange={saveSidebarWidth}
-      >
-        <Sidebar />
-        <SidebarInset>
-          {/*
-           * With tabs, their strips are the header. Wide screens get tabs once the browser has the
-           * saved layout; until then they show only the sidebar's button, where the strip has it.
-           * Phones keep the whole header.
-           */}
-          {!tabbed && (
-            <AppShellHeader className="md:ps-1.25 md:pb-0.5">
-              <div className="contents md:hidden">
-                <AppHeader chats={chats} />
-                <AppShellActions />
-              </div>
-            </AppShellHeader>
-          )}
-          <AppShellContent className="flex flex-col">
-            <Outlet />
-          </AppShellContent>
-        </SidebarInset>
-      </AppShell>
-    </ChatWorkspaceContext>
+    <AppShell
+      defaultOpen={sidebar.open}
+      defaultWidth={sidebar.width}
+      onOpenChange={saveSidebarOpen}
+      onWidthChange={saveSidebarWidth}
+    >
+      <Sidebar />
+      <SidebarInset>
+        <AppShellHeader>
+          <AppHeader chats={chats} />
+          <AppShellActions />
+        </AppShellHeader>
+        <AppShellContent className="flex flex-col">
+          <Outlet />
+        </AppShellContent>
+      </SidebarInset>
+    </AppShell>
   );
 };
 
