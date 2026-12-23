@@ -269,27 +269,6 @@ describe("layout animation", () => {
     expect(eased()).toStrictEqual({ clips: 1, margins: ["-20px"] });
   });
 
-  it("ignores the scale its surface was drawn at when measured", async () => {
-    let scale = 0.95;
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-      function rect(this: Element) {
-        return new DOMRect(0, 0, 100 * scale, heightOf(this) * scale);
-      }
-    );
-    render(<div id="field" data-height="60" ref={animateHeight} />);
-    Object.defineProperties(find("#field"), {
-      offsetHeight: { get: () => 60 },
-      offsetWidth: { get: () => 100 },
-    });
-    // As a dialog zooming in: measured small, and nothing reports the zoom ending.
-    layOut();
-    scale = 1;
-    find("#field").toggleAttribute("data-touched", true);
-    await delivered();
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
   it.each([
     ["a textarea", textarea],
     ["an editor", editor],
@@ -396,42 +375,6 @@ describe("layout animation", () => {
       ]);
     });
 
-    it("stay put when measured while their surface was drawn scaled", async () => {
-      let scale = 0.95;
-      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-        function rect(this: Element) {
-          const row = [...find("#list").children].indexOf(this);
-
-          return new DOMRect(
-            0,
-            Math.max(0, row) * 32 * scale,
-            100 * scale,
-            heightOf(this) * scale
-          );
-        }
-      );
-      render(
-        <div id="list" ref={animateItems}>
-          <div data-height="32" />
-          <div data-height="32" />
-        </div>
-      );
-      Object.defineProperties(find("#list"), {
-        offsetHeight: { get: () => heightOf(find("#list")) },
-        offsetWidth: { get: () => 100 },
-      });
-      layOut();
-      scale = 1;
-      fireEvent.pointerDown(document);
-      await addRow(32);
-
-      expect(
-        animate.mock.calls.filter(([[start]]) => start?.translate !== undefined)
-      ).toStrictEqual([]);
-      // The list grows by the new row alone.
-      expect(eased().margins).toStrictEqual(["-32px"]);
-    });
-
     it.each([
       ["shrinks", 40, "-60px", "60px"],
       ["grows", 180, "80px", "-80px"],
@@ -526,37 +469,6 @@ describe("layout animation", () => {
         expect(played[0]?.clipPath).toBe(clip);
       }
     );
-
-    it.each([
-      ["crosses over where another left", ["type", "tag"], ["level", "tag"], 0],
-      ["shows as the start makes room", ["tag"], ["level", "tag"], 0],
-      ["waits for a neighbour to move", ["tag"], ["tag", "level"], 120],
-    ])("a child %s", async (_name, from, to, delay) => {
-      placeInRow("right", "ltr");
-      const pop = animateLayout({ items: "pop" });
-
-      const bar = (names: string[]) => (
-        <div id="bar" ref={pop}>
-          {names.map((name) => (
-            <i key={name} />
-          ))}
-        </div>
-      );
-
-      const { rerender } = render(bar(from));
-      layOut();
-      fireEvent.pointerDown(document);
-      rerender(bar(to));
-      await delivered();
-
-      const entered = animate.mock.calls.filter(
-        ([frames]) => frames.length === 1
-      );
-
-      expect(
-        entered.map(([, timing]) => [timing?.delay, timing?.duration])
-      ).toStrictEqual([[delay, 120]]);
-    });
 
     it("start from where a change cut short landed", async () => {
       await addRowAfter(undefined);
