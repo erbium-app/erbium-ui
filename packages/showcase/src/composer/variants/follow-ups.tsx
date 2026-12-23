@@ -87,10 +87,10 @@ export default function ComposerFollowUpsExample() {
           stash={stash}
           onSteer={busy ? steer : undefined}
         />
+        <Composer.Stash stash={stash} />
         <Composer.Frame>
           <Composer.Input placeholder="Ask, then ask again" />
           <Composer.Toolbar>
-            <Composer.Stash stash={stash} />
             {busy && (
               <InputGroupButton
                 size="sm"

@@ -64,18 +64,18 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 
 - `onSteer` gives a prompt to the reply that is running. Resolve `true` once the reply has taken it in, or `false` when it ended first, so the prompt waits for its own turn. Pass it only while a reply runs.
 - `onSendNow` is for a host that can only interrupt: stop the reply, and the prompt goes out next. Such a host receives `intent: "steer"` for a draft sent now, and does the same with it.
-- `stash` keeps unsent text while a prompt is edited, and brings it back after the send. Without it, editing needs an empty composer.
+- `stash` keeps unsent text while a prompt is edited, and brings it back after the send. Without it, or with a draft in it already, editing needs an empty composer.
 - `readUploads` gives back the files of a prompt that is edited. Translate the buttons with `labels`.
 
 ## Stash
 
-`Composer.Stash` goes in the toolbar. It sets the draft aside with its files, and lists the drafts set aside. A draft set aside to send something else first comes back by itself after that send. See [the stash](/docs/react/composer#stash) for storage.
+`Composer.Stash` lets the user set the draft aside with its files, to send something else first. It holds one draft and shows nothing. The same shortcut brings the draft back, and with unsent text the two change places. It also comes back by itself after the next send. See [the stash](/docs/react/composer#stash) for storage.
 
 ```tsx
-<Composer.Toolbar>
+<Composer.Root scopeKey={threadId} label="Prompt" onSubmit={send}>
   <Composer.Stash stash={stash} />
-  <Composer.Submit />
-</Composer.Toolbar>
+  <Composer.Frame>…</Composer.Frame>
+</Composer.Root>
 ```
 
 ## Shortcuts
@@ -86,12 +86,12 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 | Mod+Enter | Draft | Steers the running reply with the draft |
 | Mod+Enter | Empty draft | Steers with the first queued prompt |
 | Arrow Up | Empty draft | Takes the last queued prompt back to edit it; with none, recalls the prompts sent before |
-| Mod+S | Draft | Stashes the draft |
-| Mod+S | Empty draft | Restores the stashed draft, or lists them when there are several |
+| Control+S on a Mac, Alt+S elsewhere | Draft | Stashes the draft, or swaps it with the stashed one |
+| Control+S on a Mac, Alt+S elsewhere | Empty draft | Restores the stashed draft |
 | Alt+Arrow Up, Alt+Arrow Down | Queued prompt | Moves it |
 | Delete | Queued prompt | Removes it |
 
-A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn off a shortcut with `shortcuts={{ now: "Alt+Enter", edit: null }}` on `Composer.Queue` and `shortcut` on `Composer.Stash`. An open menu keeps its keys, and so does an input method.
+A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn off a shortcut with `shortcuts={{ now: "Alt+Enter", edit: null }}` on `Composer.Queue` and `shortcut` on `Composer.Stash`. Keys can differ on a Mac: `{ mac: "Control+S", other: "Alt+S" }`. The box keeps the focus after a send, so they work right away. An open menu keeps its keys, and so does an input method.
 
 ## Agent work
 

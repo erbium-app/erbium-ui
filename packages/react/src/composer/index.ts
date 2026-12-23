@@ -60,7 +60,6 @@ export { createComposerStash } from "./stash";
 export type {
   ComposerHeldDraft,
   ComposerStash,
-  ComposerStashItem,
   ComposerStashOptions,
   ComposerUpload,
 } from "./stash";

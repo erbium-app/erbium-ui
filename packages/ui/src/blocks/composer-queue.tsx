@@ -1,5 +1,6 @@
 import {
   createComposerDraft,
+  createComposerStash,
   useComposerActions,
   useComposerAvailability,
 } from "@erbium-ui/react/composer";
@@ -92,12 +93,18 @@ type ComposerQueueProps<Data, Result> = Omit<
   onEdit?: (message: ComposerMessage<Data, Result>) => void;
   /** What a prompt goes out with, shown under its text, such as its model or machine. */
   detail?: (message: ComposerMessage<Data, Result>) => ReactNode;
-  /** Where unsent text goes while a prompt is edited. Without it, editing needs an empty draft. */
+  /**
+   * Where unsent text goes while a prompt is edited. Without it, or with a draft set aside
+   * already, editing needs an empty draft.
+   */
   stash?: ComposerStash;
   /** Changes a shortcut, or turns it off with `null`. */
   shortcuts?: Partial<ComposerQueueShortcuts>;
   labels?: Partial<ComposerQueueLabels>;
 };
+
+// Stands in for the stash of a queue without one.
+const noStash = createComposerStash();
 
 const hasUploads = (message: ComposerMessage<unknown>) =>
   message.attachments.some(({ result }) => result !== null);
@@ -122,20 +129,31 @@ const useQueueActions = <Data, Result>({
   const { load, unload } = useComposerActions();
   const vacant = useComposerAvailability() === "empty";
 
+  const stashed = useSyncExternalStore(
+    (stash ?? noStash).subscribe,
+    (stash ?? noStash).getSnapshot,
+    noStash.getSnapshot
+  );
+
+  // The stash holds one draft, which another never pushes out.
+  const canHold = stash !== undefined && stashed === null;
+
   return {
     vacant,
+    /** Whether a prompt can take the draft's place without losing it. */
+    editable: vacant || canHold,
     canEdit: ({ message }: Prompt) =>
       readUploads !== undefined || !hasUploads(message),
     /** Editing takes the place of the draft, which is set aside where it can be. */
     edit: ({ id, message }: Prompt) => {
-      const held = stash && !vacant ? unload() : null;
+      const held = canHold && !vacant ? unload() : null;
 
       if (load(createComposerDraft(message.document), readUploads?.(message))) {
         queue.take(id);
         onEdit?.(message);
 
         if (held) {
-          stash?.add(held);
+          stash?.set(held);
         }
       } else if (held) {
         load(held.draft, held.uploads);
@@ -168,7 +186,6 @@ type QueueActions<Data, Result> = ReturnType<
 const QueuedPrompt = <Data, Result>({
   item,
   first,
-  editable,
   detail,
   queue,
   actions,
@@ -178,7 +195,6 @@ const QueuedPrompt = <Data, Result>({
 }: Pick<ComposerQueueProps<Data, Result>, "queue"> & {
   item: ComposerQueueItem<ComposerMessage<Data, Result>>;
   first: boolean;
-  editable: boolean;
   detail: ReactNode;
   actions: QueueActions<Data, Result>;
   nowLabel: string;
@@ -281,7 +297,7 @@ const QueuedPrompt = <Data, Result>({
             size="icon-xs"
             variant="ghost"
             aria-label={labels.edit}
-            disabled={!editable}
+            disabled={!actions.editable}
             onClick={() => {
               actions.edit(item);
             }}
@@ -404,7 +420,6 @@ const ComposerQueue = <Data, Result>({
             item={item}
             first={index === 0}
             detail={detail?.(item.message)}
-            editable={vacant || stash !== undefined}
             queue={queue}
             actions={actions}
             nowLabel={onSteer ? text.steer : text.sendNow}

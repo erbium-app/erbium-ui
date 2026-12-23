@@ -3,78 +3,63 @@ import {
   readComposerDraft,
 } from "@erbium-ui/react/composer";
 import type {
+  ComposerHeldDraft,
   ComposerStash,
-  ComposerStashItem,
 } from "@erbium-ui/react/composer";
 import { Option, Schema } from "effect";
 import { useLayoutEffect, useMemo } from "react";
 
 /*
- * Prompts set aside, one list per chat, kept in this browser. Files last as long as the page:
- * after a reload a prompt keeps their names.
+ * The prompt set aside, one per chat, kept in this browser. Files last as long as the page: after
+ * a reload a prompt keeps their names.
  */
 
 const prefix = "erbium-chat-stash:";
 
-const Stored = Schema.fromJsonString(
-  Schema.Array(
-    Schema.Struct({
-      draft: Schema.Unknown,
-      id: Schema.String,
-      text: Schema.String,
-    })
-  )
+const decodeStored = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Unknown)
 );
 
-const decodeStored = Schema.decodeUnknownOption(Stored);
-
-const read = (key: string): ComposerStashItem[] => {
+const read = (key: string): ComposerHeldDraft | null => {
   try {
-    const stored = Option.getOrNull(decodeStored(localStorage.getItem(key)));
+    const draft = readComposerDraft(
+      Option.getOrNull(decodeStored(localStorage.getItem(key)))
+    );
 
-    return (stored ?? []).flatMap(({ id, text, draft: value }) => {
-      const draft = readComposerDraft(value);
-
-      return draft ? [{ draft, id, text, uploads: [] }] : [];
-    });
+    return draft && { draft, uploads: [] };
   } catch {
-    // Storage is turned off; prompts stay set aside as long as the page.
-    return [];
+    // Storage is turned off; the prompt stays set aside as long as the page.
+    return null;
   }
 };
 
-const write = (key: string, items: readonly ComposerStashItem[]) => {
+const write = (key: string, held: ComposerHeldDraft | null) => {
   try {
-    if (items.length === 0) {
-      localStorage.removeItem(key);
+    if (held) {
+      localStorage.setItem(key, JSON.stringify(held.draft));
     } else {
-      localStorage.setItem(
-        key,
-        JSON.stringify(
-          items.map(({ draft, id, text }) => ({ draft, id, text }))
-        )
-      );
+      localStorage.removeItem(key);
     }
   } catch {
-    // Storage is full or turned off; prompts stay set aside as long as the page.
+    // Storage is full or turned off; the prompt stays set aside as long as the page.
   }
 };
 
 interface Kept {
   stash: ComposerStash;
-  /** Stores the list under a chat's name, and no longer under the one before. */
+  /** Stores the prompt under a chat's name, and no longer under the one before. */
   storeUnder: (chat: string) => void;
 }
 
 const createKept = (): Kept => {
-  // Unknown until the page says so, which it does before the list is first read.
+  // Unknown until the page says so, which it does before the stash is first read.
   let key: string | null = null;
 
   const stash = createComposerStash({
-    read: () => (key === null ? [] : read(key)),
-    write: (items) => {
+    read: () => (key === null ? null : read(key)),
+    write: (held) => {
       if (key !== null) {
-        write(key, items);
+        write(key, held);
       }
     },
   });
@@ -87,7 +72,7 @@ const createKept = (): Kept => {
 
       if (previous !== null && previous !== key) {
         write(key, stash.getSnapshot());
-        write(previous, []);
+        write(previous, null);
       }
     },
   };
@@ -107,13 +92,13 @@ const keep = (threadId: string) => {
 };
 
 /**
- * The prompts set aside in one chat, stored under `chat`. When that changes under a mounted
- * composer, as when a new chat gets its URL, the list goes with it.
+ * The prompt set aside in one chat, stored under `chat`. When that changes under a mounted
+ * composer, as when a new chat gets its URL, it goes along.
  */
 export const useChatStash = (threadId: string, chat: string) => {
   const { stash, storeUnder } = useMemo(() => keep(threadId), [threadId]);
 
-  // The composer reads the list as it subscribes, which is after this.
+  // The composer reads the stash as it subscribes, which is after this.
   useLayoutEffect(() => {
     storeUnder(chat);
   }, [storeUnder, chat]);

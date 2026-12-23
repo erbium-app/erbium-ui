@@ -28,17 +28,17 @@ import { Composer } from "@erbium-ui/react/composer";
 
 ## API
 
-Supply a unique `scopeKey` per active draft. Changing it destroys the editor and aborts its pending request. Use `defaultValue` for initial content and `onDocumentChange` to capture immutable ProseMirror documents. Keep host `data` immutable and stable across renders. An accepted send resets history and calls `onClear` only if both the revision and the data are unchanged. The surrounding controls stay mounted.
+Supply a unique `scopeKey` per active draft. Changing it destroys the editor and aborts its pending request. Use `defaultValue` for initial content and `onDocumentChange` to capture immutable ProseMirror documents. Keep host `data` immutable and stable across renders. An accepted send resets history and calls `onClear` only if both the revision and the data are unchanged. The surrounding controls stay mounted, and a draft that had the focus keeps it.
 
 Set `submitOn` to `"enter"` or `"mod-enter"`. It can change at any time, such as from a setting, without resetting the draft. Shift+Enter inserts a break. Where touch is the only pointer, as on a phone, the return key inserts a line and the send button sends. Open suggestions handle Enter and Tab first. Set `readOnly` to prevent edits, or `blocked` to prevent sending while allowing edits. Set `allowAttachmentsOnly` when the host accepts files without text. Pass `onEmpty` to run form validation when the user tries to send an empty draft.
 
-Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
+Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Without it, the composer recalls what was sent since it mounted; pass `[]` to turn that off. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
 - `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `unload`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
 - `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
-- `createComposerStash()` and `useComposerStash(stash)` [set drafts aside](#stash).
+- `createComposerStash()` and `useComposerStash(stash)` [set a draft aside](#stash).
 - `useComposerRequest(requests)` shows [approvals and questions](#requests) in place of the prompt.
 - `useComposerKeys(handler)` handles [keys pressed in the draft](#keys).
 - `useComposerScopeKey()` identifies the draft for scoped searches.
@@ -110,20 +110,19 @@ onSubmit={(message, { intent }) => {
 
 ## Stash
 
-A stash holds drafts set aside to write something else first.
+A stash holds one draft, set aside to write something else first.
 
 ```tsx
 const stash = createComposerStash({ read, write });
 
-const { items, stash: setAside, restore, remove } = useComposerStash(stash);
+const { stashed, toggle } = useComposerStash(stash);
 ```
 
-- `stash()` empties the composer into the stash. It returns `false` for an empty draft, one being sent, or one with a file still uploading.
-- `restore(id)` puts a draft back, the latest unless given an id. It returns `false` over unsent text.
-- A draft set aside and then followed by a send comes back by itself once that is sent. Older ones wait for `restore`.
-- Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives every item after a change. Store `id`, `text` and `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
+- `toggle()` empties the composer into the stash, or brings back what is there. With both, they change places. It returns `false` and changes nothing when there is neither, or when the draft is being sent or has a file still uploading.
+- The draft comes back by itself once the next one is sent. Call the hook once per composer.
+- Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives `{ draft, uploads }` or `null` after a change. Store `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
 
-To take the draft out for something else, call `unload()` from `useComposerActions()`. It returns the `{ draft, text, uploads }` that `load` puts back.
+To take the draft out for something else, call `unload()` from `useComposerActions()`. It returns the `{ draft, uploads }` that `load` puts back.
 
 ## Requests
 

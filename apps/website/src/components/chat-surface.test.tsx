@@ -193,6 +193,10 @@ const send = async (text: string) => {
 
 const prompt = () => screen.getByRole("textbox", { name: "Prompt" });
 
+const stashKey = () => {
+  fireEvent.keyDown(prompt(), { altKey: true, code: "KeyS", key: "s" });
+};
+
 /** What the reader wrote, without the suggestion shown after the caret. */
 const written = () => {
   const text = prompt().cloneNode(true);
@@ -231,6 +235,7 @@ const openBusy = async (path: string) => {
   });
   await submitted("Second");
   await submitted("Third");
+
   expect(queued()).toStrictEqual(["Second", "Third"]);
 
   return router;
@@ -307,6 +312,7 @@ describe(ChatLayout, () => {
       value: () => {},
     });
   });
+
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(Element.prototype, "getAnimations");
@@ -325,6 +331,7 @@ describe(ChatLayout, () => {
     // Docked at once, before the URL changes.
     expect(heading()).toBeNull();
     expect(router.state.location.pathname).toBe("/");
+
     runs[0]?.start();
 
     await waitFor(() => {
@@ -332,13 +339,17 @@ describe(ChatLayout, () => {
         `/chats/${runs[0]?.threadId ?? ""}`
       );
     });
+
     expect(frame()).toBe(composer);
+
     // The accepted send gives the composer a fresh editor, which takes focus back.
     await waitFor(() => {
       const editor = screen.getByRole("textbox", { name: "Prompt" });
+
       expect(editor.textContent).not.toContain("Hello");
       expect(document.activeElement).toBe(editor);
     });
+
     // The same composer: its intro beam has given way to the send and does not play again.
     expect(beam()).toBeNull();
     expect(screen.getByText("Hello")).toBeDefined();
@@ -365,9 +376,12 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(heading()).not.toBeNull();
     });
+
     expect(beam()).not.toBe(swept);
+
     runs = [];
     await send("Second");
+
     expect(runs[0]?.threadId).not.toBe(first);
   });
 
@@ -378,12 +392,15 @@ describe(ChatLayout, () => {
       expect(screen.queryByRole("button", { name: /^Explain/u })).toBeNull();
     });
     click("List the workspace files");
+
     expect(written()).toBe("List the workspace files");
     expect(runs).toHaveLength(0);
+
     await submit("");
     await waitFor(() => {
       expect(runs[0]?.text).toContain('"content":"List the workspace files"');
     });
+
     expect(screen.queryByRole("button", { name: /^Generate/u })).toBeNull();
   });
 
@@ -392,6 +409,7 @@ describe(ChatLayout, () => {
     const surface = await send("Keep this");
     runs[0]?.fail();
     await screen.findByText(/Send unconfirmed/u);
+
     expect(heading()).not.toBeNull();
     expect(router.state.location.pathname).toBe("/");
     expect(surface.textContent).toBe("Keep this");
@@ -405,6 +423,7 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(heading()).toBeNull();
     });
+
     expect(router.state.location.pathname).toBe("/chats/other");
   });
 
@@ -440,6 +459,7 @@ describe(ChatLayout, () => {
     cleanup();
     open();
     await screen.findByRole("textbox", { name: "Prompt" });
+
     expect(written()).toBe("");
 
     runs = [];
@@ -459,6 +479,7 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(queued()).toStrictEqual([]);
     });
+
     expect(runs).toHaveLength(1);
 
     await goTo(router, "one");
@@ -473,6 +494,7 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(queued()).toStrictEqual([]);
     });
+
     expect(runs.map(({ threadId, text }) => [threadId, text])).toStrictEqual([
       ["one", "First"],
       ["one", "Second"],
@@ -486,7 +508,9 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
     });
+
     expect(runs).toHaveLength(1);
+
     click("Resume");
     await waitFor(() => {
       expect(runs[1]?.text).toBe("Second");
@@ -496,9 +520,12 @@ describe(ChatLayout, () => {
   it("gives a follow-up back to edit", async () => {
     await openBusy("/chats/edited");
     click("Edit");
+
     expect(written()).toBe("Second");
     expect(queued()).toStrictEqual(["Third"]);
+
     await submitted("");
+
     expect(queued()).toStrictEqual(["Third", "Second"]);
   });
 
@@ -511,7 +538,9 @@ describe(ChatLayout, () => {
         "Look at the tests",
       ]);
     });
+
     expect(queued()).toStrictEqual(["Look at the tests", "Second", "Third"]);
+
     steered[0]?.settle(true);
     await waitFor(() => {
       expect(queued()).toStrictEqual(["Second", "Third"]);
@@ -525,6 +554,7 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(screen.queryByText("Steering")).toBeNull();
     });
+
     expect(queued()).toStrictEqual(["Third", "Second"]);
   });
 
@@ -536,22 +566,25 @@ describe(ChatLayout, () => {
     });
     runs[1]?.fail();
     await screen.findByRole("button", { name: "Retry" });
+
     expect(runs).toHaveLength(2);
+
     click("Retry");
     await waitFor(() => {
       expect(runs[2]?.text).toBe("Second");
     });
+
     // The failed attempt left nothing behind in the transcript.
     expect(runs[2]?.messageCount).toBe(2);
   });
 
-  it("moves what a new chat stashed to the chat once it starts", async () => {
+  it("brings a new chat's stash back in the chat it became", async () => {
     const router = open();
     await type("A long thought");
-    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+    stashKey();
+
     expect(localStorage.getItem("erbium-chat-stash:new")).not.toBeNull();
-    await type("Another");
-    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+
     await send("First");
     runs[0]?.start();
     await waitFor(() => {
@@ -560,30 +593,26 @@ describe(ChatLayout, () => {
     await waitFor(() => {
       expect(localStorage.getItem("erbium-chat-stash:new")).toBeNull();
     });
-    expect(
-      localStorage.getItem(
-        router.state.location.pathname.replace("/chats/", "erbium-chat-stash:")
-      )
-    ).toContain("A long thought");
+
+    expect(written()).toBe("A long thought");
   });
 
   it("stashes a prompt for its chat, and brings it back after the next send", async () => {
     const router = open("/chats/stash");
     await type("A long thought");
-    fireEvent.keyDown(prompt(), { ctrlKey: true, key: "s" });
+    stashKey();
+
     expect(written()).toBe("");
     expect(localStorage.getItem("erbium-chat-stash:stash")).toContain(
       "A long thought"
     );
 
     await goTo(router, "other");
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("button", { name: "Stashed prompts: 1" })
-      ).toBeNull();
-    });
+    stashKey();
+
+    expect(written()).toBe("");
+
     await goTo(router, "stash");
-    await screen.findByRole("button", { name: "Stashed prompts: 1" });
     await send("First");
     runs[0]?.start();
     await waitFor(() => {
@@ -620,6 +649,7 @@ describe(ChatLayout, () => {
       expect(written()).not.toContain("Hello");
     });
     fireEvent.keyDown(prompt(), { key: "ArrowUp" });
+
     expect(written()).toBe("Hello");
   });
 
@@ -661,21 +691,26 @@ describe(ChatLayout, () => {
         1
       );
     });
+
     expect(
       viewer.contains(screen.getByRole("textbox", { name: "Prompt" }))
     ).toBeTruthy();
+
     // Only the place holding the box morphs, and the moved box does not replay its intro beam.
     const morphing = document.querySelectorAll("[data-lightbox-companion]");
+
     expect(morphing).toHaveLength(1);
     expect(
       morphing[0]?.contains(screen.getByRole("textbox", { name: "Prompt" }))
     ).toBeTruthy();
     expect(viewer.querySelector('[data-slot="border-beam"]')).toBeNull();
+
     fireEvent.keyDown(viewer, { key: "Escape" });
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(screen.getByRole("textbox", { name: "Prompt" }).textContent).toBe(
       "Brighter"
     );

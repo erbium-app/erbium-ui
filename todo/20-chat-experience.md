@@ -28,7 +28,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
 | Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
-| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. It keeps drafts, a stash and a queue with steering. Requests are not wired yet ([28](./28-agent-experience.md)). |
+| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. It keeps drafts, one stashed prompt and a queue with steering. Requests are not wired yet ([28](./28-agent-experience.md)). |
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
 | Question, permission, plan and queue docks | Shown in the composer's [session](../packages/showcase/src/composer/variants/session.tsx) and [follow-ups](../packages/showcase/src/composer/variants/follow-ups.tsx) examples; the website has the queue |

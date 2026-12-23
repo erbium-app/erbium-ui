@@ -4,9 +4,7 @@ import type { RefObject } from "react";
 
 import type { AttachmentManager } from "#attachment-manager/core";
 import {
-  editorReferenceText,
   readEditorAttachments,
-  readEditorReference,
   readEditorReferences,
   restoreEditorReferences,
 } from "#editor/reference/core";
@@ -31,15 +29,6 @@ const toDraft = (doc: Node) => {
 
   return readComposerDraft({ version: COMPOSER_DRAFT_VERSION, document });
 };
-
-/** A draft on one line, its references by name. */
-const lineOf = (doc: Node) =>
-  doc
-    .textBetween(0, doc.content.size, " ", (node) =>
-      editorReferenceText(readEditorReference(node.attrs)?.label)
-    )
-    .replaceAll(/\s+/gu, " ")
-    .trim();
 
 /** The draft's files with their results, or `null` while one cannot be sent. */
 const heldUploads = <Result>(
@@ -150,11 +139,7 @@ const useDraftLoader = <Result>({
 
       replace(editor, null);
 
-      return {
-        draft,
-        uploads,
-        text: lineOf(doc),
-      };
+      return { draft, uploads };
     }
   );
 

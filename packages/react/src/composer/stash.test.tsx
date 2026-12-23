@@ -15,7 +15,7 @@ import {
   useComposerKeys,
   useComposerStash,
 } from "./index";
-import type { ComposerStash, ComposerStashItem } from "./index";
+import type { ComposerHeldDraft, ComposerStash } from "./index";
 
 const draftOf = (text: string) =>
   createComposerDraft({
@@ -23,47 +23,45 @@ const draftOf = (text: string) =>
     content: [{ type: "paragraph", content: [{ type: "text", text }] }],
   });
 
-const held = (text: string) => ({
-  text,
+const held = (text: string): ComposerHeldDraft => ({
   draft: draftOf(text),
   uploads: [],
 });
 
-const texts = (stash: ComposerStash) =>
-  stash.getSnapshot().map(({ text }) => text);
+const stashed = (stash: ComposerStash) =>
+  stash.getSnapshot()?.draft.document ?? null;
 
 describe(createComposerStash, () => {
-  it("takes the latest draft first, and only the last one interrupted a send", () => {
-    const stash = createComposerStash();
-    const first = stash.add(held("a"));
-    stash.add(held("b"));
-    expect(texts(stash)).toStrictEqual(["b", "a"]);
-    expect(stash.takeInterrupted()?.text).toBe("b");
-    expect(stash.takeInterrupted()).toBeNull();
-    expect(stash.take(first)?.text).toBe("a");
-  });
-
   it("reads storage when it is first shown, and writes every change", () => {
-    const stored: ComposerStashItem[] = [{ ...held("old"), id: "1" }];
-    const read = vi.fn<() => ComposerStashItem[]>(() => stored);
-    const write = vi.fn<(items: readonly ComposerStashItem[]) => void>();
+    const read = vi.fn<() => ComposerHeldDraft>(() => held("old"));
+    const write = vi.fn<(held: ComposerHeldDraft | null) => void>();
     const stash = createComposerStash({ read, write });
+
     expect(read).not.toHaveBeenCalled();
+
     stash.subscribe(() => {});
-    stash.add(held("new"));
-    expect(texts(stash)).toStrictEqual(["new", "old"]);
-    expect(write).toHaveBeenLastCalledWith(stash.getSnapshot());
+    stash.subscribe(() => {});
+
     expect(read).toHaveBeenCalledOnce();
+    expect(stashed(stash)).toStrictEqual(draftOf("old").document);
+
+    stash.set(held("new"));
+
+    expect(write).toHaveBeenLastCalledWith(held("new"));
+
+    stash.set(null);
+
+    expect(write).toHaveBeenLastCalledWith(null);
   });
 });
 
 const Keys = ({ stash }: { stash: ComposerStash }) => {
-  const { stash: setAside, restore } = useComposerStash(stash);
+  const { toggle } = useComposerStash(stash);
   const { submit } = useComposerActions();
 
   useComposerKeys((event) => {
     if (event.key === "F2") {
-      return setAside() || restore();
+      return toggle();
     }
 
     if (event.key === "F3") {
@@ -111,31 +109,48 @@ describe(useComposerStash, () => {
   it("sets the draft aside and brings it back with the same key", async () => {
     const { stash, box } = await setup("Refactor the router");
     press("F2");
+
     expect(box.textContent).toBe("");
-    expect(texts(stash)).toStrictEqual(["Refactor the router"]);
+    expect(stashed(stash)).toMatchObject(
+      draftOf("Refactor the router").document
+    );
+
     press("F2");
+
     expect(box.textContent).toBe("Refactor the router");
-    expect(texts(stash)).toStrictEqual([]);
+    expect(stashed(stash)).toBeNull();
   });
 
-  it("brings an interrupted draft back once the next one is sent", async () => {
-    const { stash, intents } = await setup("Long thought");
+  it("holds one draft, which changes places with unsent text", async () => {
+    const { stash, box } = await setup("Second");
+    act(() => {
+      stash.set(held("First"));
+    });
     press("F2");
-    stash.add(held("Quick question"));
-    // The quick question goes in, then out, as a prompt typed in between would.
-    press("F2");
-    stash.add(held("Later"));
+
+    expect(box.textContent).toBe("First");
+    expect(stashed(stash)).toMatchObject(draftOf("Second").document);
+  });
+
+  it("brings the draft back once the next one is sent", async () => {
+    const { stash, intents, box } = await setup("Quick question");
+    act(() => {
+      stash.set(held("Long thought"));
+    });
     press("F3");
     await waitFor(() => {
-      expect(screen.getByRole("textbox").textContent).toBe("Later");
+      expect(screen.getByRole("textbox")).not.toBe(box);
+      expect(screen.getByRole("textbox").textContent).toBe("Long thought");
     });
+
     expect(intents).toStrictEqual(["steer:Quick question"]);
-    expect(texts(stash)).toStrictEqual(["Long thought"]);
+    expect(stashed(stash)).toBeNull();
   });
 
   it("leaves keys to an input method", async () => {
     const { stash } = await setup("変換");
     press("F2", { isComposing: true });
-    expect(texts(stash)).toStrictEqual([]);
+
+    expect(stashed(stash)).toBeNull();
   });
 });

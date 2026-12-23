@@ -30,7 +30,14 @@ import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { Option, Schema } from "effect";
-import { createContext, use, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { Prompt } from "@/chat/schema";
 import type { PromptQueue } from "@/components/chat-queue";
@@ -185,7 +192,7 @@ interface ComposerProps {
   queue?: PromptQueue;
   /** Gives a prompt to the running reply. `false` when it ended first. */
   onSteer?: (prompt: Snapshot, id: string) => Promise<boolean>;
-  /** The drafts set aside in this chat. */
+  /** Holds the draft set aside in this chat. */
   stash?: ComposerStash;
   onStop?: () => void;
   placeholder?: string;
@@ -279,19 +286,21 @@ const hasTouchKeyboard = () =>
   "matchMedia" in globalThis && matchMedia("(pointer: coarse)").matches;
 
 /*
- * Focuses the draft when asked, such as for a new chat or after a send. It belongs to the
- * composer, not the box, so moving the box, as into the lightbox, never takes focus.
+ * Focuses the draft as it mounts, when asked, such as for a new chat. It belongs to the composer,
+ * not the box, so moving the box, as into the lightbox, never takes focus.
  */
-const FocusWhen = ({ focus }: { focus: "mount" | "sent" | null }) => {
+const FocusOnMount = ({ enabled }: { enabled: boolean }) => {
   const editor = useEditorInstance();
+  const settled = useRef(!enabled);
   useComposerTypingFocus();
 
   useEffect(() => {
-    // Opening a page must not raise a phone's keyboard; after a send it is already up.
-    if (focus === "sent" || (focus === "mount" && !hasTouchKeyboard())) {
-      editor?.commands.focus();
+    // Opening a page must not raise a phone's keyboard.
+    if (editor && !settled.current && !hasTouchKeyboard()) {
+      settled.current = true;
+      editor.commands.focus();
     }
-  }, [focus, editor]);
+  }, [editor]);
 
   return null;
 };
@@ -343,6 +352,7 @@ export const ComposerPanel = () => {
                 onSteer={busy ? onSteer : undefined}
               />
             )}
+            {stash && <PromptComposer.Stash stash={stash} />}
             <PromptComposer.Frame
               onKeyDown={(event) => {
                 // An open menu or a suggestion takes the first press, and a held key is no second.
@@ -371,7 +381,6 @@ export const ComposerPanel = () => {
                   <Icon name="plus" />
                   Attach
                 </PromptComposer.Attach>
-                {stash && <PromptComposer.Stash stash={stash} />}
                 <InputGroupText className="hidden sm:flex">
                   <Kbd>Shift</Kbd>
                   <Kbd>Enter</Kbd>
@@ -435,10 +444,6 @@ export const Composer = ({
 }: ComposerProps) => {
   const [preview, setPreview] = useState<string | null>(null);
 
-  const [focus, setFocus] = useState<"mount" | "sent" | null>(
-    autoFocus ? "mount" : null
-  );
-
   const form = usePromptForm();
 
   const validate = async (prompt: string) => {
@@ -487,7 +492,6 @@ export const Composer = ({
       }}
       onClear={() => {
         form.reset();
-        setFocus("sent");
       }}
       delivery={{
         submit: async ({ intent, operationId, snapshot }) => {
@@ -510,7 +514,7 @@ export const Composer = ({
         },
       }}
     >
-      <FocusWhen focus={focus} />
+      <FocusOnMount enabled={autoFocus} />
       <Panel value={panel}>{children}</Panel>
     </PromptComposer.Root>
   );

@@ -7,40 +7,50 @@ import { useStableCallback } from "#internal/use-stable-callback";
 import { useComposerActions } from "./controls";
 import type { ComposerStash } from "./stash";
 
-const noItems: ReturnType<ComposerStash["getSnapshot"]> = [];
-
-const noItemsOnServer = () => noItems;
+const nothing = () => null;
 
 /**
- * Follows a stash, and sets the draft aside or brings one back. A draft set aside to send
- * something else first comes back by itself once that is sent.
+ * Follows a stash, and moves the draft in and out of it. The draft set aside comes back by itself
+ * once the next one is sent. Call it once per composer.
  */
 const useComposerStash = (stash: ComposerStash) => {
-  const items = useSyncExternalStore(
+  const stashed = useSyncExternalStore(
     stash.subscribe,
     stash.getSnapshot,
-    noItemsOnServer
+    nothing
   );
 
   const { load, unload } = useComposerActions();
   const editor = useEditorInstance();
   const previous = useRef<Editor | null>(null);
 
-  const restore = useStableCallback((id?: string) => {
-    const wanted = id ?? stash.getSnapshot()[0]?.id;
-    const item = stash.getSnapshot().find((entry) => entry.id === wanted);
+  const toggle = useStableCallback(() => {
+    const kept = stash.getSnapshot();
+    const held = unload();
 
-    // Loaded first: over unsent text nothing moves, and the draft stays set aside.
-    return item !== undefined && load(item.draft, item.uploads)
-      ? stash.take(item.id) !== null
-      : false;
+    // A draft that cannot be taken out, such as during an upload, keeps the other one waiting.
+    if (kept && !load(kept.draft, kept.uploads)) {
+      if (held) {
+        load(held.draft, held.uploads);
+      }
+
+      return false;
+    }
+
+    if (!held && !kept) {
+      return false;
+    }
+
+    stash.set(held);
+
+    return true;
   });
 
   const resume = useStableCallback(() => {
-    const item = stash.takeInterrupted();
+    const kept = stash.getSnapshot();
 
-    if (item && !load(item.draft, item.uploads)) {
-      stash.add(item);
+    if (kept && load(kept.draft, kept.uploads)) {
+      stash.set(null);
     }
   });
 
@@ -58,24 +68,14 @@ const useComposerStash = (stash: ComposerStash) => {
   }, [editor, resume]);
 
   return {
-    items,
+    /** Whether a draft is set aside. */
+    stashed: stashed !== null,
     /**
-     * Puts a draft back in an empty composer, the latest unless given an id. Returns `false` over
-     * unsent text.
+     * Sets the draft aside, or brings back the one set aside. With both, they change places.
+     * Returns `false`, changing nothing, when there is neither, or when the draft is being sent
+     * or has a file that is not uploaded.
      */
-    restore,
-    /**
-     * Sets the draft aside and empties the composer. Returns `false`, changing nothing, when it
-     * is empty, is being sent or has a file that is not uploaded.
-     */
-    stash: () => {
-      const held = unload();
-
-      return held !== null && stash.add(held) !== "";
-    },
-    remove: (id: string) => {
-      stash.take(id);
-    },
+    toggle,
   };
 };
 

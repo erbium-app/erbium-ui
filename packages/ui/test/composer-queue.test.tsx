@@ -3,8 +3,14 @@ import {
   createComposerStash,
 } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vite-plus/test";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Composer } from "#blocks/composer";
 
@@ -62,10 +68,10 @@ const setup = async ({
       onSubmit={onSubmit}
     >
       <Composer.Queue queue={queue} onSteer={onSteer} stash={stash} />
+      <Composer.Stash stash={stash} />
       <Composer.Frame>
         <Composer.Input />
         <Composer.Toolbar>
-          <Composer.Stash stash={stash} />
           <Composer.Submit />
         </Composer.Toolbar>
       </Composer.Frame>
@@ -79,7 +85,7 @@ const setup = async ({
     onSubmit,
     box,
     waiting: () => queue.getSnapshot().items.map((item) => item.message.text),
-    stashed: () => stash.getSnapshot().map(({ text }) => text),
+    stashed: () => JSON.stringify(stash.getSnapshot()?.draft.document ?? null),
   };
 };
 
@@ -105,8 +111,11 @@ describe("queue shortcuts", () => {
   it("takes the last prompt back with Up, and leaves Up to the caret in a draft", async () => {
     const { box, waiting } = await setup({ prompts: ["one", "two"] });
     await press(box, "ArrowUp");
+
     expect(box.textContent).toBe("two");
+
     await press(box, "ArrowUp");
+
     expect(box.textContent).toBe("two");
     expect(waiting()).toStrictEqual(["one"]);
   });
@@ -115,6 +124,7 @@ describe("queue shortcuts", () => {
     const { box, onSteer, waiting } = await setup({ prompts: ["one", "two"] });
     await press(box, "Enter", { ctrlKey: true });
     await press(box, "Enter", { ctrlKey: true, repeat: true });
+
     expect(onSteer.mock.calls.map(([prompt]) => prompt.text)).toStrictEqual([
       "one",
     ]);
@@ -128,6 +138,7 @@ describe("queue shortcuts", () => {
     });
 
     await press(box, "Enter", { ctrlKey: true });
+
     expect(onSteer).not.toHaveBeenCalled();
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ text: "use tabs" }),
@@ -140,9 +151,12 @@ describe("queue shortcuts", () => {
     const remove = screen.getAllByRole("button", { name: "Remove" }).at(-1);
     remove?.focus();
     await press(remove ?? document.body, "ArrowUp", { altKey: true });
+
     expect(waiting()).toStrictEqual(["one", "three", "two"]);
     expect(document.activeElement).toBe(remove);
+
     await press(remove ?? document.body, "Delete");
+
     expect(waiting()).toStrictEqual(["one", "two"]);
   });
 
@@ -153,40 +167,96 @@ describe("queue shortcuts", () => {
     });
 
     await click("Edit");
+
     expect(box.textContent).toBe("one");
-    expect(stashed()).toStrictEqual(["half a thought"]);
+    expect(stashed()).toContain("half a thought");
+  });
+
+  it("never pushes a draft out of the stash to edit a prompt", async () => {
+    const { box, stashed } = await setup({
+      draft: "half a thought",
+      prompts: ["one", "two"],
+    });
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0] ?? box);
+
+    expect(box.textContent).toBe("one");
+    expect(
+      screen.getByRole("button", { name: "Edit" }).hasAttribute("disabled")
+    ).toBeTruthy();
+    expect(stashed()).toContain("half a thought");
+  });
+
+  it("queues, then takes the prompt back with Up from the box that follows", async () => {
+    const queue = createComposerQueue<Message>();
+
+    render(
+      <Composer.Root
+        scopeKey="A"
+        label="Prompt"
+        defaultValue="run the tests"
+        onSubmit={(prompt) => {
+          queue.add(prompt);
+        }}
+      >
+        <Composer.Queue queue={queue} />
+        <Composer.Input />
+      </Composer.Root>
+    );
+
+    const sent = await screen.findByRole("textbox");
+    sent.focus();
+    await press(sent, "Enter");
+    await screen.findByText("run the tests", {
+      selector: '[data-slot="item-title"]',
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("textbox"));
+      expect(document.activeElement).not.toBe(sent);
+    });
+    const box = screen.getByRole("textbox");
+    await press(box, "ArrowUp");
+
+    expect(box.textContent).toBe("run the tests");
+    expect(queue.getSnapshot().items).toStrictEqual([]);
   });
 });
 
 describe("stash", () => {
-  it("sets the draft aside and restores it with Mod+S, never saving the page", async () => {
-    const { box, stashed } = await setup({ draft: "later" });
-    await press(box, "s", { ctrlKey: true });
-    expect(box.textContent).toBe("");
-    expect(stashed()).toStrictEqual(["later"]);
-    await press(box, "s", { ctrlKey: true });
-    expect(box.textContent).toBe("later");
-
-    const save = new KeyboardEvent("keydown", {
-      bubbles: true,
-      cancelable: true,
-      ctrlKey: true,
-      key: "s",
-      repeat: true,
-    });
-
-    act(() => {
-      box.dispatchEvent(save);
-    });
-    expect(save.defaultPrevented).toBeTruthy();
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("lists several, and swaps one with unsent text", async () => {
-    const { box, stashed } = await setup({ draft: "first" });
-    await press(box, "s", { ctrlKey: true });
-    await click("Stashed prompts: 1");
-    await click("Restore");
-    expect(box.textContent).toBe("first");
-    expect(stashed()).toStrictEqual([]);
+  it.each([
+    ["MacIntel", { ctrlKey: true }],
+    ["Win32", { altKey: true }],
+  ])("sets the draft aside and restores it on %s", async (platform, keys) => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+    const { box, stashed } = await setup({ draft: "later" });
+    await press(box, "s", { code: "KeyS", ...keys });
+
+    expect(box.textContent).toBe("");
+    expect(stashed()).toContain("later");
+    expect(screen.getByText("Prompt stashed")).toBeDefined();
+
+    await press(box, "s", { code: "KeyS", ...keys });
+
+    expect(box.textContent).toBe("later");
+    expect(stashed()).toBe("null");
+  });
+
+  it.each([
+    ["MacIntel", { metaKey: true }],
+    ["Win32", { ctrlKey: true }],
+  ])("leaves saving the page to the browser on %s", async (platform, keys) => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+    const { box, stashed } = await setup({ draft: "later" });
+
+    // `true` when nothing prevented the browser's own action.
+    expect(
+      fireEvent.keyDown(box, { key: "s", code: "KeyS", ...keys })
+    ).toBeTruthy();
+    expect(box.textContent).toBe("later");
+    expect(stashed()).toBe("null");
   });
 });

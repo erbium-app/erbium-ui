@@ -1,20 +1,36 @@
 import { useComposerKeys } from "@erbium-ui/react/composer";
-import { matchesKeyboardEvent } from "@tanstack/react-hotkeys";
+import { detectPlatform, matchesKeyboardEvent } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkeyChord } from "@tanstack/react-hotkeys";
 
+type Chords = RegisterableHotkeyChord | readonly RegisterableHotkeyChord[];
+
+/** Keys that differ on a Mac, for a shortcut that another platform's browsers take. */
+interface PlatformChords {
+  mac: Chords;
+  other: Chords;
+}
+
 /** The keys of a composer action. `null` turns it off, and a list gives it several. */
-type ComposerShortcut =
-  | RegisterableHotkeyChord
-  | readonly RegisterableHotkeyChord[]
-  | null;
+type ComposerShortcut = Chords | PlatformChords | null;
 
 const isList = (
-  shortcut: ComposerShortcut
-): shortcut is readonly RegisterableHotkeyChord[] => Array.isArray(shortcut);
+  chords: Chords | PlatformChords
+): chords is readonly RegisterableHotkeyChord[] => Array.isArray(chords);
 
-const chordsOf = (shortcut: ComposerShortcut) => {
+const isByPlatform = (
+  shortcut: Chords | PlatformChords
+): shortcut is PlatformChords =>
+  typeof shortcut === "object" && "other" in shortcut;
+
+const chordsOf = (
+  shortcut: ComposerShortcut
+): readonly RegisterableHotkeyChord[] => {
   if (shortcut === null) {
     return [];
+  }
+
+  if (isByPlatform(shortcut)) {
+    return chordsOf(detectPlatform() === "mac" ? shortcut.mac : shortcut.other);
   }
 
   return isList(shortcut) ? shortcut : [shortcut];
@@ -41,7 +57,9 @@ const useComposerShortcut = (
     }
 
     // A held chord acts once and stays away from the browser; a held arrow moves the caret.
-    return event.repeat ? event.metaKey || event.ctrlKey : run();
+    return event.repeat
+      ? event.metaKey || event.ctrlKey || event.altKey
+      : run();
   });
 };
 
