@@ -8918,7 +8918,7 @@
       "name": "composer-agent",
       "type": "registry:block",
       "title": "Composer: Agent",
-      "description": "Choose where the task runs, its workspace, branch, model, effort and permissions. A starter prompt fills the draft and never sends it, and dictated text goes in once you stop. Alt+M goes to the next permission mode while you type. The settings go with each prompt: send one while another runs to see them in the queue, and edit it to get them back.",
+      "description": "Choose where the task runs, its workspace, branch, model, effort and permissions. A starter prompt fills the draft and never sends it, and dictated text goes in once you stop. Alt+M goes to the next permission mode while you type. The settings go with each prompt: send one while another runs to see them in the queue, and edit it to get them back.\n\nThe headless composer manages the draft, attachments and queue. The example supplies the available destinations and settings through the composer's `data` prop. Select Chat to hide repository controls. Open the [Context Meter](/docs/blocks/context-meter) to see used and remaining tokens for the sample conversation.",
       "dependencies": ["@erbium-ui/react@^0.16.0"],
       "registryDependencies": [
         "@erbium/button",
@@ -8929,7 +8929,6 @@
         "@erbium/item",
         "@erbium/link",
         "@erbium/menu",
-        "@erbium/separator",
         "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toggle",
@@ -9054,7 +9053,6 @@
         "@erbium/link",
         "@erbium/menu",
         "@erbium/questionnaire",
-        "@erbium/separator",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/stateful-icon",
@@ -19112,6 +19110,25 @@
       ]
     },
     {
+      "name": "meter-circular",
+      "type": "registry:component",
+      "title": "Meter: Circular",
+      "description": "Move the slider to change the amount of storage in use. The ring and the percentage in its center both read from the same `Meter`. At 128 GB out of 200 GB, the ring fills 64% of a turn.",
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/meter",
+        "@erbium/slider",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/meter/variants/circular.tsx",
+          "target": "@components/showcase/meter/variants/circular.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "meter-demo",
       "type": "registry:component",
       "title": "meter demo",
@@ -19131,7 +19148,8 @@
       "registryDependencies": [
         "@erbium-examples/meter-playground",
         "@erbium-examples/meter-overview",
-        "@erbium-examples/meter-range"
+        "@erbium-examples/meter-range",
+        "@erbium-examples/meter-circular"
       ],
       "title": "Meter examples",
       "type": "registry:item"
@@ -19191,8 +19209,10 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
+        "@erbium/field",
         "@erbium/meter",
         "@erbium/skeleton",
+        "@erbium/slider",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
@@ -19208,6 +19228,11 @@
           "path": "src/meter/meter.stories.tsx",
           "target": "@components/showcase/meter/meter.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/meter/variants/circular.tsx",
+          "target": "@components/showcase/meter/variants/circular.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/meter/variants/overview.tsx",

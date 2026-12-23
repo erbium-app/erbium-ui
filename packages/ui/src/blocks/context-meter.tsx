@@ -4,6 +4,7 @@ import { InputGroupButton } from "#components/input-group";
 import {
   Meter,
   MeterLabel,
+  MeterRing,
   MeterValue,
   MeterTrack,
   MeterIndicator,
@@ -19,10 +20,6 @@ const levelOf = (share: number): ContextLevel => {
 
   return share >= 0.8 ? "high" : "ok";
 };
-
-const radius = 6;
-
-const circumference = 2 * Math.PI * radius;
 
 interface ContextMeterProps {
   /** Tokens the conversation takes up. */
@@ -70,24 +67,12 @@ const ContextMeter = ({
         data-level={level}
         className={className}
       >
-        <svg aria-hidden viewBox="0 0 16 16" fill="none" strokeWidth={2}>
-          <circle
-            cx={8}
-            cy={8}
-            r={radius}
-            className="stroke-current opacity-25"
-          />
-          <circle
-            cx={8}
-            cy={8}
-            r={radius}
-            transform="rotate(-90 8 8)"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - share)}
-            data-level={level}
-            className="stroke-current transition-all duration-ui ease-ui-out data-[level=full]:stroke-error data-[level=high]:stroke-warning motion-reduce:transition-none"
-          />
-        </svg>
+        <MeterRing
+          value={used}
+          max={limit}
+          data-level={level}
+          className="data-[level=full]:text-error data-[level=high]:text-warning"
+        />
       </PopoverTrigger>
       <PopoverContent side={side} align="end">
         <Meter value={share * 100} getAriaValueText={() => amounts}>

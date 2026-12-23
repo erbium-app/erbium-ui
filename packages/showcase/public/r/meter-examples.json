@@ -5,7 +5,8 @@
   "registryDependencies": [
     "@erbium-examples/meter-playground",
     "@erbium-examples/meter-overview",
-    "@erbium-examples/meter-range"
+    "@erbium-examples/meter-range",
+    "@erbium-examples/meter-circular"
   ],
   "title": "Meter examples",
   "type": "registry:item"

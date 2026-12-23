@@ -7,6 +7,8 @@ import { Meter } from "@erbium/ui/components/meter";
 import type { Meta, StoryObj } from "#types";
 
 import OverviewSource from "./examples/meter-demo.tsx?raw";
+import CircularExample from "./variants/circular";
+import CircularSource from "./variants/circular.tsx?raw";
 import OverviewExample from "./variants/overview";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
@@ -66,4 +68,14 @@ export const Range: Story = {
     },
   },
   render: RangeExample,
+};
+
+export const Circular: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("meter", "circular") },
+      source: { code: CircularSource },
+    },
+  },
+  render: CircularExample,
 };

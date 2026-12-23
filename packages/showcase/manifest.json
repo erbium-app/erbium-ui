@@ -4126,6 +4126,13 @@
         "source": "src/meter/variants/range.tsx",
         "usage": ["src/meter/variants/range.tsx"],
         "title": "Range"
+      },
+      {
+        "exportName": "Circular",
+        "slug": "circular",
+        "source": "src/meter/variants/circular.tsx",
+        "usage": ["src/meter/variants/circular.tsx"],
+        "title": "Circular"
       }
     ]
   },

@@ -8,3 +8,5 @@ export const Playground = { ...showcases.Playground, name: "Playground" };
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Range = { ...showcases.Range, name: "Range" };
+
+export const Circular = { ...showcases.Circular, name: "Circular" };
