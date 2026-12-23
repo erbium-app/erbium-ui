@@ -11,12 +11,14 @@ import OverviewSource from "./examples/select-demo.tsx?raw";
 import DisabledSource from "./examples/select-disabled.tsx?raw";
 import GroupsSource from "./examples/select-groups.tsx?raw";
 import InvalidSource from "./examples/select-invalid.tsx?raw";
+import ModelsSource from "./examples/select-models.tsx?raw";
 import ScrollableSource from "./examples/select-scrollable.tsx?raw";
 import SearchableSource from "./examples/select-searchable.tsx?raw";
 import AlignItemWithTriggerExample from "./variants/align-item-with-trigger";
 import DisabledExample from "./variants/disabled";
 import GroupsExample from "./variants/groups";
 import InvalidExample from "./variants/invalid";
+import ModelsExample from "./variants/models";
 import OverviewExample from "./variants/overview";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
@@ -112,6 +114,16 @@ export const Disabled: Story = {
     },
   },
   render: DisabledExample,
+};
+
+export const Models: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("select", "models") },
+      source: { code: ModelsSource },
+    },
+  },
+  render: ModelsExample,
 };
 
 export const Invalid: Story = {

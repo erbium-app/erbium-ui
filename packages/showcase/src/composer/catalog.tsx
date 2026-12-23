@@ -9,6 +9,8 @@ import AgentExample from "./variants/agent";
 import AgentSource from "./variants/agent.tsx?raw";
 import FollowUpsExample from "./variants/follow-ups";
 import FollowUpsSource from "./variants/follow-ups.tsx?raw";
+import ModelExample from "./variants/model";
+import ModelSource from "./variants/model.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 import SessionExample from "./variants/session";
@@ -67,6 +69,16 @@ export const Agent: Story = {
     },
   },
   render: AgentExample,
+};
+
+export const Model: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "model") },
+      source: { code: ModelSource },
+    },
+  },
+  render: ModelExample,
 };
 
 export const Session: Story = {
