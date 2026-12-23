@@ -45,9 +45,9 @@ Do not copy this package into your repository. A copy keeps its old names while 
 
 Artwork is in `svg/`, which follows the same rules as `src/icons`. Names are unique across its folders.
 
-- `ui`: interface icons from Hugeicons. Strokes on a 24px grid that follow `currentColor` and `--icon-stroke-width` (default `1.5`).
+- `ui`: interface icons from Hugeicons, and model provider marks from LobeHub. Strokes on a 24px grid that follow `currentColor` and `--icon-stroke-width` (default `1.5`).
 - `files`: file types, languages and tools from Pierre. Filled shapes.
 
 After a change, run `vp run icons:generate` from the workspace root and commit the output. `vp run icons:check` fails when it is stale. Each mark has one name. An added icon needs a patch version while the package is below 1.0; removing or renaming one needs a minor version.
 
-See `NOTICE.md`, `LICENSE.pierre.md` and `LICENSE.hugeicons.md` for provenance and redistribution terms.
+See `NOTICE.md`, `LICENSE.pierre.md`, `LICENSE.hugeicons.md` and `LICENSE.lobe.md` for provenance and redistribution terms.

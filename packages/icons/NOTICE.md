@@ -17,3 +17,11 @@ The SVG assets in `svg/ui/` are converted from `@hugeicons/core-free-icons` vers
 https://hugeicons.com
 
 They are distributed under the MIT license reproduced in `LICENSE.hugeicons.md`. Names are the upstream icon names in kebab case, without the `Icon` suffix. Geometry is unchanged; the stroke width is exposed as `--icon-stroke-width`. `stop` is filled, and `minus` is the upstream `MinusSignIcon`.
+
+## Model provider marks
+
+The SVG assets `svg/ui/openai.svg`, `claude.svg`, `google.svg`, `deepseek.svg`, `xai.svg`, `meta.svg`, `mistral.svg`, `qwen.svg`, `kimi.svg` and `zai.svg` are from `@lobehub/icons-static-svg` version 1.107.0, by LobeHub:
+
+https://github.com/lobehub/lobe-icons
+
+They are distributed under the MIT license reproduced in `LICENSE.lobe.md`. They are interface glyphs that follow the surrounding text color.

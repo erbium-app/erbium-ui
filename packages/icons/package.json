@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/icons",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Icons for Erbium UI: a Vite plugin that serves any SVG folder as one sprite, and the Erbium set.",
   "keywords": [
     "erbium",
@@ -29,7 +29,8 @@
     "LICENSE",
     "NOTICE.md",
     "LICENSE.pierre.md",
-    "LICENSE.hugeicons.md"
+    "LICENSE.hugeicons.md",
+    "LICENSE.lobe.md"
   ],
   "type": "module",
   "sideEffects": false,
