@@ -1,5 +1,7 @@
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 
+import { readMotion } from "./motion";
+
 let transitionFrame = 0;
 
 /** Apply a synchronous theme update without interpolating component colors or shadows. */
@@ -86,7 +88,7 @@ const animateThemeChange = async (
     animation = "fade",
     origin,
     duration = 350,
-    easing = "cubic-bezier(0.23, 1, 0.32, 1)",
+    easing = readMotion().ease.out,
   }: ThemeTransitionOptions = {}
 ) => {
   const interrupted = activeThemeTransition;

@@ -8,7 +8,7 @@ import * as React from "react";
 import { ActivityBeam } from "#blocks/border-beam";
 import { notchBadgeClassName } from "#classes/notch";
 import { useEventListener } from "#hooks/use-event-listener";
-import { animateLayout } from "#lib/animate-layout";
+import { popItems } from "#lib/animate-items";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
@@ -244,9 +244,6 @@ const AttachmentRemove = ({
     },
   });
 
-// Attachments scale in and out as they are added and removed.
-const animateAttachments = animateLayout({ items: "pop" });
-
 // A vertical wheel can move the strip, but native horizontal gestures, zoom
 // and scrolling beyond either end still belong to the browser.
 const scrollAttachments = (event: WheelEvent) => {
@@ -305,7 +302,7 @@ const AttachmentGroup = ({
       viewportRole="group"
       scrollbarVisibility="hover"
       viewportClassName="overflow-y-hidden!"
-      contentRef={animateAttachments}
+      contentRef={popItems}
       viewportRender={
         <div
           data-slot="attachment-group"

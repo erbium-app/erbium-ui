@@ -5,7 +5,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { animateItems } from "#lib/animate-layout";
+import { animateItems } from "#lib/animate-items";
 import { cn } from "#lib/utils";
 
 import { Separator } from "./separator";

@@ -288,7 +288,6 @@ const ComboboxChips = ({
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
-      data-self-sizing=""
       ref={useMergedRefs(field, ref)}
       className={cn(
         "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",

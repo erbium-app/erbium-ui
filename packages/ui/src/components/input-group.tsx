@@ -82,7 +82,6 @@ const InputGroup = ({
 }: React.ComponentProps<"fieldset"> & { loading?: boolean }) => (
   <fieldset
     data-slot="input-group"
-    data-self-sizing=""
     aria-busy={loading || ariaBusy}
     data-loading={loading ? "" : undefined}
     className={cn(

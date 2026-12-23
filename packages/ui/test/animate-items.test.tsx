@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@testing-library/react";
-import type { ReactNode } from "react";
 import {
   afterEach,
   beforeEach,
@@ -10,15 +9,11 @@ import {
 } from "vite-plus/test";
 
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-} from "#components/input-group";
-import {
-  animateHeight,
   animateItems,
-  animateLayout,
-} from "#lib/animate-layout";
+  foldItems,
+  popItems,
+  swapItems,
+} from "#lib/animate-items";
 
 /*
  * jsdom does no layout, so elements take their height from `data-height` and a parent adds up its
@@ -57,15 +52,13 @@ const delivered = async () => {
   await Promise.resolve();
 };
 
-/** How far each change held the element's end back, and how many clipped it. */
-const eased = () => {
-  const starts = animate.mock.calls.map(([frames]) => frames[0] ?? {});
+/** How far each change held the element's end back. */
+const margins = () =>
+  animate.mock.calls.flatMap(([[start]]) => start?.marginBlockEnd ?? []);
 
-  return {
-    clips: starts.filter(({ clipPath }) => clipPath !== undefined).length,
-    margins: starts.flatMap(({ marginBlockEnd }) => marginBlockEnd ?? []),
-  };
-};
+/** Where each child that moved slid from. */
+const slidFrom = () =>
+  animate.mock.calls.flatMap(([[start]]) => start?.translate ?? []);
 
 /** The keyframes of each child fading in. As in a browser, a lone keyframe is the end by default. */
 const entrances = () =>
@@ -86,7 +79,7 @@ const timings = () =>
   ]);
 
 const tabStrip = (names: string[]) => (
-  <div ref={animateLayout({ items: "collapse" })}>
+  <div ref={foldItems}>
     {names.map((name) => (
       <div key={name} data-height="20">
         {name}
@@ -95,14 +88,11 @@ const tabStrip = (names: string[]) => (
   </div>
 );
 
-const mount = (children: ReactNode) => {
-  render(
-    <div id="field" ref={animateHeight}>
-      {children}
-    </div>
-  );
-  layOut();
-};
+const panel = (key: string, size: number) => (
+  <div ref={swapItems}>
+    <div key={key} data-height={size} />
+  </div>
+);
 
 const find = (selector: string) => {
   const element = document.querySelector<HTMLElement>(selector);
@@ -116,12 +106,6 @@ const find = (selector: string) => {
 
 const setHeight = (selector: string, height: number) => {
   find(selector).dataset.height = String(height);
-};
-
-const addError = () => {
-  const error = document.createElement("p");
-  error.dataset.height = "20";
-  find("#field").append(error);
 };
 
 /** Lays `#bar` out as a row of 32px children with one physical edge kept at 200px. */
@@ -162,27 +146,6 @@ const placeInRow = (kept: "left" | "right", direction: "ltr" | "rtl") => {
     }
   );
 };
-
-const textarea = <textarea id="control" data-height="64" />;
-
-const editor = (
-  <div
-    id="control"
-    contentEditable
-    suppressContentEditableWarning
-    data-height="64"
-  />
-);
-
-const composer = (
-  <InputGroup>
-    <div id="attachments" data-height="0" />
-    {editor}
-    <InputGroupAddon align="block-end" data-height="40">
-      <InputGroupButton>Send</InputGroupButton>
-    </InputGroupAddon>
-  </InputGroup>
-);
 
 /** Adds a row at the list's end. */
 const addRow = async (height: number) => {
@@ -261,100 +224,7 @@ describe("layout animation", () => {
     vi.restoreAllMocks();
   });
 
-  it("eases and reveals what appears around a control", async () => {
-    mount(composer);
-    addError();
-    await delivered();
-
-    expect(eased()).toStrictEqual({ clips: 1, margins: ["-20px"] });
-  });
-
-  it("ignores the scale its surface was drawn at when measured", async () => {
-    let scale = 0.95;
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-      function rect(this: Element) {
-        return new DOMRect(0, 0, 100 * scale, heightOf(this) * scale);
-      }
-    );
-    render(<div id="field" data-height="60" ref={animateHeight} />);
-    Object.defineProperties(find("#field"), {
-      offsetHeight: { get: () => 60 },
-      offsetWidth: { get: () => 100 },
-    });
-    // As a dialog zooming in: measured small, and nothing reports the zoom ending.
-    layOut();
-    scale = 1;
-    find("#field").toggleAttribute("data-touched", true);
-    await delivered();
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["a textarea", textarea],
-    ["an editor", editor],
-    ["a composer", composer],
-  ])("lets %s grow and shrink at once", async (_name, control) => {
-    mount(control);
-
-    setHeight("#control", 88);
-    await delivered();
-    setHeight("#control", 112);
-    await delivered();
-    setHeight("#control", 64);
-    await delivered();
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
-  it("never clips a composer's toolbar, whatever grows in its frame", async () => {
-    mount(composer);
-    setHeight("#attachments", 56);
-    await delivered();
-    setHeight("#control", 88);
-    find("button").toggleAttribute("disabled", true);
-    await delivered();
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
-  it("eases only the error when the control grows with it", async () => {
-    mount(composer);
-    setHeight("#control", 88);
-    addError();
-    await delivered();
-
-    expect(eased()).toStrictEqual({ clips: 1, margins: ["-20px"] });
-  });
-
-  it("holds no space for growth the layout absorbed", async () => {
-    mount(textarea);
-    setHeight("#field", 100);
-    layOut();
-    await delivered();
-    animate.mockClear();
-    setHeight("#control", 88);
-    await delivered();
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
-  it("eases a change that shows a control", async () => {
-    mount(
-      <>
-        <p data-height="20" />
-        <textarea id="control" data-height="0" />
-      </>
-    );
-    setHeight("#control", 64);
-    await delivered();
-
-    expect(eased()).toStrictEqual({ clips: 1, margins: ["-64px"] });
-  });
-
   describe("of rows", () => {
-    const popItems = animateLayout({ items: "pop" });
-
     it.each([
       ["a click", undefined],
       ["Enter, as when sending a prompt", { key: "Enter" }],
@@ -429,7 +299,7 @@ describe("layout animation", () => {
         animate.mock.calls.filter(([[start]]) => start?.translate !== undefined)
       ).toStrictEqual([]);
       // The list grows by the new row alone.
-      expect(eased().margins).toStrictEqual(["-32px"]);
+      expect(margins()).toStrictEqual(["-32px"]);
     });
 
     it.each([
@@ -438,14 +308,6 @@ describe("layout animation", () => {
     ])(
       "swap in step, within an edge that %s with them",
       async (_name, height, bottom, margin) => {
-        const swap = animateLayout({ items: "swap" });
-
-        const panel = (key: string, size: number) => (
-          <div ref={swap}>
-            <div key={key} data-height={size} />
-          </div>
-        );
-
         const { container, rerender } = render(panel("old", 100));
         layOut();
         // A key such as Escape can answer a request.
@@ -498,10 +360,9 @@ describe("layout animation", () => {
       "hold a new width at the edge that moves, in a row kept at its %s in %s",
       async (_name, direction, kept, side, clip, slides) => {
         placeInRow(kept, direction);
-        const pop = animateLayout({ items: "pop" });
 
         const bar = (names: string[]) => (
-          <div id="bar" ref={pop} dir={direction}>
+          <div id="bar" ref={popItems} dir={direction}>
             {names.map((name) => (
               <i key={name} />
             ))}
@@ -527,6 +388,53 @@ describe("layout animation", () => {
       }
     );
 
+    it("lands what a row that stays grew by, and eases only the new one", async () => {
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+        function rect(this: Element) {
+          let top = 0;
+
+          for (
+            let above = this.previousElementSibling;
+            above;
+            above = above.previousElementSibling
+          ) {
+            top += heightOf(above);
+          }
+
+          return new DOMRect(0, top, 100, heightOf(this));
+        }
+      );
+      render(
+        <div id="list" ref={animateItems}>
+          <div id="open" data-height="32" />
+          <div data-height="32" />
+        </div>
+      );
+      layOut();
+      fireEvent.pointerDown(document);
+      // Before the browser reports the new size of the row.
+      setHeight("#open", 132);
+      await addRow(32);
+
+      expect(margins()).toStrictEqual(["-32px"]);
+      expect(slidFrom()).toStrictEqual([]);
+    });
+
+    it("ignore what changes inside them", async () => {
+      render(
+        <div id="list" ref={animateItems}>
+          <div id="open" data-height="32" />
+        </div>
+      );
+      layOut();
+      fireEvent.pointerDown(document);
+      setHeight("#open", 132);
+      find("#open").append(document.createElement("p"));
+      await delivered();
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+
     it("start from where a change cut short landed", async () => {
       await addRowAfter(undefined);
       fireEvent.keyDown(find("input"), { key: "a" });
@@ -536,7 +444,7 @@ describe("layout animation", () => {
       fireEvent.pointerDown(find("input"));
       await addRow(20);
 
-      expect(eased().margins).toStrictEqual(["-20px"]);
+      expect(margins()).toStrictEqual(["-20px"]);
     });
 
     it("fold away a removed tab, keeping to the curve of the ones closing in", async () => {

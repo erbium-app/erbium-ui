@@ -11,7 +11,7 @@ import * as React from "react";
 
 import { useEventListener } from "#hooks/use-event-listener";
 import { useIsMobile } from "#hooks/use-is-mobile";
-import { animateItems } from "#lib/animate-layout";
+import { animateItems } from "#lib/animate-items";
 import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
 import { updateResizeGlow } from "#lib/resize-glow";
 import { cn } from "#lib/utils";

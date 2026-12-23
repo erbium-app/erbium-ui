@@ -21708,7 +21708,7 @@
       "name": "questionnaire-animated",
       "type": "registry:block",
       "title": "Questionnaire: Animated Items",
-      "description": "Animate the active item while keeping progress and navigation stationary.\n\nQuestions can differ in size: here one has no description and two answers, another a longer description and four described answers. The questionnaire eases to each question's height, so the actions below move smoothly instead of jumping, and an error under a question eases in the same way.",
+      "description": "Animate the active item while keeping progress and navigation stationary.\n\nQuestions can differ in size: here one has no description and two answers, another a longer description and four described answers. Each question eases from the height of the one before it, so the actions below move smoothly instead of jumping, and an error under a question opens its own room.",
       "registryDependencies": [
         "@erbium/questionnaire",
         "@erbium/styles",

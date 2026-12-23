@@ -3,10 +3,8 @@ import type { ComposerRequestOptions } from "@erbium-ui/react/composer";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { animateLayout } from "#lib/animate-layout";
+import { swapItems } from "#lib/animate-items";
 import { cn } from "#lib/utils";
-
-const animateSwap = animateLayout({ items: "swap" });
 
 interface ComposerRequestsProps<
   Request extends { id: string },
@@ -56,7 +54,7 @@ const ComposerRequests = <Request extends { id: string }>({
 
   return (
     <div
-      ref={animateSwap}
+      ref={swapItems}
       data-slot="composer-requests"
       className="relative w-full"
     >

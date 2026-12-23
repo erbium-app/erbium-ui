@@ -25,7 +25,7 @@ const RadioGroupItem = ({ className, ...props }: RadioPrimitive.Root.Props) => (
           shrinks back on exit; Base UI unmounts it once its scale settles. */}
     <RadioPrimitive.Indicator
       data-slot="radio-group-indicator"
-      className="absolute inset-0 grid place-content-center transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] data-ending-style:scale-0 data-ending-style:opacity-0 data-ending-style:duration-150 data-ending-style:ease-in data-starting-style:scale-0 motion-reduce:transition-none"
+      className="absolute inset-0 grid place-content-center transition-[scale,opacity] duration-200 ease-ui-bounce data-ending-style:scale-0 data-ending-style:opacity-0 data-ending-style:duration-150 data-ending-style:ease-in data-starting-style:scale-0 motion-reduce:transition-none"
     >
       <span className={radioDotClassName} />
     </RadioPrimitive.Indicator>

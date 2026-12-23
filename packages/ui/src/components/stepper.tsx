@@ -14,7 +14,7 @@ import {
   stepsTitleClass,
   stepsVariants,
 } from "#classes/steps";
-import { animateLayout } from "#lib/animate-layout";
+import { popItems } from "#lib/animate-items";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
@@ -257,9 +257,6 @@ type StepperDotsProps = Omit<
   label?: (step: StepperStep, position: number) => string;
 };
 
-/** A step joining or leaving the flow pops in or out, and the dots around it make room. */
-const animateDots = animateLayout({ items: "pop" });
-
 /**
  * The flow as the step indicator's dots, for a compact stepper such as a questionnaire's. Each
  * enabled step is a dot: the current one stretches into a pill, done ones fill, and one the flow
@@ -276,7 +273,7 @@ const StepperDots = ({
 
   return (
     <StepperPrimitive.List
-      ref={useMergedRefs(ref, animateDots)}
+      ref={useMergedRefs(ref, popItems)}
       data-slot="stepper-dots"
       aria-label={ariaLabel}
       className={cn(

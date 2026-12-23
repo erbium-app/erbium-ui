@@ -20,7 +20,7 @@ const SwitchThumb = ({
   <SwitchPrimitive.Thumb
     data-slot="switch-thumb"
     className={cn(
-      "pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full surface-knob transition-[translate,width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)]",
+      "pointer-events-none relative z-10 block h-(--switch-thumb) w-[calc(var(--switch-thumb)*var(--switch-thumb-stretch,1))] rounded-full surface-knob transition-[translate,width] duration-200 ease-ui-bounce motion-reduce:transition-none data-checked:translate-x-[calc(100cqw-100%)] rtl:data-checked:-translate-x-[calc(100cqw-100%)]",
       className
     )}
     {...props}

@@ -16,7 +16,7 @@ import type {
   WorkspaceProps,
 } from "react-resizable-panels";
 
-import { animateLayout } from "#lib/animate-layout";
+import { foldItems } from "#lib/animate-items";
 import { cn } from "#lib/utils";
 
 import { Chip, ChipLabel, ChipRemove } from "./chip";
@@ -280,14 +280,12 @@ type WorkspaceTabTriggerProps = ChipProps & {
   "data-tab-selected"?: boolean | string;
 };
 
-const animateTabs = animateLayout({ items: "collapse" });
-
 /*
  * A closed tab folds away while the others close in. The list is the library's, so it is found
  * through its tabs.
  */
 const animateTabList = (tab: HTMLElement) => {
-  const release = animateTabs(tab.parentElement);
+  const release = foldItems(tab.parentElement);
 
   return () => {
     release?.();

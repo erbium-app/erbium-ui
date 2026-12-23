@@ -23,10 +23,17 @@ import * as React from "react";
 
 import { buttonVariants } from "#classes/button";
 import { checkboxClassName } from "#classes/checkbox";
-import { choiceCardClassName } from "#classes/field";
+import {
+  choiceCardClassName,
+  errorRevealClassName,
+  errorTextClassName,
+} from "#classes/field";
 import { inputClassName } from "#classes/input";
 import { radioClassName, radioDotClassName } from "#classes/radio-group";
-import { animateHeight } from "#lib/animate-layout";
+import { easeSize, stopEasingSize } from "#lib/ease-size";
+import { sizeOf } from "#lib/layout-geometry";
+import type { Size } from "#lib/layout-geometry";
+import { isReduced, isStill } from "#lib/motion";
 import { useShake } from "#lib/shake";
 import { cn } from "#lib/utils";
 
@@ -284,6 +291,61 @@ interface QuestionnaireFormElementProps extends QuestionnaireFormAttributes {
   finishes: boolean;
 }
 
+interface QuestionRoomProps {
+  /** The shown question's name. */
+  step: string;
+  form: React.RefObject<HTMLFormElement | null>;
+}
+
+/**
+ * Eases the room of each question from that of the one before it. The question eases rather than
+ * the form, so what follows it, such as the actions, slides along instead of being clipped.
+ *
+ * A class, since only `getSnapshotBeforeUpdate` runs after a move is rendered and before the page
+ * changes. Both heights are measured around that one change, so neither can be out of date.
+ */
+// oxlint-disable-next-line react/prefer-function-component -- no hook reads the page before a commit changes it.
+class QuestionRoom extends React.Component<QuestionRoomProps> {
+  shown() {
+    return this.props.form.current?.querySelector<HTMLElement>(
+      '[data-slot="questionnaire-item"]:not([hidden])'
+    );
+  }
+
+  getSnapshotBeforeUpdate({ step }: QuestionRoomProps): Size | null {
+    const question = step === this.props.step ? null : this.shown();
+
+    if (!question) {
+      return null;
+    }
+
+    // One that is still easing leaves from where it was drawn.
+    const held = stopEasingSize(question);
+    const { height, width } = sizeOf(question);
+
+    return { height: height + held.height, width };
+  }
+
+  componentDidUpdate(
+    _props: QuestionRoomProps,
+    _state: Readonly<object>,
+    from: Size | null
+  ) {
+    const question = from && this.shown();
+
+    if (question && !isStill(question) && !isReduced(question)) {
+      const to = sizeOf(question);
+
+      easeSize(question, { from: { ...from, width: to.width }, to });
+    }
+  }
+
+  // oxlint-disable-next-line eslint/class-methods-use-this -- React calls it on the instance; there is nothing to draw.
+  render() {
+    return null;
+  }
+}
+
 /** The primitive's form, inside the flow and controlled by it. */
 const QuestionnaireFormElement = ({
   className,
@@ -384,6 +446,7 @@ const QuestionnaireFormElement = ({
         }}
         {...props}
       />
+      <QuestionRoom step={current} form={rootRef} />
     </QuestionnaireFlowContext>
   );
 };
@@ -440,8 +503,8 @@ type QuestionnaireProps = QuestionnaireFormAttributes & QuestionnaireFlowProps;
 
 /**
  * A questionnaire, run by the stepper: Next, Enter, Skip, the step dots and submit all move
- * through one flow that checks the shown question first. It eases to the next question's height,
- * so the actions below it do not jump, and shakes the answers of a question it rejects.
+ * through one flow that checks the shown question first. Each question eases from the height of the
+ * one before it, so the actions below do not jump, and shakes the answers of a question it rejects.
  */
 const Questionnaire = ({
   defaultItem,
@@ -455,7 +518,7 @@ const Questionnaire = ({
 }: QuestionnaireProps) => {
   const steps = React.useMemo(() => toSteps(items), [items]);
   const rootRef = React.useRef<HTMLFormElement | null>(null);
-  const formRef = useMergedRefs(ref, rootRef, animateHeight);
+  const formRef = useMergedRefs(ref, rootRef);
   const statuses = React.useRef(new Map<string, QuestionnaireItemStatus>());
   const submitting = React.useRef(false);
 
@@ -532,14 +595,13 @@ const QuestionnaireStepIndicator = ({
 /**
  * One question. A question that cannot be skipped is `required` in the questionnaire's `items`:
  * its title shows the required mark, as a required field's label does. It shows the flow's mark
- * while rejected, until it is answered, and eases to make room for its error.
+ * while rejected, until it is answered.
  */
 const QuestionnaireItem = ({
   className,
   invalid = false,
   name,
   onStatusChange,
-  ref,
   required: requiredProp,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Item>) => {
@@ -565,7 +627,6 @@ const QuestionnaireItem = ({
   return (
     <FieldRequiredContext.Provider value={required}>
       <QuestionnairePrimitive.Item
-        ref={useMergedRefs(ref, animateHeight)}
         data-slot="questionnaire-item"
         data-name={name}
         name={name}
@@ -577,7 +638,7 @@ const QuestionnaireItem = ({
           onStatusChange?.(next);
         }}
         className={cn(
-          "flex min-w-0 flex-col gap-group border-0 p-0 outline-none",
+          "flex min-w-0 flex-col gap-group border-0 p-0 outline-none [--field-gap:var(--space-group)]",
           className
         )}
         {...props}
@@ -672,7 +733,7 @@ const ChoiceIndicator = ({ checked, invalid, type }: ChoiceIndicatorProps) => {
           <span
             className={cn(
               radioDotClassName,
-              "scale-0 opacity-0 transition-[scale,opacity] duration-150 ease-in group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:duration-200 group-data-checked/radio-group-item:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+              "scale-0 opacity-0 transition-[scale,opacity] duration-150 ease-in group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:duration-200 group-data-checked/radio-group-item:ease-ui-bounce motion-reduce:transition-none"
             )}
           />
         </span>
@@ -780,8 +841,14 @@ const QuestionnaireError = ({
 }: React.ComponentProps<typeof QuestionnairePrimitive.Error>) => (
   <QuestionnairePrimitive.Error
     data-slot="questionnaire-error"
+    render={({ children, ...error }: React.ComponentProps<"p">) => (
+      <p {...error}>
+        <span className={errorTextClassName}>{children}</span>
+      </p>
+    )}
     className={cn(
-      "mt-2 text-caption text-error transition-opacity duration-200 ease-out motion-reduce:transition-none starting:opacity-0",
+      errorRevealClassName,
+      "mt-2 starting:-mt-(--field-gap) starting:grid-rows-[0fr] starting:opacity-0 [[hidden]]:-mt-(--field-gap) [[hidden]]:grid-rows-[0fr] [[hidden]]:opacity-0",
       className
     )}
     {...props}

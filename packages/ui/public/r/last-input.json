@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "last-input",
+  "type": "registry:lib",
+  "title": "Last Input",
+  "description": "Erbium last input lib.",
+  "files": [
+    {
+      "path": "src/lib/last-input.ts",
+      "target": "@lib/last-input.ts",
+      "type": "registry:lib",
+      "content": "/*\n * What the person did last. A key repeated all day, such as a letter filtering a list or Backspace\n * removing a chip, should never wait on an animation. A key that presses something, such as Enter\n * sending a prompt, is a click by other means.\n */\n\ntype InputKind = \"pointer\" | \"press\" | \"typing\";\n\n/** How long after an input a change still counts as its answer. */\nconst answerTime = 150;\n\nlet last: { at: number; kind: InputKind } | undefined;\nlet listening = false;\n\n// A space typed in a field is text; elsewhere it presses what has focus.\nconst isPress = ({ key, repeat, target }: KeyboardEvent) => {\n  if (repeat || key !== \" \") {\n    return !repeat && key === \"Enter\";\n  }\n\n  return (\n    target instanceof Element &&\n    target.closest(\"input, textarea, [contenteditable]\") === null\n  );\n};\n\n/** Starts noting input. Safe to call again. */\nconst listenForInput = () => {\n  if (listening) {\n    return;\n  }\n\n  listening = true;\n  document.addEventListener(\n    \"keydown\",\n    (event) => {\n      last = {\n        at: performance.now(),\n        kind: isPress(event) ? \"press\" : \"typing\",\n      };\n    },\n    { capture: true }\n  );\n  document.addEventListener(\n    \"pointerdown\",\n    () => {\n      last = { at: performance.now(), kind: \"pointer\" };\n    },\n    { capture: true }\n  );\n};\n\n/** What a change happening now answers, if anything. */\nconst lastInput = (): InputKind | undefined =>\n  last && performance.now() - last.at < answerTime ? last.kind : undefined;\n\nexport { lastInput, listenForInput };\n\nexport type { InputKind };\n"
+    }
+  ]
+}

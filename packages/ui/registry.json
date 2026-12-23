@@ -73,15 +73,21 @@
       ]
     },
     {
-      "name": "animate-layout",
+      "name": "animate-items",
       "type": "registry:lib",
-      "title": "Animate Layout",
-      "description": "Erbium animate layout lib.",
-      "dependencies": ["@erbium-ui/react@^0.17.0"],
+      "title": "Animate Items",
+      "description": "Erbium animate items lib.",
+      "registryDependencies": [
+        "@erbium/ease-size",
+        "@erbium/last-input",
+        "@erbium/layout-geometry",
+        "@erbium/motion",
+        "@erbium/scroll-hold"
+      ],
       "files": [
         {
-          "path": "src/lib/animate-layout.ts",
-          "target": "@lib/animate-layout.ts",
+          "path": "src/lib/animate-items.ts",
+          "target": "@lib/animate-items.ts",
           "type": "registry:lib"
         }
       ]
@@ -162,7 +168,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/border-beam",
         "@erbium/button",
         "@erbium/icon",
@@ -523,6 +529,7 @@
       "title": "Change Theme",
       "description": "Erbium change theme lib.",
       "dependencies": ["@erbium-ui/react@^0.17.0"],
+      "registryDependencies": ["@erbium/motion"],
       "files": [
         {
           "path": "src/lib/change-theme.ts",
@@ -871,7 +878,7 @@
         "@tiptap/suggestion@~3.35.2",
         "marked@~17.0.6"
       ],
-      "registryDependencies": ["@erbium/animate-layout", "@erbium/utils"],
+      "registryDependencies": ["@erbium/animate-items", "@erbium/utils"],
       "files": [
         {
           "path": "src/blocks/composer-requests.tsx",
@@ -1358,6 +1365,20 @@
       ]
     },
     {
+      "name": "ease-size",
+      "type": "registry:lib",
+      "title": "Ease Size",
+      "description": "Erbium ease size lib.",
+      "registryDependencies": ["@erbium/layout-geometry", "@erbium/motion"],
+      "files": [
+        {
+          "path": "src/lib/ease-size.ts",
+          "target": "@lib/ease-size.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "editable",
       "type": "registry:ui",
       "title": "Editable",
@@ -1701,13 +1722,8 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Erbium field component.",
-      "dependencies": [
-        "@base-ui/react",
-        "@base-ui/utils",
-        "class-variance-authority"
-      ],
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
-        "@erbium/animate-layout",
         "@erbium/field-classes",
         "@erbium/separator",
         "@erbium/utils"
@@ -1845,7 +1861,7 @@
         "@erbium-ui/react@^0.17.0"
       ],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/badge",
         "@erbium/button",
         "@erbium/button-classes",
@@ -2078,7 +2094,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/separator",
         "@erbium/utils"
       ],
@@ -2119,6 +2135,32 @@
         {
           "path": "src/classes/kbd.ts",
           "target": "@lib/classes/kbd.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "last-input",
+      "type": "registry:lib",
+      "title": "Last Input",
+      "description": "Erbium last input lib.",
+      "files": [
+        {
+          "path": "src/lib/last-input.ts",
+          "target": "@lib/last-input.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "layout-geometry",
+      "type": "registry:lib",
+      "title": "Layout Geometry",
+      "description": "Erbium layout geometry lib.",
+      "files": [
+        {
+          "path": "src/lib/layout-geometry.ts",
+          "target": "@lib/layout-geometry.ts",
           "type": "registry:lib"
         }
       ]
@@ -2377,6 +2419,20 @@
       ]
     },
     {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion",
+      "description": "Erbium motion lib.",
+      "dependencies": ["@erbium-ui/react@^0.17.0"],
+      "files": [
+        {
+          "path": "src/lib/motion.ts",
+          "target": "@lib/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation Menu",
@@ -2588,15 +2644,17 @@
         "@tanstack/react-form"
       ],
       "registryDependencies": [
-        "@erbium/animate-layout",
         "@erbium/button",
         "@erbium/button-classes",
         "@erbium/checkbox-classes",
+        "@erbium/ease-size",
         "@erbium/field",
         "@erbium/field-classes",
         "@erbium/form",
         "@erbium/input-classes",
         "@erbium/kbd",
+        "@erbium/layout-geometry",
+        "@erbium/motion",
         "@erbium/radio-group-classes",
         "@erbium/shake",
         "@erbium/stateful-icon",
@@ -2766,6 +2824,20 @@
       ]
     },
     {
+      "name": "scroll-hold",
+      "type": "registry:lib",
+      "title": "Scroll Hold",
+      "description": "Erbium scroll hold lib.",
+      "registryDependencies": ["@erbium/layout-geometry"],
+      "files": [
+        {
+          "path": "src/lib/scroll-hold.ts",
+          "target": "@lib/scroll-hold.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented Control",
@@ -2877,6 +2949,7 @@
       "title": "Shake",
       "description": "Erbium shake lib.",
       "dependencies": ["@erbium-ui/react@^0.17.0"],
+      "registryDependencies": ["@erbium/motion"],
       "files": [
         {
           "path": "src/lib/shake.ts",
@@ -2919,7 +2992,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/button",
         "@erbium/collapsible",
         "@erbium/context-menu",
@@ -3043,7 +3116,7 @@
       "description": "Erbium step indicator block.",
       "dependencies": ["@base-ui/react", "motion"],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/use-autoplay-progress",
         "@erbium/use-controllable-state",
         "@erbium/utils"
@@ -3063,7 +3136,7 @@
       "description": "Erbium stepper component.",
       "dependencies": ["@base-ui/utils", "@erbium-ui/react@^0.17.0"],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/button",
         "@erbium/button-classes",
         "@erbium/icon",
@@ -3595,7 +3668,7 @@
       "description": "Erbium trace block.",
       "dependencies": ["@base-ui/utils"],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/collapsible",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",
@@ -3948,7 +4021,7 @@
       "description": "Erbium workspace component.",
       "dependencies": ["@base-ui/utils", "react-resizable-panels"],
       "registryDependencies": [
-        "@erbium/animate-layout",
+        "@erbium/animate-items",
         "@erbium/chip",
         "@erbium/context-menu",
         "@erbium/direction",

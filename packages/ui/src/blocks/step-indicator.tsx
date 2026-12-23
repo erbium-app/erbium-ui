@@ -13,7 +13,7 @@ import {
 import type { ComponentProps, RefObject } from "react";
 
 import { useAutoplayProgress } from "#hooks/use-autoplay-progress";
-import { animateLayout } from "#lib/animate-layout";
+import { popItems } from "#lib/animate-items";
 import { useControllableState } from "#lib/use-controllable-state";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
@@ -51,9 +51,6 @@ type StepIndicatorContextValue = StepIndicatorState & {
 const StepIndicatorContext = createContext<StepIndicatorContextValue | null>(
   null
 );
-
-/** Pops steps in and out as they are added and removed, closing the gap. */
-const animateSteps = animateLayout({ items: "pop" });
 
 /** Keeps the current step centered, except near either end, where the window stops. */
 const stepWindow = (
@@ -498,7 +495,7 @@ const StepIndicator = ({
       },
       props
     ),
-    ref: ref ? [rootRef, animateSteps, ref] : [rootRef, animateSteps],
+    ref: ref ? [rootRef, popItems, ref] : [rootRef, popItems],
     render,
     state,
   });

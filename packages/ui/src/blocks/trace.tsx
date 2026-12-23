@@ -7,7 +7,7 @@ import {
   CollapsibleTrigger,
 } from "#components/collapsible";
 import { RotatingChevron } from "#components/stateful-icon";
-import { animateItems } from "#lib/animate-layout";
+import { animateItems } from "#lib/animate-items";
 import { skeletonIgnore } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -56,15 +56,12 @@ const Trace = ({ className, ref, ...props }: ComponentProps<"div">) => (
 const TraceLine = ({
   className,
   status,
-  ref,
   ...props
 }: ComponentProps<"span"> & {
   /** The state of the work the row reports. */
   status?: TraceStatus;
 }) => (
   <span
-    // A leading indicator that goes away fades where it was, and the title slides into its place.
-    ref={useMergedRefs(ref, animateItems)}
     data-slot="trace-line"
     data-status={status}
     data-working={working.has(status) ? "" : undefined}

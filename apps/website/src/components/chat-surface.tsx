@@ -9,6 +9,7 @@ import {
   LightboxGallery,
   useActiveLightbox,
 } from "@erbium/ui/blocks/lightbox";
+import { readMotion } from "@erbium/ui/lib/motion";
 import { EventType } from "@tanstack/ai";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
 import {
@@ -66,12 +67,12 @@ const useGlide = (docked: boolean) => {
       return;
     }
 
+    const { duration, ease } = readMotion();
     const distance = start - element.getBoundingClientRect().top;
 
     element.animate(
       [{ translate: `0 ${String(distance)}px` }, { translate: "0 0" }],
-      // The `--ease-ui-drawer` curve.
-      { duration: 450, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+      { duration: duration.drawer, easing: ease.drawer }
     );
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the change to move for, though the effect reads only refs.
   }, [docked]);
