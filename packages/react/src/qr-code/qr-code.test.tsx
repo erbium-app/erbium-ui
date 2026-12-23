@@ -208,6 +208,7 @@ describe("QR code parts", () => {
     await waitFor(() => {
       expect(names).toStrictEqual(["pairing.svg"]);
     });
+
     expect(Object.hasOwn(button.dataset, "pending")).toBeFalsy();
   });
 

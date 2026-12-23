@@ -45,6 +45,7 @@ describe("Editor parts", () => {
     await waitFor(() => {
       expect(surface.getAttribute("contenteditable")).toBe("false");
     });
+
     expect(surface.textContent).toBe("First block");
   });
 
@@ -65,6 +66,7 @@ describe("Editor parts", () => {
     await waitFor(() => {
       expect(root?.className).toBe("locked");
     });
+
     expect(root instanceof HTMLElement && root.dataset.readonly).toBe("");
   });
 
@@ -137,16 +139,21 @@ describe("Editor parts", () => {
         first.commands.insertContent("Draft");
       });
       const snapshot = publish.mock.calls[0]?.[0];
+
       expect(snapshot).toBe(first.state.doc);
+
       act(() => {
         first.commands.setTextSelection(1);
         first.setEditable(false);
         first.setEditable(true);
       });
+
       expect(publish).toHaveBeenCalledOnce();
+
       act(() => {
         first.commands.insertContent("New ");
       });
+
       expect(snapshot?.textContent).toBe("Draft");
       expect(serialize).not.toHaveBeenCalled();
 
@@ -171,8 +178,10 @@ describe("Editor parts", () => {
         first.commands.insertContent("Detached");
         second.commands.insertContent("Current");
       });
+
       expect(publish).toHaveBeenCalledOnce();
       expect(publish.mock.lastCall?.[0]).toBe(second.state.doc);
+
       unmount();
     } finally {
       first.destroy();
@@ -222,9 +231,11 @@ describe("Editor parts", () => {
       );
 
       unmount();
+
       expect(editor.isDestroyed).toBeFalsy();
 
       editor.commands.insertContent(" after unmount");
+
       expect(updatedCallback).toHaveBeenCalledOnce();
     } finally {
       editor.destroy();

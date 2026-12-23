@@ -58,14 +58,18 @@ describe(useSidebarChats, () => {
     act(() => {
       startChat("new");
     });
+
     expect(rows()).toStrictEqual(["new:"]);
 
     view.rerender(list([{ id: "new", title: "Named", updatedAt: 1 }]));
+
     expect(rows()).toStrictEqual(["new:Named"]);
+
     act(() => {
       settleChat("new");
     });
     view.rerender(list([]));
+
     expect(rows()).toStrictEqual([]);
   });
 
@@ -110,6 +114,7 @@ describe(useSidebarChats, () => {
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledOnce();
     });
+
     expect(fetch.mock.calls[0]?.[0]).toContain("runId=title-a");
 
     write(1, { type: EventType.TEXT_MESSAGE_CONTENT, delta: "Explain" });

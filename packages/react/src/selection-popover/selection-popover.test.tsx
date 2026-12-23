@@ -389,15 +389,22 @@ describe("SelectionPopover with a DOM source", () => {
     await waitFor(() => {
       expect(highlighted()).toBe("Make longer");
     });
+
     expect(screen.queryByText("Improve")).toBeNull();
+
     fireEvent.keyDown(input, { key: "ArrowDown" });
+
     expect(highlighted()).toBe("Make shorter");
+
     fireEvent.keyDown(input, { key: "ArrowUp" });
+
     expect(highlighted()).toBe("Make longer");
+
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => {
       expect(highlighted()).toBe("Accept");
     });
+
     expect(screen.getByRole("status").textContent).toBe("Make longer");
     expect(document.activeElement).toBe(input);
   });
@@ -421,6 +428,7 @@ describe("SelectionPopover with a DOM source", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(input);
     });
+
     expect(screen.queryByText("Friendly")).toBeNull();
   });
 
@@ -432,10 +440,15 @@ describe("SelectionPopover with a DOM source", () => {
       expect(input.hasAttribute("aria-activedescendant")).toBeFalsy();
     });
     fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+
     expect(screen.getByRole("status").textContent).toBe("");
+
     fireEvent.keyDown(input, { key: "Enter" });
+
     expect(screen.getByRole("status").textContent).toBe("Rewrite in French");
+
     fireEvent.keyDown(input, { key: "Escape" });
+
     expect(actions()).not.toBeNull();
   });
 
@@ -456,6 +469,7 @@ describe("SelectionPopover with a DOM source", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.keyDown(prompt, { key: "Escape" });
+
     expect(document.activeElement).toBe(prompt);
     expect(document.getSelection()?.toString()).toBe("");
   });
@@ -467,6 +481,7 @@ describe("SelectionPopover with a DOM source", () => {
     await waitFor(() => {
       expect(prompt.isConnected).toBeFalsy();
     });
+
     expect(actions()).toBeNull();
   });
 
@@ -479,6 +494,7 @@ describe("SelectionPopover with a DOM source", () => {
     await waitFor(() => {
       expect(actions()).not.toBeNull();
     });
+
     expect(remove).toHaveBeenCalledWith("selection-popover");
     expect(document.getSelection()?.toString()).toBe("answer");
   });

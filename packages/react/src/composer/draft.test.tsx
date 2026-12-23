@@ -117,9 +117,11 @@ describe("composer drafts", () => {
     await waitFor(async () => {
       await expect(textbox()).resolves.toBe("kept");
     });
+
     expect(onDraftChange).not.toHaveBeenCalled();
 
     click("Type");
+
     expect(onDraftChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ version: 1 })
     );
@@ -129,6 +131,7 @@ describe("composer drafts", () => {
 
     click("Undo");
     click("Undo");
+
     await expect(textbox()).resolves.toBe("kept");
   });
 
@@ -158,6 +161,7 @@ describe("composer drafts", () => {
     await waitFor(async () => {
       await expect(textbox()).resolves.toBe("first");
     });
+
     expect(restore.mock.calls.map(([scope]) => scope)).toStrictEqual([
       "A",
       "B",
@@ -181,6 +185,7 @@ describe("composer drafts", () => {
       resolve(paragraph("stale"));
       await stored;
     });
+
     await expect(textbox()).resolves.toBe("x");
   });
 
@@ -204,6 +209,7 @@ describe("composer drafts", () => {
         }}
       />
     );
+
     await expect(textbox()).resolves.toBe("");
 
     rerender(
@@ -212,8 +218,11 @@ describe("composer drafts", () => {
         restoreDraft={async () => await Promise.reject(new Error("denied"))}
       />
     );
+
     await expect(textbox()).resolves.toBe("");
+
     click("Type");
+
     await expect(textbox()).resolves.toBe("x");
   });
 
@@ -230,10 +239,12 @@ describe("composer drafts", () => {
     await waitFor(() => {
       expect(screen.getByRole("status").textContent).toBe("ready");
     });
+
     expect(onDraftChange).not.toHaveBeenCalledWith(null);
     await expect(textbox()).resolves.toBe("x");
 
     click("Empty");
+
     expect(onDraftChange).toHaveBeenLastCalledWith(null);
 
     rerender(
@@ -246,6 +257,7 @@ describe("composer drafts", () => {
     await waitFor(async () => {
       await expect(textbox()).resolves.toBe("");
     });
+
     expect(onDraftChange.mock.calls).toStrictEqual([[null]]);
   });
 });

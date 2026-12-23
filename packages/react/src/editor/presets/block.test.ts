@@ -27,6 +27,7 @@ describe("block preset", () => {
 
   it("isolates extra extensions between editors", () => {
     const extra = Extension.create({ name: "extra" });
+
     expect(createBlockEditorExtensions({ extensions: [extra] })).toContain(
       extra
     );

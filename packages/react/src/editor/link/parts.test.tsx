@@ -196,9 +196,11 @@ describe("Editor link", () => {
       fireEvent.keyDown(input, { key: "Escape" });
 
       expect(screen.queryByRole("textbox", { name: "URL" })).toBeNull();
+
       await waitFor(() => {
         expect(document.activeElement).toBe(editor.view.dom);
       });
+
       expect(editor.getHTML()).toBe("<p>Read the guide today</p>");
     } finally {
       editor.destroy();
@@ -279,7 +281,9 @@ describe("Editor link", () => {
       });
 
       expect(trigger.getAttribute("aria-disabled")).toBe("true");
+
       fireEvent.click(trigger);
+
       expect(screen.queryByRole("textbox", { name: "URL" })).toBeNull();
     } finally {
       withoutLink.destroy();

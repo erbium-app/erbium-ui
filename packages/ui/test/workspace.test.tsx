@@ -189,6 +189,7 @@ describe(Workspace, () => {
     );
 
     renderWorkspace({ renderTabContent });
+
     expect(renderTabContent).toHaveBeenCalledTimes(2);
 
     await userEvent.click(screen.getByRole("tab", { name: /Two/u }));
@@ -208,6 +209,7 @@ describe(Workspace, () => {
     await userEvent.keyboard("Draft{Enter}");
 
     const renamed = screen.getByRole("tab", { name: /Draft/u });
+
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(document.activeElement).toBe(renamed);
   });

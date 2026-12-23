@@ -86,6 +86,7 @@ describe("AlertDialog async confirmation", () => {
     await settle();
 
     expect(remove).toHaveBeenCalledTimes(2);
+
     await vi.waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull();
     });

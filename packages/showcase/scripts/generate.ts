@@ -70,7 +70,7 @@ const check = process.argv.includes("--check");
  * Collapses textual differences that formatting may introduce: indentation,
  * wrapping whitespace, and trailing commas before a closing brace or bracket.
  *
- * @param value Formatted text.
+ * @param value - Formatted text.
  * @returns Whitespace-insensitive form of the text.
  */
 const normalize = (value: string): string =>
@@ -79,8 +79,8 @@ const normalize = (value: string): string =>
 /**
  * Writes generated output when it changed, or fails on a change under --check.
  *
- * @param filePath Destination file path.
- * @param content Generated file content.
+ * @param filePath - Destination file path.
+ * @param content - Generated file content.
  * @returns Completes when the file is written or verified.
  */
 const output = async (filePath: string, content: string): Promise<void> => {

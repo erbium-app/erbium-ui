@@ -52,9 +52,11 @@ describe("searchable select", () => {
     await waitFor(() => {
       expect(screen.getAllByRole("option")).toHaveLength(1);
     });
+
     expect(screen.getByRole("option", { name: "Japan" })).toBeTruthy();
 
     fireEvent.change(input, { target: { value: "zzz" } });
+
     await expect(
       screen.findByText("No countries found.")
     ).resolves.toBeTruthy();
@@ -99,6 +101,7 @@ describe("searchable select", () => {
     await waitFor(() => {
       expect(Object.hasOwn(option.dataset, "highlighted")).toBeTruthy();
     });
+
     expect(document.activeElement).toBe(input);
     // The row paints from the highlight, not from focus, which never leaves the input.
     expect(option.className).toContain("data-highlighted:bg-accent");

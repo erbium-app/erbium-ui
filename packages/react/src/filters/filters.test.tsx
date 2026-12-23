@@ -191,14 +191,17 @@ describe("Filters with a list", () => {
     await waitFor(() => {
       expect(onFieldAdded).toHaveBeenCalledWith("title");
     });
+
     expect(screen.queryByRole("menu")).toBeNull();
 
     await user.type(screen.getByRole("textbox", { name: "Title" }), "api");
+
     expect(results()).toBe("Fix API, Ship API");
 
     await user.click(
       screen.getByRole("button", { name: "Remove Title filter" })
     );
+
     expect(results()).toBe("Write docs, Fix API, Ship API");
   });
 
@@ -233,15 +236,19 @@ describe("Filters with a list", () => {
       await screen.findByRole("menuitemradio", { name: "between" })
     );
     await user.type(screen.getByRole("spinbutton", { name: "From" }), "3");
+
     expect(results()).toBe("Fix API, Ship API");
 
     await user.type(screen.getByRole("spinbutton", { name: "To" }), "6");
+
     expect(results()).toBe("Fix API");
 
     await user.clear(screen.getByRole("spinbutton", { name: "From" }));
+
     expect(results()).toBe("Write docs, Fix API");
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
+
     expect(results()).toBe("Write docs, Fix API, Ship API");
     expect(
       screen.getByRole("button", { name: "Clear" }).hasAttribute("disabled")

@@ -510,6 +510,7 @@ describe("message scroller", () => {
       await mount(<Transcript autoScroll items={turns(3)} />);
 
       wheel(-300);
+
       expect(following()).toBeFalsy();
 
       wheel(240);
@@ -571,6 +572,7 @@ describe("message scroller", () => {
       resize();
 
       expect(following()).toBeFalsy();
+
       window.getSelection()?.removeAllRanges();
     });
   });

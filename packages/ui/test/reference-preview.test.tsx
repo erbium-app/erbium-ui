@@ -360,6 +360,7 @@ describe("reference preview", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(surface);
     });
+
     expect({
       saved: save.mock.calls.map(([reference]) => reference.id),
       chat: onChatKey.mock.calls.length,
@@ -418,15 +419,20 @@ describe("reference preview", () => {
     fireEvent.click(screen.getByRole("button", { name: "Image 1" }));
     const details = await screen.findByRole("dialog");
     fireEvent.error(screen.getByRole("img", { name: "A dancer mid-turn" }));
+
     expect(details.textContent).toContain("Couldn’t load the preview");
+
     rerender(
       preview(() => ({
         status: "ready",
         image: { src: "https://cdn.test/new", alt: "New preview" },
       }))
     );
+
     expect(screen.getByRole("img", { name: "New preview" })).toBeDefined();
+
     rerender(preview(() => ({ status: "denied" })));
+
     expect(details.querySelector("img")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Save as Element" })
@@ -511,6 +517,7 @@ describe("reference preview", () => {
     const [, second] = screen.getAllByRole("button", { name: /^Image/u });
     fireEvent.click(second);
     const viewer = await screen.findByRole("dialog");
+
     expect({
       slides: [...viewer.querySelectorAll("[data-slot=lightbox-item] img")].map(
         (image) => image.getAttribute("src")
@@ -533,12 +540,14 @@ describe("reference preview", () => {
     await setup();
 
     const trigger = screen.getByRole("button", { name: "Image 1, attached" });
+
     expect(trigger.dataset.slot).toBe("attachment-trigger");
     expect(
       trigger.querySelector<HTMLElement>(
         ":scope > [data-slot=attachment-media]"
       )?.dataset.variant
     ).toBe("image");
+
     fireEvent.click(trigger);
 
     const details = await screen.findByRole("dialog");
@@ -581,6 +590,7 @@ describe("reference preview", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: "Other surface" }), {
       key: "Escape",
     });
+
     expect(other).toHaveBeenCalledOnce();
   });
 
@@ -625,6 +635,7 @@ describe("reference preview", () => {
         document.querySelector("[data-slot=reference-preview-hover]")
       ).toBeNull();
     });
+
     expect([
       onChatKey.mock.calls.length,
       document.activeElement === mention,
@@ -647,6 +658,7 @@ describe("reference preview", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "song.mp3" }));
+
     // An opening lightbox would show within a few frames.
     await expect(
       screen.findByRole("dialog", {}, { timeout: 100 })

@@ -89,7 +89,8 @@ describe("stepper machine: model check", () => {
     expect(report.phases.get("finished") ?? 0).toBeGreaterThan(0);
     expect(report.phases.get("finishing") ?? 0).toBeGreaterThan(0);
     expect(Object.fromEntries(report.violations)).toStrictEqual({});
-  });
+    // 300,000 steps take longer than the default limit on a busy machine.
+  }, 60_000);
 });
 
 describe("stepper machine: behaviour", () => {

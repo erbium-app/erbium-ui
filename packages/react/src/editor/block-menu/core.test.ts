@@ -44,6 +44,7 @@ describe("block actions", () => {
       expect(editor.state.selection.from).toBe(10);
 
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe("<h2>First</h2><p>Second</p>");
     } finally {
       editor.destroy();
@@ -83,7 +84,9 @@ describe("block actions", () => {
 
     try {
       expect(canApply(editor, "delete")).toBeTruthy();
+
       apply(editor, "delete");
+
       expect(editor.getHTML()).toBe("<h2>Second</h2>");
       expect(canApply(editor, "moveDown")).toBeFalsy();
 

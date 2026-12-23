@@ -31,6 +31,7 @@ describe("Block Editor", () => {
     const redo = screen.getByRole("button", { name: "Redo" });
 
     expect(undo.hasAttribute("aria-pressed")).toBeFalsy();
+
     await user.click(screen.getByRole("button", { name: "Block actions" }));
 
     const duplicate = await screen.findByRole("menuitem", {
@@ -43,8 +44,11 @@ describe("Block Editor", () => {
       expect(surface.textContent).toBe("DraftDraft");
     });
     fireEvent.click(undo);
+
     expect(surface.textContent).toBe("Draft");
+
     fireEvent.click(redo);
+
     expect(surface.textContent).toBe("DraftDraft");
   });
 
@@ -62,8 +66,11 @@ describe("Block Editor", () => {
     trigger.focus();
     await user.keyboard("{ArrowRight}");
     const quote = await screen.findByRole("menuitem", { name: "Quote" });
+
     expect(surface.childElementCount).toBe(1);
+
     await user.click(quote);
+
     expect(surface.querySelector("h1")?.textContent).toBe("Title");
     expect(surface.querySelector("blockquote p")).not.toBeNull();
   });
@@ -85,6 +92,7 @@ describe("Block Editor", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Heading 2" })
     );
+
     expect(surface.querySelector("h2 strong")?.textContent).toBe("Title");
   });
 
@@ -105,7 +113,9 @@ describe("Block Editor", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Heading 1" })
     );
+
     expect(surface.querySelector("h1")?.textContent).toBe("Heading");
+
     await waitFor(() => {
       expect(document.getSelection()?.toString()).toBe("Heading");
     });
@@ -133,11 +143,13 @@ describe("Block Editor", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Heading 2" })
     );
+
     expect(surface.querySelector("h2")?.textContent).toBe("Done");
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
     expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
       "true"
     );
+
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(() => {
       expect(
@@ -162,13 +174,16 @@ describe("Block Editor", () => {
       await screen.findByRole("combobox", { name: "Code language, TypeScript" })
     );
     await user.click(await screen.findByRole("option", { name: "JavaScript" }));
+
     await expect(
       screen.findByRole("combobox", { name: "Code language, JavaScript" })
     ).resolves.toBeDefined();
     expect(surface.querySelector("pre > code")?.textContent).toBe(
       "const x = 1"
     );
+
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
     await expect(
       screen.findByRole("combobox", { name: "Code language, TypeScript" })
     ).resolves.toBeDefined();
@@ -201,6 +216,7 @@ describe("Block Editor", () => {
       />
     );
     await user.click(await screen.findByRole("button", { name: "Copy code" }));
+
     await expect(navigator.clipboard.readText()).resolves.toBe("hello");
     expect(
       screen.queryByRole("combobox", { name: /Code language/u })
@@ -210,6 +226,7 @@ describe("Block Editor", () => {
   it("hides editing controls on a read-only page", async () => {
     render(<BlockEditor label="Document" readOnly />);
     await screen.findByRole("textbox");
+
     expect(screen.queryByRole("toolbar")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -229,6 +246,7 @@ describe("Block Editor", () => {
       await screen.findByRole("menuitemradio", { name: "Warning" })
     );
     await screen.findByRole("button", { name: "Callout tone, Warning" });
+
     expect(screen.getByRole("textbox").textContent).toContain("Careful");
   });
 
@@ -248,6 +266,7 @@ describe("Block Editor", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Insert row below" })
     );
+
     expect(surface.querySelectorAll("tr")).toHaveLength(2);
   });
 });

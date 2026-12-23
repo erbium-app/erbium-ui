@@ -120,9 +120,9 @@ const monthIndex = (word: string, locale: string | undefined) =>
 /**
  * Formats a calendar day with Intl.
  *
- * @param date Day to format.
- * @param locale BCP 47 locale; the user's locale when omitted.
- * @param options Intl options; `dateStyle: "medium"` by default.
+ * @param date - Day to format.
+ * @param locale - BCP 47 locale; the user's locale when omitted.
+ * @param options - Intl options; `dateStyle: "medium"` by default.
  * @returns Formatted day.
  */
 const formatDate = (
@@ -134,9 +134,9 @@ const formatDate = (
 /**
  * Formats both ends of a range so the result can be parsed back.
  *
- * @param range Range to format.
- * @param locale BCP 47 locale; the user's locale when omitted.
- * @param options Intl options; `dateStyle: "medium"` by default.
+ * @param range - Range to format.
+ * @param locale - BCP 47 locale; the user's locale when omitted.
+ * @param options - Intl options; `dateStyle: "medium"` by default.
  * @returns Formatted range, or an empty string without a start.
  */
 const formatDateRange = (
@@ -158,8 +158,8 @@ const formatDateRange = (
  * (`11/9/2026` in en-US, `9.11.2026` in de), or with a month name
  * (`Nov 9, 2026`, `9 November 2026`).
  *
- * @param text Typed text.
- * @param locale BCP 47 locale that sets the numeric order and month names.
+ * @param text - Typed text.
+ * @param locale - BCP 47 locale that sets the numeric order and month names.
  * @returns The day, or undefined when the text is not a valid date.
  */
 const parseDate = (text: string, locale?: string): Date | undefined => {
@@ -223,8 +223,8 @@ const parseDate = (text: string, locale?: string): Date | undefined => {
  * Parses a typed range: two days joined by an en dash, a spaced hyphen, or
  * "to". A single day starts an open range.
  *
- * @param text Typed text.
- * @param locale BCP 47 locale that sets the numeric order and month names.
+ * @param text - Typed text.
+ * @param locale - BCP 47 locale that sets the numeric order and month names.
  * @returns The ordered range, or undefined when either end is invalid.
  */
 const parseDateRange = (
@@ -252,7 +252,7 @@ const parseDateRange = (
  * Serializes a calendar day as an ISO date (`2026-11-09`) in local time, for
  * form values that must not shift across time zones.
  *
- * @param date Day to serialize.
+ * @param date - Day to serialize.
  * @returns ISO 8601 calendar date.
  */
 const toISODate = (date: Date): string =>
@@ -265,8 +265,8 @@ const toISODate = (date: Date): string =>
 /**
  * Adds whole days to a calendar day.
  *
- * @param date Starting day.
- * @param amount Days to add; negative values go back.
+ * @param date - Starting day.
+ * @param amount - Days to add; negative values go back.
  * @returns New day.
  */
 const addDays = (date: Date, amount: number): Date => {

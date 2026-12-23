@@ -127,6 +127,7 @@ describe("SegmentedControl.Indicator", () => {
         width: "80px",
       });
     });
+
     expect(indicator.hidden).toBeFalsy();
     expect(Object.hasOwn(indicator.dataset, "active")).toBeTruthy();
     expect(indicator.getAttribute("aria-hidden")).toBe("true");
@@ -192,6 +193,7 @@ describe("SegmentedControl.Indicator", () => {
     await waitFor(() => {
       expect(indicatorOf(container).hidden).toBeTruthy();
     });
+
     expect(Object.hasOwn(indicatorOf(container).dataset, "active")).toBeFalsy();
   });
 });

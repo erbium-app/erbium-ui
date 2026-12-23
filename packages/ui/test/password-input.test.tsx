@@ -15,10 +15,12 @@ describe("password input", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.click(toggle());
+
     expect(input.getAttribute("type")).toBe("text");
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
 
     fireEvent.click(toggle());
+
     expect(input.getAttribute("type")).toBe("password");
   });
 
@@ -27,9 +29,13 @@ describe("password input", () => {
     const input = screen.getByLabelText("Password");
 
     expect(input.getAttribute("autocomplete")).toBe("current-password");
+
     fireEvent.click(toggle());
+
     expect(input.getAttribute("autocomplete")).toBe("off");
+
     fireEvent.click(toggle());
+
     expect(input.getAttribute("autocomplete")).toBe("current-password");
   });
 
@@ -56,7 +62,9 @@ describe("password input", () => {
     const input = screen.getByLabelText("Password");
 
     fireEvent.click(toggle());
+
     expect(input.getAttribute("type")).toBe("text");
+
     fireEvent.submit(screen.getByRole("form"));
 
     expect(input.getAttribute("type")).toBe("password");
@@ -71,7 +79,9 @@ describe("password input", () => {
     const input = screen.getByLabelText("Password");
 
     fireEvent.click(toggle());
+
     expect(input.getAttribute("type")).toBe("password");
+
     fireEvent.reset(screen.getByRole("form"));
 
     expect(input.getAttribute("type")).toBe("text");
@@ -113,6 +123,7 @@ describe("password input", () => {
       details.cancel();
     });
     fireEvent.click(toggle());
+
     expect(input.getAttribute("type")).toBe("password");
   });
 

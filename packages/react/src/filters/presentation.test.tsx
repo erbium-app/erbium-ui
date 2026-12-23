@@ -75,6 +75,7 @@ describe("filter summaries", () => {
     );
 
     const date = fieldFor({ ...createRule("date"), values: ["2026-11-18"] });
+
     expect(getFilterSummary(date, { locale: "en-US" }).text).toBe(
       "Nov 18, 2026"
     );
@@ -119,6 +120,7 @@ describe("filter editor bindings", () => {
     }
 
     editor.end.onValueChange(20);
+
     expect(field.setRule).toHaveBeenLastCalledWith({
       operator: "between",
       type: "number",
@@ -136,12 +138,15 @@ describe("filter editor bindings", () => {
     }
 
     editor.calendar.onSelect({ from: new Date(2026, 10, 18) });
+
     expect(field.setRule).toHaveBeenLastCalledWith({
       operator: "between",
       type: "date",
       values: ["2026-11-18", null],
     });
+
     editor.onOpenChange(false);
+
     expect(field.setRule).toHaveBeenLastCalledWith(undefined);
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -168,12 +173,14 @@ describe("filter editor bindings", () => {
     act(() => {
       result.current.onFieldAdded(first.id);
     });
+
     expect(result.current.getEditorProps(first).open).toBeTruthy();
 
     act(() => {
       result.current.onFieldAdded(second.id);
       result.current.getEditorProps(first).onOpenChange?.(false);
     });
+
     expect(result.current.getEditorProps(second).open).toBeTruthy();
   });
 });

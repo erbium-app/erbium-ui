@@ -59,10 +59,15 @@ describe(useComposerRequest, () => {
     wait(1000);
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "b" });
     wait(1000);
+
     expect(shown()).toBeUndefined();
+
     wait(500);
+
     expect(shown()).toBe("one");
+
     rerender(view("two"));
+
     expect(shown()).toBe("two");
   });
 
@@ -74,8 +79,11 @@ describe(useComposerRequest, () => {
     wait(1000);
     fireEvent.keyDown(document.body, { key: "a" });
     wait(1000);
+
     expect(shown()).toBeUndefined();
+
     wait(500);
+
     expect(shown()).toBe("one");
   });
 
@@ -84,9 +92,12 @@ describe(useComposerRequest, () => {
     wait(0);
     rerender(view("zero", "one"));
     wait(0);
+
     expect(shown()).toBe("one");
+
     rerender(view());
     wait(100);
+
     expect(screen.getByRole("textbox").textContent).toBe("Draft");
     expect(document.activeElement).toBe(screen.getByRole("textbox"));
   });

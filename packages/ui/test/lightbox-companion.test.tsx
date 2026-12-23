@@ -110,6 +110,7 @@ describe("lightbox companion", () => {
 
     fireEvent.change(draft, { target: { value: "/" } });
     fireEvent.keyDown(draft, { key: "Escape" });
+
     expect(screen.getByRole("dialog", { name: "Images" })).not.toBeNull();
 
     fireEvent.change(draft, { target: { value: "" } });

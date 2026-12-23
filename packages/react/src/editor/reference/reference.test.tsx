@@ -380,6 +380,7 @@ describe("inline reference", () => {
     try {
       editor.commands.setNodeSelection(1);
       fireEvent.keyDown(editor.view.dom, { key: "Enter" });
+
       expect(onSubmit).not.toHaveBeenCalled();
       expect(keys(editor)).toStrictEqual([editorReferenceKey(image1)]);
     } finally {
@@ -513,7 +514,9 @@ describe("removing an attachment", () => {
         runEditorCommand(editor, attachEditorReference(earlier))
       ).toBeTruthy();
       expect(editor.getJSON()).toStrictEqual(original);
+
       editor.commands.undo();
+
       expect(editor.getJSON()).toStrictEqual(original);
     } finally {
       editor.destroy();
@@ -526,6 +529,7 @@ describe("removing an attachment", () => {
 
     try {
       editor.commands.setTextSelection(4);
+
       expect(
         runEditorCommand(
           editor,
@@ -542,6 +546,7 @@ describe("removing an attachment", () => {
       expect(editor.getText()).toBe("See @Image 1 @Image 3 ");
 
       editor.commands.undo();
+
       expect(readEditorAttachments(editor.state.doc)).toStrictEqual([]);
     } finally {
       editor.destroy();
@@ -567,6 +572,7 @@ describe("removing an attachment", () => {
 
     try {
       editor.commands.setTextSelection({ from: 1, to: 5 });
+
       expect(
         runEditorCommand(editor, insertEditorReference(image1))
       ).toBeFalsy();
@@ -583,6 +589,7 @@ describe("removing an attachment", () => {
 
     try {
       editor.commands.setTextSelection(2);
+
       expect(
         runEditorCommand(editor, attachEditorReference(image1))
       ).toBeTruthy();

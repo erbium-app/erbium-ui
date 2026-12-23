@@ -129,9 +129,12 @@ describe("StepIndicator maxVisible", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Step 3" }));
+
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(2);
     expect(drawn()).toBe("Ooo");
+
     rerender(<StepIndicator count={3} onValueChange={onValueChange} />);
+
     expect(drawn()).toBe("oOo");
   });
 

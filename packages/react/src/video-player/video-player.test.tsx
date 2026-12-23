@@ -107,9 +107,11 @@ describe("video player", () => {
     const video = screen.getByTestId("video");
 
     await playTo(video, 3);
+
     expect(screen.getByTestId("chapter").textContent).toBe("Intro");
 
     await playTo(video, 12);
+
     expect(screen.getByTestId("chapter").textContent).toBe("Demo");
   });
 
@@ -121,10 +123,12 @@ describe("video player", () => {
     const { rerender } = render(<Player popupOpen />);
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "k" });
+
     expect(play).not.toHaveBeenCalled();
 
     rerender(<Player />);
     fireEvent.keyDown(screen.getByTestId("container"), { key: "k" });
+
     expect(play).toHaveBeenCalledOnce();
   });
 
@@ -139,10 +143,12 @@ describe("video player", () => {
     fireEvent.pointerDown(document.body);
     rerender(<Player />);
     fireEvent.keyDown(container, { key: "k" });
+
     expect(play).not.toHaveBeenCalled();
 
     fireEvent.pointerUp(document.body);
     fireEvent.keyDown(container, { key: "k" });
+
     expect(play).toHaveBeenCalledOnce();
   });
 
@@ -218,9 +224,11 @@ describe("video player", () => {
     );
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "k" });
+
     expect(play).not.toHaveBeenCalled();
 
     fireEvent.keyDown(screen.getByTestId("container"), { key: "p" });
+
     expect(play).toHaveBeenCalledOnce();
     expect(screen.getByTestId("shortcuts").textContent).toBe("P");
   });

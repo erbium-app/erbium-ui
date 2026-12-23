@@ -279,6 +279,7 @@ describe("cropper", () => {
           crop: { x: 200 },
           rotation: 0,
         });
+
         unmount();
       }
     });

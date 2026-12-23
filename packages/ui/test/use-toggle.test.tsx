@@ -23,6 +23,7 @@ describe(useToggle, () => {
   it("flips an initially true value when passed directly to onClick", () => {
     render(<Playback />);
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+
     expect(screen.getByRole("button", { name: "Play" })).toBeDefined();
   });
 
@@ -33,6 +34,7 @@ describe(useToggle, () => {
       toggle();
       toggle();
     });
+
     expect(result.current[0]).toBeFalsy();
   });
 });

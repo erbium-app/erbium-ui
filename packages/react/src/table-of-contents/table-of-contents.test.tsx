@@ -300,6 +300,7 @@ describe("TableOfContents", () => {
     // The jump's own scrolling, which cannot bring the section to the top.
     fireEvent.scroll(document);
     await nextFrame();
+
     expect(currentLink()).toBe("Setup");
 
     fireEvent.wheel(document);
@@ -366,6 +367,7 @@ describe("TableOfContents", () => {
             <Toc.Trigger
               onNavigate={(id, details) => {
                 onNavigate(id, details);
+
                 // Focus must not return to the trigger while a jump waits.
                 expect(popupProps.finalFocus()).toBeFalsy();
               }}
@@ -404,9 +406,11 @@ describe(useEntriesSource, () => {
 
     const first = result.current;
     rerender({ title: "Setup" });
+
     expect(result.current).toBe(first);
 
     rerender({ title: "Installation" });
+
     expect(result.current).not.toBe(first);
     expect(result.current.getSnapshot()[0]?.title).toBe("Installation");
   });

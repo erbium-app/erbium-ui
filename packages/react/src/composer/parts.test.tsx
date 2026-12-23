@@ -93,7 +93,9 @@ describe("composer", () => {
     render(fixture(send));
     const input = await screen.findByRole("textbox");
     click("Send");
+
     expect(send).not.toHaveBeenCalled();
+
     click("Type");
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.keyDown(input, { key: "Enter" });
@@ -102,6 +104,7 @@ describe("composer", () => {
       accept();
       await Promise.resolve();
     });
+
     expect(send).toHaveBeenCalledOnce();
     expect(
       send.mock.calls[0]?.[0].snapshot.document.content?.[0]?.content?.[0]?.text
@@ -132,7 +135,9 @@ describe("composer", () => {
     });
     click("Send");
     await screen.findByText("Confirm");
+
     expect(screen.getByRole("textbox").textContent).toBe("x");
+
     click("Confirm");
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).toBe("");
@@ -148,8 +153,11 @@ describe("composer", () => {
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).toBe("");
     });
+
     expect(screen.getByRole("button", { name: "Type" })).toBe(control);
+
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "z", ctrlKey: true });
+
     expect(screen.getByRole("textbox").textContent).toBe("");
   });
 
@@ -166,6 +174,7 @@ describe("composer", () => {
     rerender(fixture(send, "B"));
     rerender(fixture(send));
     await screen.findByRole("textbox");
+
     expect(send.mock.calls[0]?.[0].signal.aborted).toBeTruthy();
     expect(screen.queryByText("Confirm")).toBeNull();
   });
@@ -188,9 +197,13 @@ describe("composer", () => {
     const input = await screen.findByRole("textbox");
     click("Type");
     rerender(view("mod-enter"));
+
     expect(screen.getByRole("textbox")).toBe(input);
+
     fireEvent.keyDown(input, { key: "Enter" });
+
     expect(send).not.toHaveBeenCalled();
+
     fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
     await waitFor(() => {
       expect(send).toHaveBeenCalledOnce();

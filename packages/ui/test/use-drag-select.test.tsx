@@ -34,11 +34,16 @@ describe(useDragSelect, () => {
   it("releases the document on cancel and unmount", () => {
     const { unmount } = render(<List selectRange={vi.fn<() => void>()} />);
     start();
+
     expect(canSelect()).toBeFalsy();
+
     fireEvent.pointerCancel(window);
+
     expect(canSelect()).toBeTruthy();
+
     start();
     unmount();
+
     expect(canSelect()).toBeTruthy();
   });
 
@@ -49,6 +54,7 @@ describe(useDragSelect, () => {
     start();
     fireEvent.pointerOver(end, { buttons: 1 });
     fireEvent.pointerUp(end);
+
     expect(selectRange).toHaveBeenCalledOnce();
     expect(fireEvent.click(end)).toBeFalsy();
     expect(fireEvent.click(end)).toBeTruthy();

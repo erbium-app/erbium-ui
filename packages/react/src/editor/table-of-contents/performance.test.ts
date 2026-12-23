@@ -43,6 +43,7 @@ describe("editor outline performance", () => {
       }
 
       const [, entry] = result.current.getSnapshot();
+
       expect(entry && result.current.getElement(entry.id)?.tagName).toBe("H1");
       expect(result.current.getSnapshot()).toHaveLength(80);
     } finally {

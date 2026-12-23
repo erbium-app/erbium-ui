@@ -41,13 +41,16 @@ describe(LogoLoader, () => {
       }
 
       expect(onResolved).not.toHaveBeenCalled();
+
       act(() => {
         Object.assign(media, { matches: true });
         media.dispatchEvent(new Event("change"));
       });
+
       expect(drawn(container)).toContain("loop-floor");
 
       expect(onResolved).toHaveBeenCalledTimes(phase === "loading" ? 0 : 1);
+
       rerender(loaded);
 
       expect(onResolved).toHaveBeenCalledOnce();

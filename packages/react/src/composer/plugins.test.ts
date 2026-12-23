@@ -51,7 +51,9 @@ describe("composer plugins", () => {
 
   it("rejects ambiguous identities and competing completion owners", () => {
     expect(() => composeComposerPlugins([a, a])).toThrow("unique");
+
     const completion = { complete: () => null };
+
     expect(() =>
       composeComposerPlugins([
         { ...a, completion },

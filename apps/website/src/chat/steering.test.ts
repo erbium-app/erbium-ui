@@ -63,7 +63,9 @@ describe("steering a run", () => {
       true,
       true,
     ]);
+
     const start = `"messageId":"steered"`;
+
     expect(log.split(start)).toHaveLength(4);
     // After the tools answered, before the reply that quotes it.
     expect(log.indexOf(start)).toBeGreaterThan(
@@ -79,6 +81,7 @@ describe("steering a run", () => {
 
   it("gives a prompt back when no step is left, or nothing runs", async () => {
     const threadId = crypto.randomUUID();
+
     await expect(steer(threadId, "early", "Hello")).resolves.toBeFalsy();
 
     const reply = await run(threadId, "Explain the router");

@@ -130,6 +130,7 @@ describe(ChatWorkspace, () => {
     await waitFor(() => {
       expect(second.getAttribute("aria-selected")).toBe("true");
     });
+
     expect(screen.getAllByRole("tab")).toHaveLength(2);
   });
 
@@ -157,6 +158,7 @@ describe(ChatWorkspace, () => {
     fireEvent.click(screen.getByRole("button", { name: "Close First chat" }));
 
     await tab(/New chat/u);
+
     expect(router.state.location.pathname).toBe("/");
   });
 
@@ -194,6 +196,7 @@ describe(ChatWorkspace, () => {
 
     await tab(/First chat/u);
     const second = await tab(/Second chat/u);
+
     expect(second.getAttribute("aria-selected")).toBe("true");
   });
 
@@ -207,6 +210,7 @@ describe(ChatWorkspace, () => {
     renderAt("/chats/one");
 
     await tab(/First chat/u);
+
     expect(screen.getAllByRole("tab")).toHaveLength(2);
   });
 
@@ -287,6 +291,7 @@ describe(ChatWorkspace, () => {
     renderAt("/chats/two");
 
     await tab(/Second chat/u);
+
     expect(screen.getAllByRole("tab")).toHaveLength(2);
   });
 

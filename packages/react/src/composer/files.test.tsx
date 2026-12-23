@@ -124,6 +124,7 @@ describe("headless composer files", () => {
     );
     await screen.findByText("missing-attachment");
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -133,10 +134,14 @@ describe("headless composer files", () => {
     const input = await screen.findByRole("textbox");
     drop(new File(["x"], "notes.md"));
     await screen.findByText("Remove notes.md");
+
     // The file lands in the text, as a reference at the caret.
     expect(input.textContent?.trim()).toBe("@notes.md");
+
     click("Remove notes.md");
+
     expect(input.textContent?.trim()).toBe("");
+
     click("Undo");
     await screen.findByText("ready");
     click("Send");
@@ -144,6 +149,7 @@ describe("headless composer files", () => {
       expect(send).toHaveBeenCalledOnce();
     });
     const message = send.mock.calls[0]?.[0];
+
     expect(message?.markdown.trim()).toBe("@notes.md");
     expect(message?.references).toMatchObject([
       { key: "r1", label: "notes.md" },
@@ -166,15 +172,18 @@ describe("headless composer files", () => {
     const list = await screen.findByRole("listbox");
     await screen.findByRole("option", { name: "three.md" });
     fireEvent.keyDown(input, { key: "ArrowDown" });
+
     expect(
       screen
         .getByRole("option", { name: "two.md" })
         .getAttribute("aria-selected")
     ).toBe("true");
+
     click("Remove one.md");
     await waitFor(() => {
       expect(screen.queryByRole("option", { name: "one.md" })).toBeNull();
     });
+
     expect(screen.getByRole("listbox")).toBe(list);
     expect(
       screen
@@ -195,6 +204,7 @@ describe("headless composer files", () => {
     await waitFor(() => {
       expect(screen.queryByText("type,duplicate")).toBeNull();
     });
+
     expect(screen.queryByText("Remove notes.md")).toBeNull();
   });
 
@@ -218,14 +228,19 @@ describe("headless composer files", () => {
     );
     const input = await screen.findByRole("textbox");
     fireEvent.keyDown(input, { key: "Enter" });
+
     expect(send).not.toHaveBeenCalled();
+
     fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
     await screen.findByText("rejected");
+
     expect(input.textContent).toContain("Hello");
+
     click("Send");
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).toBe("");
     });
+
     expect(send).toHaveBeenCalledTimes(2);
   });
 });

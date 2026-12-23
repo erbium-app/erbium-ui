@@ -23,6 +23,7 @@ describe("Turn into", () => {
         turnIntoEditorBlock("blockquote"),
         editor.chain()
       );
+
       expect(editor.getHTML()).toBe(`<blockquote>${original}</blockquote>`);
       expect(
         editor.state.doc.textBetween(
@@ -30,9 +31,13 @@ describe("Turn into", () => {
           editor.state.selection.to
         )
       ).toBe("title");
+
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe(original);
+
       editor.commands.redo();
+
       expect(editor.getHTML()).toBe(`<blockquote>${original}</blockquote>`);
     } finally {
       editor.destroy();
@@ -47,6 +52,7 @@ describe("Turn into", () => {
     try {
       editor.commands.setTextSelection(8);
       runEditorCommand(editor, turnIntoEditorBlock("heading2"), editor.chain());
+
       expect(editor.getHTML()).toBe(
         '<ol start="4"><li><p>A</p></li></ol><h2>B</h2><ol start="6"><li><p>C</p></li></ol>'
       );
@@ -66,6 +72,7 @@ describe("Turn into", () => {
         turnIntoEditorBlock("paragraph"),
         editor.chain()
       );
+
       expect(editor.getHTML()).toBe("<p>A</p><p>B</p>");
     } finally {
       editor.destroy();
@@ -82,6 +89,7 @@ describe("Turn into", () => {
         turnIntoEditorBlock("bulletList"),
         editor.chain()
       );
+
       expect(editor.getHTML()).toBe(
         "<ul><li><p>A</p></li><li><p>B</p></li></ul><p>C</p>"
       );
@@ -102,15 +110,22 @@ describe("Turn into", () => {
           TextSelection.create(editor.state.doc, 19, 9)
         )
       );
+
       expect(selectionType(editor.state.selection)).toBe("mixed");
+
       runEditorCommand(editor, turnIntoEditorBlock("heading2"), editor.chain());
+
       expect(editor.getHTML()).toBe(
         "<ul><li><p>A</p></li></ul><h2>BC</h2><h2>M</h2><h2>DE</h2><blockquote><p>F</p></blockquote>"
       );
+
       const { selection, doc } = editor.state;
+
       expect(selection.anchor).toBeGreaterThan(selection.head);
       expect(doc.textBetween(selection.from, selection.to, "/")).toBe("C/M/D");
+
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe(original);
     } finally {
       editor.destroy();
@@ -122,8 +137,11 @@ describe("Turn into", () => {
 
     try {
       editor.commands.setTextSelection({ from: 1, to: 6 });
+
       expect(selectionType(editor.state.selection)).toBe("paragraph");
+
       runEditorCommand(editor, turnIntoEditorBlock("heading3"), editor.chain());
+
       expect(editor.getHTML()).toBe("<h3>A</h3><ul><li><p>B</p></li></ul>");
       expect(editor.state.selection.to).toBe(2);
     } finally {
@@ -140,6 +158,7 @@ describe("Turn into", () => {
       editor.commands.setTextSelection({ from: 1, to: 7 });
       runEditorCommand(editor, turnIntoEditorBlock("taskList"), editor.chain());
       const { doc } = editor.state;
+
       expect(doc.childCount).toBe(1);
       expect(doc.child(0).child(0).attrs.checked).toBeFalsy();
       expect(doc.child(0).child(1).attrs.checked).toBeTruthy();
@@ -158,18 +177,25 @@ describe("Turn into", () => {
 
     try {
       editor.commands.setTextSelection({ from: 13, to: 14 });
+
       expect(selectionType(editor.state.selection)).toBe("orderedList");
+
       runEditorCommand(
         editor,
         turnIntoEditorBlock("bulletList"),
         editor.chain()
       );
+
       expect(editor.getHTML()).toBe(
         `${prefix}</ol><ul>${item}</ul><ol start="3">${suffix}`
       );
+
       const { doc, selection } = editor.state;
+
       expect(doc.textBetween(selection.from, selection.to)).toBe("B");
+
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe(original);
     } finally {
       editor.destroy();
@@ -184,10 +210,13 @@ describe("Turn into", () => {
     try {
       editor.commands.setTextSelection({ from: 2, to: 8 });
       const command = turnIntoEditorBlock("heading2");
+
       expect(canRunEditorCommand(editor, command)).toBeFalsy();
       expect(editor.can().undo()).toBeFalsy();
+
       editor.commands.setTextSelection(7);
       runEditorCommand(editor, command, editor.chain());
+
       expect(editor.getHTML()).toBe(
         "<blockquote><p>P</p><h2>A</h2></blockquote>"
       );
@@ -205,6 +234,7 @@ describe("Turn into", () => {
 
     try {
       const { doc } = editor.state;
+
       expect(canRunEditorCommand(editor, command)).toBeFalsy();
       expect(runEditorCommand(editor, command)).toBeFalsy();
       expect(editor.state.doc).toBe(doc);

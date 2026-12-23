@@ -37,10 +37,13 @@ describe("styled prompt suggestions", () => {
     });
     await screen.findByRole("option", { name: "File" });
     fireEvent.keyDown(surface, { key: "Enter" });
+
     expect(surface.textContent).toBe("notes.md");
     expect(document.activeElement).toBe(surface);
     expect(send).not.toHaveBeenCalled();
+
     fireEvent.keyDown(surface, { key: "Enter" });
+
     expect(send).toHaveBeenCalledOnce();
   });
 });

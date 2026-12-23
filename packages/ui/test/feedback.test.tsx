@@ -43,6 +43,7 @@ describe("feedback timers", () => {
     act(() => {
       vi.advanceTimersByTime(40);
     });
+
     expect(first).not.toHaveBeenCalled();
     expect(last).toHaveBeenCalledExactlyOnceWith("idle");
   });
@@ -56,12 +57,17 @@ describe("feedback timers", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     const clipboard = createCopyToClipboard();
     await clipboard.copyToClipboard("first", { timeout: 100 });
+
     expect(clipboard.getSnapshot().status).toBe("error");
+
     vi.advanceTimersByTime(60);
     await clipboard.copyToClipboard("second", { timeout: 100 });
     vi.advanceTimersByTime(40);
+
     expect(clipboard.getSnapshot().status).toBe("copied");
+
     vi.advanceTimersByTime(60);
+
     expect(clipboard.getSnapshot()).toMatchObject({
       revision: 2,
       status: "idle",

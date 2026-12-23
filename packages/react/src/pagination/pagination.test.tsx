@@ -69,6 +69,7 @@ describe("Pagination parts", () => {
     await user.click(screen.getByRole("button", { name: "Go to next page" }));
 
     const [page, details] = onPageChange.mock.calls[0] ?? [];
+
     expect({
       page,
       ariaCurrent: screen
@@ -78,6 +79,7 @@ describe("Pagination parts", () => {
     }).toStrictEqual({ ariaCurrent: "page", page: 2, reason: "next-press" });
 
     await user.click(screen.getByRole("button", { name: "Go to last page" }));
+
     expect({
       ariaCurrent: screen
         .getByRole("button", { name: "10" })
@@ -174,7 +176,9 @@ describe("Pagination parts", () => {
     expect(
       screen.getByRole("link", { name: "1" }).getAttribute("aria-current")
     ).toBe("page");
+
     const previous = screen.getByRole("link", { name: "Go to previous page" });
+
     expect(previous.hasAttribute("href")).toBeFalsy();
     expect(previous.getAttribute("aria-disabled")).toBe("true");
     expect(
@@ -209,7 +213,9 @@ describe("Pagination parts", () => {
     expect(
       screen.getByRole("button", { name: "4" }).getAttribute("aria-current")
     ).toBe("page");
+
     rerender(<Pages page={9} pageCount={9} onPageChange={ignorePage} />);
+
     expect(
       screen.getByRole("button", { name: "9" }).getAttribute("aria-current")
     ).toBe("page");
@@ -286,6 +292,7 @@ describe("Pagination parts", () => {
     expect(() => render(<Pagination.Next />)).toThrow(
       "Pagination.Next must be placed within"
     );
+
     spy.mockRestore();
   });
 });

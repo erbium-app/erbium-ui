@@ -73,6 +73,7 @@ describe(Composer, () => {
       }
     );
   });
+
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(Element.prototype, "getAnimations");
@@ -99,7 +100,9 @@ describe(Composer, () => {
 
     expect(beam?.dataset.effect).toBe("sweep");
     expect(beam?.dataset.playback).toBe("once");
+
     paste(surface, "Hello");
+
     expect(container.querySelector('[data-slot="border-beam"]')).toBe(beam);
   });
 
@@ -114,6 +117,7 @@ describe(Composer, () => {
     await waitFor(() => {
       expect(surface.textContent).toContain("List the workspace files");
     });
+
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -123,6 +127,7 @@ describe(Composer, () => {
     const surface = await screen.findByRole("textbox");
     paste(surface, "Early");
     fireEvent.keyDown(surface, { key: "Enter" });
+
     expect(surface.getAttribute("contenteditable")).toBe("true");
     expect(
       screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")
@@ -153,11 +158,13 @@ describe(Composer, () => {
     const surface = await screen.findByRole("textbox");
 
     expect(findBeam()?.dataset.playback).toBe("once");
+
     paste(surface, "Sent once");
     fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).not.toContain("Sent");
     });
+
     // The send has settled, and the intro does not play again.
     expect(findBeam()).toBeNull();
   });
@@ -186,14 +193,17 @@ describe(Composer, () => {
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     fail(new Error("Disconnected"));
     await screen.findByText(/Send unconfirmed/u);
+
     expect(onSubmit).toHaveBeenCalledOnce();
     expect(surface.textContent).toBe("Keep this");
+
     fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).not.toContain(
         "Keep this"
       );
     });
+
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
@@ -204,7 +214,9 @@ describe(Composer, () => {
     const surface = await screen.findByRole("textbox");
 
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+
     expect(onStop).toHaveBeenCalledOnce();
+
     paste(surface, "Then this");
     fireEvent.click(screen.getByRole("button", { name: "Queue" }));
     await waitFor(() => {
@@ -220,11 +232,14 @@ describe(Composer, () => {
     paste(surface, "/");
     await screen.findByRole("option", { name: /List files/u });
     fireEvent.keyDown(surface, { key: "Escape" });
+
     expect(onStop).not.toHaveBeenCalled();
+
     await waitFor(() => {
       expect(screen.queryByRole("option")).toBeNull();
     });
     fireEvent.keyDown(surface, { key: "Escape" });
+
     expect(onStop).toHaveBeenCalledOnce();
   });
 });

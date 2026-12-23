@@ -160,6 +160,7 @@ describe("composer host references", () => {
     expect(availability()).toBe("empty");
 
     click("View first");
+
     expect(listed()).toStrictEqual(["Image 1"]);
 
     click("Type");
@@ -194,9 +195,11 @@ describe("composer host references", () => {
     await screen.findByRole("textbox");
 
     click("Remove Image 2");
+
     expect(listed()).toStrictEqual([]);
 
     click("View first");
+
     expect(listed()).toStrictEqual(["Image 1"]);
   });
 
@@ -211,11 +214,13 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(listed()).toStrictEqual(["Image 1"]);
     });
+
     // Attached by the reader, it counts as a mention would.
     expect(availability()).toBe("ready");
 
     click("View first");
     click("Close");
+
     expect(listed()).toStrictEqual(["Image 1"]);
   });
 
@@ -228,6 +233,7 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(input.textContent?.match(/Image 2/gu)).toHaveLength(1);
     });
+
     expect(availability()).toBe("ready");
 
     // Shown again by the host, an image the draft already holds is not added.
@@ -236,9 +242,12 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(listed()).toStrictEqual(["Image 2"]);
     });
+
     expect(input.textContent?.match(/Image 2/gu)).toHaveLength(1);
+
     // Still the reader's, it stays when the host lets go.
     click("Close");
+
     expect(listed()).toStrictEqual(["Image 2"]);
   });
 
@@ -251,6 +260,7 @@ describe("composer host references", () => {
       expect(availability()).toBe("ready");
     });
     click("Close");
+
     expect(input.textContent?.match(/Image 2/gu)).toHaveLength(1);
     expect(listed()).toStrictEqual(["Image 2"]);
   });
@@ -271,6 +281,7 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(send).toHaveBeenCalledOnce();
     });
+
     expect(send.mock.calls[0]?.[0].markdown).toBe(
       "> Line one\n>\n> Line two\n\nBluer"
     );
@@ -289,6 +300,7 @@ describe("composer host references", () => {
 
     fireEvent.keyDown(input, { key: "z", ctrlKey: true });
     fireEvent.keyDown(input, { key: "z", metaKey: true });
+
     expect(input.textContent).not.toContain("Image 2");
   });
 
@@ -310,6 +322,7 @@ describe("composer host references", () => {
     await waitFor(() => {
       expect(listed()).toStrictEqual(["Image 2"]);
     });
+
     // Following the host is no edit, so nothing is stored for it.
     expect(drafts).not.toHaveBeenCalled();
 

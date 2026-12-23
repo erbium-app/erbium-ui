@@ -113,9 +113,11 @@ describe("useTagCreation in a combobox", () => {
     const user = userEvent.setup();
     render(<Tags defaultValue={["react"]} />);
     await user.type(input(), "react,");
+
     expect(refused()).toBe("duplicate");
 
     await user.type(input(), "vue,");
+
     expect(refused()).toBe("");
   });
 
@@ -186,12 +188,14 @@ describe("useTagCreation in a combobox", () => {
 
     await user.type(input(), "react");
     await user.tab();
+
     expect(chips()).toStrictEqual(["react"]);
 
     unmount();
     render(<Tags blurBehavior="discard" />);
     await user.type(input(), "react");
     await user.tab();
+
     expect(chips()).toStrictEqual([]);
     expect(input().value).toBe("");
   });

@@ -74,6 +74,7 @@ describe("typing anywhere", () => {
     const input = await find("One");
 
     press("a");
+
     expect(document.activeElement).toBe(input);
     expect(document.getSelection()?.anchorOffset).toBe("Draft".length);
   });
@@ -88,6 +89,7 @@ describe("typing anywhere", () => {
     await find("One");
 
     press(key, options);
+
     expect(document.activeElement).toBe(document.body);
   });
 
@@ -103,10 +105,13 @@ describe("typing anywhere", () => {
     const button = screen.getByRole("button", { name: "Other" });
     button.focus();
     press("a");
+
     expect(document.activeElement).toBe(button);
+
     leave();
 
     pressHandled("a");
+
     expect(document.activeElement).toBe(document.body);
   });
 
@@ -114,11 +119,13 @@ describe("typing anywhere", () => {
     const { rerender } = render(<Prompt label="Two" enabled={false} />);
     await find("Two");
     press("a");
+
     expect(document.activeElement).toBe(document.body);
 
     rerender(<Prompt label="Three" readOnly />);
     await find("Three");
     press("a");
+
     expect(document.activeElement).toBe(document.body);
   });
 
@@ -140,11 +147,14 @@ describe("typing anywhere", () => {
     });
     leave();
     press("a");
+
     expect(document.activeElement).toBe(one);
+
     leave();
 
     screen.getByTestId("page").setAttribute("inert", "");
     press("a");
+
     expect(document.activeElement).toBe(two);
   });
 });

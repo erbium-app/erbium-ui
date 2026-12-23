@@ -84,10 +84,13 @@ describe("large pastes", () => {
     const { paste, text } = await open();
 
     await paste("short");
+
     expect(text()).toBe("short");
     expect(files()).toBe("");
+
     await paste("a long enough paste");
     await paste("a long enough paste");
+
     expect(files()).toBe("Pasted text.txt,Pasted text 2.txt");
     expect(text()).not.toContain("enough");
   });
@@ -99,10 +102,13 @@ describe("large pastes", () => {
 
     await paste("# not a heading");
     click("Paste as text");
+
     expect(files()).toBe("");
     expect(text()?.trim()).toBe("# not a heading");
     expect(screen.queryByText("Paste as text")).toBeNull();
+
     click("Undo");
+
     expect(files()).toBe("Pasted text.txt");
   });
 
@@ -110,6 +116,7 @@ describe("large pastes", () => {
     const { paste, text } = await open("image/*");
 
     await paste("a long enough paste");
+
     expect(text()).toBe("a long enough paste");
     expect(files()).toBe("");
   });
@@ -118,8 +125,11 @@ describe("large pastes", () => {
     const { paste } = await open();
 
     await paste("a long enough paste");
+
     expect(screen.getByText("Paste as text")).toBeTruthy();
+
     click("Undo");
+
     expect(screen.queryByText("Paste as text")).toBeNull();
   });
 });

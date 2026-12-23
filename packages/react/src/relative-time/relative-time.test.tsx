@@ -82,9 +82,11 @@ describe("relative time parts", () => {
     expect(time().textContent).toBe("just now");
 
     await advance(60_000);
+
     expect(time().textContent).toBe("1 minute ago");
 
     await advance(59 * 60_000);
+
     expect(time().textContent).toBe("1 hour ago");
   });
 
@@ -94,9 +96,11 @@ describe("relative time parts", () => {
     expect(time().textContent).toBe("3 seconds");
 
     await advance(1000);
+
     expect(time().textContent).toBe("2 seconds");
 
     await advance(3000);
+
     expect(time().textContent).toBe("1 second");
   });
 
@@ -112,11 +116,13 @@ describe("relative time parts", () => {
     expect(vi.getTimerCount()).toBe(1);
 
     await advance(30_000);
+
     expect(view.container.textContent).toBe(
       "just now1 minute ago2 minutes ago"
     );
 
     view.unmount();
+
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -136,6 +142,7 @@ describe("relative time parts", () => {
     expect(renders).toHaveBeenCalledOnce();
 
     await advance(30 * 60_000);
+
     expect(renders).toHaveBeenCalledTimes(2);
   });
 

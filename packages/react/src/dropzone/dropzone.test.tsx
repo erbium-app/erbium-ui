@@ -85,6 +85,7 @@ describe("Dropzone routing", () => {
       </>
     );
     const drop = drag("drop", screen.getByText("Dialog"));
+
     expect(drop.defaultPrevented).toBeTruthy();
     expect(onFiles).not.toHaveBeenCalled();
   });

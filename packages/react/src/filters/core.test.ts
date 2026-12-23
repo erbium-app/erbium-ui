@@ -246,10 +246,12 @@ describe("createFilters and field actions", () => {
 
     getFieldActions(status()).toggleOption("paid", true);
     getFieldActions(status()).toggleOption("open", true);
+
     expect(getRuleValues(status())).toStrictEqual(["Paid", "Open"]);
 
     getFieldActions(status()).toggleOption("paid", false);
     getFieldActions(status()).toggleOption("open", false);
+
     expect(state()).toStrictEqual([]);
   });
 
@@ -260,16 +262,19 @@ describe("createFilters and field actions", () => {
     ]);
 
     getFieldActions(fieldAt(build(), 1)).setValue(1, "end");
+
     expect(state()[2]?.value).toStrictEqual(
       rule({ type: "text", values: [null, "end"] })
     );
 
     getFieldActions(fieldAt(build(), 0)).setOperator("isNoneOf");
+
     expect(state()[0]?.id).toBe("status");
 
     getFieldActions(fieldAt(build(), 1)).setValues([""]);
     getFieldActions(fieldAt(build(), 1)).removeIfEmpty();
     build().clear();
+
     expect(state()).toStrictEqual([{ id: "other", value: 1 }]);
   });
 });

@@ -31,12 +31,15 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
               type === "text/plain" ? "**bold**" : "",
           },
         });
+
         expect(onFiles).toHaveBeenCalledExactlyOnceWith([file], {
           editor,
           origin: "paste",
         });
         expect(editor.getHTML()).toBe("<p><strong>bold</strong></p>");
+
         editor.commands.undo();
+
         expect(editor.isEmpty).toBeTruthy();
       } finally {
         editor.destroy();
@@ -66,6 +69,7 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
               })[type] ?? "",
           },
         });
+
         expect(onFiles).not.toHaveBeenCalled();
         expect(editor.getText()).toBe("Quarterly plan");
 
@@ -80,6 +84,7 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
                 : "",
           },
         });
+
         expect(onFiles).toHaveBeenCalledOnce();
       } finally {
         editor.destroy();
@@ -139,10 +144,13 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
 
       try {
         drop(true);
+
         expect(onFiles).not.toHaveBeenCalled();
         expect(drop(false)).toBeTruthy();
+
         editor.setEditable(false);
         drop(false);
+
         expect(onFiles).toHaveBeenCalledExactlyOnceWith([file], {
           editor,
           origin: "drop",

@@ -51,6 +51,7 @@ describe("Editable parts", () => {
     expect(Object.hasOwn(preview().dataset, "empty")).toBeFalsy();
 
     rerender(<Title key="empty" />);
+
     expect(preview().textContent).toBe("Untitled");
     expect(Object.hasOwn(preview().dataset, "empty")).toBeTruthy();
   });
@@ -83,7 +84,9 @@ describe("Editable parts", () => {
     await user.keyboard("Final{Enter}");
 
     expect(onValueChange).toHaveBeenCalledOnce();
+
     const [value, details] = onValueChange.mock.calls[0] ?? [];
+
     expect({ reason: details?.reason, value }).toStrictEqual({
       reason: "enter",
       value: "Final",
@@ -182,15 +185,22 @@ describe("Editable parts", () => {
     );
 
     await user.click(preview());
+
     expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
+
     await user.dblClick(preview());
+
     expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+
     unmount();
 
     render(<Title defaultValue="Draft" activationMode="focus" />);
     await user.tab();
+
     expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+
     await user.keyboard("{Escape}");
+
     // Focus returns to the preview without reopening the editor.
     expect(document.activeElement).toBe(preview());
     expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
@@ -220,8 +230,11 @@ describe("Editable parts", () => {
     );
 
     expect(screen.queryByText("Save")).toBeNull();
+
     await user.click(screen.getByText("Edit"));
+
     expect(screen.queryByText("Edit")).toBeNull();
+
     await user.keyboard("Saved");
     await user.click(screen.getByText("Save"));
 
@@ -231,6 +244,7 @@ describe("Editable parts", () => {
     await user.click(screen.getByText("Edit"));
     await user.keyboard("Thrown");
     await user.click(screen.getByText("Discard"));
+
     expect(screen.getAllByText("Saved").length).toBeGreaterThan(0);
   });
 
@@ -249,7 +263,9 @@ describe("Editable parts", () => {
     const notes = screen.getByLabelText<HTMLTextAreaElement>("Notes");
 
     expect(Object.hasOwn(notes.dataset, "editing")).toBeTruthy();
+
     await user.keyboard("{Control>}{Enter}{/Control}");
+
     expect(Object.hasOwn(notes.dataset, "editing")).toBeFalsy();
     expect(notes.value).toBe("One\nTwo");
   });
@@ -259,8 +275,11 @@ describe("Editable parts", () => {
 
     render(<Controlled />);
     await user.click(screen.getByText("Kept"));
+
     expect(screen.getByRole("status").textContent).toBe("Kept:true");
+
     await user.keyboard("Next{Enter}");
+
     expect(screen.getByRole("status").textContent).toBe("Next:false");
   });
 
@@ -278,9 +297,11 @@ describe("Editable parts", () => {
     const form = screen.getByRole<HTMLFormElement>("form");
 
     expect(new FormData(form).get("title")).toBe("Draft");
+
     await act(async () => {
       await user.keyboard("{Enter}");
     });
+
     expect(new FormData(form).get("title")).toBe("Sent");
   });
 

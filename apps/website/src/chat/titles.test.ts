@@ -42,6 +42,7 @@ describe(startTitle, () => {
     await Effect.runPromise(
       startTitle(id, "Can you explain the router loaders?")
     );
+
     expect(findChat(id)?.title).toBe("");
 
     const deltas = events(await readLog(id)).flatMap((event) =>
@@ -58,6 +59,7 @@ describe(startTitle, () => {
     createChat(id);
     await Effect.runPromise(startTitle(id, "?!\nmore"));
     await readLog(id);
+
     await expect.poll(() => findChat(id)?.title).toBe("?!");
   });
 });

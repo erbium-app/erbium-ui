@@ -20,16 +20,23 @@ describe("composer preset", () => {
       const enter = (options?: KeyboardEventInit) => enterIn(editor, options);
 
       enter({ shiftKey: true });
+
       expect(editor.state.doc.firstChild?.firstChild?.type.name).toBe(
         "hardBreak"
       );
+
       enter({ repeat: true });
       enter({ isComposing: true });
+
       expect(onSubmit).not.toHaveBeenCalled();
+
       enter();
+
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(editor);
+
       editor.setEditable(false);
       enter();
+
       expect(onSubmit).toHaveBeenCalledOnce();
     } finally {
       editor.destroy();
@@ -82,11 +89,14 @@ describe("prompt interactions", () => {
       editor.view.dom.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Enter" })
       );
+
       expect(editor.state.doc.childCount).toBe(2);
       expect(onSubmit).not.toHaveBeenCalled();
+
       editor.view.dom.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true })
       );
+
       expect(onSubmit).toHaveBeenCalledOnce();
     } finally {
       editor.destroy();
@@ -108,14 +118,18 @@ describe("prompt interactions", () => {
 
     try {
       enterIn(editor);
+
       expect(onSubmit).not.toHaveBeenCalled();
       expect(editor.state.doc.childCount).toBe(2);
+
       enterIn(editor, { metaKey: true });
+
       expect(onSubmit).toHaveBeenCalledOnce();
 
       // A tablet with a trackpad has a keyboard too.
       pointers = ["(pointer: coarse)", "(any-pointer: fine)"];
       enterIn(editor);
+
       expect(onSubmit).toHaveBeenCalledTimes(2);
     } finally {
       vi.unstubAllGlobals();
@@ -140,19 +154,24 @@ describe("prompt interactions", () => {
 
       editor.view.dom.focus();
       await Promise.resolve();
+
       expect(
         editor.view.dom.querySelector("[data-editor-completion]")?.textContent
       ).toBe("<test>");
       expect(editor.isEmpty).toBeTruthy();
+
       press("Escape");
+
       expect(
         editor.view.dom.querySelector("[data-editor-completion]")
       ).toBeNull();
       expect(press("Tab")).toBeTruthy();
+
       editor.commands.insertContent("a");
       await Promise.resolve();
       vi.spyOn(editor.view, "coordsAtPos").mockReturnValue(new DOMRect());
       press("Tab");
+
       expect(editor.getText()).toBe("a<test>");
     } finally {
       editor.destroy();
@@ -180,12 +199,15 @@ describe("prompt interactions", () => {
       editor.view.dom.focus();
       editor.commands.insertContent("a");
       await Promise.resolve();
+
       expect(signals[0]?.aborted).toBeTruthy();
       expect(editor.view.dom.textContent).toBe("avalid");
+
       const button = document.createElement("button");
       document.body.append(button);
       button.focus();
       button.remove();
+
       expect(signals.at(-1)?.aborted).toBeTruthy();
       expect(editor.view.dom.textContent).toBe("a");
     } finally {

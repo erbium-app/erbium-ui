@@ -37,12 +37,14 @@ const deferred = <T,>() => {
 describe("editor suggestions", () => {
   const send = vi.fn<(editor: TiptapEditor) => void>();
   let editor: TiptapEditor;
+
   beforeEach(() => {
     send.mockClear();
     editor = new TiptapEditor({
       extensions: createComposerExtensions({ onSubmit: send }),
     });
   });
+
   afterEach(() => {
     editor.destroy();
   });
@@ -82,10 +84,12 @@ describe("editor suggestions", () => {
 
       type(trigger);
       const list = await screen.findByRole("listbox");
+
       expect(container.contains(list)).toBeFalsy();
       expect(list.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
       expect(list.closest("[lang]")?.getAttribute("lang")).toBe("fa");
       expect(document.activeElement).toBe(editor.view.dom);
+
       key("Escape");
       await waitFor(() => {
         expect(list.isConnected).toBeFalsy();
@@ -105,6 +109,7 @@ describe("editor suggestions", () => {
     );
     type("/");
     const list = await screen.findByRole("listbox");
+
     expect(screen.getByTestId("portal").contains(list)).toBeTruthy();
     expect(screen.getByTestId("panel").contains(list)).toBeFalsy();
   });
@@ -122,6 +127,7 @@ describe("editor suggestions", () => {
     try {
       type("/");
       const list = await screen.findByRole("listbox");
+
       expect(overlay.contains(list)).toBeTruthy();
     } finally {
       overlay.remove();
@@ -141,13 +147,18 @@ describe("editor suggestions", () => {
       })
     );
     type("@cafe");
+
     await expect(screen.findAllByRole("option")).resolves.toHaveLength(3);
+
     key("ArrowDown");
     key("Enter");
+
     expect(editor.getText()).toBe("<strong>last</strong>");
     expect(editor.getHTML()).not.toContain("<strong>");
     expect(send).not.toHaveBeenCalled();
+
     key("Enter");
+
     expect(send).toHaveBeenCalledOnce();
   });
 
@@ -171,9 +182,12 @@ describe("editor suggestions", () => {
       })
     );
     type("@test");
+
     await expect(screen.findAllByRole("option")).resolves.toHaveLength(2);
+
     key("ArrowDown");
     key("Tab");
+
     expect(editor.getText()).toBe("remote");
     expect(send).not.toHaveBeenCalled();
   });
@@ -193,16 +207,21 @@ describe("editor suggestions", () => {
     type("@src");
     await screen.findByText("loading");
     key("Enter");
+
     expect(send).not.toHaveBeenCalled();
+
     type("/editor");
     await screen.findByRole("option", { name: "File" });
+
     expect(load.mock.calls[0]?.[0].signal.aborted).toBeTruthy();
     expect(load.mock.calls[1]?.[0].query).toBe("src/editor");
+
     await act(async () => {
       old.resolve([{ id: "old", label: "stale", text: "wrong" }]);
       await old.promise;
     });
     key("Enter");
+
     expect(editor.getText()).toBe("selected");
   });
 
@@ -218,11 +237,14 @@ describe("editor suggestions", () => {
     type("@a");
     await screen.findByText("loading");
     rerender(fixture(sources, "two"));
+
     expect(load.mock.calls[0]?.[0].signal.aborted).toBeTruthy();
+
     await act(async () => {
       pending.resolve([{ id: "a", label: "Old", text: "old" }]);
       await pending.promise;
     });
+
     expect(screen.queryByRole("option")).toBeNull();
     expect(editor.getText()).toBe("@a");
   });
@@ -236,6 +258,7 @@ describe("editor suggestions", () => {
     act(() => {
       editor.setEditable(false);
     });
+
     expect(screen.queryByRole("option")).toBeNull();
     expect(editor.getText()).toBe("@o");
   });
@@ -249,6 +272,7 @@ describe("editor suggestions", () => {
     const load = vi.fn<() => EditorSuggestionItem[]>().mockReturnValue([]);
     render(fixture({ "@": { load }, "/": { load } }));
     type(value);
+
     expect(load).not.toHaveBeenCalled();
     expect(editor.getText()).toBe(value);
   });
@@ -266,9 +290,12 @@ describe("editor suggestions", () => {
     type("b");
     await screen.findByText("error");
     key("Enter");
+
     expect(send).not.toHaveBeenCalled();
+
     key("Escape");
     key("Enter");
+
     expect(send).toHaveBeenCalledOnce();
     expect(editor.getText()).toBe("@ab");
   });
@@ -285,15 +312,20 @@ describe("editor suggestions", () => {
     );
     type("/o");
     await screen.findByRole("option");
+
     expect(action).not.toHaveBeenCalled();
+
     key("Enter");
     key("Enter");
+
     expect(action).toHaveBeenCalledOnce();
+
     type("p");
     await act(async () => {
       answer.resolve(true);
       await answer.promise;
     });
+
     expect(editor.getText()).toBe("/op");
     expect(send).not.toHaveBeenCalled();
   });
@@ -311,11 +343,14 @@ describe("editor suggestions", () => {
     await screen.findByRole("option");
     key("Enter");
     await screen.findByText("ready");
+
     expect(editor.getText()).toBe("/open");
+
     key("Enter");
     await waitFor(() => {
       expect(editor.getText()).toBe("");
     });
+
     expect(action).toHaveBeenCalledTimes(2);
   });
 });

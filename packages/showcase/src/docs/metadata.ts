@@ -57,7 +57,7 @@ export const showcaseUsageSource = (path: string): string =>
 /**
  * Lists a component's documented examples in catalog order.
  *
- * @param name Showcase directory, e.g. "button".
+ * @param name - Showcase directory, e.g. "button".
  * @returns The examples, or an empty list when the component has no showcase.
  */
 export const showcaseExamples = (name: string): ShowcaseExample[] =>
@@ -78,7 +78,7 @@ const isStory = (value: unknown): value is ShowcaseStory =>
  * Lists a component's examples with their args and argTypes. It evaluates the
  * component's catalog once, because CSF args are only known at runtime.
  *
- * @param name Showcase directory, e.g. "button".
+ * @param name - Showcase directory, e.g. "button".
  * @returns The examples with controls.
  */
 export const showcaseExampleControls = async (
@@ -112,7 +112,7 @@ const portableStories = import.meta.glob<{
  * Returns the files of a component's portable stories registry item, with the
  * registry's installable import paths.
  *
- * @param name Showcase directory, e.g. "button".
+ * @param name - Showcase directory, e.g. "button".
  * @returns The files, or undefined when the component has no stories item.
  */
 export const showcaseStoryFiles = (name: string) =>

@@ -18,10 +18,14 @@ describe("block insertion", () => {
     try {
       expect(canRunEditorCommand(editor, command)).toBeTruthy();
       expect(editor.getHTML()).toBe(content);
+
       runEditorCommand(editor, command, editor.chain());
+
       expect(editor.getHTML()).toBe(`${content}<h2></h2>`);
       expect(editor.state.selection.$from.parent.type.name).toBe("heading");
+
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe(content);
     } finally {
       editor.destroy();
@@ -33,6 +37,7 @@ describe("block insertion", () => {
 
     try {
       runEditorCommand(editor, insertEditorBlock("taskList"), editor.chain());
+
       expect(editor.state.doc.childCount).toBe(1);
       expect(editor.isActive("taskItem")).toBeTruthy();
       expect(editor.state.selection.$from.parent.type.name).toBe("paragraph");
@@ -50,6 +55,7 @@ describe("block insertion", () => {
         insertEditorBlock("horizontalRule"),
         editor.chain()
       );
+
       expect(editor.getHTML()).toBe("<p>Text</p><hr><p></p>");
       expect(editor.state.selection.from).toBe(
         editor.state.doc.content.size - 1

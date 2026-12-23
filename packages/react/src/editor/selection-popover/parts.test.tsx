@@ -218,6 +218,7 @@ describe(EditorSelectionPopover.Root, () => {
       select(editor, 1, 6);
 
       expect(toolbar()).not.toBeNull();
+
       await waitFor(() => {
         expect(screen.getByRole("button", { name: "Bold" }).tabIndex).toBe(0);
       });
@@ -355,9 +356,11 @@ describe(EditorSelectionPopover.Root, () => {
       const prompt = await screen.findByRole("textbox", { name: "Prompt" });
 
       expect(toolbar()).toBeNull();
+
       await waitFor(() => {
         expect(document.activeElement).toBe(prompt);
       });
+
       expect(
         editor.view.dom.querySelector("[data-selection-held]")?.textContent
       ).toBe("First");
@@ -380,9 +383,11 @@ describe(EditorSelectionPopover.Root, () => {
 
       expect(editor.view.dom.querySelector("[data-selection-held]")).toBeNull();
       expect(toolbar()).not.toBeNull();
+
       await waitFor(() => {
         expect(document.activeElement).toBe(editor.view.dom);
       });
+
       expect([
         editor.state.selection.from,
         editor.state.selection.to,
@@ -401,11 +406,14 @@ describe(EditorSelectionPopover.Root, () => {
       const thread = editor.state.selection;
       const anchor = createEditorSelectionAnchor(editor, () => thread);
       select(editor, 8, 8);
+
       expect(anchor.getClientRects()).toHaveLength(1);
       expect(editor.state.selection.from).toBe(8);
+
       act(() => {
         editor.view.dispatch(editor.state.tr.insertText("New ", 1));
       });
+
       expect(anchor.getClientRects()).toHaveLength(0);
     } finally {
       editor.destroy();
@@ -435,13 +443,16 @@ describe(EditorSelectionPopover.Root, () => {
       act(() => {
         editor.view.dispatch(editor.state.tr.insertText("New ", 1));
       });
+
       expect(initial?.getSelection()?.toJSON()).toStrictEqual({
         type: "node",
         anchor: 11,
       });
+
       act(() => {
         editor.commands.deleteSelection();
       });
+
       expect(initial?.getSelection()).toBeNull();
       expect(seen.at(-1)).toBeNull();
     } finally {
@@ -481,16 +492,20 @@ describe(EditorSelectionPopover.Root, () => {
       const initial = current();
 
       expect(initial?.selection.to).toBe(6);
+
       act(() => {
         editor.view.dispatch(editor.state.tr.insertText("Other", 1, 6));
       });
+
       expect(current()).toBeNull();
       expect(initial?.getSelection()).toBeNull();
+
       fireEvent.keyDown(screen.getByRole("textbox", { name: "Prompt" }), {
         key: "Escape",
       });
       select(editor, 7, 12);
       fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+
       expect(current()?.selection.from).toBe(7);
       expect(initial?.getSelection()).toBeNull();
     } finally {
@@ -511,6 +526,7 @@ describe(EditorSelectionPopover.Root, () => {
       fireEvent.keyDown(screen.getByRole("textbox", { name: "Prompt" }), {
         key: "Escape",
       });
+
       expect(editor.state.selection.from).toBe(1);
       expect(editor.state.selection.to).toBe(6);
       expect(initial?.getSelection()).toBeNull();
@@ -535,10 +551,13 @@ describe(EditorSelectionPopover.Root, () => {
       await waitFor(() => {
         expect(document.activeElement).toBe(prompt);
       });
+
       expect(seen.at(-1)?.block).toBe(editor.view.dom.firstElementChild);
+
       act(() => {
         editor.commands.setTextSelection(10);
       });
+
       expect(seen.at(-1)?.block).toBe(editor.view.dom.lastElementChild);
       expect(document.activeElement).toBe(prompt);
     } finally {
@@ -557,6 +576,7 @@ describe(EditorSelectionPopover.Root, () => {
 
       expect(editor.view.dom.textContent).toBe("FirstProposed text block");
       expect(editor.getHTML()).toBe("<p>First block</p>");
+
       fireEvent.keyDown(prompt, { key: "Escape" });
       await waitFor(() => {
         expect(editor.view.dom.textContent).toBe("First block");
@@ -580,6 +600,7 @@ describe(EditorSelectionPopover.Root, () => {
       await waitFor(() => {
         expect(document.activeElement).toBe(input);
       });
+
       // The form portals into the toolbar's popup, so the toolbar stays open around it.
       expect(toolbar()?.parentElement?.contains(input)).toBeTruthy();
     } finally {

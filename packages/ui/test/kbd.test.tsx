@@ -47,6 +47,7 @@ describe(KbdHint, () => {
     );
 
     fireEvent.keyDown(document, { code: "ControlLeft", key: "Control" });
+
     expect(screen.queryByText("Ctrl+Shift+K")).toBeNull();
 
     fireEvent.keyDown(document, {

@@ -64,6 +64,7 @@ describe("lightbox provider", () => {
     );
 
     const status = screen.getByRole("status", { name: "Viewing" });
+
     expect(status.textContent).toBe("nothing");
 
     fireEvent.click(screen.getByRole("button", { name: "Open second" }));
@@ -74,6 +75,7 @@ describe("lightbox provider", () => {
     });
 
     const caption = dialog.querySelector('[data-slot="lightbox-caption"]');
+
     expect(caption?.textContent).toBe("Second");
     expect(caption?.getAttribute("aria-live")).toBe("polite");
 
@@ -105,6 +107,7 @@ describe("lightbox provider", () => {
     await waitFor(() => {
       expect(other.disabled).toBeTruthy();
     });
+
     expect(own.disabled).toBeFalsy();
 
     fireEvent.keyDown(dialog, { key: "Escape" });

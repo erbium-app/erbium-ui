@@ -38,8 +38,11 @@ describe("page keyboard boundaries", () => {
     view.someProp("handleTextInput", (handle) =>
       handle(view, from, to, input, () => editor.state.tr.insertText(input))
     );
+
     expect(editor.state.doc.firstChild?.type.name).toBe(type);
+
     press("Backspace");
+
     expect(editor.getText()).toBe(prefix + input);
   });
 
@@ -47,10 +50,13 @@ describe("page keyboard boundaries", () => {
     const original = "<ul><li><p>A</p></li><li><p>B</p></li></ul>";
     open(original, 8);
     press("Tab");
+
     expect(editor.getHTML()).toBe(
       "<ul><li><p>A</p><ul><li><p>B</p></li></ul></li></ul>"
     );
+
     press("Tab", true);
+
     expect(editor.getHTML()).toBe(original);
     expect(editor.state.selection.from).toBe(8);
   });
@@ -58,6 +64,7 @@ describe("page keyboard boundaries", () => {
   it("leaves an empty final list item on Enter", () => {
     open("<ul><li><p>A</p></li><li><p></p></li></ul>", 8);
     press("Enter");
+
     expect(editor.getHTML()).toBe("<ul><li><p>A</p></li></ul><p></p>");
     expect(editor.state.selection.$from.depth).toBe(1);
   });
@@ -65,6 +72,7 @@ describe("page keyboard boundaries", () => {
   it("joins paragraphs on Backspace without dropping marks", () => {
     open("<p>A</p><p><strong>B</strong></p>", 4);
     press("Backspace");
+
     expect(editor.getHTML()).toBe("<p>A<strong>B</strong></p>");
     expect(editor.state.selection.from).toBe(2);
   });
@@ -74,6 +82,7 @@ describe("page keyboard boundaries", () => {
     // jsdom has no layout for ProseMirror to measure the final visual line.
     vi.spyOn(editor.view, "endOfTextblock").mockReturnValue(true);
     press("ArrowDown");
+
     expect(editor.getHTML()).toBe("<pre><code>A</code></pre><p></p>");
     expect(editor.state.selection.$from.parent.type.name).toBe("paragraph");
   });
@@ -82,6 +91,7 @@ describe("page keyboard boundaries", () => {
     open("<p>A</p><hr>", 2);
     editor.commands.setNodeSelection(3);
     press("Enter");
+
     expect(editor.getHTML()).toBe("<p>A</p><hr><p></p>");
     expect(editor.state.selection.$from.parent.type.name).toBe("paragraph");
   });

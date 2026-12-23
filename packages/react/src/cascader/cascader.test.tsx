@@ -129,12 +129,16 @@ describe("Cascader single", () => {
     await openMenu(user);
 
     await user.click(item("Europe"));
+
     expect(item("Germany")).toBeDefined();
+
     await user.click(item("Germany"));
     await user.click(item("Berlin"));
 
     expect(onValueChange).toHaveBeenCalledOnce();
+
     const [value, details] = onValueChange.mock.calls[0] ?? [];
+
     expect({
       path: details?.path.map((node) => node.value),
       reason: details?.reason,
@@ -144,9 +148,11 @@ describe("Cascader single", () => {
       reason: "item-press",
       value: "berlin",
     });
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
+
     expect(trigger().textContent).toBe("Europe / Germany / Berlin");
   });
 
@@ -212,6 +218,7 @@ describe("Cascader single", () => {
     await user.click(await screen.findByRole("menuitemradio", { name: "BER" }));
 
     const details = onValueChange.mock.calls[0]?.[1];
+
     expect(filter.mock.calls.at(-1)?.[0]).toBe(leaf);
     expect(details?.node).toBe(leaf);
     expect(details?.path[0]).toBe(branch);
@@ -235,6 +242,7 @@ describe("Cascader single", () => {
     await openMenu(user);
 
     const europe = item("Europe");
+
     expect(europe.dataset.kind).toBe("branch");
     expect(Object.hasOwn(europe.dataset, "selected")).toBeTruthy();
     expect(screen.getByTestId("count-europe").textContent).toBe(
@@ -296,6 +304,7 @@ describe("Cascader single", () => {
     expect(item("Germany")).toBeDefined();
 
     await user.click(screen.getByRole("menuitem", { name: "Back" }));
+
     expect(onLevelChange).toHaveBeenLastCalledWith([], "back-press");
   });
 });
@@ -311,9 +320,11 @@ describe("Cascader keyboard without search", () => {
       item("Europe").focus();
     });
     await user.keyboard("{ArrowRight}");
+
     expect(document.activeElement).toBe(item("Germany"));
 
     await user.keyboard("{ArrowLeft}");
+
     expect(document.activeElement).toBe(item("Europe"));
   });
 
@@ -331,9 +342,11 @@ describe("Cascader keyboard without search", () => {
       item("Europe").focus();
     });
     await user.keyboard("{ArrowLeft}");
+
     expect(document.activeElement).toBe(item("Germany"));
 
     await user.keyboard("{ArrowRight}");
+
     expect(document.activeElement).toBe(item("Europe"));
   });
 });
@@ -345,8 +358,11 @@ describe("Cascader search", () => {
     await openMenu(user);
 
     const group = screen.getByTestId("search-group");
+
     expect(Object.hasOwn(group.dataset, "nested")).toBeFalsy();
+
     await user.click(item("Europe"));
+
     expect(Object.hasOwn(group.dataset, "nested")).toBeTruthy();
 
     const search = screen.getByRole("searchbox", { name: "Search Europe" });
@@ -354,11 +370,13 @@ describe("Cascader search", () => {
       item("Germany").focus();
     });
     await user.click(group);
+
     expect(document.activeElement).toBe(search);
 
     await user.click(
       screen.getByRole("button", { name: "Back to all options" })
     );
+
     expect(Object.hasOwn(group.dataset, "nested")).toBeFalsy();
     expect(document.activeElement).toBe(search);
   });
@@ -383,6 +401,7 @@ describe("Cascader search", () => {
       item("Germany").focus();
     });
     await user.pointer({ keys: "[TouchA]", target: back });
+
     expect(
       screen.getByRole("searchbox", { name: "Search options" })
     ).toBeDefined();
@@ -392,6 +411,7 @@ describe("Cascader search", () => {
       keys: "[TouchA]",
       target: screen.getByRole("button", { name: "Clear" }),
     });
+
     expect(onValueChange).toHaveBeenLastCalledWith([], expect.anything());
     expect(document.activeElement).not.toBe(screen.getByRole("searchbox"));
   });
@@ -410,6 +430,7 @@ describe("Cascader search", () => {
       keys: "[TouchA]",
       target: screen.getByRole("button", { name: "Back to all options" }),
     });
+
     expect(document.activeElement).toBe(
       screen.getByRole("searchbox", { name: "Search options" })
     );
@@ -425,6 +446,7 @@ describe("Cascader search", () => {
       screen.getByRole("button", { name: "Back to all options" }).focus();
     });
     await user.keyboard("{Enter}");
+
     expect(document.activeElement).toBe(
       screen.getByRole("searchbox", { name: "Search options" })
     );
@@ -435,9 +457,11 @@ describe("Cascader search", () => {
 
     render(<Fixture searchable />);
     await openMenu(user);
+
     expect(screen.getByTestId("trail-antarctica").textContent).toBe(
       "Direct option"
     );
+
     await user.type(
       screen.getByRole("searchbox", { name: "Search options" }),
       "münch"
@@ -446,6 +470,7 @@ describe("Cascader search", () => {
     await waitFor(() => {
       expect(item("Munich")).toBeDefined();
     });
+
     expect(queryItem("Berlin")).toBeNull();
     expect(screen.getByTestId("trail-munich").textContent).toBe(
       "Europe / Germany"
@@ -461,6 +486,7 @@ describe("Cascader search", () => {
     await user.click(item("Europe"));
 
     const search = screen.getByRole("searchbox", { name: "Search Europe" });
+
     expect(
       screen.getByRole("button", { name: "Back to all options" })
     ).toBeDefined();
@@ -504,6 +530,7 @@ describe("Cascader search", () => {
     render(<Fixture searchable />);
     await openMenu(user);
     await user.click(item("Europe"));
+
     expect(screen.getByText("Europe", { selector: "[id]" })).toBeDefined();
 
     await user.type(
@@ -514,6 +541,7 @@ describe("Cascader search", () => {
     await waitFor(() => {
       expect(screen.getByText("No results")).toBeDefined();
     });
+
     expect(screen.queryByText("Europe")).toBeNull();
   });
 
@@ -570,12 +598,14 @@ describe("Cascader multiple", () => {
     }).toStrictEqual({ menuOpen: true, submitted: ["berlin", "munich"] });
 
     await user.click(screen.getByRole("menuitem", { name: "Back" }));
+
     expect(screen.getByTestId("count-germany").textContent).toBe(
       "2, 2 selected"
     );
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
     const [cleared, clearDetails] = onValueChange.mock.lastCall ?? [];
+
     expect({
       clearDisabled: screen
         .getByRole("button", { name: "Clear" })

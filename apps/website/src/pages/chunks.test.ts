@@ -41,6 +41,7 @@ describe("page indexing chunks", () => {
     ]);
 
     const chunks = pageChunks(input, budget);
+
     expect(chunks.map((part) => part.headings)).toStrictEqual([
       ["A"],
       ["A", "A"],
@@ -54,6 +55,7 @@ describe("page indexing chunks", () => {
   it("splits oversized prose without splitting emoji or overlapping citation ranges", () => {
     const input = page([paragraph("ab😀cd")]);
     const chunks = pageChunks(input, { ...budget, maxTokens: 4 });
+
     expect(chunks.map((part) => part.text)).toStrictEqual(["ab😀", "cd"]);
     expect(chunks.map(({ from, to }) => [from, to])).toStrictEqual([
       [0, 5],
@@ -63,6 +65,7 @@ describe("page indexing chunks", () => {
 
   it("rejects an impossible budget without returning partial content", () => {
     const input = page([paragraph("A"), paragraph("😀")]);
+
     expect(() => pageChunks(input, { ...budget, maxTokens: 1 })).toThrow(
       /single character exceeds/u
     );

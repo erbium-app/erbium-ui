@@ -20,6 +20,7 @@ describe(Approval, () => {
   it("takes the focus itself, never an answer, and only when nothing has it", () => {
     const { rerender } = render(ask(vi.fn<() => void>()));
     const request = screen.getByRole("region", { name: "Run a command?" });
+
     expect(document.activeElement).toBe(request);
 
     rerender(<input key="search" aria-label="Search" />);
@@ -31,6 +32,7 @@ describe(Approval, () => {
         {ask(vi.fn<() => void>())}
       </>
     );
+
     expect(document.activeElement).not.toBe(screen.getByRole("region"));
   });
 
@@ -41,8 +43,11 @@ describe(Approval, () => {
     fireEvent.click(allow, { detail: 2 });
     const held = { ctrlKey: true, key: "Enter", repeat: true };
     fireEvent.keyDown(document.body, held);
+
     expect(onAllow).not.toHaveBeenCalled();
+
     fireEvent.keyDown(document.body, { ...held, repeat: false });
+
     expect(onAllow).toHaveBeenCalledOnce();
   });
 });
@@ -55,11 +60,14 @@ describe(ContextMeter, () => {
   ])("shows %i of 200K tokens as %s", (used, level) => {
     render(<ContextMeter used={used} limit={200_000} />);
     const ring = screen.getByRole("button", { name: /^Context: .+ \/ 200K$/u });
+
     expect(ring.dataset.level).toBe(level);
+
     act(() => {
       ring.click();
     });
     const { ariaValueNow } = screen.getByRole("meter", { name: "Context" });
+
     expect(Number(ariaValueNow)).toBeLessThanOrEqual(100);
   });
 });

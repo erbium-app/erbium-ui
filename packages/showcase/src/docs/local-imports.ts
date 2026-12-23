@@ -15,8 +15,8 @@ const relativeImportGap =
  * Rewrites a showcase file's `#` aliases as relative paths. The files are copied into other
  * projects, which keep the folder layout but not this package's aliases.
  *
- * @param source The file's text.
- * @param file Its path below the showcase root, e.g. "src/button/variants/overview.tsx".
+ * @param source - The file's text.
+ * @param file - Its path below the showcase root, e.g. "src/button/variants/overview.tsx".
  * @returns The text with relative imports.
  */
 export const withRelativeImports = (source: string, file: string): string =>

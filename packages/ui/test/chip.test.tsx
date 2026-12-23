@@ -33,9 +33,12 @@ describe("chip", () => {
       </Chip>
     );
     const close = screen.getByRole("button", { name: "Remove file" });
+
     expect(close.dataset.visibility).toBe("hover");
     expect(screen.getByText("Long file name").dataset.variant).toBe("fade");
+
     fireEvent.click(close);
+
     expect(remove).toHaveBeenCalledOnce();
   });
 
@@ -68,7 +71,9 @@ describe("chip remove wording", () => {
     });
 
     expect(close.dataset.slot).toBe("chip-remove");
+
     await userEvent.hover(close);
+
     await expect(screen.findByText("Close")).resolves.toBeDefined();
   });
 });
@@ -86,11 +91,16 @@ describe("chip integrations", () => {
       </Chip>
     );
     const remove = screen.getByRole("button", { name: "Close roadmap" });
+
     expect(remove.dataset.visibility).toBe("always");
+
     fireEvent.click(remove);
+
     expect(close).toHaveBeenCalledOnce();
     expect(activate).not.toHaveBeenCalled();
+
     fireEvent.click(screen.getByRole("button", { name: "Roadmap" }));
+
     expect(activate).toHaveBeenCalledOnce();
   });
 
@@ -113,9 +123,12 @@ describe("chip integrations", () => {
       </Combobox>
     );
     const remove = screen.getByRole("button", { name: "Remove" });
+
     expect(remove.dataset.visibility).toBe("hover");
     expect(remove.closest("[data-slot=combobox-chip]")).not.toBeNull();
+
     fireEvent.click(remove);
+
     expect(screen.queryByText("Design")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("combobox"));
   });

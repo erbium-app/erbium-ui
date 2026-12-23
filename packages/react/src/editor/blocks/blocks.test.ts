@@ -54,7 +54,9 @@ describe("page blocks", () => {
       expect(run(insertEditorBlock(type))).toBeTruthy();
       expect(editor.state.doc.firstChild?.type.name).toBe(node);
       expect(editor.state.selection.$from.parent.type.name).toBe(parent);
+
       editor.commands.undo();
+
       expect(editor.getHTML()).toBe(before);
     }
   );
@@ -81,10 +83,13 @@ describe("page blocks", () => {
     editor.commands.selectAll();
     editor.commands.setTextSelection({ from: 1, to: 14 });
     run(turnIntoEditorBlock("callout"));
+
     expect(editor.getHTML()).toBe(callout(text));
     expect(selectionType(editor.state.selection)).toBe("paragraph");
+
     editor.commands.setTextSelection(2);
     press("Backspace");
+
     expect(editor.getHTML()).toBe(text);
   });
 
@@ -92,6 +97,7 @@ describe("page blocks", () => {
     open("<p><strong>Title</strong></p><p>Body</p>");
     editor.commands.setTextSelection({ from: 1, to: 12 });
     run(turnIntoEditorBlock("toggle"));
+
     expect(editor.getHTML()).toBe(
       '<details open=""><summary><strong>Title</strong></summary><div data-type="detailsContent"><p>Body</p></div></details>'
     );
@@ -99,6 +105,7 @@ describe("page blocks", () => {
 
   it("keeps a line that a title cannot hold", () => {
     open("<p>One<br>two</p>");
+
     expect(run(turnIntoEditorBlock("toggle"))).toBeFalsy();
   });
 
@@ -106,6 +113,7 @@ describe("page blocks", () => {
     open(callout("<p>Text</p><p></p>"));
     editor.commands.setTextSelection(8);
     press("Enter");
+
     expect(editor.getHTML()).toBe(`${callout("<p>Text</p>")}<p></p>`);
   });
 
@@ -115,10 +123,13 @@ describe("page blocks", () => {
     run(editorTableCommands.addRowAfter);
     run(editorTableCommands.deleteColumn);
     const table = editor.state.doc.firstChild;
+
     expect([table?.childCount, table?.firstChild?.childCount]).toStrictEqual([
       4, 2,
     ]);
+
     run(editorTableCommands.deleteTable);
+
     expect(editor.getHTML()).toBe("<p></p>");
     expect(
       canRunEditorCommand(editor, editorTableCommands.addRowAfter)
@@ -131,6 +142,7 @@ describe("page blocks", () => {
     run(editorCommands.moveBlockUp);
     run(editorCommands.duplicateBlock);
     const block = callout("<p>Text</p>", "warning");
+
     expect(editor.getHTML()).toBe(`${block}${block}<p>First</p>`);
   });
 
@@ -153,6 +165,7 @@ describe("page blocks", () => {
 
   it("reads an unknown tone as a note", () => {
     open(callout("<p>Text</p>", "loud"));
+
     expect(editor.getHTML()).toBe(callout("<p>Text</p>"));
   });
 });

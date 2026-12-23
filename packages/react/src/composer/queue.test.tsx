@@ -42,14 +42,17 @@ describe(createComposerQueue, () => {
     });
 
     queue.move(id(2), 0);
+
     expect(queue.take(id(0))).toBeNull();
     expect(labels(queue)).toStrictEqual([
       "a:sending",
       "c:waiting",
       "b:waiting",
     ]);
+
     take();
     await sending;
+
     expect(labels(queue)).toStrictEqual(["c:waiting", "b:waiting"]);
   });
 
@@ -63,14 +66,17 @@ describe(createComposerQueue, () => {
 
     await queue.sendNext(send);
     await queue.sendNext(send);
+
     expect(send).toHaveBeenCalledOnce();
     expect(queue.getSnapshot().items[0]).toMatchObject({
       status: "failed",
       reason: "offline",
     });
+
     queue.retry(id(0));
     await queue.sendNext(send);
     await queue.sendNext(send);
+
     expect(send.mock.calls.map(([message]) => message)).toStrictEqual([
       "a",
       "a",
@@ -84,10 +90,13 @@ describe(createComposerQueue, () => {
 
     queue.pause();
     await queue.sendNext(send);
+
     expect(send).not.toHaveBeenCalled();
     expect(queue.take(id(0))).toBe("a");
+
     queue.add("b");
     await queue.sendNext(send);
+
     expect(send).toHaveBeenCalledOnce();
   });
 });
@@ -107,25 +116,31 @@ describe("steering", () => {
     );
 
     queue.move(id(1), 0);
+
     expect(queue.take(id(2))).toBeNull();
     expect(labels(queue)).toStrictEqual([
       "c:steering",
       "b:waiting",
       "a:waiting",
     ]);
+
     settleSteer(true);
     await steering;
+
     expect(labels(queue)).toStrictEqual(["b:waiting", "a:waiting"]);
   });
 
   it("waits for its own turn when the reply ended first, and keeps a failure", async () => {
     const { queue, id } = filled("a", "b");
     await queue.steer(id(1), async () => await Promise.resolve(false));
+
     expect(labels(queue)).toStrictEqual(["b:waiting", "a:waiting"]);
+
     await queue.steer(
       id(0),
       async () => await Promise.reject(new Error("offline"))
     );
+
     expect(queue.getSnapshot().items[0]).toMatchObject({
       message: "a",
       status: "failed",
@@ -163,10 +178,13 @@ describe(useComposerQueue, () => {
     );
 
     expect(sent).toStrictEqual([]);
+
     rerender(view());
     rerender(view());
     await settle();
+
     expect(sent).toStrictEqual(["a"]);
+
     unmount();
 
     busy = false;
@@ -174,6 +192,7 @@ describe(useComposerQueue, () => {
     await waitFor(() => {
       expect(screen.getByRole("status").textContent).toBe("0");
     });
+
     expect(sent).toStrictEqual(["a", "b"]);
   });
 });
@@ -250,15 +269,20 @@ describe("editing a queued prompt", () => {
     act(() => {
       edit.click();
     });
+
     expect(input.textContent).toBe("@cat.png Crop this");
     expect(screen.getByRole("status").textContent).toBe("ready");
+
     act(() => {
       read.click();
     });
+
     expect(read.value).toBe('["remote"]');
+
     act(() => {
       edit.click();
     });
+
     expect(edit.value).toBe("false");
   });
 });

@@ -43,11 +43,14 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
       try {
         editor.view.pasteHTML("<p><em>one</em> and <strong>two</strong></p>");
         editor.commands.selectAll();
+
         expect(
           editor.view.serializeForClipboard(editor.state.selection.content())
             .text
         ).toBe("*one* and **two**");
+
         editor.commands.undo();
+
         expect(editor.isEmpty).toBeTruthy();
       } finally {
         editor.destroy();
@@ -61,9 +64,12 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
       try {
         editor.commands.setTextSelection({ from: 1, to: 6 });
         editor.view.pasteText("https://example.com");
+
         expect(editor.getHTML()).toContain('href="https://example.com"');
         expect(editor.getHTML()).toContain("<strong>label</strong>");
+
         editor.commands.undo();
+
         expect(editor.getHTML()).toBe(original);
         expect(editor.state.selection.to).toBe(6);
       } finally {
@@ -79,6 +85,7 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
 
       try {
         editor.view.pasteText("## Title\n**bold**");
+
         expect(editor.getHTML()).toBe(
           "<pre><code>## Title\n**bold**</code></pre>"
         );
@@ -95,9 +102,11 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
           editor,
           "## Title\n\nSome **bold** and [link](https://example.com)\n\n- first\n- second"
         );
+
         expect(editor.getHTML()).toContain("<h2>Title</h2>");
         expect(editor.getHTML()).toContain("<strong>bold</strong>");
         expect(editor.getHTML()).toContain("<ul>");
+
         editor.commands.selectAll();
 
         const { text } = editor.view.serializeForClipboard(
@@ -117,6 +126,7 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
       try {
         paste(editor, "**plain**", true);
         paste(editor, "[unsafe](javascript:alert(1))");
+
         expect(editor.getText()).toBe("**plain**[unsafe](javascript:alert(1))");
         expect(editor.getHTML()).not.toContain("<a ");
       } finally {
@@ -129,12 +139,15 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
 
       try {
         paste(editor, "first\n**second**");
+
         expect(editor.getHTML()).toBe(
           "<p>first<br><strong>second</strong></p>"
         );
+
         editor.commands.setContent("<p><code>ab</code></p>");
         editor.commands.setTextSelection(2);
         paste(editor, "**plain**");
+
         expect(editor.getHTML()).toBe("<p><code>a**plain**b</code></p>");
       } finally {
         editor.destroy();
@@ -146,7 +159,9 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
 
       try {
         paste(editor, "<strong>literal</strong>");
+
         expect(editor.getText()).toBe("<strong>literal</strong>");
+
         editor.commands.setContent("<p>a <strong>small</strong> sample</p>");
         editor.commands.setTextSelection({ from: 3, to: 8 });
 
@@ -165,11 +180,14 @@ describe.each([createBlockEditorExtensions, createComposerExtensions])(
 
       try {
         paste(editor, "- [x] Done\n\n~~~ts\nconst x = 1\n~~~");
+
         expect(editor.getHTML()).toContain('data-checked="true"');
         expect(editor.getHTML()).toContain("language-ts");
+
         editor.commands.setContent("<p>hi there</p>");
         editor.commands.setTextSelection(4);
         paste(editor, "*you* ");
+
         expect(editor.getHTML()).toBe("<p>hi <em>you</em> there</p>");
       } finally {
         editor.destroy();

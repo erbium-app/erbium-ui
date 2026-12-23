@@ -51,6 +51,7 @@ describe("Editor block drag handle", () => {
     const block = await screen.findByText("First block");
     const grip = await screen.findByText("Grip");
     const handle = grip.closest<HTMLElement>("[draggable=true]");
+
     expect(handle?.style.visibility).toBe("hidden");
 
     await hoverBlock(block, () => {
@@ -109,6 +110,7 @@ describe("Editor block drag handle", () => {
 
     fireEvent.pointerDown(trigger, { pointerType: "mouse" });
     fireEvent.mouseDown(trigger);
+
     expect(screen.queryByRole("menu")).toBeNull();
 
     fireEvent.mouseUp(trigger);
