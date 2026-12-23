@@ -18,21 +18,29 @@ globalThis.erbiumChats ??= new Map();
 
 const chats = globalThis.erbiumChats;
 
-export const listChats = (): ChatRecord[] =>
-  [...chats.values()].toSorted((a, b) => b.updatedAt - a.updatedAt);
+/** The chats of one workspace, newest first. */
+export const listChats = (workspaceId: string): ChatRecord[] =>
+  [...chats.values()]
+    .filter((chat) => chat.workspaceId === workspaceId)
+    .toSorted((a, b) => b.updatedAt - a.updatedAt);
 
 export const findChat = (id: string) => chats.get(id);
 
-/** Starts a chat, untitled until `nameChat`. */
-export const createChat = (id: string): ChatRecord => {
-  const chat: ChatRecord = { id, title: "", updatedAt: Date.now() };
+/** Starts a chat in a workspace, untitled until `nameChat`. */
+export const createChat = (id: string, workspaceId: string): ChatRecord => {
+  const chat: ChatRecord = {
+    title: "",
+    updatedAt: Date.now(),
+    workspaceId,
+    id,
+  };
 
   chats.set(chat.id, chat);
 
   return chat;
 };
 
-/** A run started: the chat moves to the top of the list. */
+/** A run started: the chat moves to the top of its workspace's list. */
 export const touchChat = (chat: ChatRecord) => {
   chats.set(chat.id, { ...chat, updatedAt: Date.now() });
 };

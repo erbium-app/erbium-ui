@@ -18,6 +18,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { agentTools } from "@/chat/tools";
@@ -86,6 +87,7 @@ const useGlide = (docked: boolean) => {
 
 interface ChatSurfaceProps {
   threadId: string;
+  workspaceSlug: string;
   /** No URL names this chat yet: it gets one once its first run starts. */
   draft: boolean;
   /** Whether a new chat's composer takes focus as it mounts. */
@@ -101,6 +103,7 @@ interface ChatSurfaceProps {
  */
 const ChatSurface = ({
   threadId,
+  workspaceSlug,
   draft,
   autoFocus = true,
   draftKey = threadId,
@@ -135,6 +138,7 @@ const ChatSurface = ({
       // Moves this chat up the sidebar and picks up its title.
       void router.invalidate();
     },
+    forwardedProps: { workspaceSlug },
     persistence: true,
     tools: agentTools,
   });
@@ -197,7 +201,7 @@ const ChatSurface = ({
     const { __TSR_key: place } = router.history.location.state;
     onSend();
     // The sidebar holds its place at once; the server lists it with its first run.
-    startChat(threadId);
+    startChat(workspaceSlug, threadId);
     capture();
 
     try {
@@ -227,8 +231,8 @@ const ChatSurface = ({
     }
 
     await router.navigate({
-      params: { chatId: threadId },
-      to: "/chats/$chatId",
+      params: { chatId: threadId, workspaceSlug },
+      to: "/w/$workspaceSlug/chats/$chatId",
     });
   };
 
@@ -328,13 +332,14 @@ interface Draft {
   id: string;
   /** The visit it was first sent from, once it has been sent. */
   sentFrom: string | null;
+  workspaceSlug: string;
 }
 
 /*
  * The chat on screen is the URL's, or else a draft with an id of its own. The id becomes the
  * URL's when the first run starts, so the surface stays; the next new chat gets another.
  */
-const useThreadId = (chatId: string | undefined) => {
+const useThreadId = (chatId: string | undefined, workspaceSlug: string) => {
   const visit = useRouterState({
     select: (state) => state.resolvedLocation?.state.__TSR_key ?? "",
   });
@@ -342,6 +347,7 @@ const useThreadId = (chatId: string | undefined) => {
   const [draft, setDraft] = useState<Draft>(() => ({
     id: crypto.randomUUID(),
     sentFrom: null,
+    workspaceSlug,
   }));
 
   const taken = chatId === draft.id;
@@ -349,8 +355,12 @@ const useThreadId = (chatId: string | undefined) => {
   const left =
     chatId === undefined && draft.sentFrom !== null && draft.sentFrom !== visit;
 
-  if (taken || left) {
-    setDraft({ id: crypto.randomUUID(), sentFrom: null });
+  if (taken || left || draft.workspaceSlug !== workspaceSlug) {
+    setDraft({
+      id: crypto.randomUUID(),
+      sentFrom: null,
+      workspaceSlug,
+    });
   }
 
   const markSent = () => {
@@ -361,14 +371,24 @@ const useThreadId = (chatId: string | undefined) => {
 };
 
 const ChatLayout = () => {
-  const { chatId } = useParams({ strict: false });
-  const { threadId, markSent } = useThreadId(chatId);
+  const params = useParams({ strict: false });
+
+  const chatId = Schema.is(Schema.String)(params.chatId)
+    ? params.chatId
+    : undefined;
+
+  const workspaceSlug = Schema.is(Schema.String)(params.workspaceSlug)
+    ? params.workspaceSlug
+    : "";
+
+  const { threadId, markSent } = useThreadId(chatId, workspaceSlug);
 
   return (
     <>
       <ChatSurface
         key={threadId}
         threadId={threadId}
+        workspaceSlug={workspaceSlug}
         draft={chatId === undefined}
         draftKey={chatId ?? newChatDraft}
         onSend={markSent}

@@ -19,6 +19,17 @@ import {
   touchChat,
 } from "@/chat/store.server";
 import { startTitle } from "@/chat/titles.server";
+import {
+  createWorkspace,
+  findWorkspace,
+  findWorkspaceWithOrganization,
+  inviteWorkspaceMember,
+  listWorkspaceMembers,
+  readAccount,
+  updateProfile,
+  updateWorkspace,
+  updateWorkspaceMemberRole,
+} from "@/workspaces/store.server";
 
 import { WebsiteApi } from "./api";
 
@@ -26,19 +37,105 @@ import { WebsiteApi } from "./api";
 const toWeb = (request: HttpServerRequest.HttpServerRequest) =>
   Effect.orDie(HttpServerRequest.toWeb(request));
 
-const chatById = (id: string) =>
-  Effect.suspend(() => {
-    const chat = findChat(id);
-
-    return chat === undefined
+const found = <A>(value: A | undefined) =>
+  Effect.suspend(() =>
+    value === undefined
       ? Effect.fail(new HttpApiError.NotFound())
-      : Effect.succeed(chat);
-  });
+      : Effect.succeed(value)
+  );
+
+const workspaceBySlug = (slug: string) => found(findWorkspace(slug));
 
 const chats = HttpApiBuilder.group(WebsiteApi, "chats", (handlers) =>
   handlers
-    .handle("list", () => Effect.sync(listChats))
-    .handle("find", ({ params }) => chatById(params.id))
+    .handle("list", ({ params }) =>
+      Effect.flatMap(workspaceBySlug(params.workspaceSlug), (workspace) =>
+        Effect.sync(() => listChats(workspace.id))
+      )
+    )
+    .handle("find", ({ params }) =>
+      Effect.flatMap(workspaceBySlug(params.workspaceSlug), (workspace) => {
+        const chat = findChat(params.id);
+
+        return chat === undefined || chat.workspaceId !== workspace.id
+          ? Effect.fail(new HttpApiError.NotFound())
+          : Effect.succeed(chat);
+      })
+    )
+);
+
+const account = HttpApiBuilder.group(WebsiteApi, "account", (handlers) =>
+  handlers
+    .handle("me", () => Effect.sync(readAccount))
+    .handle("updateProfile", ({ payload }) => {
+      const result = updateProfile(payload);
+
+      return "user" in result
+        ? Effect.succeed(result.user)
+        : Effect.fail(new HttpApiError.BadRequest());
+    })
+);
+
+const workspaces = HttpApiBuilder.group(WebsiteApi, "workspaces", (handlers) =>
+  handlers
+    .handle("find", ({ params }) =>
+      found(findWorkspaceWithOrganization(params.slug))
+    )
+    .handle("create", ({ payload }) => {
+      const workspace = createWorkspace(payload.name, payload.organizationId);
+
+      return workspace === undefined
+        ? Effect.fail(new HttpApiError.BadRequest())
+        : Effect.succeed(workspace);
+    })
+    .handle("update", ({ params, payload }) => {
+      const result = updateWorkspace(params.slug, payload);
+
+      if ("workspace" in result) {
+        return Effect.succeed(result.workspace);
+      }
+
+      return Effect.fail(
+        result.reason === "not-found"
+          ? new HttpApiError.NotFound()
+          : new HttpApiError.BadRequest()
+      );
+    })
+    .handle("members", ({ params }) => found(listWorkspaceMembers(params.slug)))
+    .handle("invite", ({ params, payload }) => {
+      const result = inviteWorkspaceMember(
+        params.slug,
+        payload.email,
+        payload.role
+      );
+
+      if ("member" in result) {
+        return Effect.succeed(result.member);
+      }
+
+      return Effect.fail(
+        result.reason === "not-found"
+          ? new HttpApiError.NotFound()
+          : new HttpApiError.BadRequest()
+      );
+    })
+    .handle("updateMember", ({ params, payload }) => {
+      const result = updateWorkspaceMemberRole(
+        params.slug,
+        params.memberId,
+        payload.role
+      );
+
+      if ("member" in result) {
+        return Effect.succeed(result.member);
+      }
+
+      return Effect.fail(
+        result.reason === "not-found"
+          ? new HttpApiError.NotFound()
+          : new HttpApiError.BadRequest()
+      );
+    })
 );
 
 type ChatParams = Awaited<ReturnType<typeof chatParamsFromRequestBody>>;
@@ -56,27 +153,47 @@ const textOf = (message: ChatParams["messages"][number]) => {
 };
 
 /*
- * A chat begins with its first run, under the id the page gave it. It is listed at once,
- * untitled, and its title is generated beside the run.
+ * A chat begins with its first run, under the id the page gave it, in the workspace whose slug
+ * the page forwards. It is listed at once, untitled, and its title is generated beside the run.
  */
+const WorkspaceForwardedProps = Schema.Struct({ workspaceSlug: Schema.String });
+
 const openChat = Effect.fn("openChat")(function* openChat({
+  forwardedProps,
   messages,
   threadId,
 }: ChatParams) {
-  const chat = findChat(threadId);
+  const forwarded = Schema.is(WorkspaceForwardedProps)(forwardedProps)
+    ? forwardedProps
+    : undefined;
 
-  if (chat === undefined) {
-    const first = messages.findLast((message) => message.role === "user");
-    const prompt = first === undefined ? "" : textOf(first).trim();
+  const workspace =
+    forwarded === undefined
+      ? undefined
+      : findWorkspace(forwarded.workspaceSlug);
 
-    if (!isChatId(threadId) || prompt === "") {
-      yield* Effect.fail(new HttpApiError.BadRequest());
-    }
-
-    createChat(threadId);
-    yield* startTitle(threadId, prompt);
+  if (workspace === undefined) {
+    yield* Effect.fail(new HttpApiError.BadRequest());
   } else {
-    touchChat(chat);
+    const chat = findChat(threadId);
+
+    if (chat === undefined) {
+      const first = messages.findLast((message) => message.role === "user");
+      const prompt = first === undefined ? "" : textOf(first).trim();
+
+      if (!isChatId(threadId) || prompt === "") {
+        yield* Effect.fail(new HttpApiError.BadRequest());
+      }
+
+      createChat(threadId, workspace.id);
+      yield* startTitle(threadId, prompt);
+    } else {
+      if (chat.workspaceId !== workspace.id) {
+        yield* Effect.fail(new HttpApiError.BadRequest());
+      }
+
+      touchChat(chat);
+    }
   }
 });
 
@@ -141,6 +258,6 @@ const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(
-  Layer.provide([chats, agent]),
+  Layer.provide([account, workspaces, chats, agent]),
   Layer.provide(HttpServer.layerServices)
 );

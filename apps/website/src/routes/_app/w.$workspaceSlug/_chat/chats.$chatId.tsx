@@ -3,11 +3,15 @@ import * as Effect from "effect/Effect";
 
 import { callApi } from "@/http/client";
 
-export const Route = createFileRoute("/_app/_chat/chats/$chatId")({
+export const Route = createFileRoute(
+  "/_app/w/$workspaceSlug/_chat/chats/$chatId"
+)({
   loader: async ({ params }) => {
     const chat = await callApi((api) =>
       api.chats
-        .find({ params: { id: params.chatId } })
+        .find({
+          params: { id: params.chatId, workspaceSlug: params.workspaceSlug },
+        })
         .pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)))
     );
 

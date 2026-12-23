@@ -6,6 +6,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
 import {
@@ -140,11 +141,17 @@ const server = async (input: RequestInfo | URL, init?: RequestInit) => {
   });
 };
 
-const open = (path = "/") => {
+const open = (path = "/w/atlas") => {
   const root = createRootRoute();
 
-  const layout = createRoute({
+  const workspace = createRoute({
     getParentRoute: () => root,
+    path: "/w/$workspaceSlug",
+    component: Outlet,
+  });
+
+  const layout = createRoute({
+    getParentRoute: () => workspace,
     id: "_chat",
     component: ChatLayout,
   });
@@ -152,12 +159,14 @@ const open = (path = "/") => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [path] }),
     routeTree: root.addChildren([
-      layout.addChildren([
-        createRoute({ getParentRoute: () => layout, path: "/" }),
-        createRoute({
-          getParentRoute: () => layout,
-          path: "/chats/$chatId",
-        }),
+      workspace.addChildren([
+        layout.addChildren([
+          createRoute({ getParentRoute: () => layout, path: "/" }),
+          createRoute({
+            getParentRoute: () => layout,
+            path: "/chats/$chatId",
+          }),
+        ]),
       ]),
     ]),
   });
@@ -259,7 +268,10 @@ const click = (name: string, index = 0) => {
 const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
   // SAFETY: the stand-in tree has this path.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not the app's registered type.
-  await router.navigate({ params: { chatId }, to: "/chats/$chatId" } as never);
+  await router.navigate({
+    params: { chatId, workspaceSlug: "atlas" },
+    to: "/w/$workspaceSlug/chats/$chatId",
+  } as never);
 };
 
 const beam = () => document.querySelector('[data-slot="border-beam"]');
@@ -339,13 +351,13 @@ describe(ChatLayout, () => {
 
     // Docked at once, before the URL changes.
     expect(heading()).toBeNull();
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/w/atlas");
 
     runs[0]?.start();
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(
-        `/chats/${runs[0]?.threadId ?? ""}`
+        `/w/atlas/chats/${runs[0]?.threadId ?? ""}`
       );
     });
 
@@ -365,7 +377,7 @@ describe(ChatLayout, () => {
   });
 
   it("does not sweep a saved chat's composer as it opens", async () => {
-    open("/chats/saved");
+    open("/w/atlas/chats/saved");
     await screen.findByRole("textbox", { name: "Prompt" });
 
     expect(beam()).toBeNull();
@@ -379,9 +391,14 @@ describe(ChatLayout, () => {
     const first = runs[0]?.threadId;
     runs[0]?.start();
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe(`/chats/${first ?? ""}`);
+      expect(router.state.location.pathname).toBe(
+        `/w/atlas/chats/${first ?? ""}`
+      );
     });
-    await router.navigate({ to: "/" });
+    await router.navigate({
+      params: { workspaceSlug: "atlas" },
+      to: "/w/$workspaceSlug",
+    });
     await waitFor(() => {
       expect(heading()).not.toBeNull();
     });
@@ -395,7 +412,7 @@ describe(ChatLayout, () => {
   });
 
   it("starts from a prompt that fills the draft and never sends", async () => {
-    open("/");
+    open("/w/atlas");
     await type("list");
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /^Explain/u })).toBeNull();
@@ -420,7 +437,7 @@ describe(ChatLayout, () => {
     await screen.findByText(/Send unconfirmed/u);
 
     expect(heading()).not.toBeNull();
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/w/atlas");
     expect(surface.textContent).toBe("Keep this");
   });
 
@@ -433,7 +450,7 @@ describe(ChatLayout, () => {
       expect(heading()).toBeNull();
     });
 
-    expect(router.state.location.pathname).toBe("/chats/other");
+    expect(router.state.location.pathname).toBe("/w/atlas/chats/other");
   });
 
   it("keeps each chat's unsent prompt across chats and a reload", async () => {
@@ -444,14 +461,17 @@ describe(ChatLayout, () => {
       expect(written()).toBe("");
     });
     await type("Reply");
-    await router.navigate({ to: "/" });
+    await router.navigate({
+      params: { workspaceSlug: "atlas" },
+      to: "/w/$workspaceSlug",
+    });
     await waitFor(() => {
       expect(written()).toBe("New idea");
     });
 
     // A reload mounts everything again from storage.
     cleanup();
-    open("/chats/other");
+    open("/w/atlas/chats/other");
     await waitFor(() => {
       expect(written()).toBe("Reply");
     });
@@ -463,7 +483,7 @@ describe(ChatLayout, () => {
     runs[0]?.start();
     await waitFor(() => {
       expect(written()).toBe("");
-      expect(router.state.location.pathname).toMatch(/^\/chats\//u);
+      expect(router.state.location.pathname).toMatch(/^\/w\/atlas\/chats\//u);
     });
     cleanup();
     open();
@@ -483,7 +503,7 @@ describe(ChatLayout, () => {
   });
 
   it("sends each follow-up once, in order and to its own chat", async () => {
-    const router = await openBusy("/chats/one");
+    const router = await openBusy("/w/atlas/chats/one");
     await goTo(router, "two");
     await waitFor(() => {
       expect(queued()).toStrictEqual([]);
@@ -512,7 +532,7 @@ describe(ChatLayout, () => {
   });
 
   it("holds the follow-ups after Stop until they are resumed", async () => {
-    await openBusy("/chats/stopped");
+    await openBusy("/w/atlas/chats/stopped");
     click("Stop");
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
@@ -527,7 +547,7 @@ describe(ChatLayout, () => {
   });
 
   it("gives a prompt back without an error when it is stopped before its run starts", async () => {
-    open("/chats/early");
+    open("/w/atlas/chats/early");
     await send("First");
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Stop" })).toBeDefined();
@@ -549,7 +569,7 @@ describe(ChatLayout, () => {
   });
 
   it("gives a follow-up back to edit", async () => {
-    await openBusy("/chats/edited");
+    await openBusy("/w/atlas/chats/edited");
     click("Edit");
 
     expect(written()).toBe("Second");
@@ -561,7 +581,7 @@ describe(ChatLayout, () => {
   });
 
   it("steers the running reply, or waits for a turn when it ends first", async () => {
-    await openBusy("/chats/steered");
+    await openBusy("/w/atlas/chats/steered");
     await type("Look at the tests");
     fireEvent.keyDown(prompt(), { ctrlKey: true, key: "Enter" });
     await waitFor(() => {
@@ -590,7 +610,7 @@ describe(ChatLayout, () => {
   });
 
   it("keeps a failed follow-up for Retry", async () => {
-    await openBusy("/chats/failed");
+    await openBusy("/w/atlas/chats/failed");
     runs[0]?.start();
     await waitFor(() => {
       expect(runs[1]?.text).toBe("Second");
@@ -619,7 +639,7 @@ describe(ChatLayout, () => {
     await send("First");
     runs[0]?.start();
     await waitFor(() => {
-      expect(router.state.location.pathname).toContain("/chats/");
+      expect(router.state.location.pathname).toContain("/w/atlas/chats/");
     });
     await waitFor(() => {
       expect(localStorage.getItem("erbium-chat-stash:new")).toBeNull();
@@ -629,7 +649,7 @@ describe(ChatLayout, () => {
   });
 
   it("stashes a prompt for its chat, and brings it back after the next send", async () => {
-    const router = open("/chats/stash");
+    const router = open("/w/atlas/chats/stash");
     await type("A long thought");
     stashKey();
 
@@ -697,7 +717,7 @@ describe(ChatLayout, () => {
     await expect(
       screen.findByText("A scripted reply, word by word.")
     ).resolves.toBeDefined();
-    expect(router.state.location.pathname).toMatch(/^\/chats\//u);
+    expect(router.state.location.pathname).toMatch(/^\/w\/atlas\/chats\//u);
   });
 
   it("moves the composer, draft and all, under an opened image and back", async () => {

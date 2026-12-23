@@ -10,6 +10,7 @@ export const Prompt = Schema.String.check(
 /** A chat as the store keeps it. Its transcript lives in TanStack AI's persistence store. */
 export const Chat = Schema.Struct({
   id: Schema.String,
+  workspaceId: Schema.String,
   title: Schema.String,
   /** Milliseconds since the epoch. */
   updatedAt: Schema.Number,

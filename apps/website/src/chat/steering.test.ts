@@ -22,7 +22,7 @@ const run = async (threadId: string, content: string) =>
   await post("/api/chat", {
     threadId,
     context: [],
-    forwardedProps: {},
+    forwardedProps: { workspaceSlug: "atlas" },
     messages: [{ content, id: "prompt", role: "user" }],
     runId: crypto.randomUUID(),
     state: {},

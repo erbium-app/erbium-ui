@@ -22,9 +22,13 @@ interface SidebarChat extends ListedChat {
   starting?: boolean;
 }
 
+interface PendingChat extends SidebarChat {
+  workspaceSlug: string;
+}
+
 const connection = fetchServerSentEvents("/api/chat");
 
-let starting: readonly SidebarChat[] = [];
+let starting: readonly PendingChat[] = [];
 let titles: ReadonlyMap<string, string> = new Map();
 const followed = new Set<string>();
 const listeners = new Set<() => void>();
@@ -43,10 +47,10 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-const startChat = (id: string) => {
+const startChat = (workspaceSlug: string, id: string) => {
   if (!starting.some((chat) => chat.id === id)) {
     starting = [
-      { id, starting: true, title: "", updatedAt: Date.now() },
+      { starting: true, title: "", updatedAt: Date.now(), id, workspaceSlug },
       ...starting,
     ];
     emit();
@@ -93,8 +97,11 @@ const followTitle = async (id: string, onEnd: () => void) => {
   onEnd();
 };
 
-/** The server's chats, after any that are starting. */
-const useSidebarChats = (listed: readonly ListedChat[]) => {
+/** The workspace's chats, after any that are starting there. */
+const useSidebarChats = (
+  listed: readonly ListedChat[],
+  workspaceSlug: string
+) => {
   const pending = useSyncExternalStore(
     subscribe,
     () => starting,
@@ -104,8 +111,23 @@ const useSidebarChats = (listed: readonly ListedChat[]) => {
   return useMemo<readonly SidebarChat[]>(() => {
     const ids = new Set(listed.map((chat) => chat.id));
 
-    return [...pending.filter((chat) => !ids.has(chat.id)), ...listed];
-  }, [listed, pending]);
+    const unlisted: SidebarChat[] = [];
+
+    for (const chat of pending) {
+      if (chat.workspaceSlug !== workspaceSlug || ids.has(chat.id)) {
+        continue;
+      }
+
+      unlisted.push({
+        id: chat.id,
+        starting: chat.starting,
+        title: chat.title,
+        updatedAt: chat.updatedAt,
+      });
+    }
+
+    return [...unlisted, ...listed];
+  }, [listed, pending, workspaceSlug]);
 };
 
 /** A listed chat's title, streaming in while the server has none. Empty before its first word. */

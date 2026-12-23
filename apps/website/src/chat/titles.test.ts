@@ -38,7 +38,7 @@ const events = (log: string) =>
 describe(startTitle, () => {
   it("lists the chat untitled, then streams its title into a log of its own", async () => {
     const id = crypto.randomUUID();
-    createChat(id);
+    createChat(id, "ws-atlas");
     await Effect.runPromise(
       startTitle(id, "Can you explain the router loaders?")
     );
@@ -56,7 +56,7 @@ describe(startTitle, () => {
 
   it("names a chat by its first line when the summary is empty", async () => {
     const id = crypto.randomUUID();
-    createChat(id);
+    createChat(id, "ws-atlas");
     await Effect.runPromise(startTitle(id, "?!\nmore"));
     await readLog(id);
 

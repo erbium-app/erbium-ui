@@ -10,55 +10,179 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppChatRouteImport } from './routes/_app/_chat'
-import { Route as AppChatIndexRouteImport } from './routes/_app/_chat/index'
-import { Route as AppChatChatsChatIdRouteImport } from './routes/_app/_chat/chats.$chatId'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsAppearanceRouteImport } from './routes/_app/settings/appearance'
+import { Route as AppSettingsProfileRouteImport } from './routes/_app/settings/profile'
+import { Route as AppWWorkspaceSlugRouteImport } from './routes/_app/w.$workspaceSlug'
+import { Route as AppWWorkspaceSlugChatRouteImport } from './routes/_app/w.$workspaceSlug/_chat'
+import { Route as AppWWorkspaceSlugSettingsRouteImport } from './routes/_app/w.$workspaceSlug/settings'
+import { Route as AppWWorkspaceSlugChatIndexRouteImport } from './routes/_app/w.$workspaceSlug/_chat/index'
+import { Route as AppWWorkspaceSlugSettingsIndexRouteImport } from './routes/_app/w.$workspaceSlug/settings/index'
+import { Route as AppWWorkspaceSlugSettingsGeneralRouteImport } from './routes/_app/w.$workspaceSlug/settings/general'
+import { Route as AppWWorkspaceSlugSettingsMembersRouteImport } from './routes/_app/w.$workspaceSlug/settings/members'
+import { Route as AppWWorkspaceSlugChatChatsChatIdRouteImport } from './routes/_app/w.$workspaceSlug/_chat/chats.$chatId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppChatRoute = AppChatRouteImport.update({
-  id: '/_chat',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppChatIndexRoute = AppChatIndexRouteImport.update({
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppChatRoute,
+  getParentRoute: () => AppRoute,
 } as any)
-const AppChatChatsChatIdRoute = AppChatChatsChatIdRouteImport.update({
-  id: '/chats/$chatId',
-  path: '/chats/$chatId',
-  getParentRoute: () => AppChatRoute,
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAppearanceRoute = AppSettingsAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppWWorkspaceSlugRoute = AppWWorkspaceSlugRouteImport.update({
+  id: '/w/$workspaceSlug',
+  path: '/w/$workspaceSlug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWWorkspaceSlugChatRoute = AppWWorkspaceSlugChatRouteImport.update({
+  id: '/_chat',
+  getParentRoute: () => AppWWorkspaceSlugRoute,
+} as any)
+const AppWWorkspaceSlugSettingsRoute =
+  AppWWorkspaceSlugSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AppWWorkspaceSlugRoute,
+  } as any)
+const AppWWorkspaceSlugChatIndexRoute =
+  AppWWorkspaceSlugChatIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppWWorkspaceSlugChatRoute,
+  } as any)
+const AppWWorkspaceSlugSettingsIndexRoute =
+  AppWWorkspaceSlugSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppWWorkspaceSlugSettingsRoute,
+  } as any)
+const AppWWorkspaceSlugSettingsGeneralRoute =
+  AppWWorkspaceSlugSettingsGeneralRouteImport.update({
+    id: '/general',
+    path: '/general',
+    getParentRoute: () => AppWWorkspaceSlugSettingsRoute,
+  } as any)
+const AppWWorkspaceSlugSettingsMembersRoute =
+  AppWWorkspaceSlugSettingsMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => AppWWorkspaceSlugSettingsRoute,
+  } as any)
+const AppWWorkspaceSlugChatChatsChatIdRoute =
+  AppWWorkspaceSlugChatChatsChatIdRouteImport.update({
+    id: '/chats/$chatId',
+    path: '/chats/$chatId',
+    getParentRoute: () => AppWWorkspaceSlugChatRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppChatIndexRoute
-  '/chats/$chatId': typeof AppChatChatsChatIdRoute
+  '/': typeof AppIndexRoute
+  '/settings': typeof AppSettingsRouteWithChildren
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/profile': typeof AppSettingsProfileRoute
+  '/w/$workspaceSlug': typeof AppWWorkspaceSlugRouteWithChildren
+  '/settings/': typeof AppSettingsIndexRoute
+  '/w/$workspaceSlug/settings': typeof AppWWorkspaceSlugSettingsRouteWithChildren
+  '/w/$workspaceSlug/settings/general': typeof AppWWorkspaceSlugSettingsGeneralRoute
+  '/w/$workspaceSlug/settings/members': typeof AppWWorkspaceSlugSettingsMembersRoute
+  '/w/$workspaceSlug/': typeof AppWWorkspaceSlugChatIndexRoute
+  '/w/$workspaceSlug/settings/': typeof AppWWorkspaceSlugSettingsIndexRoute
+  '/w/$workspaceSlug/chats/$chatId': typeof AppWWorkspaceSlugChatChatsChatIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AppChatIndexRoute
-  '/chats/$chatId': typeof AppChatChatsChatIdRoute
+  '/': typeof AppIndexRoute
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/profile': typeof AppSettingsProfileRoute
+  '/w/$workspaceSlug': typeof AppWWorkspaceSlugChatIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
+  '/w/$workspaceSlug/settings/general': typeof AppWWorkspaceSlugSettingsGeneralRoute
+  '/w/$workspaceSlug/settings/members': typeof AppWWorkspaceSlugSettingsMembersRoute
+  '/w/$workspaceSlug/settings': typeof AppWWorkspaceSlugSettingsIndexRoute
+  '/w/$workspaceSlug/chats/$chatId': typeof AppWWorkspaceSlugChatChatsChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/_app/_chat': typeof AppChatRouteWithChildren
-  '/_app/_chat/': typeof AppChatIndexRoute
-  '/_app/_chat/chats/$chatId': typeof AppChatChatsChatIdRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
+  '/_app/': typeof AppIndexRoute
+  '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/_app/settings/profile': typeof AppSettingsProfileRoute
+  '/_app/w/$workspaceSlug': typeof AppWWorkspaceSlugRouteWithChildren
+  '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/w/$workspaceSlug/_chat': typeof AppWWorkspaceSlugChatRouteWithChildren
+  '/_app/w/$workspaceSlug/settings': typeof AppWWorkspaceSlugSettingsRouteWithChildren
+  '/_app/w/$workspaceSlug/settings/general': typeof AppWWorkspaceSlugSettingsGeneralRoute
+  '/_app/w/$workspaceSlug/settings/members': typeof AppWWorkspaceSlugSettingsMembersRoute
+  '/_app/w/$workspaceSlug/_chat/': typeof AppWWorkspaceSlugChatIndexRoute
+  '/_app/w/$workspaceSlug/settings/': typeof AppWWorkspaceSlugSettingsIndexRoute
+  '/_app/w/$workspaceSlug/_chat/chats/$chatId': typeof AppWWorkspaceSlugChatChatsChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chats/$chatId'
+  fullPaths:
+    | '/'
+    | '/settings'
+    | '/settings/appearance'
+    | '/settings/profile'
+    | '/w/$workspaceSlug'
+    | '/settings/'
+    | '/w/$workspaceSlug/settings'
+    | '/w/$workspaceSlug/settings/general'
+    | '/w/$workspaceSlug/settings/members'
+    | '/w/$workspaceSlug/'
+    | '/w/$workspaceSlug/settings/'
+    | '/w/$workspaceSlug/chats/$chatId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chats/$chatId'
+  to:
+    | '/'
+    | '/settings/appearance'
+    | '/settings/profile'
+    | '/w/$workspaceSlug'
+    | '/settings'
+    | '/w/$workspaceSlug/settings/general'
+    | '/w/$workspaceSlug/settings/members'
+    | '/w/$workspaceSlug/settings'
+    | '/w/$workspaceSlug/chats/$chatId'
   id:
     | '__root__'
     | '/_app'
-    | '/_app/_chat'
-    | '/_app/_chat/'
-    | '/_app/_chat/chats/$chatId'
+    | '/_app/settings'
+    | '/_app/'
+    | '/_app/settings/appearance'
+    | '/_app/settings/profile'
+    | '/_app/w/$workspaceSlug'
+    | '/_app/settings/'
+    | '/_app/w/$workspaceSlug/_chat'
+    | '/_app/w/$workspaceSlug/settings'
+    | '/_app/w/$workspaceSlug/settings/general'
+    | '/_app/w/$workspaceSlug/settings/members'
+    | '/_app/w/$workspaceSlug/_chat/'
+    | '/_app/w/$workspaceSlug/settings/'
+    | '/_app/w/$workspaceSlug/_chat/chats/$chatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -74,49 +198,174 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/_chat': {
-      id: '/_app/_chat'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppChatRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/_chat/': {
-      id: '/_app/_chat/'
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof AppChatIndexRouteImport
-      parentRoute: typeof AppChatRoute
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/_chat/chats/$chatId': {
-      id: '/_app/_chat/chats/$chatId'
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/appearance': {
+      id: '/_app/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof AppSettingsAppearanceRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/profile': {
+      id: '/_app/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof AppSettingsProfileRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/w/$workspaceSlug': {
+      id: '/_app/w/$workspaceSlug'
+      path: '/w/$workspaceSlug'
+      fullPath: '/w/$workspaceSlug'
+      preLoaderRoute: typeof AppWWorkspaceSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/w/$workspaceSlug/_chat': {
+      id: '/_app/w/$workspaceSlug/_chat'
+      path: ''
+      fullPath: '/w/$workspaceSlug'
+      preLoaderRoute: typeof AppWWorkspaceSlugChatRouteImport
+      parentRoute: typeof AppWWorkspaceSlugRoute
+    }
+    '/_app/w/$workspaceSlug/settings': {
+      id: '/_app/w/$workspaceSlug/settings'
+      path: '/settings'
+      fullPath: '/w/$workspaceSlug/settings'
+      preLoaderRoute: typeof AppWWorkspaceSlugSettingsRouteImport
+      parentRoute: typeof AppWWorkspaceSlugRoute
+    }
+    '/_app/w/$workspaceSlug/_chat/': {
+      id: '/_app/w/$workspaceSlug/_chat/'
+      path: '/'
+      fullPath: '/w/$workspaceSlug/'
+      preLoaderRoute: typeof AppWWorkspaceSlugChatIndexRouteImport
+      parentRoute: typeof AppWWorkspaceSlugChatRoute
+    }
+    '/_app/w/$workspaceSlug/settings/': {
+      id: '/_app/w/$workspaceSlug/settings/'
+      path: '/'
+      fullPath: '/w/$workspaceSlug/settings/'
+      preLoaderRoute: typeof AppWWorkspaceSlugSettingsIndexRouteImport
+      parentRoute: typeof AppWWorkspaceSlugSettingsRoute
+    }
+    '/_app/w/$workspaceSlug/settings/general': {
+      id: '/_app/w/$workspaceSlug/settings/general'
+      path: '/general'
+      fullPath: '/w/$workspaceSlug/settings/general'
+      preLoaderRoute: typeof AppWWorkspaceSlugSettingsGeneralRouteImport
+      parentRoute: typeof AppWWorkspaceSlugSettingsRoute
+    }
+    '/_app/w/$workspaceSlug/settings/members': {
+      id: '/_app/w/$workspaceSlug/settings/members'
+      path: '/members'
+      fullPath: '/w/$workspaceSlug/settings/members'
+      preLoaderRoute: typeof AppWWorkspaceSlugSettingsMembersRouteImport
+      parentRoute: typeof AppWWorkspaceSlugSettingsRoute
+    }
+    '/_app/w/$workspaceSlug/_chat/chats/$chatId': {
+      id: '/_app/w/$workspaceSlug/_chat/chats/$chatId'
       path: '/chats/$chatId'
-      fullPath: '/chats/$chatId'
-      preLoaderRoute: typeof AppChatChatsChatIdRouteImport
-      parentRoute: typeof AppChatRoute
+      fullPath: '/w/$workspaceSlug/chats/$chatId'
+      preLoaderRoute: typeof AppWWorkspaceSlugChatChatsChatIdRouteImport
+      parentRoute: typeof AppWWorkspaceSlugChatRoute
     }
   }
 }
 
-interface AppChatRouteChildren {
-  AppChatIndexRoute: typeof AppChatIndexRoute
-  AppChatChatsChatIdRoute: typeof AppChatChatsChatIdRoute
+interface AppSettingsRouteChildren {
+  AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
+  AppSettingsProfileRoute: typeof AppSettingsProfileRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
-const AppChatRouteChildren: AppChatRouteChildren = {
-  AppChatIndexRoute: AppChatIndexRoute,
-  AppChatChatsChatIdRoute: AppChatChatsChatIdRoute,
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
+  AppSettingsProfileRoute: AppSettingsProfileRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
-const AppChatRouteWithChildren =
-  AppChatRoute._addFileChildren(AppChatRouteChildren)
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
+interface AppWWorkspaceSlugChatRouteChildren {
+  AppWWorkspaceSlugChatIndexRoute: typeof AppWWorkspaceSlugChatIndexRoute
+  AppWWorkspaceSlugChatChatsChatIdRoute: typeof AppWWorkspaceSlugChatChatsChatIdRoute
+}
+
+const AppWWorkspaceSlugChatRouteChildren: AppWWorkspaceSlugChatRouteChildren = {
+  AppWWorkspaceSlugChatIndexRoute: AppWWorkspaceSlugChatIndexRoute,
+  AppWWorkspaceSlugChatChatsChatIdRoute: AppWWorkspaceSlugChatChatsChatIdRoute,
+}
+
+const AppWWorkspaceSlugChatRouteWithChildren =
+  AppWWorkspaceSlugChatRoute._addFileChildren(
+    AppWWorkspaceSlugChatRouteChildren,
+  )
+
+interface AppWWorkspaceSlugSettingsRouteChildren {
+  AppWWorkspaceSlugSettingsGeneralRoute: typeof AppWWorkspaceSlugSettingsGeneralRoute
+  AppWWorkspaceSlugSettingsMembersRoute: typeof AppWWorkspaceSlugSettingsMembersRoute
+  AppWWorkspaceSlugSettingsIndexRoute: typeof AppWWorkspaceSlugSettingsIndexRoute
+}
+
+const AppWWorkspaceSlugSettingsRouteChildren: AppWWorkspaceSlugSettingsRouteChildren =
+  {
+    AppWWorkspaceSlugSettingsGeneralRoute:
+      AppWWorkspaceSlugSettingsGeneralRoute,
+    AppWWorkspaceSlugSettingsMembersRoute:
+      AppWWorkspaceSlugSettingsMembersRoute,
+    AppWWorkspaceSlugSettingsIndexRoute: AppWWorkspaceSlugSettingsIndexRoute,
+  }
+
+const AppWWorkspaceSlugSettingsRouteWithChildren =
+  AppWWorkspaceSlugSettingsRoute._addFileChildren(
+    AppWWorkspaceSlugSettingsRouteChildren,
+  )
+
+interface AppWWorkspaceSlugRouteChildren {
+  AppWWorkspaceSlugChatRoute: typeof AppWWorkspaceSlugChatRouteWithChildren
+  AppWWorkspaceSlugSettingsRoute: typeof AppWWorkspaceSlugSettingsRouteWithChildren
+}
+
+const AppWWorkspaceSlugRouteChildren: AppWWorkspaceSlugRouteChildren = {
+  AppWWorkspaceSlugChatRoute: AppWWorkspaceSlugChatRouteWithChildren,
+  AppWWorkspaceSlugSettingsRoute: AppWWorkspaceSlugSettingsRouteWithChildren,
+}
+
+const AppWWorkspaceSlugRouteWithChildren =
+  AppWWorkspaceSlugRoute._addFileChildren(AppWWorkspaceSlugRouteChildren)
 
 interface AppRouteChildren {
-  AppChatRoute: typeof AppChatRouteWithChildren
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppWWorkspaceSlugRoute: typeof AppWWorkspaceSlugRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppChatRoute: AppChatRouteWithChildren,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppWWorkspaceSlugRoute: AppWWorkspaceSlugRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

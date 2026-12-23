@@ -25,7 +25,7 @@ const Row = ({ chat }: { chat: SidebarChat }) => (
 
 const List = ({ listed }: { listed: ListedChat[] }) => (
   <ul>
-    {useSidebarChats(listed).map((chat) => (
+    {useSidebarChats(listed, "atlas").map((chat) => (
       <Row key={chat.id} chat={chat} />
     ))}
   </ul>
@@ -56,7 +56,7 @@ describe(useSidebarChats, () => {
   it("holds an empty row from the send until the server lists the chat", () => {
     const view = render(list([]));
     act(() => {
-      startChat("new");
+      startChat("atlas", "new");
     });
 
     expect(rows()).toStrictEqual(["new:"]);
