@@ -9,6 +9,8 @@ export default {
     "**/storybook-static/**",
     "**/routeTree.gen.ts",
     "**/.agents/skills/**",
+    // The icon generator formats its own output, and its check compares it byte for byte.
+    "packages/icons/src/generated/**",
   ],
   // Sort Tailwind classes against Erbium's theme so custom utilities and
   // variants sort like built-in ones. Setting this replaces the preset's
