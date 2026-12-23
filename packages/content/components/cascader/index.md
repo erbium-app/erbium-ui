@@ -111,7 +111,7 @@ Matching ignores case, accents and punctuation, and checks the label and any `ke
 
 ## Custom rows
 
-Most rows need only `icon` and `description` on the node. For anything else, pass a function to `CascaderList`. It renders the content of each row, while the cascader keeps the check, the count and the chevron:
+Most rows need only `icon` and `description` on the node. For anything else, pass a function to `CascaderList`. It renders the content of each row, while the cascader keeps the selected fill, the count and the chevron:
 
 ```tsx
 <CascaderList>

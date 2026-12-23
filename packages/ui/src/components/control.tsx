@@ -20,6 +20,7 @@ import { animate } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
 import * as React from "react";
 
+import { selectedItemClassName } from "#classes/selection";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
 
@@ -29,7 +30,7 @@ import {
   CollapsibleTrigger,
 } from "./collapsible";
 import { Icon } from "./icon";
-import { ScrollArea } from "./scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
@@ -792,7 +793,8 @@ const OptionsPopup = ({
           scrollbar="thin"
           viewportRole="listbox"
           viewportRender={<SelectPrimitive.List />}
-          contentClassName="p-1 in-data-has-overflow-y:pe-3"
+          viewportClassName={scrollFadePaddingClassName}
+          contentClassName="flex flex-col gap-joined p-1 in-data-has-overflow-y:pe-3"
         >
           {children}
         </ScrollArea>
@@ -849,12 +851,12 @@ const Select = ({
         <SelectPrimitive.Item
           key={option.value}
           value={option.value}
-          className="flex cursor-default items-center justify-between gap-related rounded-md px-2.5 py-1.5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+          className={cn(
+            "flex cursor-default items-center justify-between gap-related rounded-md px-2.5 py-1.5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+            selectedItemClassName
+          )}
         >
           <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-          <SelectPrimitive.ItemIndicator>
-            <Icon name="check" className="size-3.5" />
-          </SelectPrimitive.ItemIndicator>
         </SelectPrimitive.Item>
       ))}
     </OptionsPopup>
@@ -942,13 +944,13 @@ const ImageSelect = ({
           <SelectPrimitive.Item
             key={option.value}
             value={option.value}
-            className="flex cursor-default items-center gap-related rounded-md px-2 py-1.5 text-control outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+            className={cn(
+              "flex cursor-default items-center gap-related rounded-md px-2 py-1.5 text-control outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+              selectedItemClassName
+            )}
           >
             <ImagePreview src={option.src} />
             <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-            <SelectPrimitive.ItemIndicator className="ms-auto">
-              <Icon name="check" className="size-3.5" />
-            </SelectPrimitive.ItemIndicator>
           </SelectPrimitive.Item>
         ))}
       </OptionsPopup>

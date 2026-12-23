@@ -2,6 +2,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
+import { selectedItemClassName } from "#classes/selection";
 import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -15,7 +16,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "./input-group";
-import { ScrollArea } from "./scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 
@@ -144,12 +145,15 @@ const ComboboxList = ({
     className="flex max-h-72 min-h-0 flex-col overflow-hidden overscroll-contain"
     fade="vertical"
     scrollbar="thin"
-    viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
+    viewportClassName={cn(
+      "max-h-72 min-h-0 flex-1 overflow-x-hidden!",
+      scrollFadePaddingClassName
+    )}
   >
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "p-1 outline-none in-data-has-overflow-y:pe-3 data-empty:p-0",
+        "flex flex-col gap-joined p-1 outline-none in-data-has-overflow-y:pe-3 data-empty:p-0",
         className
       )}
       {...props}
@@ -167,19 +171,13 @@ const ComboboxItem = ({
   <ComboboxPrimitive.Item
     data-slot="combobox-item"
     className={cn(
-      "relative flex row-size w-full cursor-default items-center rounded-md pe-8 text-control-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=error]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      "relative flex row-size w-full cursor-default items-center rounded-md text-control-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=error]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      selectedItemClassName,
       className
     )}
     {...props}
   >
     {children}
-    <ComboboxPrimitive.ItemIndicator
-      render={
-        <span className="pointer-events-none absolute inset-e-2 flex size-control-icon items-center justify-center" />
-      }
-    >
-      <Icon name="check" className="pointer-events-none" />
-    </ComboboxPrimitive.ItemIndicator>
   </ComboboxPrimitive.Item>
 );
 
@@ -189,7 +187,7 @@ const ComboboxGroup = ({
 }: ComboboxPrimitive.Group.Props) => (
   <ComboboxPrimitive.Group
     data-slot="combobox-group"
-    className={cn(className)}
+    className={cn("flex flex-col gap-joined [[hidden]]:hidden", className)}
     {...props}
   />
 );

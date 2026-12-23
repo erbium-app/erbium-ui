@@ -10,7 +10,6 @@ import type {
 import * as React from "react";
 
 import {
-  menuChoiceIndicatorClassName,
   menuChoiceItemClassName,
   menuEmptyClassName,
   menuItemClassName,
@@ -28,7 +27,7 @@ import { Button } from "./button";
 import { Icon } from "./icon";
 import { MenuScroll } from "./menu";
 import { Separator } from "./separator";
-import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
+import { RotatingChevron } from "./stateful-icon";
 
 /*
  * Erbium's cascader: the @erbium-ui/react cascader primitive with the menu design. The primitive
@@ -317,20 +316,6 @@ const CascaderItem = <TNode extends CascaderNode>({
         "group/cascader-item gap-related"
       )}
     >
-      <CascaderPrimitive.ItemIndicator
-        className={cn(
-          menuChoiceIndicatorClassName,
-          "group/check-indicator inline-grid"
-        )}
-      >
-        <span className="hidden group-data-multiple/cascader-item:inline-grid">
-          <CheckboxStateIcon className="size-control-icon" />
-        </span>
-        <Icon
-          name="check"
-          className="group-data-multiple/cascader-item:hidden group-data-unchecked/check-indicator:invisible"
-        />
-      </CascaderPrimitive.ItemIndicator>
       <span
         data-slot="cascader-item-content"
         className="flex min-w-0 flex-1 flex-col"
@@ -395,7 +380,10 @@ const CascaderList = <TNode extends CascaderNode = CascaderNode>({
         />
         Back
       </CascaderPrimitive.BackItem>
-      <CascaderPrimitive.Level data-filter-section="">
+      <CascaderPrimitive.Level
+        data-filter-section=""
+        className="flex flex-col gap-joined [[hidden]]:hidden"
+      >
         <CascaderPrimitive.LevelLabel
           data-slot="cascader-label"
           className={menuLabelClassName}

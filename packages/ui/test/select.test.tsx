@@ -108,6 +108,68 @@ describe("searchable select", () => {
     expect(option.className).not.toContain("focus:bg-accent");
   });
 
+  it("marks the selected option with the pressed surface instead of a check icon", async () => {
+    render(<SearchableSelect />);
+    const trigger = screen.getByRole("combobox", { name: "Country" });
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("option", { name: "Brazil" }));
+    await waitFor(() => {
+      expect(trigger.textContent).toBe("Brazil");
+    });
+
+    fireEvent.click(trigger);
+
+    const selected = await screen.findByRole("option", { name: "Brazil" });
+
+    expect(Object.hasOwn(selected.dataset, "selected")).toBeTruthy();
+    expect(selected.className).toContain("data-[selected]:bg-accent-pressed");
+    expect(selected.className).toContain(
+      "data-highlighted:data-[selected]:bg-accent-pressed"
+    );
+    expect(selected.querySelector("svg")).toBeNull();
+    expect(screen.getByRole("listbox").className).toContain("scroll-py-10");
+  });
+
+  it("truncates the default select value with the shared truncation styles", async () => {
+    render(<SearchableSelect />);
+    const trigger = screen.getByRole("combobox", { name: "Country" });
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("option", { name: "Brazil" }));
+    await waitFor(() => {
+      expect(trigger.textContent).toBe("Brazil");
+    });
+
+    const value = trigger.querySelector<HTMLElement>(
+      '[data-slot="select-value"]'
+    );
+
+    expect(value?.className).toContain("text-ellipsis");
+    expect(value?.className).toContain("overflow-hidden");
+  });
+
+  it("spaces rows with the same joined gap as sidebar items", async () => {
+    render(
+      <Select items={countries}>
+        <SelectTrigger aria-label="Country">
+          <SelectValue placeholder="Select country" />
+        </SelectTrigger>
+        <SelectContent>
+          {countries.map((country) => (
+            <SelectItem key={country.value} value={country.value}>
+              {country.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+    fireEvent.click(screen.getByRole("combobox", { name: "Country" }));
+    await screen.findAllByRole("option");
+
+    expect(screen.getByRole("listbox").firstElementChild?.className).toContain(
+      "gap-joined"
+    );
+  });
+
   it("renders a plain select with no search parts", async () => {
     render(
       <Select items={countries}>

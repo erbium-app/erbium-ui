@@ -46,10 +46,10 @@ Three translucent tints mark interaction on any surface, in both themes. Surface
 | State | Token | Use |
 | --- | --- | --- |
 | Hover and highlight | `accent` | Pointer hover, and the keyboard or pointer highlight in menus, lists, and options |
-| Pressed and engaged | `accent-pressed` | `:active`, and persistent engagement: an open trigger, an expanded row, a pressed toggle, the current page |
+| Pressed and engaged | `accent-pressed` | `:active`, and persistent engagement: an open trigger, an expanded row, a pressed toggle, the current page, and the chosen item in menus, selects, comboboxes and cascaders |
 | Selected | `accent-selected` | Chosen items: selected table rows, list items, tree items, and checked field cards |
 
-An engaged or current element keeps `accent-pressed` while hovered. Checked choice controls use the solid `selection` color instead, and destructive items use `error-interactive`.
+An engaged or current element keeps `accent-pressed` while hovered, and so does the chosen item in a popup while highlighted. Checked choice controls use the solid `selection` color instead, and destructive items use `error-interactive`.
 
 Keyboard focus uses `ring`. Surfaces turn their rim the ring color; other elements take a 2px ring outline, drawn inside with `focus-inset` for rows in lists and scroll areas that clip it. Text entry shows its caret instead. Slider thumbs and OTP slots keep their `focus-halo-strong` halo.
 

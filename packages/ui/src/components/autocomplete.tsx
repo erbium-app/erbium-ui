@@ -8,7 +8,7 @@ import { cn } from "#lib/utils";
 
 import { Icon } from "./icon";
 import { Input } from "./input";
-import { ScrollArea } from "./scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { Separator } from "./separator";
 
 export const Autocomplete: typeof AutocompletePrimitive.Root =
@@ -260,7 +260,10 @@ export const AutocompleteGroup = ({
   ...props
 }: AutocompletePrimitive.Group.Props): React.ReactElement => (
   <AutocompletePrimitive.Group
-    className={cn("[[role=group]+&]:mt-1.5", className)}
+    className={cn(
+      "flex flex-col gap-joined [[hidden]]:hidden [[role=group]+&]:mt-1.5",
+      className
+    )}
     data-slot="autocomplete-group"
     {...props}
   />
@@ -316,11 +319,14 @@ export const AutocompleteList = ({
     className="flex max-h-72 min-h-0 flex-col overflow-hidden overscroll-contain"
     fade="vertical"
     scrollbar="thin"
-    viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
+    viewportClassName={cn(
+      "max-h-72 min-h-0 flex-1 overflow-x-hidden!",
+      scrollFadePaddingClassName
+    )}
   >
     <AutocompletePrimitive.List
       className={cn(
-        "not-empty:scroll-py-1 not-empty:p-1 in-data-has-overflow-y:pe-3",
+        "flex flex-col gap-joined not-empty:p-1 in-data-has-overflow-y:pe-3",
         className
       )}
       data-slot="autocomplete-list"

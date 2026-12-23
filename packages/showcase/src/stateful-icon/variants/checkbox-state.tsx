@@ -1,24 +1,5 @@
-import { Button } from "@erbium/ui/components/button";
 import { Checkbox } from "@erbium/ui/components/checkbox";
-import {
-  ContextMenu,
-  ContextMenuTrigger,
-  ContextMenuContent,
-} from "@erbium/ui/components/context-menu";
 import { Field, FieldLabel } from "@erbium/ui/components/field";
-import {
-  Menu,
-  MenuCheckboxItem,
-  MenuContent,
-  MenuList,
-  MenuTrigger,
-} from "@erbium/ui/components/menu";
-import {
-  Menubar,
-  MenubarMenu,
-  MenubarTrigger,
-  MenubarContent,
-} from "@erbium/ui/components/menubar";
 import { useState } from "react";
 
 export default function CheckboxStateExample() {
@@ -34,42 +15,6 @@ export default function CheckboxStateExample() {
         <Checkbox indeterminate />
         <FieldLabel>Mixed selection</FieldLabel>
       </Field>
-      <Menu>
-        <MenuTrigger render={<Button variant="outline" />}>
-          View options
-        </MenuTrigger>
-        <MenuContent>
-          <MenuList>
-            <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
-              Show details
-            </MenuCheckboxItem>
-          </MenuList>
-        </MenuContent>
-      </Menu>
-      <Menubar>
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <MenuList>
-              <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
-                Show details
-              </MenuCheckboxItem>
-            </MenuList>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-      <ContextMenu>
-        <ContextMenuTrigger className="rounded-lg border border-dashed p-panel text-control">
-          Right-click for view options
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <MenuList>
-            <MenuCheckboxItem checked={checked} onCheckedChange={setChecked}>
-              Show details
-            </MenuCheckboxItem>
-          </MenuList>
-        </ContextMenuContent>
-      </ContextMenu>
     </div>
   );
 }

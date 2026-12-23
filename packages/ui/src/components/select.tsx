@@ -9,7 +9,7 @@ import { cn } from "#lib/utils";
 
 import { Button } from "./button";
 import { Icon } from "./icon";
-import { ScrollArea } from "./scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 import { Truncate } from "./truncate";
@@ -61,7 +61,10 @@ const Select = <Value, Multiple extends boolean | undefined = false>({
 const SelectGroup = ({ className, ...props }: SelectPrimitive.Group.Props) => (
   <SelectPrimitive.Group
     data-slot="select-group"
-    className={cn("scroll-my-1", className)}
+    className={cn(
+      "flex scroll-my-1 flex-col gap-joined [[hidden]]:hidden",
+      className
+    )}
     {...props}
   />
 );
@@ -172,10 +175,13 @@ const SelectList = ({
     className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
     fade="vertical"
     scrollbar="thin"
-    viewportClassName="min-h-0 flex-1 overflow-x-hidden!"
+    viewportClassName={cn(
+      "min-h-0 flex-1 overflow-x-hidden!",
+      scrollFadePaddingClassName
+    )}
     viewportRole="listbox"
     viewportRender={<SelectPrimitive.List className={className} {...props} />}
-    contentClassName="p-1 in-data-has-overflow-y:pe-3"
+    contentClassName="flex flex-col gap-joined p-1 in-data-has-overflow-y:pe-3"
   >
     {children}
   </ScrollArea>
