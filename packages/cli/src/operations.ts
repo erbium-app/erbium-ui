@@ -1,18 +1,12 @@
 import { spawnSync } from "node:child_process";
-import {
-  mkdir,
-  mkdtemp,
-  realpath,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import * as Schema from "effect/Schema";
 
 import { importSpecifiers, resolveLocalImport } from "#imports";
+import { installPackages, packagePlan, plannedInstalls } from "#packages";
 import {
   atomicWrite,
   loadLock,
@@ -46,49 +40,6 @@ interface Options {
 type Registry = Awaited<ReturnType<typeof openRegistry>>;
 
 const markers = /^(?:<{7} yours|>{7} upstream)(?:\r?$)/mu;
-
-const packageName =
-  /^(?<name>@[a-z\d][a-z\d._-]*\/[a-z\d][a-z\d._-]*|[a-z\d][a-z\d._-]*)(?:@(?<range>[^\s]+))?$/iu;
-
-const declaredManager = Schema.Struct({ name: Schema.String });
-
-const managerManifest = Schema.decodeUnknownSync(
-  Schema.Struct({
-    packageManager: Schema.optionalKey(Schema.String),
-    devEngines: Schema.optionalKey(
-      Schema.Struct({
-        packageManager: Schema.optionalKey(
-          Schema.Union([declaredManager, Schema.NonEmptyArray(declaredManager)])
-        ),
-      })
-    ),
-  })
-);
-
-const lockfiles = [
-  ["bun.lock", "bun"],
-  ["bun.lockb", "bun"],
-  ["pnpm-lock.yaml", "pnpm"],
-  ["yarn.lock", "yarn"],
-  ["package-lock.json", "npm"],
-] as const;
-
-const packageManifest = Schema.decodeUnknownSync(
-  Schema.Struct({
-    dependencies: Schema.optionalKey(
-      Schema.Record(Schema.String, Schema.String)
-    ),
-    devDependencies: Schema.optionalKey(
-      Schema.Record(Schema.String, Schema.String)
-    ),
-    peerDependencies: Schema.optionalKey(
-      Schema.Record(Schema.String, Schema.String)
-    ),
-    optionalDependencies: Schema.optionalKey(
-      Schema.Record(Schema.String, Schema.String)
-    ),
-  })
-);
 
 const journalSchema = Schema.decodeUnknownSync(
   Schema.Array(
@@ -389,237 +340,6 @@ const plannedContent = async (
   }
 
   return { local, ...merged };
-};
-
-const packageSpecs = (specs: readonly string[]) =>
-  specs.map((spec) => {
-    const match = packageName.exec(spec);
-
-    const name = match?.groups?.name;
-    const range = match?.groups?.range;
-
-    if (
-      name === undefined ||
-      (range !== undefined && !/^[~^*<>=|.\w+-]+$/u.test(range))
-    ) {
-      throw new Error(`Unsupported npm package specification: ${spec}`);
-    }
-
-    return { name, spec };
-  });
-
-const versionRange =
-  /^[~^]?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-[\w.-]+)?$/u;
-
-const versionParts = (range: string) => {
-  const { major, minor, patch } = versionRange.exec(range)?.groups ?? {};
-
-  return major === undefined
-    ? undefined
-    : [Number(major), Number(minor), Number(patch)];
-};
-
-/**
- * Whether a declared range starts below the one the registry requests. Tags, workspace links and
- * catalogs are the project's own choice, so they never count as behind.
- */
-const isBehind = (declared: string, requested: string) => {
-  const [current, next] = [versionParts(declared), versionParts(requested)];
-
-  if (current === undefined || next === undefined) {
-    return false;
-  }
-
-  const position = next.findIndex((part, index) => part !== current[index]);
-
-  return position !== -1 && (next[position] ?? 0) > (current[position] ?? 0);
-};
-
-const exists = async (file: string): Promise<boolean> =>
-  (await stat(file).catch(() => null)) !== null;
-
-/*
- * A workspace package usually leaves the choice to its root, so look upwards and stop at the
- * repository root. The nearest declaration or lockfile wins.
- */
-const packageManager = async (
-  directory: string
-): Promise<string | undefined> => {
-  const text = await readText(path.join(directory, "package.json"));
-
-  const manifest =
-    text === undefined ? undefined : managerManifest(parseJson(text));
-
-  const engine = manifest?.devEngines?.packageManager;
-
-  const declared =
-    manifest?.packageManager?.split("@")[0] ??
-    (engine !== undefined && "name" in engine ? engine.name : engine?.[0].name);
-
-  if (declared !== undefined) {
-    return declared;
-  }
-
-  const present = await Promise.all(
-    lockfiles.map(async ([file]) => await exists(path.join(directory, file)))
-  );
-
-  const locked = lockfiles.find((_entry, index) => present[index])?.[1];
-
-  if (locked !== undefined) {
-    return locked;
-  }
-
-  const parent = path.dirname(directory);
-
-  return parent === directory || (await exists(path.join(directory, ".git")))
-    ? undefined
-    : await packageManager(parent);
-};
-
-const packagePlan = async (root: string, items: Iterable<LockedItem>) => {
-  const text = await readText(path.join(root, "package.json"));
-
-  if (text === undefined) {
-    throw new Error("Run Erbium in a project with package.json.");
-  }
-
-  const manifest = packageManifest(parseJson(text));
-
-  const declared = {
-    ...manifest.peerDependencies,
-    ...manifest.optionalDependencies,
-    ...manifest.devDependencies,
-    ...manifest.dependencies,
-  };
-
-  const required = new Map<string, { spec: string; dev: boolean }>();
-
-  for (const item of items) {
-    const entries = [
-      ...packageSpecs(item.devDependencies).map((entry) => ({
-        ...entry,
-        dev: true,
-      })),
-      ...packageSpecs(item.dependencies).map((entry) => ({
-        ...entry,
-        dev: false,
-      })),
-    ];
-
-    for (const { name, spec, dev } of entries) {
-      const previous = required.get(name);
-
-      if (
-        previous !== undefined &&
-        previous.spec !== name &&
-        spec !== name &&
-        previous.spec !== spec
-      ) {
-        throw new Error(
-          `Registry items require different ranges of ${name}: ${previous.spec}, ${spec}. Run erbium update without item names to move them together.`
-        );
-      }
-
-      required.set(name, {
-        dev: dev && (previous?.dev ?? true),
-        spec: spec === name ? (previous?.spec ?? spec) : spec,
-      });
-    }
-  }
-
-  const missing = [...required].filter(
-    ([name]) => !Object.hasOwn(declared, name)
-  );
-
-  // Source from a newer registry needs the newer package, so these install like missing ones.
-  const outdated = [...required].flatMap(([name, { spec }]) => {
-    const current = declared[name];
-
-    return current !== undefined &&
-      isBehind(current, spec.slice(name.length + 1))
-      ? [
-          [
-            name,
-            {
-              spec,
-              dev:
-                manifest.dependencies?.[name] === undefined &&
-                manifest.devDependencies?.[name] !== undefined,
-            },
-          ] as const,
-        ]
-      : [];
-  });
-
-  const raised = new Set(outdated.map(([name]) => name));
-  const installs = [...missing, ...outdated];
-
-  const ranges = [...required].flatMap(([name, { spec }]) => {
-    const current = declared[name];
-
-    const differs = spec !== name && spec !== `${name}@${current}`;
-
-    return current !== undefined && differs && !raised.has(name)
-      ? [`${name} is declared as ${current}; the registry requests ${spec}.`]
-      : [];
-  });
-
-  const manager = (await packageManager(root)) ?? "npm";
-
-  if (!["npm", "bun", "pnpm", "yarn"].includes(manager)) {
-    throw new Error(`Unsupported package manager: ${manager}`);
-  }
-
-  return {
-    manager,
-    ranges,
-    dependencies: installs
-      .values()
-      .filter(([, entry]) => !entry.dev)
-      .map(([, entry]) => entry.spec)
-      .toArray(),
-    devDependencies: installs
-      .values()
-      .filter(([, entry]) => entry.dev)
-      .map(([, entry]) => entry.spec)
-      .toArray(),
-  };
-};
-
-const installPackages = (
-  root: string,
-  packages: Awaited<ReturnType<typeof packagePlan>>
-) => {
-  const { manager } = packages;
-
-  const install = (specs: string[], dev: boolean) => {
-    if (specs.length === 0) {
-      return;
-    }
-
-    const args = [
-      manager === "npm" ? "install" : "add",
-      ...(dev ? ["-D"] : []),
-      "--",
-      ...specs,
-    ];
-
-    const result = spawnSync(manager, args, {
-      cwd: root,
-      encoding: "utf-8",
-      maxBuffer: 16 * 1024 * 1024,
-    });
-
-    if (result.status !== 0 || result.error !== undefined) {
-      throw new Error(
-        `${manager} failed to install ${specs.join(", ")}: ${result.error?.message ?? result.stderr}`
-      );
-    }
-  };
-
-  install(packages.dependencies, false);
-  install(packages.devDependencies, true);
 };
 
 const finishJournal = async (root: string, journal: string) => {
@@ -935,6 +655,7 @@ const planChanges = async (
     dropped,
     writes,
     items: plan.items,
+    tracked: lock.items,
     selected: [...selected.keys()],
   };
 };
@@ -978,14 +699,18 @@ const change = async (
   registry: Registry,
   names: readonly string[]
 ) => {
-  const { items, writes, bases, dropped, conflicts, selected } =
+  const { items, tracked, writes, bases, dropped, conflicts, selected } =
     await planChanges(root, mode, options, registry, names);
 
-  const packages = await packagePlan(root, Object.values(items));
+  const packages = await packagePlan(
+    root,
+    Object.values(items),
+    Object.values(tracked)
+  );
 
   if (
     mode === "adopt" &&
-    (packages.dependencies.length > 0 || packages.devDependencies.length > 0)
+    (plannedInstalls(packages).length > 0 || packages.behind.length > 0)
   ) {
     throw new Error(
       "Install the missing or outdated package dependencies before adopting these files."
@@ -1174,12 +899,16 @@ const verifyDependencies = async (
   }
 
   const packages = await packagePlan(root, Object.values(items));
-  const missing = [...packages.dependencies, ...packages.devDependencies];
+  const missing = plannedInstalls(packages);
 
   if (missing.length > 0) {
     throw new Error(
       `Missing or outdated package declarations. Install ${missing.join(", ")}.`
     );
+  }
+
+  if (packages.behind.length > 0) {
+    throw new Error(packages.behind.join("\n"));
   }
 
   return packages.ranges;

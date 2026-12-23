@@ -25,7 +25,7 @@ Both options support `--dry-run`. The write plan still checks file ownership, sh
 
 Use `add --skip-install` or `update --skip-install` if you manage package dependencies separately. The command reports what to install, and `check` verifies the declarations afterward. Otherwise missing packages are installed with the package manager declared by the project or by a directory above it, up to the repository root.
 
-Run `update` without item names to move every tracked item together. It also raises a declared package range, such as `@erbium-ui/react`, when the new source needs a later version. Tags, workspace links and catalog entries stay as they are. `changes` lists what the registry changed since your items were installed, from its commit history.
+Run `update` without item names to move every tracked item together. It also raises a declared package range, such as `@erbium-ui/react`, when the new source needs a later version. Apps in the same workspace that depend on the project and declare the package move with it. Tags, workspace links and catalog entries stay as they are, and `check` fails when the version installed behind one is too old. `changes` lists what the registry changed since your items were installed, from its commit history.
 
 `update` reports tracked items the registry no longer ships. `remove <item...>` stops tracking them and deletes their unedited files. It keeps files with local edits and refuses while another tracked item needs one of them.
 
@@ -37,7 +37,7 @@ Use `adopt` with items already installed by shadcn. Their source must match a pu
 
 Commit the installed source and `.erbium/lock.json` and `.erbium/bases/`. The lock tracks item revisions, file owners, and exact upstream file hashes. The baseline files make the exact installed bytes available offline. If a baseline file is missing, Erbium checks the working file and local Git history. Upstream diffs and merges can also reconstruct the baseline from a verified registry snapshot. Changes in unrelated project code are outside the scope of `check`.
 
-Use `--cwd` to select a project and `--json` for scripting. An interrupted file operation can be resumed by removing the empty `.erbium/operation` directory after confirming the process stopped, then rerunning the write command. Keep the pending journal until recovery succeeds.
+Run commands from anywhere in a repository. Erbium reads its workspaces and finds the package with `.erbium/lock.json` or `components.json`. If there are several, set `"project": "packages/ui"` in `erbium.config.json` at the root or pass `--cwd`. Use `--json` for scripting. An interrupted file operation can be resumed by removing the empty `.erbium/operation` directory after confirming the process stopped, then rerunning the write command. Keep the pending journal until recovery succeeds.
 
 The docs build publishes both ordinary shadcn catalogs and the managed registry at `/r/erbium`. Production builds require a full Git checkout to reproduce snapshots from the registry's first-parent history.
 

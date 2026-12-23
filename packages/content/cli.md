@@ -25,7 +25,7 @@ Use Erbium UI and its CLI for all UI work in this project. Run `erbium` through 
 
 ## Install and track source
 
-Run these commands from the app directory. Like [Installation](/docs/installation), the examples use Bun, and each command block offers npm, pnpm, and Yarn. Later sections show the bare `erbium` command, which you run through your package manager. To try the CLI without adding a dependency, use `bunx --package @erbium-ui/cli erbium`.
+Run these commands from the app directory, or from anywhere in a monorepo once a package has a `components.json`. Like [Installation](/docs/installation), the examples use Bun, and each command block offers npm, pnpm, and Yarn. Later sections show the bare `erbium` command, which you run through your package manager. To try the CLI without adding a dependency, use `bunx --package @erbium-ui/cli erbium`.
 
 ```sh
 bun add -d @erbium-ui/cli
@@ -41,6 +41,29 @@ bunx erbium check
 
 If you installed files with shadcn, as the Installation guide does, use `erbium adopt styles button` to record them once they match the selected registry revision and their packages are declared. For an older install, use `erbium history button` to find a published commit and pass it to `erbium adopt button --at <commit>`.
 
+## Work in a monorepo
+
+Run `erbium` from the repository root, an app, or the UI package. It reads the workspaces in `package.json` or `pnpm-workspace.yaml`, finds the package that tracks Erbium source, and prints its path before the result. A repository with a single app works the same way from any of its folders.
+
+Erbium picks the project in this order:
+
+1. The nearest package with `.erbium/lock.json`, starting from the current directory.
+2. The `project` in `erbium.config.json` at the repository root.
+3. The only package in the workspace with `.erbium/lock.json`.
+4. The nearest `components.json`, then the only one in the workspace.
+
+If several packages qualify, Erbium lists them. Pass one with `--cwd`, or name the usual one at the root. `init` starts from the nearest `components.json`, so an app can track components of its own.
+
+```json
+{
+  "project": "packages/ui"
+}
+```
+
+A root `erbium.config.json` can also hold the `registry`. A project’s own setting takes precedence.
+
+When `add` or `update` needs a later version of a package such as `@erbium-ui/icons`, it also raises that package in the apps that depend on the project and already declare it. Otherwise an app could serve an icon sprite older than the components that draw from it. `--dry-run` lists every install, and `check` fails while an app is behind.
+
 ## Review and merge updates
 
 Commit your installed source, `.erbium/lock.json`, and `.erbium/bases/` together. The lock records the registry revision, dependencies, and upstream hash of each tracked file. The stored baselines let Erbium compare against what you received even after you edit the source. If a baseline is missing, Erbium can look for the exact bytes in the working tree or Git history, and online operations can try to reconstruct them from a published revision.
@@ -54,7 +77,7 @@ erbium check
 
 `changes` lists what the registry changed since your items were installed, newest first. An exclamation mark before the colon, as in `feat(ui)!:`, marks a breaking change. The [changelog](/docs/changelog) says how to upgrade.
 
-Run `update` without item names to bring every tracked item forward together. Items share styles and packages, so this keeps them on versions that work with each other. When the new source needs a later version of a package such as `@erbium-ui/react`, `update` raises the range in `package.json` and installs it. It leaves tags, workspace links, and catalog entries alone and reports the range to set. `check` fails while a declared range starts below the one your source needs.
+Run `update` without item names to bring every tracked item forward together. Items share styles and packages, so this keeps them on versions that work with each other. When the new source needs a later version of a package such as `@erbium-ui/react`, `update` raises the range in `package.json` and installs it. It leaves tags, workspace links, and catalog entries alone and reports the range to set. `check` fails while a declared range, or the installed version behind a tag, link, or catalog entry, is below what your source needs. When no installed item uses a package any more, `update` says which `package.json` files still declare it.
 
 To look at one item first, compare it before updating.
 
@@ -87,7 +110,7 @@ If a write is interrupted, confirm the process has stopped, remove the empty `.e
 
 ## Command reference
 
-Every command that works in a project accepts `--cwd <dir>`, which defaults to the current directory. Use `erbium --help`, `erbium update --help`, or `erbium registry build --help` to see the flags supported by your installed version. The top-level help also lists version, wizard, shell completion, and logging options.
+Every command that works in a project accepts `--cwd <dir>`, the directory to look for the project from. It defaults to the current directory. Use `erbium --help`, `erbium update --help`, or `erbium registry build --help` to see the flags supported by your installed version. The top-level help also lists version, wizard, shell completion, and logging options.
 
 | Command | What it does | Options |
 | --- | --- | --- |

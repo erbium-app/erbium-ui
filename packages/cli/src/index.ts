@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { realpath } from "node:fs/promises";
+import path from "node:path";
+
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Console, Effect } from "effect";
@@ -15,6 +18,7 @@ import {
 } from "#discovery";
 import { runOperation } from "#operations";
 import packageJson from "#package.json" with { type: "json" };
+import { plannedInstalls } from "#packages";
 import { hasRegistryConfig } from "#registry-config";
 import {
   buildRegistry,
@@ -22,10 +26,11 @@ import {
   validateRegistry,
 } from "#registry-tools";
 import { usage } from "#usage";
+import { locateProject } from "#workspace";
 
 const cwd = Flag.String("cwd").pipe(
   Flag.withDescription(
-    "Run from this project directory (default: current directory)"
+    "Look for the project from this directory (default: current directory)"
   ),
   Flag.withDefault(".")
 );
@@ -126,10 +131,7 @@ const render = (result: Result, jsonOutput: boolean): string => {
     (file) => `Kept ${file}. The item no longer ships it.`
   );
 
-  const dependencies = [
-    ...result.packages.dependencies,
-    ...result.packages.devDependencies,
-  ];
+  const dependencies = plannedInstalls(result.packages);
 
   const packages = [];
 
@@ -140,6 +142,11 @@ const render = (result: Result, jsonOutput: boolean): string => {
 
     packages.push(`${actionLabel} ${dependencies.join(", ")}.`);
   }
+
+  const unneeded = result.packages.unneeded.map(
+    ({ declaredIn, name }) =>
+      `No installed item uses ${name} any more. Remove it from ${declaredIn.join(", ")} once your own code does not import it.`
+  );
 
   const conflicts = result.conflicts.map(
     (file) =>
@@ -156,7 +163,9 @@ const render = (result: Result, jsonOutput: boolean): string => {
     ...conflicts,
     ...dropped,
     ...retired,
+    ...unneeded,
     ...result.packages.ranges,
+    ...result.packages.behind,
     ...packages,
   ].join("\n");
 };
@@ -254,10 +263,22 @@ const operation = (mode: keyof typeof commands) => {
 
   return Command.make(mode, config, (options) =>
     Effect.gen(function* runCommand() {
-      const result = yield* Effect.tryPromise({
-        try: async () => await runOperation(mode, options),
+      const { project, result } = yield* Effect.tryPromise({
+        try: async () => {
+          const directory = await locateProject(options.cwd);
+
+          return {
+            project: path.relative(await realpath(options.cwd), directory),
+            result: await runOperation(mode, { ...options, cwd: directory }),
+          };
+        },
         catch: (cause) => new CliError.UserError({ cause }),
       });
+
+      // File paths below are relative to the project, so say which one was found.
+      if (project.length > 0 && !options.json) {
+        yield* Console.log(`Project: ${project}`);
+      }
 
       const output = render(result, options.json);
 
@@ -311,8 +332,14 @@ const init = Command.make(
   },
   (options) =>
     query(
-      initialize,
-      [options.cwd, options.agents, options.registry, options.headers],
+      async () =>
+        await initialize(
+          await locateProject(options.cwd, true),
+          options.agents,
+          options.registry,
+          options.headers
+        ),
+      [],
       (files) =>
         options.json ? data(files) : files.join("\n") || "Erbium is configured."
     )
@@ -329,14 +356,22 @@ const searchCommand = Command.make(
     terms: Argument.String("term").pipe(Argument.variadic()),
   },
   (options) =>
-    query(search, [options.cwd, options.registry, options.terms], (items) =>
-      options.json
-        ? data(items)
-        : items
-            .map((item) =>
-              `${item.id}  ${item.description?.split("\n")[0] ?? ""}`.trimEnd()
-            )
-            .join("\n")
+    query(
+      async () =>
+        await search(
+          await locateProject(options.cwd),
+          options.registry,
+          options.terms
+        ),
+      [],
+      (items) =>
+        options.json
+          ? data(items)
+          : items
+              .map((item) =>
+                `${item.id}  ${item.description?.split("\n")[0] ?? ""}`.trimEnd()
+              )
+              .join("\n")
     )
 ).pipe(Command.withDescription("Find registry items by name and description"));
 
@@ -356,12 +391,14 @@ const docs = Command.make(
   (options) =>
     query(
       async () => {
+        const project = await locateProject(options.cwd);
+
         if (
           options.registry ||
-          (!options.site && (await hasRegistryConfig(options.cwd)))
+          (!options.site && (await hasRegistryConfig(project)))
         ) {
           return await registryDocumentation(
-            options.cwd,
+            project,
             options.registry,
             options.topic
           );
@@ -383,15 +420,23 @@ const historyCommand = Command.make(
     item: Argument.String("item"),
   },
   (options) =>
-    query(history, [options.cwd, options.registry, options.item], (releases) =>
-      options.json
-        ? data(releases)
-        : releases
-            .map(
-              ({ revision, commit, date, current }) =>
-                `${revision}  ${commit ?? ""}  ${date ?? ""}${current ? "  current" : ""}`
-            )
-            .join("\n")
+    query(
+      async () =>
+        await history(
+          await locateProject(options.cwd),
+          options.registry,
+          options.item
+        ),
+      [],
+      (releases) =>
+        options.json
+          ? data(releases)
+          : releases
+              .map(
+                ({ revision, commit, date, current }) =>
+                  `${revision}  ${commit ?? ""}  ${date ?? ""}${current ? "  current" : ""}`
+              )
+              .join("\n")
     )
 ).pipe(Command.withDescription("Show published revisions of an item"));
 
@@ -404,15 +449,23 @@ const changesCommand = Command.make(
     items: Argument.String("item").pipe(Argument.variadic()),
   },
   (options) =>
-    query(changes, [options.cwd, options.registry, options.items], (releases) =>
-      options.json
-        ? data(releases)
-        : releases
-            .map(
-              ({ commit, date, title, items }) =>
-                `${date.slice(0, 10)}  ${title ?? commit.slice(0, 12)}\n  ${items.map((id) => id.replace("@erbium/", "")).join(", ")}`
-            )
-            .join("\n") || "Every tracked item is current."
+    query(
+      async () =>
+        await changes(
+          await locateProject(options.cwd),
+          options.registry,
+          options.items
+        ),
+      [],
+      (releases) =>
+        options.json
+          ? data(releases)
+          : releases
+              .map(
+                ({ commit, date, title, items }) =>
+                  `${date.slice(0, 10)}  ${title ?? commit.slice(0, 12)}\n  ${items.map((id) => id.replace("@erbium/", "")).join(", ")}`
+              )
+              .join("\n") || "Every tracked item is current."
     )
 ).pipe(
   Command.withDescription(

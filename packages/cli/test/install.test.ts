@@ -132,6 +132,18 @@ const slider = (content: string, range: string): Item => ({
   packages: [`@erbium-ui/react@${range}`],
 });
 
+const icon = (version: number, dependency: string): Item => ({
+  files: [["@ui/icon.tsx", `export const Icon = ${version};\n`]],
+  name: "icon",
+  packages: [dependency],
+});
+
+const iconUser = (name: string, range: string): Item => ({
+  files: [[`@ui/${name}.tsx`, "export {};\n"]],
+  packages: [`@erbium-ui/icons@${range}`],
+  name,
+});
+
 describe("erbium CLI installs", () => {
   it("writes chart imports and drops the extensions package exports cannot resolve", async ({
     onTestFinished,
@@ -296,11 +308,91 @@ describe("erbium CLI installs", () => {
       /Missing or outdated package declarations\. Install @erbium-ui\/react@\^0\.3\.0/u
     );
 
-    // A newer range, a tag, or a catalog is the project's own choice.
+    // A newer range is the project's own choice, and so is a catalog with nothing installed.
     await declare("^0.3.1");
     run("check");
     await declare("catalog:");
     run("check");
+  });
+
+  it("looks behind a link or catalog entry at the installed version", async ({
+    onTestFinished,
+  }) => {
+    const { root, project, release, from, run, fail } =
+      await workspace(onTestFinished);
+
+    // Where a workspace link or a hoisted catalog package ends up.
+    const installed = path.join(root, "node_modules/@erbium-ui/react");
+    await mkdir(installed, { recursive: true });
+
+    const install = async (version: string) => {
+      await writeFile(
+        path.join(installed, "package.json"),
+        JSON.stringify({ name: "@erbium-ui/react", version })
+      );
+    };
+
+    await writeFile(
+      path.join(project, "package.json"),
+      JSON.stringify({
+        dependencies: { "@erbium-ui/react": "workspace:*" },
+        name: "app",
+      })
+    );
+    await install("0.2.0");
+    await release(slider("export const Slider = 1;\n", "^0.3.0"));
+
+    const stale =
+      /@erbium-ui\/react is declared as workspace:\*, which is 0\.2\.0; the registry needs \^0\.3\.0/u;
+
+    assert.match(from("add", "slider"), stale);
+    assert.match(fail("check").stdout, stale);
+
+    await install("0.3.1");
+    assert.doesNotMatch(run("check"), /is declared as/u);
+
+    // Later than what was asked for, but not known to work with it.
+    await install("0.4.0");
+    assert.match(run("check"), /the registry requests \^0\.3\.0/u);
+  });
+
+  it("names a package the updated items stopped using", async ({
+    onTestFinished,
+  }) => {
+    const { project, release, from } = await workspace(onTestFinished);
+
+    await writeFile(
+      path.join(project, "package.json"),
+      JSON.stringify({ dependencies: { icons: "workspace:*" }, name: "app" })
+    );
+    await release(icon(1, "icons"));
+    from("add", "icon");
+    await release(icon(2, "@erbium-ui/icons@^0.1.0"));
+
+    const plan = from("update", "--dry-run");
+    assert.match(plan, /No installed item uses icons any more/u);
+    assert.match(plan, /Would install @erbium-ui\/icons@\^0\.1\.0/u);
+  });
+
+  it("adds an item that needs a later compatible version than the others", async ({
+    onTestFinished,
+  }) => {
+    const { registry, release, from, fail } = await workspace(onTestFinished);
+
+    await release(iconUser("badge", "^0.1.0"));
+    from("add", "badge", "--skip-install");
+
+    await release(iconUser("badge", "^0.1.2"), iconUser("alert", "^0.1.2"));
+    assert.match(
+      from("add", "alert", "--dry-run"),
+      /Would install @erbium-ui\/icons@\^0\.1\.2/u
+    );
+
+    await release(iconUser("badge", "^0.2.0"), iconUser("alert", "^0.2.0"));
+    assert.match(
+      fail("add", "alert", "--dry-run", "--registry", registry).stderr,
+      /require different ranges of @erbium-ui\/icons: \^0\.1\.0, \^0\.2\.0/u
+    );
   });
 
   it("removes retired items but keeps edited files and needed items", async ({

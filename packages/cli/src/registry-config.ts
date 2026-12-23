@@ -1,3 +1,4 @@
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { parseEnv } from "node:util";
 
@@ -6,19 +7,22 @@ import * as Schema from "effect/Schema";
 import { atomicWrite, readText, safePath } from "#project";
 import { parseJson } from "#revision";
 
-const configFile = "erbium.config.json";
+export const configFile = "erbium.config.json";
 
 const decodeConfig = Schema.decodeUnknownSync(
   Schema.Struct({
-    registry: Schema.Union([
-      Schema.String,
-      Schema.Struct({
-        url: Schema.String,
-        headers: Schema.optionalKey(
-          Schema.Record(Schema.String, Schema.String)
-        ),
-      }),
-    ]),
+    project: Schema.optionalKey(Schema.String),
+    registry: Schema.optionalKey(
+      Schema.Union([
+        Schema.String,
+        Schema.Struct({
+          url: Schema.String,
+          headers: Schema.optionalKey(
+            Schema.Record(Schema.String, Schema.String)
+          ),
+        }),
+      ])
+    ),
   })
 );
 
@@ -79,16 +83,35 @@ const validateHeaders = (location: string, headers: Record<string, string>) => {
   }
 };
 
-const loadConfig = async (root: string) => {
+export const readConfig = async (root: string) => {
   const content = await readText(await safePath(root, configFile));
 
-  if (content === undefined) {
-    return null;
+  return content === undefined ? {} : decodeConfig(parseJson(content));
+};
+
+/*
+ * A workspace can keep one config at its root, so a project without its own registry takes the
+ * nearest one above it. The search stops at the Git root.
+ */
+const loadConfig = async (
+  directory: string
+): Promise<{
+  directory: string;
+  headers?: Record<string, string>;
+  url: string;
+} | null> => {
+  const { registry } = await readConfig(directory);
+
+  if (registry !== undefined) {
+    return isString(registry)
+      ? { directory, url: registry }
+      : { ...registry, directory };
   }
 
-  const { registry } = decodeConfig(parseJson(content));
+  const parent = path.dirname(directory);
+  const top = await stat(path.join(directory, ".git")).catch(() => null);
 
-  return isString(registry) ? { url: registry } : registry;
+  return parent === directory || top !== null ? null : await loadConfig(parent);
 };
 
 export const saveRegistryConfig = async (
@@ -118,7 +141,8 @@ export const saveRegistryConfig = async (
     entries.length === 0 ? location : { url: location, headers: templates };
 
   const file = await safePath(root, configFile);
-  const content = `${JSON.stringify({ registry }, null, 2)}\n`;
+
+  const content = `${JSON.stringify({ ...(await readConfig(root)), registry }, null, 2)}\n`;
 
   if ((await readText(file)) === content) {
     return [];
@@ -130,21 +154,20 @@ export const saveRegistryConfig = async (
 };
 
 export const hasRegistryConfig = async (root: string) =>
-  (await loadConfig(root)) !== null;
+  (await loadConfig(path.resolve(root))) !== null;
 
 export const registryRequest = async (root: string, override: string) => {
-  const config = await loadConfig(root);
+  const config = await loadConfig(path.resolve(root));
 
-  const location = resolveLocation(
-    root,
-    override || (config?.url ?? defaultRegistry)
-  );
+  const saved =
+    config === null ? null : resolveLocation(config.directory, config.url);
+
+  const location = override
+    ? resolveLocation(root, override)
+    : (saved ?? defaultRegistry);
 
   const templates =
-    config?.headers !== undefined &&
-    location === resolveLocation(root, config.url)
-      ? config.headers
-      : {};
+    config?.headers !== undefined && location === saved ? config.headers : {};
 
   validateHeaders(location, templates);
 
@@ -158,7 +181,9 @@ export const registryRequest = async (root: string, override: string) => {
   if (Object.keys(templates).length > 0) {
     const [env, local] = await Promise.all(
       [".env", ".env.local"].map(async (file) =>
-        parseEnv((await readText(path.join(root, file))) ?? "")
+        parseEnv(
+          (await readText(path.join(config?.directory ?? root, file))) ?? ""
+        )
       )
     );
 

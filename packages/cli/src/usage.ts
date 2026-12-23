@@ -10,6 +10,7 @@ import { importSpecifiers, resolveLocalImport } from "#imports";
 import { loadLock, readText, safePath } from "#project";
 import { openRegistry } from "#registry";
 import { hash, parseJson } from "#revision";
+import { locateProject } from "#workspace";
 
 const trackedFiles = (root: string) =>
   execFileSync(
@@ -240,7 +241,10 @@ export const usage = async (
   }
 
   const root = await realpath(cwd);
-  const registry = offline ? undefined : await openRegistry(root, location);
+
+  const registry = offline
+    ? undefined
+    : await openRegistry(await locateProject(root), location);
 
   if (repo.length === 0 && github.length === 0) {
     return await scan(root, registry);
