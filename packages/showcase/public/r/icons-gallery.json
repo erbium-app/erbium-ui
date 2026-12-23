@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icons-gallery",
+  "type": "registry:component",
+  "title": "Icons: Gallery",
+  "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
+  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "registryDependencies": ["@erbium/icon", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { iconNames } from \"@erbium-ui/icons\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function IconsGalleryExample() {\n  return (\n    <ul className=\"grid w-full grid-cols-[repeat(auto-fill,minmax(--spacing(28),1fr))] gap-section\">\n      {iconNames.map((name) => (\n        <li\n          key={name}\n          className=\"flex flex-col items-center gap-related text-center\"\n        >\n          <Icon name={name} className=\"size-6\" />\n          <span className=\"text-metadata wrap-anywhere text-muted-foreground\">\n            {name}\n          </span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "path": "src/icons/variants/gallery.tsx",
+      "target": "@components/showcase/icons/variants/gallery.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,16 +1,17 @@
 {
   "name": "@erbium-ui/icons",
   "version": "0.1.0",
-  "description": "SVG icons, icon names, and sprites for Erbium UI.",
+  "description": "Icons for Erbium UI: a Vite plugin that serves any SVG folder as one sprite, and the Erbium set.",
   "keywords": [
     "erbium",
     "file icons",
     "hugeicons",
     "icons",
     "sprite",
-    "svg"
+    "svg",
+    "vite-plugin"
   ],
-  "homepage": "https://ui.erbium.app/docs/installation",
+  "homepage": "https://ui.erbium.app/docs/foundations/icons",
   "bugs": {
     "url": "https://github.com/erbium-app/erbium-ui/issues"
   },
@@ -22,8 +23,8 @@
     "directory": "packages/icons"
   },
   "files": [
+    "src",
     "svg",
-    "src/generated",
     "README.md",
     "LICENSE",
     "NOTICE.md",
@@ -32,17 +33,24 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#svg": "./src/svg.js",
+    "#vite": "./src/vite.js"
+  },
   "exports": {
     ".": {
-      "types": "./src/generated/index.d.ts",
-      "default": "./src/generated/index.js"
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
     },
-    "./sprite": {
-      "types": "./src/generated/sprite.d.ts",
-      "default": "./src/generated/sprite.js"
+    "./vite": {
+      "types": "./src/vite.d.ts",
+      "default": "./src/vite.js"
+    },
+    "./symbols": {
+      "types": "./src/symbols.d.ts",
+      "default": "./src/symbols.js"
     },
     "./sprite.svg": "./src/generated/sprite.svg",
-    "./svg/*": "./svg/*",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -50,13 +58,27 @@
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "dev": "node scripts/generate.mjs --watch",
     "check": "node scripts/generate.mjs --check",
-    "test": "node scripts/generate.mjs --check"
+    "test": "node scripts/generate.mjs --check && vp test",
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "svgo": "catalog:"
   },
   "devDependencies": {
-    "svgo": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": ">=6.3.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22.18.0"

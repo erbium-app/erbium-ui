@@ -12,7 +12,9 @@ const decodeRegistry = Schema.decodeUnknownSync(
       items: Schema.Array(
         Schema.Struct({
           dependencies: Schema.optionalKey(Schema.Array(Schema.String)),
-          files: Schema.Array(Schema.Struct({ content: Schema.String })),
+          files: Schema.Array(
+            Schema.Struct({ content: Schema.String, path: Schema.String })
+          ),
           name: Schema.String,
         })
       ),
@@ -50,14 +52,27 @@ describe("icons in the public registry", () => {
     const names = new Set<string>(iconNames);
 
     const unknown = items.flatMap(({ files, name }) =>
-      files.flatMap(({ content }) =>
-        [...content.matchAll(iconTag)].flatMap(({ groups }) =>
-          names.has(groups?.name ?? "") ? [] : [`${name}: ${groups?.name}`]
-        )
+      // The notes in the icon folders name examples.
+      files.flatMap(({ content, path: file }) =>
+        file.endsWith(".md")
+          ? []
+          : [...content.matchAll(iconTag)].flatMap(({ groups }) =>
+              names.has(groups?.name ?? "") ? [] : [`${name}: ${groups?.name}`]
+            )
       )
     );
 
     expect(unknown).toStrictEqual([]);
+  });
+
+  it("brings the folders for an app's own icons", () => {
+    const icon = items.find(({ name }) => name === "icon");
+
+    expect(icon?.files.map(({ path: file }) => file)).toStrictEqual([
+      "src/components/icon.tsx",
+      "src/icons/brands/README.md",
+      "src/icons/ui/README.md",
+    ]);
   });
 
   it("depends only on packages npm can serve", () => {

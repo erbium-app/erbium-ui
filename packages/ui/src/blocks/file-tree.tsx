@@ -8,7 +8,7 @@ import { createContext, use, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DirectionProvider } from "#components/direction";
-import { fileTreeIcons } from "#lib/file-icons";
+import { fileTreeIcons } from "#lib/file-tree-icons";
 import { treeThemeCSS } from "#lib/tree-theme";
 import { cn } from "#lib/utils";
 

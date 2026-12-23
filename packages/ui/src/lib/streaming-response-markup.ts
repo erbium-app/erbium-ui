@@ -1,4 +1,4 @@
-import { iconDefinitions } from "@erbium-ui/icons";
+import { iconHref } from "@erbium-ui/icons";
 import type { IconName } from "@erbium-ui/icons";
 import type { MarkdownProps } from "@pierre/words/react";
 
@@ -66,25 +66,20 @@ const attributes = (values: Record<string, string>) =>
 const decorate = (html: string, values: Record<string, string>) =>
   html.replace(/^<[a-z][a-z0-9]*/u, (open) => `${open}${attributes(values)}`);
 
-const icon = (spriteHref: string, name: IconName, className?: string) => {
-  const { id, viewBox } = iconDefinitions[name];
-  const href = `${spriteHref}#${id}`;
-
-  return `<svg${attributes({
-    viewBox,
+const icon = (name: IconName, className?: string) =>
+  `<svg${attributes({
     "aria-hidden": "true",
     class: cn(iconClassName, className),
     "data-slot": "icon",
     focusable: "false",
     height: "16",
     width: "16",
-  })}><use${attributes({ href })}></use></svg>`;
-};
+  })}><use${attributes({ href: iconHref(name) })}></use></svg>`;
 
 const copyIcons: [CopyStatus, IconName][] = [
   ["idle", "copy"],
   ["copied", "check"],
-  ["error", "cancel-01"],
+  ["error", "x"],
 ];
 
 const copyIconClassName = (active: boolean) =>
@@ -94,14 +89,14 @@ const copyIconClassName = (active: boolean) =>
   );
 
 /** `CodeBlockCopyButton`, which the response's click handler operates. */
-const copyButton = (spriteHref: string) => {
+const copyButton = () => {
   const icons = copyIcons
     .map(
       ([status, name]) =>
         `<span${attributes({
           class: copyIconClassName(status === "idle"),
           "data-state": status,
-        })}>${icon(spriteHref, name, "size-control-icon-sm")}</span>`
+        })}>${icon(name, "size-control-icon-sm")}</span>`
     )
     .join("");
 
@@ -146,7 +141,7 @@ const codeTitle = (openTag: string) => {
 };
 
 /** `CodeBlock`: a header only when the fence has a title, and a copy action over the source. */
-const codeBlock = (html: string, spriteHref: string) => {
+const codeBlock = (html: string) => {
   const openTag = html.slice(0, html.indexOf(">") + 1);
 
   const language = /\sdata-language="(?<language>[^"]*)"/u.exec(openTag)?.groups
@@ -163,7 +158,7 @@ const codeBlock = (html: string, spriteHref: string) => {
         })}><span${attributes({
           class: cn(codePanelTitle, "truncate"),
           "data-slot": "code-block-title",
-        })}>${icon(spriteHref, codeLanguageIcon(language), "size-4.5")}<span class="truncate">${title}</span></span></div><div${attributes(
+        })}>${icon(codeLanguageIcon(language), "size-4.5")}<span class="truncate">${title}</span></span></div><div${attributes(
           {
             class: separatorVariants({ labeled: false }),
             "data-horizontal": "",
@@ -178,7 +173,7 @@ const codeBlock = (html: string, spriteHref: string) => {
   const actions = `<div${attributes({
     class: codeBlockActionsClassName,
     "data-slot": "code-block-actions",
-  })}>${copyButton(spriteHref)}</div>`;
+  })}>${copyButton()}</div>`;
 
   return decorate(html, {
     class: cn("not-typeset group/code-block relative", codePanelSurface),
@@ -224,7 +219,7 @@ const calloutPattern =
   /^<blockquote[^>]*>\s*<p[^>]*>\[!(?<kind>caution|important|note|tip|warning)\][^\S\n]*(?:<br[^>]*>)?(?:\n|(?=<\/p>))/iu;
 
 /** A GitHub callout, such as `> [!WARNING]`, as an `Alert`. */
-const callout = (html: string, spriteHref: string) => {
+const callout = (html: string) => {
   const match = calloutPattern.exec(html);
   const kind = match?.groups?.kind?.toLowerCase();
 
@@ -243,7 +238,7 @@ const callout = (html: string, spriteHref: string) => {
     class: cn(alertClassName, variant.className),
     "data-slot": "alert",
     role: "note",
-  })}>${icon(spriteHref, variant.icon, variant.iconClassName)}<div${attributes({
+  })}>${icon(variant.icon, variant.iconClassName)}<div${attributes({
     class: alertTitleClassName,
     "data-slot": "alert-title",
   })}>${title}</div><div${attributes({
@@ -292,7 +287,7 @@ const table = (html: string) => {
 };
 
 /** A read-only `Checkbox` for a task list item. */
-const taskCheckbox = (html: string, spriteHref: string) => {
+const taskCheckbox = (html: string) => {
   if (!/\stype="checkbox"/u.test(html)) {
     return html;
   }
@@ -305,7 +300,6 @@ const taskCheckbox = (html: string, spriteHref: string) => {
 
   const check = checked
     ? `<span${attributes({ "aria-hidden": "true", class: checkboxStateIconClassName })}>${icon(
-        spriteHref,
         "check",
         checkboxCheckClassName
       )}</span>`
@@ -328,10 +322,7 @@ const taskCheckbox = (html: string, spriteHref: string) => {
   })}>${check}</span></span>`;
 };
 
-/** Element hooks for icons drawn from `spriteHref`. */
-const createResponseElementHooks = (
-  spriteHref: string
-): ResponseElementHooks => ({
+const responseElementHooks: ResponseElementHooks = {
   a: (html) => {
     const href = /^<a\s[^>]*?href="(?<href>[^"]*)"/iu.exec(html)?.groups?.href;
 
@@ -339,10 +330,10 @@ const createResponseElementHooks = (
       ? decorate(html, externalLinkAttributes)
       : html;
   },
-  blockquote: (html) => callout(html, spriteHref),
+  blockquote: callout,
   div: (html) => {
     if (html.startsWith('<div data-markdown="code-block"')) {
-      return codeBlock(html, spriteHref);
+      return codeBlock(html);
     }
 
     return islandPending(html);
@@ -355,15 +346,15 @@ const createResponseElementHooks = (
       "data-separator": "",
       "data-slot": "separator",
     }),
-  input: (html) => taskCheckbox(html, spriteHref),
+  input: taskCheckbox,
   kbd: (html) =>
     decorate(html, {
       class: cn(kbdClassName, "not-typeset"),
       "data-slot": "kbd",
     }),
   table,
-});
+};
 
-export { createResponseElementHooks, responseCopyButtons, showCopyStatus };
+export { responseElementHooks, responseCopyButtons, showCopyStatus };
 
 export type { CopyStatus, ResponseElementHooks };

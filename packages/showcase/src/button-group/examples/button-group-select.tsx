@@ -62,7 +62,7 @@ export default function ButtonGroupSelectExample() {
       </ButtonGroup>
       <ButtonGroup>
         <Button aria-label="Send" size="icon" variant="outline">
-          <Icon name="arrow-right-01" />
+          <Icon name="chevron-right" />
         </Button>
       </ButtonGroup>
     </ButtonGroup>

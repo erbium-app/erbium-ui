@@ -1,4 +1,3 @@
-import { IconSprite } from "@erbium/ui/components/icon-sprite";
 import { Toaster } from "@erbium/ui/components/toast";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import type { DocsContainerProps } from "@storybook/addon-docs/blocks";
@@ -34,7 +33,6 @@ const ThemeAwareDocsContainer = ({
       context={context}
       theme={isDark ? themes.dark : themes.light}
     >
-      <IconSprite />
       {children}
       <Toaster />
     </DocsContainer>

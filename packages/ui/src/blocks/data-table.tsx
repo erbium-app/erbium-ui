@@ -367,7 +367,7 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
         {content}
         {sorted === false ? null : (
           <Icon
-            name={sorted === "asc" ? "arrow-up-01" : "arrow-down-01"}
+            name={sorted === "asc" ? "chevron-up" : "chevron-down"}
             aria-hidden="true"
             data-icon="inline-end"
           />
@@ -384,7 +384,7 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
                 column.toggleSorting(false);
               }}
             >
-              <Icon name="arrow-up-01" aria-hidden="true" />
+              <Icon name="chevron-up" aria-hidden="true" />
               Sort ascending
             </MenuItem>
             <MenuItem
@@ -392,7 +392,7 @@ const DataTableColumnHeader = ({ header }: { header: Header }) => {
                 column.toggleSorting(true);
               }}
             >
-              <Icon name="arrow-down-01" aria-hidden="true" />
+              <Icon name="chevron-down" aria-hidden="true" />
               Sort descending
             </MenuItem>
             {sorted === false ? null : (

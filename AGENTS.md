@@ -65,7 +65,7 @@
 
 # UI conventions
 
-- **Icons**. Compose icons as children or named parts, never `icon` props; item data may carry one. Truncating titles take a string, with the icon beside it.
+- **Icons**. Draw every icon with `Icon`; other icon libraries are lint errors. Add a missing one as an SVG in `packages/icons/svg/ui` (follows the text color) or `svg/files` (stays as drawn), then run `vp run icons:generate`. Each mark has one name, so a downstream replacement reaches every component. Only `lib/file-tree-icons` and `IconSprite` may import `@erbium-ui/icons/symbols`, the whole set as text. Compose icons as children or named parts, never `icon` props; item data may carry one. Truncating titles take a string, with the icon beside it.
 - **Styles**. Inherit font smoothing from `html`. Use `subpixel-antialiased` for light surfaces in dark shells and body text above weight 300 on dark surfaces. Fade to transparent with `gradient-ease-in-out` for backgrounds, or manual stops for masks and custom gradients.
 - **Chat**. Scroll transcripts with `MessageScrollerViewport`, rows with `Message` and `MessageContent`, bubbles with `Bubble`, and streaming replies with `StreamingResponse`. For a table of contents, pass the viewport as `scrollRoot` and scope headings to the reply.
 - **Forms**. Wrap unbound controls in `field.Field` with `field.FieldError`, keeping controls as direct children so rejected submits shake. Use `shakeOn` for layout exceptions. For questionnaires, declare `required` in `items`, let `QuestionnaireForm` validate and shake, and render one `QuestionnaireStepIndicator` outside the items.

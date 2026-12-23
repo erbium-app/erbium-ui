@@ -24,7 +24,7 @@ export default function ButtonGroupExample() {
     <ButtonGroup>
       <ButtonGroup className="hidden sm:flex">
         <Button variant="outline" size="icon" aria-label="Go Back">
-          <Icon name="arrow-left-01" />
+          <Icon name="chevron-left" />
         </Button>
       </ButtonGroup>
       <ButtonGroup>

@@ -16,7 +16,7 @@ Set up Erbium UI in this React project and prepare it for future UI work.
 
 1. Read https://ui.erbium.app/docs/installation.md and follow it. The project needs React with TypeScript, Tailwind CSS v4, and shadcn initialized with Base UI. If shadcn is missing, initialize it as the guide describes. Run every command with the project's package manager.
 2. Install @erbium-ui/cli as a dev dependency and run `erbium init --agents`. It adds the @erbium registries to components.json, starts .erbium/lock.json, and writes an Erbium skill and an AGENTS.md note.
-3. Run `erbium add styles icon-sprite`. Import the installed src/styles/globals.css from the app's global CSS entry and remove starter theme variables that conflict with it. Mount IconSprite once in the app shell, outside scrolling and hidden panels.
+3. Run `erbium add styles icon`. Import the installed src/styles/globals.css from the app's global CSS entry and remove starter theme variables that conflict with it. Add the icons() plugin from @erbium-ui/icons/vite to the app's vite.config.ts, as https://ui.erbium.app/docs/foundations/icons.md describes. That page also covers apps without Vite.
 4. If the project already has components installed from Erbium with shadcn, track them with `erbium adopt <items>` instead of reinstalling them.
 5. Read https://ui.erbium.app/docs/cli.md and follow its agent workflow for all later UI work.
 6. Run `erbium check` and the project's build. Keep .erbium/lock.json and .erbium/bases/ with the source, then summarize what changed.
@@ -109,62 +109,23 @@ Preload only the faces needed on first render; Vazirmatn ships as an Arabic-scri
 
 In another framework, load the installed `src/styles/globals.css` from its global CSS entry, using the appropriate relative path. Keep one global Tailwind/theme entry; avoid retaining the starter’s conflicting theme definitions. The CLI copies the styles but does not wire this import for you.
 
-## Mount the icon sprite
+## Add the icons
 
-Components draw their icons from one shared sprite. Mount `IconSprite` once in your application shell, outside scrolling and hidden panels:
+Components draw their icons from one sprite file, which a Vite plugin serves. Add it to `vite.config.ts`:
 
-```tsx
-import { IconSprite } from "@/components/ui/icon-sprite";
+```ts
+import { icons } from "@erbium-ui/icons/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-createRoot(document.getElementById("root")!).render(
-  <>
-    <IconSprite />
-    <App />
-  </>
-);
+export default defineConfig({
+  plugins: [icons(), react()],
+});
 ```
 
-It renders the generated `@erbium-ui/icons` symbols inline, so icons inherit the surrounding text color and need no network request. Until it is mounted, icons render empty. The [CLI](/docs/cli) installs `@erbium-ui/icons` at the version the components were built with and raises it when they update, so depend on the package rather than copying it into your repository.
+`@erbium-ui/icons` comes with the first component that draws an icon. In a monorepo, also add it to the app whose config imports it. Without the plugin, icons render empty.
 
-### Serve the sprite as a file
-
-Inlining adds the whole sprite to every server-rendered page. If your app serves files from its own origin, it can reference `@erbium-ui/icons/sprite.svg` instead, so the browser downloads it once and caches it. Wrap the app in `IconSpriteProvider` with the file's URL and skip `IconSprite`:
-
-```tsx
-import spriteUrl from "@erbium-ui/icons/sprite.svg?url";
-
-import { IconSpriteProvider } from "@/components/ui/icon";
-
-createRoot(document.getElementById("root")!).render(
-  <IconSpriteProvider href={spriteUrl}>
-    <App />
-  </IconSpriteProvider>
-);
-```
-
-The URL must be same-origin, because browsers do not load `<use>` references from other origins. Icons still inherit the surrounding text color. Do not add a `<link rel="preload">` for the file: browsers fetch `<use>` references separately, so a preload downloads the sprite twice.
-
-### Use an icon outside the set
-
-`Icon` accepts the names in `@erbium-ui/icons`. For any other glyph, install [Hugeicons](https://hugeicons.com), where the interface icons come from, and pass its component as a child. Components size it like `Icon`.
-
-```sh
-bun add @hugeicons/react @hugeicons/core-free-icons
-```
-
-```tsx
-import { RocketIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-
-import { Button } from "@/components/ui/button";
-
-export const Launch = () => (
-  <Button>
-    <HugeiconsIcon aria-hidden icon={RocketIcon} />
-    Launch
-  </Button>
-);
-```
+See [Icons](/docs/foundations/icons) to add your own SVG files, replace an icon, or set up an app that does not use Vite.
 
 ## Mount the tooltip provider
 

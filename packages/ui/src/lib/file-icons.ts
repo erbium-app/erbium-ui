@@ -1,6 +1,4 @@
-import { iconDefinitions } from "@erbium-ui/icons";
 import type { IconName } from "@erbium-ui/icons";
-import { spriteSheets } from "@erbium-ui/icons/sprite";
 
 type IconRules = Readonly<Record<string, IconName>>;
 
@@ -140,54 +138,12 @@ const fileIconName = (path: string): IconName => {
   return fallback;
 };
 
-// Pierre's tree renders icons through a sprite injected into its shadow root.
-// Give it the file-type group plus the few interface glyphs its slots need, so
-// the tree draws the same artwork as the rest of the system.
-const treeInterfaceIcons = [
-  "chevron-down",
-  "lock",
-  "more-horizontal",
-] as const satisfies IconName[];
-
-const symbolMarkup = (sheet: string, name: IconName) => {
-  const match = new RegExp(
-    `<symbol[^>]*\\sid="${iconDefinitions[name].id}"[\\s\\S]*?</symbol>`,
-    "u"
-  ).exec(sheet);
-
-  return match?.[0] ?? "";
+export {
+  byFileExtension,
+  byFileName,
+  byFileNameContains,
+  fallback,
+  fileIconName,
 };
 
-const { files } = spriteSheets;
-
-const treeSpriteSheet = `${files.slice(0, files.lastIndexOf("</svg>"))}${treeInterfaceIcons
-  .map((name) => symbolMarkup(spriteSheets.ui, name))
-  .join("\n")}\n</svg>\n`;
-
-const treeIcon = (name: IconName) => {
-  const { id, viewBox } = iconDefinitions[name];
-
-  return { name: id, viewBox };
-};
-
-const treeIcons = (rules: IconRules) =>
-  Object.fromEntries(
-    Object.entries(rules).map(([key, name]) => [key, treeIcon(name)])
-  );
-
-const fileTreeIcons = {
-  byFileExtension: treeIcons(byFileExtension),
-  byFileName: treeIcons(byFileName),
-  byFileNameContains: treeIcons(byFileNameContains),
-  colored: false,
-  remap: {
-    "file-tree-icon-chevron": treeIcon("chevron-down"),
-    "file-tree-icon-ellipsis": treeIcon("more-horizontal"),
-    "file-tree-icon-file": treeIcon(fallback),
-    "file-tree-icon-lock": treeIcon("lock"),
-  },
-  set: "none",
-  spriteSheet: treeSpriteSheet,
-} as const;
-
-export { fileIconName, fileTreeIcons };
+export type { IconRules };

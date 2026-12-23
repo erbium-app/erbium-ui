@@ -1,12 +1,4 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useLightboxContext } from "@ramka/react";
 import * as LightboxPrimitive from "@ramka/react/lightbox";
 import {
@@ -27,6 +19,7 @@ import type {
 import { createPortal } from "react-dom";
 
 import { Button } from "#components/button";
+import { Icon } from "#components/icon";
 import { Tooltip, TooltipTrigger, TooltipContent } from "#components/tooltip";
 import { Truncate } from "#components/truncate";
 import { cn } from "#lib/utils";
@@ -610,7 +603,7 @@ const LightboxClose = ({
   >
     {children ?? (
       <>
-        <HugeiconsIcon aria-hidden icon={Cancel01Icon} />
+        <Icon name="x" />
         <span className="sr-only">Close</span>
       </>
     )}
@@ -632,7 +625,7 @@ const LightboxZoomIn = ({
   >
     {children ?? (
       <>
-        <HugeiconsIcon aria-hidden icon={ZoomInIcon} />
+        <Icon name="zoom-in" />
         <span className="sr-only">Zoom in</span>
       </>
     )}
@@ -654,7 +647,7 @@ const LightboxZoomOut = ({
   >
     {children ?? (
       <>
-        <HugeiconsIcon aria-hidden icon={ZoomOutIcon} />
+        <Icon name="zoom-out" />
         <span className="sr-only">Zoom out</span>
       </>
     )}
@@ -681,7 +674,7 @@ const LightboxPrevious = ({
   >
     {children ?? (
       <>
-        <HugeiconsIcon aria-hidden icon={ArrowLeft01Icon} />
+        <Icon name="chevron-left" />
         <span className="sr-only">Previous</span>
       </>
     )}
@@ -708,7 +701,7 @@ const LightboxNext = ({
   >
     {children ?? (
       <>
-        <HugeiconsIcon aria-hidden icon={ArrowRight01Icon} />
+        <Icon name="chevron-right" />
         <span className="sr-only">Next</span>
       </>
     )}

@@ -32,7 +32,7 @@ export default function ButtonLoadingDirectionsExample() {
                 size="icon"
                 aria-label={isRtl ? "تحديث" : "Refresh"}
               >
-                <Icon name="arrow-up-01" />
+                <Icon name="chevron-up" />
               </Button>
             </div>
           </DirectionProvider>

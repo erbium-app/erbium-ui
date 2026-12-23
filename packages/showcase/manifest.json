@@ -3229,6 +3229,26 @@
     ]
   },
   {
+    "name": "icons",
+    "title": "Foundations/Icons",
+    "variants": [
+      {
+        "exportName": "Appearance",
+        "slug": "appearance",
+        "source": "src/icons/variants/appearance.tsx",
+        "usage": ["src/icons/variants/appearance.tsx"],
+        "title": "Appearance"
+      },
+      {
+        "exportName": "Gallery",
+        "slug": "gallery",
+        "source": "src/icons/variants/gallery.tsx",
+        "usage": ["src/icons/variants/gallery.tsx"],
+        "title": "Gallery"
+      }
+    ]
+  },
+  {
     "name": "input",
     "title": "Components/Input",
     "variants": [

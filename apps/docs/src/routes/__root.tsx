@@ -1,8 +1,6 @@
 import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
 import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
-import spriteUrl from "@erbium-ui/icons/sprite.svg?url";
 import { Feedback } from "@erbium/devtools/feedback";
-import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { TooltipProvider } from "@erbium/ui/components/tooltip";
 import { themeScript } from "@erbium/ui/hooks/use-theme";
@@ -51,15 +49,13 @@ const Root = () => {
       <body className="font-sans">
         <ScriptOnce>{themeScript}</ScriptOnce>
         <HotkeysProvider defaultOptions={{ platform: platform ?? undefined }}>
-          <IconSpriteProvider href={spriteUrl}>
-            <SkeletonProvider>
-              <TooltipProvider>
-                <Shell>
-                  <Outlet />
-                </Shell>
-              </TooltipProvider>
-            </SkeletonProvider>
-          </IconSpriteProvider>
+          <SkeletonProvider>
+            <TooltipProvider>
+              <Shell>
+                <Outlet />
+              </Shell>
+            </TooltipProvider>
+          </SkeletonProvider>
         </HotkeysProvider>
         <Feedback appName="Docs" />
         <Scripts />

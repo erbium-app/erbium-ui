@@ -80,7 +80,7 @@ const ShowcaseGallery = ({
                         aria-label="Exit full screen"
                         render={<ToolbarButton size="icon-sm" />}
                       >
-                        <Icon name="cancel-01" />
+                        <Icon name="x" />
                       </LightboxClose>
                     }
                   />

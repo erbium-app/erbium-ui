@@ -76,6 +76,7 @@
         "react-dom": "catalog:",
       },
       "devDependencies": {
+        "@erbium-ui/icons": "workspace:*",
         "@erbium/devtools": "workspace:*",
         "@storybook/addon-docs": "catalog:",
         "@storybook/addon-themes": "catalog:",
@@ -177,10 +178,22 @@
     "packages/icons": {
       "name": "@erbium-ui/icons",
       "version": "0.1.0",
-      "devDependencies": {
+      "dependencies": {
         "svgo": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
+        "effect": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
         "vite-plus": "catalog:",
       },
+      "peerDependencies": {
+        "vite": ">=6.3.0",
+      },
+      "optionalPeers": [
+        "vite",
+      ],
     },
     "packages/infra": {
       "name": "@erbium/infra",
@@ -291,11 +304,10 @@
         "@base-ui/react": "catalog:",
         "@daypicker/persian": "catalog:",
         "@daypicker/react": "catalog:",
+        "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
         "@erbium/content": "workspace:*",
         "@erbium/ui": "workspace:*",
-        "@hugeicons/core-free-icons": "catalog:",
-        "@hugeicons/react": "catalog:",
         "@pierre/diffs": "catalog:",
         "@shadcn/helpers": "catalog:",
         "@shadcn/react": "catalog:",
@@ -333,8 +345,6 @@
         "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
         "@foresightjs/react": "catalog:",
-        "@hugeicons/core-free-icons": "catalog:",
-        "@hugeicons/react": "catalog:",
         "@pierre/diffs": "catalog:",
         "@pierre/highlights": "catalog:",
         "@pierre/trees": "catalog:",
@@ -401,8 +411,6 @@
     "@effect/platform-bun": "4.2.1",
     "@effect/platform-node": "4.2.1",
     "@foresightjs/react": "5.0.0",
-    "@hugeicons/core-free-icons": "^4.5.1",
-    "@hugeicons/react": "^1.1.11",
     "@intellectronica/ruler": "0.3.46",
     "@pierre/diffs": "1.7.3",
     "@pierre/highlights": "0.7.0",
@@ -786,10 +794,6 @@
     "@github/browserslist-config": ["@github/browserslist-config@1.0.0", "", {}, "sha512-gIhjdJp/c2beaIWWIlsXdqXVRUz3r2BxBCpfz/F3JXHvSAQ1paMYjLH+maEATtENg+k5eLV7gA+9yPp762ieuw=="],
 
     "@henrygd/queue": ["@henrygd/queue@1.2.1", "", {}, "sha512-7cwj1aGKw/QROMIXBMZYLketKkFmeiEXyGu0EmnRkH4B8jPK/3nyubEAs3NbYpF3svT3qoJuKAR3JBp5mJAmQw=="],
-
-    "@hugeicons/core-free-icons": ["@hugeicons/core-free-icons@4.5.1", "", {}, "sha512-tufgZAhqSRbGedE6mFWB1lCWwsYa+qnKty6k78H8wJ/fNaAlY64YqP5i8eT9Mnm1I/JJGNRg93ILRmgsgKEMYA=="],
-
-    "@hugeicons/react": ["@hugeicons/react@1.1.11", "", { "peerDependencies": { "react": ">=16.0.0" } }, "sha512-Y5Ric97LUUqLG90nGruzqRtmZqid1V2QvvCaTZ7bHRs8ahmHLBCVBPc01mhwNaGSiyuAwv33DMd9kkuKmHut3Q=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

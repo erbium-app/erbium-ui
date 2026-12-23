@@ -3,7 +3,6 @@ import "#styles.css";
 import { Feedback } from "@erbium/devtools/feedback";
 import { ShowcaseProviders, ShowcaseSurface } from "@erbium/showcase/preview";
 import { DrawerIndent } from "@erbium/ui/components/drawer";
-import { IconSprite } from "@erbium/ui/components/icon-sprite";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/tanstack-react";
 import { createElement } from "react";
@@ -37,7 +36,6 @@ const preview: Preview = {
       return createElement(
         ShowcaseProviders,
         { toast: !isDocs },
-        !isDocs && createElement(IconSprite),
         isDocs
           ? createElement(ShowcaseSurface, null, createElement(Story))
           : createElement(

@@ -157,7 +157,7 @@ const MessageScrollerButton = ({
   >
     {children ?? (
       <>
-        <Icon name="arrow-down-01" />
+        <Icon name="chevron-down" />
         <span className="sr-only">
           {direction === "end" ? "Scroll to end" : "Scroll to start"}
         </span>

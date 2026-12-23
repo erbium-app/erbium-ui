@@ -7,7 +7,7 @@ The examples change the appearance of this docs page and save the selected prefe
 
 ## Theme Toggle
 
-Install the ready-to-use block in a project with the [Erbium styles and icon sprite](/docs/installation) set up.
+Install the ready-to-use block in a project with the [Erbium styles and icons](/docs/installation) set up.
 
 ```sh
 bunx shadcn add @erbium/theme-toggle

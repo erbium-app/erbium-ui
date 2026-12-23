@@ -40,8 +40,6 @@
       "@effect/platform-bun": "4.2.1",
       "@effect/platform-node": "4.2.1",
       "@foresightjs/react": "5.0.0",
-      "@hugeicons/core-free-icons": "^4.5.1",
-      "@hugeicons/react": "^1.1.11",
       "@intellectronica/ruler": "0.3.46",
       "@pierre/diffs": "1.7.3",
       "@pierre/highlights": "0.7.0",
@@ -220,7 +218,6 @@
     "react:publish:dry": "cd packages/react && vp pm publish --dry-run",
     "icons:generate": "vp run --filter ./packages/icons --fail-if-no-match generate",
     "icons:check": "vp run --filter ./packages/icons --fail-if-no-match check",
-    "icons:dev": "vp run --filter ./packages/icons --fail-if-no-match dev",
     "icons:pack": "mkdir -p dist && cd packages/icons && vp pm pack --pack-destination ../../dist",
     "icons:publish:dry": "cd packages/icons && vp pm publish --dry-run"
   },

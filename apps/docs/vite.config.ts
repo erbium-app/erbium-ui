@@ -3,6 +3,7 @@ import { cp } from "node:fs/promises";
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
 import { publishRevisions } from "@erbium-ui/cli/src/publish";
+import { icons } from "@erbium-ui/icons/vite";
 import { sourceInspector } from "@erbium/devtools/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -44,6 +45,7 @@ export default defineConfig(({ isPreview }) => ({
       root,
       toolingPlugins: () => [contentPlugin()],
     }),
+    icons(),
     tailwindcss({ optimize: { minify: false } }),
     registryPlugin(),
     tanstackStart({

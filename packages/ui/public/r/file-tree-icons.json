@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-tree-icons",
+  "type": "registry:lib",
+  "title": "File Tree Icons",
+  "description": "Erbium file tree icons lib.",
+  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "registryDependencies": ["@erbium/file-icons"],
+  "files": [
+    {
+      "path": "src/lib/file-tree-icons.ts",
+      "target": "@lib/file-tree-icons.ts",
+      "type": "registry:lib",
+      "content": "import { iconSymbolId } from \"@erbium-ui/icons\";\nimport type { IconName } from \"@erbium-ui/icons\";\nimport { iconSymbols } from \"@erbium-ui/icons/symbols\";\n\nimport {\n  byFileExtension,\n  byFileName,\n  byFileNameContains,\n  fallback,\n} from \"@/registry/erbium/lib/file-icons\";\nimport type { IconRules } from \"@/registry/erbium/lib/file-icons\";\n\n/*\n * Pierre's tree draws icons from a sprite in its shadow root, which it takes as text. This is\n * apart from `file-icons` because that text is in the bundle of whatever imports it.\n */\n\nconst treeIcons = (rules: IconRules) =>\n  Object.fromEntries(\n    Object.entries(rules).map(([key, name]) => [key, iconSymbolId(name)])\n  );\n\nconst slots = {\n  \"file-tree-icon-chevron\": \"chevron-down\",\n  \"file-tree-icon-ellipsis\": \"more-horizontal\",\n  \"file-tree-icon-file\": fallback,\n  \"file-tree-icon-lock\": \"lock\",\n} satisfies IconRules;\n\nconst names = new Set<IconName>(\n  [slots, byFileExtension, byFileName, byFileNameContains].flatMap((rules) =>\n    Object.values(rules)\n  )\n);\n\nconst symbols = [...names].map((name) => iconSymbols[name]).join(\"\");\n\nconst fileTreeIcons = {\n  byFileExtension: treeIcons(byFileExtension),\n  byFileName: treeIcons(byFileName),\n  byFileNameContains: treeIcons(byFileNameContains),\n  colored: false,\n  remap: treeIcons(slots),\n  set: \"none\",\n  spriteSheet: `<svg xmlns=\"http://www.w3.org/2000/svg\">${symbols}</svg>`,\n} as const;\n\nexport { fileTreeIcons };\n"
+    }
+  ]
+}

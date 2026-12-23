@@ -5,7 +5,7 @@ export default function ButtonRoundedExample() {
   return (
     <div className="flex flex-col gap-section">
       <Button variant="outline" size="icon" className="rounded-full">
-        <Icon name="arrow-up-01" />
+        <Icon name="chevron-up" />
       </Button>
     </div>
   );

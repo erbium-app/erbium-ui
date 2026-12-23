@@ -20,12 +20,11 @@ import type { ComponentProps, ReactNode } from "react";
 import { Matrix } from "#blocks/matrix";
 import { settledClassName } from "#classes/settled";
 import { Alert, AlertDescription } from "#components/alert";
-import { useIconSpriteHref } from "#components/icon";
 import { Marker, MarkerContent, MarkerIcon } from "#components/marker";
 import { useCopyToClipboard } from "#hooks/use-copy-to-clipboard";
 import {
-  createResponseElementHooks,
   responseCopyButtons,
+  responseElementHooks,
   showCopyStatus,
 } from "#lib/streaming-response-markup";
 import { cn } from "#lib/utils";
@@ -195,13 +194,6 @@ const StreamingResponseContent = ({
   ...props
 }: StreamingResponseContentProps) => {
   const { status, text } = useStreamingResponse();
-  const spriteHref = useIconSpriteHref();
-
-  const hooks = useMemo(
-    () => createResponseElementHooks(spriteHref),
-    [spriteHref]
-  );
-
   const clipboard = useCopyToClipboard();
   // A position rather than an element, which Pierre may replace.
   const copied = useRef<{ content: Element; index: number } | null>(null);
@@ -263,7 +255,7 @@ const StreamingResponseContent = ({
           aria-busy={isResponseBusy(status) || undefined}
           caret={caret === false ? undefined : caret}
           className={contentClassName}
-          components={{ ...hooks, ...components }}
+          components={{ ...responseElementHooks, ...components }}
           data-slot="streaming-response-content"
           isAnimating={status === "streaming"}
           onClick={handleClick}

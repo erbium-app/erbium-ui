@@ -21,6 +21,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@erbium-ui/icons": "workspace:*",
     "@erbium/devtools": "workspace:*",
     "@storybook/addon-docs": "catalog:",
     "@storybook/addon-themes": "catalog:",

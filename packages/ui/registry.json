@@ -1727,7 +1727,7 @@
       "dependencies": ["@pierre/trees"],
       "registryDependencies": [
         "@erbium/direction",
-        "@erbium/file-icons",
+        "@erbium/file-tree-icons",
         "@erbium/tree-theme",
         "@erbium/utils"
       ],
@@ -1736,6 +1736,21 @@
           "path": "src/blocks/file-tree.tsx",
           "target": "@blocks/file-tree.tsx",
           "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "file-tree-icons",
+      "type": "registry:lib",
+      "title": "File Tree Icons",
+      "description": "Erbium file tree icons lib.",
+      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "registryDependencies": ["@erbium/file-icons"],
+      "files": [
+        {
+          "path": "src/lib/file-tree-icons.ts",
+          "target": "@lib/file-tree-icons.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -1916,6 +1931,16 @@
           "path": "src/components/icon.tsx",
           "target": "@ui/icon.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "src/icons/brands/README.md",
+          "target": "~/src/icons/brands/README.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/icons/ui/README.md",
+          "target": "~/src/icons/ui/README.md",
+          "type": "registry:file"
         }
       ]
     },
@@ -2075,14 +2100,10 @@
       "type": "registry:block",
       "title": "Lightbox",
       "description": "Erbium lightbox block.",
-      "dependencies": [
-        "@base-ui/utils",
-        "@hugeicons/core-free-icons",
-        "@hugeicons/react",
-        "@ramka/react"
-      ],
+      "dependencies": ["@base-ui/utils", "@ramka/react"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/icon",
         "@erbium/step-indicator",
         "@erbium/tooltip",
         "@erbium/truncate",
@@ -3078,7 +3099,6 @@
       ],
       "registryDependencies": [
         "@erbium/alert",
-        "@erbium/icon",
         "@erbium/marker",
         "@erbium/matrix",
         "@erbium/settled-classes",

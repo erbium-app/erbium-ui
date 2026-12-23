@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All icons examples.",
+  "name": "icons-examples",
+  "registryDependencies": [
+    "@erbium-examples/icons-appearance",
+    "@erbium-examples/icons-gallery"
+  ],
+  "title": "Icons examples",
+  "type": "registry:item"
+}

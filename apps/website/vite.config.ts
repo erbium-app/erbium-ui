@@ -1,3 +1,4 @@
+import { icons } from "@erbium-ui/icons/vite";
 import { sourceInspector } from "@erbium/devtools/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -7,6 +8,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   plugins: [
     sourceInspector(),
+    icons(),
     tailwindcss(),
     tanstackStart(),
     // React Compiler through oxc-transform-react, as in the docs. Keep react() after

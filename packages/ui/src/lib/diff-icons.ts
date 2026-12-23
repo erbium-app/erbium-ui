@@ -1,6 +1,5 @@
-import { iconDefinitions } from "@erbium-ui/icons";
+import { iconHref, iconSymbolId } from "@erbium-ui/icons";
 import type { IconName } from "@erbium-ui/icons";
-import { spriteSheets } from "@erbium-ui/icons/sprite";
 
 // Pierre draws its controls from a sprite inside the shadow root. Point the
 // icons Erbium renders at the shared set so a diff matches the rest of the UI.
@@ -10,18 +9,31 @@ const replacements = new Map<string, IconName>([
   ["diffs-icon-plus", "plus"],
 ]);
 
-const markup = `<svg data-icon-sprite data-erbium-icons aria-hidden="true" width="0" height="0">${[
-  ...replacements.values(),
-]
-  .map((name) => {
-    const match = new RegExp(
-      `<symbol[^>]*\\sid="${iconDefinitions[name].id}"[\\s\\S]*?</symbol>`,
-      "u"
-    ).exec(spriteSheets.ui);
+/** Copies symbols of the page's `IconSprite` into the root, which cannot see them itself. */
+const adoptSymbols = (root: ShadowRoot) => {
+  if (root.querySelector("[data-erbium-icons]")) {
+    return;
+  }
 
-    return match?.[0] ?? "";
-  })
-  .join("")}</svg>`;
+  const symbols = [...replacements.values()].flatMap((name) => {
+    const symbol = document.querySelector(`#${iconSymbolId(name)}`);
+
+    return symbol ? [symbol.cloneNode(true)] : [];
+  });
+
+  if (symbols.length === 0) {
+    return;
+  }
+
+  const sprite = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+  sprite.dataset.erbiumIcons = "";
+  sprite.setAttribute("aria-hidden", "true");
+  sprite.setAttribute("width", "0");
+  sprite.setAttribute("height", "0");
+  sprite.append(...symbols);
+  root.prepend(sprite);
+};
 
 const applyDiffIcons = (host: HTMLElement) => {
   const root = host.shadowRoot;
@@ -30,21 +42,23 @@ const applyDiffIcons = (host: HTMLElement) => {
     return;
   }
 
-  if (!root.querySelector("[data-erbium-icons]")) {
-    const template = document.createElement("template");
-    // oxlint-disable-next-line github/no-inner-html -- the markup comes from the bundled icon sprite, never from input.
-    template.innerHTML = markup;
-    root.prepend(template.content);
-  }
-
   for (const use of root.querySelectorAll("use")) {
     const name = replacements.get(
       use.getAttribute("href")?.replace(/^#/u, "") ?? ""
     );
 
-    if (name) {
-      use.setAttribute("href", `#${iconDefinitions[name].id}`);
+    if (!name) {
+      continue;
     }
+
+    const href = iconHref(name);
+
+    // A sprite file reaches into a shadow root by itself.
+    if (href.startsWith("#")) {
+      adoptSymbols(root);
+    }
+
+    use.setAttribute("href", href);
   }
 };
 

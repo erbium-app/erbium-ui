@@ -7694,8 +7694,6 @@
         "@erbium/code-block",
         "@erbium/csp-provider",
         "@erbium/field",
-        "@erbium/icon",
-        "@erbium/icon-sprite",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/textarea",
@@ -14848,6 +14846,89 @@
         {
           "path": "src/hover-card/variants/trigger-delays.tsx",
           "target": "@components/showcase/hover-card/variants/trigger-delays.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "icons-appearance",
+      "type": "registry:component",
+      "title": "Icons: Appearance",
+      "description": "An icon takes its size from the component it sits in and its color from the text around it. Outside a component, size it with a class. `--icon-stroke-width` changes the weight of interface icons and is `1.5` by default. File-type icons are filled shapes, so it does not affect them.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/icons/variants/appearance.tsx",
+          "target": "@components/showcase/icons/variants/appearance.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All icons examples.",
+      "name": "icons-examples",
+      "registryDependencies": [
+        "@erbium-examples/icons-appearance",
+        "@erbium-examples/icons-gallery"
+      ],
+      "title": "Icons examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "icons-gallery",
+      "type": "registry:component",
+      "title": "Icons: Gallery",
+      "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
+      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "registryDependencies": ["@erbium/icon", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/icons/variants/gallery.tsx",
+          "target": "@components/showcase/icons/variants/gallery.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "icons-stories",
+      "type": "registry:item",
+      "title": "Icons stories",
+      "description": "All icons variants as portable React CSF stories.",
+      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/csp-provider",
+        "@erbium/icon",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/icons/icons.stories.tsx",
+          "target": "@components/showcase/icons/icons.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/icons/variants/appearance.tsx",
+          "target": "@components/showcase/icons/variants/appearance.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/icons/variants/gallery.tsx",
+          "target": "@components/showcase/icons/variants/gallery.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]

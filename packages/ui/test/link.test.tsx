@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { Button } from "#components/button";
 import { TargetLink } from "#components/link";
 import { isExternalUrl } from "#lib/external-link";
-import { createResponseElementHooks } from "#lib/streaming-response-markup";
+import { responseElementHooks } from "#lib/streaming-response-markup";
 
 const site = "https://base-ui.com";
 
@@ -63,8 +63,8 @@ describe(isExternalUrl, () => {
   });
 });
 
-describe(createResponseElementHooks, () => {
-  const { a } = createResponseElementHooks("/icons.svg");
+describe("response links", () => {
+  const { a } = responseElementHooks;
 
   it("treats links in a response as Link does", () => {
     expect(a?.(`<a data-markdown="a" href="${site}">Base UI</a>`)).toBe(

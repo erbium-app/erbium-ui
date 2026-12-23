@@ -59,8 +59,6 @@
     "@erbium-ui/icons": "workspace:*",
     "@erbium-ui/react": "workspace:*",
     "@foresightjs/react": "catalog:",
-    "@hugeicons/core-free-icons": "catalog:",
-    "@hugeicons/react": "catalog:",
     "@pierre/diffs": "catalog:",
     "@pierre/highlights": "catalog:",
     "@pierre/trees": "catalog:",

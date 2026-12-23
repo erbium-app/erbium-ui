@@ -1,10 +1,8 @@
 import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
 import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
-import spriteUrl from "@erbium-ui/icons/sprite.svg?url";
 import { Feedback } from "@erbium/devtools/feedback";
 import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
 import { DrawerIndent, DrawerProvider } from "@erbium/ui/components/drawer";
-import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { Toaster } from "@erbium/ui/components/toast";
 import { TooltipProvider } from "@erbium/ui/components/tooltip";
@@ -48,21 +46,19 @@ const Root = () => {
       <body className="font-sans">
         <ScriptOnce>{themeScript}</ScriptOnce>
         <HotkeysProvider defaultOptions={{ platform: platform ?? undefined }}>
-          <IconSpriteProvider href={spriteUrl}>
-            <SkeletonProvider>
-              <TooltipProvider>
-                {/* App-wide, so pages outside the shell, such as Not found, have them too. */}
-                <DrawerProvider>
-                  <LightboxProvider>
-                    <DrawerIndent>
-                      <Outlet />
-                    </DrawerIndent>
-                  </LightboxProvider>
-                  <Toaster />
-                </DrawerProvider>
-              </TooltipProvider>
-            </SkeletonProvider>
-          </IconSpriteProvider>
+          <SkeletonProvider>
+            <TooltipProvider>
+              {/* App-wide, so pages outside the shell, such as Not found, have them too. */}
+              <DrawerProvider>
+                <LightboxProvider>
+                  <DrawerIndent>
+                    <Outlet />
+                  </DrawerIndent>
+                </LightboxProvider>
+                <Toaster />
+              </DrawerProvider>
+            </TooltipProvider>
+          </SkeletonProvider>
         </HotkeysProvider>
         <Feedback appName="Website" />
         <Scripts />

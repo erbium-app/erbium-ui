@@ -30,12 +30,12 @@ export const permissions: CascaderNode[] = [
       {
         value: "members.invite",
         label: "Invite members",
-        icon: <Icon name="plus-sign" aria-hidden="true" />,
+        icon: <Icon name="plus" aria-hidden="true" />,
       },
       {
         value: "members.remove",
         label: "Remove members",
-        icon: <Icon name="minus-sign" aria-hidden="true" />,
+        icon: <Icon name="minus" aria-hidden="true" />,
       },
       {
         value: "members.roles",

@@ -34,7 +34,7 @@ export default function SpinnerInputGroupExample() {
             <InputGroupAddon align="block-end">
               {direction === "rtl" ? "در حال اعتبارسنجی..." : "Validating..."}
               <InputGroupButton className="ms-auto" variant="default">
-                <Icon name="arrow-up-01" />
+                <Icon name="chevron-up" />
                 <span className="sr-only">
                   {direction === "rtl" ? "ارسال" : "Send"}
                 </span>

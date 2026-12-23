@@ -234,7 +234,7 @@ const ConversionMenu = () => {
     <Menu modal={false}>
       <MenuTrigger render={<ToolbarButton size="sm" />}>
         {label ?? "Turn into"}
-        <Icon name="arrow-down-01" />
+        <Icon name="chevron-down" />
       </MenuTrigger>
       <MenuContent
         align="start"
@@ -285,7 +285,7 @@ const DocumentControls = () => (
     <Menu>
       <MenuTrigger render={<Button size="sm" variant="ghost" />}>
         Block actions
-        <Icon name="arrow-down-01" />
+        <Icon name="chevron-down" />
       </MenuTrigger>
       <MenuContent align="start">
         <BlockActionItems />

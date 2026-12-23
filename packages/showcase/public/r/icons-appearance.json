@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icons-appearance",
+  "type": "registry:component",
+  "title": "Icons: Appearance",
+  "description": "An icon takes its size from the component it sits in and its color from the text around it. Outside a component, size it with a class. `--icon-stroke-width` changes the weight of interface icons and is `1.5` by default. File-type icons are filled shapes, so it does not affect them.",
+  "registryDependencies": ["@erbium/button", "@erbium/icon", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nexport default function IconsAppearanceExample() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-section\">\n      <Button variant=\"outline\">\n        <Icon name=\"download-01\" />\n        Download\n      </Button>\n      <Icon name=\"heart\" className=\"size-6 text-error\" />\n      <Icon name=\"heart\" className=\"size-6 [--icon-stroke-width:2.5]\" />\n      <Icon name=\"lang-typescript-duo\" className=\"size-6\" />\n    </div>\n  );\n}\n",
+      "path": "src/icons/variants/appearance.tsx",
+      "target": "@components/showcase/icons/variants/appearance.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

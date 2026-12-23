@@ -15,7 +15,7 @@ export default function ButtonPlaygroundExample(
 
   return (
     <Button {...args} aria-label={iconOnly ? "Submit" : undefined}>
-      {iconOnly ? <Icon name="arrow-up-01" /> : "Button"}
+      {iconOnly ? <Icon name="chevron-up" /> : "Button"}
     </Button>
   );
 }

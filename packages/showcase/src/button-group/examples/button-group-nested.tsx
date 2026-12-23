@@ -24,10 +24,10 @@ export default function ButtonGroupNestedExample() {
       </ButtonGroup>
       <ButtonGroup>
         <Button variant="outline" size="icon-sm" aria-label="Previous">
-          <Icon name="arrow-left-01" />
+          <Icon name="chevron-left" />
         </Button>
         <Button variant="outline" size="icon-sm" aria-label="Next">
-          <Icon name="arrow-right-01" />
+          <Icon name="chevron-right" />
         </Button>
       </ButtonGroup>
     </ButtonGroup>

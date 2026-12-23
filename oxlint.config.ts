@@ -252,6 +252,25 @@ export default {
         deny: ["[--surface-face:*]", "*:[--surface-face:*]"],
       },
     ],
+    // One icon system: a second library adds its own weight, sizes and bundle cost.
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: [
+              "@hugeicons/*",
+              "@phosphor-icons/*",
+              "@tabler/icons*",
+              "lucide*",
+              "react-icons*",
+            ],
+            message:
+              'Draw icons with Icon from "@erbium/ui/components/icon". Add a missing one as an SVG in packages/icons/svg.',
+          },
+        ],
+      },
+    ],
     "vite-plus/prefer-vite-plus-imports": "error",
   },
   settings: {

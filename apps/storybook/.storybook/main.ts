@@ -1,3 +1,4 @@
+import { icons } from "@erbium-ui/icons/vite";
 import { sourceInspector } from "@erbium/devtools/vite";
 import type { StorybookConfig } from "@storybook/tanstack-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,6 +17,8 @@ const config: StorybookConfig = {
       // SAFETY: As for Tailwind below, the cast only bridges two copies of the Vite types.
       sourceInspector() as NonNullable<typeof viteConfig.plugins>[number],
       ...(viteConfig.plugins ?? []),
+      // SAFETY: The cast bridges the same two copies of the Vite types.
+      icons() as NonNullable<typeof viteConfig.plugins>[number],
       // SAFETY: Vite flattens nested plugin arrays, so the Tailwind plugins are one valid entry.
       // The cast only bridges the Vite types of Tailwind and Storybook.
       tailwindcss() as NonNullable<typeof viteConfig.plugins>[number],

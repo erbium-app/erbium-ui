@@ -96,7 +96,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                           }
                         >
                           <Icon
-                            name="arrow-left-01"
+                            name="chevron-left"
                             className="rtl:rotate-180"
                           />
                         </TooltipTrigger>
@@ -116,7 +116,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                           }
                         >
                           <Icon
-                            name="arrow-right-01"
+                            name="chevron-right"
                             className="rtl:rotate-180"
                           />
                         </TooltipTrigger>
@@ -241,7 +241,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                   className={`${buttonVariants({ variant: "outline" })} h-auto min-w-0 flex-col items-start gap-tight px-4 py-(--docs-pagination-block) text-control whitespace-normal`}
                 >
                   <span className="flex items-center gap-related text-metadata text-muted-foreground">
-                    <Icon name="arrow-left-01" className="rtl:rotate-180" />
+                    <Icon name="chevron-left" className="rtl:rotate-180" />
                     Previous
                   </span>
                   <strong>{previousPage.title}</strong>
@@ -254,7 +254,7 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                 >
                   <span className="flex items-center gap-related text-metadata text-muted-foreground">
                     Next
-                    <Icon name="arrow-right-01" className="rtl:rotate-180" />
+                    <Icon name="chevron-right" className="rtl:rotate-180" />
                   </span>
                   <strong>{nextPage.title}</strong>
                 </Link>

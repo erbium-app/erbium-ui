@@ -590,6 +590,24 @@ const styleFiles = styleDirectoryFiles
 // @erbium-ui/fonts and self-hosted through the consumer's bundler.
 const fontLicenses = ["OFL.txt", "Vazirmatn-OFL.txt", "PaperMono-OFL.txt"];
 
+const plainFile = "registry:file";
+
+// `Icon` brings the folders that apps copy their own SVG files into. The Vite plugin of
+// @erbium-ui/icons reads them, and what an icon is for follows from its folder.
+const iconFolders = ["brands", "ui"];
+
+for (const item of sourceItems) {
+  if (item.name === "icon") {
+    item.files.push(
+      ...iconFolders.map((folder) => ({
+        path: `src/icons/${folder}/README.md`,
+        target: `~/src/icons/${folder}/README.md`,
+        type: plainFile,
+      }))
+    );
+  }
+}
+
 /** @type {RegistryItem} */
 const stylesItem = {
   dependencies: [
@@ -606,12 +624,12 @@ const stylesItem = {
     ...styleFiles.map((file) => ({
       path: `src/styles/${file}`,
       target: `~/src/styles/${file}`,
-      type: "registry:file",
+      type: plainFile,
     })),
     ...fontLicenses.map((file) => ({
       path: `src/assets/fonts/${file}`,
       target: `~/src/assets/fonts/${file}`,
-      type: "registry:file",
+      type: plainFile,
     })),
   ],
   name: "styles",

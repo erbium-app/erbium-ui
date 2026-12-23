@@ -34,7 +34,7 @@ Blocks in a response look and behave like Erbium's components, in the same theme
 | `<kbd>`, with `allowedHtml={{ kbd: [] }}` | [Kbd](/docs/components/kbd) |
 | An island that is not ready | A [Marker](/docs/components/marker) |
 
-Headings, lists, quotes, links and inline code follow [Typography](/docs/foundations/typography). Icons come from the same sprite as `Icon`, including one set with `IconSpriteProvider`. Images do not open in a lightbox.
+Headings, lists, quotes, links and inline code follow [Typography](/docs/foundations/typography). Icons come from the same [set](/docs/foundations/icons) as `Icon`, your own included. Images do not open in a lightbox.
 
 Text wraps plainly, both while a reply streams and after it ends, so no line moves when it finishes. Pretty or balanced wrapping would re-flow lines at that point.
 

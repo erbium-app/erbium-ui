@@ -93,8 +93,6 @@ The shell is one layout among the app's routes, so it does not mount what every 
 - `DrawerProvider` and `DrawerIndent` from [Drawer](/docs/components/drawer). The indent wraps the shell, so any drawer opened inside it scales the page back behind it. The fixed desktop sidebar follows the indent's `--drawer-indent-top` offset, so it stays in view when the page has scrolled.
 - `Toaster` from [Toast](/docs/components/toast), for notifications created with `toast.add`. It follows an element into fullscreen, where the browser hides everything else.
 
-Mount the toaster inside the providers its icons need, such as `IconSpriteProvider`.
-
 ## Without a header
 
 The header is optional. Leave it out when pages carry their own titles, as a documentation site does. The header is where the sidebar trigger lives, so place `SidebarTrigger` yourself, for example in a bar shown only on mobile. Beside a panel that never collapses, the trigger hides on desktop and opens the sheet on mobile.

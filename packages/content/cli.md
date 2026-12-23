@@ -5,7 +5,7 @@ description: Install, track, and update component source, or publish your own Er
 
 The Erbium CLI copies components, styles, and examples into your project as source files. Edit them alongside the rest of your app. Erbium records the original bytes of each managed file so you can see what changed locally, review new releases, and merge upstream changes when you choose to update.
 
-Use Node.js 22.18 or later and Git in a TypeScript React project with shadcn configured. Follow [Installation](/docs/installation) for the app setup, global styles, and icon sprite.
+Use Node.js 22.18 or later and Git in a TypeScript React project with shadcn configured. Follow [Installation](/docs/installation) for the app setup, global styles, and icons.
 
 ## Work with an agent
 

@@ -8,6 +8,7 @@ export default defineConfig({
           input: [
             "svg/**/*.svg",
             "scripts/**",
+            "src/svg.js",
             "package.json",
             "vite.config.ts",
             "../../bun.lock",
@@ -18,4 +19,5 @@ export default defineConfig({
       },
     },
   },
+  test: { include: ["test/**/*.test.ts"] },
 });

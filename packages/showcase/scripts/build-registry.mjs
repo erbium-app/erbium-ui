@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import iconsPackage from "@erbium-ui/icons/package.json" with { type: "json" };
 import reactPackage from "@erbium-ui/react/package.json" with { type: "json" };
 import uiRegistry from "@erbium/ui/registry.json" with { type: "json" };
 
@@ -34,6 +35,11 @@ const root = path.dirname(import.meta.dirname);
 const sourceRoot = path.join(root, "src");
 const check = process.argv.includes("--check");
 const showcaseDependencies = new Map(Object.entries(packageJson.dependencies));
+
+// Consumers install the published packages outside this workspace.
+const publishedPackages = new Map(
+  [iconsPackage, reactPackage].map(({ name, version }) => [name, version])
+);
 
 const defaultCatalog = new Map(
   Object.entries(workspaceJson.workspaces.catalog)
@@ -90,9 +96,10 @@ const dependencyVersion = (name) => {
     throw new Error(`Undeclared showcase dependency: ${name}`);
   }
 
-  // Consumers install the published primitive package outside this workspace.
-  if (name === reactPackage.name && version.startsWith("workspace:")) {
-    return `^${reactPackage.version}`;
+  const published = publishedPackages.get(name);
+
+  if (published !== undefined && version.startsWith("workspace:")) {
+    return `^${published}`;
   }
 
   if (!version.startsWith("catalog:")) {
