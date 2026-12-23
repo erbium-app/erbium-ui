@@ -25,7 +25,7 @@ export default function ComposerModelExample() {
           <Composer.Input placeholder="Ask anything" />
           <Composer.Toolbar>
             <Composer.Tools />
-            <ModelSelector className="w-40" />
+            <ModelSelector className="w-48" />
             <div className="ms-auto flex items-center gap-related">
               <ContextMeter used={82_000} limit={200_000} />
               <Composer.Submit />

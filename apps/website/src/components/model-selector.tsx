@@ -345,9 +345,6 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
       ? undefined
       : providerById.get(selectedModel.provider);
 
-  const selectedEffort =
-    efforts.find((entry) => entry.value === effort)?.label ?? "High";
-
   const recentModels = recent.flatMap((id) => {
     const model = modelById.get(id);
 
@@ -382,7 +379,7 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
     >
       <SelectTrigger
         aria-label="Model"
-        className={cn("w-40", className)}
+        className={cn("w-48", className)}
         size="sm"
       >
         {selectedProvider !== undefined && (
@@ -397,9 +394,6 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
               <Truncate className="min-w-0" tooltip>
                 {selectedModel.name}
               </Truncate>
-              <Badge className="-mx-2 text-muted-foreground" variant="ghost">
-                {selectedEffort}
-              </Badge>
               {selectedModel.free === true && (
                 <Badge className="-mx-2 text-link" variant="ghost">
                   Free
