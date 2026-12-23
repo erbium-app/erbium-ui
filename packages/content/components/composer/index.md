@@ -69,7 +69,7 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 
 ## Stash
 
-`Composer.Stash` lets the user set the draft aside with its files, to send something else first. It holds one draft. While there is one, a button above the frame says so; it and the same shortcut bring the draft back and empty the stash. With unsent text in the box, the two change places. Hover the button to read the prompt: Markdown is rendered, and each file shows in the viewer its chip would use. Translate the button with `labels`. It also comes back by itself after the next send. See [the stash](/docs/react/composer#stash) for storage.
+`Composer.Stash` lets the user set the draft aside with its files, to send something else first. It holds one draft. While there is one, a chip above the frame says so; it and the same shortcut bring the draft back and empty the stash, and its remove button discards the draft. With unsent text in the box, the two change places. Hover the chip to read the prompt: Markdown is rendered, and each file shows in the viewer its chip would use. Translate the chip with `labels`. It also comes back by itself after the next send. See [the stash](/docs/react/composer#stash) for storage.
 
 ```tsx
 <Composer.Root scopeKey={threadId} label="Prompt" onSubmit={send}>

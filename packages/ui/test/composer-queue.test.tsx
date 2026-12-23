@@ -329,6 +329,21 @@ describe("stash", () => {
     expect(screen.queryByRole("button", { name: "1 stashed" })).toBeNull();
   });
 
+  it("removes the stashed prompt, and leaves the draft alone", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    const { box, stashed } = await setup({ draft: "later" });
+    await press(box, "s", { code: "KeyS", ctrlKey: true });
+    await click("Remove");
+
+    expect(stashed()).toBe("null");
+    expect(box.textContent).toBe("");
+    expect(screen.queryByRole("button", { name: "1 stashed" })).toBeNull();
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(box);
+    });
+  });
+
   it.each([
     ["MacIntel", { ctrlKey: true }],
     ["Win32", { altKey: true }],

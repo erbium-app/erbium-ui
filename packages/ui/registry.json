@@ -873,8 +873,8 @@
       ],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/chip",
         "@erbium/hover-card",
-        "@erbium/icon",
         "@erbium/inline-reference",
         "@erbium/reference-preview",
         "@erbium/use-composer-shortcut",

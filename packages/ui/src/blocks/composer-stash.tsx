@@ -1,4 +1,5 @@
 import {
+  useComposerActions,
   useComposerAvailability,
   useComposerStash,
 } from "@erbium-ui/react/composer";
@@ -24,8 +25,8 @@ import {
   ReferenceContentView,
 } from "#blocks/reference-preview";
 import { Button, ButtonShortcut } from "#components/button";
+import { Chip, ChipLabel, ChipRemove, ChipTrigger } from "#components/chip";
 import { HoverCard, HoverCardTrigger } from "#components/hover-card";
-import { Icon } from "#components/icon";
 import {
   InlineReferencePreviewLabel,
   InlineReferencePreviewMedia,
@@ -46,6 +47,7 @@ const stashLabels = {
   title: "Stashed prompt",
   restore: "Click to restore",
   swap: "Click to swap",
+  remove: "Remove",
 };
 
 type ComposerStashLabels = typeof stashLabels;
@@ -155,8 +157,8 @@ const StashedPrompt = ({ held }: { held: ComposerHeldDraft }) => {
 
 /**
  * Lets the reader set the draft aside from the keyboard to write something else first. While one
- * is set aside, a button says so and brings it back, and shows the prompt on hover. Render it in
- * the root, above the frame.
+ * is set aside, a chip says so: it brings the prompt back, shows it on hover, and can remove it.
+ * Render it in the root, above the frame.
  */
 const ComposerStash = ({
   stash,
@@ -165,6 +167,7 @@ const ComposerStash = ({
   className,
 }: ComposerStashProps) => {
   const { stashed, toggle } = useComposerStash(stash);
+  const { focus } = useComposerActions();
   const availability = useComposerAvailability();
   const text = { ...stashLabels, ...labels };
   const empty = availability === "empty";
@@ -183,40 +186,48 @@ const ComposerStash = ({
       <output className="sr-only">{stashed && text.stashed}</output>
       {stashed && (
         <div className={cn("flex justify-end", className)}>
-          <HoverCard>
-            <HoverCardTrigger
-              render={
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  // A draft being sent, or with a file on its way, cannot change places.
-                  disabled={
-                    !empty &&
-                    availability !== "ready" &&
-                    availability !== "blocked"
-                  }
-                  focusableWhenDisabled
-                  onClick={() => {
-                    toggle();
-                  }}
-                />
-              }
-            >
-              <Icon name="archive" />
-              {text.stashed}
-              {chord !== null && <ButtonShortcut hotkey={chord} />}
-            </HoverCardTrigger>
-            <QuickLookContent align="end">
-              <InlineReferencePreviewMedia>
-                <StashedPrompt held={stashed} />
-              </InlineReferencePreviewMedia>
-              <InlineReferencePreviewLabel
-                status={empty ? text.restore : text.swap}
+          <Chip variant="subtle" size="sm">
+            <HoverCard>
+              <HoverCardTrigger
+                render={
+                  <ChipTrigger
+                    // A draft being sent, or with a file on its way, cannot change places.
+                    disabled={
+                      !empty &&
+                      availability !== "ready" &&
+                      availability !== "blocked"
+                    }
+                    focusableWhenDisabled
+                    onClick={() => {
+                      toggle();
+                    }}
+                    render={<Button size="xs" variant="embedded" />}
+                  />
+                }
               >
-                {text.title}
-              </InlineReferencePreviewLabel>
-            </QuickLookContent>
-          </HoverCard>
+                <ChipLabel tooltip={false}>{text.stashed}</ChipLabel>
+                {chord !== null && <ButtonShortcut hotkey={chord} />}
+              </HoverCardTrigger>
+              <QuickLookContent align="end">
+                <InlineReferencePreviewMedia>
+                  <StashedPrompt held={stashed} />
+                </InlineReferencePreviewMedia>
+                <InlineReferencePreviewLabel
+                  status={empty ? text.restore : text.swap}
+                >
+                  {text.title}
+                </InlineReferencePreviewLabel>
+              </QuickLookContent>
+            </HoverCard>
+            <ChipRemove
+              label={text.remove}
+              onClick={() => {
+                stash.set(null);
+                // The button leaves with the prompt, so the draft takes the focus.
+                focus();
+              }}
+            />
+          </Chip>
         </div>
       )}
     </>

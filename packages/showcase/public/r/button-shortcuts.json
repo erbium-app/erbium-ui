@@ -3,7 +3,7 @@
   "name": "button-shortcuts",
   "type": "registry:block",
   "title": "Button: Shortcuts",
-  "description": "Place `ButtonShortcut` after the label. Button owns its spacing in both LTR and RTL layouts; the binding determines the platform label.\n\n`ButtonShortcut` only labels a binding. To also handle the key press, pass `hotkey` to `Button`: it clicks the button, announces the shortcut with `aria-keyshortcuts`, and reveals a hint while a modifier is held. A `ButtonShortcut` without its own `hotkey` then labels the button's shortcut. See the Kbd Hint example.",
+  "description": "Place `ButtonShortcut` after the label. Button owns its size and spacing at every button size, in both LTR and RTL layouts; the binding determines the platform label.\n\n`ButtonShortcut` only labels a binding. To also handle the key press, pass `hotkey` to `Button`: it clicks the button, announces the shortcut with `aria-keyshortcuts`, and reveals a hint while a modifier is held. A `ButtonShortcut` without its own `hotkey` then labels the button's shortcut. See the Kbd Hint example.",
   "registryDependencies": [
     "@erbium/button",
     "@erbium/direction",
@@ -11,7 +11,7 @@
   ],
   "files": [
     {
-      "content": "import KbdButtonExample from \"../../kbd/examples/kbd-button\";\n\nexport default function ButtonShortcutsExample() {\n  return <KbdButtonExample />;\n}\n",
+      "content": "import { Button, ButtonShortcut } from \"@/registry/erbium/ui/button.jsx\";\n\nimport KbdButtonExample from \"../../kbd/examples/kbd-button\";\n\nexport default function ButtonShortcutsExample() {\n  return (\n    <div className=\"grid gap-group\">\n      <KbdButtonExample />\n      {([\"outline\", \"default\"] as const).map((variant) => (\n        <div key={variant} className=\"flex flex-wrap items-center gap-related\">\n          {([\"xs\", \"sm\", \"default\", \"lg\"] as const).map((size) => (\n            <Button key={size} size={size} variant={variant}>\n              Save\n              <ButtonShortcut hotkey=\"Mod+S\" />\n            </Button>\n          ))}\n        </div>\n      ))}\n    </div>\n  );\n}\n",
       "path": "src/button/variants/shortcuts.tsx",
       "target": "@components/showcase/button/variants/shortcuts.tsx",
       "type": "registry:component"
