@@ -6,10 +6,10 @@
     "#styles.css": "./src/styles.css"
   },
   "scripts": {
-    "predev": "node ../../scripts/registry.mjs",
-    "dev": "storybook dev -p 6006",
-    "prebuild": "node ../../scripts/registry.mjs",
-    "build": "storybook build",
+    "predev": "vpx ../../scripts/registry.mjs",
+    "dev": "vp exec storybook dev -p 6006",
+    "prebuild": "vpx ../../scripts/registry.mjs",
+    "build": "vp exec storybook build",
     "preview": "vp preview --outDir storybook-static --port 6006",
     "typecheck": "vp check --no-fmt --no-lint",
     "registry:build": "vp run @erbium/showcase#registry:build"

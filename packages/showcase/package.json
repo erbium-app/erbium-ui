@@ -24,7 +24,7 @@
   },
   "scripts": {
     "generate": "vpx ./scripts/generate.ts",
-    "registry:build": "node scripts/build-registry.mjs",
+    "registry:build": "vpx scripts/build-registry.mjs",
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {

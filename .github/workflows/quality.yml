@@ -18,6 +18,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      VP_GIT_HOOKS: 0
     defaults:
       run:
         working-directory: project/erbium-ui
@@ -27,7 +29,7 @@ jobs:
           fetch-depth: 0
           path: project/erbium-ui
           persist-credentials: false
-      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      - uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           working-directory: project/erbium-ui
           node-version-file: .node-version

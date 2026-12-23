@@ -17,7 +17,7 @@ vp run deploy
 
 The production deployment is `prod` at `ui.erbium.app`. The root commands explicitly select the `default` Alchemy profile. Configure that profile with the Cloudflare account that owns the deployment domain. The profile command supports OAuth or an API token. Direct production Alchemy commands must pass `--stage prod --profile default`.
 
-For CI, provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the runner's secret environment and run `bun run deploy:ci`. Use your deployment account's ID and a token with Workers Scripts and the permissions needed for Alchemy's Cloudflare state backend and custom domains (Workers KV Storage, Account Settings Write, Secrets Store Write, Zone Read and DNS Edit). See [Cloudflare setup](https://alchemy.run/cloudflare/setup/) and [CI configuration](https://alchemy.run/environments/ci/).
+For CI, provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the runner's secret environment and run `vp run deploy:ci`. Use your deployment account's ID and a token with Workers Scripts and the permissions needed for Alchemy's Cloudflare state backend and custom domains (Workers KV Storage, Account Settings Write, Secrets Store Write, Zone Read and DNS Edit). See [Cloudflare setup](https://alchemy.run/cloudflare/setup/) and [CI configuration](https://alchemy.run/environments/ci/).
 
 ## Environment and secrets
 
@@ -61,10 +61,10 @@ Cloudflare Workers Builds runs installation and deployment remotely for pushes t
 
 ```sh
 # Build command
-bun install --frozen-lockfile
+vp install --frozen-lockfile
 
 # Deploy command (Alchemy builds the Start site and deploys it)
-bun run deploy:ci
+vp run deploy:ci
 ```
 
 The CI and preview deploy commands fetch missing Git history from `origin` before Alchemy builds the site. The registry uses that history to retain published revisions. The checkout stays on the commit selected by Workers Builds.

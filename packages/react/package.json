@@ -239,9 +239,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack && node scripts/finalize-dist.mjs",
-    "prepack": "vp run build && node scripts/manifest.mjs publish",
-    "postpack": "node scripts/manifest.mjs restore",
+    "build": "vp pack && vpx scripts/finalize-dist.mjs",
+    "prepack": "vp run build && vpx scripts/manifest.mjs publish",
+    "postpack": "vpx scripts/manifest.mjs restore",
     "test": "vp test",
     "typecheck": "vp check --no-fmt --no-lint"
   },

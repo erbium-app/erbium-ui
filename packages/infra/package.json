@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "profile": "alchemy profile edit --profile default",
-    "plan": "node ../../scripts/registry.mjs && alchemy plan --stage prod --profile default",
-    "deploy": "node ../../scripts/release.ts --check --wait && node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default",
-    "deploy:ci": "sh scripts/prepare-history.sh && node ../../scripts/release.ts --check --wait && node ../../scripts/registry.mjs && alchemy deploy --stage prod --profile default --yes --no-input",
-    "plan:preview": "node ../../scripts/registry.mjs && alchemy plan --stage preview --profile default",
-    "deploy:preview": "sh scripts/prepare-history.sh && node ../../scripts/registry.mjs && alchemy deploy --stage preview --profile default --yes --no-input",
-    "destroy": "alchemy destroy --stage prod --profile default",
+    "profile": "vp exec alchemy profile edit --profile default",
+    "plan": "vpx ../../scripts/registry.mjs && vp exec alchemy plan --stage prod --profile default",
+    "deploy": "vpx ../../scripts/release.ts --check --wait && vpx ../../scripts/registry.mjs && vp exec alchemy deploy --stage prod --profile default",
+    "deploy:ci": "sh scripts/prepare-history.sh && vpx ../../scripts/release.ts --check --wait && vpx ../../scripts/registry.mjs && vp exec alchemy deploy --stage prod --profile default --yes --no-input",
+    "plan:preview": "vpx ../../scripts/registry.mjs && vp exec alchemy plan --stage preview --profile default",
+    "deploy:preview": "sh scripts/prepare-history.sh && vpx ../../scripts/registry.mjs && vp exec alchemy deploy --stage preview --profile default --yes --no-input",
+    "destroy": "vp exec alchemy destroy --stage prod --profile default",
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {

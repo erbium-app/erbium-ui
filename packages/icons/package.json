@@ -57,9 +57,9 @@
     "access": "public"
   },
   "scripts": {
-    "generate": "node scripts/generate.mjs",
-    "check": "node scripts/generate.mjs --check",
-    "test": "node scripts/generate.mjs --check && vp test",
+    "generate": "vpx scripts/generate.mjs",
+    "check": "vpx scripts/generate.mjs --check",
+    "test": "vpx scripts/generate.mjs --check && vp test",
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {

@@ -47,7 +47,7 @@
     "./registry.json": "./registry.json"
   },
   "scripts": {
-    "registry:build": "node scripts/build-registry.mjs && vp fmt registry.json public/r --write",
+    "registry:build": "vpx scripts/build-registry.mjs && vp fmt registry.json public/r --write",
     "typecheck": "vp check --no-fmt --no-lint",
     "test": "vp test"
   },

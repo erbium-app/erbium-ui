@@ -75,7 +75,7 @@ export default Alchemy.Stack(
     if (stage !== "prod") {
       return yield* Effect.die(
         new Error(
-          "This stack deploys only to prod. Run bun run deploy from the repository root."
+          "This stack deploys only to prod. Run vp run deploy from the repository root."
         )
       );
     }
