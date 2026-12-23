@@ -4,16 +4,18 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   useReferenceGallery,
   collectGallery,
+  matchMediaType,
   referenceKey,
 } from "@erbium-ui/react/reference-preview";
 import type {
   GalleryEntry,
+  ReferenceFile,
   ReferencePreviewItem,
   ReferencePreviewResolution,
   ReferencePreviewResolver,
 } from "@erbium-ui/react/reference-preview";
 import { createContext, use, useEffect, useMemo, useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 import {
   createLightboxHandle,
@@ -49,6 +51,7 @@ import {
   InlineReferencePreview,
   InlineReferencePreviewLabel,
   InlineReferencePreviewMedia,
+  InlineReferencePreviewText,
 } from "#components/inline-reference";
 import type { InlineReferenceState } from "#components/inline-reference";
 import { Spinner } from "#components/spinner";
@@ -66,12 +69,34 @@ const messages: Record<InlineReferenceState, string | null> = {
   failed: "Couldn’t load the preview",
 };
 
+interface ReferenceViewerProps {
+  reference: ReferencePreviewItem;
+  file: ReferenceFile;
+}
+
 /**
- * Whether a reference has a viewer, the shared lightbox: today only images do. Others, such as
- * audio or Markdown files, open nothing; their quick look still names them.
+ * The host's viewers by media type, such as `application/pdf`, or by family, such as `text/*`.
+ * Each fills the lightbox slide it is given.
  */
-const isViewableReference = (reference: Pick<ReferencePreviewItem, "kind">) =>
+type ReferenceViewers = Readonly<
+  Record<string, ComponentType<ReferenceViewerProps>>
+>;
+
+const noViewers: ReferenceViewers = {};
+
+/** Whether a reference opens as an image, the one kind the lightbox shows by itself. */
+const isImageReference = (reference: Pick<ReferencePreviewItem, "kind">) =>
   reference.kind === "image";
+
+// The host's viewer for a ready file. Images keep the lightbox's own, with zoom.
+const viewerOf = (
+  viewers: ReferenceViewers,
+  reference: ReferencePreviewItem,
+  { status, file }: ReferencePreviewResolution
+) =>
+  status === "ready" && file && !isImageReference(reference)
+    ? matchMediaType(viewers, file.type)
+    : undefined;
 
 // The image the lightbox shows. Only a ready resolution shows one.
 const viewerImage = (
@@ -142,6 +167,7 @@ interface ReferencePreviewContextValue {
   hover: ReturnType<typeof createHoverCardHandle<ReferencePreviewItem>>;
   viewer: ReturnType<typeof createLightboxHandle<ReferencePreviewItem>>;
   resolve: (reference: ReferencePreviewItem) => ReferencePreviewResolution;
+  viewers: ReferenceViewers;
   /** Adds a mounted trigger to the lightbox gallery. Returns the cleanup. */
   register: (trigger: Element, reference: ReferencePreviewItem) => () => void;
 }
@@ -162,7 +188,7 @@ const useReferencePreview = (part: string) => {
 const previewFrame =
   "w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none";
 
-/** The image, or the state that stands in for it, with the name over its lower edge. */
+/** The start of a text file, else the image or the state that stands in for it, with the name. */
 const ReferencePreviewCard = ({
   reference,
   resolution,
@@ -170,8 +196,16 @@ const ReferencePreviewCard = ({
   reference: ReferencePreviewItem;
   resolution: ReferencePreviewResolution;
 }) => {
-  const { status, image } = resolution;
+  const { status, image, text } = resolution;
   const label = resolution.label ?? reference.label;
+
+  if (status === "ready" && !image && text !== undefined) {
+    return (
+      <InlineReferencePreviewText label={label}>
+        {text}
+      </InlineReferencePreviewText>
+    );
+  }
 
   const message = statusMessage(resolution);
   let media: ReactNode = <Icon name={placeholderIcon(reference, status)} />;
@@ -201,8 +235,49 @@ const ReferencePreviewCard = ({
   );
 };
 
-const referenceSlide = ({ key: id, reference, resolution }: GalleryEntry) => {
+// Mounts the host's viewer while its slide is in view, so opening one file loads no other.
+const FileSlide = ({
+  index,
+  viewer: Viewer,
+  ...props
+}: ReferenceViewerProps & {
+  index: number;
+  viewer: ComponentType<ReferenceViewerProps>;
+}) => {
+  const { activeIndex } = useLightboxContext();
+
+  return (
+    <div
+      data-slot="reference-preview-file"
+      className="mx-auto size-full max-w-4xl overflow-auto bg-background md:rounded-lg"
+    >
+      {activeIndex === index && <Viewer {...props} />}
+    </div>
+  );
+};
+
+const referenceSlide = (
+  { key: id, reference, resolution }: GalleryEntry,
+  index: number,
+  viewers: ReferenceViewers
+) => {
   const label = resolution.label ?? reference.label;
+  const viewer = viewerOf(viewers, reference, resolution);
+
+  if (viewer && resolution.file) {
+    return {
+      id,
+      label,
+      content: (
+        <FileSlide
+          index={index}
+          viewer={viewer}
+          reference={reference}
+          file={resolution.file}
+        />
+      ),
+    };
+  }
 
   const full = viewerImage(resolution);
 
@@ -246,14 +321,15 @@ const ReferenceActions = ({
   ) : null;
 };
 
-/** One gallery of every referenced image on the surface, opened at the activated reference. */
+/** One gallery of everything on the surface that has a viewer, opened at the activated reference. */
 const ReferenceViewer = ({
   triggers,
   resolve,
+  viewers,
   renderActions,
 }: {
   triggers: ReadonlyMap<Element, ReferencePreviewItem>;
-} & Pick<ReferencePreviewContextValue, "resolve"> &
+} & Pick<ReferencePreviewContextValue, "resolve" | "viewers"> &
   Pick<ReferencePreviewProps, "renderActions">) => {
   const opened = useLightboxPayload<ReferencePreviewItem>();
 
@@ -261,12 +337,25 @@ const ReferenceViewer = ({
     return null;
   }
 
-  const gallery = collectGallery(triggers, opened, resolve);
+  const gallery = collectGallery(
+    triggers,
+    opened,
+    resolve,
+    (reference, resolution) =>
+      viewerImage(resolution) !== undefined ||
+      viewerOf(viewers, reference, resolution) !== undefined
+  );
 
   return (
     <LightboxGallery
-      label="Referenced images"
-      items={gallery.map(referenceSlide)}
+      label={
+        gallery.every(({ reference }) => isImageReference(reference))
+          ? "Referenced images"
+          : "Referenced files"
+      }
+      items={gallery.map((entry, index) =>
+        referenceSlide(entry, index, viewers)
+      )}
       data-slot="reference-preview-viewer"
       onKeyDown={(event) => {
         // The lightbox closes itself. A chat's own Escape, such as stopping a run, never sees it.
@@ -283,6 +372,12 @@ const ReferenceViewer = ({
 interface ReferencePreviewProps {
   /** Looks up the current state of a reference. Return `undefined` for anything unknown. */
   resolve: ReferencePreviewResolver;
+  /**
+   * Viewers for files that are not images, by media type, such as `{ "application/pdf": Pdf }`.
+   * A file with one opens in the lightbox beside the images; any other opens nothing. Keep the
+   * object stable, such as outside the component.
+   */
+  viewers?: ReferenceViewers;
   /** Host actions in the lightbox, such as saving the image elsewhere. */
   renderActions?: (
     reference: ReferencePreviewItem,
@@ -294,10 +389,11 @@ interface ReferencePreviewProps {
 /**
  * One hover preview and one lightbox shared by every reference trigger inside, such as the
  * mentions in a prompt or message and the thumbnails of its attachments. Hover or focus shows a
- * quick look; a click, tap or Enter opens the image in the lightbox.
+ * quick look; a click, tap or Enter opens an image, or a file with a viewer, in the lightbox.
  */
 const ReferencePreview = ({
   resolve: resolveProp,
+  viewers = noViewers,
   renderActions,
   children,
 }: ReferencePreviewProps) => {
@@ -319,11 +415,12 @@ const ReferencePreview = ({
     () => ({
       hover,
       viewer,
+      viewers,
       register,
       resolve: (reference: ReferencePreviewItem) =>
         resolveProp(reference) ?? unresolved,
     }),
-    [hover, viewer, resolveProp, register]
+    [hover, viewer, viewers, resolveProp, register]
   );
 
   // Capture before the editor handles Escape, but leave unrelated surfaces alone.
@@ -410,6 +507,7 @@ const ReferencePreview = ({
         <ReferenceViewer
           triggers={triggers}
           resolve={context.resolve}
+          viewers={viewers}
           renderActions={renderActions}
         />
       </Lightbox>
@@ -528,7 +626,8 @@ interface ReferenceAttachmentProps extends Omit<
 /**
  * A reference as an attachment drawn from the surface's resolution, such as the files of a sent
  * message above its text: an image as a tile that opens in the shared lightbox, with its name
- * and any state in a tooltip, and any other file as a card with its name and state.
+ * and any state in a tooltip, and any other file as a card with its name and state, which opens
+ * there too when it has a viewer.
  */
 const ReferenceAttachment = ({
   reference,
@@ -536,12 +635,19 @@ const ReferenceAttachment = ({
   onRemove,
   ...props
 }: ReferenceAttachmentProps) => {
-  const { resolve } = useReferencePreview("ReferenceAttachment");
+  const { resolve, viewers } = useReferencePreview("ReferenceAttachment");
   const resolution = resolve(reference);
   const label = resolution.label ?? reference.label;
   const message = statusMessage(resolution);
 
   const src = thumbnailOf(resolution);
+
+  // An image is a tile that names itself in a tooltip; any other file is a card with its name.
+  const tile = isImageReference(reference);
+
+  const opens = tile
+    ? src !== undefined
+    : viewerOf(viewers, reference, resolution) !== undefined;
 
   let media = (
     <AttachmentMedia variant={src === undefined ? "icon" : "image"}>
@@ -553,7 +659,7 @@ const ReferenceAttachment = ({
     </AttachmentMedia>
   );
 
-  if (src !== undefined && isViewableReference(reference)) {
+  if (opens) {
     media = (
       <AttachmentTrigger
         aria-label={`Open ${label}`}
@@ -563,9 +669,6 @@ const ReferenceAttachment = ({
       </AttachmentTrigger>
     );
   }
-
-  // An image is a tile that names itself in a tooltip; any other file is a card with its name.
-  const tile = isViewableReference(reference);
 
   return (
     <Attachment
@@ -620,11 +723,14 @@ const MentionIcon = ({ icon }: { icon: IconName }) => {
   );
 };
 
-interface ReferenceMentionProps extends Omit<
+interface ReferenceMentionProps extends Pick<
   ReferencePreviewTriggerProps,
-  "reference" | "render" | "children"
+  "reference" | "ref" | "tabIndex"
 > {
-  reference: ReferencePreviewItem;
+  /** Outlines the mention, such as while it is the editor's selected node. */
+  selected?: boolean;
+  /** Called by the remove button, which shows on hover. Without it there is none. */
+  onRemove?: () => void;
 }
 
 /**
@@ -635,13 +741,22 @@ interface ReferenceMentionProps extends Omit<
 const ReferenceMention = ({
   reference,
   ref,
-  ...props
+  tabIndex,
+  selected = false,
+  onRemove,
 }: ReferenceMentionProps) => {
   const context = use(ReferencePreviewContext);
+
+  const chip = {
+    onRemove,
+    "data-selected": selected ? "" : undefined,
+    removeTabIndex: tabIndex,
+  };
 
   if (context === null) {
     return (
       <InlineReference
+        {...chip}
         media={<Icon name={placeholderIcon(reference, "ready")} aria-hidden />}
       >
         {reference.label}
@@ -661,6 +776,7 @@ const ReferenceMention = ({
 
     return (
       <InlineReference
+        {...chip}
         state="failed"
         aria-label={ariaLabel}
         media={<Icon name="alert-square" aria-hidden />}
@@ -671,9 +787,9 @@ const ReferenceMention = ({
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  tabIndex={props.tabIndex}
+                  tabIndex={tabIndex}
                   aria-label={`Retry ${label}`}
-                  className="-me-1 size-[1.5em] min-h-0 rounded-sm text-current"
+                  className="size-[1.5em] min-h-0 rounded-sm text-current"
                   onClick={retry}
                 />
               }
@@ -691,8 +807,16 @@ const ReferenceMention = ({
 
   const thumbnail = thumbnailOf(resolution);
 
-  const mention = (buttonProps?: ComponentProps<typeof ButtonPrimitive>) => (
+  const triggerProps = { "aria-label": ariaLabel, ref, tabIndex };
+
+  // Without a viewer, such as for an audio file, it has only the quick look.
+  const opens =
+    isImageReference(reference) ||
+    viewerOf(context.viewers, reference, resolution) !== undefined;
+
+  return (
     <InlineReference
+      {...chip}
       state={resolution.status}
       media={
         thumbnail === undefined ? (
@@ -701,28 +825,20 @@ const ReferenceMention = ({
           <ReferencePreviewImage key={thumbnail} src={thumbnail} alt="" />
         )
       }
-      render={<ButtonPrimitive ref={ref} {...buttonProps} />}
-    />
-  );
-
-  // Without a viewer, such as for an audio file, it has only the quick look.
-  return isViewableReference(reference) ? (
-    <ReferencePreviewTrigger
-      reference={reference}
-      aria-label={ariaLabel}
-      render={mention()}
-      {...props}
+      trigger={
+        opens ? (
+          <ReferencePreviewTrigger reference={reference} {...triggerProps} />
+        ) : (
+          <HoverCardTrigger
+            handle={context.hover}
+            payload={reference}
+            render={<ButtonPrimitive {...triggerProps} />}
+          />
+        )
+      }
     >
       {label}
-    </ReferencePreviewTrigger>
-  ) : (
-    <HoverCardTrigger
-      handle={context.hover}
-      payload={reference}
-      render={mention({ "aria-label": ariaLabel, ...props })}
-    >
-      {label}
-    </HoverCardTrigger>
+    </InlineReference>
   );
 };
 
@@ -733,7 +849,7 @@ export {
   ReferencePreviewImage,
   ReferencePreviewTrigger,
   ReferenceViewerTrigger,
-  isViewableReference,
+  isImageReference,
 };
 
 export type {
@@ -741,9 +857,12 @@ export type {
   ReferenceMentionProps,
   ReferencePreviewProps,
   ReferencePreviewTriggerProps,
+  ReferenceViewerProps,
+  ReferenceViewers,
 };
 
 export type {
+  ReferenceFile,
   ReferencePreviewItem,
   ReferencePreviewResolution,
   ReferencePreviewResolver,

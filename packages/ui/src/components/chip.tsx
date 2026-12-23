@@ -62,10 +62,11 @@ const Chip = ({
           tone === "soft" ? "bg-current/10 text-link" : badgeTones[tone],
           "group/chip relative inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible rounded-md border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
           sizes[size],
-          // A hover remove button lies over the end, so the label keeps the chip's padding.
+          // A hover remove button lies over the end, so the label keeps the chip's padding. A
+          // trigger brings that padding itself.
           size === "xs"
-            ? "hover-capable:has-data-[visibility=hover]:pe-1.5"
-            : "hover-capable:has-data-[visibility=hover]:pe-2",
+            ? "hover-capable:not-has-data-[slot=chip-trigger]:has-data-[visibility=hover]:pe-1.5"
+            : "hover-capable:not-has-data-[slot=chip-trigger]:has-data-[visibility=hover]:pe-2",
           variant === "subtle" && "text-muted-foreground hover:bg-accent",
           className
         ),

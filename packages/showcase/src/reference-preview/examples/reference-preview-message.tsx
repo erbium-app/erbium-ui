@@ -47,9 +47,13 @@ const photos = new Map([
 const resolve: ReferencePreviewResolver = (reference) => {
   const id = photos.get(editorReferenceKey(reference));
 
-  // A file without a viewer: named, and openable by nothing.
+  // A text file without a viewer: its quick look shows how it starts, and it opens nothing.
   if (editorReferenceKey(reference) === editorReferenceKey(brief)) {
-    return { status: "ready", source: "Markdown · 2 KB" };
+    return {
+      status: "ready",
+      source: "Markdown · 2 KB",
+      text: "# Brief\n\nKeep the light low and warm, from the left. The pose stays relaxed, with the face turned away from the camera.",
+    };
   }
 
   return id === undefined

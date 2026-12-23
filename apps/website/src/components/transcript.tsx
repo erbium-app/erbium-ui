@@ -10,6 +10,7 @@ import {
   restoreEditorReferences,
 } from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
+import { readTextPreview } from "@erbium-ui/react/reference-preview";
 import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
@@ -114,6 +115,28 @@ const sourceUrl = ({ source }: MediaPart) => {
   return source.type === "url" ? source.value : undefined;
 };
 
+// Base64 for more bytes than a preview reads, cut where a group of four characters ends.
+const previewLength = 8192;
+
+/** The start of an inline text file, for its quick look. */
+const sourceText = ({ source }: MediaPart) => {
+  if (source.type !== "data") {
+    return null;
+  }
+
+  try {
+    const bytes = Uint8Array.from(
+      atob(source.value.slice(0, previewLength)),
+      (character) => character.codePointAt(0) ?? 0
+    );
+
+    return readTextPreview(source.mimeType, bytes);
+  } catch {
+    // Bytes that are not Base64 have no quick look.
+    return null;
+  }
+};
+
 /*
  * Resolves the references of one prompt: its uploads from its own parts, by id, and the chat's
  * images from `chat`. Each prompt resolves its own, so an upload of the next draft never stands in
@@ -139,10 +162,19 @@ const promptResolver = (
         : chat(reference);
     }
 
-    const src = part.type === "image" ? sourceUrl(part) : undefined;
+    const url = sourceUrl(part);
+    const src = part.type === "image" ? url : undefined;
 
     return src === undefined
-      ? { status: "ready", source: part.source.mimeType }
+      ? {
+          status: "ready",
+          source: part.source.mimeType,
+          text: sourceText(part) ?? undefined,
+          file:
+            url === undefined
+              ? undefined
+              : { src: url, type: part.source.mimeType ?? "" },
+        }
       : {
           status: "ready",
           source: "Sent with this prompt",

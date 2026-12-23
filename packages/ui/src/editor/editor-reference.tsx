@@ -7,17 +7,20 @@ import {
 
 import { ReferenceMention } from "#blocks/reference-preview";
 
-// In the editor the caret moves past a mention; read-only, Tab reaches it.
+// In the editor the caret moves past a mention, and Backspace removes it as its button does;
+// read-only, Tab reaches it.
 const EditorReferenceMention = ({
   reference,
   editable,
   selected,
+  remove,
 }: EditorReferenceViewProps) =>
   reference ? (
     <ReferenceMention
       reference={reference}
       tabIndex={editable ? -1 : undefined}
-      data-selected={selected ? "" : undefined}
+      selected={selected}
+      onRemove={editable ? remove : undefined}
     />
   ) : (
     editorReferenceText(undefined)

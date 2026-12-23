@@ -28,7 +28,10 @@ import { ComposerQueue } from "./composer-queue";
 import { ComposerStash } from "./composer-stash";
 import { DropzoneOverlay } from "./dropzone";
 import { ReferencePreview } from "./reference-preview";
-import type { ReferencePreviewResolver } from "./reference-preview";
+import type {
+  ReferencePreviewResolver,
+  ReferenceViewers,
+} from "./reference-preview";
 
 const taskItem = createTaskItem(Checkbox);
 
@@ -56,23 +59,28 @@ const createIntro = (): Intro => {
 
 const Preview = ({
   resolve,
+  viewers,
   children,
 }: {
   resolve?: ReferencePreviewResolver;
+  viewers?: ReferenceViewers;
   children: ReactNode;
 }) => (
-  <ReferencePreview resolve={useComposerResolver(resolve)}>
+  <ReferencePreview resolve={useComposerResolver(resolve)} viewers={viewers}>
     {children}
   </ReferencePreview>
 );
 
 const Root = <Data = undefined, Intent = "send", Result = unknown>({
   resolve,
+  viewers,
   attachments,
   children,
   ...props
 }: ComposerRootProps<Data, Intent, Result> & {
   resolve?: ReferencePreviewResolver;
+  /** Viewers for attached files that are not images, by media type, such as `application/pdf`. */
+  viewers?: ReferenceViewers;
 }) => {
   const intro = useMemo(() => createIntro(), []);
 
@@ -93,7 +101,9 @@ const Root = <Data = undefined, Intent = "send", Result = unknown>({
       }
     >
       <IntroContext value={intro}>
-        <Preview resolve={resolve}>{children}</Preview>
+        <Preview resolve={resolve} viewers={viewers}>
+          {children}
+        </Preview>
       </IntroContext>
     </Primitive.Root>
   );

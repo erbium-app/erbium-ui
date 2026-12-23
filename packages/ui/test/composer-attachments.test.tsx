@@ -1,12 +1,13 @@
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Composer } from "#blocks/composer";
 import {
@@ -17,7 +18,10 @@ import {
   LightboxProvider,
   LightboxTrigger,
 } from "#blocks/lightbox";
-import type { ReferencePreviewResolver } from "#blocks/reference-preview";
+import type {
+  ReferencePreviewResolver,
+  ReferenceViewers,
+} from "#blocks/reference-preview";
 
 const viewing: EditorReference = {
   id: "image-1",
@@ -46,8 +50,15 @@ const drop = (file: File) =>
 
 const song = () => new File(["id3"], "song.mp3", { type: "audio/mpeg" });
 
-const Draft = ({ upload }: { upload: (file: File) => Promise<string> }) => (
+const Draft = ({
+  upload,
+  viewers,
+}: {
+  upload: (file: File) => Promise<string>;
+  viewers?: ReferenceViewers;
+}) => (
   <Composer.Root
+    viewers={viewers}
     scopeKey="prompt"
     label="Prompt"
     attachments={{ target: "page", upload }}
@@ -149,6 +160,7 @@ describe("composer attachments", () => {
         types: ["text/plain"],
       },
     });
+
     await expect(
       within(dialog).findByRole("option", { name: /Harbor/u })
     ).resolves.toBeDefined();
@@ -201,6 +213,75 @@ describe("composer attachments", () => {
     ).rejects.toThrow(/Unable to find role="dialog"/u);
   });
 
+  it("shows the text of a file on hover and takes it out with its remove button", async () => {
+    render(<Draft upload={async (file) => await Promise.resolve(file.name)} />);
+    const input = await screen.findByRole("textbox");
+
+    drop(new File(["First line\nSecond"], "notes.txt", { type: "text/plain" }));
+
+    const chip = await within(input).findByRole("button", {
+      name: "notes.txt",
+    });
+
+    const remove = within(input).getByRole("button", { name: "Remove" });
+
+    // Two controls side by side: a button cannot hold another.
+    expect(chip.contains(remove)).toBeFalsy();
+    expect(remove.dataset.visibility).toBe("hover");
+
+    act(() => {
+      chip.focus();
+    });
+    await waitFor(
+      () => {
+        expect(
+          document.querySelector("[data-slot=reference-preview-hover]")
+            ?.textContent
+        ).toContain("First line\nSecond");
+      },
+      { timeout: 2000 }
+    );
+
+    fireEvent.click(remove);
+
+    expect(within(input).queryByText("notes.txt")).toBeNull();
+  });
+
+  it("opens a file in the viewer the host gives for its type", async () => {
+    const createObjectURL = vi.fn<(file: File) => string>(() => "blob:report");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: () => {} });
+
+    render(
+      <Draft
+        upload={async (file) => await Promise.resolve(file.name)}
+        viewers={{
+          "application/pdf": ({ file, reference }) => (
+            <p>
+              {reference.label} from {file.src}
+            </p>
+          ),
+        }}
+      />
+    );
+    const input = await screen.findByRole("textbox");
+
+    drop(new File(["%PDF"], "report.pdf", { type: "application/pdf" }));
+
+    const chip = await within(input).findByRole("button", {
+      name: "report.pdf",
+    });
+
+    expect(createObjectURL).not.toHaveBeenCalled();
+
+    fireEvent.click(chip);
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Referenced files",
+    });
+
+    expect(dialog.textContent).toContain("report.pdf from blob:report");
+  });
+
   it("offers Retry on a failed upload and tries it again", async () => {
     let attempts = 0;
 
@@ -226,6 +307,7 @@ describe("composer attachments", () => {
     );
 
     await within(input).findByRole("button", { name: "song.mp3" });
+
     expect(attempts).toBe(2);
   });
 });
