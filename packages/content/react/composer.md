@@ -171,7 +171,7 @@ const SubmitButton = () => {
 };
 ```
 
-`Composer.Stop` renders only while a reply runs and the submit button is not Stop itself, so a written draft never puts Stop out of reach. `useComposerRootSession()` gives parts inside the root its session. `decideComposerAction(session, availability)` and `composerPhase(chat)` are the same rules without React.
+`Composer.Stop` renders only while a reply runs and the submit button is not Stop itself, so a written draft never puts Stop out of reach. Pass `keepMounted` to animate it: while hidden it is inert and has `data-hidden`. `useComposerRootSession()` gives parts inside the root its session. `decideComposerAction(session, availability)` and `composerPhase(chat)` are the same rules without React.
 
 To do something before a prompt leaves, such as validating it, pass `delivery` as well and hand over to `session.submit(message, { intent, operationId })`, which returns the receipt.
 

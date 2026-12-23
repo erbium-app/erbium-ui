@@ -215,28 +215,33 @@ const Submit = ({
 
 /**
  * Stops the reply while the submit button does something else with the draft. The rest of the time
- * it renders nothing, as the submit button is Stop itself or there is no reply.
+ * it renders nothing, as the submit button is Stop itself or there is no reply. With `keepMounted`
+ * it stays in the page then, inert and marked `data-hidden`, so it can move in and out.
  */
 const Stop = ({
+  keepMounted = false,
   onClick,
   onMouseDown,
   ...props
-}: ComponentProps<typeof Button>) => {
+}: ComponentProps<typeof Button> & { keepMounted?: boolean }) => {
   const { session } = useControls();
   const { action } = useComposerAction();
   const focus = useDraftFocus();
 
-  if (
-    session?.canStop !== true ||
-    !isComposerPhaseBusy(session.phase) ||
-    action === "stop"
-  ) {
+  if (session?.canStop !== true) {
+    return null;
+  }
+
+  const hidden = !isComposerPhaseBusy(session.phase) || action === "stop";
+
+  if (hidden && !keepMounted) {
     return null;
   }
 
   return (
     <Button
       {...props}
+      {...(hidden && { "aria-hidden": true, "data-hidden": "", inert: true })}
       onMouseDown={(event) => {
         onMouseDown?.(event);
         focus.onMouseDown(event);

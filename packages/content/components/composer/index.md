@@ -77,7 +77,7 @@ const session = useComposerSession({
 | Is replying | Stop | Queue |
 | Asked a question | Send, disabled | Queue, or Answer when the question takes text |
 
-Its tooltip names the action, or says what it waits for, such as an upload. Translate both with `labels` and `reasons`. `Composer.Stop` goes just before it and shows only while the main button is Queue, so Stop is always within reach. [How the session decides](/docs/react/composer#what-the-button-does) has the full rules.
+The icons cross over in place, as in [Stateful Icon](/docs/components/stateful-icon). Its tooltip names the action, or says what it waits for, such as an upload. Translate both with `labels` and `reasons`. `Composer.Stop` goes just before it and slides out from under it only while the main button is Queue, so Stop is always within reach. [How the session decides](/docs/react/composer#what-the-button-does) has the full rules.
 
 A composer without a chat, such as for comments, takes `onSubmit` instead, and its button always sends.
 

@@ -79,6 +79,30 @@ describe("composer submit", () => {
     }
   );
 
+  it("changes one icon in place, and holds still between Send and Answer", async () => {
+    await setup({ status: "streaming" });
+    const slot = document.querySelector('[data-slot="stateful-icon"]');
+
+    const shown = () =>
+      slot?.querySelector<HTMLElement>('[data-active="true"]')?.dataset.state;
+
+    expect(shown()).toBe("stop");
+
+    fireEvent.paste(screen.getByRole("textbox"), {
+      clipboardData: {
+        files: [],
+        getData: (type: string) => (type === "text/plain" ? "Next" : ""),
+        types: ["text/plain"],
+      },
+    });
+    await screen.findByRole("button", { name: "Queue" });
+
+    // The same element, so the icons cross over instead of being replaced.
+    expect(slot?.isConnected).toBeTruthy();
+    expect(shown()).toBe("queue");
+    expect(slot?.querySelector('[data-state="answer"]')).toBeNull();
+  });
+
   it("stops from the button beside it, and leaves the draft", async () => {
     const { stop } = await setup({ status: "streaming" }, "Hello");
     await press("Stop");

@@ -39,10 +39,10 @@ const submitReasons: Record<Exclude<ComposerActionBlocker, "empty">, string> = {
 
 type ComposerSubmitReasons = typeof submitReasons;
 
+// Keyed by what they show: an answer is sent, so the icon holds still between the two.
 const icons = {
   send: <Icon name="send" />,
   queue: <Icon name="queue-02" />,
-  answer: <Icon name="send" />,
   stop: <Icon name="stop" />,
   resume: <Icon name="play" />,
 };
@@ -86,7 +86,7 @@ const ComposerSubmit = ({
                 size="icon-sm"
                 variant="default"
                 className={cn(
-                  "ms-auto peer-enabled/composer-stop:ms-0",
+                  "relative z-1 ms-auto peer-data-[slot=composer-stop]/composer-stop:ms-0",
                   waitsFor !== null && "data-disabled:pointer-events-auto",
                   className
                 )}
@@ -95,7 +95,10 @@ const ComposerSubmit = ({
           />
         }
       >
-        <StatefulIcon state={action} icons={icons} />
+        <StatefulIcon
+          state={action === "answer" ? "send" : action}
+          icons={icons}
+        />
       </Primitive.Submit>
       <TooltipContent>
         {waitsFor ?? label}
@@ -107,7 +110,8 @@ const ComposerSubmit = ({
 
 /**
  * Stops the reply while the submit button queues what is written, so Stop is never out of reach.
- * It takes no room otherwise. Render it just before the submit button.
+ * It slides out from under that button as the icon there changes, and back under it afterwards,
+ * where it takes no room. Render it just before the submit button.
  */
 const ComposerStop = ({
   label = submitLabels.stop,
@@ -118,13 +122,19 @@ const ComposerStop = ({
 }) => (
   <Tooltip>
     <Primitive.Stop
+      keepMounted
       aria-label={label}
       render={
         <TooltipTrigger
           render={
             <InputGroupButton
               size="icon-sm"
-              className={cn("peer/composer-stop ms-auto", className)}
+              data-slot="composer-stop"
+              className={cn(
+                "peer/composer-stop ms-auto transition-slide-out duration-ui ease-ui-out motion-reduce:transition-none",
+                "data-hidden:-me-[calc(var(--control-height-small)+var(--space-related))] data-hidden:scale-50 data-hidden:opacity-0",
+                className
+              )}
             />
           }
         />

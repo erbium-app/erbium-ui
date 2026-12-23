@@ -89,7 +89,11 @@ export const cn = createCn({
           ],
         },
       ],
-      transition: [{ transition: ["button", "field", "sidebar-size", "step"] }],
+      transition: [
+        {
+          transition: ["button", "field", "sidebar-size", "slide-out", "step"],
+        },
+      ],
     },
   },
 });

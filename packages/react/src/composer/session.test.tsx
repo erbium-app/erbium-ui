@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useMemo } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { useEditorInstance } from "#editor/context";
@@ -231,6 +232,40 @@ describe(useComposerSession, () => {
     await chat({ status: "ready" });
 
     expect(sent.map(({ text }) => text)).toStrictEqual(["written"]);
+  });
+
+  it("keeps Stop in the page to move in and out, out of reach while hidden", async () => {
+    const stop = vi.fn<() => void>();
+
+    const Host = ({ status }: Pick<ComposerChat, "status">) => (
+      <Composer.Root
+        scopeKey="A"
+        label="Prompt"
+        defaultValue="written"
+        session={useComposerSession<Message>({
+          chat: { status, stop },
+          queue: useMemo(() => createComposerQueue<Message>(), []),
+          send: () => {},
+        })}
+      >
+        <Composer.Input />
+        <Composer.Stop keepMounted>Stop</Composer.Stop>
+      </Composer.Root>
+    );
+
+    const { rerender } = render(<Host status="ready" />);
+    await screen.findByRole("textbox");
+    const button = screen.getByText("Stop");
+
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+    expect([button.hasAttribute("inert"), button.dataset.hidden]).toStrictEqual(
+      [true, ""]
+    );
+
+    rerender(<Host status="streaming" />);
+
+    expect(screen.getByRole("button", { name: "Stop" })).toBe(button);
+    expect(button.dataset.hidden).toBeUndefined();
   });
 
   it("holds the queue after Stop, until it is resumed", async () => {
