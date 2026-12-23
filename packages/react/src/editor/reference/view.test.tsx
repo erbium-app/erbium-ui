@@ -140,4 +140,47 @@ describe("reference node view", () => {
       editor.destroy();
     }
   });
+
+  it("activates the marked button with Enter, before the first one", async () => {
+    const retried = vi.fn<() => void>();
+
+    const editor = new TiptapEditor({
+      extensions: createComposerExtensions({
+        extensions: createEditorReferenceExtensions(
+          createEditorReferenceView(() => (
+            <>
+              <button type="button">Open</button>
+              <button type="button" data-editor-activate="" onClick={retried}>
+                Retry
+              </button>
+            </>
+          ))
+        ),
+      }),
+      content: {
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "reference", attrs: image }] },
+        ],
+      },
+    });
+
+    try {
+      render(
+        <Editor.Root editor={editor}>
+          <Editor.Content />
+        </Editor.Root>
+      );
+      await screen.findByRole("button", { name: "Retry" });
+
+      act(() => {
+        editor.commands.setNodeSelection(1);
+      });
+      fireEvent.keyDown(editor.view.dom, { key: "Enter" });
+
+      expect(retried).toHaveBeenCalledOnce();
+    } finally {
+      editor.destroy();
+    }
+  });
 });

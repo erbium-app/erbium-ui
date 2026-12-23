@@ -247,6 +247,54 @@ describe("composer attachments", () => {
     expect(within(input).queryByText("notes.txt")).toBeNull();
   });
 
+  it("shows a file's text while it uploads and after it fails, in the same card", async () => {
+    let fail!: (error: Error) => void;
+
+    // oxlint-disable-next-line promise/avoid-new -- the test settles the upload by hand; ES2023 has no Promise.withResolvers.
+    const pending = new Promise<string>((_resolve, reject) => {
+      fail = reject;
+    });
+
+    render(<Draft upload={async () => await pending} />);
+    const input = await screen.findByRole("textbox");
+
+    drop(new File(["Pasted words"], "notes.txt", { type: "text/plain" }));
+
+    const chip = await within(input).findByRole("button", {
+      name: /^notes\.txt, /u,
+    });
+
+    act(() => {
+      chip.focus();
+    });
+
+    const card = await waitFor(
+      () => {
+        const found = document.querySelector(
+          "[data-slot=reference-preview-hover]"
+        );
+
+        if (found?.textContent?.includes("Pasted words") !== true) {
+          throw new Error("The quick look has not shown the text");
+        }
+
+        return found;
+      },
+      { timeout: 2000 }
+    );
+
+    expect(card.textContent).toMatch(/notes\.txt(?:Uploading|Loading)/u);
+
+    fail(new Error("offline"));
+
+    await within(input).findByRole("button", { name: "Retry notes.txt" });
+
+    // The chip and its open card stay; only the status changes.
+    expect(chip.isConnected).toBeTruthy();
+    expect(card.isConnected).toBeTruthy();
+    expect(card.textContent).toBe("Pasted wordsnotes.txtCouldn’t upload");
+  });
+
   it("opens a file in the viewer the host gives for its type", async () => {
     const createObjectURL = vi.fn<(file: File) => string>(() => "blob:report");
     Object.assign(URL, { createObjectURL, revokeObjectURL: () => {} });

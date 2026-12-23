@@ -81,7 +81,7 @@ const ReferenceNodeView = ({
 
 /**
  * Options for `createEditorReferenceExtensions` that draw each reference with `view`. Enter on a
- * selected reference activates the first button the view renders.
+ * selected reference activates the button marked `data-editor-activate`, else the first one.
  */
 const createEditorReferenceView = (
   view: EditorReferenceView
@@ -97,7 +97,11 @@ const createEditorReferenceView = (
     }
   ),
   onActivate: ({ element }) => {
-    element?.querySelector<HTMLElement>(controlSelector)?.click();
+    const control =
+      element?.querySelector<HTMLElement>("[data-editor-activate]") ??
+      element?.querySelector<HTMLElement>(controlSelector);
+
+    control?.click();
   },
 });
 

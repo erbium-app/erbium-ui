@@ -33,8 +33,8 @@ type ReferenceStatus =
   | "denied";
 
 /**
- * What the host knows about a reference now. Only a `ready` resolution shows its content, so a
- * stale, revoked or failed preview never shows old media.
+ * What the host knows about a reference now. Its content shows as soon as the host gives it, also
+ * while it uploads or after that failed. An `unavailable` or `denied` one never shows any.
  */
 interface ReferencePreviewResolution {
   status: ReferenceStatus;
@@ -81,6 +81,10 @@ const precedes = (a: Element, b: Element) => {
   return a.compareDocumentPosition(b) & a.DOCUMENT_POSITION_PRECEDING ? 1 : -1;
 };
 
+/** Whether a resolution's image, text and file may show: not once it is gone or out of reach. */
+const showsContent = ({ status }: Pick<ReferencePreviewResolution, "status">) =>
+  status !== "unavailable" && status !== "denied";
+
 const hasImage = (
   _reference: ReferencePreviewItem,
   { full, image }: ReferencePreviewResolution
@@ -88,8 +92,9 @@ const hasImage = (
 
 /**
  * Every distinct reference whose triggers are mounted, in document order. Repeated mentions and a
- * thumbnail of the same image share one slide. Only ready references that `isViewable` accepts
- * join, by default those with an image, plus the opened one so its state always shows.
+ * thumbnail of the same image share one slide. Only references that show content and that
+ * `isViewable` accepts join, by default those with an image, plus the opened one so its state
+ * always shows.
  */
 const collectGallery = (
   triggers: ReadonlyMap<Element, ReferencePreviewItem>,
@@ -116,7 +121,7 @@ const collectGallery = (
     const resolution = resolve(reference);
 
     const viewable =
-      resolution.status === "ready" && isViewable(reference, resolution);
+      showsContent(resolution) && isViewable(reference, resolution);
 
     if (viewable || key === openedKey) {
       seen.add(key);
@@ -151,7 +156,7 @@ const matchMediaType = <Viewer>(
   return key === undefined ? undefined : viewers[key];
 };
 
-export { collectGallery, matchMediaType, referenceKey };
+export { collectGallery, matchMediaType, referenceKey, showsContent };
 
 export { readTextPreview } from "#internal/text-preview";
 

@@ -6,6 +6,7 @@ import {
   collectGallery,
   matchMediaType,
   referenceKey,
+  showsContent,
 } from "@erbium-ui/react/reference-preview";
 import type {
   GalleryEntry,
@@ -88,23 +89,21 @@ const noViewers: ReferenceViewers = {};
 const isImageReference = (reference: Pick<ReferencePreviewItem, "kind">) =>
   reference.kind === "image";
 
-// The host's viewer for a ready file. Images keep the lightbox's own, with zoom.
+// The host's viewer for a file. Images keep the lightbox's own, with zoom.
 const viewerOf = (
   viewers: ReferenceViewers,
   reference: ReferencePreviewItem,
   { status, file }: ReferencePreviewResolution
 ) =>
-  status === "ready" && file && !isImageReference(reference)
+  showsContent({ status }) && file && !isImageReference(reference)
     ? matchMediaType(viewers, file.type)
     : undefined;
 
-// The image the lightbox shows. Only a ready resolution shows one.
+// The image the lightbox shows.
 const viewerImage = (
   resolution: ReferencePreviewResolution
 ): ReferencePreviewResolution["full"] =>
-  resolution.status === "ready"
-    ? (resolution.full ?? resolution.image)
-    : undefined;
+  showsContent(resolution) ? (resolution.full ?? resolution.image) : undefined;
 
 // What stands in for media that is not shown: a lock where access is denied, else its kind.
 const placeholderIcon = (
@@ -129,14 +128,13 @@ const statusMessage = (resolution: ReferencePreviewResolution) => {
 };
 
 /*
- * The picture a chip or tile draws for a ready reference: its thumbnail, else the preview image.
+ * The picture a chip or tile draws for a reference: its thumbnail, else the preview image.
  * Every surface reads it here, so a resolver that gives only `image` still shows a picture.
  */
 const thumbnailOf = (resolution: ReferencePreviewResolution) => {
-  const src =
-    resolution.status === "ready"
-      ? (resolution.thumbnail ?? resolution.image?.src)
-      : undefined;
+  const src = showsContent(resolution)
+    ? (resolution.thumbnail ?? resolution.image?.src)
+    : undefined;
 
   return src === "" ? undefined : src;
 };
@@ -188,7 +186,10 @@ const useReferencePreview = (part: string) => {
 const previewFrame =
   "w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none";
 
-/** The start of a text file, else the image or the state that stands in for it, with the name. */
+/**
+ * One card for every type and state: the image, the start of the text or an icon in the same box,
+ * and the name with any status under it. What the host has shows at once, also during an upload.
+ */
 const ReferencePreviewCard = ({
   reference,
   resolution,
@@ -197,20 +198,10 @@ const ReferencePreviewCard = ({
   resolution: ReferencePreviewResolution;
 }) => {
   const { status, image, text } = resolution;
-  const label = resolution.label ?? reference.label;
-
-  if (status === "ready" && !image && text !== undefined) {
-    return (
-      <InlineReferencePreviewText label={label}>
-        {text}
-      </InlineReferencePreviewText>
-    );
-  }
-
-  const message = statusMessage(resolution);
+  const shown = showsContent(resolution);
   let media: ReactNode = <Icon name={placeholderIcon(reference, status)} />;
 
-  if (status === "ready" && image) {
+  if (shown && image) {
     media = (
       <PreviewImage
         key={JSON.stringify([reference.scope, reference.id, image.src])}
@@ -218,20 +209,21 @@ const ReferencePreviewCard = ({
         alt={image.alt}
       />
     );
+  } else if (shown && text !== undefined) {
+    media = <InlineReferencePreviewText>{text}</InlineReferencePreviewText>;
   } else if (status === "loading") {
     media = <Spinner />;
   }
 
   return (
-    <InlineReferencePreviewMedia data-state={status}>
-      {media}
-      {message === null ? null : (
-        <span className="absolute inset-x-2 top-2 text-center text-metadata">
-          {message}
-        </span>
-      )}
-      <InlineReferencePreviewLabel>{label}</InlineReferencePreviewLabel>
-    </InlineReferencePreviewMedia>
+    <>
+      <InlineReferencePreviewMedia data-state={status}>
+        {media}
+      </InlineReferencePreviewMedia>
+      <InlineReferencePreviewLabel status={statusMessage(resolution)}>
+        {resolution.label ?? reference.label}
+      </InlineReferencePreviewLabel>
+    </>
   );
 };
 
@@ -770,42 +762,19 @@ const ReferenceMention = ({
 
   const ariaLabel = message === null ? label : `${label}, ${message}`;
 
-  // A failed upload names what went wrong and offers Retry as its own button.
-  if (resolution.status === "failed" && resolution.retry) {
-    const { retry } = resolution;
-
-    return (
-      <InlineReference
-        {...chip}
-        state="failed"
-        aria-label={ariaLabel}
-        media={<Icon name="alert-square" aria-hidden />}
-        action={
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  tabIndex={tabIndex}
-                  aria-label={`Retry ${label}`}
-                  className="size-[1.5em] min-h-0 rounded-sm text-current"
-                  onClick={retry}
-                />
-              }
-            >
-              <Icon name="refresh-cw" className="size-[1em]" />
-            </TooltipTrigger>
-            <TooltipContent>Retry upload</TooltipContent>
-          </Tooltip>
-        }
-      >
-        {label}
-      </InlineReference>
-    );
-  }
-
   const thumbnail = thumbnailOf(resolution);
+  const { retry } = resolution;
+  const retryable = resolution.status === "failed" && retry !== undefined;
+
+  let media = (
+    <MentionIcon icon={placeholderIcon(reference, resolution.status)} />
+  );
+
+  if (retryable) {
+    media = <MentionIcon icon="alert-square" />;
+  } else if (thumbnail !== undefined) {
+    media = <ReferencePreviewImage key={thumbnail} src={thumbnail} alt="" />;
+  }
 
   const triggerProps = { "aria-label": ariaLabel, ref, tabIndex };
 
@@ -818,11 +787,28 @@ const ReferenceMention = ({
     <InlineReference
       {...chip}
       state={resolution.status}
-      media={
-        thumbnail === undefined ? (
-          <MentionIcon icon={placeholderIcon(reference, resolution.status)} />
-        ) : (
-          <ReferencePreviewImage key={thumbnail} src={thumbnail} alt="" />
+      media={media}
+      // A failed upload keeps its quick look and offers Retry as its own button.
+      action={
+        retryable && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  tabIndex={tabIndex}
+                  aria-label={`Retry ${label}`}
+                  data-editor-activate=""
+                  className="size-[1.5em] min-h-0 rounded-sm text-current"
+                  onClick={retry}
+                />
+              }
+            >
+              <Icon name="refresh-cw" className="size-[1em]" />
+            </TooltipTrigger>
+            <TooltipContent>Retry upload</TooltipContent>
+          </Tooltip>
         )
       }
       trigger={

@@ -37,9 +37,9 @@ import {
 </ReferencePreview>;
 ```
 
-`resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, full?, text?, file?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. Only `ready` shows `image`, so a revoked, failed or stale preview never shows earlier media. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload, and optionally a larger `full` image with its `width` and `height` for the lightbox. The lightbox loads it only when it opens and falls back to `image`. `progress` from 0 to 1 labels a loading upload.
+`resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, full?, text?, file?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. `image`, `text` and `file` show as soon as you return them, also while `loading` or after `failed`, so a file can be seen before it is uploaded. `unavailable` and `denied` never show any. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload, and optionally a larger `full` image with its `width` and `height` for the lightbox. The lightbox loads it only when it opens and falls back to `image`. `progress` from 0 to 1 labels a loading upload.
 
-For a file that is not an image, return the start of its content as `text` and the quick look shows it under the name. `readTextPreview(type, bytes)` from `@erbium-ui/react/reference-preview` reads it from a file's first bytes, and gives `null` for anything that is not text. A [composer](/docs/blocks/composer) does this for its own uploads, so a pasted text file shows its text.
+For a file that is not an image, return the start of its content as `text` and the quick look shows it. `readTextPreview(type, bytes)` from `@erbium-ui/react/reference-preview` reads it from a file's first bytes, and gives `null` for anything that is not text. A [composer](/docs/blocks/composer) does this for its own uploads, so a pasted text file shows its text.
 
 ## File viewers
 
@@ -79,8 +79,8 @@ ReferencePreview
 ├── (one shared HoverCard)
 │   └── InlineReferencePreview
 │       ├── InlineReferencePreviewMedia
-│       │   └── InlineReferencePreviewLabel
-│       └── InlineReferencePreviewText, for a text file
+│       │   └── an image, InlineReferencePreviewText or an icon
+│       └── InlineReferencePreviewLabel
 └── (one shared Lightbox)
     ├── LightboxHeader
     │   └── LightboxCaption
@@ -93,7 +93,7 @@ ReferencePreview
 
 ## Interaction
 
-Hovering or focusing a mention shows the quick look. Attachment tiles skip it, since they already show the image, and show their name in a tooltip. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so a message's attachment tiles and its mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference that is not ready joins only when it is the one opened, and shows its state there. A file that is not an image joins the gallery when you give a [viewer](#file-viewers) for its type. Without one its mention or card opens nothing, and the quick look still names it. `isImageReference(reference)` tells an image from any other file. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
+Hovering or focusing a mention shows the quick look: one card of a fixed size for every type and state, with the content above and the name and any status below. Attachment tiles skip it, since they already show the image, and show their name in a tooltip. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so a message's attachment tiles and its mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference without content to show joins only when it is the one opened, and shows its state there. A file that is not an image joins the gallery when you give a [viewer](#file-viewers) for its type. Without one its mention or card opens nothing, and the quick look still names it. `isImageReference(reference)` tells an image from any other file. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
 
 ## In the editor
 

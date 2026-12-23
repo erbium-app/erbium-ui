@@ -91,22 +91,6 @@ const useComposerResolver = (
 
       const upload = manager.uploads.get(reference.id);
 
-      if (status === "failed") {
-        return {
-          status: "failed",
-          retry: () => {
-            manager.uploads.retry(reference.id);
-          },
-        };
-      }
-
-      if (status !== "ready") {
-        return {
-          status: "loading",
-          progress: percent === "" ? undefined : Number(percent) / 100,
-        };
-      }
-
       if (!upload) {
         return { status: "unavailable" };
       }
@@ -118,14 +102,32 @@ const useComposerResolver = (
         ? uploads.previewUrl(reference.id)
         : null;
 
-      return {
-        status: "ready",
+      // The file is here before it is sent, so every status shows it.
+      const content = {
         source: "Attached",
         thumbnail: url ?? undefined,
         image: url === null ? undefined : { src: url, alt: "" },
         text: uploads.previewText(reference.id) ?? undefined,
         file: fileOf(uploads, reference.id, type),
       };
+
+      if (status === "failed") {
+        return {
+          ...content,
+          status: "failed",
+          retry: () => {
+            uploads.retry(reference.id);
+          },
+        };
+      }
+
+      return status === "ready"
+        ? { ...content, status: "ready" }
+        : {
+            ...content,
+            status: "loading",
+            progress: percent === "" ? undefined : Number(percent) / 100,
+          };
     };
 
     return resolveFile;

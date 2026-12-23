@@ -70,7 +70,7 @@ const InlineReference = ({
         "data-selected:outline-2 data-selected:outline-offset-1 data-selected:outline-ring data-selected:outline-solid",
         // Where the remove button is always shown, it sits close to the end.
         "not-hover-capable:has-data-[slot=chip-remove]:pe-0.5",
-        "has-data-popup-open:bg-accent has-data-[slot=chip-trigger]:hover:bg-accent",
+        "not-data-[state=failed]:has-data-popup-open:bg-accent not-data-[state=failed]:has-data-[slot=chip-trigger]:hover:bg-accent",
         className
       )}
       {...props}
@@ -107,13 +107,13 @@ const InlineReferencePreview = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="inline-reference-preview"
-    className={cn("flex w-52 max-w-full flex-col gap-related", className)}
+    className={cn("flex w-80 max-w-full flex-col", className)}
     {...props}
   />
 );
 
-/* The card supplies the only rim around the image. Its box is fixed, so loading, failing or swapping the image never
-   moves the card. Text without an image centers in it. */
+/* The card supplies the only rim around the media. Its box is the same for every type and state, so
+   nothing that loads, fails or runs long resizes or moves the card. An icon centers in it. */
 const InlineReferencePreviewMedia = ({
   className,
   ...props
@@ -128,45 +128,48 @@ const InlineReferencePreviewMedia = ({
   />
 );
 
-/* The start of a text file under its name, in place of an image. Its box is fixed too, and the
-   text fades out where it is cut. */
+/* The start of a text file, where an image would be. It fills the media's box and fades out where it
+   is cut, so its length never changes the box. */
 const InlineReferencePreviewText = ({
-  label,
   className,
-  children,
   ...props
-}: React.ComponentProps<"div"> & { label: React.ReactNode }) => (
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="inline-reference-preview-text"
-    className={cn("flex aspect-4/3 flex-col gap-tight p-3", className)}
-    {...props}
-  >
-    <span className="truncate text-caption font-medium text-foreground">
-      {label}
-    </span>
-    <div
-      dir="auto"
-      className="min-h-0 flex-1 overflow-hidden mask-b-from-60% text-start text-metadata wrap-anywhere whitespace-pre-wrap text-muted-foreground"
-    >
-      {children}
-    </div>
-  </div>
-);
-
-/* The name over the image's lower edge. A scrim from the theme's overlay base keeps it readable
-   over any picture, in either theme. */
-const InlineReferencePreviewLabel = ({
-  className,
-  ...props
-}: React.ComponentProps<"span">) => (
-  <span
-    data-slot="inline-reference-preview-label"
+    dir="auto"
     className={cn(
-      "dark absolute inset-x-0 bottom-0 z-10 truncate media-scrim px-2 pt-8 pb-1.5 text-caption font-medium text-foreground subpixel-antialiased",
+      "absolute inset-0 overflow-hidden mask-b-from-60% p-3 text-start text-metadata wrap-anywhere whitespace-pre-wrap text-foreground",
       className
     )}
     {...props}
   />
+);
+
+/* The name under the media, the same for every type, with any status such as "Uploading 40%" at
+   its end. */
+const InlineReferencePreviewLabel = ({
+  status,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { status?: React.ReactNode }) => (
+  <div
+    data-slot="inline-reference-preview-label"
+    className={cn(
+      "flex items-baseline justify-between gap-related px-3 py-2 text-caption",
+      className
+    )}
+    {...props}
+  >
+    <span className="min-w-0 truncate font-medium text-foreground">
+      {children}
+    </span>
+    {status !== undefined && status !== null && (
+      <span className="shrink-0 text-metadata text-muted-foreground tabular-nums">
+        {status}
+      </span>
+    )}
+  </div>
 );
 
 /** A compact row of host actions under the preview. */
