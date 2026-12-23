@@ -8,7 +8,6 @@ import { cn } from "#lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
-import { Separator } from "./separator";
 
 const DialogPanelContext = React.createContext(false);
 
@@ -117,17 +116,14 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
   }
 
   return (
-    <>
-      <div
-        data-slot="dialog-header"
-        className={cn(
-          "flex shrink-0 flex-col gap-tight px-panel pt-4 pb-2",
-          className
-        )}
-        {...props}
-      />
-      <Separator variant="full" />
-    </>
+    <div
+      data-slot="dialog-header"
+      className={cn(
+        "flex shrink-0 flex-col gap-tight px-panel pt-4",
+        className
+      )}
+      {...props}
+    />
   );
 };
 
@@ -147,10 +143,7 @@ const DialogContent = ({
       scrollbar="thin"
       viewportClassName="min-h-0 flex-1 overscroll-contain"
       viewportRender={<div data-slot="dialog-content" {...props} />}
-      contentClassName={cn(
-        "p-panel separator-inset group-has-data-[slot=dialog-header]/dialog-panel:pt-2",
-        className
-      )}
+      contentClassName={cn("p-panel separator-inset", className)}
     >
       {children}
     </ScrollArea>

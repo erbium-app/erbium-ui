@@ -19,11 +19,10 @@ export default function SheetNoCloseButtonExample() {
         <SheetHeader>
           <SheetTitle>No Close Button</SheetTitle>
           <SheetDescription>
-            This sheet doesn&apos;t have a close button in the top-right corner.
-            Click outside to close.
+            The corner close button is hidden.
           </SheetDescription>
         </SheetHeader>
-        <SheetContent>Review your changes here.</SheetContent>
+        <SheetContent>Review your changes.</SheetContent>
       </SheetPanel>
     </Sheet>
   );

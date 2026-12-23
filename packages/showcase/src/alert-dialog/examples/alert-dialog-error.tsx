@@ -40,7 +40,7 @@ export default function AlertDialogErrorExample() {
           </AlertDialogMedia>
           <AlertDialogTitle>Delete chat?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete this chat conversation.
+            Permanently deletes this chat.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <Field>

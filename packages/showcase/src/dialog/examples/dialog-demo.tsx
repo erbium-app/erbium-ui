@@ -46,10 +46,7 @@ export default function DialogExample() {
         <DialogPanel className="sm:max-w-106.25">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re
-              done.
-            </DialogDescription>
+            <DialogDescription>Update your profile details.</DialogDescription>
           </DialogHeader>
           <DialogContent className="grid content-start gap-group">
             <Form form={form} id={formId} className="grid gap-group">

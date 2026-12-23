@@ -20,9 +20,7 @@ export default function SheetExample() {
       <SheetPanel>
         <SheetHeader>
           <SheetTitle>Edit profile</SheetTitle>
-          <SheetDescription>
-            Make changes to your profile here. Click save when you&apos;re done.
-          </SheetDescription>
+          <SheetDescription>Update your profile details.</SheetDescription>
         </SheetHeader>
         <SheetContent className="grid content-start gap-section">
           <Field>

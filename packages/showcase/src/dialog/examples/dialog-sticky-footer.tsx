@@ -21,8 +21,7 @@ export default function DialogStickyFooterExample() {
         <DialogHeader>
           <DialogTitle>Sticky Footer</DialogTitle>
           <DialogDescription>
-            This dialog has a sticky footer that stays visible while the content
-            scrolls.
+            The footer stays visible while the content scrolls.
           </DialogDescription>
         </DialogHeader>
         <DialogContent>

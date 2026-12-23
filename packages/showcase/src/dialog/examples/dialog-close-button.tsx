@@ -21,7 +21,7 @@ export default function DialogCloseButtonExample() {
         <DialogHeader>
           <DialogTitle>Share link</DialogTitle>
           <DialogDescription>
-            Anyone who has this link will be able to view this.
+            Anyone with the link can view it.
           </DialogDescription>
         </DialogHeader>
         <DialogContent className="flex items-center gap-related">

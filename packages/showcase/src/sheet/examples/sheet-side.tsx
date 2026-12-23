@@ -24,10 +24,7 @@ export default function SheetSideExample() {
           <SheetPanel side={side}>
             <SheetHeader>
               <SheetTitle>Edit profile</SheetTitle>
-              <SheetDescription>
-                Make changes to your profile here. Click save when you&apos;re
-                done.
-              </SheetDescription>
+              <SheetDescription>Update your profile details.</SheetDescription>
             </SheetHeader>
             <SheetContent className="grid content-start gap-group">
               <Field className="grid grid-cols-4 items-center gap-group">

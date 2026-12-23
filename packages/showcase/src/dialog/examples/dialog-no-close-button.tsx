@@ -19,13 +19,10 @@ export default function DialogNoCloseButtonExample() {
         <DialogHeader>
           <DialogTitle>No Close Button</DialogTitle>
           <DialogDescription>
-            This dialog doesn&apos;t have a close button in the top-right
-            corner.
+            The corner close button is hidden.
           </DialogDescription>
         </DialogHeader>
-        <DialogContent>
-          Use the escape key or click outside to close.
-        </DialogContent>
+        <DialogContent>Press Escape or click outside to close.</DialogContent>
       </DialogPanel>
     </Dialog>
   );

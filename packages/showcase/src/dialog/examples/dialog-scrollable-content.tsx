@@ -19,7 +19,7 @@ export default function DialogScrollableContentExample() {
         <DialogHeader>
           <DialogTitle>Scrollable Content</DialogTitle>
           <DialogDescription>
-            This is a dialog with scrollable content.
+            The header stays in view while the content scrolls.
           </DialogDescription>
         </DialogHeader>
         <DialogContent>

@@ -25,7 +25,7 @@ export default function AlertDialogWithMediaExample() {
           </AlertDialogMedia>
           <AlertDialogTitle>Share this project?</AlertDialogTitle>
           <AlertDialogDescription>
-            Anyone with the link will be able to view and edit this project.
+            Anyone with the link can view and edit the project.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

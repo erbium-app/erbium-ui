@@ -78,7 +78,7 @@ export const Responsive = () => {
             The dialog is used from 768px up; resize to see a drawer.
           </DialogDescription>
         </DialogHeader>
-        <DialogContent>Update your profile details here.</DialogContent>
+        <DialogContent>Update your profile details.</DialogContent>
       </DialogPanel>
     </Dialog>
   );

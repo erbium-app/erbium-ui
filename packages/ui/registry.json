@@ -1171,7 +1171,6 @@
         "@erbium/icon",
         "@erbium/modal-hotkeys-scope",
         "@erbium/scroll-area",
-        "@erbium/separator",
         "@erbium/utils"
       ],
       "files": [

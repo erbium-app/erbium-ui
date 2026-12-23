@@ -51,13 +51,10 @@ export default function AttachmentTriggerExample() {
           <DialogHeader>
             <DialogTitle>research-summary.pdf</DialogTitle>
             <DialogDescription>
-              The attachment trigger fills the card and opens the dialog, while
-              the actions stay independently clickable above it.
+              A preview of the attached file.
             </DialogDescription>
           </DialogHeader>
-          <DialogContent>
-            Preview the attachment before opening it.
-          </DialogContent>
+          <DialogContent>The file preview appears here.</DialogContent>
         </DialogPanel>
       </Dialog>
     </div>
