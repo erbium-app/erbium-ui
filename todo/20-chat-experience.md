@@ -6,7 +6,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 
 | Source | Revision | What it contributes |
 | --- | --- | --- |
-| `/Volumes/AlirezaDev/Codes/Packages/ui` | `968d8cb9d`, `@shadcn/react` 0.3.1 | Trace and styled chat parts; the Message Scroller we replaced |
+| `/Volumes/AlirezaDev/Codes/Packages/ui` | `785028269`, `@shadcn/react` 0.3.1 | Trace and styled chat parts; AI Elements patterns are compositions over those primitives; the Message Scroller we replaced |
 | `.../Codes/Packages/chatbot-template` | `4106041` | A working AI SDK chat built from those parts |
 | `.../Codes/Packages/coss` | `106c20b6` | Chat between people, a scroll hook, a token composer |
 | `.../Codes/Chat/opencode` (MIT) | `907b3bc518`, `packages/session-ui` | A coding agent session: timeline, tool rows, docks, prompt input |
@@ -32,6 +32,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
 | Question, permission, plan and queue docks | Shown in the composer's [session](../packages/showcase/src/composer/variants/session.tsx) and [follow-ups](../packages/showcase/src/composer/variants/follow-ups.tsx) examples; the website has the queue |
+| Suggestions, follow-ups, model picker and context meter | The website only has the old starter buttons filtered by typed text. Shadcn's suggestion and model selector are compositions; Elavie's are richer references. Build `Suggestions`/`FollowUps`, `ModelPicker`/`AgentOptions` and wire `ContextMeter` in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection) |
 
 ## Transcript scrolling
 
@@ -256,11 +257,11 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | Component | `TurnStatus` | The status union with an elapsed label, announced politely |
 | Component | `MessageActions`, `MessageAction` | Shipped; the branch navigator will compose them |
 | Component | `Composer` parts | Compose the shared Tiptap surface, attachments and submit or stop controls |
-| Component | `FollowUps` | Suggestions after a reply; a click fills or sends the prompt |
+| Block | `suggestions` | Empty-chat `Suggestions` and post-reply `FollowUps` share one trigger and selection contract. Selecting fills the draft as one undoable edit and never auto-sends; host supplies the prompts ([28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection)) |
 | Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
 
-Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace on the follow core for its output pane. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set.
+Order: the part helpers first, lifted from the website's `ReplyTurn` and chat page, since everything renders parts. Then Trace on the follow core for its output pane. Then `message-parts`, message actions and turn status, the composer, the transcript block, and the docks. The session showcase comes last and proves the set. Suggestions and follow-ups can land earlier against fixtures; they depend on the composer and editor, not on provider wiring.
 
 ## Plan
 
