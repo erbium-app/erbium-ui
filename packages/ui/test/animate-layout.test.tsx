@@ -470,6 +470,37 @@ describe("layout animation", () => {
       }
     );
 
+    it.each([
+      ["crosses over where another left", ["type", "tag"], ["level", "tag"], 0],
+      ["shows as the start makes room", ["tag"], ["level", "tag"], 0],
+      ["waits for a neighbour to move", ["tag"], ["tag", "level"], 120],
+    ])("a child %s", async (_name, from, to, delay) => {
+      placeInRow("right", "ltr");
+      const pop = animateLayout({ items: "pop" });
+
+      const bar = (names: string[]) => (
+        <div id="bar" ref={pop}>
+          {names.map((name) => (
+            <i key={name} />
+          ))}
+        </div>
+      );
+
+      const { rerender } = render(bar(from));
+      layOut();
+      fireEvent.pointerDown(document);
+      rerender(bar(to));
+      await delivered();
+
+      const entered = animate.mock.calls.filter(
+        ([frames]) => frames.length === 1
+      );
+
+      expect(
+        entered.map(([, timing]) => [timing?.delay, timing?.duration])
+      ).toStrictEqual([[delay, 120]]);
+    });
+
     it("start from where a change cut short landed", async () => {
       await addRowAfter(undefined);
       fireEvent.keyDown(find("input"), { key: "a" });
