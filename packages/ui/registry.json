@@ -43,7 +43,7 @@
       "type": "registry:lib",
       "title": "Alert Classes",
       "description": "Erbium alert classes lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "files": [
         {
           "path": "src/classes/alert.ts",
@@ -232,7 +232,7 @@
       "description": "Erbium badge component.",
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/icons@^0.1.0",
+        "@erbium-ui/icons@^0.1.1",
         "class-variance-authority"
       ],
       "registryDependencies": [
@@ -673,7 +673,7 @@
       "type": "registry:lib",
       "title": "Code Language Icon",
       "description": "Erbium code language icon lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "files": [
         {
           "path": "src/lib/code-language-icon.ts",
@@ -747,6 +747,7 @@
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/scroll-area",
+        "@erbium/selection-classes",
         "@erbium/separator",
         "@erbium/shake",
         "@erbium/skeleton-hints",
@@ -1027,6 +1028,7 @@
         "@erbium/icon",
         "@erbium/scroll-area",
         "@erbium/segmented-control",
+        "@erbium/selection-classes",
         "@erbium/separator",
         "@erbium/stateful-icon",
         "@erbium/text-morph",
@@ -1247,7 +1249,7 @@
       "type": "registry:lib",
       "title": "Diff Icons",
       "description": "Erbium diff icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "files": [
         {
           "path": "src/lib/diff-icons.ts",
@@ -1754,7 +1756,7 @@
       "type": "registry:lib",
       "title": "File Icons",
       "description": "Erbium file icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "files": [
         {
           "path": "src/lib/file-icons.ts",
@@ -1788,7 +1790,7 @@
       "type": "registry:lib",
       "title": "File Tree Icons",
       "description": "Erbium file tree icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "registryDependencies": ["@erbium/file-icons"],
       "files": [
         {
@@ -1827,7 +1829,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0", "@erbium-ui/react@^0.17.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1", "@erbium-ui/react@^0.17.0"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -1857,7 +1859,7 @@
       "description": "Erbium filters block.",
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/icons@^0.1.0",
+        "@erbium-ui/icons@^0.1.1",
         "@erbium-ui/react@^0.17.0"
       ],
       "registryDependencies": [
@@ -1968,7 +1970,7 @@
       "type": "registry:ui",
       "title": "Icon",
       "description": "Erbium icon component.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "registryDependencies": ["@erbium/icon-classes", "@erbium/utils"],
       "files": [
         {
@@ -2006,7 +2008,7 @@
       "type": "registry:ui",
       "title": "Icon Sprite",
       "description": "Erbium icon sprite component.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "files": [
         {
           "path": "src/components/icon-sprite.tsx",
@@ -2314,6 +2316,7 @@
       "type": "registry:lib",
       "title": "Menu Classes",
       "description": "Erbium menu classes lib.",
+      "registryDependencies": ["@erbium/selection-classes"],
       "files": [
         {
           "path": "src/classes/menu.ts",
@@ -2864,9 +2867,11 @@
         "@erbium/icon",
         "@erbium/menu-search-classes",
         "@erbium/scroll-area",
+        "@erbium/selection-classes",
         "@erbium/separator",
         "@erbium/skeleton-hints",
         "@erbium/stateful-icon",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -2874,6 +2879,19 @@
           "path": "src/components/select.tsx",
           "target": "@ui/select.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "selection-classes",
+      "type": "registry:lib",
+      "title": "Selection Classes",
+      "description": "Erbium selection classes lib.",
+      "files": [
+        {
+          "path": "src/classes/selection.ts",
+          "target": "@lib/classes/selection.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -3220,7 +3238,7 @@
       "type": "registry:lib",
       "title": "Streaming Response Markup",
       "description": "Erbium streaming response markup lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0", "@pierre/words"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1", "@pierre/words"],
       "registryDependencies": [
         "@erbium/alert-classes",
         "@erbium/button-classes",
@@ -3527,6 +3545,19 @@
         {
           "path": "src/classes/textarea.ts",
           "target": "@lib/classes/textarea.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "theme-previews",
+      "type": "registry:lib",
+      "title": "Theme Previews",
+      "description": "Erbium theme previews lib.",
+      "files": [
+        {
+          "path": "src/lib/theme-previews.ts",
+          "target": "@lib/theme-previews.ts",
           "type": "registry:lib"
         }
       ]
@@ -3989,7 +4020,7 @@
       "title": "Video Player",
       "description": "Erbium video player block.",
       "dependencies": [
-        "@erbium-ui/icons@^0.1.0",
+        "@erbium-ui/icons@^0.1.1",
         "@erbium-ui/react@^0.17.0",
         "@tanstack/react-hotkeys@^1.1.0",
         "@videojs/react@~10.10.0"

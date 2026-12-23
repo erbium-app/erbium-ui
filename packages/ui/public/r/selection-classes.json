@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "selection-classes",
+  "type": "registry:lib",
+  "title": "Selection Classes",
+  "description": "Erbium selection classes lib.",
+  "files": [
+    {
+      "path": "src/classes/selection.ts",
+      "target": "@lib/classes/selection.ts",
+      "type": "registry:lib",
+      "content": "/*\n * Selected rows across menus, selects, comboboxes and controls. A selected row keeps the stronger\n * pressed tint while hovered or highlighted, like the sidebar's current row.\n */\n\nconst selectedItemClassName =\n  \"data-[selected]:bg-accent-pressed data-[selected]:text-accent-foreground data-highlighted:data-[selected]:bg-accent-pressed data-highlighted:data-[selected]:text-accent-foreground\";\n\n/** Checked menu rows use Base UI's checked state instead of the selected state. */\nconst checkedItemClassName =\n  \"data-[checked]:bg-accent-pressed data-[checked]:text-accent-foreground data-[checked]:hover:bg-accent-pressed data-[checked]:focus:bg-accent-pressed data-[checked]:data-highlighted:bg-accent-pressed data-[checked]:data-highlighted:text-accent-foreground\";\n\nexport { checkedItemClassName, selectedItemClassName };\n"
+    }
+  ]
+}

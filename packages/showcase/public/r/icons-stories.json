@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Icons stories",
   "description": "All icons variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/button",

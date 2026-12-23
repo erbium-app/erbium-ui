@@ -15,6 +15,8 @@ export const Searchable = { ...showcases.Searchable, name: "Searchable" };
 
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
+export const Models = { ...showcases.Models, name: "Models" };
+
 export const Invalid = { ...showcases.Invalid, name: "Invalid" };
 
 export const AlignItemWithTrigger = {

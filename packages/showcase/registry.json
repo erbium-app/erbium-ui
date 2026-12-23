@@ -8949,6 +8949,7 @@
         "@erbium-examples/composer-submit",
         "@erbium-examples/composer-follow-ups",
         "@erbium-examples/composer-agent",
+        "@erbium-examples/composer-model",
         "@erbium-examples/composer-session"
       ],
       "title": "Composer examples",
@@ -8965,6 +8966,50 @@
         {
           "path": "src/composer/variants/follow-ups.tsx",
           "target": "@components/showcase/composer/variants/follow-ups.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/simulated-chat.ts",
+          "target": "@components/showcase/simulated-chat.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/uploading.ts",
+          "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "composer-model",
+      "type": "registry:block",
+      "title": "Composer: Model",
+      "description": "The model picker sits at the leading edge of the toolbar beside the tools. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/react@^0.17.0"
+      ],
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/composer",
+        "@erbium/context-meter",
+        "@erbium/icon",
+        "@erbium/segmented-control",
+        "@erbium/select",
+        "@erbium/styles",
+        "@erbium/truncate",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/model.tsx",
+          "target": "@components/showcase/composer/variants/model.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/examples/select-models.tsx",
+          "target": "@components/showcase/select/examples/select-models.tsx",
           "type": "registry:component"
         },
         {
@@ -9063,10 +9108,15 @@
       "type": "registry:item",
       "title": "Composer stories",
       "description": "All composer variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.17.0"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/react@^0.17.0"
+      ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/approval",
+        "@erbium/badge",
         "@erbium/button",
         "@erbium/collapsible",
         "@erbium/composer",
@@ -9076,12 +9126,14 @@
         "@erbium/item",
         "@erbium/questionnaire",
         "@erbium/segmented-control",
+        "@erbium/select",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -9106,6 +9158,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/composer/variants/model.tsx",
+          "target": "@components/showcase/composer/variants/model.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/composer/variants/overview.tsx",
           "target": "@components/showcase/composer/variants/overview.tsx",
           "type": "registry:component"
@@ -9123,6 +9180,11 @@
         {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/examples/select-models.tsx",
+          "target": "@components/showcase/select/examples/select-models.tsx",
           "type": "registry:component"
         },
         {
@@ -14915,7 +14977,7 @@
       "type": "registry:component",
       "title": "Icons: Gallery",
       "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "registryDependencies": ["@erbium/icon", "@erbium/styles"],
       "files": [
         {
@@ -14930,7 +14992,7 @@
       "type": "registry:item",
       "title": "Icons stories",
       "description": "All icons variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/icons@^0.1.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -16381,15 +16443,18 @@
       "name": "item-settings-panel",
       "type": "registry:block",
       "title": "Item: Settings Panel",
-      "description": "Use `ItemGroup variant=\"panel\"` for a shared panel surface. Each `Item` supplies the row layout, while `ItemSeparator` provides inset dividers. Controls belong in `ItemActions` and need accessible labels.",
+      "description": "Use `ItemGroup variant=\"panel\"` for a shared panel surface. Each `Item` supplies the row layout, while `ItemSeparator` provides inset dividers. Controls belong in `ItemActions` and need accessible labels. Edits validate in the form and save after a pause; without a backend, show a toast when the save runs.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/field",
+        "@erbium/form",
         "@erbium/item",
         "@erbium/kbd",
         "@erbium/select",
         "@erbium/styles",
-        "@erbium/switch"
+        "@erbium/switch",
+        "@erbium/toast"
       ],
       "files": [
         {
@@ -16433,6 +16498,7 @@
       "type": "registry:item",
       "title": "Item stories",
       "description": "All item variants as portable React CSF stories.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",
@@ -16441,6 +16507,7 @@
         "@erbium/checkbox",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/form",
         "@erbium/icon",
         "@erbium/item",
         "@erbium/kbd",
@@ -24210,6 +24277,7 @@
         "@erbium-examples/select-groups",
         "@erbium-examples/select-searchable",
         "@erbium-examples/select-disabled",
+        "@erbium-examples/select-models",
         "@erbium-examples/select-invalid",
         "@erbium-examples/select-align-item-with-trigger",
         "@erbium-examples/select-readonly-selection"
@@ -24255,6 +24323,34 @@
         {
           "path": "src/select/variants/invalid.tsx",
           "target": "@components/showcase/select/variants/invalid.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "select-models",
+      "type": "registry:block",
+      "title": "Select: Models",
+      "description": "Compose a model picker from a searchable `Select`. The trigger shows the selected provider mark, model name, reasoning level and free tag. The popup groups recent and provider models with icons, reasoning-level tags and free tags. The reasoning effort control stays fixed at the bottom while the list scrolls. This is an app composition; the model catalog, availability and saved choices belong to the host.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/icon",
+        "@erbium/segmented-control",
+        "@erbium/select",
+        "@erbium/styles",
+        "@erbium/truncate",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/select/examples/select-models.tsx",
+          "target": "@components/showcase/select/examples/select-models.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/variants/models.tsx",
+          "target": "@components/showcase/select/variants/models.tsx",
           "type": "registry:component"
         }
       ]
@@ -24349,16 +24445,21 @@
       "type": "registry:item",
       "title": "Select stories",
       "description": "All select variants as portable React CSF stories.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/badge",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/icon",
+        "@erbium/segmented-control",
         "@erbium/select",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/switch",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -24390,6 +24491,11 @@
         {
           "path": "src/select/examples/select-invalid.tsx",
           "target": "@components/showcase/select/examples/select-invalid.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/examples/select-models.tsx",
+          "target": "@components/showcase/select/examples/select-models.tsx",
           "type": "registry:component"
         },
         {
@@ -24425,6 +24531,11 @@
         {
           "path": "src/select/variants/invalid.tsx",
           "target": "@components/showcase/select/variants/invalid.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/variants/models.tsx",
+          "target": "@components/showcase/select/variants/models.tsx",
           "type": "registry:component"
         },
         {
@@ -25457,13 +25568,14 @@
       "name": "sizing-composition",
       "type": "registry:component",
       "title": "Sizing: Composition",
-      "description": "Compare the same form in cards with 16px and 12px insets. Panel spacing changes while text roles and control behavior remain consistent. Headers, fields, and actions share alignment edges; footer backgrounds reach the bottom even when cards stretch to equal height. Narrow layouts stack without fixed field heights or negative-margin adjustments.",
+      "description": "Compare the same form in cards with 16px and 12px insets. Panel spacing changes while text roles and control behavior remain consistent. Headers, fields, and footers share alignment edges; footer backgrounds reach the bottom even when cards stretch to equal height. Valid edits save after a pause. Narrow layouts stack without fixed field heights or negative-margin adjustments.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/card",
         "@erbium/field",
-        "@erbium/input",
-        "@erbium/styles"
+        "@erbium/form",
+        "@erbium/styles",
+        "@erbium/toast"
       ],
       "files": [
         {
@@ -25510,6 +25622,7 @@
       "type": "registry:item",
       "title": "Sizing stories",
       "description": "All sizing variants as portable React CSF stories.",
+      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -26869,14 +26982,10 @@
       "name": "stateful-icon-checkbox-state",
       "type": "registry:component",
       "title": "Stateful Icon: Checkbox state",
-      "description": "Toggle Show details in the field, dropdown, menubar, or context menu. They share the same state and draw-on checkmark when checked. Toggle it off and on again to replay the animation. Mixed selection uses the shared minus mark. Reduced-motion preferences remove both transitions.",
+      "description": "Toggle Show details in the field. Checking draws the mark with a shared timing, and toggling it off and on again replays the animation. Mixed selection uses the shared minus mark. Reduced-motion preferences remove both transitions.",
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/checkbox",
-        "@erbium/context-menu",
         "@erbium/field",
-        "@erbium/menu",
-        "@erbium/menubar",
         "@erbium/styles"
       ],
       "files": [
@@ -26966,15 +27075,11 @@
       "description": "All stateful-icon variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/checkbox",
         "@erbium/collapsible",
-        "@erbium/context-menu",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/icon",
-        "@erbium/menu",
-        "@erbium/menubar",
         "@erbium/skeleton",
         "@erbium/stateful-icon",
         "@erbium/styles",
@@ -29512,6 +29617,26 @@
       ]
     },
     {
+      "name": "theme-change-cards",
+      "type": "registry:component",
+      "title": "Theme Change: Theme cards",
+      "description": "A composition of `Field`, `RadioGroup`, `FieldItem`, and `RadioGroupItem` cards. The preview images come from `@erbium/ui/lib/theme-previews`; keep the radio label as each card's accessible name.",
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/radio-group",
+        "@erbium/styles",
+        "@erbium/theme-previews",
+        "@erbium/use-theme"
+      ],
+      "files": [
+        {
+          "path": "src/theme-change/variants/cards.tsx",
+          "target": "@components/showcase/theme-change/variants/cards.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "theme-change-custom-keyframes",
       "type": "registry:component",
       "title": "Theme Change: Custom keyframes",
@@ -29534,6 +29659,7 @@
       "name": "theme-change-examples",
       "registryDependencies": [
         "@erbium-examples/theme-change-toggle",
+        "@erbium-examples/theme-change-cards",
         "@erbium-examples/theme-change-presets",
         "@erbium-examples/theme-change-custom-keyframes"
       ],
@@ -29571,8 +29697,10 @@
         "@erbium/change-theme",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/radio-group",
         "@erbium/skeleton",
         "@erbium/styles",
+        "@erbium/theme-previews",
         "@erbium/theme-toggle",
         "@erbium/toast",
         "@erbium/toggle",
@@ -29590,6 +29718,11 @@
           "path": "src/theme-change/theme-change.stories.tsx",
           "target": "@components/showcase/theme-change/theme-change.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/theme-change/variants/cards.tsx",
+          "target": "@components/showcase/theme-change/variants/cards.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/theme-change/variants/custom-keyframes.tsx",

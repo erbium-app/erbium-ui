@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Code Language Icon",
   "description": "Erbium code language icon lib.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
   "files": [
     {
       "path": "src/lib/code-language-icon.ts",

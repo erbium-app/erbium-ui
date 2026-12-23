@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-change-cards",
+  "type": "registry:component",
+  "title": "Theme Change: Theme cards",
+  "description": "A composition of `Field`, `RadioGroup`, `FieldItem`, and `RadioGroupItem` cards. The preview images come from `@erbium/ui/lib/theme-previews`; keep the radio label as each card's accessible name.",
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/radio-group",
+    "@erbium/styles",
+    "@erbium/theme-previews",
+    "@erbium/use-theme"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Field,\n  FieldContent,\n  FieldItem,\n  FieldLabel,\n} from \"@/registry/erbium/ui/field.jsx\";\nimport { RadioGroup, RadioGroupItem } from \"@/registry/erbium/ui/radio-group.jsx\";\nimport { useTheme } from \"@/registry/erbium/hooks/use-theme\";\nimport type { Theme } from \"@/registry/erbium/hooks/use-theme\";\nimport { themePreviews } from \"@/registry/erbium/lib/theme-previews\";\n\nconst options: readonly { label: string; value: Theme }[] = [\n  { label: \"Light\", value: \"light\" },\n  { label: \"Dark\", value: \"dark\" },\n  { label: \"System\", value: \"system\" },\n];\n\nconst isTheme = (value: unknown): value is Theme =>\n  value === \"light\" || value === \"dark\" || value === \"system\";\n\nexport default function ThemeCardsExample() {\n  const { setTheme, theme } = useTheme();\n\n  return (\n    <Field className=\"w-full max-w-lg\">\n      <RadioGroup\n        aria-label=\"Theme\"\n        className=\"grid-cols-1 gap-related sm:grid-cols-3\"\n        value={theme ?? \"system\"}\n        onValueChange={(value) => {\n          if (isTheme(value)) {\n            void setTheme(value);\n          }\n        }}\n      >\n        {options.map((option) => (\n          <FieldItem\n            key={option.value}\n            variant=\"card\"\n            className=\"gap-0 overflow-hidden p-0\"\n          >\n            <img\n              alt=\"\"\n              className=\"aspect-4/3 w-full object-cover\"\n              height={140}\n              src={themePreviews[option.value]}\n              width={176}\n            />\n            <FieldContent className=\"flex-row items-center gap-related p-panel-sm\">\n              <RadioGroupItem value={option.value} />\n              <FieldLabel className=\"font-medium\">{option.label}</FieldLabel>\n            </FieldContent>\n          </FieldItem>\n        ))}\n      </RadioGroup>\n    </Field>\n  );\n}\n",
+      "path": "src/theme-change/variants/cards.tsx",
+      "target": "@components/showcase/theme-change/variants/cards.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

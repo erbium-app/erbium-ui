@@ -7,6 +7,7 @@
     "@erbium-examples/composer-submit",
     "@erbium-examples/composer-follow-ups",
     "@erbium-examples/composer-agent",
+    "@erbium-examples/composer-model",
     "@erbium-examples/composer-session"
   ],
   "title": "Composer examples",

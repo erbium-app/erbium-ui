@@ -9,6 +9,7 @@
     "@erbium-examples/select-groups",
     "@erbium-examples/select-searchable",
     "@erbium-examples/select-disabled",
+    "@erbium-examples/select-models",
     "@erbium-examples/select-invalid",
     "@erbium-examples/select-align-item-with-trigger",
     "@erbium-examples/select-readonly-selection"

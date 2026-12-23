@@ -5,6 +5,8 @@ export default { ...meta, title: "Foundations/Theme Change" };
 
 export const Toggle = { ...showcases.Toggle, name: "Theme Toggle" };
 
+export const Cards = { ...showcases.Cards, name: "Theme cards" };
+
 export const Presets = { ...showcases.Presets, name: "Animation presets" };
 
 export const CustomKeyframes = {

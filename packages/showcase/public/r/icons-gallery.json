@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Icons: Gallery",
   "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
   "registryDependencies": ["@erbium/icon", "@erbium/styles"],
   "files": [
     {

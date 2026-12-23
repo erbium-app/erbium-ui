@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Icon Sprite",
   "description": "Erbium icon sprite component.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
   "files": [
     {
       "path": "src/components/icon-sprite.tsx",

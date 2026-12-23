@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Alert Classes",
   "description": "Erbium alert classes lib.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
   "files": [
     {
       "path": "src/classes/alert.ts",

@@ -1957,6 +1957,18 @@
         "title": "Agent"
       },
       {
+        "exportName": "Model",
+        "slug": "model",
+        "source": "src/composer/variants/model.tsx",
+        "usage": [
+          "src/composer/variants/model.tsx",
+          "src/select/examples/select-models.tsx",
+          "src/simulated-chat.ts",
+          "src/uploading.ts"
+        ],
+        "title": "Model"
+      },
+      {
         "exportName": "Session",
         "slug": "session",
         "source": "src/composer/variants/session.tsx",
@@ -5283,6 +5295,13 @@
         "title": "Disabled"
       },
       {
+        "exportName": "Models",
+        "slug": "models",
+        "source": "src/select/variants/models.tsx",
+        "usage": ["src/select/examples/select-models.tsx"],
+        "title": "Models"
+      },
+      {
         "exportName": "Invalid",
         "slug": "invalid",
         "source": "src/select/variants/invalid.tsx",
@@ -6484,6 +6503,13 @@
         "source": "src/theme-change/variants/toggle.tsx",
         "usage": ["src/theme-change/variants/toggle.tsx"],
         "title": "Theme Toggle"
+      },
+      {
+        "exportName": "Cards",
+        "slug": "cards",
+        "source": "src/theme-change/variants/cards.tsx",
+        "usage": ["src/theme-change/variants/cards.tsx"],
+        "title": "Theme cards"
       },
       {
         "exportName": "Presets",

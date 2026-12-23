@@ -2,6 +2,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import * as React from "react";
 
 import { searchInputClassName } from "#classes/menu-search";
+import { selectedItemClassName } from "#classes/selection";
 import { focusSearchInput } from "#lib/focus-search-input";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -11,6 +12,7 @@ import { Icon } from "./icon";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
+import { Truncate } from "./truncate";
 
 /** Holds the filter query's reset while the select is searchable; `null` otherwise. */
 const SelectSearchContext = React.createContext<(() => void) | null>(null);
@@ -64,13 +66,38 @@ const SelectGroup = ({ className, ...props }: SelectPrimitive.Group.Props) => (
   />
 );
 
-const SelectValue = ({ className, ...props }: SelectPrimitive.Value.Props) => (
-  <SelectPrimitive.Value
-    data-slot="select-value"
-    className={cn("flex flex-1 text-start", className)}
-    {...props}
-  />
-);
+const SelectValue = ({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Value.Props) => {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Only plain text labels get the truncation wrapper; elements and render functions bring their own layout.
+  const text = typeof children === "string" || typeof children === "number";
+
+  if (children === undefined) {
+    return (
+      <SelectPrimitive.Value
+        data-slot="select-value"
+        render={<Truncate tooltip />}
+        className={cn("min-w-0 flex-1 text-start", className)}
+        {...props}
+      />
+    );
+  }
+
+  return (
+    <SelectPrimitive.Value
+      data-slot="select-value"
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-tight text-start",
+        className
+      )}
+      {...props}
+    >
+      {text ? <Truncate tooltip>{children}</Truncate> : children}
+    </SelectPrimitive.Value>
+  );
+};
 
 const SelectTrigger = ({
   className,
@@ -85,7 +112,7 @@ const SelectTrigger = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-tight motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
       className
     )}
     {...props}
@@ -292,21 +319,15 @@ const SelectItem = ({
   <SelectPrimitive.Item
     data-slot="select-item"
     className={cn(
-      "relative flex row-size w-full cursor-default items-center rounded-md pe-8 text-control-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=error]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-related",
+      "relative flex row-size w-full cursor-default items-center rounded-md text-control-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=error]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-related",
+      selectedItemClassName,
       className
     )}
     {...props}
   >
-    <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-related whitespace-nowrap">
+    <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-related whitespace-nowrap">
       {children}
     </SelectPrimitive.ItemText>
-    <SelectPrimitive.ItemIndicator
-      render={
-        <span className="pointer-events-none absolute inset-e-2 flex size-control-icon items-center justify-center" />
-      }
-    >
-      <Icon name="check" className="pointer-events-none" />
-    </SelectPrimitive.ItemIndicator>
   </SelectPrimitive.Item>
 );
 

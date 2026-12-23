@@ -11,4 +11,6 @@ export const FollowUps = { ...showcases.FollowUps, name: "Follow-ups" };
 
 export const Agent = { ...showcases.Agent, name: "Agent" };
 
+export const Model = { ...showcases.Model, name: "Model" };
+
 export const Session = { ...showcases.Session, name: "Session" };

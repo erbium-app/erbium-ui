@@ -4,6 +4,7 @@
   "name": "theme-change-examples",
   "registryDependencies": [
     "@erbium-examples/theme-change-toggle",
+    "@erbium-examples/theme-change-cards",
     "@erbium-examples/theme-change-presets",
     "@erbium-examples/theme-change-custom-keyframes"
   ],

@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Streaming Response Markup",
   "description": "Erbium streaming response markup lib.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0", "@pierre/words"],
+  "dependencies": ["@erbium-ui/icons@^0.1.1", "@pierre/words"],
   "registryDependencies": [
     "@erbium/alert-classes",
     "@erbium/button-classes",
