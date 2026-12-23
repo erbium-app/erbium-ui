@@ -96,6 +96,7 @@
       "name": "web",
       "version": "0.0.0",
       "dependencies": {
+        "@base-ui/react": "catalog:",
         "@erbium-ui/fonts": "workspace:*",
         "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
@@ -177,7 +178,7 @@
     },
     "packages/icons": {
       "name": "@erbium-ui/icons",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "svgo": "catalog:",
       },
@@ -212,7 +213,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.16.0",
+      "version": "0.17.0",
       "dependencies": {
         "embla-carousel": "catalog:",
         "uqr": "catalog:",

@@ -34,6 +34,7 @@ import {
 } from "react";
 
 import { Prompt } from "@/chat/schema";
+import { ModelSelector } from "@/components/model-selector";
 import { callApi } from "@/http/client";
 
 // Commands and the suggested prompt match what the agent's tools can do.
@@ -332,6 +333,7 @@ export const ComposerPanel = () => {
                 <PromptComposer.Tools
                   labels={{ files: "Images, text and Markdown" }}
                 />
+                <ModelSelector />
                 <PromptComposer.Stop />
                 <PromptComposer.Submit />
               </PromptComposer.Toolbar>
