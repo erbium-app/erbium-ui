@@ -158,7 +158,11 @@ const matchMediaType = <Viewer>(
 
 export { collectGallery, matchMediaType, referenceKey, showsContent };
 
-export { readTextPreview, TEXT_PREVIEW_BYTES } from "#internal/text-preview";
+export {
+  isMarkdownText,
+  readTextPreview,
+  TEXT_PREVIEW_BYTES,
+} from "#internal/text-preview";
 
 export type {
   GalleryEntry,

@@ -129,8 +129,8 @@ const InlineReferencePreviewMedia = ({
   />
 );
 
-/* A text file, where an image would be. It scrolls inside the media's box, which its length never
-   changes, and fades at the edges with more to read. */
+/* Text where an image would be. It scrolls inside the media's box, which its length never changes,
+   and fades at the edges with more to read. */
 const InlineReferencePreviewText = ({
   className,
   children,
@@ -144,7 +144,7 @@ const InlineReferencePreviewText = ({
     <ScrollArea className="size-full" viewportClassName="overscroll-contain">
       <div
         dir="auto"
-        className="p-3 text-start text-metadata wrap-anywhere whitespace-pre-wrap text-foreground"
+        className="grid gap-group p-3 text-start text-metadata wrap-anywhere text-foreground"
       >
         {children}
       </div>

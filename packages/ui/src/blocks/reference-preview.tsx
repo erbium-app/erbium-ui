@@ -4,6 +4,7 @@ import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import {
   useReferenceGallery,
   collectGallery,
+  isMarkdownText,
   matchMediaType,
   referenceKey,
   showsContent,
@@ -30,6 +31,10 @@ import {
   useLightboxPayload,
   useLightboxTriggerContext,
 } from "#blocks/lightbox";
+import {
+  StreamingResponse,
+  StreamingResponseContent,
+} from "#blocks/streaming-response";
 import {
   Attachment,
   AttachmentContent,
@@ -103,7 +108,7 @@ type ReferenceContent =
       file: ReferenceFile;
       preview?: ReferencePreviewResolution["image"];
     }
-  | { type: "text"; text: string };
+  | { type: "text"; text: string; markdown: boolean };
 
 /*
  * What can be shown of a reference now, or `null`: the one decision behind the quick look, the
@@ -137,7 +142,16 @@ const contentOf = (
     return { type: "image", full: largest, preview: image };
   }
 
-  return text === undefined ? null : { type: "text", text };
+  return text === undefined
+    ? null
+    : {
+        type: "text",
+        markdown: isMarkdownText(text, {
+          name: reference.label,
+          type: file?.type ?? "",
+        }),
+        text,
+      };
 };
 
 // Whether the quick look has something to show. The lightbox's larger image is never loaded for it.
@@ -254,6 +268,20 @@ const ReferenceTooltip = ({
   );
 };
 
+/** Text to read: Markdown as `StreamingResponse` renders it, and anything else as it is written. */
+const PreviewText = ({ text, markdown }: { text: string; markdown: boolean }) =>
+  markdown ? (
+    <StreamingResponse text={text}>
+      <StreamingResponseContent
+        animated={false}
+        caret={false}
+        className="text-caption"
+      />
+    </StreamingResponse>
+  ) : (
+    <div className="whitespace-pre-wrap">{text}</div>
+  );
+
 /** What the quick look shows of a reference. */
 const QuickLookMedia = ({
   reference,
@@ -264,7 +292,9 @@ const QuickLookMedia = ({
 }) => {
   if (content.type === "text") {
     return (
-      <InlineReferencePreviewText>{content.text}</InlineReferencePreviewText>
+      <InlineReferencePreviewText>
+        <PreviewText text={content.text} markdown={content.markdown} />
+      </InlineReferencePreviewText>
     );
   }
 
@@ -293,6 +323,48 @@ const QuickLookMedia = ({
     </div>
   );
 };
+
+/**
+ * A reference's content among other text, in the viewer the quick look would use. A picture or a
+ * host's viewer keeps its box, and text runs on. Shows nothing when there is nothing to look at.
+ */
+const ReferenceContentView = ({
+  reference,
+  resolution,
+}: {
+  reference: ReferencePreviewItem;
+  resolution: ReferencePreviewResolution;
+}) => {
+  const { viewers } = useReferencePreview("ReferenceContentView");
+  const content = contentOf(viewers, reference, resolution);
+
+  if (!content || !hasQuickLook(content)) {
+    return null;
+  }
+
+  return content.type === "text" ? (
+    <PreviewText text={content.text} markdown={content.markdown} />
+  ) : (
+    <InlineReferencePreviewMedia>
+      <QuickLookMedia reference={reference} content={content} />
+    </InlineReferencePreviewMedia>
+  );
+};
+
+/** The card every quick look opens in, for a `HoverCard`. */
+const QuickLookContent = ({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof HoverCardContent>, "className">) => (
+  <HoverCardContent
+    side="top"
+    sideOffset={6}
+    className={previewFrame}
+    {...props}
+  >
+    <InlineReferencePreview>{children}</InlineReferencePreview>
+  </HoverCardContent>
+);
 
 /** One box of a fixed size for every type, with the name and any status under it. */
 const ReferenceCard = ({
@@ -481,23 +553,16 @@ const QuickLook = ({ reference }: { reference?: ReferencePreviewItem }) => {
   const content = contentOf(viewers, reference, resolution);
 
   return content && hasQuickLook(content) ? (
-    <HoverCardContent
-      side="top"
-      sideOffset={6}
-      className={previewFrame}
-      data-slot="reference-preview-hover"
-    >
-      <InlineReferencePreview>
-        <ReferenceCard reference={reference} resolution={resolution}>
-          {/* Keyed, so moving to another chip starts its text at the top. */}
-          <QuickLookMedia
-            key={referenceKey(reference)}
-            reference={reference}
-            content={content}
-          />
-        </ReferenceCard>
-      </InlineReferencePreview>
-    </HoverCardContent>
+    <QuickLookContent data-slot="reference-preview-hover">
+      <ReferenceCard reference={reference} resolution={resolution}>
+        {/* Keyed, so moving to another chip starts its text at the top. */}
+        <QuickLookMedia
+          key={referenceKey(reference)}
+          reference={reference}
+          content={content}
+        />
+      </ReferenceCard>
+    </QuickLookContent>
   ) : null;
 };
 
@@ -984,7 +1049,10 @@ const ReferenceMention = ({
 };
 
 export {
+  PreviewText,
+  QuickLookContent,
   ReferenceAttachment,
+  ReferenceContentView,
   ReferenceMention,
   ReferencePreview,
   ReferencePreviewImage,

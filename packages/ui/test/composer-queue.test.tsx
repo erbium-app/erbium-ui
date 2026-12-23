@@ -1,4 +1,5 @@
 import {
+  createComposerDraft,
   createComposerQueue,
   createComposerStash,
 } from "@erbium-ui/react/composer";
@@ -222,9 +223,69 @@ describe("queue shortcuts", () => {
   });
 });
 
+const heldFile = (name: string, type: string, text: string) => ({
+  id: name,
+  file: new File([text], name, { type }),
+  result: null,
+});
+
+const chipOf = (id: string) => ({
+  type: "reference",
+  attrs: { id, kind: "file", label: id, scope: "A" },
+});
+
 describe("stash", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("shows the prompt as Markdown on focus, and its files in their viewers", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:held");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+
+    const stash = createComposerStash();
+
+    render(
+      <Composer.Root scopeKey="A" label="Prompt" onSubmit={() => {}}>
+        <Composer.Stash stash={stash} />
+        <Composer.Input />
+      </Composer.Root>
+    );
+    await screen.findByRole("textbox");
+    act(() => {
+      stash.set({
+        draft: createComposerDraft({
+          type: "doc",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "The plan" }],
+            },
+            {
+              type: "paragraph",
+              content: [chipOf("notes.md"), chipOf("run.log")],
+            },
+          ],
+        }),
+        uploads: [
+          heldFile("notes.md", "", "### Notes inside"),
+          heldFile("run.log", "text/plain", "### not a heading"),
+        ],
+      });
+    });
+    act(() => {
+      screen.getByRole("button", { name: "1 stashed" }).focus();
+    });
+
+    await expect(
+      screen.findByRole("heading", { name: "The plan" }, { timeout: 5000 })
+    ).resolves.toBeDefined();
+    await expect(
+      screen.findByRole("heading", { name: "Notes inside" }, { timeout: 5000 })
+    ).resolves.toBeDefined();
+    await expect(screen.findByText("### not a heading")).resolves.toBeDefined();
+    expect(screen.getByText("Click to restore")).toBeDefined();
   });
 
   it("shows a stashed prompt above the box, and restores it once", async () => {

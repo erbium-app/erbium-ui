@@ -16,7 +16,7 @@ import { useSyncExternalStore } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 
-import { Button } from "#components/button";
+import { Button, ButtonShortcut } from "#components/button";
 import { Icon } from "#components/icon";
 import {
   Item,
@@ -26,7 +26,6 @@ import {
   ItemGroup,
   ItemTitle,
 } from "#components/item";
-import { Kbd } from "#components/kbd";
 import { Spinner } from "#components/spinner";
 import { mainChord, useComposerShortcut } from "#lib/use-composer-shortcut";
 import type { ComposerShortcut } from "#lib/use-composer-shortcut";
@@ -274,11 +273,7 @@ const QueuedPrompt = <Data, Result>({
             }}
           >
             {nowLabel}
-            {nowShortcut !== null && (
-              <span aria-hidden className="contents">
-                <Kbd hotkey={nowShortcut} />
-              </span>
-            )}
+            {nowShortcut !== null && <ButtonShortcut hotkey={nowShortcut} />}
           </Button>
         )}
         {!first && (

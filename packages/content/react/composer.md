@@ -119,6 +119,7 @@ const { stashed, toggle } = useComposerStash(stash);
 ```
 
 - `toggle()` empties the composer into the stash, or brings back what is there. With both, they change places. It returns `false` and changes nothing when there is neither, or when the draft is being sent or has a file still uploading.
+- `stashed` is the `{ draft, uploads }` set aside, or `null`.
 - The draft comes back by itself once the next one is sent. Call the hook once per composer.
 - Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives `{ draft, uploads }` or `null` after a change. Store `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
 

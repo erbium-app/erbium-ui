@@ -843,7 +843,6 @@
         "@erbium/button",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/kbd",
         "@erbium/spinner",
         "@erbium/use-composer-shortcut"
       ],
@@ -874,9 +873,10 @@
       ],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/hover-card",
         "@erbium/icon",
-        "@erbium/kbd",
-        "@erbium/tooltip",
+        "@erbium/inline-reference",
+        "@erbium/reference-preview",
         "@erbium/use-composer-shortcut",
         "@erbium/utils"
       ],
@@ -2569,6 +2569,7 @@
         "@erbium/inline-reference",
         "@erbium/lightbox",
         "@erbium/spinner",
+        "@erbium/streaming-response",
         "@erbium/tooltip"
       ],
       "files": [

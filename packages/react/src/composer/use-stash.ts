@@ -60,8 +60,8 @@ const useComposerStash = (stash: ComposerStash) => {
   }, [editor, resume]);
 
   return {
-    /** Whether a draft is set aside. */
-    stashed: stashed !== null,
+    /** The draft set aside, or `null`. */
+    stashed,
     /**
      * Sets the draft aside, or brings back the one set aside. With both, they change places.
      * Returns `false`, changing nothing, when there is neither, or when the draft is being sent

@@ -44,4 +44,52 @@ const readTextPreview = (type: string, bytes: Uint8Array) => {
   return bytes.length > TEXT_PREVIEW_BYTES ? `${text}…` : text;
 };
 
-export { essenceOf, mayBeText, readTextPreview, TEXT_PREVIEW_BYTES };
+// Marks that prose in Markdown has and that logs, code and configuration rarely do.
+const strongMarks = [
+  /^ {0,3}(?:`{3,}|~{3,})/mu,
+  /^#{2,6} \S/mu,
+  /\]\((?:https?:\/\/|\/|#)/u,
+  /\*\*[^\s*](?:[^*\n]*[^\s*])?\*\*/u,
+  /^\|?(?: *:?-{3,}:? *\|)+/mu,
+];
+
+// Marks it shares with them: a `#` comment, or a list in YAML.
+const weakMarks = [/^# \S/mu, /^ {0,3}(?:[*-]|\d+\.) \S/mu, /^> \S/mu];
+
+const countIn = (marks: readonly RegExp[], text: string) =>
+  marks.filter((mark) => mark.test(text)).length;
+
+/**
+ * Whether a text file reads best rendered as Markdown: by its type or name, and for plain text,
+ * such as a long paste, by the marks in it. Anything uncertain stays as it is written.
+ */
+const isMarkdownText = (
+  text: string,
+  { type, name = "" }: { type: string; name?: string }
+) => {
+  const essence = essenceOf(type);
+
+  if (
+    essence === "text/markdown" ||
+    essence === "text/x-markdown" ||
+    /\.(?:md|mdx|markdown)$/iu.test(name)
+  ) {
+    return true;
+  }
+
+  const strong = countIn(strongMarks, text);
+
+  return (
+    essence === "text/plain" &&
+    strong > 0 &&
+    strong + countIn(weakMarks, text) > 1
+  );
+};
+
+export {
+  essenceOf,
+  isMarkdownText,
+  mayBeText,
+  readTextPreview,
+  TEXT_PREVIEW_BYTES,
+};
