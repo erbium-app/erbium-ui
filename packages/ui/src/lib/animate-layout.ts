@@ -112,6 +112,12 @@ const enterScale: Record<Enter, string> = {
 
 const enterHold = 0.5;
 
+// From nothing to the child's own opacity, which a disabled row has less of. A lone keyframe is where
+// an animation ends unless it says it is the start, and the child would fade out, then pop back.
+const arriving = (from: Keyframe = {}): Keyframe[] => [
+  { ...from, offset: 0, opacity: 0 },
+];
+
 // How far past the room it has a growing list still shows, for the rings and shadows of its children.
 // No more than the smallest gap, `--space-tight`, so it never reaches what comes after the list.
 const listSlack = 4;
@@ -605,7 +611,7 @@ class Layout {
       for (const node of record.addedNodes) {
         if (isChild(node) && node.parentNode === this.element) {
           this.resizes.observe(node);
-          node.animate([{ opacity: 0 }], {
+          node.animate(arriving(), {
             duration: exit,
             easing: out,
           });
@@ -848,8 +854,7 @@ class Layout {
     const isSwap = kind === "swap";
     const hold = isSwap ? 0 : move * enterHold;
 
-    // With no end keyframe it arrives at its own opacity, which a disabled row has less of.
-    const animation = child.animate([{ opacity: 0, scale }], {
+    const animation = child.animate(arriving({ scale }), {
       delay: isSwap ? 0 : hold + stagger,
       duration: move - hold,
       easing: isSwap ? this.curve() : out,

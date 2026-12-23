@@ -67,6 +67,16 @@ const eased = () => {
   };
 };
 
+/** The keyframes of each child fading in. As in a browser, a lone keyframe is the end by default. */
+const entrances = () =>
+  animate.mock.calls
+    .map(([frames]) => frames)
+    .filter(
+      ([first, ...rest]) =>
+        first?.opacity === 0 &&
+        (first.offset ?? (rest.length === 0 ? 1 : 0)) === 0
+    );
+
 /** When each animation starts, how long it takes and its curve. */
 const timings = () =>
   animate.mock.calls.map(([, timing]) => [
@@ -169,9 +179,7 @@ const addRowAfter = async (
   find("#list").prepend(row);
   await delivered();
 
-  return animate.mock.calls
-    .map(([frames]) => frames)
-    .filter(([start]) => start?.opacity === 0);
+  return entrances();
 };
 
 describe("layout animation", () => {
@@ -292,7 +300,7 @@ describe("layout animation", () => {
       ["Enter, as when sending a prompt", { key: "Enter" }],
     ])("enter after %s, to their own opacity", async (_name, key) => {
       await expect(addRowAfter(key)).resolves.toStrictEqual([
-        [{ opacity: 0, scale: "0.98" }],
+        [{ offset: 0, opacity: 0, scale: "0.98" }],
       ]);
     });
 
@@ -356,6 +364,9 @@ describe("layout animation", () => {
           marginBlockEnd: margin,
           marginInlineEnd: "0px",
         });
+        expect(entrances()).toStrictEqual([
+          [{ offset: 0, opacity: 0, scale: "1" }],
+        ]);
         // The size, what leaves and what enters.
         expect(timings()).toStrictEqual(
           Array.from({ length: 3 }, () => [
