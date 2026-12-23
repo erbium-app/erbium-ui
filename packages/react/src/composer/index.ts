@@ -12,11 +12,22 @@ export {
   useComposerSubmission,
   useComposerTypingFocus,
   useComposerKeys,
+  useComposerQueueActions,
+  useComposerTools,
+  composerShortcutChord,
+  useComposerShortcut,
   useComposerQueue,
   useComposerRequest,
   useComposerSession,
   useComposerStash,
 } from "./client";
+
+export type { ComposerShortcut } from "./shortcut";
+
+export type {
+  ComposerQueueActionOptions,
+  ComposerQueueShortcuts,
+} from "./queue-actions";
 
 export type { ComposerIntent, ComposerRootProps } from "./parts";
 

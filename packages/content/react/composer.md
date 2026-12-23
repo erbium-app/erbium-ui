@@ -41,6 +41,7 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 - `createComposerQueue()` holds [follow-ups](#follow-ups) written while a reply runs.
 - `createComposerStash()` and `useComposerStash(stash)` [set a draft aside](#stash).
 - `useComposerRequest(requests)` shows [approvals and questions](#requests) in place of the prompt.
+- `useComposerTools(fileShortcut)` returns `disabled`, the menu hint `fileChord` and the available `attach`, `commands` and `context` actions. Each unavailable action is `null`. Mount it once under the root. The file shortcut defaults to Mod+U and accepts `null` to disable it. The suggestion actions insert the trigger at the caret and focus the editor.
 - `useComposerKeys(handler)` handles [keys pressed in the draft](#keys).
 - `useComposerScopeKey()` identifies the draft for scoped searches.
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
@@ -215,6 +216,8 @@ const queue = createComposerQueue<ComposerMessage<unknown>>();
 - `queue.move(id, index)` reorders. A prompt that is being sent cannot be moved or taken.
 - To edit one, call `load(draft, uploads)` from `useComposerActions()`, then `queue.take(id)` if it returned `true`. It returns `false` over unsent text. `uploads` gives back the `{ id, file, result }` of each attached file, so nothing uploads twice.
 
+For custom queue controls, call `useComposerQueueActions({ stash, readUploads, onEdit, shortcuts })` inside the root. It follows the session’s queue unless you pass a `queue`. Keep it mounted even with no `items` so Arrow Up and Mod+Enter work. Check `canEdit(item)` and `editable` before calling `edit(item)`. Pass each row’s key events to `onItemKeyDown(item.id, event)` for reordering and removal. The hook also exposes `move`, `remove`, `retry`, `resume` and `now`.
+
 TanStack AI has a queue of its own, which empties when a reply is stopped or fails. The session sends only when the chat is free, so that queue stays unused and no prompt is lost.
 
 Without a chat client, `useComposerQueue(queue, { ready, send })` sends the next prompt whenever `ready` is true.
@@ -269,6 +272,8 @@ const Prompt = ({ requests }) => {
 The styled [`Composer.Requests`](/docs/blocks/composer#requests) does this inside the frame and animates the change.
 
 ## Keys
+
+`useComposerShortcut(shortcut, run)` matches a chord, a list of chords, or platform choices such as `{ mac: "Control+S", other: "Alt+S" }`. Return `true` from `run` to consume the key. `composerShortcutChord(shortcut)` returns the first matching platform chord for a menu hint. Pass a shortcut as the second argument to `useComposerStash(stash, shortcut)` to bind the stash toggle.
 
 `useComposerKeys((event) => boolean)` handles a key pressed in the draft; return `true` to keep it from the text and the browser. An open menu, the submit key and an inline completion come first, then the handlers in the order they mounted, then recall and the caret. Keys of an input method never reach it.
 

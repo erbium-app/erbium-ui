@@ -56,7 +56,7 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 ## Composer
 
-Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` and `useComposerAttachments()` for custom controls. In a chat, pass what `useChat` returns to `useComposerSession()` and its result to the root as `session`: the submit button then sends, queues, answers, stops or resumes as the chat needs. Otherwise resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
+Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` `useComposerAttachments()` and `useComposerTools()` for custom controls. Use `useComposerQueueActions()` for queue rows and `useComposerShortcut()` for draft shortcuts. In a chat, pass what `useChat` returns to `useComposerSession()` and its result to the root as `session`: the submit button then sends, queues, answers, stops or resumes as the chat needs. Otherwise resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
 
 ## Reference Preview
 

@@ -19,10 +19,7 @@ describe("Composer on the server", () => {
           <Composer.Beam />
           <Composer.Status />
           <Composer.Input />
-          <Composer.Toolbar>
-            <Composer.Attach />
-            <Composer.Submit />
-          </Composer.Toolbar>
+          <Composer.Toolbar />
           <Composer.DropOverlay />
         </Composer.Frame>
         <Composer.FileErrors />
@@ -30,6 +27,7 @@ describe("Composer on the server", () => {
       </Composer.Root>
     );
 
-    expect(html).toContain("Attach");
+    expect(html).toContain("Add to prompt");
+    expect(html).not.toContain("<kbd");
   });
 });

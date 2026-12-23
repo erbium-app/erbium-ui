@@ -5,7 +5,7 @@ import type { SuggestionProps } from "@tiptap/suggestion";
 
 import { isEditorEditable } from "#editor/core";
 
-import { applyChoice, canChoose } from "./commands";
+import { applyChoice, canChoose, openSuggestion } from "./commands";
 import {
   filterItems,
   searchSource,
@@ -230,6 +230,8 @@ const registerSuggestions = (editor: Editor, options: Options) => {
     pluginKey: key,
     findSuggestionMatch: (config) => matchTrigger(sources(), config),
     dismissOnOutsideClick: true,
+    shouldResetDismissed: ({ transaction }) =>
+      transaction.getMeta(openSuggestion) === true,
     allow: ({ state }) =>
       state.selection.$from.parent.type.spec.code !== true &&
       !editor.isActive("code"),

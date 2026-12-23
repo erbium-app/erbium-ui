@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composer-tools",
+  "type": "registry:block",
+  "title": "Composer Tools",
+  "description": "Erbium composer tools block.",
+  "dependencies": [
+    "@erbium-ui/react@^0.17.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/input-group",
+    "@erbium/menu"
+  ],
+  "files": [
+    {
+      "path": "src/blocks/composer-tools.tsx",
+      "target": "@blocks/composer-tools.tsx",
+      "type": "registry:block",
+      "content": "import { useComposerTools } from \"@erbium-ui/react/composer\";\nimport type { ComposerShortcut } from \"@erbium-ui/react/composer\";\nimport { useRef } from \"react\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { InputGroupButton } from \"@/registry/erbium/ui/input-group\";\nimport {\n  Menu,\n  MenuContent,\n  MenuItem,\n  MenuList,\n  MenuSeparator,\n  MenuShortcut,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\n\nconst labels = {\n  trigger: \"Add to prompt\",\n  files: \"Images and files\",\n  commands: \"Commands\",\n  context: \"Context\",\n};\n\nconst ComposerTools = ({\n  labels: overrides,\n  fileShortcut,\n}: {\n  labels?: Partial<typeof labels>;\n  fileShortcut?: ComposerShortcut;\n}) => {\n  const { attach, commands, context, disabled, fileChord } =\n    useComposerTools(fileShortcut);\n\n  const text = { ...labels, ...overrides };\n  const editing = useRef(false);\n\n  if (!attach && !commands && !context) {\n    return null;\n  }\n\n  return (\n    <Menu\n      onOpenChange={(open) => {\n        if (open) {\n          editing.current = false;\n        }\n      }}\n    >\n      <MenuTrigger\n        render={<InputGroupButton size=\"icon-sm\" />}\n        aria-label={text.trigger}\n        disabled={disabled}\n      >\n        <Icon name=\"plus\" />\n      </MenuTrigger>\n      <MenuContent side=\"top\" align=\"start\" finalFocus={() => !editing.current}>\n        <MenuList>\n          {attach && (\n            <MenuItem onClick={attach}>\n              {text.files}\n              {fileChord !== null && <MenuShortcut hotkey={fileChord} />}\n            </MenuItem>\n          )}\n          {attach && (commands ?? context) && <MenuSeparator />}\n          {commands && (\n            <MenuItem\n              onClick={() => {\n                editing.current = true;\n                commands();\n              }}\n            >\n              {text.commands}\n              <MenuShortcut>/</MenuShortcut>\n            </MenuItem>\n          )}\n          {context && (\n            <MenuItem\n              onClick={() => {\n                editing.current = true;\n                context();\n              }}\n            >\n              {text.context}\n              <MenuShortcut>@</MenuShortcut>\n            </MenuItem>\n          )}\n        </MenuList>\n      </MenuContent>\n    </Menu>\n  );\n};\n\nexport { ComposerTools };\n"
+    }
+  ]
+}

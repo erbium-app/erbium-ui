@@ -5,8 +5,7 @@
   "title": "Use Composer Shortcut",
   "description": "Erbium use composer shortcut lib.",
   "dependencies": [
-    "@erbium-ui/react@^0.16.0",
-    "@tanstack/react-hotkeys",
+    "@erbium-ui/react@^0.17.0",
     "@tiptap/core@~3.35.2",
     "@tiptap/extension-highlight@~3.35.2",
     "@tiptap/extension-list@~3.35.2",
@@ -22,7 +21,7 @@
       "path": "src/lib/use-composer-shortcut.ts",
       "target": "@lib/use-composer-shortcut.ts",
       "type": "registry:lib",
-      "content": "import { useComposerKeys } from \"@erbium-ui/react/composer\";\nimport { detectPlatform, matchesKeyboardEvent } from \"@tanstack/react-hotkeys\";\nimport type { RegisterableHotkeyChord } from \"@tanstack/react-hotkeys\";\n\ntype Chords = RegisterableHotkeyChord | readonly RegisterableHotkeyChord[];\n\n/** Keys that differ on a Mac, for a shortcut that another platform's browsers take. */\ninterface PlatformChords {\n  mac: Chords;\n  other: Chords;\n}\n\n/** The keys of a composer action. `null` turns it off, and a list gives it several. */\ntype ComposerShortcut = Chords | PlatformChords | null;\n\nconst isList = (\n  chords: Chords | PlatformChords\n): chords is readonly RegisterableHotkeyChord[] => Array.isArray(chords);\n\nconst isByPlatform = (\n  shortcut: Chords | PlatformChords\n): shortcut is PlatformChords =>\n  typeof shortcut === \"object\" && \"other\" in shortcut;\n\nconst chordsOf = (\n  shortcut: ComposerShortcut\n): readonly RegisterableHotkeyChord[] => {\n  if (shortcut === null) {\n    return [];\n  }\n\n  if (isByPlatform(shortcut)) {\n    return chordsOf(detectPlatform() === \"mac\" ? shortcut.mac : shortcut.other);\n  }\n\n  return isList(shortcut) ? shortcut : [shortcut];\n};\n\n/** The first of a shortcut's keys, to show beside its action. */\nconst mainChord = (\n  shortcut: ComposerShortcut\n): RegisterableHotkeyChord | null => chordsOf(shortcut)[0] ?? null;\n\n/**\n * Runs an action of the composer from the draft. Return `false` to leave the key to the text,\n * such as an arrow with nothing to do.\n */\nconst useComposerShortcut = (\n  shortcut: ComposerShortcut,\n  run: () => boolean\n) => {\n  useComposerKeys((event) => {\n    if (\n      !chordsOf(shortcut).some((chord) => matchesKeyboardEvent(event, chord))\n    ) {\n      return false;\n    }\n\n    // A held chord acts once and stays away from the browser; a held arrow moves the caret.\n    return event.repeat\n      ? event.metaKey || event.ctrlKey || event.altKey\n      : run();\n  });\n};\n\nexport { mainChord, useComposerShortcut };\n\nexport type { ComposerShortcut };\n"
+      "content": "export {\n  composerShortcutChord as mainChord,\n  useComposerShortcut,\n} from \"@erbium-ui/react/composer\";\n\nexport type { ComposerShortcut } from \"@erbium-ui/react/composer\";\n"
     }
   ]
 }

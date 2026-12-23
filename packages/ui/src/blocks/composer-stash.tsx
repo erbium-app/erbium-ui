@@ -1,9 +1,9 @@
 import {
   useComposerActions,
-  useComposerAvailability,
   useComposerStash,
 } from "@erbium-ui/react/composer";
 import type {
+  ComposerShortcut,
   ComposerHeldDraft,
   ComposerStash as Stash,
 } from "@erbium-ui/react/composer";
@@ -24,7 +24,7 @@ import {
   QuickLookContent,
   ReferenceContentView,
 } from "#blocks/reference-preview";
-import { Button, ButtonShortcut } from "#components/button";
+import { Button } from "#components/button";
 import { Chip, ChipLabel, ChipRemove, ChipTrigger } from "#components/chip";
 import { HoverCard, HoverCardTrigger } from "#components/hover-card";
 import {
@@ -32,8 +32,6 @@ import {
   InlineReferencePreviewMedia,
   InlineReferencePreviewText,
 } from "#components/inline-reference";
-import { mainChord, useComposerShortcut } from "#lib/use-composer-shortcut";
-import type { ComposerShortcut } from "#lib/use-composer-shortcut";
 import { cn } from "#lib/utils";
 
 /*
@@ -166,20 +164,13 @@ const ComposerStash = ({
   labels,
   className,
 }: ComposerStashProps) => {
-  const { stashed, toggle } = useComposerStash(stash);
+  const { stashed, toggle, empty, disabled } = useComposerStash(
+    stash,
+    shortcut
+  );
+
   const { focus } = useComposerActions();
-  const availability = useComposerAvailability();
   const text = { ...stashLabels, ...labels };
-  const empty = availability === "empty";
-
-  useComposerShortcut(shortcut, () => {
-    toggle();
-
-    // Never the browser's, even with nothing to set aside.
-    return true;
-  });
-
-  const chord = stashed ? mainChord(shortcut) : null;
 
   return (
     <>
@@ -192,11 +183,7 @@ const ComposerStash = ({
                 render={
                   <ChipTrigger
                     // A draft being sent, or with a file on its way, cannot change places.
-                    disabled={
-                      !empty &&
-                      availability !== "ready" &&
-                      availability !== "blocked"
-                    }
+                    disabled={disabled}
                     focusableWhenDisabled
                     onClick={() => {
                       toggle();
@@ -206,7 +193,6 @@ const ComposerStash = ({
                 }
               >
                 <ChipLabel tooltip={false}>{text.stashed}</ChipLabel>
-                {chord !== null && <ButtonShortcut hotkey={chord} />}
               </HoverCardTrigger>
               <QuickLookContent align="end">
                 <InlineReferencePreviewMedia>

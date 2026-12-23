@@ -23,10 +23,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
     <Composer.Beam />
     <Composer.Status />
     <Composer.Input placeholder="Ask anything" />
-    <Composer.Toolbar>
-      <Composer.Attach>Attach files</Composer.Attach>
-      <Composer.Submit />
-    </Composer.Toolbar>
+    <Composer.Toolbar />
     <Composer.DropOverlay />
   </Composer.Frame>
   <Composer.FileErrors />
@@ -38,6 +35,29 @@ import { Composer } from "@erbium/ui/blocks/composer";
 `onSubmit` receives the captured message, including Markdown, ordered reference parts and upload results. Resolve to accept the draft or reject when the user can safely retry. Use [delivery receipts](/docs/react/composer#messages-and-delivery) for ambiguous outcomes.
 
 `Composer.Beam` sweeps once on mount and again on submission; pass `entrance={false}` to skip the first where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. `Composer.Status` tells screen readers what the chat is doing; pass `activity="Searching"` to be more precise.
+
+## Toolbar
+
+`<Composer.Toolbar />` puts a plus button at the leading edge and the session’s stop and submit actions at the trailing edge. The plus menu shows only tools the draft can use.
+
+- **Images and files** opens the picker when the root has `attachments`.
+- **Commands** opens the commands supplied by plugins at the caret.
+- **Context** opens mentions from plugins, the host’s `context` and files already attached.
+
+A text-only draft with no tools omits the plus button. Shortcut hints appear in the menu. Choosing a command or context returns focus to the draft.
+
+Supply children to replace the default arrangement. Translate the menu with `labels` on `Composer.Tools` and change its file shortcut with `fileShortcut`. Pass `null` to turn the shortcut off. `Composer.Attach` remains available for a direct file picker.
+
+```tsx
+<Composer.Toolbar>
+  <Composer.Tools labels={{ files: "Images and documents" }} />
+  <div className="ms-auto flex items-center gap-related">
+    <ContextMeter used={used} limit={limit} />
+    <Composer.Stop />
+    <Composer.Submit />
+  </div>
+</Composer.Toolbar>
+```
 
 ## In a chat
 
@@ -58,10 +78,7 @@ const session = useComposerSession({
   <Composer.Frame>
     <Composer.Status />
     <Composer.Input placeholder="Ask anything" />
-    <Composer.Toolbar>
-      <Composer.Stop />
-      <Composer.Submit />
-    </Composer.Toolbar>
+    <Composer.Toolbar />
   </Composer.Frame>
   <Composer.Error />
 </Composer.Root>;
@@ -106,6 +123,9 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 
 | Keys | Where | What it does |
 | --- | --- | --- |
+| Mod+U | Draft with uploads | Opens the file picker |
+| / | Draft | Opens commands |
+| @ | Draft | Opens context |
 | Enter | Draft | Sends, or queues while a reply runs |
 | Escape | Draft, during a reply | Stops the reply and holds the queue |
 | Mod+Enter | Draft, during a reply | Steers the reply with the draft, or interrupts it |
@@ -142,7 +162,7 @@ A queued prompt keeps the settings it was written with. `detail` shows them in i
 
 Show a [Context Meter](/docs/blocks/context-meter) in the toolbar.
 
-To add a shortcut of your own, call `useComposerShortcut("Alt+M", run)` from `@erbium/ui/lib/use-composer-shortcut` inside the root.
+To add a shortcut of your own, call `useComposerShortcut("Alt+M", run)` from `@erbium-ui/react/composer` inside the root.
 
 ## Requests
 
@@ -156,9 +176,7 @@ An agent can ask for something while the user writes. Wrap the input and toolbar
     renderRequest={(request) => <Request request={request} />}
   >
     <Composer.Input placeholder="Ask anything" />
-    <Composer.Toolbar>
-      <Composer.Submit />
-    </Composer.Toolbar>
+    <Composer.Toolbar />
   </Composer.Requests>
 </Composer.Frame>
 ```

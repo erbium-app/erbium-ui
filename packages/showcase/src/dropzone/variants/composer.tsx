@@ -28,7 +28,7 @@ export default function DropzoneComposerExample() {
             suggestionsLabel="Images"
           />
           <Composer.Toolbar>
-            <Composer.Attach>Attach images</Composer.Attach>
+            <Composer.Tools labels={{ files: "Images" }} />
             <Composer.Submit />
           </Composer.Toolbar>
           <Composer.DropOverlay>Drop images to attach</Composer.DropOverlay>

@@ -21,9 +21,6 @@ import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
-import { Icon } from "@erbium/ui/components/icon";
-import { InputGroupText } from "@erbium/ui/components/input-group";
-import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { Option, Schema } from "effect";
@@ -332,19 +329,9 @@ export const ComposerPanel = () => {
                 onBlur={field.handleBlur}
               />
               <PromptComposer.Toolbar>
-                <PromptComposer.Attach aria-label="Attach images, text or Markdown files">
-                  <Icon name="plus" />
-                  Attach
-                </PromptComposer.Attach>
-                <InputGroupText className="hidden sm:flex">
-                  <Kbd>Shift</Kbd>
-                  <Kbd>Enter</Kbd>
-                  for a new line
-                </InputGroupText>
-                <InputGroupText className="hidden md:flex">
-                  <Kbd>Tab</Kbd>
-                  accepts a suggestion
-                </InputGroupText>
+                <PromptComposer.Tools
+                  labels={{ files: "Images, text and Markdown" }}
+                />
                 <PromptComposer.Stop />
                 <PromptComposer.Submit />
               </PromptComposer.Toolbar>
@@ -370,7 +357,7 @@ export const Composer = ({
   session,
   stash,
   entrance = true,
-  placeholder = "Ask the agent, @ for attachments, / for commands",
+  placeholder = "Ask the agent",
   autoFocus = false,
   context,
   attached,

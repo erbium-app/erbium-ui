@@ -1,18 +1,31 @@
-import type { ComposerPlugin } from "@erbium-ui/react/composer";
+import {
+  createComposerQueue,
+  createComposerStash,
+  useComposerSession,
+} from "@erbium-ui/react/composer";
+import type {
+  ComposerMessage,
+  ComposerPlugin,
+} from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
-import { Icon } from "@erbium/ui/components/icon";
-import { InputGroupText } from "@erbium/ui/components/input-group";
-import { Kbd } from "@erbium/ui/components/kbd";
-import { useState } from "react";
+import { ContextMeter } from "@erbium/ui/blocks/context-meter";
+import { useMemo } from "react";
 
+import { useExampleRequests } from "#composer/examples/requests";
+import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
 
-const plugins: ComposerPlugin[] = [
+const context = [
+  { scope: "workspace", id: "brief", label: "Brief.md", kind: "file" },
+];
+
+const pluginsFor = (ask: () => boolean): ComposerPlugin[] => [
   {
     id: "commands",
     label: "Commands",
     commands: {
       items: [
+        { id: "requests", label: "Review agent requests", action: ask },
         {
           id: "review",
           label: "Review changes",
@@ -39,50 +52,86 @@ const plugins: ComposerPlugin[] = [
 ];
 
 export default function ComposerExample() {
-  const [sent, setSent] = useState("");
+  const { chat, prompts, send, steer } = useSimulatedChat();
+  const { requests, ask, renderRequest } = useExampleRequests();
+
+  const queue = useMemo(
+    () => createComposerQueue<ComposerMessage<unknown>>(),
+    []
+  );
+
+  const stash = useMemo(() => createComposerStash(), []);
+  const plugins = useMemo(() => pluginsFor(ask), [ask]);
+
+  const session = useComposerSession({
+    chat: { ...chat, interrupts: requests },
+    queue,
+    send,
+    steer,
+  });
 
   return (
-    <div className="grid w-full max-w-lg gap-related">
-      <Composer.Root
-        scopeKey="overview"
-        attachments={{
-          upload: simulateUpload,
-          target: "page",
-          largePaste: { minLength: 2000 },
-        }}
-        allowAttachmentsOnly
-        label="Prompt"
-        plugins={plugins}
-        onSubmit={({ markdown }) => {
-          setSent(markdown);
-        }}
-      >
-        <Composer.Frame>
-          <Composer.Beam />
-          <Composer.Status />
+    <Composer.Root
+      scopeKey="overview"
+      className="grid w-full max-w-lg min-w-0 gap-related"
+      attachments={{
+        // Keep the file locally so editing a queued prompt can restore it.
+        upload: async (file, options) => {
+          await simulateUpload(file, options);
+
+          return file;
+        },
+        target: "page",
+        largePaste: { minLength: 2000 },
+      }}
+      allowAttachmentsOnly
+      label="Prompt"
+      context={context}
+      resolve={(reference) =>
+        reference.scope === "workspace"
+          ? {
+              status: "ready",
+              text: "Replace the route loader and cover the new behavior with tests.",
+            }
+          : undefined
+      }
+      plugins={plugins}
+      session={session}
+    >
+      <Composer.Queue
+        stash={stash}
+        readUploads={({ attachments }) =>
+          attachments.flatMap(({ id, result }) =>
+            result instanceof File ? [{ id, result, file: result }] : []
+          )
+        }
+      />
+      <Composer.Stash stash={stash} />
+      <Composer.Frame>
+        <Composer.Beam />
+        <Composer.Status />
+        <Composer.DropOverlay />
+        <Composer.Requests requests={requests} renderRequest={renderRequest}>
           <Composer.Input
-            placeholder="Ask anything, @ for attachments, / for commands"
+            placeholder="Ask anything"
             suggestionsLabel="Commands and context"
           />
           <Composer.Toolbar>
-            <Composer.Attach>
-              <Icon name="plus" />
-              Attach files
-            </Composer.Attach>
-            <InputGroupText className="hidden sm:flex">
-              <Kbd>Tab</Kbd> Accept suggestion
-            </InputGroupText>
-            <Composer.Submit />
+            <Composer.Tools />
+            <div className="ms-auto flex items-center gap-related">
+              <ContextMeter used={82_000} limit={200_000} />
+              <Composer.Stop />
+              <Composer.Submit />
+            </div>
           </Composer.Toolbar>
-          <Composer.DropOverlay />
-        </Composer.Frame>
-        <Composer.FileErrors />
-        <Composer.PastedText />
-        <Composer.Error />
-      </Composer.Root>
-      <output className="text-caption wrap-anywhere whitespace-pre-wrap">
-        {sent}
+        </Composer.Requests>
+      </Composer.Frame>
+      <Composer.FileErrors />
+      <Composer.PastedText />
+      <Composer.Error />
+      <output className="text-caption wrap-anywhere whitespace-pre-wrap empty:hidden">
+        {prompts.join("\n")}
       </output>
-    </div>
+    </Composer.Root>
   );
 }

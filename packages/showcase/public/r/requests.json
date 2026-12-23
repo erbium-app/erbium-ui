@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "requests",
+  "type": "registry:component",
+  "title": "requests",
+  "description": "Erbium requests example.",
+  "registryDependencies": [
+    "@erbium/approval",
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/questionnaire",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Approval,\n  ApprovalActions,\n  ApprovalCommand,\n  ApprovalDescription,\n  ApprovalTitle,\n} from \"@/registry/erbium/components/blocks/approval\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Questionnaire,\n  QuestionnaireActions,\n  QuestionnaireChoice,\n  QuestionnaireChoices,\n  QuestionnaireItem,\n  QuestionnaireSubmit,\n  QuestionnaireTitle,\n} from \"@/registry/erbium/ui/questionnaire\";\nimport { useCallback, useId, useState } from \"react\";\n\ninterface Request {\n  id: string;\n  kind: \"approval\" | \"question\";\n}\n\nconst pending: Request[] = [\n  { id: \"install\", kind: \"approval\" },\n  { id: \"router\", kind: \"question\" },\n];\n\nconst questions = [\n  {\n    choices: [{ value: \"keep\" }, { value: \"replace\" }],\n    name: \"loader\",\n    required: true,\n  },\n] as const;\n\nconst Install = ({ onAnswer }: { onAnswer: () => void }) => (\n  <Approval>\n    <ApprovalTitle>\n      <Icon name=\"shield-alert\" />\n      Run a command?\n    </ApprovalTitle>\n    <ApprovalDescription>\n      It installs a package in acme/website.\n    </ApprovalDescription>\n    <ApprovalCommand>pnpm add @tanstack/react-router</ApprovalCommand>\n    <ApprovalActions>\n      <Button size=\"sm\" variant=\"ghost\" hotkey=\"Escape\" onClick={onAnswer}>\n        Deny\n      </Button>\n      <Button\n        size=\"sm\"\n        variant=\"outline\"\n        hotkey=\"Mod+Shift+Enter\"\n        onClick={onAnswer}\n      >\n        Always allow\n      </Button>\n      <Button size=\"sm\" hotkey=\"Mod+Enter\" onClick={onAnswer}>\n        Allow once\n      </Button>\n    </ApprovalActions>\n  </Approval>\n);\n\nconst Loader = ({ onAnswer }: { onAnswer: () => void }) => {\n  const titleId = useId();\n\n  return (\n    <Questionnaire\n      defaultItem=\"loader\"\n      items={questions}\n      shortcuts=\"numbers\"\n      onSubmit={(event) => {\n        event.preventDefault();\n        onAnswer();\n      }}\n    >\n      <QuestionnaireItem name=\"loader\" aria-labelledby={titleId}>\n        <QuestionnaireTitle id={titleId} className=\"text-control\">\n          What should happen to the old loader?\n        </QuestionnaireTitle>\n        <QuestionnaireChoices>\n          <QuestionnaireChoice value=\"keep\">\n            Keep it for now\n          </QuestionnaireChoice>\n          <QuestionnaireChoice value=\"replace\">Remove it</QuestionnaireChoice>\n        </QuestionnaireChoices>\n      </QuestionnaireItem>\n      <QuestionnaireActions>\n        <QuestionnaireSubmit size=\"sm\">Answer</QuestionnaireSubmit>\n      </QuestionnaireActions>\n    </Questionnaire>\n  );\n};\n\nconst useExampleRequests = () => {\n  const [requests, setRequests] = useState<readonly Request[]>([]);\n\n  const answer = (id: string) => {\n    setRequests((current) => current.filter((request) => request.id !== id));\n  };\n\n  return {\n    requests,\n    ask: useCallback(() => {\n      setRequests(pending);\n\n      return true;\n    }, []),\n    renderRequest: ({ id, kind }: Request) => {\n      const Form = kind === \"approval\" ? Install : Loader;\n\n      return (\n        <Form\n          onAnswer={() => {\n            answer(id);\n          }}\n        />\n      );\n    },\n  };\n};\n\nexport { useExampleRequests };\n",
+      "path": "src/composer/examples/requests.tsx",
+      "target": "@components/showcase/composer/examples/requests.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

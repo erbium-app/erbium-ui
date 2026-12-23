@@ -13,6 +13,8 @@ import {
 import { toast } from "@erbium/ui/components/toast";
 import { useMemo, useState } from "react";
 
+import { simulateUpload } from "#uploading";
+
 // What `useChat` reports in each state of a chat.
 const chats = {
   Loading: { isHydrating: true, status: "ready" },
@@ -78,17 +80,17 @@ export default function ComposerSubmitExample() {
         scopeKey="submit"
         label="Prompt"
         className="grid gap-related"
+        attachments={{ upload: simulateUpload }}
         session={session}
       >
         <Composer.Queue />
         <Composer.Frame>
           <Composer.Status />
+          <Composer.DropOverlay />
           <Composer.Input placeholder="Write something, or leave it empty" />
-          <Composer.Toolbar>
-            <Composer.Stop />
-            <Composer.Submit />
-          </Composer.Toolbar>
+          <Composer.Toolbar />
         </Composer.Frame>
+        <Composer.FileErrors />
         <Composer.Error />
       </Composer.Root>
     </div>

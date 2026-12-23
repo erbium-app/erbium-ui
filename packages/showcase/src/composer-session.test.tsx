@@ -19,6 +19,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import ComposerExample from "#composer/variants/overview";
+
 /*
  * The session on a real `useChat`, wired as the docs say: the chat goes in as it is, and `send`
  * returns `sendMessage`.
@@ -72,10 +74,7 @@ const Chat = ({ connection }: { connection: ConnectConnectionAdapter }) => {
       </output>
       <Composer.Queue />
       <Composer.Input />
-      <Composer.Toolbar>
-        <Composer.Stop />
-        <Composer.Submit />
-      </Composer.Toolbar>
+      <Composer.Toolbar />
     </Composer.Root>
   );
 };
@@ -134,5 +133,32 @@ describe("a composer session on useChat", () => {
       },
       { timeout: 3000 }
     );
+  });
+});
+
+describe("composer overview", () => {
+  afterEach(cleanup);
+
+  it("can request approval from a command while preserving the draft", async () => {
+    const { container } = render(<ComposerExample />);
+    const editor = await screen.findByRole("textbox");
+
+    expect(container.querySelector("kbd")).toBeNull();
+
+    await button("Add to prompt");
+    editor.focus();
+    write("Check /requests");
+
+    const option = await screen.findByRole("option", {
+      name: /Review agent requests/u,
+    });
+
+    fireEvent.click(option);
+    await button("Allow once");
+
+    expect(editor.textContent?.trim()).toBe("Check");
+
+    await click("Allow once");
+    await screen.findByText("What should happen to the old loader?");
   });
 });

@@ -28,6 +28,7 @@ import { ComposerQueue } from "./composer-queue";
 import { ComposerRequests } from "./composer-requests";
 import { ComposerStash } from "./composer-stash";
 import { ComposerStop, ComposerSubmit } from "./composer-submit";
+import { ComposerTools } from "./composer-tools";
 import { DropzoneOverlay } from "./dropzone";
 import { ReferencePreview } from "./reference-preview";
 import type {
@@ -153,8 +154,19 @@ const Input = ({
   </>
 );
 
-const Toolbar = (props: ComponentProps<typeof InputGroupAddon>) => (
-  <InputGroupAddon align="block-end" {...props} />
+const Toolbar = ({
+  children,
+  ...props
+}: ComponentProps<typeof InputGroupAddon>) => (
+  <InputGroupAddon align="block-end" {...props}>
+    {children ?? (
+      <>
+        <ComposerTools />
+        <ComposerStop />
+        <ComposerSubmit />
+      </>
+    )}
+  </InputGroupAddon>
 );
 
 const statusLabels = {
@@ -298,6 +310,7 @@ const Composer = {
   FileErrors,
   PastedText,
   Attach,
+  Tools: ComposerTools,
   Queue: ComposerQueue,
   Requests: ComposerRequests,
   Stash: ComposerStash,

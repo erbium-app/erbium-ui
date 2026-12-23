@@ -1,8 +1,6 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
-import { Icon } from "@erbium/ui/components/icon";
-import { InputGroupButton } from "@erbium/ui/components/input-group";
 
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
@@ -25,12 +23,7 @@ export default function ComposerAgentExample() {
         <Composer.Status />
         <Composer.Input placeholder="What would you like to build?" />
         <Composer.Toolbar>
-          <Composer.Attach
-            render={<InputGroupButton size="icon-sm" />}
-            aria-label="Attach files"
-          >
-            <Icon name="plus" />
-          </Composer.Attach>
+          <Composer.Tools />
           <div className="ms-auto flex items-center gap-related">
             <ContextMeter used={82_000} limit={200_000} />
             <Composer.Submit />

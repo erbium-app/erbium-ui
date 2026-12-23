@@ -4,7 +4,9 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useEditorInstance } from "#editor/context";
 import { useStableCallback } from "#internal/use-stable-callback";
 
-import { useComposerActions } from "./controls";
+import { useComposerActions, useComposerAvailability } from "./controls";
+import { useComposerShortcut } from "./shortcut";
+import type { ComposerShortcut } from "./shortcut";
 import type { ComposerStash } from "./stash";
 
 const nothing = () => null;
@@ -13,7 +15,13 @@ const nothing = () => null;
  * Follows a stash, and moves the draft in and out of it. The draft set aside comes back by itself
  * once the next one is sent. Call it once per composer.
  */
-const useComposerStash = (stash: ComposerStash) => {
+const useComposerStash = (
+  stash: ComposerStash,
+  shortcut: ComposerShortcut = null
+) => {
+  const availability = useComposerAvailability();
+  const empty = availability === "empty";
+
   const stashed = useSyncExternalStore(
     stash.subscribe,
     stash.getSnapshot,
@@ -34,6 +42,12 @@ const useComposerStash = (stash: ComposerStash) => {
     }
 
     stash.set(exchanged.held);
+
+    return true;
+  });
+
+  useComposerShortcut(shortcut, () => {
+    toggle();
 
     return true;
   });
@@ -62,12 +76,14 @@ const useComposerStash = (stash: ComposerStash) => {
   return {
     /** The draft set aside, or `null`. */
     stashed,
+    empty,
     /**
      * Sets the draft aside, or brings back the one set aside. With both, they change places.
      * Returns `false`, changing nothing, when there is neither, or when the draft is being sent
      * or has a file that is not uploaded.
      */
     toggle,
+    disabled: !empty && availability !== "ready" && availability !== "blocked",
   };
 };
 

@@ -208,7 +208,7 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
   };
 };
 
-export { createComposerQueue };
+export { createComposerQueue, isLocked };
 
 export type {
   ComposerQueue,

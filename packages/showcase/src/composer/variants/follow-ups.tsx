@@ -8,6 +8,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
 import { useMemo } from "react";
 
 import { useSimulatedChat } from "#simulated-chat";
+import { simulateUpload } from "#uploading";
 
 export default function ComposerFollowUpsExample() {
   const queue = useMemo(
@@ -30,18 +31,18 @@ export default function ComposerFollowUpsExample() {
         scopeKey="follow-ups"
         label="Prompt"
         className="grid gap-related"
+        attachments={{ upload: simulateUpload }}
         session={session}
       >
         <Composer.Queue stash={stash} />
         <Composer.Stash stash={stash} />
         <Composer.Frame>
           <Composer.Status />
+          <Composer.DropOverlay />
           <Composer.Input placeholder="Ask, then ask again" />
-          <Composer.Toolbar>
-            <Composer.Stop />
-            <Composer.Submit />
-          </Composer.Toolbar>
+          <Composer.Toolbar />
         </Composer.Frame>
+        <Composer.FileErrors />
         <Composer.Error />
       </Composer.Root>
     </div>

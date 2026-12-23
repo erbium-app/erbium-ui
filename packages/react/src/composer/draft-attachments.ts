@@ -22,16 +22,26 @@ const noPicker = () => {
   // Nothing to open.
 };
 
+// Opening the picker does not need to subscribe to every change in the document.
+const useComposerPicker = () => {
+  const files = useFiles();
+  const editor = useEditorInstance();
+  const readOnly = useEditorReadOnly(editor);
+  const zone = useOptionalDropzone();
+  const dropzone = files ? zone : null;
+
+  const disabled = dropzone?.disabled ?? (readOnly || !editor);
+
+  return { editor, files, dropzone, disabled };
+};
+
 /**
  * The draft's attachments, the references in its text, and the actions on them. It works with or
  * without `attachments` on the root: without it there are no uploads, `uploads` is `null`, and
  * the file actions do nothing, but host references can still be attached.
  */
 const useComposerAttachments = () => {
-  const files = useFiles();
-  const editor = useEditorInstance();
-  const readOnly = useEditorReadOnly(editor);
-  const dropzone = useOptionalDropzone();
+  const { editor, files, dropzone, disabled } = useComposerPicker();
 
   const drafted = useEditorState({
     editor,
@@ -40,8 +50,6 @@ const useComposerAttachments = () => {
 
   const paste = files?.paste;
   const pasted = paste?.pasted;
-
-  const disabled = dropzone?.disabled ?? (readOnly || !editor);
 
   return {
     disabled,
@@ -84,4 +92,4 @@ const useComposerAttachments = () => {
   };
 };
 
-export { useComposerAttachments };
+export { useComposerAttachments, useComposerPicker };

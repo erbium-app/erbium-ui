@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Filter Rules",
   "description": "Erbium filter rules lib.",
-  "dependencies": ["@erbium-ui/icons@^0.1.0", "@erbium-ui/react@^0.16.0"],
+  "dependencies": ["@erbium-ui/icons@^0.1.0", "@erbium-ui/react@^0.17.0"],
   "files": [
     {
       "path": "src/lib/filter-rules.ts",
