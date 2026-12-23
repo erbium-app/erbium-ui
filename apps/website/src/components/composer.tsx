@@ -13,7 +13,7 @@ import type {
   ComposerDraft,
   ComposerMessage,
   ComposerPlugin,
-  ComposerIntent,
+  ComposerSession,
   ComposerStash,
 } from "@erbium-ui/react/composer";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
@@ -22,10 +22,7 @@ import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-previ
 import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Icon } from "@erbium/ui/components/icon";
-import {
-  InputGroupButton,
-  InputGroupText,
-} from "@erbium/ui/components/input-group";
+import { InputGroupText } from "@erbium/ui/components/input-group";
 import { Kbd } from "@erbium/ui/components/kbd";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
@@ -40,7 +37,6 @@ import {
 } from "react";
 
 import { Prompt } from "@/chat/schema";
-import type { PromptQueue } from "@/components/chat-queue";
 import { callApi } from "@/http/client";
 
 // Commands and the suggested prompt match what the agent's tools can do.
@@ -184,23 +180,14 @@ const describePrompt = (message: Snapshot) =>
   ].join("\n\n");
 
 interface ComposerProps {
-  /** Called with the captured prompt. The box clears once it resolves. */
-  onSubmit: (prompt: Snapshot, intent: ComposerIntent) => void | Promise<void>;
-  /** A reply is streaming: the box offers Stop, and what is sent goes to the queue. */
-  busy?: boolean;
-  /** The follow-ups waiting for the reply. */
-  queue?: PromptQueue;
-  /** Gives a prompt to the running reply. `false` when it ended first. */
-  onSteer?: (prompt: Snapshot, id: string) => Promise<boolean>;
+  /** The chat it writes to, which decides what happens to a prompt. */
+  session: ComposerSession<Snapshot>;
   /** Holds the draft set aside in this chat. */
   stash?: ComposerStash;
-  onStop?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
   /** Sweep the box as it mounts, to greet a new chat. */
   entrance?: boolean;
-  /** Nothing can be sent yet, though the draft stays editable. */
-  blocked?: boolean;
   /** Lays out what the composer holds: the chat, with `ComposerPanel` where the box goes. */
   className?: string;
   /** The chat's images, which the draft may mention or attach. */
@@ -224,10 +211,7 @@ const usePromptForm = () =>
     validators: { onDynamic: ComposerValues },
   });
 
-type PanelValue = Pick<
-  ComposerProps,
-  "busy" | "entrance" | "onSteer" | "onStop" | "placeholder" | "queue" | "stash"
-> & {
+type PanelValue = Pick<ComposerProps, "entrance" | "placeholder" | "stash"> & {
   form: ReturnType<typeof usePromptForm>;
   preview: string | null;
   setPreview: (value: string | null) => void;
@@ -321,52 +305,23 @@ const usePanel = () => {
  * them all. Render it in one place at a time.
  */
 export const ComposerPanel = () => {
-  const {
-    form,
-    busy = false,
-    entrance,
-    onSteer,
-    onStop,
-    placeholder,
-    queue,
-    stash,
-  } = usePanel();
-
-  const stop = () => {
-    // Stopping is not a request for the next prompt.
-    queue?.pause();
-    onStop?.();
-  };
+  const { form, entrance, placeholder, stash } = usePanel();
 
   return (
     <PromptForm>
       <form.AppField name="prompt">
         {(field) => (
           <field.Field>
-            {queue && (
-              <PromptComposer.Queue
-                queue={queue}
-                readUploads={readUploads}
-                className="max-h-40 overflow-y-auto"
-                stash={stash}
-                onSteer={busy ? onSteer : undefined}
-              />
-            )}
+            <PromptComposer.Queue
+              readUploads={readUploads}
+              className="max-h-40 overflow-y-auto"
+              stash={stash}
+            />
             {stash && <PromptComposer.Stash stash={stash} />}
-            <PromptComposer.Frame
-              onKeyDown={(event) => {
-                // An open menu or a suggestion takes the first press, and a held key is no second.
-                const fresh = !event.defaultPrevented && !event.repeat;
-
-                if (busy && fresh && event.key === "Escape") {
-                  event.preventDefault();
-                  stop();
-                }
-              }}
-            >
+            <PromptComposer.Frame>
               {/* A reply shows in the transcript, so it never draws the eye back to the box. */}
               <PromptComposer.Beam entrance={entrance} />
-              <PromptComposer.Status activity={busy ? "Thinking" : undefined} />
+              <PromptComposer.Status />
               <PromptComposer.DropOverlay className="rounded-lg">
                 Drop images, text or Markdown files
               </PromptComposer.DropOverlay>
@@ -390,20 +345,8 @@ export const ComposerPanel = () => {
                   <Kbd>Tab</Kbd>
                   accepts a suggestion
                 </InputGroupText>
-                {busy && (
-                  <InputGroupButton
-                    size="sm"
-                    variant="secondary"
-                    className="ms-auto"
-                    onClick={stop}
-                  >
-                    Stop
-                  </InputGroupButton>
-                )}
-                <PromptComposer.Submit
-                  label={busy ? "Queue" : "Send"}
-                  className={busy ? "ms-0" : undefined}
-                />
+                <PromptComposer.Stop />
+                <PromptComposer.Submit />
               </PromptComposer.Toolbar>
             </PromptComposer.Frame>
             <PromptComposer.FileErrors />
@@ -424,16 +367,11 @@ export const ComposerPanel = () => {
  */
 export const Composer = ({
   className,
-  busy = false,
-  queue,
+  session,
   stash,
   entrance = true,
-  onSteer,
-  onStop,
-  onSubmit,
   placeholder = "Ask the agent, @ for attachments, / for commands",
   autoFocus = false,
-  blocked = false,
   context,
   attached,
   resolve,
@@ -454,19 +392,8 @@ export const Composer = ({
   };
 
   const panel = useMemo(
-    () => ({
-      busy,
-      entrance,
-      form,
-      onSteer,
-      onStop,
-      placeholder,
-      preview,
-      queue,
-      setPreview,
-      stash,
-    }),
-    [busy, entrance, form, onSteer, onStop, placeholder, preview, queue, stash]
+    () => ({ entrance, form, placeholder, preview, setPreview, stash }),
+    [entrance, form, placeholder, preview, stash]
   );
 
   return (
@@ -483,7 +410,7 @@ export const Composer = ({
       history={history}
       restoreDraft={restoreDraft}
       onDraftChange={onDraftChange}
-      blocked={blocked}
+      session={session}
       onEmpty={() => {
         void validate("");
       }}
@@ -494,24 +421,10 @@ export const Composer = ({
         form.reset();
       }}
       delivery={{
-        submit: async ({ intent, operationId, snapshot }) => {
-          if (!(await validate(promptText(snapshot)))) {
-            return { operationId, kind: "rejected", reason: "" };
-          }
-
-          try {
-            await onSubmit(snapshot, intent);
-          } catch {
-            return {
-              operationId,
-              kind: "rejected",
-              reason:
-                "Send unconfirmed. Check the conversation before retrying.",
-            };
-          }
-
-          return { operationId, kind: "accepted" };
-        },
+        submit: async ({ intent, operationId, snapshot }) =>
+          (await validate(promptText(snapshot)))
+            ? await session.submit(snapshot, { intent, operationId })
+            : { operationId, kind: "rejected", reason: "" },
       }}
     >
       <FocusOnMount enabled={autoFocus} />

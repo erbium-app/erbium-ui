@@ -13,6 +13,8 @@ import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 import SessionExample from "./variants/session";
 import SessionSource from "./variants/session.tsx?raw";
+import SubmitExample from "./variants/submit";
+import SubmitSource from "./variants/submit.tsx?raw";
 
 const componentName = "composer";
 
@@ -35,6 +37,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Submit: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "submit") },
+      source: { code: SubmitSource },
+    },
+  },
+  render: SubmitExample,
 };
 
 export const FollowUps: Story = {

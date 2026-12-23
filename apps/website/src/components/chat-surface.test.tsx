@@ -91,6 +91,10 @@ const server = async (input: RequestInfo | URL, init?: RequestInit) => {
 
   const stream = new ReadableStream<Uint8Array>({
     start: (controller) => {
+      // As `fetch` does, the body fails once the request is aborted.
+      request.signal.addEventListener("abort", () => {
+        controller.error(request.signal.reason);
+      });
       runs.push({
         threadId,
         messageCount: messages.length,
@@ -105,6 +109,11 @@ const server = async (input: RequestInfo | URL, init?: RequestInit) => {
           );
         },
         start: () => {
+          // Nobody reads it any more.
+          if (request.signal.aborted) {
+            return;
+          }
+
           const events = [
             { type: "RUN_STARTED", threadId, runId },
             { type: "RUN_FINISHED", threadId, runId },
@@ -514,6 +523,28 @@ describe(ChatLayout, () => {
     click("Resume");
     await waitFor(() => {
       expect(runs[1]?.text).toBe("Second");
+    });
+  });
+
+  it("gives a prompt back without an error when it is stopped before its run starts", async () => {
+    open("/chats/early");
+    await send("First");
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Stop" })).toBeDefined();
+    });
+    click("Stop");
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Send" }).ariaDisabled
+      ).not.toBe("true");
+    });
+
+    expect(written()).toBe("First");
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Nor does it stay behind in the transcript.
+    await waitFor(() => {
+      expect(screen.queryAllByText("First")).toHaveLength(1);
     });
   });
 

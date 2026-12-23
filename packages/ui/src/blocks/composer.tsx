@@ -1,5 +1,6 @@
 import {
   Composer as Primitive,
+  useComposerRootSession,
   useComposerSubmission,
   useComposerResolver,
   useComposerSuggestions,
@@ -12,7 +13,6 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
 import { Checkbox } from "#components/checkbox";
-import { Icon } from "#components/icon";
 import {
   InputGroup,
   InputGroupAddon,
@@ -26,6 +26,7 @@ import { cn } from "#lib/utils";
 import { BorderBeam } from "./border-beam";
 import { ComposerQueue } from "./composer-queue";
 import { ComposerStash } from "./composer-stash";
+import { ComposerStop, ComposerSubmit } from "./composer-submit";
 import { DropzoneOverlay } from "./dropzone";
 import { ReferencePreview } from "./reference-preview";
 import type {
@@ -151,35 +152,36 @@ const Toolbar = (props: ComponentProps<typeof InputGroupAddon>) => (
   <InputGroupAddon align="block-end" {...props} />
 );
 
-const Submit = ({
-  children,
-  label = "Send",
-  className,
-}: {
-  children?: ReactNode;
-  label?: string;
-  className?: string;
-}) => (
-  <Primitive.Submit
-    aria-label={label}
-    render={
-      <InputGroupButton
-        size="icon-sm"
-        variant="default"
-        className={cn("ms-auto", className)}
-      />
-    }
-  >
-    {children ?? <Icon name="send" />}
-  </Primitive.Submit>
-);
+const statusLabels = {
+  sending: "Sending",
+  replying: "Replying",
+  asking: "Waiting for your answer",
+};
 
-const Status = ({ activity }: { activity?: string }) => {
+/** Says to a screen reader what the chat is doing. Pass `activity` to say it more precisely. */
+const Status = ({
+  activity,
+  labels,
+}: {
+  activity?: string;
+  labels?: Partial<typeof statusLabels>;
+}) => {
   const state = useComposerSubmission();
+  const phase = useComposerRootSession()?.phase;
+  const text = { ...statusLabels, ...labels };
+  let current: string | undefined;
+
+  if (state.kind === "submitting") {
+    current = text.sending;
+  } else if (phase === "submitted" || phase === "streaming") {
+    current = text.replying;
+  } else if (phase === "asking") {
+    current = text.asking;
+  }
 
   return (
     <output className="sr-only">
-      {state.kind === "submitting" ? "Sending" : activity}
+      {state.kind === "submitting" ? current : (activity ?? current)}
     </output>
   );
 };
@@ -286,7 +288,6 @@ const Composer = {
   Frame,
   Input,
   Toolbar,
-  Submit,
   Status,
   Beam,
   FileErrors,
@@ -294,6 +295,8 @@ const Composer = {
   Attach,
   Queue: ComposerQueue,
   Stash: ComposerStash,
+  Submit: ComposerSubmit,
+  Stop: ComposerStop,
   Error: ComposerError,
   DropOverlay: DropzoneOverlay,
 };

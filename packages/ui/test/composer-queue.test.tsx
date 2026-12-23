@@ -2,8 +2,13 @@ import {
   createComposerDraft,
   createComposerQueue,
   createComposerStash,
+  useComposerSession,
 } from "@erbium-ui/react/composer";
-import type { ComposerMessage } from "@erbium-ui/react/composer";
+import type {
+  ComposerDraft,
+  ComposerMessage,
+  ComposerSessionOptions,
+} from "@erbium-ui/react/composer";
 import {
   act,
   fireEvent,
@@ -11,6 +16,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Composer } from "#blocks/composer";
@@ -40,6 +46,40 @@ const message = (text: string): Message => ({
   scopeKey: "A",
 });
 
+type Options = ComposerSessionOptions<Message>;
+
+const send = vi.fn<Options["send"]>();
+
+/** A composer in a chat whose reply is running, unless told otherwise. */
+const Chat = ({
+  children,
+  draft,
+  history,
+  ...options
+}: Partial<Options> & {
+  children: ReactNode;
+  draft?: ComposerDraft["document"] | string;
+  history?: ComposerDraft[];
+}) => {
+  const session = useComposerSession<Message>({
+    send,
+    chat: { status: "streaming" },
+    ...options,
+  });
+
+  return (
+    <Composer.Root
+      scopeKey="A"
+      label="Prompt"
+      defaultValue={draft}
+      history={history}
+      session={session}
+    >
+      {children}
+    </Composer.Root>
+  );
+};
+
 const setup = async ({
   prompts = [],
   draft,
@@ -54,37 +94,31 @@ const setup = async ({
     queue.add(message(prompt));
   }
 
-  const onSteer = vi
-    .fn<(prompt: Message) => Promise<boolean>>()
-    .mockResolvedValue(true);
-
-  const onSubmit =
-    vi.fn<(prompt: Message, details: { intent: string }) => void>();
+  const steer = vi.fn<NonNullable<Options["steer"]>>().mockResolvedValue(true);
 
   render(
-    <Composer.Root
-      scopeKey="A"
-      label="Prompt"
-      defaultValue={draft === undefined ? undefined : paragraph(draft)}
-      onSubmit={onSubmit}
+    <Chat
+      queue={queue}
+      steer={steer}
+      draft={draft === undefined ? undefined : paragraph(draft)}
     >
-      <Composer.Queue queue={queue} onSteer={onSteer} stash={stash} />
+      <Composer.Queue stash={stash} />
       <Composer.Stash stash={stash} />
       <Composer.Frame>
         <Composer.Input />
         <Composer.Toolbar>
+          <Composer.Stop />
           <Composer.Submit />
         </Composer.Toolbar>
       </Composer.Frame>
-    </Composer.Root>
+    </Chat>
   );
 
   const box = await screen.findByRole("textbox");
 
   return {
-    onSteer,
-    onSubmit,
     box,
+    steer,
     waiting: () => queue.getSnapshot().items.map((item) => item.message.text),
     stashed: () => JSON.stringify(stash.getSnapshot()?.draft.document ?? null),
   };
@@ -131,15 +165,13 @@ describe("queue shortcuts", () => {
       ],
     });
     render(
-      <Composer.Root
-        scopeKey="A"
-        label="Prompt"
+      <Chat
+        queue={queue}
         history={[createComposerDraft(paragraph("with a file"))]}
-        onSubmit={() => {}}
       >
-        <Composer.Queue queue={queue} />
+        <Composer.Queue />
         <Composer.Input />
-      </Composer.Root>
+      </Chat>
     );
     const box = await screen.findByRole("textbox");
     await press(box, "ArrowUp");
@@ -149,29 +181,30 @@ describe("queue shortcuts", () => {
   });
 
   it("steers the first prompt with Mod+Enter, once per press", async () => {
-    const { box, onSteer, waiting } = await setup({ prompts: ["one", "two"] });
+    const { box, steer, waiting } = await setup({ prompts: ["one", "two"] });
     await press(box, "Enter", { ctrlKey: true });
     await press(box, "Enter", { ctrlKey: true, repeat: true });
 
-    expect(onSteer.mock.calls.map(([prompt]) => prompt.text)).toStrictEqual([
+    expect(steer.mock.calls.map(([prompt]) => prompt.text)).toStrictEqual([
       "one",
     ]);
     expect(waiting()).toStrictEqual(["two"]);
   });
 
   it("steers with the draft when there is one", async () => {
-    const { box, onSteer, onSubmit } = await setup({
+    const { box, steer, waiting } = await setup({
       draft: "use tabs",
       prompts: ["one"],
     });
 
     await press(box, "Enter", { ctrlKey: true });
+    await waitFor(() => {
+      expect(steer.mock.calls.map(([prompt]) => prompt.text)).toStrictEqual([
+        "use tabs",
+      ]);
+    });
 
-    expect(onSteer).not.toHaveBeenCalled();
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ text: "use tabs" }),
-      { intent: "steer" }
-    );
+    expect(waiting()).toStrictEqual(["one"]);
   });
 
   it("moves and removes a prompt from its row, keeping the focus", async () => {
@@ -219,17 +252,10 @@ describe("queue shortcuts", () => {
     const queue = createComposerQueue<Message>();
 
     render(
-      <Composer.Root
-        scopeKey="A"
-        label="Prompt"
-        defaultValue="run the tests"
-        onSubmit={(prompt) => {
-          queue.add(prompt);
-        }}
-      >
-        <Composer.Queue queue={queue} />
+      <Chat queue={queue} draft="run the tests">
+        <Composer.Queue />
         <Composer.Input />
-      </Composer.Root>
+      </Chat>
     );
 
     const sent = await screen.findByRole("textbox");

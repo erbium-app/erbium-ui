@@ -1,4 +1,9 @@
-import { useComposerRequest } from "@erbium-ui/react/composer";
+import {
+  createComposerQueue,
+  useComposerRequest,
+  useComposerSession,
+} from "@erbium-ui/react/composer";
+import type { ComposerMessage } from "@erbium-ui/react/composer";
 import {
   Approval,
   ApprovalActions,
@@ -32,8 +37,9 @@ import {
 } from "@erbium/ui/components/questionnaire";
 import { Spinner } from "@erbium/ui/components/spinner";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
-import { toast } from "@erbium/ui/components/toast";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+
+import { useSimulatedChat } from "#simulated-chat";
 
 interface Request {
   id: string;
@@ -60,10 +66,6 @@ const questions = [
 ] as const;
 
 const surfaceClassName = "rounded-lg border surface-panel p-panel-sm";
-
-const submit = () => {
-  toast.add({ title: "Sent" });
-};
 
 const Tasks = () => (
   <Collapsible className={surfaceClassName}>
@@ -194,7 +196,9 @@ const Prompt = ({
   return (
     <Composer.Frame>
       <Composer.Input placeholder="Add a follow-up" />
+      <Composer.Status />
       <Composer.Toolbar>
+        <Composer.Stop />
         <Composer.Submit />
       </Composer.Toolbar>
     </Composer.Frame>
@@ -203,6 +207,20 @@ const Prompt = ({
 
 export default function ComposerSessionExample() {
   const [requests, setRequests] = useState<readonly Request[]>([]);
+  const { chat, send, steer } = useSimulatedChat();
+
+  const queue = useMemo(
+    () => createComposerQueue<ComposerMessage<unknown>>(),
+    []
+  );
+
+  const session = useComposerSession({
+    queue,
+    send,
+    steer,
+    // TanStack AI reports them as the chat's `interrupts`. What is written meanwhile is queued.
+    chat: { ...chat, interrupts: requests },
+  });
 
   return (
     <div className="grid w-full max-w-lg gap-related">
@@ -217,10 +235,11 @@ export default function ComposerSessionExample() {
       >
         Ask for something
       </Button>
-      <Composer.Root scopeKey="session" label="Follow-up" onSubmit={submit}>
+      <Composer.Root scopeKey="session" label="Follow-up" session={session}>
         <div className="grid gap-related">
           <Tasks />
           <Changes />
+          <Composer.Queue />
           <Prompt
             requests={requests}
             onAnswer={(id) => {

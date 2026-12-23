@@ -3,11 +3,12 @@ import {
   createComposerStash,
   useComposerActions,
   useComposerAvailability,
+  useComposerRootSession,
 } from "@erbium-ui/react/composer";
 import type {
   ComposerMessage,
-  ComposerQueue as Queue,
   ComposerQueueItem,
+  ComposerQueueView,
   ComposerStash,
   ComposerUpload,
 } from "@erbium-ui/react/composer";
@@ -64,20 +65,8 @@ type ComposerQueueProps<Data, Result> = Omit<
   ComponentProps<typeof ItemGroup>,
   "children"
 > & {
-  queue: Queue<ComposerMessage<Data, Result>>;
-  /**
-   * Gives a prompt to the reply that is running. Resolve `true` once the reply has taken it in,
-   * and `false` when it ended first, so the prompt waits for its own turn.
-   */
-  onSteer?: (
-    message: ComposerMessage<Data, Result>,
-    id: string
-  ) => Promise<boolean>;
-  /**
-   * Interrupts the reply for one prompt, which is first in line by then, where the reply cannot
-   * be steered. Without either, prompts wait for their turn.
-   */
-  onSendNow?: () => void;
+  /** The root session's queue by default. Pass it to type the messages `detail` and `onEdit` get. */
+  queue?: ComposerQueueView<ComposerMessage<Data, Result>>;
   /**
    * Gives back the files of a prompt that is edited, from the results its message carries.
    * Without it, a prompt with uploads can only be removed.
@@ -111,20 +100,21 @@ const hasUploads = (message: ComposerMessage<unknown>) =>
 const isLocked = ({ status }: Pick<ComposerQueueItem<unknown>, "status">) =>
   status === "sending" || status === "steering";
 
+type Listed<Data, Result> = ComposerQueueView<ComposerMessage<Data, Result>>;
+
 /** What can be done with a queued prompt, by its buttons and from the draft. */
 const useQueueActions = <Data, Result>({
   queue,
-  onSteer,
-  onSendNow,
   onEdit,
   readUploads,
   stash,
 }: Pick<
   ComposerQueueProps<Data, Result>,
-  "queue" | "onSteer" | "onSendNow" | "onEdit" | "readUploads" | "stash"
->) => {
+  "onEdit" | "readUploads" | "stash"
+> & { queue: Listed<Data, Result> }) => {
   type Prompt = ComposerQueueItem<ComposerMessage<Data, Result>>;
 
+  const session = useComposerRootSession();
   const { exchange } = useComposerActions();
   const vacant = useComposerAvailability() === "empty";
 
@@ -160,19 +150,11 @@ const useQueueActions = <Data, Result>({
         stash?.set(exchanged.held);
       }
     },
-    now:
-      onSteer || onSendNow
-        ? ({ id }: Prompt) => {
-            if (onSteer) {
-              void queue.steer(id, onSteer);
-            } else {
-              queue.retry(id);
-              queue.move(id, 0);
-              queue.resume();
-              onSendNow?.();
-            }
-          }
-        : undefined,
+    /** What sending a prompt now does to the reply, or `null` while there is none. */
+    nowKind: session?.now ?? null,
+    now: ({ id }: Prompt) => {
+      session?.sendNow(id);
+    },
     move: (id: string, by: number) => {
       const { items } = queue.getSnapshot();
       queue.move(id, items.findIndex((item) => item.id === id) + by);
@@ -193,7 +175,8 @@ const QueuedPrompt = <Data, Result>({
   nowLabel,
   nowShortcut,
   labels,
-}: Pick<ComposerQueueProps<Data, Result>, "queue"> & {
+}: {
+  queue: Listed<Data, Result>;
   item: ComposerQueueItem<ComposerMessage<Data, Result>>;
   first: boolean;
   detail: ReactNode;
@@ -264,12 +247,12 @@ const QueuedPrompt = <Data, Result>({
             {labels.retry}
           </Button>
         )}
-        {status === "waiting" && actions.now && (
+        {status === "waiting" && actions.nowKind !== null && (
           <Button
             size="xs"
             variant="ghost"
             onClick={() => {
-              actions.now?.(item);
+              actions.now(item);
             }}
           >
             {nowLabel}
@@ -324,9 +307,7 @@ const QueuedPrompt = <Data, Result>({
  * its shortcuts for the queue, so keep it mounted while the queue is empty.
  */
 const ComposerQueue = <Data, Result>({
-  queue,
-  onSteer,
-  onSendNow,
+  queue: given,
   onEdit,
   detail,
   readUploads,
@@ -335,6 +316,17 @@ const ComposerQueue = <Data, Result>({
   labels,
   ...props
 }: ComposerQueueProps<Data, Result>) => {
+  const own = useComposerRootSession()?.queue;
+  // SAFETY: the root's messages. Without `queue`, `detail` and `onEdit` get `unknown` data.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- as above.
+  const queue = given ?? (own as Listed<Data, Result> | null | undefined);
+
+  if (!queue) {
+    throw new Error(
+      "Composer.Queue needs a `queue`, or a session with one on Composer.Root."
+    );
+  }
+
   const { items, paused } = useSyncExternalStore(
     queue.subscribe,
     queue.getSnapshot,
@@ -347,14 +339,12 @@ const ComposerQueue = <Data, Result>({
 
   const actions = useQueueActions({
     queue,
-    onSteer,
-    onSendNow,
     onEdit,
     readUploads,
     stash,
   });
 
-  const { vacant, now } = actions;
+  const { vacant, now, nowKind } = actions;
   const next = items.find((item) => item.status === "waiting");
 
   useComposerShortcut(keys.edit, () => {
@@ -371,7 +361,7 @@ const ComposerQueue = <Data, Result>({
   });
 
   useComposerShortcut(keys.now, () => {
-    if (!now) {
+    if (nowKind === null) {
       return false;
     }
 
@@ -418,7 +408,7 @@ const ComposerQueue = <Data, Result>({
             detail={detail?.(item.message)}
             queue={queue}
             actions={actions}
-            nowLabel={onSteer ? text.steer : text.sendNow}
+            nowLabel={nowKind === "steer" ? text.steer : text.sendNow}
             nowShortcut={vacant && item === next ? mainChord(keys.now) : null}
             labels={text}
           />

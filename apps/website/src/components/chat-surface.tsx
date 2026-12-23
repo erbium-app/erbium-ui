@@ -1,8 +1,5 @@
-import { useComposerQueue } from "@erbium-ui/react/composer";
-import type {
-  ComposerIntent,
-  ComposerMessage,
-} from "@erbium-ui/react/composer";
+import { useComposerSession } from "@erbium-ui/react/composer";
+import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
   createLightboxHandle,
@@ -124,17 +121,7 @@ const ChatSurface = ({
     };
   }, []);
 
-  const {
-    messages,
-    reload,
-    sendMessage,
-    setMessages,
-    status,
-    stop,
-    error: runError,
-    isHydrating,
-    isLoading,
-  } = useChat({
+  const chat = useChat({
     connection,
     threadId,
     // The run log emits RUN_STARTED after persistence saves the prompt.
@@ -143,10 +130,6 @@ const ChatSurface = ({
         pending.current?.();
       }
     },
-    onError: () => {
-      // Follow-ups were written for a reply that never came.
-      queue.pause();
-    },
     onFinish: () => {
       // Moves this chat up the sidebar and picks up its title.
       void router.invalidate();
@@ -154,6 +137,17 @@ const ChatSurface = ({
     persistence: true,
     tools: agentTools,
   });
+
+  const {
+    messages,
+    reload,
+    sendMessage,
+    setMessages,
+    status,
+    error: runError,
+    isHydrating,
+    isLoading,
+  } = chat;
 
   const empty = draft && messages.length === 0;
   const { ref, capture } = useGlide(!empty);
@@ -174,7 +168,9 @@ const ChatSurface = ({
     await Promise.race([
       receipt,
       sendMessage(toPrompt(prompt)).then(() => {
-        throw new Error("Missing prompt acknowledgement");
+        throw new Error(
+          "Send unconfirmed. Check the conversation before retrying."
+        );
       }),
     ]).finally(() => {
       pending.current = null;
@@ -235,31 +231,16 @@ const ChatSurface = ({
     });
   };
 
-  const busy = isLoading || status === "submitted" || status === "streaming";
-
-  useComposerQueue(queue, {
-    // Not while the transcript loads or a run is rejoined, nor before the chat exists.
-    ready: !draft && !busy && !isHydrating,
-    send: sendNext,
+  const session = useComposerSession({
+    queue,
+    // A new chat has no transcript to wait for, though a send into one still loading would lose it.
+    chat: { ...chat, isHydrating: !draft && isHydrating },
+    // Not before the chat exists.
+    holdQueue: draft,
+    send: draft ? sendFirst : sendNext,
+    steer: async (prompt: ComposerMessage<unknown>, { id }) =>
+      await steerPrompt(threadId, prompt, id),
   });
-
-  const steer = async (prompt: ComposerMessage<unknown>, id: string) =>
-    await steerPrompt(threadId, prompt, id);
-
-  const submit = async (
-    prompt: ComposerMessage<unknown>,
-    intent: ComposerIntent
-  ) => {
-    if (busy) {
-      const id = queue.add(prompt);
-
-      if (intent === "steer") {
-        void queue.steer(id, steer);
-      }
-    } else {
-      await (draft ? sendFirst(prompt) : sendNext(prompt));
-    }
-  };
 
   const images = useMemo(
     () =>
@@ -305,14 +286,8 @@ const ChatSurface = ({
         autoFocus={draft && autoFocus}
         // Only a new chat is greeted; opening or remounting one that exists is quiet.
         entrance={draft}
-        busy={busy}
-        queue={queue}
+        session={session}
         stash={stash}
-        onSteer={steer}
-        // A send now would discard the transcript still loading.
-        blocked={!draft && isHydrating}
-        onStop={stop}
-        onSubmit={submit}
       >
         {empty ? (
           <h1 className="mx-auto w-full max-w-3xl px-6 text-title text-balance">

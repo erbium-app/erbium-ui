@@ -51,7 +51,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
-| `@erbium-ui/react/composer` | `Composer` and submission hooks | `createComposerDelivery`, `canSubmit` |
+| `@erbium-ui/react/composer` | `Composer`, session and submission hooks | `decideComposerAction`, `createComposerDelivery`, `canSubmit` |
 | `@erbium-ui/react/reference-preview` | `useReferenceGallery` | `referenceKey`, `collectGallery` |
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |

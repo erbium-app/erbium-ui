@@ -1923,24 +1923,38 @@
         "title": "Overview"
       },
       {
+        "exportName": "Submit",
+        "slug": "submit",
+        "source": "src/composer/variants/submit.tsx",
+        "usage": ["src/composer/variants/submit.tsx"],
+        "title": "Submit button"
+      },
+      {
         "exportName": "FollowUps",
         "slug": "follow-ups",
         "source": "src/composer/variants/follow-ups.tsx",
-        "usage": ["src/composer/variants/follow-ups.tsx"],
+        "usage": [
+          "src/composer/variants/follow-ups.tsx",
+          "src/simulated-chat.ts"
+        ],
         "title": "Follow-ups"
       },
       {
         "exportName": "Agent",
         "slug": "agent",
         "source": "src/composer/variants/agent.tsx",
-        "usage": ["src/composer/variants/agent.tsx", "src/uploading.ts"],
+        "usage": [
+          "src/composer/variants/agent.tsx",
+          "src/simulated-chat.ts",
+          "src/uploading.ts"
+        ],
         "title": "Agent"
       },
       {
         "exportName": "Session",
         "slug": "session",
         "source": "src/composer/variants/session.tsx",
-        "usage": ["src/composer/variants/session.tsx"],
+        "usage": ["src/composer/variants/session.tsx", "src/simulated-chat.ts"],
         "title": "Session"
       }
     ]

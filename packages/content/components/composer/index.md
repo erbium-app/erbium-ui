@@ -37,33 +37,57 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 `onSubmit` receives the captured message, including Markdown, ordered reference parts and upload results. Resolve to accept the draft or reject when the user can safely retry. Use [delivery receipts](/docs/react/composer#messages-and-delivery) for ambiguous outcomes.
 
-`Composer.Beam` sweeps once on mount and again on submission; pass `entrance={false}` to skip the first where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. Announce activity with `Composer.Status`, for example `activity="Thinking"`. Set `blocked` if the host cannot accept another message and place a Stop button in the toolbar when the agent can be interrupted.
+`Composer.Beam` sweeps once on mount and again on submission; pass `entrance={false}` to skip the first where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. `Composer.Status` tells screen readers what the chat is doing; pass `activity="Searching"` to be more precise.
+
+## In a chat
+
+Give the root a [session](/docs/react/composer#session), and the composer follows the chat. Pass it what `useChat` from TanStack AI returns.
+
+```tsx
+const chat = useChat({ connection, threadId });
+
+const session = useComposerSession({
+  chat,
+  queue,
+  send: (message) =>
+    chat.sendMessage({ content: composerContentParts(message) }),
+});
+
+<Composer.Root scopeKey={threadId} label="Prompt" session={session}>
+  <Composer.Queue />
+  <Composer.Frame>
+    <Composer.Status />
+    <Composer.Input placeholder="Ask anything" />
+    <Composer.Toolbar>
+      <Composer.Stop />
+      <Composer.Submit />
+    </Composer.Toolbar>
+  </Composer.Frame>
+  <Composer.Error />
+</Composer.Root>;
+```
+
+`Composer.Submit` is one button for every state of the chat:
+
+| The chat | Empty box | Something written |
+| --- | --- | --- |
+| Is loading | Send, disabled | Send, disabled |
+| Is ready, or its last reply failed | Send, disabled | Send |
+| Is ready with a held queue | Resume queue | Send |
+| Is replying | Stop | Queue |
+| Asked a question | Send, disabled | Queue, or Answer when the question takes text |
+
+Its tooltip names the action, or says what it waits for, such as an upload. Translate both with `labels` and `reasons`. `Composer.Stop` goes just before it and shows only while the main button is Queue, so Stop is always within reach. [How the session decides](/docs/react/composer#what-the-button-does) has the full rules.
+
+A composer without a chat, such as for comments, takes `onSubmit` instead, and its button always sends.
 
 ## Follow-ups
 
-Let the user write on while a reply runs. Add what they send to a [queue](/docs/react/composer#follow-ups) and render `Composer.Queue` above the frame. Keep it mounted while the queue is empty, since it also gives the draft its shortcuts.
-
-```tsx
-<Composer.Root
-  scopeKey={threadId}
-  label="Prompt"
-  onSubmit={(message, { intent }) => {
-    const id = queue.add(message);
-
-    if (intent === "steer") {
-      void queue.steer(id, steer);
-    }
-  }}
->
-  <Composer.Queue queue={queue} onSteer={steer} stash={stash} />
-  <Composer.Frame>…</Composer.Frame>
-</Composer.Root>
-```
+With a `queue` in the session, the user can write on while a reply runs. Render `Composer.Queue` above the frame. Keep it mounted while the queue is empty, since it also gives the draft its shortcuts.
 
 It lists the prompts in order. Each can move up, go back into the composer to be edited, or be removed. A failed one shows its reason and Retry, and a paused queue shows Resume.
 
-- `onSteer` gives a prompt to the reply that is running. Resolve `true` once the reply has taken it in, or `false` when it ended first, so the prompt waits for its own turn. Pass it only while a reply runs.
-- `onSendNow` is for a host that can only interrupt: stop the reply, and the prompt goes out next. Such a host receives `intent: "steer"` for a draft sent now, and does the same with it.
+- With `steer` in the session, a prompt can join the reply that is running, and its button is Steer. Without it, Send now stops the reply and sends the prompt next.
 - `stash` keeps unsent text while a prompt is edited, and brings it back after the send. Without it, or with a draft in it already, editing needs an empty composer.
 - `readUploads` gives back the files of a prompt that is edited. Translate the buttons with `labels`.
 
@@ -72,7 +96,7 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 `Composer.Stash` lets the user set the draft aside with its files, to send something else first. It holds one draft. While there is one, a chip above the frame says so; it and the same shortcut bring the draft back and empty the stash, and its remove button discards the draft. With unsent text in the box, the two change places. Hover the chip to read the prompt: Markdown is rendered, and each file shows in the viewer its chip would use. Translate the chip with `labels`. It also comes back by itself after the next send. See [the stash](/docs/react/composer#stash) for storage.
 
 ```tsx
-<Composer.Root scopeKey={threadId} label="Prompt" onSubmit={send}>
+<Composer.Root scopeKey={threadId} label="Prompt" session={session}>
   <Composer.Stash stash={stash} />
   <Composer.Frame>…</Composer.Frame>
 </Composer.Root>
@@ -83,8 +107,9 @@ It lists the prompts in order. Each can move up, go back into the composer to be
 | Keys | Where | What it does |
 | --- | --- | --- |
 | Enter | Draft | Sends, or queues while a reply runs |
-| Mod+Enter | Draft | Steers the running reply with the draft |
-| Mod+Enter | Empty draft | Steers with the first queued prompt |
+| Escape | Draft, during a reply | Stops the reply and holds the queue |
+| Mod+Enter | Draft, during a reply | Steers the reply with the draft, or interrupts it |
+| Mod+Enter | Empty draft, during a reply | Does the same with the first queued prompt |
 | Arrow Up | Empty draft | Takes the last queued prompt back to edit it; with none, recalls the prompts sent before |
 | Control+S on a Mac, Alt+S elsewhere | Draft | Stashes the draft, or swaps it with the stashed one |
 | Control+S on a Mac, Alt+S elsewhere | Empty draft | Restores the stashed draft |
@@ -98,7 +123,12 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 `data` on the root goes with every prompt, so keep the choices the agent needs there: the machine, workspace, model or permissions. Compose the pickers from [Menu](/docs/components/menu) in the toolbar and [Toggle Group](/docs/components/toggle-group) above the frame.
 
 ```tsx
-<Composer.Root data={settings} scopeKey={threadId} label="Task" onSubmit={send}>
+<Composer.Root
+  data={settings}
+  scopeKey={threadId}
+  label="Task"
+  session={session}
+>
   <Composer.Queue
     queue={queue}
     detail={({ data }) => data.model}
@@ -108,7 +138,7 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 </Composer.Root>
 ```
 
-A queued prompt keeps the settings it was written with. `detail` shows them in its row, and `onEdit` gives them back when it is edited.
+A queued prompt keeps the settings it was written with. `detail` shows them in its row, and `onEdit` gives them back when it is edited. Pass `queue` there to give their messages its type.
 
 Show an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) in place of the frame with [`useComposerRequest`](/docs/react/composer#requests), and [Context Meter](/docs/blocks/context-meter) in the toolbar.
 

@@ -1,4 +1,12 @@
 // @vitest-environment jsdom
+import {
+  createComposerQueue,
+  useComposerSession,
+} from "@erbium-ui/react/composer";
+import type {
+  ComposerMessage,
+  ComposerSessionOptions,
+} from "@erbium-ui/react/composer";
 import { Composer as SharedComposer } from "@erbium/ui/blocks/composer";
 import {
   cleanup,
@@ -7,6 +15,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useMemo } from "react";
 import {
   afterEach,
   beforeEach,
@@ -18,14 +27,29 @@ import {
 
 import { Composer, ComposerPanel } from "./composer";
 
+type ChatProps = Partial<ComposerSessionOptions<ComposerMessage<unknown>>> &
+  Pick<React.ComponentProps<typeof Composer>, "entrance">;
+
 /** The composer as a chat renders it: its state around the box. */
-const PromptBox = (
-  props: Omit<React.ComponentProps<typeof Composer>, "children">
-) => (
-  <Composer {...props}>
-    <ComposerPanel />
-  </Composer>
-);
+const PromptBox = ({ entrance, ...options }: ChatProps) => {
+  const queue = useMemo(
+    () => createComposerQueue<ComposerMessage<unknown>>(),
+    []
+  );
+
+  const session = useComposerSession({
+    queue,
+    chat: { status: "ready" },
+    send: () => {},
+    ...options,
+  });
+
+  return (
+    <Composer entrance={entrance} session={session}>
+      <ComposerPanel />
+    </Composer>
+  );
+};
 
 const paste = (surface: HTMLElement, markdown: string) => {
   fireEvent.paste(surface, {
@@ -108,7 +132,7 @@ describe(Composer, () => {
 
   it("inserts a slash command without sending", async () => {
     const onSubmit = vi.fn<() => void>();
-    render(<PromptBox onSubmit={onSubmit} />);
+    render(<PromptBox send={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     surface.focus();
     paste(surface, "/");
@@ -123,15 +147,20 @@ describe(Composer, () => {
 
   it("keeps a draft editable but unsent while the chat loads", async () => {
     const onSubmit = vi.fn<() => void>();
-    render(<PromptBox blocked onSubmit={onSubmit} />);
+    render(
+      <PromptBox
+        chat={{ isHydrating: true, status: "ready" }}
+        send={onSubmit}
+      />
+    );
     const surface = await screen.findByRole("textbox");
     paste(surface, "Early");
     fireEvent.keyDown(surface, { key: "Enter" });
 
     expect(surface.getAttribute("contenteditable")).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send" }).ariaDisabled).toBe(
+      "true"
+    );
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -147,14 +176,14 @@ describe(Composer, () => {
   });
 
   it("stays quiet while a reply streams", async () => {
-    render(<PromptBox busy entrance={false} onSubmit={() => {}} />);
+    render(<PromptBox chat={{ status: "streaming" }} entrance={false} />);
     await screen.findByRole("textbox");
 
     expect(findBeam()).toBeNull();
   });
 
   it("plays its intro beam once, and gives the beam to a send", async () => {
-    render(<PromptBox onSubmit={() => {}} />);
+    render(<PromptBox />);
     const surface = await screen.findByRole("textbox");
 
     expect(findBeam()?.dataset.playback).toBe("once");
@@ -182,7 +211,7 @@ describe(Composer, () => {
       .mockReturnValueOnce(receipt)
       .mockResolvedValue(undefined);
 
-    render(<PromptBox onSubmit={onSubmit} />);
+    render(<PromptBox send={onSubmit} />);
     const surface = await screen.findByRole("textbox");
     paste(surface, "Keep this");
     fireEvent.keyDown(surface, { key: "Enter" });
@@ -192,7 +221,7 @@ describe(Composer, () => {
     fireEvent.keyDown(surface, { key: "Enter" });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     fail(new Error("Disconnected"));
-    await screen.findByText(/Send unconfirmed/u);
+    await screen.findByText("Disconnected");
 
     expect(onSubmit).toHaveBeenCalledOnce();
     expect(surface.textContent).toBe("Keep this");
@@ -207,26 +236,29 @@ describe(Composer, () => {
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
-  it("submits a follow-up during streaming, and exposes Stop", async () => {
-    const onSubmit = vi.fn<() => void>();
-    const onStop = vi.fn<() => void>();
-    render(<PromptBox busy onSubmit={onSubmit} onStop={onStop} />);
+  it("queues a follow-up during a reply, and keeps Stop within reach", async () => {
+    const stop = vi.fn<() => void>();
+    const send = vi.fn<() => void>();
+    render(<PromptBox chat={{ status: "streaming", stop }} send={send} />);
     const surface = await screen.findByRole("textbox");
 
-    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
-
-    expect(onStop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Queue" })).toBeNull();
 
     paste(surface, "Then this");
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+
+    expect(stop).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Queue" }));
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledOnce();
-    });
+    const list = await screen.findByRole("region", { name: "Queued prompts" });
+
+    expect(list.textContent).toContain("Then this");
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("stops a reply with Escape once the menu is closed", async () => {
     const onStop = vi.fn<() => void>();
-    render(<PromptBox busy onSubmit={() => {}} onStop={onStop} />);
+    render(<PromptBox chat={{ status: "streaming", stop: onStop }} />);
     const surface = await screen.findByRole("textbox");
     surface.focus();
     paste(surface, "/");

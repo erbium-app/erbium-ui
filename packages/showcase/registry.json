@@ -8918,7 +8918,7 @@
       "name": "composer-agent",
       "type": "registry:block",
       "title": "Composer: Agent",
-      "description": "Attach a file or drop it into the draft. Open the [Context Meter](/docs/blocks/context-meter) to inspect the sample conversation’s token usage. Submit a task to preview its Markdown below the composer. Uploads are simulated and the task stays local.",
+      "description": "Attach a file or drop it into the draft. Open the [Context Meter](/docs/blocks/context-meter) to inspect the sample conversation’s token usage. Submit a task, and the button becomes Stop until the simulated agent is done. This one has no queue, so the next task waits in the box.",
       "dependencies": ["@erbium-ui/react@^0.16.0"],
       "registryDependencies": [
         "@erbium/composer",
@@ -8934,6 +8934,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/simulated-chat.ts",
+          "target": "@components/showcase/simulated-chat.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/uploading.ts",
           "target": "@components/showcase/uploading.ts",
           "type": "registry:component"
@@ -8945,6 +8950,7 @@
       "name": "composer-examples",
       "registryDependencies": [
         "@erbium-examples/composer-overview",
+        "@erbium-examples/composer-submit",
         "@erbium-examples/composer-follow-ups",
         "@erbium-examples/composer-agent",
         "@erbium-examples/composer-session"
@@ -8954,19 +8960,20 @@
     },
     {
       "name": "composer-follow-ups",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Composer: Follow-ups",
-      "description": "Send a prompt, then keep writing. Enter queues the next one, and Mod+Enter steers the running reply with it. In an empty box, Arrow Up takes the last queued prompt back, or the last one sent when none is queued. Control+S on a Mac, or Alt+S elsewhere, stashes the draft and brings it back. Stop pauses the line until you choose **Resume**.",
+      "description": "Send a prompt, then keep writing. Enter queues the next one, and Mod+Enter steers the running reply with it. In an empty box, Arrow Up takes the last queued prompt back, or the last one sent when none is queued. Control+S on a Mac, or Alt+S elsewhere, stashes the draft and brings it back. Stop, or Escape, holds the line until you resume it.",
       "dependencies": ["@erbium-ui/react@^0.16.0"],
-      "registryDependencies": [
-        "@erbium/composer",
-        "@erbium/input-group",
-        "@erbium/styles"
-      ],
+      "registryDependencies": ["@erbium/composer", "@erbium/styles"],
       "files": [
         {
           "path": "src/composer/variants/follow-ups.tsx",
           "target": "@components/showcase/composer/variants/follow-ups.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/simulated-chat.ts",
+          "target": "@components/showcase/simulated-chat.ts",
           "type": "registry:component"
         }
       ]
@@ -8999,9 +9006,9 @@
     },
     {
       "name": "composer-session",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Composer: Session",
-      "description": "Write something, then choose **Ask for something**. The approval and the question take the place of the prompt, one after the other, and your draft is there again afterwards. The plan and the changed files stay above it.",
+      "description": "Write something, then choose **Ask for something**. The approval and the question take the place of the prompt, one after the other, and your draft is there again afterwards. What you send meanwhile is queued until both are answered. The plan and the changed files stay above it.",
       "dependencies": ["@erbium-ui/react@^0.16.0"],
       "registryDependencies": [
         "@erbium/approval",
@@ -9013,13 +9020,17 @@
         "@erbium/questionnaire",
         "@erbium/spinner",
         "@erbium/stateful-icon",
-        "@erbium/styles",
-        "@erbium/toast"
+        "@erbium/styles"
       ],
       "files": [
         {
           "path": "src/composer/variants/session.tsx",
           "target": "@components/showcase/composer/variants/session.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/simulated-chat.ts",
+          "target": "@components/showcase/simulated-chat.ts",
           "type": "registry:component"
         }
       ]
@@ -9029,7 +9040,7 @@
       "type": "registry:item",
       "title": "Composer stories",
       "description": "All composer variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.16.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.16.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/approval",
@@ -9043,6 +9054,7 @@
         "@erbium/item",
         "@erbium/kbd",
         "@erbium/questionnaire",
+        "@erbium/segmented-control",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/stateful-icon",
@@ -9079,13 +9091,43 @@
           "type": "registry:component"
         },
         {
+          "path": "src/composer/variants/submit.tsx",
+          "target": "@components/showcase/composer/variants/submit.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
+          "path": "src/simulated-chat.ts",
+          "target": "@components/showcase/simulated-chat.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/uploading.ts",
           "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "composer-submit",
+      "type": "registry:component",
+      "title": "Composer: Submit button",
+      "description": "Pick what the chat is doing, then write something or empty the box. The one button follows both: it sends, queues, answers, stops or resumes. While a written draft makes it Queue, Stop shows beside it. Stop with something queued, and the empty box offers to resume the queue. Hover the button to read what it does, or what it waits for.",
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.16.0"],
+      "registryDependencies": [
+        "@erbium/composer",
+        "@erbium/segmented-control",
+        "@erbium/styles",
+        "@erbium/toast"
+      ],
+      "files": [
+        {
+          "path": "src/composer/variants/submit.tsx",
+          "target": "@components/showcase/composer/variants/submit.tsx",
           "type": "registry:component"
         }
       ]

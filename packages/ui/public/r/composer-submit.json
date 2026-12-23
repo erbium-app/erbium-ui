@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composer-submit",
+  "type": "registry:block",
+  "title": "Composer Submit",
+  "description": "Erbium composer submit block.",
+  "dependencies": [
+    "@erbium-ui/react@^0.16.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/input-group",
+    "@erbium/kbd",
+    "@erbium/stateful-icon",
+    "@erbium/tooltip",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/blocks/composer-submit.tsx",
+      "target": "@blocks/composer-submit.tsx",
+      "type": "registry:block",
+      "content": "import {\n  Composer as Primitive,\n  useComposerAction,\n} from \"@erbium-ui/react/composer\";\nimport type {\n  ComposerActionBlocker,\n  ComposerActionName,\n} from \"@erbium-ui/react/composer\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { InputGroupButton } from \"@/registry/erbium/ui/input-group\";\nimport { Kbd } from \"@/registry/erbium/ui/kbd.jsx\";\nimport { StatefulIcon } from \"@/registry/erbium/ui/stateful-icon.jsx\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst submitLabels: Record<ComposerActionName, string> = {\n  send: \"Send\",\n  queue: \"Queue\",\n  answer: \"Answer\",\n  stop: \"Stop\",\n  resume: \"Resume queue\",\n};\n\ntype ComposerSubmitLabels = typeof submitLabels;\n\n// An empty draft explains itself.\nconst submitReasons: Record<Exclude<ComposerActionBlocker, \"empty\">, string> = {\n  blocked: \"Sending is off\",\n  loading: \"Loading the chat\",\n  \"missing-attachment\": \"Remove the missing file first\",\n  readonly: \"Sending is off\",\n  replying: \"Wait for the reply\",\n  submitting: \"Sending\",\n  uncertain: \"Check the conversation first\",\n  \"upload-failed\": \"Retry or remove the failed file\",\n  uploading: \"Waiting for the upload\",\n};\n\ntype ComposerSubmitReasons = typeof submitReasons;\n\nconst icons = {\n  send: <Icon name=\"send\" />,\n  queue: <Icon name=\"queue-02\" />,\n  answer: <Icon name=\"send\" />,\n  stop: <Icon name=\"stop\" />,\n  resume: <Icon name=\"play\" />,\n};\n\ninterface ComposerSubmitProps {\n  /** The name of each action, for the button and its tooltip. */\n  labels?: Partial<ComposerSubmitLabels>;\n  /** Why the action has to wait, shown in the tooltip. */\n  reasons?: Partial<ComposerSubmitReasons>;\n  className?: string;\n}\n\n/**\n * The composer's one button. It sends, queues, answers, stops or resumes, as the root's session\n * and the draft need, and says in its tooltip which, or what it waits for.\n */\nconst ComposerSubmit = ({\n  labels,\n  reasons,\n  className,\n}: ComposerSubmitProps) => {\n  const { action, reason } = useComposerAction();\n  const label = { ...submitLabels, ...labels }[action];\n\n  const waitsFor =\n    reason === null || reason === \"empty\"\n      ? null\n      : { ...submitReasons, ...reasons }[reason];\n\n  return (\n    <Tooltip>\n      <Primitive.Submit\n        aria-label={label}\n        aria-description={waitsFor ?? undefined}\n        // Within reach, so the tooltip can say what it waits for.\n        focusableWhenDisabled={waitsFor !== null}\n        render={\n          <TooltipTrigger\n            render={\n              <InputGroupButton\n                size=\"icon-sm\"\n                variant=\"default\"\n                className={cn(\n                  \"ms-auto peer-enabled/composer-stop:ms-0\",\n                  waitsFor !== null && \"data-disabled:pointer-events-auto\",\n                  className\n                )}\n              />\n            }\n          />\n        }\n      >\n        <StatefulIcon state={action} icons={icons} />\n      </Primitive.Submit>\n      <TooltipContent>\n        {waitsFor ?? label}\n        {action === \"stop\" && <Kbd hotkey=\"Escape\" />}\n      </TooltipContent>\n    </Tooltip>\n  );\n};\n\n/**\n * Stops the reply while the submit button queues what is written, so Stop is never out of reach.\n * It takes no room otherwise. Render it just before the submit button.\n */\nconst ComposerStop = ({\n  label = submitLabels.stop,\n  className,\n}: {\n  label?: string;\n  className?: string;\n}) => (\n  <Tooltip>\n    <Primitive.Stop\n      aria-label={label}\n      render={\n        <TooltipTrigger\n          render={\n            <InputGroupButton\n              size=\"icon-sm\"\n              className={cn(\"peer/composer-stop ms-auto\", className)}\n            />\n          }\n        />\n      }\n    >\n      <Icon name=\"stop\" />\n    </Primitive.Stop>\n    <TooltipContent>\n      {label}\n      <Kbd hotkey=\"Escape\" />\n    </TooltipContent>\n  </Tooltip>\n);\n\nexport { ComposerStop, ComposerSubmit };\n\nexport type {\n  ComposerSubmitLabels,\n  ComposerSubmitProps,\n  ComposerSubmitReasons,\n};\n"
+    }
+  ]
+}

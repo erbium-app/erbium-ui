@@ -5,6 +5,8 @@ export default { ...meta, title: "Blocks/Composer" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
+export const Submit = { ...showcases.Submit, name: "Submit button" };
+
 export const FollowUps = { ...showcases.FollowUps, name: "Follow-ups" };
 
 export const Agent = { ...showcases.Agent, name: "Agent" };

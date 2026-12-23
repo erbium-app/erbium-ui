@@ -16,4 +16,4 @@ The SVG assets in `svg/ui/` are converted from `@hugeicons/core-free-icons` vers
 
 https://hugeicons.com
 
-They are distributed under the MIT license reproduced in `LICENSE.hugeicons.md`. Names are the upstream icon names in kebab case, without the `Icon` suffix. Geometry is unchanged; the stroke width is exposed as `--icon-stroke-width`.
+They are distributed under the MIT license reproduced in `LICENSE.hugeicons.md`. Names are the upstream icon names in kebab case, without the `Icon` suffix. Geometry is unchanged; the stroke width is exposed as `--icon-stroke-width`. `stop` is filled.

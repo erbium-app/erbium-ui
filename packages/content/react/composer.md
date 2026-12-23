@@ -37,7 +37,8 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
 - `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `exchange`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
-- `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
+- `useComposerSession({ chat, send, queue, steer, answer })` [connects the composer to a chat](#session), and `useComposerAction()` reads what the submit button does.
+- `createComposerQueue()` holds [follow-ups](#follow-ups) written while a reply runs.
 - `createComposerStash()` and `useComposerStash(stash)` [set a draft aside](#stash).
 - `useComposerRequest(requests)` shows [approvals and questions](#requests) in place of the prompt.
 - `useComposerKeys(handler)` handles [keys pressed in the draft](#keys).
@@ -45,9 +46,138 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 - `useComposerSubmission()` reports idle, submitting, rejected or uncertain.
 - `createComposerDelivery()` provides the receipt lifecycle outside React. `canSubmit(state)` checks the delivery lock alone.
 
+## Session
+
+In a chat, one button sends, queues, answers, stops and resumes. A session decides which, from what the chat is doing. Call `useComposerSession` beside your chat client and pass the result to the root.
+
+```tsx
+const chat = useChat({ connection, threadId });
+
+const session = useComposerSession({
+  chat,
+  queue,
+  send: (message) =>
+    chat.sendMessage({ content: composerContentParts(message) }),
+});
+
+<Composer.Root scopeKey={threadId} label="Prompt" session={session}>
+  <Composer.Input />
+  <Composer.Stop>Stop</Composer.Stop>
+  <SubmitButton />
+</Composer.Root>;
+```
+
+`chat` is what `useChat` from [TanStack AI](https://tanstack.com/ai) returns, as it is. With another client, pass `{ status, isLoading, isHydrating, interrupts, stop }`; only `status` is required.
+
+### What the chat is doing
+
+`session.phase` names it. Nothing sets the phase: it is read from the chat on each render.
+
+| Phase | What happened | Read from |
+| --- | --- | --- |
+| `loading` | The transcript is on its way | `isHydrating` |
+| `ready` | Nothing runs: the chat is new, or its reply finished or was stopped | `status` |
+| `submitted` | A prompt or an answer went out, and nothing has arrived | `status` |
+| `streaming` | The reply is arriving, or a run was joined again after a reload | `status` or `isLoading` |
+| `asking` | The reply stopped to ask a question or for an approval | `interrupts`, with no run going |
+| `error` | The last reply failed | `status` |
+
+A reply usually goes `ready` → `submitted` → `streaming` → `ready`. When it asks something it goes to `asking` instead, and its answer takes it to `submitted` again. Stop takes it to `ready` from `submitted` or `streaming`.
+
+### What the button does
+
+The action follows from the phase, the queue and the draft. It is never stored, so it cannot disagree with them.
+
+| Phase                               | Empty draft        | Written draft    |
+| ----------------------------------- | ------------------ | ---------------- |
+| `loading`                           | `send`, disabled   | `send`, disabled |
+| `ready`, `error`                    | `send`, disabled   | `send`           |
+| `ready`, `error`, with a held queue | `resume`           | `send`           |
+| `submitted`, `streaming`            | `stop`             | `queue`          |
+| `asking`                            | `send`, disabled   | `queue`          |
+| `asking`, with `answer`             | `answer`, disabled | `answer`         |
+
+- **`send`** starts a turn. The draft stays in the box until the host has taken it, and the button is Stop meanwhile.
+- **`queue`** adds the draft to the [queue](#follow-ups). It goes out by itself once the reply has finished and every question is answered. Prompts that are about to go out keep their place: a draft sent just then is queued behind them.
+- **`answer`** gives the draft to the question, for one that takes text.
+- **`stop`** ends the reply and holds the queue, as stopping is not a request for the next prompt.
+- **`resume`** lets the held queue go on, and tries a failed prompt again. A failed reply holds the queue too.
+
+Only the button and Escape stop a reply, and only the button resumes: Enter never does either. The second click of a double click on Send does not stop the reply it started.
+
+What the chat cannot do is never offered. Without a `queue`, the button stays `stop` during a reply and the draft waits in the box. Without `chat.stop`, there is no Stop.
+
+### Why it is disabled
+
+A draft that has to wait keeps its action, and `reason` says for what.
+
+| Reason | What it waits for |
+| --- | --- |
+| `empty` | Something to send |
+| `loading` | The transcript |
+| `replying` | The reply, in a chat without a queue |
+| `submitting` | The host's answer to the last send |
+| `uploading`, `upload-failed`, `missing-attachment` | A file: its upload, a retry, or its removal |
+| `uncertain` | [Confirmation](#messages-and-delivery) that the last send arrived |
+| `blocked`, `readonly` | The root's prop of that name |
+
+### Sending
+
+`send(message, { id, signal })` starts a turn. It is called for a draft and for each queued prompt when its turn comes.
+
+- Resolve once the host has the prompt. A reply that starts to stream says so too, so you can return `sendMessage`, which resolves only when the reply ends.
+- Reject when it is safe to try again. The prompt stays in the box with the reason, or in the queue as failed.
+- `signal` is aborted when the user stops before the host has the prompt. If `send` then rejects, the prompt returns to the box or the queue without an error. If it resolves, the prompt counts as sent.
+- `id` stays the same for each attempt at a queued prompt, so the server can recognise a repeat.
+
+A failed run is not a failed send. TanStack AI keeps its prompt in the transcript, so offer Retry there with `reload()`.
+
+### Questions and approvals
+
+A reply that asks something ends its run and waits in `interrupts`. Show the requests with [`useComposerRequest`](#requests), which puts them in place of the input. What the user writes before one appears is queued, as TanStack AI takes no new prompt until every question is answered.
+
+Pass `answer` while the question can be answered in the user's own words, and the draft goes to it instead:
+
+```tsx
+const question = chat.interrupts.find(takesText);
+
+const session = useComposerSession({
+  chat,
+  queue,
+  send,
+  answer: question
+    ? (message) => question.resolveInterrupt({ text: message.text })
+    : undefined,
+});
+```
+
+### A button of your own
+
+`Composer.Submit` runs the action and sets `data-action`. Label it with `useComposerAction()`, which returns `{ action, reason, disabled, phase, run }`.
+
+```tsx
+const labels = {
+  send: "Send",
+  queue: "Queue",
+  answer: "Answer",
+  stop: "Stop",
+  resume: "Resume",
+};
+
+const SubmitButton = () => {
+  const { action } = useComposerAction();
+
+  return <Composer.Submit>{labels[action]}</Composer.Submit>;
+};
+```
+
+`Composer.Stop` renders only while a reply runs and the submit button is not Stop itself, so a written draft never puts Stop out of reach. `useComposerRootSession()` gives parts inside the root its session. `decideComposerAction(session, availability)` and `composerPhase(chat)` are the same rules without React.
+
+To do something before a prompt leaves, such as validating it, pass `delivery` as well and hand over to `session.submit(message, { intent, operationId })`, which returns the receipt.
+
 ## Messages and delivery
 
-`onSubmit(message, { intent })` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry.
+`onSubmit(message, { intent })` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry. A composer with a [session](#session) needs no `onSubmit`.
 
 For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
 
@@ -55,58 +185,49 @@ For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
 <Composer.Root
   scopeKey={threadId}
   label="Prompt"
-  intent="queue"
+  intent="save"
   delivery={{
     submit: async ({ snapshot, operationId, intent, signal }) => {
-      await enqueue(snapshot, { operationId, intent, signal });
+      await save(snapshot, { operationId, intent, signal });
       return { kind: "accepted", operationId };
     },
   }}
 >
   <Composer.Input />
-  <Composer.Submit>Queue</Composer.Submit>
+  <Composer.Submit>Save</Composer.Submit>
 </Composer.Root>
 ```
 
-Return `rejected` with a reason when retrying is safe. A thrown error, mismatched operation ID or explicit `uncertain` receipt locks resubmission. Look up the original operation and pass the confirmed receipt to `reconcile`.
+Return `rejected` with a reason when retrying is safe, or `canceled` when the user took the draft back before the host had it. A thrown error, mismatched operation ID or explicit `uncertain` receipt locks resubmission. Look up the original operation and pass the confirmed receipt to `reconcile`.
 
 ## Follow-ups
 
-A queue holds prompts written while the host is busy and sends them one at a time, in order.
+A queue holds prompts written while a reply runs. The [session](#session) adds to it and sends them one at a time, in order.
 
 ```tsx
 const queue = createComposerQueue<ComposerMessage<unknown>>();
-
-const { items, paused } = useComposerQueue(queue, {
-  ready: !busy && connected,
-  send: async (message, id) => {
-    await sendPrompt(message, { id });
-  },
-});
 ```
 
-Call `queue.add(message)` from `onSubmit` while a reply runs. Resolve `send` once the host has taken the prompt, and reject it when it is safe to retry. A prompt leaves the queue only when `send` resolves. A failed one keeps its `reason` and holds the ones behind it until `retry(id)` or `take(id)`.
-
 - Keep one queue per chat, outside the component. It then survives a visit to another chat, and a prompt can never go to the wrong one.
-- Stopping a reply makes the host ready, so call `queue.pause()` with it. `queue.resume()` continues. A pause ends when the queue empties.
+- Pass `holdQueue` to the session to keep prompts from going out by themselves, such as while offline.
+- A prompt leaves the queue once the host has taken it. A failed one keeps its `reason` and holds the ones behind it until `retry(id)` or `take(id)`.
+- `queue.pause()` holds the queue and `queue.resume()` continues. A pause ends when the queue empties.
 - `queue.move(id, index)` reorders. A prompt that is being sent cannot be moved or taken.
 - To edit one, call `load(draft, uploads)` from `useComposerActions()`, then `queue.take(id)` if it returned `true`. It returns `false` over unsent text. `uploads` gives back the `{ id, file, result }` of each attached file, so nothing uploads twice.
 
+TanStack AI has a queue of its own, which empties when a reply is stopped or fails. The session sends only when the chat is free, so that queue stays unused and no prompt is lost.
+
+Without a chat client, `useComposerQueue(queue, { ready, send })` sends the next prompt whenever `ready` is true.
+
 ### Steering
 
-Where the reply can take a message while it runs, `queue.steer(id, send)` gives it one ahead of the prompts that wait.
+A prompt can also go ahead of the queue. `submit({ intent: "steer" })` does it with the draft and `session.sendNow(id)` with a queued prompt. `session.now` says what that does:
 
-```tsx
-onSubmit={(message, { intent }) => {
-  const id = queue.add(message);
+- `steer`: the running reply takes the prompt in. Pass `steer(message, { id })` to the session for this. Resolve `true` once the reply has taken it, usually before its next model call, or `false` when it ended first. The prompt then waits at the front for its own turn, so it is neither lost nor sent twice.
+- `interrupt`: without `steer`, the reply is stopped and the prompt goes out next.
+- `null`: no reply runs.
 
-  if (intent === "steer") {
-    void queue.steer(id, sendToRunningReply);
-  }
-}}
-```
-
-`submit({ intent: "steer" })` sends the draft with that intent, such as from a shortcut. Resolve `send` with `true` once the reply has taken the prompt in, usually before its next model call. Resolve with `false` when the reply ended first: the prompt then waits at the front for its own turn, so it is neither lost nor sent twice. Until then its status is `steering`, and it cannot be moved or taken.
+While a prompt is `steering`, it cannot be moved or taken.
 
 ## Stash
 
