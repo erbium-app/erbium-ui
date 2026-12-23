@@ -204,6 +204,8 @@ export default {
   ],
   rules: {
     "erbium-controls/use-copy-button": "error",
+    // Kbd inside a button or a menu item: use ButtonShortcut, MenuShortcut or CommandShortcut.
+    "erbium-controls/use-shortcut-part": "error",
     // Core leaves no-console off; Erbium keeps the warning so stray logging
     // surfaces in review without failing the gate.
     "no-console": "warn",

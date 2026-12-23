@@ -188,6 +188,101 @@ const useComponent = defineRule({
   },
 });
 
+// The part that labels a shortcut inside each control. It fits the control's size, padding and
+// text, where a bare Kbd keeps the size it has in running text.
+const shortcutParts = new Map([
+  ["Button", "ButtonShortcut"],
+  ["CommandItem", "CommandShortcut"],
+  ["InputGroupButton", "ButtonShortcut"],
+  ["MenuCheckboxItem", "MenuShortcut"],
+  ["MenuItem", "MenuShortcut"],
+  ["MenuLinkItem", "MenuShortcut"],
+  ["MenuRadioItem", "MenuShortcut"],
+  ["MenuSubTrigger", "MenuShortcut"],
+]);
+
+/**
+ * The control an element draws: itself, or the one in its `render` prop, as in
+ * `<TooltipTrigger render={<Button />}>`.
+ * @param {import("vite-plus/lint/plugins").ESTree.JSXElement} element - A JSX element.
+ * @returns {string | null} The control's name, when it has a shortcut part.
+ */
+const controlOf = ({ openingElement }) => {
+  const { attributes, name } = openingElement;
+
+  if (name.type === "JSXIdentifier" && shortcutParts.has(name.name)) {
+    return name.name;
+  }
+
+  for (const attribute of attributes) {
+    if (
+      attribute.type === "JSXAttribute" &&
+      attribute.name.name === "render" &&
+      attribute.value?.type === "JSXExpressionContainer" &&
+      attribute.value.expression.type === "JSXElement"
+    ) {
+      return controlOf(attribute.value.expression);
+    }
+  }
+
+  return null;
+};
+
+/**
+ * The control whose content a node is part of, through any wrapper, condition or list.
+ * @param {import("vite-plus/lint/plugins").ESTree.Node} node - A JSX element.
+ * @returns {string | null} The control's name. Another prop, such as a tooltip's text, is
+ * not the control's content.
+ */
+const enclosingControl = (node) => {
+  let { parent } = node;
+
+  while (parent && parent.type !== "JSXAttribute") {
+    const control = parent.type === "JSXElement" ? controlOf(parent) : null;
+
+    if (control !== null) {
+      return control;
+    }
+
+    ({ parent } = parent);
+  }
+
+  return null;
+};
+
+const useShortcutPart = defineRule({
+  create: (context) => ({
+    JSXElement(node) {
+      const { name } = node.openingElement;
+
+      if (name.type !== "JSXIdentifier" || name.name !== "Kbd") {
+        return;
+      }
+
+      const control = enclosingControl(node);
+
+      if (control !== null) {
+        context.report({
+          data: { control, part: shortcutParts.get(control) ?? "" },
+          messageId: "useShortcut",
+          node,
+        });
+      }
+    },
+  }),
+  meta: {
+    docs: {
+      description: "Label a control's shortcut with the control's own part.",
+    },
+    messages: {
+      useShortcut:
+        "Kbd inside {{control}} is sized for running text. Use {{part}}, which fits the control.",
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 const clipboardWriteMethods = new Set(["write", "writeText"]);
 
 /**
@@ -455,6 +550,7 @@ export default definePlugin({
     "no-theme-variant": noThemeVariant,
     "use-component": useComponent,
     "use-copy-button": useCopyButton,
+    "use-shortcut-part": useShortcutPart,
     "use-slider": useSlider,
     "use-surface-elevation": useSurfaceElevation,
     "use-surface-invalid": useSurfaceInvalid,
