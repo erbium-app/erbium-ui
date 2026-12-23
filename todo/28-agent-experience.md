@@ -73,7 +73,6 @@ Each was a shipped bug somewhere. Add the line's test with the task it belongs t
 - [ ] A retry after a lost acknowledgement reuses the message ID only when the payload is identical, so an edited retry is not silently dropped by the server (OpenCode `composer/retry.ts`). (C2, E1)
 - [ ] A prompt shows in the transcript at once and reconciles by ID, even if the confirming event never arrives. (B2)
 - [ ] A send that fails after the composer cleared puts the draft back without overwriting what was typed since.
-- [ ] Stop pressed while a send is still waiting cancels it, and a late result is ignored.
 - [ ] A new chat whose creation fails or times out leaves no empty chat in the sidebar. (A2)
 
 ### Keys and focus

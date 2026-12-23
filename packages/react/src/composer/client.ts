@@ -1,7 +1,9 @@
 export { Composer } from "./parts";
 
 export {
+  useComposerAction,
   useComposerActions,
+  useComposerRootSession,
   useComposerAvailability,
   useComposerSuggestions,
   useComposerCanSubmit,
@@ -18,6 +20,8 @@ export { useComposerKeys } from "./keys";
 export { useComposerQueue } from "./use-queue";
 
 export { useComposerRequest } from "./use-request";
+
+export { useComposerSession } from "./use-session";
 
 export { useComposerStash } from "./use-stash";
 

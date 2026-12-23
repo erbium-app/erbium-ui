@@ -11,6 +11,8 @@ import type { EditorReference } from "#editor/reference/core";
 import type { EditorSuggestionSources } from "#editor/suggestion/source";
 import { missingContext } from "#internal/dom";
 
+import { decideComposerAction } from "./action";
+import type { ComposerAvailability } from "./action";
 import { useFiles, useFileBlocker } from "./attachments";
 import { canSubmit } from "./core";
 import type {
@@ -26,6 +28,7 @@ import type {
   ComposerHeldDraft,
   ComposerUpload,
 } from "./stash";
+import type { ComposerRootSession } from "./use-session";
 
 interface Controls {
   delivery: ReturnType<typeof createComposerDelivery>;
@@ -41,6 +44,7 @@ interface Controls {
     next: ComposerHeldDraft | null
   ) => ComposerExchange | null;
   registerKeys: (handler: ComposerKeyHandler) => () => void;
+  session: ComposerRootSession | null;
   blocked: boolean;
   scopeKey: string;
   validateEmpty: boolean;
@@ -55,6 +59,9 @@ const useControls = () =>
   use(Context) ?? missingContext("Composer parts", "<Composer.Root>");
 
 const useComposerScopeKey = () => useControls().scopeKey;
+
+/** The session of the root around it, or `null` for a composer without a chat. */
+const useComposerRootSession = () => useControls().session;
 
 const useComposerSubmission = () => {
   const { delivery } = useControls();
@@ -159,7 +166,7 @@ const availability = (
   blocked: boolean,
   file: FileBlocker,
   status: ReturnType<typeof useComposerSubmission>
-) => {
+): ComposerAvailability => {
   if (!canSubmit(status)) {
     return status.kind === "uncertain" ? "uncertain" : "submitting";
   }
@@ -202,6 +209,41 @@ const useComposerAvailability = () => {
 
 const useComposerCanSubmit = () => useComposerAvailability() === "ready";
 
+/**
+ * What the submit button does now, whether it can, and how to do it. It follows the root's session,
+ * the queue and the draft, so a control of your own never disagrees with `Composer.Submit`.
+ */
+const useComposerAction = () => {
+  const { session, validateEmpty } = useControls();
+  const { submit } = useComposerActions();
+
+  const { action, reason } = decideComposerAction(
+    session,
+    useComposerAvailability()
+  );
+
+  // Sending nothing asks the host's form to say what is missing.
+  const validates = validateEmpty && action === "send" && reason === "empty";
+
+  return {
+    action,
+    /** Why the action cannot run, or `null`. */
+    reason: validates ? null : reason,
+    disabled: reason !== null && !validates,
+    /** What the chat is doing, or `null` for a composer without a session. */
+    phase: session?.phase ?? null,
+    run: () => {
+      if (action === "stop") {
+        session?.stop();
+      } else if (action === "resume") {
+        session?.resume();
+      } else {
+        submit();
+      }
+    },
+  };
+};
+
 const useComposerSuggestions = () => {
   const { sources, context, scopeKey } = useControls();
 
@@ -213,8 +255,10 @@ export {
   availability,
   contentState,
   useControls,
+  useComposerAction,
   useComposerAvailability,
   useComposerActions,
+  useComposerRootSession,
   useComposerCanSubmit,
   useComposerSuggestions,
   useComposerScopeKey,

@@ -18,7 +18,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 
 | Import | Client | Server or client |
 | --- | --- | --- |
-| `@erbium-ui/react/composer` | `Composer` and submission hooks | `createComposerDelivery`, `canSubmit` |
+| `@erbium-ui/react/composer` | `Composer`, session and submission hooks | `decideComposerAction`, `createComposerDelivery`, `canSubmit` |
 | `@erbium-ui/react/reference-preview` | `useReferenceGallery` | `referenceKey`, `collectGallery` |
 | `@erbium-ui/react/attachment-manager` | `useAttachmentManager` and hooks | `createAttachmentManager` |
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
@@ -56,7 +56,7 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 ## Composer
 
-Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` and `useComposerAttachments()` for custom controls. Resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
+Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` and `useComposerAttachments()` for custom controls. In a chat, pass what `useChat` returns to `useComposerSession()` and its result to the root as `session`: the submit button then sends, queues, answers, stops or resumes as the chat needs. Otherwise resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
 
 ## Reference Preview
 

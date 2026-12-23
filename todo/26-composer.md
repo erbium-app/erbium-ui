@@ -1,8 +1,8 @@
 # Composer primitives and delivery plan
 
-**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation, Stop and text-only transport.
+**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation and text-only transport.
 
-Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering and starter prompts. The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
+Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering, starter prompts and the [session](../packages/react/src/composer/use-session.ts), which reads `useChat` and decides what the submit button does ([rules](../packages/react/src/composer/action.ts), [docs](../packages/content/react/composer.md#session)). The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
@@ -314,18 +314,12 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 
 ## Chat state and delivery
 
-The host publishes a scoped run snapshot with a request ID, phase, available actions and pending interactions. Derive a single primary action, explanation, placeholder and accessible status from this snapshot plus draft validity. Keep run phase, pending send, queue, active question and audio capture independent. A chat may be thinking while the user records a follow-up.
+The [session](../packages/content/react/composer.md#session) reads the phase from TanStack AI and derives the submit button's action from it, the queue and the draft. Open:
 
-| Situation | Primary action | Required behavior |
-| --- | --- | --- |
-| Restoring, disconnected or delivery uncertain | Wait or reconcile | Explain why send is unavailable. Preserve local edits and avoid duplicate dispatch. |
-| Idle with a valid draft | Send | Snapshot content, context, controls and scope before validation. Prevent repeated submission of that generation. |
-| Submitting | Wait for receipt | Keep subsequent edits. Clear only the accepted generation or restore it on rejection without overwriting newer text. |
-| Thinking, calling a tool or streaming | Queue if allowed, otherwise wait | Keep typing enabled. Offer Stop separately when supported. Show steer only for a host that supports it. |
-| Question or approval pending | Answer or decide | Suspend normal submission and queue draining. Target the interaction ID. |
-| Stopping | Wait | Do not assume cancellation succeeded. Reconcile outstanding items before resuming. |
-| Failed or interrupted | Review or retry | Preserve unsent work. Distinguish delivery failure from a failed response to an accepted prompt. |
-
+- [ ] Show a stop that is still on its way to the server. The client's stop is immediate, and a durable run ends a little later.
+- [ ] Hold the queue and explain it while disconnected, from TanStack AI's `connectionStatus`. The host passes `holdQueue` today.
+- [ ] Follow a run started in another tab (`sessionGenerating`), which this client cannot stop.
+- [ ] Wire `interrupts` and `answer` in the website once its agent asks questions ([28](./28-agent-experience.md)).
 - [ ] For a new turn, validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
 - [ ] Allow host-supplied localized placeholders for empty chat, follow-up, queued follow-up, waiting, missing context, listening and transcription. Provide a persistent accessible label and announce meaningful transitions once. Never replace typed content or announce each stream token.
 - [ ] After a response, choosing a suggested answer fills the draft as one undoable edit and returns focus. If a draft exists offer insert, replace or cancel. Preserve context unless explicitly removed. A suggestion never submits or answers a pending questionnaire implicitly.

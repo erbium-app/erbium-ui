@@ -24,11 +24,13 @@ interface ComposerMessage<
 
 type ComposerReceipt =
   | { kind: "accepted"; operationId: string }
+  /** The reader took it back before the host had it: the draft stays, and nothing went wrong. */
+  | { kind: "canceled"; operationId: string }
   | { kind: "rejected"; operationId: string; reason: string }
   | { kind: "uncertain"; operationId: string };
 
 type ComposerSubmission =
-  | Exclude<ComposerReceipt, { kind: "accepted" }>
+  | Exclude<ComposerReceipt, { kind: "accepted" | "canceled" }>
   | { kind: "idle" }
   | { kind: "submitting"; operationId: string };
 
@@ -79,6 +81,8 @@ const createComposerDelivery = () => {
     if (receipt.kind === "accepted") {
       publish({ kind: "idle" });
       accept();
+    } else if (receipt.kind === "canceled") {
+      publish({ kind: "idle" });
     } else {
       publish(receipt);
     }

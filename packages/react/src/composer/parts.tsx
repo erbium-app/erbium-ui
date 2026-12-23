@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, MouseEvent, ReactNode, RefObject } from "react";
 
 import { useAttachmentManager } from "#attachment-manager/client";
 import type {
@@ -29,6 +29,7 @@ import { EditorSuggestionMenuRoot } from "#editor/suggestion/parts";
 import { createRandomId } from "#internal/random-id";
 import { useStableCallback } from "#internal/use-stable-callback";
 
+import { decideComposerAction, isComposerPhaseBusy } from "./action";
 import { Files, ComposerZone, useDraftFiles } from "./attachments";
 import type { ComposerFiles } from "./attachments";
 import {
@@ -36,8 +37,7 @@ import {
   availability,
   contentState,
   useControls,
-  useComposerAvailability,
-  useComposerActions,
+  useComposerAction,
   useComposerSuggestions,
 } from "./controls";
 import {
@@ -57,12 +57,13 @@ import {
   isFollowTransaction,
   ownDraft,
 } from "./follow";
-import { createComposerKeys } from "./keys";
+import { createComposerKeys, useComposerKeys } from "./keys";
 import { isEmptyDraft, noReferences, toDraft, useDraftLoader } from "./load";
 import { captureMessage } from "./message";
 import { composeComposerPlugins } from "./plugins";
 import type { ComposerPlugin } from "./plugins";
 import { createRecall, isRecallTransaction } from "./recall";
+import type { ComposerSession } from "./use-session";
 
 type StoredDraft = ComposerDraft | null;
 
@@ -119,7 +120,17 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
    * not report back.
    */
   onDraftChange?: (draft: ComposerDraft | null) => void;
+  /**
+   * The chat this composer writes to, from `useComposerSession`. It decides what the submit
+   * button does, and takes what is submitted unless `onSubmit` or `delivery` does.
+   */
+  session?: ComposerSession<ComposerMessage<Data | undefined, Result>>;
 } & (
+  | {
+      session: ComposerSession<ComposerMessage<Data | undefined, Result>>;
+      onSubmit?: never;
+      delivery?: never;
+    }
   | {
       /** `intent` is the root's, unless a shortcut or `submit({ intent })` asked for another. */
       onSubmit: (
@@ -148,37 +159,94 @@ const Suggestions = ({ children }: { children: ReactNode }) => (
   </EditorSuggestionMenuRoot>
 );
 
+/** Keeps the focus in the draft: a pointer never takes it, and a key press gives it back. */
+const useDraftFocus = () => {
+  const editor = useEditorInstance();
+
+  return {
+    onMouseDown: (event: MouseEvent) => {
+      event.preventDefault();
+    },
+    // Pressed from the keyboard, the button is about to change or leave under the focus.
+    returnFocus: (event: MouseEvent) => {
+      if (event.detail === 0) {
+        editor?.view.focus();
+      }
+    },
+  };
+};
+
+/**
+ * The composer's one action: it sends, queues, answers, stops or resumes, as the session and the
+ * draft need. `data-action` names it. Read `useComposerAction` to label it.
+ */
 const Submit = ({
   disabled,
   onClick,
   onMouseDown,
   ...props
 }: ComponentProps<typeof Button>) => {
-  const editor = useEditorInstance();
-  const { submit } = useComposerActions();
-  const { validateEmpty } = useControls();
-  const reason = useComposerAvailability();
-  const ready = reason === "ready" || (validateEmpty && reason === "empty");
+  const { action, disabled: unavailable, run } = useComposerAction();
+  const focus = useDraftFocus();
+
+  return (
+    <Button
+      data-action={action}
+      {...props}
+      disabled={disabled === true || unavailable}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        focus.onMouseDown(event);
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+
+        // The second half of a double click on Send lands on Stop, and never meant it.
+        const stray = action === "stop" && event.detail > 1;
+
+        if (!event.defaultPrevented && !stray) {
+          focus.returnFocus(event);
+          run();
+        }
+      }}
+    />
+  );
+};
+
+/**
+ * Stops the reply while the submit button does something else with the draft. The rest of the time
+ * it renders nothing, as the submit button is Stop itself or there is no reply.
+ */
+const Stop = ({
+  onClick,
+  onMouseDown,
+  ...props
+}: ComponentProps<typeof Button>) => {
+  const { session } = useControls();
+  const { action } = useComposerAction();
+  const focus = useDraftFocus();
+
+  if (
+    session?.canStop !== true ||
+    !isComposerPhaseBusy(session.phase) ||
+    action === "stop"
+  ) {
+    return null;
+  }
 
   return (
     <Button
       {...props}
-      disabled={disabled === true || !ready}
       onMouseDown={(event) => {
         onMouseDown?.(event);
-        // A pointer sends without taking the focus from the draft.
-        event.preventDefault();
+        focus.onMouseDown(event);
       }}
       onClick={(event) => {
         onClick?.(event);
 
         if (!event.defaultPrevented) {
-          // Pressed from the keyboard, the button is about to be disabled under the focus.
-          if (event.detail === 0) {
-            editor?.view.focus();
-          }
-
-          submit();
+          focus.returnFocus(event);
+          session.stop();
         }
       }}
     />
@@ -278,6 +346,48 @@ const RestoreDraft = ({
   return null;
 };
 
+/** Stops the reply with Escape, after an open menu, which closes with the first press. */
+const StopWithEscape = () => {
+  const { session } = useControls();
+
+  useComposerKeys((event) => {
+    const stops =
+      event.key === "Escape" &&
+      session !== null &&
+      session.canStop &&
+      isComposerPhaseBusy(session.phase);
+
+    if (stops && !event.repeat) {
+      session.stop();
+    }
+
+    return stops;
+  });
+
+  return null;
+};
+
+/** Where a submitted draft goes: to the host's own handler, or else to the session. */
+const senderOf = <Data, Intent, Result>(
+  props: ComposerRootProps<Data, Intent, Result>,
+  asked: "steer" | undefined
+): ((
+  request: ComposerRequest<Data | undefined, Intent | ComposerIntent, Result>
+) => ComposerReceipt | Promise<ComposerReceipt>) => {
+  if (props.delivery) {
+    return props.delivery.submit;
+  }
+
+  if (props.onSubmit) {
+    return acceptSubmission(props.onSubmit);
+  }
+
+  const { submit } = props.session;
+
+  return async ({ snapshot, operationId }) =>
+    await submit(snapshot, { intent: asked, operationId });
+};
+
 const Draft = <Data, Intent, Result>(
   props: ComposerRootProps<Data, Intent, Result> & {
     manager?: AttachmentManager<Result>;
@@ -305,6 +415,7 @@ const Draft = <Data, Intent, Result>(
     submitOn,
     taskItem,
     referenceView,
+    session = null,
   } = props;
 
   const { preset, sources } = useMemo(
@@ -362,18 +473,21 @@ const Draft = <Data, Intent, Result>(
   );
 
   const submit = useStableCallback((editor: Editor, asked?: "steer") => {
-    const reason = availability(
+    const available = availability(
       contentState(editor, allowAttachmentsOnly, scopeKey, Boolean(manager)),
       blocked || readOnly,
       manager?.blockers()[0]?.status,
       delivery.getSnapshot()
     );
 
-    if (reason === "empty") {
+    const { action, reason } = decideComposerAction(session, available);
+
+    if (action === "send" && reason === "empty") {
       props.onEmpty?.();
     }
 
-    if (reason !== "ready") {
+    // Enter never stops a reply or lets the queue go on: only the button and Escape do.
+    if (reason !== null || action === "stop" || action === "resume") {
       return;
     }
 
@@ -391,17 +505,9 @@ const Draft = <Data, Intent, Result>(
       return;
     }
 
-    const send = props.delivery
-      ? props.delivery.submit
-      : acceptSubmission(props.onSubmit);
-
     void delivery.submit(
-      {
-        operationId,
-        snapshot: message,
-        intent: asked ?? intent ?? "send",
-      },
-      send,
+      { operationId, snapshot: message, intent: asked ?? intent ?? "send" },
+      senderOf(props, asked),
       () => {
         sent.current.push(createComposerDraft(message.document));
         clear(editor, message.revision, data);
@@ -481,6 +587,7 @@ const Draft = <Data, Intent, Result>(
   const controls = useMemo(
     () => ({
       delivery,
+      session,
       validateEmpty,
       scopeKey,
       submit,
@@ -507,6 +614,7 @@ const Draft = <Data, Intent, Result>(
       readOnly,
       sources,
       context,
+      session,
     ]
   );
 
@@ -556,6 +664,7 @@ const Draft = <Data, Intent, Result>(
         </Files>
         <FollowAttached references={attached} editorRef={editorRef} />
         <KeepFocus heldRef={focused} />
+        <StopWithEscape />
       </ManagedEditorRoot>
     </Context>
   );
@@ -599,6 +708,7 @@ const Composer = {
   Input: EditorRootContent,
   Attach: DropzoneTrigger,
   Submit,
+  Stop,
   Suggestions,
 };
 

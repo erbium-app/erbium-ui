@@ -2,13 +2,16 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { useStableCallback } from "#internal/use-stable-callback";
 
-import type { ComposerQueue } from "./queue";
+import type { ComposerQueue, ComposerQueueSend } from "./queue";
 
 interface ComposerQueueOptions<Message> {
   /** Whether the host can take the next prompt now: loaded, connected and not replying. */
   ready: boolean;
-  /** Sends one prompt. Resolve once the host has taken it, and reject when it is safe to retry. */
-  send: (message: Message, id: string) => Promise<void>;
+  /**
+   * Sends one prompt. Resolve once the host has taken it, with `false` when it was called back
+   * first, and reject when it is safe to retry.
+   */
+  send: ComposerQueueSend<Message>;
 }
 
 /** Follows a queue and sends its next prompt whenever the host is ready for one. */

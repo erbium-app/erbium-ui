@@ -20,6 +20,11 @@ interface ComposerQueueState<Message> {
   readonly paused: boolean;
 }
 
+type ComposerQueueSend<Message> = (
+  message: Message,
+  id: string
+) => Promise<void> | Promise<boolean>;
+
 interface ComposerQueue<Message> {
   getSnapshot: () => ComposerQueueState<Message>;
   subscribe: (listener: () => void) => () => void;
@@ -35,11 +40,10 @@ interface ComposerQueue<Message> {
   resume: () => void;
   /**
    * Sends the first prompt, if it is waiting, the queue is not paused and none is being sent.
-   * Resolve once the host has taken the prompt; a rejection keeps it as failed.
+   * Resolve once the host has taken the prompt, or with `false` when it was called back first, so
+   * that it waits at the front again. A rejection keeps it as failed.
    */
-  sendNext: (
-    send: (message: Message, id: string) => Promise<void>
-  ) => Promise<void>;
+  sendNext: (send: ComposerQueueSend<Message>) => Promise<void>;
   /**
    * Gives a prompt to the reply that is running, ahead of the ones that wait. Resolve `true` once
    * the reply has taken it in, or `false` when it ended first: the prompt then waits at the front
@@ -50,6 +54,12 @@ interface ComposerQueue<Message> {
     send: (message: Message, id: string) => Promise<boolean>
   ) => Promise<void>;
 }
+
+/** A queue as its list shows it: to read and arrange, not to add to. */
+type ComposerQueueView<Message> = Omit<
+  ComposerQueue<Message>,
+  "add" | "sendNext" | "steer"
+>;
 
 // On its way to the host, so its place and its text are settled.
 const isLocked = ({ status }: ComposerQueueItem<unknown>) =>
@@ -166,8 +176,11 @@ const createComposerQueue = <Message>(): ComposerQueue<Message> => {
       replace({ id, message, status: "sending" });
 
       try {
-        await send(message, id);
-        publish({ items: without(id) });
+        if ((await send(message, id)) === false) {
+          replace({ id, message, status: "waiting" });
+        } else {
+          publish({ items: without(id) });
+        }
       } catch (error) {
         fail(item, error);
       }
@@ -200,6 +213,8 @@ export { createComposerQueue };
 export type {
   ComposerQueue,
   ComposerQueueItem,
+  ComposerQueueSend,
   ComposerQueueState,
   ComposerQueueStatus,
+  ComposerQueueView,
 };

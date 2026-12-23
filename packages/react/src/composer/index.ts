@@ -2,7 +2,9 @@ export {
   Composer,
   useComposerAttachments,
   useComposerResolver,
+  useComposerAction,
   useComposerActions,
+  useComposerRootSession,
   useComposerAvailability,
   useComposerSuggestions,
   useComposerCanSubmit,
@@ -12,6 +14,7 @@ export {
   useComposerKeys,
   useComposerQueue,
   useComposerRequest,
+  useComposerSession,
   useComposerStash,
 } from "./client";
 
@@ -36,6 +39,26 @@ export type {
   ComposerReceipt,
 } from "./core";
 
+export { composerPhase, decideComposerAction } from "./action";
+
+export type {
+  ComposerActionBlocker,
+  ComposerActionName,
+  ComposerAvailability,
+  ComposerChat,
+  ComposerDecision,
+  ComposerPhase,
+  ComposerSessionState,
+  ComposerShortcutAction,
+} from "./action";
+
+export type {
+  ComposerRootSession,
+  ComposerSendDetails,
+  ComposerSession,
+  ComposerSessionOptions,
+} from "./use-session";
+
 export { composeComposerPlugins } from "./plugins";
 
 export type { ComposerPlugin } from "./plugins";
@@ -45,8 +68,10 @@ export { createComposerQueue } from "./queue";
 export type {
   ComposerQueue,
   ComposerQueueItem,
+  ComposerQueueSend,
   ComposerQueueState,
   ComposerQueueStatus,
+  ComposerQueueView,
 } from "./queue";
 
 export type { ComposerQueueOptions } from "./use-queue";
