@@ -36,6 +36,7 @@ vp run ready  # check and build
 | ------------------ | ------------------------------------------------------- |
 | `packages/ui`      | Styled components, styles, and the registry             |
 | `packages/fonts`   | `@erbium-ui/fonts` self-hosted typefaces and font faces |
+| `packages/icons`   | `@erbium-ui/icons` SVG icons, names, and sprites        |
 | `packages/react`   | `@erbium-ui/react` headless primitives                  |
 | `packages/cli`     | The Erbium CLI                                          |
 | `packages/content` | Shared Markdown docs                                    |

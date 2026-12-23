@@ -1,7 +1,7 @@
 import calSansUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
 import paperMonoUrl from "@erbium-ui/fonts/PaperMonoVF.woff2?url";
+import spriteUrl from "@erbium-ui/icons/sprite.svg?url";
 import { Feedback } from "@erbium/devtools/feedback";
-import spriteUrl from "@erbium/icons/sprite.svg?url";
 import { IconSpriteProvider } from "@erbium/ui/components/icon";
 import { SkeletonProvider } from "@erbium/ui/components/skeleton";
 import { TooltipProvider } from "@erbium/ui/components/tooltip";

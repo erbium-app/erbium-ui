@@ -1,11 +1,31 @@
 {
-  "name": "@erbium/icons",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Framework-independent SVG assets, icon names, and sprites for Erbium.",
+  "name": "@erbium-ui/icons",
+  "version": "0.1.0",
+  "description": "SVG icons, icon names, and sprites for Erbium UI.",
+  "keywords": [
+    "erbium",
+    "file icons",
+    "hugeicons",
+    "icons",
+    "sprite",
+    "svg"
+  ],
+  "homepage": "https://ui.erbium.app/docs/installation",
+  "bugs": {
+    "url": "https://github.com/erbium-app/erbium-ui/issues"
+  },
+  "license": "MIT",
+  "author": "AvanVision Pty Ltd",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erbium-app/erbium-ui.git",
+    "directory": "packages/icons"
+  },
   "files": [
     "svg",
     "src/generated",
+    "README.md",
+    "LICENSE",
     "NOTICE.md",
     "LICENSE.pierre.md",
     "LICENSE.hugeicons.md"
@@ -25,13 +45,20 @@
     "./svg/*": "./svg/*",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "dev": "node scripts/generate.mjs --watch",
-    "check": "node scripts/generate.mjs --check"
+    "check": "node scripts/generate.mjs --check",
+    "test": "node scripts/generate.mjs --check"
   },
   "devDependencies": {
     "svgo": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

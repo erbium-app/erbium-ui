@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 /** The published packages, by folder. The first one's version is also the registry's. */
-export const publishedPackages = ["react", "cli", "fonts"] as const;
+export const publishedPackages = ["react", "cli", "fonts", "icons"] as const;
 
 export type PublishedPackage = (typeof publishedPackages)[number];
 
@@ -72,7 +72,8 @@ export const readVersionBumps = (name: PublishedPackage): VersionBump[] =>
     const version = /^\+ {2}"version": "(?<version>[^"]+)"/mu.exec(record)
       ?.groups?.version;
 
-    return version === undefined
+    // A package at 0.0.0 has not been published.
+    return version === undefined || version === "0.0.0"
       ? []
       : [{ hash: record.slice(0, record.indexOf("\n")), version }];
   });

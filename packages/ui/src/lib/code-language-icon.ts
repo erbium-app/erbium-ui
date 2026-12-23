@@ -1,4 +1,4 @@
-import type { IconName } from "@erbium/icons";
+import type { IconName } from "@erbium-ui/icons";
 
 // Each icon with the language names and aliases it covers.
 const icons: [IconName, string[]][] = [

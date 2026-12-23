@@ -1,4 +1,4 @@
-import { spriteSheet } from "@erbium/icons/sprite";
+import { spriteSheet } from "@erbium-ui/icons/sprite";
 
 const IconSprite = () => (
   <div

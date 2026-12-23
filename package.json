@@ -220,7 +220,9 @@
     "react:publish:dry": "cd packages/react && vp pm publish --dry-run",
     "icons:generate": "vp run --filter ./packages/icons --fail-if-no-match generate",
     "icons:check": "vp run --filter ./packages/icons --fail-if-no-match check",
-    "icons:dev": "vp run --filter ./packages/icons --fail-if-no-match dev"
+    "icons:dev": "vp run --filter ./packages/icons --fail-if-no-match dev",
+    "icons:pack": "mkdir -p dist && cd packages/icons && vp pm pack --pack-destination ../../dist",
+    "icons:publish:dry": "cd packages/icons && vp pm publish --dry-run"
   },
   "devDependencies": {
     "@intellectronica/ruler": "catalog:",

@@ -126,6 +126,7 @@ const publishedWorkspacePackages = new Map(
   await Promise.all(
     [
       [fontsPackage, "../fonts/package.json"],
+      ["@erbium-ui/icons", "../icons/package.json"],
       ["@erbium-ui/react", "../react/package.json"],
     ].map(async ([name, manifest]) => {
       /** @type {unknown} */

@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@erbium-ui/fonts": "workspace:*",
+    "@erbium-ui/icons": "workspace:*",
     "@erbium/content": "workspace:*",
-    "@erbium/icons": "workspace:*",
     "@erbium/showcase": "workspace:*",
     "@erbium/ui": "workspace:*",
     "@tanstack/markdown": "catalog:",

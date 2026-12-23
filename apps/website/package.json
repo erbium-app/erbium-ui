@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@erbium-ui/fonts": "workspace:*",
+    "@erbium-ui/icons": "workspace:*",
     "@erbium-ui/react": "workspace:*",
-    "@erbium/icons": "workspace:*",
     "@erbium/ui": "workspace:*",
     "@tanstack/ai": "catalog:",
     "@tanstack/ai-effect": "catalog:",

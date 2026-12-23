@@ -1,3 +1,4 @@
+import type { IconName } from "@erbium-ui/icons";
 import {
   useAudioTrackOptions,
   useCaptionsOptions,
@@ -19,7 +20,6 @@ import type {
 } from "@erbium-ui/react/video-player";
 import { HlsVideo } from "@erbium-ui/react/video-player/hls";
 import type { HlsVideoProps } from "@erbium-ui/react/video-player/hls";
-import type { IconName } from "@erbium/icons";
 import * as React from "react";
 
 import { Button } from "#components/button";

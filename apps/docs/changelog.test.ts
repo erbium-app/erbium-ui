@@ -34,10 +34,11 @@ const second = commit("v2", "chore: release", "packages/react/package.json");
 const build = (
   commits: Commit[],
   notes: [string, string][] = [],
-  cliBumps: { hash: string; version: string }[] = []
+  cliBumps: { hash: string; version: string }[] = [],
+  icons: { hash: string; version: string }[] = []
 ) =>
   buildChangelog({
-    bumps: { cli: cliBumps, fonts: [], react },
+    bumps: { cli: cliBumps, fonts: [], icons, react },
     notes: new Map(notes),
     commits,
     pages,
@@ -48,6 +49,26 @@ const sectionOf = (markdown: string, version: string) =>
   markdown.split("## ").find((part) => part.startsWith(`v${version}`)) ?? "";
 
 describe(buildChangelog, () => {
+  it("does not hold a change back for a package that had no version yet", () => {
+    const glyphs = "packages/icons/src/generated/index.js";
+
+    const { markdown } = build(
+      [
+        first,
+        commit("a", "feat(button): add an icon", button, glyphs),
+        second,
+        commit("i1", "chore: publish the icons", "packages/icons/package.json"),
+        commit("b", "feat(icons): add a glyph", glyphs),
+      ],
+      [],
+      [],
+      [{ hash: "i1", version: "0.1.0" }]
+    );
+
+    expect(sectionOf(markdown, "0.1.0")).toContain("Add an icon.");
+    expect(markdown).not.toContain("Add a glyph");
+  });
+
   it("puts a registry change under the version current at its commit", () => {
     const { markdown } = build([
       first,

@@ -1,6 +1,6 @@
-import { iconDefinitions } from "@erbium/icons";
-import type { IconName } from "@erbium/icons";
-import { spriteSheets } from "@erbium/icons/sprite";
+import { iconDefinitions } from "@erbium-ui/icons";
+import type { IconName } from "@erbium-ui/icons";
+import { spriteSheets } from "@erbium-ui/icons/sprite";
 
 type IconRules = Readonly<Record<string, IconName>>;
 

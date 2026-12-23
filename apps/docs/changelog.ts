@@ -90,9 +90,15 @@ const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
 
   /** Where a commit's changes became available, or `undefined` while a package still holds them. */
   const availableFrom = ({ files }: Commit, index: number) => {
-    const shipped = packagesChanged(files).map((name) =>
-      bumpPositions(name).find((position) => position >= index)
-    );
+    const shipped = packagesChanged(files).flatMap((name) => {
+      const versions = bumpPositions(name);
+      const [initial] = versions;
+
+      // Nobody was waiting for a package before its first version.
+      return initial !== undefined && index < initial
+        ? []
+        : [versions.find((position) => position >= index)];
+    });
 
     return shipped.includes(undefined)
       ? undefined
@@ -269,6 +275,7 @@ export const readChangelog = (pages: readonly ChangelogPage[]) => {
   const bumps = {
     cli: readVersionBumps("cli"),
     fonts: readVersionBumps("fonts"),
+    icons: readVersionBumps("icons"),
     react: readVersionBumps("react"),
   } satisfies Record<PublishedPackage, VersionBump[]>;
 

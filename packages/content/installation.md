@@ -124,14 +124,14 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-It renders the generated `@erbium/icons` symbols inline, so icons inherit the surrounding text color and need no network request. Until it is mounted, icons render empty.
+It renders the generated `@erbium-ui/icons` symbols inline, so icons inherit the surrounding text color and need no network request. Until it is mounted, icons render empty. The [CLI](/docs/cli) installs `@erbium-ui/icons` at the version the components were built with and raises it when they update, so depend on the package rather than copying it into your repository.
 
 ### Serve the sprite as a file
 
-Inlining adds the whole sprite to every server-rendered page. If your app serves files from its own origin, it can reference `@erbium/icons/sprite.svg` instead, so the browser downloads it once and caches it. Wrap the app in `IconSpriteProvider` with the file's URL and skip `IconSprite`:
+Inlining adds the whole sprite to every server-rendered page. If your app serves files from its own origin, it can reference `@erbium-ui/icons/sprite.svg` instead, so the browser downloads it once and caches it. Wrap the app in `IconSpriteProvider` with the file's URL and skip `IconSprite`:
 
 ```tsx
-import spriteUrl from "@erbium/icons/sprite.svg?url";
+import spriteUrl from "@erbium-ui/icons/sprite.svg?url";
 
 import { IconSpriteProvider } from "@/components/ui/icon";
 
@@ -143,6 +143,28 @@ createRoot(document.getElementById("root")!).render(
 ```
 
 The URL must be same-origin, because browsers do not load `<use>` references from other origins. Icons still inherit the surrounding text color. Do not add a `<link rel="preload">` for the file: browsers fetch `<use>` references separately, so a preload downloads the sprite twice.
+
+### Use an icon outside the set
+
+`Icon` accepts the names in `@erbium-ui/icons`. For any other glyph, install [Hugeicons](https://hugeicons.com), where the interface icons come from, and pass its component as a child. Components size it like `Icon`.
+
+```sh
+bun add @hugeicons/react @hugeicons/core-free-icons
+```
+
+```tsx
+import { RocketIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+
+import { Button } from "@/components/ui/button";
+
+export const Launch = () => (
+  <Button>
+    <HugeiconsIcon aria-hidden icon={RocketIcon} />
+    Launch
+  </Button>
+);
+```
 
 ## Mount the tooltip provider
 

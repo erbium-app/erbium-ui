@@ -1,5 +1,5 @@
-import { iconDefinitions } from "@erbium/icons";
-import type { IconName } from "@erbium/icons";
+import { iconDefinitions } from "@erbium-ui/icons";
+import type { IconName } from "@erbium-ui/icons";
 import type { MarkdownProps } from "@pierre/words/react";
 
 import {

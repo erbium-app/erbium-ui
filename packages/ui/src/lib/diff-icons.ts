@@ -1,6 +1,6 @@
-import { iconDefinitions } from "@erbium/icons";
-import type { IconName } from "@erbium/icons";
-import { spriteSheets } from "@erbium/icons/sprite";
+import { iconDefinitions } from "@erbium-ui/icons";
+import type { IconName } from "@erbium-ui/icons";
+import { spriteSheets } from "@erbium-ui/icons/sprite";
 
 // Pierre draws its controls from a sprite inside the shadow root. Point the
 // icons Erbium renders at the shared set so a diff matches the rest of the UI.

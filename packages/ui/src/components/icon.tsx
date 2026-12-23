@@ -1,5 +1,5 @@
-import { iconDefinitions } from "@erbium/icons";
-import type { IconName } from "@erbium/icons";
+import { iconDefinitions } from "@erbium-ui/icons";
+import type { IconName } from "@erbium-ui/icons";
 import * as React from "react";
 
 import { iconClassName } from "#classes/icon";
@@ -10,13 +10,13 @@ const IconSpriteContext = React.createContext("");
 
 interface IconSpriteProviderProps {
   children?: React.ReactNode;
-  /** Same-origin URL of the `@erbium/icons/sprite.svg` file. Icons inside reference it instead of an inline sprite. */
+  /** Same-origin URL of the `@erbium-ui/icons/sprite.svg` file. Icons inside reference it instead of an inline sprite. */
   href: string;
 }
 
 /**
  * Draws icons from a sprite file the browser can cache instead of the inline `IconSprite` sheet.
- * Use it when the app serves `@erbium/icons/sprite.svg` from its own origin.
+ * Use it when the app serves `@erbium-ui/icons/sprite.svg` from its own origin.
  */
 const IconSpriteProvider = ({ children, href }: IconSpriteProviderProps) => (
   <IconSpriteContext.Provider value={href}>

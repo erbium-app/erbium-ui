@@ -21,6 +21,7 @@ const sources = [
   "package.json",
   "packages/content",
   "packages/fonts",
+  "packages/icons/package.json",
   "packages/react/package.json",
   "packages/showcase/package.json",
   "packages/showcase/scripts",

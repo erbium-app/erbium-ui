@@ -32,8 +32,8 @@
       "name": "docs",
       "dependencies": {
         "@erbium-ui/fonts": "workspace:*",
+        "@erbium-ui/icons": "workspace:*",
         "@erbium/content": "workspace:*",
-        "@erbium/icons": "workspace:*",
         "@erbium/showcase": "workspace:*",
         "@erbium/ui": "workspace:*",
         "@tanstack/markdown": "catalog:",
@@ -96,8 +96,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@erbium-ui/fonts": "workspace:*",
+        "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
-        "@erbium/icons": "workspace:*",
         "@erbium/ui": "workspace:*",
         "@tanstack/ai": "catalog:",
         "@tanstack/ai-effect": "catalog:",
@@ -129,7 +129,7 @@
     },
     "packages/cli": {
       "name": "@erbium-ui/cli",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "bin": {
         "erbium": "./dist/index.js",
       },
@@ -175,8 +175,8 @@
       },
     },
     "packages/icons": {
-      "name": "@erbium/icons",
-      "version": "0.0.0",
+      "name": "@erbium-ui/icons",
+      "version": "0.1.0",
       "devDependencies": {
         "svgo": "catalog:",
         "vite-plus": "catalog:",
@@ -330,8 +330,8 @@
         "@base-ui/utils": "catalog:",
         "@daypicker/react": "catalog:",
         "@erbium-ui/fonts": "workspace:*",
+        "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
-        "@erbium/icons": "workspace:*",
         "@foresightjs/react": "catalog:",
         "@hugeicons/core-free-icons": "catalog:",
         "@hugeicons/react": "catalog:",
@@ -681,13 +681,13 @@
 
     "@erbium-ui/fonts": ["@erbium-ui/fonts@workspace:packages/fonts"],
 
+    "@erbium-ui/icons": ["@erbium-ui/icons@workspace:packages/icons"],
+
     "@erbium-ui/react": ["@erbium-ui/react@workspace:packages/react"],
 
     "@erbium/content": ["@erbium/content@workspace:packages/content"],
 
     "@erbium/devtools": ["@erbium/devtools@workspace:packages/devtools"],
-
-    "@erbium/icons": ["@erbium/icons@workspace:packages/icons"],
 
     "@erbium/infra": ["@erbium/infra@workspace:packages/infra"],
 
