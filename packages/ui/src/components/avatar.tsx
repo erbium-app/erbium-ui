@@ -16,18 +16,20 @@ const Avatar = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/avatar image-hairline relative isolate inline-flex size-(--avatar-size,2rem) shrink-0 items-center justify-center rounded-avatar align-middle select-none data-[size=lg]:[--avatar-size:2.5rem] data-[size=sm]:[--avatar-size:1.5rem]",
+      "group/avatar relative isolate inline-flex size-(--avatar-size,2rem) shrink-0 items-center justify-center rounded-avatar align-middle select-none data-[size=lg]:[--avatar-size:2.5rem] data-[size=sm]:[--avatar-size:1.5rem]",
       className
     )}
     {...props}
   />
 );
 
+/* The image and fallback each carry the surface so badge and group mask cutouts expose the
+   surface behind the avatar, not an extra background on the root. */
 const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
   <AvatarPrimitive.Image
     data-slot="avatar-image"
     className={cn(
-      "absolute inset-0 z-10 size-full rounded-[inherit] object-cover data-error:invisible data-loading:invisible",
+      "absolute inset-0 z-10 size-full rounded-[inherit] surface-control object-cover data-error:invisible data-loading:invisible",
       className
     )}
     {...props}
@@ -41,7 +43,7 @@ const AvatarFallback = ({
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
-      "absolute inset-0 flex size-full items-center justify-center rounded-[inherit] bg-muted font-medium text-muted-foreground select-none [&>svg]:size-[calc(var(--avatar-size,2rem)*0.5)]",
+      "absolute inset-0 flex size-full items-center justify-center rounded-[inherit] surface-control font-medium text-muted-foreground select-none [&>svg]:size-[calc(var(--avatar-size,2rem)*0.5)]",
       className
     )}
     {...props}
