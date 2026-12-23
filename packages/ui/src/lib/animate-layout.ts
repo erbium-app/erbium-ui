@@ -115,7 +115,7 @@ const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
 
 // What the person did last. A key repeated all day, such as a letter filtering a list or Backspace
 // removing a chip, should never wait on an animation. A key that presses something, such as Enter
-// sending a prompt, is a click by other means.
+// sending a prompt or Escape denying a request, is a click by other means.
 interface Input {
   at: number;
   kind: "pointer" | "press" | "typing";
@@ -133,7 +133,7 @@ const noteInput = (kind: Input["kind"]) => {
 // A space typed in a field is text; elsewhere it presses what has focus.
 const isPress = ({ key, repeat, target }: KeyboardEvent) => {
   if (repeat || key !== " ") {
-    return !repeat && key === "Enter";
+    return !repeat && (key === "Enter" || key === "Escape");
   }
 
   return (

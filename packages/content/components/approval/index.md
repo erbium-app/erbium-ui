@@ -34,4 +34,4 @@ Return the promise of each answer from `onClick`: [Button](/docs/components/butt
 
 ## In the composer
 
-Show a request in place of the prompt with [`useComposerRequest`](/docs/react/composer#requests). It waits for a pause in typing, shows one at a time and keeps the draft. See the [session example](/docs/blocks/composer).
+Show a request in place of the prompt with [`Composer.Requests`](/docs/blocks/composer#requests). The composer's frame is its surface. It waits for a pause in typing, shows one at a time and keeps the draft. See the [session example](/docs/blocks/composer).

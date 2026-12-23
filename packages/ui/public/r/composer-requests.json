@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "composer-requests",
+  "type": "registry:block",
+  "title": "Composer Requests",
+  "description": "Erbium composer requests block.",
+  "dependencies": [
+    "@erbium-ui/react@^0.16.0",
+    "@tiptap/core@~3.35.2",
+    "@tiptap/extension-highlight@~3.35.2",
+    "@tiptap/extension-list@~3.35.2",
+    "@tiptap/markdown@~3.35.2",
+    "@tiptap/pm@~3.35.2",
+    "@tiptap/react@~3.35.2",
+    "@tiptap/starter-kit@~3.35.2",
+    "@tiptap/suggestion@~3.35.2",
+    "marked@~17.0.6"
+  ],
+  "registryDependencies": ["@erbium/animate-layout"],
+  "files": [
+    {
+      "path": "src/blocks/composer-requests.tsx",
+      "target": "@blocks/composer-requests.tsx",
+      "type": "registry:block",
+      "content": "import { useComposerRequest } from \"@erbium-ui/react/composer\";\nimport type { ComposerRequestOptions } from \"@erbium-ui/react/composer\";\nimport type { ReactNode } from \"react\";\n\nimport { animateItems } from \"@/registry/erbium/lib/animate-layout\";\n\ninterface ComposerRequestsProps<\n  Request extends { id: string },\n> extends ComposerRequestOptions {\n  /** What the agent waits for, in order, such as the chat's `interrupts`. */\n  requests: readonly Request[];\n  /** Draws a request, such as an `Approval` or a `Questionnaire`, without a surface of its own. */\n  renderRequest: (request: Request) => ReactNode;\n  /** The prompt: the input and its toolbar. */\n  children: ReactNode;\n}\n\n/**\n * Shows a request in place of the prompt. Render it inside the frame, which keeps its surface while\n * the two cross over and its height eases from one to the other.\n */\nconst ComposerRequests = <Request extends { id: string }>({\n  requests,\n  renderRequest,\n  children,\n  idle,\n}: ComposerRequestsProps<Request>) => {\n  const request = useComposerRequest(requests, { idle });\n\n  return (\n    <div ref={animateItems} data-slot=\"composer-requests\" className=\"w-full\">\n      {request ? (\n        <div\n          key={`request-${request.id}`}\n          data-slot=\"composer-request\"\n          className=\"p-panel-sm\"\n        >\n          {renderRequest(request)}\n        </div>\n      ) : (\n        <div\n          key=\"prompt\"\n          data-slot=\"composer-prompt\"\n          // Laid out as the frame lays out a prompt of its own.\n          className=\"flex flex-col items-center gap-tight\"\n        >\n          {children}\n        </div>\n      )}\n    </div>\n  );\n};\n\nexport { ComposerRequests };\n\nexport type { ComposerRequestsProps };\n"
+    }
+  ]
+}

@@ -266,6 +266,8 @@ const Prompt = ({ requests }) => {
 - They come one at a time. A new one never replaces the one on screen, and the next follows an answer at once.
 - The draft, its files and its history stay in the root. The input gets the focus back after the last answer.
 
+The styled [`Composer.Requests`](/docs/blocks/composer#requests) does this inside the frame and animates the change.
+
 ## Keys
 
 `useComposerKeys((event) => boolean)` handles a key pressed in the draft; return `true` to keep it from the text and the browser. An open menu, the submit key and an inline completion come first, then the handlers in the order they mounted, then recall and the caret. Keys of an input method never reach it.

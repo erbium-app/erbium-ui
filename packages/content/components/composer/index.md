@@ -140,9 +140,32 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 
 A queued prompt keeps the settings it was written with. `detail` shows them in its row, and `onEdit` gives them back when it is edited. Pass `queue` there to give their messages its type.
 
-Show an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) in place of the frame with [`useComposerRequest`](/docs/react/composer#requests), and [Context Meter](/docs/blocks/context-meter) in the toolbar.
+Show a [Context Meter](/docs/blocks/context-meter) in the toolbar.
 
 To add a shortcut of your own, call `useComposerShortcut("Alt+M", run)` from `@erbium/ui/lib/use-composer-shortcut` inside the root.
+
+## Requests
+
+An agent can ask for something while the user writes. Wrap the input and toolbar in `Composer.Requests`, and an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) takes their place.
+
+```tsx
+<Composer.Frame>
+  <Composer.Status />
+  <Composer.Requests
+    requests={requests}
+    renderRequest={(request) => <Request request={request} />}
+  >
+    <Composer.Input placeholder="Ask anything" />
+    <Composer.Toolbar>
+      <Composer.Submit />
+    </Composer.Toolbar>
+  </Composer.Requests>
+</Composer.Frame>
+```
+
+The frame stays, so give a request no surface or padding of its own. The two cross over while the frame eases to its new height; with reduced motion they only fade. Keep `Composer.Status`, `Composer.Beam` and `Composer.DropOverlay` outside it, directly in the frame.
+
+Each request needs a stable `id`. They come one at a time, after a pause in typing that `idle` sets, and the draft is there again afterwards. [`useComposerRequest`](/docs/react/composer#requests) has the full rules, for a composer of your own.
 
 ## Suggestions
 

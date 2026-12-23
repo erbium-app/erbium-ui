@@ -25,6 +25,7 @@ import { cn } from "#lib/utils";
 
 import { BorderBeam } from "./border-beam";
 import { ComposerQueue } from "./composer-queue";
+import { ComposerRequests } from "./composer-requests";
 import { ComposerStash } from "./composer-stash";
 import { ComposerStop, ComposerSubmit } from "./composer-submit";
 import { DropzoneOverlay } from "./dropzone";
@@ -113,7 +114,11 @@ const Root = <Data = undefined, Intent = "send", Result = unknown>({
 const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   <InputGroup
     data-slot="composer-frame"
-    className={cn("flex-col", className)}
+    className={cn(
+      // An unanswered question marks its own choices, not the whole composer.
+      "flex-col has-data-[slot=composer-request]:has-[[data-slot][aria-invalid=true]]:[--surface-rim:var(--surface-edge)]",
+      className
+    )}
     {...props}
   />
 );
@@ -294,6 +299,7 @@ const Composer = {
   PastedText,
   Attach,
   Queue: ComposerQueue,
+  Requests: ComposerRequests,
   Stash: ComposerStash,
   Submit: ComposerSubmit,
   Stop: ComposerStop,

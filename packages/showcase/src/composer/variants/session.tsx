@@ -1,6 +1,5 @@
 import {
   createComposerQueue,
-  useComposerRequest,
   useComposerSession,
 } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
@@ -108,7 +107,7 @@ const Changes = () => (
 );
 
 const Install = ({ onAnswer }: { onAnswer: () => void }) => (
-  <Approval className={surfaceClassName}>
+  <Approval>
     <ApprovalTitle>
       <Icon name="shield-alert" />
       Run a command?
@@ -144,7 +143,6 @@ const Loader = ({ onAnswer }: { onAnswer: () => void }) => {
 
   return (
     <Questionnaire
-      className={surfaceClassName}
       defaultItem="loader"
       items={questions}
       shortcuts="numbers"
@@ -154,7 +152,7 @@ const Loader = ({ onAnswer }: { onAnswer: () => void }) => {
       }}
     >
       <QuestionnaireItem name="loader" aria-labelledby={titleId}>
-        <QuestionnaireTitle id={titleId}>
+        <QuestionnaireTitle id={titleId} className="text-control">
           What should happen to the old loader?
         </QuestionnaireTitle>
         <QuestionnaireChoices>
@@ -165,43 +163,9 @@ const Loader = ({ onAnswer }: { onAnswer: () => void }) => {
         </QuestionnaireChoices>
       </QuestionnaireItem>
       <QuestionnaireActions>
-        <QuestionnaireSubmit>Answer</QuestionnaireSubmit>
+        <QuestionnaireSubmit size="sm">Answer</QuestionnaireSubmit>
       </QuestionnaireActions>
     </Questionnaire>
-  );
-};
-
-const Prompt = ({
-  requests,
-  onAnswer,
-}: {
-  requests: readonly Request[];
-  onAnswer: (id: string) => void;
-}) => {
-  const request = useComposerRequest(requests);
-
-  if (request) {
-    const Body = request.kind === "approval" ? Install : Loader;
-
-    return (
-      <Body
-        key={request.id}
-        onAnswer={() => {
-          onAnswer(request.id);
-        }}
-      />
-    );
-  }
-
-  return (
-    <Composer.Frame>
-      <Composer.Input placeholder="Add a follow-up" />
-      <Composer.Status />
-      <Composer.Toolbar>
-        <Composer.Stop />
-        <Composer.Submit />
-      </Composer.Toolbar>
-    </Composer.Frame>
   );
 };
 
@@ -222,6 +186,10 @@ export default function ComposerSessionExample() {
     chat: { ...chat, interrupts: requests },
   });
 
+  const answer = (id: string) => {
+    setRequests((current) => current.filter((request) => request.id !== id));
+  };
+
   return (
     <div className="grid w-full max-w-lg gap-related">
       <Button
@@ -240,14 +208,29 @@ export default function ComposerSessionExample() {
           <Tasks />
           <Changes />
           <Composer.Queue />
-          <Prompt
-            requests={requests}
-            onAnswer={(id) => {
-              setRequests((current) =>
-                current.filter((request) => request.id !== id)
-              );
-            }}
-          />
+          <Composer.Frame>
+            <Composer.Status />
+            <Composer.Requests
+              requests={requests}
+              renderRequest={({ id, kind }) => {
+                const Request = kind === "approval" ? Install : Loader;
+
+                return (
+                  <Request
+                    onAnswer={() => {
+                      answer(id);
+                    }}
+                  />
+                );
+              }}
+            >
+              <Composer.Input placeholder="Add a follow-up" />
+              <Composer.Toolbar>
+                <Composer.Stop />
+                <Composer.Submit />
+              </Composer.Toolbar>
+            </Composer.Requests>
+          </Composer.Frame>
         </div>
       </Composer.Root>
     </div>

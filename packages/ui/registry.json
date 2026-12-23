@@ -803,6 +803,7 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/composer-queue",
+        "@erbium/composer-requests",
         "@erbium/composer-stash",
         "@erbium/composer-submit",
         "@erbium/dropzone",
@@ -850,6 +851,32 @@
         {
           "path": "src/blocks/composer-queue.tsx",
           "target": "@blocks/composer-queue.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "composer-requests",
+      "type": "registry:block",
+      "title": "Composer Requests",
+      "description": "Erbium composer requests block.",
+      "dependencies": [
+        "@erbium-ui/react@^0.16.0",
+        "@tiptap/core@~3.35.2",
+        "@tiptap/extension-highlight@~3.35.2",
+        "@tiptap/extension-list@~3.35.2",
+        "@tiptap/markdown@~3.35.2",
+        "@tiptap/pm@~3.35.2",
+        "@tiptap/react@~3.35.2",
+        "@tiptap/starter-kit@~3.35.2",
+        "@tiptap/suggestion@~3.35.2",
+        "marked@~17.0.6"
+      ],
+      "registryDependencies": ["@erbium/animate-layout"],
+      "files": [
+        {
+          "path": "src/blocks/composer-requests.tsx",
+          "target": "@blocks/composer-requests.tsx",
           "type": "registry:block"
         }
       ]

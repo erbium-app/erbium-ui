@@ -277,6 +277,7 @@ describe("layout animation", () => {
     it.each([
       ["a click", undefined],
       ["Enter, as when sending a prompt", { key: "Enter" }],
+      ["Escape, as when denying a request", { key: "Escape" }],
     ])("enter after %s, to their own opacity", async (_name, key) => {
       await expect(addRowAfter(key)).resolves.toStrictEqual([
         [{ opacity: 0, scale: "0.98" }],
