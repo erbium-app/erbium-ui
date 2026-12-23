@@ -95,7 +95,7 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 
 ## Agent work
 
-`data` on the root goes with every prompt, so keep the choices the agent needs there: the machine, workspace, model or permissions. Compose the pickers from [Menu](/docs/components/menu) in the toolbar and [Toggle Group](/docs/components/toggle-group) above the frame, as the agent example does.
+`data` on the root goes with every prompt, so keep the choices the agent needs there: the machine, workspace, model or permissions. Compose the pickers from [Menu](/docs/components/menu) in the toolbar and [Toggle Group](/docs/components/toggle-group) above the frame.
 
 ```tsx
 <Composer.Root data={settings} scopeKey={threadId} label="Task" onSubmit={send}>

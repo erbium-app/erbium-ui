@@ -68,6 +68,7 @@ const ContextMeter = ({
         className={className}
       >
         <MeterRing
+          thickness={10}
           value={used}
           max={limit}
           data-level={level}

@@ -62,6 +62,7 @@ describe(ContextMeter, () => {
     const ring = screen.getByRole("button", { name: /^Context: .+ \/ 200K$/u });
 
     expect(ring.dataset.level).toBe(level);
+    expect(ring.querySelector("svg")?.getAttribute("stroke-width")).toBe("10%");
 
     act(() => {
       ring.click();

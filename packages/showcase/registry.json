@@ -8918,22 +8918,14 @@
       "name": "composer-agent",
       "type": "registry:block",
       "title": "Composer: Agent",
-      "description": "Choose where the task runs, its workspace, branch, model, effort and permissions. A starter prompt fills the draft and never sends it, and dictated text goes in once you stop. Alt+M goes to the next permission mode while you type. The settings go with each prompt: send one while another runs to see them in the queue, and edit it to get them back.\n\nThe headless composer manages the draft, attachments and queue. The example supplies the available destinations and settings through the composer's `data` prop. Select Chat to hide repository controls. Open the [Context Meter](/docs/blocks/context-meter) to see used and remaining tokens for the sample conversation.",
+      "description": "Attach a file or drop it into the draft. Open the [Context Meter](/docs/blocks/context-meter) to inspect the sample conversation’s token usage. Submit a task to preview its Markdown below the composer. Uploads are simulated and the task stays local.",
       "dependencies": ["@erbium-ui/react@^0.16.0"],
       "registryDependencies": [
-        "@erbium/button",
         "@erbium/composer",
         "@erbium/context-meter",
         "@erbium/icon",
         "@erbium/input-group",
-        "@erbium/item",
-        "@erbium/link",
-        "@erbium/menu",
-        "@erbium/stateful-icon",
-        "@erbium/styles",
-        "@erbium/toggle",
-        "@erbium/toggle-group",
-        "@erbium/use-composer-shortcut"
+        "@erbium/styles"
       ],
       "files": [
         {
@@ -9050,16 +9042,12 @@
         "@erbium/input-group",
         "@erbium/item",
         "@erbium/kbd",
-        "@erbium/link",
-        "@erbium/menu",
         "@erbium/questionnaire",
         "@erbium/skeleton",
         "@erbium/spinner",
         "@erbium/stateful-icon",
         "@erbium/styles",
         "@erbium/toast",
-        "@erbium/toggle",
-        "@erbium/toggle-group",
         "@erbium/tooltip",
         "@erbium/use-composer-shortcut",
         "@erbium/utils"
