@@ -222,7 +222,8 @@ const createUploadStore = <Result = unknown>({
 
   const readText = async (id: string, file: File) => {
     try {
-      const bytes = await file.slice(0, TEXT_PREVIEW_BYTES).arrayBuffer();
+      // One byte more tells whether the preview is cut.
+      const bytes = await file.slice(0, TEXT_PREVIEW_BYTES + 1).arrayBuffer();
       const text = readTextPreview(file.type, new Uint8Array(bytes));
 
       if (text !== null && uploads.get(id)?.file === file) {

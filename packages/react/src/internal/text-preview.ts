@@ -1,5 +1,5 @@
-/** Enough of a file for a quick look at its text. */
-const TEXT_PREVIEW_BYTES = 4096;
+/** How much of a file a quick look reads: a few thousand lines, so most files are there whole. */
+const TEXT_PREVIEW_BYTES = 128 * 1024;
 
 // Structured text that is not `text/*`, such as `application/json` or `application/ld+json`.
 const structuredText =
@@ -25,7 +25,7 @@ const mayBeText = (type: string) => {
 
 /**
  * The start of a file as text, from its media type and its first bytes, or `null` when it is
- * empty or not text.
+ * empty or not text. Given more than `TEXT_PREVIEW_BYTES`, it cuts there and ends in an ellipsis.
  */
 const readTextPreview = (type: string, bytes: Uint8Array) => {
   if (!mayBeText(type)) {
@@ -37,7 +37,11 @@ const readTextPreview = (type: string, bytes: Uint8Array) => {
     stream: true,
   });
 
-  return text.trim() === "" || text.includes("\0") ? null : text;
+  if (text.trim() === "" || text.includes("\0")) {
+    return null;
+  }
+
+  return bytes.length > TEXT_PREVIEW_BYTES ? `${text}…` : text;
 };
 
 export { essenceOf, mayBeText, readTextPreview, TEXT_PREVIEW_BYTES };

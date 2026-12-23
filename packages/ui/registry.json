@@ -1897,6 +1897,7 @@
       "registryDependencies": [
         "@erbium/border-beam",
         "@erbium/chip",
+        "@erbium/scroll-area",
         "@erbium/utils"
       ],
       "files": [

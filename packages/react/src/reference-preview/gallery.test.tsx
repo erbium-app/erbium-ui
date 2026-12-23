@@ -5,11 +5,15 @@ import {
   collectGallery,
   matchMediaType,
   readTextPreview,
+  TEXT_PREVIEW_BYTES,
   useReferenceGallery,
 } from "./index";
 
 const first = { scope: "chat", id: "a", label: "One", kind: "image" };
 const second = { ...first, scope: "files" };
+
+const read = (text: string) =>
+  readTextPreview("text/plain", new TextEncoder().encode(text));
 
 describe("file previews", () => {
   it("reads text, holds back a character cut at the end and refuses other bytes", () => {
@@ -21,6 +25,13 @@ describe("file previews", () => {
       readTextPreview("application/pdf", bytes),
       readTextPreview("", new Uint8Array([80, 75, 0, 4])),
     ]).toStrictEqual(["سلام", "س", null, null]);
+  });
+
+  it("marks where a long text is cut, and leaves one that fits whole", () => {
+    const whole = "a".repeat(TEXT_PREVIEW_BYTES);
+
+    expect(read(whole)).toBe(whole);
+    expect(read(`${whole}b`)).toBe(`${whole}…`);
   });
 
   it("prefers a viewer for the type over one for its family", () => {

@@ -39,7 +39,7 @@ import {
 
 `resolve(reference)` returns `{ status, label?, source?, thumbnail?, image?, full?, text?, file?, progress? }`, or `undefined` for anything it does not know. Status is `ready`, `loading`, `unavailable`, `denied` or `failed`. `image`, `text` and `file` show as soon as you return them, also while `loading` or after `failed`, so a file can be seen before it is uploaded. `unavailable` and `denied` never show any. Pass a small `thumbnail` URL for the inline [Chip](/docs/components/chip). Return a preview-sized `image`, not the original upload, and optionally a larger `full` image with its `width` and `height` for the lightbox. The lightbox loads it only when it opens and falls back to `image`. `progress` from 0 to 1 labels a loading upload.
 
-For a file that is not an image, return the start of its content as `text` and the quick look shows it. `readTextPreview(type, bytes)` from `@erbium-ui/react/reference-preview` reads it from a file's first bytes, and gives `null` for anything that is not text. A [composer](/docs/blocks/composer) does this for its own uploads, so a pasted text file shows its text.
+For a file that is not an image, return its content as `text` and the quick look shows it, scrolling when it is long. `readTextPreview(type, bytes)` from `@erbium-ui/react/reference-preview` reads up to 128 KB from a file's bytes, ends in an ellipsis where it cuts, and gives `null` for anything that is not text. A [composer](/docs/blocks/composer) does this for its own uploads, so a pasted text file shows its text.
 
 ## File viewers
 
@@ -49,7 +49,7 @@ What a reference shows follows from what you give for it, the same on every surf
 | --- | --- | --- |
 | An image | The image in the quick look | The lightbox, with zoom |
 | A file with a viewer | The viewer in the quick look, or `image` if you return one | The viewer in the lightbox |
-| A text file without one | The start of its `text` in the quick look | Nothing |
+| A text file without one | Its `text` in the quick look, which scrolls | Nothing |
 | Any other file, such as an EPUB | Its name and status in a tooltip | Nothing |
 
 To show a file type, pass `viewers`, keyed by media type or by family, such as `text/*`, and return the `file` from `resolve`. `Composer.Root` takes the same `viewers` for the draft's files.
@@ -75,7 +75,7 @@ const viewers = { "application/pdf": PdfViewer };
 />;
 ```
 
-One viewer serves both places and fills the box it is given. `view` is `"preview"` in the quick look, which takes no pointer or focus, and `"full"` in the lightbox, where the file shares the gallery with the images. It is mounted only while it shows. To keep a heavy file from loading on hover, return an `image` of it, such as its first page. No viewer ships yet. Files come from people, so never show an HTML or SVG file in a frame without `sandbox`: an upload's `src` is a URL of your own origin.
+One viewer serves both places and fills the box it is given. `view` is `"preview"` in the quick look, which scrolls when the viewer is taller, and `"full"` in the lightbox, where the file shares the gallery with the images. It is mounted only while it shows. To keep a heavy file from loading on hover, return an `image` of it, such as its first page. No viewer ships yet. Files come from people, so never show an HTML or SVG file in a frame without `sandbox`: an upload's `src` is a URL of your own origin.
 
 `renderActions` adds optional host actions such as Save as Element only while the resource is ready. Recheck authorization when executing an action. A thumbnail download failure shows a fallback and leaves the resource status with the host. The block calls nothing itself and needs no backend.
 

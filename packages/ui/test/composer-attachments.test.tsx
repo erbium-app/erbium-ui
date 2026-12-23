@@ -242,6 +242,12 @@ describe("composer attachments", () => {
       { timeout: 2000 }
     );
 
+    expect(
+      document.querySelector(
+        "[data-slot=reference-preview-hover] [data-slot=scroll-area-viewport]"
+      )?.textContent
+    ).toBe("First line\nSecond");
+
     fireEvent.click(remove);
 
     expect(within(input).queryByText("notes.txt")).toBeNull();

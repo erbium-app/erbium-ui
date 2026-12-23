@@ -5,6 +5,7 @@ import { cn } from "#lib/utils";
 
 import { Chip, ChipLabel, ChipMedia, ChipRemove, ChipTrigger } from "./chip";
 import type { ChipProps } from "./chip";
+import { ScrollArea } from "./scroll-area";
 
 /** What the host can say about a referenced resource right now. */
 type InlineReferenceState =
@@ -128,21 +129,27 @@ const InlineReferencePreviewMedia = ({
   />
 );
 
-/* The start of a text file, where an image would be. It fills the media's box and fades out where it
-   is cut, so its length never changes the box. */
+/* A text file, where an image would be. It scrolls inside the media's box, which its length never
+   changes, and fades at the edges with more to read. */
 const InlineReferencePreviewText = ({
   className,
+  children,
   ...props
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="inline-reference-preview-text"
-    dir="auto"
-    className={cn(
-      "absolute inset-0 overflow-hidden mask-b-from-60% p-3 text-start text-metadata wrap-anywhere whitespace-pre-wrap text-foreground",
-      className
-    )}
+    className={cn("absolute inset-0", className)}
     {...props}
-  />
+  >
+    <ScrollArea className="size-full" viewportClassName="overscroll-contain">
+      <div
+        dir="auto"
+        className="p-3 text-start text-metadata wrap-anywhere whitespace-pre-wrap text-foreground"
+      >
+        {children}
+      </div>
+    </ScrollArea>
+  </div>
 );
 
 /* The name under the media, the same for every type, with any status such as "Uploading 40%" at

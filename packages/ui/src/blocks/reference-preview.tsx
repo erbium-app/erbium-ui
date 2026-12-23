@@ -73,7 +73,7 @@ const messages: Record<InlineReferenceState, string | null> = {
 interface ReferenceViewerProps {
   reference: ReferencePreviewItem;
   file: ReferenceFile;
-  /** Where it shows: a small, still `preview` on hover, or `full` in the lightbox. */
+  /** Where it shows: a small `preview` on hover, or `full` in the lightbox. */
   view: "preview" | "full";
 }
 
@@ -287,8 +287,8 @@ const QuickLookMedia = ({
   const { viewer: Viewer, file } = content;
 
   return (
-    // The quick look is only looked at: a frame inside takes neither focus nor the pointer.
-    <div inert className="absolute inset-0 overflow-hidden bg-background">
+    // A viewer taller than the box scrolls in it, as text does.
+    <div className="absolute inset-0 overflow-auto overscroll-contain bg-background">
       <Viewer reference={reference} file={file} view="preview" />
     </div>
   );
@@ -489,7 +489,12 @@ const QuickLook = ({ reference }: { reference?: ReferencePreviewItem }) => {
     >
       <InlineReferencePreview>
         <ReferenceCard reference={reference} resolution={resolution}>
-          <QuickLookMedia reference={reference} content={content} />
+          {/* Keyed, so moving to another chip starts its text at the top. */}
+          <QuickLookMedia
+            key={referenceKey(reference)}
+            reference={reference}
+            content={content}
+          />
         </ReferenceCard>
       </InlineReferencePreview>
     </HoverCardContent>

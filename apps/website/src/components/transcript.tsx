@@ -10,7 +10,10 @@ import {
   restoreEditorReferences,
 } from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
-import { readTextPreview } from "@erbium-ui/react/reference-preview";
+import {
+  readTextPreview,
+  TEXT_PREVIEW_BYTES,
+} from "@erbium-ui/react/reference-preview";
 import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CodeBlock } from "@erbium/ui/blocks/code-block";
@@ -115,11 +118,10 @@ const sourceUrl = ({ source }: MediaPart) => {
   return source.type === "url" ? source.value : undefined;
 };
 
-// Base64 for more bytes than a preview reads, cut where a group of four characters ends.
-const previewLength = 8192;
+// Base64 for one byte more than a preview holds, which tells it is cut, in groups of four.
+const previewLength = Math.ceil((TEXT_PREVIEW_BYTES + 1) / 3) * 4;
 
-/** The start of an inline text file, for its quick look. */
-const sourceText = ({ source }: MediaPart) => {
+const decodeText = ({ source }: MediaPart) => {
   if (source.type !== "data") {
     return null;
   }
@@ -135,6 +137,23 @@ const sourceText = ({ source }: MediaPart) => {
     // Bytes that are not Base64 have no quick look.
     return null;
   }
+};
+
+// A source never changes, and every mention and card of a file asks for its text again.
+const sourceTexts = new WeakMap<MediaPart["source"], string | null>();
+
+/** The text of an inline text file, for its quick look. */
+const sourceText = (part: MediaPart) => {
+  const known = sourceTexts.get(part.source);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const text = decodeText(part);
+  sourceTexts.set(part.source, text);
+
+  return text;
 };
 
 /*
