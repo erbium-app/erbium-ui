@@ -68,6 +68,7 @@ export default function ComposerFollowUpsExample() {
       <Composer.Root
         scopeKey="follow-ups"
         label="Prompt"
+        className="grid gap-related"
         onSubmit={(message, { intent }) => {
           if (!busy) {
             send(message);

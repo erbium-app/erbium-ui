@@ -325,7 +325,7 @@ const Draft = <Data, Intent, Result>(
   const restoring = useRef(false);
   useEffect(() => delivery.dispose, [delivery]);
 
-  const { restore, load, unload } = useDraftLoader({
+  const { restore, load, exchange } = useDraftLoader({
     manager,
     attached,
     revisionRef: revision,
@@ -478,7 +478,7 @@ const Draft = <Data, Intent, Result>(
       submit,
       snapshot,
       load,
-      unload,
+      exchange,
       allowAttachmentsOnly,
       sources,
       context,
@@ -492,7 +492,7 @@ const Draft = <Data, Intent, Result>(
       submit,
       snapshot,
       load,
-      unload,
+      exchange,
       keys,
       allowAttachmentsOnly,
       blocked,

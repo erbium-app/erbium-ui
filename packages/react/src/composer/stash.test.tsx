@@ -132,6 +132,27 @@ describe(useComposerStash, () => {
     expect(stashed(stash)).toMatchObject(draftOf("Second").document);
   });
 
+  it("starts Undo afresh, so a draft is never in both places", async () => {
+    const { stash, box } = await setup("Only one of me");
+
+    const undo = () => {
+      press("z", { ctrlKey: true, code: "KeyZ" });
+    };
+
+    press("F2");
+    undo();
+
+    expect(box.textContent).toBe("");
+    expect(stashed(stash)).not.toBeNull();
+
+    press("F2");
+    undo();
+
+    // Nor in neither: Undo cannot empty the box of a draft that left the stash.
+    expect(box.textContent).toBe("Only one of me");
+    expect(stashed(stash)).toBeNull();
+  });
+
   it("brings the draft back once the next one is sent", async () => {
     const { stash, intents, box } = await setup("Quick question");
     act(() => {

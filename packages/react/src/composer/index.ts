@@ -58,6 +58,7 @@ export type { ComposerKeyHandler } from "./keys";
 export { createComposerStash } from "./stash";
 
 export type {
+  ComposerExchange,
   ComposerHeldDraft,
   ComposerStash,
   ComposerStashOptions,

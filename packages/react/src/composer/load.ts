@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
+import { EditorState } from "@tiptap/pm/state";
 import type { RefObject } from "react";
 
 import type { AttachmentManager } from "#attachment-manager/core";
@@ -15,7 +16,11 @@ import { COMPOSER_DRAFT_VERSION, readComposerDraft } from "./core";
 import type { ComposerDraft } from "./core";
 import { followReferences, ownDraft } from "./follow";
 import { readDocument, replaceDraft } from "./recall";
-import type { ComposerHeldDraft, ComposerUpload } from "./stash";
+import type {
+  ComposerExchange,
+  ComposerHeldDraft,
+  ComposerUpload,
+} from "./stash";
 
 const noReferences: readonly EditorReference[] = [];
 
@@ -85,28 +90,56 @@ const useDraftLoader = <Result>({
     }
   );
 
-  // The host's references leave with the old draft and lead the new one.
+  /*
+   * The next draft starts as one after a send does, with an Undo history of its own. Undo would
+   * otherwise bring back text that is now held elsewhere, and there would be two of it.
+   */
   const replace = (editor: Editor, doc: Node | null) => {
+    // The host's references leave with the old draft and lead the new one.
     followReferences(editor, noReferences);
     editor.view.dispatch(replaceDraft(editor.state.tr, doc));
+
+    const { state } = editor;
+
+    editor.view.updateState(
+      EditorState.create({
+        doc: state.doc,
+        plugins: [...state.plugins],
+        selection: state.selection,
+      })
+    );
     followReferences(editor, attached);
     editor.commands.focus();
   };
 
-  const load = useStableCallback(
+  // The old draft out and the next one in, as one step: it does all of it or nothing.
+  const exchange = useStableCallback(
     (
       editor: Editor,
-      draft: ComposerDraft,
-      uploads: readonly ComposerUpload[] = []
-    ) => {
+      next: ComposerHeldDraft | null
+    ): ComposerExchange | null => {
+      const doc = ownDraft(editor.state);
+      const draft = isEmptyDraft(doc) ? null : toDraft(doc);
+      const taken = draft && heldUploads(draft, manager);
+
       if (
-        !readDocument(editor.schema, draft.document) ||
-        !isEmptyDraft(ownDraft(editor.state))
+        (!isEmptyDraft(doc) && !taken) ||
+        (next && !readDocument(editor.schema, next.draft.document))
       ) {
-        return false;
+        return null;
       }
 
-      for (const { id, file, result } of uploads) {
+      const held = draft && taken ? { draft, uploads: taken } : null;
+
+      if (!next) {
+        if (held) {
+          replace(editor, null);
+        }
+
+        return { held };
+      }
+
+      for (const { id, file, result } of next.uploads) {
         // SAFETY: the host gives back a result that its own upload handler returned.
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
         manager?.uploads.adopt(id, file, result as Result);
@@ -115,35 +148,29 @@ const useDraftLoader = <Result>({
       // A file whose upload is gone, as after a reload, reads as its name.
       const document = manager
         ? restoreEditorReferences(
-            draft.document,
+            next.draft.document,
             ({ scope, id }) =>
               scope !== manager.scope || manager.uploads.get(id) !== undefined
           )
-        : draft.document;
+        : next.draft.document;
 
       replace(editor, readDocument(editor.schema, document));
 
-      return true;
+      return { held };
     }
   );
 
-  const unload = useStableCallback(
-    (editor: Editor): ComposerHeldDraft | null => {
-      const doc = ownDraft(editor.state);
-      const draft = isEmptyDraft(doc) ? null : toDraft(doc);
-      const uploads = draft && heldUploads(draft, manager);
-
-      if (!uploads) {
-        return null;
-      }
-
-      replace(editor, null);
-
-      return { draft, uploads };
-    }
+  const load = useStableCallback(
+    (
+      editor: Editor,
+      draft: ComposerDraft,
+      uploads: readonly ComposerUpload[] = []
+    ) =>
+      isEmptyDraft(ownDraft(editor.state)) &&
+      exchange(editor, { draft, uploads }) !== null
   );
 
-  return { restore, load, unload };
+  return { restore, load, exchange };
 };
 
 export { toDraft, useDraftLoader, isEmptyDraft, noReferences };

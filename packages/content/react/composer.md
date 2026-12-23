@@ -35,7 +35,7 @@ Set `submitOn` to `"enter"` or `"mod-enter"`. It can change at any time, such as
 Pass `history` with the drafts sent before, oldest first, such as `createComposerDraft(message.document)` for each prompt of the chat. Without it, the composer recalls what was sent since it mounted; pass `[]` to turn that off. Up in an empty draft recalls the latest and then earlier ones, and Down returns to the empty draft. Each is its own Undo step. Editing a recalled prompt makes it the draft, and the arrow keys move the caret again. Text the reader has not sent is never replaced.
 
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
-- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `unload`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
+- `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `exchange`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
 - `createComposerQueue()` and `useComposerQueue(queue, { ready, send })` hold [follow-ups](#follow-ups) written while a reply runs.
 - `createComposerStash()` and `useComposerStash(stash)` [set a draft aside](#stash).
@@ -122,7 +122,7 @@ const { stashed, toggle } = useComposerStash(stash);
 - The draft comes back by itself once the next one is sent. Call the hook once per composer.
 - Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives `{ draft, uploads }` or `null` after a change. Store `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
 
-To take the draft out for something else, call `unload()` from `useComposerActions()`. It returns the `{ draft, uploads }` that `load` puts back.
+Both moves are one `exchange(next)` from `useComposerActions()`: it takes the draft out, puts `next` or nothing in, and returns `{ held }`, the draft it took out or `null`. It returns `null` and changes nothing when the draft cannot be taken out. A draft put in this way, or with `load`, starts its own Undo history, so Undo never brings back text that is held elsewhere.
 
 ## Requests
 

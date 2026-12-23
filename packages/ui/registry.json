@@ -872,7 +872,14 @@
         "@tiptap/suggestion@~3.35.2",
         "marked@~17.0.6"
       ],
-      "registryDependencies": ["@erbium/use-composer-shortcut"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/kbd",
+        "@erbium/tooltip",
+        "@erbium/use-composer-shortcut",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/blocks/composer-stash.tsx",

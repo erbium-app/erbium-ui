@@ -20,28 +20,20 @@ const useComposerStash = (stash: ComposerStash) => {
     nothing
   );
 
-  const { load, unload } = useComposerActions();
+  const { load, exchange } = useComposerActions();
   const editor = useEditorInstance();
   const previous = useRef<Editor | null>(null);
 
+  // The composer and the stash trade contents, so a draft is always in exactly one of them.
   const toggle = useStableCallback(() => {
     const kept = stash.getSnapshot();
-    const held = unload();
+    const exchanged = exchange(kept);
 
-    // A draft that cannot be taken out, such as during an upload, keeps the other one waiting.
-    if (kept && !load(kept.draft, kept.uploads)) {
-      if (held) {
-        load(held.draft, held.uploads);
-      }
-
+    if (!exchanged || (!kept && !exchanged.held)) {
       return false;
     }
 
-    if (!held && !kept) {
-      return false;
-    }
-
-    stash.set(held);
+    stash.set(exchanged.held);
 
     return true;
   });

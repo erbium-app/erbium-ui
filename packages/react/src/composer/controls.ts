@@ -21,7 +21,11 @@ import type {
 import { followedPositions } from "./follow";
 import type { ComposerKeyHandler } from "./keys";
 import { useReferenceSources } from "./references";
-import type { ComposerHeldDraft, ComposerUpload } from "./stash";
+import type {
+  ComposerExchange,
+  ComposerHeldDraft,
+  ComposerUpload,
+} from "./stash";
 
 interface Controls {
   delivery: ReturnType<typeof createComposerDelivery>;
@@ -32,7 +36,10 @@ interface Controls {
     draft: ComposerDraft,
     uploads?: readonly ComposerUpload[]
   ) => boolean;
-  unload: (editor: Editor) => ComposerHeldDraft | null;
+  exchange: (
+    editor: Editor,
+    next: ComposerHeldDraft | null
+  ) => ComposerExchange | null;
   registerKeys: (handler: ComposerKeyHandler) => () => void;
   blocked: boolean;
   scopeKey: string;
@@ -61,7 +68,7 @@ const useComposerSubmission = () => {
 
 const useComposerActions = () => {
   const editor = useEditorInstance();
-  const { submit, delivery, snapshot, load, unload } = useControls();
+  const { submit, delivery, snapshot, load, exchange } = useControls();
 
   return {
     /**
@@ -81,13 +88,13 @@ const useComposerActions = () => {
     load: (draft: ComposerDraft, uploads?: readonly ComposerUpload[]) =>
       isEditorEditable(editor) && load(editor, draft, uploads),
     /**
-     * Takes the draft out and leaves the composer empty, as one Undo step. `load` puts it back.
-     * Returns `null` and changes nothing when the draft is empty, is being sent or has a file
-     * that is not uploaded.
+     * Takes the draft out and puts `next` in, or leaves the composer empty with `null`. `held` is
+     * what it took out, with its files. Returns `null` and changes nothing when the draft is
+     * being sent or has a file that is not uploaded. The next draft has its own Undo history.
      */
-    unload: () =>
+    exchange: (next: ComposerHeldDraft | null) =>
       isEditorEditable(editor) && canSubmit(delivery.getSnapshot())
-        ? unload(editor)
+        ? exchange(editor, next)
         : null,
     reconcile: delivery.reconcile,
     focus: () => editor?.commands.focus(),

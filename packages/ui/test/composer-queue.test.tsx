@@ -227,6 +227,20 @@ describe("stash", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows a stashed prompt above the box, and restores it once", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    const { box, stashed } = await setup({ draft: "later" });
+
+    expect(screen.queryByRole("button", { name: "1 stashed" })).toBeNull();
+
+    await press(box, "s", { code: "KeyS", ctrlKey: true });
+    await click("1 stashed");
+
+    expect(box.textContent).toBe("later");
+    expect(stashed()).toBe("null");
+    expect(screen.queryByRole("button", { name: "1 stashed" })).toBeNull();
+  });
+
   it.each([
     ["MacIntel", { ctrlKey: true }],
     ["Win32", { altKey: true }],
@@ -237,7 +251,7 @@ describe("stash", () => {
 
     expect(box.textContent).toBe("");
     expect(stashed()).toContain("later");
-    expect(screen.getByText("Prompt stashed")).toBeDefined();
+    expect(screen.getByRole("button", { name: "1 stashed" })).toBeDefined();
 
     await press(box, "s", { code: "KeyS", ...keys });
 

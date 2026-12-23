@@ -126,7 +126,7 @@ const useQueueActions = <Data, Result>({
 >) => {
   type Prompt = ComposerQueueItem<ComposerMessage<Data, Result>>;
 
-  const { load, unload } = useComposerActions();
+  const { exchange } = useComposerActions();
   const vacant = useComposerAvailability() === "empty";
 
   const stashed = useSyncExternalStore(
@@ -146,17 +146,19 @@ const useQueueActions = <Data, Result>({
       readUploads !== undefined || !hasUploads(message),
     /** Editing takes the place of the draft, which is set aside where it can be. */
     edit: ({ id, message }: Prompt) => {
-      const held = canHold && !vacant ? unload() : null;
+      const uploads = readUploads?.(message) ?? [];
+      const draft = createComposerDraft(message.document);
+      const exchanged = vacant || canHold ? exchange({ draft, uploads }) : null;
 
-      if (load(createComposerDraft(message.document), readUploads?.(message))) {
-        queue.take(id);
-        onEdit?.(message);
+      if (!exchanged) {
+        return;
+      }
 
-        if (held) {
-          stash?.set(held);
-        }
-      } else if (held) {
-        load(held.draft, held.uploads);
+      queue.take(id);
+      onEdit?.(message);
+
+      if (exchanged.held) {
+        stash?.set(exchanged.held);
       }
     },
     now:

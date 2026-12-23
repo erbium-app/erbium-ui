@@ -13,6 +13,11 @@ interface ComposerHeldDraft {
   readonly uploads: readonly ComposerUpload[];
 }
 
+/** What an exchange took out of the composer: the draft, or `null` when there was none. */
+interface ComposerExchange {
+  readonly held: ComposerHeldDraft | null;
+}
+
 interface ComposerStash {
   /** The draft set aside, or `null`. */
   getSnapshot: () => ComposerHeldDraft | null;
@@ -71,6 +76,7 @@ const createComposerStash = ({
 export { createComposerStash };
 
 export type {
+  ComposerExchange,
   ComposerHeldDraft,
   ComposerStash,
   ComposerStashOptions,
