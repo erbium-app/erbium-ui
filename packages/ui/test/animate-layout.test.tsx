@@ -124,6 +124,45 @@ const addError = () => {
   find("#field").append(error);
 };
 
+/** Lays `#bar` out as a row of 32px children with one physical edge kept at 200px. */
+const placeInRow = (kept: "left" | "right", direction: "ltr" | "rtl") => {
+  let margin = 0;
+
+  animate.mockImplementation(([frame]) => {
+    margin = Number(String(frame?.marginInlineStart ?? 0).replace("px", ""));
+
+    return Object.assign(createAnimation(), {
+      cancel: vi.fn<() => void>(() => {
+        margin = 0;
+      }),
+    });
+  });
+
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function rect(this: Element) {
+      const bar = find("#bar");
+      const width = bar.children.length * 32;
+      const startsAtKept = (kept === "left") === (direction === "ltr");
+      const pushed = startsAtKept ? margin : 0;
+
+      const left =
+        (kept === "left" ? 200 : 200 - width) +
+        (direction === "ltr" ? pushed : -pushed);
+
+      if (this === bar) {
+        return new DOMRect(left, 0, width, 32);
+      }
+
+      const index = [...bar.children].indexOf(this);
+
+      const fromLeft =
+        direction === "ltr" ? index : bar.children.length - 1 - index;
+
+      return new DOMRect(left + fromLeft * 32, 0, 32, 32);
+    }
+  );
+};
+
 const textarea = <textarea id="control" data-height="64" />;
 
 const editor = (
@@ -375,6 +414,59 @@ describe("layout animation", () => {
             "cubic-bezier(0.32, 0.72, 0, 1)",
           ])
         );
+      }
+    );
+
+    // A search field takes the rest of a row, so the filters after it grow towards it.
+    it.each([
+      [
+        "end",
+        "ltr",
+        "right",
+        "marginInlineStart",
+        "inset(-100vmax -100vmax -100vmax 28px)",
+        0,
+      ],
+      ["start", "ltr", "left", "marginInlineEnd", undefined, 1],
+      [
+        "end",
+        "rtl",
+        "left",
+        "marginInlineStart",
+        "inset(-100vmax 28px -100vmax -100vmax)",
+        0,
+      ],
+      ["start", "rtl", "right", "marginInlineEnd", undefined, 1],
+    ] as const)(
+      "hold a new width at the edge that moves, in a row kept at its %s in %s",
+      async (_name, direction, kept, side, clip, slides) => {
+        placeInRow(kept, direction);
+        const pop = animateLayout({ items: "pop" });
+
+        const bar = (names: string[]) => (
+          <div id="bar" ref={pop} dir={direction}>
+            {names.map((name) => (
+              <i key={name} />
+            ))}
+          </div>
+        );
+
+        const { rerender } = render(bar(["tag"]));
+        layOut();
+        fireEvent.pointerDown(document);
+        rerender(bar(["level", "tag"]));
+        await delivered();
+
+        const played = animate.mock.calls
+          .filter(([, timing]) => timing?.duration !== 1000)
+          .map(([frames]) => frames[0] ?? {});
+
+        expect(played[0]?.[side]).toBe("-32px");
+        expect(
+          played.filter(({ translate }) => translate !== undefined)
+        ).toHaveLength(slides);
+
+        expect(played[0]?.clipPath).toBe(clip);
       }
     );
 
