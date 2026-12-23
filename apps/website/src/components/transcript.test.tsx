@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { useComposerSession } from "@erbium-ui/react/composer";
+import type { ComposerMessage } from "@erbium-ui/react/composer";
 import {
   MessageScroller,
   MessageScrollerContent,
@@ -41,15 +43,22 @@ const turns = (state: "input-complete" | "complete") => (
 
 // A finished reply under each status the chat can report while it is open, in the composer it
 // quotes into.
-const transcript = (status: "submitted" | "streaming" | "ready") => (
-  <Composer onSubmit={() => {}}>
-    <Transcript
-      threadId="thread"
-      messages={reply("complete")}
-      status={status}
-    />
-  </Composer>
-);
+const Chat = ({ status }: { status: "submitted" | "streaming" | "ready" }) => {
+  const session = useComposerSession<ComposerMessage<unknown>>({
+    chat: { status },
+    send: () => {},
+  });
+
+  return (
+    <Composer session={session}>
+      <Transcript
+        threadId="thread"
+        messages={reply("complete")}
+        status={status}
+      />
+    </Composer>
+  );
+};
 
 const stubResizeObserver = () => {
   vi.stubGlobal(
@@ -71,16 +80,16 @@ describe(Transcript, () => {
   it("holds announcements while a reply streams", () => {
     stubResizeObserver();
 
-    const { rerender } = render(transcript("submitted"));
+    const { rerender } = render(<Chat status="submitted" />);
     const log = screen.getByRole("log");
 
     expect(log.getAttribute("aria-busy")).toBe("true");
 
-    rerender(transcript("streaming"));
+    rerender(<Chat status="streaming" />);
 
     expect(log.getAttribute("aria-busy")).toBe("true");
 
-    rerender(transcript("ready"));
+    rerender(<Chat status="ready" />);
 
     expect(log.hasAttribute("aria-busy")).toBeFalsy();
   });
