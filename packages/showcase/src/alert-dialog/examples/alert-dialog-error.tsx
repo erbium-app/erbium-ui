@@ -35,7 +35,7 @@ export default function AlertDialogErrorExample() {
       />
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogMedia className="bg-error/10 text-error dark:bg-error/20 dark:text-error">
+          <AlertDialogMedia className="text-error">
             <Icon name="delete-02" />
           </AlertDialogMedia>
           <AlertDialogTitle>Delete chat?</AlertDialogTitle>

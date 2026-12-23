@@ -3,4 +3,4 @@ title: "Media"
 story: Media
 ---
 
-Use the `AlertDialogMedia` component to add a media element such as an icon or image to the alert dialog.
+Use `AlertDialogMedia` to show an icon or image above the title, aligned with the text.

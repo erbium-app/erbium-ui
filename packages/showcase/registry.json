@@ -493,7 +493,7 @@
       "name": "alert-dialog-media",
       "type": "registry:block",
       "title": "Alert Dialog: Media",
-      "description": "Use the `AlertDialogMedia` component to add a media element such as an icon or image to the alert dialog.",
+      "description": "Use `AlertDialogMedia` to show an icon or image above the title, aligned with the text.",
       "registryDependencies": [
         "@erbium/alert-dialog",
         "@erbium/button",
@@ -581,7 +581,7 @@
       "name": "alert-dialog-small-media",
       "type": "registry:block",
       "title": "Alert Dialog: Small with Media",
-      "description": "Use the `size=\"sm\"` prop to make the alert dialog smaller and the `AlertDialogMedia` component to add a media element such as an icon or image to the alert dialog.",
+      "description": "Use `size=\"sm\"` for a compact alert and `AlertDialogMedia` for an icon or image above the title.",
       "registryDependencies": [
         "@erbium/alert-dialog",
         "@erbium/button",

@@ -80,10 +80,7 @@ const AlertDialogHeader = ({
 }: React.ComponentProps<"div">) => (
   <div
     data-slot="alert-dialog-header"
-    className={cn(
-      "grid grid-rows-[auto_1fr] place-items-center gap-related text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-group sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-start sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
-      className
-    )}
+    className={cn("flex shrink-0 flex-col gap-related text-start", className)}
     {...props}
   />
 );
@@ -109,7 +106,7 @@ const AlertDialogMedia = ({
   <div
     data-slot="alert-dialog-media"
     className={cn(
-      "mb-2 inline-flex size-10 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-6",
+      "flex shrink-0 items-center gap-related text-muted-foreground *:[svg:not([class*='size-'])]:size-5",
       className
     )}
     {...props}
@@ -122,10 +119,7 @@ const AlertDialogTitle = ({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Title>) => (
   <AlertDialogPrimitive.Title
     data-slot="alert-dialog-title"
-    className={cn(
-      "text-subtitle sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
-      className
-    )}
+    className={cn("text-subtitle", className)}
     {...props}
   />
 );
