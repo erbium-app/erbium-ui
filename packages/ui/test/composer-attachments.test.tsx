@@ -295,7 +295,66 @@ describe("composer attachments", () => {
     expect(card.textContent).toBe("Pasted wordsnotes.txtCouldn’t upload");
   });
 
-  it("opens a file in the viewer the host gives for its type", async () => {
+  it("names a file without a viewer in a tooltip, through its upload", async () => {
+    let finish!: (url: string) => void;
+
+    // oxlint-disable-next-line promise/avoid-new -- the test settles the upload by hand; ES2023 has no Promise.withResolvers.
+    const pending = new Promise<string>((_resolve) => {
+      finish = _resolve;
+    });
+
+    render(<Draft upload={async () => await pending} />);
+    const input = await screen.findByRole("textbox");
+
+    drop(new File(["PK"], "novel.epub", { type: "application/epub+zip" }));
+
+    const chip = await within(input).findByRole("button", {
+      name: /^novel\.epub, /u,
+    });
+
+    expect(chip.textContent).toBe("novel.epub");
+    expect(chip.dataset.slot).toBe("chip-trigger");
+
+    act(() => {
+      chip.focus();
+    });
+
+    const tooltip = await waitFor(
+      () => {
+        const found = document.querySelector("[data-slot=tooltip-content]");
+
+        if (found === null) {
+          throw new Error("The tooltip has not opened");
+        }
+
+        return found;
+      },
+      { timeout: 2000 }
+    );
+
+    expect(tooltip.textContent).toMatch(/^novel\.epub(?:Uploading|Loading)/u);
+
+    finish("remote");
+
+    await waitFor(() => {
+      expect(tooltip.textContent).toBe("novel.epub");
+    });
+
+    // The card opens after 600 ms, so by now it would have.
+    await expect(
+      waitFor(
+        () => {
+          expect(
+            document.querySelector("[data-slot=reference-preview-hover]")
+          ).not.toBeNull();
+        },
+        { timeout: 900 }
+      )
+    ).rejects.toThrow(/null/u);
+    expect(chip.isConnected).toBeTruthy();
+  });
+
+  it("shows a file in the host's viewer on hover and on click", async () => {
     const createObjectURL = vi.fn<(file: File) => string>(() => "blob:report");
     Object.assign(URL, { createObjectURL, revokeObjectURL: () => {} });
 
@@ -303,9 +362,9 @@ describe("composer attachments", () => {
       <Draft
         upload={async (file) => await Promise.resolve(file.name)}
         viewers={{
-          "application/pdf": ({ file, reference }) => (
+          "application/pdf": ({ file, reference, view }) => (
             <p>
-              {reference.label} from {file.src}
+              {reference.label} from {file.src} in {view}
             </p>
           ),
         }}
@@ -321,13 +380,26 @@ describe("composer attachments", () => {
 
     expect(createObjectURL).not.toHaveBeenCalled();
 
+    act(() => {
+      chip.focus();
+    });
+    await waitFor(
+      () => {
+        expect(
+          document.querySelector("[data-slot=reference-preview-hover]")
+            ?.textContent
+        ).toContain("report.pdf from blob:report in preview");
+      },
+      { timeout: 2000 }
+    );
+
     fireEvent.click(chip);
 
     const dialog = await screen.findByRole("dialog", {
       name: "Referenced files",
     });
 
-    expect(dialog.textContent).toContain("report.pdf from blob:report");
+    expect(dialog.textContent).toContain("report.pdf from blob:report in full");
   });
 
   it("offers Retry on a failed upload and tries it again", async () => {

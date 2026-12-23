@@ -73,11 +73,13 @@ const messages: Record<InlineReferenceState, string | null> = {
 interface ReferenceViewerProps {
   reference: ReferencePreviewItem;
   file: ReferenceFile;
+  /** Where it shows: a small, still `preview` on hover, or `full` in the lightbox. */
+  view: "preview" | "full";
 }
 
 /**
  * The host's viewers by media type, such as `application/pdf`, or by family, such as `text/*`.
- * Each fills the lightbox slide it is given.
+ * Each fills the box it is given, in the quick look and in the lightbox.
  */
 type ReferenceViewers = Readonly<
   Record<string, ComponentType<ReferenceViewerProps>>
@@ -89,21 +91,65 @@ const noViewers: ReferenceViewers = {};
 const isImageReference = (reference: Pick<ReferencePreviewItem, "kind">) =>
   reference.kind === "image";
 
-// The host's viewer for a file. Images keep the lightbox's own, with zoom.
-const viewerOf = (
+type ReferenceContent =
+  | {
+      type: "image";
+      full: NonNullable<ReferencePreviewResolution["full"]>;
+      preview?: ReferencePreviewResolution["image"];
+    }
+  | {
+      type: "file";
+      viewer: ReferenceViewers[string];
+      file: ReferenceFile;
+      preview?: ReferencePreviewResolution["image"];
+    }
+  | { type: "text"; text: string };
+
+/*
+ * What can be shown of a reference now, or `null`: the one decision behind the quick look, the
+ * lightbox and whether a reference opens at all. An image keeps the lightbox's own viewer, with
+ * zoom; any other file needs one of the host's. Without one, its picture or the start of its text
+ * still makes a quick look.
+ */
+const contentOf = (
   viewers: ReferenceViewers,
   reference: ReferencePreviewItem,
-  { status, file }: ReferencePreviewResolution
-) =>
-  showsContent({ status }) && file && !isImageReference(reference)
-    ? matchMediaType(viewers, file.type)
-    : undefined;
-
-// The image the lightbox shows.
-const viewerImage = (
   resolution: ReferencePreviewResolution
-): ReferencePreviewResolution["full"] =>
-  showsContent(resolution) ? (resolution.full ?? resolution.image) : undefined;
+): ReferenceContent | null => {
+  if (!showsContent(resolution)) {
+    return null;
+  }
+
+  const { image, full, text, file } = resolution;
+
+  const viewer =
+    file && !isImageReference(reference)
+      ? matchMediaType(viewers, file.type)
+      : undefined;
+
+  if (file && viewer) {
+    return { type: "file", preview: image, file, viewer };
+  }
+
+  const largest = full ?? image;
+
+  if (largest) {
+    return { type: "image", full: largest, preview: image };
+  }
+
+  return text === undefined ? null : { type: "text", text };
+};
+
+// Whether the quick look has something to show. The lightbox's larger image is never loaded for it.
+const hasQuickLook = (content: ReferenceContent | null) =>
+  content !== null &&
+  (content.type !== "image" || content.preview !== undefined);
+
+// An image opens in every state, as the lightbox tells why one is missing.
+const canOpen = (
+  reference: ReferencePreviewItem,
+  content: ReferenceContent | null
+) => isImageReference(reference) || content?.type === "file";
 
 // What stands in for media that is not shown: a lock where access is denied, else its kind.
 const placeholderIcon = (
@@ -186,53 +232,94 @@ const useReferencePreview = (part: string) => {
 const previewFrame =
   "w-auto max-w-(--available-width) overflow-hidden p-0 **:data-[slot=inline-reference-preview-media]:rounded-none";
 
-/**
- * One card for every type and state: the image, the start of the text or an icon in the same box,
- * and the name with any status under it. What the host has shows at once, also during an upload.
- */
-const ReferencePreviewCard = ({
+/** The name with any status, for a tooltip. */
+const ReferenceTooltip = ({
   reference,
   resolution,
 }: {
   reference: ReferencePreviewItem;
   resolution: ReferencePreviewResolution;
 }) => {
-  const { status, image, text } = resolution;
-  const shown = showsContent(resolution);
-  let media: ReactNode = <Icon name={placeholderIcon(reference, status)} />;
-
-  if (shown && image) {
-    media = (
-      <PreviewImage
-        key={JSON.stringify([reference.scope, reference.id, image.src])}
-        src={image.src}
-        alt={image.alt}
-      />
-    );
-  } else if (shown && text !== undefined) {
-    media = <InlineReferencePreviewText>{text}</InlineReferencePreviewText>;
-  } else if (status === "loading") {
-    media = <Spinner />;
-  }
+  const message = statusMessage(resolution);
 
   return (
     <>
-      <InlineReferencePreviewMedia data-state={status}>
-        {media}
-      </InlineReferencePreviewMedia>
-      <InlineReferencePreviewLabel status={statusMessage(resolution)}>
+      <span className="min-w-0 wrap-anywhere">
         {resolution.label ?? reference.label}
-      </InlineReferencePreviewLabel>
+      </span>
+      {message !== null && (
+        <span className="text-background/70">{message}</span>
+      )}
     </>
   );
 };
+
+/** What the quick look shows of a reference. */
+const QuickLookMedia = ({
+  reference,
+  content,
+}: {
+  reference: ReferencePreviewItem;
+  content: ReferenceContent;
+}) => {
+  if (content.type === "text") {
+    return (
+      <InlineReferencePreviewText>{content.text}</InlineReferencePreviewText>
+    );
+  }
+
+  if (content.preview) {
+    const { src, alt } = content.preview;
+
+    return (
+      <PreviewImage
+        key={JSON.stringify([reference.scope, reference.id, src])}
+        src={src}
+        alt={alt}
+      />
+    );
+  }
+
+  if (content.type === "image") {
+    return null;
+  }
+
+  const { viewer: Viewer, file } = content;
+
+  return (
+    // The quick look is only looked at: a frame inside takes neither focus nor the pointer.
+    <div inert className="absolute inset-0 overflow-hidden bg-background">
+      <Viewer reference={reference} file={file} view="preview" />
+    </div>
+  );
+};
+
+/** One box of a fixed size for every type, with the name and any status under it. */
+const ReferenceCard = ({
+  reference,
+  resolution,
+  children,
+}: {
+  reference: ReferencePreviewItem;
+  resolution: ReferencePreviewResolution;
+  children: ReactNode;
+}) => (
+  <>
+    <InlineReferencePreviewMedia data-state={resolution.status}>
+      {children}
+    </InlineReferencePreviewMedia>
+    <InlineReferencePreviewLabel status={statusMessage(resolution)}>
+      {resolution.label ?? reference.label}
+    </InlineReferencePreviewLabel>
+  </>
+);
 
 // Mounts the host's viewer while its slide is in view, so opening one file loads no other.
 const FileSlide = ({
   index,
   viewer: Viewer,
   ...props
-}: ReferenceViewerProps & {
+}: Omit<ReferenceViewerProps, "view"> & {
   index: number;
   viewer: ComponentType<ReferenceViewerProps>;
 }) => {
@@ -243,7 +330,7 @@ const FileSlide = ({
       data-slot="reference-preview-file"
       className="mx-auto size-full max-w-4xl overflow-auto bg-background md:rounded-lg"
     >
-      {activeIndex === index && <Viewer {...props} />}
+      {activeIndex === index && <Viewer {...props} view="full" />}
     </div>
   );
 };
@@ -254,45 +341,61 @@ const referenceSlide = (
   viewers: ReferenceViewers
 ) => {
   const label = resolution.label ?? reference.label;
-  const viewer = viewerOf(viewers, reference, resolution);
+  const content = contentOf(viewers, reference, resolution);
 
-  if (viewer && resolution.file) {
+  if (content?.type === "file") {
     return {
       id,
       label,
       content: (
         <FileSlide
           index={index}
-          viewer={viewer}
+          viewer={content.viewer}
           reference={reference}
-          file={resolution.file}
+          file={content.file}
         />
       ),
     };
   }
 
-  const full = viewerImage(resolution);
+  if (content?.type === "image") {
+    const { full, preview } = content;
 
-  const content =
-    full === undefined ? (
+    return {
+      id,
+      label,
+      content: (
+        <LightboxZoom>
+          <LightboxMedia width={full.width} height={full.height}>
+            <PreviewImage
+              key={full.src}
+              src={full.src}
+              alt={preview?.alt ?? label}
+            />
+          </LightboxMedia>
+        </LightboxZoom>
+      ),
+    };
+  }
+
+  // Opened without anything to show: its state stands in.
+  return {
+    id,
+    label,
+    content: (
       <div className="grid h-full place-items-center">
         <InlineReferencePreview className="overflow-hidden rounded-lg bg-popover **:data-[slot=inline-reference-preview-media]:rounded-none">
-          <ReferencePreviewCard reference={reference} resolution={resolution} />
+          <ReferenceCard reference={reference} resolution={resolution}>
+            {resolution.status === "loading" ? (
+              <Spinner />
+            ) : (
+              <Icon name={placeholderIcon(reference, resolution.status)} />
+            )}
+          </ReferenceCard>
         </InlineReferencePreview>
       </div>
-    ) : (
-      <LightboxZoom>
-        <LightboxMedia width={full.width} height={full.height}>
-          <PreviewImage
-            key={full.src}
-            src={full.src}
-            alt={resolution.image?.alt ?? label}
-          />
-        </LightboxMedia>
-      </LightboxZoom>
-    );
-
-  return { id, label, content };
+    ),
+  };
 };
 
 /** Host actions of the slide in view. */
@@ -333,9 +436,11 @@ const ReferenceViewer = ({
     triggers,
     opened,
     resolve,
-    (reference, resolution) =>
-      viewerImage(resolution) !== undefined ||
-      viewerOf(viewers, reference, resolution) !== undefined
+    (reference, resolution) => {
+      const type = contentOf(viewers, reference, resolution)?.type;
+
+      return type === "image" || type === "file";
+    }
   );
 
   return (
@@ -361,13 +466,44 @@ const ReferenceViewer = ({
   );
 };
 
+// Marks a trigger whose reference has nothing to look at.
+const tooltipOnly = "[data-quick-look=tooltip]";
+
+/** The card of the trigger under the pointer. */
+const QuickLook = ({ reference }: { reference?: ReferencePreviewItem }) => {
+  const { resolve, viewers } = useReferencePreview("QuickLook");
+
+  if (!reference) {
+    return null;
+  }
+
+  const resolution = resolve(reference);
+  const content = contentOf(viewers, reference, resolution);
+
+  return content && hasQuickLook(content) ? (
+    <HoverCardContent
+      side="top"
+      sideOffset={6}
+      className={previewFrame}
+      data-slot="reference-preview-hover"
+    >
+      <InlineReferencePreview>
+        <ReferenceCard reference={reference} resolution={resolution}>
+          <QuickLookMedia reference={reference} content={content} />
+        </ReferenceCard>
+      </InlineReferencePreview>
+    </HoverCardContent>
+  ) : null;
+};
+
 interface ReferencePreviewProps {
   /** Looks up the current state of a reference. Return `undefined` for anything unknown. */
   resolve: ReferencePreviewResolver;
   /**
    * Viewers for files that are not images, by media type, such as `{ "application/pdf": Pdf }`.
-   * A file with one opens in the lightbox beside the images; any other opens nothing. Keep the
-   * object stable, such as outside the component.
+   * A file with one shows in it on hover, and opens in the lightbox beside the images. Any other
+   * shows the start of its text, or its name in a tooltip, and opens nothing. Keep the object
+   * stable, such as outside the component.
    */
   viewers?: ReferenceViewers;
   /** Host actions in the lightbox, such as saving the image elsewhere. */
@@ -381,7 +517,7 @@ interface ReferencePreviewProps {
 /**
  * One hover preview and one lightbox shared by every reference trigger inside, such as the
  * mentions in a prompt or message and the thumbnails of its attachments. Hover or focus shows a
- * quick look; a click, tap or Enter opens an image, or a file with a viewer, in the lightbox.
+ * quick look, or a tooltip where there is nothing to look at; a click, tap or Enter opens an image, or a file with a viewer, in the lightbox.
  */
 const ReferencePreview = ({
   resolve: resolveProp,
@@ -466,26 +602,18 @@ const ReferencePreview = ({
             return;
           }
 
+          // A trigger with only a tooltip takes no card, nor the one of its neighbour.
+          if (open && eventDetails.trigger?.matches(tooltipOnly) === true) {
+            eventDetails.cancel();
+            hover.close();
+
+            return;
+          }
+
           setHoverTrigger(open ? (eventDetails.trigger ?? null) : null);
         }}
       >
-        {({ payload }) =>
-          payload ? (
-            <HoverCardContent
-              side="top"
-              sideOffset={6}
-              className={previewFrame}
-              data-slot="reference-preview-hover"
-            >
-              <InlineReferencePreview>
-                <ReferencePreviewCard
-                  reference={payload}
-                  resolution={context.resolve(payload)}
-                />
-              </InlineReferencePreview>
-            </HoverCardContent>
-          ) : null
-        }
+        {({ payload }) => <QuickLook reference={payload} />}
       </HoverCard>
       <Lightbox
         handle={viewer}
@@ -548,6 +676,39 @@ const ReferenceViewerTrigger = ({
 };
 
 /**
+ * Shows the shared quick look on hover or focus, or the name in a tooltip when there is nothing to
+ * look at. Both stay attached, so the trigger is the same element as an upload goes on.
+ */
+const QuickLookTrigger = ({
+  reference,
+  ...props
+}: Omit<ComponentProps<typeof HoverCardTrigger>, "handle" | "payload"> & {
+  reference: ReferencePreviewItem;
+}) => {
+  const { hover, resolve, viewers } = useReferencePreview("QuickLookTrigger");
+  const resolution = resolve(reference);
+  const card = hasQuickLook(contentOf(viewers, reference, resolution));
+
+  return (
+    <Tooltip disabled={card}>
+      <TooltipTrigger
+        render={
+          <HoverCardTrigger
+            handle={hover}
+            payload={reference}
+            data-quick-look={card ? "card" : "tooltip"}
+            {...props}
+          />
+        }
+      />
+      <TooltipContent>
+        <ReferenceTooltip reference={reference} resolution={resolution} />
+      </TooltipContent>
+    </Tooltip>
+  );
+};
+
+/**
  * Opens the shared quick look on hover or focus and the lightbox on activation, for triggers that
  * do not show the image themselves, such as a mention. Render it as any button.
  */
@@ -555,23 +716,18 @@ const ReferencePreviewTrigger = ({
   reference,
   render,
   ...props
-}: ReferencePreviewTriggerProps) => {
-  const { hover } = useReferencePreview("ReferencePreviewTrigger");
-
-  return (
-    <HoverCardTrigger
-      handle={hover}
-      payload={reference}
-      render={
-        <ReferenceViewerTrigger
-          reference={reference}
-          render={render}
-          {...props}
-        />
-      }
-    />
-  );
-};
+}: ReferencePreviewTriggerProps) => (
+  <QuickLookTrigger
+    reference={reference}
+    render={
+      <ReferenceViewerTrigger
+        reference={reference}
+        render={render}
+        {...props}
+      />
+    }
+  />
+);
 
 /**
  * An image inside a `ReferencePreviewTrigger`, such as an attachment thumbnail. The lightbox grows
@@ -639,7 +795,7 @@ const ReferenceAttachment = ({
 
   const opens = tile
     ? src !== undefined
-    : viewerOf(viewers, reference, resolution) !== undefined;
+    : canOpen(reference, contentOf(viewers, reference, resolution));
 
   let media = (
     <AttachmentMedia variant={src === undefined ? "icon" : "image"}>
@@ -668,12 +824,7 @@ const ReferenceAttachment = ({
       state={attachmentState[resolution.status]}
       tooltip={
         tile ? (
-          <>
-            <span>{label}</span>
-            {message !== null && (
-              <span className="text-background/70">{message}</span>
-            )}
-          </>
+          <ReferenceTooltip reference={reference} resolution={resolution} />
         ) : undefined
       }
     >
@@ -778,10 +929,10 @@ const ReferenceMention = ({
 
   const triggerProps = { "aria-label": ariaLabel, ref, tabIndex };
 
-  // Without a viewer, such as for an audio file, it has only the quick look.
-  const opens =
-    isImageReference(reference) ||
-    viewerOf(context.viewers, reference, resolution) !== undefined;
+  const opens = canOpen(
+    reference,
+    contentOf(context.viewers, reference, resolution)
+  );
 
   return (
     <InlineReference
@@ -815,9 +966,8 @@ const ReferenceMention = ({
         opens ? (
           <ReferencePreviewTrigger reference={reference} {...triggerProps} />
         ) : (
-          <HoverCardTrigger
-            handle={context.hover}
-            payload={reference}
+          <QuickLookTrigger
+            reference={reference}
             render={<ButtonPrimitive {...triggerProps} />}
           />
         )

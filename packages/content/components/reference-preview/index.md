@@ -43,11 +43,24 @@ For a file that is not an image, return the start of its content as `text` and t
 
 ## File viewers
 
-Images open in the lightbox. To open other files there too, pass `viewers`, keyed by media type or by family, such as `text/*`, and return the `file` from `resolve`. `Composer.Root` takes the same `viewers` for the draft's files.
+What a reference shows follows from what you give for it, the same on every surface:
+
+| Reference | Hover or focus | Click, tap or Enter |
+| --- | --- | --- |
+| An image | The image in the quick look | The lightbox, with zoom |
+| A file with a viewer | The viewer in the quick look, or `image` if you return one | The viewer in the lightbox |
+| A text file without one | The start of its `text` in the quick look | Nothing |
+| Any other file, such as an EPUB | Its name and status in a tooltip | Nothing |
+
+To show a file type, pass `viewers`, keyed by media type or by family, such as `text/*`, and return the `file` from `resolve`. `Composer.Root` takes the same `viewers` for the draft's files.
 
 ```tsx
-const PdfViewer = ({ file, reference }: ReferenceViewerProps) => (
-  <iframe src={file.src} title={reference.label} className="size-full" />
+const PdfViewer = ({ file, reference, view }: ReferenceViewerProps) => (
+  <iframe
+    src={view === "preview" ? `${file.src}#toolbar=0` : file.src}
+    title={reference.label}
+    className="size-full"
+  />
 );
 
 // Outside the component, so the object stays the same.
@@ -62,7 +75,7 @@ const viewers = { "application/pdf": PdfViewer };
 />;
 ```
 
-A viewer fills its slide, shares the gallery with the images and is mounted only while its slide is in view. No viewer ships yet. Files come from people, so never show an HTML or SVG file in a frame without `sandbox`: an upload's `src` is a URL of your own origin.
+One viewer serves both places and fills the box it is given. `view` is `"preview"` in the quick look, which takes no pointer or focus, and `"full"` in the lightbox, where the file shares the gallery with the images. It is mounted only while it shows. To keep a heavy file from loading on hover, return an `image` of it, such as its first page. No viewer ships yet. Files come from people, so never show an HTML or SVG file in a frame without `sandbox`: an upload's `src` is a URL of your own origin.
 
 `renderActions` adds optional host actions such as Save as Element only while the resource is ready. Recheck authorization when executing an action. A thumbnail download failure shows a fallback and leaves the resource status with the host. The block calls nothing itself and needs no backend.
 
@@ -79,8 +92,9 @@ ReferencePreview
 ├── (one shared HoverCard)
 │   └── InlineReferencePreview
 │       ├── InlineReferencePreviewMedia
-│       │   └── an image, InlineReferencePreviewText or an icon
+│       │   └── an image, a file viewer or InlineReferencePreviewText
 │       └── InlineReferencePreviewLabel
+├── (a Tooltip, where there is nothing to look at)
 └── (one shared Lightbox)
     ├── LightboxHeader
     │   └── LightboxCaption
@@ -93,7 +107,7 @@ ReferencePreview
 
 ## Interaction
 
-Hovering or focusing a mention shows the quick look: one card of a fixed size for every type and state, with the content above and the name and any status below. Attachment tiles skip it, since they already show the image, and show their name in a tooltip. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so a message's attachment tiles and its mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference without content to show joins only when it is the one opened, and shows its state there. A file that is not an image joins the gallery when you give a [viewer](#file-viewers) for its type. Without one its mention or card opens nothing, and the quick look still names it. `isImageReference(reference)` tells an image from any other file. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
+Hovering or focusing a mention shows the quick look: one card of a fixed size, with the content above and the name and any status below. When there is nothing to look at, as for a file without a [viewer](#file-viewers) or one you may not see, a tooltip gives the name and status instead. Attachment tiles skip it, since they already show the image, and show their name in a tooltip. It stays open while the pointer crosses into it, and Escape closes it without moving focus. A click, tap or Enter opens the lightbox at that image. The lightbox holds every distinct image referenced inside the `ReferencePreview`, in document order, so a message's attachment tiles and its mentions page through one gallery. Repeated mentions and the thumbnail of the same image share a slide. The name and optional host actions sit below the image. A reference without content to show joins only when it is the one opened, and shows its state there. A file that is not an image joins the gallery when you give a [viewer](#file-viewers) for its type. Without one its mention or card opens nothing. `isImageReference(reference)` tells an image from any other file. Escape closes the lightbox without reaching the chat, so a chat's Escape does not also stop a run. Focus returns to the trigger, or to the editor and its selection when the trigger is a mention in a prompt. Touch opens the lightbox directly.
 
 ## In the editor
 
