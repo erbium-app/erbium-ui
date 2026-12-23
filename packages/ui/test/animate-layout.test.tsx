@@ -269,6 +269,27 @@ describe("layout animation", () => {
     expect(eased()).toStrictEqual({ clips: 1, margins: ["-20px"] });
   });
 
+  it("ignores the scale its surface was drawn at when measured", async () => {
+    let scale = 0.95;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function rect(this: Element) {
+        return new DOMRect(0, 0, 100 * scale, heightOf(this) * scale);
+      }
+    );
+    render(<div id="field" data-height="60" ref={animateHeight} />);
+    Object.defineProperties(find("#field"), {
+      offsetHeight: { get: () => 60 },
+      offsetWidth: { get: () => 100 },
+    });
+    // As a dialog zooming in: measured small, and nothing reports the zoom ending.
+    layOut();
+    scale = 1;
+    find("#field").toggleAttribute("data-touched", true);
+    await delivered();
+
+    expect(animate).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["a textarea", textarea],
     ["an editor", editor],
@@ -373,6 +394,42 @@ describe("layout animation", () => {
           },
         ],
       ]);
+    });
+
+    it("stay put when measured while their surface was drawn scaled", async () => {
+      let scale = 0.95;
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+        function rect(this: Element) {
+          const row = [...find("#list").children].indexOf(this);
+
+          return new DOMRect(
+            0,
+            Math.max(0, row) * 32 * scale,
+            100 * scale,
+            heightOf(this) * scale
+          );
+        }
+      );
+      render(
+        <div id="list" ref={animateItems}>
+          <div data-height="32" />
+          <div data-height="32" />
+        </div>
+      );
+      Object.defineProperties(find("#list"), {
+        offsetHeight: { get: () => heightOf(find("#list")) },
+        offsetWidth: { get: () => 100 },
+      });
+      layOut();
+      scale = 1;
+      fireEvent.pointerDown(document);
+      await addRow(32);
+
+      expect(
+        animate.mock.calls.filter(([[start]]) => start?.translate !== undefined)
+      ).toStrictEqual([]);
+      // The list grows by the new row alone.
+      expect(eased().margins).toStrictEqual(["-32px"]);
     });
 
     it.each([
