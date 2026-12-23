@@ -40,7 +40,11 @@ import {
   useComposerActions,
   useComposerSuggestions,
 } from "./controls";
-import { createComposerDelivery, acceptSubmission } from "./core";
+import {
+  acceptSubmission,
+  createComposerDelivery,
+  createComposerDraft,
+} from "./core";
 import type {
   ComposerDraft,
   ComposerMessage,
@@ -90,7 +94,7 @@ type ComposerRootProps<Data = undefined, Intent = "send", Result = unknown> = {
   /**
    * Drafts sent before, oldest first, such as the chat's prompts. Up in an empty draft recalls
    * the latest and then earlier ones, and Down returns. A file whose upload is gone reads as its
-   * name.
+   * name. By default, the drafts sent since the composer mounted; pass `[]` for none.
    */
   history?: readonly ComposerDraft[];
   /** The keys that send. It can change at any time, without resetting the draft. */
@@ -147,8 +151,10 @@ const Suggestions = ({ children }: { children: ReactNode }) => (
 const Submit = ({
   disabled,
   onClick,
+  onMouseDown,
   ...props
 }: ComponentProps<typeof Button>) => {
+  const editor = useEditorInstance();
   const { submit } = useComposerActions();
   const { validateEmpty } = useControls();
   const reason = useComposerAvailability();
@@ -158,10 +164,20 @@ const Submit = ({
     <Button
       {...props}
       disabled={disabled === true || !ready}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        // A pointer sends without taking the focus from the draft.
+        event.preventDefault();
+      }}
       onClick={(event) => {
         onClick?.(event);
 
         if (!event.defaultPrevented) {
+          // Pressed from the keyboard, the button is about to be disabled under the focus.
+          if (event.detail === 0) {
+            editor?.view.focus();
+          }
+
           submit();
         }
       }}
@@ -170,8 +186,6 @@ const Submit = ({
 };
 
 const noPlugins: readonly ComposerPlugin[] = [];
-
-const noDrafts: readonly ComposerDraft[] = [];
 
 /*
  * Keeps the host's references in the draft while they are passed. Render it after the parts, so
@@ -195,6 +209,23 @@ const FollowAttached = ({
       followReferences(editor, references);
     }
   }, [editor, references]);
+
+  return null;
+};
+
+/*
+ * An accepted send starts the next draft in a new editor. It takes over the focus of the one
+ * before, so the arrows and shortcuts go on working and never reach the browser instead.
+ */
+const KeepFocus = ({ heldRef }: { heldRef: RefObject<boolean> }) => {
+  const editor = useEditorInstance();
+
+  useEffect(() => {
+    if (editor && heldRef.current) {
+      heldRef.current = false;
+      editor.commands.focus();
+    }
+  }, [editor, heldRef]);
 
   return null;
 };
@@ -270,7 +301,7 @@ const Draft = <Data, Intent, Result>(
     plugins = noPlugins,
     context,
     attached = noReferences,
-    history = noDrafts,
+    history,
     submitOn,
     taskItem,
     referenceView,
@@ -284,6 +315,8 @@ const Draft = <Data, Intent, Result>(
   const files = useDraftFiles(manager, props.attachments);
 
   const editorRef = useRef<Editor | null>(null);
+  const focused = useRef(false);
+  const sent = useRef<ComposerDraft[]>([]);
 
   const delivery = useMemo(() => createComposerDelivery(), []);
   const keys = useMemo(() => createComposerKeys(), []);
@@ -317,6 +350,7 @@ const Draft = <Data, Intent, Result>(
         data === payload &&
         !editor.isDestroyed
       ) {
+        focused.current = editor.view.hasFocus();
         manager?.clear();
         files?.intake.reset();
         files?.paste.reset();
@@ -369,6 +403,7 @@ const Draft = <Data, Intent, Result>(
       },
       send,
       () => {
+        sent.current.push(createComposerDraft(message.document));
         clear(editor, message.revision, data);
       }
     );
@@ -389,7 +424,7 @@ const Draft = <Data, Intent, Result>(
 
   // Read on each press. An upload the draft let go of cannot be sent again, so it becomes text.
   const readHistory = useStableCallback(() =>
-    history.map(({ document }) =>
+    (history ?? sent.current).map(({ document }) =>
       restoreEditorReferences(
         document,
         ({ scope, id }) =>
@@ -512,6 +547,7 @@ const Draft = <Data, Intent, Result>(
           {files ? <ComposerZone>{children}</ComposerZone> : children}
         </Files>
         <FollowAttached references={attached} editorRef={editorRef} />
+        <KeepFocus heldRef={focused} />
       </ManagedEditorRoot>
     </Context>
   );
