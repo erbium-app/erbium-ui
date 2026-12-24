@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button: Tan Stack Form",
   "description": "`form.SubmitButton` follows the form: loading while it submits and success after a submit that passed validation.",
-  "dependencies": ["effect@4.2.1"],
+  "dependencies": ["effect@4.2.2"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {

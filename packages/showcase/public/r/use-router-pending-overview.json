@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Use Router Pending: Overview",
   "description": "Each page takes 900 ms to load. The current page stays in place while the next one loads, and the mark moves until it is ready.",
-  "dependencies": ["@tanstack/react-router@^1.171.0"],
+  "dependencies": ["@tanstack/react-router@^1.172.1"],
   "registryDependencies": [
     "@erbium/button-classes",
     "@erbium/logo-loader",

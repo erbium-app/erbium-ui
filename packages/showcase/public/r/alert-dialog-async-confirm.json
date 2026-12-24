@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Alert Dialog: Async Confirm",
   "description": "The delete runs a request that fails the first time. While it runs, the button shows a spinner and Escape and Cancel leave the dialog open. The failure stays in the dialog, the button shows \"Not deleted\", and Delete retries at once. On success the dialog closes and focus returns to the trigger.",
-  "dependencies": ["effect@4.2.1"],
+  "dependencies": ["effect@4.2.2"],
   "registryDependencies": [
     "@erbium/alert-dialog",
     "@erbium/button",

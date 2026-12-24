@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Use Router Pending stories",
   "description": "All use-router-pending variants as portable React CSF stories.",
-  "dependencies": ["@tanstack/react-router@^1.171.0"],
+  "dependencies": ["@tanstack/react-router@^1.172.1"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/button-classes",

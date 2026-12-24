@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Alert Dialog stories",
   "description": "All alert-dialog variants as portable React CSF stories.",
-  "dependencies": ["effect@4.2.1"],
+  "dependencies": ["effect@4.2.2"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/alert-dialog",

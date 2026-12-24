@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "button form",
   "description": "Erbium button form example.",
-  "dependencies": ["effect@4.2.1"],
+  "dependencies": ["effect@4.2.2"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {

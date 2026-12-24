@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "use router pending demo",
   "description": "Erbium use router pending demo example.",
-  "dependencies": ["@tanstack/react-router@^1.171.0"],
+  "dependencies": ["@tanstack/react-router@^1.172.1"],
   "registryDependencies": [
     "@erbium/button-classes",
     "@erbium/logo-loader",

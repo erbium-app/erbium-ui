@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button: Form Error",
   "description": "`form.SubmitButton` shows the error state when `onSubmit` throws or rejects. A submit that fails validation returns to idle, because the fields show what to fix. The form owns the failure message.",
-  "dependencies": ["effect@4.2.1"],
+  "dependencies": ["effect@4.2.2"],
   "registryDependencies": ["@erbium/form", "@erbium/styles"],
   "files": [
     {
