@@ -31,7 +31,8 @@
     "#components/*": "./src/components/*.tsx",
     "#editor/*": "./src/editor/*.tsx",
     "#hooks/*": "./src/hooks/*.ts",
-    "#lib/*": "./src/lib/*.ts"
+    "#lib/*": "./src/lib/*.ts",
+    "#scripts/touch-target": "./scripts/touch-target.mjs"
   },
   "exports": {
     "./classes/*": "./src/classes/*.ts",

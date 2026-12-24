@@ -1,5 +1,7 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
+import { touchTargetViolations } from "#packages/ui/scripts/touch-target.mjs";
+
 import { classContext } from "./typography-lint.mjs";
 
 /** @typedef {import("vite-plus/lint/plugins").Context} Context */
@@ -858,6 +860,45 @@ const useNestedRadius = defineRule({
   },
 });
 
+const useTouchTarget = defineRule({
+  create(context) {
+    /**
+     * @param {Node} node - The node to report on.
+     * @param {string} value - Its text: a class list.
+     */
+    const inspect = (node, value) => {
+      if (!classContext(node, context)) {
+        return;
+      }
+
+      for (const token of touchTargetViolations(value)) {
+        context.report({ data: { token }, messageId: "useBefore", node });
+      }
+    };
+
+    return {
+      Literal(node) {
+        const text = literalText(node);
+
+        if (text !== undefined) {
+          inspect(node, text);
+        }
+      },
+      TemplateElement(node) {
+        inspect(node, node.value.raw);
+      },
+    };
+  },
+  meta: {
+    messages: {
+      useBefore:
+        '"{{token}}" collides with touch-target, which draws the touch hit area with ::after. Draw the decoration with before: or a child element.',
+    },
+    schema: [],
+    type: "problem",
+  },
+});
+
 export default definePlugin({
   meta: { name: "erbium-sizing" },
   rules: {
@@ -866,5 +907,6 @@ export default definePlugin({
     "use-nested-radius": useNestedRadius,
     "use-overlay-layout": useOverlayLayout,
     "use-space": useSpace,
+    "use-touch-target": useTouchTarget,
   },
 });
