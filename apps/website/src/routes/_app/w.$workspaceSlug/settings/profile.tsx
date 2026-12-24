@@ -8,7 +8,9 @@ const ProfilePage = () => {
   return <SettingsProfile user={account.user} />;
 };
 
-export const Route = createFileRoute("/_app/settings/profile")({
-  component: ProfilePage,
-  staticData: { crumb: "Profile" },
-});
+export const Route = createFileRoute("/_app/w/$workspaceSlug/settings/profile")(
+  {
+    component: ProfilePage,
+    staticData: { crumb: "Profile" },
+  }
+);

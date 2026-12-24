@@ -315,7 +315,10 @@ const WorkspaceSwitcher = ({
                   <MenuItem
                     onClick={() => {
                       deferUntilClosed(() => {
-                        void navigate({ to: "/settings/profile" });
+                        void navigate({
+                          params: { workspaceSlug: workspace.slug },
+                          to: "/w/$workspaceSlug/settings/profile",
+                        });
                       });
                     }}
                   >

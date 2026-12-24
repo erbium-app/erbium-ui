@@ -1,7 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+
+const LegacySettingsIndex = () => null;
 
 export const Route = createFileRoute("/_app/settings/")({
-  loader: () => {
-    throw redirect({ replace: true, to: "/settings/profile" });
-  },
+  component: LegacySettingsIndex,
 });

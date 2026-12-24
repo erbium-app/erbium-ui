@@ -43,7 +43,6 @@ import { ChatTitle } from "@/components/chat-title";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { callApi } from "@/http/client";
 import {
-  readLastWorkspace,
   readSidebarCookies,
   saveLastWorkspace,
   saveSidebarOpen,
@@ -102,24 +101,11 @@ const copyLink = (href: string) => async () =>
 const sidebarViewOf = (pathname: string) => {
   const [first, , third] = pathname.split("/").filter(Boolean);
 
-  if (first === "settings") {
-    return "personal-settings";
-  }
-
-  if (first === "w" && third === "settings") {
-    return "workspace-settings";
-  }
-
-  return "app";
+  return first === "w" && third === "settings" ? "settings" : "app";
 };
 
 const selectSidebarView = (location: { pathname: string }) =>
   sidebarViewOf(location.pathname);
-
-// Headers live inside SidebarView, so repeat the header band rules SidebarHeader applies to the
-// panel's direct first child. That keeps the row level with the page header beside it.
-const viewHeaderClassName =
-  "grid-rows-[minmax(var(--sidebar-header-height),auto)] items-center pt-0";
 
 const AppNavigation = ({
   workspace,
@@ -162,13 +148,13 @@ const AppNavigation = ({
   </SidebarNav>
 );
 
-const WorkspaceSettingsNavigation = ({
+const SettingsNavigation = ({
   workspace,
 }: {
   workspace: WorkspaceWithOrganization;
 }) => (
   <>
-    <SidebarHeader className={viewHeaderClassName}>
+    <SidebarHeader>
       <SidebarBack
         to="/w/$workspaceSlug"
         params={{ workspaceSlug: workspace.slug }}
@@ -176,10 +162,30 @@ const WorkspaceSettingsNavigation = ({
         Back to workspace
       </SidebarBack>
     </SidebarHeader>
-    <SidebarNav
-      label="Workspace settings"
-      scrollRestorationId="workspace-settings-nav"
-    >
+    <SidebarNav label="Settings" scrollRestorationId="settings-nav">
+      <SidebarSection>
+        <SidebarSectionLabel>Personal</SidebarSectionLabel>
+        <SidebarList>
+          <SidebarItem>
+            <SidebarItemLink
+              to="/w/$workspaceSlug/settings/profile"
+              params={{ workspaceSlug: workspace.slug }}
+            >
+              <Icon name="user" />
+              <SidebarItemLabel>Profile</SidebarItemLabel>
+            </SidebarItemLink>
+          </SidebarItem>
+          <SidebarItem>
+            <SidebarItemLink
+              to="/w/$workspaceSlug/settings/appearance"
+              params={{ workspaceSlug: workspace.slug }}
+            >
+              <Icon name="sun-01" />
+              <SidebarItemLabel>Appearance</SidebarItemLabel>
+            </SidebarItemLink>
+          </SidebarItem>
+        </SidebarList>
+      </SidebarSection>
       <SidebarSection>
         <SidebarSectionLabel>{workspace.name}</SidebarSectionLabel>
         <SidebarList>
@@ -207,55 +213,18 @@ const WorkspaceSettingsNavigation = ({
   </>
 );
 
-const PersonalSettingsNavigation = ({ backSlug }: { backSlug: string }) => (
-  <>
-    <SidebarHeader className={viewHeaderClassName}>
-      <SidebarBack to="/w/$workspaceSlug" params={{ workspaceSlug: backSlug }}>
-        Back to workspace
-      </SidebarBack>
-    </SidebarHeader>
-    <SidebarNav
-      label="Personal settings"
-      scrollRestorationId="personal-settings-nav"
-    >
-      <SidebarSection>
-        <SidebarSectionLabel>Personal</SidebarSectionLabel>
-        <SidebarList>
-          <SidebarItem>
-            <SidebarItemLink to="/settings/profile">
-              <Icon name="user" />
-              <SidebarItemLabel>Profile</SidebarItemLabel>
-            </SidebarItemLink>
-          </SidebarItem>
-          <SidebarItem>
-            <SidebarItemLink to="/settings/appearance">
-              <Icon name="sun-01" />
-              <SidebarItemLabel>Appearance</SidebarItemLabel>
-            </SidebarItemLink>
-          </SidebarItem>
-        </SidebarList>
-      </SidebarSection>
-    </SidebarNav>
-  </>
-);
-
-/* The sidebar: workspace switcher and chat list, swapping to settings views. */
+/* The sidebar: workspace switcher and chat list, swapping to the settings view. */
 const Sidebar = ({
   account,
   workspace,
   chats,
-  lastWorkspaceSlug,
 }: {
   account: Account;
   workspace: WorkspaceWithOrganization | undefined;
   chats: readonly SidebarChat[];
-  lastWorkspaceSlug: string | undefined;
 }) => {
   const view = useLocation({ select: selectSidebarView });
   const listed = useSidebarChats(chats, workspace?.slug ?? "");
-
-  const personalBackSlug =
-    lastWorkspaceSlug ?? account.workspaces[0]?.slug ?? "";
 
   return (
     <SidebarPanel variant="inset">
@@ -263,7 +232,7 @@ const Sidebar = ({
         <SidebarView value="app">
           {workspace === undefined ? null : (
             <>
-              <SidebarHeader className={viewHeaderClassName}>
+              <SidebarHeader>
                 <WorkspaceSwitcher
                   organizations={account.organizations}
                   workspace={workspace}
@@ -274,14 +243,9 @@ const Sidebar = ({
             </>
           )}
         </SidebarView>
-        <SidebarView value="workspace-settings">
+        <SidebarView value="settings">
           {workspace === undefined ? null : (
-            <WorkspaceSettingsNavigation workspace={workspace} />
-          )}
-        </SidebarView>
-        <SidebarView value="personal-settings">
-          {personalBackSlug === "" ? null : (
-            <PersonalSettingsNavigation backSlug={personalBackSlug} />
+            <SettingsNavigation workspace={workspace} />
           )}
         </SidebarView>
       </SidebarViews>
@@ -295,7 +259,7 @@ const Sidebar = ({
  * the content region scrolls, so pages such as a chat can pin their own composer to the bottom.
  */
 const AppLayout = () => {
-  const { sidebar, account, lastWorkspaceSlug } = Route.useLoaderData();
+  const { sidebar, account } = Route.useLoaderData();
 
   const workspaceMatch = useMatch({
     from: "/_app/w/$workspaceSlug",
@@ -320,12 +284,7 @@ const AppLayout = () => {
       onOpenChange={saveSidebarOpen}
       onWidthChange={saveSidebarWidth}
     >
-      <Sidebar
-        account={account}
-        workspace={workspace}
-        chats={chats}
-        lastWorkspaceSlug={lastWorkspaceSlug}
-      />
+      <Sidebar account={account} workspace={workspace} chats={chats} />
       <SidebarInset>
         <AppShellHeader>
           <AppHeader chats={chats} />
@@ -344,6 +303,5 @@ export const Route = createFileRoute("/_app")({
   loader: async () => ({
     sidebar: readSidebarCookies(),
     account: await callApi((api) => api.account.me()),
-    lastWorkspaceSlug: readLastWorkspace(),
   }),
 });
