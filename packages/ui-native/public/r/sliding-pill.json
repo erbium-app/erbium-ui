@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium sliding pill for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface SlidingPillProps {\n  className?: string | undefined;\n  /** Where the primitive has put the pill, or `null` before layout. */\n  rect: { width: number; x: number } | null;\n}\n\n/**\n * The raised pill under an open tab or the active segment. It appears in place, then slides from\n * where it was. Place it inside the primitive's indicator, which sets its position and height.\n */\nconst SlidingPill = ({ className, rect }: SlidingPillProps) => {\n  const x = rect?.x ?? 0;\n  const target = rect?.width ?? 0;\n  const offset = useSharedValue(0);\n  // Its real width from the start: Android may not repaint a view that grows from nothing.\n  const width = useSharedValue(target);\n  const previous = React.useRef<{ width: number; x: number } | null>(null);\n\n  React.useLayoutEffect(() => {\n    const from = previous.current;\n\n    if (target === 0) {\n      return;\n    }\n\n    previous.current = { width: target, x };\n\n    if (from === null) {\n      width.value = target;\n\n      return;\n    }\n\n    offset.value = from.x - x;\n    width.value = from.width;\n    offset.value = withTiming(0, motion.slide);\n    width.value = withTiming(target, motion.slide);\n  }, [offset, target, width, x]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ translateX: offset.value }],\n    width: width.value,\n  }));\n\n  return (\n    <Animated.View\n      className={cn(\"h-full self-start rounded-md surface-control\", className)}\n      style={style}\n    />\n  );\n};\n\nexport { SlidingPill };\n",
+      "path": "src/components/sliding-pill.tsx",
+      "target": "@ui/sliding-pill.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "sliding-pill",
+  "title": "Sliding Pill",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": ["@erbium/motion", "@erbium/utils"]
+}

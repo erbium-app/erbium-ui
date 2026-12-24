@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium stateful icon for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { StyleSheet, View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface LayerProps {\n  active: boolean;\n  children: React.ReactNode;\n}\n\n/** One of the icons. The active one gives the stack its size; the others lie over its middle. */\nconst Layer = ({ active, children }: LayerProps) => {\n  const shown = useSharedValue(active ? 1 : 0);\n\n  React.useEffect(() => {\n    shown.value = withTiming(active ? 1 : 0, motion.slide);\n  }, [active, shown]);\n\n  const style = useAnimatedStyle(() => ({\n    opacity: shown.value,\n    transform: [{ scale: 0.5 + shown.value * 0.5 }],\n  }));\n\n  return (\n    <Animated.View\n      className=\"items-center justify-center\"\n      style={[active ? null : StyleSheet.absoluteFill, style]}\n    >\n      {children}\n    </Animated.View>\n  );\n};\n\ninterface StatefulIconProps<TState extends string> extends Omit<\n  ViewProps,\n  \"children\" | \"className\"\n> {\n  className?: string | undefined;\n  /** What to show for each state, such as an `Icon` or a `Spinner`. */\n  icons: Readonly<Record<TState, React.ReactNode>>;\n  /** The key of the icon to show. */\n  state: TState;\n}\n\n/** Fades from one icon to another when `state` changes. Name the control around it. */\nconst StatefulIcon = <TState extends string>({\n  className,\n  icons,\n  state,\n  ...props\n}: StatefulIconProps<TState>) => (\n  <View\n    accessibilityElementsHidden\n    importantForAccessibility=\"no-hide-descendants\"\n    {...props}\n    className={cn(\"shrink-0 items-center justify-center\", className)}\n  >\n    {Object.entries<React.ReactNode>(icons).map(([name, icon]) => (\n      <Layer active={name === state} key={name}>\n        {icon}\n      </Layer>\n    ))}\n  </View>\n);\n\nexport { StatefulIcon };\n\nexport type { StatefulIconProps };\n",
+      "path": "src/components/stateful-icon.tsx",
+      "target": "@ui/stateful-icon.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "stateful-icon",
+  "title": "Stateful Icon",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": ["@erbium/motion", "@erbium/utils"]
+}

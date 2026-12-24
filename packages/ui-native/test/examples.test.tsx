@@ -28,6 +28,7 @@ const internal = new Set([
   "reveal",
   "rotating-chevron",
   "scroll-list",
+  "sliding-pill",
   "text-scope",
 ]);
 

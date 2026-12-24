@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";
 
-import { useDirection } from "#direction/index";
 import type { ChangeDetails } from "#internal/change-details";
 import { createPartContext } from "#internal/context";
+import { MovingIndicator } from "#internal/moving-indicator";
+import type { MovingIndicatorProps } from "#internal/moving-indicator";
 import { Part } from "#internal/part";
 import type {
   PressablePartProps,
@@ -46,10 +47,7 @@ interface TabsTabProps extends Omit<
   value: string;
 }
 
-/** Where the selected tab is in its list, or `null` before layout. */
-type TabsIndicatorProps = Omit<ViewPartProps<TabsState>, "children"> & {
-  children?: React.ReactNode | ((rect: Rect) => React.ReactNode);
-};
+type TabsIndicatorProps = MovingIndicatorProps<TabsState>;
 
 interface TabsPanelProps extends ViewPartProps<TabsState> {
   /** Keeps the panel mounted, out of sight, while another is open. @default false */
@@ -165,44 +163,14 @@ const useTabsIndicator = (): Rect | null => {
 };
 
 /** Marks the selected tab. Place it inside the list; it covers the tab it marks. */
-const Indicator = ({ children, ...props }: TabsIndicatorProps) => {
+const Indicator = (props: TabsIndicatorProps) => {
   const { listWidth, state } = useTabs("Tabs.Indicator");
-  const direction = useDirection();
-  const rect = useTabsIndicator();
-
-  if (rect === null) {
-    return null;
-  }
 
   return (
-    <Part
-      as="view"
-      own={{
-        pointerEvents: "none",
-        style: {
-          height: rect.height,
-          position: "absolute",
-          /*
-           * Layout is reported from the left edge, but apps may swap `left` and `right` in
-           * right-to-left text. The start edge and a translation mean the same either way.
-           */
-          start: 0,
-          top: 0,
-          transform: [
-            {
-              translateX:
-                direction === "rtl" ? rect.x + rect.width - listWidth : rect.x,
-            },
-            { translateY: rect.y },
-          ],
-          width: rect.width,
-        },
-      }}
-      props={{
-        ...props,
-        // oxlint-disable-next-line anti-slop/no-runtime-typeof -- children are content or a function of the rect.
-        children: typeof children === "function" ? children(rect) : children,
-      }}
+    <MovingIndicator
+      containerWidth={listWidth}
+      props={props}
+      rect={useTabsIndicator()}
       state={state}
     />
   );

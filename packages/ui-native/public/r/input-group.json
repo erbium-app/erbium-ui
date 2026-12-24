@@ -12,7 +12,7 @@
   "name": "input-group",
   "title": "Input Group",
   "type": "registry:ui",
-  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
   "registryDependencies": [
     "@erbium/box",
     "@erbium/button",

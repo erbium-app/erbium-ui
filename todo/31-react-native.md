@@ -41,6 +41,8 @@ There is no `packages/core`: position, range and toast logic did not turn out to
 - No search inside `Menu` or `Select`, no trigger handles, no `SkeletonProvider` or `SkeletonSuspense`, and no shake on a rejected submit.
 - `Table` columns need a width or `flex-1`. `Slider` has no marks. A busy `Attachment` pulses instead of drawing a beam.
 - `Link` opens a URL. For a screen of the app, pass `onPress` or wrap it in the router's link.
+- `OTPField` is one text input under slots that only draw, so a slot in the middle cannot be edited alone. `NumberField` shows plain digits while it is edited and has no scrubbing; Hermes has no `formatToParts` on iOS, so it reads a locale's marks off formatted numbers.
+- A segment or tab is as wide as its label. To fill a row, give each one `flex-1`: Yoga stretches a row that fits its content as soon as a child has `grow`.
 - `Control.ImageUpload` calls `onPress`; the app opens its own picker.
 
 ## Notes from the reference projects
@@ -51,11 +53,28 @@ There is no `packages/core`: position, range and toast logic did not turn out to
 
 ## Open
 
-Nothing is committed or published.
+Nothing is published.
 
-**Checked:** 94 primitive tests and 115 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
+**Checked:** 130 primitive tests and 199 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
 
-**Not checked:** anything on a device. Look at fonts, icons, popup positions, the back button, the keyboard, gestures, dark mode, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+**Seen in the Android emulator:** home, cards, inputs, the back button, dark mode, number field, OTP field, password input, segmented control.
+
+**Not checked:** iOS, and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+
+**Known bug:** on Android in Expo Go, a popped screen loses its content before it slides out, and after a few deep links in a row the app can stay blank until it reloads. The cause is not known. A development build was not tried.
+
+**What remains to port**
+
+| Step | Components | Waits for |
+| --- | --- | --- |
+| 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Where the DOM-free `core.ts` files of `packages/react` live |
+| 2. Panels | drawer, sheet | One bottom sheet or two components, and `react-native-gesture-handler` |
+| 3. Pickers, inside the panel | combobox, autocomplete, command, cascader, calendar, date picker | Step 2 |
+| 4. Forms | form, questionnaire | Steps 1 to 3, and TanStack Form as the binding |
+| 5. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Step 2 for gestures |
+| Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
+
+For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.
 
 **To do**
 

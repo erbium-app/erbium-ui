@@ -22,6 +22,7 @@ import {
   CollapsibleTrigger,
 } from "./collapsible";
 import { Icon } from "./icon";
+import { SegmentedControl, SegmentedControlItem } from "./segmented-control";
 import { SelectContent } from "./select";
 import { Separator } from "./separator";
 import { Switch as StyledSwitch } from "./switch";
@@ -144,34 +145,32 @@ const Segments = ({
   options,
   ...props
 }: SegmentsProps) => (
-  <RadioGroup
+  <SegmentedControl
     aria-label={useControlRow("Control.Segments")}
-    {...props}
     className={cn(
-      "ms-auto shrink flex-row items-stretch self-stretch rounded-md surface-well p-0.5",
+      "ms-auto min-h-0 shrink self-stretch rounded-md p-0.5",
       className
     )}
-    onValueChange={(value) => onValueChange?.(value)}
+    indicatorClassName="rounded-sm"
+    render={
+      <RadioGroup
+        {...props}
+        onValueChange={(value) => onValueChange?.(value)}
+      />
+    }
   >
     {options.map(({ label, value }) => (
-      <Radio.Root
+      <SegmentedControlItem
         aria-label={label}
-        className={({ checked }) =>
-          cn(
-            "min-w-9 shrink items-center justify-center rounded-sm px-2",
-            checked && "surface-control"
-          )
-        }
+        className="min-h-0 min-w-9 rounded-sm px-2"
         hitSlop={rowHitSlop}
         key={value}
-        value={value}
+        render={<Radio.Root value={value} />}
       >
-        <StyledText className="text-control-sm" numberOfLines={1}>
-          {label}
-        </StyledText>
-      </Radio.Root>
+        <StyledText numberOfLines={1}>{label}</StyledText>
+      </SegmentedControlItem>
     ))}
-  </RadioGroup>
+  </SegmentedControl>
 );
 
 interface ChoiceProps extends CommonProps, Omit<SegmentsProps, "className"> {}

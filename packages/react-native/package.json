@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react-native",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unstyled, accessible React Native primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -65,10 +65,14 @@
     "./input": "./src/input/index.tsx",
     "./menu": "./src/menu/index.tsx",
     "./meter": "./src/meter/index.tsx",
+    "./number-field": "./src/number-field/index.tsx",
+    "./otp-field": "./src/otp-field/index.tsx",
+    "./password-field": "./src/password-field/index.tsx",
     "./popover": "./src/popover/index.tsx",
     "./portal": "./src/portal/index.tsx",
     "./progress": "./src/progress/index.tsx",
     "./radio-group": "./src/radio-group/index.tsx",
+    "./segmented-control": "./src/segmented-control/index.tsx",
     "./select": "./src/select/index.tsx",
     "./separator": "./src/separator/index.tsx",
     "./slider": "./src/slider/index.tsx",
@@ -136,6 +140,18 @@
         "types": "./dist/meter/index.d.ts",
         "default": "./dist/meter/index.js"
       },
+      "./number-field": {
+        "types": "./dist/number-field/index.d.ts",
+        "default": "./dist/number-field/index.js"
+      },
+      "./otp-field": {
+        "types": "./dist/otp-field/index.d.ts",
+        "default": "./dist/otp-field/index.js"
+      },
+      "./password-field": {
+        "types": "./dist/password-field/index.d.ts",
+        "default": "./dist/password-field/index.js"
+      },
       "./popover": {
         "types": "./dist/popover/index.d.ts",
         "default": "./dist/popover/index.js"
@@ -151,6 +167,10 @@
       "./radio-group": {
         "types": "./dist/radio-group/index.d.ts",
         "default": "./dist/radio-group/index.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/segmented-control/index.d.ts",
+        "default": "./dist/segmented-control/index.js"
       },
       "./select": {
         "types": "./dist/select/index.d.ts",

@@ -519,7 +519,7 @@ const section = (heading: string, { description, props }: Part) => {
 };
 
 const isComponent = (name: string) =>
-  /^[A-Z][a-z]/u.test(name) && !name.endsWith("Context");
+  /^[A-Z]+[a-z]/u.test(name) && !name.endsWith("Context");
 
 /** Every component a module exports, with the parts of its namespaces. */
 const moduleApi = (file: string) => {

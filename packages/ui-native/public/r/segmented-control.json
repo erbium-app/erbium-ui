@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium segmented control for React Native.",
+  "files": [
+    {
+      "content": "import {\n  SegmentedControl as SegmentedControlPrimitive,\n  useSegmentedControlIndicator,\n} from \"@erbium-ui/react-native/segmented-control\";\nimport type {\n  SegmentedControlItemProps as SegmentedControlItemPrimitiveProps,\n  SegmentedControlRootProps,\n} from \"@erbium-ui/react-native/segmented-control\";\n\nimport { SlidingPill } from \"@/registry/erbium/ui/sliding-pill\";\nimport { TextScope } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { splitTextClasses } from \"@/registry/erbium/lib/text-class\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Indicator = ({ className }: { className?: string | undefined }) => (\n  <SegmentedControlPrimitive.Indicator>\n    <SlidingPill className={className} rect={useSegmentedControlIndicator()} />\n  </SegmentedControlPrimitive.Indicator>\n);\n\ninterface SegmentedControlProps extends Styled<SegmentedControlRootProps> {\n  /** Styles the pill under the active segment. */\n  indicatorClassName?: string | undefined;\n}\n\n/**\n * Segments with a pill that slides to the active one. The element in `render` decides what the\n * choice does: a `RadioGroup` for a value, or a `ToggleGroup` for a mode that can be cleared, both\n * from `@erbium-ui/react-native`. Use Tabs when each segment shows a panel.\n */\nconst SegmentedControl = ({\n  children,\n  className,\n  indicatorClassName,\n  ...props\n}: SegmentedControlProps) => (\n  <SegmentedControlPrimitive.Root\n    {...props}\n    className={cn(\n      \"min-h-control flex-row items-stretch self-start rounded-lg surface-well p-0.75 data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-error data-disabled:opacity-50\",\n      className\n    )}\n  >\n    <Indicator className={indicatorClassName} />\n    {children}\n  </SegmentedControlPrimitive.Root>\n);\n\ntype SegmentedControlItemProps = Styled<SegmentedControlItemPrimitiveProps>;\n\n/**\n * One segment. Pass its behavior to `render`: `<Radio.Root value=\"…\" />` or `<Toggle value=\"…\" />`.\n * It is as wide as its label; in a control with `w-full`, give each segment `flex-1`.\n */\nconst SegmentedControlItem = ({\n  children,\n  className = \"\",\n  ...props\n}: SegmentedControlItemProps) => {\n  const own = splitTextClasses(className);\n\n  return (\n    <SegmentedControlPrimitive.Item\n      hitSlop={hitSlopFor(28)}\n      {...props}\n      className={cn(\n        \"min-h-6.5 shrink flex-row items-center justify-center gap-tight rounded-md px-control-inset\",\n        own.view\n      )}\n    >\n      {({ active }) => (\n        <TextScope\n          className={cn(\n            \"text-control-sm\",\n            active ? \"text-foreground\" : \"text-muted-foreground\",\n            own.text\n          )}\n          iconClassName=\"size-control-icon\"\n        >\n          {children}\n        </TextScope>\n      )}\n    </SegmentedControlPrimitive.Item>\n  );\n};\n\nexport { SegmentedControl, SegmentedControlItem };\n\nexport type { SegmentedControlItemProps, SegmentedControlProps };\n",
+      "path": "src/components/segmented-control.tsx",
+      "target": "@ui/segmented-control.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "segmented-control",
+  "title": "Segmented Control",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+  "registryDependencies": [
+    "@erbium/hit-slop",
+    "@erbium/sliding-pill",
+    "@erbium/text-class",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

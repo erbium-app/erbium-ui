@@ -22,7 +22,7 @@ describe("native API tables", () => {
       const listed = headings(componentApi(name));
 
       const exported = readModule(`${root}${source}`).exported.filter(
-        (entry) => /^[A-Z][a-z]/u.test(entry) && !entry.endsWith("Context")
+        (entry) => /^[A-Z]+[a-z]/u.test(entry) && !entry.endsWith("Context")
       );
 
       expect(

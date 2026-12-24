@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium number field for React Native.",
+  "files": [
+    {
+      "content": "import { NumberField as NumberFieldPrimitive } from \"@erbium-ui/react-native/number-field\";\nimport type {\n  NumberFieldGroupProps as NumberFieldGroupPrimitiveProps,\n  NumberFieldInputProps as NumberFieldInputPrimitiveProps,\n  NumberFieldRootProps,\n  NumberFieldStepProps as NumberFieldStepPrimitiveProps,\n} from \"@erbium-ui/react-native/number-field\";\nimport * as React from \"react\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon\";\n\nconst sizes = {\n  default: { button: \"px-2\", height: 32, input: \"control-size\" },\n  lg: { button: \"px-2\", height: 36, input: \"control-size-lg\" },\n  sm: { button: \"px-1.5\", height: 28, input: \"control-size-sm\" },\n} as const;\n\ntype NumberFieldSize = keyof typeof sizes;\n\nconst SizeContext = React.createContext<NumberFieldSize>(\"default\");\n\ninterface NumberFieldProps extends Styled<NumberFieldRootProps> {\n  size?: NumberFieldSize | undefined;\n}\n\n/** A number, typed or changed in steps. Set `min={0}` for a keyboard with digits only. */\nconst NumberField = ({\n  className,\n  size = \"default\",\n  ...props\n}: NumberFieldProps) => (\n  <SizeContext.Provider value={size}>\n    <NumberFieldPrimitive.Root\n      {...props}\n      className={cn(\"w-full gap-related\", className)}\n    />\n  </SizeContext.Provider>\n);\n\ntype NumberFieldGroupProps = Styled<NumberFieldGroupPrimitiveProps>;\n\nconst NumberFieldGroup = ({ className, ...props }: NumberFieldGroupProps) => (\n  <NumberFieldPrimitive.Group\n    {...props}\n    className={cn(\n      \"w-full flex-row items-stretch rounded-lg surface-field data-disabled:opacity-50\",\n      className\n    )}\n  />\n);\n\ntype NumberFieldInputProps = Omit<\n  Styled<NumberFieldInputPrimitiveProps>,\n  \"children\"\n>;\n\nconst NumberFieldInput = ({ className, ...props }: NumberFieldInputProps) => (\n  <NumberFieldPrimitive.Input\n    cursorColorClassName=\"accent-foreground\"\n    placeholderTextColorClassName=\"accent-muted-foreground\"\n    selectionColorClassName=\"accent-selection\"\n    textAlignVertical=\"center\"\n    {...props}\n    className={cn(\n      sizes[React.useContext(SizeContext)].input,\n      \"min-w-0 flex-1 text-center text-field text-foreground tabular-nums\",\n      className\n    )}\n  />\n);\n\ntype NumberFieldStepProps = Styled<NumberFieldStepPrimitiveProps>;\n\nconst useStepProps = (\n  className: string | undefined,\n  children: React.ReactNode\n) => {\n  const { button, height } = sizes[React.useContext(SizeContext)];\n\n  return {\n    hitSlop: hitSlopFor(height),\n    ...scoped(\n      cn(\n        \"shrink-0 items-center justify-center rounded-lg surface-flat text-muted-foreground data-disabled:opacity-50\",\n        button,\n        className\n      ),\n      children,\n      \"size-4\"\n    ),\n  };\n};\n\n/** Lowers the number. Holding it keeps going. */\nconst NumberFieldDecrement = ({\n  children,\n  className,\n  ...props\n}: NumberFieldStepProps) => (\n  <NumberFieldPrimitive.Decrement\n    {...props}\n    {...useStepProps(className, children ?? <Icon name=\"minus\" />)}\n  />\n);\n\n/** Raises the number. Holding it keeps going. */\nconst NumberFieldIncrement = ({\n  children,\n  className,\n  ...props\n}: NumberFieldStepProps) => (\n  <NumberFieldPrimitive.Increment\n    {...props}\n    {...useStepProps(className, children ?? <Icon name=\"plus\" />)}\n  />\n);\n\nexport {\n  NumberField,\n  NumberFieldDecrement,\n  NumberFieldGroup,\n  NumberFieldIncrement,\n  NumberFieldInput,\n};\n\nexport type {\n  NumberFieldGroupProps,\n  NumberFieldInputProps,\n  NumberFieldProps,\n  NumberFieldStepProps,\n};\n",
+      "path": "src/components/number-field.tsx",
+      "target": "@ui/number-field.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "number-field",
+  "title": "Number Field",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+  "registryDependencies": [
+    "@erbium/hit-slop",
+    "@erbium/icon",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

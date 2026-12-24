@@ -16,7 +16,7 @@
       "name": "accordion",
       "title": "Accordion",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/reveal",
@@ -63,7 +63,7 @@
       "title": "Alert Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -130,7 +130,7 @@
       "name": "avatar",
       "title": "Avatar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/children",
@@ -232,7 +232,7 @@
       "title": "Button",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -335,7 +335,7 @@
       "title": "Checkbox",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -402,7 +402,7 @@
       "name": "collapsible",
       "title": "Collapsible",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/reveal",
         "@erbium/text-scope",
@@ -422,14 +422,14 @@
       "name": "context-menu",
       "title": "Context Menu",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": ["@erbium/menu"]
     },
     {
       "description": "Erbium control for React Native.",
       "files": [
         {
-          "content": "import { Field as FieldPrimitive } from \"@erbium-ui/react-native/field\";\nimport { Input as InputPrimitive } from \"@erbium-ui/react-native/input\";\nimport type { InputProps } from \"@erbium-ui/react-native/input\";\nimport { Radio, RadioGroup } from \"@erbium-ui/react-native/radio-group\";\nimport { Select as SelectPrimitive } from \"@erbium-ui/react-native/select\";\nimport { Slider as SliderPrimitive } from \"@erbium-ui/react-native/slider\";\nimport * as React from \"react\";\nimport { Image, Pressable, View } from \"react-native\";\nimport type { ImageSourcePropType, PressableProps } from \"react-native\";\n\nimport { RotatingChevron } from \"@/registry/erbium/ui/rotating-chevron\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/registry/erbium/ui/collapsible\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { SelectContent } from \"@/registry/erbium/ui/select\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\nimport { Switch as StyledSwitch } from \"@/registry/erbium/ui/switch\";\nimport { Text as StyledText } from \"@/registry/erbium/ui/text\";\n\n/*\n * Compact settings rows: a label at the start and a control at the end, on one raised surface. The\n * whole row is the control's touch area where the control allows it.\n */\n\nconst rowClassName =\n  \"control-size w-full flex-row items-center rounded-lg surface-control text-control-sm text-foreground data-disabled:opacity-50\";\n\nconst labelClassName = \"shrink-0 text-control text-muted-foreground\";\nconst rowHitSlop = hitSlopFor(32);\n\ninterface CommonProps {\n  className?: string | undefined;\n  disabled?: boolean | undefined;\n  label: string;\n}\n\ninterface Option {\n  label: string;\n  value: string;\n}\n\nconst Group = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"w-full gap-related\", className)} />\n);\n\ninterface SectionProps {\n  children?: React.ReactNode;\n  className?: string | undefined;\n  /** @default true */\n  defaultOpen?: boolean | undefined;\n  onOpenChange?: ((open: boolean) => void) | undefined;\n  open?: boolean | undefined;\n  title: string;\n}\n\n/** Rows under a heading that folds them away. */\nconst Section = ({\n  children,\n  className,\n  defaultOpen = true,\n  onOpenChange,\n  open: controlled,\n  title,\n}: SectionProps) => {\n  const [own, setOwn] = React.useState(defaultOpen);\n  const open = controlled ?? own;\n\n  return (\n    <Collapsible\n      className={cn(\"w-full\", className)}\n      onOpenChange={(next) => {\n        setOwn(next);\n        onOpenChange?.(next);\n      }}\n      open={open}\n    >\n      <Separator className=\"mb-2\" />\n      <CollapsibleTrigger\n        className=\"min-h-control w-full flex-row items-center justify-between text-control text-muted-foreground active:opacity-60\"\n        hitSlop={rowHitSlop}\n      >\n        {title}\n        <RotatingChevron className=\"size-4\" open={open} />\n      </CollapsibleTrigger>\n      <CollapsibleContent>\n        <Group className=\"py-2\">{children}</Group>\n      </CollapsibleContent>\n    </Collapsible>\n  );\n};\n\nconst RowContext = React.createContext<string | null>(null);\n\n/** The label of the row around it, for a control composed inside one. */\nconst useControlRow = (part: string) => {\n  const label = React.useContext(RowContext);\n\n  if (label === null) {\n    throw new Error(`<${part}> must be inside <Control.Row>.`);\n  }\n\n  return label;\n};\n\ninterface RowProps extends BoxProps {\n  label: string;\n}\n\n/** A labelled row. Compose anything after the label. */\nconst Row = ({ children, className, label, ...props }: RowProps) => (\n  <RowContext.Provider value={label}>\n    <Box {...props} className={cn(rowClassName, className)}>\n      <StyledText className={labelClassName} numberOfLines={1}>\n        {label}\n      </StyledText>\n      {children}\n    </Box>\n  </RowContext.Provider>\n);\n\ninterface SegmentsProps {\n  className?: string | undefined;\n  defaultValue?: string | undefined;\n  disabled?: boolean | undefined;\n  onValueChange?: ((value: string) => void) | undefined;\n  options: readonly Option[];\n  value?: string | undefined;\n}\n\n/** A few choices side by side, named by their row. */\nconst Segments = ({\n  className,\n  onValueChange,\n  options,\n  ...props\n}: SegmentsProps) => (\n  <RadioGroup\n    aria-label={useControlRow(\"Control.Segments\")}\n    {...props}\n    className={cn(\n      \"ms-auto shrink flex-row items-stretch self-stretch rounded-md surface-well p-0.5\",\n      className\n    )}\n    onValueChange={(value) => onValueChange?.(value)}\n  >\n    {options.map(({ label, value }) => (\n      <Radio.Root\n        aria-label={label}\n        className={({ checked }) =>\n          cn(\n            \"min-w-9 shrink items-center justify-center rounded-sm px-2\",\n            checked && \"surface-control\"\n          )\n        }\n        hitSlop={rowHitSlop}\n        key={value}\n        value={value}\n      >\n        <StyledText className=\"text-control-sm\" numberOfLines={1}>\n          {label}\n        </StyledText>\n      </Radio.Root>\n    ))}\n  </RadioGroup>\n);\n\ninterface ChoiceProps extends CommonProps, Omit<SegmentsProps, \"className\"> {}\n\nconst segmentedRowClassName = \"py-0.5 pe-0.5\";\n\nconst Segmented = ({\n  className,\n  disabled = false,\n  label,\n  ...props\n}: ChoiceProps) => (\n  <Row\n    className={cn(segmentedRowClassName, className)}\n    data-disabled={disabled}\n    label={label}\n  >\n    <Segments className=\"max-w-[65%]\" disabled={disabled} {...props} />\n  </Row>\n);\n\ninterface CheckedProps extends CommonProps {\n  checked?: boolean | undefined;\n  /** @default false */\n  defaultChecked?: boolean | undefined;\n  onCheckedChange?: ((checked: boolean) => void) | undefined;\n}\n\nconst onOff: readonly Option[] = [\n  { label: \"Off\", value: \"off\" },\n  { label: \"On\", value: \"on\" },\n];\n\nconst toOnOff = (checked: boolean) => (checked ? \"on\" : \"off\");\n\n/** An Off/On pair of segments. */\nconst Toggle = ({\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  ...props\n}: CheckedProps) => (\n  <Segmented\n    {...props}\n    defaultValue={toOnOff(defaultChecked)}\n    onValueChange={(value) => onCheckedChange?.(value === \"on\")}\n    options={onOff}\n    value={checked === undefined ? undefined : toOnOff(checked)}\n  />\n);\n\nconst Switch = ({\n  checked,\n  className,\n  defaultChecked,\n  disabled = false,\n  label,\n  onCheckedChange,\n}: CheckedProps) => (\n  <Row className={className} data-disabled={disabled} label={label}>\n    <StyledSwitch\n      aria-label={label}\n      checked={checked}\n      // The row fades as one.\n      className=\"ms-auto data-disabled:opacity-100\"\n      defaultChecked={defaultChecked}\n      disabled={disabled}\n      onCheckedChange={(next) => onCheckedChange?.(next)}\n    />\n  </Row>\n);\n\ninterface TextProps\n  extends\n    CommonProps,\n    Omit<InputProps, \"children\" | \"className\" | \"disabled\"> {}\n\nconst valueClassName = \"ms-auto flex-1 text-end text-field text-foreground\";\n\nconst Text = ({\n  className,\n  disabled = false,\n  label,\n  multiline = false,\n  ...props\n}: TextProps) => (\n  <FieldPrimitive.Root\n    className={cn(rowClassName, multiline && \"items-start\", className)}\n    disabled={disabled}\n  >\n    <FieldPrimitive.Label className={labelClassName} numberOfLines={1}>\n      {label}\n    </FieldPrimitive.Label>\n    <InputPrimitive\n      cursorColorClassName=\"accent-foreground\"\n      multiline={multiline}\n      placeholderTextColorClassName=\"accent-muted-foreground\"\n      selectionColorClassName=\"accent-selection\"\n      {...props}\n      className={cn(valueClassName, multiline && \"max-h-40 min-h-5\")}\n    />\n  </FieldPrimitive.Root>\n);\n\ntype TextareaProps = Omit<TextProps, \"multiline\">;\n\nconst Textarea = (props: TextareaProps) => <Text {...props} multiline />;\n\ninterface NumberProps extends CommonProps {\n  defaultValue?: number | undefined;\n  formatValue?: ((value: number) => string) | undefined;\n  /** @default 100 */\n  max?: number | undefined;\n  /** @default 0 */\n  min?: number | undefined;\n  onValueChange?: ((value: number) => void) | undefined;\n  onValueCommitted?: ((value: number) => void) | undefined;\n  /** @default 1 */\n  step?: number | undefined;\n  value?: number | undefined;\n}\n\n/** A number the whole row is a slider for. */\nconst ControlNumber = ({\n  className,\n  defaultValue,\n  disabled = false,\n  formatValue = String,\n  label,\n  max = 100,\n  min = 0,\n  onValueChange,\n  onValueCommitted,\n  step = 1,\n  value,\n}: NumberProps) => (\n  <SliderPrimitive.Root\n    className={cn(\n      \"min-h-control w-full overflow-hidden rounded-lg surface-control data-disabled:opacity-50\",\n      className\n    )}\n    defaultValue={defaultValue ?? min}\n    disabled={disabled}\n    max={max}\n    min={min}\n    onValueChange={(next) => onValueChange?.(next)}\n    onValueCommitted={onValueCommitted}\n    step={step}\n    value={value}\n  >\n    <SliderPrimitive.Control className=\"min-h-control flex-1 justify-center\">\n      <SliderPrimitive.Track className=\"absolute inset-0\">\n        <SliderPrimitive.Indicator className=\"h-full bg-value-fill\" />\n        <SliderPrimitive.Thumb className=\"top-1.5 bottom-1.5 w-1 rounded-full bg-foreground/50\" />\n      </SliderPrimitive.Track>\n      <View\n        className=\"flex-row items-center justify-between px-control-inset\"\n        pointerEvents=\"none\"\n      >\n        <SliderPrimitive.Label className={labelClassName} numberOfLines={1}>\n          {label}\n        </SliderPrimitive.Label>\n        <SliderPrimitive.Value className=\"font-mono text-control text-foreground tabular-nums\">\n          {(_, [current]) => formatValue(current ?? min)}\n        </SliderPrimitive.Value>\n      </View>\n    </SliderPrimitive.Control>\n  </SliderPrimitive.Root>\n);\n\ninterface SelectOption extends Option {\n  image?: ImageSourcePropType | undefined;\n}\n\nconst OptionImage = ({ source }: { source: ImageSourcePropType }) => (\n  <Image accessible={false} className=\"size-5 rounded-sm\" source={source} />\n);\n\ninterface SelectProps extends CommonProps {\n  defaultValue?: string | undefined;\n  onValueChange?: ((value: string) => void) | undefined;\n  options: readonly SelectOption[];\n  placeholder?: string | undefined;\n  value?: string | undefined;\n}\n\n/** A row that opens a list. */\nconst Select = ({\n  className,\n  defaultValue,\n  disabled = false,\n  label,\n  onValueChange,\n  options,\n  placeholder,\n  value: controlled,\n}: SelectProps) => {\n  const [own, setOwn] = React.useState(defaultValue);\n  const [open, setOpen] = React.useState(false);\n  const value = controlled ?? own;\n  const image = options.find((option) => option.value === value)?.image;\n\n  return (\n    <SelectPrimitive.Root\n      disabled={disabled}\n      items={options}\n      onOpenChange={setOpen}\n      onValueChange={(next) => {\n        if (next !== null) {\n          setOwn(next);\n          onValueChange?.(next);\n        }\n      }}\n      open={open}\n      value={value ?? null}\n    >\n      <SelectPrimitive.Trigger\n        aria-label={label}\n        hitSlop={rowHitSlop}\n        {...scoped(\n          cn(rowClassName, className),\n          <>\n            <StyledText className={labelClassName} numberOfLines={1}>\n              {label}\n            </StyledText>\n            <View className=\"ms-auto shrink flex-row items-center gap-related\">\n              {image === undefined ? null : <OptionImage source={image} />}\n              <SelectPrimitive.Value\n                className=\"shrink text-control-sm text-foreground\"\n                numberOfLines={1}\n                placeholder={placeholder}\n              />\n              <RotatingChevron\n                className=\"size-3.5 text-muted-foreground\"\n                open={open}\n              />\n            </View>\n          </>\n        )}\n      />\n      <SelectContent align=\"end\">\n        {options.map((option) => (\n          <SelectPrimitive.Item\n            className={({ selected }) =>\n              cn(\n                \"row-size flex-row items-center gap-related rounded-md px-2 active:bg-accent\",\n                selected && \"bg-accent-pressed\"\n              )\n            }\n            key={option.value}\n            value={option.value}\n          >\n            {option.image === undefined ? null : (\n              <OptionImage source={option.image} />\n            )}\n            <SelectPrimitive.ItemText className=\"shrink grow text-control-sm text-popover-foreground\">\n              {option.label}\n            </SelectPrimitive.ItemText>\n            <SelectPrimitive.ItemIndicator>\n              <Icon className=\"size-control-icon\" name=\"check\" />\n            </SelectPrimitive.ItemIndicator>\n          </SelectPrimitive.Item>\n        ))}\n      </SelectContent>\n    </SelectPrimitive.Root>\n  );\n};\n\ntype ImageOption = SelectOption & { image: ImageSourcePropType };\n\ninterface ImageSelectProps extends Omit<SelectProps, \"options\"> {\n  options: readonly ImageOption[];\n}\n\n/** A row that opens a list of pictures. */\nconst ImageSelect = (props: ImageSelectProps) => <Select {...props} />;\n\ninterface ActionProps extends Omit<Styled<PressableProps>, \"children\"> {\n  label: string;\n}\n\n/** A row that runs an action. */\nconst Action = ({\n  className,\n  disabled = false,\n  label,\n  ...props\n}: ActionProps) => (\n  <Pressable\n    aria-disabled={disabled}\n    data-disabled={disabled}\n    disabled={disabled}\n    hitSlop={rowHitSlop}\n    role=\"button\"\n    {...props}\n    {...scoped(cn(rowClassName, \"justify-center\", className), label)}\n  />\n);\n\ninterface ImageUploadProps extends Omit<Styled<PressableProps>, \"children\"> {\n  label: string;\n  /** The current picture. */\n  source?: ImageSourcePropType | undefined;\n}\n\n/** A row for a picture. Open the app's own image picker in `onPress`. */\nconst ImageUpload = ({\n  className,\n  disabled = false,\n  label,\n  source,\n  ...props\n}: ImageUploadProps) => (\n  <Pressable\n    aria-label={label}\n    data-disabled={disabled}\n    disabled={disabled}\n    hitSlop={rowHitSlop}\n    role=\"button\"\n    {...props}\n    {...scoped(\n      cn(rowClassName, className),\n      <>\n        <StyledText className={labelClassName} numberOfLines={1}>\n          {label}\n        </StyledText>\n        <View className=\"ms-auto\">\n          {source === undefined ? (\n            <Icon className=\"size-4 text-muted-foreground\" name=\"image-plus\" />\n          ) : (\n            <OptionImage source={source} />\n          )}\n        </View>\n      </>\n    )}\n  />\n);\n\nconst Control = {\n  Number: ControlNumber,\n  Action,\n  Group,\n  ImageSelect,\n  ImageUpload,\n  Row,\n  Section,\n  Segmented,\n  Segments,\n  Select,\n  Switch,\n  Text,\n  Textarea,\n  Toggle,\n};\n\nexport { Control };\n\nexport type {\n  ActionProps,\n  CheckedProps,\n  ChoiceProps,\n  ImageOption,\n  ImageSelectProps,\n  ImageUploadProps,\n  NumberProps,\n  RowProps,\n  SectionProps,\n  SelectProps,\n  TextareaProps,\n  TextProps,\n};\n",
+          "content": "import { Field as FieldPrimitive } from \"@erbium-ui/react-native/field\";\nimport { Input as InputPrimitive } from \"@erbium-ui/react-native/input\";\nimport type { InputProps } from \"@erbium-ui/react-native/input\";\nimport { Radio, RadioGroup } from \"@erbium-ui/react-native/radio-group\";\nimport { Select as SelectPrimitive } from \"@erbium-ui/react-native/select\";\nimport { Slider as SliderPrimitive } from \"@erbium-ui/react-native/slider\";\nimport * as React from \"react\";\nimport { Image, Pressable, View } from \"react-native\";\nimport type { ImageSourcePropType, PressableProps } from \"react-native\";\n\nimport { RotatingChevron } from \"@/registry/erbium/ui/rotating-chevron\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/registry/erbium/ui/collapsible\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { SegmentedControl, SegmentedControlItem } from \"@/registry/erbium/ui/segmented-control\";\nimport { SelectContent } from \"@/registry/erbium/ui/select\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\nimport { Switch as StyledSwitch } from \"@/registry/erbium/ui/switch\";\nimport { Text as StyledText } from \"@/registry/erbium/ui/text\";\n\n/*\n * Compact settings rows: a label at the start and a control at the end, on one raised surface. The\n * whole row is the control's touch area where the control allows it.\n */\n\nconst rowClassName =\n  \"control-size w-full flex-row items-center rounded-lg surface-control text-control-sm text-foreground data-disabled:opacity-50\";\n\nconst labelClassName = \"shrink-0 text-control text-muted-foreground\";\nconst rowHitSlop = hitSlopFor(32);\n\ninterface CommonProps {\n  className?: string | undefined;\n  disabled?: boolean | undefined;\n  label: string;\n}\n\ninterface Option {\n  label: string;\n  value: string;\n}\n\nconst Group = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"w-full gap-related\", className)} />\n);\n\ninterface SectionProps {\n  children?: React.ReactNode;\n  className?: string | undefined;\n  /** @default true */\n  defaultOpen?: boolean | undefined;\n  onOpenChange?: ((open: boolean) => void) | undefined;\n  open?: boolean | undefined;\n  title: string;\n}\n\n/** Rows under a heading that folds them away. */\nconst Section = ({\n  children,\n  className,\n  defaultOpen = true,\n  onOpenChange,\n  open: controlled,\n  title,\n}: SectionProps) => {\n  const [own, setOwn] = React.useState(defaultOpen);\n  const open = controlled ?? own;\n\n  return (\n    <Collapsible\n      className={cn(\"w-full\", className)}\n      onOpenChange={(next) => {\n        setOwn(next);\n        onOpenChange?.(next);\n      }}\n      open={open}\n    >\n      <Separator className=\"mb-2\" />\n      <CollapsibleTrigger\n        className=\"min-h-control w-full flex-row items-center justify-between text-control text-muted-foreground active:opacity-60\"\n        hitSlop={rowHitSlop}\n      >\n        {title}\n        <RotatingChevron className=\"size-4\" open={open} />\n      </CollapsibleTrigger>\n      <CollapsibleContent>\n        <Group className=\"py-2\">{children}</Group>\n      </CollapsibleContent>\n    </Collapsible>\n  );\n};\n\nconst RowContext = React.createContext<string | null>(null);\n\n/** The label of the row around it, for a control composed inside one. */\nconst useControlRow = (part: string) => {\n  const label = React.useContext(RowContext);\n\n  if (label === null) {\n    throw new Error(`<${part}> must be inside <Control.Row>.`);\n  }\n\n  return label;\n};\n\ninterface RowProps extends BoxProps {\n  label: string;\n}\n\n/** A labelled row. Compose anything after the label. */\nconst Row = ({ children, className, label, ...props }: RowProps) => (\n  <RowContext.Provider value={label}>\n    <Box {...props} className={cn(rowClassName, className)}>\n      <StyledText className={labelClassName} numberOfLines={1}>\n        {label}\n      </StyledText>\n      {children}\n    </Box>\n  </RowContext.Provider>\n);\n\ninterface SegmentsProps {\n  className?: string | undefined;\n  defaultValue?: string | undefined;\n  disabled?: boolean | undefined;\n  onValueChange?: ((value: string) => void) | undefined;\n  options: readonly Option[];\n  value?: string | undefined;\n}\n\n/** A few choices side by side, named by their row. */\nconst Segments = ({\n  className,\n  onValueChange,\n  options,\n  ...props\n}: SegmentsProps) => (\n  <SegmentedControl\n    aria-label={useControlRow(\"Control.Segments\")}\n    className={cn(\n      \"ms-auto min-h-0 shrink self-stretch rounded-md p-0.5\",\n      className\n    )}\n    indicatorClassName=\"rounded-sm\"\n    render={\n      <RadioGroup\n        {...props}\n        onValueChange={(value) => onValueChange?.(value)}\n      />\n    }\n  >\n    {options.map(({ label, value }) => (\n      <SegmentedControlItem\n        aria-label={label}\n        className=\"min-h-0 min-w-9 rounded-sm px-2\"\n        hitSlop={rowHitSlop}\n        key={value}\n        render={<Radio.Root value={value} />}\n      >\n        <StyledText numberOfLines={1}>{label}</StyledText>\n      </SegmentedControlItem>\n    ))}\n  </SegmentedControl>\n);\n\ninterface ChoiceProps extends CommonProps, Omit<SegmentsProps, \"className\"> {}\n\nconst segmentedRowClassName = \"py-0.5 pe-0.5\";\n\nconst Segmented = ({\n  className,\n  disabled = false,\n  label,\n  ...props\n}: ChoiceProps) => (\n  <Row\n    className={cn(segmentedRowClassName, className)}\n    data-disabled={disabled}\n    label={label}\n  >\n    <Segments className=\"max-w-[65%]\" disabled={disabled} {...props} />\n  </Row>\n);\n\ninterface CheckedProps extends CommonProps {\n  checked?: boolean | undefined;\n  /** @default false */\n  defaultChecked?: boolean | undefined;\n  onCheckedChange?: ((checked: boolean) => void) | undefined;\n}\n\nconst onOff: readonly Option[] = [\n  { label: \"Off\", value: \"off\" },\n  { label: \"On\", value: \"on\" },\n];\n\nconst toOnOff = (checked: boolean) => (checked ? \"on\" : \"off\");\n\n/** An Off/On pair of segments. */\nconst Toggle = ({\n  checked,\n  defaultChecked = false,\n  onCheckedChange,\n  ...props\n}: CheckedProps) => (\n  <Segmented\n    {...props}\n    defaultValue={toOnOff(defaultChecked)}\n    onValueChange={(value) => onCheckedChange?.(value === \"on\")}\n    options={onOff}\n    value={checked === undefined ? undefined : toOnOff(checked)}\n  />\n);\n\nconst Switch = ({\n  checked,\n  className,\n  defaultChecked,\n  disabled = false,\n  label,\n  onCheckedChange,\n}: CheckedProps) => (\n  <Row className={className} data-disabled={disabled} label={label}>\n    <StyledSwitch\n      aria-label={label}\n      checked={checked}\n      // The row fades as one.\n      className=\"ms-auto data-disabled:opacity-100\"\n      defaultChecked={defaultChecked}\n      disabled={disabled}\n      onCheckedChange={(next) => onCheckedChange?.(next)}\n    />\n  </Row>\n);\n\ninterface TextProps\n  extends\n    CommonProps,\n    Omit<InputProps, \"children\" | \"className\" | \"disabled\"> {}\n\nconst valueClassName = \"ms-auto flex-1 text-end text-field text-foreground\";\n\nconst Text = ({\n  className,\n  disabled = false,\n  label,\n  multiline = false,\n  ...props\n}: TextProps) => (\n  <FieldPrimitive.Root\n    className={cn(rowClassName, multiline && \"items-start\", className)}\n    disabled={disabled}\n  >\n    <FieldPrimitive.Label className={labelClassName} numberOfLines={1}>\n      {label}\n    </FieldPrimitive.Label>\n    <InputPrimitive\n      cursorColorClassName=\"accent-foreground\"\n      multiline={multiline}\n      placeholderTextColorClassName=\"accent-muted-foreground\"\n      selectionColorClassName=\"accent-selection\"\n      {...props}\n      className={cn(valueClassName, multiline && \"max-h-40 min-h-5\")}\n    />\n  </FieldPrimitive.Root>\n);\n\ntype TextareaProps = Omit<TextProps, \"multiline\">;\n\nconst Textarea = (props: TextareaProps) => <Text {...props} multiline />;\n\ninterface NumberProps extends CommonProps {\n  defaultValue?: number | undefined;\n  formatValue?: ((value: number) => string) | undefined;\n  /** @default 100 */\n  max?: number | undefined;\n  /** @default 0 */\n  min?: number | undefined;\n  onValueChange?: ((value: number) => void) | undefined;\n  onValueCommitted?: ((value: number) => void) | undefined;\n  /** @default 1 */\n  step?: number | undefined;\n  value?: number | undefined;\n}\n\n/** A number the whole row is a slider for. */\nconst ControlNumber = ({\n  className,\n  defaultValue,\n  disabled = false,\n  formatValue = String,\n  label,\n  max = 100,\n  min = 0,\n  onValueChange,\n  onValueCommitted,\n  step = 1,\n  value,\n}: NumberProps) => (\n  <SliderPrimitive.Root\n    className={cn(\n      \"min-h-control w-full overflow-hidden rounded-lg surface-control data-disabled:opacity-50\",\n      className\n    )}\n    defaultValue={defaultValue ?? min}\n    disabled={disabled}\n    max={max}\n    min={min}\n    onValueChange={(next) => onValueChange?.(next)}\n    onValueCommitted={onValueCommitted}\n    step={step}\n    value={value}\n  >\n    <SliderPrimitive.Control className=\"min-h-control flex-1 justify-center\">\n      <SliderPrimitive.Track className=\"absolute inset-0\">\n        <SliderPrimitive.Indicator className=\"h-full bg-value-fill\" />\n        <SliderPrimitive.Thumb className=\"top-1.5 bottom-1.5 w-1 rounded-full bg-foreground/50\" />\n      </SliderPrimitive.Track>\n      <View\n        className=\"flex-row items-center justify-between px-control-inset\"\n        pointerEvents=\"none\"\n      >\n        <SliderPrimitive.Label className={labelClassName} numberOfLines={1}>\n          {label}\n        </SliderPrimitive.Label>\n        <SliderPrimitive.Value className=\"font-mono text-control text-foreground tabular-nums\">\n          {(_, [current]) => formatValue(current ?? min)}\n        </SliderPrimitive.Value>\n      </View>\n    </SliderPrimitive.Control>\n  </SliderPrimitive.Root>\n);\n\ninterface SelectOption extends Option {\n  image?: ImageSourcePropType | undefined;\n}\n\nconst OptionImage = ({ source }: { source: ImageSourcePropType }) => (\n  <Image accessible={false} className=\"size-5 rounded-sm\" source={source} />\n);\n\ninterface SelectProps extends CommonProps {\n  defaultValue?: string | undefined;\n  onValueChange?: ((value: string) => void) | undefined;\n  options: readonly SelectOption[];\n  placeholder?: string | undefined;\n  value?: string | undefined;\n}\n\n/** A row that opens a list. */\nconst Select = ({\n  className,\n  defaultValue,\n  disabled = false,\n  label,\n  onValueChange,\n  options,\n  placeholder,\n  value: controlled,\n}: SelectProps) => {\n  const [own, setOwn] = React.useState(defaultValue);\n  const [open, setOpen] = React.useState(false);\n  const value = controlled ?? own;\n  const image = options.find((option) => option.value === value)?.image;\n\n  return (\n    <SelectPrimitive.Root\n      disabled={disabled}\n      items={options}\n      onOpenChange={setOpen}\n      onValueChange={(next) => {\n        if (next !== null) {\n          setOwn(next);\n          onValueChange?.(next);\n        }\n      }}\n      open={open}\n      value={value ?? null}\n    >\n      <SelectPrimitive.Trigger\n        aria-label={label}\n        hitSlop={rowHitSlop}\n        {...scoped(\n          cn(rowClassName, className),\n          <>\n            <StyledText className={labelClassName} numberOfLines={1}>\n              {label}\n            </StyledText>\n            <View className=\"ms-auto shrink flex-row items-center gap-related\">\n              {image === undefined ? null : <OptionImage source={image} />}\n              <SelectPrimitive.Value\n                className=\"shrink text-control-sm text-foreground\"\n                numberOfLines={1}\n                placeholder={placeholder}\n              />\n              <RotatingChevron\n                className=\"size-3.5 text-muted-foreground\"\n                open={open}\n              />\n            </View>\n          </>\n        )}\n      />\n      <SelectContent align=\"end\">\n        {options.map((option) => (\n          <SelectPrimitive.Item\n            className={({ selected }) =>\n              cn(\n                \"row-size flex-row items-center gap-related rounded-md px-2 active:bg-accent\",\n                selected && \"bg-accent-pressed\"\n              )\n            }\n            key={option.value}\n            value={option.value}\n          >\n            {option.image === undefined ? null : (\n              <OptionImage source={option.image} />\n            )}\n            <SelectPrimitive.ItemText className=\"shrink grow text-control-sm text-popover-foreground\">\n              {option.label}\n            </SelectPrimitive.ItemText>\n            <SelectPrimitive.ItemIndicator>\n              <Icon className=\"size-control-icon\" name=\"check\" />\n            </SelectPrimitive.ItemIndicator>\n          </SelectPrimitive.Item>\n        ))}\n      </SelectContent>\n    </SelectPrimitive.Root>\n  );\n};\n\ntype ImageOption = SelectOption & { image: ImageSourcePropType };\n\ninterface ImageSelectProps extends Omit<SelectProps, \"options\"> {\n  options: readonly ImageOption[];\n}\n\n/** A row that opens a list of pictures. */\nconst ImageSelect = (props: ImageSelectProps) => <Select {...props} />;\n\ninterface ActionProps extends Omit<Styled<PressableProps>, \"children\"> {\n  label: string;\n}\n\n/** A row that runs an action. */\nconst Action = ({\n  className,\n  disabled = false,\n  label,\n  ...props\n}: ActionProps) => (\n  <Pressable\n    aria-disabled={disabled}\n    data-disabled={disabled}\n    disabled={disabled}\n    hitSlop={rowHitSlop}\n    role=\"button\"\n    {...props}\n    {...scoped(cn(rowClassName, \"justify-center\", className), label)}\n  />\n);\n\ninterface ImageUploadProps extends Omit<Styled<PressableProps>, \"children\"> {\n  label: string;\n  /** The current picture. */\n  source?: ImageSourcePropType | undefined;\n}\n\n/** A row for a picture. Open the app's own image picker in `onPress`. */\nconst ImageUpload = ({\n  className,\n  disabled = false,\n  label,\n  source,\n  ...props\n}: ImageUploadProps) => (\n  <Pressable\n    aria-label={label}\n    data-disabled={disabled}\n    disabled={disabled}\n    hitSlop={rowHitSlop}\n    role=\"button\"\n    {...props}\n    {...scoped(\n      cn(rowClassName, className),\n      <>\n        <StyledText className={labelClassName} numberOfLines={1}>\n          {label}\n        </StyledText>\n        <View className=\"ms-auto\">\n          {source === undefined ? (\n            <Icon className=\"size-4 text-muted-foreground\" name=\"image-plus\" />\n          ) : (\n            <OptionImage source={source} />\n          )}\n        </View>\n      </>\n    )}\n  />\n);\n\nconst Control = {\n  Number: ControlNumber,\n  Action,\n  Group,\n  ImageSelect,\n  ImageUpload,\n  Row,\n  Section,\n  Segmented,\n  Segments,\n  Select,\n  Switch,\n  Text,\n  Textarea,\n  Toggle,\n};\n\nexport { Control };\n\nexport type {\n  ActionProps,\n  CheckedProps,\n  ChoiceProps,\n  ImageOption,\n  ImageSelectProps,\n  ImageUploadProps,\n  NumberProps,\n  RowProps,\n  SectionProps,\n  SelectProps,\n  TextareaProps,\n  TextProps,\n};\n",
           "path": "src/components/control.tsx",
           "target": "@ui/control.tsx",
           "type": "registry:ui"
@@ -438,13 +438,14 @@
       "name": "control",
       "title": "Control",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/collapsible",
         "@erbium/hit-slop",
         "@erbium/icon",
         "@erbium/rotating-chevron",
+        "@erbium/segmented-control",
         "@erbium/select",
         "@erbium/separator",
         "@erbium/switch",
@@ -468,7 +469,7 @@
       "title": "Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -495,7 +496,7 @@
       "name": "direction",
       "title": "Direction",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"]
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"]
     },
     {
       "description": "Erbium empty for React Native.",
@@ -526,7 +527,7 @@
       "title": "Field",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "class-variance-authority@^0.7.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -589,7 +590,7 @@
       "title": "Input",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -611,7 +612,7 @@
       "name": "input-group",
       "title": "Input Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -742,7 +743,7 @@
       "title": "Menu",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -771,7 +772,7 @@
       "name": "message",
       "title": "Message",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -811,7 +812,7 @@
       "title": "Meter",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],
@@ -840,6 +841,71 @@
       ]
     },
     {
+      "description": "Erbium number field for React Native.",
+      "files": [
+        {
+          "content": "import { NumberField as NumberFieldPrimitive } from \"@erbium-ui/react-native/number-field\";\nimport type {\n  NumberFieldGroupProps as NumberFieldGroupPrimitiveProps,\n  NumberFieldInputProps as NumberFieldInputPrimitiveProps,\n  NumberFieldRootProps,\n  NumberFieldStepProps as NumberFieldStepPrimitiveProps,\n} from \"@erbium-ui/react-native/number-field\";\nimport * as React from \"react\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon\";\n\nconst sizes = {\n  default: { button: \"px-2\", height: 32, input: \"control-size\" },\n  lg: { button: \"px-2\", height: 36, input: \"control-size-lg\" },\n  sm: { button: \"px-1.5\", height: 28, input: \"control-size-sm\" },\n} as const;\n\ntype NumberFieldSize = keyof typeof sizes;\n\nconst SizeContext = React.createContext<NumberFieldSize>(\"default\");\n\ninterface NumberFieldProps extends Styled<NumberFieldRootProps> {\n  size?: NumberFieldSize | undefined;\n}\n\n/** A number, typed or changed in steps. Set `min={0}` for a keyboard with digits only. */\nconst NumberField = ({\n  className,\n  size = \"default\",\n  ...props\n}: NumberFieldProps) => (\n  <SizeContext.Provider value={size}>\n    <NumberFieldPrimitive.Root\n      {...props}\n      className={cn(\"w-full gap-related\", className)}\n    />\n  </SizeContext.Provider>\n);\n\ntype NumberFieldGroupProps = Styled<NumberFieldGroupPrimitiveProps>;\n\nconst NumberFieldGroup = ({ className, ...props }: NumberFieldGroupProps) => (\n  <NumberFieldPrimitive.Group\n    {...props}\n    className={cn(\n      \"w-full flex-row items-stretch rounded-lg surface-field data-disabled:opacity-50\",\n      className\n    )}\n  />\n);\n\ntype NumberFieldInputProps = Omit<\n  Styled<NumberFieldInputPrimitiveProps>,\n  \"children\"\n>;\n\nconst NumberFieldInput = ({ className, ...props }: NumberFieldInputProps) => (\n  <NumberFieldPrimitive.Input\n    cursorColorClassName=\"accent-foreground\"\n    placeholderTextColorClassName=\"accent-muted-foreground\"\n    selectionColorClassName=\"accent-selection\"\n    textAlignVertical=\"center\"\n    {...props}\n    className={cn(\n      sizes[React.useContext(SizeContext)].input,\n      \"min-w-0 flex-1 text-center text-field text-foreground tabular-nums\",\n      className\n    )}\n  />\n);\n\ntype NumberFieldStepProps = Styled<NumberFieldStepPrimitiveProps>;\n\nconst useStepProps = (\n  className: string | undefined,\n  children: React.ReactNode\n) => {\n  const { button, height } = sizes[React.useContext(SizeContext)];\n\n  return {\n    hitSlop: hitSlopFor(height),\n    ...scoped(\n      cn(\n        \"shrink-0 items-center justify-center rounded-lg surface-flat text-muted-foreground data-disabled:opacity-50\",\n        button,\n        className\n      ),\n      children,\n      \"size-4\"\n    ),\n  };\n};\n\n/** Lowers the number. Holding it keeps going. */\nconst NumberFieldDecrement = ({\n  children,\n  className,\n  ...props\n}: NumberFieldStepProps) => (\n  <NumberFieldPrimitive.Decrement\n    {...props}\n    {...useStepProps(className, children ?? <Icon name=\"minus\" />)}\n  />\n);\n\n/** Raises the number. Holding it keeps going. */\nconst NumberFieldIncrement = ({\n  children,\n  className,\n  ...props\n}: NumberFieldStepProps) => (\n  <NumberFieldPrimitive.Increment\n    {...props}\n    {...useStepProps(className, children ?? <Icon name=\"plus\" />)}\n  />\n);\n\nexport {\n  NumberField,\n  NumberFieldDecrement,\n  NumberFieldGroup,\n  NumberFieldIncrement,\n  NumberFieldInput,\n};\n\nexport type {\n  NumberFieldGroupProps,\n  NumberFieldInputProps,\n  NumberFieldProps,\n  NumberFieldStepProps,\n};\n",
+          "path": "src/components/number-field.tsx",
+          "target": "@ui/number-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "number-field",
+      "title": "Number Field",
+      "type": "registry:ui",
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/hit-slop",
+        "@erbium/icon",
+        "@erbium/text-scope",
+        "@erbium/types",
+        "@erbium/utils"
+      ]
+    },
+    {
+      "description": "Erbium otp field for React Native.",
+      "files": [
+        {
+          "content": "import { OTPField as OTPFieldPrimitive } from \"@erbium-ui/react-native/otp-field\";\nimport type {\n  OTPFieldInputProps as OTPFieldInputPrimitiveProps,\n  OTPFieldRootProps,\n} from \"@erbium-ui/react-native/otp-field\";\nimport * as React from \"react\";\nimport { Text, View } from \"react-native\";\n\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Pulse } from \"@/registry/erbium/ui/pulse\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\nimport type { SeparatorProps } from \"@/registry/erbium/ui/separator\";\n\n/** The parts of a form library's field state that decide the status. TanStack Form's `meta` fits. */\ninterface OTPFieldValidation {\n  isTouched: boolean;\n  isValid: boolean;\n  isValidating: boolean;\n}\n\ntype OTPFieldStatus = \"error\" | \"idle\" | \"loading\" | \"success\";\n\nconst StatusContext = React.createContext<OTPFieldStatus>(\"idle\");\n\nconst OTPFieldGroup = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\"flex-row items-center gap-related\", className)}\n  />\n);\n\ntype OTPFieldInputProps = Omit<Styled<OTPFieldInputPrimitiveProps>, \"children\">;\n\n/** One slot of the code. `index` is its place, from 0. */\nconst OTPFieldInput = ({ className, ...props }: OTPFieldInputProps) => {\n  const status = React.useContext(StatusContext);\n\n  return (\n    <OTPFieldPrimitive.Input\n      {...props}\n      className={({ active }) =>\n        cn(\n          \"size-control items-center justify-center rounded-lg surface-field data-disabled:opacity-50\",\n          active && \"outline-2 outline-ring\",\n          status === \"success\" && \"outline-1 outline-success\",\n          className\n        )\n      }\n      data-invalid={status === \"error\" ? true : undefined}\n    >\n      {({ active, character, filled }) =>\n        filled ? (\n          <Pulse active={status === \"loading\"}>\n            <Text\n              className={cn(\n                \"text-field text-foreground\",\n                status === \"loading\" && \"text-muted-foreground\",\n                status === \"success\" && \"text-success-soft-foreground\"\n              )}\n            >\n              {character}\n            </Text>\n          </Pulse>\n        ) : (\n          active && <View className=\"h-4 w-px bg-foreground\" />\n        )\n      }\n    </OTPFieldPrimitive.Input>\n  );\n};\n\nconst OTPFieldSeparator = ({ className, ...props }: SeparatorProps) => (\n  <Separator {...props} className={cn(\"w-3 self-center\", className)} />\n);\n\ninterface SlotsProps {\n  groups: readonly number[];\n}\n\nconst Slots = ({ groups }: SlotsProps) => {\n  let next = 0;\n\n  return groups.map((size) => {\n    const start = next;\n    next += size;\n\n    return (\n      <React.Fragment key={start}>\n        {start > 0 ? <OTPFieldSeparator /> : null}\n        <OTPFieldGroup>\n          {Array.from({ length: size }, (_, offset) => (\n            <OTPFieldInput index={start + offset} key={start + offset} />\n          ))}\n        </OTPFieldGroup>\n      </React.Fragment>\n    );\n  });\n};\n\nconst statusOf = (\n  value: string | undefined,\n  length: number,\n  validation: OTPFieldValidation | undefined,\n  verifiedValue: string | undefined\n): OTPFieldStatus => {\n  const isComplete = value?.length === length;\n\n  if (validation?.isValidating === true && isComplete) {\n    return \"loading\";\n  }\n\n  if (validation?.isTouched === true && !validation.isValid) {\n    return \"error\";\n  }\n\n  return validation?.isValid === true && isComplete && value === verifiedValue\n    ? \"success\"\n    : \"idle\";\n};\n\ninterface OTPFieldProps extends Styled<OTPFieldRootProps> {\n  /** Parts the slots, as `[3, 3]` does for `123-456`. Children take its place. */\n  groups?: readonly number[] | undefined;\n  /** The state a form library keeps for the field. The code can be edited in every state. */\n  validation?: OTPFieldValidation | undefined;\n  /** The code that was found to be right. Being valid alone does not show success. */\n  verifiedValue?: string | undefined;\n}\n\n/** A one-time code. It fills itself in from a message where the platform offers to. */\nconst OTPField = ({\n  children,\n  className,\n  groups,\n  length,\n  validation,\n  value,\n  verifiedValue,\n  ...props\n}: OTPFieldProps) => {\n  const status = statusOf(value, length, validation, verifiedValue);\n\n  return (\n    <StatusContext.Provider value={status}>\n      <OTPFieldPrimitive.Root\n        aria-busy={status === \"loading\"}\n        {...props}\n        className={cn(\n          \"flex-row items-center justify-center gap-related self-center\",\n          className\n        )}\n        length={length}\n        value={value}\n      >\n        {children ?? <Slots groups={groups ?? [length]} />}\n      </OTPFieldPrimitive.Root>\n    </StatusContext.Provider>\n  );\n};\n\nexport { OTPField, OTPFieldGroup, OTPFieldInput, OTPFieldSeparator };\n\nexport type { OTPFieldInputProps, OTPFieldProps, OTPFieldValidation };\n",
+          "path": "src/components/otp-field.tsx",
+          "target": "@ui/otp-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "otp-field",
+      "title": "Otp Field",
+      "type": "registry:ui",
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/box",
+        "@erbium/pulse",
+        "@erbium/separator",
+        "@erbium/types",
+        "@erbium/utils"
+      ]
+    },
+    {
+      "description": "Erbium password input for React Native.",
+      "files": [
+        {
+          "content": "import {\n  PasswordField,\n  usePasswordFieldInput,\n} from \"@erbium-ui/react-native/password-field\";\nimport type {\n  PasswordFieldRootProps,\n  PasswordFieldToggleIndicatorProps,\n  PasswordFieldToggleProps,\n} from \"@erbium-ui/react-native/password-field\";\nimport type * as React from \"react\";\n\nimport type { Styled } from \"@/registry/erbium/lib/types\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/registry/erbium/ui/input-group\";\nimport type { InputGroupProps } from \"@/registry/erbium/ui/input-group\";\nimport { StatefulIcon } from \"@/registry/erbium/ui/stateful-icon\";\n\ntype PasswordInputRootProps = InputGroupProps &\n  Omit<PasswordFieldRootProps, \"children\">;\n\n/** Frames the input and the toggle, and holds whether the password shows. */\nconst PasswordInputRoot = ({\n  defaultRevealed,\n  disabled,\n  onRevealedChange,\n  revealed,\n  ...props\n}: PasswordInputRootProps) => (\n  <PasswordField.Root\n    defaultRevealed={defaultRevealed}\n    disabled={disabled}\n    onRevealedChange={onRevealedChange}\n    revealed={revealed}\n  >\n    <PasswordField.Group render={<InputGroup {...props} />} />\n  </PasswordField.Root>\n);\n\ntype PasswordInputControlProps = Omit<\n  React.ComponentProps<typeof InputGroupInput>,\n  \"disabled\" | \"secureTextEntry\"\n>;\n\n/**\n * The input. Autofill offers the saved password; pass `autoComplete=\"new-password\"` where people\n * choose one.\n */\nconst PasswordInputControl = (props: PasswordInputControlProps) => (\n  <InputGroupInput {...usePasswordFieldInput()} {...props} />\n);\n\ntype PasswordInputIndicatorProps = Omit<\n  Styled<PasswordFieldToggleIndicatorProps>,\n  \"children\" | \"render\"\n>;\n\nconst icons = {\n  hidden: <Icon name=\"eye-off\" />,\n  revealed: <Icon name=\"eye\" />,\n};\n\n/** The toggle's icon: an eye while the password shows, a crossed one while it is hidden. */\nconst PasswordInputIndicator = (props: PasswordInputIndicatorProps) => (\n  <PasswordField.ToggleIndicator\n    {...props}\n    render={(indicator, { revealed }) => (\n      <StatefulIcon\n        {...indicator}\n        icons={icons}\n        state={revealed ? \"revealed\" : \"hidden\"}\n      />\n    )}\n  />\n);\n\ntype PasswordInputToggleProps = Styled<PasswordFieldToggleProps>;\n\n/** Shows or hides the password. Place it in an `InputGroupAddon`. */\nconst PasswordInputToggle = ({\n  children,\n  ...props\n}: PasswordInputToggleProps) => (\n  <PasswordField.Toggle render={<InputGroupButton size=\"icon-sm\" />} {...props}>\n    {children ?? <PasswordInputIndicator />}\n  </PasswordField.Toggle>\n);\n\ninterface PasswordInputProps\n  extends\n    PasswordInputControlProps,\n    Pick<\n      PasswordInputRootProps,\n      | \"defaultRevealed\"\n      | \"disabled\"\n      | \"loading\"\n      | \"onRevealedChange\"\n      | \"revealed\"\n    > {\n  /** Styles the surface. `className` styles the input. */\n  groupClassName?: string | undefined;\n  /** The name of the toggle. @default \"Show password\" */\n  toggleLabel?: string | undefined;\n}\n\n/** A password with a button that shows it. Props go to the input. */\nconst PasswordInput = ({\n  defaultRevealed,\n  disabled,\n  groupClassName,\n  loading,\n  onRevealedChange,\n  revealed,\n  toggleLabel,\n  ...props\n}: PasswordInputProps) => (\n  <PasswordInputRoot\n    className={groupClassName}\n    defaultRevealed={defaultRevealed}\n    disabled={disabled}\n    loading={loading}\n    onRevealedChange={onRevealedChange}\n    revealed={revealed}\n  >\n    <PasswordInputControl {...props} />\n    <InputGroupAddon align=\"inline-end\">\n      <PasswordInputToggle aria-label={toggleLabel} />\n    </InputGroupAddon>\n  </PasswordInputRoot>\n);\n\nexport {\n  PasswordInput,\n  PasswordInputControl,\n  PasswordInputIndicator,\n  PasswordInputRoot,\n  PasswordInputToggle,\n};\n\nexport type {\n  PasswordInputControlProps,\n  PasswordInputIndicatorProps,\n  PasswordInputProps,\n  PasswordInputRootProps,\n  PasswordInputToggleProps,\n};\n",
+          "path": "src/components/password-input.tsx",
+          "target": "@ui/password-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "password-input",
+      "title": "Password Input",
+      "type": "registry:ui",
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/input-group",
+        "@erbium/stateful-icon",
+        "@erbium/types"
+      ]
+    },
+    {
       "description": "Erbium popover for React Native.",
       "files": [
         {
@@ -853,7 +919,7 @@
       "title": "Popover",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -878,7 +944,7 @@
       "name": "progress",
       "title": "Progress",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/pulse",
         "@erbium/types",
@@ -917,7 +983,7 @@
       "title": "Radio Group",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -995,6 +1061,29 @@
       "type": "registry:ui"
     },
     {
+      "description": "Erbium segmented control for React Native.",
+      "files": [
+        {
+          "content": "import {\n  SegmentedControl as SegmentedControlPrimitive,\n  useSegmentedControlIndicator,\n} from \"@erbium-ui/react-native/segmented-control\";\nimport type {\n  SegmentedControlItemProps as SegmentedControlItemPrimitiveProps,\n  SegmentedControlRootProps,\n} from \"@erbium-ui/react-native/segmented-control\";\n\nimport { SlidingPill } from \"@/registry/erbium/ui/sliding-pill\";\nimport { TextScope } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { splitTextClasses } from \"@/registry/erbium/lib/text-class\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Indicator = ({ className }: { className?: string | undefined }) => (\n  <SegmentedControlPrimitive.Indicator>\n    <SlidingPill className={className} rect={useSegmentedControlIndicator()} />\n  </SegmentedControlPrimitive.Indicator>\n);\n\ninterface SegmentedControlProps extends Styled<SegmentedControlRootProps> {\n  /** Styles the pill under the active segment. */\n  indicatorClassName?: string | undefined;\n}\n\n/**\n * Segments with a pill that slides to the active one. The element in `render` decides what the\n * choice does: a `RadioGroup` for a value, or a `ToggleGroup` for a mode that can be cleared, both\n * from `@erbium-ui/react-native`. Use Tabs when each segment shows a panel.\n */\nconst SegmentedControl = ({\n  children,\n  className,\n  indicatorClassName,\n  ...props\n}: SegmentedControlProps) => (\n  <SegmentedControlPrimitive.Root\n    {...props}\n    className={cn(\n      \"min-h-control flex-row items-stretch self-start rounded-lg surface-well p-0.75 data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-error data-disabled:opacity-50\",\n      className\n    )}\n  >\n    <Indicator className={indicatorClassName} />\n    {children}\n  </SegmentedControlPrimitive.Root>\n);\n\ntype SegmentedControlItemProps = Styled<SegmentedControlItemPrimitiveProps>;\n\n/**\n * One segment. Pass its behavior to `render`: `<Radio.Root value=\"…\" />` or `<Toggle value=\"…\" />`.\n * It is as wide as its label; in a control with `w-full`, give each segment `flex-1`.\n */\nconst SegmentedControlItem = ({\n  children,\n  className = \"\",\n  ...props\n}: SegmentedControlItemProps) => {\n  const own = splitTextClasses(className);\n\n  return (\n    <SegmentedControlPrimitive.Item\n      hitSlop={hitSlopFor(28)}\n      {...props}\n      className={cn(\n        \"min-h-6.5 shrink flex-row items-center justify-center gap-tight rounded-md px-control-inset\",\n        own.view\n      )}\n    >\n      {({ active }) => (\n        <TextScope\n          className={cn(\n            \"text-control-sm\",\n            active ? \"text-foreground\" : \"text-muted-foreground\",\n            own.text\n          )}\n          iconClassName=\"size-control-icon\"\n        >\n          {children}\n        </TextScope>\n      )}\n    </SegmentedControlPrimitive.Item>\n  );\n};\n\nexport { SegmentedControl, SegmentedControlItem };\n\nexport type { SegmentedControlItemProps, SegmentedControlProps };\n",
+          "path": "src/components/segmented-control.tsx",
+          "target": "@ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "segmented-control",
+      "title": "Segmented Control",
+      "type": "registry:ui",
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/hit-slop",
+        "@erbium/sliding-pill",
+        "@erbium/text-class",
+        "@erbium/text-scope",
+        "@erbium/types",
+        "@erbium/utils"
+      ]
+    },
+    {
       "description": "Erbium select for React Native.",
       "files": [
         {
@@ -1008,7 +1097,7 @@
       "title": "Select",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1039,7 +1128,7 @@
       "name": "separator",
       "title": "Separator",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": ["@erbium/box", "@erbium/types", "@erbium/utils"]
     },
     {
@@ -1070,8 +1159,27 @@
       "name": "slider",
       "title": "Slider",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": ["@erbium/types", "@erbium/utils"]
+    },
+    {
+      "description": "Erbium sliding pill for React Native.",
+      "files": [
+        {
+          "content": "import * as React from \"react\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface SlidingPillProps {\n  className?: string | undefined;\n  /** Where the primitive has put the pill, or `null` before layout. */\n  rect: { width: number; x: number } | null;\n}\n\n/**\n * The raised pill under an open tab or the active segment. It appears in place, then slides from\n * where it was. Place it inside the primitive's indicator, which sets its position and height.\n */\nconst SlidingPill = ({ className, rect }: SlidingPillProps) => {\n  const x = rect?.x ?? 0;\n  const target = rect?.width ?? 0;\n  const offset = useSharedValue(0);\n  // Its real width from the start: Android may not repaint a view that grows from nothing.\n  const width = useSharedValue(target);\n  const previous = React.useRef<{ width: number; x: number } | null>(null);\n\n  React.useLayoutEffect(() => {\n    const from = previous.current;\n\n    if (target === 0) {\n      return;\n    }\n\n    previous.current = { width: target, x };\n\n    if (from === null) {\n      width.value = target;\n\n      return;\n    }\n\n    offset.value = from.x - x;\n    width.value = from.width;\n    offset.value = withTiming(0, motion.slide);\n    width.value = withTiming(target, motion.slide);\n  }, [offset, target, width, x]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ translateX: offset.value }],\n    width: width.value,\n  }));\n\n  return (\n    <Animated.View\n      className={cn(\"h-full self-start rounded-md surface-control\", className)}\n      style={style}\n    />\n  );\n};\n\nexport { SlidingPill };\n",
+          "path": "src/components/sliding-pill.tsx",
+          "target": "@ui/sliding-pill.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "sliding-pill",
+      "title": "Sliding Pill",
+      "type": "registry:ui",
+      "dependencies": [
+        "react-native-reanimated@>=4.1.0",
+        "react-native-worklets@>=0.5.0"
+      ],
+      "registryDependencies": ["@erbium/motion", "@erbium/utils"]
     },
     {
       "description": "Erbium spinner for React Native.",
@@ -1098,6 +1206,25 @@
         "@erbium/text-scope",
         "@erbium/utils"
       ]
+    },
+    {
+      "description": "Erbium stateful icon for React Native.",
+      "files": [
+        {
+          "content": "import * as React from \"react\";\nimport { StyleSheet, View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface LayerProps {\n  active: boolean;\n  children: React.ReactNode;\n}\n\n/** One of the icons. The active one gives the stack its size; the others lie over its middle. */\nconst Layer = ({ active, children }: LayerProps) => {\n  const shown = useSharedValue(active ? 1 : 0);\n\n  React.useEffect(() => {\n    shown.value = withTiming(active ? 1 : 0, motion.slide);\n  }, [active, shown]);\n\n  const style = useAnimatedStyle(() => ({\n    opacity: shown.value,\n    transform: [{ scale: 0.5 + shown.value * 0.5 }],\n  }));\n\n  return (\n    <Animated.View\n      className=\"items-center justify-center\"\n      style={[active ? null : StyleSheet.absoluteFill, style]}\n    >\n      {children}\n    </Animated.View>\n  );\n};\n\ninterface StatefulIconProps<TState extends string> extends Omit<\n  ViewProps,\n  \"children\" | \"className\"\n> {\n  className?: string | undefined;\n  /** What to show for each state, such as an `Icon` or a `Spinner`. */\n  icons: Readonly<Record<TState, React.ReactNode>>;\n  /** The key of the icon to show. */\n  state: TState;\n}\n\n/** Fades from one icon to another when `state` changes. Name the control around it. */\nconst StatefulIcon = <TState extends string>({\n  className,\n  icons,\n  state,\n  ...props\n}: StatefulIconProps<TState>) => (\n  <View\n    accessibilityElementsHidden\n    importantForAccessibility=\"no-hide-descendants\"\n    {...props}\n    className={cn(\"shrink-0 items-center justify-center\", className)}\n  >\n    {Object.entries<React.ReactNode>(icons).map(([name, icon]) => (\n      <Layer active={name === state} key={name}>\n        {icon}\n      </Layer>\n    ))}\n  </View>\n);\n\nexport { StatefulIcon };\n\nexport type { StatefulIconProps };\n",
+          "path": "src/components/stateful-icon.tsx",
+          "target": "@ui/stateful-icon.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "stateful-icon",
+      "title": "Stateful Icon",
+      "type": "registry:ui",
+      "dependencies": [
+        "react-native-reanimated@>=4.1.0",
+        "react-native-worklets@>=0.5.0"
+      ],
+      "registryDependencies": ["@erbium/motion", "@erbium/utils"]
     },
     {
       "description": "Erbium steps for React Native.",
@@ -1183,7 +1310,7 @@
       "title": "Switch",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1209,7 +1336,7 @@
       "name": "table",
       "title": "Table",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/separator",
@@ -1222,7 +1349,7 @@
       "description": "Erbium tabs for React Native.",
       "files": [
         {
-          "content": "import { useDirection } from \"@erbium-ui/react-native/direction\";\nimport {\n  Tabs as TabsPrimitive,\n  useTabsIndicator,\n} from \"@erbium-ui/react-native/tabs\";\nimport type {\n  TabsListProps as TabsListPrimitiveProps,\n  TabsPanelProps,\n  TabsRootProps,\n  TabsTabProps,\n} from \"@erbium-ui/react-native/tabs\";\nimport * as React from \"react\";\nimport { Pressable } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Tabs = ({ className, ...props }: Styled<TabsRootProps>) => (\n  <TabsPrimitive.Root {...props} className={cn(\"gap-related\", className)} />\n);\n\n/** The pill under the open tab. It appears in place, then slides between tabs. */\nconst TabsIndicator = () => {\n  const rect = useTabsIndicator();\n  const direction = useDirection();\n  // The primitive places the pill; this eases it over from where it was.\n  const offset = useSharedValue(0);\n  const width = useSharedValue(0);\n  const previous = React.useRef<{ width: number; x: number } | null>(null);\n  const x = rect?.x ?? 0;\n  const target = rect?.width ?? 0;\n\n  React.useLayoutEffect(() => {\n    const from = previous.current;\n\n    if (target === 0) {\n      return;\n    }\n\n    previous.current = { width: target, x };\n\n    if (from === null) {\n      width.value = target;\n\n      return;\n    }\n\n    offset.value = from.x - x;\n    width.value = from.width;\n    offset.value = withTiming(0, motion.slide);\n    width.value = withTiming(target, motion.slide);\n  }, [direction, offset, target, width, x]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ translateX: offset.value }],\n    width: width.value,\n  }));\n\n  return (\n    <TabsPrimitive.Indicator>\n      <Animated.View\n        className=\"h-full self-start rounded-md surface-control\"\n        style={style}\n      />\n    </TabsPrimitive.Indicator>\n  );\n};\n\nconst TabsList = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsListPrimitiveProps>) => (\n  <TabsPrimitive.List\n    {...props}\n    {...scoped(\n      cn(\n        \"min-h-control flex-row items-center self-start rounded-lg surface-well p-0.75\",\n        className\n      ),\n      <>\n        <TabsIndicator />\n        {children}\n      </>\n    )}\n  />\n);\n\nconst TabsTrigger = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsTabProps>) => (\n  <TabsPrimitive.Tab\n    hitSlop={hitSlopFor(28)}\n    // The label's colour follows the state, so the row is built from it.\n    render={(tab, { selected }) => (\n      <Pressable\n        {...tab}\n        {...scoped(\n          cn(\n            \"min-h-6.5 grow flex-row items-center justify-center gap-tight rounded-md px-control-inset text-control-sm text-muted-foreground data-disabled:opacity-50\",\n            selected && \"text-foreground\",\n            className\n          ),\n          children,\n          \"size-control-icon\"\n        )}\n      />\n    )}\n    {...props}\n  />\n);\n\nconst TabsContent = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsPanelProps>) => (\n  <TabsPrimitive.Panel\n    {...props}\n    {...scoped(cn(\"text-control\", className), children)}\n  />\n);\n\nexport { Tabs, TabsContent, TabsList, TabsTrigger };\n",
+          "content": "import {\n  Tabs as TabsPrimitive,\n  useTabsIndicator,\n} from \"@erbium-ui/react-native/tabs\";\nimport type {\n  TabsListProps as TabsListPrimitiveProps,\n  TabsPanelProps,\n  TabsRootProps,\n  TabsTabProps,\n} from \"@erbium-ui/react-native/tabs\";\nimport { Pressable } from \"react-native\";\n\nimport { SlidingPill } from \"@/registry/erbium/ui/sliding-pill\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Tabs = ({ className, ...props }: Styled<TabsRootProps>) => (\n  <TabsPrimitive.Root {...props} className={cn(\"gap-related\", className)} />\n);\n\n/** The pill under the open tab. */\nconst TabsIndicator = () => (\n  <TabsPrimitive.Indicator>\n    <SlidingPill rect={useTabsIndicator()} />\n  </TabsPrimitive.Indicator>\n);\n\nconst TabsList = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsListPrimitiveProps>) => (\n  <TabsPrimitive.List\n    {...props}\n    {...scoped(\n      cn(\n        \"min-h-control flex-row items-center self-start rounded-lg surface-well p-0.75\",\n        className\n      ),\n      <>\n        <TabsIndicator />\n        {children}\n      </>\n    )}\n  />\n);\n\nconst TabsTrigger = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsTabProps>) => (\n  <TabsPrimitive.Tab\n    hitSlop={hitSlopFor(28)}\n    // The label's colour follows the state, so the row is built from it.\n    render={(tab, { selected }) => (\n      <Pressable\n        {...tab}\n        {...scoped(\n          cn(\n            \"min-h-6.5 shrink flex-row items-center justify-center gap-tight rounded-md px-control-inset text-control-sm text-muted-foreground data-disabled:opacity-50\",\n            selected && \"text-foreground\",\n            className\n          ),\n          children,\n          \"size-control-icon\"\n        )}\n      />\n    )}\n    {...props}\n  />\n);\n\nconst TabsContent = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsPanelProps>) => (\n  <TabsPrimitive.Panel\n    {...props}\n    {...scoped(cn(\"text-control\", className), children)}\n  />\n);\n\nexport { Tabs, TabsContent, TabsList, TabsTrigger };\n",
           "path": "src/components/tabs.tsx",
           "target": "@ui/tabs.tsx",
           "type": "registry:ui"
@@ -1231,14 +1358,10 @@
       "name": "tabs",
       "title": "Tabs",
       "type": "registry:ui",
-      "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
-        "react-native-reanimated@>=4.1.0",
-        "react-native-worklets@>=0.5.0"
-      ],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/hit-slop",
-        "@erbium/motion",
+        "@erbium/sliding-pill",
         "@erbium/text-scope",
         "@erbium/types",
         "@erbium/utils"
@@ -1317,7 +1440,7 @@
       "title": "Toast",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1346,7 +1469,7 @@
       "name": "toggle",
       "title": "Toggle",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/button-variants",
         "@erbium/hit-slop",
@@ -1369,7 +1492,7 @@
       "name": "toggle-group",
       "title": "Toggle Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/joined",
         "@erbium/toggle",
@@ -1404,7 +1527,7 @@
       "name": "toolbar",
       "title": "Toolbar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group-context",
@@ -1431,7 +1554,7 @@
       "title": "Tooltip",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.1.0",
+        "@erbium-ui/react-native@^0.2.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],

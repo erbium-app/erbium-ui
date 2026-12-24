@@ -72,4 +72,4 @@ const moveThumb = (
   return values.map((value, position) => (position === index ? moved : value));
 };
 
-export { clamp, moveThumb, nearestThumb, snapToStep, toFraction };
+export { clamp, decimals, moveThumb, nearestThumb, snapToStep, toFraction };
