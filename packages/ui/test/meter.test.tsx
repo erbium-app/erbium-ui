@@ -9,6 +9,11 @@ describe(MeterRing, () => {
     const ring = container.querySelector("svg");
 
     expect(ring?.getAttribute("stroke-width")).toBe("var(--track-thickness)");
+    expect(
+      container
+        .querySelector('[data-slot="meter-ring-indicator"]')
+        ?.getAttribute("stroke-linecap")
+    ).toBe("round");
     expect(ring?.hasAttribute("viewBox")).toBeFalsy();
   });
 

@@ -285,10 +285,10 @@ const VideoPlayerTimeline = ({
             data-slot="video-player-track"
             className="absolute inset-x-0 h-track bg-foreground/35 transition-transform duration-150 [clip-path:inset(0_calc(100%-var(--media-slider-chapter-end)+var(--chapter-gap-end))_0_calc(var(--media-slider-chapter-start)+var(--chapter-gap-start))_round_999px)] group-data-highlighted/chapter:scale-y-150 motion-reduce:transition-none"
           >
-            <VideoPlayerPrimitive.TimeSlider.Buffer className="absolute inset-y-0 left-0 w-(--media-slider-buffer) bg-foreground/25" />
+            <VideoPlayerPrimitive.TimeSlider.Buffer className="absolute inset-y-0 left-0 w-(--media-slider-buffer) rounded-full bg-foreground/25" />
             <VideoPlayerPrimitive.TimeSlider.Fill
               data-slot="video-player-range"
-              className="absolute inset-y-0 left-0 w-(--media-slider-fill) bg-selection group-data-dragging/timeline:w-(--media-slider-pointer)"
+              className="absolute inset-y-0 left-0 w-(--media-slider-fill) rounded-full bg-selection group-data-dragging/timeline:w-(--media-slider-pointer)"
             />
           </VideoPlayerPrimitive.TimeSlider.Track>
         </div>
@@ -628,7 +628,7 @@ const VideoPlayerVolume = ({
           }}
         >
           <VideoPlayerPrimitive.VolumeSlider.Track className="relative h-full w-track overflow-hidden rounded-full bg-foreground/35">
-            <VideoPlayerPrimitive.VolumeSlider.Fill className="absolute inset-x-0 bottom-0 h-(--media-slider-fill) bg-selection" />
+            <VideoPlayerPrimitive.VolumeSlider.Fill className="absolute inset-x-0 bottom-0 h-(--media-slider-fill) rounded-full bg-selection" />
           </VideoPlayerPrimitive.VolumeSlider.Track>
           <VideoPlayerPrimitive.VolumeSlider.Thumb
             className={cn(

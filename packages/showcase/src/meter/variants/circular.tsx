@@ -21,7 +21,7 @@ export default function CircularMeterExample() {
         className="w-fit flex-col items-center"
       >
         <div className="relative grid place-items-center">
-          <MeterRing className="size-16 text-primary" strokeLinecap="round" />
+          <MeterRing className="size-16 text-primary" />
           <MeterValue className="absolute ms-0" />
         </div>
         <MeterLabel>Storage used</MeterLabel>

@@ -63,6 +63,11 @@ describe(ContextMeter, () => {
 
     expect(ring.dataset.level).toBe(level);
     expect(ring.querySelector("svg")?.getAttribute("stroke-width")).toBe("10%");
+    expect(
+      ring
+        .querySelector('[data-slot="meter-ring-indicator"]')
+        ?.getAttribute("stroke-linecap")
+    ).toBe("round");
 
     act(() => {
       ring.click();

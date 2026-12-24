@@ -39,7 +39,6 @@ The ring starts at twelve o’clock and fills clockwise. Changes animate unless 
 | `value` | Inherited | Measurement. Required outside a meter. |
 | `min`, `max` | `0`, `100` | Bounds for a standalone ring. Inside a meter the root takes precedence. |
 | `thickness` | `var(--track-thickness)` | Matches the linear track (0.25rem). Pass a number to override it as a percentage of the diameter, limited to 1–50. |
-| `strokeLinecap` | `"butt"` | Use `"round"` for rounded ends. Flat ends preserve small gaps near full capacity. |
 | `className` | `size-4 shrink-0` | Set the size and inherited stroke color. |
 | `trackClassName` | `opacity-20` | Style the background circle. |
 | `indicatorClassName` | — | Style the filled arc independently. |

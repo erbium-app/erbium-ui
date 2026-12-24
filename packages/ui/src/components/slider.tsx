@@ -101,7 +101,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
       >
         <SliderPrimitive.Indicator
           data-slot="slider-range"
-          className="bg-selection select-none data-horizontal:h-full data-vertical:w-full"
+          className="rounded-full bg-selection select-none data-horizontal:h-full data-vertical:w-full"
         />
       </SliderPrimitive.Track>
       <SliderPrimitive.Marks>

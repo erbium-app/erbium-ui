@@ -24,7 +24,7 @@ const MeterIndicator = ({
   <MeterPrimitive.Indicator
     data-slot="meter-indicator"
     className={cn(
-      "h-full bg-primary transition-all motion-reduce:transition-none",
+      "h-full rounded-full bg-primary transition-all motion-reduce:transition-none",
       className
     )}
     {...props}
@@ -98,7 +98,7 @@ const MeterValue = ({ className, ...props }: MeterPrimitive.Value.Props) => (
 
 interface MeterRingProps extends Omit<
   ComponentProps<"svg">,
-  "children" | "strokeWidth"
+  "children" | "strokeLinecap" | "strokeWidth"
 > {
   /** Outside a Meter, provide the measurement and its bounds directly. */
   value?: number;
@@ -115,7 +115,6 @@ const MeterRing = ({
   min = 0,
   max = 100,
   thickness,
-  strokeLinecap = "butt",
   className,
   trackClassName,
   indicatorClassName,
@@ -164,7 +163,7 @@ const MeterRing = ({
         pathLength={100}
         strokeDasharray={100}
         strokeDashoffset={100 - percent}
-        strokeLinecap={percent === 0 ? "butt" : strokeLinecap}
+        strokeLinecap={percent === 0 ? "butt" : "round"}
         className={cn(
           "origin-center -rotate-90 transition-[stroke-dashoffset] duration-ui ease-ui-out motion-reduce:transition-none",
           indicatorClassName
