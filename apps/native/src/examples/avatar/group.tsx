@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui-native/components/avatar";
 
 const Example = () => (
-  <AvatarGroup>
+  <AvatarGroup className="self-center">
     <Avatar>
       <AvatarFallback>AL</AvatarFallback>
     </Avatar>

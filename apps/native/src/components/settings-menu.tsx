@@ -1,5 +1,3 @@
-import { Button } from "@erbium/ui-native/components/button";
-import { Icon } from "@erbium/ui-native/components/icon";
 import {
   Menu,
   MenuCheckboxItem,
@@ -13,6 +11,8 @@ import { reloadAppAsync } from "expo";
 import { I18nManager } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
 
+import { HeaderButton } from "./header-button";
+
 const themes = ["light", "dark", "system"] as const;
 
 /** Theme and reading direction, to look at every example in each. */
@@ -22,13 +22,9 @@ const SettingsMenu = () => {
   return (
     <Menu>
       <MenuTrigger
-        render={
-          <Button aria-label="Appearance" size="icon-sm" variant="ghost">
-            <Icon name="settings-01" />
-          </Button>
-        }
+        render={<HeaderButton aria-label="Settings" icon="settings-01" />}
       />
-      <MenuContent align="end">
+      <MenuContent align="start">
         <MenuRadioGroup
           onValueChange={(next) => {
             const chosen = themes.find((name) => name === next);

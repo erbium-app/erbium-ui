@@ -15,7 +15,13 @@ import { Input } from "@erbium/ui-native/components/input";
 
 const Example = () => (
   <Dialog>
-    <DialogTrigger render={<Button variant="outline">Rename</Button>} />
+    <DialogTrigger
+      render={
+        <Button className="self-center" variant="outline">
+          Rename
+        </Button>
+      }
+    />
     <DialogPanel>
       <DialogHeader>
         <DialogTitle>Rename file</DialogTitle>

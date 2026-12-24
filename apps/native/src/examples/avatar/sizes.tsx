@@ -6,7 +6,7 @@ import {
 import { View } from "react-native";
 
 const Example = () => (
-  <View className="flex-row items-center gap-group">
+  <View className="flex-row items-center justify-center gap-group">
     {(["sm", "default", "lg"] as const).map((size) => (
       <Avatar key={size} size={size}>
         <AvatarFallback>AL</AvatarFallback>

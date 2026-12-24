@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui-native/components/toolbar";
 
 const Example = () => (
-  <Toolbar aria-label="Message" size="icon">
+  <Toolbar aria-label="Message" className="self-center" size="icon">
     <ToolbarButton aria-label="Copy">
       <Icon name="copy" />
     </ToolbarButton>

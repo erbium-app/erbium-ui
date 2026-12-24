@@ -13,7 +13,11 @@ import { Button } from "@erbium/ui-native/components/button";
 const Example = () => (
   <AlertDialog>
     <AlertDialogTrigger
-      render={<Button variant="error">Delete project</Button>}
+      render={
+        <Button className="self-center" variant="error">
+          Delete project
+        </Button>
+      }
     />
     <AlertDialogContent>
       <AlertDialogHeader>

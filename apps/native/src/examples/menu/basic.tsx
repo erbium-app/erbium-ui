@@ -16,8 +16,14 @@ import {
 
 const Example = () => (
   <Menu>
-    <MenuTrigger render={<Button variant="outline">File</Button>} />
-    <MenuContent align="start">
+    <MenuTrigger
+      render={
+        <Button className="self-center" variant="outline">
+          File
+        </Button>
+      }
+    />
+    <MenuContent>
       <MenuGroup>
         <MenuLabel>File</MenuLabel>
         <MenuItem>

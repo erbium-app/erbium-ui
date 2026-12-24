@@ -11,7 +11,7 @@ const Example = () => {
   const [chips, setChips] = React.useState(["Design", "Mobile", "Urgent"]);
 
   return (
-    <View className="flex-row flex-wrap gap-related">
+    <View className="flex-row flex-wrap justify-center gap-related">
       {chips.map((name) => (
         <Chip key={name}>
           <ChipIndicator />

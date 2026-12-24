@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui-native/components/collapsible";
 
 const Example = () => (
-  <Collapsible>
+  <Collapsible className="items-center">
     <CollapsibleTrigger render={<Button variant="outline">Details</Button>} />
     <CollapsibleContent className="pt-2">
       Sent from Berlin on Monday.

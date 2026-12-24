@@ -10,7 +10,12 @@ const Example = () => (
   <Tooltip>
     <TooltipTrigger
       render={
-        <Button aria-label="Copy link" size="icon" variant="outline">
+        <Button
+          aria-label="Copy link"
+          className="self-center"
+          size="icon"
+          variant="outline"
+        >
           <Icon name="copy" />
         </Button>
       }

@@ -14,7 +14,7 @@ const cities = [
 
 const Example = () => (
   <Select defaultValue="berlin" items={cities}>
-    <SelectTrigger aria-label="City">
+    <SelectTrigger aria-label="City" className="self-center">
       <SelectValue />
     </SelectTrigger>
     <SelectContent>

@@ -18,9 +18,9 @@ const descriptions = {
 };
 
 const Example = () => (
-  <View className="gap-related">
+  <View className="items-center gap-group">
     {states.map((state) => (
-      <Attachment key={state} state={state}>
+      <Attachment className="self-center" key={state} state={state}>
         <AttachmentMedia>
           <Icon name="file-01" />
         </AttachmentMedia>

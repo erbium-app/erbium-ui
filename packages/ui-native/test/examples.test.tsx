@@ -3,12 +3,14 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it, jest } from "@jest/globals";
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
 
-import { changeTheme, renderApp } from "#test/render";
+import { changeTheme, renderApp, wait } from "#test/render";
 
-const examples = path.resolve(__dirname, "../../../apps/native/src/examples");
+const app = path.resolve(__dirname, "../../../apps/native/src");
+const examples = path.join(app, "examples");
+const showcases = path.join(app, "showcases");
 
 const files = readdirSync(examples, { recursive: true, encoding: "utf-8" })
   .filter((file) => file.endsWith(".tsx"))
@@ -47,5 +49,33 @@ describe("Examples", () => {
     await changeTheme("dark");
     expect(screen.toJSON()).not.toBeNull();
     await changeTheme("light");
+  });
+});
+
+describe("Showcases", () => {
+  it.each(readdirSync(showcases))("%s renders", async (file) => {
+    const { default: Showcase } = jest.requireActual(
+      path.join(showcases, file)
+    );
+
+    await renderApp(<Showcase />);
+    expect(screen.toJSON()).not.toBeNull();
+  });
+
+  it("answers a message", async () => {
+    const { default: Conversation } = jest.requireActual(
+      path.join(showcases, "conversation.tsx")
+    );
+
+    await renderApp(<Conversation />);
+    await fireEvent.changeText(screen.getByLabelText("Message"), "Thanks");
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+
+    expect(screen.getByText("Thanks")).toBeTruthy();
+    expect(screen.getByLabelText("Waiting for a reply")).toBeTruthy();
+
+    await wait(1500);
+    expect(screen.getByText("Let me look that up for you.")).toBeTruthy();
+    expect(screen.queryByLabelText("Waiting for a reply")).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { Checkbox, CheckboxGroup } from "@erbium/ui-native/components/checkbox";
 import { FieldItem, FieldLabel } from "@erbium/ui-native/components/field";
 
 const Example = () => (
-  <CheckboxGroup defaultValue={["mail"]}>
+  <CheckboxGroup className="self-center" defaultValue={["mail"]}>
     <FieldItem orientation="horizontal">
       <Checkbox value="mail" />
       <FieldLabel>Mail</FieldLabel>

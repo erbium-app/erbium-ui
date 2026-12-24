@@ -10,7 +10,7 @@ Native support for Erbium UI: a headless package, styled components with their o
 | --- | --- | --- |
 | `packages/react-native` | `@erbium-ui/react-native` | Behaviour without styles, published to npm. Needs only `react` and `react-native`. |
 | `packages/ui-native` | `@erbium/ui-native` | Styled Uniwind components, served at `/r/native/{name}.json`. |
-| `apps/native` | `@erbium/native` | Expo app with a screen for every component. |
+| `apps/native` | `@erbium/native` | Expo app: a pager of variants for every component, and showcases built from several. |
 | `packages/icons` | `@erbium-ui/icons/native`, `/metro`, `/own` | The same icons as data for `react-native-svg`. The Metro helper adds a project's own SVG folder. |
 | `packages/fonts` | `@erbium-ui/fonts/native` | Static weights with Arabic merged in, as React Native cannot use the variable font or fall back per script. |
 
@@ -27,6 +27,13 @@ There is no `packages/core`: position, range and toast logic did not turn out to
 - Controls keep the web's sizes and grow their touch area to 44 points with `hitSlop`.
 - Free Uniwind drops `group-*`, `has-*`, child and hover selectors without a warning. `check-classes.mjs` compiles every class for iOS and Android and fails on one that does nothing, resolves to `NaN`, or ignores the reading direction.
 - In a `@utility`, write a padding as `calc(var(--spacing) * n)`. A plain length becomes `paddingLeft` and `paddingRight`, which React Native ranks above a caller's `px-*`.
+
+## The app
+
+- Every file in `src/examples/<component>` is one full-screen page of that component, with its content in the middle, and one example in the docs. `basic`, `variants` and `sizes` come first, the rest by name. An example centres itself with `self-center` or fills the width.
+- `src/components/pager.tsx` holds the pages, the rail and the table of contents. It follows the layout of HeroUI Native's example app; the code is our own.
+- A showcase is a whole screen in `src/showcases`, listed in `src/lib/showcases.ts`. Its preview is the live screen, scaled down, so it needs no pictures for light and dark.
+- The header switches light and dark on every screen. Following the device and right-to-left are in the settings on the home screen.
 
 ## Differences from the web
 

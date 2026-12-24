@@ -11,7 +11,7 @@ const Example = () => {
   };
 
   return (
-    <View className="items-start gap-group">
+    <View className="items-center gap-group">
       <LogoLoader className="size-16" label="Loading" loading={loading} />
       <Button onPress={toggle} variant="outline">
         {loading ? "Finish" : "Load"}

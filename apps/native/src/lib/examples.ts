@@ -7,6 +7,8 @@ interface ExampleModule {
 /** One example, from `src/examples/<component>/<variant>.tsx`. */
 interface Example {
   Component: React.ComponentType;
+  /** The file's name, unique within its component. */
+  id: string;
   title: string;
 }
 
@@ -35,11 +37,25 @@ for (const path of [...modules.keys()].sort()) {
   if (component !== undefined && variant !== undefined) {
     const example = {
       Component: modules(path).default,
+      id: variant,
       title: titleOf(variant),
     };
 
     examples.set(component, [...(examples.get(component) ?? []), example]);
   }
+}
+
+/* What a component looks like comes first, then its looks and sizes, then the rest by name. */
+const leading = ["basic", "variants", "sizes"];
+
+const rankOf = ({ id }: Example) => {
+  const rank = leading.indexOf(id);
+
+  return rank === -1 ? leading.length : rank;
+};
+
+for (const variants of examples.values()) {
+  variants.sort((left, right) => rankOf(left) - rankOf(right));
 }
 
 const components = [...examples.keys()].map((name) => ({

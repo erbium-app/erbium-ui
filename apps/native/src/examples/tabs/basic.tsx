@@ -6,7 +6,7 @@ import {
 } from "@erbium/ui-native/components/tabs";
 
 const Example = () => (
-  <Tabs defaultValue="account">
+  <Tabs className="items-center" defaultValue="account">
     <TabsList>
       <TabsTrigger value="account">Account</TabsTrigger>
       <TabsTrigger value="billing">Billing</TabsTrigger>

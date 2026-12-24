@@ -11,8 +11,14 @@ import {
 
 const Example = () => (
   <Popover>
-    <PopoverTrigger render={<Button variant="outline">Share</Button>} />
-    <PopoverContent align="start">
+    <PopoverTrigger
+      render={
+        <Button className="self-center" variant="outline">
+          Share
+        </Button>
+      }
+    />
+    <PopoverContent>
       <PopoverHeader>
         <PopoverTitle>Share this file</PopoverTitle>
         <PopoverDescription>
