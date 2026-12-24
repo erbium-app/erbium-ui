@@ -1,6 +1,7 @@
 import * as React from "react";
+import { View } from "react-native";
 
-import { endsWith, splitChildren } from "#lib/children";
+import { endsWith, mapChildren, splitChildren } from "#lib/children";
 import { cn } from "#lib/utils";
 
 import { Box } from "./box";
@@ -11,6 +12,12 @@ import type { TextProps } from "./text";
 type CardSize = "default" | "sm";
 
 const CardSizeContext = React.createContext<CardSize>("default");
+
+/** Which edges of a card's section meet another section, rather than the card's own rim. */
+const CardMediaEdgesContext = React.createContext({
+  bottom: false,
+  top: false,
+});
 
 const insetClassNames = { default: "px-panel", sm: "px-3" };
 
@@ -43,16 +50,46 @@ const Card = ({
           className
         )}
       >
-        {children}
+        {mapChildren(children, (child, index, count) => (
+          <CardMediaEdgesContext.Provider
+            value={{ bottom: index < count - 1, top: index > 0 }}
+          >
+            {child}
+          </CardMediaEdgesContext.Provider>
+        ))}
       </Box>
     </CardSizeContext.Provider>
   );
 };
 
-/** A picture or video across the card's width. */
-const CardMedia = ({ className, ...props }: BoxProps) => (
-  <Box {...props} className={cn("overflow-hidden", className)} />
-);
+const mediaHairlineClassName =
+  "absolute inset-x-0 z-20 h-[0.5px] bg-image-hairline";
+
+/**
+ * A picture or video across the card's width. The card's rim already closes its outer edges, so
+ * it draws a hairline only where it meets another section.
+ */
+const CardMedia = ({ children, className, ...props }: BoxProps) => {
+  const edges = React.useContext(CardMediaEdgesContext);
+
+  return (
+    <Box {...props} className={cn("overflow-hidden", className)}>
+      {children}
+      {edges.top ? (
+        <View
+          className={cn(mediaHairlineClassName, "top-0")}
+          pointerEvents="none"
+        />
+      ) : null}
+      {edges.bottom ? (
+        <View
+          className={cn(mediaHairlineClassName, "bottom-0")}
+          pointerEvents="none"
+        />
+      ) : null}
+    </Box>
+  );
+};
 
 /** The title and description. A `CardAction` directly inside stands at the end. */
 const CardHeader = ({ children, className, ...props }: BoxProps) => {
@@ -105,7 +142,7 @@ const CardFooter = ({ className, ...props }: BoxProps) => (
   <Box
     {...props}
     className={cn(
-      "mt-auto flex-row items-center gap-related surface-footer",
+      "surface-footer-panel mt-auto flex-row items-center gap-related",
       React.useContext(CardSizeContext) === "sm" ? "p-panel-sm" : "p-panel",
       className
     )}

@@ -5,11 +5,25 @@ import * as React from "react";
  * holds look at its direct children.
  */
 
+const nameOf = (type: React.ReactElement["type"]) =>
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a component is a function or a tag name, and only its type tells which.
+  typeof type === "function" ? type.name : null;
+
+/**
+ * Fast Refresh gives an edited component a new identity, while elements made before the edit keep
+ * the old one. In development the name then stands in, so a layout holds until the next reload.
+ */
+const isRefreshed = (
+  type: React.ReactElement["type"],
+  part: React.ElementType
+) => __DEV__ && nameOf(type) !== null && nameOf(type) === nameOf(part);
+
 const isPart = (
   child: React.ReactNode,
   part: React.ElementType
 ): child is React.ReactElement =>
-  React.isValidElement(child) && child.type === part;
+  React.isValidElement(child) &&
+  (child.type === part || isRefreshed(child.type, part));
 
 /** Takes a component's direct children of one kind out of the rest. */
 const splitChildren = (children: React.ReactNode, part: React.ElementType) => {

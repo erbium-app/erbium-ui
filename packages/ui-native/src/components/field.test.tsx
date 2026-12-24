@@ -16,6 +16,17 @@ const email = (errors: string[] = []) => (
   </Field>
 );
 
+/** The view around the input, which draws its surface. */
+const surfaceOf = (testID: string) => {
+  const { parent } = screen.getByTestId(testID);
+
+  if (parent === null) {
+    throw new Error(`${testID} has no surface.`);
+  }
+
+  return styleOf(parent);
+};
+
 describe("Field", () => {
   it("names and describes its input", async () => {
     await renderApp(email());
@@ -39,13 +50,19 @@ describe("Field", () => {
 
   it("turns the input's rim to the error colour", async () => {
     await renderApp(email());
-    const rest = styleOf(screen.getByTestId("email")).boxShadow;
+    const rest = surfaceOf("email").boxShadow;
 
     await screen.unmount();
     await renderApp(email(["Enter an email."]));
 
     expect(rest).toBeDefined();
-    expect(styleOf(screen.getByTestId("email")).boxShadow).not.toBe(rest);
+    expect(surfaceOf("email").boxShadow).not.toBe(rest);
+  });
+
+  it("keeps the shadow off the text input, which would lose its padding", async () => {
+    await renderApp(<Input testID="email" />);
+
+    expect(styleOf(screen.getByTestId("email")).boxShadow).toBeUndefined();
   });
 
   it("fades and locks a disabled input", async () => {
@@ -55,7 +72,7 @@ describe("Field", () => {
       </Field>
     );
 
-    expect(styleOf(screen.getByTestId("email")).opacity).toBe(0.5);
+    expect(surfaceOf("email").opacity).toBe(0.5);
     expect(screen.getByTestId("email").props.editable).toBe(false);
   });
 

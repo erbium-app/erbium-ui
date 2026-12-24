@@ -3,7 +3,7 @@
   "description": "Erbium textarea for React Native.",
   "files": [
     {
-      "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Input } from \"@/registry/erbium/ui/input\";\nimport type { InputProps } from \"@/registry/erbium/ui/input\";\n\ntype TextareaProps = Omit<InputProps, \"multiline\" | \"size\">;\n\n/** Several lines of text. It grows with what is typed. */\nconst Textarea = ({ className, ...props }: TextareaProps) => (\n  <Input\n    multiline\n    textAlignVertical=\"top\"\n    {...props}\n    className={cn(\"min-h-16 px-control-inset py-related\", className)}\n  />\n);\n\nexport { Textarea };\n\nexport type { TextareaProps };\n",
+      "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Input } from \"@/registry/erbium/ui/input\";\nimport type { InputProps } from \"@/registry/erbium/ui/input\";\n\ntype TextareaProps = Omit<InputProps, \"multiline\" | \"size\">;\n\n/** Several lines of text. It grows with what is typed. */\nconst Textarea = ({ inputClassName, ...props }: TextareaProps) => (\n  <Input\n    multiline\n    textAlignVertical=\"top\"\n    {...props}\n    inputClassName={cn(\"min-h-16 px-control-inset py-related\", inputClassName)}\n  />\n);\n\nexport { Textarea };\n\nexport type { TextareaProps };\n",
       "path": "src/components/textarea.tsx",
       "target": "@ui/textarea.tsx",
       "type": "registry:ui"

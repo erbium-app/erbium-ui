@@ -6,12 +6,12 @@ import type { InputProps } from "./input";
 type TextareaProps = Omit<InputProps, "multiline" | "size">;
 
 /** Several lines of text. It grows with what is typed. */
-const Textarea = ({ className, ...props }: TextareaProps) => (
+const Textarea = ({ inputClassName, ...props }: TextareaProps) => (
   <Input
     multiline
     textAlignVertical="top"
     {...props}
-    className={cn("min-h-16 px-control-inset py-related", className)}
+    inputClassName={cn("min-h-16 px-control-inset py-related", inputClassName)}
   />
 );
 

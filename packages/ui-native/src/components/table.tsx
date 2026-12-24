@@ -62,7 +62,7 @@ const TableFooter = ({ children, className, ...props }: TableSectionProps) => (
   <TablePrimitive.Footer
     {...props}
     {...scoped(
-      cn("font-sans-medium surface-footer text-caption", className),
+      cn("font-sans-medium surface-footer-panel text-caption", className),
       parted(children)
     )}
   />

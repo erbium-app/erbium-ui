@@ -51,6 +51,21 @@ const DialogViewport = ({
   />
 );
 
+/** The window alone, without a surface, for a layout of your own such as a full-screen list. */
+const DialogPopup = ({
+  children,
+  className = "",
+  ...props
+}: Styled<DialogPopupProps>) => (
+  <DialogPrimitive.Popup
+    render={
+      <Animated.View entering={motion.popupIn} exiting={motion.popupOut} />
+    }
+    {...props}
+    {...scoped(className, children)}
+  />
+);
+
 interface DialogPanelProps
   extends
     Styled<DialogPopupProps>,
@@ -77,35 +92,29 @@ const DialogPanel = ({
   >
     <DialogOverlay />
     <DialogViewport>
-      <DialogPrimitive.Popup
-        render={
-          <Animated.View entering={motion.popupIn} exiting={motion.popupOut} />
-        }
+      <DialogPopup
         {...props}
-        {...scoped(
-          cn(
-            "w-full max-w-sm overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground",
-            className
-          ),
-          <>
-            {children}
-            {showCloseButton ? (
-              <DialogClose
-                render={
-                  <Button
-                    aria-label={closeLabel}
-                    className="absolute inset-e-2 top-2"
-                    size="icon-sm"
-                    variant="ghost"
-                  >
-                    <Icon name="x" />
-                  </Button>
-                }
-              />
-            ) : null}
-          </>
+        className={cn(
+          "w-full max-w-sm overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground",
+          className
         )}
-      />
+      >
+        {children}
+        {showCloseButton ? (
+          <DialogClose
+            render={
+              <Button
+                aria-label={closeLabel}
+                className="absolute inset-e-2 top-2"
+                size="icon-sm"
+                variant="ghost"
+              >
+                <Icon name="x" />
+              </Button>
+            }
+          />
+        ) : null}
+      </DialogPopup>
     </DialogViewport>
   </DialogPortal>
 );
@@ -191,6 +200,7 @@ export {
   DialogHeader,
   DialogOverlay,
   DialogPanel,
+  DialogPopup,
   DialogPortal,
   DialogTitle,
   DialogTrigger,
