@@ -33,7 +33,7 @@
   --secondary: oklch(95.514% 0 none);
   --secondary-foreground: oklch(34.5413% 0.0103 114.6186deg);
   --muted: oklch(95.514% 0 none);
-  --muted-foreground: oklch(55.1367% 0.019 250.9758deg);
+  --muted-foreground: oklch(51% 0.019 250.9758deg);
 
   /* One interaction ladder for every surface: hover and highlight, then press and
      engagement (open, expanded, on, current page), then selected items. */
@@ -100,6 +100,11 @@
   --code: oklch(97.6139% 0 none);
   --code-foreground: oklch(48.5301% 0.0176 251.3133deg);
   --code-highlight: oklch(84.9115% 0.1091 92.8882deg / 26.7%);
+
+  /* Vitesse sets comments and punctuation too faint to read. Syntax colours keep their hue,
+     and their lightness stays in this range, for contrast with code surfaces. */
+  --syntax-lightness-min: 0;
+  --syntax-lightness-max: 0.51;
   --skeleton: oklch(0% 0 0deg / 5%);
   --skeleton-highlight: oklch(100% 0 0deg / 70%);
   --radius: 0.625rem;
@@ -299,6 +304,8 @@
   --code: oklch(20.9036% 0 none);
   --code-foreground: oklch(87.8747% 0.0181 92.7009deg);
   --code-highlight: oklch(84.9115% 0.1091 92.8882deg / 13.3%);
+  --syntax-lightness-min: 0.7;
+  --syntax-lightness-max: 1;
   --skeleton: oklch(100% 0 0deg / 6%);
   --skeleton-highlight: oklch(100% 0 0deg / 6%);
 }

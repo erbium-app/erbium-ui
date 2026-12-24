@@ -14,6 +14,14 @@ const diffTheme = { dark: "vitesse-dark", light: "vitesse-light" };
 const diffHighlighter = (): HighlighterTypes =>
   canUseWASM() ? "highlights" : "shiki-js";
 
+/** A token's colour, in the lightness range that `text-syntax` keeps in Code Block. */
+const syntaxColor = (min: string, max: string) => {
+  const readable = (scheme: "dark" | "light") =>
+    `oklch(from var(--diffs-token-${scheme}, var(--diffs-${scheme})) clamp(${min}, l, ${max}) c h / 100%)`;
+
+  return `light-dark(${readable("light")}, ${readable("dark")})`;
+};
+
 const diffThemeCSS = `
 :host {
   color-scheme: inherit;
@@ -68,6 +76,14 @@ const diffThemeCSS = `
   --diffs-bg-selection-number-override: color-mix(in oklab, var(--primary) 18%, var(--surface-panel));
 }
 pre { font-variant-ligatures: none; }
+[data-line] span {
+  color: ${syntaxColor("var(--syntax-lightness-min)", "var(--syntax-lightness-max)")};
+}
+/* Changed words sit on a stronger tint than their line, so their range is narrower. */
+[data-line] [data-diff-span],
+[data-line] [data-diff-span] span {
+  color: ${syntaxColor("calc(var(--syntax-lightness-min) + 0.04)", "calc(var(--syntax-lightness-max) - 0.04)")};
+}
 [data-expand-button] {
   box-sizing: border-box;
   align-self: center;

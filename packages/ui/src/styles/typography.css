@@ -100,6 +100,29 @@
   line-height: var(--code-line-height);
 }
 
+/* A token from Highlights, which sets its Vitesse colours as `--hls-light-*` and `--hls-dark-*`. */
+@utility text-syntax {
+  --syntax-color: var(--hls-light);
+
+  background-color: var(--hls-light-bg, transparent);
+  color: oklch(
+    from var(--syntax-color)
+      clamp(var(--syntax-lightness-min), l, var(--syntax-lightness-max)) c h /
+      100%
+  );
+
+  @variant dark {
+    --syntax-color: var(--hls-dark);
+
+    background-color: var(--hls-dark-bg, transparent);
+  }
+
+  /* Terminal output pairs its own text and background. */
+  &[style*="-bg:"] {
+    color: var(--syntax-color);
+  }
+}
+
 /* Rounded to a whole pixel: 0.875em of a 14px caption would be 12.25px. */
 @utility text-inline-code {
   font-family: var(--font-mono);
