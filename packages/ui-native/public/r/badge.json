@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium badge for React Native.",
+  "files": [
+    {
+      "content": "import type { IconName } from \"@erbium-ui/icons\";\n\nimport { toneClassNames } from \"@/registry/erbium/lib/tones\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\n\nconst statusIcons = {\n  error: \"octagon-x\",\n  \"ghost-error\": \"octagon-x\",\n  \"ghost-info\": \"info\",\n  \"ghost-success\": \"circle-check\",\n  \"ghost-warning\": \"triangle-alert\",\n  info: \"info\",\n  success: \"circle-check\",\n  warning: \"triangle-alert\",\n} as const satisfies Record<string, IconName>;\n\ntype StatusVariant = keyof typeof statusIcons;\n\nconst isStatus = (variant: string): variant is StatusVariant =>\n  Object.hasOwn(statusIcons, variant);\n\ntype BadgeProps = BoxProps & { loading?: boolean | undefined } & (\n    | { statusIcon: true; variant: StatusVariant }\n    | {\n        statusIcon?: false | undefined;\n        variant?: keyof typeof toneClassNames | undefined;\n      }\n  );\n\n/** A short state or count. */\nconst Badge = ({\n  children,\n  className,\n  loading = false,\n  statusIcon = false,\n  variant = \"default\",\n  ...props\n}: BadgeProps) => (\n  <Box\n    aria-busy={loading}\n    iconClassName=\"size-3\"\n    {...props}\n    className={cn(\n      \"min-h-badge shrink-0 flex-row items-center justify-center gap-tight self-start overflow-hidden rounded-4xl px-2 text-control-sm\",\n      toneClassNames[variant],\n      className\n    )}\n  >\n    {loading ? <Spinner accessible={false} className=\"size-3\" /> : null}\n    {!loading && statusIcon && isStatus(variant) ? (\n      <Icon name={statusIcons[variant]} />\n    ) : null}\n    {children}\n  </Box>\n);\n\nexport { Badge };\n\nexport type { BadgeProps };\n",
+      "path": "src/components/badge.tsx",
+      "target": "@ui/badge.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "badge",
+  "title": "Badge",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/icons@^0.1.1"],
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/icon",
+    "@erbium/spinner",
+    "@erbium/tones",
+    "@erbium/utils"
+  ]
+}

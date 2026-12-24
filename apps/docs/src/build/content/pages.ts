@@ -5,10 +5,16 @@ import {
 } from "@erbium/showcase/docs/metadata";
 import matter from "gray-matter";
 import { changelogMarkdown } from "virtual:docs-catalog";
+import nativeDocuments from "virtual:docs-native";
 
 import { installation } from "@/build/content/install";
 import { ogPageForRoute } from "@/build/seo/og-pages";
-import { components, guides, isInstallable } from "@/content/catalog";
+import {
+  components,
+  guides,
+  isInstallable,
+  nativePages,
+} from "@/content/catalog";
 import { compileMarkdown, headingsFor } from "@/content/markdown.server";
 
 import surfaces from "@ui/src/styles/surfaces.css?raw";
@@ -34,7 +40,36 @@ const document = (file: string) => {
     ),
   };
 };
+
+/** A React Native page. Everything on it is in its Markdown. */
+const nativePage = (path: string) => {
+  const page = nativePages.find((item) => item.href === path);
+  if (page === undefined) return null;
+  const tree = compileMarkdown(nativeDocuments[path] ?? "");
+  return {
+    title: page.title,
+    description: page.description,
+    tree,
+    path,
+    name: page.name,
+    section: page.section,
+    headings: headingsFor(tree),
+    installation: undefined,
+    reference: undefined,
+    sourceUrl:
+      page.source === undefined
+        ? undefined
+        : `https://github.com/erbium-app/erbium-ui/tree/main/${page.source}`,
+    image: ogPageForRoute(path).imagePath,
+    colorSources: [],
+    variants: [],
+    exampleSources: {},
+  };
+};
+
 export const getPage = async (path: string) => {
+  const native = nativePage(path);
+  if (native !== null) return native;
   const component = components.find((item) => item.href === path);
   const guide = guides.find((item) => item.href === path);
   const file = component ? component.file : guide?.file;

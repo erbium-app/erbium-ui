@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium reveal for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\nimport { scheduleOnRN } from \"react-native-worklets\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\n\ninterface RevealProps extends ViewProps {\n  open: boolean;\n}\n\n/**\n * Opens and closes its content by height. The content stays mounted until it has closed, and at\n * rest the height is its own, so it may grow and shrink freely.\n */\nconst Reveal = ({ children, open, style, ...props }: RevealProps) => {\n  const [isMounted, setIsMounted] = React.useState(open);\n  const height = useSharedValue(0);\n  const progress = useSharedValue(open ? 1 : 0);\n\n  if (open && !isMounted) {\n    setIsMounted(true);\n  }\n\n  React.useEffect(() => {\n    progress.value = withTiming(open ? 1 : 0, motion.slide, (finished) => {\n      \"worklet\";\n\n      if (finished === true && !open) {\n        scheduleOnRN(setIsMounted, false);\n      }\n    });\n  }, [open, progress]);\n\n  const animated = useAnimatedStyle(() =>\n    progress.value === 1\n      ? { height: \"auto\", overflow: \"visible\" }\n      : { height: height.value * progress.value, overflow: \"hidden\" }\n  );\n\n  return isMounted ? (\n    <Animated.View\n      {...props}\n      aria-hidden={!open}\n      importantForAccessibility={open ? \"auto\" : \"no-hide-descendants\"}\n      style={[style, { display: \"flex\" }, animated]}\n    >\n      <View\n        className=\"shrink-0\"\n        onLayout={({ nativeEvent }) => {\n          height.value = nativeEvent.layout.height;\n        }}\n      >\n        {children}\n      </View>\n    </Animated.View>\n  ) : null;\n};\n\nexport { Reveal };\n",
+      "path": "src/components/reveal.tsx",
+      "target": "@ui/reveal.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "reveal",
+  "title": "Reveal",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": ["@erbium/motion"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium joined for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\nimport { mapChildren } from \"@/registry/erbium/lib/children\";\n\ntype Orientation = \"horizontal\" | \"vertical\";\n\n/** Where a control stands in a row that joins its controls into one shape. */\ninterface JoinedPlace {\n  first: boolean;\n  last: boolean;\n  orientation: Orientation;\n}\n\nconst JoinedContext = React.createContext<JoinedPlace | null>(null);\n\ninterface JoinedChildrenProps {\n  children?: React.ReactNode;\n  orientation: Orientation;\n}\n\nconst Place = ({\n  children,\n  first,\n  last,\n  orientation,\n}: React.PropsWithChildren<JoinedPlace>) => {\n  const place = React.useMemo(\n    () => ({ first, last, orientation }),\n    [first, last, orientation]\n  );\n\n  return (\n    <JoinedContext.Provider value={place}>{children}</JoinedContext.Provider>\n  );\n};\n\n/** Tells each direct child its place in the row. */\nconst JoinedChildren = ({ children, orientation }: JoinedChildrenProps) =>\n  mapChildren(children, (child, index, count) => (\n    <Place\n      first={index === 0}\n      last={index === count - 1}\n      orientation={orientation}\n    >\n      {child}\n    </Place>\n  ));\n\n/** Squares the corners where the control meets its neighbours. */\nconst useJoinedClassName = () => {\n  const place = React.useContext(JoinedContext);\n\n  if (place === null) {\n    return \"\";\n  }\n\n  const { first, last, orientation } = place;\n\n  const before =\n    orientation === \"horizontal\" ? \"rounded-s-none\" : \"rounded-t-none\";\n\n  const after =\n    orientation === \"horizontal\" ? \"rounded-e-none\" : \"rounded-b-none\";\n\n  return [first ? \"\" : before, last ? \"\" : after].join(\" \").trim();\n};\n\nexport { JoinedChildren, JoinedContext, useJoinedClassName };\n",
+      "path": "src/components/joined.tsx",
+      "target": "@ui/joined.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "joined",
+  "title": "Joined",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/children"]
+}

@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Erbium UI",
+    "slug": "erbium-ui-native",
+    "version": "0.0.0",
+    "scheme": "erbium",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": { "bundleIdentifier": "app.erbium.native", "supportsTablet": true },
+    "android": {
+      "package": "app.erbium.native",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": ["expo-router", "expo-font", "expo-splash-screen"],
+    "extra": { "supportsRTL": true },
+    "experiments": { "typedRoutes": false }
+  }
+}

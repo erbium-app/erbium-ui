@@ -1,0 +1,67 @@
+{
+  "name": "@erbium/ui-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Styled Erbium UI components for React Native, and the registry that serves them.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#test/*": [
+      "./test/*",
+      "./test/*.ts",
+      "./test/*.tsx"
+    ],
+    "#scripts/*": [
+      "./scripts/*"
+    ],
+    "#package.json": "./package.json",
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx"
+    ]
+  },
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./lib/*": [
+      "./src/lib/*.ts",
+      "./src/lib/*.tsx"
+    ],
+    "./globals.css": "./src/styles/globals.css",
+    "./erbium.css": "./src/styles/erbium.css"
+  },
+  "scripts": {
+    "registry": "node scripts/build-registry.mjs && vp fmt public/r --write",
+    "classes": "node scripts/check-classes.mjs",
+    "test": "jest",
+    "theme": "node scripts/build-theme.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@erbium-ui/fonts": "workspace:*",
+    "@erbium-ui/icons": "workspace:*",
+    "@erbium-ui/react-native": "workspace:*",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "react-native-reanimated": "catalog:native",
+    "react-native-safe-area-context": "catalog:native",
+    "react-native-svg": "catalog:native",
+    "react-native-worklets": "catalog:native",
+    "tailwindcss": "catalog:",
+    "uniwind": "catalog:native"
+  },
+  "devDependencies": {
+    "@jest/globals": "catalog:native",
+    "@react-native/babel-preset": "catalog:native",
+    "@react-native/jest-preset": "catalog:native",
+    "@testing-library/react-native": "catalog:native",
+    "@types/react": "catalog:",
+    "colorjs.io": "catalog:",
+    "jest": "catalog:native",
+    "react": "catalog:native",
+    "react-native": "catalog:native",
+    "test-renderer": "catalog:native",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -15,17 +15,26 @@ const root = path.dirname(import.meta.dirname);
 const vp = path.join(root, "node_modules/.bin/vp");
 
 // In build order: the showcase registry reads the UI registry and the generated catalogs.
-const tasks = ["ui:registry", "showcase:generate", "showcase:registry"];
+const tasks = [
+  "ui:registry",
+  "showcase:generate",
+  "showcase:registry",
+  "native:registry",
+];
 
 const sources = [
   "package.json",
   "packages/content",
   "packages/fonts",
   "packages/icons/package.json",
+  "packages/react-native/package.json",
   "packages/react/package.json",
   "packages/showcase/package.json",
   "packages/showcase/scripts",
   "packages/showcase/src",
+  "packages/ui-native/package.json",
+  "packages/ui-native/scripts",
+  "packages/ui-native/src",
   "packages/ui/package.json",
   "packages/ui/scripts",
   "packages/ui/src",
@@ -36,6 +45,7 @@ const outputs = [
   "packages/showcase/manifest.json",
   "packages/showcase/public/r",
   "packages/showcase/registry.json",
+  "packages/ui-native/public/r",
   "packages/ui/public/r",
   "packages/ui/registry.json",
 ];

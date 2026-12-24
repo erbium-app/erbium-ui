@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium utils for React Native.",
+  "files": [
+    {
+      "content": "import { createCn } from \"cn/config\";\n\nconst anySurfaceColor = () => true;\nconst spaceSteps = [\"joined\", \"tight\", \"related\", \"group\", \"section\", \"page\"];\n\n/** Joins class names; a later class replaces an earlier one of the same kind. */\nexport const cn = createCn({\n  extend: {\n    classGroups: {\n      \"control-geometry\": [\n        \"control-size\",\n        \"control-size-sm\",\n        \"control-size-xs\",\n        \"control-size-lg\",\n      ],\n      // Every weight is a family of its own, so a weight replaces the family.\n      \"font-family\": [\n        {\n          font: [\n            \"sans\",\n            \"sans-medium\",\n            \"sans-semibold\",\n            \"sans-bold\",\n            \"heading\",\n            \"mono\",\n            \"mono-medium\",\n          ],\n        },\n      ],\n      \"font-size\": [\n        {\n          text: [\n            \"control\",\n            \"control-sm\",\n            \"metadata\",\n            \"field\",\n            \"display\",\n            \"title\",\n            \"subtitle\",\n            \"body\",\n            \"caption\",\n          ],\n        },\n      ],\n      gap: [{ gap: spaceSteps }],\n      \"min-h\": [\n        {\n          \"min-h\": [\n            \"control-xs\",\n            \"control-sm\",\n            \"control\",\n            \"control-lg\",\n            \"row\",\n            \"badge\",\n          ],\n        },\n      ],\n      p: [{ p: [\"panel\", \"panel-sm\"] }],\n      px: [{ px: [\"panel\", \"related\", \"control-inset\"] }],\n      py: [{ py: [\"panel\", \"related\", \"tight\"] }],\n      size: [\n        {\n          size: [\n            \"control-xs\",\n            \"control-sm\",\n            \"control\",\n            \"control-lg\",\n            \"control-icon\",\n            \"control-icon-sm\",\n            \"control-icon-lg\",\n            \"choice\",\n          ],\n        },\n      ],\n      surface: [\n        {\n          surface: [\n            \"panel\",\n            \"control\",\n            \"field\",\n            \"overlay\",\n            \"modal\",\n            \"flat\",\n            \"frame\",\n            \"well\",\n            \"knob\",\n            \"footer\",\n            {\n              fill: [anySurfaceColor],\n              ghost: [anySurfaceColor],\n              tag: [anySurfaceColor],\n              tint: [anySurfaceColor],\n            },\n          ],\n        },\n      ],\n    },\n  },\n});\n",
+      "path": "src/lib/utils.ts",
+      "target": "@lib/erbium-utils.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "utils",
+  "title": "Utils",
+  "type": "registry:lib",
+  "dependencies": ["cn@^0.5.2"]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium progress for React Native.",
+  "files": [
+    {
+      "content": "import { Progress as ProgressPrimitive } from \"@erbium-ui/react-native/progress\";\nimport type {\n  ProgressIndicatorProps,\n  ProgressLabelProps,\n  ProgressRootProps,\n  ProgressTrackProps,\n  ProgressValueProps as ProgressValuePrimitiveProps,\n} from \"@erbium-ui/react-native/progress\";\n\nimport { Pulse } from \"@/registry/erbium/ui/pulse\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ntype ProgressProps = Styled<ProgressRootProps>;\n\n/** How far along work is. Without a value it only says that work is under way. */\nconst Progress = ({ children, className, ...props }: ProgressProps) => (\n  <ProgressPrimitive.Root\n    {...props}\n    className={cn(\n      \"w-full flex-row flex-wrap items-center gap-related\",\n      className\n    )}\n  >\n    {children}\n    <ProgressTrack>\n      <ProgressIndicator />\n    </ProgressTrack>\n  </ProgressPrimitive.Root>\n);\n\nconst ProgressTrack = ({ className, ...props }: Styled<ProgressTrackProps>) => (\n  <ProgressPrimitive.Track\n    {...props}\n    className={cn(\n      \"h-track w-full flex-row items-center overflow-hidden rounded-full bg-muted\",\n      className\n    )}\n  />\n);\n\nconst ProgressIndicator = ({\n  className,\n  ...props\n}: Styled<ProgressIndicatorProps>) => (\n  <ProgressPrimitive.Indicator\n    render={(bar, { indeterminate }) => (\n      <Pulse {...bar} active={indeterminate} />\n    )}\n    {...props}\n    className={({ indeterminate }) =>\n      cn(\"h-full rounded-full bg-primary\", indeterminate && \"w-1/3\", className)\n    }\n  />\n);\n\nconst ProgressLabel = ({ className, ...props }: Styled<ProgressLabelProps>) => (\n  <ProgressPrimitive.Label\n    {...props}\n    className={cn(\"text-control text-foreground\", className)}\n  />\n);\n\ntype ProgressValueProps = Omit<ProgressValuePrimitiveProps, \"className\"> & {\n  className?: string | undefined;\n};\n\nconst ProgressValue = ({ className, ...props }: ProgressValueProps) => (\n  <ProgressPrimitive.Value\n    {...props}\n    className={cn(\n      \"ms-auto text-caption text-muted-foreground tabular-nums\",\n      className\n    )}\n  />\n);\n\nexport {\n  Progress,\n  ProgressIndicator,\n  ProgressLabel,\n  ProgressTrack,\n  ProgressValue,\n};\n\nexport type { ProgressProps, ProgressValueProps };\n",
+      "path": "src/components/progress.tsx",
+      "target": "@ui/progress.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "progress",
+  "title": "Progress",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": ["@erbium/pulse", "@erbium/types", "@erbium/utils"]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium motion for React Native.",
+  "files": [
+    {
+      "content": "import {\n  Easing,\n  FadeIn,\n  FadeOut,\n  ZoomIn,\n  ZoomOut,\n} from \"react-native-reanimated\";\n\n/*\n * The web's motion tokens as Reanimated animations. All of them follow the system's reduced motion\n * setting, which is Reanimated's default.\n */\nconst easeOut = Easing.bezier(0.23, 1, 0.32, 1);\n\nconst motion = {\n  backdropIn: FadeIn.duration(150),\n  backdropOut: FadeOut.duration(100),\n  markIn: ZoomIn.duration(180).easing(easeOut),\n  markOut: ZoomOut.duration(120),\n  popupIn: ZoomIn.duration(150)\n    .easing(easeOut)\n    .withInitialValues({\n      // oxlint-disable-next-line typescript/no-deprecated -- the flat replacement is newer than the oldest Reanimated this supports.\n      transform: [{ scale: 0.95 }],\n    }),\n  popupOut: FadeOut.duration(100),\n  revealIn: FadeIn.duration(180).easing(easeOut),\n  slide: { duration: 200, easing: easeOut },\n};\n\nexport { motion };\n",
+      "path": "src/lib/motion.ts",
+      "target": "@lib/motion.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "motion",
+  "title": "Motion",
+  "type": "registry:lib",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ]
+}

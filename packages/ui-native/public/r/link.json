@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium link for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { Linking } from \"react-native\";\nimport type {\n  GestureResponderEvent,\n  TextProps as NativeTextProps,\n} from \"react-native\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Text } from \"@/registry/erbium/ui/text\";\nimport type { TextProps } from \"@/registry/erbium/ui/text\";\n\ninterface LinkTarget {\n  /** A URL to open outside the app, such as `https:` or `mailto:`. */\n  href?: string | undefined;\n  /** Navigates inside the app. With it, `href` is not opened. */\n  onPress?: NativeTextProps[\"onPress\"] | undefined;\n}\n\n/** What a press on a link does. */\nconst useOpenLink = ({ href, onPress }: LinkTarget) =>\n  React.useCallback(\n    (event: GestureResponderEvent) => {\n      if (onPress !== undefined && onPress !== null) {\n        onPress(event);\n      } else if (href !== undefined) {\n        void Linking.openURL(href);\n      }\n    },\n    [href, onPress]\n  );\n\ninterface LinkProps extends Omit<TextProps, \"onPress\">, LinkTarget {}\n\n/**\n * Text that leads somewhere. It opens `href` by itself. For a screen of the app pass `onPress`, or\n * wrap it in the router's own link: `<RouterLink asChild href=\"/settings\"><Link>…</Link></RouterLink>`.\n */\nconst Link = ({ className, href, onPress, ...props }: LinkProps) => {\n  const open = useOpenLink({ href, onPress });\n\n  return (\n    <Text\n      accessible\n      role=\"link\"\n      suppressHighlighting\n      {...props}\n      className={cn(\"text-link underline active:opacity-60\", className)}\n      onPress={open}\n    />\n  );\n};\n\nexport { Link, useOpenLink };\n\nexport type { LinkProps, LinkTarget };\n",
+      "path": "src/components/link.tsx",
+      "target": "@ui/link.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "link",
+  "title": "Link",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/text", "@erbium/utils"]
+}

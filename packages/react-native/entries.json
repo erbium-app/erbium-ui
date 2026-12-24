@@ -1,0 +1,32 @@
+{
+  "entries": [
+    "accordion",
+    "alert-dialog",
+    "avatar",
+    "button",
+    "checkbox",
+    "collapsible",
+    "context-menu",
+    "dialog",
+    "direction",
+    "field",
+    "input",
+    "menu",
+    "meter",
+    "popover",
+    "portal",
+    "progress",
+    "radio-group",
+    "select",
+    "separator",
+    "slider",
+    "switch",
+    "table",
+    "tabs",
+    "toast",
+    "toggle",
+    "toggle-group",
+    "toolbar",
+    "tooltip"
+  ]
+}

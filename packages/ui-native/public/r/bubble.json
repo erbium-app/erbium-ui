@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium bubble for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\nimport { MessageContext } from \"@/registry/erbium/lib/message-context\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\n\nconst variants = {\n  default: { className: \"bg-primary text-primary-foreground\" },\n  error: { className: \"bg-error-soft text-error-soft-foreground\" },\n  ghost: { className: \"text-foreground\" },\n  muted: { className: \"bg-muted text-foreground\" },\n  outline: { className: \"border border-border bg-background text-foreground\" },\n  secondary: { className: \"bg-secondary text-secondary-foreground\" },\n  tinted: { className: \"bg-accent text-accent-foreground\" },\n};\n\ntype BubbleVariant = keyof typeof variants;\n\nconst BubbleContext = React.createContext<{\n  align: \"end\" | \"start\";\n  variant: BubbleVariant;\n}>({ align: \"start\", variant: \"default\" });\n\nconst BubbleGroup = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"gap-related\", className)} />\n);\n\ninterface BubbleProps extends BoxProps {\n  /** Which side the bubble stands on. It follows the `Message` around it. */\n  align?: \"end\" | \"start\" | undefined;\n  variant?: BubbleVariant | undefined;\n}\n\n/** One piece of a conversation. */\nconst Bubble = ({\n  align: alignProp,\n  className,\n  variant = \"default\",\n  ...props\n}: BubbleProps) => {\n  const message = React.useContext(MessageContext);\n  const align = alignProp ?? message?.align ?? \"start\";\n  const holdBubble = message?.holdBubble;\n\n  React.useLayoutEffect(\n    () => holdBubble?.(variant === \"ghost\" ? \"ghost\" : \"filled\"),\n    [holdBubble, variant]\n  );\n\n  const context = React.useMemo(() => ({ align, variant }), [align, variant]);\n\n  return (\n    <BubbleContext.Provider value={context}>\n      <Box\n        {...props}\n        className={cn(\n          \"gap-tight\",\n          variant === \"ghost\" ? \"max-w-full\" : \"max-w-[80%]\",\n          align === \"end\" ? \"self-end\" : \"self-start\",\n          className\n        )}\n      />\n    </BubbleContext.Provider>\n  );\n};\n\nconst BubbleContent = ({ className, ...props }: BoxProps) => {\n  const { align, variant } = React.useContext(BubbleContext);\n\n  return (\n    <Box\n      {...props}\n      className={cn(\n        \"overflow-hidden text-body\",\n        variant !== \"ghost\" && \"rounded-xl px-3 py-2\",\n        align === \"end\" ? \"self-end\" : \"self-start\",\n        variants[variant].className,\n        className\n      )}\n    />\n  );\n};\n\ninterface BubbleReactionsProps extends BoxProps {\n  align?: \"end\" | \"start\" | undefined;\n  side?: \"bottom\" | \"top\" | undefined;\n}\n\n/** Reactions that straddle the bubble's edge. */\nconst BubbleReactions = ({\n  align = \"end\",\n  className,\n  side = \"bottom\",\n  ...props\n}: BubbleReactionsProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"absolute z-10 flex-row items-center justify-center gap-tight rounded-full border-2 border-background bg-muted px-1.5 text-caption\",\n      align === \"end\" ? \"inset-e-3\" : \"inset-s-3\",\n      side === \"bottom\" ? \"-bottom-4.5\" : \"-top-4.5\",\n      className\n    )}\n  />\n);\n\nexport { Bubble, BubbleContent, BubbleGroup, BubbleReactions };\n\nexport type { BubbleProps, BubbleReactionsProps, BubbleVariant };\n",
+      "path": "src/components/bubble.tsx",
+      "target": "@ui/bubble.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "bubble",
+  "title": "Bubble",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/message-context",
+    "@erbium/utils"
+  ]
+}

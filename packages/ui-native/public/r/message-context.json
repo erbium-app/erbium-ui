@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium message context for React Native.",
+  "files": [
+    {
+      "content": "import { createContext } from \"react\";\n\ntype BubbleKind = \"filled\" | \"ghost\";\n\ninterface MessageContextValue {\n  align: \"end\" | \"start\";\n  /** The bubble in the message, which its header and footer line up with. */\n  bubble: BubbleKind | null;\n  hasFooter: boolean;\n  /** Called by the bubble while it is mounted. Returns its cleanup. */\n  holdBubble: (kind: BubbleKind) => () => void;\n  /** Called by a footer while it is mounted. Returns its cleanup. */\n  holdFooter: () => () => void;\n}\n\n/*\n * React Native has no `:has()`, so the parts of a message that change its layout tell it so. They\n * do it before the first paint, and nothing moves on the screen.\n */\nconst MessageContext = createContext<MessageContextValue | null>(null);\n\nexport { MessageContext };\n\nexport type { BubbleKind, MessageContextValue };\n",
+      "path": "src/lib/message-context.ts",
+      "target": "@lib/message-context.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "message-context",
+  "title": "Message Context",
+  "type": "registry:lib"
+}

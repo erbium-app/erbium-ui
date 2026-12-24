@@ -1,10 +1,40 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-/** The published packages, by folder. The first one's version is also the registry's. */
-export const publishedPackages = ["react", "cli", "fonts", "icons"] as const;
+const reactNative = "react-native";
+
+/** The published packages, by folder. */
+export const publishedPackages = [
+  "react",
+  "cli",
+  "fonts",
+  "icons",
+  reactNative,
+] as const;
 
 export type PublishedPackage = (typeof publishedPackages)[number];
+
+/** What one changelog covers. */
+export interface Platform {
+  /** The package whose version is also the registry's. */
+  main: PublishedPackage;
+  packages: readonly PublishedPackage[];
+  /** The folder of the components in its registry. */
+  registry: "ui" | "ui-native";
+}
+
+export const platforms = {
+  native: {
+    main: reactNative,
+    packages: [reactNative],
+    registry: "ui-native",
+  },
+  web: {
+    main: "react",
+    packages: ["react", "cli", "fonts", "icons"],
+    registry: "ui",
+  },
+} as const satisfies Record<string, Platform>;
 
 export interface Commit {
   hash: string;
@@ -51,6 +81,7 @@ export const readCommits = (): Commit[] =>
     "--name-only",
     "--",
     "packages/ui/src",
+    "packages/ui-native/src",
     ...publishedPackages.map((name) => `packages/${name}`)
   ).map((record) => {
     const [header = "", ...files] = record.split("\n");
@@ -103,19 +134,29 @@ export const describeCommit = (
     : undefined;
 };
 
-const isShipped = (file: string, folder: PublishedPackage | "ui") =>
+/** Whether a commit says it is about React Native only, as in `feat(native): …`. */
+export const isNativeCommit = (subject: string) =>
+  /^[a-z]+\((?:react-)?native\)!?:/u.test(subject);
+
+const isShipped = (
+  file: string,
+  folder: Platform["registry"] | PublishedPackage
+) =>
   folder === "fonts"
     ? file.startsWith("packages/fonts/") &&
       !file.startsWith("packages/fonts/test/")
     : file.startsWith(`packages/${folder}/src/`) && !file.includes(".test.");
 
 /** The published packages whose shipped source a commit changes. */
-export const packagesChanged = (files: readonly string[]) =>
-  publishedPackages.filter((name) =>
-    files.some((file) => isShipped(file, name))
-  );
+export const packagesChanged = (
+  files: readonly string[],
+  packages: readonly PublishedPackage[] = publishedPackages
+) => packages.filter((name) => files.some((file) => isShipped(file, name)));
 
 /** Whether a commit changes anything people install, from npm or from the registry. */
-export const changesShippedSource = (files: readonly string[]) =>
-  packagesChanged(files).length > 0 ||
-  files.some((file) => isShipped(file, "ui"));
+export const changesShippedSource = (
+  files: readonly string[],
+  { packages, registry }: Platform = platforms.web
+) =>
+  packagesChanged(files, packages).length > 0 ||
+  files.some((file) => isShipped(file, registry));

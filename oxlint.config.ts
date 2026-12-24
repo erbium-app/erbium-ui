@@ -20,6 +20,18 @@ const sonarTestRelatedFiles = [
   "**/{__tests__,__mocks__}/**",
 ];
 
+// React Native: no DOM, no CSS cascade, and Jest rather than Vitest, which cannot load it.
+const nativeFiles = [
+  "packages/react-native/**/*.{ts,tsx,cjs}",
+  "packages/ui-native/**/*.{ts,tsx,cjs}",
+  "apps/native/**/*.{ts,tsx,cjs,js}",
+];
+
+const allOff = (names: readonly string[]) =>
+  Object.fromEntries(names.map((name) => [name, "off" as const]));
+
+const vitestRules = vitest.overrides.flatMap(({ rules }) => Object.keys(rules));
+
 // Ultracite's preset stack, in the documented order:
 // - core: the ESLint-equivalent rule floor.
 // - react: react, react-perf, and jsx-a11y.
@@ -201,6 +213,172 @@ export default {
         "apps/website/src/routes/**/*.{ts,tsx}",
       ],
       rules: { "typescript/only-throw-error": "off" },
+    },
+    {
+      files: nativeFiles,
+      plugins: ["vitest"],
+      rules: {
+        // These suggest Vitest's own matchers, which Jest lacks.
+        ...allOff(vitestRules),
+        // They check classes against the web's theme. `packages/ui-native/scripts/check-classes.mjs`
+        // compiles every native class for both platforms instead.
+        "better-tailwindcss/enforce-canonical-classes": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/no-inline-styles": "off",
+        "shadcn/no-raw-colors": "off",
+        "shadcn/no-restyle": "off",
+        "shadcn/no-unknown-classes": "off",
+        "shadcn/require-static-classes": "off",
+        // A view has a role because React Native has no tags to prefer.
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "jsx-a11y/role-has-required-aria-props": "off",
+        // Without `:first-child` and `:has()`, layout that depends on children reads them.
+        "react/no-react-children": "off",
+      },
+    },
+    {
+      files: nativeFiles,
+      rules: {
+        // React Native measures views and reports gestures through callbacks, not promises.
+        "node/callback-return": "off",
+        "promise/prefer-await-to-callbacks": "off",
+        // Effects return a cleanup only when they started something.
+        "sonarjs/no-inconsistent-returns": "off",
+        "typescript/consistent-return": "off",
+        // An overlay measures again when the screen or its anchor changes, which its effect only
+        // names as a dependency.
+        "react/exhaustive-effect-dependencies": "off",
+        // `Pick` and `Omit` with a few prop names read better than an alias for them.
+        "sonarjs/max-union-size": "off",
+        // These providers render again only when their own state changes.
+        "react/jsx-no-constructed-context-values": "off",
+        // State here also holds one store or animated value for good, which has no setter.
+        "react/hook-use-state": "off",
+        // No effect or memo depends on the identity of these empty defaults.
+        "react/no-object-type-as-default-prop": "off",
+        // The locale and format come from props.
+        "react-doctor/js-hoist-intl": "off",
+        // The strings are members of typed unions, which the compiler checks.
+        "sonarjs/no-duplicate-string": "off",
+        // An `undefined` here clears a value that the spread before it may hold.
+        "sonarjs/no-undefined-assignment": "off",
+        "sonarjs/shorthand-property-grouping": "off",
+        // Metro bundles these, and Babel and Jest load their configs as CommonJS.
+        "unicorn/no-anonymous-default-export": "off",
+        "unicorn/prefer-module": "off",
+        // The modules use a type and export it again.
+        "unicorn/prefer-export-from": "off",
+      },
+    },
+    {
+      // They merge props of any element, so the values are open here and typed on each part.
+      files: [
+        "packages/react-native/src/internal/{part,popup}.tsx",
+        "packages/react-native/src/{field,select,slider}/index.tsx",
+      ],
+      rules: {
+        "anti-slop/no-known-value-widening": "off",
+        "anti-slop/no-unknown-parameters": "off",
+        "anti-slop/no-unknown-returns": "off",
+        "anti-slop/no-unsafe-dictionary-type": "off",
+        "anti-slop/require-safety-comment-for-type-assertion": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+      },
+    },
+    {
+      // Tests reach into rendered trees, whose props React Native types as `any`, and keep their
+      // small render helpers beside the cases that use them.
+      files: [
+        "packages/{react-native,ui-native}/src/**/*.test.{ts,tsx}",
+        "packages/{react-native,ui-native}/test/**",
+      ],
+      rules: {
+        "anti-slop/no-chained-type-assertions": "off",
+        "anti-slop/no-known-value-widening": "off",
+        "anti-slop/no-module-mocking": "off",
+        "anti-slop/no-unsafe-dictionary-type": "off",
+        "anti-slop/require-safety-comment-for-type-assertion": "off",
+        "promise/avoid-new": "off",
+        "promise/param-names": "off",
+        "sonarjs/no-floating-point-equality": "off",
+        "sonarjs/no-internal-api-use": "off",
+        "sonarjs/shorthand-property-grouping": "off",
+        "no-useless-return": "off",
+        "sonarjs/no-redundant-jump": "off",
+        "typescript/ban-ts-comment": "off",
+        "typescript/no-invalid-void-type": "off",
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/require-array-sort-compare": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "typescript/unbound-method": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-anonymous-default-export": "off",
+      },
+    },
+    {
+      // Build scripts that read CSS and syntax trees once, on trusted files of this repository.
+      files: [
+        "packages/ui-native/scripts/**",
+        "packages/icons/src/native-nodes.js",
+      ],
+      rules: {
+        "anti-slop/no-array-filter-map": "off",
+        "anti-slop/no-runtime-typeof": "off",
+        "func-name-matching": "off",
+        "no-console": "off",
+        "no-inline-comments": "off",
+        "no-useless-return": "off",
+        "node/exports-style": "off",
+        "react-doctor/async-await-in-loop": "off",
+        "react-doctor/js-combine-iterations": "off",
+        "react-doctor/js-flatmap-filter": "off",
+        "react-doctor/js-set-map-lookups": "off",
+        "sonarjs/cognitive-complexity": "off",
+        "sonarjs/no-duplicate-string": "off",
+        "sonarjs/no-inconsistent-returns": "off",
+        "sonarjs/no-nested-template-literals": "off",
+        "sonarjs/no-redundant-jump": "off",
+        "sonarjs/no-require-or-define": "off",
+        "sonarjs/no-undefined-assignment": "off",
+        "sonarjs/shorthand-property-grouping": "off",
+        "sonarjs/super-linear-regex": "off",
+        "sonarjs/too-many-break-or-continue-in-loop": "off",
+        "typescript/consistent-return": "off",
+        "typescript/no-unnecessary-type-conversion": "off",
+        "unicorn/no-await-expression-member": "off",
+        "unicorn/prefer-number-coercion": "off",
+      },
+    },
+    {
+      // Expo Router names routes `_layout` and `[name]`; an example may use any icon.
+      files: ["apps/native/**"],
+      rules: {
+        "erbium-controls/use-copy-button": "off",
+        "github/filenames-match-regex": "off",
+        "promise/avoid-new": "off",
+      },
+    },
+    {
+      // Metro, Babel and Jest load their configs, and a package's Metro helper, with `require`.
+      files: [
+        "packages/{react-native,ui-native,icons}/**/*.cjs",
+        "packages/fonts/native/index.js",
+        "packages/ui-native/test/**",
+        "apps/native/*.{js,cjs}",
+      ],
+      rules: {
+        "import/no-relative-parent-imports": "off",
+        "node/global-require": "off",
+        "sonarjs/no-require-or-define": "off",
+        "unicorn/prefer-module": "off",
+      },
     },
   ],
   rules: {

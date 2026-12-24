@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium types for React Native.",
+  "files": [
+    {
+      "content": "import type * as React from \"react\";\n\n/** A part's props with one string of classes, and children that are content rather than a function. */\ntype Styled<TProps> = Omit<TProps, \"children\" | \"className\"> & {\n  children?: React.ReactNode;\n  className?: string | undefined;\n};\n\nexport type { Styled };\n",
+      "path": "src/lib/types.ts",
+      "target": "@lib/types.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "types",
+  "title": "Types",
+  "type": "registry:lib"
+}

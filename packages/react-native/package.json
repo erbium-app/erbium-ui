@@ -1,0 +1,230 @@
+{
+  "name": "@erbium-ui/react-native",
+  "version": "0.1.0",
+  "description": "Unstyled, accessible React Native primitives for Erbium UI.",
+  "keywords": [
+    "accessible",
+    "android",
+    "dialog",
+    "erbium",
+    "expo",
+    "headless",
+    "ios",
+    "primitives",
+    "react-native",
+    "rtl",
+    "select",
+    "tabs",
+    "unstyled"
+  ],
+  "homepage": "https://ui.erbium.app/docs/native/primitives",
+  "bugs": {
+    "url": "https://github.com/erbium-app/erbium-ui/issues"
+  },
+  "license": "MIT",
+  "author": "AvanVision Pty Ltd",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erbium-app/erbium-ui.git",
+    "directory": "packages/react-native"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE.md",
+    "licenses",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx"
+    ],
+    "#test/*": [
+      "./test/*",
+      "./test/*.ts",
+      "./test/*.tsx"
+    ],
+    "#entries.json": "./entries.json",
+    "#package.json": "./package.json"
+  },
+  "exports": {
+    "./accordion": "./src/accordion/index.tsx",
+    "./alert-dialog": "./src/alert-dialog/index.tsx",
+    "./avatar": "./src/avatar/index.tsx",
+    "./button": "./src/button/index.tsx",
+    "./checkbox": "./src/checkbox/index.tsx",
+    "./collapsible": "./src/collapsible/index.tsx",
+    "./context-menu": "./src/context-menu/index.tsx",
+    "./dialog": "./src/dialog/index.tsx",
+    "./direction": "./src/direction/index.tsx",
+    "./field": "./src/field/index.tsx",
+    "./input": "./src/input/index.tsx",
+    "./menu": "./src/menu/index.tsx",
+    "./meter": "./src/meter/index.tsx",
+    "./popover": "./src/popover/index.tsx",
+    "./portal": "./src/portal/index.tsx",
+    "./progress": "./src/progress/index.tsx",
+    "./radio-group": "./src/radio-group/index.tsx",
+    "./select": "./src/select/index.tsx",
+    "./separator": "./src/separator/index.tsx",
+    "./slider": "./src/slider/index.tsx",
+    "./switch": "./src/switch/index.tsx",
+    "./table": "./src/table/index.tsx",
+    "./tabs": "./src/tabs/index.tsx",
+    "./toast": "./src/toast/index.tsx",
+    "./toggle": "./src/toggle/index.tsx",
+    "./toggle-group": "./src/toggle-group/index.tsx",
+    "./toolbar": "./src/toolbar/index.tsx",
+    "./tooltip": "./src/tooltip/index.tsx",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./accordion": {
+        "types": "./dist/accordion/index.d.ts",
+        "default": "./dist/accordion/index.js"
+      },
+      "./alert-dialog": {
+        "types": "./dist/alert-dialog/index.d.ts",
+        "default": "./dist/alert-dialog/index.js"
+      },
+      "./avatar": {
+        "types": "./dist/avatar/index.d.ts",
+        "default": "./dist/avatar/index.js"
+      },
+      "./button": {
+        "types": "./dist/button/index.d.ts",
+        "default": "./dist/button/index.js"
+      },
+      "./checkbox": {
+        "types": "./dist/checkbox/index.d.ts",
+        "default": "./dist/checkbox/index.js"
+      },
+      "./collapsible": {
+        "types": "./dist/collapsible/index.d.ts",
+        "default": "./dist/collapsible/index.js"
+      },
+      "./context-menu": {
+        "types": "./dist/context-menu/index.d.ts",
+        "default": "./dist/context-menu/index.js"
+      },
+      "./dialog": {
+        "types": "./dist/dialog/index.d.ts",
+        "default": "./dist/dialog/index.js"
+      },
+      "./direction": {
+        "types": "./dist/direction/index.d.ts",
+        "default": "./dist/direction/index.js"
+      },
+      "./field": {
+        "types": "./dist/field/index.d.ts",
+        "default": "./dist/field/index.js"
+      },
+      "./input": {
+        "types": "./dist/input/index.d.ts",
+        "default": "./dist/input/index.js"
+      },
+      "./menu": {
+        "types": "./dist/menu/index.d.ts",
+        "default": "./dist/menu/index.js"
+      },
+      "./meter": {
+        "types": "./dist/meter/index.d.ts",
+        "default": "./dist/meter/index.js"
+      },
+      "./popover": {
+        "types": "./dist/popover/index.d.ts",
+        "default": "./dist/popover/index.js"
+      },
+      "./portal": {
+        "types": "./dist/portal/index.d.ts",
+        "default": "./dist/portal/index.js"
+      },
+      "./progress": {
+        "types": "./dist/progress/index.d.ts",
+        "default": "./dist/progress/index.js"
+      },
+      "./radio-group": {
+        "types": "./dist/radio-group/index.d.ts",
+        "default": "./dist/radio-group/index.js"
+      },
+      "./select": {
+        "types": "./dist/select/index.d.ts",
+        "default": "./dist/select/index.js"
+      },
+      "./separator": {
+        "types": "./dist/separator/index.d.ts",
+        "default": "./dist/separator/index.js"
+      },
+      "./slider": {
+        "types": "./dist/slider/index.d.ts",
+        "default": "./dist/slider/index.js"
+      },
+      "./switch": {
+        "types": "./dist/switch/index.d.ts",
+        "default": "./dist/switch/index.js"
+      },
+      "./table": {
+        "types": "./dist/table/index.d.ts",
+        "default": "./dist/table/index.js"
+      },
+      "./tabs": {
+        "types": "./dist/tabs/index.d.ts",
+        "default": "./dist/tabs/index.js"
+      },
+      "./toast": {
+        "types": "./dist/toast/index.d.ts",
+        "default": "./dist/toast/index.js"
+      },
+      "./toggle": {
+        "types": "./dist/toggle/index.d.ts",
+        "default": "./dist/toggle/index.js"
+      },
+      "./toggle-group": {
+        "types": "./dist/toggle-group/index.d.ts",
+        "default": "./dist/toggle-group/index.js"
+      },
+      "./toolbar": {
+        "types": "./dist/toolbar/index.d.ts",
+        "default": "./dist/toolbar/index.js"
+      },
+      "./tooltip": {
+        "types": "./dist/tooltip/index.d.ts",
+        "default": "./dist/tooltip/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "prepack": "vp run build && vpx scripts/manifest.mjs publish",
+    "postpack": "vpx scripts/manifest.mjs restore",
+    "test": "jest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@jest/globals": "catalog:native",
+    "@react-native/babel-preset": "catalog:native",
+    "@react-native/jest-preset": "catalog:native",
+    "@testing-library/react-native": "catalog:native",
+    "@types/react": "catalog:",
+    "jest": "catalog:native",
+    "react": "catalog:native",
+    "react-native": "catalog:native",
+    "test-renderer": "catalog:native",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.2",
+    "react-native": ">=0.81"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

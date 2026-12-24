@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium children for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\n/*\n * React Native has no `:first-child` or `:has()`, so the few layouts that depend on what a part\n * holds look at its direct children.\n */\n\nconst isPart = (\n  child: React.ReactNode,\n  part: React.ElementType\n): child is React.ReactElement =>\n  React.isValidElement(child) && child.type === part;\n\n/** Takes a component's direct children of one kind out of the rest. */\nconst splitChildren = (children: React.ReactNode, part: React.ElementType) => {\n  const all = React.Children.toArray(children);\n\n  return {\n    parts: all.filter((child) => isPart(child, part)),\n    rest: all.filter((child) => !isPart(child, part)),\n  };\n};\n\n/** Whether the first and the last direct child are of one kind. */\nconst endsWith = (children: React.ReactNode, part: React.ElementType) => {\n  const all = React.Children.toArray(children);\n\n  return { first: isPart(all[0], part), last: isPart(all.at(-1), part) };\n};\n\n/** Renders something around each direct child, or between them, keeping the children's keys. */\nconst mapChildren = (\n  children: React.ReactNode,\n  render: (\n    child: React.ReactNode,\n    index: number,\n    count: number\n  ) => React.ReactNode\n) => {\n  const all = React.Children.toArray(children);\n\n  return all.map((child, index) =>\n    React.createElement(\n      React.Fragment,\n      // `toArray` gives every element a key. Plain text has none, nor any state to mix up.\n      {\n        key: React.isValidElement(child) ? child.key : `text-${String(index)}`,\n      },\n      render(child, index, all.length)\n    )\n  );\n};\n\nexport { endsWith, mapChildren, splitChildren };\n",
+      "path": "src/lib/children.ts",
+      "target": "@lib/children.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "children",
+  "title": "Children",
+  "type": "registry:lib"
+}

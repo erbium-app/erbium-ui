@@ -35,6 +35,7 @@ declare module "virtual:docs-catalog" {
   export const releases: {
     changed: Record<string, number[] | undefined>;
     version: string | null;
+    nativeVersion: string | null;
     builtOn: number;
   };
   export const changelogMarkdown: string;
@@ -52,4 +53,12 @@ declare module "virtual:docs-catalog" {
     file: string;
     example?: { name: string; slug: string };
   })[];
+
+  export const nativePages: import("../native-types").NativePage[];
+}
+
+declare module "virtual:docs-native" {
+  /** The Markdown of each page, by route. */
+  const documents: Record<string, string>;
+  export default documents;
 }

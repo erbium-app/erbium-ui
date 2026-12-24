@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium skeleton for React Native.",
+  "files": [
+    {
+      "content": "import type * as React from \"react\";\nimport { View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\n\nimport { Pulse } from \"@/registry/erbium/ui/pulse\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface SkeletonProps extends Omit<ViewProps, \"className\"> {\n  /** Sample content. While loading, the block takes its size. */\n  children?: React.ReactNode;\n  className?: string | undefined;\n  /** Whether the block stands in for the children. @default true */\n  loading?: boolean | undefined;\n}\n\n/**\n * Stands in for content that is not there yet. Give it a size, or wrap sample content for it to\n * measure. Screen readers skip it: say what is loading with `aria-busy` on what holds it.\n */\n// oxlint-disable-next-line typescript/promise-function-async -- `children` may be a promise in React's types; nothing here waits for one.\nconst Skeleton = ({\n  children,\n  className,\n  loading = true,\n  ...props\n}: SkeletonProps) =>\n  loading ? (\n    <Pulse\n      accessibilityElementsHidden\n      aria-hidden\n      importantForAccessibility=\"no-hide-descendants\"\n      pointerEvents=\"none\"\n      {...props}\n      className={cn(\n        \"overflow-hidden rounded-md bg-skeleton\",\n        children !== undefined && \"self-start\",\n        className\n      )}\n    >\n      {children === undefined ? null : (\n        <View className=\"opacity-0\">{children}</View>\n      )}\n    </Pulse>\n  ) : (\n    children\n  );\n\nexport { Skeleton };\n\nexport type { SkeletonProps };\n",
+      "path": "src/components/skeleton.tsx",
+      "target": "@ui/skeleton.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "skeleton",
+  "title": "Skeleton",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/pulse", "@erbium/utils"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium button group context for React Native.",
+  "files": [
+    {
+      "content": "import { createContext } from \"react\";\n\nimport type { ButtonSize } from \"@/registry/erbium/lib/button-variants\";\n\n/** The size a group gives the buttons inside it. */\nconst ButtonGroupContext = createContext<{\n  size: ButtonSize | undefined;\n} | null>(null);\n\nexport { ButtonGroupContext };\n",
+      "path": "src/lib/button-group-context.ts",
+      "target": "@lib/button-group-context.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "button-group-context",
+  "title": "Button Group Context",
+  "type": "registry:lib",
+  "registryDependencies": ["@erbium/button-variants"]
+}

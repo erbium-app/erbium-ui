@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium empty for React Native.",
+  "files": [
+    {
+      "content": "import { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Text } from \"@/registry/erbium/ui/text\";\nimport type { TextProps } from \"@/registry/erbium/ui/text\";\n\n/** Stands where content would be, and says how to get some. */\nconst Empty = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"w-full grow items-center justify-center gap-group rounded-xl border border-dashed border-border p-8 text-center\",\n      className\n    )}\n  />\n);\n\nconst EmptyHeader = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\"w-full max-w-sm items-center gap-related\", className)}\n  />\n);\n\nconst mediaVariants = {\n  default: { className: \"\" },\n  icon: { className: \"size-10 rounded-lg surface-control text-foreground\" },\n};\n\ninterface EmptyMediaProps extends BoxProps {\n  variant?: keyof typeof mediaVariants | undefined;\n}\n\nconst EmptyMedia = ({\n  className,\n  variant = \"default\",\n  ...props\n}: EmptyMediaProps) => (\n  <Box\n    iconClassName=\"size-5\"\n    {...props}\n    className={cn(\n      \"mb-2 shrink-0 items-center justify-center\",\n      mediaVariants[variant].className,\n      className\n    )}\n  />\n);\n\nconst EmptyTitle = ({ className, ...props }: TextProps) => (\n  <Text role=\"heading\" {...props} className={cn(\"text-subtitle\", className)} />\n);\n\nconst EmptyDescription = ({ className, ...props }: TextProps) => (\n  <Text\n    {...props}\n    className={cn(\"text-caption text-muted-foreground\", className)}\n  />\n);\n\nconst EmptyContent = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"w-full max-w-sm items-center gap-related text-caption\",\n      className\n    )}\n  />\n);\n\nexport {\n  Empty,\n  EmptyContent,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyMedia,\n  EmptyTitle,\n};\n\nexport type { EmptyMediaProps };\n",
+      "path": "src/components/empty.tsx",
+      "target": "@ui/empty.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "empty",
+  "title": "Empty",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/box", "@erbium/text", "@erbium/utils"]
+}

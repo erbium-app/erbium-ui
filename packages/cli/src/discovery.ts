@@ -1,3 +1,5 @@
+import { rm } from "node:fs/promises";
+
 import * as Schema from "effect/Schema";
 
 import {
@@ -9,7 +11,11 @@ import {
   safePath,
 } from "#project";
 import { normalizeItem, openRegistry } from "#registry";
-import { defaultRegistry, saveRegistryConfig } from "#registry-config";
+import {
+  defaultRegistry,
+  nativeRegistry,
+  saveRegistryConfig,
+} from "#registry-config";
 import { parseJson } from "#revision";
 
 export const docsSite = "https://ui.erbium.app";
@@ -47,35 +53,96 @@ const fetchText = async (url: URL) => {
   return await response.text();
 };
 
+const webRegistries = {
+  "@erbium": `${docsSite}/r/ui/{name}.json`,
+  "@erbium-examples": `${docsSite}/r/examples/{name}.json`,
+};
+
+const nativeRegistries = { "@erbium": `${nativeRegistry}/{name}.json` };
+
+/** `shadcn init` does not support React Native, so `init --native` writes its config. */
+const nativeComponents = {
+  $schema: "https://ui.shadcn.com/schema.json",
+  style: "new-york",
+  rsc: false,
+  tsx: true,
+  tailwind: {
+    config: "",
+    css: "src/global.css",
+    baseColor: "neutral",
+    cssVariables: true,
+  },
+  aliases: {
+    components: "@/components",
+    ui: "@/components/ui",
+    hooks: "@/hooks",
+    lib: "@/lib",
+    utils: "@/lib/utils",
+  },
+};
+
+const docsPath = (native: boolean) => (native ? "/docs/native" : "/docs");
+
+interface Setup {
+  agents: boolean;
+  headers: readonly string[];
+  native: boolean;
+  registry: string;
+}
+
+/** Checks the import aliases, in the config a new React Native project is given if need be. */
+const checkAliases = async (root: string, file: string, native: boolean) => {
+  if (!native || (await readText(file)) !== undefined) {
+    await validateAliases(root);
+
+    return;
+  }
+
+  await atomicWrite(file, `${JSON.stringify(nativeComponents, null, 2)}\n`);
+
+  try {
+    await validateAliases(root);
+  } catch (error) {
+    await rm(file);
+
+    throw new Error(
+      'Add an "@/*" path to compilerOptions.paths in tsconfig.json, such as "@/*": ["./src/*"], then run this again.',
+      { cause: error }
+    );
+  }
+};
+
 export const initialize = async (
   root: string,
-  agents: boolean,
-  registry: string,
-  headers: readonly string[]
+  { agents, headers, native, registry }: Setup
 ) => {
-  await validateAliases(root);
   const componentsPath = await safePath(root, "components.json");
+  await checkAliases(root, componentsPath, native);
 
   const config = configRecord(
     parseJson((await readText(componentsPath)) ?? "{}")
   );
 
-  const configured = configRecord(config.registries ?? {});
+  // A project set up for the web first keeps its config and changes platform.
+  const configured = Object.fromEntries(
+    Object.entries(configRecord(config.registries ?? {})).filter(
+      ([namespace, url]) =>
+        !(native && namespace === "@erbium" && url === webRegistries[namespace])
+    )
+  );
+
   const lock = await safePath(root, lockPath);
   await loadLock(root);
 
-  const defaults = {
-    "@erbium": `${docsSite}/r/ui/{name}.json`,
-    "@erbium-examples": `${docsSite}/r/examples/{name}.json`,
-  };
+  const defaults = native ? nativeRegistries : webRegistries;
 
   if (headers.length > 0 && !registry) {
     throw new Error("--header requires --registry.");
   }
 
-  const changed = registry
-    ? await saveRegistryConfig(root, registry, headers)
-    : [];
+  const saved = registry || (native ? nativeRegistry : "");
+
+  const changed = saved ? await saveRegistryConfig(root, saved, headers) : [];
 
   if (
     Object.keys(defaults).some(
@@ -102,7 +169,7 @@ export const initialize = async (
     if ((await readText(skill)) === undefined) {
       await atomicWrite(
         skill,
-        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. To update, read \`erbium changes\` and the upgrade notes at ${docsSite}/docs/changelog.md, then run \`erbium update\`. Run \`erbium check\` after editing.\n\nRead ${docsSite}/docs/installation.md for setup.\n`
+        `---\nname: erbium-ui\ndescription: Find, install, and update Erbium UI${native ? " React Native" : ""} source.\n---\n\nUse \`erbium search\` and \`erbium docs\` before creating UI. Install with \`erbium add\`, or use shadcn and then \`erbium adopt\`. Commit the tracked source and its provenance. To update, read \`erbium changes\` and the upgrade notes at ${docsSite}${docsPath(native)}/changelog.md, then run \`erbium update\`. Run \`erbium check\` after editing.\n\nRead ${docsSite}${docsPath(native)}/installation.md for setup.\n`
       );
       changed.push(skillPath);
     }
@@ -211,7 +278,14 @@ export const registryDocumentation = async (
     .join("\n\n");
 };
 
-export const documentation = async (topic: string, site: string) => {
+const isNativePage = (route: string) =>
+  `${route}/`.startsWith(`${docsPath(true)}/`);
+
+export const documentation = async (
+  topic: string,
+  site: string,
+  native = false
+) => {
   const origin = new URL(site);
 
   const index = pageIndex(
@@ -220,9 +294,13 @@ export const documentation = async (topic: string, site: string) => {
 
   const name = topic.split("/").at(-1);
 
+  // Both platforms have a page for most components, and a project wants its own.
   const match =
     index.pages.find((page) => page.route === topic) ??
-    index.pages.find((page) => page.route.split("/").at(-1) === name);
+    index.pages.find(
+      ({ route }) =>
+        isNativePage(route) === native && route.split("/").at(-1) === name
+    );
 
   if (match === undefined) {
     throw new Error(

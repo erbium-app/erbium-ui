@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium card for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\nimport { endsWith, splitChildren } from \"@/registry/erbium/lib/children\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Text } from \"@/registry/erbium/ui/text\";\nimport type { TextProps } from \"@/registry/erbium/ui/text\";\n\ntype CardSize = \"default\" | \"sm\";\n\nconst CardSizeContext = React.createContext<CardSize>(\"default\");\n\nconst insetClassNames = { default: \"px-panel\", sm: \"px-3\" };\n\nconst useInsetClassName = () =>\n  insetClassNames[React.useContext(CardSizeContext)];\n\ninterface CardProps extends BoxProps {\n  size?: CardSize | undefined;\n}\n\n/** One subject on a surface of its own. */\nconst Card = ({\n  children,\n  className,\n  size = \"default\",\n  ...props\n}: CardProps) => {\n  const media = endsWith(children, CardMedia);\n  const footer = endsWith(children, CardFooter);\n\n  return (\n    <CardSizeContext.Provider value={size}>\n      <Box\n        {...props}\n        className={cn(\n          \"overflow-hidden rounded-xl surface-panel text-caption text-card-foreground\",\n          size === \"sm\" ? \"gap-3 py-3\" : \"gap-4 py-panel\",\n          media.first && \"pt-0\",\n          (media.last || footer.last) && \"pb-0\",\n          className\n        )}\n      >\n        {children}\n      </Box>\n    </CardSizeContext.Provider>\n  );\n};\n\n/** A picture or video across the card's width. */\nconst CardMedia = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"overflow-hidden\", className)} />\n);\n\n/** The title and description. A `CardAction` directly inside stands at the end. */\nconst CardHeader = ({ children, className, ...props }: BoxProps) => {\n  const { parts, rest } = splitChildren(children, CardAction);\n\n  return (\n    <Box\n      {...props}\n      className={cn(\n        \"flex-row items-start gap-related\",\n        useInsetClassName(),\n        className\n      )}\n    >\n      <Box className=\"flex-1 gap-tight\">{rest}</Box>\n      {parts}\n    </Box>\n  );\n};\n\nconst CardTitle = ({ className, ...props }: TextProps) => (\n  <Text\n    role=\"heading\"\n    {...props}\n    className={cn(\n      React.useContext(CardSizeContext) === \"sm\"\n        ? \"font-sans-semibold text-caption\"\n        : \"text-subtitle\",\n      className\n    )}\n  />\n);\n\nconst CardDescription = ({ className, ...props }: TextProps) => (\n  <Text\n    {...props}\n    className={cn(\"text-caption text-muted-foreground\", className)}\n  />\n);\n\nconst CardAction = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"shrink-0\", className)} />\n);\n\nconst CardContent = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(useInsetClassName(), className)} />\n);\n\nconst CardFooter = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"mt-auto flex-row items-center gap-related surface-footer\",\n      React.useContext(CardSizeContext) === \"sm\" ? \"p-panel-sm\" : \"p-panel\",\n      className\n    )}\n  />\n);\n\nexport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardMedia,\n  CardTitle,\n};\n\nexport type { CardProps };\n",
+      "path": "src/components/card.tsx",
+      "target": "@ui/card.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "card",
+  "title": "Card",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/children",
+    "@erbium/text",
+    "@erbium/utils"
+  ]
+}

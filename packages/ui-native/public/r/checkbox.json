@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium checkbox for React Native.",
+  "files": [
+    {
+      "content": "import { Checkbox as CheckboxPrimitive } from \"@erbium-ui/react-native/checkbox\";\nimport type { CheckboxRootProps } from \"@erbium-ui/react-native/checkbox\";\nimport * as React from \"react\";\nimport Animated from \"react-native-reanimated\";\n\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\n\ninterface CheckboxGroupValue {\n  disabled: boolean;\n  toggle: (name: string, checked: boolean) => void;\n  value: readonly string[];\n}\n\nconst CheckboxGroupContext = React.createContext<CheckboxGroupValue | null>(\n  null\n);\n\ninterface CheckboxProps extends Omit<Styled<CheckboxRootProps>, \"children\"> {\n  /** The checkbox's name in its `CheckboxGroup`'s value. */\n  value?: string | undefined;\n}\n\nconst Checkbox = ({\n  checked,\n  className,\n  disabled = false,\n  indeterminate = false,\n  onCheckedChange,\n  value,\n  ...props\n}: CheckboxProps) => {\n  const group = React.useContext(CheckboxGroupContext);\n  const isGrouped = group !== null && value !== undefined;\n\n  return (\n    <CheckboxPrimitive.Root\n      hitSlop={hitSlopFor(14, true)}\n      {...props}\n      checked={isGrouped ? group.value.includes(value) : checked}\n      className={(state) =>\n        cn(\n          \"size-choice shrink-0 items-center justify-center rounded-sm data-disabled:opacity-50\",\n          state.checked || state.indeterminate\n            ? \"surface-fill-selection\"\n            : \"surface-control\",\n          className\n        )\n      }\n      disabled={disabled || group?.disabled === true}\n      indeterminate={indeterminate}\n      onCheckedChange={(next, details) => {\n        onCheckedChange?.(next, details);\n\n        if (isGrouped && !details.isCanceled) {\n          group.toggle(value, next);\n        }\n      }}\n    >\n      <CheckboxPrimitive.Indicator\n        render={\n          <Animated.View entering={motion.markIn} exiting={motion.markOut} />\n        }\n      >\n        <Icon\n          className=\"size-3 text-selection-foreground\"\n          name={indeterminate ? \"minus\" : \"check\"}\n        />\n      </CheckboxPrimitive.Indicator>\n    </CheckboxPrimitive.Root>\n  );\n};\n\ninterface CheckboxGroupProps extends BoxProps {\n  defaultValue?: readonly string[] | undefined;\n  disabled?: boolean | undefined;\n  onValueChange?: ((value: string[]) => void) | undefined;\n  /** The `value` of each checkbox that is on. */\n  value?: readonly string[] | undefined;\n}\n\nconst none: readonly string[] = [];\n\n/** Shares one list of values among its checkboxes. */\nconst CheckboxGroup = ({\n  className,\n  defaultValue = none,\n  disabled = false,\n  onValueChange,\n  value: controlled,\n  ...props\n}: CheckboxGroupProps) => {\n  const [own, setOwn] = React.useState(defaultValue);\n  const value = controlled ?? own;\n\n  const context = React.useMemo(\n    () => ({\n      toggle: (name: string, checked: boolean) => {\n        const others = value.filter((item) => item !== name);\n        const next = checked ? [...others, name] : others;\n\n        if (controlled === undefined) {\n          setOwn(next);\n        }\n\n        onValueChange?.(next);\n      },\n      disabled,\n      value,\n    }),\n    [controlled, disabled, onValueChange, value]\n  );\n\n  return (\n    <CheckboxGroupContext.Provider value={context}>\n      <Box role=\"group\" {...props} className={cn(\"gap-related\", className)} />\n    </CheckboxGroupContext.Provider>\n  );\n};\n\nexport { Checkbox, CheckboxGroup };\n\nexport type { CheckboxGroupProps, CheckboxProps };\n",
+      "path": "src/components/checkbox.tsx",
+      "target": "@ui/checkbox.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "checkbox",
+  "title": "Checkbox",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/hit-slop",
+    "@erbium/icon",
+    "@erbium/motion",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium pulse for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport type { ViewProps } from \"react-native\";\nimport Animated, {\n  cancelAnimation,\n  Easing,\n  useAnimatedStyle,\n  useSharedValue,\n  withRepeat,\n  withTiming,\n} from \"react-native-reanimated\";\n\ninterface PulseProps extends ViewProps {\n  /** @default true */\n  active?: boolean | undefined;\n}\n\n/** Fades its content back and forth while something is under way. Still with reduced motion. */\nconst Pulse = ({ active = true, style, ...props }: PulseProps) => {\n  const opacity = useSharedValue(1);\n\n  React.useEffect(() => {\n    if (!active) {\n      return;\n    }\n\n    opacity.value = withRepeat(\n      withTiming(0.5, { duration: 900, easing: Easing.inOut(Easing.ease) }),\n      -1,\n      true\n    );\n\n    return () => {\n      cancelAnimation(opacity);\n      opacity.value = withTiming(1, { duration: 150 });\n    };\n  }, [active, opacity]);\n\n  const animated = useAnimatedStyle(() => ({ opacity: opacity.value }));\n\n  return <Animated.View {...props} style={[style, animated]} />;\n};\n\nexport { Pulse };\n",
+      "path": "src/components/pulse.tsx",
+      "target": "@ui/pulse.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "pulse",
+  "title": "Pulse",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ]
+}

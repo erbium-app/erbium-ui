@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium button group for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\nimport {\n  JoinedChildren,\n  JoinedContext,\n  useJoinedClassName,\n} from \"@/registry/erbium/ui/joined\";\nimport { ButtonGroupContext } from \"@/registry/erbium/lib/button-group-context\";\nimport type { ButtonSize } from \"@/registry/erbium/lib/button-variants\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\nimport type { SeparatorProps } from \"@/registry/erbium/ui/separator\";\n\ninterface ButtonGroupProps extends BoxProps {\n  /** @default \"horizontal\" */\n  orientation?: \"horizontal\" | \"vertical\" | undefined;\n  /** The size of every button inside that sets none. */\n  size?: ButtonSize | undefined;\n}\n\n/** Buttons, and the inputs and selects among them, joined into one shape. */\nconst ButtonGroup = ({\n  children,\n  className,\n  orientation = \"horizontal\",\n  size,\n  ...props\n}: ButtonGroupProps) => {\n  const outer = React.useContext(ButtonGroupContext);\n  const resolved = size ?? outer?.size;\n  const context = React.useMemo(() => ({ size: resolved }), [resolved]);\n\n  const holdsGroups = React.Children.toArray(children).some(\n    (child) => React.isValidElement(child) && child.type === ButtonGroup\n  );\n\n  return (\n    <ButtonGroupContext.Provider value={context}>\n      <Box\n        role=\"group\"\n        {...props}\n        className={cn(\n          // The rims are drawn outside the buttons, so a pixel between them holds the shared one.\n          \"items-stretch self-start\",\n          holdsGroups ? \"gap-related\" : \"gap-px\",\n          orientation === \"horizontal\" ? \"flex-row\" : \"flex-col\",\n          className\n        )}\n      >\n        {holdsGroups ? (\n          <JoinedContext.Provider value={null}>\n            {children}\n          </JoinedContext.Provider>\n        ) : (\n          <JoinedChildren orientation={orientation}>{children}</JoinedChildren>\n        )}\n      </Box>\n    </ButtonGroupContext.Provider>\n  );\n};\n\nconst ButtonGroupText = ({ className, ...props }: BoxProps) => (\n  <Box\n    iconClassName=\"size-control-icon\"\n    {...props}\n    className={cn(\n      \"flex-row items-center gap-related rounded-lg surface-frame px-control-inset text-control-sm text-muted-foreground\",\n      useJoinedClassName(),\n      className\n    )}\n  />\n);\n\nconst ButtonGroupSeparator = ({\n  orientation = \"vertical\",\n  ...props\n}: SeparatorProps) => <Separator orientation={orientation} {...props} />;\n\nexport { ButtonGroup, ButtonGroupSeparator, ButtonGroupText };\n\nexport type { ButtonGroupProps };\n",
+      "path": "src/components/button-group.tsx",
+      "target": "@ui/button-group.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "button-group",
+  "title": "Button Group",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/button-group-context",
+    "@erbium/button-variants",
+    "@erbium/joined",
+    "@erbium/separator",
+    "@erbium/utils"
+  ]
+}

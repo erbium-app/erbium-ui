@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium tooltip for React Native.",
+  "files": [
+    {
+      "content": "import { Tooltip as TooltipPrimitive } from \"@erbium-ui/react-native/tooltip\";\nimport type {\n  TooltipPopupProps,\n  TooltipPortalProps,\n  TooltipPositionerProps,\n} from \"@erbium-ui/react-native/tooltip\";\nimport Animated from \"react-native-reanimated\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Tooltip = TooltipPrimitive.Root;\nconst TooltipTrigger = TooltipPrimitive.Trigger;\n\ninterface TooltipContentProps\n  extends\n    Styled<TooltipPopupProps>,\n    Pick<TooltipPortalProps, \"contexts\">,\n    Pick<\n      TooltipPositionerProps,\n      \"align\" | \"alignOffset\" | \"side\" | \"sideOffset\"\n    > {}\n\nconst TooltipSurface = ({\n  align = \"center\",\n  alignOffset,\n  children,\n  className = \"\",\n  contexts,\n  side = \"top\",\n  sideOffset = 4,\n  ...props\n}: TooltipContentProps) => (\n  <TooltipPrimitive.Portal contexts={contexts}>\n    <TooltipPrimitive.Positioner\n      align={align}\n      alignOffset={alignOffset}\n      side={side}\n      sideOffset={sideOffset}\n    >\n      <TooltipPrimitive.Popup\n        render={\n          <Animated.View entering={motion.popupIn} exiting={motion.popupOut} />\n        }\n        {...props}\n        {...scoped(className, children)}\n      />\n    </TooltipPrimitive.Positioner>\n  </TooltipPrimitive.Portal>\n);\n\n/** The name of an icon button. It shows on a long press, so never put anything else only here. */\nconst TooltipContent = ({ className, ...props }: TooltipContentProps) => (\n  <TooltipSurface\n    {...props}\n    className={cn(\n      \"max-w-xs flex-row items-center gap-tight rounded-md bg-foreground px-3 py-1.5 text-metadata text-background\",\n      className\n    )}\n  />\n);\n\n/** A tooltip with room for a title and a line or two. */\nconst TooltipCard = ({\n  className,\n  sideOffset = 8,\n  ...props\n}: TooltipContentProps) => (\n  <TooltipSurface\n    sideOffset={sideOffset}\n    {...props}\n    className={cn(\n      \"w-64 rounded-lg surface-overlay p-panel-sm text-caption text-popover-foreground\",\n      className\n    )}\n  />\n);\n\nexport { Tooltip, TooltipCard, TooltipContent, TooltipTrigger };\n\nexport type { TooltipContentProps };\n",
+      "path": "src/components/tooltip.tsx",
+      "target": "@ui/tooltip.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "tooltip",
+  "title": "Tooltip",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/motion",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium accordion for React Native.",
+  "files": [
+    {
+      "content": "import { Accordion as AccordionPrimitive } from \"@erbium-ui/react-native/accordion\";\nimport type {\n  AccordionItemProps as AccordionItemPrimitiveProps,\n  AccordionPanelProps,\n  AccordionRootProps,\n  AccordionTriggerProps as AccordionTriggerPrimitiveProps,\n} from \"@erbium-ui/react-native/accordion\";\nimport * as React from \"react\";\nimport { Pressable } from \"react-native\";\n\nimport { Reveal } from \"@/registry/erbium/ui/reveal\";\nimport { RotatingChevron } from \"@/registry/erbium/ui/rotating-chevron\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { mapChildren } from \"@/registry/erbium/lib/children\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Separator } from \"@/registry/erbium/ui/separator\";\n\ntype AccordionProps = Styled<AccordionRootProps>;\n\nconst LastItemContext = React.createContext(false);\n\n/** Headings that each open a panel. */\nconst Accordion = ({ children, className, ...props }: AccordionProps) => (\n  <AccordionPrimitive.Root {...props} className={cn(\"w-full\", className)}>\n    {mapChildren(children, (item, index, count) => (\n      <LastItemContext.Provider value={index === count - 1}>\n        {item}\n      </LastItemContext.Provider>\n    ))}\n  </AccordionPrimitive.Root>\n);\n\ntype AccordionItemProps = Styled<AccordionItemPrimitiveProps>;\n\nconst AccordionItem = ({ children, ...props }: AccordionItemProps) => (\n  <AccordionPrimitive.Item {...props}>\n    {children}\n    {React.useContext(LastItemContext) ? null : <Separator />}\n  </AccordionPrimitive.Item>\n);\n\ntype AccordionTriggerProps = Styled<AccordionTriggerPrimitiveProps>;\n\nconst AccordionTrigger = ({\n  children,\n  className,\n  ...props\n}: AccordionTriggerProps) => (\n  <AccordionPrimitive.Header>\n    <AccordionPrimitive.Trigger\n      render={(trigger, { open }) => (\n        <Pressable\n          {...trigger}\n          {...scoped(\n            cn(\n              \"min-h-11 flex-row items-center justify-between gap-related rounded-lg py-related text-control text-foreground active:opacity-60 data-disabled:opacity-50\",\n              className\n            ),\n            <>\n              {children}\n              <RotatingChevron\n                className=\"size-4 text-muted-foreground\"\n                open={open}\n              />\n            </>\n          )}\n        />\n      )}\n      {...props}\n    />\n  </AccordionPrimitive.Header>\n);\n\ntype AccordionContentProps = Styled<AccordionPanelProps>;\n\nconst AccordionContent = ({\n  children,\n  className,\n  ...props\n}: AccordionContentProps) => (\n  <AccordionPrimitive.Panel\n    keepMounted\n    render={(panel, { open }) => <Reveal {...panel} open={open} />}\n    {...props}\n    {...scoped(cn(\"text-caption\", className), children)}\n  />\n);\n\nexport { Accordion, AccordionContent, AccordionItem, AccordionTrigger };\n\nexport type {\n  AccordionContentProps,\n  AccordionItemProps,\n  AccordionProps,\n  AccordionTriggerProps,\n};\n",
+      "path": "src/components/accordion.tsx",
+      "target": "@ui/accordion.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "accordion",
+  "title": "Accordion",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/children",
+    "@erbium/reveal",
+    "@erbium/rotating-chevron",
+    "@erbium/separator",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

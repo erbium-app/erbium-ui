@@ -1,0 +1,7 @@
+.expo
+dist
+/android
+/ios
+expo-env.d.ts
+src/icons.gen.js
+src/uniwind.d.ts

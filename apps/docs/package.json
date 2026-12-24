@@ -34,6 +34,7 @@
     "@alchemy.run/frontend-frameworks": "catalog:",
     "@erbium-ui/cli": "workspace:*",
     "@erbium-ui/react": "workspace:*",
+    "@erbium-ui/react-native": "workspace:*",
     "@erbium/devtools": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",

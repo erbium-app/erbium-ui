@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "customConditions": ["react-native"],
+    "types": ["react-native", "uniwind/types"],
+    "lib": ["ES2023"]
+  },
+  "include": ["src", "test"]
+}

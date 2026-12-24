@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium button for React Native.",
+  "files": [
+    {
+      "content": "import { Button as ButtonPrimitive } from \"@erbium-ui/react-native/button\";\nimport type { ButtonProps as ButtonPrimitiveProps } from \"@erbium-ui/react-native/button\";\nimport type { VariantProps } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport { AccessibilityInfo, StyleSheet, View } from \"react-native\";\n\nimport { useJoinedClassName } from \"@/registry/erbium/ui/joined\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { ButtonGroupContext } from \"@/registry/erbium/lib/button-group-context\";\nimport {\n  buttonIconClassNames,\n  buttonVariants,\n  heightOf,\n  isIconSize,\n} from \"@/registry/erbium/lib/button-variants\";\nimport type { ButtonSize } from \"@/registry/erbium/lib/button-variants\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { useButtonAction } from \"@/registry/erbium/lib/use-button-action\";\nimport type { ButtonActionOptions, ButtonState } from \"@/registry/erbium/lib/use-button-action\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\nimport { Text } from \"@/registry/erbium/ui/text\";\n\ninterface ButtonProps\n  extends Omit<Styled<ButtonPrimitiveProps>, \"onPress\">, ButtonActionOptions {\n  /** Shown beside the error icon and announced on failure. Announced as \"Failed\" by default. */\n  errorLabel?: string | undefined;\n  /** Shown beside the spinner and announced while loading. Announced as \"Loading\" by default. */\n  loadingLabel?: string | undefined;\n  size?: ButtonSize | undefined;\n  /** Shown beside the check and announced on success. Announced as \"Success\" by default. */\n  successLabel?: string | undefined;\n  variant?: VariantProps<typeof buttonVariants>[\"variant\"];\n}\n\nconst announcements = {\n  error: \"Failed\",\n  loading: \"Loading\",\n  success: \"Success\",\n} as const;\n\nconst spinnerSizes = {\n  default: \"sm\",\n  icon: \"sm\",\n  \"icon-lg\": \"default\",\n  \"icon-sm\": \"xs\",\n  \"icon-xs\": \"xs\",\n  lg: \"default\",\n  sm: \"xs\",\n  xs: \"xs\",\n} as const satisfies Record<ButtonSize, string>;\n\ninterface ResultProps {\n  label: string | undefined;\n  size: ButtonSize;\n  state: Exclude<ButtonState, \"idle\">;\n}\n\nconst Result = ({ label, size, state }: ResultProps) => (\n  <View\n    className=\"flex-row items-center justify-center gap-tight\"\n    style={StyleSheet.absoluteFill}\n  >\n    {state === \"loading\" ? (\n      <Spinner accessible={false} size={spinnerSizes[size]} />\n    ) : (\n      <Icon name={state === \"success\" ? \"check\" : \"alert-01\"} />\n    )}\n    {label === undefined || isIconSize(size) ? null : (\n      <Text numberOfLines={1}>{label}</Text>\n    )}\n  </View>\n);\n\n/**\n * A button. When `onPress` returns a promise, a spinner, then a check or an error icon, takes the\n * place of the label, and the change is announced. The label keeps its room, so the button keeps\n * its size.\n */\nconst Button = ({\n  children,\n  className,\n  disabled = false,\n  errorDuration,\n  errorLabel,\n  loadingLabel,\n  onActionError,\n  onPress,\n  onStateChange,\n  size: ownSize,\n  state: stateProp,\n  successDuration,\n  successLabel,\n  variant,\n  ...props\n}: ButtonProps) => {\n  const group = React.useContext(ButtonGroupContext);\n  const size = ownSize ?? group?.size ?? \"default\";\n\n  const joinedClassName = useJoinedClassName();\n\n  const { locked, press, state } = useButtonAction({\n    state: stateProp,\n    errorDuration,\n    onActionError,\n    onPress,\n    onStateChange,\n    successDuration,\n  });\n\n  const labels = {\n    error: errorLabel,\n    loading: loadingLabel,\n    success: successLabel,\n  };\n\n  const label = state === \"idle\" ? undefined : labels[state];\n  const message = state === \"idle\" ? \"\" : (label ?? announcements[state]);\n\n  React.useEffect(() => {\n    if (message !== \"\") {\n      AccessibilityInfo.announceForAccessibility(message);\n    }\n  }, [message]);\n\n  const content =\n    state === \"idle\" ? (\n      children\n    ) : (\n      <>\n        <View className=\"flex-row items-center gap-tight opacity-0\">\n          {scoped(\"\", children).children}\n        </View>\n        <Result label={label} size={size} state={state} />\n      </>\n    );\n\n  return (\n    <ButtonPrimitive\n      aria-busy={state === \"loading\"}\n      hitSlop={hitSlopFor(heightOf(size), isIconSize(size))}\n      {...props}\n      disabled={disabled || locked}\n      onPress={press}\n      {...scoped(\n        cn(\n          buttonVariants({ size, variant }),\n          joinedClassName,\n          // Busy is not unavailable: the button keeps its full strength.\n          locked && !disabled && \"data-disabled:opacity-100\",\n          className\n        ),\n        content,\n        buttonIconClassNames[size]\n      )}\n    />\n  );\n};\n\nexport { Button };\n\nexport type { ButtonProps, ButtonSize, ButtonState };\n",
+      "path": "src/components/button.tsx",
+      "target": "@ui/button.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "button",
+  "title": "Button",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "class-variance-authority@^0.7.1"
+  ],
+  "registryDependencies": [
+    "@erbium/button-group-context",
+    "@erbium/button-variants",
+    "@erbium/hit-slop",
+    "@erbium/icon",
+    "@erbium/joined",
+    "@erbium/spinner",
+    "@erbium/text",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/use-button-action",
+    "@erbium/utils"
+  ]
+}

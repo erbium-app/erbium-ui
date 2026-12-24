@@ -21,7 +21,12 @@ import {
 } from "@erbium/ui/components/tooltip";
 import { Fragment } from "react";
 
-import { pages } from "@/content/catalog";
+import {
+  counterpartOf,
+  isNativeRoute,
+  nativePages,
+  pages,
+} from "@/content/catalog";
 import type { DocPage } from "@/content/types";
 
 import { Installation, installationId } from "./installation";
@@ -57,9 +62,13 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
 
   const source = useEntriesSource(headings);
 
+  const isNative = isNativeRoute(page.path);
+  const counterpart = counterpartOf(page.path);
+  const platformPages = isNative ? nativePages : pages;
+
   const neighbors = page.name
-    ? pages.filter((item) => item.section === page.section)
-    : pages;
+    ? platformPages.filter((item) => item.section === page.section)
+    : platformPages;
 
   const index = neighbors.findIndex((item) => item.href === page.path);
 
@@ -135,6 +144,11 @@ export const DocPageView = ({ page }: { page: DocPage }) => {
                     </Button>
                   )}
                   <CopyPageButton key={page.path} path={page.path} />
+                  {counterpart !== undefined && (
+                    <Button to={counterpart} size="xs" variant="outline">
+                      {isNative ? "For the web" : "For React Native"}
+                    </Button>
+                  )}
                 </div>
                 <Separator
                   className="mt-6"

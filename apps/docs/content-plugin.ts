@@ -13,6 +13,8 @@ import matter from "gray-matter";
 import type { Plugin } from "vite-plus";
 
 import { changelogDirectory, readChangelog, recentPages } from "./changelog";
+import { platforms } from "./commits";
+import { nativeFiles, nativeMarkdown, nativePages } from "./native-pages";
 import { releaseDay } from "./src/content/release-date";
 
 const root = new URL("../../packages/", import.meta.url);
@@ -42,7 +44,7 @@ const guideRoutes = [
   },
 ];
 
-/** Every documentation page. Vite config prerenders these; `virtual:docs-catalog` serves them. */
+/** The pages for React. Vite config prerenders these; `virtual:docs-catalog` serves them. */
 export const docsCatalog = () => ({
   components: documentationSections.flatMap((section) =>
     section.names.map((name) => ({
@@ -72,6 +74,9 @@ export const docsCatalog = () => ({
   })),
 });
 
+/** The pages for React Native, which mirror the web's where both have the component. */
+export const nativeCatalog = () => nativePages(docsCatalog().components);
+
 /** Where each page's source lives. A class module belongs to the component it styles. */
 const changelogPages = (
   components: ReturnType<typeof docsCatalog>["components"]
@@ -97,8 +102,24 @@ const changelogPages = (
     };
   });
 
+const nativeChangelogPages = (pages: ReturnType<typeof nativeCatalog>) =>
+  pages.flatMap(({ href, kind, source, title }) =>
+    source === undefined
+      ? []
+      : [
+          {
+            href,
+            sources: [kind === "primitive" ? `${source}/` : source],
+            title: kind === "primitive" ? `${title} primitive` : title,
+          },
+        ]
+  );
+
 const virtualId = "virtual:docs-catalog";
 const resolvedId = `\0${virtualId}`;
+
+// The text of the native pages, which only the build reads.
+const nativeId = "virtual:docs-native";
 
 export const contentPlugin = (): Plugin => {
   // A light showcase in a dark page resets every token that `.dark` overrides.
@@ -141,9 +162,30 @@ export const contentPlugin = (): Plugin => {
       server.watcher.on("unlink", reload);
     },
     load: {
-      filter: { id: /^\0virtual:docs-catalog$/u },
-      handler() {
+      filter: { id: /^\0virtual:docs-(?:catalog|native)$/u },
+      handler(id) {
         const { components, guides } = docsCatalog();
+        const native = nativeCatalog();
+
+        const nativeChangelog = readChangelog(
+          nativeChangelogPages(native),
+          platforms.native
+        );
+
+        for (const file of native.flatMap(nativeFiles)) {
+          this.addWatchFile(file);
+        }
+
+        if (id === `\0${nativeId}`) {
+          const documents = Object.fromEntries(
+            native.map((page) => [
+              page.href,
+              nativeMarkdown(page, nativeChangelog.markdown),
+            ])
+          );
+
+          return `export default ${JSON.stringify(documents)};`;
+        }
 
         const { files, markdown, news, version } = readChangelog(
           changelogPages(components)
@@ -164,16 +206,26 @@ export const contentPlugin = (): Plugin => {
         }
 
         const builtOn = releaseDay(Date.now());
-        const changed = recentPages(news, builtOn);
-        const releases = { builtOn, changed, version };
 
-        return `export const releases = ${JSON.stringify(releases)};\nexport const changelogMarkdown = ${JSON.stringify(markdown)};\nexport const components = ${JSON.stringify(components)};\nexport const guides = ${JSON.stringify(guides)};`;
+        const changed = {
+          ...recentPages(news, builtOn),
+          ...recentPages(nativeChangelog.news, builtOn),
+        };
+
+        const releases = {
+          nativeVersion: nativeChangelog.version,
+          builtOn,
+          changed,
+          version,
+        };
+
+        return `export const releases = ${JSON.stringify(releases)};\nexport const changelogMarkdown = ${JSON.stringify(markdown)};\nexport const components = ${JSON.stringify(components)};\nexport const guides = ${JSON.stringify(guides)};\nexport const nativePages = ${JSON.stringify(native)};`;
       },
     },
     name: "erbium:start-content",
     resolveId: {
-      filter: { id: /^virtual:docs-catalog$/u },
-      handler: () => resolvedId,
+      filter: { id: /^virtual:docs-(?:catalog|native)$/u },
+      handler: (id) => `\0${id}`,
     },
   };
 };

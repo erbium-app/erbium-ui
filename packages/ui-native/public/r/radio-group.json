@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium radio group for React Native.",
+  "files": [
+    {
+      "content": "import {\n  Radio,\n  RadioGroup as RadioGroupPrimitive,\n} from \"@erbium-ui/react-native/radio-group\";\nimport type {\n  RadioGroupProps as RadioGroupPrimitiveProps,\n  RadioRootProps,\n} from \"@erbium-ui/react-native/radio-group\";\nimport Animated from \"react-native-reanimated\";\n\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ntype RadioGroupProps = Styled<RadioGroupPrimitiveProps>;\n\n/** One choice out of a few that are all in view. */\nconst RadioGroup = ({ className, ...props }: RadioGroupProps) => (\n  <RadioGroupPrimitive\n    {...props}\n    className={cn(\"w-full gap-related\", className)}\n  />\n);\n\ntype RadioGroupItemProps = Omit<Styled<RadioRootProps>, \"children\">;\n\nconst RadioGroupItem = ({ className, ...props }: RadioGroupItemProps) => (\n  <Radio.Root\n    hitSlop={hitSlopFor(14, true)}\n    {...props}\n    className={({ checked }) =>\n      cn(\n        \"size-choice shrink-0 items-center justify-center rounded-full data-disabled:opacity-50\",\n        checked ? \"surface-fill-selection\" : \"surface-control\",\n        className\n      )\n    }\n  >\n    <Radio.Indicator\n      className=\"size-1.5 rounded-full bg-selection-foreground\"\n      render={\n        <Animated.View entering={motion.markIn} exiting={motion.markOut} />\n      }\n    />\n  </Radio.Root>\n);\n\nexport { RadioGroup, RadioGroupItem };\n\nexport type { RadioGroupItemProps, RadioGroupProps };\n",
+      "path": "src/components/radio-group.tsx",
+      "target": "@ui/radio-group.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "radio-group",
+  "title": "Radio Group",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/hit-slop",
+    "@erbium/motion",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

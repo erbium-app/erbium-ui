@@ -149,11 +149,31 @@ export const loadLock = async (root: string): Promise<Lock> => {
     : Schema.decodeUnknownSync(lockSchema)(parseJson(text));
 };
 
+const decodeManifest = Schema.decodeUnknownOption(
+  Schema.Struct({
+    dependencies: Schema.Record(Schema.String, Schema.String),
+  })
+);
+
+const usesReactNative = async (root: string) => {
+  const text = await readText(path.join(root, "package.json"));
+  const manifest = decodeManifest(parseJson(text ?? "{}"));
+
+  return (
+    manifest._tag === "Some" &&
+    Object.hasOwn(manifest.value.dependencies, "react-native")
+  );
+};
+
 export const projectConfig = async (root: string) => {
   const text = await readText(path.join(root, "components.json"));
 
   if (text === undefined) {
-    throw new Error("Set up components.json with shadcn init first.");
+    throw new Error(
+      (await usesReactNative(root))
+        ? "Set up components.json with erbium init --native first."
+        : "Set up components.json with shadcn init first."
+    );
   }
 
   const config = Schema.decodeUnknownSync(configSchema)(parseJson(text));

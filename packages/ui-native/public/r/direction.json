@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium direction for React Native.",
+  "files": [
+    {
+      "content": "/* The reading direction. Change it for the whole app with `I18nManager`, or for a part here. */\nexport {\n  DirectionProvider,\n  useDirection,\n} from \"@erbium-ui/react-native/direction\";\n",
+      "path": "src/components/direction.tsx",
+      "target": "@ui/direction.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "direction",
+  "title": "Direction",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"]
+}

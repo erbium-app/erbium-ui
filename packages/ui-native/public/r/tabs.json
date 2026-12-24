@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium tabs for React Native.",
+  "files": [
+    {
+      "content": "import { useDirection } from \"@erbium-ui/react-native/direction\";\nimport {\n  Tabs as TabsPrimitive,\n  useTabsIndicator,\n} from \"@erbium-ui/react-native/tabs\";\nimport type {\n  TabsListProps as TabsListPrimitiveProps,\n  TabsPanelProps,\n  TabsRootProps,\n  TabsTabProps,\n} from \"@erbium-ui/react-native/tabs\";\nimport * as React from \"react\";\nimport { Pressable } from \"react-native\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Tabs = ({ className, ...props }: Styled<TabsRootProps>) => (\n  <TabsPrimitive.Root {...props} className={cn(\"gap-related\", className)} />\n);\n\n/** The pill under the open tab. It appears in place, then slides between tabs. */\nconst TabsIndicator = () => {\n  const rect = useTabsIndicator();\n  const direction = useDirection();\n  // The primitive places the pill; this eases it over from where it was.\n  const offset = useSharedValue(0);\n  const width = useSharedValue(0);\n  const previous = React.useRef<{ width: number; x: number } | null>(null);\n  const x = rect?.x ?? 0;\n  const target = rect?.width ?? 0;\n\n  React.useLayoutEffect(() => {\n    const from = previous.current;\n\n    if (target === 0) {\n      return;\n    }\n\n    previous.current = { width: target, x };\n\n    if (from === null) {\n      width.value = target;\n\n      return;\n    }\n\n    offset.value = from.x - x;\n    width.value = from.width;\n    offset.value = withTiming(0, motion.slide);\n    width.value = withTiming(target, motion.slide);\n  }, [direction, offset, target, width, x]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ translateX: offset.value }],\n    width: width.value,\n  }));\n\n  return (\n    <TabsPrimitive.Indicator>\n      <Animated.View\n        className=\"h-full self-start rounded-md surface-control\"\n        style={style}\n      />\n    </TabsPrimitive.Indicator>\n  );\n};\n\nconst TabsList = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsListPrimitiveProps>) => (\n  <TabsPrimitive.List\n    {...props}\n    {...scoped(\n      cn(\n        \"min-h-control flex-row items-center self-start rounded-lg surface-well p-0.75\",\n        className\n      ),\n      <>\n        <TabsIndicator />\n        {children}\n      </>\n    )}\n  />\n);\n\nconst TabsTrigger = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsTabProps>) => (\n  <TabsPrimitive.Tab\n    hitSlop={hitSlopFor(28)}\n    // The label's colour follows the state, so the row is built from it.\n    render={(tab, { selected }) => (\n      <Pressable\n        {...tab}\n        {...scoped(\n          cn(\n            \"min-h-6.5 grow flex-row items-center justify-center gap-tight rounded-md px-control-inset text-control-sm text-muted-foreground data-disabled:opacity-50\",\n            selected && \"text-foreground\",\n            className\n          ),\n          children,\n          \"size-control-icon\"\n        )}\n      />\n    )}\n    {...props}\n  />\n);\n\nconst TabsContent = ({\n  children,\n  className,\n  ...props\n}: Styled<TabsPanelProps>) => (\n  <TabsPrimitive.Panel\n    {...props}\n    {...scoped(cn(\"text-control\", className), children)}\n  />\n);\n\nexport { Tabs, TabsContent, TabsList, TabsTrigger };\n",
+      "path": "src/components/tabs.tsx",
+      "target": "@ui/tabs.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "tabs",
+  "title": "Tabs",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/hit-slop",
+    "@erbium/motion",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

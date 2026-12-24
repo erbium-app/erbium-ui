@@ -18,7 +18,7 @@ const licenseFiles = ["OFL.txt", "PaperMono-OFL.txt", "Vazirmatn-OFL.txt"];
 
 interface Manifest {
   files?: string[];
-  exports?: Record<string, string>;
+  exports?: Record<string, string | Record<string, string>>;
 }
 
 const manifest: Manifest = manifestJson;

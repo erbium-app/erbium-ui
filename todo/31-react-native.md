@@ -1,0 +1,65 @@
+# 31 — React Native
+
+Reviewed 2026-12-24.
+
+Native support for Erbium UI: a headless package, styled components with their own registry, an app that shows them, and docs under `/docs/native`. See Open for what has not run on a device.
+
+## Packages
+
+| Package | Name | What it is |
+| --- | --- | --- |
+| `packages/react-native` | `@erbium-ui/react-native` | Behaviour without styles, published to npm. Needs only `react` and `react-native`. |
+| `packages/ui-native` | `@erbium/ui-native` | Styled Uniwind components, served at `/r/native/{name}.json`. |
+| `apps/native` | `@erbium/native` | Expo app with a screen for every component. |
+| `packages/icons` | `@erbium-ui/icons/native`, `/metro`, `/own` | The same icons as data for `react-native-svg`. The Metro helper adds a project's own SVG folder. |
+| `packages/fonts` | `@erbium-ui/fonts/native` | Static weights with Arabic merged in, as React Native cannot use the variable font or fall back per script. |
+
+There is no `packages/core`: position, range and toast logic did not turn out to be shared with the web, where Base UI owns it.
+
+## Decisions
+
+- Names follow the web components. `onPress` replaces `onClick`; there is no hover, hotkey or cursor.
+- No dependency on `@rn-primitives`, HeroUI Native or PanelUI, and no code copied from them. They were read for behaviour only.
+- Popups unmount when they close. Their layer stays one frame, without touches, so an exit animation can run.
+- One portal store decides order, the back button and what a screen reader can reach. `contexts` on a portal carries an app's React contexts into it.
+- `Part` merges a consumer's props with its own: handlers run consumer first, styles and accessibility state merge, and state becomes `data-*` for Uniwind's `data-checked:` classes.
+- Text does not inherit in React Native. `scoped()` in `ui-native/src/lib/text-scope.tsx` splits a component's `className`: text classes go to the text and icons inside, the rest to the view.
+- Controls keep the web's sizes and grow their touch area to 44 points with `hitSlop`.
+- Free Uniwind drops `group-*`, `has-*`, child and hover selectors without a warning. `check-classes.mjs` compiles every class for iOS and Android and fails on one that does nothing, resolves to `NaN`, or ignores the reading direction.
+- In a `@utility`, write a padding as `calc(var(--spacing) * n)`. A plain length becomes `paddingLeft` and `paddingRight`, which React Native ranks above a caller's `px-*`.
+
+## Differences from the web
+
+- Tooltip opens on a long press. A submenu opens over its menu. Toasts stand in a column at the top.
+- No search inside `Menu` or `Select`, no trigger handles, no `SkeletonProvider` or `SkeletonSuspense`, and no shake on a rejected submit.
+- `Table` columns need a width or `flex-1`. `Slider` has no marks. A busy `Attachment` pulses instead of drawing a beam.
+- `Link` opens a URL. For a screen of the app, pass `onPress` or wrap it in the router's link.
+- `Control.ImageUpload` calls `onPress`; the app opens its own picker.
+
+## Notes from the reference projects
+
+- rn-primitives clamps a popup to the screen but never flips it, so it can cover its trigger. Its back handler keeps old closures, and a context menu opened by a screen reader appears at 0,0.
+- HeroUI Native shares one global portal. Android needs whole numbers in `accessibilityValue`.
+- PanelUI keeps a portal per provider and hides the app behind a modal, which is the model followed here.
+
+## Open
+
+Nothing is committed or published.
+
+**Checked:** 94 primitive tests and 115 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
+
+**Not checked:** anything on a device. Look at fonts, icons, popup positions, the back button, the keyboard, gestures, dark mode, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+
+**To do**
+
+1. The CLI prints "is declared as 4.7.1; the registry requests >=4.1.0" for an exact version that satisfies the range (`packages/cli/src/packages.ts`). Stay quiet then.
+2. Write `packages/react-native/README.md`, `init --native` in `packages/content/cli.md`, and native rules in `.ruler/`, then run `vp run ruler:apply`.
+3. Exclude the packages Expo pins from `vp run update` in `.tazerc.json`; check Knip; test the native icon and font files.
+4. Run `vp run registry:check`, Stylelint and the full `vp run check`, and confirm `/r/erbium` did not change.
+5. Screenshots or video from the app for the docs.
+
+**To release**
+
+- Raise the versions of `icons`, `fonts` and `cli`. npm already has the current ones, without the native files, so a native install from npm fails until then. This also changes the ranges in the web registry.
+- Publish `@erbium-ui/react-native` with `vp run release` before pushing to `main`.
+- Use the `native` scope for commits that belong only in the native changelog, as in `feat(native): …`.

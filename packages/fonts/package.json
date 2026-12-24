@@ -26,6 +26,7 @@
   "files": [
     "fonts.css",
     "*.woff2",
+    "native",
     "OFL.txt",
     "PaperMono-OFL.txt",
     "Vazirmatn-OFL.txt",
@@ -48,6 +49,11 @@
     "./OFL.txt": "./OFL.txt",
     "./PaperMono-OFL.txt": "./PaperMono-OFL.txt",
     "./Vazirmatn-OFL.txt": "./Vazirmatn-OFL.txt",
+    "./native": {
+      "types": "./native/index.d.ts",
+      "default": "./native/index.js"
+    },
+    "./native/*.ttf": "./native/*.ttf",
     "./package.json": "./package.json"
   },
   "publishConfig": {

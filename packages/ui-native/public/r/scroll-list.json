@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium scroll list for React Native.",
+  "files": [
+    {
+      "content": "import type * as React from \"react\";\nimport { ScrollView } from \"react-native\";\n\ninterface ScrollListProps {\n  children?: React.ReactNode;\n  className?: string | undefined;\n}\n\n/** The scrolling rows of a menu or select. It shrinks to the room the popup has. */\nconst ScrollList = ({ children, className }: ScrollListProps) => (\n  <ScrollView\n    bounces={false}\n    className=\"shrink grow-0\"\n    contentContainerClassName={className ?? \"gap-joined p-1\"}\n    keyboardShouldPersistTaps=\"handled\"\n  >\n    {children}\n  </ScrollView>\n);\n\nexport { ScrollList };\n",
+      "path": "src/components/scroll-list.tsx",
+      "target": "@ui/scroll-list.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "scroll-list",
+  "title": "Scroll List",
+  "type": "registry:ui"
+}

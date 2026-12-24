@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium hit slop for React Native.",
+  "files": [
+    {
+      "content": "/** The least height a finger hits reliably, from both platforms' guidelines. */\nconst touchTarget = 44;\n\n/** Room around a control that still counts as touching it, so a small one is easy to hit. */\nconst hitSlopFor = (height: number, square = false) => {\n  const room = Math.max(0, (touchTarget - height) / 2);\n\n  return {\n    bottom: room,\n    left: square ? room : 0,\n    right: square ? room : 0,\n    top: room,\n  };\n};\n\nexport { hitSlopFor };\n",
+      "path": "src/lib/hit-slop.ts",
+      "target": "@lib/hit-slop.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "hit-slop",
+  "title": "Hit Slop",
+  "type": "registry:lib"
+}

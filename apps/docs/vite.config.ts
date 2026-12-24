@@ -10,7 +10,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
-import { contentPlugin, docsCatalog } from "./content-plugin";
+import { contentPlugin, docsCatalog, nativeCatalog } from "./content-plugin";
+import { nativeSources } from "./native-registry.mjs";
 import { registryPlugin } from "./registry-plugin.mjs";
 import { staticContentPlugin } from "./static-content-plugin";
 import { assets, compatibility } from "./worker.config";
@@ -18,7 +19,10 @@ import { assets, compatibility } from "./worker.config";
 const root = new URL("./", import.meta.url).pathname;
 
 const { components, guides } = docsCatalog();
-const pagePaths = [...guides, ...components].map((page) => page.href);
+
+const pagePaths = [...guides, ...components, ...nativeCatalog()].map(
+  (page) => page.href
+);
 
 export default defineConfig(({ isPreview }) => ({
   build: { cssMinify: "esbuild" },
@@ -71,6 +75,7 @@ export default defineConfig(({ isPreview }) => ({
           ...[
             ["../../packages/ui/public/r", "r/ui"],
             ["../../packages/showcase/public/r", "r/examples"],
+            ["../../packages/ui-native/public/r", "r/native"],
           ].map(async ([source, target]) => {
             await cp(
               new URL(source, import.meta.url),
@@ -79,6 +84,13 @@ export default defineConfig(({ isPreview }) => ({
             );
           }),
         ]);
+
+        // Its revisions stand beside the files copied above, so they wait for the folder.
+        await publishRevisions(
+          `${this.environment.config.build.outDir}/r/native`,
+          true,
+          nativeSources
+        );
       },
       name: "erbium:start-assets",
     },

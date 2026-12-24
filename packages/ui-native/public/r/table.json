@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium table for React Native.",
+  "files": [
+    {
+      "content": "import { Table as TablePrimitive } from \"@erbium-ui/react-native/table\";\nimport type {\n  TableProps as TablePartProps,\n  TableTextProps,\n} from \"@erbium-ui/react-native/table\";\nimport type * as React from \"react\";\nimport { ScrollView } from \"react-native\";\nimport type { ScrollViewProps } from \"react-native\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { mapChildren } from \"@/registry/erbium/lib/children\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Separator } from \"@/registry/erbium/ui/separator\";\n\ntype TableSectionProps = Styled<TablePartProps>;\n\ninterface TableProps extends TableSectionProps {\n  /** Props of the frame that scrolls sideways. */\n  containerProps?: ScrollViewProps | undefined;\n}\n\n/**\n * Rows and columns. It scrolls sideways when it is wider than the screen. React Native does not\n * line columns up by itself, so give the head and the cells of a column the same width: `w-32`, or\n * `flex-1` to share what is left.\n */\nconst Table = ({ className, containerProps, ...props }: TableProps) => (\n  <ScrollView\n    className=\"w-full grow-0\"\n    contentContainerClassName=\"min-w-full\"\n    horizontal\n    showsHorizontalScrollIndicator={false}\n    {...containerProps}\n  >\n    <TablePrimitive.Root {...props} className={cn(\"min-w-full\", className)} />\n  </ScrollView>\n);\n\n/** Draws a line between rows. */\nconst parted = (children: React.ReactNode) =>\n  mapChildren(children, (row, index) => (\n    <>\n      {index === 0 ? null : <Separator />}\n      {row}\n    </>\n  ));\n\nconst TableHeader = ({ children, ...props }: TableSectionProps) => (\n  <TablePrimitive.Header {...props}>\n    {parted(children)}\n    <Separator />\n  </TablePrimitive.Header>\n);\n\nconst TableBody = ({ children, ...props }: TableSectionProps) => (\n  <TablePrimitive.Body {...props}>{parted(children)}</TablePrimitive.Body>\n);\n\nconst TableFooter = ({ children, className, ...props }: TableSectionProps) => (\n  <TablePrimitive.Footer\n    {...props}\n    {...scoped(\n      cn(\"font-sans-medium surface-footer text-caption\", className),\n      parted(children)\n    )}\n  />\n);\n\ninterface TableRowProps extends TableSectionProps {\n  /** @default false */\n  selected?: boolean | undefined;\n}\n\nconst TableRow = ({ className, selected = false, ...props }: TableRowProps) => (\n  <TablePrimitive.Row\n    aria-selected={selected}\n    {...props}\n    className={cn(\"flex-row\", selected && \"bg-accent-selected\", className)}\n  />\n);\n\nconst TableHead = ({ children, className, ...props }: TableSectionProps) => (\n  <TablePrimitive.Head\n    {...props}\n    {...scoped(\n      cn(\n        \"min-h-row flex-row items-center px-related text-control text-foreground\",\n        className\n      ),\n      children\n    )}\n  />\n);\n\nconst TableCell = ({ children, className, ...props }: TableSectionProps) => (\n  <TablePrimitive.Cell\n    {...props}\n    {...scoped(\n      cn(\n        \"min-h-row flex-row items-center gap-related px-related py-tight text-caption\",\n        className\n      ),\n      children\n    )}\n  />\n);\n\nconst TableCaption = ({ className, ...props }: Styled<TableTextProps>) => (\n  <TablePrimitive.Caption\n    {...props}\n    className={cn(\"mt-4 text-caption text-muted-foreground\", className)}\n  />\n);\n\nexport {\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n};\n\nexport type { TableProps, TableRowProps };\n",
+      "path": "src/components/table.tsx",
+      "target": "@ui/table.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "table",
+  "title": "Table",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/children",
+    "@erbium/separator",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

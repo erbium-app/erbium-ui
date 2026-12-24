@@ -49,6 +49,9 @@ export default Alchemy.Stack(
             { cwd: "../../packages/content" },
             { cwd: "../../packages/cli" },
             { cwd: "../../packages/react" },
+            { cwd: "../../packages/react-native" },
+            { cwd: "../../packages/ui-native" },
+            { cwd: "../../apps/native" },
           ],
         },
         observability: {
@@ -99,6 +102,9 @@ export default Alchemy.Stack(
           { cwd: "../../packages/content" },
           { cwd: "../../packages/cli" },
           { cwd: "../../packages/react" },
+          { cwd: "../../packages/react-native" },
+          { cwd: "../../packages/ui-native" },
+          { cwd: "../../apps/native" },
         ],
       },
       observability: {

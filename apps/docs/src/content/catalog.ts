@@ -1,7 +1,7 @@
 import { documentationSections } from "@erbium/content/taxonomy";
-import { components, guides } from "virtual:docs-catalog";
+import { components, guides, nativePages } from "virtual:docs-catalog";
 
-export { components, guides } from "virtual:docs-catalog";
+export { components, guides, nativePages } from "virtual:docs-catalog";
 
 export const pages = [...guides, ...components];
 
@@ -25,3 +25,30 @@ export const navigationGroups = [
     title,
   })),
 ];
+
+/** The React Native documentation, which has a sidebar of its own. */
+export const nativeNavigationGroups = [
+  ...new Set(nativePages.map(({ section }) => section)),
+].map((title) => ({
+  items: nativePages.filter(({ section }) => section === title),
+  title,
+}));
+
+export const nativeHome = "/docs/native";
+
+export const isNativeRoute = (route: string) =>
+  `${route}/`.startsWith(`${nativeHome}/`);
+
+const counterparts = new Map(
+  nativePages.flatMap(({ counterpart, href }) =>
+    counterpart === undefined
+      ? []
+      : [
+          [href, counterpart],
+          [counterpart, href],
+        ]
+  )
+);
+
+/** The page about the same thing on the other platform, if both have one. */
+export const counterpartOf = (route: string) => counterparts.get(route);

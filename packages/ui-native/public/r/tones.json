@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium tones for React Native.",
+  "files": [
+    {
+      "content": "/* The tones of badges and chips. */\nconst toneClassNames = {\n  default: \"surface-fill-primary text-primary-foreground\",\n  error: \"surface-tint-error-soft text-error-soft-foreground\",\n  ghost: \"surface-flat\",\n  \"ghost-error\": \"surface-ghost-error-soft text-error-soft-foreground\",\n  \"ghost-info\": \"surface-ghost-info-soft text-info-soft-foreground\",\n  \"ghost-success\": \"surface-ghost-success-soft text-success-soft-foreground\",\n  \"ghost-warning\": \"surface-ghost-warning-soft text-warning-soft-foreground\",\n  info: \"surface-tint-info-soft text-info-soft-foreground\",\n  link: \"text-link\",\n  outline: \"surface-control text-foreground\",\n  secondary: \"surface-flat bg-secondary text-secondary-foreground\",\n  success: \"surface-tint-success-soft text-success-soft-foreground\",\n  \"tag-blue\": \"surface-tag-blue text-tag-blue\",\n  \"tag-cyan\": \"surface-tag-cyan text-tag-cyan\",\n  \"tag-gray\": \"surface-tag-gray text-tag-gray\",\n  \"tag-green\": \"surface-tag-green text-tag-green\",\n  \"tag-magenta\": \"surface-tag-magenta text-tag-magenta\",\n  \"tag-orange\": \"surface-tag-orange text-tag-orange\",\n  \"tag-purple\": \"surface-tag-purple text-tag-purple\",\n  \"tag-red\": \"surface-tag-red text-tag-red\",\n  \"tag-yellow\": \"surface-tag-yellow text-tag-yellow-foreground\",\n  warning: \"surface-tint-warning-soft text-warning-soft-foreground\",\n} as const;\n\nexport { toneClassNames };\n",
+      "path": "src/lib/tones.ts",
+      "target": "@lib/tones.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "tones",
+  "title": "Tones",
+  "type": "registry:lib"
+}

@@ -1,17 +1,21 @@
 import { readdirSync, readFileSync } from "node:fs";
 
+import reactNativePackage from "@erbium-ui/react-native/package.json" with { type: "json" };
 import reactPackage from "@erbium-ui/react/package.json" with { type: "json" };
 
 import {
   changesShippedSource,
   describeCommit,
+  isNativeCommit,
   packagesChanged,
+  platforms,
   readCommits,
   readVersionBumps,
 } from "./commits";
 import type {
   ChangeKind,
   Commit,
+  Platform,
   PublishedPackage,
   VersionBump,
 } from "./commits";
@@ -36,10 +40,12 @@ interface ChangelogInput {
   /** Commits to what ships, oldest first. */
   commits: readonly Commit[];
   /** Each package's versions, oldest first. */
-  bumps: Readonly<Record<PublishedPackage, readonly VersionBump[]>>;
+  bumps: Readonly<Partial<Record<PublishedPackage, readonly VersionBump[]>>>;
   /** Notes by version. */
   notes: ReadonlyMap<string, string>;
   pages: readonly ChangelogPage[];
+  /** Whose changelog it is, the web's by default. */
+  platform?: Platform;
 }
 
 interface Change {
@@ -72,13 +78,20 @@ const covers = (page: ChangelogPage, file: string) =>
  * commit. A change to a published package reaches people with that package's next version, so it
  * belongs there, and stays out of the changelog until then.
  */
-const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
+const groupByRelease = ({
+  bumps,
+  commits,
+  pages,
+  platform = platforms.web,
+}: ChangelogInput) => {
   const positions = new Map(commits.map(({ hash }, index) => [hash, index]));
 
   const bumpPositions = (name: PublishedPackage) =>
-    bumps[name].flatMap(({ hash }) => positions.get(hash) ?? []);
+    (bumps[name] ?? []).flatMap(({ hash }) => positions.get(hash) ?? []);
 
-  const releases = bumps.react.flatMap(({ hash, version }) => {
+  const versions = bumps[platform.main] ?? [];
+
+  const releases = versions.flatMap(({ hash, version }) => {
     const position = positions.get(hash);
     const commit = position === undefined ? undefined : commits[position];
     const changes: Change[] = [];
@@ -90,15 +103,17 @@ const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
 
   /** Where a commit's changes became available, or `undefined` while a package still holds them. */
   const availableFrom = ({ files }: Commit, index: number) => {
-    const shipped = packagesChanged(files).flatMap((name) => {
-      const versions = bumpPositions(name);
-      const [initial] = versions;
+    const shipped = packagesChanged(files, platform.packages).flatMap(
+      (name) => {
+        const published = bumpPositions(name);
+        const [initial] = published;
 
-      // Nobody was waiting for a package before its first version.
-      return initial !== undefined && index < initial
-        ? []
-        : [versions.find((position) => position >= index)];
-    });
+        // Nobody was waiting for a package before its first version.
+        return initial !== undefined && index < initial
+          ? []
+          : [published.find((position) => position >= index)];
+      }
+    );
 
     return shipped.includes(undefined)
       ? undefined
@@ -112,11 +127,15 @@ const groupByRelease = ({ commits, bumps, pages }: ChangelogInput) => {
     const description = describeCommit(commit.subject);
     const position = availableFrom(commit, index);
 
+    const isCovered =
+      changesShippedSource(commit.files, platform) &&
+      (platform.registry === "ui-native" || !isNativeCommit(commit.subject));
+
     if (
       index >= first &&
       description !== undefined &&
       position !== undefined &&
-      changesShippedSource(commit.files)
+      isCovered
     ) {
       const release = releases.findLast((entry) => entry.position <= position);
 
@@ -217,6 +236,12 @@ const releaseMarkdown = (
   ].join("\n\n");
 };
 
+/** Where the notes for a platform's versions are, from the repository root. */
+const notesFolder = (platform: Platform = platforms.web) =>
+  platform.registry === "ui"
+    ? "packages/content/changelog/"
+    : "packages/content/changelog/native/";
+
 /** Builds the changelog from Git history, plus the notes written for a version. */
 export const buildChangelog = (input: ChangelogInput) => {
   const releases = groupByRelease(input);
@@ -226,12 +251,14 @@ export const buildChangelog = (input: ChangelogInput) => {
 
     if (breaking !== undefined && !input.notes.has(version)) {
       throw new Error(
-        `v${version} has a breaking change (${breaking.commit.subject}). Say how to upgrade in packages/content/changelog/${version}.md.`
+        `v${version} has a breaking change (${breaking.commit.subject}). Say how to upgrade in ${notesFolder(input.platform)}${version}.md.`
       );
     }
   }
 
-  const known = new Set(input.bumps.react.map(({ version }) => version));
+  const { main } = input.platform ?? platforms.web;
+  const versions = input.bumps[main] ?? [];
+  const known = new Set(versions.map(({ version }) => version));
   const unknown = [...input.notes.keys()].filter((key) => !known.has(key));
 
   return {
@@ -255,54 +282,59 @@ export const buildChangelog = (input: ChangelogInput) => {
   };
 };
 
-const readNotes = () =>
+const readNotes = (directory: URL) =>
   new Map(
-    readdirSync(changelogDirectory).flatMap((file) =>
+    readdirSync(directory).flatMap((file) =>
       file.endsWith(".md")
         ? [
             [
               file.slice(0, -".md".length),
-              readFileSync(new URL(file, changelogDirectory), "utf-8").trim(),
+              readFileSync(new URL(file, directory), "utf-8").trim(),
             ] as const,
           ]
         : []
     )
   );
 
-export const readChangelog = (pages: readonly ChangelogPage[]) => {
-  const notes = readNotes();
+const registryVersions = {
+  "react-native": reactNativePackage.version,
+  react: reactPackage.version,
+};
 
-  const bumps = {
-    cli: readVersionBumps("cli"),
-    fonts: readVersionBumps("fonts"),
-    icons: readVersionBumps("icons"),
-    react: readVersionBumps("react"),
-  } satisfies Record<PublishedPackage, VersionBump[]>;
+export const readChangelog = (
+  pages: readonly ChangelogPage[],
+  platform: (typeof platforms)[keyof typeof platforms] = platforms.web
+) => {
+  const directory = new URL(`../../${notesFolder(platform)}`, import.meta.url);
+  const notes = readNotes(directory);
+
+  const bumps = Object.fromEntries(
+    platform.packages.map((name) => [name, readVersionBumps(name)])
+  );
 
   const { unknown, ...changelog } = buildChangelog({
     commits: readCommits(),
     notes,
     pages,
+    platform,
     bumps,
   });
 
   // The registry asks for this version of the package, so it is the registry's version too.
-  const { version } = reactPackage;
+  const version = registryVersions[platform.main];
 
   // Notes may be written before the commit that sets their version.
   const misnamed = unknown.filter((name) => name !== version);
 
   if (misnamed.length > 0) {
     throw new Error(
-      `No release matches these changelog notes: ${misnamed.join(", ")}. Name the file after a version of @erbium-ui/react.`
+      `No release matches these changelog notes: ${misnamed.join(", ")}. Name the file after a version of @erbium-ui/${platform.main}.`
     );
   }
 
   return {
     ...changelog,
-    files: [...notes.keys()].map(
-      (name) => new URL(`${name}.md`, changelogDirectory)
-    ),
+    files: [...notes.keys()].map((name) => new URL(`${name}.md`, directory)),
     version,
   };
 };

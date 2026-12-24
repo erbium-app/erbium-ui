@@ -1,8 +1,10 @@
 import {
-  agentPages,
+  allAgentPages,
   llmsFull,
   llmsIndex,
   markdownPath,
+  nativeLlmsFull,
+  nativeLlmsIndex,
   pageIndex,
   site,
 } from "@/build/agent/artifacts";
@@ -11,6 +13,12 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 export const artifacts = [
   { path: "/llms.txt", type: "text/plain", body: llmsIndex },
   { path: "/llms-full.txt", type: "text/plain", body: llmsFull },
+  { path: "/docs/native/llms.txt", type: "text/plain", body: nativeLlmsIndex },
+  {
+    path: "/docs/native/llms-full.txt",
+    type: "text/plain",
+    body: nativeLlmsFull,
+  },
   {
     path: "/api/docs.json",
     type: "application/json",
@@ -106,7 +114,7 @@ export const artifacts = [
       ]),
     }),
   },
-  ...agentPages.flatMap((entry, index) => [
+  ...allAgentPages.flatMap((entry, index) => [
     {
       path: markdownPath(entry.route),
       type: "text/markdown",

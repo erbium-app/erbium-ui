@@ -1,0 +1,8 @@
+{
+  "extends": "../../packages/ui-native/tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["react-native", "uniwind/types"]
+  },
+  "include": ["app", "src"]
+}

@@ -32,6 +32,9 @@ const isString = Schema.is(Schema.String);
 
 export const defaultRegistry = "https://ui.erbium.app/r/erbium";
 
+/** The React Native components. Their items have the same names as the web's. */
+export const nativeRegistry = "https://ui.erbium.app/r/native";
+
 const resolveLocation = (root: string, location: string) => {
   if (!http.test(location)) {
     if (location.trim() === "" || location.includes("://")) {
@@ -155,6 +158,16 @@ export const saveRegistryConfig = async (
 
 export const hasRegistryConfig = async (root: string) =>
   (await loadConfig(path.resolve(root))) !== null;
+
+/** Whether the project installs from the public React Native registry. */
+export const usesNativeRegistry = async (root: string) => {
+  const config = await loadConfig(path.resolve(root));
+
+  return (
+    config !== null &&
+    resolveLocation(config.directory, config.url) === nativeRegistry
+  );
+};
 
 export const registryRequest = async (root: string, override: string) => {
   const config = await loadConfig(path.resolve(root));

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium slider for React Native.",
+  "files": [
+    {
+      "content": "import { Slider as SliderPrimitive } from \"@erbium-ui/react-native/slider\";\nimport type {\n  SliderRootProps,\n  SliderValue,\n} from \"@erbium-ui/react-native/slider\";\n\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ntype SliderProps<TValue extends SliderValue = SliderValue> = Omit<\n  Styled<SliderRootProps<TValue>>,\n  \"children\"\n>;\n\n/** Picks a number by dragging, or a range when `value` or `defaultValue` is a list. */\nconst Slider = <TValue extends SliderValue = SliderValue>({\n  className,\n  orientation = \"horizontal\",\n  ...props\n}: SliderProps<TValue>) => {\n  const value = props.value ?? props.defaultValue;\n  const thumbs = Array.isArray(value) ? value.length : 1;\n  const isVertical = orientation === \"vertical\";\n\n  return (\n    <SliderPrimitive.Root<TValue>\n      {...props}\n      className={cn(isVertical ? \"h-full self-start\" : \"w-full\", className)}\n      orientation={orientation}\n    >\n      <SliderPrimitive.Control\n        className={cn(\n          \"items-center justify-center data-disabled:opacity-50\",\n          // The whole height takes touches, not only the thin track.\n          isVertical ? \"h-full min-h-40 w-11 py-1.5\" : \"h-11 w-full px-1.5\"\n        )}\n      >\n        <SliderPrimitive.Track\n          className={cn(\n            \"justify-center rounded-full bg-muted\",\n            isVertical ? \"h-full w-track items-center\" : \"h-track w-full\"\n          )}\n        >\n          <SliderPrimitive.Indicator\n            className={cn(\n              \"rounded-full bg-selection\",\n              isVertical ? \"w-full\" : \"h-full\"\n            )}\n          />\n          {Array.from({ length: thumbs }, (_, index) => (\n            <SliderPrimitive.Thumb\n              className=\"size-4 rounded-full border border-ring bg-background\"\n              index={index}\n              key={index}\n            />\n          ))}\n        </SliderPrimitive.Track>\n      </SliderPrimitive.Control>\n    </SliderPrimitive.Root>\n  );\n};\n\nexport { Slider };\n\nexport type { SliderProps };\n",
+      "path": "src/components/slider.tsx",
+      "target": "@ui/slider.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "slider",
+  "title": "Slider",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": ["@erbium/types", "@erbium/utils"]
+}

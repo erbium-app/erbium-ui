@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium rotating chevron for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport Animated, {\n  useAnimatedStyle,\n  useSharedValue,\n  withTiming,\n} from \"react-native-reanimated\";\n\nimport { motion } from \"@/registry/erbium/lib/motion\";\n\nimport { Icon } from \"@/registry/erbium/ui/icon\";\n\ninterface RotatingChevronProps {\n  className?: string | undefined;\n  open: boolean;\n}\n\n/** Points down, and up while open. */\nconst RotatingChevron = ({ className, open }: RotatingChevronProps) => {\n  const turn = useSharedValue(open ? 1 : 0);\n\n  React.useEffect(() => {\n    turn.value = withTiming(open ? 1 : 0, motion.slide);\n  }, [open, turn]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ rotate: `${turn.value * 180}deg` }],\n  }));\n\n  return (\n    <Animated.View style={style}>\n      <Icon className={className} name=\"chevron-down\" />\n    </Animated.View>\n  );\n};\n\nexport { RotatingChevron };\n",
+      "path": "src/components/rotating-chevron.tsx",
+      "target": "@ui/rotating-chevron.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "rotating-chevron",
+  "title": "Rotating Chevron",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": ["@erbium/icon", "@erbium/motion"]
+}

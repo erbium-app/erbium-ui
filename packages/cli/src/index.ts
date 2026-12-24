@@ -20,7 +20,7 @@ import {
 import { runOperation } from "#operations";
 import packageJson from "#package.json" with { type: "json" };
 import { plannedInstalls } from "#packages";
-import { hasRegistryConfig } from "#registry-config";
+import { hasRegistryConfig, usesNativeRegistry } from "#registry-config";
 import {
   buildRegistry,
   serveRegistry,
@@ -353,6 +353,12 @@ const init = Command.make(
       ),
       Flag.atLeast(0)
     ),
+    native: Flag.Boolean("native").pipe(
+      Flag.withDescription(
+        "Set up a React Native project, with a components.json if it has none"
+      ),
+      Flag.withDefault(false)
+    ),
     agents: Flag.Boolean("agents").pipe(
       Flag.withDescription("Write the Erbium skill and add it to AGENTS.md"),
       Flag.withDefault(false)
@@ -362,17 +368,20 @@ const init = Command.make(
     query(
       async () =>
         await initialize(
-          await locateProject(options.cwd, true),
-          options.agents,
-          options.registry,
-          options.headers
+          // A native app may have no components.json to be found by.
+          options.native
+            ? await realpath(options.cwd)
+            : await locateProject(options.cwd, true),
+          options
         ),
       [],
       (files) =>
         options.json ? data(files) : files.join("\n") || "Erbium is configured."
     )
 ).pipe(
-  Command.withDescription("Configure the Erbium registries in a shadcn project")
+  Command.withDescription(
+    "Configure the Erbium registries in a shadcn or React Native project"
+  )
 );
 
 const searchCommand = Command.make(
@@ -421,9 +430,11 @@ const docs = Command.make(
       async () => {
         const project = await locateProject(options.cwd);
 
+        const native = await usesNativeRegistry(project);
+
         if (
           options.registry ||
-          (!options.site && (await hasRegistryConfig(project)))
+          (!options.site && !native && (await hasRegistryConfig(project)))
         ) {
           return await registryDocumentation(
             project,
@@ -432,7 +443,11 @@ const docs = Command.make(
           );
         }
 
-        return await documentation(options.topic, options.site || defaultDocs);
+        return await documentation(
+          options.topic,
+          options.site || defaultDocs,
+          native
+        );
       },
       [],
       (markdown) => markdown

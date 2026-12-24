@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium box for React Native.",
+  "files": [
+    {
+      "content": "import type * as React from \"react\";\nimport { View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\n\ninterface BoxProps extends Omit<ViewProps, \"className\"> {\n  className?: string | undefined;\n  /** The size of icons inside, such as `size-4`. */\n  iconClassName?: string | undefined;\n  ref?: React.Ref<React.ComponentRef<typeof View>> | undefined;\n}\n\n/** A view whose text classes reach the text and icons inside it. Plain strings may be children. */\nconst Box = ({\n  children,\n  className = \"\",\n  iconClassName,\n  ...props\n}: BoxProps) => (\n  <View {...props} {...scoped(className, children, iconClassName)} />\n);\n\nexport { Box };\n\nexport type { BoxProps };\n",
+      "path": "src/components/box.tsx",
+      "target": "@ui/box.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "box",
+  "title": "Box",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/text-scope"]
+}

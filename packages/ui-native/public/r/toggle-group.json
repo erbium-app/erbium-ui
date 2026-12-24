@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium toggle group for React Native.",
+  "files": [
+    {
+      "content": "import { ToggleGroup as ToggleGroupPrimitive } from \"@erbium-ui/react-native/toggle-group\";\nimport type { ToggleGroupProps as ToggleGroupPrimitiveProps } from \"@erbium-ui/react-native/toggle-group\";\nimport * as React from \"react\";\n\nimport { JoinedChildren } from \"@/registry/erbium/ui/joined\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Toggle } from \"@/registry/erbium/ui/toggle\";\nimport type { ToggleProps } from \"@/registry/erbium/ui/toggle\";\n\nconst ToggleGroupContext = React.createContext<\n  Pick<ToggleProps, \"size\" | \"variant\">\n>({});\n\ninterface ToggleGroupProps\n  extends\n    Styled<ToggleGroupPrimitiveProps>,\n    Pick<ToggleProps, \"size\" | \"variant\"> {\n  /** The room between toggles, in steps of 4 points. `0` joins them into one shape. @default 2 */\n  spacing?: number | undefined;\n}\n\n/** Toggles that share a value. One can be on, or several with `multiple`. */\nconst ToggleGroup = ({\n  children,\n  className,\n  orientation = \"horizontal\",\n  size,\n  spacing = 2,\n  style,\n  variant,\n  ...props\n}: ToggleGroupProps) => {\n  const context = React.useMemo(() => ({ size, variant }), [size, variant]);\n\n  return (\n    <ToggleGroupPrimitive\n      {...props}\n      className={cn(\n        \"self-start\",\n        orientation === \"horizontal\"\n          ? \"flex-row items-center\"\n          : \"items-stretch\",\n        className\n      )}\n      orientation={orientation}\n      // Joined toggles keep a pixel for the rim they share.\n      style={[{ gap: spacing === 0 ? 1 : spacing * 4 }, style]}\n    >\n      <ToggleGroupContext.Provider value={context}>\n        {spacing === 0 ? (\n          <JoinedChildren orientation={orientation}>{children}</JoinedChildren>\n        ) : (\n          children\n        )}\n      </ToggleGroupContext.Provider>\n    </ToggleGroupPrimitive>\n  );\n};\n\nconst ToggleGroupItem = ({ size, variant, ...props }: ToggleProps) => {\n  const group = React.useContext(ToggleGroupContext);\n\n  return (\n    <Toggle\n      size={size ?? group.size}\n      variant={group.variant ?? variant}\n      {...props}\n    />\n  );\n};\n\nexport { ToggleGroup, ToggleGroupItem };\n\nexport type { ToggleGroupProps };\n",
+      "path": "src/components/toggle-group.tsx",
+      "target": "@ui/toggle-group.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "toggle-group",
+  "title": "Toggle Group",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/joined",
+    "@erbium/toggle",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

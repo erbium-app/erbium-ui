@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { format } from "vite-plus/fmt";
 
+import { toNativeIcon } from "#native-nodes";
 import { readIcons, readIfPresent, toSprite } from "#svg";
 
 /*
@@ -42,6 +43,13 @@ if (names.length === 0) {
   throw new Error("No SVG icons found.");
 }
 
+const nativeIcons = Object.fromEntries(
+  Object.entries(symbols).map(([name, symbol]) => [
+    name,
+    toNativeIcon(name, symbol),
+  ])
+);
+
 const nameUnion = names.map((name) => JSON.stringify(name)).join(" | ");
 
 /** @type {[string, string][]} */
@@ -50,6 +58,11 @@ const sources = [
   [
     "names.d.ts",
     `/** The icons of the Erbium set. */\nexport type ErbiumIconName = ${nameUnion};\nexport declare const iconNames: readonly ErbiumIconName[];`,
+  ],
+  ["native.js", `export const nativeIcons = ${JSON.stringify(nativeIcons)};`],
+  [
+    "native.d.ts",
+    `import type { NativeIcon } from "../native.js";\nimport type { ErbiumIconName } from "./names.js";\nexport declare const nativeIcons: Readonly<Record<ErbiumIconName, NativeIcon>>;`,
   ],
   ["symbols.js", `export const iconSymbols = ${JSON.stringify(symbols)};`],
   [

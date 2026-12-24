@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium text for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { Text as NativeText } from \"react-native\";\nimport type { TextProps as NativeTextProps } from \"react-native\";\n\nimport { TextClassContext } from \"@/registry/erbium/ui/text-scope\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface TextProps extends Omit<NativeTextProps, \"className\"> {\n  className?: string | undefined;\n  ref?: React.Ref<React.ComponentRef<typeof NativeText>> | undefined;\n}\n\n/** Text in the style of the component around it. Its own classes win. */\nconst Text = ({ className, ...props }: TextProps) => (\n  <NativeText\n    {...props}\n    className={cn(React.useContext(TextClassContext), className)}\n  />\n);\n\nexport { Text };\n\nexport type { TextProps };\n",
+      "path": "src/components/text.tsx",
+      "target": "@ui/text.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "text",
+  "title": "Text",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/text-scope", "@erbium/utils"]
+}

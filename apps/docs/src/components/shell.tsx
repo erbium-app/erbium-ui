@@ -39,12 +39,17 @@ import {
 } from "@erbium/ui/components/sidebar";
 import { Toaster } from "@erbium/ui/components/toast";
 import { useRouterPending } from "@erbium/ui/hooks/use-router-pending";
-import { useRouter } from "@tanstack/react-router";
+import { useLocation, useRouter } from "@tanstack/react-router";
 import { useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { releases } from "virtual:docs-catalog";
 
-import { navigationGroups } from "@/content/catalog";
+import {
+  isNativeRoute,
+  nativeHome,
+  nativeNavigationGroups,
+  navigationGroups,
+} from "@/content/catalog";
 import { releaseDay, wasRecentlyUpdated } from "@/content/release-date";
 
 import { SidebarShowcase } from "./sidebar-showcase";
@@ -100,14 +105,49 @@ const RecentlyUpdated = () => (
 // Every page is a leaf, and the home page's path prefixes all the others.
 const exactPageMatch = { exact: true };
 
+type NavigationPage = (
+  | (typeof nativeNavigationGroups)[number]
+  | (typeof navigationGroups)[number]
+)["items"][number];
+
+/** Whether the page belongs to the React Native documentation, which has its own sidebar. */
+const useIsNative = () =>
+  useLocation({ select: ({ pathname }) => isNativeRoute(pathname) });
+
+/** The other platform's documentation. A page's own switch leads to the same component there. */
+const PlatformSwitch = () => {
+  const isNative = useIsNative();
+
+  const platforms = [
+    { current: !isNative, title: "Web", to: "/" },
+    { current: isNative, title: "React Native", to: nativeHome },
+  ];
+
+  return (
+    <nav aria-label="Platform" className="grid grid-cols-2 gap-related">
+      {platforms.map(({ current, title, to }) => (
+        <Button
+          key={to}
+          to={to}
+          aria-current={current ? "true" : undefined}
+          size="sm"
+          variant={current ? "secondary" : "ghost"}
+        >
+          {title}
+        </Button>
+      ))}
+    </nav>
+  );
+};
+
 const DocumentationNavLink = ({
   page,
   recentlyUpdated,
 }: {
-  page: (typeof navigationGroups)[number]["items"][number];
+  page: NavigationPage;
   recentlyUpdated: boolean;
 }) => {
-  const hasPreview = "kind" in page && page.description.trim() !== "";
+  const hasPreview = "hasShowcase" in page && page.description.trim() !== "";
 
   return (
     <SidebarItem>
@@ -139,9 +179,11 @@ const Navigation = () => {
     builtReleaseDay
   );
 
+  const groups = useIsNative() ? nativeNavigationGroups : navigationGroups;
+
   return (
     <SidebarNav label="Documentation">
-      {navigationGroups.map((group) => (
+      {groups.map((group) => (
         <SidebarSection key={group.title}>
           <SidebarSectionLabel>{group.title}</SidebarSectionLabel>
           <SidebarList>
@@ -163,34 +205,50 @@ const Navigation = () => {
   );
 };
 
-const SidebarActions = () => (
-  <SidebarFooter className="flex-row items-center justify-between">
-    <div className="flex items-center gap-related">
-      <Button
-        href="https://github.com/erbium-app/erbium-ui"
-        size="icon"
-        variant="ghost"
-        aria-label="Erbium UI on GitHub"
-      >
-        <Icon name="github" />
-      </Button>
-      <Link
-        to="/docs/$"
-        params={{ _splat: "changelog" }}
-        className="inline-flex min-h-8 items-center rounded-md px-1 text-metadata text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        v{releases.version}
-        <span className="sr-only"> changelog</span>
-      </Link>
-    </div>
-    <ThemeToggle />
-  </SidebarFooter>
-);
+const SidebarActions = () => {
+  const isNative = useIsNative();
 
-const searchGroups = navigationGroups.map((group) => ({
-  items: group.items.map((page) => ({ ...page, label: page.title })),
-  label: group.title,
-}));
+  return (
+    <SidebarFooter className="flex-row items-center justify-between">
+      <div className="flex items-center gap-related">
+        <Button
+          href="https://github.com/erbium-app/erbium-ui"
+          size="icon"
+          variant="ghost"
+          aria-label="Erbium UI on GitHub"
+        >
+          <Icon name="github" />
+        </Button>
+        <Link
+          to="/docs/$"
+          params={{ _splat: isNative ? "native/changelog" : "changelog" }}
+          className="inline-flex min-h-8 items-center rounded-md px-1 text-metadata text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          v{isNative ? releases.nativeVersion : releases.version}
+          <span className="sr-only"> changelog</span>
+        </Link>
+      </div>
+      <ThemeToggle />
+    </SidebarFooter>
+  );
+};
+
+const searchable = (
+  groups: readonly { items: readonly NavigationPage[]; title: string }[]
+) =>
+  groups.map((group) => ({
+    items: group.items.map(({ description, href, section, title }) => ({
+      label: title,
+      description,
+      href,
+      section,
+      title,
+    })),
+    label: group.title,
+  }));
+
+const searchGroups = searchable(navigationGroups);
+const nativeSearchGroups = searchable(nativeNavigationGroups);
 
 // The search palette: a page per item, filtered by title, section, and description.
 const SearchPanel = () => {
@@ -203,7 +261,7 @@ const SearchPanel = () => {
       className="sm:max-w-xl"
     >
       <Command
-        items={searchGroups}
+        items={useIsNative() ? nativeSearchGroups : searchGroups}
         itemToStringValue={(item) =>
           `${item.title} ${item.section} ${item.description}`
         }
@@ -261,6 +319,7 @@ export const Shell = ({ children }: { children: ReactNode }) => (
           >
             <SidebarHeader>
               <Brand />
+              <PlatformSwitch />
               <CommandDialogTrigger
                 render={
                   <Button

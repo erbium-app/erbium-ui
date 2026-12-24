@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium toggle for React Native.",
+  "files": [
+    {
+      "content": "import { Toggle as TogglePrimitive } from \"@erbium-ui/react-native/toggle\";\nimport type { ToggleProps as TogglePrimitiveProps } from \"@erbium-ui/react-native/toggle\";\n\nimport { useJoinedClassName } from \"@/registry/erbium/ui/joined\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport {\n  buttonClassNames,\n  buttonIconClassNames,\n  heightOf,\n  isIconSize,\n} from \"@/registry/erbium/lib/button-variants\";\nimport type { ButtonSize } from \"@/registry/erbium/lib/button-variants\";\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface ToggleProps extends Styled<TogglePrimitiveProps> {\n  size?: ButtonSize | undefined;\n  /** `default` is flat until it is on; `outline` always looks like a button. */\n  variant?: \"default\" | \"outline\" | undefined;\n}\n\n/** A button that stays pressed. */\nconst Toggle = ({\n  children,\n  className,\n  size = \"default\",\n  variant = \"default\",\n  ...props\n}: ToggleProps) => {\n  const joinedClassName = useJoinedClassName();\n\n  const content = scoped(\n    cn(\n      \"shrink-0 flex-row items-center justify-center rounded-lg text-foreground data-disabled:opacity-50\",\n      buttonClassNames[size],\n      joinedClassName,\n      className\n    ),\n    children,\n    buttonIconClassNames[size]\n  );\n\n  return (\n    <TogglePrimitive\n      hitSlop={hitSlopFor(heightOf(size), isIconSize(size))}\n      {...props}\n      className={({ pressed }) =>\n        cn(\n          pressed || variant === \"outline\" ? \"surface-control\" : \"surface-flat\",\n          content.className\n        )\n      }\n    >\n      {content.children}\n    </TogglePrimitive>\n  );\n};\n\nexport { Toggle };\n\nexport type { ToggleProps };\n",
+      "path": "src/components/toggle.tsx",
+      "target": "@ui/toggle.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "toggle",
+  "title": "Toggle",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/button-variants",
+    "@erbium/hit-slop",
+    "@erbium/joined",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

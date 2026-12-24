@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium context menu for React Native.",
+  "files": [
+    {
+      "content": "import { ContextMenu as ContextMenuPrimitive } from \"@erbium-ui/react-native/context-menu\";\n\nimport { MenuPopup } from \"@/registry/erbium/ui/menu\";\nimport type { MenuPopupProps } from \"@/registry/erbium/ui/menu\";\n\n/* A menu opened by a long press. Its rows are the parts in `menu.tsx`. */\n\nconst ContextMenu = ContextMenuPrimitive.Root;\nconst ContextMenuTrigger = ContextMenuPrimitive.Trigger;\n\nconst ContextMenuContent = ({\n  align = \"start\",\n  side = \"bottom\",\n  sideOffset = 4,\n  ...props\n}: MenuPopupProps) => (\n  <MenuPopup align={align} side={side} sideOffset={sideOffset} {...props} />\n);\n\nexport { ContextMenu, ContextMenuContent, ContextMenuTrigger };\n",
+      "path": "src/components/context-menu.tsx",
+      "target": "@ui/context-menu.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "context-menu",
+  "title": "Context Menu",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": ["@erbium/menu"]
+}

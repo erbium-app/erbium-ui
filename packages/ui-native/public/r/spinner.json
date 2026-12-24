@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium spinner for React Native.",
+  "files": [
+    {
+      "content": "import { cva } from \"class-variance-authority\";\nimport type { VariantProps } from \"class-variance-authority\";\nimport * as React from \"react\";\nimport type { ColorValue } from \"react-native\";\nimport Animated, {\n  Easing,\n  ReduceMotion,\n  useAnimatedStyle,\n  useSharedValue,\n  withRepeat,\n  withTiming,\n} from \"react-native-reanimated\";\nimport {\n  Circle,\n  Defs,\n  LinearGradient,\n  Path,\n  Stop,\n  Svg,\n} from \"react-native-svg\";\nimport { withUniwind } from \"uniwind\";\n\nimport { TextClassContext } from \"@/registry/erbium/ui/text-scope\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\n\ninterface SpinnerMarkProps {\n  className?: string;\n  /** Read from the text classes. A gradient stop does not know `currentColor`. */\n  color?: ColorValue;\n}\n\nconst SpinnerMark = ({ color }: SpinnerMarkProps) => {\n  const id = React.useId();\n\n  return (\n    <Svg fill=\"none\" height=\"100%\" viewBox=\"0 0 18 18\" width=\"100%\">\n      <Path\n        d=\"M9 16.25C13 16.25 16.25 13 16.25 9C16.25 5 13 1.75 9 1.75\"\n        stroke={`url(#${id}-leading)`}\n        strokeWidth=\"1.5\"\n      />\n      <Path\n        d=\"M9 16.25C5 16.25 1.75 13 1.75 9C1.75 5 5 1.75 9 1.75\"\n        stroke={`url(#${id}-trailing)`}\n        strokeWidth=\"1.5\"\n      />\n      <Circle cx=\"9\" cy=\"16.25\" fill={color} r=\"0.75\" />\n      <Defs>\n        <LinearGradient\n          gradientUnits=\"userSpaceOnUse\"\n          id={`${id}-leading`}\n          x1=\"9\"\n          x2=\"9\"\n          y1=\"2.5\"\n          y2=\"16.25\"\n        >\n          <Stop offset=\"0\" stopColor={color} stopOpacity=\"0.5\" />\n          <Stop offset=\"1\" stopColor={color} />\n        </LinearGradient>\n        <LinearGradient\n          gradientUnits=\"userSpaceOnUse\"\n          id={`${id}-trailing`}\n          x1=\"9\"\n          x2=\"9\"\n          y1=\"2.5\"\n          y2=\"16.25\"\n        >\n          <Stop offset=\"0\" stopColor={color} stopOpacity=\"0.5\" />\n          <Stop offset=\"1\" stopColor={color} stopOpacity=\"0\" />\n        </LinearGradient>\n      </Defs>\n    </Svg>\n  );\n};\n\nconst StyledMark = withUniwind(SpinnerMark, {\n  color: { fromClassName: \"className\", styleProperty: \"color\" },\n});\n\nconst spinnerVariants = cva(\"shrink-0\", {\n  defaultVariants: { size: \"default\" },\n  variants: {\n    size: {\n      default: \"size-control-icon-lg\",\n      lg: \"size-5\",\n      sm: \"size-control-icon\",\n      xl: \"size-6\",\n      xs: \"size-control-icon-sm\",\n    },\n  },\n});\n\ninterface SpinnerProps\n  extends Omit<BoxProps, \"children\">, VariantProps<typeof spinnerVariants> {}\n\n/** Shows that something is under way. It keeps turning, slowly, with reduced motion. */\nconst Spinner = ({ className, size, ...props }: SpinnerProps) => {\n  const turn = useSharedValue(0);\n\n  React.useEffect(() => {\n    turn.value = withRepeat(\n      withTiming(360, {\n        duration: 900,\n        easing: Easing.linear,\n        // A still spinner looks like a stalled app.\n        reduceMotion: ReduceMotion.Never,\n      }),\n      -1,\n      false,\n      undefined,\n      ReduceMotion.Never\n    );\n  }, [turn]);\n\n  const style = useAnimatedStyle(() => ({\n    transform: [{ rotate: `${turn.value}deg` }],\n  }));\n\n  return (\n    <Box\n      accessible\n      aria-label=\"Loading\"\n      role=\"progressbar\"\n      {...props}\n      className={cn(spinnerVariants({ size }), className)}\n    >\n      <Animated.View style={[{ flex: 1 }, style]}>\n        <StyledMark className={React.useContext(TextClassContext)} />\n      </Animated.View>\n    </Box>\n  );\n};\n\nexport { Spinner };\n\nexport type { SpinnerProps };\n",
+      "path": "src/components/spinner.tsx",
+      "target": "@ui/spinner.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "spinner",
+  "title": "Spinner",
+  "type": "registry:ui",
+  "dependencies": [
+    "class-variance-authority@^0.7.1",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-svg@>=15.12.0",
+    "react-native-worklets@>=0.5.0",
+    "uniwind@^1.14.1"
+  ],
+  "registryDependencies": ["@erbium/box", "@erbium/text-scope", "@erbium/utils"]
+}

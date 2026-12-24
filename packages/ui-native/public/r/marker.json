@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium marker for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\n\ntype MarkerVariant = \"border\" | \"default\" | \"separator\";\n\nconst MarkerContext = React.createContext<MarkerVariant>(\"default\");\n\ninterface MarkerProps extends BoxProps {\n  variant?: MarkerVariant | undefined;\n}\n\n/** A quiet note between messages, such as a date or \"Alex joined\". */\nconst Marker = ({\n  children,\n  className,\n  variant = \"default\",\n  ...props\n}: MarkerProps) => {\n  const row = (\n    <Box\n      {...props}\n      className={cn(\n        \"min-h-4 w-full flex-row items-center gap-related text-caption text-muted-foreground\",\n        className\n      )}\n    >\n      {variant === \"separator\" ? <Separator className=\"flex-1\" /> : null}\n      {children}\n      {variant === \"separator\" ? <Separator className=\"flex-1\" /> : null}\n    </Box>\n  );\n\n  return (\n    <MarkerContext.Provider value={variant}>\n      {variant === \"border\" ? (\n        <Box className=\"w-full gap-related\">\n          {row}\n          <Separator />\n        </Box>\n      ) : (\n        row\n      )}\n    </MarkerContext.Provider>\n  );\n};\n\nconst MarkerIcon = ({ className, ...props }: BoxProps) => (\n  <Box aria-hidden {...props} className={cn(\"size-4 shrink-0\", className)} />\n);\n\nconst MarkerContent = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"shrink\",\n      React.useContext(MarkerContext) === \"separator\" && \"text-center\",\n      className\n    )}\n  />\n);\n\nexport { Marker, MarkerContent, MarkerIcon };\n\nexport type { MarkerProps };\n",
+      "path": "src/components/marker.tsx",
+      "target": "@ui/marker.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "marker",
+  "title": "Marker",
+  "type": "registry:ui",
+  "registryDependencies": ["@erbium/box", "@erbium/separator", "@erbium/utils"]
+}

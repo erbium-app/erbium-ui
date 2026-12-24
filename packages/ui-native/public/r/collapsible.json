@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium collapsible for React Native.",
+  "files": [
+    {
+      "content": "import { Collapsible as CollapsiblePrimitive } from \"@erbium-ui/react-native/collapsible\";\nimport type {\n  CollapsiblePanelProps,\n  CollapsibleRootProps,\n  CollapsibleTriggerProps as CollapsibleTriggerPrimitiveProps,\n} from \"@erbium-ui/react-native/collapsible\";\n\nimport { Reveal } from \"@/registry/erbium/ui/reveal\";\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\n\ntype CollapsibleProps = Styled<CollapsibleRootProps>;\n\nconst Collapsible = (props: CollapsibleProps) => (\n  <CollapsiblePrimitive.Root {...props} />\n);\n\ntype CollapsibleTriggerProps = Styled<CollapsibleTriggerPrimitiveProps>;\n\n/** Opens and closes the content. Give it a look with `render`, such as a `Button`. */\nconst CollapsibleTrigger = ({\n  children,\n  className = \"\",\n  ...props\n}: CollapsibleTriggerProps) =>\n  props.render === undefined ? (\n    <CollapsiblePrimitive.Trigger {...props} {...scoped(className, children)} />\n  ) : (\n    <CollapsiblePrimitive.Trigger {...props} className={className}>\n      {children}\n    </CollapsiblePrimitive.Trigger>\n  );\n\ntype CollapsibleContentProps = Styled<CollapsiblePanelProps>;\n\nconst CollapsibleContent = ({\n  children,\n  className = \"\",\n  ...props\n}: CollapsibleContentProps) => (\n  <CollapsiblePrimitive.Panel\n    keepMounted\n    render={(panel, { open }) => <Reveal {...panel} open={open} />}\n    {...props}\n    {...scoped(className, children)}\n  />\n);\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger };\n\nexport type {\n  CollapsibleContentProps,\n  CollapsibleProps,\n  CollapsibleTriggerProps,\n};\n",
+      "path": "src/components/collapsible.tsx",
+      "target": "@ui/collapsible.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "collapsible",
+  "title": "Collapsible",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/reveal",
+    "@erbium/text-scope",
+    "@erbium/types"
+  ]
+}

@@ -36,7 +36,8 @@
   "sideEffects": false,
   "imports": {
     "#svg": "./src/svg.js",
-    "#vite": "./src/vite.js"
+    "#vite": "./src/vite.js",
+    "#native-nodes": "./src/native-nodes.js"
   },
   "exports": {
     ".": {
@@ -52,6 +53,18 @@
       "default": "./src/symbols.js"
     },
     "./sprite.svg": "./src/generated/sprite.svg",
+    "./native": {
+      "types": "./src/native.d.ts",
+      "default": "./src/native.js"
+    },
+    "./own": {
+      "types": "./src/own.d.ts",
+      "default": "./src/own.js"
+    },
+    "./metro": {
+      "types": "./src/metro.d.ts",
+      "default": "./src/metro.cjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

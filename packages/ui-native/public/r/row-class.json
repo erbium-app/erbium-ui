@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium row class for React Native.",
+  "files": [
+    {
+      "content": "/* Rows of menus and selects. A phone has no hover, so a row lights up while it is pressed. */\n\nconst rowClassName =\n  \"row-size flex-row items-center gap-related rounded-md px-2 text-control-sm active:bg-accent data-disabled:opacity-50\";\n\nconst selectedRowClassName = \"bg-accent-pressed text-accent-foreground\";\n\nexport { rowClassName, selectedRowClassName };\n",
+      "path": "src/lib/row-class.ts",
+      "target": "@lib/row-class.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "row-class",
+  "title": "Row Class",
+  "type": "registry:lib"
+}

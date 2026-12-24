@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium popover for React Native.",
+  "files": [
+    {
+      "content": "import { Popover as PopoverPrimitive } from \"@erbium-ui/react-native/popover\";\nimport type {\n  PopoverDescriptionProps as PopoverDescriptionPrimitiveProps,\n  PopoverPopupProps,\n  PopoverPortalProps,\n  PopoverPositionerProps,\n  PopoverTitleProps as PopoverTitlePrimitiveProps,\n} from \"@erbium-ui/react-native/popover\";\nimport Animated from \"react-native-reanimated\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\n\nconst Popover = PopoverPrimitive.Root;\nconst PopoverTrigger = PopoverPrimitive.Trigger;\nconst PopoverClose = PopoverPrimitive.Close;\n\ninterface PopoverContentProps\n  extends\n    Styled<PopoverPopupProps>,\n    Pick<PopoverPortalProps, \"contexts\">,\n    Pick<\n      PopoverPositionerProps,\n      \"align\" | \"alignOffset\" | \"side\" | \"sideOffset\"\n    > {}\n\n/** A small panel beside what opened it. */\nconst PopoverContent = ({\n  align = \"center\",\n  alignOffset,\n  children,\n  className,\n  contexts,\n  side = \"bottom\",\n  sideOffset = 4,\n  ...props\n}: PopoverContentProps) => (\n  <PopoverPrimitive.Portal contexts={contexts}>\n    <PopoverPrimitive.Positioner\n      align={align}\n      alignOffset={alignOffset}\n      side={side}\n      sideOffset={sideOffset}\n    >\n      <PopoverPrimitive.Popup\n        render={\n          <Animated.View entering={motion.popupIn} exiting={motion.popupOut} />\n        }\n        {...props}\n        {...scoped(\n          cn(\n            \"w-72 gap-related rounded-lg surface-overlay p-panel-sm text-caption text-popover-foreground\",\n            className\n          ),\n          children\n        )}\n      />\n    </PopoverPrimitive.Positioner>\n  </PopoverPrimitive.Portal>\n);\n\nconst PopoverHeader = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"gap-joined text-caption\", className)} />\n);\n\nconst PopoverTitle = ({\n  className,\n  ...props\n}: Styled<PopoverTitlePrimitiveProps>) => (\n  <PopoverPrimitive.Title\n    {...props}\n    className={cn(\"text-subtitle text-popover-foreground\", className)}\n  />\n);\n\nconst PopoverDescription = ({\n  className,\n  ...props\n}: Styled<PopoverDescriptionPrimitiveProps>) => (\n  <PopoverPrimitive.Description\n    {...props}\n    className={cn(\"text-caption text-muted-foreground\", className)}\n  />\n);\n\nexport {\n  Popover,\n  PopoverClose,\n  PopoverContent,\n  PopoverDescription,\n  PopoverHeader,\n  PopoverTitle,\n  PopoverTrigger,\n};\n\nexport type { PopoverContentProps };\n",
+      "path": "src/components/popover.tsx",
+      "target": "@ui/popover.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "popover",
+  "title": "Popover",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/motion",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

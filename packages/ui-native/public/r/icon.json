@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium icon for React Native.",
+  "files": [
+    {
+      "content": "import type { IconName } from \"@erbium-ui/icons\";\nimport { nativeIcons } from \"@erbium-ui/icons/native\";\nimport type { IconNode } from \"@erbium-ui/icons/native\";\nimport * as React from \"react\";\nimport {\n  Circle,\n  ClipPath,\n  Defs,\n  Ellipse,\n  G,\n  Line,\n  LinearGradient,\n  Mask,\n  Path,\n  Polygon,\n  Polyline,\n  RadialGradient,\n  Rect,\n  Stop,\n  Svg,\n} from \"react-native-svg\";\nimport type { SvgProps } from \"react-native-svg\";\nimport { withUniwind } from \"uniwind\";\n\nimport { IconClassContext, TextClassContext } from \"@/registry/erbium/ui/text-scope\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst StyledSvg = withUniwind(Svg, {\n  color: { fromClassName: \"className\", styleProperty: \"color\" },\n  height: { fromClassName: \"className\", styleProperty: \"height\" },\n  style: { fromClassName: \"className\" },\n  width: { fromClassName: \"className\", styleProperty: \"width\" },\n});\n\nconst elements: Record<\n  string,\n  // oxlint-disable-next-line typescript/no-explicit-any -- the props come from icon data checked when the icons are generated.\n  React.ComponentType<any>\n  // oxlint-disable-next-line anti-slop/no-known-value-widening -- the tag comes from icon data, which may name any element.\n> = {\n  circle: Circle,\n  clipPath: ClipPath,\n  defs: Defs,\n  ellipse: Ellipse,\n  g: G,\n  line: Line,\n  linearGradient: LinearGradient,\n  mask: Mask,\n  path: Path,\n  polygon: Polygon,\n  polyline: Polyline,\n  radialGradient: RadialGradient,\n  rect: Rect,\n  stop: Stop,\n};\n\nconst draw = (nodes: readonly IconNode[]): React.ReactNode =>\n  nodes.map(([tag, props, children], index) => {\n    const Element = elements[tag];\n\n    return Element === undefined ? null : (\n      // oxlint-disable-next-line react/no-array-index-key, react-doctor/no-array-index-as-key -- an icon's nodes never change order.\n      <Element key={index} {...props}>\n        {children.length === 0 ? null : draw(children)}\n      </Element>\n    );\n  });\n\ninterface IconProps extends Omit<\n  SvgProps,\n  \"children\" | \"className\" | \"viewBox\"\n> {\n  className?: string | undefined;\n  name: IconName;\n}\n\n/**\n * Draws an icon of the Erbium set, or one the app adds with `@erbium-ui/icons/metro`. It takes the\n * colour of the text around it and the size of the control it is in. Screen readers skip it unless\n * it has an `aria-label`.\n */\nconst Icon = ({ className, name, ...props }: IconProps) => {\n  const { children, props: root, viewBox } = nativeIcons[name];\n  const labelled = props[\"aria-label\"] !== undefined;\n\n  return (\n    <StyledSvg\n      {...root}\n      accessibilityElementsHidden={!labelled}\n      accessible={labelled}\n      importantForAccessibility={labelled ? \"yes\" : \"no-hide-descendants\"}\n      viewBox={viewBox}\n      {...props}\n      className={cn(\n        \"size-4 shrink-0\",\n        React.useContext(TextClassContext),\n        React.useContext(IconClassContext),\n        className\n      )}\n    >\n      {draw(children)}\n    </StyledSvg>\n  );\n};\n\nexport { Icon };\n\nexport type { IconProps };\n",
+      "path": "src/components/icon.tsx",
+      "target": "@ui/icon.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "icon",
+  "title": "Icon",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/icons@^0.1.1",
+    "react-native-svg@>=15.12.0",
+    "uniwind@^1.14.1"
+  ],
+  "registryDependencies": ["@erbium/text-scope", "@erbium/utils"]
+}

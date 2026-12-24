@@ -1,0 +1,13 @@
+/*
+ * React Native has no weights inside a custom family, so each weight is a family of its own. Use
+ * `font-sans-medium` where the web uses `font-medium`. The files are in @erbium-ui/fonts/native.
+ */
+@theme {
+  --font-sans: "ErbiumSans-Regular";
+  --font-sans-medium: "ErbiumSans-Medium";
+  --font-sans-semibold: "ErbiumSans-SemiBold";
+  --font-sans-bold: "ErbiumSans-Bold";
+  --font-heading: "ErbiumSans-SemiBold";
+  --font-mono: "PaperMono-Regular";
+  --font-mono-medium: "PaperMono-Medium";
+}

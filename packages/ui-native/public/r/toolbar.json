@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium toolbar for React Native.",
+  "files": [
+    {
+      "content": "import { Toolbar as ToolbarPrimitive } from \"@erbium-ui/react-native/toolbar\";\nimport type {\n  ToolbarGroupProps as ToolbarGroupPrimitiveProps,\n  ToolbarRootProps,\n} from \"@erbium-ui/react-native/toolbar\";\nimport * as React from \"react\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { ButtonGroupContext } from \"@/registry/erbium/lib/button-group-context\";\nimport type { ButtonSize } from \"@/registry/erbium/lib/button-variants\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Button } from \"@/registry/erbium/ui/button\";\nimport type { ButtonProps } from \"@/registry/erbium/ui/button\";\nimport { Input } from \"@/registry/erbium/ui/input\";\nimport type { InputProps } from \"@/registry/erbium/ui/input\";\nimport { useOpenLink } from \"@/registry/erbium/ui/link\";\nimport type { LinkTarget } from \"@/registry/erbium/ui/link\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\n\ninterface ToolbarProps extends Styled<ToolbarRootProps> {\n  /** The size of every button inside that sets none. */\n  size?: ButtonSize | undefined;\n}\n\n/** Actions on one thing, in a row. */\nconst Toolbar = ({\n  children,\n  className,\n  orientation = \"horizontal\",\n  size,\n  ...props\n}: ToolbarProps) => {\n  const context = React.useMemo(() => ({ size }), [size]);\n\n  return (\n    <ButtonGroupContext.Provider value={context}>\n      <ToolbarPrimitive.Root\n        {...props}\n        orientation={orientation}\n        {...scoped(\n          cn(\n            \"gap-tight self-start rounded-xl surface-panel p-1 text-foreground\",\n            orientation === \"horizontal\"\n              ? \"flex-row items-center\"\n              : \"items-stretch\",\n            className\n          ),\n          children\n        )}\n      />\n    </ButtonGroupContext.Provider>\n  );\n};\n\ninterface ToolbarGroupProps extends Styled<ToolbarGroupPrimitiveProps> {\n  size?: ButtonSize | undefined;\n}\n\nconst ToolbarGroup = ({ className, size, ...props }: ToolbarGroupProps) => {\n  const toolbar = React.useContext(ButtonGroupContext);\n  const resolved = size ?? toolbar?.size;\n  const context = React.useMemo(() => ({ size: resolved }), [resolved]);\n\n  return (\n    <ButtonGroupContext.Provider value={context}>\n      <ToolbarPrimitive.Group\n        {...props}\n        className={({ orientation }) =>\n          cn(\n            \"gap-joined\",\n            orientation === \"horizontal\"\n              ? \"flex-row items-center\"\n              : \"items-stretch\",\n            className\n          )\n        }\n      />\n    </ButtonGroupContext.Provider>\n  );\n};\n\n/** A button of the toolbar. It is off while the toolbar or its group is. */\nconst ToolbarButton = ({\n  disabled,\n  variant = \"ghost\",\n  ...props\n}: ButtonProps) => (\n  <ToolbarPrimitive.Button\n    disabled={disabled}\n    render={<Button variant={variant} {...props} />}\n  />\n);\n\n/** A button of the toolbar that leads somewhere, as `Link` does. */\nconst ToolbarLink = ({\n  href,\n  onPress,\n  ...props\n}: ButtonProps & Pick<LinkTarget, \"href\">) => (\n  <ToolbarButton\n    role=\"link\"\n    {...props}\n    onPress={useOpenLink({ href, onPress })}\n  />\n);\n\nconst ToolbarInput = ({ className, ...props }: InputProps) => (\n  <Input {...props} className={cn(\"w-auto min-w-24 shrink\", className)} />\n);\n\n/** A line across the toolbar. */\nconst ToolbarSeparator = ({\n  className,\n}: {\n  className?: string | undefined;\n}) => (\n  <ToolbarPrimitive.Separator\n    render={(_, { orientation }) => (\n      <Separator\n        className={cn(orientation === \"vertical\" ? \"mx-1\" : \"my-1\", className)}\n        orientation={orientation}\n      />\n    )}\n  />\n);\n\nexport {\n  Toolbar,\n  ToolbarButton,\n  ToolbarGroup,\n  ToolbarInput,\n  ToolbarLink,\n  ToolbarSeparator,\n};\n\nexport type { ToolbarGroupProps, ToolbarProps };\n",
+      "path": "src/components/toolbar.tsx",
+      "target": "@ui/toolbar.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "toolbar",
+  "title": "Toolbar",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.1.0"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/button-group-context",
+    "@erbium/button-variants",
+    "@erbium/input",
+    "@erbium/link",
+    "@erbium/separator",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

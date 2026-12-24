@@ -1,0 +1,174 @@
+/*
+ * Geometry with the web's names. Heights are minimums, so a label grows its control when the
+ * reader's text size is larger. The values come from the generated theme.
+ *
+ * Padding is written from a variable on purpose: a plain `8px` compiles to left and right, which
+ * React Native ranks above the `px-*` a caller adds.
+ */
+@utility control-size {
+  min-height: var(--control);
+  gap: 4px;
+  padding-block: calc(var(--spacing) * 0.75);
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+@utility control-size-xs {
+  min-height: var(--control-xs);
+  gap: 4px;
+  padding-inline: calc(var(--spacing) * 1.5);
+}
+
+@utility control-size-sm {
+  min-height: var(--control-sm);
+  gap: 4px;
+  padding-block: calc(var(--spacing) * 0.5);
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+@utility control-size-lg {
+  min-height: var(--control-lg);
+  gap: 6px;
+  padding-block: calc(var(--spacing) * 0.75);
+  padding-inline: calc(var(--spacing) * 2.5);
+}
+
+@utility row-size {
+  min-height: var(--row);
+  gap: 4px;
+  padding-block: calc(var(--spacing) * 1);
+  padding-inline: calc(var(--spacing) * 1.5);
+}
+
+@utility size-control-xs {
+  width: var(--control-xs);
+  height: var(--control-xs);
+}
+
+@utility size-control-sm {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+
+@utility size-control {
+  width: var(--control);
+  height: var(--control);
+}
+
+@utility size-control-lg {
+  width: var(--control-lg);
+  height: var(--control-lg);
+}
+
+@utility size-control-icon {
+  width: 14px;
+  height: 14px;
+}
+
+@utility size-control-icon-sm {
+  width: 12px;
+  height: 12px;
+}
+
+@utility size-control-icon-lg {
+  width: 16px;
+  height: 16px;
+}
+
+@utility size-choice {
+  width: var(--choice);
+  height: var(--choice);
+}
+
+@utility h-track {
+  height: var(--track);
+}
+
+@utility w-track {
+  width: var(--track);
+}
+
+@utility min-h-control-xs {
+  min-height: var(--control-xs);
+}
+
+@utility min-h-control-sm {
+  min-height: var(--control-sm);
+}
+
+@utility min-h-control {
+  min-height: var(--control);
+}
+
+@utility min-h-control-lg {
+  min-height: var(--control-lg);
+}
+
+@utility min-h-row {
+  min-height: var(--row);
+}
+
+@utility min-h-badge {
+  min-height: 20px;
+}
+
+@utility gap-joined {
+  gap: var(--space-joined);
+}
+
+@utility gap-tight {
+  gap: var(--space-tight);
+}
+
+@utility gap-related {
+  gap: var(--space-related);
+}
+
+@utility gap-group {
+  gap: var(--space-group);
+}
+
+@utility gap-section {
+  gap: var(--space-section);
+}
+
+@utility gap-page {
+  gap: var(--space-page);
+}
+
+@utility p-panel {
+  padding: var(--panel);
+}
+
+@utility p-panel-sm {
+  padding: var(--panel-compact);
+}
+
+@utility px-panel {
+  padding-inline: var(--panel);
+}
+
+@utility py-panel {
+  padding-block: var(--panel);
+}
+
+@utility px-related {
+  padding-inline: var(--space-related);
+}
+
+@utility py-related {
+  padding-block: var(--space-related);
+}
+
+@utility py-tight {
+  padding-block: var(--space-tight);
+}
+
+@utility px-control-inset {
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+/* Text entry stays at 16px: smaller text makes iOS zoom web inputs, and reads poorly here too. */
+@utility text-field {
+  font-family: var(--font-sans);
+  font-size: 16px;
+}

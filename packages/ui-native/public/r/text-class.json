@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium text class for React Native.",
+  "files": [
+    {
+      "content": "/*\n * React Native text inherits nothing from the views around it, and a view ignores text styles\n * without a word. So a component takes one `className`, as on the web, and this parts it: the text\n * classes go to the text and icons inside, the rest to the view.\n */\n\nconst textClass =\n  /^(?:text|font|leading|tracking|decoration|underline-offset|line-clamp)-|^(?:italic|not-italic|underline|no-underline|line-through|uppercase|lowercase|capitalize|normal-case|tabular-nums|truncate)$/u;\n\ninterface SplitClasses {\n  text: string;\n  view: string;\n}\n\nconst cache = new Map<string, SplitClasses>();\n\n/** Parts classes for a view from classes for the text inside it. */\nconst splitTextClasses = (className: string): SplitClasses => {\n  const known = cache.get(className);\n\n  if (known !== undefined) {\n    return known;\n  }\n\n  const text: string[] = [];\n  const view: string[] = [];\n\n  for (const token of className.split(/\\s+/u)) {\n    // The utility comes after any variants: `dark:text-error`.\n    const utility = token.slice(token.lastIndexOf(\":\") + 1);\n    (textClass.test(utility) ? text : view).push(token);\n  }\n\n  const split = { text: text.join(\" \"), view: view.join(\" \") };\n  cache.set(className, split);\n\n  return split;\n};\n\nexport { splitTextClasses };\n",
+      "path": "src/lib/text-class.ts",
+      "target": "@lib/text-class.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "text-class",
+  "title": "Text Class",
+  "type": "registry:lib"
+}

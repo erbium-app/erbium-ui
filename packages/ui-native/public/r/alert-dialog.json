@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium alert dialog for React Native.",
+  "files": [
+    {
+      "content": "import { AlertDialog as AlertDialogPrimitive } from \"@erbium-ui/react-native/alert-dialog\";\nimport type {\n  AlertDialogBackdropProps,\n  AlertDialogDescriptionProps as AlertDialogDescriptionPrimitiveProps,\n  AlertDialogPopupProps,\n  AlertDialogPortalProps,\n  AlertDialogTitleProps as AlertDialogTitlePrimitiveProps,\n  AlertDialogViewportProps,\n} from \"@erbium-ui/react-native/alert-dialog\";\nimport * as React from \"react\";\nimport Animated from \"react-native-reanimated\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { motion } from \"@/registry/erbium/lib/motion\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Button } from \"@/registry/erbium/ui/button\";\nimport type { ButtonProps } from \"@/registry/erbium/ui/button\";\n\nconst AlertDialog = AlertDialogPrimitive.Root;\nconst AlertDialogTrigger = AlertDialogPrimitive.Trigger;\nconst AlertDialogPortal = AlertDialogPrimitive.Portal;\n\nconst AlertDialogOverlay = ({\n  className,\n  ...props\n}: Styled<AlertDialogBackdropProps>) => (\n  <AlertDialogPrimitive.Backdrop\n    render={\n      <Animated.View\n        entering={motion.backdropIn}\n        exiting={motion.backdropOut}\n      />\n    }\n    {...props}\n    className={cn(\"bg-overlay-backdrop\", className)}\n  />\n);\n\nconst AlertDialogViewport = ({\n  className,\n  ...props\n}: Styled<AlertDialogViewportProps>) => (\n  <AlertDialogPrimitive.Viewport\n    {...props}\n    className={cn(\"items-center justify-center p-4\", className)}\n  />\n);\n\ntype AlertDialogSize = \"default\" | \"sm\";\n\nconst SizeContext = React.createContext<AlertDialogSize>(\"default\");\n\ninterface AlertDialogContentProps\n  extends\n    Styled<AlertDialogPopupProps>,\n    Pick<AlertDialogPortalProps, \"contexts\"> {\n  /** `sm` puts the two answers side by side. */\n  size?: AlertDialogSize | undefined;\n}\n\n/** A question the app cannot go on without. Only an answer closes it. */\nconst AlertDialogContent = ({\n  children,\n  className,\n  contexts,\n  size = \"default\",\n  ...props\n}: AlertDialogContentProps) => (\n  <AlertDialogPortal contexts={contexts}>\n    <AlertDialogOverlay />\n    <AlertDialogViewport>\n      <SizeContext.Provider value={size}>\n        <AlertDialogPrimitive.Popup\n          render={\n            <Animated.View\n              entering={motion.popupIn}\n              exiting={motion.popupOut}\n            />\n          }\n          {...props}\n          {...scoped(\n            cn(\n              \"w-full max-w-xs gap-group overflow-hidden rounded-xl surface-modal pt-4 text-caption text-popover-foreground\",\n              className\n            ),\n            children\n          )}\n        />\n      </SizeContext.Provider>\n    </AlertDialogViewport>\n  </AlertDialogPortal>\n);\n\nconst AlertDialogHeader = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"shrink gap-related px-panel\", className)} />\n);\n\nconst AlertDialogFooter = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"shrink-0 gap-related surface-footer p-panel\",\n      React.useContext(SizeContext) === \"sm\"\n        ? \"flex-row justify-end\"\n        : \"flex-col-reverse\",\n      className\n    )}\n  />\n);\n\nconst AlertDialogMedia = ({ className, ...props }: BoxProps) => (\n  <Box\n    iconClassName=\"size-5\"\n    {...props}\n    className={cn(\n      \"shrink-0 flex-row items-center gap-related px-panel text-muted-foreground\",\n      className\n    )}\n  />\n);\n\nconst AlertDialogTitle = ({\n  className,\n  ...props\n}: Styled<AlertDialogTitlePrimitiveProps>) => (\n  <AlertDialogPrimitive.Title\n    {...props}\n    className={cn(\"text-subtitle text-popover-foreground\", className)}\n  />\n);\n\nconst AlertDialogDescription = ({\n  className,\n  ...props\n}: Styled<AlertDialogDescriptionPrimitiveProps>) => (\n  <AlertDialogPrimitive.Description\n    {...props}\n    className={cn(\"text-caption text-muted-foreground\", className)}\n  />\n);\n\n/** Closes the dialog without doing anything. */\nconst AlertDialogCancel = ({ variant = \"outline\", ...props }: ButtonProps) => (\n  <AlertDialogPrimitive.Close\n    render={<Button variant={variant} {...props} />}\n  />\n);\n\nexport {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogMedia,\n  AlertDialogOverlay,\n  AlertDialogPortal,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n  AlertDialogViewport,\n};\n\nexport type { AlertDialogContentProps };\n",
+      "path": "src/components/alert-dialog.tsx",
+      "target": "@ui/alert-dialog.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "alert-dialog",
+  "title": "Alert Dialog",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.1.0",
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/button",
+    "@erbium/motion",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

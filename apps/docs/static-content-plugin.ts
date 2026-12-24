@@ -279,7 +279,7 @@ export const staticContentPlugin = ({
 
         await write(
           "/_headers",
-          `/*\n${globalHeaders}${preview ? "  X-Robots-Tag: noindex\n" : ""}\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`
+          `/*\n${globalHeaders}${preview ? "  X-Robots-Tag: noindex\n" : ""}\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/erbium/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/r/native/revisions/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/r/native/index.json\n  Cache-Control: public, max-age=0, must-revalidate\n\n/*.md\n  X-Robots-Tag: noindex\n\n/og/*\n  Cache-Control: public, max-age=3600\n`
         );
       }
 
