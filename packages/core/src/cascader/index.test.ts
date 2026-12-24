@@ -7,8 +7,8 @@ import {
   getLevelOf,
   getLevelRows,
   getPathTo,
-} from "./tree";
-import type { CascaderNode } from "./tree";
+} from "./index";
+import type { CascaderNode } from "./index";
 
 const tree: CascaderNode[] = [
   {

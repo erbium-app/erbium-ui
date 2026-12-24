@@ -4,6 +4,8 @@
  * sides and alignment, and reports the room that is left.
  */
 
+import { clamp } from "@erbium/core/number";
+
 type Direction = "ltr" | "rtl";
 
 type PhysicalSide = "top" | "bottom" | "left" | "right";
@@ -74,9 +76,6 @@ const toPhysicalSide = (side: Side, direction: Direction): PhysicalSide => {
 
   return side;
 };
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(value, max));
 
 const alignAlong = (
   start: number,
@@ -181,7 +180,7 @@ const getPosition = ({
   };
 };
 
-export { clamp, getPosition, toPhysicalSide };
+export { getPosition, toPhysicalSide };
 
 export type {
   Align,

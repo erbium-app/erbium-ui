@@ -228,6 +228,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@erbium/core": "workspace:*",
     "@jest/globals": "catalog:native",
     "@react-native/babel-preset": "catalog:native",
     "@react-native/jest-preset": "catalog:native",

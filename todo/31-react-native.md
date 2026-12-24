@@ -9,12 +9,13 @@ Native support for Erbium UI: a headless package, styled components with their o
 | Package | Name | What it is |
 | --- | --- | --- |
 | `packages/react-native` | `@erbium-ui/react-native` | Behaviour without styles, published to npm. Needs only `react` and `react-native`. |
+| `packages/core` | `@erbium/core` | Logic without React or a DOM that `react` and `react-native` share. Private: both builds bundle it, code and types. |
 | `packages/ui-native` | `@erbium/ui-native` | Styled Uniwind components, served at `/r/native/{name}.json`. |
 | `apps/native` | `@erbium/native` | Expo app: a pager of variants for every component, and showcases built from several. |
 | `packages/icons` | `@erbium-ui/icons/native`, `/metro`, `/own` | The same icons as data for `react-native-svg`. The Metro helper adds a project's own SVG folder. |
 | `packages/fonts` | `@erbium-ui/fonts/native` | Static weights with Arabic merged in, as React Native cannot use the variable font or fall back per script. |
 
-There is no `packages/core`: position, range and toast logic did not turn out to be shared with the web, where Base UI owns it.
+A module moves to `packages/core` when native needs it: number, pagination, relative time, stepper, QR code, tag creation, streaming response and the cascader tree are there. The math for the web slider, carousel, cropper, message scroller and upload stays in `packages/react` until its port. Position, range and toast logic is native only, as Base UI owns it on the web.
 
 ## Decisions
 
@@ -67,7 +68,7 @@ Nothing is published.
 
 | Step | Components | Waits for |
 | --- | --- | --- |
-| 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Where the DOM-free `core.ts` files of `packages/react` live |
+| 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Nothing: their logic is in `packages/core` |
 | 2. Panels | drawer, sheet | One bottom sheet or two components, and `react-native-gesture-handler` |
 | 3. Pickers, inside the panel | combobox, autocomplete, command, cascader, calendar, date picker | Step 2 |
 | 4. Forms | form, questionnaire | Steps 1 to 3, and TanStack Form as the binding |

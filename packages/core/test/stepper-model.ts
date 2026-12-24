@@ -14,7 +14,7 @@ import type {
   StepperState,
   StepperStep,
   StepperTransition,
-} from "#stepper/core";
+} from "#stepper/index";
 
 interface Machine {
   createFlow: (

@@ -76,4 +76,4 @@ export type {
   CascaderRootSingleProps,
 } from "./root";
 
-export type { CascaderNode, CascaderRow } from "./tree";
+export type { CascaderNode, CascaderRow } from "@erbium/core/cascader";

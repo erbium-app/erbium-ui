@@ -11,8 +11,8 @@ import {
   isQRCodeDataModule,
   QR_CODE_MARGIN,
   QR_CODE_MAX_LOGO_SIZE,
-} from "./core";
-import type { QRCodeData } from "./core";
+} from "./index";
+import type { QRCodeData } from "./index";
 
 const url = "https://ui.erbium.app";
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { addTags, PASTE_SEPARATORS, splitTags } from "./core";
+import { addTags, PASTE_SEPARATORS, splitTags } from "./index";
 
 const lowercase = (text: string) => text.trim().toLowerCase();
 

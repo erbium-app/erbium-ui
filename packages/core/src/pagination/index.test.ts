@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { getPagination } from "./core";
-import type { PaginationItem } from "./core";
+import { getPagination } from "./index";
+import type { PaginationItem } from "./index";
 
 const labels = (items: PaginationItem[]) =>
   items.map((item) => (item.type === "page" ? String(item.page) : "…"));

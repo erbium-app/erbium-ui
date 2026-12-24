@@ -1,5 +1,5 @@
-import { isResponseBusy } from "#streaming-response/core";
-import type { ResponseStatus } from "#streaming-response/core";
+import { isResponseBusy } from "@erbium/core/streaming-response";
+import type { ResponseStatus } from "@erbium/core/streaming-response";
 
 /**
  * What the chat is doing, as far as the composer is concerned. The names are TanStack AI's

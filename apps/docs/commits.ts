@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const reactNative = "react-native";
+const shared = "core";
 
 /** The published packages, by folder. */
 export const publishedPackages = [
@@ -82,6 +83,7 @@ export const readCommits = (): Commit[] =>
     "--",
     "packages/ui/src",
     "packages/ui-native/src",
+    `packages/${shared}`,
     ...publishedPackages.map((name) => `packages/${name}`)
   ).map((record) => {
     const [header = "", ...files] = record.split("\n");
@@ -140,18 +142,28 @@ export const isNativeCommit = (subject: string) =>
 
 const isShipped = (
   file: string,
-  folder: Platform["registry"] | PublishedPackage
+  folder: Platform["registry"] | PublishedPackage | typeof shared
 ) =>
   folder === "fonts"
     ? file.startsWith("packages/fonts/") &&
       !file.startsWith("packages/fonts/test/")
     : file.startsWith(`packages/${folder}/src/`) && !file.includes(".test.");
 
+/** The packages whose build bundles the shared logic, so a change to it needs a version of both. */
+const bundlesShared = new Set<PublishedPackage>(["react", reactNative]);
+
 /** The published packages whose shipped source a commit changes. */
 export const packagesChanged = (
   files: readonly string[],
   packages: readonly PublishedPackage[] = publishedPackages
-) => packages.filter((name) => files.some((file) => isShipped(file, name)));
+) =>
+  packages.filter((name) =>
+    files.some(
+      (file) =>
+        isShipped(file, name) ||
+        (bundlesShared.has(name) && isShipped(file, shared))
+    )
+  );
 
 /** Whether a commit changes anything people install, from npm or from the registry. */
 export const changesShippedSource = (

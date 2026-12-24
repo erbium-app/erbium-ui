@@ -1,18 +1,21 @@
 import type { ComboboxRoot } from "@base-ui/react/combobox";
 import type { BaseUIEvent } from "@base-ui/react/types";
-import * as React from "react";
-
-import { createChangeDetails } from "#internal/change-details";
-import type { ChangeDetails } from "#internal/change-details";
-import { useControlledState } from "#internal/use-controlled-state";
-
 import {
   addTags,
   DEFAULT_DELIMITERS,
   PASTE_SEPARATORS,
   splitTags,
-} from "./core";
-import type { TagCreateReason, TagRejection, TagRules } from "./core";
+} from "@erbium/core/tag-creation";
+import type {
+  TagCreateReason,
+  TagRejection,
+  TagRules,
+} from "@erbium/core/tag-creation";
+import * as React from "react";
+
+import { createChangeDetails } from "#internal/change-details";
+import type { ChangeDetails } from "#internal/change-details";
+import { useControlledState } from "#internal/use-controlled-state";
 
 /** What changed the tags: text turned into tags, or a combobox change such as a chip removal. */
 type TagChangeReason = TagCreateReason | ComboboxRoot.ChangeEventReason;

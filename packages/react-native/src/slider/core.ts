@@ -4,15 +4,7 @@
  * functions over a list of values, with a minimum distance between thumbs.
  */
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(value, max));
-
-const decimals = (value: number) => {
-  const [mantissa = "", exponent] = value.toString().split("e-");
-  const places = mantissa.split(".")[1]?.length ?? 0;
-
-  return places + Number(exponent ?? 0);
-};
+import { clamp, decimals } from "@erbium/core/number";
 
 /** The nearest step from `min`, without the noise of adding fractions. The maximum always counts. */
 const snapToStep = (value: number, min: number, max: number, step: number) => {
@@ -72,4 +64,4 @@ const moveThumb = (
   return values.map((value, position) => (position === index ? moved : value));
 };
 
-export { clamp, decimals, moveThumb, nearestThumb, snapToStep, toFraction };
+export { moveThumb, nearestThumb, snapToStep, toFraction };

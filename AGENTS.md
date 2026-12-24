@@ -4,7 +4,7 @@
 
 # Repository
 
-- Bun workspaces with Vite+. Styled components and the registry live in `packages/ui`, headless primitives in `packages/react`, and app composition in `apps/` (website, Storybook, docs).
+- Bun workspaces with Vite+. Styled components and the registry live in `packages/ui`, headless primitives in `packages/react`, logic they share with React Native in `packages/core`, and app composition in `apps/` (website, Storybook, docs).
 - Reuse shared primitives, follow shadcn patterns, and preserve RTL. Only the `packages/react` build may emit `"use client"`.
 - A docs page needs `packages/showcase/src/<name>/catalog.tsx`, `packages/content/components/<name>/index.md` with one `<variant>.md` per story, and the name in `packages/content/src/sections.json`, whose section (Components, Blocks…) sets the URL. Component CSS goes in `packages/ui/src/styles/<name>.css`, imported by `globals.css`.
 - `registry:check` reports a stale registry until the regenerated output is committed.
@@ -43,6 +43,7 @@
 
 - Follow Pagination or Slider in `packages/react/src`. Primitives own state, keyboard behavior, and value math; `packages/ui` wrappers own classes, `data-slot`, and skeleton hints.
 - In `src/<name>/`, put server-safe math in `core.ts` and Base UI composition in `parts.tsx`. Reuse `src/internal`. For a feature with server-safe helpers and client parts, keep the namespace and hooks in `client.ts`. Re-export them by name alongside types and helpers from `index.ts`. Register the pair in `entries.json#facades` and follow the existing core, interaction, and server-render tests.
+- Logic that React Native needs too goes in `packages/core/src/<name>` with its tests, imported as `@erbium/core/<name>`. No React, no DOM and no browser globals: its type check has neither. The package is private and the builds of `react` and `react-native` bundle it, so a `feat` or `fix` there raises both versions. Move a module there when the native side needs it, not before.
 - Register entries in `entries.json`, source exports in `package.json#exports`, and built exports with types in `publishConfig.exports`. `test/manifest.test.ts` checks alignment.
 - Import helpers, components, hooks and types from `@erbium-ui/react/<name>`. Implementation filenames stay private. The registry adds the dependency.
 - Add a page under `packages/content/react/` (frontmatter, import, anatomy, API, link to the styled page), and link back from the styled page. Update `packages/content/react/index.md` (both tables), `packages/content/src/sections.json`, and `packages/react/README.md` (table and sections).

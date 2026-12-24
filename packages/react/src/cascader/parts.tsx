@@ -2,6 +2,8 @@ import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { getLevelRows } from "@erbium/core/cascader";
+import type { CascaderNode, CascaderRow } from "@erbium/core/cascader";
 import * as React from "react";
 // A level change made from a row unmounts the focused row, so the new rows must be in the DOM
 // before focus moves to one of them.
@@ -17,8 +19,6 @@ import {
   useCascaderContext,
   useCascaderItemContext,
 } from "./context";
-import { getLevelRows } from "./tree";
-import type { CascaderNode, CascaderRow } from "./tree";
 
 // Keys
 

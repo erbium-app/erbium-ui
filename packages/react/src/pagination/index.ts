@@ -13,4 +13,4 @@ export type {
   PaginationTargetState,
 } from "./parts";
 
-export * from "./core";
+export * from "@erbium/core/pagination";

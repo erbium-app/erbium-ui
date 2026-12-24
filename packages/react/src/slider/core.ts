@@ -4,6 +4,8 @@
  * the server or the client, and any control that lays values along a track can share them.
  */
 
+import { clamp, decimals } from "@erbium/core/number";
+
 /** Maps values to fractions of the track (0 at the start, 1 at the end) and back. */
 interface SliderScale {
   toPosition: (value: number, min: number, max: number) => number;
@@ -24,9 +26,6 @@ interface SliderMarkPosition<TLabel = unknown> extends SliderMark<TLabel> {
   /** Fraction of the track, from 0 at the start to 1 at the end. */
   position: number;
 }
-
-const clamp = (value: number, lower: number, upper: number) =>
-  Math.max(lower, Math.min(upper, value));
 
 const linearScale: SliderScale = {
   toPosition: (value, min, max) =>
@@ -85,14 +84,6 @@ const nearestIndex = (values: readonly number[], target: number) => {
   return best;
 };
 
-const decimalPlaces = (step: number) => {
-  const text = String(step);
-
-  return text.includes("e-")
-    ? Number(text.split("e-")[1])
-    : (text.split(".")[1]?.length ?? 0);
-};
-
 /**
  * Rounds a value onto `lower + n * step`. Without a step, keeps four significant digits so
  * non-linear tracks do not emit long floating-point tails.
@@ -108,7 +99,7 @@ const roundToStep = (
 
   const stepped = lower + Math.round((value - lower) / step) * step;
 
-  return Number(stepped.toFixed(decimalPlaces(step)));
+  return Number(stepped.toFixed(decimals(step)));
 };
 
 /** +1 or -1 for keys that move toward the end or start of the track, 0 otherwise. */
@@ -415,8 +406,6 @@ const isMarkInRange = (value: number, values: readonly number[]) => {
 };
 
 export {
-  clamp,
-  decimalPlaces,
   fromTrackPosition,
   getSliderAxis,
   getSliderMarks,
@@ -447,3 +436,5 @@ export type {
   SliderScaleOption,
   TrackMove,
 };
+
+export { clamp, decimals as decimalPlaces } from "@erbium/core/number";

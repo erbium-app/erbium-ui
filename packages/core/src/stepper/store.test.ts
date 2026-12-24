@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { createFlow } from "./core";
+import { createFlow } from "./index";
 import { createStepperStore } from "./store";
 
 const flow = () => createFlow([{ id: "a" }, { id: "b" }, { id: "c" }]);
@@ -8,12 +8,11 @@ const flow = () => createFlow([{ id: "a" }, { id: "b" }, { id: "c" }]);
 describe(createStepperStore, () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it("reports a throwing onValueChange and stays usable", async () => {
-    const reported = vi
-      .spyOn(globalThis, "reportError")
-      .mockImplementation(() => {});
+    vi.useFakeTimers();
 
     const store = createStepperStore(flow());
     const listener = vi.fn<() => void>();
@@ -33,7 +32,7 @@ describe(createStepperStore, () => {
 
     await store.next();
 
-    expect(reported).toHaveBeenCalledWith(failure);
+    expect(() => vi.runAllTimers()).toThrow(failure);
     expect(store.get().state.current).toBe("b");
     expect(listener).toHaveBeenCalledWith();
 

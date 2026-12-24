@@ -85,7 +85,7 @@ const changelogPages = (
     if (kind === "primitive") {
       return {
         href,
-        sources: [`packages/react/src/${name}/`],
+        sources: [`packages/react/src/${name}/`, `packages/core/src/${name}/`],
         title: `${title} primitive`,
       };
     }

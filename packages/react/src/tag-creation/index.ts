@@ -11,4 +11,4 @@ export type {
   UseTagCreationReturn,
 } from "./use-tag-creation";
 
-export * from "./core";
+export * from "@erbium/core/tag-creation";

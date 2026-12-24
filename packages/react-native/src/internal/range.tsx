@@ -1,3 +1,4 @@
+import { clamp } from "@erbium/core/number";
 import * as React from "react";
 import type { DimensionValue } from "react-native";
 
@@ -5,7 +6,6 @@ import { toAccessibilityRange } from "./accessibility-value";
 import { createPartContext } from "./context";
 import { Part } from "./part";
 import type { TextPartProps, ViewPartProps, StateValues } from "./part";
-import { clamp } from "./position";
 
 interface RangeState extends StateValues {
   /** Whether the value has reached the maximum. */

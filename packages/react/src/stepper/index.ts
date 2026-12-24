@@ -42,6 +42,6 @@ export type {
   StepperGuardContext,
   StepperGuardVerdict,
   StepperView,
-} from "./store";
+} from "@erbium/core/stepper/store";
 
-export * from "./core";
+export * from "@erbium/core/stepper";

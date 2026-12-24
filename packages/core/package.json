@@ -1,0 +1,43 @@
+{
+  "name": "@erbium/core",
+  "private": true,
+  "description": "Logic that @erbium-ui/react and @erbium-ui/react-native share. Their builds bundle it.",
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#*": [
+      "./src/*",
+      "./src/*.ts"
+    ],
+    "#test/*": [
+      "./test/*",
+      "./test/*.ts"
+    ],
+    "#package.json": "./package.json"
+  },
+  "exports": {
+    "./cascader": "./src/cascader/index.ts",
+    "./number": "./src/number/index.ts",
+    "./pagination": "./src/pagination/index.ts",
+    "./qr-code": "./src/qr-code/index.ts",
+    "./relative-time": "./src/relative-time/index.ts",
+    "./stepper": "./src/stepper/index.ts",
+    "./stepper/store": "./src/stepper/store.ts",
+    "./streaming-response": "./src/streaming-response/index.ts",
+    "./tag-creation": "./src/tag-creation/index.ts"
+  },
+  "scripts": {
+    "test": "vp test",
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "uqr": "catalog:"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "catalog:",
+    "@types/node": "catalog:",
+    "jsqr": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

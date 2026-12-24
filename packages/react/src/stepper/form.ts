@@ -1,12 +1,12 @@
-import * as React from "react";
-
-import type { StepperStepId } from "./core";
-import { useStepperGuard, useStepperInternals } from "./parts";
+import type { StepperStepId } from "@erbium/core/stepper";
 import type {
   StepperFinish,
   StepperFinishFailure,
   StepperStore,
-} from "./store";
+} from "@erbium/core/stepper/store";
+import * as React from "react";
+
+import { useStepperGuard, useStepperInternals } from "./parts";
 
 /*
  * TanStack Form adapters. The stepper owns the flow and the form owns fields and validation: each

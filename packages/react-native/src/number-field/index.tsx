@@ -1,3 +1,4 @@
+import { clamp } from "@erbium/core/number";
 import * as React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import type { GestureResponderEvent, KeyboardTypeOptions } from "react-native";
@@ -15,7 +16,6 @@ import type {
 } from "#internal/part";
 import { useControlledState } from "#internal/use-controlled-state";
 import { useStableCallback } from "#internal/use-stable-callback";
-import { clamp } from "#slider/core";
 
 import {
   editNumber,

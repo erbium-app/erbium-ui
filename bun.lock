@@ -188,6 +188,19 @@
         "vite": "catalog:",
       },
     },
+    "packages/core": {
+      "name": "@erbium/core",
+      "dependencies": {
+        "uqr": "catalog:",
+      },
+      "devDependencies": {
+        "@resvg/resvg-js": "catalog:",
+        "@types/node": "catalog:",
+        "jsqr": "catalog:",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:",
+      },
+    },
     "packages/devtools": {
       "name": "@erbium/devtools",
       "dependencies": {
@@ -256,7 +269,7 @@
       },
       "devDependencies": {
         "@base-ui/react": "catalog:",
-        "@resvg/resvg-js": "catalog:",
+        "@erbium/core": "workspace:*",
         "@tanstack/react-form": "catalog:",
         "@tanstack/react-hotkeys": "catalog:",
         "@tanstack/react-table": "catalog:",
@@ -282,7 +295,6 @@
         "@types/react-dom": "catalog:",
         "@videojs/react": "catalog:",
         "jsdom": "catalog:",
-        "jsqr": "catalog:",
         "marked": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
@@ -339,6 +351,7 @@
       "name": "@erbium-ui/react-native",
       "version": "0.2.0",
       "devDependencies": {
+        "@erbium/core": "workspace:*",
         "@jest/globals": "catalog:native",
         "@react-native/babel-preset": "catalog:native",
         "@react-native/jest-preset": "catalog:native",
@@ -929,6 +942,8 @@
     "@erbium-ui/react-native": ["@erbium-ui/react-native@workspace:packages/react-native"],
 
     "@erbium/content": ["@erbium/content@workspace:packages/content"],
+
+    "@erbium/core": ["@erbium/core@workspace:packages/core"],
 
     "@erbium/devtools": ["@erbium/devtools@workspace:packages/devtools"],
 

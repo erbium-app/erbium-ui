@@ -1,4 +1,4 @@
-import type { CascaderNode } from "#cascader/tree";
+import type { CascaderNode } from "@erbium/core/cascader";
 
 /*
  * The filter core. It knows nothing about React or how filters are drawn: it describes fields,

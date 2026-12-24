@@ -251,7 +251,7 @@
   },
   "devDependencies": {
     "@base-ui/react": "catalog:",
-    "@resvg/resvg-js": "catalog:",
+    "@erbium/core": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-table": "catalog:",
@@ -277,7 +277,6 @@
     "@types/react-dom": "catalog:",
     "@videojs/react": "catalog:",
     "jsdom": "catalog:",
-    "jsqr": "catalog:",
     "marked": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

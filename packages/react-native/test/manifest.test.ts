@@ -48,17 +48,18 @@ describe("package manifest", () => {
     }
   });
 
-  it("depends on nothing but React and React Native", () => {
+  it("depends on nothing but React, React Native and the shared logic its build bundles", () => {
     const packages = sourceFiles.flatMap((file) =>
       [...read(file).matchAll(/from "(?<name>[^#.][^"]*)"/gu)].map(
         (match) => match.groups?.name
       )
     );
 
-    expect([...new Set(packages)].toSorted()).toEqual([
-      "react",
-      "react-native",
-    ]);
+    const names = packages.filter(
+      (name) => name?.startsWith("@erbium/core/") !== true
+    );
+
+    expect([...new Set(names)].toSorted()).toEqual(["react", "react-native"]);
     expect(manifest).not.toHaveProperty("dependencies");
   });
 

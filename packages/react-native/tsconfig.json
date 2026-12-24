@@ -8,6 +8,10 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    // Reached through node_modules it would count as external, and the build would emit no types.
+    "paths": {
+      "@erbium/core/*": ["../core/src/*/index.ts", "../core/src/*.ts"]
+    },
     "types": ["react-native"],
     "lib": ["ES2023"]
   },

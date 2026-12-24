@@ -1,14 +1,13 @@
-import * as React from "react";
-
-import type { ChangeDetails } from "#internal/change-details";
-import { missingContext } from "#internal/dom";
-
 import type {
   CascaderIndex,
   CascaderMatch,
   CascaderNode,
   CascaderRow,
-} from "./tree";
+} from "@erbium/core/cascader";
+import * as React from "react";
+
+import type { ChangeDetails } from "#internal/change-details";
+import { missingContext } from "#internal/dom";
 
 type CascaderValueChangeReason = "item-press" | "clear-press";
 

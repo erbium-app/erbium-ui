@@ -16,4 +16,4 @@ export type {
   QRCodeSvgProps,
 } from "./parts";
 
-export * from "./core";
+export * from "@erbium/core/qr-code";

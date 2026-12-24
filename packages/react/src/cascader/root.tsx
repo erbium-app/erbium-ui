@@ -1,4 +1,16 @@
 import { Menu } from "@base-ui/react/menu";
+import {
+  countSelectedBelow,
+  createCascaderIndex,
+  createMatch,
+  getLevelOf,
+  getPathTo,
+} from "@erbium/core/cascader";
+import type {
+  CascaderMatch,
+  CascaderNode,
+  CascaderTreeNode,
+} from "@erbium/core/cascader";
 import * as React from "react";
 
 import { createChangeDetails } from "#internal/change-details";
@@ -14,14 +26,6 @@ import type {
   CascaderValueChangeDetails,
   CascaderValueChangeReason,
 } from "./context";
-import {
-  countSelectedBelow,
-  createCascaderIndex,
-  createMatch,
-  getLevelOf,
-  getPathTo,
-} from "./tree";
-import type { CascaderMatch, CascaderNode, CascaderTreeNode } from "./tree";
 
 interface CascaderRootSharedProps<TNode extends CascaderNode> extends Omit<
   Menu.Root.Props,

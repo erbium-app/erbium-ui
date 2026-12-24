@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildChangelog, readNotes, recentPages } from "./changelog";
+import { packagesChanged } from "./commits";
 import type { Commit } from "./commits";
 
 const button = "packages/ui/src/components/button.tsx";
@@ -47,6 +48,17 @@ const build = (
 /** The part of the changelog under one version. */
 const sectionOf = (markdown: string, version: string) =>
   markdown.split("## ").find((part) => part.startsWith(`v${version}`)) ?? "";
+
+describe(packagesChanged, () => {
+  it("counts the shared logic for both packages that bundle it", () => {
+    expect(
+      packagesChanged(["packages/core/src/stepper/index.ts"])
+    ).toStrictEqual(["react", "react-native"]);
+    expect(
+      packagesChanged(["packages/core/src/stepper/index.test.ts"])
+    ).toStrictEqual([]);
+  });
+});
 
 describe(buildChangelog, () => {
   it("does not hold a change back for a package that had no version yet", () => {

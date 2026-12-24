@@ -10,8 +10,8 @@ import {
   getTimeZoneName,
   getTimeZoneOffset,
   parseRelativeTimeDate,
-} from "./core";
-import type { RelativeTimeOptions } from "./core";
+} from "./index";
+import type { RelativeTimeOptions } from "./index";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;

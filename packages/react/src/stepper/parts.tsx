@@ -1,9 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
-
-import { missingContext, visuallyHidden } from "#internal/dom";
-
 import {
   createFlow,
   getGoToBlock,
@@ -13,7 +9,7 @@ import {
   getStepResolution,
   getStepStatus,
   isPending,
-} from "./core";
+} from "@erbium/core/stepper";
 import type {
   StepperLeaveInvalid,
   StepperNavigation,
@@ -24,15 +20,18 @@ import type {
   StepperStep,
   StepperStepId,
   StepperStepStatus,
-} from "./core";
-import { createStepperStore } from "./store";
+} from "@erbium/core/stepper";
+import { createStepperStore } from "@erbium/core/stepper/store";
 import type {
   StepperChangeDetails,
   StepperFinish,
   StepperGuard,
   StepperStore,
   StepperView,
-} from "./store";
+} from "@erbium/core/stepper/store";
+import * as React from "react";
+
+import { missingContext, visuallyHidden } from "#internal/dom";
 
 type StepperOrientation = "horizontal" | "vertical";
 

@@ -1,4 +1,4 @@
-import { clamp, decimals } from "#slider/core";
+import { clamp, decimals } from "@erbium/core/number";
 
 /*
  * Number text. Hermes has no `formatToParts` on iOS, so a locale's marks are read off numbers it

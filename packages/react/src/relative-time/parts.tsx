@@ -1,12 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
-
-import { resolveStateProp } from "#internal/resolve";
-import type { StateProp } from "#internal/resolve";
-import { useHydrated } from "#internal/use-hydrated";
-
-import { subscribeClock } from "./clock";
 import {
   formatDateTime,
   getRelativeTime,
@@ -15,7 +8,7 @@ import {
   getTimeZoneOffset,
   parseRelativeTimeDate,
   resolveLocale,
-} from "./core";
+} from "@erbium/core/relative-time";
 import type {
   RelativeTimeInput,
   RelativeTimeOptions,
@@ -23,7 +16,14 @@ import type {
   RelativeTimeTense,
   RelativeTimeUnit,
   TextDirection,
-} from "./core";
+} from "@erbium/core/relative-time";
+import * as React from "react";
+
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+import { useHydrated } from "#internal/use-hydrated";
+
+import { subscribeClock } from "./clock";
 
 /** What a `Provider` shares and every part and hook accepts. */
 interface RelativeTimeSettings extends Omit<RelativeTimeOptions, "now"> {

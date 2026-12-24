@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vite-plus/test";
 
-import { isRemoteUrl, isResponsePending } from "./core";
+import { isRemoteUrl, isResponsePending } from "./index";
 
 describe(isResponsePending, () => {
   it("waits until there is something to read", () => {

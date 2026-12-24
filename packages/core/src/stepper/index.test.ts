@@ -11,13 +11,13 @@ import {
   getSkipBlock,
   getStepStatus,
   reduce,
-} from "./core";
+} from "./index";
 import type {
   StepperEvent,
   StepperFlow,
   StepperState,
   StepperStep,
-} from "./core";
+} from "./index";
 
 const machine = { createFlow, createInitialState, reduce };
 

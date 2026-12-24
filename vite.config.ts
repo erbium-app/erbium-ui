@@ -18,7 +18,7 @@ export default defineConfig({
     // A root run ignores package configs unless each one is listed as a project. Without them
     // `vp test run <path>` loses the package's environment, setup files and path aliases.
     projects: [
-      "packages/{cli,fonts,icons,react,ui}/vite.config.ts",
+      "packages/{cli,core,fonts,icons,react,ui}/vite.config.ts",
       "apps/website/vite.config.ts",
       // These tests need no config. The docs Vite config starts a Worker, so it stays out.
       {

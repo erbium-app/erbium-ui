@@ -2,7 +2,7 @@
  * Runs the machine: holds its state, runs the guards and `onFinish` it asks for, and resolves each
  * action's promise from its `settle` effect. Framework-free, so React only subscribes to it.
  */
-import { createInitialState, getSnapshot, isPending, reduce } from "./core";
+import { createInitialState, getSnapshot, isPending, reduce } from "./index";
 import type {
   StepperChangeReason,
   StepperEffect,
@@ -13,7 +13,7 @@ import type {
   StepperSnapshot,
   StepperState,
   StepperStepId,
-} from "./core";
+} from "./index";
 
 /** What a guard is asked to check. */
 interface StepperGuardContext {
@@ -219,14 +219,17 @@ const createStepperStore = (
       }
 
       case "change": {
-        // The move already happened, so a throwing callback must not stop the effects after it.
+        // The move already happened, so a throwing callback must not stop the effects after it. Its
+        // error is thrown on its own, uncaught: React Native has no `reportError`.
         try {
           callbacks.onValueChange?.(effect.to, {
             from: effect.from,
             reason: effect.reason,
           });
         } catch (error) {
-          globalThis.reportError(error);
+          setTimeout(() => {
+            throw error;
+          }, 0);
         }
 
         break;

@@ -1,7 +1,7 @@
+import type { CascaderNode } from "@erbium/core/cascader";
 import * as React from "react";
 
 import type { CascaderValueChangeDetails } from "#cascader/context";
-import type { CascaderNode } from "#cascader/tree";
 
 import { createRule, getFieldActions, isOptionType } from "./rules";
 import type { FilterField, FilterOption, Filters } from "./rules";

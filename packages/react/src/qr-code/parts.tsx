@@ -1,20 +1,23 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
-
-import { missingContext } from "#internal/dom";
-import { resolveStateProp } from "#internal/resolve";
-import type { StateProp } from "#internal/resolve";
-import { rasterizeSvg, saveBlob, serializeSvg } from "#internal/svg-export";
-
 import {
   encodeQRCode,
   getQRCodeEyeCentersPath,
   getQRCodeEyeFramesPath,
   getQRCodeModulesPath,
   QR_CODE_MARGIN,
-} from "./core";
-import type { QRCodeData, QRCodeLevel, QRCodeOptions } from "./core";
+} from "@erbium/core/qr-code";
+import type {
+  QRCodeData,
+  QRCodeLevel,
+  QRCodeOptions,
+} from "@erbium/core/qr-code";
+import * as React from "react";
+
+import { missingContext } from "#internal/dom";
+import { resolveStateProp } from "#internal/resolve";
+import type { StateProp } from "#internal/resolve";
+import { rasterizeSvg, saveBlob, serializeSvg } from "#internal/svg-export";
 
 type QRCodeFormat = "png" | "svg";
 

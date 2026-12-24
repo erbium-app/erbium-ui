@@ -16,4 +16,4 @@ export type {
   RelativeTimeZoneNameProps,
 } from "./parts";
 
-export * from "./core";
+export * from "@erbium/core/relative-time";
