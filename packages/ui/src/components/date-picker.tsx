@@ -2,6 +2,7 @@ import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type { DateRange } from "@daypicker/react";
 import * as React from "react";
 
+import { triggerVariants } from "#classes/control";
 import {
   formatDate,
   formatDateRange,
@@ -375,8 +376,12 @@ const DatePickerTrigger = ({
   children,
   className,
   placeholder,
+  size = "default",
   ...props
-}: PopoverPrimitive.Trigger.Props & { placeholder?: string }) => {
+}: PopoverPrimitive.Trigger.Props & {
+  placeholder?: string;
+  size?: "sm" | "default";
+}) => {
   const context = useDatePicker("DatePickerTrigger");
 
   return (
@@ -384,10 +389,7 @@ const DatePickerTrigger = ({
       data-slot="date-picker-trigger"
       data-placeholder={context.text === "" ? "" : undefined}
       disabled={context.disabled}
-      className={cn(
-        "touch-target flex control-size w-fit min-w-0 items-center gap-tight rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
-        className
-      )}
+      className={cn(triggerVariants({ size }), className)}
       {...props}
     >
       <Icon name="calendar-01" className="text-muted-foreground" />

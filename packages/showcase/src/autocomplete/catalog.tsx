@@ -24,6 +24,8 @@ import OverviewSource from "./variants/overview.tsx?raw";
 import SearchSurfaceExample from "./variants/search-surface";
 import SearchSurfaceSource from "./variants/search-surface.tsx?raw";
 import ShowcaseExample from "./variants/showcase";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 import SmallSizeExample from "./variants/small-size";
 import SmallSizeSource from "./variants/small-size.tsx?raw";
 import WithClearButtonExample from "./variants/with-clear-button";
@@ -64,6 +66,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("autocomplete", "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Disabled: Story = {

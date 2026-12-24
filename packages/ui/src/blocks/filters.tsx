@@ -541,8 +541,7 @@ const FilterFacet = ({
           data-slot="filter-facet"
           variant="outline"
           size={size}
-          // Badges are as tall as the padded content box, so the padding goes and the height stays.
-          className={cn("border-dashed has-data-[slot=badge]:py-0", className)}
+          className={cn("border-dashed", className)}
         >
           <Icon
             name={active ? (field.icon ?? "list-filter") : "circle-fading-plus"}

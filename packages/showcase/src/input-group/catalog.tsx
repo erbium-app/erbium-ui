@@ -33,6 +33,8 @@ import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 import TextExample from "./variants/text";
 import TextareaExample from "./variants/textarea";
 
@@ -92,6 +94,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Icon: Story = {

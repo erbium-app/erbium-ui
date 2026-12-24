@@ -7,7 +7,7 @@
   "registryDependencies": ["@erbium/control", "@erbium/styles"],
   "files": [
     {
-      "content": "import { Control } from \"@/registry/erbium/ui/control\";\n\nexport default function ControlToggleExample() {\n  return (\n    <Control.Group className=\"w-72\">\n      <Control.Toggle label=\"Visible\" defaultChecked />\n      <Control.Switch label=\"Reduced motion\" />\n    </Control.Group>\n  );\n}\n",
+      "content": "import { Control } from \"@/registry/erbium/ui/control.jsx\";\n\nexport default function ControlToggleExample() {\n  return (\n    <Control.Group className=\"w-72\">\n      <Control.Toggle label=\"Visible\" defaultChecked />\n      <Control.Switch label=\"Reduced motion\" />\n    </Control.Group>\n  );\n}\n",
       "path": "src/control/variants/toggle.tsx",
       "target": "@components/showcase/control/variants/toggle.tsx",
       "type": "registry:component"

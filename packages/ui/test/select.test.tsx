@@ -128,4 +128,25 @@ describe("searchable select", () => {
     await expect(screen.findAllByRole("option")).resolves.toHaveLength(3);
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
+
+  it("keeps the compact icon size on a small trigger's chevron", () => {
+    render(
+      <Select items={countries}>
+        <SelectTrigger aria-label="Country" size="sm">
+          <SelectValue placeholder="Select country" />
+        </SelectTrigger>
+      </Select>
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Country" });
+    const chevron = trigger.querySelector("[data-slot=rotating-chevron]");
+
+    expect(trigger.dataset.size).toBe("sm");
+    expect(trigger.className).toContain("control-size-sm");
+    expect(trigger.className).toContain("rounded-button-xs");
+    expect(trigger.className).toContain(
+      "[&_svg:not([class*='size-'])]:size-control-icon-sm"
+    );
+    expect(chevron?.getAttribute("class")).not.toContain("size-control-icon");
+  });
 });

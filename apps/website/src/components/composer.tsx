@@ -330,10 +330,10 @@ export const ComposerPanel = () => {
                 onBlur={field.handleBlur}
               />
               <PromptComposer.Toolbar>
+                <ModelSelector />
                 <PromptComposer.Tools
                   labels={{ files: "Images, text and Markdown" }}
                 />
-                <ModelSelector />
                 <PromptComposer.Stop />
                 <PromptComposer.Submit />
               </PromptComposer.Toolbar>

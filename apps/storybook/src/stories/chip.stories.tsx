@@ -5,4 +5,6 @@ export default { ...meta, title: "Components/Chip" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
+export const Sizes = { ...showcases.Sizes, name: "Sizes" };
+
 export const Pages = { ...showcases.Pages, name: "Open pages" };

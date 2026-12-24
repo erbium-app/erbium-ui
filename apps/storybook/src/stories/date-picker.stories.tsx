@@ -13,6 +13,8 @@ export const Range = { ...showcases.Range, name: "Range" };
 
 export const Trigger = { ...showcases.Trigger, name: "Trigger" };
 
+export const Sizes = { ...showcases.Sizes, name: "Sizes" };
+
 export const DateOfBirth = { ...showcases.DateOfBirth, name: "Date Of Birth" };
 
 export const Presets = { ...showcases.Presets, name: "Presets" };

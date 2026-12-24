@@ -2,7 +2,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type * as React from "react";
 
 import { choiceInFocusedCardClassName } from "#classes/choice";
-import { switchGeometryClassName } from "#classes/switch";
+import { switchVariants } from "#classes/switch";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -87,7 +87,7 @@ const Switch = ({
     data-size={size}
     className={cn(
       "peer group/switch @container relative inline-flex shrink-0 items-center rounded-full border surface-control px-px transition-button outline-none after:absolute after:-inset-x-3 after:-inset-y-2 not-data-disabled:not-data-readonly:active:[--switch-thumb-stretch:1.2] motion-reduce:transition-none data-checked:surface-fill-selection data-disabled:cursor-not-allowed data-disabled:opacity-50",
-      switchGeometryClassName,
+      switchVariants({ size }),
       choiceInFocusedCardClassName,
       className
     )}

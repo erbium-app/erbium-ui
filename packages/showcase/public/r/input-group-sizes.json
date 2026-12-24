@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-group-sizes",
+  "type": "registry:component",
+  "title": "Input Group: Sizes",
+  "description": "`InputGroup` keeps the field height while `InputGroupButton` offers embedded sizes: `xs` for a compact action, `sm` for a small button, and `icon-xs` or `icon-sm` for icon-only actions.",
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/icon",
+    "@erbium/input-group",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Field, FieldGroup, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/registry/erbium/ui/input-group\";\n\nconst sizes = [\n  { icon: false, label: \"Extra small\", size: \"xs\" },\n  { icon: false, label: \"Small\", size: \"sm\" },\n  { icon: true, label: \"Icon extra small\", size: \"icon-xs\" },\n  { icon: true, label: \"Icon small\", size: \"icon-sm\" },\n] as const;\n\nexport default function InputGroupSizesExample() {\n  return (\n    <FieldGroup className=\"grid w-full max-w-xl gap-related sm:grid-cols-2\">\n      {sizes.map(({ icon, label, size }) => {\n        const id = `input-group-${size}`;\n\n        return (\n          <Field key={size}>\n            <FieldLabel htmlFor={id}>{label}</FieldLabel>\n            <InputGroup>\n              <InputGroupInput id={id} placeholder=\"Search\" />\n              <InputGroupAddon align=\"inline-end\">\n                {icon ? (\n                  <InputGroupButton aria-label={`${label} action`} size={size}>\n                    <Icon name=\"plus\" />\n                  </InputGroupButton>\n                ) : (\n                  <InputGroupButton size={size}>Go</InputGroupButton>\n                )}\n              </InputGroupAddon>\n            </InputGroup>\n          </Field>\n        );\n      })}\n    </FieldGroup>\n  );\n}\n",
+      "path": "src/input-group/variants/sizes.tsx",
+      "target": "@components/showcase/input-group/variants/sizes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

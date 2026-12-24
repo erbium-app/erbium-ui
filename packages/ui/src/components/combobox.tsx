@@ -2,6 +2,8 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
+import { controlIconVariants } from "#classes/control";
+import { fieldGroupVariants } from "#classes/input";
 import { selectedItemClassName } from "#classes/selection";
 import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
@@ -37,13 +39,14 @@ const ComboboxTrigger = ({
     data-slot="combobox-trigger"
     {...skeletonBlock}
     className={cn(
-      "group/combobox-trigger group/disclosure [&_svg:not([class*='size-'])]:size-control-icon",
+      "group/combobox-trigger group/disclosure",
+      controlIconVariants({ size: "xs" }),
       className
     )}
     {...props}
   >
     {children}
-    <RotatingChevron className="pointer-events-none size-control-icon text-muted-foreground" />
+    <RotatingChevron className="pointer-events-none text-muted-foreground" />
   </ComboboxPrimitive.Trigger>
 );
 
@@ -89,7 +92,7 @@ const ComboboxInput = ({
     <InputGroupAddon align="inline-end">
       {showTrigger && (
         <ComboboxTrigger
-          className="flex size-control-xs items-center justify-center outline-none group-has-data-[slot=combobox-clear]/input-group:hidden"
+          className="flex items-center justify-center outline-none group-has-data-[slot=combobox-clear]/input-group:hidden"
           disabled={disabled}
         />
       )}
@@ -288,7 +291,8 @@ const ComboboxChips = ({
       data-slot="combobox-chips"
       ref={useMergedRefs(field, ref)}
       className={cn(
-        "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] min-h-control flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
+        fieldGroupVariants(),
+        "flex max-h-[calc(var(--combobox-chips-rows,3)*(var(--control-height-embedded)+var(--space-tight))-var(--space-tight)+2*var(--combobox-chips-inset))] flex-wrap items-center gap-tight overflow-y-auto overscroll-contain rounded-lg border surface-field px-2.5 py-[calc(var(--combobox-chips-inset)-1px)] text-control transition-button duration-150 [--combobox-chips-inset:calc((var(--control-height)-var(--control-height-embedded))/2)] has-aria-invalid:surface-invalid has-data-[slot=combobox-chip]:px-1 motion-reduce:transition-none",
         className
       )}
       {...props}

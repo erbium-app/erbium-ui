@@ -26,6 +26,8 @@ import PresetsExample from "./variants/presets";
 import PresetsSource from "./variants/presets.tsx?raw";
 import RangeExample from "./variants/range";
 import RangeSource from "./variants/range.tsx?raw";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 import TriggerExample from "./variants/trigger";
 import TriggerSource from "./variants/trigger.tsx?raw";
 import WithTimeExample from "./variants/with-time";
@@ -112,6 +114,16 @@ export const Trigger: Story = {
     },
   },
   render: TriggerExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const DateOfBirth: Story = {

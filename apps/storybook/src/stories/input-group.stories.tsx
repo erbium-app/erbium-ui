@@ -7,6 +7,8 @@ export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
+export const Sizes = { ...showcases.Sizes, name: "Sizes" };
+
 export const Icon = { ...showcases.Icon, name: "Icon" };
 
 export const Text = { ...showcases.Text, name: "Text" };

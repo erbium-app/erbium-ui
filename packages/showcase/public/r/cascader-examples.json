@@ -5,6 +5,7 @@
   "registryDependencies": [
     "@erbium-examples/cascader-playground",
     "@erbium-examples/cascader-overview",
+    "@erbium-examples/cascader-sizes",
     "@erbium-examples/cascader-controlled",
     "@erbium-examples/cascader-multiple",
     "@erbium-examples/cascader-custom",

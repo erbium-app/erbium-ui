@@ -1753,6 +1753,7 @@
       "name": "autocomplete-examples",
       "registryDependencies": [
         "@erbium-examples/autocomplete-overview",
+        "@erbium-examples/autocomplete-sizes",
         "@erbium-examples/autocomplete-disabled",
         "@erbium-examples/autocomplete-small-size",
         "@erbium-examples/autocomplete-large-size",
@@ -1902,6 +1903,24 @@
       ]
     },
     {
+      "name": "autocomplete-sizes",
+      "type": "registry:component",
+      "title": "Autocomplete: Sizes",
+      "description": "`AutocompleteInput` accepts `sm`, `default`, and `lg`. Keep it on the same step as the fields and actions around it.",
+      "registryDependencies": [
+        "@erbium/autocomplete",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/autocomplete/variants/sizes.tsx",
+          "target": "@components/showcase/autocomplete/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "autocomplete-small-size",
       "type": "registry:block",
       "title": "Autocomplete: Small Size",
@@ -2003,6 +2022,11 @@
         {
           "path": "src/autocomplete/variants/showcase.tsx",
           "target": "@components/showcase/autocomplete/variants/showcase.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/autocomplete/variants/sizes.tsx",
+          "target": "@components/showcase/autocomplete/variants/sizes.tsx",
           "type": "registry:component"
         },
         {
@@ -6601,6 +6625,7 @@
       "registryDependencies": [
         "@erbium-examples/cascader-playground",
         "@erbium-examples/cascader-overview",
+        "@erbium-examples/cascader-sizes",
         "@erbium-examples/cascader-controlled",
         "@erbium-examples/cascader-multiple",
         "@erbium-examples/cascader-custom",
@@ -6723,6 +6748,25 @@
       ]
     },
     {
+      "name": "cascader-sizes",
+      "type": "registry:block",
+      "title": "Cascader: Sizes",
+      "description": "`CascaderTrigger` accepts `sm` and `default`, matching the select trigger sizes.",
+      "registryDependencies": ["@erbium/cascader", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/cascader/examples/cascader-data.ts",
+          "target": "@components/showcase/cascader/examples/cascader-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cascader/variants/sizes.tsx",
+          "target": "@components/showcase/cascader/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "cascader-stories",
       "type": "registry:item",
       "title": "Cascader stories",
@@ -6794,6 +6838,11 @@
         {
           "path": "src/cascader/variants/playground.tsx",
           "target": "@components/showcase/cascader/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/cascader/variants/sizes.tsx",
+          "target": "@components/showcase/cascader/variants/sizes.tsx",
           "type": "registry:component"
         },
         {
@@ -7406,6 +7455,7 @@
       "name": "chip-examples",
       "registryDependencies": [
         "@erbium-examples/chip-overview",
+        "@erbium-examples/chip-sizes",
         "@erbium-examples/chip-pages"
       ],
       "title": "Chip examples",
@@ -7448,6 +7498,24 @@
       ]
     },
     {
+      "name": "chip-sizes",
+      "type": "registry:component",
+      "title": "Chip: Sizes",
+      "description": "Use `size` to switch between `xs`, `sm`, `default`, and `lg`. Chip media and actions scale with the chip.",
+      "registryDependencies": [
+        "@erbium/chip",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/chip/variants/sizes.tsx",
+          "target": "@components/showcase/chip/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "chip-stories",
       "type": "registry:item",
       "title": "Chip stories",
@@ -7477,6 +7545,11 @@
         {
           "path": "src/chip/variants/pages.tsx",
           "target": "@components/showcase/chip/variants/pages.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/chip/variants/sizes.tsx",
+          "target": "@components/showcase/chip/variants/sizes.tsx",
           "type": "registry:component"
         },
         {
@@ -10959,6 +11032,7 @@
         "@erbium-examples/date-picker-basic",
         "@erbium-examples/date-picker-range",
         "@erbium-examples/date-picker-trigger",
+        "@erbium-examples/date-picker-sizes",
         "@erbium-examples/date-picker-date-of-birth",
         "@erbium-examples/date-picker-presets",
         "@erbium-examples/date-picker-with-time",
@@ -11086,6 +11160,24 @@
       ]
     },
     {
+      "name": "date-picker-sizes",
+      "type": "registry:component",
+      "title": "Date Picker: Sizes",
+      "description": "`DatePickerTrigger` accepts `sm` and `default`, matching the select and cascader triggers.",
+      "registryDependencies": [
+        "@erbium/date-picker",
+        "@erbium/field",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/date-picker/variants/sizes.tsx",
+          "target": "@components/showcase/date-picker/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "date-picker-stories",
       "type": "registry:item",
       "title": "Date Picker stories",
@@ -11164,6 +11256,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/date-picker/variants/sizes.tsx",
+          "target": "@components/showcase/date-picker/variants/sizes.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/date-picker/variants/trigger.tsx",
           "target": "@components/showcase/date-picker/variants/trigger.tsx",
           "type": "registry:component"
@@ -11184,7 +11281,7 @@
       "name": "date-picker-trigger",
       "type": "registry:component",
       "title": "Date Picker: Trigger",
-      "description": "Use `DatePickerTrigger` instead of the input when the date should only be picked, not typed. `formatOptions` sets how the value is shown.",
+      "description": "Use `DatePickerTrigger` instead of the input when the date should only be picked, not typed. `formatOptions` sets how the value is shown. It accepts `size=\"sm\"` or `\"default\"` to match neighboring triggers.",
       "registryDependencies": [
         "@erbium/date-picker",
         "@erbium/field",
@@ -15445,6 +15542,7 @@
       "registryDependencies": [
         "@erbium-examples/input-group-playground",
         "@erbium-examples/input-group-overview",
+        "@erbium-examples/input-group-sizes",
         "@erbium-examples/input-group-icon",
         "@erbium-examples/input-group-text",
         "@erbium-examples/input-group-dropdown",
@@ -15588,6 +15686,25 @@
         {
           "path": "src/input-group/variants/playground.tsx",
           "target": "@components/showcase/input-group/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "input-group-sizes",
+      "type": "registry:component",
+      "title": "Input Group: Sizes",
+      "description": "`InputGroup` keeps the field height while `InputGroupButton` offers embedded sizes: `xs` for a compact action, `sm` for a small button, and `icon-xs` or `icon-sm` for icon-only actions.",
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/icon",
+        "@erbium/input-group",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/input-group/variants/sizes.tsx",
+          "target": "@components/showcase/input-group/variants/sizes.tsx",
           "type": "registry:component"
         }
       ]
@@ -15738,6 +15855,11 @@
         {
           "path": "src/input-group/variants/playground.tsx",
           "target": "@components/showcase/input-group/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/input-group/variants/sizes.tsx",
+          "target": "@components/showcase/input-group/variants/sizes.tsx",
           "type": "registry:component"
         },
         {
@@ -19735,7 +19857,7 @@
       "name": "number-field-sizes",
       "type": "registry:component",
       "title": "Number Field: Sizes",
-      "description": "",
+      "description": "`NumberField` accepts `sm`, `default`, and `lg`. The group height, steppers, and text inset move together.",
       "registryDependencies": ["@erbium/number-field", "@erbium/styles"],
       "files": [
         {
@@ -24273,6 +24395,7 @@
       "registryDependencies": [
         "@erbium-examples/select-playground",
         "@erbium-examples/select-overview",
+        "@erbium-examples/select-sizes",
         "@erbium-examples/select-scrollable",
         "@erbium-examples/select-groups",
         "@erbium-examples/select-searchable",
@@ -24441,6 +24564,20 @@
       ]
     },
     {
+      "name": "select-sizes",
+      "type": "registry:component",
+      "title": "Select: Sizes",
+      "description": "`SelectTrigger` accepts `sm` and `default`. Use `sm` in compact placements and keep adjacent triggers on the same step.",
+      "registryDependencies": ["@erbium/select", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/select/variants/sizes.tsx",
+          "target": "@components/showcase/select/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "select-stories",
       "type": "registry:item",
       "title": "Select stories",
@@ -24561,6 +24698,11 @@
         {
           "path": "src/select/variants/searchable.tsx",
           "target": "@components/showcase/select/variants/searchable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/select/variants/sizes.tsx",
+          "target": "@components/showcase/select/variants/sizes.tsx",
           "type": "registry:component"
         }
       ]
@@ -30688,6 +30830,7 @@
       "name": "toolbar-examples",
       "registryDependencies": [
         "@erbium-examples/toolbar-formatting",
+        "@erbium-examples/toolbar-sizes",
         "@erbium-examples/toolbar-vertical",
         "@erbium-examples/toolbar-search-and-link",
         "@erbium-examples/toolbar-disabled",
@@ -30753,6 +30896,25 @@
       ]
     },
     {
+      "name": "toolbar-sizes",
+      "type": "registry:component",
+      "title": "Toolbar: Sizes",
+      "description": "Set `size` on `Toolbar` to size its buttons and links. A `ToolbarGroup` or an individual action can override it.",
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/styles",
+        "@erbium/toggle",
+        "@erbium/toolbar"
+      ],
+      "files": [
+        {
+          "path": "src/toolbar/variants/sizes.tsx",
+          "target": "@components/showcase/toolbar/variants/sizes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "toolbar-stories",
       "type": "registry:item",
       "title": "Toolbar stories",
@@ -30803,6 +30965,11 @@
         {
           "path": "src/toolbar/variants/showcase.tsx",
           "target": "@components/showcase/toolbar/variants/showcase.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/toolbar/variants/sizes.tsx",
+          "target": "@components/showcase/toolbar/variants/sizes.tsx",
           "type": "registry:component"
         },
         {

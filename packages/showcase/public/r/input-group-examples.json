@@ -5,6 +5,7 @@
   "registryDependencies": [
     "@erbium-examples/input-group-playground",
     "@erbium-examples/input-group-overview",
+    "@erbium-examples/input-group-sizes",
     "@erbium-examples/input-group-icon",
     "@erbium-examples/input-group-text",
     "@erbium-examples/input-group-dropdown",

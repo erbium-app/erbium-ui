@@ -22,6 +22,8 @@ import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 
 const meta = {
   component: Cascader,
@@ -70,6 +72,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("cascader", "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Controlled: Story = {

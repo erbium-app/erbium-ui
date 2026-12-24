@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-classes",
+  "type": "registry:lib",
+  "title": "Chip Classes",
+  "description": "Erbium chip classes lib.",
+  "dependencies": ["class-variance-authority"],
+  "files": [
+    {
+      "path": "src/classes/chip.ts",
+      "target": "@lib/classes/chip.ts",
+      "type": "registry:lib",
+      "content": "import { cva } from \"class-variance-authority\";\n\nconst chipSizes = {\n  xs: \"min-h-control-xs gap-joined px-1.5 text-metadata [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1.5)))] [--chip-media:--spacing(3)]\",\n  sm: \"min-h-control-xs px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(2)))] [--chip-media:--spacing(3.5)]\",\n  default:\n    \"min-h-control-sm px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1.5)))] [--chip-media:--spacing(3.5)]\",\n  lg: \"min-h-control gap-related px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1)))] [--chip-media:--spacing(4)]\",\n};\n\nexport const chipVariants = cva(\"\", {\n  defaultVariants: {\n    size: \"default\",\n  },\n  variants: {\n    size: chipSizes,\n  },\n});\n"
+    }
+  ]
+}

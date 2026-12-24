@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-sizes",
+  "type": "registry:component",
+  "title": "Chip: Sizes",
+  "description": "Use `size` to switch between `xs`, `sm`, `default`, and `lg`. Chip media and actions scale with the chip.",
+  "registryDependencies": ["@erbium/chip", "@erbium/icon", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Chip, ChipLabel, ChipMedia } from \"@/registry/erbium/ui/chip.jsx\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nconst sizes = [\n  { label: \"Extra small\", size: \"xs\" },\n  { label: \"Small\", size: \"sm\" },\n  { label: \"Default\", size: \"default\" },\n  { label: \"Large\", size: \"lg\" },\n] as const;\n\nexport default function ChipSizesExample() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-related\">\n      {sizes.map(({ label, size }) => (\n        <Chip key={size} size={size}>\n          <ChipMedia>\n            <Icon name=\"file-01\" />\n          </ChipMedia>\n          <ChipLabel>{label}</ChipLabel>\n        </Chip>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/chip/variants/sizes.tsx",
+      "target": "@components/showcase/chip/variants/sizes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

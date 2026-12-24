@@ -1,9 +1,11 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 import type { ComponentProps } from "react";
 
+import { chipVariants } from "#classes/chip";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -13,13 +15,7 @@ import { Icon } from "./icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { Truncate } from "./truncate";
 
-const sizes = {
-  xs: "min-h-control-xs gap-joined px-1.5 text-metadata [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1.5)))] [--chip-media:--spacing(3)]",
-  sm: "min-h-control-xs px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(2)))] [--chip-media:--spacing(3.5)]",
-  default:
-    "min-h-control-sm px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1.5)))] [--chip-media:--spacing(3.5)]",
-  lg: "min-h-control gap-related px-2 text-control-sm [--chip-cover:calc(var(--control-height-embedded)-(--spacing(1)))] [--chip-media:--spacing(4)]",
-};
+type ChipSize = NonNullable<VariantProps<typeof chipVariants>["size"]>;
 
 /* A chip is an object, so it has no status tones: state a status with a `Badge`. */
 type ChipVariant =
@@ -34,7 +30,7 @@ type ChipVariant =
 const ChipLabelContext = React.createContext<string | undefined>(undefined);
 
 interface ChipProps extends useRender.ComponentProps<"span"> {
-  size?: keyof typeof sizes;
+  size?: ChipSize;
   variant?: ChipVariant;
   /** Keeps a `visibility="hover"` remove button shown, such as on the current page. */
   revealed?: boolean;
@@ -61,7 +57,7 @@ const Chip = ({
         className: cn(
           tone === "soft" ? "bg-current/10 text-link" : badgeTones[tone],
           "group/chip relative inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible rounded-md border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
-          sizes[size],
+          chipVariants({ size }),
           // A hover remove button lies over the end, so the label keeps the chip's padding. A
           // trigger brings that padding itself.
           size === "xs"

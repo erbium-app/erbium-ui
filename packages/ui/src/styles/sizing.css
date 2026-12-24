@@ -45,6 +45,12 @@
   gap: 0.25rem;
   padding-block: 0.125rem;
   padding-inline: 0.5rem;
+
+  /* Badges keep their 20px supporting minimum; a compact control gives up its
+     vertical padding instead of growing past the compact step. */
+  &:has([data-slot="badge"]) {
+    padding-block: 0;
+  }
 }
 
 @utility control-size-xs {

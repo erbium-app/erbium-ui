@@ -28,7 +28,7 @@ const spacingUtility =
 
 const heightUtility = /(?:^|:)!?(?:h|min-h)-\d+(?:\.\d+)?!?$/u;
 const sizeUtility = /(?:^|:)!?size-(?:[5-9]|[1-9]\d+)(?:\.\d+)?!?$/u;
-const arbitraryHeight = /(?:^|:)!?(?:h|min-h|size)-\[/u;
+const arbitraryHeight = /(?:^|:)!?(?:h|min-h|size)-[[(]/u;
 const paddingUtility = /(?:^|:)!?(?:p|px|py|pt|pb|pl|pr|ps|pe)-/u;
 const scrollUtility = /(?:^|:)!?overflow-(?:[xy]-)?(?:auto|scroll)!?$/u;
 const topBorderUtility = /(?:^|:)!?border-t(?:-|!|$)/u;

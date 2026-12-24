@@ -370,6 +370,13 @@
         "title": "Overview"
       },
       {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/autocomplete/variants/sizes.tsx",
+        "usage": ["src/autocomplete/variants/sizes.tsx"],
+        "title": "Sizes"
+      },
+      {
         "exportName": "Disabled",
         "slug": "disabled",
         "source": "src/autocomplete/variants/disabled.tsx",
@@ -1408,6 +1415,16 @@
         "title": "Overview"
       },
       {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/cascader/variants/sizes.tsx",
+        "usage": [
+          "src/cascader/variants/sizes.tsx",
+          "src/cascader/examples/cascader-data.ts"
+        ],
+        "title": "Sizes"
+      },
+      {
         "exportName": "Controlled",
         "slug": "controlled",
         "source": "src/cascader/variants/controlled.tsx",
@@ -1583,6 +1600,13 @@
         "source": "src/chip/variants/overview.tsx",
         "usage": ["src/chip/variants/overview.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/chip/variants/sizes.tsx",
+        "usage": ["src/chip/variants/sizes.tsx"],
+        "title": "Sizes"
       },
       {
         "exportName": "Pages",
@@ -2416,6 +2440,13 @@
         "source": "src/date-picker/variants/trigger.tsx",
         "usage": ["src/date-picker/variants/trigger.tsx"],
         "title": "Trigger"
+      },
+      {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/date-picker/variants/sizes.tsx",
+        "usage": ["src/date-picker/variants/sizes.tsx"],
+        "title": "Sizes"
       },
       {
         "exportName": "DateOfBirth",
@@ -3423,6 +3454,13 @@
         "source": "src/input-group/variants/overview.tsx",
         "usage": ["src/input-group/examples/input-group-demo.tsx"],
         "title": "Overview"
+      },
+      {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/input-group/variants/sizes.tsx",
+        "usage": ["src/input-group/variants/sizes.tsx"],
+        "title": "Sizes"
       },
       {
         "exportName": "Icon",
@@ -5267,6 +5305,13 @@
         "title": "Overview"
       },
       {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/select/variants/sizes.tsx",
+        "usage": ["src/select/variants/sizes.tsx"],
+        "title": "Sizes"
+      },
+      {
         "exportName": "Scrollable",
         "slug": "scrollable",
         "source": "src/select/variants/scrollable.tsx",
@@ -6718,6 +6763,13 @@
         "source": "src/toolbar/variants/formatting.tsx",
         "usage": ["src/toolbar/variants/formatting.tsx"],
         "title": "Formatting"
+      },
+      {
+        "exportName": "Sizes",
+        "slug": "sizes",
+        "source": "src/toolbar/variants/sizes.tsx",
+        "usage": ["src/toolbar/variants/sizes.tsx"],
+        "title": "Sizes"
       },
       {
         "exportName": "Vertical",

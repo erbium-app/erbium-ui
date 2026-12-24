@@ -8,6 +8,7 @@
     "@erbium-examples/date-picker-basic",
     "@erbium-examples/date-picker-range",
     "@erbium-examples/date-picker-trigger",
+    "@erbium-examples/date-picker-sizes",
     "@erbium-examples/date-picker-date-of-birth",
     "@erbium-examples/date-picker-presets",
     "@erbium-examples/date-picker-with-time",

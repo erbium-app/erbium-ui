@@ -5,6 +5,8 @@ export default { ...meta, title: "Components/Toolbar" };
 
 export const Formatting = { ...showcases.Formatting, name: "Formatting" };
 
+export const Sizes = { ...showcases.Sizes, name: "Sizes" };
+
 export const Vertical = { ...showcases.Vertical, name: "Vertical" };
 
 export const SearchAndLink = {

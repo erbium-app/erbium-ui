@@ -3,7 +3,7 @@
   "name": "number-field-sizes",
   "type": "registry:component",
   "title": "Number Field: Sizes",
-  "description": "",
+  "description": "`NumberField` accepts `sm`, `default`, and `lg`. The group height, steppers, and text inset move together.",
   "registryDependencies": ["@erbium/number-field", "@erbium/styles"],
   "files": [
     {

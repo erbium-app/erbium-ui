@@ -4,6 +4,7 @@
   "name": "chip-examples",
   "registryDependencies": [
     "@erbium-examples/chip-overview",
+    "@erbium-examples/chip-sizes",
     "@erbium-examples/chip-pages"
   ],
   "title": "Chip examples",

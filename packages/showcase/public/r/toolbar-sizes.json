@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar-sizes",
+  "type": "registry:component",
+  "title": "Toolbar: Sizes",
+  "description": "Set `size` on `Toolbar` to size its buttons and links. A `ToolbarGroup` or an individual action can override it.",
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/styles",
+    "@erbium/toggle",
+    "@erbium/toolbar"
+  ],
+  "files": [
+    {
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Toggle } from \"@/registry/erbium/ui/toggle.jsx\";\nimport {\n  Toolbar,\n  ToolbarButton,\n  ToolbarGroup,\n  ToolbarSeparator,\n} from \"@/registry/erbium/ui/toolbar\";\n\nconst sizes = [\n  { label: \"Small\", size: \"sm\" },\n  { label: \"Default\", size: \"default\" },\n  { label: \"Large\", size: \"lg\" },\n] as const;\n\nexport default function ToolbarSizesExample() {\n  return (\n    <div className=\"flex flex-col items-start gap-section\">\n      {sizes.map(({ label, size }) => (\n        <Toolbar key={size} aria-label={`${label} toolbar`} size={size}>\n          <ToolbarGroup aria-label={`${label} text style`}>\n            <ToolbarButton render={<Toggle aria-label={`Bold, ${label}`} />}>\n              Bold\n            </ToolbarButton>\n            <ToolbarButton render={<Toggle aria-label={`Italic, ${label}`} />}>\n              Italic\n            </ToolbarButton>\n          </ToolbarGroup>\n          <ToolbarSeparator />\n          <ToolbarButton aria-label={`Insert link, ${label}`}>\n            <Icon name=\"link-01\" />\n          </ToolbarButton>\n        </Toolbar>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/toolbar/variants/sizes.tsx",
+      "target": "@components/showcase/toolbar/variants/sizes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

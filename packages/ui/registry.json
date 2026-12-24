@@ -197,6 +197,7 @@
         "@erbium/focus-search-input",
         "@erbium/icon",
         "@erbium/input",
+        "@erbium/input-classes",
         "@erbium/menu-search-classes",
         "@erbium/scroll-area",
         "@erbium/separator",
@@ -395,6 +396,7 @@
       "title": "Button Classes",
       "description": "Erbium button classes lib.",
       "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@erbium/control-classes"],
       "files": [
         {
           "path": "src/classes/button.ts",
@@ -505,6 +507,7 @@
       "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.17.0"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/control-classes",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/menu-classes",
@@ -597,10 +600,11 @@
       "type": "registry:ui",
       "title": "Chip",
       "description": "Erbium chip component.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/button",
+        "@erbium/chip-classes",
         "@erbium/icon",
         "@erbium/skeleton-hints",
         "@erbium/tooltip",
@@ -612,6 +616,20 @@
           "path": "src/components/chip.tsx",
           "target": "@ui/chip.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chip-classes",
+      "type": "registry:lib",
+      "title": "Chip Classes",
+      "description": "Erbium chip classes lib.",
+      "dependencies": ["class-variance-authority"],
+      "files": [
+        {
+          "path": "src/classes/chip.ts",
+          "target": "@lib/classes/chip.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -744,7 +762,9 @@
       "dependencies": ["@base-ui/react", "@base-ui/utils"],
       "registryDependencies": [
         "@erbium/chip",
+        "@erbium/control-classes",
         "@erbium/icon",
+        "@erbium/input-classes",
         "@erbium/input-group",
         "@erbium/scroll-area",
         "@erbium/selection-classes",
@@ -1025,6 +1045,7 @@
       "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.17.0", "motion"],
       "registryDependencies": [
         "@erbium/collapsible",
+        "@erbium/control-classes",
         "@erbium/icon",
         "@erbium/scroll-area",
         "@erbium/segmented-control",
@@ -1039,6 +1060,20 @@
           "path": "src/components/control.tsx",
           "target": "@ui/control.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "control-classes",
+      "type": "registry:lib",
+      "title": "Control Classes",
+      "description": "Erbium control classes lib.",
+      "dependencies": ["class-variance-authority"],
+      "files": [
+        {
+          "path": "src/classes/control.ts",
+          "target": "@lib/classes/control.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -1182,6 +1217,7 @@
       "dependencies": ["@base-ui/react", "@daypicker/react"],
       "registryDependencies": [
         "@erbium/calendar",
+        "@erbium/control-classes",
         "@erbium/date",
         "@erbium/icon",
         "@erbium/input-group",
@@ -2056,6 +2092,8 @@
       "type": "registry:lib",
       "title": "Input Classes",
       "description": "Erbium input classes lib.",
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@erbium/control-classes"],
       "files": [
         {
           "path": "src/classes/input.ts",
@@ -2477,10 +2515,15 @@
       "type": "registry:ui",
       "title": "Number Field",
       "description": "Erbium number field component.",
-      "dependencies": ["@base-ui/react", "@base-ui/utils"],
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "class-variance-authority"
+      ],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/icon",
+        "@erbium/input-classes",
         "@erbium/text-morph",
         "@erbium/use-reduced-motion",
         "@erbium/utils"
@@ -2863,6 +2906,7 @@
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/control-classes",
         "@erbium/focus-search-input",
         "@erbium/icon",
         "@erbium/menu-search-classes",
@@ -3432,6 +3476,7 @@
       "type": "registry:lib",
       "title": "Switch Classes",
       "description": "Erbium switch classes lib.",
+      "dependencies": ["class-variance-authority"],
       "files": [
         {
           "path": "src/classes/switch.ts",
@@ -3666,6 +3711,7 @@
       "registryDependencies": [
         "@erbium/button-classes",
         "@erbium/external-link",
+        "@erbium/input-classes",
         "@erbium/separator",
         "@erbium/utils"
       ],

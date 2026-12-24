@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker-sizes",
+  "type": "registry:component",
+  "title": "Date Picker: Sizes",
+  "description": "`DatePickerTrigger` accepts `sm` and `default`, matching the select and cascader triggers.",
+  "registryDependencies": [
+    "@erbium/date-picker",
+    "@erbium/field",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  DatePicker,\n  DatePickerCalendar,\n  DatePickerContent,\n  DatePickerTrigger,\n} from \"@/registry/erbium/ui/date-picker\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\n\nconst sizes = [\n  { label: \"Small\", size: \"sm\" },\n  { label: \"Default\", size: \"default\" },\n] as const;\n\nexport default function DatePickerSizesExample() {\n  return (\n    <div className=\"flex flex-wrap items-end gap-section\">\n      {sizes.map(({ label, size }) => {\n        const id = `date-picker-${size}`;\n\n        return (\n          <Field key={size} className=\"w-56\">\n            <FieldLabel htmlFor={id}>{label}</FieldLabel>\n            <DatePicker\n              defaultValue={new Date(2026, 10, 9)}\n              formatOptions={{ dateStyle: \"long\" }}\n            >\n              <DatePickerTrigger className=\"w-full\" id={id} size={size} />\n              <DatePickerContent>\n                <DatePickerCalendar />\n              </DatePickerContent>\n            </DatePicker>\n          </Field>\n        );\n      })}\n    </div>\n  );\n}\n",
+      "path": "src/date-picker/variants/sizes.tsx",
+      "target": "@components/showcase/date-picker/variants/sizes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

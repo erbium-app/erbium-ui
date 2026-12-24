@@ -3,6 +3,7 @@ import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext } from "react";
 
 import { buttonVariants } from "#classes/button";
+import { fieldControlVariants } from "#classes/input";
 import { linkAttributes } from "#lib/external-link";
 import { cn } from "#lib/utils";
 
@@ -103,7 +104,8 @@ const ToolbarInput = ({
   <ToolbarPrimitive.Input
     data-slot="toolbar-input"
     className={cn(
-      "control-size min-w-0 rounded-lg border surface-field text-field outline-none data-disabled:opacity-50",
+      fieldControlVariants(),
+      "rounded-lg border surface-field outline-none data-disabled:opacity-50",
       className
     )}
     {...props}

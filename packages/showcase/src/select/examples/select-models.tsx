@@ -381,10 +381,14 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
       searchable
       value={selected}
     >
-      <SelectTrigger aria-label="Model" className={cn("w-60", className)}>
+      <SelectTrigger
+        aria-label="Model"
+        className={cn("w-60 surface-flat", className)}
+        size="sm"
+      >
         {selectedProvider !== undefined && (
           <Icon
-            className="size-4 shrink-0 text-muted-foreground"
+            className="text-muted-foreground"
             name={selectedProvider.icon}
           />
         )}

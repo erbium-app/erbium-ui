@@ -9,6 +9,8 @@ import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 import PagesExample from "./variants/pages";
 import PagesSource from "./variants/pages.tsx?raw";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 
 const componentName = "chip";
 
@@ -32,6 +34,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Pages: Story = {

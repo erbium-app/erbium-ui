@@ -4,6 +4,7 @@
   "name": "autocomplete-examples",
   "registryDependencies": [
     "@erbium-examples/autocomplete-overview",
+    "@erbium-examples/autocomplete-sizes",
     "@erbium-examples/autocomplete-disabled",
     "@erbium-examples/autocomplete-small-size",
     "@erbium-examples/autocomplete-large-size",

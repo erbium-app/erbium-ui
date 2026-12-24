@@ -20,6 +20,7 @@ import { animate } from "motion/react";
 import type { AnimationPlaybackControls } from "motion/react";
 import * as React from "react";
 
+import { controlGeometryVariants } from "#classes/control";
 import { selectedItemClassName } from "#classes/selection";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
@@ -36,8 +37,10 @@ import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 import { TextMorph } from "./text-morph";
 
-const rowClass =
-  "group/control relative flex control-size w-full min-w-0 items-center rounded-lg border surface-control text-control-sm text-foreground transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none has-disabled:opacity-50 has-data-disabled:opacity-50";
+const rowClass = cn(
+  controlGeometryVariants(),
+  "group/control relative flex w-full min-w-0 items-center rounded-lg border surface-control text-control-sm text-foreground transition-[background-color,box-shadow] duration-150 has-disabled:opacity-50 has-data-disabled:opacity-50 motion-reduce:transition-none"
+);
 
 const labelClass =
   "min-w-0 shrink-0 truncate text-control text-muted-foreground";

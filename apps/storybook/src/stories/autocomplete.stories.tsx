@@ -5,6 +5,8 @@ export default { ...meta, title: "Components/Autocomplete" };
 
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
+export const Sizes = { ...showcases.Sizes, name: "Sizes" };
+
 export const Disabled = { ...showcases.Disabled, name: "Disabled" };
 
 export const SmallSize = { ...showcases.SmallSize, name: "Small Size" };

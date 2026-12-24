@@ -28,6 +28,8 @@ import ReadonlySelectionExample from "./variants/readonly-selection";
 import ReadonlySelectionSource from "./variants/readonly-selection.tsx?raw";
 import ScrollableExample from "./variants/scrollable";
 import SearchableExample from "./variants/searchable";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 
 const meta = {
   component: Select,
@@ -74,6 +76,16 @@ export const Overview: Story = {
     },
   },
   render: OverviewExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("select", "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Scrollable: Story = {

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select-sizes",
+  "type": "registry:component",
+  "title": "Select: Sizes",
+  "description": "`SelectTrigger` accepts `sm` and `default`. Use `sm` in compact placements and keep adjacent triggers on the same step.",
+  "registryDependencies": ["@erbium/select", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/registry/erbium/ui/select\";\n\nconst sizes = [\n  { label: \"Small\", size: \"sm\" },\n  { label: \"Default\", size: \"default\" },\n] as const;\n\nexport default function SelectSizesExample() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-related\">\n      {sizes.map(({ label, size }) => (\n        <Select key={size}>\n          <SelectTrigger\n            aria-label={`${label} select`}\n            className=\"w-40\"\n            size={size}\n          >\n            <SelectValue placeholder={label} />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"apple\">Apple</SelectItem>\n            <SelectItem value=\"banana\">Banana</SelectItem>\n          </SelectContent>\n        </Select>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/select/variants/sizes.tsx",
+      "target": "@components/showcase/select/variants/sizes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

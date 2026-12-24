@@ -59,7 +59,7 @@ Use logical inline spacing for RTL. Preserve alignment between labels, fields, c
 - Segmented controls include their outer inset in the height budget. Their inner segments occupy the remaining space rather than adding another full control height.
 - Checkbox and radio glyphs are 14px; their labels and surrounding rows provide interaction space.
 - Sliders, meters, and progress indicators share 4px tracks. The slider's 12px thumb sits within a larger interaction plane.
-- Badges and keyboard keys use a 20px supporting minimum. They are not ordinary action targets.
+- Badges and keyboard keys use a 20px supporting minimum. They are not ordinary action targets. A compact control holding a badge gives up its vertical padding so the badge does not lift the control past the compact step.
 - Calendar cells coordinate days and navigation. Sidebar actions follow the shared control ladder.
 - Avatars, attachments, illustrations, charts, and media retain dimensions appropriate to their content. Structural primitives such as separators and aspect ratios do not select a control size.
 

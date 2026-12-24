@@ -2,6 +2,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { cva } from "class-variance-authority";
 import type React from "react";
 
+import { fieldControlVariants } from "#classes/input";
 import { searchInputClassName } from "#classes/menu-search";
 import { focusSearchInput } from "#lib/focus-search-input";
 import { cn } from "#lib/utils";
@@ -43,16 +44,6 @@ export const AutocompleteSearchInput = ({
     <Separator variant="full" />
   </div>
 );
-
-const autocompleteFieldVariants = cva("", {
-  variants: {
-    size: {
-      default: "",
-      lg: "control-size-lg text-field",
-      sm: "control-size-sm text-field",
-    },
-  },
-});
 
 const autocompleteActionVariants = cva(
   "touch-target absolute top-1/2 inline-flex size-control-sm shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-80 transition-colors outline-none hover:opacity-100 has-[+[data-slot=autocomplete-clear]]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-control-icon",
@@ -152,9 +143,7 @@ export const AutocompleteInput = ({
         )}
         data-slot="autocomplete-input"
         render={
-          <Input
-            className={cn(autocompleteFieldVariants({ size: visualSize }))}
-          />
+          <Input className={fieldControlVariants({ size: visualSize })} />
         }
         {...props}
       />

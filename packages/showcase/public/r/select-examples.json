@@ -5,6 +5,7 @@
   "registryDependencies": [
     "@erbium-examples/select-playground",
     "@erbium-examples/select-overview",
+    "@erbium-examples/select-sizes",
     "@erbium-examples/select-scrollable",
     "@erbium-examples/select-groups",
     "@erbium-examples/select-searchable",

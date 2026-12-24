@@ -320,7 +320,7 @@ const CodeBlockTabs = ({
       orientation="horizontal"
       fade="horizontal"
     >
-      <TabsList {...props} aria-label={label} className={cn("h-7", className)}>
+      <TabsList {...props} aria-label={label} className={className}>
         {children ??
           items.map((item) => (
             <CodeBlockTab

@@ -9,6 +9,7 @@ import type {
 } from "@erbium-ui/react/cascader";
 import * as React from "react";
 
+import { triggerVariants } from "#classes/control";
 import {
   menuChoiceItemClassName,
   menuEmptyClassName,
@@ -121,13 +122,14 @@ const CascaderTrigger = ({
       {...skeletonBlock}
       data-size={size}
       className={cn(
-        "group/disclosure touch-target flex control-size w-fit min-w-0 items-center justify-between gap-tight rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none group-data-invalid/field:surface-invalid data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+        "justify-between gap-tight group-data-invalid/field:surface-invalid",
+        triggerVariants({ size }),
         className
       )}
       {...props}
     >
       {children}
-      <RotatingChevron className="pointer-events-none size-control-icon text-muted-foreground" />
+      <RotatingChevron className="pointer-events-none text-muted-foreground" />
     </CascaderPrimitive.Trigger>
   );
 };

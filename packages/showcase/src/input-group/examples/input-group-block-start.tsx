@@ -23,7 +23,7 @@ export default function InputGroupBlockStartExample() {
     <FieldGroup className="max-w-sm">
       <Field>
         <FieldLabel>Input</FieldLabel>
-        <InputGroup className="h-auto">
+        <InputGroup>
           <InputGroupInput placeholder="Enter your name" />
           <InputGroupAddon align="block-start">
             <InputGroupText>Full Name</InputGroupText>

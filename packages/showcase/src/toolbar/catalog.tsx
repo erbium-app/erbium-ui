@@ -14,6 +14,8 @@ import FormattingSource from "./variants/formatting.tsx?raw";
 import SearchAndLinkExample from "./variants/search-and-link";
 import SearchAndLinkSource from "./variants/search-and-link.tsx?raw";
 import ShowcaseExample from "./variants/showcase";
+import SizesExample from "./variants/sizes";
+import SizesSource from "./variants/sizes.tsx?raw";
 import VerticalExample from "./variants/vertical";
 import VerticalSource from "./variants/vertical.tsx?raw";
 
@@ -42,6 +44,16 @@ export const Formatting: Story = {
     },
   },
   render: FormattingExample,
+};
+
+export const Sizes: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("toolbar", "sizes") },
+      source: { code: SizesSource },
+    },
+  },
+  render: SizesExample,
 };
 
 export const Vertical: Story = {

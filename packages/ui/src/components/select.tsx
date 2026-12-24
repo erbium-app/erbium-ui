@@ -1,6 +1,7 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import * as React from "react";
 
+import { triggerVariants } from "#classes/control";
 import { searchInputClassName } from "#classes/menu-search";
 import { selectedItemClassName } from "#classes/selection";
 import { focusSearchInput } from "#lib/focus-search-input";
@@ -115,7 +116,8 @@ const SelectTrigger = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      "group/select-trigger justify-between",
+      triggerVariants({ size }),
       className
     )}
     {...props}
@@ -123,7 +125,7 @@ const SelectTrigger = ({
     {children}
     <SelectPrimitive.Icon
       render={
-        <RotatingChevron className="pointer-events-none size-control-icon text-muted-foreground" />
+        <RotatingChevron className="pointer-events-none text-muted-foreground" />
       }
     />
   </SelectPrimitive.Trigger>

@@ -4,6 +4,7 @@
   "name": "toolbar-examples",
   "registryDependencies": [
     "@erbium-examples/toolbar-formatting",
+    "@erbium-examples/toolbar-sizes",
     "@erbium-examples/toolbar-vertical",
     "@erbium-examples/toolbar-search-and-link",
     "@erbium-examples/toolbar-disabled",
