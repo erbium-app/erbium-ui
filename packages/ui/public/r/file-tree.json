@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "File Tree",
   "description": "Erbium file tree block.",
-  "dependencies": ["@pierre/trees"],
+  "dependencies": ["@pierre/trees@^1.5.0"],
   "registryDependencies": [
     "@erbium/direction",
     "@erbium/file-tree-icons",

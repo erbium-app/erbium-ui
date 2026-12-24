@@ -6,7 +6,7 @@
   "description": "Erbium video player block.",
   "dependencies": [
     "@erbium-ui/icons@^0.1.1",
-    "@erbium-ui/react@^0.17.0",
+    "@erbium-ui/react@^0.18.0",
     "@tanstack/react-hotkeys@^1.1.0",
     "@videojs/react@~10.10.0"
   ],

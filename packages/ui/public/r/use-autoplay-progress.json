@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Autoplay Progress",
   "description": "Erbium use autoplay progress hook.",
-  "dependencies": ["motion"],
+  "dependencies": ["motion@^15.0.3"],
   "registryDependencies": ["@erbium/use-reduced-motion"],
   "files": [
     {

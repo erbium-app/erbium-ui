@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Collapsible",
   "description": "Erbium collapsible component.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": ["@erbium/disclosure-panel-classes", "@erbium/utils"],
   "files": [
     {

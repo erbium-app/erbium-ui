@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Accordion",
   "description": "Erbium accordion component.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/disclosure-panel-classes",
     "@erbium/separator",

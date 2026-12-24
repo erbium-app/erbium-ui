@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Utils",
   "description": "Erbium utils lib.",
-  "dependencies": ["cn"],
+  "dependencies": ["cn@^0.5.2"],
   "files": [
     {
       "path": "src/lib/utils.ts",

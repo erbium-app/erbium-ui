@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Hover Card",
   "description": "Erbium hover card component.",
-  "dependencies": ["@base-ui/react", "@base-ui/utils"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@base-ui/utils@^0.6.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

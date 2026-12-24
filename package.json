@@ -154,7 +154,9 @@
   "imports": {
     "#apps/docs/commits": "./apps/docs/commits.ts",
     "#apps/*": "./apps/*",
-    "#packages/*": "./packages/*"
+    "#package.json": "./package.json",
+    "#packages/*": "./packages/*",
+    "#scripts/sync-peers": "./scripts/sync-peers.ts"
   },
   "scripts": {
     "deploy": "vp run --filter ./packages/infra --fail-if-no-match deploy",
@@ -191,7 +193,7 @@
     "skills:update": "vp exec skills update",
     "ruler:apply": "vp exec ruler apply --local-only && vp fmt AGENTS.md",
     "taze": "vp exec taze -r",
-    "update": "vp exec taze -r -I -w -u -l && vp run registry",
+    "update": "vp exec taze -r -I -w -u -l && vpx scripts/sync-peers.ts && vp install && vp run registry",
     "ui:add": "vp dlx shadcn@latest add",
     "registry": "vpx scripts/registry.mjs",
     "registry:check": "vpx scripts/registry.mjs --check",

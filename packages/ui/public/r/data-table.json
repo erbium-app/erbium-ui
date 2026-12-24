@@ -4,7 +4,10 @@
   "type": "registry:block",
   "title": "Data Table",
   "description": "Erbium data table block.",
-  "dependencies": ["@tanstack/react-pacer", "@tanstack/react-table"],
+  "dependencies": [
+    "@tanstack/react-pacer@^0.24.1",
+    "@tanstack/react-table@^9.3.7"
+  ],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/checkbox",

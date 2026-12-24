@@ -4,7 +4,10 @@
   "type": "registry:ui",
   "title": "Message Scroller",
   "description": "Erbium message scroller component.",
-  "dependencies": ["@erbium-ui/react@^0.17.0", "@tanstack/react-router"],
+  "dependencies": [
+    "@erbium-ui/react@^0.18.0",
+    "@tanstack/react-router@^1.172.1"
+  ],
   "registryDependencies": ["@erbium/button", "@erbium/icon", "@erbium/utils"],
   "files": [
     {

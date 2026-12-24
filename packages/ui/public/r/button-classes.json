@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Button Classes",
   "description": "Erbium button classes lib.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/control-classes"],
   "files": [
     {

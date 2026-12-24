@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Router Pending",
   "description": "Erbium use router pending hook.",
-  "dependencies": ["@tanstack/react-router"],
+  "dependencies": ["@tanstack/react-router@^1.172.1"],
   "files": [
     {
       "path": "src/hooks/use-router-pending.ts",

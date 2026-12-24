@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Media Query",
   "description": "Erbium use media query hook.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "files": [
     {
       "path": "src/hooks/use-media-query.ts",

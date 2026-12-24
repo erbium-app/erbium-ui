@@ -140,26 +140,56 @@ const publishedWorkspacePackages = new Map(
   )
 );
 
-/*
- * npm packages whose older majors lack an API the source calls. A range makes an update raise the
- * version a project already has, where a bare name would leave it.
- */
-const requiredRanges = new Map([
-  // `ForesightManager.setSettings` replaced `alterGlobalSettings` in 5.0.
-  ["@foresightjs/react", "@foresightjs/react@^5.0.0"],
-]);
-
-/**
- * @param {string} name - An npm package an item imports.
- * @returns {string} The name, with a version range where the item needs one.
- */
-const dependencySpec = (name) =>
-  publishedWorkspacePackages.get(name) ?? requiredRanges.get(name) ?? name;
-
 /** @type {unknown} */
 const reactPackageJson = JSON.parse(
   await readFile(path.join(packageRoot, "../react/package.json"), "utf-8")
 );
+
+/**
+ * @param {unknown} value - A parsed object.
+ * @param {string[]} keys - The path to a string inside it.
+ * @returns {string | undefined} The string, when there is one.
+ */
+const stringAt = (value, ...keys) => {
+  let current = value;
+
+  for (const key of keys) {
+    /** @type {[string, unknown][]} */
+    const fields = current instanceof Object ? Object.entries(current) : [];
+    current = fields.find(([name]) => name === key)?.[1];
+  }
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this is the I/O boundary: it parses a package.json read from disk.
+  return typeof current === "string" ? current : undefined;
+};
+
+/** @type {unknown} */
+const rootPackageJson = JSON.parse(
+  await readFile(path.join(packageRoot, "../../package.json"), "utf-8")
+);
+
+const exactVersion = /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/u;
+const openRange = /^[~^]\d/u;
+
+/**
+ * The range of the version the source is built against, from the workspace catalog. An update
+ * raises a project that is behind it, so downstream apps keep up with the APIs the source calls.
+ * @param {string} name - An npm package an item imports.
+ * @returns {string} The name, with that range where the catalog states a version.
+ */
+const catalogSpec = (name) => {
+  const version =
+    stringAt(rootPackageJson, "workspaces", "catalog", name) ??
+    stringAt(packageJson, "dependencies", name) ??
+    stringAt(packageJson, "peerDependencies", name) ??
+    "";
+
+  if (exactVersion.test(version)) {
+    return `${name}@^${version}`;
+  }
+
+  return openRange.test(version) ? `${name}@${version}` : name;
+};
 
 const tiptapReact = "@tiptap/react";
 const editorPeers = ["@tiptap/core", "@tiptap/pm"];
@@ -229,6 +259,20 @@ const optionalPeerSpecs = (specifier) =>
   (optionalPeersByEntry.get(specifier) ?? []).map(
     (peer) => `${peer}@${peerRangeOf(reactPackageJson, peer)}`
   );
+
+/**
+ * @param {string} name - An npm package an item imports.
+ * @returns {string} The name, with the version range an install of it needs.
+ */
+const dependencySpec = (name) => {
+  // A package @erbium-ui/react takes as a peer keeps that range, so one item never asks for two.
+  const peer = stringAt(reactPackageJson, "peerDependencies", name);
+
+  return (
+    publishedWorkspacePackages.get(name) ??
+    (peer === undefined ? catalogSpec(name) : `${name}@${peer}`)
+  );
+};
 
 const sourceExtensions = [".tsx", ".ts", ".jsx", ".js", ".css"];
 const scriptExtensions = new Set([".ts", ".tsx"]);
@@ -612,11 +656,13 @@ for (const item of sourceItems) {
 const stylesItem = {
   dependencies: [
     dependencySpec(fontsPackage),
-    "easing-gradients",
-    "shadcn",
-    "shadow-plugin",
-    "tailwindcss",
-    "tw-animate-css",
+    ...[
+      "easing-gradients",
+      "shadcn",
+      "shadow-plugin",
+      "tailwindcss",
+      "tw-animate-css",
+    ].map(dependencySpec),
   ],
   description:
     "Erbium global styles, theme tokens, fonts, and Tailwind utilities.",

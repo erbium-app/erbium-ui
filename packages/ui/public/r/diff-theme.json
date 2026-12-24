@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Diff Theme",
   "description": "Erbium diff theme lib.",
-  "dependencies": ["@pierre/diffs"],
+  "dependencies": ["@pierre/diffs@^1.7.3"],
   "registryDependencies": ["@erbium/surface-shadows"],
   "files": [
     {

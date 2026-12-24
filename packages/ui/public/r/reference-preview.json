@@ -5,9 +5,9 @@
   "title": "Reference Preview",
   "description": "Erbium reference preview block.",
   "dependencies": [
-    "@base-ui/react",
-    "@base-ui/utils",
-    "@erbium-ui/react@^0.17.0"
+    "@base-ui/react@^1.10.0",
+    "@base-ui/utils@^0.6.0",
+    "@erbium-ui/react@^0.18.0"
   ],
   "registryDependencies": [
     "@erbium/attachment",

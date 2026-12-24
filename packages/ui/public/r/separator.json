@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Separator",
   "description": "Erbium separator component.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/separator-classes",
     "@erbium/skeleton-hints",

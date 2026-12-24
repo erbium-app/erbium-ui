@@ -50,7 +50,7 @@ jobs:
       - name: Verify managed CLI installs and updates
         run: vp run --filter ./packages/cli --fail-if-no-match test
       - name: Verify the changelog is built from Git correctly
-        run: vp test run apps/docs
+        run: vp test run apps/docs scripts
       - name: Verify the committed registry is current
         run: vp run registry:check
       - name: Verify generated Storybook adapters are current

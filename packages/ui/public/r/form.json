@@ -5,11 +5,11 @@
   "title": "Form",
   "description": "Erbium form component.",
   "dependencies": [
-    "@base-ui/react",
-    "@base-ui/utils",
-    "@erbium-ui/react@^0.17.0",
-    "@tanstack/react-form",
-    "effect"
+    "@base-ui/react@^1.10.0",
+    "@base-ui/utils@^0.6.0",
+    "@erbium-ui/react@^0.18.0",
+    "@tanstack/react-form@^1.33.6",
+    "effect@^4.2.2"
   ],
   "registryDependencies": [
     "@erbium/button",

@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Radio Group",
   "description": "Erbium radio group component.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/radio-group-classes",
     "@erbium/skeleton-hints",

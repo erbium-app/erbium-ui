@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Reference Preview stories",
   "description": "All reference-preview variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.17.0"],
+  "dependencies": ["@erbium-ui/react@^0.18.0"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/attachment",

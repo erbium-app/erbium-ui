@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Event Listener",
   "description": "Erbium use event listener hook.",
-  "dependencies": ["@base-ui/utils"],
+  "dependencies": ["@base-ui/utils@^0.6.0"],
   "files": [
     {
       "path": "src/hooks/use-event-listener.ts",

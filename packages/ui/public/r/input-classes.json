@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Input Classes",
   "description": "Erbium input classes lib.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/control-classes"],
   "files": [
     {

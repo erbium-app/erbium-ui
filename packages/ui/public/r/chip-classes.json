@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Chip Classes",
   "description": "Erbium chip classes lib.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "files": [
     {
       "path": "src/classes/chip.ts",

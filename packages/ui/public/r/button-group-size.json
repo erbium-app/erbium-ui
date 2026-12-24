@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Button Group Size",
   "description": "Erbium button group size lib.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/button-classes"],
   "files": [
     {

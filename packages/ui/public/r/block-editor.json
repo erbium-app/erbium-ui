@@ -5,17 +5,17 @@
   "title": "Block Editor",
   "description": "Erbium block editor block.",
   "dependencies": [
-    "@erbium-ui/react@^0.17.0",
-    "@tiptap/core@~3.35.2",
-    "@tiptap/extension-details@~3.35.2",
-    "@tiptap/extension-drag-handle-react@~3.35.2",
-    "@tiptap/extension-drag-handle@~3.35.2",
-    "@tiptap/extension-node-range@~3.35.2",
-    "@tiptap/extension-table@~3.35.2",
-    "@tiptap/extension-text-style@~3.35.2",
-    "@tiptap/pm@~3.35.2",
-    "@tiptap/react@~3.35.2",
-    "@tiptap/suggestion@~3.35.2"
+    "@erbium-ui/react@^0.18.0",
+    "@tiptap/core@~3.35.3",
+    "@tiptap/extension-details@~3.35.3",
+    "@tiptap/extension-drag-handle-react@~3.35.3",
+    "@tiptap/extension-drag-handle@~3.35.3",
+    "@tiptap/extension-node-range@~3.35.3",
+    "@tiptap/extension-table@~3.35.3",
+    "@tiptap/extension-text-style@~3.35.3",
+    "@tiptap/pm@~3.35.3",
+    "@tiptap/react@~3.35.3",
+    "@tiptap/suggestion@~3.35.3"
   ],
   "registryDependencies": [
     "@erbium/button",

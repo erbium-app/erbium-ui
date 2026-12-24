@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Empty",
   "description": "Erbium empty component.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

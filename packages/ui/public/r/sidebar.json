@@ -5,11 +5,11 @@
   "title": "Sidebar",
   "description": "Erbium sidebar component.",
   "dependencies": [
-    "@base-ui/react",
-    "@base-ui/utils",
-    "@tanstack/react-hotkeys",
-    "@tanstack/react-router",
-    "class-variance-authority"
+    "@base-ui/react@^1.10.0",
+    "@base-ui/utils@^0.6.0",
+    "@tanstack/react-hotkeys@^1.1.0",
+    "@tanstack/react-router@^1.172.1",
+    "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": [
     "@erbium/animate-items",

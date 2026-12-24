@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Skeleton",
   "description": "Erbium skeleton component.",
-  "dependencies": ["@base-ui/utils", "skullet"],
+  "dependencies": ["@base-ui/utils@^0.6.0", "skullet@^0.0.3"],
   "registryDependencies": ["@erbium/alert", "@erbium/utils"],
   "files": [
     {

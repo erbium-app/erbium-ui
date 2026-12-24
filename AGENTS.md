@@ -24,6 +24,7 @@
 ## Tooling and checks
 
 - Use `vp install/add/remove` for dependencies, `vp run` for scripts, `vp exec` for local binaries, `vp dlx` for one-off packages, and `vpx` for TypeScript scripts. Vite+ docs are in `node_modules/vite-plus/docs`.
+- Upgrade dependencies with `vp run update`, not `taze` alone: `scripts/sync-peers.ts` then moves the published peer ranges with the catalog.
 - Use `vp test` (imports from `vite-plus/test`) and `vp pack` for libraries and the CLI. Keep existing Ultracite configs.
 - Tailwind class fixes come from `eslint-plugin-better-tailwindcss` via oxlint (`vp check --fix <files>`). Name class constants and props `…ClassName` so it reads them. Never run `--fix` on vendored `.agents/skills`.
 - Check edited files with `vp check <files>`, CSS with `vp exec stylelint <files>`, and Markdown, JSON, or YAML with `vp fmt --check <files>`. For types only, use `vp check --no-fmt --no-lint`. Check importers when changing an exported API.

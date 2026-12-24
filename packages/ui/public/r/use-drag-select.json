@@ -4,7 +4,7 @@
   "type": "registry:hook",
   "title": "Use Drag Select",
   "description": "Erbium use drag select hook.",
-  "dependencies": ["@base-ui/utils"],
+  "dependencies": ["@base-ui/utils@^0.6.0"],
   "files": [
     {
       "path": "src/hooks/use-drag-select.ts",

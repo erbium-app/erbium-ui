@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Line Chart",
   "description": "Erbium line chart component.",
-  "dependencies": ["@tanstack/charts"],
+  "dependencies": ["@tanstack/charts@^1.6.1"],
   "registryDependencies": ["@erbium/chart"],
   "files": [
     {

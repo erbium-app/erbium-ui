@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Lightbox",
   "description": "Erbium lightbox block.",
-  "dependencies": ["@base-ui/utils", "@ramka/react"],
+  "dependencies": ["@base-ui/utils@^0.6.0", "@ramka/react@^0.2.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/icon",

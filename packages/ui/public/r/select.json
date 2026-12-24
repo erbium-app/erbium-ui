@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Select",
   "description": "Erbium select component.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/control-classes",

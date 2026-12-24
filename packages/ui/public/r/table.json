@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Table",
   "description": "Erbium table component.",
-  "dependencies": ["@tanstack/react-table"],
+  "dependencies": ["@tanstack/react-table@^9.3.7"],
   "registryDependencies": [
     "@erbium/scroll-area",
     "@erbium/table-classes",

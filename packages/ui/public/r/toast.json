@@ -4,7 +4,11 @@
   "type": "registry:ui",
   "title": "Toast",
   "description": "Erbium toast component.",
-  "dependencies": ["@base-ui/react", "@base-ui/utils", "@tanstack/react-pacer"],
+  "dependencies": [
+    "@base-ui/react@^1.10.0",
+    "@base-ui/utils@^0.6.0",
+    "@tanstack/react-pacer@^0.24.1"
+  ],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/direction",

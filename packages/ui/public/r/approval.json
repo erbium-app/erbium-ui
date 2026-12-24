@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Approval",
   "description": "Erbium approval block.",
-  "dependencies": ["@base-ui/utils"],
+  "dependencies": ["@base-ui/utils@^0.6.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

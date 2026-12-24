@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Scroll Area",
   "description": "Erbium scroll area component.",
-  "dependencies": ["@base-ui/react", "class-variance-authority"],
+  "dependencies": ["@base-ui/react@^1.10.0", "class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

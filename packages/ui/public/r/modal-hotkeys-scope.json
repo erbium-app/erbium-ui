@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Modal Hotkeys Scope",
   "description": "Erbium modal hotkeys scope lib.",
-  "dependencies": ["@tanstack/react-hotkeys"],
+  "dependencies": ["@tanstack/react-hotkeys@^1.1.0"],
   "files": [
     {
       "path": "src/lib/modal-hotkeys-scope.ts",

@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Logo Loader",
   "description": "Erbium logo loader component.",
-  "dependencies": ["motion"],
+  "dependencies": ["motion@^15.0.3"],
   "registryDependencies": [
     "@erbium/skeleton-hints",
     "@erbium/use-reduced-motion",

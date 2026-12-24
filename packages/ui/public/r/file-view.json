@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "File View",
   "description": "Erbium file view block.",
-  "dependencies": ["@pierre/diffs"],
+  "dependencies": ["@pierre/diffs@^1.7.3"],
   "registryDependencies": [
     "@erbium/code-panel",
     "@erbium/copy-button",

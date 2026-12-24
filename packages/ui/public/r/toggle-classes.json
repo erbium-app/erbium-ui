@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Toggle Classes",
   "description": "Erbium toggle classes lib.",
-  "dependencies": ["class-variance-authority"],
+  "dependencies": ["class-variance-authority@^0.7.1"],
   "registryDependencies": ["@erbium/button-classes"],
   "files": [
     {

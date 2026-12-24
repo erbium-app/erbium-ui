@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Code Block",
   "description": "Erbium code block block.",
-  "dependencies": ["@base-ui/react", "@pierre/highlights"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@pierre/highlights@^0.7.0"],
   "registryDependencies": [
     "@erbium/code-block-classes",
     "@erbium/code-language-icon",

@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Border Beam",
   "description": "Erbium border beam block.",
-  "dependencies": ["@base-ui/utils"],
+  "dependencies": ["@base-ui/utils@^0.6.0"],
   "registryDependencies": ["@erbium/skeleton-hints"],
   "files": [
     {

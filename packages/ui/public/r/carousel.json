@@ -5,10 +5,10 @@
   "title": "Carousel",
   "description": "Erbium carousel component.",
   "dependencies": [
-    "@base-ui/react",
-    "@erbium-ui/react@^0.17.0",
-    "class-variance-authority",
-    "motion"
+    "@base-ui/react@^1.10.0",
+    "@erbium-ui/react@^0.18.0",
+    "class-variance-authority@^0.7.1",
+    "motion@^15.0.3"
   ],
   "registryDependencies": [
     "@erbium/button",

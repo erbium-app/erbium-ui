@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Composer: Agent",
   "description": "Attach a file or drop it into the draft. Open the [Context Meter](/docs/blocks/context-meter) to inspect the sample conversation’s token usage. Submit a task, and the button becomes Stop until the simulated agent is done. This one has no queue, so the next task waits in the box.",
-  "dependencies": ["@erbium-ui/react@^0.17.0"],
+  "dependencies": ["@erbium-ui/react@^0.18.0"],
   "registryDependencies": [
     "@erbium/composer",
     "@erbium/context-meter",

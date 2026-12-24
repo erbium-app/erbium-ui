@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Selection Popover",
   "description": "Erbium selection popover component.",
-  "dependencies": ["@base-ui/react", "@erbium-ui/react@^0.17.0"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.18.0"],
   "registryDependencies": [
     "@erbium/menu-classes",
     "@erbium/popover-classes",

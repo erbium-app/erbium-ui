@@ -5,9 +5,9 @@
   "title": "Navigation Menu",
   "description": "Erbium navigation menu component.",
   "dependencies": [
-    "@base-ui/react",
-    "@tanstack/react-router",
-    "class-variance-authority"
+    "@base-ui/react@^1.10.0",
+    "@tanstack/react-router@^1.172.1",
+    "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": [
     "@erbium/button-classes",

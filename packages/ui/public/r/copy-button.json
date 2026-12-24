@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Copy Button",
   "description": "Erbium copy button block.",
-  "dependencies": ["@base-ui/react"],
+  "dependencies": ["@base-ui/react@^1.10.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/copy-to-clipboard",

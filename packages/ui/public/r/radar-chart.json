@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Radar Chart",
   "description": "Erbium radar chart component.",
-  "dependencies": ["@tanstack/charts", "d3-shape"],
+  "dependencies": ["@tanstack/charts@^1.6.1", "d3-shape@^3.2.1"],
   "registryDependencies": ["@erbium/chart"],
   "files": [
     {
