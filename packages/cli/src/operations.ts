@@ -26,6 +26,7 @@ import type { Lock, LockedItem } from "#project";
 import { normalizeItem, openRegistry } from "#registry";
 import { hash, parseJson, revision } from "#revision";
 import type { Snapshot } from "#revision";
+import { repositoryImporters } from "#usage";
 
 type Mode = "add" | "adopt" | "update" | "remove" | "diff" | "status" | "check";
 
@@ -718,6 +719,56 @@ const lockWrite = async (
   return { content, previous, target: lockPath };
 };
 
+/** When the registry dropped an item, for registries that publish their history. */
+const removalDates = async (registry: Registry, ids: readonly string[]) => {
+  const releases = await registry.history().catch(() => []);
+
+  // Releases are newest first, so the one before the last to ship an item is the one that dropped it.
+  return ids.map(
+    (id) =>
+      releases[
+        releases.findIndex((release) => Object.hasOwn(release.items, id)) - 1
+      ]?.date
+  );
+};
+
+/*
+ * What the person has to do about each item the registry no longer ships. A dry run has not
+ * rewritten its files yet, so their old imports do not count.
+ */
+const retiredItems = async (
+  root: string,
+  registry: Registry,
+  items: Readonly<Record<string, LockedItem>>,
+  rewritten: readonly string[]
+) => {
+  const retired = Object.entries(items).filter(
+    ([id]) => registry.items[id] === undefined
+  );
+
+  if (retired.length === 0) {
+    return [];
+  }
+
+  const [dates, importers] = await Promise.all([
+    removalDates(
+      registry,
+      retired.map(([id]) => id)
+    ),
+    repositoryImporters(
+      root,
+      retired.map(([, item]) => Object.keys(item.files)),
+      rewritten
+    ),
+  ]);
+
+  return retired.map(([id], index) => ({
+    id,
+    removedOn: dates[index]?.slice(0, 10),
+    importedBy: importers?.[index],
+  }));
+};
+
 const change = async (
   root: string,
   mode: Mode,
@@ -762,7 +813,12 @@ const change = async (
   // Only an unnamed update looks at every tracked item.
   const retired =
     mode === "update" && names.length === 0
-      ? Object.keys(items).filter((id) => registry.items[id] === undefined)
+      ? await retiredItems(
+          root,
+          registry,
+          items,
+          options.dryRun ? writes.map((write) => write.target) : []
+        )
       : [];
 
   return {

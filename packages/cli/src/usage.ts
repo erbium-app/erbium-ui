@@ -10,7 +10,7 @@ import { importSpecifiers, resolveLocalImport } from "#imports";
 import { loadLock, readText, safePath } from "#project";
 import { openRegistry } from "#registry";
 import { hash, parseJson } from "#revision";
-import { locateProject } from "#workspace";
+import { locateProject, repositoryPackages } from "#workspace";
 
 const trackedFiles = (root: string) =>
   execFileSync(
@@ -21,6 +21,7 @@ const trackedFiles = (root: string) =>
       cwd: root,
       encoding: "utf-8",
       maxBuffer: 16 * 1024 * 1024,
+      stdio: "pipe",
     }
   )
     .split("\0")
@@ -81,6 +82,42 @@ const consumingFiles = (
   }
 
   return { direct, all };
+};
+
+/**
+ * The files in the repository that import any file of each group, from outside the group. Without
+ * Git there is no list of source files to search, so the answer is `undefined`.
+ */
+export const repositoryImporters = async (
+  project: string,
+  groups: readonly (readonly string[])[],
+  ignored: readonly string[]
+) => {
+  // Fails outside a Git checkout.
+  const found = await repositoryPackages(project)
+    .then(async ({ root }) => ({
+      root,
+      graph: await importGraph(root, trackedFiles(root)),
+    }))
+    .catch(() => null);
+
+  const absolute = (target: string) => path.join(project, target);
+  const skipped = new Set(ignored.map(absolute));
+
+  return found === null
+    ? undefined
+    : groups.map((group) => {
+        const targets = group.map(absolute);
+        const own = new Set(targets);
+
+        return [...consumingFiles(found.graph, targets).direct]
+          .flatMap((file) =>
+            own.has(file) || skipped.has(file)
+              ? []
+              : [path.relative(found.root, file)]
+          )
+          .toSorted();
+      });
 };
 
 /** The deepest package directory holding a file; `packages` lists the deepest first. */

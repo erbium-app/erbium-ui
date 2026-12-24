@@ -12,7 +12,7 @@ import { normalizeItem, openRegistry } from "#registry";
 import { defaultRegistry, saveRegistryConfig } from "#registry-config";
 import { parseJson } from "#revision";
 
-const docsSite = "https://ui.erbium.app";
+export const docsSite = "https://ui.erbium.app";
 
 const configRecord = Schema.decodeUnknownSync(
   Schema.Record(Schema.String, Schema.Json)

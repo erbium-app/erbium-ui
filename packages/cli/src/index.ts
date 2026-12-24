@@ -10,6 +10,7 @@ import { Argument, CliError, Command, Flag } from "effect/cli";
 import {
   changes,
   defaultDocs,
+  docsSite,
   documentation,
   history,
   initialize,
@@ -89,6 +90,36 @@ const reportLine = (entry: Report): string[] => {
   ];
 };
 
+type Retired = Extract<Result, { retired: unknown }>["retired"];
+
+const retiredLines = (retired: Retired): string[] => {
+  if (retired.length === 0) {
+    return [];
+  }
+
+  const items = retired.flatMap(({ id, removedOn, importedBy }) => {
+    const when = removedOn === undefined ? "" : ` on ${removedOn}`;
+    const gone = `${id} was removed from the registry${when}.`;
+    const command = `erbium remove ${id}`;
+
+    if (importedBy === undefined) {
+      return [`${gone} Remove your imports of its files, then run ${command}.`];
+    }
+
+    return importedBy.length === 0
+      ? [`${gone} Nothing imports it, so run ${command}.`]
+      : [
+          `${gone} Remove it from your code, then run ${command}. Still imported by:`,
+          ...importedBy.map((file) => `  ${file}`),
+        ];
+  });
+
+  return [
+    ...items,
+    `The changelog says what changed and how to upgrade: ${docsSite}/docs/changelog`,
+  ];
+};
+
 const render = (result: Result, jsonOutput: boolean): string => {
   if (jsonOutput) {
     return JSON.stringify(result, null, 2);
@@ -153,10 +184,7 @@ const render = (result: Result, jsonOutput: boolean): string => {
       `${result.dryRun ? "Would write" : "Wrote"} conflict markers in ${file}.`
   );
 
-  const retired = result.retired.map(
-    (id) =>
-      `${id} was removed upstream. Run erbium remove ${id} once nothing imports it.`
-  );
+  const retired = retiredLines(result.retired);
 
   return [
     summary,

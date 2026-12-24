@@ -145,6 +145,12 @@ const iconUser = (name: string, range: string, needs: string[] = []): Item => ({
   needs,
 });
 
+const historyEntry = (date: string, motion: string | null) => ({
+  changes: { "@erbium/motion": motion },
+  commit: date,
+  date,
+});
+
 describe("erbium CLI installs", () => {
   it("writes chart imports and drops the extensions package exports cannot resolve", async ({
     onTestFinished,
@@ -399,7 +405,11 @@ describe("erbium CLI installs", () => {
   it("updates past a retired item that asked for an older package", async ({
     onTestFinished,
   }) => {
-    const { release, from, run, read } = await workspace(onTestFinished);
+    const { root, project, registry, release, from, run, read } =
+      await workspace(onTestFinished);
+
+    // oxlint-disable-next-line sonarjs/no-os-command-from-path -- git's location differs per machine, so it comes from PATH.
+    execFileSync("git", ["init", "--quiet"], { cwd: root });
 
     // `field` needs `motion`, which a later release renames to `items`.
     await release(
@@ -407,15 +417,35 @@ describe("erbium CLI installs", () => {
       iconUser("field", "^0.1.0", ["motion"])
     );
     from("add", "field", "--skip-install");
+    await writeFile(
+      path.join(project, "src/own.ts"),
+      'import "@app/components/ui/motion";\n'
+    );
 
     await release(
       iconUser("items", "^0.2.0"),
       iconUser("field", "^0.2.0", ["items"])
     );
-    assert.match(
-      from("update", "--skip-install"),
-      /erbium remove @erbium\/motion/u
+
+    await writeFile(
+      path.join(registry, "history.json"),
+      JSON.stringify([
+        historyEntry("2026-02-03", null),
+        historyEntry("2026-01-01", "0".repeat(64)),
+      ])
     );
+
+    const output = from("update", "--skip-install");
+    assert.match(
+      output,
+      /motion was removed from the registry on 2026-02-03\./u
+    );
+    assert.match(
+      output,
+      /Still imported by:\n {2}packages\/app\/src\/own\.ts/u
+    );
+    assert.match(output, /erbium remove @erbium\/motion/u);
+    assert.match(output, /\/docs\/changelog/u);
     assert.doesNotMatch(await read(".erbium/lock.json"), /\^0\.1\.0/u);
 
     run("remove", "motion");
