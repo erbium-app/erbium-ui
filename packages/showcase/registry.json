@@ -9057,7 +9057,7 @@
       "name": "composer-model",
       "type": "registry:block",
       "title": "Composer: Model",
-      "description": "The model picker sits at the leading edge of the toolbar beside the tools. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
+      "description": "The tools come first at the leading edge of the toolbar, followed by a compact model picker whose trigger hugs the selected model and free tag. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/icons@^0.1.1",
@@ -24454,7 +24454,7 @@
       "name": "select-models",
       "type": "registry:block",
       "title": "Select: Models",
-      "description": "Compose a model picker from a searchable `Select`. The trigger shows the selected provider mark, model name and free tag. The popup groups recent and provider models with icons, reasoning-level tags and free tags. The reasoning effort control stays fixed at the bottom while the list scrolls. This is an app composition; the model catalog, availability and saved choices belong to the host.",
+      "description": "Compose a model picker from a searchable `Select`. The trigger shows the selected provider mark, model name and free tag, sizing to its content. The popup groups recent and provider models with icons, reasoning-level tags and free tags. The reasoning effort control stays fixed at the bottom while the list scrolls. This is an app composition; the model catalog, availability and saved choices belong to the host.",
       "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
       "registryDependencies": [
         "@erbium/badge",

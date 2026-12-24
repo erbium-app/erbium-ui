@@ -379,7 +379,7 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
     >
       <SelectTrigger
         aria-label="Model"
-        className={cn("w-48 surface-flat", className)}
+        className={cn("w-fit max-w-44 justify-start surface-flat", className)}
         size="sm"
       >
         {selectedProvider !== undefined && (
@@ -388,7 +388,7 @@ const ModelSelector = ({ className }: ModelSelectorProps = {}) => {
             name={selectedProvider.icon}
           />
         )}
-        <SelectValue placeholder="Choose a model">
+        <SelectValue className="flex-initial" placeholder="Choose a model">
           {selectedModel === undefined ? null : (
             <>
               <Truncate className="min-w-0" tooltip>
