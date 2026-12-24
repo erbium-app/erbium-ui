@@ -10,6 +10,7 @@ import {
   AutocompleteTrigger,
   AutocompleteValue,
 } from "./autocomplete";
+import { Calendar } from "./calendar";
 import { ChipLabel } from "./chip";
 import {
   Combobox,
@@ -33,6 +34,12 @@ import {
   CommandItem,
   CommandList,
 } from "./command";
+import {
+  DatePicker,
+  DatePickerCalendar,
+  DatePickerContent,
+  DatePickerTrigger,
+} from "./date-picker";
 import { Field, FieldLabel } from "./field";
 
 const cities = ["Berlin", "Lisbon", "Mérida"];
@@ -172,5 +179,88 @@ describe("Command", () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText("Search").props.value).toBe("op");
+  });
+});
+
+describe("Calendar", () => {
+  it("jumps to a year from its menu", async () => {
+    await renderApp(
+      <Calendar
+        captionLayout="dropdown"
+        defaultMonth={new Date(2026, 4, 1)}
+        endMonth={new Date(2026, 11, 1)}
+        locale="en-GB"
+        startMonth={new Date(2020, 0, 1)}
+      />
+    );
+    await fireEvent.press(screen.getByRole("combobox", { name: "Year" }));
+
+    expect(screen.queryByRole("option", { name: "2019" })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("option", { name: "2021" }));
+
+    expect(
+      screen.getByRole("button", { name: "Tuesday, 4 May 2021" })
+    ).toBeTruthy();
+  });
+});
+
+describe("DatePicker", () => {
+  const picker = (
+    <DatePickerContent aria-label="Calendar">
+      <DatePickerCalendar />
+    </DatePickerContent>
+  );
+
+  const press = async (name: string) => {
+    await fireEvent.press(screen.getByRole("button", { name }));
+  };
+
+  it("shows the picked day and closes", async () => {
+    const onValueChange = jest.fn<(value: Date | null) => void>();
+    await renderApp(
+      <Field>
+        <FieldLabel>Departure</FieldLabel>
+        <DatePicker
+          defaultValue={new Date(2026, 5, 9)}
+          locale="en-GB"
+          onValueChange={onValueChange}
+        >
+          <DatePickerTrigger />
+          {picker}
+        </DatePicker>
+      </Field>
+    );
+    await fireEvent.press(screen.getByRole("combobox", { name: "Departure" }));
+    await press("Friday, 12 June 2026");
+    await wait(50);
+
+    expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 5, 12));
+    expect(screen.getByText("12 Jun 2026")).toBeTruthy();
+    expect(screen.queryByText("June 2026")).toBeNull();
+  });
+
+  it("stays open until a range has ended", async () => {
+    await renderApp(
+      <DatePicker
+        defaultOpen
+        defaultValue={{ from: new Date(2026, 5, 1), to: new Date(2026, 5, 2) }}
+        locale="en-GB"
+        mode="range"
+      >
+        <DatePickerTrigger aria-label="Stay" />
+        {picker}
+      </DatePicker>
+    );
+    await press("Tuesday, 9 June 2026");
+    await wait(50);
+
+    expect(screen.getByText("June 2026")).toBeTruthy();
+
+    await press("Friday, 12 June 2026");
+    await wait(50);
+
+    expect(screen.queryByText("June 2026")).toBeNull();
+    expect(screen.getByText("9 Jun 2026 – 12 Jun 2026")).toBeTruthy();
   });
 });

@@ -63,6 +63,7 @@ Expo decides which versions work together, so `vp run update` leaves its package
 - A segment or tab is as wide as its label. To fill a row, give each one `flex-1`: Yoga stretches a row that fits its content as soon as a child has `grow`.
 - `Control.ImageUpload` calls `onPress`; the app opens its own picker.
 
+- `Calendar` counts with `Intl` instead of DayPicker, which draws DOM elements: the locale decides the calendar and the first weekday. Its value is `value`/`onValueChange`, and `null` when empty. It has no week numbers, time zones or several months side by side. `DatePicker` has no typed input. Hermes says `gregory` for Persian, so `calendarOf` corrects it.
 - `Drawer` rises from the bottom only, shows its handle by default and has no page indent.
 - `ComboboxInput` is the search inside the drawer; the field is `ComboboxTrigger`, and `ComboboxChipsTrigger` replaces `ComboboxChipsInput`. `CommandItem` runs from `onSelect`, since the return key has no press event.
 
@@ -87,9 +88,8 @@ Nothing is published.
 | Step | Components | Waits for |
 | --- | --- | --- |
 | 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Nothing: their logic is in `packages/core` |
-| 2. Pickers, inside the drawer | calendar, date picker | Nothing |
-| 3. Forms | form, questionnaire | Steps 1 and 2, and TanStack Form as the binding |
-| 4. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
+| 2. Forms | form, questionnaire | Step 1, and TanStack Form as the binding |
+| 3. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
 | Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
 
 For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.
