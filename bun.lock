@@ -380,6 +380,7 @@
         "@types/d3-shape": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
+        "colorjs.io": "catalog:",
         "effect": "catalog:",
         "jsdom": "catalog:",
         "react": "catalog:",

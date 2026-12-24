@@ -134,8 +134,7 @@ const CodeBlockToken = ({
       data-bold={
         htmlStyle?.["--hls-light-font-weight"] === undefined ? undefined : ""
       }
-      // oxlint-disable-next-line erbium-controls/no-theme-variant -- Shiki's dual-theme output carries per-token colours for each Vitesse theme; they are upstream data, not Erbium tokens.
-      className="bg-(--hls-light-bg) text-(--hls-light) data-bold:font-bold data-italic:italic dark:bg-(--hls-dark-bg) dark:text-(--hls-dark)"
+      className="text-syntax data-bold:font-bold data-italic:italic"
     >
       {content}
     </span>

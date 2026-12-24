@@ -30,7 +30,7 @@ Erbium adds tokens for a few more interface roles:
 - **Links and selection:** `link`, `selection`, and `selection-foreground` style links and selected text independently of primary actions.
 - **Feedback:** `success`, `warning`, and `info` join `error`, which replaces Shadcn's `destructive`. Each has a foreground color and a soft background pair for quieter feedback.
 - **Categories:** `tag-*` colors distinguish labels without implying a status.
-- **Code and loading:** `code`, `code-foreground`, and `code-highlight` style code blocks; `skeleton` and `skeleton-highlight` style loading placeholders.
+- **Code and loading:** `code`, `code-foreground`, and `code-highlight` style code blocks; `syntax-lightness-min` and `syntax-lightness-max` limit the lightness of syntax colors, so comments and punctuation keep their hue and stay readable; `skeleton` and `skeleton-highlight` style loading placeholders.
 - **Overlays and cursors:** Dedicated colors style backdrops and cursor rendering.
 - **Interaction:** `accent`, `accent-pressed`, and `accent-selected` paint hover, press, and selection on every surface.
 - **Surfaces:** `surface-*` colors define layered backgrounds, edges, highlights, and shadows.

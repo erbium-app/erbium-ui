@@ -21,7 +21,7 @@ For a flush action inside a field, follow the [Copy Button composition](/docs/bl
 const { copyToClipboard, isCopied, isPending, error } = useCopyToClipboard({
   timeout: 2000,
   onCopy: () => console.info("Copy completed"),
-  onError: reportError,
+  onError: (error) => reportError(error),
 });
 ```
 
