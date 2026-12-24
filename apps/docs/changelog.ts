@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 import reactNativePackage from "@erbium-ui/react-native/package.json" with { type: "json" };
 import reactPackage from "@erbium-ui/react/package.json" with { type: "json" };
@@ -282,9 +282,10 @@ export const buildChangelog = (input: ChangelogInput) => {
   };
 };
 
-const readNotes = (directory: URL) =>
+/** The upgrade notes by version. Git keeps no empty folder, so before the first note there is none. */
+export const readNotes = (directory: URL) =>
   new Map(
-    readdirSync(directory).flatMap((file) =>
+    (existsSync(directory) ? readdirSync(directory) : []).flatMap((file) =>
       file.endsWith(".md")
         ? [
             [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildChangelog, recentPages } from "./changelog";
+import { buildChangelog, readNotes, recentPages } from "./changelog";
 import type { Commit } from "./commits";
 
 const button = "packages/ui/src/components/button.tsx";
@@ -204,5 +204,11 @@ describe(recentPages, () => {
       "/4",
       "/3",
     ]);
+  });
+});
+
+describe(readNotes, () => {
+  it("finds no notes when the folder is missing", () => {
+    expect(readNotes(new URL("no-such-folder/", import.meta.url)).size).toBe(0);
   });
 });
