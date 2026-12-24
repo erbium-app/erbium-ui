@@ -196,6 +196,13 @@ interface SidebarRootProps extends React.ComponentProps<"div"> {
 const sidebarHeaderSizing =
   "[--sidebar-header-height:calc(var(--control-height-large)+2*var(--space-tight))]";
 
+// The mobile sheet and desktop panel share one inner frame. An inset panel pads the frame
+// itself, so its sections and rows line up with the page's edges; a plain panel stays flush and
+// lets its sections carry the inset. The fallback covers the mobile sheet, whose portal is
+// outside the root's variables.
+const sidebarInnerClassName =
+  "flex min-h-0 flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:bg-transparent group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap,var(--space-related))";
+
 // Navigation parts can also render outside a sidebar, such as in a settings dialog.
 const sidebarItemPadding =
   "px-(--sidebar-item-inset,calc((var(--control-height-large)-0.875rem)/2))";
@@ -372,7 +379,7 @@ const sidebarContainerVariants = cva(
         // there: the page's rim is a shadow just outside its box, under this panel, and the root
         // already fills the frame with the sidebar colour.
         inset:
-          "[--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
+          "group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
           "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon) group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-end group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-start group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-start group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-end",
       },
@@ -415,8 +422,9 @@ const SidebarPanel = ({
           dir={dir}
           data-slot="sidebar"
           data-mobile="true"
+          data-variant={variant}
           className={cn(
-            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-section-inset:var(--panel-padding)] [--sidebar-width:18rem]",
+            "group/sidebar w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-width:18rem]",
             sidebarHeaderSizing
           )}
           showCloseButton={false}
@@ -433,7 +441,7 @@ const SidebarPanel = ({
           </SheetHeader>
           <div
             data-slot="sidebar-inner"
-            className="flex min-h-0 w-full flex-1 flex-col"
+            className={cn(sidebarInnerClassName, "w-full flex-1")}
           >
             {children}
           </div>
@@ -471,7 +479,7 @@ const SidebarPanel = ({
       >
         <div
           data-slot="sidebar-inner"
-          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:bg-transparent group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
+          className={cn(sidebarInnerClassName, "size-full")}
         >
           {children}
         </div>
@@ -940,10 +948,9 @@ const SidebarInset = ({
 /* ------------------------------------------------------------------------------------------ */
 
 /*
- * Header, sections and footer pad their content from the panel's inline edges by
- * `--sidebar-section-inset`: the sheet uses the standard panel padding, and the inset desktop panel
- * uses zero because its outer gap already provides spacing. Other compositions use
- * the related spacing token.
+ * Header, sections and footer pad their content from the panel's inline edges. An inset panel
+ * already pads its inner frame, so they drop their own inset; a plain panel or a composition
+ * outside a panel uses the related spacing token.
  *
  * Nothing changes layout when the panel collapses to icons: the panel only narrows and clips.
  * Rows keep their padding, `--sidebar-item-inset`, which centres a 14px icon in a column one
@@ -953,7 +960,7 @@ const SidebarInset = ({
  * width animates, and labels slide under the panel's edge.
  */
 const sidebarSectionPadding =
-  "px-(--sidebar-section-inset,var(--space-related))";
+  "px-related group-data-[variant=inset]/sidebar:px-0";
 
 /*
  * The header at the top of the panel centres its first row in a band `--sidebar-header-height`
@@ -968,7 +975,7 @@ const SidebarHeader = ({
   <div
     data-slot="sidebar-header"
     className={cn(
-      "grid gap-related py-2 [[data-slot=sidebar-inner]>&:first-child]:grid-rows-[minmax(var(--sidebar-header-height),auto)] [[data-slot=sidebar-inner]>&:first-child]:items-center [[data-slot=sidebar-inner]>&:first-child]:pt-0",
+      "grid gap-related py-2 [[data-slot=sidebar-inner]>&:first-child]:grid-rows-[minmax(var(--sidebar-header-height),auto)] [[data-slot=sidebar-inner]>&:first-child]:items-center [[data-slot=sidebar-inner]>&:first-child]:pt-0 [[data-slot=sidebar-view]>&:first-child]:grid-rows-[minmax(var(--sidebar-header-height),auto)] [[data-slot=sidebar-view]>&:first-child]:items-center [[data-slot=sidebar-view]>&:first-child]:pt-0",
       sidebarSectionPadding,
       className
     )}
@@ -1335,7 +1342,7 @@ const SidebarSectionAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+(--spacing(1)))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "touch-target absolute inset-e-3 top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden group-data-[variant=inset]/sidebar:inset-e-1 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
         type: "button",
