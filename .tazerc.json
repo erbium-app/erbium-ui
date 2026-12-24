@@ -1,5 +1,28 @@
 {
-  "exclude": ["@tanstack/react-router", "@tanstack/router-core", "csstype"],
+  "exclude": [
+    "@expo/metro-runtime",
+    "@react-native/babel-preset",
+    "@react-native/jest-preset",
+    "@tanstack/react-router",
+    "@tanstack/router-core",
+    "babel-preset-expo",
+    "csstype",
+    "expo",
+    "expo-constants",
+    "expo-dev-client",
+    "expo-font",
+    "expo-linking",
+    "expo-router",
+    "expo-splash-screen",
+    "expo-status-bar",
+    "expo-system-ui",
+    "react-native",
+    "react-native-reanimated",
+    "react-native-safe-area-context",
+    "react-native-screens",
+    "react-native-svg",
+    "react-native-worklets"
+  ],
   "packageMode": {
     "typescript": "minor"
   }

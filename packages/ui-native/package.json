@@ -41,6 +41,7 @@
     "@erbium-ui/fonts": "workspace:*",
     "@erbium-ui/icons": "workspace:*",
     "@erbium-ui/react-native": "workspace:*",
+    "@swmansion/react-native-bottom-sheet": "catalog:native",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "react-native-reanimated": "catalog:native",

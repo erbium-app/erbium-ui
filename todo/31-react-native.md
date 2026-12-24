@@ -36,6 +36,21 @@ A module moves to `packages/core` when native needs it: number, pagination, rela
 - A showcase is a whole screen in `src/showcases`, listed in `src/lib/showcases.ts`. Its preview is the live screen, scaled down, so it needs no pictures for light and dark.
 - The header switches light and dark on every screen. Following the device and right-to-left are in the settings on the home screen.
 
+- It runs as a development build, since Expo Go has no `@swmansion/react-native-bottom-sheet`. `vp run --filter @erbium/native android` builds and installs it once; after that `start` is enough until a package with native code changes. The app id is `app.erbium.showcase`: `native` is a Java keyword and cannot be part of it.
+- A native build needs about 10 GB, and more for iOS.
+
+## Versions
+
+Expo decides which versions work together, so `vp run update` leaves its packages alone (`.tazerc.json`). Raise them with `vp exec expo install --fix` in `apps/native`, build both platforms, and check this table. Everything not listed is at its latest version (December 2026).
+
+| Package | Version | Latest | Why |
+| --- | --- | --- | --- |
+| `expo` | 58 | 59 is a preview | Move when SDK 59 is stable |
+| `react-native`, `@react-native/*` | 0.88.2 | 0.89.1 | The version SDK 58 is built for |
+| `react` | 19.3.0 | 19.3.1 | Has to match the renderer inside React Native 0.88.2 |
+| `react-native-worklets` | 0.14.3 | 0.15.0 | 0.15 does not compile with `expo-modules-core` 58: it needs `WORKLETS_STABLE_API_TARGET`, which Expo sets from SDK 59 |
+| `react-native-reanimated` | 4.8.1 | 4.9.0 | 4.9 needs Worklets 0.15 |
+
 ## Differences from the web
 
 - Tooltip opens on a long press. A submenu opens over its menu. Toasts stand in a column at the top.
@@ -62,8 +77,6 @@ Nothing is published.
 
 **Not checked:** iOS, and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
 
-**Known bug:** on Android in Expo Go, a popped screen loses its content before it slides out, and after a few deep links in a row the app can stay blank until it reloads. The cause is not known. A development build was not tried.
-
 **What remains to port**
 
 | Step | Components | Waits for |
@@ -81,7 +94,7 @@ For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigatio
 
 1. The CLI prints "is declared as 4.7.1; the registry requests >=4.1.0" for an exact version that satisfies the range (`packages/cli/src/packages.ts`). Stay quiet then.
 2. Write `packages/react-native/README.md`, `init --native` in `packages/content/cli.md`, and native rules in `.ruler/`, then run `vp run ruler:apply`.
-3. Exclude the packages Expo pins from `vp run update` in `.tazerc.json`; check Knip; test the native icon and font files.
+3. Check Knip; test the native icon and font files.
 4. Run `vp run registry:check`, Stylelint and the full `vp run check`, and confirm `/r/erbium` did not change.
 5. Screenshots or video from the app for the docs.
 

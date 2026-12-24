@@ -7,9 +7,12 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android"],
-    "ios": { "bundleIdentifier": "app.erbium.native", "supportsTablet": true },
+    "ios": {
+      "bundleIdentifier": "app.erbium.showcase",
+      "supportsTablet": true
+    },
     "android": {
-      "package": "app.erbium.native",
+      "package": "app.erbium.showcase",
       "predictiveBackGestureEnabled": false
     },
     "plugins": ["expo-router", "expo-font", "expo-splash-screen"],
