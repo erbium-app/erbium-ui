@@ -37,6 +37,6 @@ export const Route = createFileRoute("/_app/w/$workspaceSlug")({
       api.chats.list({ params: { workspaceSlug: workspace.slug } })
     );
 
-    return { crumb: workspace.name, chats, workspace };
+    return { chats, workspace };
   },
 });
