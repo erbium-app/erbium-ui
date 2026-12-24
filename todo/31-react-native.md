@@ -21,6 +21,8 @@ A module moves to `packages/core` when native needs it: number, pagination, rela
 
 - Names follow the web components. `onPress` replaces `onClick`; there is no hover, hotkey or cursor.
 - No dependency on `@rn-primitives`, HeroUI Native or PanelUI, and no code copied from them. They were read for behaviour only.
+- Drawer and Sheet are one component, `Drawer`. The primitive holds the state and draws no sheet; the styled one draws it with `@swmansion/react-native-bottom-sheet`, which moves it on the UI thread. It renders inside our own portal rather than the library's, so toasts, nested popups and contexts keep working.
+- Pickers open in a `Drawer` as tall as the screen, through `picker-drawer.tsx`. `Combobox` and `Autocomplete` share their parts, and have no popup in the primitive: `useComboboxPopup` connects one.
 - Popups unmount when they close. Their layer stays one frame, without touches, so an exit animation can run.
 - One portal store decides order, the back button and what a screen reader can reach. `contexts` on a portal carries an app's React contexts into it.
 - `Part` merges a consumer's props with its own: handlers run consumer first, styles and accessibility state merge, and state becomes `data-*` for Uniwind's `data-checked:` classes.
@@ -61,6 +63,9 @@ Expo decides which versions work together, so `vp run update` leaves its package
 - A segment or tab is as wide as its label. To fill a row, give each one `flex-1`: Yoga stretches a row that fits its content as soon as a child has `grow`.
 - `Control.ImageUpload` calls `onPress`; the app opens its own picker.
 
+- `Drawer` rises from the bottom only, shows its handle by default and has no page indent.
+- `ComboboxInput` is the search inside the drawer; the field is `ComboboxTrigger`, and `ComboboxChipsTrigger` replaces `ComboboxChipsInput`. `CommandItem` runs from `onSelect`, since the return key has no press event.
+
 ## Notes from the reference projects
 
 - rn-primitives clamps a popup to the screen but never flips it, so it can cover its trigger. Its back handler keeps old closures, and a context menu opened by a screen reader appears at 0,0.
@@ -82,10 +87,9 @@ Nothing is published.
 | Step | Components | Waits for |
 | --- | --- | --- |
 | 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Nothing: their logic is in `packages/core` |
-| 2. Panels | drawer, sheet | One bottom sheet or two components, and `react-native-gesture-handler` |
-| 3. Pickers, inside the panel | combobox, autocomplete, command, cascader, calendar, date picker | Step 2 |
-| 4. Forms | form, questionnaire | Steps 1 to 3, and TanStack Form as the binding |
-| 5. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Step 2 for gestures |
+| 2. Pickers, inside the drawer | cascader, calendar, date picker | Nothing |
+| 3. Forms | form, questionnaire | Steps 1 and 2, and TanStack Form as the binding |
+| 4. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
 | Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
 
 For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.

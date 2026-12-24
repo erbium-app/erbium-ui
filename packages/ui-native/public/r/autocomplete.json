@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium autocomplete for React Native.",
+  "files": [
+    {
+      "content": "import {\n  Autocomplete as AutocompletePrimitive,\n  AutocompleteContext,\n  useAutocompletePopup,\n} from \"@erbium-ui/react-native/autocomplete\";\n\nimport {\n  ComboboxClear,\n  ComboboxCollection,\n  ComboboxEmpty,\n  ComboboxGroup,\n  ComboboxInput,\n  ComboboxItem,\n  ComboboxLabel,\n  ComboboxList,\n  ComboboxSeparator,\n  ComboboxStatus,\n  ComboboxTrigger,\n  ComboboxValue,\n} from \"@/registry/erbium/ui/combobox\";\nimport type { ComboboxInputProps } from \"@/registry/erbium/ui/combobox\";\nimport { PickerDrawer } from \"@/registry/erbium/ui/picker-drawer\";\nimport type { PickerDrawerProps } from \"@/registry/erbium/ui/picker-drawer\";\n\n/** A text field with suggestions. The text may be anything; a suggestion only fills it in. */\nconst Autocomplete = AutocompletePrimitive.Root;\n\ntype AutocompletePopupProps = Omit<PickerDrawerProps, \"open\" | \"setOpen\">;\n\n/** The drawer with the text field and its suggestions. */\nconst AutocompletePopup = ({\n  contexts = [],\n  ...props\n}: AutocompletePopupProps) => {\n  const { open, setOpen } = useAutocompletePopup();\n\n  return (\n    <PickerDrawer\n      {...props}\n      contexts={[AutocompleteContext, ...contexts]}\n      open={open}\n      setOpen={setOpen}\n    />\n  );\n};\n\n/** The text field at the top of the drawer. The return key accepts the text. */\nconst AutocompleteInput = (props: ComboboxInputProps) => (\n  <ComboboxInput autoFocus returnKeyType=\"done\" {...props} />\n);\n\nexport { Autocomplete, AutocompleteInput, AutocompletePopup };\n\nexport {\n  ComboboxClear as AutocompleteClear,\n  ComboboxCollection as AutocompleteCollection,\n  ComboboxEmpty as AutocompleteEmpty,\n  ComboboxGroup as AutocompleteGroup,\n  ComboboxItem as AutocompleteItem,\n  ComboboxLabel as AutocompleteGroupLabel,\n  ComboboxList as AutocompleteList,\n  ComboboxSeparator as AutocompleteSeparator,\n  ComboboxStatus as AutocompleteStatus,\n  ComboboxTrigger as AutocompleteTrigger,\n  ComboboxValue as AutocompleteValue,\n};\n\nexport { useAutocompleteItems } from \"@erbium-ui/react-native/autocomplete\";\n\nexport type { AutocompletePopupProps };\n",
+      "path": "src/components/autocomplete.tsx",
+      "target": "@ui/autocomplete.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "autocomplete",
+  "title": "Autocomplete",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+  "registryDependencies": ["@erbium/combobox", "@erbium/picker-drawer"]
+}

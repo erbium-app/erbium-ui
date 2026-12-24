@@ -1,14 +1,16 @@
-import * as React from "react";
 import { StyleSheet, View } from "react-native";
 
-import type { ViewElement } from "#internal/elements";
 import { Part } from "#internal/part";
 import type {
   PressablePartProps,
   TextPartProps,
   ViewPartProps,
 } from "#internal/part";
-import { createPopup, measure, useControlledOpen } from "#internal/popup";
+import {
+  createPopup,
+  useControlledOpen,
+  useKeyboardOverlap,
+} from "#internal/popup";
 import type {
   PopupChangeDetails,
   PopupPortalProps,
@@ -16,7 +18,6 @@ import type {
   PopupState,
   PopupTriggerState,
 } from "#internal/popup";
-import { useKeyboardTop } from "#internal/use-keyboard";
 import { usePortalInsets } from "#portal/index";
 
 type DialogRootProps = PopupRootProps;
@@ -68,27 +69,18 @@ const createDialog = (name: string, role: "dialog" | "alertdialog") => {
   const Viewport = (props: DialogViewportProps) => {
     const { open } = popup.usePopup(`${name}.Viewport`);
     const insets = usePortalInsets();
-    const keyboardTop = useKeyboardTop();
-    const ref = React.useRef<ViewElement>(null);
-    const [bottom, setBottom] = React.useState(0);
-
-    const covered =
-      keyboardTop === null ? 0 : Math.max(0, bottom - keyboardTop);
+    const { onLayout, overlap, ref } = useKeyboardOverlap();
 
     return (
       <View
         collapsable={false}
-        onLayout={() => {
-          measure(ref.current, ({ height, y }) => {
-            setBottom(y + height);
-          });
-        }}
+        onLayout={onLayout}
         pointerEvents="box-none"
         ref={ref}
         style={[
           StyleSheet.absoluteFill,
           {
-            paddingBottom: Math.max(insets.bottom, covered),
+            paddingBottom: Math.max(insets.bottom, overlap),
             paddingLeft: insets.left,
             paddingRight: insets.right,
             paddingTop: insets.top,

@@ -54,13 +54,16 @@
   "exports": {
     "./accordion": "./src/accordion/index.tsx",
     "./alert-dialog": "./src/alert-dialog/index.tsx",
+    "./autocomplete": "./src/autocomplete/index.tsx",
     "./avatar": "./src/avatar/index.tsx",
     "./button": "./src/button/index.tsx",
     "./checkbox": "./src/checkbox/index.tsx",
     "./collapsible": "./src/collapsible/index.tsx",
+    "./combobox": "./src/combobox/index.tsx",
     "./context-menu": "./src/context-menu/index.tsx",
     "./dialog": "./src/dialog/index.tsx",
     "./direction": "./src/direction/index.tsx",
+    "./drawer": "./src/drawer/index.tsx",
     "./field": "./src/field/index.tsx",
     "./input": "./src/input/index.tsx",
     "./menu": "./src/menu/index.tsx",
@@ -96,6 +99,10 @@
         "types": "./dist/alert-dialog/index.d.ts",
         "default": "./dist/alert-dialog/index.js"
       },
+      "./autocomplete": {
+        "types": "./dist/autocomplete/index.d.ts",
+        "default": "./dist/autocomplete/index.js"
+      },
       "./avatar": {
         "types": "./dist/avatar/index.d.ts",
         "default": "./dist/avatar/index.js"
@@ -112,6 +119,10 @@
         "types": "./dist/collapsible/index.d.ts",
         "default": "./dist/collapsible/index.js"
       },
+      "./combobox": {
+        "types": "./dist/combobox/index.d.ts",
+        "default": "./dist/combobox/index.js"
+      },
       "./context-menu": {
         "types": "./dist/context-menu/index.d.ts",
         "default": "./dist/context-menu/index.js"
@@ -123,6 +134,10 @@
       "./direction": {
         "types": "./dist/direction/index.d.ts",
         "default": "./dist/direction/index.js"
+      },
+      "./drawer": {
+        "types": "./dist/drawer/index.d.ts",
+        "default": "./dist/drawer/index.js"
       },
       "./field": {
         "types": "./dist/field/index.d.ts",

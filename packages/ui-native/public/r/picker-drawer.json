@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium picker drawer for React Native.",
+  "files": [
+    {
+      "content": "import type { DrawerChangeDetails } from \"@erbium-ui/react-native/drawer\";\nimport * as React from \"react\";\nimport { Pressable, View } from \"react-native\";\nimport type { GestureResponderEvent, TextInput } from \"react-native\";\n\nimport { rowClassName } from \"@/registry/erbium/lib/row-class\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Drawer, DrawerContent, DrawerPanel } from \"@/registry/erbium/ui/drawer\";\nimport type { DrawerPanelProps, DrawerProps } from \"@/registry/erbium/ui/drawer\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { ScrollList } from \"@/registry/erbium/ui/scroll-list\";\nimport { Separator } from \"@/registry/erbium/ui/separator\";\n\n/** Tells a list whether it fills a drawer or stands in a page. */\nconst InDrawerContext = React.createContext(false);\n\n/** A row of a drawer's list, tall enough for a finger. */\nconst pickerRowClassName = cn(rowClassName, \"min-h-11 px-3\");\n\nconst searchInputClassName = \"min-h-0 flex-1 py-0 text-field text-foreground\";\n\n/** The one height of a drawer with a search in it. */\nconst fullHeight = [1] as const;\n\ntype PickerPanelProps = Omit<DrawerPanelProps, \"disablePointerDismissal\">;\n\nconst PickerPanel = ({ children, ...props }: PickerPanelProps) => (\n  <DrawerPanel {...props}>\n    <InDrawerContext.Provider value>{children}</InDrawerContext.Provider>\n  </DrawerPanel>\n);\n\ninterface PickerDrawerProps\n  extends\n    PickerPanelProps,\n    Pick<DrawerProps, \"showSwipeHandle\" | \"snapPoints\"> {\n  open: boolean;\n  /** Returns whether the change stood. */\n  setOpen: (\n    open: boolean,\n    reason: DrawerChangeDetails[\"reason\"],\n    event?: GestureResponderEvent\n  ) => boolean;\n}\n\n/**\n * The drawer a picker opens in. It is as tall as the screen allows: one that follows its content\n * would jump with every letter of a search.\n */\nconst PickerDrawer = ({\n  open,\n  setOpen,\n  showSwipeHandle,\n  snapPoints = fullHeight,\n  ...props\n}: PickerDrawerProps) => (\n  <Drawer\n    onOpenChange={(next, details) => {\n      if (!setOpen(next, details.reason, details.event)) {\n        details.cancel();\n      }\n    }}\n    open={open}\n    showSwipeHandle={showSwipeHandle}\n    snapPoints={snapPoints}\n  >\n    <PickerPanel {...props} />\n  </Drawer>\n);\n\ninterface PickerSearchProps {\n  /** The input. It gets the ref a press on the row focuses. */\n  children: (\n    ref: React.RefObject<React.ComponentRef<typeof TextInput> | null>\n  ) => React.ReactNode;\n  /** What stands before the input instead of the magnifier. */\n  startContent?: React.ReactNode;\n}\n\n/** The search row at the top of a list. It stays in place while the list scrolls. */\nconst PickerSearch = ({ children, startContent }: PickerSearchProps) => {\n  const input = React.useRef<React.ComponentRef<typeof TextInput>>(null);\n\n  return (\n    <View className=\"shrink-0\">\n      <Pressable\n        accessible={false}\n        className=\"min-h-11 flex-row items-center gap-related px-panel\"\n        focusable={false}\n        onPress={() => {\n          input.current?.focus();\n        }}\n      >\n        {startContent ?? (\n          <Icon\n            className=\"size-control-icon text-muted-foreground\"\n            name=\"search-01\"\n          />\n        )}\n        {children(input)}\n      </Pressable>\n      <Separator />\n    </View>\n  );\n};\n\ninterface PickerScrollProps {\n  children?: React.ReactNode;\n}\n\n/** The part that scrolls: the rest of a drawer, or a few rows in a page. */\nconst PickerScroll = ({ children }: PickerScrollProps) =>\n  React.useContext(InDrawerContext) ? (\n    <DrawerContent className=\"p-1.5\">{children}</DrawerContent>\n  ) : (\n    <View className=\"max-h-72 shrink\">\n      <ScrollList>{children}</ScrollList>\n    </View>\n  );\n\nexport {\n  fullHeight,\n  PickerDrawer,\n  pickerRowClassName,\n  PickerPanel,\n  PickerScroll,\n  PickerSearch,\n  searchInputClassName,\n};\n\nexport type { PickerDrawerProps, PickerPanelProps };\n",
+      "path": "src/components/picker-drawer.tsx",
+      "target": "@ui/picker-drawer.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "picker-drawer",
+  "title": "Picker Drawer",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+  "registryDependencies": [
+    "@erbium/drawer",
+    "@erbium/icon",
+    "@erbium/row-class",
+    "@erbium/scroll-list",
+    "@erbium/separator",
+    "@erbium/utils"
+  ]
+}

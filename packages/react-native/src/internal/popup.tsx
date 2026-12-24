@@ -40,6 +40,7 @@ type PopupReason =
   | "item-press"
   | "long-press"
   | "outside-press"
+  | "swipe"
   | "trigger-press";
 
 type PopupChangeDetails = ChangeDetails<PopupReason>;
@@ -144,6 +145,47 @@ const measure = (view: ViewElement | null, callback: (rect: Rect) => void) => {
 
 const claimTouch = () => true;
 
+interface OutsidePressProps {
+  /** Leaves the popup open. */
+  disabled: boolean;
+  popup: PopupContext;
+}
+
+/** Fills the layer behind a modal popup and closes it on a press. */
+const OutsidePress = ({ disabled, popup }: OutsidePressProps) => (
+  <Pressable
+    // Screen readers leave with the escape gesture or the back button instead.
+    accessible={false}
+    importantForAccessibility="no"
+    onPress={(event) => {
+      if (!disabled) {
+        popup.setOpen(false, "outside-press", event);
+      }
+    }}
+    style={StyleSheet.absoluteFill}
+    testID="erbium-outside-press"
+  />
+);
+
+/** How much of a view the keyboard covers. Give the view `ref` and `onLayout`. */
+const useKeyboardOverlap = () => {
+  const keyboardTop = useKeyboardTop();
+  const ref = React.useRef<ViewElement>(null);
+  const [bottom, setBottom] = React.useState(0);
+
+  const onLayout = React.useCallback(() => {
+    measure(ref.current, ({ height, y }) => {
+      setBottom(y + height);
+    });
+  }, []);
+
+  return {
+    onLayout,
+    overlap: keyboardTop === null ? 0 : Math.max(0, bottom - keyboardTop),
+    ref,
+  };
+};
+
 interface PopupOptions {
   /** The root's name, for errors. */
   name: string;
@@ -173,18 +215,7 @@ const createPopup = ({ modal, name }: PopupOptions) => {
       <Portal contexts={contexts} modal={modal}>
         <Context.Provider value={popup}>
           {modal ? (
-            <Pressable
-              // Screen readers leave with the escape gesture or the back button instead.
-              accessible={false}
-              importantForAccessibility="no"
-              onPress={(event) => {
-                if (!disablePointerDismissal) {
-                  popup.setOpen(false, "outside-press", event);
-                }
-              }}
-              style={StyleSheet.absoluteFill}
-              testID="erbium-outside-press"
-            />
+            <OutsidePress disabled={disablePointerDismissal} popup={popup} />
           ) : null}
           {children}
         </Context.Provider>
@@ -469,8 +500,10 @@ const createPopup = ({ modal, name }: PopupOptions) => {
 export {
   createPopup,
   measure,
+  OutsidePress,
   useControlledOpen,
   useComposedRefs,
+  useKeyboardOverlap,
   usePositioner,
 };
 

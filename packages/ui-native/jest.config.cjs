@@ -23,5 +23,7 @@ module.exports = {
   transformIgnorePatterns: [
     "node_modules/(?!(\\.bun/)|((jest-)?react-native[^/]*|@react-native|uniwind)/)",
   ],
+  // The first example compiles every component, which takes a cold cache past the default.
+  testTimeout: 60_000,
   watchman: false,
 };

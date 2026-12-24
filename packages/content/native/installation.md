@@ -15,7 +15,13 @@ Let Expo choose the versions that fit your SDK:
 bunx expo install react-native-reanimated react-native-worklets react-native-svg react-native-safe-area-context expo-font
 ```
 
-If your app uses development builds, rebuild it after this step.
+[Drawer](/docs/native/components/drawer) and the pickers that open in it also need a bottom sheet and React Native 0.82 or later:
+
+```sh
+bunx expo install @swmansion/react-native-bottom-sheet
+```
+
+Expo Go does not contain that package, so an app with a drawer has to run as a [development build](https://docs.expo.dev/develop/development-builds/introduction/). Rebuild a development build after this step.
 
 ## Configure the CLI
 

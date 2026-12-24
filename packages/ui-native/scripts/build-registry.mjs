@@ -55,6 +55,7 @@ const published = new Map(
  * oldest that has what it calls, and never moves a project off the version its SDK chose.
  */
 const nativePackages = new Map([
+  ["@swmansion/react-native-bottom-sheet", ">=1.1.0"],
   ["react-native-reanimated", ">=4.1.0"],
   ["react-native-svg", ">=15.12.0"],
   ["react-native-worklets", ">=0.5.0"],
