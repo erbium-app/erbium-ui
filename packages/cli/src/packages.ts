@@ -111,6 +111,13 @@ const caretLine = (range: string) => {
   return minor > 0 ? `0.${minor}` : `0.0.${patch}`;
 };
 
+/** The versions a range accepts: a caret's line, or one minor for a tilde. */
+const rangeLine = (range: string) => {
+  const [major, minor] = versionParts(range) ?? [];
+
+  return range.startsWith("~") ? `${major}.${minor}` : caretLine(range);
+};
+
 /** Whether a version is known to be in the requested range, so there is nothing to report. */
 const satisfies = (version: string, requested: string) => {
   const [current, wanted] = [versionParts(version), versionParts(requested)];
@@ -144,10 +151,14 @@ const sharedRange = (left: string | undefined, right: string | undefined) => {
     return { range: left ?? right };
   }
 
+  const [operator] = left;
+
   const compatible =
+    (operator === "^" || operator === "~") &&
     [left, right].every(
-      (range) => range.startsWith("^") && versionParts(range) !== undefined
-    ) && caretLine(left) === caretLine(right);
+      (range) => range.startsWith(operator) && versionParts(range) !== undefined
+    ) &&
+    rangeLine(left) === rangeLine(right);
 
   return compatible
     ? { range: isBehind(left, right) ? right : left }

@@ -151,6 +151,12 @@ const historyEntry = (date: string, motion: string | null) => ({
   date,
 });
 
+const markedUser = (name: string, range: string): Item => ({
+  files: [[`@ui/${name}.tsx`, "export {};\n"]],
+  packages: [`marked@${range}`],
+  name,
+});
+
 describe("erbium CLI installs", () => {
   it("writes chart imports and drops the extensions package exports cannot resolve", async ({
     onTestFinished,
@@ -400,6 +406,20 @@ describe("erbium CLI installs", () => {
       fail("add", "alert", "--dry-run", "--registry", registry).stderr,
       /different ranges of @erbium-ui\/icons: \^0\.1\.0 \(@erbium\/badge\), \^0\.2\.0 \(@erbium\/alert\)/u
     );
+  });
+
+  it("accepts a later patch of a tilde range beside the earlier one", async ({
+    onTestFinished,
+  }) => {
+    const { release, from } = await workspace(onTestFinished);
+    await release(markedUser("badge", "~18.4.0"));
+    from("add", "badge", "--skip-install");
+
+    await release(
+      markedUser("badge", "~18.4.0"),
+      markedUser("alert", "~18.4.4")
+    );
+    assert.match(from("add", "alert", "--dry-run"), /marked@~18\.4\.4/u);
   });
 
   it("updates past a retired item that asked for an older package", async ({
