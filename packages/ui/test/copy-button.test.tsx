@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import {
   afterEach,
   beforeEach,
@@ -115,6 +116,29 @@ describe(CopyButton, () => {
     expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
     expect(failed).not.toBe(announced());
     expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a failed write to reportError without onError", async () => {
+    const report = vi.fn<typeof globalThis.reportError>();
+    vi.stubGlobal("reportError", report);
+    const failure = new Error("denied");
+    stubClipboard().mockRejectedValueOnce(failure);
+
+    render(<CopyButton value="token" />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await settle();
+
+    expect(report).toHaveBeenCalledExactlyOnceWith(failure);
+  });
+
+  it("renders on a server without reportError, such as Node", () => {
+    // Stubbing first lets `unstubAllGlobals` restore it.
+    vi.stubGlobal("reportError", null);
+    Reflect.deleteProperty(globalThis, "reportError");
+
+    expect(renderToString(<CopyButton value="token" />)).toContain(
+      'aria-label="Copy"'
+    );
   });
 
   it("clears the result when the value changes", async () => {

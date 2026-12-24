@@ -70,7 +70,10 @@ const CopyButton = ({
 }: CopyButtonProps) => {
   const clipboard = useCopyToClipboard({
     onCopy: onCopied,
-    onError: onError ?? reportError,
+    // Read `reportError` when a copy fails, not while rendering: Node has no such global.
+    onError(error) {
+      (onError ?? reportError)(error);
+    },
     timeout,
   });
 
