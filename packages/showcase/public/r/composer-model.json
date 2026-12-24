@@ -6,7 +6,7 @@
   "description": "The tools come first at the leading edge of the toolbar, followed by a compact model picker whose trigger hugs the selected model and free tag. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
   "dependencies": [
     "@base-ui/react@^1.10.0",
-    "@erbium-ui/icons@^0.1.1",
+    "@erbium-ui/icons@^0.1.2",
     "@erbium-ui/react@^0.18.0"
   ],
   "registryDependencies": [

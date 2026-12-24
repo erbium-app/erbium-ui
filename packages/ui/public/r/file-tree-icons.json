@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "File Tree Icons",
   "description": "Erbium file tree icons lib.",
-  "dependencies": ["@erbium-ui/icons@^0.1.1"],
+  "dependencies": ["@erbium-ui/icons@^0.1.2"],
   "registryDependencies": ["@erbium/file-icons"],
   "files": [
     {

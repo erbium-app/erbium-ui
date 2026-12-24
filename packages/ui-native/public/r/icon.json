@@ -13,7 +13,7 @@
   "title": "Icon",
   "type": "registry:ui",
   "dependencies": [
-    "@erbium-ui/icons@^0.1.1",
+    "@erbium-ui/icons@^0.1.2",
     "react-native-svg@>=15.12.0",
     "uniwind@^1.14.1"
   ],

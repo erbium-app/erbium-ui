@@ -47,7 +47,7 @@
       "type": "registry:lib",
       "title": "Alert Classes",
       "description": "Erbium alert classes lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "files": [
         {
           "path": "src/classes/alert.ts",
@@ -250,7 +250,7 @@
       "description": "Erbium badge component.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/icons@^0.1.2",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -743,7 +743,7 @@
       "type": "registry:lib",
       "title": "Code Language Icon",
       "description": "Erbium code language icon lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "files": [
         {
           "path": "src/lib/code-language-icon.ts",
@@ -1374,7 +1374,7 @@
       "type": "registry:lib",
       "title": "Diff Icons",
       "description": "Erbium diff icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "files": [
         {
           "path": "src/lib/diff-icons.ts",
@@ -1908,7 +1908,7 @@
       "type": "registry:lib",
       "title": "File Icons",
       "description": "Erbium file icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "files": [
         {
           "path": "src/lib/file-icons.ts",
@@ -1944,7 +1944,7 @@
       "type": "registry:lib",
       "title": "File Tree Icons",
       "description": "Erbium file tree icons lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "registryDependencies": ["@erbium/file-icons"],
       "files": [
         {
@@ -1985,7 +1985,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1", "@erbium-ui/react@^0.18.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2", "@erbium-ui/react@^0.18.0"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -2017,7 +2017,7 @@
       "description": "Erbium filters block.",
       "dependencies": [
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/icons@^0.1.2",
         "@erbium-ui/react@^0.18.0"
       ],
       "registryDependencies": [
@@ -2133,7 +2133,7 @@
       "type": "registry:ui",
       "title": "Icon",
       "description": "Erbium icon component.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "registryDependencies": ["@erbium/icon-classes", "@erbium/utils"],
       "files": [
         {
@@ -2175,7 +2175,7 @@
       "type": "registry:ui",
       "title": "Icon Sprite",
       "description": "Erbium icon sprite component.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "files": [
         {
           "path": "src/components/icon-sprite.tsx",
@@ -3506,7 +3506,7 @@
       "type": "registry:lib",
       "title": "Streaming Response Markup",
       "description": "Erbium streaming response markup lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1", "@pierre/words@^0.3.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2", "@pierre/words@^0.3.0"],
       "registryDependencies": [
         "@erbium/alert-classes",
         "@erbium/button-classes",
@@ -3534,7 +3534,7 @@
     },
     {
       "dependencies": [
-        "@erbium-ui/fonts@^0.1.0",
+        "@erbium-ui/fonts@^0.1.1",
         "easing-gradients@^0.0.3",
         "shadcn@^4.24.1",
         "shadow-plugin@^2.1.1",
@@ -4366,7 +4366,7 @@
       "title": "Video Player",
       "description": "Erbium video player block.",
       "dependencies": [
-        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/icons@^0.1.2",
         "@erbium-ui/react@^0.18.0",
         "@tanstack/react-hotkeys@^1.1.0",
         "@videojs/react@~10.10.0"

@@ -6,7 +6,7 @@
   "description": "All composer variants as portable React CSF stories.",
   "dependencies": [
     "@base-ui/react@^1.10.0",
-    "@erbium-ui/icons@^0.1.1",
+    "@erbium-ui/icons@^0.1.2",
     "@erbium-ui/react@^0.18.0"
   ],
   "devDependencies": ["@storybook/react@^10.6.1"],

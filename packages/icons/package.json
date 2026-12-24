@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/icons",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Icons for Erbium UI: a Vite plugin that serves any SVG folder as one sprite, and the Erbium set.",
   "keywords": [
     "erbium",

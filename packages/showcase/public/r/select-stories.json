@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Select stories",
   "description": "All select variants as portable React CSF stories.",
-  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.2"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/badge",

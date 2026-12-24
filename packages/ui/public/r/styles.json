@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "dependencies": [
-    "@erbium-ui/fonts@^0.1.0",
+    "@erbium-ui/fonts@^0.1.1",
     "easing-gradients@^0.0.3",
     "shadcn@^4.24.1",
     "shadow-plugin@^2.1.1",

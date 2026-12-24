@@ -9965,7 +9965,7 @@
       "description": "The tools come first at the leading edge of the toolbar, followed by a compact model picker whose trigger hugs the selected model and free tag. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/icons@^0.1.2",
         "@erbium-ui/react@^0.18.0"
       ],
       "registryDependencies": [
@@ -10100,7 +10100,7 @@
       "description": "All composer variants as portable React CSF stories.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/icons@^0.1.1",
+        "@erbium-ui/icons@^0.1.2",
         "@erbium-ui/react@^0.18.0"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
@@ -16531,7 +16531,7 @@
       "type": "registry:component",
       "title": "Icons: Gallery",
       "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "registryDependencies": ["@erbium/icon", "@erbium/styles"],
       "files": [
         {
@@ -16547,7 +16547,7 @@
       "type": "registry:item",
       "title": "Icons stories",
       "description": "All icons variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -26858,7 +26858,7 @@
       "type": "registry:block",
       "title": "Select: Models",
       "description": "Compose a model picker from a searchable `Select`. The trigger shows the selected provider mark, model name and free tag, sizing to its content. The popup groups recent and provider models with icons, reasoning-level tags and free tags. The reasoning effort control stays fixed at the bottom while the list scrolls. This is an app composition; the model catalog, availability and saved choices belong to the host.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.2"],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/icon",
@@ -26996,7 +26996,7 @@
       "type": "registry:item",
       "title": "Select stories",
       "description": "All select variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.1"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",

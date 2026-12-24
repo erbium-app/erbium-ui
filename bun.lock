@@ -167,7 +167,7 @@
     },
     "packages/cli": {
       "name": "@erbium-ui/cli",
-      "version": "0.3.2",
+      "version": "0.4.0",
       "bin": {
         "erbium": "./dist/index.js",
       },
@@ -206,7 +206,7 @@
     },
     "packages/fonts": {
       "name": "@erbium-ui/fonts",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
         "typescript": "catalog:",
         "vite-plus": "catalog:",
@@ -214,7 +214,7 @@
     },
     "packages/icons": {
       "name": "@erbium-ui/icons",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "dependencies": {
         "svgo": "catalog:",
       },

@@ -6,7 +6,7 @@
   "description": "Erbium badge component.",
   "dependencies": [
     "@base-ui/react@^1.10.0",
-    "@erbium-ui/icons@^0.1.1",
+    "@erbium-ui/icons@^0.1.2",
     "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": [
