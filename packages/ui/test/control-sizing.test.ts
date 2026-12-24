@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { buttonVariants } from "#classes/button";
+import { checkboxClassName } from "#classes/checkbox";
 import { chipVariants } from "#classes/chip";
 import {
   controlIconVariants,
@@ -13,7 +14,9 @@ import {
   inputGroupButtonVariants,
   inputVariants,
 } from "#classes/input";
+import { radioClassName } from "#classes/radio-group";
 import { switchVariants } from "#classes/switch";
+import { cn } from "#lib/utils";
 
 describe("shared sizing recipes", () => {
   it("gives every compact control the same geometry and icon step", () => {
@@ -74,5 +77,17 @@ describe("shared sizing recipes", () => {
     );
     expect(chipVariants({ size: "lg" })).toContain("min-h-control");
     expect(switchVariants({ size: "sm" })).toContain("w-6");
+  });
+
+  it("keeps choice controls' fixed extension off the touch hit area", () => {
+    for (const classes of [checkboxClassName, radioClassName]) {
+      expect(classes).toContain("touch-target");
+      expect(classes).not.toMatch(/(?:^| )after:-inset/u);
+    }
+  });
+
+  it("lets a later minimum height replace the row height", () => {
+    expect(cn("min-h-row", "min-h-control")).toBe("min-h-control");
+    expect(cn("min-h-control", "min-h-row")).toBe("min-h-row");
   });
 });

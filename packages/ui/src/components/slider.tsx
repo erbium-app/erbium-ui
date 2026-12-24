@@ -120,7 +120,7 @@ const Slider = <Value extends SliderValue = SliderValue>({
       </SliderPrimitive.Marks>
       <SliderPrimitive.Thumbs
         data-slot="slider-thumb"
-        className="relative block size-thumb shrink-0 rounded-full border border-ring bg-background ring-focus-halo-strong transition-field select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring/30 focus-visible:outline-hidden active:ring-3 data-disabled:pointer-events-none"
+        className="touch-target relative block size-thumb shrink-0 rounded-full border border-ring bg-background ring-focus-halo-strong transition-field select-none after:absolute not-pointer-coarse:after:-inset-2 hover:ring-3 focus-visible:bg-ring/30 focus-visible:outline-hidden active:ring-3 data-disabled:pointer-events-none"
       />
     </SliderPrimitive.Control>
     <SliderMarkLabels />

@@ -58,7 +58,7 @@ const TabsTrigger = ({ className, ...props }: TabsPrimitive.Tab.Props) => (
     data-slot="tabs-trigger"
     className={cn(
       segmentedItemClass,
-      "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start data-active:text-foreground",
+      "group-data-vertical/tabs:min-h-row group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:[--touch-target-height:0px] data-active:text-foreground",
       className
     )}
     {...props}

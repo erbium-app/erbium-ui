@@ -1574,7 +1574,7 @@ const ItemPreviewCard = ({ store, row }: SidebarItemPreviewPayload) => {
  * ring while its main control has keyboard focus, so the ring spans the trailing controls too.
  */
 const sidebarItemClassName = cn(
-  "group/sidebar-item relative flex min-h-control w-full min-w-0 items-center rounded-md text-control text-sidebar-foreground outline-hidden -outline-offset-2 outline-ring",
+  "group/sidebar-item relative flex min-h-row w-full min-w-0 items-center rounded-md text-control text-sidebar-foreground outline-hidden -outline-offset-2 outline-ring",
   "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground has-data-popup-open:bg-sidebar-accent data-popup-open:bg-sidebar-accent",
   "has-[[data-sidebar-primary]:active]:bg-sidebar-accent-pressed",
   "has-[[data-sidebar-primary][aria-current=page]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=page]]:text-sidebar-primary has-[[data-sidebar-primary][aria-current=true]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=true]]:text-sidebar-primary",
@@ -1684,7 +1684,7 @@ const SidebarItem = ({
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
-const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
+const sidebarPrimaryClassName = `flex min-h-row min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -2133,7 +2133,7 @@ const SidebarView = ({
   );
 };
 
-const sidebarBackClassName = `flex min-h-control w-full min-w-0 items-center gap-tight rounded-md ${sidebarItemPadding} text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0`;
+const sidebarBackClassName = `flex min-h-row w-full min-w-0 items-center gap-tight rounded-md ${sidebarItemPadding} text-start text-control text-sidebar-foreground outline-hidden focus-inset hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent-pressed [&>svg]:size-3.5 [&>svg]:shrink-0`;
 
 type SidebarBackButtonProps = useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> &

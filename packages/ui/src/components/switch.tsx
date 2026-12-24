@@ -86,7 +86,7 @@ const Switch = ({
     data-choice=""
     data-size={size}
     className={cn(
-      "peer group/switch @container relative inline-flex shrink-0 items-center rounded-full border surface-control px-px transition-button outline-none after:absolute after:-inset-x-3 after:-inset-y-2 not-data-disabled:not-data-readonly:active:[--switch-thumb-stretch:1.2] motion-reduce:transition-none data-checked:surface-fill-selection data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      "peer group/switch @container touch-target relative inline-flex shrink-0 items-center rounded-full border surface-control px-px transition-button outline-none after:absolute not-pointer-coarse:after:-inset-x-3 not-pointer-coarse:after:-inset-y-2 not-data-disabled:not-data-readonly:active:[--switch-thumb-stretch:1.2] motion-reduce:transition-none data-checked:surface-fill-selection data-disabled:cursor-not-allowed data-disabled:opacity-50",
       switchVariants({ size }),
       choiceInFocusedCardClassName,
       className

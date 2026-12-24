@@ -26,13 +26,31 @@ Fields use the shared minimum with editable typography. Single-line fields grow 
 
 ## Responsive behavior
 
-| Environment | General control minimum | Editable text | Layout behavior |
-| --- | --- | --- | --- |
-| At least 48rem, fine primary pointer | Selected desktop size | 14px | Dense composition when it fits |
-| Below 48rem, fine primary pointer | 36px | 16px | Wrap or stack before compressing content |
-| Coarse primary pointer, any width | 44px | 16px | Preserve usable targets and separation |
+Width and pointer are separate decisions. A narrow viewport steps visible heights up by 4px. A coarse primary pointer widens hit areas and makes stacked rows taller, without enlarging the controls themselves.
 
-Touch behavior follows the primary pointer, not a phone-width assumption. A wide touch tablet still uses touch targets. Narrow fine-pointer layouts receive the 36px readability floor so fields and neighboring actions stay aligned. Embedded actions retain their supporting geometry and need clear placement within their containing control.
+| Environment | Controls, `xs` to `lg` | Menu, list and sidebar rows | Hit area |
+| --- | --- | --- | --- |
+| At least 48rem, fine primary pointer | 20, 24, 28, 32px | 28px | The control |
+| Below 48rem, fine primary pointer | 24, 28, 32, 36px | 32px | The control |
+| Coarse primary pointer, any width | As above for the width | 36px | 44px where neighbors allow |
+
+Touch behavior follows the primary pointer, not a phone-width assumption, so a wide touch tablet still gets touch targets. Editable text is 16px on a coarse pointer.
+
+## Touch targets
+
+`touch-target` gives a small control a 44px hit area on a coarse pointer. It draws an invisible `::after` centered on the control, so nothing moves. Buttons, toggles, triggers, checkboxes, radios, switches and slider thumbs already use it.
+
+```tsx
+<button type="button" className="touch-target size-6">
+  <Icon name="close" />
+</button>
+```
+
+- Use it on leaf controls only. On a container, the overlay covers the children.
+- The control's own `::after` is taken on touch. Draw decoration with `::before`.
+- Where neighbors sit flush, keep that axis at the control's size: `[--touch-target-width:0px]` for a horizontal strip such as tabs, `[--touch-target-height:0px]` for a stack.
+- Stacked rows need height instead of overlap. `row-size` and `min-h-row` follow `--row-height` on touch.
+- `--touch-target-size` changes both axes. An ancestor with `overflow: hidden` clips the hit area.
 
 Adapt composition to available space. Use container queries for a component within a narrow column and viewport queries for page structure. Preserve important actions, reading order, and visible focus. Never shrink prose, hide required actions, or overlap hit areas merely to keep a toolbar on one line.
 
@@ -55,7 +73,7 @@ Use logical inline spacing for RTL. Preserve alignment between labels, fields, c
 ## Specialized geometry
 
 - Search headers in command, combobox search, and the docs search dialog use a 40px desktop minimum with 8px vertical padding. Narrow and coarse-pointer layouts use at least 48px; rows grow further when their actions or editable text need more room. Search triggers remain ordinary controls.
-- Menus use a 28px row minimum and a 44px touch minimum, with their own inset. Portaled popups apply these defaults explicitly; parent CSS inheritance cannot size them.
+- Menu rows use `row-size`: 28px, or 36px on a coarse pointer, with their own inset.
 - Segmented controls include their outer inset in the height budget. Their inner segments occupy the remaining space rather than adding another full control height.
 - Checkbox and radio glyphs are 14px; their labels and surrounding rows provide interaction space.
 - Sliders, meters, and progress indicators share 4px tracks. The slider's 12px thumb sits within a larger interaction plane.
@@ -65,7 +83,7 @@ Use logical inline spacing for RTL. Preserve alignment between labels, fields, c
 
 ## Shared decisions
 
-The system has twelve shared tokens:
+The system has thirteen shared tokens:
 
 | Token | Value | Meaning |
 | --- | --- | --- |
@@ -73,6 +91,7 @@ The system has twelve shared tokens:
 | `--control-height-small` | 24px | Small controls |
 | `--control-height` | 28px | Default controls and menu rows |
 | `--control-height-large` | 32px | Large controls |
+| `--row-height` | 36px on touch | Stacked rows on a coarse pointer |
 | `--space-joined` | 2px | Parts of one control |
 | `--space-tight` | 4px | Icon beside text, title over description |
 | `--space-related` | 8px | Related items |
@@ -86,7 +105,7 @@ Every gap uses one of the six space steps through `gap-*`, `gap-x-*` or `gap-y-*
 
 A part nested inside a `rounded-lg` parent keeps its corner concentric with `rounded-inset-N`, where N is the px between them (padding plus border): the radius is `--radius-lg` minus N. `rounded-s-inset-N` and `rounded-e-inset-N` round only the side against the parent's edge, as Number Field's steppers do. `erbium-sizing/use-nested-radius` rejects radii computed by hand with `calc()`.
 
-Equal values do not imply the same meaning: group separation and panel inset have distinct responsibilities. Default controls and menu rows intentionally share one height decision. Icon dimensions, control padding, internal gaps, and responsive floors are fixed recipe details rather than additional customization knobs.
+Equal values do not imply the same meaning: group separation and panel inset have distinct responsibilities. Default controls and menu rows share one height until touch, where rows take `--row-height`. Icon dimensions, control padding, internal gaps, and responsive floors are fixed recipe details rather than additional customization knobs.
 
 ## Usage contract
 

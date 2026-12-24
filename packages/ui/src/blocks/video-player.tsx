@@ -53,7 +53,7 @@ import { cn } from "#lib/utils";
 
 /* The slider's thumb. Both of the player's sliders place it from the primitive's CSS variables. */
 const thumbClassName =
-  "absolute z-10 block size-thumb -translate-x-1/2 rounded-full border border-ring bg-background ring-focus-halo-strong transition-shadow select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:bg-ring focus-visible:ring-3 focus-visible:outline-hidden active:ring-3";
+  "absolute z-10 block size-thumb -translate-x-1/2 rounded-full border border-ring bg-background ring-focus-halo-strong transition-shadow select-none touch-target after:absolute not-pointer-coarse:after:-inset-2 hover:ring-3 focus-visible:bg-ring focus-visible:ring-3 focus-visible:outline-hidden active:ring-3";
 
 const sliderClassName =
   "relative flex cursor-pointer touch-none select-none data-disabled:pointer-events-none data-disabled:opacity-50";
