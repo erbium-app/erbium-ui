@@ -27,7 +27,7 @@ Use `add --skip-install` or `update --skip-install` if you manage package depend
 
 Run `update` without item names to move every tracked item together. It also raises a declared package range, such as `@erbium-ui/react`, when the new source needs a later version. Apps in the same workspace that depend on the project and declare the package move with it. Tags, workspace links and catalog entries stay as they are, and `check` fails when the version installed behind one is too old. `changes` lists what the registry changed since your items were installed, from its commit history.
 
-`update` reports tracked items the registry no longer ships. `remove <item...>` stops tracking them and deletes their unedited files. It keeps files with local edits and refuses while another tracked item needs one of them.
+`update` reports tracked items the registry no longer ships, such as renamed ones. Their package ranges no longer limit the other items. `remove <item...>` stops tracking them and deletes their unedited files. It keeps files with local edits and refuses while another tracked item needs one of them.
 
 Managed installs drop the `.js` and `.jsx` extensions registry source uses to tell a class module from the component with the same name, because package `exports` patterns cannot resolve them.
 

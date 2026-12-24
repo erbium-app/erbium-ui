@@ -69,6 +69,10 @@ const packageSpecs = (specs: readonly string[]) =>
     return { name, range };
   });
 
+/** The same specifications without their ranges, so they still name what an item imports. */
+export const withoutRanges = (specs: readonly string[]) =>
+  packageSpecs(specs).map(({ name }) => name);
+
 const versionRange =
   /^[~^]?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-[\w.-]+)?$/u;
 
@@ -221,10 +225,11 @@ interface Requirement {
 type Manifest = ReturnType<typeof packageManifest>;
 
 /** What the items import, with one range per package. */
-const requiredPackages = (items: Iterable<LockedItem>) => {
+const requiredPackages = (items: Iterable<readonly [string, LockedItem]>) => {
   const required = new Map<string, Requirement>();
+  const requiredBy = new Map<string, string>();
 
-  for (const item of items) {
+  for (const [id, item] of items) {
     const entries = [
       ...packageSpecs(item.devDependencies).map((entry) => ({
         ...entry,
@@ -242,8 +247,12 @@ const requiredPackages = (items: Iterable<LockedItem>) => {
 
       if (shared === undefined) {
         throw new Error(
-          `Registry items require different ranges of ${name}: ${earlier?.range}, ${range}. Run erbium update without item names to move them together.`
+          `Registry items require different ranges of ${name}: ${earlier?.range} (${requiredBy.get(name)}), ${range} (${id}). Run erbium update without item names to move them together.`
         );
+      }
+
+      if (shared.range !== earlier?.range) {
+        requiredBy.set(name, id);
       }
 
       required.set(name, {
@@ -325,7 +334,7 @@ const dependents = async (root: string, project: string | undefined) => {
 /** Compares what the items need with what the project, and the apps that use it, declare. */
 export const packagePlan = async (
   root: string,
-  items: Iterable<LockedItem>,
+  items: Readonly<Record<string, LockedItem>>,
   previous: Iterable<LockedItem> = []
 ) => {
   const manifest = await readManifest(root);
@@ -341,7 +350,7 @@ export const packagePlan = async (
     ...manifest.dependencies,
   };
 
-  const required = requiredPackages(items);
+  const required = requiredPackages(Object.entries(items));
 
   const missing = [...required].flatMap(([name, { dev, range }]) =>
     Object.hasOwn(declared, name)

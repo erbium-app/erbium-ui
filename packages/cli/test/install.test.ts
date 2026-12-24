@@ -138,10 +138,11 @@ const icon = (version: number, dependency: string): Item => ({
   packages: [dependency],
 });
 
-const iconUser = (name: string, range: string): Item => ({
+const iconUser = (name: string, range: string, needs: string[] = []): Item => ({
   files: [[`@ui/${name}.tsx`, "export {};\n"]],
   packages: [`@erbium-ui/icons@${range}`],
   name,
+  needs,
 });
 
 describe("erbium CLI installs", () => {
@@ -391,8 +392,34 @@ describe("erbium CLI installs", () => {
     await release(iconUser("badge", "^0.2.0"), iconUser("alert", "^0.2.0"));
     assert.match(
       fail("add", "alert", "--dry-run", "--registry", registry).stderr,
-      /require different ranges of @erbium-ui\/icons: \^0\.1\.0, \^0\.2\.0/u
+      /different ranges of @erbium-ui\/icons: \^0\.1\.0 \(@erbium\/badge\), \^0\.2\.0 \(@erbium\/alert\)/u
     );
+  });
+
+  it("updates past a retired item that asked for an older package", async ({
+    onTestFinished,
+  }) => {
+    const { release, from, run, read } = await workspace(onTestFinished);
+
+    // `field` needs `motion`, which a later release renames to `items`.
+    await release(
+      iconUser("motion", "^0.1.0"),
+      iconUser("field", "^0.1.0", ["motion"])
+    );
+    from("add", "field", "--skip-install");
+
+    await release(
+      iconUser("items", "^0.2.0"),
+      iconUser("field", "^0.2.0", ["items"])
+    );
+    assert.match(
+      from("update", "--skip-install"),
+      /erbium remove @erbium\/motion/u
+    );
+    assert.doesNotMatch(await read(".erbium/lock.json"), /\^0\.1\.0/u);
+
+    run("remove", "motion");
+    assert.doesNotMatch(await read(".erbium/lock.json"), /@erbium\/motion/u);
   });
 
   it("removes retired items but keeps edited files and needed items", async ({

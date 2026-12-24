@@ -6,7 +6,12 @@ import path from "node:path";
 import * as Schema from "effect/Schema";
 
 import { importSpecifiers, resolveLocalImport } from "#imports";
-import { installPackages, packagePlan, plannedInstalls } from "#packages";
+import {
+  installPackages,
+  packagePlan,
+  plannedInstalls,
+  withoutRanges,
+} from "#packages";
 import {
   atomicWrite,
   loadLock,
@@ -571,6 +576,27 @@ const planItems = (
   return { incoming, dropped, items: next };
 };
 
+/*
+ * A retired item gets no newer release, so the ranges it was installed with would hold the other
+ * items back for good. It keeps the package names until it is removed.
+ */
+const releaseRetired = (
+  registry: Registry,
+  items: Readonly<Record<string, LockedItem>>
+) =>
+  Object.fromEntries(
+    Object.entries(items).map(([id, item]) => [
+      id,
+      registry.items[id] === undefined
+        ? {
+            ...item,
+            dependencies: withoutRanges(item.dependencies),
+            devDependencies: withoutRanges(item.devDependencies),
+          }
+        : item,
+    ])
+  );
+
 const planChanges = async (
   root: string,
   mode: Mode,
@@ -654,7 +680,7 @@ const planChanges = async (
     conflicts,
     dropped,
     writes,
-    items: plan.items,
+    items: mode === "adopt" ? plan.items : releaseRetired(registry, plan.items),
     tracked: lock.items,
     selected: [...selected.keys()],
   };
@@ -702,11 +728,7 @@ const change = async (
   const { items, tracked, writes, bases, dropped, conflicts, selected } =
     await planChanges(root, mode, options, registry, names);
 
-  const packages = await packagePlan(
-    root,
-    Object.values(items),
-    Object.values(tracked)
-  );
+  const packages = await packagePlan(root, items, Object.values(tracked));
 
   if (
     mode === "adopt" &&
@@ -898,7 +920,7 @@ const verifyDependencies = async (
     }
   }
 
-  const packages = await packagePlan(root, Object.values(items));
+  const packages = await packagePlan(root, items);
   const missing = plannedInstalls(packages);
 
   if (missing.length > 0) {
