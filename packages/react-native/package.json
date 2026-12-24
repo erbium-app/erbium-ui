@@ -57,6 +57,7 @@
     "./autocomplete": "./src/autocomplete/index.tsx",
     "./avatar": "./src/avatar/index.tsx",
     "./button": "./src/button/index.tsx",
+    "./cascader": "./src/cascader/index.tsx",
     "./checkbox": "./src/checkbox/index.tsx",
     "./collapsible": "./src/collapsible/index.tsx",
     "./combobox": "./src/combobox/index.tsx",
@@ -110,6 +111,10 @@
       "./button": {
         "types": "./dist/button/index.d.ts",
         "default": "./dist/button/index.js"
+      },
+      "./cascader": {
+        "types": "./dist/cascader/index.d.ts",
+        "default": "./dist/cascader/index.js"
       },
       "./checkbox": {
         "types": "./dist/checkbox/index.d.ts",

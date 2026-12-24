@@ -39,11 +39,15 @@ type ComboboxFilter<TItem> = (
   itemToString: (item: TItem) => string
 ) => boolean;
 
+/** Whether the text holds the search, whatever the case and accents. */
+const includesText = (text: string, query: string) =>
+  fold(text).includes(fold(query));
+
 const contains = <TItem>(
   item: TItem,
   query: string,
   itemToString: (item: TItem) => string
-) => fold(itemToString(item)).includes(fold(query));
+) => includesText(itemToString(item), query);
 
 interface FilterOptions<TItem> {
   /** `null` keeps every item, for a search that runs elsewhere. */
@@ -90,6 +94,6 @@ const flattenItems = <TItem extends ComboboxItemValue>(
 ): TItem[] =>
   items.flatMap((item) => (isGroup(item) ? [...item.items] : [item]));
 
-export { contains, filterItems, flattenItems, labelOf };
+export { contains, filterItems, flattenItems, includesText, labelOf };
 
 export type { ComboboxFilter, ComboboxGroupItems, ComboboxItemValue };

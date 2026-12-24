@@ -87,7 +87,7 @@ Nothing is published.
 | Step | Components | Waits for |
 | --- | --- | --- |
 | 1. Shared logic | pagination, relative time, stepper, QR code, tag creation, streaming response | Nothing: their logic is in `packages/core` |
-| 2. Pickers, inside the drawer | cascader, calendar, date picker | Nothing |
+| 2. Pickers, inside the drawer | calendar, date picker | Nothing |
 | 3. Forms | form, questionnaire | Steps 1 and 2, and TanStack Form as the binding |
 | 4. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
 | Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
