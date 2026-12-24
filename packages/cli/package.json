@@ -41,7 +41,7 @@
   "scripts": {
     "build": "vp pack",
     "prepack": "vp run build",
-    "test": "vp pack && vp test",
+    "test": "vp test",
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
