@@ -349,6 +349,20 @@ describe("Select", () => {
 });
 
 describe("Tooltip", () => {
+  it("does not dismiss a controlled tooltip from a disabled trigger", async () => {
+    const onOpenChange = jest.fn<(...args: unknown[]) => void>();
+    await renderInPortal(
+      <Tooltip.Root onOpenChange={onOpenChange} open>
+        <Tooltip.Trigger aria-label="Copy" disabled />
+      </Tooltip.Root>
+    );
+    await fireEvent(screen.getByLabelText("Copy"), "pressOut");
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(2000);
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("shows on a long press and goes a moment after the finger lifts", async () => {
     await renderInPortal(
       <Tooltip.Root closeDelay={1000}>

@@ -86,7 +86,7 @@ const Trigger = ({ disabled = false, ...props }: TooltipTriggerProps) => {
               clearTimeout(timer.current);
               setOpen(true, "long-press", event);
             },
-        onPressOut: closeSoon,
+        onPressOut: open && !disabled ? closeSoon : undefined,
         role: "button",
       }}
       ownRef={triggerRef}
