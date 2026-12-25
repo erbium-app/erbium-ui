@@ -1,25 +1,13 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  createFlow,
-  getGoToBlock,
-  getNextBlock,
-  getPreviousBlock,
-  getSkipBlock,
-  getStepResolution,
-  getStepStatus,
-  isPending,
-} from "@erbium/core/stepper";
+import { createFlow, isPending } from "@erbium/core/stepper";
 import type {
   StepperLeaveInvalid,
   StepperNavigation,
-  StepperRejectReason,
-  StepperResolution,
   StepperResult,
   StepperSnapshot,
   StepperStep,
   StepperStepId,
-  StepperStepStatus,
 } from "@erbium/core/stepper";
 import { createStepperStore } from "@erbium/core/stepper/store";
 import type {
@@ -29,33 +17,28 @@ import type {
   StepperStore,
   StepperView,
 } from "@erbium/core/stepper/store";
+import {
+  announceStep,
+  DEFAULT_LABELS,
+  describeStepStatus,
+  itemStateOf,
+  nextStateOf,
+  panelStateOf,
+  previousStateOf,
+  shallowEqual,
+  skipStateOf,
+} from "@erbium/core/stepper/view";
+import type {
+  StepperControlState,
+  StepperItemState,
+  StepperLabels,
+  StepperNextState,
+  StepperOrientation,
+  StepperPanelState,
+} from "@erbium/core/stepper/view";
 import * as React from "react";
 
 import { missingContext, visuallyHidden } from "#internal/dom";
-
-type StepperOrientation = "horizontal" | "vertical";
-
-/** Words the parts speak to assistive technology. Override them to translate. */
-interface StepperLabels {
-  complete: string;
-  skipped: string;
-  invalid: string;
-  optional: string;
-  /** What the announcer says when the step changes. */
-  announce: (info: {
-    position: number;
-    count: number;
-    value: StepperStepId;
-  }) => string;
-}
-
-const DEFAULT_LABELS: StepperLabels = {
-  announce: ({ count, position }) => `Step ${position} of ${count}`,
-  complete: "completed",
-  invalid: "has errors",
-  optional: "optional",
-  skipped: "skipped",
-};
 
 interface StepperContextValue {
   store: StepperStore;
@@ -76,10 +59,6 @@ const useStepperInternals = (
 ): Pick<StepperContextValue, "store"> => useStepperContext(part);
 
 // Store subscriptions
-
-/** Whether two part states hold the same values, so a part skips a re-render. */
-const shallowEqual = <T extends Record<string, unknown>>(a: T, b: T) =>
-  Object.keys(a).every((key) => Object.is(a[key], b[key]));
 
 /** Subscribes to a slice of the flow. Re-renders only when `isEqual` says the slice changed. */
 const useStoreSelector = <T,>(
@@ -348,60 +327,12 @@ const StepperList = ({
   });
 };
 
-interface StepperItemState extends Record<string, unknown> {
-  value: StepperStepId;
-  /** Position among the enabled steps, from 1. 0 for a disabled step. */
-  position: number;
-  /** Where the user is: `current` hides whether the step was already completed. */
-  status: StepperStepStatus;
-  /**
-   * What the user has done with the step, even while it is current. `null` until it is complete or
-   * skipped. Connectors fill from it.
-   */
-  resolution: StepperResolution | null;
-  optional: boolean;
-  disabled: boolean;
-  invalid: boolean;
-  review: boolean;
-  /** The trigger can start a move to this step now. */
-  reachable: boolean;
-  /** The running guard is checking this step. */
-  pending: boolean;
-  orientation: StepperOrientation;
-}
-
 const StepperItemContext = React.createContext<StepperItemState | null>(null);
 
 /** The state of the surrounding `Stepper.Item`. */
 const useStepperItem = (): StepperItemState =>
   React.use(StepperItemContext) ??
   missingContext("useStepperItem", "<Stepper.Item>");
-
-/** The state of step `id`, as a part shows it. */
-const itemStateOf = (
-  view: StepperView,
-  value: StepperStepId,
-  orientation: StepperOrientation
-): StepperItemState => {
-  const { flow, state } = view;
-  const step = flow.steps.find((candidate) => candidate.id === value);
-  const block: StepperRejectReason | null = getGoToBlock(flow, state, value);
-  const position = flow.position.get(value);
-
-  return {
-    orientation,
-    value,
-    disabled: step === undefined || step.disabled === true,
-    invalid: Object.hasOwn(state.issues, value),
-    optional: step?.optional === true,
-    pending: state.phase.type === "guarding" && state.phase.from === value,
-    position: position === undefined ? 0 : position + 1,
-    reachable: block === null || block === "same",
-    resolution: getStepResolution(state, value),
-    review: flow.review === value,
-    status: getStepStatus(state, value),
-  };
-};
 
 interface StepperItemProps extends useRender.ComponentProps<
   "li",
@@ -438,17 +369,6 @@ const StepperItem = ({ value, render, ...props }: StepperItemProps) => {
   return <StepperItemContext value={state}>{element}</StepperItemContext>;
 };
 
-/** What the trigger's name adds. A step the user returned to still says what was done with it. */
-const statusText = (item: StepperItemState, labels: StepperLabels) =>
-  [
-    item.resolution === "complete" ? labels.complete : null,
-    item.resolution === "skipped" ? labels.skipped : null,
-    item.invalid ? labels.invalid : null,
-    item.optional ? labels.optional : null,
-  ]
-    .filter((text) => text !== null)
-    .join(", ");
-
 /**
  * Moves to its step. `aria-current="step"` marks the current one. A step it cannot move to is
  * `aria-disabled`, so it stays focusable and in the reading order. Its accessible name ends with
@@ -462,7 +382,7 @@ const StepperTrigger = ({
   const { labels, store } = useStepperContext("Stepper.Trigger");
   const item = useStepperItem();
   const current = item.status === "current";
-  const status = statusText(item, labels);
+  const status = describeStepStatus(item, labels);
   const inert = !item.reachable || current;
 
   return useRender({
@@ -553,14 +473,6 @@ const StepperSeparator = ({
 
 // Panels
 
-interface StepperPanelState extends Record<string, unknown> {
-  value: StepperStepId;
-  status: StepperStepStatus;
-  invalid: boolean;
-  /** The panel's step is current. */
-  active: boolean;
-}
-
 interface StepperPanelProps extends useRender.ComponentProps<
   "div",
   StepperPanelState
@@ -598,14 +510,8 @@ const StepperPanel = ({
 
   const state = useStoreSelector(
     store,
-    (view): StepperPanelState => ({
-      active: view.state.current === value,
-      invalid: Object.hasOwn(view.state.issues, value),
-      status: getStepStatus(view.state, value),
-      value,
-    }),
-    (a, b) =>
-      a.active === b.active && a.invalid === b.invalid && a.status === b.status
+    (view) => panelStateOf(view, value),
+    shallowEqual
   );
 
   React.useLayoutEffect(() => {
@@ -630,22 +536,6 @@ const StepperPanel = ({
 };
 
 // Navigation controls
-
-interface StepperControlState extends Record<string, unknown> {
-  /** The control cannot act now. */
-  disabled: boolean;
-  /** A guard or `onFinish` is running. */
-  pending: boolean;
-  /** Why the control cannot act, or `null`. */
-  blocked: StepperRejectReason | null;
-}
-
-interface StepperNextState extends StepperControlState {
-  /** Next finishes the flow from here. */
-  finishes: boolean;
-  /** The current step is the review. */
-  review: boolean;
-}
 
 const CONTROL_ATTRIBUTES = {
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Base UI types a mapper's input as `unknown` for states with an index signature.
@@ -673,15 +563,6 @@ const controlProps = (
   type: type ?? "button",
 });
 
-const controlStateOf = (
-  view: StepperView,
-  blocked: StepperRejectReason | null
-) => ({
-  blocked,
-  disabled: blocked !== null,
-  pending: isPending(view.state),
-});
-
 /** Moves to the previous step without checking. Renders a `<button>`. */
 const StepperPrevious = ({
   render,
@@ -690,11 +571,7 @@ const StepperPrevious = ({
 }: useRender.ComponentProps<"button", StepperControlState>) => {
   const { store } = useStepperContext("Stepper.Previous");
 
-  const state = useStoreSelector(
-    store,
-    (view) => controlStateOf(view, getPreviousBlock(view.flow, view.state)),
-    shallowEqual
-  );
+  const state = useStoreSelector(store, previousStateOf, shallowEqual);
 
   return useRender({
     defaultTagName: "button",
@@ -720,15 +597,7 @@ const StepperNext = ({
 }: useRender.ComponentProps<"button", StepperNextState>) => {
   const { store } = useStepperContext("Stepper.Next");
 
-  const state = useStoreSelector(
-    store,
-    (view): StepperNextState => ({
-      ...controlStateOf(view, getNextBlock(view.flow, view.state)),
-      finishes: view.state.current === view.flow.last,
-      review: view.state.current === view.flow.review,
-    }),
-    shallowEqual
-  );
+  const state = useStoreSelector(store, nextStateOf, shallowEqual);
 
   return useRender({
     defaultTagName: "button",
@@ -747,11 +616,7 @@ const StepperSkip = ({
 }: useRender.ComponentProps<"button", StepperControlState>) => {
   const { store } = useStepperContext("Stepper.Skip");
 
-  const state = useStoreSelector(
-    store,
-    (view) => controlStateOf(view, getSkipBlock(view.flow, view.state)),
-    shallowEqual
-  );
+  const state = useStoreSelector(store, skipStateOf, shallowEqual);
 
   const element = useRender({
     defaultTagName: "button",
@@ -782,15 +647,7 @@ const StepperAnnouncer = ({ render, ...props }: StepperAnnouncerProps) => {
     }
 
     previous.current = value;
-    const { flow } = store.get();
-
-    setMessage(
-      labels.announce({
-        value,
-        count: flow.enabled.length,
-        position: (flow.position.get(value) ?? 0) + 1,
-      })
-    );
+    setMessage(announceStep(store.get(), value, labels));
   }, [labels, store, value]);
 
   return useRender({
@@ -833,16 +690,10 @@ export {
 export type {
   StepperAnnouncerProps,
   StepperApi,
-  StepperControlState,
   StepperIndicatorProps,
   StepperItemProps,
-  StepperItemState,
-  StepperLabels,
   StepperListState,
-  StepperNextState,
-  StepperOrientation,
   StepperPanelProps,
-  StepperPanelState,
   StepperRootProps,
   StepperRootState,
 };

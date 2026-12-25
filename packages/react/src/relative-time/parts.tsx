@@ -17,6 +17,7 @@ import type {
   RelativeTimeUnit,
   TextDirection,
 } from "@erbium/core/relative-time";
+import { createLiveTime, mergeSettings } from "@erbium/core/relative-time/live";
 import * as React from "react";
 
 import { resolveStateProp } from "#internal/resolve";
@@ -59,27 +60,6 @@ const SERVER_LOCALE = "en";
 const SERVER_TIME_ZONE = "UTC";
 
 const SettingsContext = React.createContext<RelativeTimeSettings>({});
-
-/** A part's own settings over the provider's, ignoring those left `undefined`. */
-const mergeSettings = (
-  inherited: RelativeTimeSettings,
-  own: RelativeTimeSettings
-): RelativeTimeSettings => ({
-  ...inherited,
-  ...Object.fromEntries(
-    Object.entries(own)
-      .filter(([, value]) => value !== undefined)
-      // By its time, so a `new Date()` written inline changes nothing.
-      .map(([key, value]) => [
-        key,
-        value instanceof Date ? value.getTime() : value,
-      ])
-  ),
-  labels:
-    inherited.labels && own.labels
-      ? { ...inherited.labels, ...own.labels }
-      : (own.labels ?? inherited.labels),
-});
 
 /** The merged settings, as the same object until one of them changes. */
 const useSettings = (own: RelativeTimeSettings): RelativeTimeSettings => {
@@ -207,33 +187,16 @@ const readServer = ({
   };
 };
 
-/** The state a change of which re-renders. The rest is fixed by the settings. */
-const visible = ["absolute", "tense", "text", "unit", "value"] as const;
-
-/** The arguments of `useSyncExternalStore`, with the same snapshot while nothing visible differs. */
+/** The arguments of `useSyncExternalStore`. */
 const createStore = (settings: RelativeTimeSettings) => {
-  const { date = "", serverNow: _serverNow, ...options } = settings;
-  const read = () => getRelativeTime(date, options);
-  let client: RelativeTimeState | null = null;
+  const { serverNow: _serverNow, ...live } = settings;
+  const { getSnapshot, subscribe } = createLiveTime(live, subscribeClock);
   let server: RelativeTimeState | null = null;
 
   return {
     getServerSnapshot: () => (server ??= readServer(settings)),
-    getSnapshot: () => {
-      const result = read();
-
-      if (!result) {
-        return null;
-      }
-
-      if (!client || visible.some((key) => client?.[key] !== result[key])) {
-        client = toState(result);
-      }
-
-      return client;
-    },
-    subscribe: (notify: () => void) =>
-      subscribeClock(() => read()?.nextChange ?? null, notify),
+    getSnapshot: (): RelativeTimeState | null => getSnapshot(),
+    subscribe,
   };
 };
 

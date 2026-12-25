@@ -3,6 +3,7 @@
  * calendar. The calendar system comes from `Intl`, which knows the Persian and other calendars,
  * so nothing here assumes that a month starts on the first of a Gregorian one.
  */
+import { calendarOf } from "@erbium/core/locale";
 
 /** A week starts on one of these, Sunday first. */
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -79,12 +80,6 @@ const weekStartOf = (locale: string): Weekday => {
 
   return sundayRegions.has(region) ? 0 : 1;
 };
-
-/** The calendar a locale uses. Hermes says `gregory` for Persian, where Node and browsers do not. */
-const calendarOf = (locale: string) =>
-  /^fa\b(?!.*-ca-)/u.test(locale)
-    ? "persian"
-    : new Intl.DateTimeFormat(locale).resolvedOptions().calendar;
 
 interface CalendarSystemOptions {
   /** The calendar, such as `persian`. By default the one the locale uses. */

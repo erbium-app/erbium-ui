@@ -18,14 +18,18 @@
   },
   "exports": {
     "./cascader": "./src/cascader/index.ts",
+    "./locale": "./src/locale/index.ts",
     "./number": "./src/number/index.ts",
     "./pagination": "./src/pagination/index.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./relative-time": "./src/relative-time/index.ts",
+    "./relative-time/live": "./src/relative-time/live.ts",
     "./stepper": "./src/stepper/index.ts",
     "./stepper/store": "./src/stepper/store.ts",
+    "./stepper/view": "./src/stepper/view.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
-    "./tag-creation": "./src/tag-creation/index.ts"
+    "./tag-creation": "./src/tag-creation/index.ts",
+    "./tag-creation/changes": "./src/tag-creation/changes.ts"
   },
   "scripts": {
     "test": "vp test",

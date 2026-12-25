@@ -1,4 +1,10 @@
-/* Relative time without React. `Intl` writes all the wording. */
+/*
+ * Relative time without React. `Intl` writes the wording. Hermes has neither `RelativeTimeFormat`
+ * nor `ListFormat`: there, English is worded here, other languages need `labels`, and a moment
+ * without words is written as its date.
+ */
+import { sorted } from "#internal/sorted";
+import { calendarOf, hasIntl, isRtlLocale, languageOf } from "#locale/index";
 
 /** A `Date`, an ISO 8601 string, or milliseconds since the epoch. */
 type RelativeTimeInput = Date | number | string;
@@ -84,53 +90,47 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** Scripts written right to left. `Intl.Locale`'s text info is not in every browser. */
-const rtlScripts = new Set([
-  "Adlm",
-  "Arab",
-  "Hebr",
-  "Mand",
-  "Mend",
-  "Nkoo",
-  "Rohg",
-  "Samr",
-  "Syrc",
-  "Thaa",
-  "Yezi",
-]);
-
 /** One formatter per locale and options: building one costs far more than using it. */
 const memoize = <Options, Formatter>(
-  Constructor: new (locale: string | undefined, options: Options) => Formatter
+  create: (locale: string | undefined, options: Options) => Formatter
 ) => {
   const cache = new Map<string, Formatter>();
 
   return (locale: string | undefined, options: Options): Formatter => {
     const key = JSON.stringify([locale, options]);
-    const formatter = cache.get(key) ?? new Constructor(locale, options);
+    const formatter = cache.get(key) ?? create(locale, options);
     cache.set(key, formatter);
 
     return formatter;
   };
 };
 
-const dateTimeFormatter = memoize<
-  Intl.DateTimeFormatOptions,
-  Intl.DateTimeFormat
->(Intl.DateTimeFormat);
-
-const listFormatter = memoize<Intl.ListFormatOptions, Intl.ListFormat>(
-  Intl.ListFormat
+/* oxlint-disable react-doctor/js-hoist-intl -- `memoize` builds each formatter once; which ones exist is known only when they are asked for. */
+const dateTimeFormatter = memoize(
+  (locale, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, {
+      ...options,
+      calendar:
+        options.calendar ??
+        (locale === undefined ? undefined : calendarOf(locale)),
+    })
 );
 
-const numberFormatter = memoize<Intl.NumberFormatOptions, Intl.NumberFormat>(
-  Intl.NumberFormat
+const listFormatter = memoize(
+  (locale, options: Intl.ListFormatOptions) =>
+    new Intl.ListFormat(locale, options)
 );
 
-const relativeFormatter = memoize<
-  Intl.RelativeTimeFormatOptions,
-  Intl.RelativeTimeFormat
->(Intl.RelativeTimeFormat);
+const numberFormatter = memoize(
+  (locale, options: Intl.NumberFormatOptions) =>
+    new Intl.NumberFormat(locale, options)
+);
+
+const relativeFormatter = memoize(
+  (locale, options: Intl.RelativeTimeFormatOptions) =>
+    new Intl.RelativeTimeFormat(locale, options)
+);
+/* oxlint-enable react-doctor/js-hoist-intl */
 
 /**
  * The locale text is written in: `locale` when the runtime has data for it, and its own locale
@@ -144,11 +144,8 @@ const resolveLocale = (locale?: string): string => {
 };
 
 /** The writing direction of a locale's script, for `dir`. */
-const getTextDirection = (locale?: string): TextDirection => {
-  const { script } = new Intl.Locale(resolveLocale(locale)).maximize();
-
-  return script !== undefined && rtlScripts.has(script) ? "rtl" : "ltr";
-};
+const getTextDirection = (locale?: string): TextDirection =>
+  isRtlLocale(resolveLocale(locale)) ? "rtl" : "ltr";
 
 /** The date an input names, or `null` when it names none. */
 const parseRelativeTimeDate = (
@@ -270,10 +267,10 @@ const measureDuration = (
 
   // From a day on, count on the calendar: months differ in length and some days are not 24 hours.
   if (span >= DAY) {
-    const [start = 0, end = 0] = [
-      toWallClock(now, timeZone),
-      toWallClock(date, timeZone),
-    ].toSorted((a, b) => a - b);
+    const [start = 0, end = 0] = sorted(
+      [toWallClock(now, timeZone), toWallClock(date, timeZone)],
+      (a, b) => a - b
+    );
 
     // The calendar distance is the elapsed one plus whatever the clocks were moved in between.
     const until = end + span - Math.abs(date.getTime() - now.getTime());
@@ -330,12 +327,12 @@ const measureUnit = (
     return { unit: "hour", value: hours };
   }
 
-  const [start = 0, end = 0] = [
-    toWallClock(now, timeZone),
-    toWallClock(date, timeZone),
-  ]
-    .map((wall) => Math.floor(wall / DAY) * DAY)
-    .toSorted((a, b) => a - b);
+  const [start = 0, end = 0] = sorted(
+    [toWallClock(now, timeZone), toWallClock(date, timeZone)].map(
+      (wall) => Math.floor(wall / DAY) * DAY
+    ),
+    (a, b) => a - b
+  );
 
   const days = (end - start) / DAY;
 
@@ -437,21 +434,40 @@ const getTimeZoneOffset = (
     : Number.NaN;
 };
 
-const isEnglish = (locale: string) => new Intl.Locale(locale).language === "en";
+const isEnglish = (locale: string) => languageOf(locale) === "en";
+
+/** Parts of one duration, as `Intl.ListFormat` joins units. */
+const joinUnits = (
+  parts: string[],
+  locale: string,
+  style: Intl.RelativeTimeFormatStyle
+) => {
+  if (hasIntl("ListFormat")) {
+    return listFormatter(locale, { style, type: "unit" }).format(parts);
+  }
+
+  if (style === "narrow") {
+    return parts.join(" ");
+  }
+
+  return parts.join(getTextDirection(locale) === "rtl" ? "، " : ", ");
+};
 
 const formatDuration = (
   parts: DurationPart[],
   locale: string,
   style: Intl.RelativeTimeFormatStyle
 ) =>
-  listFormatter(locale, { style, type: "unit" }).format(
+  joinUnits(
     parts.map(({ unit, value }) =>
       numberFormatter(locale, {
         unit,
         style: "unit",
         unitDisplay: style,
       }).format(value)
-    )
+    ),
+    locale,
+    style
   );
 
 /** One description to make, with the locale resolved. */
@@ -519,6 +535,34 @@ const describePresent = (task: Task) => {
   return toDescription(task, labels?.now ?? word(), nothing, "present");
 };
 
+/** `Intl` words one unit by itself. Several need wrapping, which only English has by default. */
+const wrapEnglish = (
+  { locale, options: { maxUnits = 1 } }: Task,
+  tense: "future" | "past"
+) => {
+  const isWorded = maxUnits <= 1 && hasIntl("RelativeTimeFormat");
+
+  const wrap = (duration: string) =>
+    tense === "future" ? `in ${duration}` : `${duration} ago`;
+
+  return isEnglish(locale) && !isWorded ? wrap : undefined;
+};
+
+/** Whether English says "yesterday" or "tomorrow" where `Intl` cannot. */
+const isEnglishDay = (
+  { options: { maxUnits = 1, numeric = "auto" } }: Task,
+  { unit, value }: DurationPart
+) => {
+  const isNextDay = unit === "day" && value === 1;
+
+  return (
+    isNextDay &&
+    maxUnits <= 1 &&
+    numeric === "auto" &&
+    !hasIntl("RelativeTimeFormat")
+  );
+};
+
 const describeRelative = (task: Task) => {
   const { date, now, locale, options } = task;
 
@@ -533,13 +577,7 @@ const describeRelative = (task: Task) => {
   const place = { locale, timeZone };
   const tense = getTense(task);
 
-  const wrapEnglish = (duration: string) =>
-    tense === "future" ? `in ${duration}` : `${duration} ago`;
-
-  // `Intl` words one unit by itself. Several need wrapping, which only English has by default.
-  const wrap =
-    labels?.[tense] ??
-    (maxUnits > 1 && isEnglish(locale) ? wrapEnglish : undefined);
+  const wrap = labels?.[tense] ?? wrapEnglish(task, tense);
 
   const parts =
     wrap && maxUnits > 1
@@ -547,6 +585,14 @@ const describeRelative = (task: Task) => {
       : [measureUnit(date, now, place)];
 
   const [first = nothing] = parts;
+
+  if (labels?.[tense] === undefined && isEnglishDay(task, first)) {
+    return toDescription(
+      task,
+      tense === "future" ? "tomorrow" : "yesterday",
+      first
+    );
+  }
 
   const text = wrap
     ? wrap(formatDuration(parts, locale, formatStyle))
@@ -558,6 +604,15 @@ const describeRelative = (task: Task) => {
 
   return toDescription(task, text, first);
 };
+
+/** Whether there are words for the task: from `labels`, from `Intl`, or the English ones here. */
+const hasWords = (
+  { locale, options }: Task,
+  tense: "now" | "past" | "future"
+) =>
+  options.labels?.[tense] !== undefined ||
+  isEnglish(locale) ||
+  hasIntl("RelativeTimeFormat");
 
 const describe = (task: Task) => {
   const { date, now, options } = task;
@@ -572,9 +627,13 @@ const describe = (task: Task) => {
     return describeDate(task);
   }
 
-  return distance < nowThreshold * SECOND
-    ? describePresent(task)
-    : describeRelative(task);
+  const isPresent = distance < nowThreshold * SECOND;
+
+  if (!hasWords(task, isPresent ? "now" : getTense(task))) {
+    return describeDate(task);
+  }
+
+  return isPresent ? describePresent(task) : describeRelative(task);
 };
 
 /**

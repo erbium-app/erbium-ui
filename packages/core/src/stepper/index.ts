@@ -5,6 +5,7 @@
  * events tagged with the token it handed out, so a late answer from a cancelled move changes
  * nothing.
  */
+import { sorted } from "#internal/sorted";
 
 /** A step's stable identity. Never an index, so reordering or hiding steps keeps every status. */
 // oxlint-disable-next-line sonarjs/redundant-type-aliases -- names the id in every public signature, as `StepperStep<TId>` does.
@@ -1058,9 +1059,12 @@ const failFinish = (
   state: StepperState,
   event: Extract<StepperEvent, { type: "FINISH_FAILED" }>
 ): StepperTransition => {
-  const failing = Object.entries(event.issues ?? {})
-    .filter(([id]) => flow.position.has(id) && id !== flow.review)
-    .toSorted(([a], [b]) => positionOf(flow, a) - positionOf(flow, b));
+  const failing = sorted(
+    Object.entries(event.issues ?? {}).filter(
+      ([id]) => flow.position.has(id) && id !== flow.review
+    ),
+    ([a], [b]) => positionOf(flow, a) - positionOf(flow, b)
+  );
 
   let draft: StepperState = { ...state, phase: { type: "idle" } };
 
@@ -1093,10 +1097,8 @@ const fallbackFor = (
   const at = previous.index.get(current) ?? 0;
 
   return (
-    previous.steps
-      .slice(0, at)
-      .toReversed()
-      .find((step) => next.position.has(step.id))?.id ?? null
+    previous.steps.slice(0, at).findLast((step) => next.position.has(step.id))
+      ?.id ?? null
   );
 };
 

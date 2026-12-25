@@ -11,6 +11,11 @@ import type {
   TagRejection,
   TagRules,
 } from "@erbium/core/tag-creation";
+import {
+  describeTagAction,
+  differenceOfTags,
+} from "@erbium/core/tag-creation/changes";
+import type { TagAnnouncement } from "@erbium/core/tag-creation/changes";
 import * as React from "react";
 
 import { createChangeDetails } from "#internal/change-details";
@@ -29,16 +34,6 @@ type TagChangeDetails = ChangeDetails<
     removed: string[];
   }
 >;
-
-/** What one action did, for a screen reader to hear. */
-interface TagAnnouncement {
-  added: string[];
-  removed: string[];
-  rejected: TagRejection[];
-  /** How many tags the value holds after the action. */
-  count: number;
-  max: number | undefined;
-}
 
 /** What happens to unfinished text when the input loses focus. */
 type TagBlurBehavior = "keep" | "commit" | "discard";
@@ -115,65 +110,6 @@ const noTags: readonly string[] = [];
 
 const noRejections: TagRejection[] = [];
 
-const rejectionTexts: Record<
-  TagRejection["reason"],
-  (tag: string, max: number | undefined) => string
-> = {
-  duplicate: (tag) => `${tag} is already added`,
-  invalid: (tag) => `${tag} is not valid`,
-  max: (_tag, max) => `Limit of ${max} reached, remove a tag to add more`,
-};
-
-const defaultAnnouncement = ({
-  added,
-  count,
-  max,
-  rejected,
-  removed,
-}: TagAnnouncement) => {
-  const sentences: string[] = [];
-
-  if (added.length > 0) {
-    sentences.push(`Added ${added.join(", ")}`);
-  }
-
-  if (removed.length > 0) {
-    sentences.push(`Removed ${removed.join(", ")}`);
-  }
-
-  for (const { reason, tag } of rejected) {
-    sentences.push(rejectionTexts[reason](tag, max));
-  }
-
-  if (
-    added.length > 0 &&
-    max !== undefined &&
-    count >= max &&
-    !rejected.some(({ reason }) => reason === "max")
-  ) {
-    sentences.push(`Limit of ${max} reached`);
-  }
-
-  return [...new Set(sentences)].join(". ");
-};
-
-/** The tags in `from` that `tags` does not hold, counting repeats. */
-const without = (from: readonly string[], tags: readonly string[]) => {
-  const rest = [...tags];
-
-  return from.filter((tag) => {
-    const index = rest.indexOf(tag);
-
-    if (index === -1) {
-      return true;
-    }
-
-    rest.splice(index, 1);
-
-    return false;
-  });
-};
-
 /**
  * Tags typed into a multiple combobox. Spread `rootProps` on the combobox root and `inputProps`
  * on its input: a delimiter or Enter turns the typed text into a tag, a pasted list adds one tag
@@ -188,7 +124,7 @@ const useTagCreation = ({
   defaultInputValue = "",
   defaultValue = noTags,
   delimiters = DEFAULT_DELIMITERS,
-  getAnnouncement = defaultAnnouncement,
+  getAnnouncement = describeTagAction,
   inputValue: inputValueProp,
   max,
   normalize,
@@ -316,8 +252,8 @@ const useTagCreation = ({
       }
     },
     onValueChange: (next, details) => {
-      const added = without(next, value);
-      const removed = without(value, next);
+      const added = differenceOfTags(next, value);
+      const removed = differenceOfTags(value, next);
 
       const accepted = change(
         next,
@@ -397,7 +333,6 @@ const useTagCreation = ({
 export { useTagCreation };
 
 export type {
-  TagAnnouncement,
   TagBlurBehavior,
   TagChangeDetails,
   TagChangeReason,

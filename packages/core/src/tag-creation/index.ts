@@ -5,6 +5,7 @@
  * against the tags before it: an empty one is skipped, and a duplicate, one past the limit, or
  * one `validate` refuses is rejected with its reason. Safe to import on a server.
  */
+import { sorted } from "#internal/sorted";
 
 /** Why a candidate did not become a tag. */
 type TagRejectReason = "duplicate" | "max" | "invalid";
@@ -55,10 +56,10 @@ const escapePattern = (text: string) =>
  * after the last separator. The longest separator matches first, so `\r\n` is one break.
  */
 const splitTags = (text: string, separators: readonly string[]): string[] => {
-  const patterns = [...new Set(separators)]
-    .filter((separator) => separator !== "")
-    .toSorted((first, second) => second.length - first.length)
-    .map(escapePattern);
+  const patterns = sorted(
+    [...new Set(separators)].filter((separator) => separator !== ""),
+    (first, second) => second.length - first.length
+  ).map(escapePattern);
 
   return patterns.length === 0
     ? [text]

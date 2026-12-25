@@ -11,19 +11,22 @@ export {
 export type {
   StepperAnnouncerProps,
   StepperApi,
-  StepperControlState,
   StepperIndicatorProps,
   StepperItemProps,
-  StepperItemState,
-  StepperLabels,
   StepperListState,
-  StepperNextState,
-  StepperOrientation,
   StepperPanelProps,
-  StepperPanelState,
   StepperRootProps,
   StepperRootState,
 } from "./parts";
+
+export type {
+  StepperControlState,
+  StepperItemState,
+  StepperLabels,
+  StepperNextState,
+  StepperOrientation,
+  StepperPanelState,
+} from "@erbium/core/stepper/view";
 
 export type {
   StepperFieldMeta,
