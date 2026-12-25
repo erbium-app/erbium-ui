@@ -1,4 +1,4 @@
-import { useForm } from "@tanstack/react-form";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -136,6 +136,35 @@ const Wizard = ({
   );
 };
 
+/** One step whose field is checked again only when it is submitted. */
+const LateWizard = () => {
+  const form = useForm({
+    defaultValues: { account: { email: "" } },
+    validationLogic: revalidateLogic(),
+  });
+
+  return (
+    <Stepper.Root steps={[{ id: "account" }, { id: "done" }]}>
+      <Stepper.Panel value="account">
+        <form.FormGroup name="account">
+          {(group) => (
+            <StepForm group={group}>
+              <form.Field
+                name="account.email"
+                validators={{ onDynamic: required }}
+              >
+                {(field) => <TextInput field={field} label="Email" />}
+              </form.Field>
+            </StepForm>
+          )}
+        </form.FormGroup>
+      </Stepper.Panel>
+      <Stepper.Panel value="done">All set</Stepper.Panel>
+      <Stepper.Next>Next</Stepper.Next>
+    </Stepper.Root>
+  );
+};
+
 const statusOf = (name: string) =>
   screen.getByRole("button", { name: new RegExp(`^${name}`, "u") }).dataset
     .status;
@@ -165,6 +194,18 @@ describe("Stepper with TanStack Form", () => {
     expect(
       screen.getByRole("button", { name: /^account/u }).dataset.invalid
     ).toBeUndefined();
+  });
+
+  it("moves on from the first Next after the field is fixed", async () => {
+    const user = userEvent.setup();
+
+    render(<LateWizard />);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("Required");
+    await user.type(screen.getByLabelText("Email"), "a@b.co");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    await expect(screen.findByText("All set")).resolves.toBeDefined();
   });
 
   it("counts each rejected Next as a submit of the step's group", async () => {

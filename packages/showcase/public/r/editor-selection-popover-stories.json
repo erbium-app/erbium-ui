@@ -6,7 +6,7 @@
   "description": "All editor-selection-popover variants as portable React CSF stories.",
   "dependencies": [
     "@base-ui/react@^1.10.0",
-    "@erbium-ui/react@^0.18.0",
+    "@erbium-ui/react@^0.18.1",
     "@shadcn/helpers@^0.3.0",
     "@tanstack/ai-react@1.5.0"
   ],

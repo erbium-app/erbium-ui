@@ -25,6 +25,7 @@
     "./relative-time": "./src/relative-time/index.ts",
     "./relative-time/live": "./src/relative-time/live.ts",
     "./stepper": "./src/stepper/index.ts",
+    "./stepper/form": "./src/stepper/form.ts",
     "./stepper/store": "./src/stepper/store.ts",
     "./stepper/view": "./src/stepper/view.ts",
     "./streaming-response": "./src/streaming-response/index.ts",

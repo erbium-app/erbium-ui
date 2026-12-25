@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Rich Text Editor stories",
   "description": "All rich-text-editor variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.18.0"],
+  "dependencies": ["@erbium-ui/react@^0.18.1"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/csp-provider",
