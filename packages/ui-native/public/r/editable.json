@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium editable for React Native.",
+  "files": [
+    {
+      "content": "import { Editable as EditablePrimitive } from \"@erbium-ui/react-native/editable\";\nimport type {\n  EditableInputProps as EditableInputPrimitiveProps,\n  EditablePreviewProps as EditablePreviewPrimitiveProps,\n  EditableRootProps,\n} from \"@erbium-ui/react-native/editable\";\n\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Text } from \"@/registry/erbium/ui/text\";\n\ntype EditableProps = Styled<EditableRootProps>;\n\n/** Text that becomes an input in place, without a surface of its own. */\nconst Editable = ({ className, ...props }: EditableProps) => (\n  <EditablePrimitive.Root\n    {...props}\n    className={cn(\"max-w-full shrink\", className)}\n  />\n);\n\ninterface EditablePreviewProps extends Omit<\n  EditablePreviewPrimitiveProps,\n  \"children\" | \"className\"\n> {\n  /** Styles the text. Give `EditableInput` the same classes. */\n  className?: string | undefined;\n}\n\n/** The value, or the placeholder. A press edits it. */\nconst EditablePreview = ({ className, ...props }: EditablePreviewProps) => (\n  <EditablePrimitive.Preview hitSlop={hitSlopFor(24)} {...props}>\n    {(text, { disabled, empty }) => (\n      <Text\n        className={cn(\n          \"text-field\",\n          empty && \"text-muted-foreground\",\n          disabled && \"opacity-50\",\n          className\n        )}\n        numberOfLines={1}\n      >\n        {text}\n      </Text>\n    )}\n  </EditablePrimitive.Preview>\n);\n\ntype EditableInputProps = Styled<EditableInputPrimitiveProps>;\n\n/** Name it with `aria-label`: what the text is, such as \"Project name\". */\nconst EditableInput = ({ className, ...props }: EditableInputProps) => (\n  <EditablePrimitive.Input\n    cursorColorClassName=\"accent-foreground\"\n    placeholderTextColorClassName=\"accent-muted-foreground\"\n    selectionColorClassName=\"accent-selection\"\n    {...props}\n    className={cn(\"py-0 ps-0 pe-0 text-field text-foreground\", className)}\n  />\n);\n\nexport { Editable, EditableInput, EditablePreview };\n\nexport type { EditableInputProps, EditablePreviewProps, EditableProps };\n",
+      "path": "src/components/editable.tsx",
+      "target": "@ui/editable.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "editable",
+  "title": "Editable",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+  "registryDependencies": [
+    "@erbium/hit-slop",
+    "@erbium/text",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

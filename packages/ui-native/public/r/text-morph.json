@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium text morph for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { View } from \"react-native\";\nimport type { ViewProps } from \"react-native\";\nimport Animated, {\n  FadeInDown,\n  FadeOutUp,\n  LinearTransition,\n} from \"react-native-reanimated\";\n\nimport { TextClassContext } from \"@/registry/erbium/ui/text-scope\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst entering = FadeInDown.duration(200);\nconst exiting = FadeOutUp.duration(150);\nconst moving = LinearTransition.duration(200);\n\n/** A letter outside the Latin alphabet, which may join with the next one. */\nconst joiningLetter = /(?![a-z\\u00C0-\\u024F])\\p{L}/iu;\n\ninterface Glyph {\n  id: string;\n  text: string;\n}\n\n/**\n * Names each character by itself and how often it appeared, so one that stays keeps its element and\n * moves. A number is counted from its end, so its digits keep their places.\n */\nconst glyphsOf = (text: string, fromEnd: boolean): Glyph[] => {\n  // oxlint-disable-next-line typescript/no-misused-spread -- Hermes has no `Intl.Segmenter`, and this draws numbers and Latin labels.\n  const characters = [...text];\n  const seen = new Map<string, number>();\n\n  const name = (character: string) => {\n    const count = seen.get(character) ?? 0;\n    seen.set(character, count + 1);\n\n    return { id: `${character}${String(count)}`, text: character };\n  };\n\n  return fromEnd\n    ? characters.map((character, index) => ({\n        id: `${String(characters.length - index)}${character}`,\n        text: character,\n      }))\n    : characters.map(name);\n};\n\ninterface TextMorphProps extends Omit<ViewProps, \"children\" | \"className\"> {\n  /** A number, or a short text. A number is written for `locale`. */\n  children: number | string;\n  /** Styles the text. */\n  className?: string | undefined;\n  locale?: string | undefined;\n}\n\n/**\n * Text whose characters move to their new places when it changes. For numbers and short labels:\n * letters that join, as in Arabic, come apart, so the text then changes without moving.\n */\nconst TextMorph = ({\n  children,\n  className,\n  locale,\n  ...props\n}: TextMorphProps) => {\n  const inherited = React.useContext(TextClassContext);\n  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- `children` is this component's own `string | number` contract.\n  const isNumber = typeof children === \"number\";\n  const text = isNumber ? children.toLocaleString(locale) : children;\n  const joins = joiningLetter.test(text);\n  const glyphs = joins ? [{ id: text, text }] : glyphsOf(text, isNumber);\n\n  return (\n    <View\n      accessible\n      aria-label={text}\n      accessibilityRole=\"text\"\n      {...props}\n      // Digits read left to right in every language.\n      className=\"flex-row\"\n      style={[{ direction: joins ? \"inherit\" : \"ltr\" }, props.style]}\n    >\n      {glyphs.map((glyph) => (\n        <Animated.Text\n          className={cn(\n            \"text-control text-foreground tabular-nums\",\n            inherited,\n            className\n          )}\n          entering={joins ? undefined : entering}\n          exiting={joins ? undefined : exiting}\n          key={glyph.id}\n          layout={moving}\n        >\n          {glyph.text}\n        </Animated.Text>\n      ))}\n    </View>\n  );\n};\n\nexport { TextMorph };\n\nexport type { TextMorphProps };\n",
+      "path": "src/components/text-morph.tsx",
+      "target": "@ui/text-morph.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "text-morph",
+  "title": "Text Morph",
+  "type": "registry:ui",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ],
+  "registryDependencies": ["@erbium/text-scope", "@erbium/utils"]
+}

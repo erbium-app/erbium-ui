@@ -66,6 +66,7 @@
     "./dialog": "./src/dialog/index.tsx",
     "./direction": "./src/direction/index.tsx",
     "./drawer": "./src/drawer/index.tsx",
+    "./editable": "./src/editable/index.tsx",
     "./field": "./src/field/index.tsx",
     "./input": "./src/input/index.tsx",
     "./menu": "./src/menu/index.tsx",
@@ -155,6 +156,10 @@
       "./drawer": {
         "types": "./dist/drawer/index.d.ts",
         "default": "./dist/drawer/index.js"
+      },
+      "./editable": {
+        "types": "./dist/editable/index.d.ts",
+        "default": "./dist/editable/index.js"
       },
       "./field": {
         "types": "./dist/field/index.d.ts",
