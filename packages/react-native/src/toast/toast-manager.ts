@@ -76,8 +76,14 @@ const createToastManager = (): ToastManager => {
   };
 
   const add: ToastManager["add"] = (options) => {
-    count += 1;
-    const id = options.id ?? `toast-${count}`;
+    let { id } = options;
+
+    if (id === undefined) {
+      do {
+        count += 1;
+        id = `toast-${count}`;
+      } while (toasts.some((toast) => toast.id === id));
+    }
 
     if (toasts.some((toast) => toast.id === id)) {
       update(id, options);
@@ -101,9 +107,14 @@ const createToastManager = (): ToastManager => {
     promise: async (promise, { error, loading, success }) => {
       const id = add({ timeout: 0, type: "loading", ...toOptions(loading) });
 
+      const pending = toasts.find((toast) => toast.id === id);
+
       // The loading toast stays for good; what replaces it goes back to the provider's time.
       const settle = (type: string, options: string | ToastOptions) => {
-        update(id, { timeout: undefined, type, ...toOptions(options) });
+        // A caller can replace a pending message by reusing its id.
+        if (pending !== undefined && toasts.includes(pending)) {
+          update(id, { timeout: undefined, type, ...toOptions(options) });
+        }
       };
 
       try {

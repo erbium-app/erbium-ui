@@ -133,6 +133,28 @@ describe("Toast", () => {
     ).toBeOnTheScreen();
   });
 
+  it("keeps an explicit id separate from generated ids", () => {
+    const manager = createToastManager();
+    manager.add({ id: "toast-1", title: "First" });
+    expect(manager.add({ title: "Second" })).not.toBe("toast-1");
+    expect(manager.getSnapshot()).toHaveLength(2);
+  });
+
+  it("ignores stale results after a toast id is reused", async () => {
+    const manager = createToastManager();
+
+    const pending = manager.promise(Promise.resolve(1), {
+      error: "Failed",
+      loading: { id: "save", title: "Saving" },
+      success: "Saved",
+    });
+
+    manager.close("save");
+    manager.add({ id: "save", title: "New request" });
+    await expect(pending).resolves.toBe(1);
+    expect(manager.getSnapshot()[0]?.title).toBe("New request");
+  });
+
   it("follows a promise to success and to failure", async () => {
     const manager = await setup();
 
