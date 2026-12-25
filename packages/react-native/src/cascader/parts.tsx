@@ -83,7 +83,9 @@ const Trigger = (props: CascaderTriggerProps) => {
   const text = textOf(paths, multiple);
 
   const field = useFieldControl(() => {
-    setOpen(true, "trigger-press");
+    if (!disabled) {
+      setOpen(true, "trigger-press");
+    }
   });
 
   return (
@@ -245,10 +247,16 @@ interface CascaderItemProps extends Omit<
 
 /** A leaf to pick, or a branch that opens its level. */
 const Item = ({ row, ...props }: CascaderItemProps) => {
-  const { press, selected, selectedCounts } = useCascader("Cascader.Item");
+  const {
+    disabled: rootDisabled,
+    press,
+    selected,
+    selectedCounts,
+  } = useCascader("Cascader.Item");
+
   const { value } = row.node;
   const branch = row.kind === "branch";
-  const disabled = row.node.disabled === true;
+  const disabled = rootDisabled || row.node.disabled === true;
 
   const isSelected = branch
     ? selectedCounts.has(value)

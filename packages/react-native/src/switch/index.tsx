@@ -60,7 +60,9 @@ const Root = ({
   });
 
   const toggle = (event?: GestureResponderEvent) => {
-    setChecked(!checked, "press", event);
+    if (!isDisabled && !readOnly) {
+      setChecked(!checked, "press", event);
+    }
   };
 
   const field = useFieldControl(toggle);

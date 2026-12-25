@@ -72,7 +72,11 @@ const Root = ({
 
   const context = React.useMemo(
     () => ({
-      focus: () => control.current?.(),
+      focus: () => {
+        if (!disabled) {
+          control.current?.();
+        }
+      },
       registerFocus: (focus: () => void) => {
         control.current = focus;
 

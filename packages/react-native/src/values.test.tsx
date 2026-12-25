@@ -13,6 +13,7 @@ import { Progress } from "#progress/index";
 import { moveThumb, nearestThumb, snapToStep } from "#slider/core";
 import { Slider } from "#slider/index";
 import type { SliderRootProps, SliderValue } from "#slider/index";
+import { Switch } from "#switch/index";
 import { Table } from "#table/index";
 import { placeViews } from "#test/layout";
 import { Toolbar } from "#toolbar/index";
@@ -253,6 +254,28 @@ describe("Field and Input", () => {
 
     expect(screen.getByText("Wrong")).toBeOnTheScreen();
   });
+
+  it.each([{ disabled: true }, { readOnly: true }])(
+    "respects %p on label presses",
+    async (props) => {
+      const onCheckedChange = jest.fn<(...args: unknown[]) => void>();
+      await render(
+        <>
+          <Field.Root>
+            <Field.Label>Agree</Field.Label>
+            <Checkbox.Root {...props} onCheckedChange={onCheckedChange} />
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>Notify</Field.Label>
+            <Switch.Root {...props} onCheckedChange={onCheckedChange} />
+          </Field.Root>
+        </>
+      );
+      await fireEvent.press(screen.getByText("Agree"));
+      await fireEvent.press(screen.getByText("Notify"));
+      expect(onCheckedChange).not.toHaveBeenCalled();
+    }
+  );
 
   it("toggles a checkbox from its label", async () => {
     await render(

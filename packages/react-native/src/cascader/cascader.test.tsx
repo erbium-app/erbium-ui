@@ -66,6 +66,11 @@ const example = <TMultiple extends boolean = false>(
 );
 
 describe("Cascader", () => {
+  it("disables rows when opened programmatically while disabled", async () => {
+    await renderInPortal(example({ defaultOpen: true, disabled: true }));
+    expect(screen.getByTestId("asia")).toBeDisabled();
+  });
+
   it("walks down to a leaf, picks it and opens there again", async () => {
     const onValueChange = jest.fn<(value: string | null) => void>();
     await renderInPortal(example({ onValueChange }));
