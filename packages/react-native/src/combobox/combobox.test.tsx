@@ -124,6 +124,21 @@ describe("Combobox", () => {
     expect(onValueChange).toHaveBeenCalledWith(berlin, expect.anything());
   });
 
+  it("preserves the query when a multiple selection is canceled", async () => {
+    await renderInPortal(
+      example<true>({
+        defaultOpen: true,
+        multiple: true,
+        onValueChange: (_value, details) => {
+          details.cancel();
+        },
+      })
+    );
+    await fireEvent.changeText(screen.getByTestId("search"), "lis");
+    await fireEvent.press(screen.getByTestId("lis"));
+    expect(screen.getByTestId("search")).toHaveDisplayValue("lis");
+  });
+
   it("adds and removes items while it stays open with `multiple`", async () => {
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
     await renderInPortal(

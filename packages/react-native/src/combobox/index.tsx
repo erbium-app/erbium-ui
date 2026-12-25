@@ -190,12 +190,15 @@ const Root = <
 
   const select: PickerState["select"] = (item, event) => {
     if (isMultiple) {
-      setValues(
+      const accepted = setValues(
         isSelected(item) ? without(item) : [...values, own(item)],
         "item-press",
         event
       );
-      setQuery("", "item-press");
+
+      if (accepted) {
+        setQuery("", "item-press");
+      }
     } else if (
       isSelected(item) ||
       setValues([own(item)], "item-press", event)
@@ -207,10 +210,8 @@ const Root = <
   const context: PickerState = {
     acceptsText: false,
     clear: (event) => {
-      setQuery("", "input-clear");
-
-      if (values.length > 0) {
-        setValues([], "clear-press", event);
+      if (values.length === 0 || setValues([], "clear-press", event)) {
+        setQuery("", "input-clear");
       }
     },
     disabled: disabled || field.state.disabled,

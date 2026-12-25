@@ -63,6 +63,16 @@ describe("Autocomplete", () => {
     expect(screen.getByText("remix")).toBeTruthy();
   });
 
+  it("protects a read-only value in an open popup", async () => {
+    const onSelect = jest.fn<() => void>();
+    await renderInPortal(
+      example({ defaultOpen: true, readOnly: true }, onSelect)
+    );
+    expect(screen.getByTestId("input")).toHaveProp("readOnly", true);
+    await fireEvent.press(screen.getByTestId("redux"));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("fills in a pressed suggestion", async () => {
     await renderInPortal(example({ defaultOpen: true, defaultValue: "re" }));
     await fireEvent.press(screen.getByTestId("redux"));

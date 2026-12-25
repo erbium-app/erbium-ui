@@ -93,7 +93,9 @@ const Trigger = (props: ComboboxTriggerProps) => {
   const text = picker.values.map(picker.itemToString).join(", ");
 
   const field = useFieldControl(() => {
-    setOpen(true, "trigger-press");
+    if (!picker.disabled) {
+      setOpen(true, "trigger-press");
+    }
   });
 
   return (
@@ -104,7 +106,7 @@ const Trigger = (props: ComboboxTriggerProps) => {
         "aria-expanded": open,
         accessibilityValue: text === "" ? undefined : { text },
         collapsable: false,
-        disabled: picker.disabled || picker.readOnly,
+        disabled: picker.disabled,
         onPress: (event: GestureResponderEvent) => {
           setOpen(!open, "trigger-press", event);
         },
@@ -167,10 +169,11 @@ const Input = (props: ComboboxInputProps) => {
       autoCapitalize="none"
       autoComplete="off"
       autoCorrect={false}
-      disabled={picker.disabled}
       returnKeyType={picker.highlighted === undefined ? "search" : "done"}
       role="searchbox"
       {...props}
+      disabled={picker.disabled || props.disabled}
+      readOnly={picker.readOnly ? true : props.readOnly}
       onSubmitEditing={(event) => {
         props.onSubmitEditing?.(event);
 
@@ -257,12 +260,13 @@ interface ComboboxItemProps<
 }
 
 const Item = <TItem extends ComboboxItemValue>({
-  disabled = false,
+  disabled: itemDisabled = false,
   onSelect,
   value,
   ...props
 }: ComboboxItemProps<TItem>) => {
   const picker = usePicker("Combobox.Item");
+  const disabled = itemDisabled || picker.disabled || picker.readOnly;
   const selected = picker.isSelected(value);
   const highlighted = !disabled && Object.is(picker.highlighted, value);
   const { pickHighlighted } = picker;

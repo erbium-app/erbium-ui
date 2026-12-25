@@ -269,6 +269,15 @@ describe("Select", () => {
     </Select.Root>
   );
 
+  it("allows browsing a read-only list without changing the selection", async () => {
+    const onValueChange = jest.fn<(...args: unknown[]) => void>();
+    await renderInPortal(<Example onValueChange={onValueChange} readOnly />);
+    await fireEvent.press(screen.getByRole("combobox"));
+    expect(screen.getByLabelText("Pear")).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText("Pear"));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("chooses an option, closes, and shows its label", async () => {
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
     await renderInPortal(<Example onValueChange={onValueChange} />);

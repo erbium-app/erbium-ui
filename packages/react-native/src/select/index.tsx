@@ -171,7 +171,9 @@ const Root = <TMultiple extends boolean = false>({
   const [labels, setLabels] = React.useState<Record<string, string>>({});
 
   const field = useFieldControl(() => {
-    list.setOpen(true, "trigger-press");
+    if (!disabled && !field.state.disabled) {
+      list.setOpen(true, "trigger-press");
+    }
   });
 
   const isDisabled = disabled || field.state.disabled;
@@ -243,7 +245,7 @@ const Trigger = (props: SelectTriggerProps) => {
         "aria-expanded": open,
         accessibilityValue: text === "" ? undefined : { text },
         collapsable: false,
-        disabled: select.disabled || select.readOnly,
+        disabled: select.disabled,
         onPress: (event: GestureResponderEvent) => {
           setOpen(!open, "trigger-press", event);
         },
@@ -285,8 +287,13 @@ const Popup = (props: SelectPopupProps) => (
   <popup.Popup own={{ role: "listbox" }} {...props} />
 );
 
-const Item = ({ disabled = false, value, ...props }: SelectItemProps) => {
+const Item = ({
+  disabled: itemDisabled = false,
+  value,
+  ...props
+}: SelectItemProps) => {
   const select = useSelect("Select.Item");
+  const disabled = itemDisabled || select.disabled || select.readOnly;
   const selected = select.values.includes(value);
 
   const context = React.useMemo(
