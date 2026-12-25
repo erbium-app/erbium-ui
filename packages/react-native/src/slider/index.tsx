@@ -174,6 +174,17 @@ const Root = <TValue extends SliderValue = number>({
   // A measurement may arrive after release or during the next gesture.
   const gesture = React.useRef(0);
 
+  if (isDisabled && dragging) {
+    setDragging(false);
+  }
+
+  React.useLayoutEffect(() => {
+    if (isDisabled) {
+      gesture.current += 1;
+      drag.current = null;
+    }
+  }, [isDisabled]);
+
   const release = () => {
     gesture.current += 1;
 

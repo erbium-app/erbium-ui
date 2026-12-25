@@ -199,6 +199,18 @@ describe("Slider", () => {
     expect(onValueCommitted).toHaveBeenCalledWith(0.6);
   });
 
+  it("stops a drag as soon as the owner disables the control", async () => {
+    placeViews({ track: { height: 40, width: 100, x: 0, y: 0 } });
+    const onValueChange = jest.fn<(...args: unknown[]) => void>();
+    const view = await render(<Example onValueChange={onValueChange} />);
+    await touch("Grant", 25);
+    await view.rerender(<Example disabled onValueChange={onValueChange} />);
+    await touch("Move", 75);
+    await touch("Release", 75);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("control")).toHaveProp("data-dragging", false);
+  });
+
   it("leaves touches alone while disabled, and keeps them from a list otherwise", async () => {
     const view = await render(<Example disabled />);
 
