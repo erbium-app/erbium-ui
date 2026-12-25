@@ -20,6 +20,23 @@ const type = async (text: string) => {
 };
 
 describe("Editable", () => {
+  it.each([{ disabled: true }, { readOnly: true }])(
+    "protects a draft when the owner applies %p",
+    async (props) => {
+      const onSubmit = jest.fn<(value: string) => void>();
+      const view = await render(example({ onSubmit }));
+      await type("Plans");
+      await view.rerender(example({ ...props, onSubmit }));
+      const input = screen.getByLabelText("Name");
+      expect(input).toHaveProp("editable", false);
+      expect(screen.getByLabelText("Save")).toBeDisabled();
+      await fireEvent(input, "blur");
+      expect(onSubmit).not.toHaveBeenCalled();
+      await fireEvent.press(screen.getByLabelText("Discard"));
+      expect(screen.getByText("Notes")).toBeTruthy();
+    }
+  );
+
   it("commits with the return key once, though the input then blurs", async () => {
     const onSubmit = jest.fn<(value: string) => void>();
     await render(example({ onSubmit }));

@@ -144,6 +144,10 @@ const Root = ({
 
   // The return key and leaving commit only when the submit mode includes them.
   const submit: EditableContextValue["submit"] = (reason, event) => {
+    if (disabled || readOnly) {
+      return;
+    }
+
     if (
       reason !== "submit-press" &&
       submitMode !== "both" &&
@@ -251,7 +255,9 @@ const Input = (props: EditableInputProps) => {
     <Part
       as="input"
       own={{
-        autoFocus: true,
+        autoFocus: !state.disabled && !state.readOnly,
+        editable: !state.disabled && !state.readOnly,
+        "aria-disabled": state.disabled,
         maxLength,
         onBlur: () => {
           if (!ended.current) {
@@ -304,6 +310,7 @@ const Submit = (props: EditableButtonProps) => {
     <Part
       as="pressable"
       own={{
+        disabled: state.disabled || state.readOnly,
         onPress: (event: GestureResponderEvent) => {
           submit("submit-press", event);
         },

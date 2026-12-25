@@ -170,6 +170,27 @@ describe("NumberField", () => {
     expect(input()).toHaveProp("value", "8");
   });
 
+  it("ends a held step when the field becomes read-only", async () => {
+    const onValueCommitted = jest.fn<Spy>();
+
+    const view = await render(
+      <Example defaultValue={2} onValueCommitted={onValueCommitted} />
+    );
+
+    await fireEvent(increase(), "longPress");
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60);
+    });
+    await view.rerender(
+      <Example onValueCommitted={onValueCommitted} readOnly />
+    );
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(600);
+    });
+    expect(input()).toHaveProp("value", "3");
+    expect(onValueCommitted.mock.calls).toEqual([[3]]);
+  });
+
   it("keeps stepping while a button is held, and commits once", async () => {
     const onValueCommitted = jest.fn<Spy>();
     await render(<Example onValueCommitted={onValueCommitted} />);

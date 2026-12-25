@@ -332,6 +332,12 @@ const StepButton = ({ direction, label, part, props }: StepButtonProps) => {
   const isDisabled =
     state.disabled || state.readOnly || (direction === 1 ? atMax : atMin);
 
+  React.useEffect(() => {
+    if (isDisabled) {
+      stop();
+    }
+  }, [isDisabled, stop]);
+
   return (
     <Part
       as="pressable"
