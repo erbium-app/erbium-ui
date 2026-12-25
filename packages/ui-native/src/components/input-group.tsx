@@ -76,11 +76,12 @@ const InputGroup = ({
   );
 };
 
+// Beside the input, the padding would make the group taller than an `Input`.
 const addonAligns = {
   "block-end": { className: "w-full px-2.5 pb-2" },
   "block-start": { className: "w-full px-2.5 pt-2" },
-  "inline-end": { className: "pe-2" },
-  "inline-start": { className: "ps-2" },
+  "inline-end": { className: "py-0 pe-2" },
+  "inline-start": { className: "py-0 ps-2" },
 };
 
 interface InputGroupAddonProps extends BoxProps {
