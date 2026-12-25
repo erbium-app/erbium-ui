@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Install, track, and update Erbium UI source files.",
   "keywords": [
     "cli",

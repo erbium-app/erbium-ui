@@ -68,7 +68,7 @@ const nativeComponents = {
   tsx: true,
   tailwind: {
     config: "",
-    css: "src/global.css",
+    css: "src/styles/globals.css",
     baseColor: "neutral",
     cssVariables: true,
   },

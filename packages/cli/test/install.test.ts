@@ -157,6 +157,17 @@ const markedUser = (name: string, range: string): Item => ({
   name,
 });
 
+/** Declares the primitives' package in the project at a range. */
+const declareReact = async (project: string, range: string) => {
+  await writeFile(
+    path.join(project, "package.json"),
+    JSON.stringify({
+      dependencies: { "@erbium-ui/react": range },
+      name: "app",
+    })
+  );
+};
+
 describe("erbium CLI installs", () => {
   it("writes chart imports and drops the extensions package exports cannot resolve", async ({
     onTestFinished,
@@ -292,17 +303,7 @@ describe("erbium CLI installs", () => {
     const { project, release, from, run, fail, read } =
       await workspace(onTestFinished);
 
-    const declare = async (range: string) => {
-      await writeFile(
-        path.join(project, "package.json"),
-        JSON.stringify({
-          dependencies: { "@erbium-ui/react": range },
-          name: "app",
-        })
-      );
-    };
-
-    await declare("^0.2.0");
+    await declareReact(project, "^0.2.0");
     await release(slider("export const Slider = 1;\n", "^0.2.0"));
     from("add", "slider", "--skip-install");
     await release(slider("export const Slider = 2;\n", "^0.3.0"));
@@ -322,9 +323,9 @@ describe("erbium CLI installs", () => {
     );
 
     // A newer range is the project's own choice, and so is a catalog with nothing installed.
-    await declare("^0.3.1");
+    await declareReact(project, "^0.3.1");
     run("check");
-    await declare("catalog:");
+    await declareReact(project, "catalog:");
     run("check");
   });
 
@@ -367,6 +368,25 @@ describe("erbium CLI installs", () => {
     // Later than what was asked for, but not known to work with it.
     await install("0.4.0");
     assert.match(run("check"), /the registry requests \^0\.3\.0/u);
+  });
+
+  it("accepts any version from the minimum an item asks for", async ({
+    onTestFinished,
+  }) => {
+    const { project, release, from, run } = await workspace(onTestFinished);
+
+    await declareReact(project, "4.7.1");
+    await release(slider("export const Slider = 1;\n", ">=4.1.0"));
+    assert.doesNotMatch(from("add", "slider"), /is declared as/u);
+
+    for (const range of ["4.1.0", "~4.7.0", "^5.0.0"]) {
+      // oxlint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- each check reads the range declared before it.
+      await declareReact(project, range);
+      assert.doesNotMatch(run("check"), /is declared as/u);
+    }
+
+    await declareReact(project, "4.0.9");
+    assert.match(run("check"), /the registry requests >=4\.1\.0/u);
   });
 
   it("names a package the updated items stopped using", async ({

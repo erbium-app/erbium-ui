@@ -69,6 +69,8 @@ describe("erbium init --native", () => {
     const config = await read("components.json");
     assert.match(config, /"@erbium": "[^"]+\/r\/native\/\{name\}\.json"/u);
     assert.doesNotMatch(config, /erbium-examples/u);
+    // Where the styles item installs it.
+    assert.match(config, /"css": "src\/styles\/globals\.css"/u);
     assert.match(await read("erbium.config.json"), new RegExp(nativeUrl, "u"));
     assert.match(
       await read(".agents/skills/erbium-ui/SKILL.md"),

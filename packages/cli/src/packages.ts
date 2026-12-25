@@ -119,7 +119,17 @@ const rangeLine = (range: string) => {
 };
 
 /** Whether a version is known to be in the requested range, so there is nothing to report. */
-const satisfies = (version: string, requested: string) => {
+const satisfies = (version: string, requested: string): boolean => {
+  if (requested.startsWith(">=")) {
+    const minimum = requested.slice(2);
+
+    return (
+      versionParts(version) !== undefined &&
+      versionParts(minimum) !== undefined &&
+      !isBehind(version, minimum)
+    );
+  }
+
   const [current, wanted] = [versionParts(version), versionParts(requested)];
 
   if (

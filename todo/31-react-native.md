@@ -100,11 +100,10 @@ For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigatio
 
 **To do**
 
-1. The CLI prints "is declared as 4.7.1; the registry requests >=4.1.0" for an exact version that satisfies the range (`packages/cli/src/packages.ts`). Stay quiet then.
-2. Write `packages/react-native/README.md`, `init --native` in `packages/content/cli.md`, and native rules in `.ruler/`, then run `vp run ruler:apply`.
-3. Check Knip; test the native icon and font files.
-4. Run `vp run registry:check`, Stylelint and the full `vp run check`, and confirm `/r/erbium` did not change.
-5. Screenshots or video from the app for the docs.
+1. Write `packages/react-native/README.md`, `init --native` in `packages/content/cli.md`, and native rules in `.ruler/`, then run `vp run ruler:apply`.
+2. Check Knip; test the native icon and font files.
+3. Run `vp run registry:check`, Stylelint and the full `vp run check`, and confirm `/r/erbium` did not change.
+4. Screenshots or video from the app for the docs.
 
 **To release**
 
