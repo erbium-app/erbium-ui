@@ -180,15 +180,6 @@ const getPosition = ({
   };
 };
 
-export { getPosition, toPhysicalSide };
+export { getPosition };
 
-export type {
-  Align,
-  Direction,
-  Insets,
-  PhysicalSide,
-  Position,
-  Rect,
-  Side,
-  Size,
-};
+export type { Align, Direction, Insets, PhysicalSide, Rect, Side, Size };

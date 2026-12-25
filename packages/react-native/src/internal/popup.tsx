@@ -1,10 +1,6 @@
 import * as React from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import type {
-  GestureResponderEvent,
-  LayoutChangeEvent,
-  PressableProps,
-} from "react-native";
+import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";
 
 import { useDirection } from "#direction/index";
 import { Portal, usePortalInsets } from "#portal/index";
@@ -14,7 +10,7 @@ import { useAccessibilityFocusScope } from "./accessibility-focus";
 import type { ChangeDetails } from "./change-details";
 import { createPartContext } from "./context";
 import type { ViewElement } from "./elements";
-import { Part, useComposedRefs } from "./part";
+import { Part } from "./part";
 import type {
   PressablePartProps,
   TextPartProps,
@@ -502,7 +498,6 @@ export {
   measure,
   OutsidePress,
   useControlledOpen,
-  useComposedRefs,
   useKeyboardOverlap,
   usePositioner,
 };
@@ -511,12 +506,8 @@ export type {
   PopupChangeDetails,
   PopupContext,
   PopupPortalProps,
-  PopupReason,
   PopupRootProps,
   PopupState,
   PopupTriggerState,
-  PositionerContext,
   PositionerProps,
-  PositionerState,
-  PressableProps,
 };

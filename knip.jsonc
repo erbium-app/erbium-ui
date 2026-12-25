@@ -1,22 +1,65 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
+  // Vendored skills, which their own tools run.
+  "ignore": [".agents/**"],
   "workspaces": {
+    ".": {
+      "entry": ["scripts/*.{mjs,ts}"],
+    },
     "packages/*": {},
+    "packages/react": {
+      "entry": ["scripts/*.mjs"],
+      // Imported by `@erbium/core`, which the build bundles without its dependencies.
+      "ignoreDependencies": ["uqr"],
+    },
+    "packages/react-native": {
+      "entry": ["scripts/*.mjs", "babel.config.cjs"],
+      // `uqr` as above. Babel names its preset with a `module:` prefix.
+      "ignoreDependencies": ["uqr", "@react-native/babel-preset"],
+    },
+    "packages/icons": {
+      // The Metro helper runs it as a process of its own.
+      "entry": ["src/build-own.js"],
+    },
+    "packages/infra": {
+      "entry": ["alchemy.run.ts"],
+    },
+    "packages/ui": {
+      "entry": ["scripts/*.mjs"],
+    },
+    "packages/ui-native": {
+      "entry": ["scripts/*.mjs", "babel.config.cjs"],
+      "ignoreDependencies": [
+        // The registry writes its version, and Babel names its preset with a `module:` prefix.
+        "@erbium-ui/fonts",
+        "@react-native/babel-preset",
+        // The class check loads the copy Uniwind uses.
+        "culori",
+      ],
+      // React Native's Jest preset names it and has it installed.
+      "ignoreUnresolved": ["babel-jest"],
+    },
     "packages/showcase": {
       "entry": [
         "src/**/examples/**/*.tsx",
         "src/**/variants/*.tsx",
         "src/*/catalog.tsx",
 
-        "scripts/*.mjs",
+        "scripts/*.{mjs,ts}",
       ],
     },
     "apps/*": {},
+    "apps/docs": {
+      "entry": ["verify-build.ts"],
+    },
+    "apps/native": {
+      // `require.context` finds the examples by path.
+      "entry": ["src/examples/*/*.tsx"],
+      // Native code is linked only for packages the app itself declares.
+      "ignoreDependencies": [
+        "@swmansion/react-native-bottom-sheet",
+        "react-native-svg",
+      ],
+    },
   },
-  "ignoreDependencies": [
-    // Referenced by Ultracite's Stylelint preset for its .scss/.less
-    // overrides; this repo has neither, so they stay uninstalled.
-    "postcss-less",
-    "postcss-scss",
-  ],
 }

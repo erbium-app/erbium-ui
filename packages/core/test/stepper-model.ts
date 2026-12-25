@@ -1032,5 +1032,3 @@ const fuzz = (
 };
 
 export { explore, fuzz, POLICIES };
-
-export type { ExploreReport, FuzzReport, Machine };

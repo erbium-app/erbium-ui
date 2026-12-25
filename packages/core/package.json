@@ -13,8 +13,7 @@
     "#test/*": [
       "./test/*",
       "./test/*.ts"
-    ],
-    "#package.json": "./package.json"
+    ]
   },
   "exports": {
     "./cascader": "./src/cascader/index.ts",

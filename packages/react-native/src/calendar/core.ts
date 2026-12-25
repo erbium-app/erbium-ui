@@ -267,10 +267,4 @@ export {
   weekStartOf,
 };
 
-export type {
-  CalendarSystem,
-  CalendarSystemOptions,
-  DateRange,
-  RangePosition,
-  Weekday,
-};
+export type { CalendarSystem, CalendarSystemOptions, DateRange, RangePosition };

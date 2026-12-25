@@ -64,5 +64,3 @@ const components = [...examples.keys()].map((name) => ({
 }));
 
 export { components, examples, titleOf };
-
-export type { Example };

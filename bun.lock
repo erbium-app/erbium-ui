@@ -78,8 +78,6 @@
         "@erbium/ui-native": "workspace:*",
         "@expo/metro-runtime": "catalog:native",
         "@swmansion/react-native-bottom-sheet": "catalog:native",
-        "class-variance-authority": "catalog:",
-        "cn": "catalog:",
         "expo": "catalog:native",
         "expo-constants": "catalog:native",
         "expo-dev-client": "catalog:native",
@@ -170,7 +168,7 @@
     },
     "packages/cli": {
       "name": "@erbium-ui/cli",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "bin": {
         "erbium": "./dist/index.js",
       },
@@ -266,7 +264,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.18.0",
+      "version": "0.18.2",
       "dependencies": {
         "embla-carousel": "catalog:",
         "uqr": "catalog:",
@@ -353,7 +351,7 @@
     },
     "packages/react-native": {
       "name": "@erbium-ui/react-native",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "uqr": "catalog:",
       },
@@ -482,7 +480,6 @@
         "class-variance-authority": "catalog:",
         "cn": "catalog:",
         "react-native-reanimated": "catalog:native",
-        "react-native-safe-area-context": "catalog:native",
         "react-native-svg": "catalog:native",
         "react-native-worklets": "catalog:native",
         "remend": "catalog:",

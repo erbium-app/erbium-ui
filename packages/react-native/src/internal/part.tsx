@@ -257,11 +257,8 @@ export { isFunction, mergeProps, Part, useComposedRefs };
 
 export type {
   PartElementProps,
-  PartProps,
-  PartState,
   StateValues,
   PressablePartProps,
-  RenderProp,
   TextInputPartProps,
   TextPartProps,
   ViewPartProps,

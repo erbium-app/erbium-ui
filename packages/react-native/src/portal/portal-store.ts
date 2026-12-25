@@ -114,4 +114,4 @@ const createPortalStore = (schedule: Schedule = nextFrame): PortalStore => {
 
 export { createPortalStore };
 
-export type { PortalLayer, PortalSnapshot, PortalStore };
+export type { PortalStore };

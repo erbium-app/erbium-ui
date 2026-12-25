@@ -17,8 +17,6 @@
     "@erbium/ui-native": "workspace:*",
     "@expo/metro-runtime": "catalog:native",
     "@swmansion/react-native-bottom-sheet": "catalog:native",
-    "class-variance-authority": "catalog:",
-    "cn": "catalog:",
     "expo": "catalog:native",
     "expo-constants": "catalog:native",
     "expo-dev-client": "catalog:native",

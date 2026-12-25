@@ -11,10 +11,6 @@
       "./test/*.ts",
       "./test/*.tsx"
     ],
-    "#scripts/*": [
-      "./scripts/*"
-    ],
-    "#package.json": "./package.json",
     "#*": [
       "./src/*",
       "./src/*.ts",
@@ -23,10 +19,7 @@
   },
   "exports": {
     "./components/*": "./src/components/*.tsx",
-    "./lib/*": [
-      "./src/lib/*.ts",
-      "./src/lib/*.tsx"
-    ],
+    "./lib/*": "./src/lib/*.ts",
     "./globals.css": "./src/styles/globals.css",
     "./erbium.css": "./src/styles/erbium.css"
   },
@@ -47,7 +40,6 @@
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "react-native-reanimated": "catalog:native",
-    "react-native-safe-area-context": "catalog:native",
     "react-native-svg": "catalog:native",
     "react-native-worklets": "catalog:native",
     "remend": "catalog:",
