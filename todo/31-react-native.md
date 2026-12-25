@@ -58,7 +58,7 @@ Expo decides which versions work together, so `vp run update` leaves its package
 ## Differences from the web
 
 - Tooltip opens on a long press. A submenu opens over its menu. Toasts stand in a column at the top.
-- No search inside `Menu` or `Select`, no trigger handles, no `SkeletonProvider` or `SkeletonSuspense`, and no shake on a rejected submit.
+- No search inside `Menu` or `Select`, no trigger handles, no `SkeletonProvider` or `SkeletonSuspense`.
 - `Table` columns need a width or `flex-1`. `Slider` has no marks. A busy `Attachment` pulses instead of drawing a beam.
 - `Link` opens a URL. For a screen of the app, pass `onPress` or wrap it in the router's link.
 - `OTPField` is one text input under slots that only draw, so a slot in the middle cannot be edited alone. `NumberField` shows plain digits while it is edited and has no scrubbing; Hermes has no `formatToParts` on iOS, so it reads a locale's marks off formatted numbers.
@@ -67,6 +67,7 @@ Expo decides which versions work together, so `vp run update` leaves its package
 
 - `Calendar` counts with `Intl` instead of DayPicker, which draws DOM elements: the locale decides the calendar and the first weekday. Its value is `value`/`onValueChange`, and `null` when empty. It has no week numbers, time zones or several months side by side. `DatePicker` has no typed input. Hermes says `gregory` for Persian, so `calendarOf` corrects it.
 - `RelativeTime` is worded in code for English. Another language needs `labels`, or shows the date.
+- A rejected submit shakes the whole field, not only its control. `Questionnaire` keeps its answers itself and hands them to `onSubmit`, has no `QuestionnaireSubmit` (Next submits on the last question) and no shortcuts. Form errors are read without Effect, so any Standard Schema works.
 - `CodeBlock` does not highlight, and copies through the app's `onCopy`. `QRCode` has no download part and its overlay fades the code instead of blurring it. `StreamingResponse` has no caret.
 - `Drawer` rises from the bottom only, shows its handle by default and has no page indent.
 - `ComboboxInput` is the search inside the drawer; the field is `ComboboxTrigger`, and `ComboboxChipsTrigger` replaces `ComboboxChipsInput`. `CommandItem` runs from `onSelect`, since the return key has no press event.
@@ -81,18 +82,17 @@ Expo decides which versions work together, so `vp run update` leaves its package
 
 Nothing is published.
 
-**Checked:** 173 primitive tests and 247 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
+**Checked:** 177 primitive tests and 255 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
 
 **Seen in the Android emulator:** home, cards, inputs, the back button, dark mode, number field, OTP field, password input, segmented control.
 
-**Not checked:** the shared logic group (relative time, stepper, QR code, tags, streaming response, code block), pagination and the date picker on a device; iOS; and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+**Not checked:** the shared logic group (relative time, stepper, QR code, tags, streaming response, code block), form, questionnaire, pagination and the date picker on a device; iOS; and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
 
 **What remains to port**
 
 | Step | Components | Waits for |
 | --- | --- | --- |
-| 1. Forms | form, questionnaire | TanStack Form as the binding |
-| 2. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
+| 1. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
 | Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
 
 For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.

@@ -78,6 +78,7 @@
     "./portal": "./src/portal/index.tsx",
     "./progress": "./src/progress/index.tsx",
     "./qr-code": "./src/qr-code/index.tsx",
+    "./questionnaire": "./src/questionnaire/index.tsx",
     "./radio-group": "./src/radio-group/index.tsx",
     "./relative-time": "./src/relative-time/index.tsx",
     "./segmented-control": "./src/segmented-control/index.tsx",
@@ -202,6 +203,10 @@
       "./qr-code": {
         "types": "./dist/qr-code/index.d.ts",
         "default": "./dist/qr-code/index.js"
+      },
+      "./questionnaire": {
+        "types": "./dist/questionnaire/index.d.ts",
+        "default": "./dist/questionnaire/index.js"
       },
       "./radio-group": {
         "types": "./dist/radio-group/index.d.ts",

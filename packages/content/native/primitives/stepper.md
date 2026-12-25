@@ -35,3 +35,7 @@ import { Stepper } from "@erbium-ui/react-native/stepper";
 With `navigation="linear"`, the default, a step opens once the required ones before it are done. With `free`, any step opens, and moving forward still checks the current one.
 
 `guard` on the root checks every step. `useStepperGuard(id, guard)` inside a panel checks that step instead. `useStepper` returns the actions, such as `goTo`, `reset` and `snapshot`; pass a saved snapshot as `defaultSnapshot` to resume.
+
+## Forms
+
+`useStepperFormGroup(group)` binds a step to a TanStack `FormGroup`, and `createStepperFormFinish(form)` submits the whole form from the last step. The styled [Form](/docs/native/components/form) wraps both.

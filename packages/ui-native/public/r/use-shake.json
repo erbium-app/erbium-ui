@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium use shake for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport {\n  useAnimatedStyle,\n  useSharedValue,\n  withSequence,\n  withTiming,\n} from \"react-native-reanimated\";\n\n/**\n * What a shake follows: a count, or a fresh list of issues. `undefined` means none.\n */\ntype ShakeSignal = number | readonly unknown[] | undefined;\n\n/**\n * An animated style that shakes each time `signal` changes to a value other than `undefined`, while\n * `enabled`. The value at mount never shakes. It respects reduced motion.\n */\nconst useShake = (signal: ShakeSignal, enabled = true) => {\n  const offset = useSharedValue(0);\n  const previous = React.useRef(signal);\n\n  React.useEffect(() => {\n    const changed = previous.current !== signal;\n    previous.current = signal;\n\n    if (changed && enabled && signal !== undefined) {\n      offset.set(\n        withSequence(\n          withTiming(6, { duration: 80 }),\n          withTiming(-6, { duration: 80 }),\n          withTiming(4, { duration: 60 }),\n          withTiming(0, { duration: 60 })\n        )\n      );\n    }\n  }, [enabled, offset, signal]);\n\n  return useAnimatedStyle(() => ({\n    transform: [{ translateX: offset.get() }],\n  }));\n};\n\nexport { useShake };\n\nexport type { ShakeSignal };\n",
+      "path": "src/lib/use-shake.ts",
+      "target": "@lib/use-shake.ts",
+      "type": "registry:lib"
+    }
+  ],
+  "name": "use-shake",
+  "title": "Use Shake",
+  "type": "registry:lib",
+  "dependencies": [
+    "react-native-reanimated@>=4.1.0",
+    "react-native-worklets@>=0.5.0"
+  ]
+}

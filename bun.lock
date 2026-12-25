@@ -478,6 +478,7 @@
         "@erbium-ui/react-native": "workspace:*",
         "@swmansion/react-native-bottom-sheet": "catalog:native",
         "@tanstack/markdown": "catalog:",
+        "@tanstack/react-form": "catalog:",
         "class-variance-authority": "catalog:",
         "cn": "catalog:",
         "react-native-reanimated": "catalog:native",
