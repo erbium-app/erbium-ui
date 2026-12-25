@@ -38,6 +38,8 @@ interface InputProps extends Omit<
 /** A text field that takes its name, hint and state from the `Field` around it. */
 const Input = ({
   defaultValue = "",
+  editable = true,
+  readOnly,
   disabled = false,
   invalid = false,
   onValueChange,
@@ -50,8 +52,10 @@ const Input = ({
 
   const field = useFieldControl(
     React.useCallback(() => {
-      ref.current?.focus();
-    }, [])
+      if (!disabled) {
+        ref.current?.focus();
+      }
+    }, [disabled])
   );
 
   const [value, setValue] = useControlledState<string, "input-change">({
@@ -74,7 +78,8 @@ const Input = ({
   const own: TextInputProps = {
     ...field.props,
     "aria-disabled": isDisabled,
-    editable: !isDisabled,
+    editable: !isDisabled && editable,
+    readOnly: isDisabled ? true : readOnly,
     onBlur: () => {
       setFocused(false);
     },

@@ -315,6 +315,16 @@ describe("Field and Input", () => {
     expect(screen.getByTestId("input")).toBeDisabled();
   });
 
+  it("keeps a disabled field locked with explicit input defaults", async () => {
+    await render(
+      <Field.Root disabled>
+        <Input editable readOnly={false} testID="locked" />
+      </Field.Root>
+    );
+    expect(screen.getByTestId("locked")).toHaveProp("editable", false);
+    expect(screen.getByTestId("locked")).toHaveProp("readOnly", true);
+  });
+
   it("aligns text for a subtree in the other direction", async () => {
     await render(
       <DirectionProvider direction="rtl">
