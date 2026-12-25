@@ -37,6 +37,8 @@ bunx erbium check
 
 `init` adds the Erbium namespaces to `components.json` where missing and initializes `.erbium/lock.json`. Use `--agents` to add a local Erbium skill and an entry in `AGENTS.md`.
 
+In a React Native app, run `erbium init --native`. It writes a `components.json` if there is none, since `shadcn init` does not support React Native, and saves the React Native registry in `erbium.config.json`. The other commands then work the same way. [React Native installation](/docs/native/installation) covers the rest of the setup.
+
 `add` resolves registry dependencies and uses the aliases in `components.json` and your TypeScript config to place files and rewrite their imports. It installs missing packages with the package manager declared in `packageManager` or `devEngines`, or shown by a lockfile. It looks in the project and then in each directory above it up to the repository root, so a workspace package uses its root’s choice, and it falls back to npm. Use `--skip-install` to handle package declarations yourself. Managed installs drop the `.js` and `.jsx` extensions that registry source uses to tell a class module from the component with the same name, so the imports resolve through package `exports`. A bare item name such as `button` means `@erbium/button`. Use the full `@erbium-examples/` name for an example.
 
 If you installed files with shadcn, as the Installation guide does, use `erbium adopt styles button` to record them once they match the selected registry revision and their packages are declared. For an older install, use `erbium history button` to find a published commit and pass it to `erbium adopt button --at <commit>`.
@@ -114,7 +116,7 @@ Every command that works in a project accepts `--cwd <dir>`, the directory to lo
 
 | Command | What it does | Options |
 | --- | --- | --- |
-| `init` | Set up tracking and the shadcn namespaces. | `--registry <location>` saves a managed registry. `--header <header>` saves a repeatable header template and requires `--registry`. `--agents` writes agent guidance. `--json` lists the files changed. |
+| `init` | Set up tracking and the shadcn namespaces. | `--registry <location>` saves a managed registry. `--header <header>` saves a repeatable header template and requires `--registry`. `--agents` writes agent guidance. `--native` sets up a React Native project. `--json` lists the files changed. |
 | `search [term...]` | List registry items matching every term, ordered by relevance. Omit terms to list the catalog. | `--registry <location>`, `--json` |
 | `docs [topic]` | Print a guide or registry item as Markdown. The default topic is `installation`. With a saved or explicit registry, it shows item metadata, dependencies, and source. | `--site <url>` reads guides from a docs site. `--registry <location>` selects item documentation and takes precedence over `--site`. |
 | `history <item>` | List known revisions of an item, including published commits and dates when available. | `--registry <location>`, `--json` |

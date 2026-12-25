@@ -20,6 +20,7 @@ A module moves to `packages/core` when native needs it: number, pagination, rela
 ## Decisions
 
 - Names follow the web components. `onPress` replaces `onClick`; there is no hover, hotkey or cursor.
+- Chat and media may use packages with native code when they suit us better than our own code. Say why in this file when one is added, and rebuild the development build.
 - No dependency on `@rn-primitives`, HeroUI Native or PanelUI, and no code copied from them. They were read for behaviour only.
 - Drawer and Sheet are one component, `Drawer`. The primitive holds the state and draws no sheet; the styled one draws it with `@swmansion/react-native-bottom-sheet`, which moves it on the UI thread. It renders inside our own portal rather than the library's, so toasts, nested popups and contexts keep working.
 - Pickers open in a `Drawer` as tall as the screen, through `picker-drawer.tsx`. `Combobox` and `Autocomplete` share their parts, and have no popup in the primitive: `useComboboxPopup` connects one.
@@ -98,11 +99,9 @@ In the order to do it. Tick a line in the commit that finishes it.
 
 ### 1. Cleanup
 
-- [ ] Write `packages/react-native/README.md`; its npm page has no introduction.
-- [ ] Document `init --native` in `packages/content/cli.md`.
-- [ ] Add native rules to `.ruler/`, then run `vp run ruler:apply`.
-- [ ] Make `vp run knip` pass. Of its 273 unused files, 164 are the examples in `apps/native`, which are loaded by path and need an entry in `knip.jsonc`, and 95 are vendored skills in `.agents/`, to ignore. Then check the unused dependencies and exports, `culori` (used by `check-classes.mjs` but not declared) and `babel-jest` (not found from `ui-native`).
-- [ ] Test the native icon and font files.
+- [x] README, CLI guide and agent rules for native.
+- [x] Knip reports nothing in the native packages. The rest of its report is unused exports in the website, the docs app and `packages/react`, five development dependencies and `@pierre/diffs` in `packages/showcase`.
+- [x] Tests for the native icon and font files.
 
 ### 2. Check on Android
 
@@ -141,8 +140,6 @@ In the order to do it. Tick a line in the commit that finishes it.
 - [ ] The version floors for Reanimated, worklets and SVG in `build-registry.mjs`.
 
 ## Undecided
-
-**Native code.** May chat and media use packages with native code? Suggested: only where nothing else works, such as the cropper and video. The message scroller, composer and carousel do not wait for this.
 
 **Web components without a decision.** The suggestions are not agreed yet.
 
