@@ -2,7 +2,7 @@
 
 Reviewed 2026-12-25.
 
-Native support for Erbium UI: a headless package, styled components with their own registry, an app that shows them, and docs under `/docs/native`. See Open for what has not run on a device.
+Native support for Erbium UI: a headless package, styled components with their own registry, an app that shows them, and docs under `/docs/native`. See [Current state](#current-state) and [What is left](#what-is-left).
 
 ## Packages
 
@@ -80,33 +80,87 @@ Expo decides which versions work together, so `vp run update` leaves its package
 - HeroUI Native shares one global portal. Android needs whole numbers in `accessibilityValue`.
 - PanelUI keeps a portal per provider and hides the app behind a modal, which is the model followed here.
 
-## Open
+## Current state
 
-Nothing is published.
+**Released:** `@erbium-ui/react-native` 0.2.1, `cli` 0.4.1, `icons` 0.1.2 and `fonts` 0.1.1 are on npm, and the registry is live at `/r/native`. The foundation, the primitives and the styled components outside "What is left" are done.
 
-**Checked:** 181 primitive tests and 259 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
+**In use:** emla-dict runs on the published registry and CLI. Its release build works in the Android emulator, in light and mostly in dark.
 
-**Seen in the Android emulator:** home, cards, inputs, the back button, dark mode, number field, OTP field, password input, segmented control.
+**Checked:** the full `vp run check` and `registry:check` pass (2026-12-25). 181 primitive tests and 259 component tests render every example in light and dark. A new Expo SDK 58 app, set up from `/docs/native/installation`, installed the 50 components of that time, type-checked and bundled for iOS and Android.
 
-**Not checked:** the shared logic group (relative time, stepper, QR code, tags, streaming response, code block), form, questionnaire, editable, scroll area, text morph, pagination and the date picker on a device; iOS; and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+**Seen on Android:** home, cards, inputs, input group, password input, number field, OTP field, segmented control, item, badge, field, alert, alert dialog, button with its loading and error states, the back button and dark mode.
 
-**What remains to port**
+**Never run:** iOS. Only its JavaScript bundle builds; Xcode is not installed on this Mac.
 
-| Step | Components | Waits for |
+## What is left
+
+In the order to do it. Tick a line in the commit that finishes it.
+
+### 1. Cleanup
+
+- [ ] Write `packages/react-native/README.md`; its npm page has no introduction.
+- [ ] Document `init --native` in `packages/content/cli.md`.
+- [ ] Add native rules to `.ruler/`, then run `vp run ruler:apply`.
+- [ ] Make `vp run knip` pass. Of its 273 unused files, 164 are the examples in `apps/native`, which are loaded by path and need an entry in `knip.jsonc`, and 95 are vendored skills in `.agents/`, to ignore. Then check the unused dependencies and exports, `culori` (used by `check-classes.mjs` but not declared) and `babel-jest` (not found from `ui-native`).
+- [ ] Test the native icon and font files.
+
+### 2. Check on Android
+
+- [ ] Form, questionnaire, calendar and date picker.
+- [ ] Pagination, stepper, tags, QR code and relative time.
+- [ ] Streaming response, code block and text morph.
+- [ ] Editable and scroll area.
+- [ ] Popup positions near each edge, and gestures.
+- [ ] Right-to-left.
+- [ ] TalkBack, with focus moving into a popup and back.
+- [ ] Screenshots or video from the app for the docs.
+
+### 3. Chat
+
+- [ ] Message scroller.
+- [ ] Composer.
+- [ ] Carousel.
+- [ ] The undecided AI chat components below, once agreed.
+
+### 4. Media
+
+- [ ] Upload and attachment manager. The app supplies its own file picker.
+- [ ] Cropper.
+- [ ] Selection popover.
+- [ ] The undecided media components below, once agreed.
+
+### 5. iOS
+
+- [ ] Install Xcode, then build `apps/native`. It needs more than 10 GB.
+- [ ] Go through every component, then popups, gestures, right-to-left and VoiceOver.
+- [ ] On a real phone: codes filled in from a message, and password suggestions.
+
+### 6. Other setups
+
+- [ ] An app without Expo.
+- [ ] The version floors for Reanimated, worklets and SVG in `build-registry.mjs`.
+
+## Undecided
+
+**Native code.** May chat and media use packages with native code? Suggested: only where nothing else works, such as the cropper and video. The message scroller, composer and carousel do not wait for this.
+
+**Web components without a decision.** The suggestions are not agreed yet.
+
+| Group | Components | Suggestion |
 | --- | --- | --- |
-| 1. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
+| AI chat | trace, approval, context meter, matrix, composer queue, requests, stash and tools | Port after the composer |
+| Media | lightbox, video player | Port |
+| Small | copy button, border beam, step indicator, theme toggle | Port the ones chat needs |
+| Data and code | filters, data table, file tree, diff view, file view, code panel | Wait until an app needs them |
+| Desktop | app shell, block editor, reference preview | Web only |
 
-For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.
+**Decided, web only:** csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.
 
-**To do**
+## Known problems
 
-1. Write `packages/react-native/README.md`, `init --native` in `packages/content/cli.md`, and native rules in `.ruler/`, then run `vp run ruler:apply`.
-2. Check Knip; test the native icon and font files.
-3. Run `vp run registry:check`, Stylelint and the full `vp run check`, and confirm `/r/erbium` did not change.
-4. Screenshots or video from the app for the docs.
+- Expo's `fetch` (58.1.5) can miss a failure that arrives at once, so a button waiting for it keeps loading. Seen on Android when a release build calls an `http://` address, which the system blocks. A refused connection fails as it should.
 
-**To release**
+## Releasing
 
-- Raise the versions of `icons`, `fonts` and `cli`. npm already has the current ones, without the native files, so a native install from npm fails until then. This also changes the ranges in the web registry.
-- Publish `@erbium-ui/react-native` with `vp run release` before pushing to `main`.
+- Raise a package's version in the first commit after its publish, run `vp run release` before pushing to `main`, and confirm with `vp run release:check`.
 - Use the `native` scope for commits that belong only in the native changelog, as in `feat(native): …`.
