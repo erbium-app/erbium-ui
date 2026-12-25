@@ -112,12 +112,12 @@ const AvatarImage = (props: AvatarImageProps) => {
 };
 
 /** Stands in until the picture has loaded. */
-const Fallback = ({ delay, ...props }: AvatarFallbackProps) => {
+const Fallback = ({ delay = 0, ...props }: AvatarFallbackProps) => {
   const { state } = useAvatar("Avatar.Fallback");
-  const [isDelayed, setIsDelayed] = React.useState(delay !== undefined);
+  const [isDelayed, setIsDelayed] = React.useState(delay > 0);
 
   React.useEffect(() => {
-    if (delay === undefined) {
+    if (delay <= 0 || !isDelayed) {
       return;
     }
 
@@ -128,9 +128,10 @@ const Fallback = ({ delay, ...props }: AvatarFallbackProps) => {
     return () => {
       clearTimeout(timer);
     };
-  }, [delay]);
+  }, [delay, isDelayed]);
 
-  return state.imageLoadingStatus === "loaded" || isDelayed ? null : (
+  return state.imageLoadingStatus === "loaded" ||
+    (delay > 0 && isDelayed) ? null : (
     <Part as="view" props={props} state={state} />
   );
 };

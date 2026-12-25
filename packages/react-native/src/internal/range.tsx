@@ -53,7 +53,9 @@ const createRange = (name: string, role: "progressbar" | "meter") => {
     ...props
   }: RangeRootProps & { value: number | null }) => {
     const [label, setLabel] = React.useState<string | null>(null);
-    const bounded = value === null ? null : clamp(value, min, max);
+
+    const bounded =
+      value === null || !Number.isFinite(value) ? null : clamp(value, min, max);
 
     const percent =
       bounded === null || max === min
@@ -61,14 +63,14 @@ const createRange = (name: string, role: "progressbar" | "meter") => {
         : ((bounded - min) / (max - min)) * 100;
 
     const formatted =
-      value === null
+      value === null || bounded === null
         ? null
         : new Intl.NumberFormat(locale, format ?? { style: "percent" }).format(
             format === undefined ? percent / 100 : value
           );
 
     const context = {
-      state: { complete: bounded === max, indeterminate: value === null },
+      state: { complete: bounded === max, indeterminate: bounded === null },
       formatted,
       percent,
       setLabel,
@@ -80,7 +82,7 @@ const createRange = (name: string, role: "progressbar" | "meter") => {
         <Part
           as="view"
           own={{
-            "aria-busy": value === null ? true : undefined,
+            "aria-busy": bounded === null ? true : undefined,
             "aria-label": label ?? undefined,
             accessibilityValue:
               bounded === null
@@ -125,6 +127,10 @@ const createRange = (name: string, role: "progressbar" | "meter") => {
 
     React.useLayoutEffect(() => {
       setLabel(text);
+
+      return () => {
+        setLabel(null);
+      };
     }, [setLabel, text]);
 
     return <Part as="text" props={props} state={state} />;

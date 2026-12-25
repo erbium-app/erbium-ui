@@ -329,6 +329,31 @@ describe("Progress and Meter", () => {
     expect(screen.getByTestId("value")).toHaveTextContent("25%");
   });
 
+  it("drops the old name when a label unmounts", async () => {
+    const view = await render(
+      <Meter.Root value={10}>
+        <Meter.Label>Storage</Meter.Label>
+      </Meter.Root>
+    );
+
+    expect(screen.getByRole("meter", { name: "Storage" })).toBeTruthy();
+    await view.rerender(<Meter.Root value={10} />);
+    expect(screen.queryByRole("meter", { name: "Storage" })).toBeNull();
+  });
+
+  it.each([Number.NaN, Infinity, -Infinity])(
+    "treats %s as unknown progress",
+    async (value) => {
+      await render(
+        <Progress.Root testID="p" value={value}>
+          <Progress.Value testID="text" />
+        </Progress.Root>
+      );
+      expect(screen.getByTestId("p")).toBeBusy();
+      expect(screen.getByTestId("text")).toBeEmptyElement();
+    }
+  );
+
   it("is busy without a value and complete at the maximum", async () => {
     const view = await render(<Progress.Root testID="p" value={null} />);
 
@@ -360,6 +385,22 @@ describe("Avatar", () => {
       <Avatar.Fallback testID="fallback" />
     </Avatar.Root>
   );
+
+  it("reveals the fallback immediately when its delay is removed", async () => {
+    const view = await render(
+      <Avatar.Root>
+        <Avatar.Fallback delay={10_000} testID="fallback" />
+      </Avatar.Root>
+    );
+
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    await view.rerender(
+      <Avatar.Root>
+        <Avatar.Fallback testID="fallback" />
+      </Avatar.Root>
+    );
+    expect(screen.getByTestId("fallback")).toBeTruthy();
+  });
 
   it("shows the fallback until the picture loads", async () => {
     await render(avatar("https://example.com/a.png"));

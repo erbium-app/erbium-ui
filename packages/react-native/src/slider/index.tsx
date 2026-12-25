@@ -285,6 +285,10 @@ const Label = (props: SliderLabelProps) => {
 
   React.useLayoutEffect(() => {
     setLabel(text);
+
+    return () => {
+      setLabel(null);
+    };
   }, [setLabel, text]);
 
   return <Part as="text" props={props} state={state} />;
