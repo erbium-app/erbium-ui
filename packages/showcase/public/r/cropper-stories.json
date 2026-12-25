@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Cropper stories",
   "description": "All cropper variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.18.1"],
+  "dependencies": ["@erbium-ui/react@^0.18.2"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/avatar",

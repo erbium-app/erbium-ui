@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Message",
   "description": "Erbium message component.",
-  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.18.1"],
+  "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.18.2"],
   "registryDependencies": [
     "@erbium/settled-classes",
     "@erbium/toolbar",

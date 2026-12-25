@@ -13,7 +13,7 @@
   "title": "Tooltip",
   "type": "registry:ui",
   "dependencies": [
-    "@erbium-ui/react-native@^0.2.0",
+    "@erbium-ui/react-native@^0.2.1",
     "react-native-reanimated@>=4.1.0",
     "react-native-worklets@>=0.5.0"
   ],

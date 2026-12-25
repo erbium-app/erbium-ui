@@ -5,7 +5,7 @@
   "title": "Qr Code",
   "description": "Erbium qr code component.",
   "dependencies": [
-    "@erbium-ui/react@^0.18.1",
+    "@erbium-ui/react@^0.18.2",
     "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": [

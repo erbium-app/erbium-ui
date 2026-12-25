@@ -5,7 +5,7 @@
   "title": "Composer Tools",
   "description": "Erbium composer tools block.",
   "dependencies": [
-    "@erbium-ui/react@^0.18.1",
+    "@erbium-ui/react@^0.18.2",
     "@tiptap/core@~3.35.3",
     "@tiptap/extension-highlight@~3.35.3",
     "@tiptap/extension-list@~3.35.3",

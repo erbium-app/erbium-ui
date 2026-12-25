@@ -13,7 +13,7 @@
   "title": "Qr Code",
   "type": "registry:ui",
   "dependencies": [
-    "@erbium-ui/react-native@^0.2.0",
+    "@erbium-ui/react-native@^0.2.1",
     "react-native-svg@>=15.12.0",
     "uniwind@^1.14.1"
   ],

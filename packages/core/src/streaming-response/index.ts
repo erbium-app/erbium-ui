@@ -23,9 +23,13 @@ const isResponseBusy = (status: ResponseStatus) =>
 /** Whether the response has finished, successfully or not. */
 const isResponseSettled = (status: ResponseStatus) => !isResponseBusy(status);
 
-/** Whether to show a waiting state: a request is in flight and there is nothing to read yet. */
+/**
+ * Whether to show a waiting state: a request is in flight and there is nothing to read yet. Text
+ * always ends the wait, even under `submitted`, which a chat that is reopening or closing its
+ * stream can report over a finished reply. A waiting row there would push the text down and back.
+ */
 const isResponsePending = (status: ResponseStatus, text: string) =>
-  status === "submitted" || (status === "streaming" && text.trim() === "");
+  isResponseBusy(status) && text.trim() === "";
 
 // A host that cannot exist, so a URL that keeps it is relative to the page.
 const relativeHost = "relative.invalid";

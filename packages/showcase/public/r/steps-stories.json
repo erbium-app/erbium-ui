@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Steps stories",
   "description": "All steps variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.18.1"],
+  "dependencies": ["@erbium-ui/react@^0.18.2"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/code-block",

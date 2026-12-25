@@ -135,7 +135,7 @@ const conversation = (): Messages =>
     .get();
 
 const actionsFor = (
-  status: "streaming" | "ready",
+  status: "submitted" | "streaming" | "ready",
   props: Partial<ComponentProps<typeof TranscriptTurns>> = {}
 ) => (
   <MessageScroller>
@@ -187,6 +187,21 @@ describe("message actions in the transcript", () => {
 
     expect(rows().at(-1)?.dataset.busy).toBeUndefined();
     expect(rows().at(-1)?.hasAttribute("inert")).toBeFalsy();
+  });
+
+  it("adds no waiting row to a reply that has text, while the chat catches up", () => {
+    stubResizeObserver();
+
+    const { rerender } = render(actionsFor("submitted"));
+
+    expect(screen.getByText("Second answer.")).toBeDefined();
+    expect(screen.queryByText("Thinking…")).toBeNull();
+    expect(rows().at(-1)?.dataset.busy).toBe("true");
+
+    rerender(actionsFor("ready"));
+
+    expect(screen.queryByText("Thinking…")).toBeNull();
+    expect(rows().at(-1)?.dataset.busy).toBeUndefined();
   });
 
   it("offers none where the chat is only shown", () => {

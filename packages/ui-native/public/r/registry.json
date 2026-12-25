@@ -16,7 +16,7 @@
       "name": "accordion",
       "title": "Accordion",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/reveal",
@@ -63,7 +63,7 @@
       "title": "Alert Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -130,7 +130,7 @@
       "name": "autocomplete",
       "title": "Autocomplete",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": ["@erbium/combobox", "@erbium/picker-drawer"]
     },
     {
@@ -146,7 +146,7 @@
       "name": "avatar",
       "title": "Avatar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/children",
@@ -248,7 +248,7 @@
       "title": "Button",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -330,7 +330,7 @@
       "name": "calendar",
       "title": "Calendar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/hit-slop",
@@ -374,7 +374,7 @@
       "name": "cascader",
       "title": "Cascader",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-variants",
@@ -402,7 +402,7 @@
       "title": "Checkbox",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -490,7 +490,7 @@
       "name": "collapsible",
       "title": "Collapsible",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/reveal",
         "@erbium/text-scope",
@@ -510,7 +510,7 @@
       "name": "combobox",
       "title": "Combobox",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -539,7 +539,7 @@
       "name": "command",
       "title": "Command",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button-variants",
@@ -564,7 +564,7 @@
       "name": "context-menu",
       "title": "Context Menu",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": ["@erbium/menu"]
     },
     {
@@ -580,7 +580,7 @@
       "name": "control",
       "title": "Control",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/collapsible",
@@ -610,7 +610,7 @@
       "name": "date-picker",
       "title": "Date Picker",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/button-variants",
         "@erbium/calendar",
@@ -638,7 +638,7 @@
       "title": "Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -665,7 +665,7 @@
       "name": "direction",
       "title": "Direction",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"]
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"]
     },
     {
       "description": "Erbium drawer for React Native.",
@@ -681,7 +681,7 @@
       "title": "Drawer",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "@swmansion/react-native-bottom-sheet@>=1.1.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -709,7 +709,7 @@
       "name": "editable",
       "title": "Editable",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/text",
@@ -746,7 +746,7 @@
       "title": "Field",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "class-variance-authority@^0.7.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -775,7 +775,7 @@
       "title": "Form",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "@tanstack/react-form@^1.33.6",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -843,7 +843,7 @@
       "title": "Input",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -865,7 +865,7 @@
       "name": "input-group",
       "title": "Input Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -977,7 +977,7 @@
       "title": "Markdown",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "@tanstack/markdown@^1.2.4",
         "remend@^1.5.3"
       ],
@@ -1026,7 +1026,7 @@
       "title": "Menu",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1055,7 +1055,7 @@
       "name": "message",
       "title": "Message",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -1095,7 +1095,7 @@
       "title": "Meter",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],
@@ -1136,7 +1136,7 @@
       "name": "number-field",
       "title": "Number Field",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/icon",
@@ -1158,7 +1158,7 @@
       "name": "otp-field",
       "title": "Otp Field",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/pulse",
@@ -1180,7 +1180,7 @@
       "name": "pagination",
       "title": "Pagination",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -1202,7 +1202,7 @@
       "name": "password-input",
       "title": "Password Input",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/input-group",
@@ -1223,7 +1223,7 @@
       "name": "picker-drawer",
       "title": "Picker Drawer",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/drawer",
         "@erbium/icon",
@@ -1247,7 +1247,7 @@
       "title": "Popover",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1272,7 +1272,7 @@
       "name": "progress",
       "title": "Progress",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/pulse",
         "@erbium/types",
@@ -1311,7 +1311,7 @@
       "title": "Qr Code",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],
@@ -1338,7 +1338,7 @@
       "title": "Questionnaire",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "@tanstack/react-form@^1.33.6",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -1371,7 +1371,7 @@
       "title": "Radio Group",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1395,7 +1395,7 @@
       "name": "relative-time",
       "title": "Relative Time",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/popover",
@@ -1498,7 +1498,7 @@
       "name": "segmented-control",
       "title": "Segmented Control",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/sliding-pill",
@@ -1522,7 +1522,7 @@
       "title": "Select",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1553,7 +1553,7 @@
       "name": "separator",
       "title": "Separator",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": ["@erbium/box", "@erbium/types", "@erbium/utils"]
     },
     {
@@ -1584,7 +1584,7 @@
       "name": "slider",
       "title": "Slider",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": ["@erbium/types", "@erbium/utils"]
     },
     {
@@ -1665,7 +1665,7 @@
       "title": "Stepper",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1716,7 +1716,7 @@
       "name": "streaming-response",
       "title": "Streaming Response",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/alert",
         "@erbium/box",
@@ -1789,7 +1789,7 @@
       "title": "Switch",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1815,7 +1815,7 @@
       "name": "table",
       "title": "Table",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/separator",
@@ -1837,7 +1837,7 @@
       "name": "tabs",
       "title": "Tabs",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/sliding-pill",
@@ -1938,7 +1938,7 @@
       "title": "Toast",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1967,7 +1967,7 @@
       "name": "toggle",
       "title": "Toggle",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/button-variants",
         "@erbium/hit-slop",
@@ -1990,7 +1990,7 @@
       "name": "toggle-group",
       "title": "Toggle Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/joined",
         "@erbium/toggle",
@@ -2025,7 +2025,7 @@
       "name": "toolbar",
       "title": "Toolbar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "dependencies": ["@erbium-ui/react-native@^0.2.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group-context",
@@ -2052,7 +2052,7 @@
       "title": "Tooltip",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.0",
+        "@erbium-ui/react-native@^0.2.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],

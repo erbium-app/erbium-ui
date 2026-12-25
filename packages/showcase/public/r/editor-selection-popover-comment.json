@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Selection Popover: Comment",
   "description": "Select a phrase, choose **Comment**, and type a note. **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example keeps comments in memory and leaves the document unchanged.",
-  "dependencies": ["@erbium-ui/react@^0.18.1"],
+  "dependencies": ["@erbium-ui/react@^0.18.2"],
   "registryDependencies": [
     "@erbium/editor",
     "@erbium/editor-selection-popover",

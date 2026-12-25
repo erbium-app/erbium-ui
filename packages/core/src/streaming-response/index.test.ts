@@ -8,6 +8,7 @@ describe(isResponsePending, () => {
     expect(isResponsePending("submitted", "")).toBeTruthy();
     expect(isResponsePending("streaming", " \n")).toBeTruthy();
     expect(isResponsePending("streaming", "Hi")).toBeFalsy();
+    expect(isResponsePending("submitted", "Hi")).toBeFalsy();
     expect(isResponsePending("ready", "")).toBeFalsy();
   });
 });

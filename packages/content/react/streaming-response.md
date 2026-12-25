@@ -24,5 +24,5 @@ isResponseBusy(status); // true while text can still arrive
 | `ResponseStatus` | `"ready"`, `"submitted"`, `"streaming"` or `"error"`: TanStack AI's `ChatClientState`. |
 | `isResponseBusy(status)` | Whether more text can arrive. |
 | `isResponseSettled(status)` | Whether the response finished, successfully or not. |
-| `isResponsePending(status, text)` | Whether to show a waiting state. |
+| `isResponsePending(status, text)` | Whether to show a waiting state: a request is in flight and there is no text yet. |
 | `isRemoteUrl(url)` | Whether a URL leaves the page's origin over the web, such as an image to block. |
