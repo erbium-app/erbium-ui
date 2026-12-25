@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
 import { Accordion } from "#accordion/index";
 import { Checkbox } from "#checkbox/index";
@@ -12,6 +12,13 @@ import { ToggleGroup } from "#toggle-group/index";
 import { Toggle } from "#toggle/index";
 
 describe("Checkbox", () => {
+  it("keeps a composed pressable disabled inside a locked control", async () => {
+    await render(
+      <Checkbox.Root disabled render={<Pressable disabled={false} />} />
+    );
+    expect(screen.getByRole("checkbox")).toBeDisabled();
+  });
+
   it("toggles itself, reports why, and shows its mark only when checked", async () => {
     const onCheckedChange = jest.fn<(...args: unknown[]) => void>();
 

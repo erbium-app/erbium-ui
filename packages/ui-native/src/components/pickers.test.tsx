@@ -216,6 +216,23 @@ describe("DatePicker", () => {
     await fireEvent.press(screen.getByRole("button", { name }));
   };
 
+  it("locks the calendar when a disabled picker is already open", async () => {
+    await renderApp(
+      <DatePicker
+        defaultOpen
+        defaultValue={new Date(2026, 5, 9)}
+        disabled
+        locale="en-GB"
+      >
+        <DatePickerTrigger />
+        {picker}
+      </DatePicker>
+    );
+    expect(
+      screen.getByRole("button", { name: "Friday, 12 June 2026" })
+    ).toBeDisabled();
+  });
+
   it("shows the picked day and closes", async () => {
     const onValueChange = jest.fn<(value: Date | null) => void>();
     await renderApp(

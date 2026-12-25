@@ -206,7 +206,7 @@ type DatePickerCalendarProps = Omit<
 
 /** The calendar, bound to the value. It opens at the month of the value. */
 const DatePickerCalendar = (props: DatePickerCalendarProps) => {
-  const { calendar, closeOnSelect, locale, mode, setValue, value } =
+  const { calendar, closeOnSelect, disabled, locale, mode, setValue, value } =
     useDatePicker("DatePickerCalendar");
 
   const { setOpen } = useDrawerPopup();
@@ -216,6 +216,7 @@ const DatePickerCalendar = (props: DatePickerCalendarProps) => {
       <Calendar<DatePickerMode>
         {...props}
         calendar={calendar}
+        disabled={disabled || props.disabled}
         locale={locale}
         mode={mode}
         onValueChange={(next, { event }) => {

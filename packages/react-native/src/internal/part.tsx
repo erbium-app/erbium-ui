@@ -143,7 +143,8 @@ const mergeProps = (
   for (const [name, value] of Object.entries(theirs)) {
     const current: unknown = own[name];
 
-    if (value === undefined) {
+    // A render element with a default disabled={false} must respect its parent control.
+    if (value === undefined || (name === "disabled" && current === true)) {
       continue;
     }
 
