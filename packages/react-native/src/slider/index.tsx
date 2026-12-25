@@ -168,7 +168,12 @@ const Root = <TValue extends SliderValue = number>({
     return min + fraction * (max - min);
   };
 
+  // A measurement may arrive after release or during the next gesture.
+  const gesture = React.useRef(0);
+
   const release = () => {
+    gesture.current += 1;
+
     if (drag.current !== null) {
       commit(drag.current.values);
       drag.current = null;
@@ -180,9 +185,15 @@ const Root = <TValue extends SliderValue = number>({
   const handlers = {
     onMoveShouldSetResponder: () => !isDisabled,
     onResponderGrant: (event: GestureResponderEvent) => {
+      gesture.current += 1;
+      const id = gesture.current;
       setDragging(true);
 
       measure(ref.current, (rect) => {
+        if (gesture.current !== id || rect.width <= 0 || rect.height <= 0) {
+          return;
+        }
+
         const target = valueAt(event, rect);
         const index = nearestThumb(values, target);
 
@@ -381,7 +392,11 @@ const Thumb = ({ index = 0, ...props }: SliderThumbProps) => {
         ),
         accessible: true,
         onAccessibilityAction: ({ nativeEvent }: AccessibilityActionEvent) => {
-          if (!state.disabled) {
+          if (
+            !state.disabled &&
+            (nativeEvent.actionName === "increment" ||
+              nativeEvent.actionName === "decrement")
+          ) {
             slider.adjust(
               index,
               nativeEvent.actionName === "increment" ? 1 : -1

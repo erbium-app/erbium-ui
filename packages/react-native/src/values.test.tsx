@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { Avatar } from "#avatar/index";
 import { Button } from "#button/index";
@@ -98,6 +98,33 @@ describe("Slider", () => {
     expect(screen.getByTestId("indicator")).toHaveStyle({ width: "100%" });
   });
 
+  it("ignores a measurement that arrives after release", async () => {
+    const onValueChange = jest.fn<(...args: unknown[]) => void>();
+    await render(<Example onValueChange={onValueChange} />);
+    let finish = () => {};
+
+    jest
+      .mocked(View.prototype.measureInWindow)
+      .mockImplementationOnce(
+        (
+          callback: (
+            x: number,
+            y: number,
+            width: number,
+            height: number
+          ) => void
+        ) => {
+          finish = () => {
+            callback(0, 0, 100, 40);
+          };
+        }
+      );
+    await touch("Grant", 50);
+    await touch("Release", 50);
+    finish();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("runs from the right in right-to-left text", async () => {
     placeViews({ control: { height: 40, width: 200, x: 0, y: 0 } });
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
@@ -143,6 +170,11 @@ describe("Slider", () => {
       now: 50,
       text: "0.5",
     });
+
+    await fireEvent(thumb, "accessibilityAction", {
+      nativeEvent: { actionName: "activate" },
+    });
+    expect(onValueCommitted).not.toHaveBeenCalled();
 
     await fireEvent(thumb, "accessibilityAction", {
       nativeEvent: { actionName: "increment" },
