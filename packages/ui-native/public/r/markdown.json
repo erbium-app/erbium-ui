@@ -13,7 +13,7 @@
   "title": "Markdown",
   "type": "registry:ui",
   "dependencies": [
-    "@erbium-ui/react-native@^0.2.1",
+    "@erbium-ui/react-native@^0.2.2",
     "@tanstack/markdown@^1.2.4",
     "remend@^1.5.3"
   ],

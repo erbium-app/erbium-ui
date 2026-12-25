@@ -12,5 +12,5 @@
   "name": "direction",
   "title": "Direction",
   "type": "registry:ui",
-  "dependencies": ["@erbium-ui/react-native@^0.2.1"]
+  "dependencies": ["@erbium-ui/react-native@^0.2.2"]
 }

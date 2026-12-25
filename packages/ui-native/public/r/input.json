@@ -13,7 +13,7 @@
   "title": "Input",
   "type": "registry:ui",
   "dependencies": [
-    "@erbium-ui/react-native@^0.2.1",
+    "@erbium-ui/react-native@^0.2.2",
     "class-variance-authority@^0.7.1"
   ],
   "registryDependencies": ["@erbium/joined", "@erbium/types", "@erbium/utils"]

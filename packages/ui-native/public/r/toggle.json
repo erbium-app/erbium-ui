@@ -12,7 +12,7 @@
   "name": "toggle",
   "title": "Toggle",
   "type": "registry:ui",
-  "dependencies": ["@erbium-ui/react-native@^0.2.1"],
+  "dependencies": ["@erbium-ui/react-native@^0.2.2"],
   "registryDependencies": [
     "@erbium/button-variants",
     "@erbium/hit-slop",
