@@ -1175,8 +1175,8 @@
       "title": "Data Table",
       "description": "Erbium data table block.",
       "dependencies": [
-        "@tanstack/react-pacer@^0.24.1",
-        "@tanstack/react-table@^9.3.7"
+        "@tanstack/react-pacer@^0.25.0",
+        "@tanstack/react-table@^9.3.8"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -1210,7 +1210,7 @@
       "type": "registry:lib",
       "title": "Data Table Search",
       "description": "Erbium data table search lib.",
-      "dependencies": ["@tanstack/react-table@^9.3.7"],
+      "dependencies": ["@tanstack/react-table@^9.3.8"],
       "registryDependencies": ["@erbium/filter-search"],
       "files": [
         {
@@ -3542,7 +3542,7 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "Erbium table component.",
-      "dependencies": ["@tanstack/react-table@^9.3.7"],
+      "dependencies": ["@tanstack/react-table@^9.3.8"],
       "registryDependencies": [
         "@erbium/scroll-area",
         "@erbium/table-classes",
@@ -3690,7 +3690,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@base-ui/utils@^0.6.0",
-        "@tanstack/react-pacer@^0.24.1"
+        "@tanstack/react-pacer@^0.25.0"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -3939,9 +3939,9 @@
       "title": "Use Data Table",
       "description": "Erbium use data table hook.",
       "dependencies": [
-        "@tanstack/react-pacer@^0.24.1",
+        "@tanstack/react-pacer@^0.25.0",
         "@tanstack/react-router@^1.172.1",
-        "@tanstack/react-table@^9.3.7"
+        "@tanstack/react-table@^9.3.8"
       ],
       "registryDependencies": [
         "@erbium/data-table-search",

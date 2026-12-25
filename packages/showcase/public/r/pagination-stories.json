@@ -6,7 +6,7 @@
   "description": "All pagination variants as portable React CSF stories.",
   "dependencies": [
     "@tanstack/react-router@^1.172.1",
-    "@tanstack/react-table@9.3.7"
+    "@tanstack/react-table@9.3.8"
   ],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [

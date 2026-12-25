@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Item: Settings Panel",
   "description": "Use `ItemGroup variant=\"panel\"` for a shared panel surface. Each `Item` supplies the row layout, while `ItemSeparator` provides inset dividers. Controls belong in `ItemActions` and need accessible labels. Edits validate in the form and save after a pause; without a backend, show a toast when the save runs.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/field",

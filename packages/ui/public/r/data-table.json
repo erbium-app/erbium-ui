@@ -5,8 +5,8 @@
   "title": "Data Table",
   "description": "Erbium data table block.",
   "dependencies": [
-    "@tanstack/react-pacer@^0.24.1",
-    "@tanstack/react-table@^9.3.7"
+    "@tanstack/react-pacer@^0.25.0",
+    "@tanstack/react-table@^9.3.8"
   ],
   "registryDependencies": [
     "@erbium/button",

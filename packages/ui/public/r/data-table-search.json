@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "title": "Data Table Search",
   "description": "Erbium data table search lib.",
-  "dependencies": ["@tanstack/react-table@^9.3.7"],
+  "dependencies": ["@tanstack/react-table@^9.3.8"],
   "registryDependencies": ["@erbium/filter-search"],
   "files": [
     {

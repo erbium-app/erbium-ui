@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button: Loading Directions",
   "description": "Loading, success and the shortcut label keep their logical order in LTR and RTL layouts.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/direction",

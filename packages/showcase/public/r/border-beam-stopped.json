@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Border Beam: Stopped",
   "description": "The beam rests until the button starts a job. [Button](/docs/components/button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0"],
   "registryDependencies": [
     "@erbium/border-beam",
     "@erbium/button",

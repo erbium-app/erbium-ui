@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Item stories",
   "description": "All item variants as portable React CSF stories.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/avatar",

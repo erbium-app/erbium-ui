@@ -5,9 +5,9 @@
   "title": "Use Data Table",
   "description": "Erbium use data table hook.",
   "dependencies": [
-    "@tanstack/react-pacer@^0.24.1",
+    "@tanstack/react-pacer@^0.25.0",
     "@tanstack/react-router@^1.172.1",
-    "@tanstack/react-table@^9.3.7"
+    "@tanstack/react-table@^9.3.8"
   ],
   "registryDependencies": [
     "@erbium/data-table-search",

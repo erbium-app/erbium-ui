@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button: Async Action",
   "description": "`onClick` returns the request's promise, so the button shows the spinner, then the check and `successLabel`.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0"],
   "registryDependencies": ["@erbium/button", "@erbium/styles"],
   "files": [
     {

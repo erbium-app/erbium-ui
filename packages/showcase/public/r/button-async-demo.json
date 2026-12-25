@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "button async demo",
   "description": "Erbium button async demo example.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0"],
   "registryDependencies": ["@erbium/button", "@erbium/styles"],
   "files": [
     {

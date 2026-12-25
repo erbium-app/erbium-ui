@@ -3522,7 +3522,7 @@
       "type": "registry:block",
       "title": "Border Beam: Stopped",
       "description": "The beam rests until the button starts a job. [Button](/docs/components/button) shows and announces the status; the beam only adds motion. It sits beside the button in a wrapper with the button's radius, because the button fades its label out while loading.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "registryDependencies": [
         "@erbium/border-beam",
         "@erbium/button",
@@ -3548,7 +3548,7 @@
       "type": "registry:item",
       "title": "Border Beam stories",
       "description": "All border-beam variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/border-beam",
@@ -4434,7 +4434,7 @@
       "type": "registry:block",
       "title": "Button: Async Action",
       "description": "`onClick` returns the request's promise, so the button shows the spinner, then the check and `successLabel`.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
@@ -4456,7 +4456,7 @@
       "type": "registry:component",
       "title": "button async demo",
       "description": "Erbium button async demo example.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
@@ -4623,7 +4623,7 @@
       "type": "registry:block",
       "title": "Button: Failure",
       "description": "The action fails, so the button shows `errorLabel` and `onActionError` writes the reason in a message the button describes itself with. Clicking again retries.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "registryDependencies": ["@erbium/button", "@erbium/styles"],
       "files": [
         {
@@ -5406,7 +5406,7 @@
       "type": "registry:block",
       "title": "Button: Loading Directions",
       "description": "Loading, success and the shortcut label keep their logical order in LTR and RTL layouts.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/direction",
@@ -5609,7 +5609,7 @@
       "type": "registry:item",
       "title": "Button stories",
       "description": "All button variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -8001,7 +8001,7 @@
       "type": "registry:item",
       "title": "Checkbox stories",
       "description": "All checkbox variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/checkbox",
@@ -8181,7 +8181,7 @@
       "type": "registry:block",
       "title": "Checkbox: Table",
       "description": "Click a checkbox to toggle one row, or drag across rows to select or clear a range. The header checkbox reflects partial selection and selects all rows.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/styles",
@@ -18174,7 +18174,7 @@
       "type": "registry:block",
       "title": "Item: Settings Panel",
       "description": "Use `ItemGroup variant=\"panel\"` for a shared panel surface. Each `Item` supplies the row layout, while `ItemSeparator` provides inset dividers. Controls belong in `ItemActions` and need accessible labels. Edits validate in the form and save after a pause; without a backend, show a toast when the save runs.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/field",
@@ -18232,7 +18232,7 @@
       "type": "registry:item",
       "title": "Item stories",
       "description": "All item variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",
@@ -22470,7 +22470,7 @@
       "description": "All pagination variants as portable React CSF stories.",
       "dependencies": [
         "@tanstack/react-router@^1.172.1",
-        "@tanstack/react-table@9.3.7"
+        "@tanstack/react-table@9.3.8"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
@@ -22573,7 +22573,7 @@
       "type": "registry:block",
       "title": "Pagination: Table",
       "description": "Pages kept in state, for a table that fetches each page from the server. `onPageChange` moves the table to the page, and `onPageIntent` requests it before the click. A cache shared by both, such as TanStack Query's or an atom family's, lets the click reuse the request.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/pagination",
@@ -28235,7 +28235,7 @@
       "type": "registry:component",
       "title": "Sizing: Composition",
       "description": "Compare the same form in cards with 16px and 12px insets. Panel spacing changes while text roles and control behavior remain consistent. Headers, fields, and footers share alignment edges; footer backgrounds reach the bottom even when cards stretch to equal height. Valid edits save after a pause. Narrow layouts stack without fixed field heights or negative-margin adjustments.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -28290,7 +28290,7 @@
       "type": "registry:item",
       "title": "Sizing stories",
       "description": "All sizing variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.24.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -31540,7 +31540,7 @@
       "type": "registry:block",
       "title": "Table: Actions",
       "description": "A display column (`columnHelper.display`) renders a `<Menu />` of actions for each row.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -31569,7 +31569,7 @@
       "type": "registry:component",
       "title": "table demo",
       "description": "Erbium table demo example.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -31603,7 +31603,7 @@
       "type": "registry:block",
       "title": "Table: Footer",
       "description": "Define `footer` on a column and render `getFooterGroups()` inside `<TableFooter />`. The total is computed from the row model, so it stays correct as rows change.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -31860,7 +31860,7 @@
       "type": "registry:block",
       "title": "Table: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -31886,7 +31886,7 @@
       "type": "registry:block",
       "title": "Table: Playground",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
@@ -31908,7 +31908,7 @@
       "type": "registry:block",
       "title": "Table: Row Selection",
       "description": "Register `rowSelectionFeature` and add a display column of checkboxes. Click a row checkbox or drag across rows to select or clear a range. Selected `TableRow` elements use `data-state=selected`, and the header checkbox reflects partial or full selection.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/styles",
@@ -31935,7 +31935,7 @@
       "type": "registry:block",
       "title": "Table: RTL",
       "description": "Set `dir=\"rtl\"` on the table. Columns use logical classes such as `text-end`, so alignment follows the reading direction.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/styles",
         "@erbium/table",
@@ -31961,7 +31961,7 @@
       "type": "registry:item",
       "title": "Table stories",
       "description": "All table variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.7"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

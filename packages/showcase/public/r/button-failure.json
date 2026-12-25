@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Button: Failure",
   "description": "The action fails, so the button shows `errorLabel` and `onActionError` writes the reason in a message the button describes itself with. Clicking again retries.",
-  "dependencies": ["@tanstack/react-pacer@0.24.1"],
+  "dependencies": ["@tanstack/react-pacer@0.25.0"],
   "registryDependencies": ["@erbium/button", "@erbium/styles"],
   "files": [
     {
