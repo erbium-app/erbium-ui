@@ -1,5 +1,6 @@
 {
   "name": "@erbium/core",
+  "version": "0.0.0",
   "private": true,
   "description": "Logic that @erbium-ui/react and @erbium-ui/react-native share. Their builds bundle it.",
   "type": "module",

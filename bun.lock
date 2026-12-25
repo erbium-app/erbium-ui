@@ -193,6 +193,7 @@
     },
     "packages/core": {
       "name": "@erbium/core",
+      "version": "0.0.0",
       "dependencies": {
         "uqr": "catalog:",
       },
