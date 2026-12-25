@@ -68,6 +68,8 @@ interface SliderContext {
   formatted: string[];
   fractions: number[];
   handlers: Record<string, unknown>;
+  gap: number;
+  trackRef: React.RefObject<ViewElement | null>;
   ref: React.RefObject<ViewElement | null>;
   label: string | null;
   max: number;
@@ -117,6 +119,8 @@ const Root = <TValue extends SliderValue = number>({
   );
 
   const values = toValues(value);
+  const trackRef = React.useRef<ViewElement>(null);
+  const gap = minStepsBetweenValues * step;
 
   // What a touch works from. Several moves can arrive before React renders the first.
   const drag = React.useRef<{
@@ -135,7 +139,6 @@ const Root = <TValue extends SliderValue = number>({
     reason: SliderChangeReason,
     event?: GestureResponderEvent
   ): readonly number[] => {
-    const gap = minStepsBetweenValues * step;
     const next = moveThumb(from, index, target, { gap, max, min, step });
 
     if (
@@ -189,7 +192,7 @@ const Root = <TValue extends SliderValue = number>({
       const id = gesture.current;
       setDragging(true);
 
-      measure(ref.current, (rect) => {
+      measure(trackRef.current ?? ref.current, (rect) => {
         if (gesture.current !== id || rect.width <= 0 || rect.height <= 0) {
           return;
         }
@@ -243,6 +246,8 @@ const Root = <TValue extends SliderValue = number>({
       }
     },
     fieldProps: field.props,
+    gap,
+    trackRef,
     formatted: values.map((number) => formatter.format(number)),
     fractions: values.map((number) => toFraction(number, min, max)),
     state: {
@@ -329,9 +334,19 @@ const Control = (props: SliderControlProps) => {
 
 type SliderTrackProps = ViewPartProps<SliderState>;
 
-const Track = (props: SliderTrackProps) => (
-  <Part as="view" props={props} state={useSlider("Slider.Track").state} />
-);
+const Track = (props: SliderTrackProps) => {
+  const { state, trackRef } = useSlider("Slider.Track");
+
+  return (
+    <Part
+      as="view"
+      own={{ collapsable: false }}
+      ownRef={trackRef}
+      props={props}
+      state={state}
+    />
+  );
+};
 
 type SliderIndicatorProps = ViewPartProps<SliderState>;
 
@@ -373,7 +388,9 @@ interface SliderThumbProps extends ViewPartProps<SliderState> {
 const Thumb = ({ index = 0, ...props }: SliderThumbProps) => {
   const slider = useSlider("Slider.Thumb");
   const direction = useDirection();
-  const { max, min, state } = slider;
+  const { gap, max, min, state, values } = slider;
+  const previous = values[index - 1];
+  const next = values[index + 1];
   const position = `${(slider.fractions[index] ?? 0) * 100}%` as const;
 
   return (
@@ -385,9 +402,9 @@ const Thumb = ({ index = 0, ...props }: SliderThumbProps) => {
         "aria-disabled": state.disabled,
         accessibilityActions: [{ name: "increment" }, { name: "decrement" }],
         accessibilityValue: toAccessibilityRange(
-          slider.values[index] ?? min,
-          min,
-          max,
+          values[index] ?? min,
+          previous === undefined ? min : previous + gap,
+          next === undefined ? max : next - gap,
           slider.formatted[index] ?? ""
         ),
         accessible: true,

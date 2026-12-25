@@ -47,7 +47,7 @@ describe("Slider", () => {
     <Slider.Root {...props}>
       <Slider.Label>Volume</Slider.Label>
       <Slider.Control testID="control">
-        <Slider.Track>
+        <Slider.Track testID="track">
           <Slider.Indicator testID="indicator" />
         </Slider.Track>
         <Slider.Thumb />
@@ -67,7 +67,7 @@ describe("Slider", () => {
   };
 
   it("jumps to a press, follows the drag, and commits once", async () => {
-    placeViews({ control: { height: 40, width: 200, x: 100, y: 0 } });
+    placeViews({ track: { height: 40, width: 200, x: 100, y: 0 } });
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
     const onValueCommitted = jest.fn<(...args: unknown[]) => void>();
     await render(
@@ -126,7 +126,7 @@ describe("Slider", () => {
   });
 
   it("runs from the right in right-to-left text", async () => {
-    placeViews({ control: { height: 40, width: 200, x: 0, y: 0 } });
+    placeViews({ track: { height: 40, width: 200, x: 0, y: 0 } });
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
     await render(
       <DirectionProvider direction="rtl">
@@ -138,8 +138,22 @@ describe("Slider", () => {
     expect(onValueChange.mock.lastCall?.[0]).toBe(75);
   });
 
+  it("reports the reachable range of each thumb", async () => {
+    await render(
+      <Slider.Root defaultValue={[20, 70]} minStepsBetweenValues={2} step={5}>
+        <Slider.Control>
+          <Slider.Thumb index={0} />
+          <Slider.Thumb index={1} />
+        </Slider.Control>
+      </Slider.Root>
+    );
+    const [lower, upper] = screen.getAllByRole("slider");
+    expect(lower).toHaveAccessibilityValue({ min: 0, max: 60, now: 20 });
+    expect(upper).toHaveAccessibilityValue({ min: 30, max: 100, now: 70 });
+  });
+
   it("moves the nearer thumb of a range", async () => {
-    placeViews({ control: { height: 40, width: 100, x: 0, y: 0 } });
+    placeViews({ track: { height: 40, width: 100, x: 0, y: 0 } });
     const onValueChange = jest.fn<(...args: unknown[]) => void>();
     await render(
       <Example<readonly number[]>
