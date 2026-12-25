@@ -132,6 +132,8 @@ const useTagCreation = ({
     if (message !== "") {
       AccessibilityInfo.announceForAccessibility(message);
     }
+
+    return !isChange || stood;
   };
 
   /**
@@ -149,7 +151,9 @@ const useTagCreation = ({
       onReject?.(result.rejected);
     }
 
-    change(result.value, result.rejected, source);
+    if (!change(result.value, result.rejected, source)) {
+      return;
+    }
 
     const kept = result.rejected.find(({ reason }) => reason !== "duplicate");
     setInputValue(`${kept?.text ?? ""}${draft}`, "input");

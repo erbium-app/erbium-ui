@@ -52,6 +52,20 @@ describe("useTagCreation", () => {
     expect(input().props.value).toBe("");
   });
 
+  it("retains the draft when the owner cancels a submission", async () => {
+    await render(
+      <Example
+        onValueChange={(_next, details) => {
+          details.cancel();
+        }}
+      />
+    );
+    await fireEvent.changeText(input(), "red");
+    await fireEvent(input(), "submitEditing");
+    expect(tags()).toEqual([]);
+    expect(input()).toHaveDisplayValue("red");
+  });
+
   it("takes tags out", async () => {
     await render(<Example defaultValue={["red", "green", "blue"]} />);
     await fireEvent(input(), "keyPress", { nativeEvent: { key: "Backspace" } });
