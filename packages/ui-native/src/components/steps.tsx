@@ -14,7 +14,8 @@ type StepsOrientation = "horizontal" | "vertical";
 
 type StepsStatus = "complete" | "current" | "upcoming";
 
-const StepsContext = React.createContext<StepsOrientation>("vertical");
+const StepsOrientationContext =
+  React.createContext<StepsOrientation>("vertical");
 
 interface StepPlace {
   isLast: boolean;
@@ -54,7 +55,7 @@ const Steps = ({
   orientation = "vertical",
   ...props
 }: StepsProps) => (
-  <StepsContext.Provider value={orientation}>
+  <StepsOrientationContext.Provider value={orientation}>
     <Box
       role="list"
       {...props}
@@ -74,7 +75,7 @@ const Steps = ({
         </StepProvider>
       ))}
     </Box>
-  </StepsContext.Provider>
+  </StepsOrientationContext.Provider>
 );
 
 /** The line to the next step. It is filled once its own step is complete. */
@@ -84,7 +85,7 @@ const StepsLine = ({ filled }: { filled: boolean }) => (
     className={cn(
       "rounded-full",
       filled ? "bg-foreground/50" : "bg-border",
-      React.useContext(StepsContext) === "horizontal"
+      React.useContext(StepsOrientationContext) === "horizontal"
         ? "mt-3.25 h-0.5 min-w-4 flex-1"
         : "absolute inset-s-3.25 top-8 bottom-1 w-0.5"
     )}
@@ -103,7 +104,7 @@ const StepsItem = ({
   status,
   ...props
 }: StepsItemProps) => {
-  const orientation = React.useContext(StepsContext);
+  const orientation = React.useContext(StepsOrientationContext);
   const { isLast, number } = React.useContext(StepContext);
 
   return (
@@ -163,7 +164,9 @@ const StepsContent = ({ className, ...props }: BoxProps) => (
   <Box
     {...props}
     className={cn(
-      React.useContext(StepsContext) === "vertical" ? "flex-1" : "shrink",
+      React.useContext(StepsOrientationContext) === "vertical"
+        ? "flex-1"
+        : "shrink",
       className
     )}
   />
@@ -191,6 +194,8 @@ const StepsDescription = ({ className, ...props }: TextProps) => (
 
 export {
   Steps,
+  StepsLine,
+  StepsOrientationContext,
   StepsContent,
   StepsDescription,
   StepsItem,

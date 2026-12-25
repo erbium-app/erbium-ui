@@ -354,6 +354,9 @@
     "packages/react-native": {
       "name": "@erbium-ui/react-native",
       "version": "0.2.0",
+      "dependencies": {
+        "uqr": "catalog:",
+      },
       "devDependencies": {
         "@erbium/core": "workspace:*",
         "@jest/globals": "catalog:native",
@@ -474,12 +477,14 @@
         "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react-native": "workspace:*",
         "@swmansion/react-native-bottom-sheet": "catalog:native",
+        "@tanstack/markdown": "catalog:",
         "class-variance-authority": "catalog:",
         "cn": "catalog:",
         "react-native-reanimated": "catalog:native",
         "react-native-safe-area-context": "catalog:native",
         "react-native-svg": "catalog:native",
         "react-native-worklets": "catalog:native",
+        "remend": "catalog:",
         "tailwindcss": "catalog:",
         "uniwind": "catalog:native",
       },
@@ -600,6 +605,7 @@
     "react-dom": "^19.3.1",
     "react-resizable-panels": "^4.28.1",
     "react-textarea-autosize": "^8.5.9",
+    "remend": "^1.5.3",
     "satori": "^0.67.1",
     "shadcn": "^4.24.1",
     "shadow-plugin": "^2.1.1",
@@ -3640,6 +3646,8 @@
     "regjsgen": ["regjsgen@0.9.0", "", {}, "sha512-pwLZFojXYxEAHCEolXbCHyNOzg/9aDFwdJsMLZOoodsozl6MvIIj75/g0tHk0yyxmu5Fc+1dusy/MyJC4VwD/g=="],
 
     "regjsparser": ["regjsparser@1.0.2", "", { "dependencies": { "jsesc": "~3.1.0" }, "bin": { "regjsparser": "bin/parser" } }, "sha512-OP1rehDc1Ax1syIKcdPhl7ghmqwDIQ3TD8sTgE6ukKG+K1Z2Nj4twtKQmVwNiqjaLrk9rQTNSoK1iMSssxJ9CA=="],
+
+    "remend": ["remend@1.5.3", "", {}, "sha512-xoheGGccgQeXCZ9QxMOtew2R9SvYylVAbCQwSrWeNJrMpZ7FViSE/HPqZceDrVqXGs/NyBxTjLyyzCMpx/1oTw=="],
 
     "require-directory": ["require-directory@2.1.1", "", {}, "sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q=="],
 

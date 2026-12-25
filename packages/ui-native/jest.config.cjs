@@ -21,7 +21,7 @@ module.exports = {
   testMatch: ["<rootDir>/{src,test}/**/*.test.{ts,tsx}"],
   // Bun keeps packages in `node_modules/.bun/<name>@<version>/node_modules/<name>`.
   transformIgnorePatterns: [
-    "node_modules/(?!(\\.bun/)|((jest-)?react-native[^/]*|@react-native|uniwind)/)",
+    "node_modules/(?!(\\.bun/)|((jest-)?react-native[^/]*|@react-native|uniwind|@tanstack/markdown|remend)/)",
   ],
   // The first example compiles every component, which takes a cold cache past the default.
   testTimeout: 60_000,

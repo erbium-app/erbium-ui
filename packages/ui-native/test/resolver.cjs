@@ -2,6 +2,7 @@
  * Resolves as Metro does in an app with Uniwind:
  *   - `react-native` gives the app's Uniwind components, except inside React Native and Uniwind;
  *   - `#` aliases of a workspace package try each of their paths, `.ts` and `.tsx` included.
+ *   - packages that ship only ES modules resolve as an import; Babel turns them into CommonJS.
  */
 const { existsSync, readFileSync } = require("node:fs");
 const path = require("node:path");
@@ -10,6 +11,8 @@ const resolveWorklets = require("react-native-worklets/jest/resolver.js");
 
 const keepsReactNative =
   /[\\/]node_modules[\\/](?:uniwind|react-native|@react-native)[\\/]/u;
+
+const isModuleOnly = /^(?:@tanstack\/markdown|remend)(?:\/|$)/u;
 
 const packageOf = (folder) => {
   let current = folder;
@@ -68,6 +71,13 @@ module.exports = (request, options) => {
     return resolveWorklets("uniwind/components", {
       ...options,
       basedir: __dirname,
+    });
+  }
+
+  if (isModuleOnly.test(request)) {
+    return resolveWorklets(request, {
+      ...options,
+      conditions: [...options.conditions, "import"],
     });
   }
 

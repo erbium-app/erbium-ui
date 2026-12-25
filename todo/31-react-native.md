@@ -1,6 +1,6 @@
 # 31 — React Native
 
-Reviewed 2026-12-24.
+Reviewed 2026-12-25.
 
 Native support for Erbium UI: a headless package, styled components with their own registry, an app that shows them, and docs under `/docs/native`. See Open for what has not run on a device.
 
@@ -15,7 +15,7 @@ Native support for Erbium UI: a headless package, styled components with their o
 | `packages/icons` | `@erbium-ui/icons/native`, `/metro`, `/own` | The same icons as data for `react-native-svg`. The Metro helper adds a project's own SVG folder. |
 | `packages/fonts` | `@erbium-ui/fonts/native` | Static weights with Arabic merged in, as React Native cannot use the variable font or fall back per script. |
 
-A module moves to `packages/core` when native needs it: number, pagination, relative time, stepper, QR code, tag creation, streaming response and the cascader tree are there. The math for the web slider, carousel, cropper, message scroller and upload stays in `packages/react` until its port. Position, range and toast logic is native only, as Base UI owns it on the web.
+A module moves to `packages/core` when native needs it: number, pagination, relative time, stepper, QR code, tag creation, streaming response, locale and the cascader tree are there. Its code runs in Hermes, which has no `toSorted`, `Intl.RelativeTimeFormat`, `Intl.ListFormat` or `Intl.Locale`; `core/test/engine.test.ts` fails on the first. The math for the web slider, carousel, cropper, message scroller and upload stays in `packages/react` until its port. Position, range and toast logic is native only, as Base UI owns it on the web.
 
 ## Decisions
 
@@ -30,6 +30,8 @@ A module moves to `packages/core` when native needs it: number, pagination, rela
 - Controls keep the web's sizes and grow their touch area to 44 points with `hitSlop`.
 - Free Uniwind drops `group-*`, `has-*`, child and hover selectors without a warning. `check-classes.mjs` compiles every class for iOS and Android and fails on one that does nothing, resolves to `NaN`, or ignores the reading direction.
 - In a `@utility`, write a padding as `calc(var(--spacing) * n)`. A plain length becomes `paddingLeft` and `paddingRight`, which React Native ranks above a caller's `px-*`.
+
+- `StreamingResponse` parses with `@tanstack/markdown`, as the web does, and draws the tree with our own components. `remend` closes unfinished syntax. `react-native-enriched-markdown` and `react-native-streamdown` were passed over: they need native code and cannot draw our components.
 
 ## The app
 
@@ -64,6 +66,8 @@ Expo decides which versions work together, so `vp run update` leaves its package
 - `Control.ImageUpload` calls `onPress`; the app opens its own picker.
 
 - `Calendar` counts with `Intl` instead of DayPicker, which draws DOM elements: the locale decides the calendar and the first weekday. Its value is `value`/`onValueChange`, and `null` when empty. It has no week numbers, time zones or several months side by side. `DatePicker` has no typed input. Hermes says `gregory` for Persian, so `calendarOf` corrects it.
+- `RelativeTime` is worded in code for English. Another language needs `labels`, or shows the date.
+- `CodeBlock` does not highlight, and copies through the app's `onCopy`. `QRCode` has no download part and its overlay fades the code instead of blurring it. `StreamingResponse` has no caret.
 - `Drawer` rises from the bottom only, shows its handle by default and has no page indent.
 - `ComboboxInput` is the search inside the drawer; the field is `ComboboxTrigger`, and `ComboboxChipsTrigger` replaces `ComboboxChipsInput`. `CommandItem` runs from `onSelect`, since the return key has no press event.
 
@@ -77,19 +81,18 @@ Expo decides which versions work together, so `vp run update` leaves its package
 
 Nothing is published.
 
-**Checked:** 130 primitive tests and 199 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
+**Checked:** 173 primitive tests and 247 component tests, which render every example in light and dark; types; the class check; docs and CLI tests; a docs build with all links verified. A new Expo SDK 58 app, set up by following `/docs/native/installation` with packed tarballs, installed all 50 components, type-checked, bundled for iOS and Android, drew an icon of its own and merged an update into an edited file.
 
 **Seen in the Android emulator:** home, cards, inputs, the back button, dark mode, number field, OTP field, password input, segmented control.
 
-**Not checked:** iOS, and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
+**Not checked:** the shared logic group (relative time, stepper, QR code, tags, streaming response, code block), pagination and the date picker on a device; iOS; and on Android popup positions, gestures, right-to-left, and focus moving into a popup with TalkBack and VoiceOver. Codes filled in from a message and the password suggestions of iOS need a real phone. The version floors for Reanimated, worklets and SVG in `build-registry.mjs` are untested, and so is an app without Expo.
 
 **What remains to port**
 
 | Step | Components | Waits for |
 | --- | --- | --- |
-| 1. Shared logic | relative time, stepper, QR code, tag creation, streaming response | Nothing: their logic is in `packages/core` |
-| 2. Forms | form, questionnaire | Step 1, and TanStack Form as the binding |
-| 3. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
+| 1. Forms | form, questionnaire | TanStack Form as the binding |
+| 2. Chat and media | message scroller, composer, carousel, attachment manager, upload, cropper, selection popover | Nothing |
 | Small | editable, truncate, scroll area with faded edges, text morph | Nothing |
 
 For the web only: csp provider, hover card, icon sprite, kbd, menubar, navigation menu, resizable, workspace, sidebar, table of contents, dropzone, inline reference.

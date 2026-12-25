@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium code block for React Native.",
+  "files": [
+    {
+      "content": "import * as React from \"react\";\nimport { ScrollView } from \"react-native\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Button } from \"@/registry/erbium/ui/button\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\nimport { Text } from \"@/registry/erbium/ui/text\";\n\ninterface CodeBlockProps extends Omit<BoxProps, \"children\"> {\n  code: string;\n  /** @default \"Copy code\" */\n  copyLabel?: string | undefined;\n  /**\n   * Copies the code, for example with `expo-clipboard`. With it the block has a copy button, which\n   * shows how a promise it returns ends.\n   */\n  onCopy?: ((code: string) => Promise<void> | undefined) | undefined;\n  /** A file name or a language, above the code. */\n  title?: string | undefined;\n}\n\n/** Code as it was written. Lines do not wrap; they scroll sideways. */\nconst CodeBlock = ({\n  className,\n  code,\n  copyLabel = \"Copy code\",\n  onCopy,\n  title,\n  ...props\n}: CodeBlockProps) => {\n  const copy =\n    onCopy === undefined ? null : (\n      <Button\n        aria-label={copyLabel}\n        onPress={async () => {\n          await onCopy(code);\n        }}\n        size=\"icon-sm\"\n        variant=\"ghost\"\n      >\n        {/* oxlint-disable-next-line erbium-controls/use-copy-button -- `CopyButton` is on the web only: the app copies. */}\n        <Icon name=\"copy\" />\n      </Button>\n    );\n\n  return (\n    <Box\n      {...props}\n      className={cn(\"w-full overflow-hidden rounded-lg bg-muted\", className)}\n    >\n      {title === undefined ? null : (\n        <Box className=\"min-h-control flex-row items-center justify-between ps-3 pe-0.5\">\n          <Text\n            className=\"shrink text-control-sm text-muted-foreground\"\n            numberOfLines={1}\n          >\n            {title}\n          </Text>\n          {copy}\n        </Box>\n      )}\n      <ScrollView\n        contentContainerClassName={cn(\"p-3\", title !== undefined && \"pt-0\")}\n        horizontal\n        showsHorizontalScrollIndicator={false}\n      >\n        <Text\n          className=\"font-mono text-caption text-foreground\"\n          selectable\n          style={{ writingDirection: \"ltr\" }}\n        >\n          {code}\n        </Text>\n      </ScrollView>\n      {title === undefined && copy !== null ? (\n        <Box className=\"absolute inset-e-0.5 top-0.5\">{copy}</Box>\n      ) : null}\n    </Box>\n  );\n};\n\nexport { CodeBlock };\n\nexport type { CodeBlockProps };\n",
+      "path": "src/components/code-block.tsx",
+      "target": "@ui/code-block.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "code-block",
+  "title": "Code Block",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/button",
+    "@erbium/icon",
+    "@erbium/text",
+    "@erbium/utils"
+  ]
+}

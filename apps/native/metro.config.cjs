@@ -7,7 +7,7 @@ const { withUniwindConfig } = require("uniwind/metro");
 const packages = path.resolve(__dirname, "../../packages");
 
 /** The workspace packages this app bundles from source. */
-const sources = ["react-native", "ui-native"].map((name) =>
+const sources = ["core", "react-native", "ui-native"].map((name) =>
   path.join(packages, name, "src")
 );
 

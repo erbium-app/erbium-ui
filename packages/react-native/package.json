@@ -77,14 +77,19 @@
     "./popover": "./src/popover/index.tsx",
     "./portal": "./src/portal/index.tsx",
     "./progress": "./src/progress/index.tsx",
+    "./qr-code": "./src/qr-code/index.tsx",
     "./radio-group": "./src/radio-group/index.tsx",
+    "./relative-time": "./src/relative-time/index.tsx",
     "./segmented-control": "./src/segmented-control/index.tsx",
     "./select": "./src/select/index.tsx",
     "./separator": "./src/separator/index.tsx",
     "./slider": "./src/slider/index.tsx",
+    "./stepper": "./src/stepper/index.tsx",
+    "./streaming-response": "./src/streaming-response/index.tsx",
     "./switch": "./src/switch/index.tsx",
     "./table": "./src/table/index.tsx",
     "./tabs": "./src/tabs/index.tsx",
+    "./tag-creation": "./src/tag-creation/index.tsx",
     "./toast": "./src/toast/index.tsx",
     "./toggle": "./src/toggle/index.tsx",
     "./toggle-group": "./src/toggle-group/index.tsx",
@@ -194,9 +199,17 @@
         "types": "./dist/progress/index.d.ts",
         "default": "./dist/progress/index.js"
       },
+      "./qr-code": {
+        "types": "./dist/qr-code/index.d.ts",
+        "default": "./dist/qr-code/index.js"
+      },
       "./radio-group": {
         "types": "./dist/radio-group/index.d.ts",
         "default": "./dist/radio-group/index.js"
+      },
+      "./relative-time": {
+        "types": "./dist/relative-time/index.d.ts",
+        "default": "./dist/relative-time/index.js"
       },
       "./segmented-control": {
         "types": "./dist/segmented-control/index.d.ts",
@@ -214,6 +227,14 @@
         "types": "./dist/slider/index.d.ts",
         "default": "./dist/slider/index.js"
       },
+      "./stepper": {
+        "types": "./dist/stepper/index.d.ts",
+        "default": "./dist/stepper/index.js"
+      },
+      "./streaming-response": {
+        "types": "./dist/streaming-response/index.d.ts",
+        "default": "./dist/streaming-response/index.js"
+      },
       "./switch": {
         "types": "./dist/switch/index.d.ts",
         "default": "./dist/switch/index.js"
@@ -225,6 +246,10 @@
       "./tabs": {
         "types": "./dist/tabs/index.d.ts",
         "default": "./dist/tabs/index.js"
+      },
+      "./tag-creation": {
+        "types": "./dist/tag-creation/index.d.ts",
+        "default": "./dist/tag-creation/index.js"
       },
       "./toast": {
         "types": "./dist/toast/index.d.ts",
@@ -256,6 +281,9 @@
     "postpack": "vpx scripts/manifest.mjs restore",
     "test": "jest",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "uqr": "catalog:"
   },
   "devDependencies": {
     "@erbium/core": "workspace:*",

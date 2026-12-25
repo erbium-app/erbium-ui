@@ -24,6 +24,7 @@ const components = readdirSync(path.join(__dirname, "../src/components"))
 const internal = new Set([
   "box",
   "joined",
+  "markdown",
   "picker-drawer",
   "pulse",
   "reveal",

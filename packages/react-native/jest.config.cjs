@@ -7,7 +7,8 @@ module.exports = {
     "^#entries\\.json$": "<rootDir>/entries.json",
     "^#package\\.json$": "<rootDir>/package.json",
     "^#test/(.*)$": "<rootDir>/test/$1",
-    "^#(.*)$": "<rootDir>/src/$1",
+    // An alias of this package, or one inside the shared logic it imports.
+    "^#(.*)$": ["<rootDir>/src/$1", "<rootDir>/../core/src/$1"],
   },
   preset: "@react-native/jest-preset",
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],

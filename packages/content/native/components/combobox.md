@@ -8,3 +8,5 @@ The field is a `ComboboxTrigger`. The search and the options open in a [Drawer](
 Pass `items` as text, as objects with a `label`, or as groups with a list of `items`. The search ignores case and accents. For a search on a server, set `filter={null}` and update `items` from `onInputValueChange`.
 
 With `multiple`, show the choices in `ComboboxChips` and open the list with `ComboboxChipsTrigger`. Every match is rendered, so give long lists a `limit`.
+
+To let people write options of their own, use [`useTagCreation`](/docs/native/primitives/tag-creation) with an input in `ComboboxChips`.

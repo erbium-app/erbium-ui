@@ -48,7 +48,7 @@ describe("package manifest", () => {
     }
   });
 
-  it("depends on nothing but React, React Native and the shared logic its build bundles", () => {
+  it("depends on nothing but React, React Native and what the shared logic imports", () => {
     const packages = sourceFiles.flatMap((file) =>
       [...read(file).matchAll(/from "(?<name>[^#.][^"]*)"/gu)].map(
         (match) => match.groups?.name
@@ -60,7 +60,8 @@ describe("package manifest", () => {
     );
 
     expect([...new Set(names)].toSorted()).toEqual(["react", "react-native"]);
-    expect(manifest).not.toHaveProperty("dependencies");
+    // The build bundles the shared logic, but not the package that encodes its QR codes.
+    expect(Object.keys(manifest.dependencies)).toEqual(["uqr"]);
   });
 
   it("names the licence of every file that adapts another project", () => {

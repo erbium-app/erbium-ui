@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium qr code for React Native.",
+  "files": [
+    {
+      "content": "import {\n  QRCode as QRCodePrimitive,\n  useQRCode,\n} from \"@erbium-ui/react-native/qr-code\";\nimport type {\n  QRCodeImageProps as QRCodeImagePrimitiveProps,\n  QRCodeLogoProps,\n  QRCodeRootProps,\n} from \"@erbium-ui/react-native/qr-code\";\nimport * as React from \"react\";\nimport { StyleSheet, View } from \"react-native\";\nimport { Path, Svg } from \"react-native-svg\";\nimport { withUniwind } from \"uniwind\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { splitChildren } from \"@/registry/erbium/lib/children\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Text } from \"@/registry/erbium/ui/text\";\nimport type { TextProps } from \"@/registry/erbium/ui/text\";\n\n/*\n * A QR code in the colour of text, without a surface of its own, so it sits on whatever holds it.\n */\n\n/** Takes `currentColor` from the text classes. */\nconst Ink = withUniwind(Svg, {\n  color: { fromClassName: \"className\", styleProperty: \"color\" },\n});\n\ntype QRCodeTone = \"accent\" | \"default\";\n\nconst ToneContext = React.createContext<QRCodeTone>(\"default\");\n\nconst imageClassNames = { default: \"w-40\", lg: \"w-56\", sm: \"w-28\" } as const;\n\ninterface QRCodeImageProps extends Styled<QRCodeImagePrimitiveProps> {\n  size?: keyof typeof imageClassNames | undefined;\n}\n\n/** The drawn code. Say what scanning does in `aria-label`. A `QRCodeLogo` goes inside. */\nconst QRCodeImage = ({\n  children,\n  className,\n  size = \"default\",\n  ...props\n}: QRCodeImageProps) => {\n  const drawing = useQRCode();\n  const isAccent = React.useContext(ToneContext) === \"accent\";\n  const viewBox = `0 0 ${String(drawing.size)} ${String(drawing.size)}`;\n\n  return (\n    <QRCodePrimitive.Image\n      {...props}\n      className={cn(\"max-w-full\", imageClassNames[size], className)}\n    >\n      <Ink\n        className=\"text-foreground\"\n        style={StyleSheet.absoluteFill}\n        viewBox={viewBox}\n      >\n        <Path d={drawing.modules} fill=\"currentColor\" />\n      </Ink>\n      <Ink\n        className={isAccent ? \"text-link\" : \"text-foreground\"}\n        style={StyleSheet.absoluteFill}\n        viewBox={viewBox}\n      >\n        <Path d={drawing.eyeFrames} fill=\"currentColor\" fillRule=\"evenodd\" />\n        <Path d={drawing.eyeCenters} fill=\"currentColor\" />\n      </Ink>\n      {children}\n    </QRCodePrimitive.Image>\n  );\n};\n\n/** An icon or picture in the middle. Set `logoSize` on `QRCode` to keep its space clear. */\nconst QRCodeLogo = ({\n  children,\n  className,\n  ...props\n}: Styled<QRCodeLogoProps>) => (\n  <QRCodePrimitive.Logo\n    {...props}\n    {...scoped(cn(\"text-foreground\", className), children, \"size-full\")}\n  />\n);\n\ninterface QRCodeProps extends Styled<QRCodeRootProps> {\n  /** `accent` draws the eyes in the colour of links. @default \"default\" */\n  tone?: QRCodeTone | undefined;\n}\n\n/**\n * A code a camera can read. Without children it draws a `QRCodeImage`; compose one to label it,\n * size it or add a logo.\n */\nconst QRCode = ({\n  children,\n  className,\n  tone = \"default\",\n  ...props\n}: QRCodeProps) => (\n  <ToneContext.Provider value={tone}>\n    <QRCodePrimitive.Root\n      {...props}\n      {...scoped(\n        cn(\"max-w-full items-center gap-related self-center\", className),\n        children ?? <QRCodeImage />\n      )}\n    />\n  </ToneContext.Provider>\n);\n\n/** Lies over the code while it should not be scanned. Say why, and give the way back. */\nconst QRCodeOverlay = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"absolute inset-0 items-center justify-center gap-related p-panel-sm text-center text-control\",\n      className\n    )}\n  />\n);\n\n/** Holds a `QRCodeImage` and a `QRCodeOverlay`. The code fades under the overlay. */\nconst QRCodeFrame = ({ children, ...props }: BoxProps) => {\n  const { parts, rest } = splitChildren(children, QRCodeOverlay);\n  const isCovered = parts.length > 0;\n\n  return (\n    <Box {...props}>\n      <View\n        aria-hidden={isCovered}\n        className={isCovered ? \"opacity-15\" : undefined}\n        importantForAccessibility={isCovered ? \"no-hide-descendants\" : \"auto\"}\n      >\n        {rest}\n      </View>\n      {parts}\n    </Box>\n  );\n};\n\n/** A line under the code: what it opens, or how long it lasts. */\nconst QRCodeCaption = ({ className, ...props }: TextProps) => (\n  <Text\n    {...props}\n    className={cn(\n      \"max-w-56 text-center text-caption text-muted-foreground\",\n      className\n    )}\n  />\n);\n\nexport {\n  QRCode,\n  QRCodeCaption,\n  QRCodeFrame,\n  QRCodeImage,\n  QRCodeLogo,\n  QRCodeOverlay,\n};\n\nexport type { QRCodeImageProps, QRCodeProps, QRCodeTone };\n",
+      "path": "src/components/qr-code.tsx",
+      "target": "@ui/qr-code.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "qr-code",
+  "title": "Qr Code",
+  "type": "registry:ui",
+  "dependencies": [
+    "@erbium-ui/react-native@^0.2.0",
+    "react-native-svg@>=15.12.0",
+    "uniwind@^1.14.1"
+  ],
+  "registryDependencies": [
+    "@erbium/box",
+    "@erbium/children",
+    "@erbium/text",
+    "@erbium/text-scope",
+    "@erbium/types",
+    "@erbium/utils"
+  ]
+}

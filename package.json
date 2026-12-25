@@ -121,6 +121,7 @@
       "react-dom": "^19.3.1",
       "react-resizable-panels": "^4.28.1",
       "react-textarea-autosize": "^8.5.9",
+      "remend": "^1.5.3",
       "satori": "^0.67.1",
       "shadcn": "^4.24.1",
       "shadow-plugin": "^2.1.1",
