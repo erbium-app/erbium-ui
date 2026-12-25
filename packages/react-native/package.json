@@ -72,6 +72,7 @@
     "./meter": "./src/meter/index.tsx",
     "./number-field": "./src/number-field/index.tsx",
     "./otp-field": "./src/otp-field/index.tsx",
+    "./pagination": "./src/pagination/index.tsx",
     "./password-field": "./src/password-field/index.tsx",
     "./popover": "./src/popover/index.tsx",
     "./portal": "./src/portal/index.tsx",
@@ -172,6 +173,10 @@
       "./otp-field": {
         "types": "./dist/otp-field/index.d.ts",
         "default": "./dist/otp-field/index.js"
+      },
+      "./pagination": {
+        "types": "./dist/pagination/index.d.ts",
+        "default": "./dist/pagination/index.js"
       },
       "./password-field": {
         "types": "./dist/password-field/index.d.ts",

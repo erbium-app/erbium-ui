@@ -1062,6 +1062,28 @@
       ]
     },
     {
+      "description": "Erbium pagination for React Native.",
+      "files": [
+        {
+          "content": "import { Pagination as PaginationPrimitive } from \"@erbium-ui/react-native/pagination\";\nimport type {\n  PaginationPageProps,\n  PaginationRootProps,\n  PaginationTargetProps,\n} from \"@erbium-ui/react-native/pagination\";\nimport { View } from \"react-native\";\n\nimport { hitSlopFor } from \"@/registry/erbium/lib/hit-slop\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport { Button } from \"@/registry/erbium/ui/button\";\nimport { Icon } from \"@/registry/erbium/ui/icon\";\n\nconst Pagination = PaginationPrimitive.Root;\nconst PaginationItems = PaginationPrimitive.Items;\n\nconst stepHitSlop = hitSlopFor(32);\n\n/** One page. */\nconst PaginationPage = ({\n  children,\n  page,\n  ...props\n}: Styled<PaginationPageProps>) => (\n  <PaginationPrimitive.Page\n    page={page}\n    render={(own, { current }) => (\n      <Button\n        {...own}\n        hitSlop={stepHitSlop}\n        size=\"icon\"\n        variant={current ? \"outline\" : \"ghost\"}\n      >\n        {children ?? String(page)}\n      </Button>\n    )}\n    {...props}\n  />\n);\n\n/** The step to the page before. */\nconst PaginationPrevious = ({\n  children,\n  ...props\n}: Styled<PaginationTargetProps>) => (\n  <PaginationPrimitive.Previous\n    render={\n      <Button hitSlop={stepHitSlop} size=\"icon\" variant=\"ghost\">\n        {children ?? <Icon className=\"rtl:-scale-x-100\" name=\"chevron-left\" />}\n      </Button>\n    }\n    {...props}\n  />\n);\n\n/** The step to the page after. */\nconst PaginationNext = ({\n  children,\n  ...props\n}: Styled<PaginationTargetProps>) => (\n  <PaginationPrimitive.Next\n    render={\n      <Button hitSlop={stepHitSlop} size=\"icon\" variant=\"ghost\">\n        {children ?? <Icon className=\"rtl:-scale-x-100\" name=\"chevron-right\" />}\n      </Button>\n    }\n    {...props}\n  />\n);\n\n/** The pages left out between two others. */\nconst PaginationEllipsis = () => (\n  <Box\n    aria-hidden\n    className=\"size-control items-center justify-center text-muted-foreground\"\n    importantForAccessibility=\"no-hide-descendants\"\n  >\n    <Icon className=\"size-4\" name=\"more-horizontal\" />\n  </Box>\n);\n\ninterface PaginationLabels {\n  next: string;\n  page: (page: number) => string;\n  previous: string;\n}\n\ninterface PaginationControlsProps extends Omit<\n  PaginationRootProps,\n  \"children\"\n> {\n  /** What screen readers call the controls. */\n  labels?: Partial<PaginationLabels> | undefined;\n}\n\n/** Both steps with the pages between them. */\nconst PaginationControls = ({ labels, ...props }: PaginationControlsProps) => (\n  <Pagination {...props}>\n    <View className=\"flex-row items-center justify-center gap-joined\">\n      <PaginationPrevious aria-label={labels?.previous ?? \"Previous page\"} />\n      <PaginationItems>\n        {(item) =>\n          item.type === \"page\" ? (\n            <PaginationPage\n              aria-label={\n                labels?.page?.(item.page) ?? `Page ${String(item.page)}`\n              }\n              page={item.page}\n            />\n          ) : (\n            <PaginationEllipsis />\n          )\n        }\n      </PaginationItems>\n      <PaginationNext aria-label={labels?.next ?? \"Next page\"} />\n    </View>\n  </Pagination>\n);\n\nexport {\n  Pagination,\n  PaginationControls,\n  PaginationEllipsis,\n  PaginationItems,\n  PaginationNext,\n  PaginationPage,\n  PaginationPrevious,\n};\n\nexport type { PaginationControlsProps, PaginationLabels };\n",
+          "path": "src/components/pagination.tsx",
+          "target": "@ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "name": "pagination",
+      "title": "Pagination",
+      "type": "registry:ui",
+      "dependencies": ["@erbium-ui/react-native@^0.2.0"],
+      "registryDependencies": [
+        "@erbium/box",
+        "@erbium/button",
+        "@erbium/hit-slop",
+        "@erbium/icon",
+        "@erbium/types"
+      ]
+    },
+    {
       "description": "Erbium password input for React Native.",
       "files": [
         {
